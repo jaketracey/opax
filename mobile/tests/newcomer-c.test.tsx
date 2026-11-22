@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { act } from 'react';
 import { Dimensions, Platform, Text as NativeText, View } from 'react-native';
 import TestRenderer from 'react-test-renderer';
+import AccountTerms from '../src/features/learn/AccountLearn';
 import {
   NavigationContext,
   NavigationRouteContext,
@@ -31,6 +32,7 @@ import { minuteRoute } from '../src/features/learn/routes';
 import {
   resetLearnSettingsForTests,
   setExplainTerms,
+  setUnderlineTerms,
   useExplainTerms,
 } from '../src/features/learn/settings';
 import { installGloss } from '../src/features/newcomer/gloss-source';
@@ -340,6 +342,45 @@ describe('plain lines under headings', () => {
     // Turned off (Account, or "I know how Parliament works"), it goes.
     await act(async () => setExplainTerms(false));
     expect(has(r, 'gloss-division')).toBe(false);
+    await act(async () => r.unmount());
+  });
+  test('with Glossary tips off, no plain line draws on any heading, and one on screen goes at once', async () => {
+    installGloss();
+    await act(async () => setExplainTerms(true));
+    const ids = ['bill', 'division', 'register-of-interests'];
+    const r = await render(
+      <View>
+        {ids.map((id) => (
+          <SectionHeader key={id} title={id} gloss={id} />
+        ))}
+        <ExplainProbe />
+      </View>,
+    );
+    for (const id of ids) expect(has(r, `gloss-${id}`)).toBe(true);
+    // Turned off while the screen is open (Account, or a sheet's Hide tips).
+    await act(async () => setUnderlineTerms(false));
+    for (const id of ids) expect(has(r, `gloss-${id}`)).toBe(false);
+    expect(explainedIn(r)).toBe(false);
+    expect(words(r)).not.toContain('Bill.');
+    // A fresh screen draws none either, and Account shows both switches off.
+    const fresh = await render(<SectionHeader title="Bills" gloss="bill" />);
+    expect(has(fresh, 'gloss-bill')).toBe(false);
+    const account = await render(<AccountTerms />);
+    for (const id of ['account-underline-terms', 'account-explain-terms'])
+      expect(host(account, id).props.accessibilityState.checked).toBe(false);
+    // Tips back on: the reader's Explain terms answer was kept.
+    await act(async () => setUnderlineTerms(true));
+    for (const id of ids) expect(has(r, `gloss-${id}`)).toBe(true);
+    await act(async () => r.unmount());
+    await act(async () => fresh.unmount());
+    await act(async () => account.unmount());
+  });
+  test('asking for plain lines with tips off turns the tips back on', async () => {
+    installGloss();
+    await act(async () => setUnderlineTerms(false));
+    await act(async () => setExplainTerms(true));
+    const r = await render(<SectionHeader title="Bills" gloss="bill" />);
+    expect(has(r, 'gloss-bill')).toBe(true);
     await act(async () => r.unmount());
   });
   test('an id the glossary does not hold draws nothing', async () => {

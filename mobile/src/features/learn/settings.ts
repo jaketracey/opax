@@ -11,7 +11,8 @@ import { learnFixture } from './launch-fixture';
  *   14 Nov); Account › Glossary terms › Glossary tips turns it off.
  * - `explain`: option C's plain line under a section heading. OFF unless the
  *   reader asked for the basics on the welcome page (ad-newcomer-c sets it);
- *   Account › Explain terms changes it either way.
+ *   Account › Explain terms changes it either way. Drawn only while
+ *   `underline` is on: turning the tips off hides these lines too.
  * - `card`: the Home first-run guide card. `show` only on a NEW install (no
  *   file and the welcome not yet seen when the store is first read); its
  *   close button or opening the guide set `hidden` for good. An existing
@@ -135,9 +136,15 @@ function useLearnSetting<K extends keyof LearnSettings>(
 export function useUnderlineTerms(): boolean {
   return useLearnSetting('underline');
 }
-/** Option C's plain lines under headings: off unless the reader asked. */
+/**
+ * Option C's plain lines under headings: off unless the reader asked, and
+ * off whenever the tips are off. "Glossary tips" is the one switch that
+ * hides every tip in the app, the plain lines included (Jake, 23 Nov: the
+ * line under Today's Bills heading stayed with tips turned off).
+ */
+const readExplain = () => current.explain && current.underline;
 export function useExplainTerms(): boolean {
-  return useLearnSetting('explain');
+  return useSyncExternalStore(subscribeLearnSettings, readExplain, readExplain);
 }
 /** Home's first-run guide card: `show` on a new install only. */
 export function useLearnCard(): LearnSettings['card'] {
@@ -149,7 +156,8 @@ export function setUnderlineTerms(on: boolean): Promise<void> {
 }
 /** The welcome's answer (ad-newcomer-c) and Account › Explain terms. */
 export function setExplainTerms(on: boolean): Promise<void> {
-  return update({ explain: on });
+  // Asking for the plain lines asks for tips: they draw only with tips on.
+  return update(on ? { explain: true, underline: true } : { explain: false });
 }
 /** The Home card's close button, and opening the guide: hidden for good. */
 export async function hideLearnCard(): Promise<void> {

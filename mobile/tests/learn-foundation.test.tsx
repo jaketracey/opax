@@ -214,8 +214,8 @@ describe('the guide settings', () => {
 
   test('switches persist, and hiding the card is for good', async () => {
     await loadLearnSettings();
-    await setUnderlineTerms(false);
     await setExplainTerms(true);
+    await setUnderlineTerms(false);
     await hideLearnCard();
     expect(learnSettingsSnapshot()).toEqual({
       underline: false,
