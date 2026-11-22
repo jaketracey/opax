@@ -91,6 +91,12 @@ export const splash = {
      * the screen.
      */
     starGrow: 0.6,
+    /**
+     * And never past this many times its settled size (about 70pt across
+     * for the largest): a star still on screen late in the exit, beside a
+     * seat near the coast, stays a small shape Skia draws on the GPU.
+     */
+    starMax: 9,
     starTurn: Math.PI / 2,
     starFade: [0.5, 0.9],
     /**
@@ -105,12 +111,17 @@ export const splash = {
      * stays sharp. Borders and stars trail fainter copies of themselves, at
      * these opacities: the stars' across the whole shutter, the borders'
      * across `borderShutter` of it, close enough to read as one soft line.
+     *
+     * `warm`: before the exit starts, the land and borders are already drawn
+     * at this opacity, out of sight under the land's image, so the first
+     * frame of the exit compiles nothing and does not stall.
      */
     shutter: 12,
     samples: 12,
     trail: [0.4, 0.24, 0.13, 0.06],
     borderShutter: 0.3,
     starTrail: [0.4, 0.2],
+    warm: 0.01,
   },
   /**
    * The exit when the reader has a saved seat: the view flies to the seat's

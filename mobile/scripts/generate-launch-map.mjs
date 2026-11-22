@@ -4,12 +4,19 @@
 // The launch exit flies into the mark's land (src/launch/LaunchHandoff.tsx).
 // This writes what it draws on the way in:
 //
-// 1. src/launch/map.generated.ts: the state and territory borders on the
-//    mark's square, and the plain longitude and latitude grid that puts
-//    a place on that square. The borders are the shared edges of the bundled
-//    Australia drawing (src/features/today/australia-outline.json, ABS ASGS
-//    2021, CC BY 4.0). The mark's land is a simplified copy of that drawing's
-//    coast, so the drawing is fitted to it by the mainland's bounding box.
+// 1. src/launch/map.generated.ts: the land as triangles, the state and
+//    territory borders on the mark's square, and the plain longitude and
+//    latitude grid that puts a place on that square. The borders are the
+//    shared edges of the bundled Australia drawing
+//    (src/features/today/australia-outline.json, ABS ASGS 2021, CC BY 4.0).
+//    The mark's land is a simplified copy of that drawing's coast, so the
+//    drawing is fitted to it by the mainland's bounding box.
+//
+//    Triangles and plain line strips, not paths: the exit draws the land a
+//    dozen times a frame, and large anti-aliased paths and path clips are
+//    rasterised on the CPU each time (build 94 stalled for 350 ms on them).
+//    So the land is cut into triangles here, and the borders are cut to the
+//    coast here, and nothing is clipped while it draws.
 // 2. src/launch/seat-outlines.generated.json: every current House of
 //    Representatives division's outline from the dated electorate release in
 //    portal/public, heavily simplified, for drawing the reader's saved seat
@@ -69,7 +76,8 @@ const landD = geometry.match(/land:\s*'([^']+)'/)?.[1];
 if (!landD) fail('geometry.generated.ts has no art.land path');
 // The land's curves are none: every command is M, L or Z.
 if (/[CQ]/.test(landD)) fail('the land path is no longer straight lines');
-const markLand = largest(rings(landD));
+const landRings = rings(landD);
+const markLand = largest(landRings);
 
 const drawing = JSON.parse(text('src/features/today/australia-outline.json'));
 if (drawing.source?.licence !== 'CC BY 4.0')
@@ -212,16 +220,123 @@ if (!act) fail('the drawing has no ACT');
 const closed = (ring) => [...ring, ring[0]];
 borders.push(closed(act.ring));
 if (borders.length < 10) fail(`only ${borders.length} borders found`);
-const bordersD = borders
-  .map(
-    (line) =>
-      'M' +
-      line
-        .map(onSquare)
-        .map(([x, y]) => `${n(x)} ${n(y)}`)
-        .join('L'),
-  )
-  .join('');
+// Cut the borders to the mark's coast, so nothing has to clip them as they
+// draw: a piece of a border is kept where its middle is on the land.
+const inRing = ([x, y], ring) => {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, ay] = ring[i];
+    const [bx, by] = ring[j];
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax)
+      inside = !inside;
+  }
+  return inside;
+};
+const onLand = (point) => landRings.some((ring) => inRing(point, ring));
+const landEdges = landRings.flatMap((ring) =>
+  ring.map((a, i) => [a, ring[(i + 1) % ring.length]]),
+);
+/** Where segment a-b crosses c-d, as the fraction along a-b, or null. */
+function crossing(a, b, c, d) {
+  const rx = b[0] - a[0];
+  const ry = b[1] - a[1];
+  const sx = d[0] - c[0];
+  const sy = d[1] - c[1];
+  const denominator = rx * sy - ry * sx;
+  if (denominator === 0) return null;
+  const t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / denominator;
+  const u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / denominator;
+  return t > 0 && t < 1 && u >= 0 && u <= 1 ? t : null;
+}
+const strips = [];
+for (const line of borders.map((border) => border.map(onSquare))) {
+  let strip = [];
+  const flush = () => {
+    if (strip.length >= 2) strips.push(strip);
+    strip = [];
+  };
+  for (let i = 0; i + 1 < line.length; i++) {
+    const a = line[i];
+    const b = line[i + 1];
+    const cuts = [
+      0,
+      ...landEdges
+        .map(([c, d]) => crossing(a, b, c, d))
+        .filter((t) => t !== null)
+        .sort((x, y) => x - y),
+      1,
+    ];
+    const at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    for (let k = 0; k + 1 < cuts.length; k++) {
+      if (cuts[k + 1] - cuts[k] < 1e-9) continue;
+      if (!onLand(at((cuts[k] + cuts[k + 1]) / 2))) {
+        flush();
+        continue;
+      }
+      if (!strip.length) strip.push(at(cuts[k]));
+      strip.push(at(cuts[k + 1]));
+    }
+  }
+  flush();
+}
+if (strips.length < 10) fail(`only ${strips.length} border strips on the land`);
+
+// MARK: The land as triangles
+
+/** Ear clipping: the indices of a simple ring's triangles. */
+function triangulate(ring, offset) {
+  const cross = (a, b, c) =>
+    (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const signed = ring.reduce((sum, [x, y], i) => {
+    const [x1, y1] = ring[(i + 1) % ring.length];
+    return sum + x * y1 - x1 * y;
+  }, 0);
+  const left = ring.map((_, i) => i);
+  if (signed < 0) left.reverse();
+  const within = (p, a, b, c) =>
+    cross(a, b, p) >= 0 && cross(b, c, p) >= 0 && cross(c, a, p) >= 0;
+  const triangles = [];
+  while (left.length > 3) {
+    let ear = -1;
+    for (let i = 0; i < left.length && ear < 0; i++) {
+      const ia = left[(i + left.length - 1) % left.length];
+      const ib = left[i];
+      const ic = left[(i + 1) % left.length];
+      if (cross(ring[ia], ring[ib], ring[ic]) <= 0) continue;
+      if (
+        left.some(
+          (j) =>
+            j !== ia &&
+            j !== ib &&
+            j !== ic &&
+            within(ring[j], ring[ia], ring[ib], ring[ic]),
+        )
+      )
+        continue;
+      triangles.push(ia, ib, ic);
+      ear = i;
+    }
+    if (ear < 0) fail('the land cannot be cut into triangles');
+    left.splice(ear, 1);
+  }
+  triangles.push(...left);
+  return triangles.map((index) => index + offset);
+}
+const landPoints = landRings.flat();
+const landTriangles = [];
+let ringStart = 0;
+for (const ring of landRings) {
+  landTriangles.push(...triangulate(ring, ringStart));
+  ringStart += ring.length;
+}
+// The triangles are the land: no more of it and no less.
+const triangleArea = (i) =>
+  area([0, 1, 2].map((k) => landPoints[landTriangles[i + k]]));
+let cut = 0;
+for (let i = 0; i < landTriangles.length; i += 3) cut += triangleArea(i);
+const whole = landRings.reduce((sum, ring) => sum + area(ring), 0);
+if (Math.abs(cut - whole) > 1e-6 * whole)
+  fail(`the triangles cover ${cut}, the land ${whole}`);
 
 // MARK: Longitude and latitude to the square
 
@@ -256,9 +371,22 @@ export const launchMap = {
    * y = ay * latitude + by.
    */
   project: { ax: ${n(project.ax, 6)}, bx: ${n(project.bx, 4)}, ay: ${n(project.ay, 6)}, by: ${n(project.by, 4)} },
-  /** State and territory borders, as open lines. Drawn clipped to the land. */
-  borders:
-    '${bordersD}',
+  /**
+   * The land as triangles: \`points\` are x then y for each vertex of the
+   * mark's land (geometry.generated.ts \`art.land\`), \`triangles\` three
+   * indices into them for each triangle.
+   */
+  land: {
+    points: [${landPoints.map(([x, y]) => `${n(x)}, ${n(y)}`).join(', ')}],
+    triangles: [${landTriangles.join(', ')}],
+  },
+  /**
+   * State and territory borders, cut to the land's coast: each is one line
+   * strip, x then y for each point.
+   */
+  borders: [
+${strips.map((strip) => `    [${strip.map(([x, y]) => `${n(x)}, ${n(y)}`).join(', ')}],`).join('\n')}
+  ],
 } as const;
 `,
 );
@@ -414,7 +542,7 @@ try {
   console.log('warning: prettier not run; format map.generated.ts by hand');
 }
 console.log(
-  `${borders.length} borders, land within ${worst.toFixed(2)}pt → ${mapOutput}`,
+  `${strips.length} border strips, ${landTriangles.length / 3} land triangles, land within ${worst.toFixed(2)}pt → ${mapOutput}`,
 );
 console.log(
   `${count} divisions, ${points} points, ${readFileSync(seatOutput).length} bytes → ${seatOutput}`,

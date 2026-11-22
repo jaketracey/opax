@@ -1,4 +1,5 @@
 scripts/fixtures/
 tests/fixtures/interests/
 src/features/electorate-map/state-outlines.json
+src/launch/seat-outlines.generated.json
 src/navigation/universal-links.generated.ts

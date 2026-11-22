@@ -1,12 +1,15 @@
 import {
   Group,
   Path,
+  Points,
   Rect,
   Skia,
+  Vertices,
   type SkPath,
 } from '@shopify/react-native-skia';
 import { StatusBar } from 'expo-status-bar';
 import {
+  memo,
   useCallback,
   useContext,
   useEffect,
@@ -421,7 +424,8 @@ function LaunchCover({
               focus={focus}
               motion={motion}
               zoom={zoom}
-              seat={reveal}
+              seat={zoom ? seat : null}
+              reveal={reveal !== null}
               width={frame.width}
               height={frame.height}
               testID={`${testID}-sky`}
@@ -633,6 +637,20 @@ const borderCopies = copies(splash.zoom.trail).map((copy) => ({
   back: copy.back * splash.zoom.borderShutter,
 }));
 const starCopies = copies(splash.zoom.starTrail);
+/** x then y for each point, as the points Skia draws. */
+const pointsOf = (flat: readonly number[]): Point[] => {
+  const points: Point[] = [];
+  for (let i = 0; i + 1 < flat.length; i += 2)
+    points.push({ x: flat[i]!, y: flat[i + 1]! });
+  return points;
+};
+// The land as triangles and the borders as line strips (map.generated.ts).
+// Skia draws both on the GPU at any size. A large anti-aliased path, or
+// anything clipped to one, it rasterises on the CPU every frame: a dozen
+// copies of that a frame stalled build 94's exit for a third of a second.
+const landPoints = pointsOf(launchMap.land.points);
+const landTriangles = [...launchMap.land.triangles];
+const borderStrips = launchMap.borders.map(pointsOf);
 
 type MarkClocks = {
   t: Clock;
@@ -643,7 +661,7 @@ type MarkClocks = {
 };
 
 /**
- * Everything on the mark that is not the land's image, drawn as paths so it
+ * Everything on the mark that is not the land's image, drawn with Skia so it
  * stays sharp at any size and takes no touches:
  *
  * - The seven stars. They arrive around the land during the unfold,
@@ -652,16 +670,20 @@ type MarkClocks = {
  * - The exit's zoom, when `zoom`. The land takes its image's place and grows
  *   about `focus` until the gold fills the screen (`landAt`), drawn at
  *   several moments across a shutter so its coast smears as it moves; the
- *   state borders show on it, clipped to the coast.
- * - With `seat`, the reader's saved seat: the gold washes over the screen
- *   and the seat's outline grows out of the place the view flew to.
+ *   state borders show on it.
+ * - With `seat` and `reveal`, the reader's saved seat: the gold washes over
+ *   the screen and the seat's outline grows out of the place the view flew
+ *   to.
  *
- * The zoom is drawn nowhere until the exit starts.
+ * Until the exit starts the zoom's layers are drawn at `zoom.warm`, hidden
+ * under the land's image (and the seat's navy on the navy field), so the
+ * exit's first frame has nothing new to set up.
  */
-function MarkLayer({
+const MarkLayer = memo(function MarkLayer({
   motion,
   zoom,
   seat,
+  reveal,
   width,
   height,
   testID,
@@ -670,32 +692,38 @@ function MarkLayer({
   motion: boolean;
   zoom: boolean;
   seat: LaunchSeat | null;
+  reveal: boolean;
   width: number;
   height: number;
   testID: string;
 }) {
   const { t, exit, flight, focus } = clocks;
-  const land = useMemo(() => Skia.Path.MakeFromSVGString(art.land), []);
-  const borders = useMemo(
-    () => Skia.Path.MakeFromSVGString(launchMap.borders),
-    [],
-  );
   const outline = useMemo(
     () => (seat ? Skia.Path.MakeFromSVGString(seat.d) : null),
     [seat],
   );
-  const leaving = useDerivedValue(() => (exit.get() > 0 ? 1 : 0));
-  const wash = useDerivedValue(() => progress(exit.get(), splash.seat.wash));
-  const shorter = Math.min(width, height);
-  const seatOpacity = useDerivedValue(
-    () => seatAt(exit.get(), shorter).opacity,
+  const present = useDerivedValue(() =>
+    exit.get() > 0 ? 1 : splash.zoom.warm,
   );
+  const wash = useDerivedValue(() =>
+    reveal ? progress(exit.get(), splash.seat.wash) : 0,
+  );
+  const shorter = Math.min(width, height);
+  const seatOpacity = useDerivedValue(() => {
+    if (exit.get() <= 0) return splash.zoom.warm;
+    return reveal ? seatAt(exit.get(), shorter).opacity : 0;
+  });
   const seatTransform = useDerivedValue(() => {
-    const at = landAt(t.get(), exit.get(), flight, focus);
+    // Before the exit: still, where the mark settles and at its full size,
+    // so the faint copy that warms it up is drawn once and kept.
+    const waiting = exit.get() <= 0;
+    const at = waiting
+      ? landAt(1, 0, flight, focus)
+      : landAt(t.get(), exit.get(), flight, focus);
     return [
       { translateX: at.x },
       { translateY: at.y },
-      { scale: seatAt(exit.get(), shorter).scale },
+      { scale: seatAt(waiting ? 1 : exit.get(), shorter).scale },
     ];
   });
   return (
@@ -705,22 +733,14 @@ function MarkLayer({
       testID={testID}
       style={[styles.layer, { left: 0, top: 0, pointerEvents: 'none' }]}
     >
-      {zoom && land ? (
-        <Group opacity={leaving}>
+      {zoom ? (
+        <Group opacity={present}>
           {landSamples.map((index) => (
-            <LandSample key={index} index={index} land={land} {...clocks} />
+            <LandSample key={index} index={index} {...clocks} />
           ))}
-          {borders
-            ? borderCopies.map((copy) => (
-                <BorderCopy
-                  key={copy.back}
-                  land={land}
-                  borders={borders}
-                  {...copy}
-                  {...clocks}
-                />
-              ))
-            : null}
+          {borderCopies.map((copy) => (
+            <BorderCopy key={copy.back} {...copy} {...clocks} />
+          ))}
         </Group>
       ) : null}
       {zoom && outline ? (
@@ -749,24 +769,24 @@ function MarkLayer({
       ))}
     </SizedCanvas>
   );
-}
+});
 
 /**
  * The land at one moment of the shutter: `index` 0 is now, the last is the
  * shutter's opening. The land only grows, so each older copy lies inside the
  * newer ones. Drawn newest first and faintest, each older one over it and
  * stronger, the gold is solid where every moment had land and thins evenly
- * toward the edge the coast has just reached.
+ * toward the edge the coast has just reached. That thinning is also what
+ * smooths the triangles' edges, which are not anti-aliased themselves.
  */
 function LandSample({
   index,
-  land,
   t,
   exit,
   shutter,
   flight,
   focus,
-}: MarkClocks & { index: number; land: SkPath }) {
+}: MarkClocks & { index: number }) {
   const back = index / (samples - 1);
   const transform = useDerivedValue(() => {
     const at = landAt(
@@ -785,28 +805,32 @@ function LandSample({
   });
   return (
     <Group transform={transform}>
-      <Path path={land} color={field.land} opacity={1 / (samples - index)} />
+      <Vertices
+        vertices={landPoints}
+        indices={landTriangles}
+        mode="triangles"
+        color={field.land}
+        opacity={1 / (samples - index)}
+      />
     </Group>
   );
 }
 
-/** The state borders at one moment of the shutter, clipped to that land. */
+/**
+ * The state borders at one moment of the shutter: line strips already cut to
+ * the coast, so nothing clips them here. Each stretch of a strip is drawn as
+ * its own straight line, which Skia fills on the GPU; square ends close the
+ * corners between them.
+ */
 function BorderCopy({
   back,
   strength,
-  land,
-  borders,
   t,
   exit,
   shutter,
   flight,
   focus,
-}: MarkClocks & {
-  back: number;
-  strength: number;
-  land: SkPath;
-  borders: SkPath;
-}) {
+}: MarkClocks & { back: number; strength: number }) {
   const transform = useDerivedValue(() => {
     const at = landAt(
       t.get(),
@@ -831,20 +855,26 @@ function BorderCopy({
     );
     return borderWidth(at.scale, at.settled);
   });
+  // Never quite nothing, so the lines are set up before they are needed; at
+  // `warm` on the gold they cannot be seen.
   const opacity = useDerivedValue(
-    () => strength * progress(exit.get(), splash.zoom.borders.in),
+    () =>
+      strength *
+      Math.max(splash.zoom.warm, progress(exit.get(), splash.zoom.borders.in)),
   );
   return (
-    <Group transform={transform} clip={land}>
-      <Path
-        path={borders}
-        style="stroke"
-        strokeWidth={width}
-        strokeJoin="round"
-        strokeCap="round"
-        color={field.ground}
-        opacity={opacity}
-      />
+    <Group transform={transform} opacity={opacity}>
+      {borderStrips.map((strip, index) => (
+        <Points
+          key={index}
+          points={strip}
+          mode="polygon"
+          style="stroke"
+          strokeWidth={width}
+          strokeCap="square"
+          color={field.ground}
+        />
+      ))}
     </Group>
   );
 }
@@ -893,32 +923,31 @@ function StarCopy({
   focus,
 }: MarkClocks & {
   path: SkPath;
+  /** The star's centre on the square: the generated object, so it is stable. */
   star: { x: number; y: number };
   index: number;
   motion: boolean;
   back: number;
   strength: number;
 }) {
-  const centre = { x: star.x, y: star.y };
   const opacity = useDerivedValue(() => {
     // A trailing copy shows only while the exit is moving the star.
     if (back > 0 && exit.get() <= 0) return 0;
     const e = shutterAt(exit.get(), back, shutter.get());
     return (
-      strength *
-      starAt(t.get(), e, flight, focus, centre, index, motion).opacity
+      strength * starAt(t.get(), e, flight, focus, star, index, motion).opacity
     );
   });
   const transform = useDerivedValue(() => {
     const e = shutterAt(exit.get(), back, shutter.get());
-    const at = starAt(t.get(), e, flight, focus, centre, index, motion);
+    const at = starAt(t.get(), e, flight, focus, star, index, motion);
     return [
       { translateX: at.x },
       { translateY: at.y },
       { rotate: at.turn },
       { scale: at.scale },
-      { translateX: -centre.x },
-      { translateY: -centre.y },
+      { translateX: -star.x },
+      { translateY: -star.y },
     ];
   });
   return (

@@ -371,7 +371,10 @@ export function starAt(
     scale:
       land.settled *
       lerp(splash.stars.from, 1, arrived) *
-      Math.pow(splash.zoom.scale, e * splash.zoom.starGrow),
+      Math.min(
+        splash.zoom.starMax,
+        Math.pow(splash.zoom.scale, e * splash.zoom.starGrow),
+      ),
     turn: splash.stars.turn * (1 - arrived) + splash.zoom.starTurn * e,
     opacity: shown * (1 - progress(e, splash.zoom.starFade)),
   };

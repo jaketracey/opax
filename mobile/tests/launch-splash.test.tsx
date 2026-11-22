@@ -553,6 +553,8 @@ describe('the launch cover', () => {
       expect(start.scale).toBeCloseTo(settled);
       expect(start.turn).toBeCloseTo(0);
       expect(start.opacity).toBe(1);
+      // It grows as it goes, but only so far.
+      expect(at(1, 0.9).scale).toBeCloseTo(settled * splash.zoom.starMax);
       // The exit carries it off the screen, and it has faded by then.
       const end = at(1, 1);
       expect(end.opacity).toBe(0);
@@ -573,8 +575,87 @@ describe('the launch cover', () => {
     expect(part(0)).toBeGreaterThan(part(6));
   });
   test('the state borders are the ten on the drawing, and keep a steady line on screen', () => {
-    expect(launchMap.borders.match(/M/g)).toHaveLength(10);
-    expect(launchMap.borders).not.toMatch(/[^ML0-9. -]/);
+    // Ten line strips, each already cut to the coast: every point is on the
+    // land or on its edge, so nothing has to clip them as they draw.
+    expect(launchMap.borders.length).toBeGreaterThanOrEqual(10);
+    const rings = splashGeometry.art.land
+      .split('M')
+      .filter(Boolean)
+      .map((part) => {
+        const numbers = part.match(/-?\d+(?:\.\d+)?/g)!.map(Number);
+        return numbers
+          .filter((_, i) => i % 2 === 0)
+          .map((x, i) => ({ x, y: numbers[2 * i + 1]! }));
+      });
+    const toEdge = (p: { x: number; y: number }) =>
+      Math.min(
+        ...rings.flatMap((ring) =>
+          ring.map((a, i) => {
+            const b = ring[(i + 1) % ring.length]!;
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const along = Math.max(
+              0,
+              Math.min(
+                1,
+                ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy),
+              ),
+            );
+            return Math.hypot(p.x - a.x - along * dx, p.y - a.y - along * dy);
+          }),
+        ),
+      );
+    const inside = (p: { x: number; y: number }) =>
+      rings.some((ring) => {
+        let within = false;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const a = ring[i]!;
+          const b = ring[j]!;
+          if (
+            a.y > p.y !== b.y > p.y &&
+            p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x
+          )
+            within = !within;
+        }
+        return within;
+      });
+    for (const strip of launchMap.borders) {
+      expect(strip.length % 2).toBe(0);
+      expect(strip.length).toBeGreaterThanOrEqual(4);
+      for (let i = 0; i < strip.length; i += 2) {
+        const p = { x: strip[i]!, y: strip[i + 1]! };
+        expect(inside(p) || toEdge(p) < 0.01).toBe(true);
+      }
+    }
+    // The land is drawn as triangles: they use the land's own vertices and
+    // cover exactly its area, the mainland and Tasmania.
+    const { points, triangles } = launchMap.land;
+    expect(points).toHaveLength(2 * rings.flat().length);
+    expect(triangles.length % 3).toBe(0);
+    expect(triangles.length / 3).toBe(rings.flat().length - 2 * rings.length);
+    const vertex = (i: number) => ({
+      x: points[2 * i]!,
+      y: points[2 * i + 1]!,
+    });
+    let covered = 0;
+    for (let i = 0; i < triangles.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => vertex(triangles[i + k]!));
+      covered +=
+        Math.abs(
+          (b!.x - a!.x) * (c!.y - a!.y) - (b!.y - a!.y) * (c!.x - a!.x),
+        ) / 2;
+    }
+    const shoelace = (ring: { x: number; y: number }[]) =>
+      Math.abs(
+        ring.reduce((sum, a, i) => {
+          const b = ring[(i + 1) % ring.length]!;
+          return sum + a.x * b.y - b.x * a.y;
+        }, 0),
+      ) / 2;
+    expect(covered).toBeCloseTo(
+      rings.reduce((sum, ring) => sum + shoelace(ring), 0),
+      6,
+    );
     // Places land on the square where the land is: the capitals are inside
     // the land's box, Perth to the west of Sydney and Darwin north of Hobart.
     const { ax, bx, ay, by } = launchMap.project;
@@ -628,7 +709,10 @@ describe('the launch cover', () => {
     const smear = (e: number) => e - shutterAt(e, 1, shutter);
     expect(smear(0.5)).toBeGreaterThan(4 * smear(0.999));
     expect(smear(0.5)).toBeGreaterThan(smear(0.1));
-    // Seven moments of the land, a few trailing copies of borders and stars.
+    // Before the exit the zoom's layers are drawn, but too faint to see.
+    expect(splash.zoom.warm).toBeGreaterThan(1 / 255);
+    expect(splash.zoom.warm).toBeLessThanOrEqual(0.02);
+    // A dozen moments of the land, a few trailing copies of borders and stars.
     expect(splash.zoom.samples).toBeGreaterThanOrEqual(5);
     expect(splash.zoom.shutter).toBeLessThanOrEqual(1000 / 60);
   });
