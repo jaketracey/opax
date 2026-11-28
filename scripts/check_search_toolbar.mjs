@@ -118,13 +118,11 @@ try {
       if (phase === 'after') {
         for (const [name, pathname, target] of [
           ['ask', '/ask', '#ask-builder'],
-          ['home', '/', '#hp-builder'],
           ['ui-workbench', '/ui-workbench.html', '#choices'],
         ]) {
           for (const width of [1024, 390]) {
             const page = await fixturePage(browser, { width, height: 1000 });
             await page.goto(base + pathname);
-            if (name.startsWith('home')) await page.locator('.hp-guided > summary').click();
             await page.locator(target).first().waitFor();
             await page.evaluate(() => document.fonts.ready);
             for (const button of await page.locator(`${target} .ui-segmented > button, ${target}.ui-segmented > button`).all()) {

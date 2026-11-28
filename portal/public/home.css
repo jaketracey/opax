@@ -54,15 +54,6 @@
 .hp-query-row > .ui-button { flex-shrink: 0; white-space: nowrap; }
 .hp-examples { display: grid; gap: var(--space-line); margin-top: var(--space-heading); }
 .hp-examples a { display: inline-block; padding-block: var(--space-line); }
-.hp-guided { margin-top: var(--space-tight); }
-.hp-guided > summary { width: fit-content; min-height: var(--size-target); align-content: center; font: var(--type-metadata); color: var(--ink-soft); cursor: pointer; }
-.hp-guided > summary:hover { color: var(--ink); }
-.hp-guided-content { padding: var(--space-heading) 0 var(--space-line); }
-.hp-page .ask-builder { margin: 0; }
-.hp-guided .ask-builder-modes { flex-wrap: wrap; gap: var(--space-tight); }
-.hp-page .ask-builder-form { justify-content: start; gap: var(--space-block); margin-top: var(--space-block); }
-.hp-page .ask-builder-sentence { flex: 0 1 auto; margin: 0; font-size: var(--text-17); }
-.hp-page .ask-builder-form .ui-button { flex-shrink: 0; }
 
 /* ---- 2. Browse: six destinations in one row. */
 .hp-browse h2 { margin-bottom: var(--space-heading); }
