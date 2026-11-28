@@ -23,12 +23,12 @@
     <link rel="stylesheet" href="/style.css?v=b229cc9294" />
     <link rel="stylesheet" href="/ui-controls.css?v=5860339186" />
     <link rel="stylesheet" href="/ui-source.css?v=78ddb8fc1b" />
-    <link rel="stylesheet" href="/home.css?v=f40e16a47c" />
+    <link rel="stylesheet" href="/home.css?v=1b18c647f0" />
     <link rel="stylesheet" href="/nav.css?v=0631cf4d24" />
     <script src="/quick-search.js?v=1009512e8a" defer></script>
     <script src="/ui-source.js?v=d594622c13" defer></script>
     <script type="module" id="hp-navigation" src="/navigation.js?v=eac2c03e68"></script>
-    <script type="module" src="/home.js?v=482f76841c"></script>
+    <script type="module" src="/home.js?v=aae0417318"></script>
     <!-- After home.js in execution order; PostHog replays earlier events (analytics/index.js). -->
     <script src="/analytics.js?v=74cbe557c0" defer></script>
   </head>
@@ -104,7 +104,7 @@
             <form class="hp-query" action="/ask" method="get">
               <label class="visually-hidden" for="hp-question">Your question</label>
               <div class="hp-query-row" data-ui-size="large">
-                <input id="hp-question" class="ui-input" name="q" required placeholder="Ask a question about the public record…"
+                <input id="hp-question" class="ui-input" name="q" required
                 /><button class="ui-button" data-variant="primary">Ask the record</button>
               </div>
             </form>
@@ -113,22 +113,6 @@
               <li><a href="/ask?q=Who+funds+the+Labor+Party%3F">Who funds the Labor Party?</a></li>
               <li><a href="/ask?q=Who+takes+the+most+money+from+the+gambling+lobby%3F">Who takes the most money from the gambling lobby?</a></li>
             </ul>
-            <details class="hp-guided">
-              <summary>Build a question</summary>
-              <div class="hp-guided-content">
-                <div class="ask-builder" id="hp-builder">
-                  <div class="ask-builder-modes">
-                    <label for="hp-shape">Ask about</label>
-                    <div id="hp-shapes" class="ask-builder-shapes ui-segmented" role="group" aria-label="Question subject"></div>
-                    <select class="ui-input" id="hp-shape"></select>
-                  </div>
-                  <form id="hp-builder-form" class="ask-builder-form" action="/ask">
-                    <p class="ask-builder-sentence" id="hp-sentence"></p>
-                    <button type="submit" class="ui-button">Ask this</button>
-                  </form>
-                </div>
-              </div>
-            </details>
           </div>
           <div id="hp-search-panel" hidden>
             <form class="hp-query" action="/ask" method="get" role="search">
@@ -140,8 +124,6 @@
               </div>
             </form>
           </div>
-          <noscript><p>The question builder needs JavaScript. Use the question field above or <a href="/ask?view=search">search records</a>.</p></noscript>
-          <datalist id="hp-people-list"></datalist><datalist id="hp-topics-list"></datalist><datalist id="hp-bills-list"></datalist>
         </div>
       </section>
 
