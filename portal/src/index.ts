@@ -62,11 +62,10 @@ import { hubPage } from './hubs'
 import { estimatesPage, readEstimatesRecord, type EstimatesCommittee, type EstimatesRecord, type EstimatesRound, type EstimatesRounds } from './estimates'
 import { sydneyDay } from '../public/hubs-data.js'
 import { senateVideoPage } from './video-archive'
-import { VIC_ELECTION_AUTHORISATION_LINE, vicElectionFooterHTML, vicMemberAuthorisationHTML } from '../public/vic-election.js'
 import { vicExpiredPhrase, vicMembersAtExpiry, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence } from '../public/vic-term.js'
 import { vicEndedSeat } from './vic-term-role'
 import { vicElectionPage, readVicElection, vicElectionState, type VicElection, type VicElectionState } from './vic-election'
-import { vicElectionEnabled, vicElectionPublicationPath, vicElectionDiscovery, vicElectionLlms, VIC_ELECTION_ASSET, VIC_ELECTION_SITEMAP, VIC_ELECTION_CACHE } from '../public/vic-election.js'
+import { vicElectionEnabled, vicElectionPublicationPath, vicElectionDiscovery, vicElectionLlms, VIC_ELECTION_ASSET, VIC_ELECTION_PATH, VIC_ELECTION_SITEMAP, VIC_ELECTION_CACHE } from '../public/vic-election.js'
 import { AUDIT_ID } from '../public/audit.js'
 import { runIndexNow, INDEXNOW_CRON } from './indexnow'
 import { type MoneyFacts, moneyOverviewPrompt, verifiedOverview } from './ask-money-overview'
@@ -4986,7 +4985,7 @@ async function buildMeta(route: SeoRoute, url: URL, request: Request, env: Env, 
         const boot=personBootBlocks(p,{party:content.party,voteRows:content.voteRows,seatPerson,rosterUpdated:people.rosterUpdated})
         const head=personHeadPrerender(content.html,p,{party:content.party,portraitId:photoIdFor(photos,p.name),ended:vicEndedSeat(p,vicData?.electorates ?? null,vicData?.people ?? null),
           seatsNow:p.current ? (seatPerson?.electorates || []).filter(e=>e.current) : [],...boot})
-        meta.prerender = head + (p.representation?.some(r=>r.jurisdiction==='vic') ? `<div class="wrap">${await vicGiftsPersonBlock(new URL(meta.canonical).pathname,vicGiftsReader(env.ASSETS),url)}</div>` : '') + (vicMemberAuthorisationHTML(p) && `<div class="wrap">${vicMemberAuthorisationHTML(p)}</div>`)
+        meta.prerender = head + (p.representation?.some(r=>r.jurisdiction==='vic') ? `<div class="wrap">${await vicGiftsPersonBlock(new URL(meta.canonical).pathname,vicGiftsReader(env.ASSETS),url)}</div>` : '')
         if(content.description) meta.description=clip(content.description)
         personIdentity={...identity,portraitId:photoIdFor(photos,p.name)}
         if(meta.jsonLd?.['@type']==='Person') {
@@ -5211,6 +5210,22 @@ function loadElectorates(env: Env) {
     }).catch((error) => { electorateMemo = null; throw error })
   return electorateMemo
 }
+/** The Victorian election pages are retired: the election was held on 28 November 2026. A district or
+ *  region address moves to that seat's standing electorate record; every other election page (the hub,
+ *  a candidate, a party's register view) moves to the electorate index. Null: not an election page (the
+ *  hub's data files and sitemap), which stays not found. The target never carries the request's query. */
+async function vicElectionRetiredPath(pathname: string, env: Env): Promise<string | null> {
+  const path = pathname.split('/').map(part => { try { return decodeURIComponent(part) } catch { return part } })
+    .join('/').replace(/\/+/g, '/').replace(/\/+$/, '').toLowerCase()
+  if (path !== VIC_ELECTION_PATH && !path.startsWith(VIC_ELECTION_PATH + '/')) return null
+  const id = path.slice(VIC_ELECTION_PATH.length + 1)
+  if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
+    const data = await loadElectorates(env).catch(() => null)
+    const seat = data?.electorates.find(e => e.jurisdiction === 'vic' && (e.chamber === 'vic_la' || e.chamber === 'vic_lc') && e.slug === `vic-${e.chamber.replace('_', '-')}-vic-${id}`)
+    if (seat) return seat.url
+  }
+  return '/subject/electorate'
+}
 async function electorateMeta(name: string, url: URL, env: Env): Promise<PageMeta> {
   const data = await loadElectorates(env).catch(() => null)
   const e = data?.electorates.find((e) => e.slug === name || e.electorate_id === name)
@@ -5234,8 +5249,8 @@ async function electorateMeta(name: string, url: URL, env: Env): Promise<PageMet
   return {
     title: `${e.name} · Electorate · OPAX`, description: clip(facts), canonical, ogType: 'website', status: 200,
     jsonLd: { '@context': 'https://schema.org', '@type': 'Place', name: e.name, identifier: e.electorate_id, url: canonical, description: facts },
-    prerender: prerenderBlock(e.name, facts, indexLinks() + (e.jurisdiction === 'vic' ? vicElectionFooterHTML() : '')),
-    card: { kicker: 'Electorate', title: e.name, lines: [representation, `${e.election_count} election ${e.election_count === 1 ? 'contest' : 'contests'} · ${e.state_code.toUpperCase()}`], ...(e.jurisdiction === 'vic' ? {authorisation: VIC_ELECTION_AUTHORISATION_LINE} : {}) },
+    prerender: prerenderBlock(e.name, facts, indexLinks()),
+    card: { kicker: 'Electorate', title: e.name, lines: [representation, `${e.election_count} election ${e.election_count === 1 ? 'contest' : 'contests'} · ${e.state_code.toUpperCase()}`] },
   }
 }
 
@@ -5454,8 +5469,8 @@ async function personMeta(name: string, url: URL, env: Env): Promise<PageMeta> {
       : `${display}, representative for ${p.rosterOnly.seats.join(', ')}${p.party ? ` (${p.party})` : ''}. Verified ${p.rosterOnly.asOf || 'in the parliamentary roster'}. No speech count for them yet.`)
     return { title, description, canonical, ogType: 'profile', status: 200,
       jsonLd: { '@context': 'https://schema.org', '@type': 'Person', name: display, url: canonical, jobTitle: 'Parliamentarian' },
-      prerender: prerenderBlock(display, description, indexLinks() + vicMemberAuthorisationHTML(p)),
-      card: { kicker: 'Parliamentarian', title: display, lines: [description], portraitId, credit, ...(p.representation?.some(r => r.jurisdiction === 'vic') ? {authorisation: VIC_ELECTION_AUTHORISATION_LINE} : {}) } }
+      prerender: prerenderBlock(display, description, indexLinks()),
+      card: { kicker: 'Parliamentarian', title: display, lines: [description], portraitId, credit } }
   }
   const federal = p.states.includes('federal')
   // The title a search result shows: their role and seat as the parliament
@@ -5492,7 +5507,6 @@ async function personMeta(name: string, url: URL, env: Env): Promise<PageMeta> {
       title: display,
       lines: [[p.party, where].filter(Boolean).join(' · '), ...(p.speech_scope ? [] : [`${p.speech_count_basis ? 'Transcript aggregate' : 'Collected records'}: ${years(p.first, p.last)}`])],
       ...(p.speech_count_basis ? {} : { stat: { value: num(p.speeches ?? 0), label: 'speeches in the OPAX record' } }),
-      ...(p.representation?.some(r => r.jurisdiction === 'vic') ? {authorisation: VIC_ELECTION_AUTHORISATION_LINE} : {}),
       dot: partyColour(moneyParties, p.party),
       portraitId,
       credit,
@@ -7565,8 +7579,13 @@ export default {
         return result.ok ? await result.json() as Record<string, unknown> : null
       }, target.searchParams.get('q') || ''))
     }
-    if (!vicElectionEnabled(env.VIC_ELECTION_HUB_ENABLED) && vicElectionPublicationPath(url.pathname))
+    if (!vicElectionEnabled(env.VIC_ELECTION_HUB_ENABLED) && vicElectionPublicationPath(url.pathname)) {
+      // A retired page moves to a standing record; the hub's data files and sitemap stay not found.
+      const moved = await vicElectionRetiredPath(url.pathname, env)
+      // One hop from the public hosts; a relative target elsewhere (staging, local) stays on that host.
+      if (moved) return withSecurityHeaders(new Response(null, {status:301,headers:{location:(/^(?:www\.)?opax\.com\.au$/.test(url.hostname) ? SITE_ORIGIN : '') + moved,'cache-control':'public, max-age=3600'}}), url)
       return withSecurityHeaders(new Response(request.method === 'HEAD' ? null : 'Not found', {status:404,headers:{'x-robots-tag':'noindex','cache-control':'no-store','content-type':'text/plain; charset=utf-8'}}), url)
+    }
     if (!reportsEnabled(env.REPORTS_ENABLED) && reportsPath(url.pathname)) {
       // The installed apps still read the report data, as before (REPORTS_APP_DATA).
       if (reportsAppData(env.REPORTS_APP_DATA) && appUserAgent(request.headers.get('user-agent')) && reportDataPath(url.pathname) && (request.method === 'GET' || request.method === 'HEAD'))

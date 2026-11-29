@@ -28,7 +28,7 @@
         ] },
       ] },
     { id: 'people', label: 'People & places', href: '/subject/person', sub: 'Parliamentarians, parties and electorates',
-      intro: 'Who represents whom, and what they have declared.', feature: 'vic', columns: [
+      intro: 'Who represents whom, and what they have declared.', columns: [
         { heading: 'People', links: [
           page('/subject/person', 'Parliamentarians', 'Speeches, recorded votes, pay and declared interests.'),
           page('/subject/party', 'Parties', 'Members, debate and disclosed receipts.'),
@@ -36,7 +36,6 @@
         ] },
         { heading: 'Places', links: [
           page('/subject/electorate', 'Electorates', 'Representatives, election timelines and Census context.'),
-          page('/vic-election-2026', 'Victorian election 2026', '88 districts and 8 regions, election records.', { gate: 'vic-election' }),
         ] },
       ] },
     { id: 'money', label: 'Money', href: '/money', sub: 'Receipts, contracts and grants',
@@ -108,7 +107,6 @@
     page('/subject/electorate', 'Find your electorate'),
     page('/money', 'Who funds whom'),
     page('/bills', 'Latest bills'),
-    page('/vic-election-2026', 'Victorian election', '', { gate: 'vic-election' }),
   ];
   // The tools on Interactive tools, by the key /explore?game= opens them with:
   // a tool's page is a record inside that section (app.js GAMES keeps the same names).
@@ -140,7 +138,7 @@
     if (/^\/subject\/(donor|supplier|agency|campaigner)(\/|$)/.test(path)) return 'money';
     if (path === '/explore') return ['ledger','grants','wd'].includes(params.get('game')) ? 'money' : 'research';
     if (/^\/(subject\/topic|official-reports|reports|audit|explore)(\/|$)/.test(path)) return 'research';
-    if (/^\/(subject|declared|vic-election-2026)(\/|$)/.test(path)) return 'people';
+    if (/^\/(subject|declared)(\/|$)/.test(path)) return 'people';
     if (/^\/(sitting|estimates|bills?|instruments?|video)(\/|$)/.test(path)) return 'parliament';
     if (/^\/(about|methods|stats|expenses|privacy|terms|security|support|community)(\/|$)/.test(path)) return 'about';
     return null;
@@ -217,9 +215,9 @@
   }
 
   // --- gates: optional sections published on some deployments only -----------
-  // The Worker marks the ones it knows (<html data-nav-gates="vic-election reports">);
+  // The Worker marks the ones it knows (<html data-nav-gates="reports">);
   // the instruments catalogue is read from its data.
-  const gates = { instruments: false, 'vic-election': false, reports: false };
+  const gates = { instruments: false, reports: false };
   // In a page, a section the Worker withholds names no step of a trail: its
   // addresses are not-found pages there. (The server's own trails are drawn only
   // for pages it serves, so it never asks.)
@@ -279,7 +277,6 @@
         ? `<a class="nav-feature" href="${esc(week.href)}"><span class="nav-feature-kicker">${week.now ? 'Sitting now' : 'Next sitting'}</span><span class="nav-feature-title">${esc(week.range)}</span><span class="nav-feature-meta">${esc(week.houses)}</span><span class="nav-feature-more">Bills and divisions${ARROW}</span></a>`
         : `<a class="nav-feature" href="/sitting"><span class="nav-feature-kicker">The calendar</span><span class="nav-feature-title">Sitting weeks</span><span class="nav-feature-meta">Every federal sitting week, past and upcoming.</span><span class="nav-feature-more">See the calendar${ARROW}</span></a>`;
     }
-    if (group.feature === 'vic') return gates['vic-election'] ? `<a class="nav-feature" href="/vic-election-2026"><span class="nav-feature-kicker">28 November 2026</span><span class="nav-feature-title">Victorian election 2026</span><span class="nav-feature-meta">Every district and region, published members and their records.</span><span class="nav-feature-more">See the seats${ARROW}</span></a>` : '';
     if (group.feature === 'money') return `<a class="nav-feature" href="/money"><span class="nav-feature-kicker">Explore</span><span class="nav-feature-title">The money map</span><span class="nav-feature-meta">Receipt sources, parties and public money as one territory you can turn.</span><span class="nav-feature-more">Open the map${ARROW}</span></a>`;
     return '';
   }

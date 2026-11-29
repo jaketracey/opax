@@ -2,6 +2,34 @@
 
 ## Victorian election 2026
 
+**Retired on 29 November 2026.** The election was held on 28 November 2026 and its pages are off the
+site. Production sets `VIC_ELECTION_HUB_ENABLED` to `"false"` in `portal/wrangler.jsonc` and keeps
+`VIC_ELECTION_APP_ENABLED` `"true"`; staging sets both to `"false"`. With the hub flag off:
+
+- `/vic-election-2026` and every page under it answer 301 (`vicElectionRetiredPath` in
+  `portal/src/index.ts`). A district or region page moves to that seat's electorate record
+  (`/subject/electorate/vic-vic-la-vic-<slug>` or `/subject/electorate/vic-vic-lc-vic-<slug>`); the hub,
+  candidate pages, party register views and unknown addresses move to `/subject/electorate`. The target
+  never carries the request's query. The hub's data files (`/hubs/vic-election-*`) and its sitemap stay
+  404 for the web.
+- The menus, shortcuts, the About and press sections, the app banner route, the sitemap and llms.txt
+  no longer name the election pages, and the old addresses are excluded from the universal-link table
+  (`docs/universal-links.json`), so they open on the web and redirect.
+- No ordinary page, share card or new social post carries the electoral authorisation. Victorian
+  electorate and member pages are unchanged otherwise. An edition stored with the line keeps it.
+- The app routes `/api/app/v1/vic-election`, `/seat/<slug>` and `/find` are unchanged and still answer
+  200 in production, on their own flag: the installed app builds read them, and their payload keeps its
+  `authorisation` field. Nothing they read (hub data, places, candidates, results) was removed. Only with
+  `VIC_ELECTION_APP_ENABLED` off do they answer 404 `{"error":"not_published"}` with `no-store`.
+  `portal/test/vic-election-off.test.mjs` pins all of this.
+- The MCP `member_profile` postcode lookup still answers from the hub's place index and links each seat
+  to its electorate record, so `build:vic-election` and its data stay in the build.
+
+The hub's code, tests and build remain behind the flag; the rest of this section describes the hub as it
+was published. Setting the hub flag to `"true"` restores the pages, sitemap and llms.txt entries only:
+the menu links, the About section and the authorisation on ordinary pages come back by reverting the
+retirement change.
+
 `/vic-election-2026` and its 96 constituency pages are behind
 `VIC_ELECTION_HUB_ENABLED`. The shared default in `portal/public/vic-election.js`
 is false; the deployment value is controlled separately in `portal/wrangler.jsonc`.

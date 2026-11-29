@@ -1,4 +1,4 @@
-import { vicElectionFooterHTML, VIC_ELECTION_POLLS_CLOSE, vicAssemblyEnded, vicAssemblyExpiredPhrase, vicCouncilEnded, vicCouncilExpiredPhrase } from './vic-election.js?v=df44efa398';
+import { VIC_ELECTION_POLLS_CLOSE, vicAssemblyEnded, vicAssemblyExpiredPhrase, vicCouncilEnded, vicCouncilExpiredPhrase } from './vic-election.js?v=7e7ebc4ef3';
 import { personUrl, partyUrl } from './canonical-urls.js?v=97f48e0107';
 /* Electorate reference pages. Independently loadable; no funding-data dependency. */
 import { shortDate } from './format.js';
@@ -10,9 +10,7 @@ import { partyLabelHTML, statusLabelHTML, sourceLineHTML } from './labels.js?v=3
 import { pageMenuHTML as moreMenuHTML } from './page-actions-menu.js?v=8640c3d1ca';
 // The person page reads its verified-roster and dated official-list party fallbacks through this module (roster-party.js).
 export { rosterSeatParty, rosterListParty } from './roster-party.js';
-import { vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicExpiredPhrase } from './vic-term.js?v=240dcd3bde';
-// The person page draws a Victorian member's authorisation block through this module too.
-export { vicMemberAuthorisationHTML } from './vic-election.js?v=df44efa398';
+import { vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicExpiredPhrase } from './vic-term.js?v=3f01e33797';
 // A vacancy recorded in the release itself, and its last member, are read and worded in one module.
 import { seatVacancy, vacatedSeat, lastMemberText, servedText } from './seat-vacancy.js';
 export { seatVacancy, vacatedSeat };
@@ -292,7 +290,7 @@ export function profileHTML(detail, on = '', { photoUrlFor = () => null, council
       ${line(service, { source: 'Service records', notes: ['Dated service records, newest first. Party changes may create a new period. A period’s end date is the day its service ended. Open-ended records are not proof of current membership.'] })}` : '<p class="ui-empty">No earlier service records for this electorate yet.</p>'}</section>
     ${detail.demographics.length ? `<section id="el-context" class="ui-section el-section"><h2 class="ui-section-title">Who lives here</h2>${detail.demographics.map(censusHTML).join('')}
       ${line(census, { source: detail.demographics.map((d) => d.vintage).join('; '), notes: detail.demographics.map((d) => esc(d.note)) })}</section>` : ''}
-    ${detail.relations.length ? `<section class="ui-section el-section"><h2 class="ui-section-title">${upperOnly ? 'Also represents you' : 'Related electorates'}</h2><ul class="ui-list el-related" data-rule="none">${detail.relations.map((r) => `<li><a href="/subject/electorate/${esc(r.related.slug)}">${esc(r.related.name)}</a> · ${esc(CHAMBERS[r.related.chamber] || r.related.chamber)}</li>`).join('')}</ul></section>` : ''}${detail.jurisdiction === 'vic' ? vicElectionFooterHTML() : ''}`;
+    ${detail.relations.length ? `<section class="ui-section el-section"><h2 class="ui-section-title">${upperOnly ? 'Also represents you' : 'Related electorates'}</h2><ul class="ui-list el-related" data-rule="none">${detail.relations.map((r) => `<li><a href="/subject/electorate/${esc(r.related.slug)}">${esc(r.related.name)}</a> · ${esc(CHAMBERS[r.related.chamber] || r.related.chamber)}</li>`).join('')}</ul></section>` : ''}`;
 }
 export async function renderProfile({ body, slug, on, isActive, setCrumbs, goRoute, manageFocus, loadPhotos = null }) {
   try {

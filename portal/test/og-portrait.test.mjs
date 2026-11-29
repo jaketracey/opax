@@ -24,11 +24,10 @@ function walk(el, out = []) {
 }
 const textNode = (el, text) => walk(el).find(n => n.props?.children === text);
 
-test('electoral wording in any ordinary share-card template receives Jake’s exact line',()=>{
-  const line='Authorised by Jake Tracey, Noice Pty Ltd, Level 6, 608/343 Little Collins Street, Melbourne VIC 3000.';
+test('an ordinary share card takes no electoral authorisation from its wording: the election is over',()=>{
   for(const tree of [cardTree,portraitTree]) {
     const card=tree({kicker:'Report',title:'Victorian state election 2026',lines:['Official dates and exported records.']});
-    assert.ok(textNode(card,line));
+    assert.equal(walk(card).some(n=>/^Authorised by /.test(String(n.props?.children))),false);
   }
 });
 test('electoral share cards retain the complete authorisation in both formats',()=>{

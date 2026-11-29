@@ -71,7 +71,7 @@ test('off: every report address is the noindexed not-found page, with no way bac
     assert.match(doc.querySelector('#prerender').textContent, /The link may be old, or the record may not be published yet\./, path);
     assert.equal(doc.querySelector('link[rel="canonical"]'), null, path);
     assert.deepEqual(withheldLinks(html), [], path);
-    assert.equal(doc.documentElement.getAttribute('data-nav-gates'), 'vic-election', path);
+    assert.equal(doc.documentElement.getAttribute('data-nav-gates'), null, path);
   }
   const head = await workerFetch('/reports/climate', {}, { method: 'HEAD' });
   assert.equal(head.status, 404);
@@ -204,7 +204,7 @@ test('off: no page the Worker serves links a withheld report', async () => {
     const res = await workerFetch(path);
     const html = await res.text();
     assert.doesNotMatch(html, REPORT_LINK, path);
-    assert.equal(new JSDOM(html).window.document.documentElement.getAttribute('data-nav-gates'), 'vic-election', path);
+    assert.equal(new JSDOM(html).window.document.documentElement.getAttribute('data-nav-gates'), null, path);
   }
   const home = new JSDOM(await (await workerFetch('/')).text()).window.document;
   assert.equal(home.querySelector('.hp-reports'), null, 'the home page drops its Reports block');
@@ -225,7 +225,7 @@ test('off: the static menu bar and footer index carry no withheld report, and th
     }
   }
   // The menus a page draws: closed, the reports and "All reports" are absent; open, today's menus.
-  const off = navigationIn('vic-election');
+  const off = navigationIn('');
   for (const id of ['primary-nav', 'nav-drawer', 'footer-index']) assert.doesNotMatch(off.document.getElementById(id).innerHTML, REPORT_LINK, id);
   assert.equal(off.OpaxNavigation.published('reports'), false);
   // (jsdom's arrays belong to its own realm: compare plain copies.)
@@ -233,7 +233,7 @@ test('off: the static menu bar and footer index carry no withheld report, and th
   assert.deepEqual(steps(off, '/reports/climate'), [{ label: 'Page not found' }]);
   assert.deepEqual(steps(off, '/reports'), [{ label: 'Page not found' }]);
   assert.deepEqual(steps(off, '/reports/grants-allocation'), [{ label: 'Page not found' }]);
-  const on = navigationIn('vic-election reports');
+  const on = navigationIn('reports');
   const menu = on.document.getElementById('primary-nav').innerHTML;
   for (const slug of SEVEN) assert.match(menu, new RegExp(`href="/reports/${slug}"`), slug);
   assert.match(menu, /<a class="nav-all" href="\/reports">All reports/);
@@ -256,7 +256,7 @@ test('off: the app shell and the home page drop the reports-only copy and draw n
   assert.equal(home.reportsOnly, 0);
   // On, the same pages draw today's links.
   const on = await probe('/about', ON);
-  assert.equal(on.gates, 'vic-election reports');
+  assert.equal(on.gates, 'reports');
   assert.deepEqual(on.links, ['/reports', ...SEVEN.map(s => `/reports/${s}`)].sort());
   // About now describes the official report collections, which remain available
   // with essays off. Essay navigation still opens only under the reports gate.
@@ -314,7 +314,7 @@ test('on: today\'s report pages, data, menus and gates', async () => {
     const title = JSON.parse(read('reports/index.json')).reports.find(r => r.slug === slug).title;
     assert.equal(doc.title, `${title} · Reports · OPAX`);
     assert.equal(doc.querySelector('link[rel="canonical"]').getAttribute('href'), `https://opax.com.au/reports/${slug}`);
-    assert.equal(doc.documentElement.getAttribute('data-nav-gates'), 'vic-election reports');
+    assert.equal(doc.documentElement.getAttribute('data-nav-gates'), 'reports');
     const data = await workerFetch(`/reports/${slug}.json`, ON);
     assert.equal(data.status, 200);
     assert.equal(JSON.parse(await data.text()).slug, slug, 'served from the assets (through the display policy, as before)');

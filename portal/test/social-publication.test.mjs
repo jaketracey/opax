@@ -393,9 +393,9 @@ test('a clean recipient link keeps its colon in the share image path the preflig
  assert.match(publicationCopy(grant,'x').text,/recipient\/abn:18374210672\?award=GA123/);
 });
 
-test('all six electoral channel templates retain the exact line even after caption truncation', async () => {
+test('an edition stored with the electoral authorisation retains the exact line in all six channel templates, even after caption truncation', async () => {
  const line='Authorised by Jake Tracey, Noice Pty Ltd, Level 6, 608/343 Little Collins Street, Melbourne VIC 3000.';
- const electoral={...story,title:'Victorian election 2026',url:'https://opax.com.au/vic-election-2026',text:'Official dates and parliamentary records.\n\nhttps://opax.com.au/vic-election-2026',caption:'Source-qualified records. '.repeat(400)};
+ const electoral={...story,authorisation:line,title:'Victorian election 2026',url:'https://opax.com.au/vic-election-2026',text:'Official dates and parliamentary records.\n\nhttps://opax.com.au/vic-election-2026',caption:'Source-qualified records. '.repeat(400)};
  for(const channel of ['x','bluesky','facebook','instagram','instagram_story','facebook_story']) {
   const copy=publicationCopy(electoral,channel);
   assert.ok(copy.text.includes(line),channel);

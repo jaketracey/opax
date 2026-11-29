@@ -51,7 +51,7 @@ async function loadWorker() {
   return worker;
 }
 
-/** The Worker's response for a path. `env` overrides the deployment's values;
+/** The Worker's response for a path (or a whole address, to name another host). `env` overrides the deployment's values;
  *  `assets` serves fixture files ({ '/divisions/x.json': {...} }) over the built ones. */
 export async function workerFetch(path, env = {}, init = {}, { assets: fixtures = {} } = {}) {
   const fetchHandler = await loadWorker();
@@ -66,5 +66,5 @@ export async function workerFetch(path, env = {}, init = {}, { assets: fixtures 
     const type = pathname.endsWith('.json') ? 'application/json' : pathname.endsWith('.js') ? 'text/javascript' : 'text/html';
     return new Response(readFileSync(file), { headers: { 'content-type': type, etag: '"asset"' } });
   } };
-  return fetchHandler.fetch(new Request(origin + path, init), { ASK_GUARD: 'off', COMMUNITY_ORIGIN: origin, VIC_ELECTION_HUB_ENABLED: 'true', ASSETS: assets, ...env }, { waitUntil() {} });
+  return fetchHandler.fetch(new Request(/^https?:\/\//.test(path) ? path : origin + path, init), { ASK_GUARD: 'off', COMMUNITY_ORIGIN: origin, VIC_ELECTION_HUB_ENABLED: 'true', ASSETS: assets, ...env }, { waitUntil() {} });
 }

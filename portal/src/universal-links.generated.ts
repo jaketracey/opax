@@ -141,6 +141,16 @@ export const APP_LINK_COMPONENTS: readonly AppLinkComponent[] = [
     "comment": "The same, percent-encoded"
   },
   {
+    "/": "/vic-election-2026",
+    "exclude": true,
+    "comment": "Retired Victorian election pages: the web redirects them to the electorate records"
+  },
+  {
+    "/": "/vic-election-2026/*",
+    "exclude": true,
+    "comment": "Retired Victorian election pages: the web redirects them to the electorate records"
+  },
+  {
     "/": "/"
   },
   {
@@ -235,12 +245,6 @@ export const APP_LINK_COMPONENTS: readonly AppLinkComponent[] = [
   },
   {
     "/": "/stats"
-  },
-  {
-    "/": "/vic-election-2026"
-  },
-  {
-    "/": "/vic-election-2026/*"
   }
 ]
 

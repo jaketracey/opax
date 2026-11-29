@@ -190,7 +190,7 @@ test('an electorate leads to its member and to a way of finding another seat; po
   assert.equal(rows.at(-1).href, '/subject/electorate');
   assert.ok(!rows.some((r) => /postcode/i.test(r.text)), 'no postcode search is offered for a federal seat');
   const vic = electorateNextSteps({ ...detail, jurisdiction: 'vic' }, helpers);
-  assert.deepEqual(vic.filter((r) => r.kind === 'Find your own MP').map((r) => r.href), ['/vic-election-2026#find', '/subject/electorate']);
+  assert.deepEqual(vic.filter((r) => r.kind === 'Find your own MP').map((r) => r.href), ['/subject/electorate']);
   assert.equal(electorateNextSteps({ ...detail, status: 'historical' }, helpers)[0].kind, 'Last recorded member');
   // Where the page cannot say who represents the seat today, nobody is named and no seat "represents you".
   const idle = electorateNextSteps({ ...detail, relations: [...detail.relations, { kind: 'adjacent', related: { slug: 'x', name: 'Elsewhere' } }] }, { ...helpers, sitting: false });

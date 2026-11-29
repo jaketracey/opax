@@ -1,6 +1,6 @@
 // Both URLs are content-stamped by scripts/stamp_assets.mjs.
 const stylesheet = '/app-banner.css?v=a2f04f7742'
-const script = '/app-banner.js?v=56d3e39f93'
+const script = '/app-banner.js?v=fbd885deae'
 
 const APP_STORE = 'https://apps.apple.com/au/app/opax/id6818756305'
 const APP_ID = '6818756305'
@@ -16,7 +16,6 @@ export const APP_PROMPTS = {
   supplier: 'See this supplier in the app',
   grant_recipient: 'See this grant recipient in the app',
   ask: 'Ask the public record in the app',
-  vic_district: 'See this district in the app',
   member: 'Follow this member in the app',
   electorate: 'Follow this electorate in the app',
   bill: 'Track this bill in the app',
@@ -33,7 +32,6 @@ const PROMPT_PATHS: [AppPromptType, RegExp][] = [
   // The app opens federal and Queensland recipients, and never a person's.
   ['grant_recipient', new RegExp(`^/money/grants/(?:federal|qld)/recipient/(?!person(?::|%3[Aa]))${ID}$`)],
   ['ask', /^\/ask$/],
-  ['vic_district', /^\/vic-election-2026\/[a-z0-9]+(?:-[a-z0-9]+)*$/],
   ['member', /^\/subject\/person\/[a-z0-9-]+$/],
   ['electorate', /^\/subject\/electorate\/[a-z0-9_-]+$/],
   ['bill', /^\/bill\/[a-z0-9-]+$/],

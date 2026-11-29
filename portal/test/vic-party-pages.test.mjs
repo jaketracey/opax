@@ -199,7 +199,8 @@ test('the Worker serves all 24 register views behind the election flag, and part
   offline();
   const worker = await loadWorker(new URL('../src/index.ts', import.meta.url).pathname, new URL('../public/', import.meta.url).pathname);
   const closed = await worker.fetch(registeredPartyPath(register.parties[0]));
-  assert.equal(closed.status, 404, 'not published while the election pages are off');
+  assert.equal(closed.status, 301, 'retired while the election pages are off');
+  assert.match(closed.headers.get('location'), /\/subject\/electorate$/);
   worker.env.VIC_ELECTION_HUB_ENABLED = 'true';
   for (const p of register.parties) {
     const response = await worker.fetch(registeredPartyPath(p));

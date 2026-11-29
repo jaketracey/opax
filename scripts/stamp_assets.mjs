@@ -176,8 +176,6 @@ export const MODULE_STAMPS = [
   ['map-research.js','datatable.js'],
   ['map-research.js','money-connections.js'],
   ['electorates.js', 'canonical-urls.js'],
-  // The electoral authorisation: a cached old vic-election.js would draw the old block.
-  ['vic-election.js', 'authorisation.js'],
   // The term-end rule reads vic-election.js's dates: both importers must name the same copy of it, or a
   // browser loads two (vic-term.js was hand-versioned and went stale when vic-election.js next changed).
   ['vic-term.js', 'vic-election.js'], ['electorates.js', 'vic-election.js'], ['electorates.js', 'vic-term.js'],

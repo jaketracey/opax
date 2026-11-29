@@ -59,9 +59,12 @@
     // "0", or anything that is not a whole number, turns the reads off. The day's count is the
     // community_limits row passage-fill-day:<day>, kept 120 days. Staging has its own pool of 40.
     "PASSAGE_FILL_DAILY_READS": "200",
-    // The web hub's gate. The app endpoint has its own, VIC_ELECTION_APP_ENABLED below, so turning the
-    // hub off does not take the endpoint with it.
-    "VIC_ELECTION_HUB_ENABLED": "true",
+    // The Victorian election hub is retired: the election was held on 28 November 2026. With this off,
+    // /vic-election-2026 and every page under it answer 301 to the seat's electorate record, or to
+    // /subject/electorate (src/index.ts, vicElectionRetiredPath), and the hub leaves the menus, search,
+    // sitemap and llms.txt. "true" restores the pages. The app endpoint has its own gate,
+    // VIC_ELECTION_APP_ENABLED below, and stays up.
+    "VIC_ELECTION_HUB_ENABLED": "false",
     // The app's /api/app/v1/vic-election. Keep this "true" after the web hub is switched off: the
     // endpoint must outlive the hub. The app's Today reads it to know the Legislative Assembly is
     // dissolved and draws "Assembly dissolved ... Last member: ..." in place of a member's row. A 404

@@ -243,7 +243,6 @@ const PAGES = {
   supplier: '/subject/supplier/abn-12345678901',
   grant_recipient: '/money/grants/federal/recipient/abn%3A12345678901',
   ask: '/ask',
-  vic_district: '/vic-election-2026/albert-park',
   member: '/subject/person/anthony-albanese',
   electorate: '/subject/electorate/grayndler',
   bill: '/bill/au-federal-r7001',

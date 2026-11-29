@@ -4,7 +4,7 @@ export type ToolArgs = Record<string, unknown>
 export type ToolInputSchema = Exclude<Parameters<typeof z.fromJSONSchema>[0], boolean> & { type: 'object'; examples: ToolArgs[] }
 /** Only public bindings/read adapters; generation credentials are not part of the tool interface. */
 export type ToolOutputSchema = Exclude<Parameters<typeof z.fromJSONSchema>[0], boolean> & { type: 'object' }
-export type ToolEnv = Partial<Pick<Env, 'ASSETS' | 'TABLE_DB' | 'MEDIA' | 'COMMUNITY_ORIGIN' | 'VIC_ELECTION_HUB_ENABLED'>> & {
+export type ToolEnv = Partial<Pick<Env, 'ASSETS' | 'TABLE_DB' | 'MEDIA' | 'COMMUNITY_ORIGIN'>> & {
   origin?: string
   signal?: AbortSignal
   asset?: (path: string) => Promise<unknown>
