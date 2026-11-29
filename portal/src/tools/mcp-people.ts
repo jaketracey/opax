@@ -56,7 +56,7 @@ async function electorateItems(env: ToolEnv, name: string, jurisdiction: unknown
       return known ? [{ name: known, party: rep.party ?? null, slug: slugOf(known), url: personLink(env, known) }] : []
     }) })) }
 }
-const VIC_TERM_NOTE = `The Victorian Parliament's term ended on ${vicTermEndDay().long} (the Legislative Assembly expired and the Legislative Council with it), and every seat is contested on 28 November 2026. Until the new parliament's roster is loaded, the representatives of a Victorian seat are its members when the term ended, not current members; a seat with none was vacant then.`
+const VIC_TERM_NOTE = `The Victorian Parliament's term ended on ${vicTermEndDay().long} (the Legislative Assembly expired and the Legislative Council with it), and every seat was contested at the election on 28 November 2026. Until the new parliament's roster is loaded, the representatives of a Victorian seat are its members when the term ended, not current members; a seat with none was vacant then.`
 const POSTCODE_SCOPE = 'OPAX publishes postcode matches for Victorian state districts only (ABS postal areas against VEC boundaries). Federal seats and other states cannot be looked up by postcode here: give the electorate name, or use the AEC electorate finder at https://electorate.aec.gov.au/.'
 // The place index was built for the retired election hub; it still answers which district a postcode
 // is in, and each seat links to its standing electorate record.
