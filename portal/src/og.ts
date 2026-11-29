@@ -1,4 +1,3 @@
-import { VIC_ELECTION_AUTHORISATION_LINE, vicElectionMaterial } from '../public/vic-election.js'
 // Open Graph cards: the element tree for one 1200x630 share image.
 //
 // Pure: no I/O, no wasm, no environment. The Worker (src/og-render.ts) and the
@@ -213,7 +212,6 @@ const PAD = 64
 const PORTRAIT = 300
 
 export function cardTree(card: OgCard): El {
-  if (!card.authorisation && vicElectionMaterial([card.kicker, card.title, ...card.lines].join(' '))) card = {...card, authorisation: VIC_ELECTION_AUTHORISATION_LINE}
   const hasPortrait = Boolean(card.portrait)
   const gutter = hasPortrait ? 56 : 48
   const artWidth = hasPortrait ? PORTRAIT : card.wide ? 140 : 290
@@ -371,7 +369,6 @@ const P_LINE_SIZE = 34
 const P_RULE = alpha(BRONZE_BRIGHT, 0.45)
 
 export function portraitTree(card: OgCard): El {
-  if (!card.authorisation && vicElectionMaterial([card.kicker, card.title, ...card.lines].join(' '))) card = {...card, authorisation: VIC_ELECTION_AUTHORISATION_LINE}
   const hasPortrait = Boolean(card.portrait)
   const centred = hasPortrait
   const align = centred ? 'center' : 'flex-start'

@@ -1,7 +1,7 @@
 /** Public MCP: member profiles, electorate lookup and declared interests, read from the same exports as the member pages. */
 import { vicSeatEnded, vicMembersAtExpiry, vicSeatVacantAtExpiry, vicTermEndDay, type VicTermRow } from '../../public/vic-term.js'
 import { personUrl } from '../../public/party-page.js'
-import { VIC_ELECTION_ASSET, VIC_ELECTION_PATH, VIC_ELECTION_PLACES, vicElectionEnabled } from '../../public/vic-election.js'
+import { VIC_ELECTION_ASSET, VIC_ELECTION_PLACES } from '../../public/vic-election.js'
 import { findSeats, type VicPlaces } from '../vic-election'
 import { validateVicElection, validateVicPlaces } from '../vic-election-data'
 import { findPeople } from './speech-data'
@@ -58,15 +58,16 @@ async function electorateItems(env: ToolEnv, name: string, jurisdiction: unknown
 }
 const VIC_TERM_NOTE = `The Victorian Parliament's term ended on ${vicTermEndDay().long} (the Legislative Assembly expired and the Legislative Council with it), and every seat is contested on 28 November 2026. Until the new parliament's roster is loaded, the representatives of a Victorian seat are its members when the term ended, not current members; a seat with none was vacant then.`
 const POSTCODE_SCOPE = 'OPAX publishes postcode matches for Victorian state districts only (ABS postal areas against VEC boundaries). Federal seats and other states cannot be looked up by postcode here: give the electorate name, or use the AEC electorate finder at https://electorate.aec.gov.au/.'
+// The place index was built for the retired election hub; it still answers which district a postcode
+// is in, and each seat links to its standing electorate record.
 async function postcodeItems(env: ToolEnv, postcode: string) {
-  if (!vicElectionEnabled(env.VIC_ELECTION_HUB_ENABLED)) return { items: [], notes: [POSTCODE_SCOPE, 'The Victorian district lookup is not published in this environment.'] }
   let places: VicPlaces
   const election = validateVicElection(await readToolAsset(env, VIC_ELECTION_ASSET))
   try { places = validateVicPlaces(await readToolAsset(env, VIC_ELECTION_PLACES), election) } catch { env.signal?.throwIfAborted(); throw new Error('Place index unavailable') }
   const hit = findSeats(postcode, election, places).find(h => h.kind === 'Postcode')
   if (!hit) return { items: [], notes: [`No Victorian postal area matches ${postcode}. PO box postcodes have no residents and are not included.`, POSTCODE_SCOPE] }
   const ended = (seat: (typeof hit.seats)[number]['seat']) => seat.roster_date < election.election_day
-  const items = hit.seats.map(({ seat, share }) => ({ type: 'electorate', name: seat.name, slug: seat.path.replace(/^.*\//, ''), url: siteUrl(env, seat.path), jurisdiction: 'vic', chamber: seat.kind === 'district' ? 'vic_la' : 'vic_lc', state: 'vic',
+  const items = hit.seats.map(({ seat, share }) => ({ type: 'electorate', name: seat.name, slug: seat.electorate_url.replace(/^.*\//, ''), url: siteUrl(env, seat.electorate_url), jurisdiction: 'vic', chamber: seat.kind === 'district' ? 'vic_la' : 'vic_lc', state: 'vic',
     status: 'current', seats: seat.members.length || null, representation_status: 'verified', representation_as_of: seat.roster_date,
     postcode_share_percent: share, representatives: (ended(seat) && vicSeatVacantAtExpiry({ jurisdiction: 'vic', chamber: 'vic_la', name: seat.name }) ? [] : seat.members).map(m => ({ name: m.name, party: m.party ?? null, slug: slugOf(m.name), url: personLink(env, m.name) })) }))
   return { items, notes: [
@@ -106,7 +107,7 @@ export const memberProfile: ToolDefinition = {
   async handler(env, args) {
     if (args.postcode) {
       const { items, notes } = await postcodeItems(env, String(args.postcode))
-      return result({ ...page('member_profile', args, items, 5), notes, match: items.length ? 'matched' : 'no_match', url: siteUrl(env, items.length ? VIC_ELECTION_PATH : '/subject/electorate') })
+      return result({ ...page('member_profile', args, items, 5), notes, match: items.length ? 'matched' : 'no_match', url: siteUrl(env, '/subject/electorate') })
     }
     if (args.electorate) {
       const { items, vicEnded } = await electorateItems(env, String(args.electorate), args.jurisdiction), paged = page('member_profile', args, items, 5)

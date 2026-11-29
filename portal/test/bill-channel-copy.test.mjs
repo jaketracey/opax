@@ -162,7 +162,8 @@ test('the marked fallback is a guard: reachable only for a bill with no dated fa
 });
 
 test('an authorised edition carries its approved line on the channel copies too', async () => {
-  const post = authoriseVicPost(await compose('au-federal-x1'), true);
+  // As an edition stored before the Victorian election: no new post takes the line.
+  const post = authoriseVicPost({ ...await compose('au-federal-x1'), authorisation: 'Authorised by Jake Tracey, Noice Pty Ltd, Level 6, 608/343 Little Collins Street, Melbourne VIC 3000.' });
   assert.ok(post.authorisation);
   for (const text of [post.text, post.caption, post.record_text, post.channel_caption]) assert.equal(text.split(post.authorisation).length - 1, 1);
   assert.ok(post.record_text.endsWith(`${post.authorisation}\n\nhttps://opax.com.au/bill/au-federal-x1`));
@@ -170,7 +171,7 @@ test('an authorised edition carries its approved line on the channel copies too'
   assert.ok(publicationCopy(post, 'bluesky').text.includes(post.authorisation));
   assert.ok(publicationCopy(post, 'facebook').text.includes(post.authorisation));
   // Applied twice (once when composed, once when published): still one line each.
-  const again = authoriseVicPost(post, true);
+  const again = authoriseVicPost(post);
   assert.equal(again.record_text, post.record_text); assert.equal(again.channel_caption, post.channel_caption);
 });
 

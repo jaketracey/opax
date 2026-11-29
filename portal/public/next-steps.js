@@ -212,7 +212,6 @@ export function electorateNextSteps(detail, { members = [], personHref = () => '
   }
   for (const r of (detail?.relations || []).filter((r) => sitting || r?.kind !== 'within_upper_house').slice(0, 1)) if (r?.related?.slug) rows.push({ kind: r.kind === 'within_upper_house' ? 'Also represents you' : 'Related electorate',
     href: `/subject/electorate/${encodeURIComponent(r.related.slug)}`, text: r.related.name, meta: 'Members, results and boundary' });
-  if (detail?.jurisdiction === 'vic') rows.push({ kind: 'Find your own MP', href: '/vic-election-2026#find', text: 'Search by suburb or postcode', meta: 'Victorian state districts' });
   rows.push({ kind: 'Find your own MP', href: '/subject/electorate', text: 'Search every electorate by name', meta: 'Federal, state and territory seats' });
   return rows;
 }

@@ -26,7 +26,7 @@ const PAGES = [
   ['instruments', '/instruments'], ['instrument', '/instrument/C2004L09583'], ['doc', '/doc/speech-420109'],
   ['money', '/money'], ['receipts', '/money/receipts'], ['explain', '/money/explain?to=party%3ALabor'],
   ['reports', '/reports'], ['report', '/reports/climate'],
-  ['sitting', '/sitting'], ['estimates', '/estimates/2026-10'], ['vic election', '/vic-election-2026'],
+  ['sitting', '/sitting'], ['estimates', '/estimates/2026-10'],
   ['electorate', '/subject/electorate/federal-representatives-nsw-bennelong'],
   ['search', '/search?q=housing'], ['ask', '/ask'], ['about', '/about'], ['methods', '/methods'], ['declared', '/declared'],
   ['community', '/community'], ['community guidelines', '/community?view=guidelines'],

@@ -37,7 +37,7 @@ const ROUTES = [
     '/subject/person/anthony-albanese', '/subject/party/Australian%20Labor%20Party', '/subject/electorate/grayndler',
     '/subject/donor/an-organisation', '/subject/supplier/1', '/subject/agency/1', '/subject/campaigner/a-campaigner',
     '/subject/topic/housing', '/reports/housing/s/2', '/money/grants/federal/recipient/abn:12345678901',
-    '/vic-election-2026/albert-park', '/explore?game=tm'].map(route => ({ route, way: 'section' })),
+    '/explore?game=tm'].map(route => ({ route, way: 'section' })),
   { route: '/', way: 'context', entry: 'the mark at the start of the band, on every page' },
   { route: '/ask', way: 'context', entry: 'the band\'s Ask control on every page but home (whose first block is the question box)', control: 'chat-launcher' },
   { route: '/ask?view=search', way: 'context', entry: 'the band\'s search control: Enter searches the record', control: 'header-search-open' },
@@ -115,8 +115,6 @@ const TRAILS = [
   ['/subject/person', 'Parliamentarians'],
   ['/subject/person/anthony-albanese', 'Parliamentarians › Anthony Albanese'],
   ['/declared', 'Declared interests'],
-  ['/vic-election-2026', 'Victorian election 2026'],
-  ['/vic-election-2026/albert-park', 'Victorian election 2026 › Albert Park'],
   ['/money', 'Money map'],
   ['/money/receipts', 'Political receipts'],
   ['/money/grants', 'Grants'],
@@ -305,23 +303,24 @@ test('the static menu bar and footer index are drawn from the same list', () => 
 
 test('the Worker marks published sections on the page, so the menus need no request', async () => {
   for (const path of ['/sitting', '/subject/person/anthony-albanese', '/', '/community']) {
-    const on = new JSDOM(await (await workerFetch(path)).text()).window.document.documentElement;
-    assert.equal(on.getAttribute('data-nav-gates'), 'vic-election', path);
-    const off = new JSDOM(await (await workerFetch(path, { VIC_ELECTION_HUB_ENABLED: 'false' })).text()).window.document.documentElement;
-    assert.equal(off.hasAttribute('data-nav-gates'), false, path);
+    const on = new JSDOM(await (await workerFetch(path, { REPORTS_ENABLED: 'true' })).text()).window.document.documentElement;
+    assert.equal(on.getAttribute('data-nav-gates'), 'reports', path);
+    // The retired Victorian election hub is no gate: neither value of its flag marks the page.
+    for (const flag of ['true', 'false']) {
+      const off = new JSDOM(await (await workerFetch(path, { VIC_ELECTION_HUB_ENABLED: flag })).text()).window.document.documentElement;
+      assert.equal(off.hasAttribute('data-nav-gates'), false, path);
+    }
   }
 });
 
-test('the election link is drawn from the page flag; opening the menus asks only for the calendar', async () => {
-  const published = await probe('/sitting', 'gates');
-  assert.equal(published.gatesAttr, 'vic-election');
-  assert.deepEqual(published.atLoad, { menus: 1, sheet: 1, chip: 1, footer: 1, slots: 0 });
-  assert.equal(published.feature, 1);
-  assert.deepEqual(published.onOpen, ['GET /hubs/index.json']);
-  const unpublished = await probe('/sitting', 'gates', { env: { VIC_ELECTION_HUB_ENABLED: 'false' } });
-  assert.equal(unpublished.gatesAttr, null);
-  assert.deepEqual(unpublished.atLoad, { menus: 0, sheet: 0, chip: 0, footer: 0, slots: 4 });
-  assert.ok(unpublished.onOpen.every(r => !r.includes('vic-election')), unpublished.onOpen.join());
+test('no menu draws the retired election link; opening the menus asks only for the calendar', async () => {
+  for (const flag of ['true', 'false']) {
+    const page = await probe('/sitting', 'gates', { env: { VIC_ELECTION_HUB_ENABLED: flag } });
+    assert.equal(page.gatesAttr, null);
+    assert.deepEqual(page.atLoad, { menus: 0, sheet: 0, chip: 0, footer: 0, slots: 0 });
+    assert.equal(page.feature, 0);
+    assert.deepEqual(page.onOpen, ['GET /hubs/index.json']);
+  }
 });
 
 for (const [label, path] of [['an app page', '/subject/person/david-pocock'], ['a server-only page', '/sitting']]) {

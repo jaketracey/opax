@@ -142,18 +142,10 @@ test('service periods read as dates: "Since" for an open record, "to" for a clos
   assert.match(html, /As at /);
 });
 
-test('every Victorian electorate profile keeps Jake’s exact authorisation after client rendering', () => {
-  const line = 'Authorised by Jake Tracey, Noice Pty Ltd, Level 6, 608/343 Little Collins Street, Melbourne VIC 3000.';
+test('no Victorian electorate profile draws an electoral authorisation: the election is over', () => {
   const seats = index.electorates.filter(e => e.jurisdiction === 'vic');
   assert.ok(seats.length >= 96);
-  for (const seat of seats) {
-    const html = profileHTML(JSON.parse(readFileSync(publicFile(seat.detail_url))));
-    assert.ok(html.includes(line), seat.url);
-    assert.match(html, /href="mailto:corrections@opax.com.au"/);
-    assert.match(html, /We aim to respond within 2 business days\./);
-  }
-  const federal = index.electorates.find(e => e.jurisdiction === 'federal');
-  assert.ok(!profileHTML(JSON.parse(readFileSync(publicFile(federal.detail_url)))).includes(line));
+  for (const seat of seats) assert.doesNotMatch(profileHTML(JSON.parse(readFileSync(publicFile(seat.detail_url)))), /Authorised by|class="authorisation|corrections@opax\.com\.au/, seat.url);
 });
 test('empty census and election sections are left out, heading and all', () => {
   const entry = index.electorates.find((e) => e.name === 'Farrer');

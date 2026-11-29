@@ -6,7 +6,6 @@ import ts from '../portal/node_modules/typescript/lib/typescript.js';
 import { TOPIC_NAMES } from '../portal/src/topic-names.mjs';
 import { catalogueComplete } from '../portal/public/instruments.js';
 import { clearedStateBills } from '../portal/src/state-bills.ts';
-import { vicElectionEnabled } from '../portal/public/vic-election.js';
 import { reportsPublished } from './reports_flag.mjs';
 import { clearedTaxExpenditures } from '../portal/src/tax-expenditures.ts';
 import { clearedAdvertising } from '../portal/src/gov-advertising.ts';
@@ -23,7 +22,7 @@ const advertisingValue = row => typeof row.total_cents==='number'
  : `Amount not separately published${row.source_value ? ' ('+row.source_value+')' : ''}`;
 const optional = async (read, path) => read(path).catch(error => { if(error.code === 'ENOENT') return null; throw error; });
 const productionConfig = () => ts.parseConfigFileTextToJson('wrangler.jsonc',readFileSync(new URL('../portal/wrangler.jsonc',import.meta.url),'utf8')).config;
-export async function* pageSearchRecords(read, readConfig, {reports = reportsPublished(), vicElection = vicElectionEnabled(productionConfig().vars?.VIC_ELECTION_HUB_ENABLED)} = {}) {
+export async function* pageSearchRecords(read, readConfig, {reports = reportsPublished()} = {}) {
  const record = (key,kind,title,href,snippet='',extra={}) => ({key,kind,title,href,snippet,extra:{source:'OPAX published pages',...extra}});
  for(const [slug,title] of Object.entries(TOPIC_NAMES)) yield record('topic:'+slug,'topic',title,'/subject/topic/'+slug,'Parliamentary debate by topic.',{topics:[slug]});
  const electorateManifest = await optional(read,'electorates/manifest.json');
@@ -90,7 +89,7 @@ export async function* pageSearchRecords(read, readConfig, {reports = reportsPub
  }
  const gifts = await optional(read,'vic-gifts/data.json');
  for(const reg of gifts ? clearedGiftRegisters(gifts) : []) for(const r of reg.rows) yield record('gift:'+r.id,'register',`${r.office_holder} — ministerial gift register`,'/register/vic-gifts?'+new URLSearchParams({'vicGifts.q':r.office_holder}),`${r.period}.${r.estimated_value ? ' Estimated value as published: '+r.estimated_value+'.' : ''} ${r.description || ''}. ${r.giver || ''}. ${r.portfolio || ''}.`,{state:'vic',from:Number(reg.document.period.start.slice(0,4)),to:Number(reg.document.period.end.slice(0,4)),dateLabel:r.period,record_id:r.id,source:'Victorian ministerial gift register',url:r.source_url});
- const gates = {instruments:instrumentsReady,reports,'vic-election':vicElectionEnabled(vicElection ? 'true' : 'false')};
+ const gates = {instruments:instrumentsReady,reports};
  const nav = globalThis.OpaxNavigation;
  const seen = new Set();
  const pages = [...nav.groups.flatMap(g=>g.columns.flatMap(c=>[...(c.section?[c.section]:[]),...c.links])),...nav.footerOnly,

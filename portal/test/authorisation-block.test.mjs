@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { authorisationHTML } from '../public/authorisation.js';
-import { profileHTML } from '../public/electorates.js';
-import { VIC_ELECTION_AUTHORISATION_LINE, VIC_ELECTION_CORRECTIONS_EMAIL, VIC_ELECTION_CORRECTIONS_RESPONSE, vicElectionFooterHTML } from '../public/vic-election.js';
 
 // The electoral authorisation is plain fine print on the page ground (19 Oct):
 // one partial, a <div>, never a <footer> that nav.css paints as the navy site footer.
@@ -22,30 +20,11 @@ test('the partial draws the exact line, a working mailto link and the response t
   assert.equal(authorisationHTML({}), '');
 });
 
-test('Victorian electorate pages carry the approved lines in the shared block, client-rendered', () => {
-  const footer = vicElectionFooterHTML();
-  assert.equal(footer, authorisationHTML({ line: VIC_ELECTION_AUTHORISATION_LINE, email: VIC_ELECTION_CORRECTIONS_EMAIL, response: VIC_ELECTION_CORRECTIONS_RESPONSE }));
-  assert.ok(footer.includes(`<p class="authorisation-line">${VIC_ELECTION_AUTHORISATION_LINE}</p>`), 'exact wording');
-  assert.ok(footer.includes(`href="mailto:${VIC_ELECTION_CORRECTIONS_EMAIL}"`));
-  const manifest = JSON.parse(readFileSync(new URL('electorates/manifest.json', pub)));
-  const index = JSON.parse(readFileSync(new URL(manifest.index_url.slice(1), pub)));
-  const detail = (e) => JSON.parse(readFileSync(new URL(e.detail_url.slice(1), pub)));
-  const vic = index.electorates.filter((e) => e.jurisdiction === 'vic');
-  assert.ok(vic.length >= 96);
-  for (const seat of vic) {
-    const html = profileHTML(detail(seat));
-    assert.equal(block(html), footer, seat.url);
-    assert.doesNotMatch(html, /<footer\b/, `${seat.url}: no footer element inside the page`);
-  }
-  const federal = index.electorates.find((e) => e.jurisdiction === 'federal');
-  assert.doesNotMatch(profileHTML(detail(federal)), /class="authorisation"/);
-});
-
 // Every rule in every public stylesheet that reaches the block, its lines or its
 // link, applied in a DOM that holds the real markup inside <main>.
 const sheets = readdirSync(pub).filter((f) => f.endsWith('.css'));
 const dom = new JSDOM(`<!doctype html><html><head>${sheets.map((f) => `<style data-file="${f}">${readFileSync(new URL(f, pub), 'utf8')}</style>`).join('')}</head>`
-  + `<body><main id="main"><section id="prerender" class="wrap hub-page">${vicElectionFooterHTML()}</section></main></body></html>`);
+  + `<body><main id="main"><section id="prerender" class="wrap hub-page">${authorisationHTML({ line: LINE, email: 'corrections@example.test', response: 'We aim to respond soon.' })}</section></main></body></html>`);
 const doc = dom.window.document;
 function* rules(list, file) {
   for (const rule of list) {

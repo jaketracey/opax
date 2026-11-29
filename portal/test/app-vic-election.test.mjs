@@ -103,9 +103,10 @@ test('the app endpoint has its own gate, so it can outlive the web hub',async()=
   // Unset, it follows the hub's flag, as before it had its own.
   assert.equal((await worker.fetch(request(),env('true'),{})).status,200);
   assert.equal((await worker.fetch(request(),env('false'),{})).status,404);
-  // Both deployments set it, so neither depends on the fallback.
+  // Both deployments set it, so neither depends on the fallback. Both are off now the election is over:
+  // the routes answer the documented disabled state (test/vic-election-off.test.mjs pins it).
   const config=await readFile(new URL('../wrangler.jsonc',import.meta.url),'utf8');
-  assert.equal(config.match(/"VIC_ELECTION_APP_ENABLED": "(true|false)"/g).join(),'"VIC_ELECTION_APP_ENABLED": "true","VIC_ELECTION_APP_ENABLED": "false"');
+  assert.equal(config.match(/"VIC_ELECTION_APP_ENABLED": "(true|false)"/g).join(),'"VIC_ELECTION_APP_ENABLED": "false","VIC_ELECTION_APP_ENABLED": "false"');
 });
 
 // The app's Today reads this endpoint, after the hub's own Today block retires, to know the Legislative

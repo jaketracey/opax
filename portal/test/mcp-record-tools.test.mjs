@@ -274,8 +274,11 @@ test('member_profile postcode lookup covers Victorian districts only, keeps spli
   const sydney = await run('member_profile', { postcode: '2000' });
   assert.deepEqual(sydney.items, []);
   assert.ok(sydney.notes.some(n => /Victorian state districts only/.test(n) && /electorate\.aec\.gov\.au/.test(n)));
+  // Each seat links to its standing electorate record, and the retired election hub's flag gates nothing here.
+  assert.match(one.items[0].url, /^https:\/\/opax\.com\.au\/subject\/electorate\/vic-vic-la-vic-[a-z0-9-]+$/);
+  assert.equal(one.items[0].url.split('/').at(-1), one.items[0].slug);
   const off = await run('member_profile', { postcode: whole[0] }, { ...env, VIC_ELECTION_HUB_ENABLED: 'false' });
-  assert.deepEqual(off.items, []);
+  assert.deepEqual(off.items, one.items);
 });
 
 // ---------------------------------------------------------------- divisions

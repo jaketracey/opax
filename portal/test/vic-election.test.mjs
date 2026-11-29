@@ -8,7 +8,7 @@ import {build} from 'esbuild';
 import {isOrganisationDonor} from "../public/donor-entity.js";
 import {personNameKey} from '../public/canonical-urls.js';
 import {partyLabelHTML} from '../public/labels.js';
-import {vicElectionEnabled,vicElectionDiscovery,vicElectionMaterial,VIC_ELECTION_ASSET,VIC_ELECTION_PLACES,VIC_ELECTION_AUTHORISATION_LINE,VIC_ELECTION_CORRECTIONS_EMAIL,VIC_ELECTION_CORRECTIONS_RESPONSE} from '../public/vic-election.js';
+import {vicElectionEnabled,vicElectionDiscovery,VIC_ELECTION_ASSET,VIC_ELECTION_PLACES,VIC_ELECTION_AUTHORISATION_LINE,VIC_ELECTION_CORRECTIONS_EMAIL,VIC_ELECTION_CORRECTIONS_RESPONSE} from '../public/vic-election.js';
 import {buildVicElection} from '../../scripts/build_vic_election.mjs';
 import {sitemapFiles} from '../../scripts/build_crawl_catalog.mjs';
 beforeEach(t=>t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-11-12T10:00:00+11:00')}));
@@ -40,7 +40,11 @@ test('publication defaults off, fails closed, and never reads election facts whe
     assert.equal(vicElectionEnabled(value),false);
     const page=await vicElectionPage(null,()=>assert.fail('Disabled hub read its facts'),{VIC_ELECTION_HUB_ENABLED:value});
     assert.equal(page.status,404);assert.doesNotMatch(page.html,/href=.*vic-election-2026/);
-    for(const path of ['/vic-election-2026','/vic-election-2026/','/vic-election-2026/lowan','/vic-election-2026/unknown',VIC_ELECTION_ASSET,VIC_ELECTION_ASSET+'/','/hubs/%76ic-election-2026.json']) {
+    // A retired page moves to a standing record (test/vic-election-off.test.mjs); the data files stay not found.
+    for(const [path,target] of [['/vic-election-2026','/subject/electorate'],['/vic-election-2026/','/subject/electorate'],['/vic-election-2026/lowan','/subject/electorate/vic-vic-la-vic-lowan'],['/vic-election-2026/unknown','/subject/electorate']]) {
+      const r=await fetchPage(path,value);assert.equal(r.status,301,path);assert.equal(r.headers.get('location'),'https://opax.com.au'+target,path);
+    }
+    for(const path of [VIC_ELECTION_ASSET,VIC_ELECTION_ASSET+'/','/hubs/%76ic-election-2026.json']) {
       const r=await fetchPage(path,value);assert.equal(r.status,404,path);assert.equal(r.headers.get('x-robots-tag'),'noindex');
     }
     for(const path of ['/sitemap.xml','/llms.txt'])assert.doesNotMatch(await (await fetchPage(path,value)).text(),/vic-election/);
@@ -49,16 +53,23 @@ test('publication defaults off, fails closed, and never reads election facts whe
   }
 });
 test('disabled publication gate precedes host, case and trailing-slash redirects for GET and HEAD',async()=>{
-  const paths=['/vic-election-2026','/vic-election-2026/','/VIC-ELECTION-2026/','/vic-election-2026/lowan/',
+  const pages=['/vic-election-2026','/vic-election-2026/','/VIC-ELECTION-2026/','/vic-election-2026/lowan/',
     '/Vic-Election-2026/LOWAN/','/vic-election-2026//Lowan/','/%76ic-election-2026/lowan',
-    '/vic-election-2026/%','/%76ic-election-2026/%',
-    '/sitemaps/vic-election-1.xml','/sitemaps/vic-election-1.xml/','/SITEMAPS/VIC-ELECTION-1.XML/',
+    '/vic-election-2026/%','/%76ic-election-2026/%'];
+  const paths=['/sitemaps/vic-election-1.xml','/sitemaps/vic-election-1.xml/','/SITEMAPS/VIC-ELECTION-1.XML/',
     '/sitemaps/%76ic-election-1.xml/',VIC_ELECTION_ASSET,'/HUBS/VIC-ELECTION-2026.JSON/'];
   for(const enabled of [undefined,'false'])for(const host of ['https://opax.com.au','https://www.opax.com.au','http://www.opax.com.au','http://localhost:8787'])for(const path of paths)for(const method of ['GET','HEAD']) {
     const url=host+path;const r=await fetchPage(url,enabled,{ASSETS:{fetch(){assert.fail('Disabled alias read assets');}}},{method});
     assert.equal(r.status,404,url);assert.equal(r.headers.get('x-robots-tag'),'noindex',url);
     assert.equal(r.headers.get('location'),null,url);assert.equal(r.headers.get('cache-control'),'no-store',url);
     if(method==='HEAD')assert.equal(await r.text(),'');
+  }
+  // The retired pages move in one hop, whatever the host, case or slashes.
+  for(const enabled of [undefined,'false'])for(const host of ['https://opax.com.au','https://www.opax.com.au','http://www.opax.com.au','http://localhost:8787'])for(const path of pages)for(const method of ['GET','HEAD']) {
+    const url=host+path;const r=await fetchPage(url,enabled,{},{method});
+    assert.equal(r.status,301,url);
+    assert.equal(r.headers.get('location'),(host.includes('localhost')?'':'https://opax.com.au')+(/lowan/i.test(path)?'/subject/electorate/vic-vic-la-vic-lowan':'/subject/electorate'),url);
+    assert.equal(await r.text(),'');
   }
 });
 test('disabled electoral share cards are refused before any cached card can be replayed',async()=>{
@@ -155,15 +166,15 @@ test('every election page and download carries Jake’s exact 13 October authori
     assert.equal(page.card.authorisation,VIC_ELECTION_AUTHORISATION_LINE);
   }
 });
-test('production config publishes with the exact line; staging explicitly stays unpublished',async()=>{
+test('production and staging both leave the retired hub unpublished; the Worker\'s own lines stay',async()=>{
   const {default:ts}=await import('typescript');
   const {config,error}=ts.parseConfigFileTextToJson('wrangler.jsonc',await readFile(new URL('../wrangler.jsonc',import.meta.url),'utf8'));assert.equal(error,undefined);
-  assert.equal(config.vars.VIC_ELECTION_HUB_ENABLED,'true');
+  assert.equal(config.vars.VIC_ELECTION_HUB_ENABLED,'false');
   assert.equal(config.vars.AUTHORISATION_LINE,EXACT_AUTHORISATION);
   assert.equal(config.vars.CORRECTION_CONTACT,'mailto:corrections@opax.com.au');
   assert.equal(config.env.staging.vars.VIC_ELECTION_HUB_ENABLED,'false');
   const stage=await fetchPage('/vic-election-2026',config.env.staging.vars.VIC_ELECTION_HUB_ENABLED);
-  assert.equal(stage.status,404);assert.equal(stage.headers.get('x-robots-tag'),'noindex');
+  assert.equal(stage.status,301);assert.equal(stage.headers.get('location'),'https://opax.com.au/subject/electorate');
 });
 test('federal hub footer values remain optional, escaped and safe',async()=>{
   const cfg={AUTHORISATION_LINE:'Authorised by <Approved Person>, Melbourne',CORRECTION_CONTACT:'/corrections'};
@@ -318,11 +329,9 @@ test('key dates follow the VEC timeline and say when a deadline has passed',()=>
   const after=renderVicElection(data,null,{},new Date('2026-11-04T00:00:00+11:00')).html;
   assert.match(after,/Enrolment closed at 8 pm on Tuesday 3 November\./);assert.match(after,/<dt>Enrolment closed<\/dt>/);assert.match(after,/Caretaker period began/);
 });
-test('Methods carries the coverage detail the election pages link to',async()=>{
+test('Methods no longer carries the election section: it left the site with the retired hub',async()=>{
   const shell=await readFile(new URL('index.html',root),'utf8');
-  const section=shell.split(/<h[23] id="vic-election">/)[1]?.split(/<h[23]>/)[0];assert.ok(section);
-  for(const text of ['2026 only','no Victorian register','no Victorian\n        state grants','Federal electorates are different from state districts','CC BY 4.0','Australian Bureau of Statistics','usual residents at the 2021 Census','copyright material without an open licence'])
-    assert.ok(section.replace(/\s+/g,' ').includes(text.replace(/\s+/g,' ')),text);
+  assert.doesNotMatch(shell,/id="vic-election"|Victorian election 2026/);
 });
 
 test('candidates appear only from a VEC list, in ballot paper order, with the allowlisted fields',async()=>{
@@ -411,7 +420,3 @@ test('Council headings retain group order, distinguish unnamed groups and Ungrou
   assert.match(escaped,/Group A, &lt;img/);assert.doesNotMatch(escaped,/<img src=x/);
 });
 
-test('election detection identifies state election copy without treating federal records in Victoria as state electoral copy',()=>{
-  for(const text of ['Victorian election 2026','2026 Victorian state election','Victoria’s election','State election in Victoria','VIC election 2026','https://opax.com.au/vic-election-2026/lowan'])assert.ok(vicElectionMaterial(text),text);
-  for(const text of ['Federal election in Victoria','Federal election grants in Victoria','Gippsland, Vic. Held at the 2025 federal election.','Victorian Hansard speeches','Time to the next federal election'])assert.equal(vicElectionMaterial(text),false,text);
-});

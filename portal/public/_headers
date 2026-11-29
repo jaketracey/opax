@@ -195,9 +195,6 @@
 /ask-steps.js
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
-/authorisation.js
-  ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable
 /budget-table.js
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable

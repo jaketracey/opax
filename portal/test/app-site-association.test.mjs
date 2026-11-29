@@ -114,8 +114,6 @@ test('the claimed paths are exactly the pages the app opens', () => {
     { '/': '/about' },
     { '/': '/methods' },
     { '/': '/stats' },
-    { '/': '/vic-election-2026' },
-    { '/': '/vic-election-2026/*' },
   ]);
   // No catch-all: a page the table does not list is never claimed.
   assert.ok(!APP_LINK_COMPONENTS.some((component) => !component.exclude && ['*', '/*'].includes(component['/'])));

@@ -7,7 +7,6 @@ import {donorDisclosure,donorLookup,returnReference,type DonorDisclosureRecord} 
  * social-publication.ts freezes the edition and records each channel delivery.
  * See docs/DAILY-POST.md for connection and preview instructions.
  */
-import { VIC_ELECTION_AUTHORISATION_LINE, vicElectionMaterial } from '../public/vic-election.js'
 import { slugIndex } from './person-slug'
 import { TOPIC_NAMES } from './topic-names.mjs'
 import { reportsEnabled, reportsPath } from './reports-gate'
@@ -526,7 +525,7 @@ async function politicianPost(date: string, sources: DailyPostSources, exclude: 
   const source = sourceSlide('Read the speeches', `What do ${speeches} speeches actually say?`,
     ['Every speech in the record is cited back to Hansard', 'Topic labels, votes, declared interests and the money map on one page', 'Hansard: Commonwealth copyright, reproduced under CC BY-NC-ND'],
     url, `Read the speeches at opax.com.au, subject: ${person.name}.`)
-  return authoriseVicPost(told(post, [cover, count, bars, grants, source], photos), person.representation!.some(r => r.jurisdiction === 'vic'))
+  return authoriseVicPost(told(post, [cover, count, bars, grants, source], photos))
 }
 
 function seatLine(rep: NonNullable<Person['representation']>[number]): string {
@@ -1217,8 +1216,10 @@ export async function composeDailyPost(date: string, sources: DailyPostSources, 
   return null
 }
 
-/** Apply after composition so fitting optional copy can never drop the approved line. */
-export function authoriseVicPost(post: DailyPost, victorianMember = false): DailyPost {
+/** Apply after composition so fitting optional copy can never drop a donor's disclosure reference.
+ *  The Victorian election is over (28 November 2026), so no new post takes an electoral authorisation;
+ *  an edition stored with one keeps it, exactly as it was published. */
+export function authoriseVicPost(post: DailyPost): DailyPost {
   if(post.donor){
     const donor=donorDisclosure(post.donor)
     const label=post.donor.kind==='reference' ? 'Source reference' : 'Disclosed donor', where=returnReference(donor.returns[0] || {}) || donor.reference
@@ -1243,9 +1244,8 @@ export function authoriseVicPost(post: DailyPost, victorianMember = false): Dail
     post={...post,donor:{...post.donor,match:post.donor.match ? {...post.donor.match,href:donor.href} : undefined},url,text,
       caption:stated(caption)?caption:caption+'\n\n'+reference,slides}
   }
-  const material = [post.title, post.text, post.caption, post.record_text, post.channel_caption, post.url, JSON.stringify(post.slides ?? [])].join(' ')
-  if (!victorianMember && !post.authorisation && !vicElectionMaterial(material)) return post
-  const line = VIC_ELECTION_AUTHORISATION_LINE
+  if (!post.authorisation) return post
+  const line = post.authorisation
   const text = post.text.split('\n\n').filter(p => !/^Authorised by /.test(p) && p !== post.url).join('\n\n')
   const caption = (post.caption ?? post.text).split('\n\n').filter(p => !/^Authorised by /.test(p)).join('\n\n')
   return {...post, authorisation: line,

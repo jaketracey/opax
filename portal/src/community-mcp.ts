@@ -34,7 +34,7 @@ export async function communityMcp(req:Request,env:Env,openPublic:(path:string,m
   searchKey=limitKey(req,env,caller)
   if(caller.kind==='anonymous')await spendAnonymous(req,env,parsed.method);else await spendMember(caller,req,env,parsed.method)
   const params=parsed.params as {name?:unknown,arguments?:unknown}|undefined
-  const toolEnv=()=>({ASSETS:env.ASSETS,TABLE_DB:env.TABLE_DB,COMMUNITY_ORIGIN:env.COMMUNITY_ORIGIN,VIC_ELECTION_HUB_ENABLED:env.VIC_ELECTION_HUB_ENABLED,origin:'https://opax.com.au',signal:req.signal,kb:corpusKb(env,req.signal)})
+  const toolEnv=()=>({ASSETS:env.ASSETS,TABLE_DB:env.TABLE_DB,COMMUNITY_ORIGIN:env.COMMUNITY_ORIGIN,origin:'https://opax.com.au',signal:req.signal,kb:corpusKb(env,req.signal)})
   const failed=(text:string)=>({content:[{type:'text' as const,text}],isError:true})
   // Bad arguments are answered before any read, as a tool result the model can correct from
   // (MCP: input validation errors are tool execution errors, not protocol errors).

@@ -110,6 +110,14 @@
     {
       "/": "/money/grants/*/recipient/person%3a*",
       "why": "The same, percent-encoded"
+    },
+    {
+      "/": "/vic-election-2026",
+      "why": "Retired Victorian election pages: the web redirects them to the electorate records"
+    },
+    {
+      "/": "/vic-election-2026/*",
+      "why": "Retired Victorian election pages: the web redirects them to the electorate records"
     }
   ],
   "open": [
@@ -418,25 +426,6 @@
       ],
       "examples": {
         "/stats": "/account/coverage"
-      }
-    },
-    {
-      "/": "/vic-election-2026",
-      "opens": [
-        "/vic-election"
-      ],
-      "examples": {
-        "/vic-election-2026": "/(tabs)/(today)/vic-election",
-        "/vic-election-2026?place=Kew": "/(tabs)/(today)/vic-election?q=Kew"
-      }
-    },
-    {
-      "/": "/vic-election-2026/*",
-      "opens": [
-        "/vic-election/[district]"
-      ],
-      "examples": {
-        "/vic-election-2026/albert-park": "/(tabs)/(today)/vic-election/albert-park"
       }
     }
   ]

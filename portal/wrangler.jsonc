@@ -59,19 +59,16 @@
     // "0", or anything that is not a whole number, turns the reads off. The day's count is the
     // community_limits row passage-fill-day:<day>, kept 120 days. Staging has its own pool of 40.
     "PASSAGE_FILL_DAILY_READS": "200",
-    // The web hub's gate. The app endpoint has its own, VIC_ELECTION_APP_ENABLED below, so turning the
-    // hub off does not take the endpoint with it.
-    "VIC_ELECTION_HUB_ENABLED": "true",
-    // The app's /api/app/v1/vic-election. Keep this "true" after the web hub is switched off: the
-    // endpoint must outlive the hub. The app's Today reads it to know the Legislative Assembly is
-    // dissolved and draws "Assembly dissolved ... Last member: ..." in place of a member's row. A 404
-    // is never safe for a new install, before or after the Victorian roster is reloaded: with no record
-    // it cannot decide, and its state row stays a neutral dated line for good, even once the result has
-    // loaded. Turn it off only when the electorates index itself says a house is dissolved and no app
-    // build still in use reads this endpoint for that. Nothing in src/ retires the endpoint by date
-    // (test/app-vic-election.test.mjs pins that at a 2027 clock): this flag is its only gate. Unset, it
-    // follows VIC_ELECTION_HUB_ENABLED.
-    "VIC_ELECTION_APP_ENABLED": "true",
+    // The Victorian election hub is retired: the election was held on 28 November 2026. With this off,
+    // /vic-election-2026 and every page under it answer 301 to the seat's electorate record, or to
+    // /subject/electorate (src/index.ts, vicElectionRetiredPath), and the hub leaves the menus, search,
+    // sitemap and llms.txt. "true" restores the pages.
+    "VIC_ELECTION_HUB_ENABLED": "false",
+    // The app's /api/app/v1/vic-election, on its own gate. Off, its three routes answer exactly 404
+    // {"error":"not_published"} with no-store (docs/IOS-API-CONTRACT.md), which the installed app builds
+    // (1.1.3 to 1.1.7) read as "hide the election blocks". Never answer them any other way: the response
+    // is pinned in test/app-vic-election.test.mjs. Unset, it follows VIC_ELECTION_HUB_ENABLED.
+    "VIC_ELECTION_APP_ENABLED": "false",
     // The six standing reports are off for now (Jake, 19 Oct: "just remove the reports for now").
     // "true" restores every page, link, data file, search row and sitemap entry (src/reports-gate.ts).
     "REPORTS_ENABLED": "false",

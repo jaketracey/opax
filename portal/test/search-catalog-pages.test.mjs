@@ -100,7 +100,7 @@ test('gift register mapping preserves supplied values and leaves absent values a
  assert.match(changed.find(r=>r.key===original.key).snippet,/Estimated value as published: \$2,500 \(approximate\)/);
 });
 test('incomplete instruments and closed optional pages remain absent from search', async () => {
- const hidden=await collect(async path=>path==='instruments/manifest.json'?{complete:false}:read(path),{reports:false,vicElection:false});
+ const hidden=await collect(async path=>path==='instruments/manifest.json'?{complete:false}:read(path),{reports:false});
  assert.ok(!hidden.some(r=>r.kind==='instrument' || r.href==='/instruments'));
  assert.ok(!hidden.some(r=>r.href.startsWith('/reports') || r.href.startsWith('/vic-election-2026')));
 });

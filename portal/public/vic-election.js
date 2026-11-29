@@ -1,4 +1,3 @@
-import { authorisationHTML } from './authorisation.js?v=14e85d758d';
 // One publication gate, shared by SSR, canonical resolution and discovery.
 // Only the exact deployment value "true" enables publication.
 export const VIC_ELECTION_HUB_ENABLED = false;
@@ -38,15 +37,6 @@ export const VIC_ELECTION_SITEMAP = '/sitemaps/vic-election-1.xml';
 export const VIC_ELECTION_AUTHORISATION_LINE = 'Authorised by Jake Tracey, Noice Pty Ltd, Level 6, 608/343 Little Collins Street, Melbourne VIC 3000.';
 export const VIC_ELECTION_CORRECTIONS_EMAIL = 'corrections@opax.com.au';
 export const VIC_ELECTION_CORRECTIONS_RESPONSE = 'We aim to respond within 2 business days.';
-// Explicit election references in any daily kind also need the approved line.
-export const vicElectionMaterial = text => /vic-election-2026|\b(?:victorian?|vic)(?:['’]s)?[ -]+(?:(?:state|2026)[ -]+)?elections?\b|\bstate[ -]+elections?[ -]+(?:in|for)[ -]+(?:victoria|vic)\b/i.test(text);
-// Approved constants only: shared by server summaries and client electorate
-// profiles, drawn by the one authorisation partial the hubs use.
-export const vicElectionFooterHTML = () => authorisationHTML({line: VIC_ELECTION_AUTHORISATION_LINE, email: VIC_ELECTION_CORRECTIONS_EMAIL, response: VIC_ELECTION_CORRECTIONS_RESPONSE});
-/** The same block on a Victorian member's own page, until the polls close at 6 pm on Saturday
- *  28 November 2026, Melbourne time: from that instant it is no longer drawn. */
-export const vicMemberAuthorisationHTML = (person, now = new Date()) =>
-  person?.representation?.some(r => r.jurisdiction === 'vic') && now.getTime() < Date.parse(VIC_ELECTION_POLLS_CLOSE) ? vicElectionFooterHTML() : '';
 export const vicElectionEnabled = value => value === 'true' || (value == null && VIC_ELECTION_HUB_ENABLED);
 export function vicElectionAssetPath(path) {
   try { return decodeURIComponent(path).replace(/\/+/g,'/').toLowerCase().startsWith('/hubs/vic-election'); }
