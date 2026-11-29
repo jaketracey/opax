@@ -1,13 +1,14 @@
-// The Victorian election (28 November 2026) is over and its pages are off the site. Production sets
-// VIC_ELECTION_HUB_ENABLED and VIC_ELECTION_APP_ENABLED to "false" (wrangler.jsonc). Off:
+// The Victorian election (28 November 2026) is over and its web pages are off the site. Production sets
+// VIC_ELECTION_HUB_ENABLED to "false" and keeps VIC_ELECTION_APP_ENABLED "true" (wrangler.jsonc):
 //  - every old election page answers 301 to a standing record, so links in press and partner pages
 //    never reach a not-found page;
-//  - the app's three routes answer exactly 404 {"error":"not_published"} with no-store, which the
-//    installed app builds read as "hide the election blocks" (docs/IOS-API-CONTRACT.md);
+//  - the app's three routes keep answering 200, as the installed app builds expect (their own gate;
+//    test/app-vic-election.test.mjs holds their response pins), and only with that gate off do they
+//    answer exactly 404 {"error":"not_published"} with no-store (docs/IOS-API-CONTRACT.md);
 //  - no menu, shortcut, About or press section, sitemap or llms.txt entry names the election pages.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { JSDOM } from 'jsdom';
 import { workerFetch } from './helpers/worker-fetch.mjs';
@@ -20,16 +21,28 @@ const seats = JSON.parse(read('../public' + manifest.index_url)).electorates;
 const hub = JSON.parse(read('../../scripts/hubs/vic-election-2026.json'));
 const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-test('production and staging publish neither the hub nor the app endpoint', () => {
-  assert.deepEqual(OFF, { VIC_ELECTION_HUB_ENABLED: 'false', VIC_ELECTION_APP_ENABLED: 'false' });
+test('production retires the web hub and keeps the app endpoint; staging publishes neither', () => {
+  assert.deepEqual(OFF, { VIC_ELECTION_HUB_ENABLED: 'false', VIC_ELECTION_APP_ENABLED: 'true' });
   const staging = config.env.staging.vars;
   assert.deepEqual([staging.VIC_ELECTION_HUB_ENABLED, staging.VIC_ELECTION_APP_ENABLED], ['false', 'false']);
 });
 
-test('the app routes answer exactly the documented disabled state', async () => {
-  for (const path of ['/api/app/v1/vic-election', '/api/app/v1/vic-election/seat/albert-park', '/api/app/v1/vic-election/find?q=3350']) {
+const APP_ROUTES = ['/api/app/v1/vic-election', '/api/app/v1/vic-election/seat/albert-park', '/api/app/v1/vic-election/find?q=3350'];
+test('with the hub off, the app routes still answer 200 on production\'s values', { skip: !existsSync(new URL('../public/hubs/vic-election-2026.json', import.meta.url)) && 'hub data not built' }, async () => {
+  for (const path of APP_ROUTES) {
+    const response = await workerFetch(path, OFF);
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get('content-type'), /^application\/json\b/, path);
+    assert.equal((await response.json()).schema_version, 1, path);
+  }
+  // The app payload keeps its authorisation line: the app contract carries it.
+  assert.match((await (await workerFetch(APP_ROUTES[0], OFF)).json()).authorisation, /^Authorised by /);
+});
+
+test('with their own gate off, the app routes answer exactly the documented disabled state', async () => {
+  for (const path of APP_ROUTES) {
     for (const method of ['GET', 'HEAD']) {
-      const response = await workerFetch(path, OFF, { method });
+      const response = await workerFetch(path, { ...OFF, VIC_ELECTION_APP_ENABLED: 'false' }, { method });
       assert.equal(response.status, 404, path);
       assert.match(response.headers.get('content-type'), /^application\/json\b/, path);
       assert.equal(response.headers.get('cache-control'), 'no-store', path);

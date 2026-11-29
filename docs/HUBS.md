@@ -3,8 +3,8 @@
 ## Victorian election 2026
 
 **Retired on 29 November 2026.** The election was held on 28 November 2026 and its pages are off the
-site. Production and staging both set `VIC_ELECTION_HUB_ENABLED` and `VIC_ELECTION_APP_ENABLED` to
-`"false"` in `portal/wrangler.jsonc`. With the hub flag off:
+site. Production sets `VIC_ELECTION_HUB_ENABLED` to `"false"` in `portal/wrangler.jsonc` and keeps
+`VIC_ELECTION_APP_ENABLED` `"true"`; staging sets both to `"false"`. With the hub flag off:
 
 - `/vic-election-2026` and every page under it answer 301 (`vicElectionRetiredPath` in
   `portal/src/index.ts`). A district or region page moves to that seat's electorate record
@@ -17,9 +17,11 @@ site. Production and staging both set `VIC_ELECTION_HUB_ENABLED` and `VIC_ELECTI
   (`docs/universal-links.json`), so they open on the web and redirect.
 - No ordinary page, share card or new social post carries the electoral authorisation. Victorian
   electorate and member pages are unchanged otherwise. An edition stored with the line keeps it.
-- The app routes `/api/app/v1/vic-election`, `/seat/<slug>` and `/find` answer exactly 404
-  `{"error":"not_published"}` with `no-store`, which the installed app builds read as "hide the election
-  blocks". `portal/test/vic-election-off.test.mjs` pins all of this.
+- The app routes `/api/app/v1/vic-election`, `/seat/<slug>` and `/find` are unchanged and still answer
+  200 in production, on their own flag: the installed app builds read them, and their payload keeps its
+  `authorisation` field. Nothing they read (hub data, places, candidates, results) was removed. Only with
+  `VIC_ELECTION_APP_ENABLED` off do they answer 404 `{"error":"not_published"}` with `no-store`.
+  `portal/test/vic-election-off.test.mjs` pins all of this.
 - The MCP `member_profile` postcode lookup still answers from the hub's place index and links each seat
   to its electorate record, so `build:vic-election` and its data stay in the build.
 
