@@ -1,5 +1,5 @@
 {
-  // OPAX portal — one Worker: /api/* proxies the Agentic RAG knowledge box
+  // OPAX portal — one Worker: /api/* proxies the Progress Data Platform knowledge box
   // (KB token stays server-side), everything else is static assets.
   "name": "opax-portal",
   "main": "src/index.ts",

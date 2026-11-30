@@ -1,4 +1,4 @@
-# OPAX → Progress Agentic RAG migration
+# OPAX → Progress Data Platform migration
 
 **Current corpus policy (2026-09-08): news articles are excluded.** The daily
 fetch and KB sync no longer ingest news, and the resource client rejects it.
@@ -88,7 +88,7 @@ Override: `--since`. Legal documents are not date-filtered (in-force law is old)
 ## Target architecture
 
 ```
-Browser ──> Cloudflare Worker (portal/)  ──> Agentic RAG KB  (/find, /ask, /resources)
+Browser ──> Cloudflare Worker (portal/)  ──> Progress Data Platform KB  (/find, /ask, /resources)
              ├── static FE (public/)          aws-ap-southeast-2-1
              └── /api/* proxy (KB token       1.19M speeches + 232K legal docs
                  held server-side)
@@ -477,7 +477,7 @@ coverage once the load completes.
   compares it against the KB's total resource count and will otherwise hide
   while speeches are still incomplete.
 
-- Step-4 sample (~2K docs) → measure Agentic RAG token burn/resource, eval
+- Step-4 sample (~2K docs) → measure Progress Data Platform token burn/resource, eval
   flash-lite answer quality → the two §Costs sign-offs.
 - ~~news_articles text column name~~ RESOLVED (stale): the column is
   `body_text`, arag_sync.py already selects it, and 3,592 news docs are in

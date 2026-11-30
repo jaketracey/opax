@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Provision (and administer) the OPAX knowledge box on Progress Agentic RAG.
+Provision (and administer) the OPAX knowledge box on Progress Data Platform.
 
 Account-plane operations using the NUA key in .env. Deliberately does NOT
 register or start any Data-Augmentation (enrichment) task: enrichment runs

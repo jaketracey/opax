@@ -70,7 +70,7 @@ Populate the private fields above, then paste this text. The actual password is 
 >
 > TALK: tap the waveform icon (Talk to OPAX), then Start. Before you talk explains that voice and words go to ElevenLabs. Tap Agree and start, then allow the microphone. Try “Who represents Grayndler?”. Show captions displays the words; Sources lists linked records. More includes Type a message, Report this answer and Withdraw voice consent. End call stops the call. The demo account has normal member access, including the normal 10-minute voice allowance and shared monthly budget.
 >
-> ASK: typed questions work signed out. Before you ask explains the AI providers (Progress Agentic RAG and a model via OpenRouter) and requires consent before sending. Answers are labelled Machine-written and cite their sources. Your conversations lists saved chats; each can be deleted.
+> ASK: typed questions work signed out. Before you ask explains the AI providers (Progress Data Platform and a model via OpenRouter) and requires consent before sending. Answers are labelled Machine-written and cite their sources. Your conversations lists saved chats; each can be deleted.
 >
 > DELETE ACCOUNT: person icon → Delete account. Read the disclosure, request the deletion code, then enter the SAME eight-digit Password supplied in App Store Connect and tap Delete account. No email is required for this demo account. Account deleted confirms success and signs out. A later sign-in with the supplied credentials recreates a fresh account.
 >

@@ -1,5 +1,5 @@
 """
-parli.arag -- Progress Agentic RAG (Nuclia) client for OPAX.
+parli.arag -- Progress Data Platform (Nuclia) client for OPAX.
 
 Two credential planes (do not mix them up — most 403s are a wrong-token problem):
   - NUA key (account-level): create/list/delete knowledge boxes, mint service

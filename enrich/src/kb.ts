@@ -1,5 +1,5 @@
 import sourceIdentity from '../../parli/ingest/user-agent.json' with { type: 'json' }
-// A small client for the OPAX knowledge box (Progress Agentic RAG, Nuclia-style REST).
+// A small client for the OPAX knowledge box (Progress Data Platform, Nuclia-style REST).
 // Same zone, base URL and service-account header the production Worker uses
 // (portal/src/index.ts kbFetch); same endpoints as parli/arag.py and the Codex
 // runners' Kb class (scripts/label_workers.py).

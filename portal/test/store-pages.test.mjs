@@ -36,7 +36,7 @@ test('the privacy page lists exactly the nine App Store and Google Play label ty
     'Source links open in a Safari view on iPhone and iPad, or in a Custom Tab of your browser on Android, which the app cannot read',
     'in the Keychain on an iPhone or iPad, and encrypted with a key kept in the Android Keystore on Android',
     'then your device asks for microphone permission the first time you start a call (on Android, after the app explains why it needs it).',
-    'Cloudflare, ElevenLabs, PostHog, Progress Agentic RAG and OpenRouter',
+    'Cloudflare, ElevenLabs, PostHog, Progress Data Platform and OpenRouter',
     'the app\'s counts and crash reports, and your IP address forwarded by OPAX\'s server with both',
     'An account holds up to 50', 'Your location is never sent', 'Last updated 16 November 2026',
     'Community is on the website only', 'Before your first question is sent, Ask asks your permission',
@@ -49,7 +49,7 @@ test('the privacy page lists exactly the nine App Store and Google Play label ty
   for (const stale of ['no analytics, no advertising', 'crash-reporting', 'crash reports or device identifiers',
     'The app has no analytics', 'lists seven kinds', 'the seven kinds', 'counts every kind as connected',
     'In the iPhone and iPad app', 'app for iPhone and iPad', 'iOS asks', "device's Keychain",
-    'on the website only, in the United States', 'ElevenLabs, Progress Agentic RAG', 'Last updated 13 November 2026',
+    'on the website only, in the United States', 'ElevenLabs, Progress Data Platform', 'Last updated 13 November 2026',
     'it counts which screens are used and', 'sends no device or advertising identifier', 'or device identifiers', 'carry no account details or anything you type, and are not linked to you.'])
     assert.ok(!body.includes(stale), stale);
 });

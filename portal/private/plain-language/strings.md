@@ -419,7 +419,7 @@ The hub page does not render `speech_gap`. It is a value in a public JSON file.
 | portal/public/index.html:1225 | the hosting platform's own labeller … The pass is still running: a speech with no topic chip yet has simply not been reached, not been checked and found to have none. | the hosting platform's own labelling … Labelling is not finished: a speech with no topic chip may simply not be labelled yet, rather than checked and found to have none. |
 | portal/public/index.html:1229 | the six standing reports retrieve live from the corpus for every section | the six standing reports draw live on the record for every section |
 | portal/public/index.html:1263 | The corpus's own technical limits — what Hansard is and is not, where coverage is thin, which members' records are unreliable — are on the methods page | The record's own technical limits, such as what Hansard is and is not, where coverage is thin and which members' records are unreliable, are on the methods page |
-| portal/public/index.html:1282 | Progress Agentic RAG … holds the corpus. Every speech, bill, division and statement is indexed in a knowledge box | … holds the record. Every speech, bill, division and statement is held in a knowledge box |
+| portal/public/index.html:1282 | Progress Data Platform … holds the corpus. Every speech, bill, division and statement is indexed in a knowledge box | … holds the record. Every speech, bill, division and statement is held in a knowledge box |
 
 ### Methods page (generated section, see note)
 
