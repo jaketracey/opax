@@ -55,10 +55,13 @@ test('ambiguity, unknown names and policy questions remain with their own routes
  for(const question of ['What did Jacqui Lambie say about housing?','Which party did Jacqui Lambie support on the housing bill?','How did Jacqui Lambie vote?'])assert.equal(await lookup(question),null);
  assert.equal(await lookup('Which party is Jacqui Lambie with?',roster.people,{}, {speaker:'Bob Katter'}),null);
 });
-test('dated party questions do not turn current affiliation into historical evidence',async()=>{
- for(const question of ['Which party was Jacqui Lambie with in 2014?','Which party was Fatima Payman with as of 2022?','Which party was Fatima Payman with on 2022-07-01?']){
-  const answer=await lookup(question);valid(answer);assert.match(answer.answer,/does not establish their party for the requested period/);
+test('dated or past party, seat and chamber questions are not answered from today\'s roster: they go to research',async()=>{
+ for(const question of ['Which party was Jacqui Lambie with in 2014?','Which party was Fatima Payman with as of 2022?','Which party was Fatima Payman with on 2022-07-01?','What party was Bob Katter in in 1995?','Which party was Bob Katter with previously?','Which party was Jacqui Lambie with before?','Was Jacqui Lambie ever in the Senate?','Which electorate did Bob Katter represent in the 1990s?']){
+  assert.equal(await lookup(question),null,question);
  }
+ assert.equal(await lookup('Which party is Jacqui Lambie with?',roster.people,{},{since:'2014-01-01'}),null);
+ // The plain present-tense question is still a roster fact.
+ valid(await lookup('What party is Bob Katter in?'));valid(await lookup('Which party is Jacqui Lambie with?'));
 });
 test('service requests honour the named chamber and retain separate jurisdiction entries',async()=>{
  const people=[{name:'Alex Example',party:'Labor',speeches:20,chambers:['representatives','senate'],representation:[{electorate:'Victoria',jurisdiction:'federal',chamber:'senate'},{electorate:'Sample',jurisdiction:'federal',chamber:'representatives'}]}];

@@ -11,19 +11,19 @@
     "Who funded Labor?",
     "Who bankrolls Labor?",
     "Who bankrolled Labor?",
-    "Who supports Labor?",
-    "Who supported Labor?",
-    "Who props up Labor?",
-    "Who prop up the Liberal Party?",
+    "Who is funding Labor?",
+    "Who has funded Labor?",
+    "Who contributes the most to Labor?",
+    "Who has bankrolled the Liberal Party?",
     "Top donors to Labor",
     "Biggest donor to Labor",
     "Largest donors to Labor",
     "Who is the biggest donor to Labor?",
     "Who are the top backers of Labor?",
-    "Who is the largest supporter of Labor?",
+    "Who is the largest financial supporter of Labor?",
     "Who is the largest benefactor to Labor?",
     "Who is Labor's biggest donor?",
-    "Who are Labor's top supporters?",
+    "Who are Labor's top financial supporters?",
     "Who is the Liberal Party's largest backer?",
     "Who does Labor take the most money from?",
     "Who does Pauline Hanson's party take the most money from?",
@@ -35,7 +35,7 @@
     "Who gave the most money to Labor in 2019-20?",
     "Who gives the most money to Labor from 2010 to 2015?",
     "Who has the most disclosed receipts to Labor in federal records?",
-    "Who supports Labor the most?",
+    "Who funds Labor the most?",
     "Who bankrolls Labor most?",
     "Who gives Labor the most money?",
     "Who is the main financial supporter of Labor?",
@@ -67,7 +67,7 @@
       "context": [
         {
           "author": "user",
-          "text": "Who props up Labor?"
+          "text": "Who bankrolls Labor?"
         }
       ]
     },
@@ -99,6 +99,16 @@
     "Does funding prove MPs were bribed?",
     "Who is the top donor to Labor excluding banks?",
     "Which Smith gave the most money to One Nation?",
-    "The bill funds hospitals."
+    "The bill funds hospitals.",
+    "Who supports Labor?",
+    "Who supported Labor?",
+    "Who props up Labor?",
+    "Who prop up the Liberal Party?",
+    "Who is the largest supporter of Labor?",
+    "Who are Labor's top supporters?",
+    "Who supports Labor the most?",
+    "Who supported Labor in 2010?",
+    "Who backs Labor?",
+    "Who sides with Labor?"
   ]
 }

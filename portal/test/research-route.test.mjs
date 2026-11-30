@@ -250,10 +250,11 @@ test('failed research constrains ordinary money and senator fallbacks before cal
  try{for(const stream of [false,true])for(const question of ['Who gets the most from mining in 2005?','Who was the highest paid senator in 2005?']){
   const raw=await(await post(question,stream,{kind:'all',from:'2024',to:'2024',...(question.includes('senator')?{chamber:'senate'}:{})})).text()
   assert.doesNotMatch(raw,/786,999|622,102|2024–25|Prime Minister/);assert.ok(/2005|error/.test(raw))
-  // The dated pay calculator answers a historical senator ranking before any model turn, with its data limit stated;
-  // a model-written fallback never echoes a calculator's rows.
-  if(question.includes('senator'))assert.match(raw,/OPAX’s pay records cover 2005-01-01 to 2005-12-31|OPAX's pay records cover 2005-01-01 to 2005-12-31/);
-  else assert.doesNotMatch(raw,/Coverage:|a year as .*; base|\| Party \|/)
+  // A historical senator ranking is one the dated pay calculator cannot rank (the export does not date chamber
+  // changes), so its data-limit notice is no longer the answer before any model turn: the question is researched.
+  // A model-written fallback never echoes a calculator's rows.
+  assert.doesNotMatch(raw,/OPAX’s pay records cover 2005-01-01 to 2005-12-31|OPAX's pay records cover 2005-01-01 to 2005-12-31/);
+  assert.doesNotMatch(raw,/Coverage:|a year as .*; base|\| Party \|/)
   await flush()
  }}finally{h.env.ASSETS=assets;h.env.MODEL_LIMITER=limiter}
 });

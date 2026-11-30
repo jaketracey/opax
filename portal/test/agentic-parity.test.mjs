@@ -61,11 +61,10 @@ test('RESEARCH_LOOP=off: legacy fields remain byte-identical; stepped research m
   // "than last term" -> "Last"). Only questions whose named scope differs between the two trees may differ.
   const scopeOf=async entry=>{const out=await build({entryPoints:[entry],bundle:true,platform:'node',format:'esm',write:false});return (await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'))).extractNamedScope};
   const roster=JSON.parse(readFileSync(root+'portal/public/parliamentarians.json')),[scopeNow,scopeMain]=await Promise.all([scopeOf(root+'portal/src/agentic-ask.ts'),scopeOf(join(scratch,'portal/src/agentic-ask.ts'))]);
-  // Current-party inference is now allowed only in the four unqualified donor
-  // forms. The computed owner in M04 must ask for the party explicitly.
-  const PARTY_CLARIFY=new Set(gold.filter(q=>scopeNow(q.question,roster,{bills:[]}).partyClarification).map(q=>q.id));
-  assert.deepEqual([...PARTY_CLARIFY],['M04']);
-  const SURNAME_FIX=new Set(gold.filter(q=>!PARTY_CLARIFY.has(q.id)&&JSON.stringify(scopeNow(q.question,roster,{bills:[]}))!==JSON.stringify(scopeMain(q.question,roster,{bills:[]}))).map(q=>q.id));
+  // A party subject the roster cannot settle (the computed owner in M04) is no longer a question back to
+  // the reader: no named scope carries a clarification, and M04 takes its ordinary route like the rest.
+  assert.deepEqual(gold.filter(q=>'partyClarification' in scopeNow(q.question,roster,{bills:[]})).map(q=>q.id),[]);
+  const SURNAME_FIX=new Set(gold.filter(q=>JSON.stringify(scopeNow(q.question,roster,{bills:[]}))!==JSON.stringify(scopeMain(q.question,roster,{bills:[]}))).map(q=>q.id));
   // Empty once origin/main carries the fix (deployed 14 Oct); while it differs, R07 must be among at most six.
   assert.ok(SURNAME_FIX.size<=6&&(!SURNAME_FIX.size||SURNAME_FIX.has('R07')),[...SURNAME_FIX].join());
   for(const q of gold)if(SURNAME_FIX.has(q.id))assert.ok(scopeNow(q.question,roster,{bills:[]}).people.every(name=>name.includes(' ')),q.id);
@@ -132,8 +131,8 @@ test('RESEARCH_LOOP=off: legacy fields remain byte-identical; stepped research m
    const served=await b.text(),[after,before]=[legacyBody(served,stream),legacyBody(mainUnanswered(mainCopy(await a.text(),stream),stream,served),stream)];
    // 14 Oct: origin/main read lowercase words as surname-only people ("speakers on defence" -> "On") and
    // declined these; the capitalised-surname rule now answers them from tool rows. Every other body stays byte-identical.
-   if(PARTY_CLARIFY.has(q.id)){assert.match(after,/"answer_decision":"clarification"/);assert.match(after,/Which party do you mean/);assert.doesNotMatch(after,/"tool":"(?:party_receipts|count_speeches)"/);}
-   else if(q.category==='money'){
+   assert.doesNotMatch(after,/Which party do you mean/);
+   if(q.category==='money'){
     // The authorised receipt wording and tool name differ. Keep the recorded amounts and result schema pinned.
     const done=text=>JSON.parse(stream?text.match(/event: done\ndata: (.+)/)[1]:text)
     const a=done(after),b=done(before),amounts=p=>(p.answer.match(/\$\d[\d,]*(?:\.\d+)?/g)??[]).sort()
@@ -152,6 +151,6 @@ test('RESEARCH_LOOP=off: legacy fields remain byte-identical; stepped research m
    else assert.equal(after,before,`gold ${q.id} (${stream?'SSE':'JSON'})`);
    while(pending.length)await Promise.all(pending.splice(0));
   }
-  assert.equal(gold.length,34);t.diagnostic('34 agentic gold questions, 68 JSON/SSE bodies: unaffected legacy fields pinned; M04 now clarifies under the party ownership allowlist.');
+  assert.equal(gold.length,34);t.diagnostic('34 agentic gold questions, 68 JSON/SSE bodies: unaffected legacy fields pinned; no question is answered with a party clarification.');
  }finally{Date.now=realNow;restore();rmSync(scratch,{recursive:true,force:true})}
 });

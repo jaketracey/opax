@@ -12,10 +12,11 @@ for(const q of [question,'Who does the party of Pauline Hanson take the most mon
  const args=api.constrainStep({tool:'party_donations',args:{}},c,{party:{},speaker:{}}).args
  assert.equal(args.party,n.parties[0]);assert.equal(args.speaker,undefined)
 })
-for(const q of ["Who funds Adam Bandt's party?","Who funds Avery Unknown's party?","Who funds Smith's party?"])test(`missing or ambiguous current party clarifies before research: ${q}`,async()=>{
- let calls=0;const scope=api.extractNamedScope(q,roster,null)
- const result=await api.runAgentic(q,{asset:async()=>null,kb:async()=>{calls++;throw Error('no lookup')},generate:async()=>{calls++;throw Error('no model')},research:async()=>{calls++;throw Error('no research')}},async()=>{},10000,api.inferPeriod(q),{},scope)
- assert.equal(result.qualitative?.answer_decision,'clarification');assert.match(result.qualitative.answer,/which party/i);assert.equal(calls,0)
+for(const q of ["Who funds Adam Bandt's party?","Who funds Avery Unknown's party?","Who funds Smith's party?"])test(`a party subject the roster cannot settle goes to research, never a question back to the reader: ${q}`,async()=>{
+ const scope=api.extractNamedScope(q,roster,null),asked=[]
+ assert.equal('partyClarification' in scope,false)
+ const result=await api.runAgentic(q,{asset:async()=>null,kb:async()=>{throw Error('no lookup')},generate:async()=>{throw Error('no planner')},research:async question=>{asked.push(question);throw Error('research reached')}},async()=>{},10000,api.inferPeriod(q),{},scope).catch(()=>null)
+ assert.equal(asked.length,1);assert.notEqual(result?.qualitative?.answer_decision,'clarification');assert.doesNotMatch(result?.answer??'',/which party/i)
 })
 test('party mapping uses arbitrary current roster entries and never a historical party',()=>{
  const r={people:[{name:'Avery Example',party:'Liberal',party_now:'Greens'}]},n=api.extractNamedScope("Top donors to Avery Example’s party",r,null)
@@ -50,17 +51,18 @@ test('coverage fallback uses the known start once, without implementation langua
  const result=api.guardToolPeriod({tool:'party_donations',ok:true,data:{rows:[]},cite:[],notes:[coverageSources[1].snippet]},{tool:'party_donations',args:{party:'One Nation'}},c)
  assert.equal(result.coverage.since,'1998-07-01');assert.equal(result.coverage.matched,false);assert.match(result.notes[0],/^The requested period is 1990-01-01 to 1990-12-31; these records (?:start on|cover) 1998-07-01/);assert.doesNotMatch(result.notes[0],/unknown start|unknown end|unknown date|tool/)
 })
-test('a calculated party owner now requires an explicit party',()=>{
+test('a computed party owner is left for the research model to resolve',()=>{
  const q='Who donated most to the party of the federal MP who made the most speeches about housing?',n=api.extractNamedScope(q,roster,null)
- assert.equal(n.partyClarification,true);assert.equal(n.resolvedQuestion,undefined)
+ assert.equal('partyClarification' in n,false);assert.equal(n.resolvedQuestion,undefined);assert.deepEqual(n.parties,[])
 })
 test('an official party name containing its founder does not introduce a person filter',()=>{
  const n=api.extractNamedScope(question,{people:[{name:'Pauline Hanson',party_now:"Pauline Hanson's One Nation"}]},null)
  assert.deepEqual(n.people,[]);assert.deepEqual(n.parties,['One Nation']);assert.equal(n.unresolved,false)
 })
-test('two full identities sharing a surname, or conflicting current party entries, require a party clarification',()=>{
+test('two full identities sharing a surname, or conflicting current party entries, never choose a party: the question stands as asked',()=>{
  for(const people of [[{name:'Avery Example',party_now:'Greens'},{name:'Casey Example',party_now:'Labor'}],[{name:'Avery Example',party_now:'Greens'},{name:'Avery Example',party_now:'Labor'}]]){
-  assert.equal(api.extractNamedScope("Top donors to Example's party",{people},null).partyClarification,true)
+  const n=api.extractNamedScope("Top donors to Example's party",{people},null)
+  assert.equal('partyClarification' in n,false);assert.equal(n.resolvedQuestion,undefined);assert.deepEqual(n.parties,[])
  }
 })
 for(const q of ['Top donors to PHON',"Who does Pauline Hanson's One Nation take the most money from?"])test(`One Nation party aliases share the ranking allowlist: ${q}`,()=>{

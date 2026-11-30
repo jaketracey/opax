@@ -162,7 +162,7 @@ test('additional federal total labels use receipts and source wording throughout
 
 test('R7 long-tail grammar stays deterministic; original and new near-miss controls stay outside',async()=>{
  const {cases,negatives}=await import('./fixtures/party-receipt-long-tail.mjs')
- assert.equal(cases.length,216);assert.ok(negatives.length>=30)
+ assert.equal(cases.length,166);assert.ok(negatives.length>=30)
  for(const {question,party}of cases){
   const p=await api.federalPartyMoneyAnswer({question},assets);assert.ok(p,question)
   complete(p);assert.equal(new URL(p.sources[0].url,'https://opax.test').searchParams.get('party'),'party:'+party,question)

@@ -1,5 +1,6 @@
 import {PERSON_PATHS} from '../public/party-page.js'
 import {inferPeriod} from './ask-period'
+import {historicalIdentityQuestion} from './ask-identity-intent'
 import {rankingRepairQuestion} from './research-ranking-repair.mjs'
 
 /** The roster establishes a current party only for one fully identified person.
@@ -9,8 +10,8 @@ import {rankingRepairQuestion} from './research-ranking-repair.mjs'
 export function resolvePartySubject(question: string, roster: unknown): { question: string; modelOnly?: true } {
   if (!/[’']s\s+party\b|\bthe party of\b/i.test(question)) return { question }
   const unchanged = { question }
-  // Today's roster says nothing about a party in a named year or period.
-  if (inferPeriod(question).kind !== 'all' || /\b(?:19|20)\d{2}\b/.test(question)) return unchanged
+  // Today's roster says nothing about a party in a named year or period, or "when", "during" or "after" something.
+  if (inferPeriod(question).kind !== 'all' || historicalIdentityQuestion(question) || /\b(?:when|while|during|around|after)\b/i.test(question)) return unchanged
   const records = (roster as { people?: { name: string; full?: string; display_name?: string; slug?: string; party_now?: string }[] } | null)?.people ?? []
   const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const fullName = (s: unknown): s is string => typeof s === 'string' && /^\S+\s+\S/.test(s.trim())

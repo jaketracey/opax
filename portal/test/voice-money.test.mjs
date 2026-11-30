@@ -213,7 +213,7 @@ test('voice lending questions cannot reuse mixed receipt totals',async()=>{
 
 test('voice uses the shared family calculator, with its entire table and citations',async()=>{
  const env={COMMUNITY_ORIGIN:'https://opax.test',ASSETS:moneyAssets('typed')};
- for(const query of ['Who bankrolls Labor?','Who props up Labor?','Who has donated the most to the Greens?','Who is giving the most money to Labor?'])for(const [tool,kind]of [['search_records','all'],['search_records','receipt'],['search_records','speech'],['find_connections',undefined]]){
+ for(const query of ['Who bankrolls Labor?','Who funds Labor?','Who has donated the most to the Greens?','Who is giving the most money to Labor?'])for(const [tool,kind]of [['search_records','all'],['search_records','receipt'],['search_records','speech'],['find_connections',undefined]]){
   const out=await runVoiceTool(tool,{query,kind},env,async()=>{throw Error('A family question reached generic retrieval')});
   assert.equal(out.data.money_route,'federal-party-ranking-v1');assert.equal(out.data.answer_status,'calculated');
   assert.match(out.data.answer,/largest source/);assert.match(out.data.answer.split('\n')[0],/donations received \(AEC receipt type: Donation Received\)/);
