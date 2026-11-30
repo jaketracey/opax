@@ -28,6 +28,8 @@ export interface ParliamentSide { label: string; phrase: string; holder?: string
 /** The highest agency-head total remuneration a body's annual report published (annual_reports agency_heads):
  *  what was actually paid, shown beside the set rates when a question could mean either. */
 export interface ReportedHead { name: string; position: string; body: string; total: number; year: string; url: string }
+/** The highest published agency-head figures for one reporting year, highest first; `total` is how many heads published one. */
+export interface ReportedHeads { year: string; total: number; rows: ReportedHead[] }
 
 const aud = (n: number) => new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: 0 }).format(n)
 const plain = (s: string) => s.replace(/[|\n\r\[\]*]/g, ' ').replace(/\s+/g, ' ').trim()
@@ -170,11 +172,56 @@ const bandsLine = (data: OfficeData) => {
   return e ? ` Heads of bodies in the Principal Executive Office structure are paid within a band their employing body applies, and the top band (${e.classification!.replace('PEO ', '')}) starts at ${aud(e.min!)} with no upper limit, so some of them may be paid more.` : ''
 }
 
-function rankingAnswer(question: string, data: OfficeData, reported?: ReportedHead) {
+/** "Paul Graham, Group CEO & MD of the Australian Postal Corporation" */
+const headName = (h: ReportedHead) => {
+  const body = plain(h.body)
+  // "Snowy Hydro Limited", "Services Australia" and "the Department of ..." take no added article.
+  const bare = /^the\b/i.test(body) || /\b(?:Limited|Ltd)$/.test(body) || /\bAustralia$/.test(body) && !/^(?:Australian|National|Office|Bureau|Department)\b/.test(body)
+  return `${plain(h.name)}, ${plain(h.position)} of ${bare ? '' : 'the '}${body}`
+}
+function citeHead(b: ReturnType<typeof builder>, h: ReportedHead, offset = 0) {
+  b.cite(`${plain(h.body)} annual report ${plain(h.year)}`, h.url, `${plain(h.name)}, ${plain(h.position)}, ${plain(h.body)}: total remuneration ${aud(h.total)} in ${plain(h.year)}, as published in the annual report.`, 'Transparency Portal (Department of Finance)', offset, `Reported for ${plain(h.year)}`, '')
+}
+
+/** A plain "highest paid agency head": what each body's annual report published leads, company heads included,
+ *  and the rates the Remuneration Tribunal sets follow, ranked as before. */
+function reportedRankingAnswer(question: string, data: OfficeData, reported: ReportedHeads, pool: OfficeRow[]) {
+  const heads = reported.rows, [first] = heads, year = plain(reported.year)
+  const b = builder(data)
+  b.add(`**${headName(first)}, was the highest paid agency head in the ${year} annual reports: ${aud(first.total)} in total remuneration.**`)
+  citeHead(b, first)
+  const next = heads.slice(1, 3)
+  if (next.length) {
+    b.add(` Next ${next.length === 1 ? 'is' : 'are'} `)
+    next.forEach((h, i) => { b.add(`${i ? ' and ' : ''}${plain(h.name)} of ${plain(h.body)} (${aud(h.total)})`); citeHead(b, h) })
+    b.add('.')
+  }
+  const rate = pool[0]
+  b.add(` These are the figures each body published, including the heads of government companies whose pay the Remuneration Tribunal does not set. Of the offices the Tribunal pays, ${the(plain(rate.office))} has the highest rate: ${paid(rate)}.`)
+  b.instrument(rate)
+  b.add(`\n\n**Reported in the ${year} annual reports.** ${reported.total > heads.length ? `The ${heads.length} highest of ${reported.total} agency heads` : `${heads.length} agency heads`} with published total remuneration, highest first. Each figure covers the period the person held the role in ${year}, so a part year is not a full year’s pay.`)
+  b.add(`\n\n| # | Agency head | Position | Body | Total remuneration ${year} |\n| ---: | --- | --- | --- | ---: |`)
+  heads.forEach((h, i) => { b.add(`\n| ${i + 1} | ${plain(h.name)} | ${plain(h.position)} | ${plain(h.body)} | ${aud(h.total)} |`); citeHead(b, h, 2) })
+  const ranged = pool.filter(isRange)
+  const levels = [...new Set(ranged.map(r => r.classification))].map((level, i) => { const r = ranged.find(x => x.classification === level)!; const n = ranged.filter(x => x.classification === level).length; return `${n}${i ? '' : ` ${n === 1 ? 'secretary' : 'secretaries'}`} at ${level} (${officeRate(r)})` })
+  b.add(`\n\n${measureNote(data)} ${pool.length} heads of departments and agencies ranked by the top of their rate.`)
+  if (levels.length) b.add(` The ${levels.join(' and ')} are each assigned to a pay point by the Secretary of the Department of the Prime Minister and Cabinet, so their rate is shown as the range.`)
+  b.add(bandsLine(data))
+  table(b, data, pool.slice(0, heads.length))
+  return { ...finish(b, data, [
+    { label: 'Top 10 highest paid departmental secretaries', href: ask('Top 10 highest paid departmental secretaries') },
+    { label: 'Who is the highest paid politician?', href: ask('Who is the highest paid politician?') },
+  ], 'head_ranking'), pay_reported: true }
+}
+
+function rankingAnswer(question: string, data: OfficeData, reported?: ReportedHeads) {
   const secretariesOnly = /secretar/i.test(question) && !/\bagenc|public\s+serv|statutory|bureaucrat|public\s+office|commissioner/i.test(question)
   const wide = /statutory|public\s+office/i.test(question)
   const pool = rankedOffices(data, (row: OfficeRow) => row.kind !== 'peo_band' && (secretariesOnly ? row.kind === 'secretary' : wide || row.head)) as OfficeRow[]
   const lowest = /\b(?:lowest|least)\b/i.test(question) && !/\bhighest\b/i.test(question)
+  // A company's chief executive is an agency head in the annual reports but not a public servant or statutory office holder.
+  if (reported?.rows.length && !secretariesOnly && !wide && !lowest && !/public\s+serv|bureaucrat/i.test(question)) return reportedRankingAnswer(question, data, reported, pool)
+  const topReported = reported?.rows[0]
   const rows = lowest ? [...pool].reverse() : pool
   const limit = Math.min(Math.max(Number(/\btop\s+(\d{1,2})\b/i.exec(question)?.[1]) || 10, 1), 30)
   const noun = secretariesOnly ? 'departmental secretary' : /public\s+serv|bureaucrat/i.test(question) ? 'public servant' : wide ? 'statutory office holder' : 'agency head'
@@ -188,10 +235,10 @@ function rankingAnswer(question: string, data: OfficeData, reported?: ReportedHe
   // the annual reports show, which can differ and includes company heads whose pay the Tribunal does not set.
   const headRanking = !secretariesOnly && !lowest
   if (headRanking) {
-    b.add(reported
-      ? ` Total remuneration reported in annual reports can differ from these set rates, and includes company heads the Tribunal does not pay: the highest an agency head’s annual report published for ${plain(reported.year)} is ${aud(reported.total)}, for ${plain(reported.name)} (${plain(reported.position)}, ${plain(reported.body)}).`
+    b.add(topReported
+      ? ` Total remuneration reported in annual reports can differ from these set rates, and includes company heads the Tribunal does not pay: the highest an agency head’s annual report published for ${plain(topReported.year)} is ${aud(topReported.total)}, for ${plain(topReported.name)} (${plain(topReported.position)}, ${plain(topReported.body)}).`
       : ' Total remuneration reported in annual reports can differ from these set rates.')
-    if (reported) b.cite(`${plain(reported.body)} annual report ${plain(reported.year)}`, reported.url, `${plain(reported.name)}, ${plain(reported.position)}, ${plain(reported.body)}: total remuneration ${aud(reported.total)} in ${plain(reported.year)}, as published in the annual report.`, 'Transparency Portal (Department of Finance)', 0, `Reported for ${plain(reported.year)}`, '')
+    if (topReported) citeHead(b, topReported)
   }
   const ranged = pool.filter(isRange)
   const levels = [...new Set(ranged.map(r => r.classification))].map((level, i) => { const r = ranged.find(x => x.classification === level)!; const n = ranged.filter(x => x.classification === level).length; return `${n}${i ? '' : ` ${n === 1 ? 'secretary' : 'secretaries'}`} at ${level} (${officeRate(r)})` })
@@ -282,7 +329,7 @@ export interface OfficeIntent { ranking: boolean; amount: boolean; compared: boo
 
 /** A calculated answer about the offices the Tribunal pays, or null. `parliament`
  *  reads the rest of the question for a parliamentarian or post to compare with. */
-export function officePayAnswer(question: string, data: OfficeData, intent: OfficeIntent, parliament: (rest: string) => ParliamentSide | null, reported?: ReportedHead) {
+export function officePayAnswer(question: string, data: OfficeData, intent: OfficeIntent, parliament: (rest: string) => ParliamentSide | null, reported?: ReportedHeads) {
   if (!intent.payWords || NOT_THE_RATE.test(question) || question.length > 4000) return null
   const { rows, rest } = officesNamed(question, data)
   const general = generalOfficeQuestion(question)

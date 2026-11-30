@@ -4,7 +4,7 @@ import type { RecordQuestion } from './ask-records'
 import type { CatalogRecord } from './catalog-search'
 import { payPersonRecord, payGeneralRecords } from './pay-records.mjs'
 import { personUrl } from '../public/party-page.js'
-import { loadOffices, officePayAnswer, officeEvidence, generalOfficeQuestion, PARLIAMENTARY_SECRETARY, type ParliamentSide, type ReportedHead } from './ask-pay-offices'
+import { loadOffices, officePayAnswer, officeEvidence, generalOfficeQuestion, PARLIAMENTARY_SECRETARY, type ParliamentSide, type ReportedHeads } from './ask-pay-offices'
 
 /**
  * "Who is the highest paid politician?" has an answer, and it is not in any
@@ -458,7 +458,7 @@ function parliamentSide(rest: string, data: PayData): ParliamentSide | null {
 }
 
 /** What a departmental secretary or statutory office holder is paid, from pay-offices.json. */
-async function officeAnswerFor(input: RecordQuestion, assets: Fetcher, reported?: ReportedHead) {
+async function officeAnswerFor(input: RecordQuestion, assets: Fetcher, reported?: ReportedHeads) {
   const question = input.question || ''
   if (input.kind && input.kind !== 'all' || input.speaker || input.topic || input.state && input.state !== 'federal') return null
   if (!PAY_WORDS.test(question)) return null
@@ -484,8 +484,8 @@ function loadPay(assets: Fetcher): Promise<PayData> {
 }
 
 /** A calculated answer, or null when the question is not about what a federal parliamentarian is paid.
- *  `reported` is the top agency-head figure from the annual reports, shown beside an agency-head ranking. */
-export async function paidAnswer(input: RecordQuestion, assets: Fetcher, reported?: ReportedHead) {
+ *  `reported` is the highest agency-head figures from the annual reports, which lead an agency-head ranking. */
+export async function paidAnswer(input: RecordQuestion, assets: Fetcher, reported?: ReportedHeads) {
   const office = await officeAnswerFor(input, assets, reported).catch(() => null)
   if (office) return office
   // An office the Tribunal pays, asked in a way the rates cannot answer (a past year,

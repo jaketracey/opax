@@ -11050,7 +11050,7 @@ async function runAsk(question) {
     if (askSteps) liveSteps = askSteps.steps();
     const research = researchOf(data, liveSteps);
     const researchExtras = researchSourceExtras(research, sources);
-    lastAsk = { question, answer: answerText, sources, agentic: data.agentic, research, answered: data.answered, reason: data.reason, next_step: data.next_step, is_overview_intent: data.is_overview_intent, next: data.followups, subject_context: data.subject_context, kind: askKind(), speaker: askFilters().speaker || speakerFilter || data.scope?.speaker || data.subject_context?.name || "", answer_status: data.answer_status, evidence_excerpts: data.evidence_excerpts, money_question: data.money_question, money_ranking: data.money_ranking, money_context: data.money_context, money_overview: data.money_overview, pay_answer: data.pay_answer, pay_next: data.pay_next, machine_written: data.machine_written, machine_notice: data.machine_notice, suggested_question: data.suggested_question };
+    lastAsk = { question, answer: answerText, sources, agentic: data.agentic, research, answered: data.answered, reason: data.reason, next_step: data.next_step, is_overview_intent: data.is_overview_intent, next: data.followups, subject_context: data.subject_context, kind: askKind(), speaker: askFilters().speaker || speakerFilter || data.scope?.speaker || data.subject_context?.name || "", answer_status: data.answer_status, evidence_excerpts: data.evidence_excerpts, money_question: data.money_question, money_ranking: data.money_ranking, money_context: data.money_context, money_overview: data.money_overview, pay_answer: data.pay_answer, pay_next: data.pay_next, pay_reported: data.pay_reported, machine_written: data.machine_written, machine_notice: data.machine_notice, suggested_question: data.suggested_question };
     // A calculated answer carries its own fixed next steps, not generated ones.
     const calculated = !!(data.money_ranking || data.pay_answer);
     if (!calculated && !noAnswer) prefetchAskFollowups(lastAsk);
@@ -11069,7 +11069,7 @@ async function runAsk(question) {
     revealAskResult();
     $("ask-result").querySelector(".action-row").hidden = needsClarification || noAnswer;
     $("ask-stamp").hidden = needsClarification || noAnswer;
-    $("ask-result").querySelector(".kicker").textContent = noAnswer ? "Records found" : needsClarification ? "Choose the scope" : data.answer_status === "calculated" ? (data.pay_answer ? "From the pay determinations" : "From disclosed receipts") : data.answer_status === "evidence_only" ? "From the record" : data.answer_status === "uncited" ? "Answer, without citations" : "Answer";
+    $("ask-result").querySelector(".kicker").textContent = noAnswer ? "Records found" : needsClarification ? "Choose the scope" : data.answer_status === "calculated" ? (data.pay_answer ? (data.pay_reported ? "From annual reports and the pay determinations" : "From the pay determinations") : "From disclosed receipts") : data.answer_status === "evidence_only" ? "From the record" : data.answer_status === "uncited" ? "Answer, without citations" : "Answer";
     renderAnswerOverview($("ask-overview"), data.money_overview);
     // Every answer a language model wrote carries the label on a line of its own, above any overview paragraph it
     // also wrote. The sunken panel is that paragraph's alone: with no paragraph it stays hidden, never an empty bar.
@@ -11122,7 +11122,7 @@ async function runAsk(question) {
     // follow; the suggested questions join it when the Worker has written them.
     $("ask-keep").hidden = needsClarification;
     $("ask-calculation-note").hidden = !calculated;
-    $("ask-calculation-note").textContent = data.pay_answer ? PAY_CALCULATION_NOTE : MONEY_CALCULATION_NOTE;
+    $("ask-calculation-note").textContent = data.pay_answer ? (data.pay_reported ? PAY_REPORTED_NOTE : PAY_CALCULATION_NOTE) : MONEY_CALCULATION_NOTE;
     $("ask-retrieval-note").hidden = calculated;
     $("ask-sources").open = noAnswer; // Sources are the reading path when no answer was supported.
     $("ask-sources").hidden = !sources.length && !researchExtras.length;
@@ -11516,6 +11516,7 @@ function moneyNextSteps(answer) {
 
 const MONEY_CALCULATION_NOTE = "Opax calculated these totals from selected public disclosure records. Open a source to explore the supporting funding records. Receipts include more than gifts, and this selection does not cover every donor.";
 const PAY_CALCULATION_NOTE = "Opax worked these salaries out from the Remuneration Tribunal’s determinations and the Parliamentary Handbook’s record of who held each post. They are entitlements, not payslips, and leave out allowances, expenses and superannuation.";
+const PAY_REPORTED_NOTE = "Opax ranked these from the total remuneration each body published in its annual report on the Transparency Portal, and from the rates the Remuneration Tribunal sets. A reported figure covers the time the person held the role that year; a set rate is per year.";
 
 /** The fixed next steps under a pay answer: links the Worker chose (src/ask-pay.ts). */
 function renderPayNextSteps(container, steps) {
@@ -12003,7 +12004,7 @@ async function initChat(manageFocus) {
           store.active = null;
           chatThread = [
             { role: "user", text: seed.question, fundingQuestion: seed.money_question },
-            { role: "answer", text: seed.answer, sources: seed.sources || [], agentic: seed.agentic, research: seed.research, answered: seed.answered, reason: seed.reason, next_step: seed.next_step, is_overview_intent: seed.is_overview_intent, next: seed.next || undefined, subject_context: seed.subject_context, answer_status: seed.answer_status, evidence_excerpts: seed.evidence_excerpts, money_ranking: seed.money_ranking, money_context: seed.money_context, money_overview: seed.money_overview, pay_answer: seed.pay_answer, pay_next: seed.pay_next, machine_written: seed.machine_written, machine_notice: seed.machine_notice, suggested_question: seed.suggested_question },
+            { role: "answer", text: seed.answer, sources: seed.sources || [], agentic: seed.agentic, research: seed.research, answered: seed.answered, reason: seed.reason, next_step: seed.next_step, is_overview_intent: seed.is_overview_intent, next: seed.next || undefined, subject_context: seed.subject_context, answer_status: seed.answer_status, evidence_excerpts: seed.evidence_excerpts, money_ranking: seed.money_ranking, money_context: seed.money_context, money_overview: seed.money_overview, pay_answer: seed.pay_answer, pay_next: seed.pay_next, pay_reported: seed.pay_reported, machine_written: seed.machine_written, machine_notice: seed.machine_notice, suggested_question: seed.suggested_question },
           ];
           chatKind = seed.kind === "speech" ? "speech" : "all";
           // An ask that was filtered to one speaker hands that filter on: the
@@ -12369,7 +12370,7 @@ function chatAnswerEl(msg) {
     if (msg.pay_answer || msg.money_ranking || shown.some(s => /^receipt-(?:ranking|comparison|years)-/.test(s.resource || ""))) {
       const note = document.createElement("p");
       note.className = "fineprint";
-      note.textContent = msg.pay_answer ? PAY_CALCULATION_NOTE : MONEY_CALCULATION_NOTE;
+      note.textContent = msg.pay_answer ? (msg.pay_reported ? PAY_REPORTED_NOTE : PAY_CALCULATION_NOTE) : MONEY_CALCULATION_NOTE;
       det.appendChild(note);
     }
     const ol = document.createElement("ol");
@@ -12742,6 +12743,7 @@ async function sendChat(question, carry) {
       money_overview: data.money_overview,
       pay_answer: data.pay_answer,
       pay_next: data.pay_next,
+      pay_reported: data.pay_reported,
       evidence_excerpts: data.evidence_excerpts,
       sources: (data.sources || []).map((source) => ({
         ...source,
