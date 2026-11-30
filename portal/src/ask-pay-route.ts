@@ -21,7 +21,7 @@ const BEYOND_THE_RATE = /\b(?:allowances?|expenses?|entitlements?|super(?:annuat
 // "Public servant" and "bureaucrat" take in far more people than the offices the Tribunal sets a rate for.
 const PUBLIC_SERVANTS = /\b(?:public\s+servants?|bureaucrats?|public\s+service|APS)\b/i
 // A plain office ranking uses these words and no others; a named body, portfolio or other qualifier is the model's to filter.
-const PLAIN_RANKING = new Set(('who what which is are was the a an of in and now currently today right show me list give name top highest best most lowest least biggest largest paid paying earning earner earners earns earn pay salary salaries remuneration wage wages gets get agency agencies head heads departmental department secretary secretaries commonwealth federal australian australia government australias').split(' '))
+const PLAIN_RANKING = new Set(('who what which is are was the a an of in and now currently today right show me list give name top highest best most lowest least biggest largest paid paying earning earner earners earns earn pay salary salaries remuneration wage wages gets get agency agencies head heads departmental department secretary secretaries statutory office offices officer officers holder holders tribunal set by how do does rank ranked ranking rankings has have with commonwealth federal australian australia government australias').split(' '))
 const plainRanking = (question: string) => (question.toLowerCase().replace(/[’']s\b/g, '').match(/[a-z]+/g) ?? []).every(word => PLAIN_RANKING.has(word))
 
 export async function routedPayAnswer(input: RecordQuestion, env: Pick<ToolEnv, 'asset' | 'origin' | 'signal'>): Promise<Record<string, unknown> | null> {
