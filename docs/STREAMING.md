@@ -1,7 +1,7 @@
 # Streaming answers
 
-How an OPAX answer reaches the page as it is written. Two halves: what the
-Progress Data Platform platform sends when `/ask` is called without
+How an OPAX answer reaches the page as it is written. Two halves: what
+Progress Data Platform sends when `/ask` is called without
 `x-synchronous`, and the Server-Sent Events the Worker turns that into for
 the browser.
 
