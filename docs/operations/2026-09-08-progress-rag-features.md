@@ -1,4 +1,4 @@
-# Progress Agentic RAG feature review — 8 September 2026
+# Progress Data Platform feature review — 8 September 2026
 
 Opax's Ask pipeline now requests LLM footnotes, includes one paragraph before
 and after each retrieval hit, and supplies classification metadata while respecting the current

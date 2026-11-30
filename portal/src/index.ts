@@ -74,7 +74,7 @@ import {readGenerationCache, storeGenerationCache} from './generation-cache'
 import {speechPresentation, joinMixedSpeakers, type Participant} from './mixed-speakers'
 import { isWitness, isUnattributed, belongsToScope, scopeFilter, speakerHref, splitSpeakers, printSpeakers, personScope, scopedCollaborators, speakerSpellings, speakerVariantIndex, type SpeechScope } from '../public/speech-attribution.js'
 /**
- * OPAX portal Worker — thin proxy over the Progress Agentic RAG knowledge box.
+ * OPAX portal Worker — thin proxy over the Progress Data Platform knowledge box.
  *
  * The KB service-account token never reaches the browser: every platform call
  * is made here. Static assets (the whole frontend) are served by the ASSETS

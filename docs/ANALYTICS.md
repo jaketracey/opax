@@ -177,7 +177,7 @@ for answers use ask started → ask completed, excluding cancelled failures.
 
 ## Partner attribution and reports
 
-The Progress Agentic RAG and CorpusKit footer URLs contain
+The Progress Data Platform and CorpusKit footer URLs contain
 `utm_source=opax&utm_medium=referral&utm_campaign=powered_by&utm_content=footer`.
 Their receiving sites can attribute these referrals; Opax records an outbound
 click with `partner=progress_agentic_rag` or `partner=corpuskit` and

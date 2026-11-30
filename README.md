@@ -41,7 +41,7 @@ Browser (static front end)            MCP clients
 Cloudflare Worker  portal/src/index.ts   /api/search  /api/ask (JSON or SSE)  /api/resource ...  /mcp
         │
         ▼
-Progress Agentic RAG knowledge box       speeches, bills, official statements, division records; topic labels and summaries from enrichment
+Progress Data Platform knowledge box       speeches, bills, official statements, division records; topic labels and summaries from enrichment
 ```
 
 There is no live database behind the site. Structured data (receipts, votes, expenses, interests, grants, contracts) stays relational in a SQLite corpus on the data box and reaches the site as static JSON exported by `scripts/export_*.py`.

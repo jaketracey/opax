@@ -1,5 +1,5 @@
 """
-Migrate the OPAX text corpus from parli.db into the Progress Agentic RAG
+Migrate the OPAX text corpus from parli.db into the Progress Data Platform
 knowledge box. Resumable, backpressure-aware, cost-guarded.
 
 What migrates here is the TEXT corpus only:
