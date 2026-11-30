@@ -1,5 +1,5 @@
 import { findPeople, type ToolDeps } from './agentic-tools'
-import { identityRequest } from './ask-identity-intent'
+import { identityRequest, historicalIdentityQuestion } from './ask-identity-intent'
 import type { RecordQuestion } from './ask-records'
 
 import { vicTermEnd, vicExpiredPhrase, vicMemberRole, vicTermEndDay, type VicTermRow } from '../public/vic-term.js'
@@ -41,6 +41,10 @@ const chamberName = (s: string) => ({ representatives: 'House of Representatives
 export async function identityAnswer(input: RecordQuestion, deps: ToolDeps): Promise<IdentityAnswer | null> {
   const question = input.question ?? '', request = identityRequest(question)
   if (!request || input.kind && !['all', 'speech', 'person'].includes(input.kind)) return null
+  // The roster is today's: a question about a party, seat or chamber in a past year, date or period is
+  // researched instead. Dates of service are the exception: they are answered from published service periods.
+  const serviceOnly = request.fields.every(f => f === 'service')
+  if (!serviceOnly && (historicalIdentityQuestion(question) || input.since || input.until || input.from || input.to)) return null
   const found = await findPeople(deps, { name: request.subject })
   const people = found.data?.people as IdentityPerson[] | undefined
   if (!found.ok || !people?.length) return null

@@ -63,8 +63,8 @@ export function constrainStep(step: PlanStep, c: AskConstraints, properties: Rec
     if (step.tool === 'annual_reports' && !a.record_id) { a.view = 'remuneration'; a.person = c.identityPerson }
   }
   if (c.agencyHeadRanking && step.tool === 'annual_reports' && !a.record_id) {
+    // Only the view is forced. A body, position or year the question names ("in the Defence portfolio") stays on the call.
     a.view = 'agency_heads'
-    for (const key of ['person','position','body','min_total','year']) delete a[key]
     if (c.remunerationYear) a.year = c.remunerationYear
   }
   if (step.tool === 'count_speeches' && c.speechRankingGrain && has('group_by')) {

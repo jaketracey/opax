@@ -50,6 +50,9 @@ export async function exactRecordLookup(question: string, deps: ToolDeps, period
   question = named?.resolvedQuestion ?? question
   if (offScopeQuestion(question)) return { terminal: true, answer: { answer: 'OPAX covers Australian parliament and public records. Please ask about Australian politics, public spending, bills or votes.', answer_decision: 'refusal', citations: {}, sources: [], machine_written: false } }
   const read = async (path: string) => { try { return await deps.asset(path) } catch { return null } }
+  // A false premise ends the answer only when the premise is the whole question (one yes/no or "when was" clause).
+  // Any other question is still researched, and the correction opens its answer (prependLookupCorrection).
+  const premiseOnly = /^\s*(?:did|does|has|have|had|is|was|were|when\s+(?:was|were|did))\b/i.test(question) && !/\b(?:why|what|how|which|who|and|but|because|explain|describe)\b/i.test(question)
   const today = new Date().toISOString().slice(0, 10)
   // A future event or an unmatched name, bill or division is a miss: the agent answers it.
   const personSlot = requestedPerson(question)
@@ -75,13 +78,13 @@ export async function exactRecordLookup(question: string, deps: ToolDeps, period
       const seat = /\bmember for\s+([\p{L}'’-]+)|\bpeople of\s+([\p{L}'’-]+)\s+as their MP/iu.exec(question)
       const seats = (rows(p, 'representation') ?? []).filter(r => r.chamber === 'representatives').map(r => String(r.electorate ?? '')).filter(Boolean)
       const requested = seat?.[1] ?? seat?.[2]
-      if (requested && seats.length === 1 && normal(seats[0]) !== normal(requested) && period.kind === 'all') return decision(`${person} is recorded as the member for ${seats[0]}, not ${requested}.`, path, deps, true, `${person}: recorded representation ${seats[0]}.`)
+      if (requested && seats.length === 1 && normal(seats[0]) !== normal(requested) && period.kind === 'all') return decision(`${person} is recorded as the member for ${seats[0]}, not ${requested}.`, path, deps, premiseOnly, `${person}: recorded representation ${seats[0]}.`)
       if (/\bPrime Minister\b/i.test(question)) {
         const pay = object(await read('/pay.json')), office = Object.values(object(pay.people)).map(object).find(r => normal(r.name) === normal(person))
         const spells = Array.isArray(office?.spells) ? office.spells as unknown[][] : []
         if (spells.length && !spells.some(s => /(?:^|\+\s*)Prime Minister\b/i.test(String(s[2])))) {
           const recorded = [...new Set(spells.map(s => String(s[2])))].find(s => /Leader of the Opposition/.test(s)) ?? String(spells.at(-1)![2])
-          return decision(`OPAX has no record of ${person} serving as Prime Minister; its office records list ${recorded}.${object(pay.meta).from ? ` The office records cover ${object(pay.meta).from} to ${object(pay.meta).as_of}.` : ''}`, '/money/pay', deps)
+          return decision(`OPAX has no record of ${person} serving as Prime Minister; its office records list ${recorded}.${object(pay.meta).from ? ` The office records cover ${object(pay.meta).from} to ${object(pay.meta).as_of}.` : ''}`, '/money/pay', deps, premiseOnly)
         }
       }
     }
@@ -116,7 +119,7 @@ export async function exactRecordLookup(question: string, deps: ToolDeps, period
         } else return null
       }
       const bill = matches[0]
-      if (bill && matches.every(b => b.status === 'passed') && /\b(?:rejected|defeated|voted down|failed to pass)\b/i.test(question)) return decision(`${bill.title} passed parliament; it was not rejected.`, '/bill/' + encodeURIComponent(String(bill.key)), deps, true, `${bill.title}: passed.`)
+      if (bill && matches.every(b => b.status === 'passed') && /\b(?:rejected|defeated|voted down|failed to pass)\b/i.test(question)) return decision(`${bill.title} passed parliament; it was not rejected.`, '/bill/' + encodeURIComponent(String(bill.key)), deps, premiseOnly, `${bill.title}: passed.`)
       if (bill && /\bintroduc\w*\s+on\b/i.test(question) && period.since === period.until && day(bill.introduced) && day(bill.introduced) !== period.since) return decision(`${bill.title} was introduced on ${day(bill.introduced)}, not ${period.since}.`, '/bill/' + encodeURIComponent(String(bill.key)), deps)
     }
   }
@@ -140,7 +143,7 @@ export async function exactRecordLookup(question: string, deps: ToolDeps, period
       const exact = mentioned.filter(r => !mentioned.some(other => normal(other.name).length > normal(r.name).length && normal(other.name).includes(normal(r.name))))
       if (exact.length === 1) {
         const div = exact[0], member = rows(div, 'members')?.find(r => normal(r.name) === normal(resolvedPerson))
-        if (member && (assertedAye && member.vote === 'no' || assertedNo && member.vote === 'aye')) return decision(`${member.name} voted ${member.vote} on ${div.name} on ${day(div.date)}.`, '/doc/division-' + div.key, deps, true)
+        if (member && (assertedAye && member.vote === 'no' || assertedNo && member.vote === 'aye')) return decision(`${member.name} voted ${member.vote} on ${div.name} on ${day(div.date)}.`, '/doc/division-' + div.key, deps, premiseOnly)
       }
     }
   }

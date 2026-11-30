@@ -25,10 +25,12 @@ export function isRecordCountQuestion(question: string): boolean {
 }
 
 /** Decline clear requests outside the public record before topic retrieval can
- * turn an incidental Hansard mention into medical advice or a sports result. */
+ * turn an incidental Hansard mention into medical advice or a sports result.
+ * Any word that ties the question to government, parliament or a public record
+ * (an inquiry, a bid, a grant, a department) sends it to research instead. */
 export function offScopeQuestion(question: string): boolean {
   const q = question.toLowerCase()
-  const publicRecord = /\b(?:parliament(?:ary)?|hansard|senat(?:e|or|ors)|mps?|ministers?|government|opposition|politic\w*|part(?:y|ies)|bills?|legislation|votes?|voted|funding|spending|grants?|contracts?|budget|policy|policies|positions?|propos\w*|said|debated|speeches|register|disclos\w*)\b/
+  const publicRecord = /\b(?:parliament(?:ary)?|hansard|senat(?:e|or|ors)|mps?|members?|ministers?|minist(?:ry|ries|erial)|premiers?|treasurers?|cabinet|government|governments|opposition|politic\w*|part(?:y|ies)|bills?|legislation|laws?|acts?|regulations?|votes?|voted|funding|funded|spending|spent|grants?|contracts?|tenders?|procurement|budgets?|tax(?:es|payers?)?|policy|policies|positions?|propos\w*|said|debated|speeches|register|disclos\w*|donat\w*|donors?|lobby\w*|inquir(?:y|ies)|enquir(?:y|ies)|committees?|commissions?|commissioners?|bids?|reports?|reviews?|audits?|auditors?|hearings?|estimates|submissions?|departments?|agenc(?:y|ies)|authorit(?:y|ies)|councils?|regulators?|ombudsman|tribunals?|courts?|elections?|electorates?|referendums?|federal|commonwealth|public\s+(?:money|service|servants?|record|records|sector))\b/
   if (publicRecord.test(q)) return false
   const clinical = /\b(?:best|recommend\w*|should i|how (?:do|can|should) i)\b/.test(q) &&
     /\b(?:treat\w*|medicin\w*|medicat\w*|diagnos\w*|symptoms?|cure\w*)\b/.test(q)

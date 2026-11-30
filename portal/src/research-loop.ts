@@ -123,7 +123,8 @@ export function createResearch(options: ResearchOptions): Research {
   const research: Research = async (question, context) => {
     question = context.named.resolvedQuestion ?? question
     const assets={fetch:async(request:Request)=>{const data=await context.deps.asset(new URL(request.url).pathname);return data?Response.json(data):new Response('',{status:404})}} as Fetcher
-    const calculated=await federalPartyMoneyAnswer({...options.input,question},assets)
+    // A party inferred from the roster outside the donor-ranking grammar is the model's to use, not the table's.
+    const calculated=context.named.inferredPartyModelOnly?null:await federalPartyMoneyAnswer({...options.input,question},assets)
     if(calculated)return {steps:[],results:[],selected:[],rounds:0,tokens:{input:0,output:0},costUsd:0,qualitative:publicPartyMoneyAnswer(calculated) as unknown as QualitativeAnswer}
     const qualitativeRun = !classifyAgentic(question).shape || classifyAgentic(question).rule === 'electorate-data'
     let constraints = extractAskConstraints(question, context.period, context.named, options.input as Record<string, unknown> ?? {})
