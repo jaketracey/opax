@@ -365,13 +365,12 @@ export function selectAnswerFacts(facts: Fact[], scope: NamedScope, peakYear = f
 }
 
 // --------------------------------------------------------------- named scope
-export interface NamedScope { people: string[]; parties: string[]; bills: string[]; ambiguous: boolean; unresolved: boolean; otherMatches?: string[]; resolvedQuestion?: string; partyClarification?: true; partyClarificationReason?: 'identity' | 'party' | 'form'; correctedParty?: true }
+export interface NamedScope { people: string[]; parties: string[]; bills: string[]; ambiguous: boolean; unresolved: boolean; otherMatches?: string[]; resolvedQuestion?: string; /** A roster-inferred party outside the donor-ranking grammar: for the research model, never the receipts table. */ inferredPartyModelOnly?: true; correctedParty?: true }
 /** Exact roster/list matching, with a unique surname allowed. Longest names
  * win over surnames inside another full name. Never ask the model to identify
  * the entities it must retain. */
 export function extractNamedScope(question: string, roster: unknown, billList: unknown): NamedScope {
   const subject = resolvePartySubject(question, roster)
-  if (subject.clarification) return { people: [], parties: [], bills: [], ambiguous: true, unresolved: true, partyClarification: true, partyClarificationReason: subject.reason }
   const resolvedQuestion = subject.question !== question ? subject.question : undefined
   question = subject.question
   const publicQuestion = question.replace(/\b[^\s@]+@[^\s@]+\.[^\s@]+\b/g, ' ').replace(/https?:\/\/\S+/gi, ' ')
@@ -475,7 +474,7 @@ export function extractNamedScope(question: string, roster: unknown, billList: u
     let length = 0
     return span.trim().split(/\s+/).some(word => { length = isUnknown(word) ? length + 1 : 0; return length >= 2 })
   })
-  return { people: resolvedPeople, parties, bills, ambiguous, unresolved: unresolvedGrammar || unresolvedSpan, ...(resolvedQuestion ? { resolvedQuestion } : {}), ...(otherMatches.length ? { otherMatches: [...new Set(otherMatches)].filter(name => !resolvedPeople.includes(name)) } : {}) }
+  return { people: resolvedPeople, parties, bills, ambiguous, unresolved: unresolvedGrammar || unresolvedSpan, ...(resolvedQuestion ? { resolvedQuestion } : {}), ...(resolvedQuestion && subject.modelOnly ? { inferredPartyModelOnly: true as const } : {}), ...(otherMatches.length ? { otherMatches: [...new Set(otherMatches)].filter(name => !resolvedPeople.includes(name)) } : {}) }
 }
 /** Public roster resolution is bounded and precedes planning and cache reads. */
 export async function resolveNamedScope(question: string, deps: ToolDeps, ms = 4_000, filters: Record<string, unknown> = {}): Promise<NamedScope> {
@@ -716,8 +715,9 @@ export async function runAgentic(question: string, deps: AgenticDeps, progress: 
     // OpenRouter refused the no-train, zero-retention route: fail closed. The older planner generates on another route.
     if (failure.reason === 'provider_refused') throw failure
     // Research already wrote from whatever it gathered (or from general knowledge) before throwing; past the spend cap
-    // nothing more can be written, and the response says it is unanswered rather than showing a budget line.
-    if (failure.reason === 'spend' || (failure.stats.reservedCostUsd ?? 0) + ASK_FALLBACK_RESERVE_USD > ASK_MAX_MODEL_USD) return { ...lookupPayload({ answer: '', citations: {}, sources: [] }), answered: false, reason: 'declined', answer_source: 'none', tokens: failure.stats.tokens, cost_usd: failure.stats.costUsd ?? null, events: attempted, research_failure: 'spend', research: { mode: 'loop', rounds: failure.stats.rounds, trail: researchTrail(attempted, []), sources: [], failure: 'spend', turns: failure.stats.turns, reserved_cost_usd: failure.stats.reservedCostUsd } }
+    // nothing more can be written, and the response says it is unanswered rather than showing a budget line
+    // (a checked correction, when there is one, still stands as the answer).
+    if (failure.reason === 'spend' || (failure.stats.reservedCostUsd ?? 0) + ASK_FALLBACK_RESERVE_USD > ASK_MAX_MODEL_USD) return completeLookup({ ...lookupPayload({ answer: '', citations: {}, sources: [] }), answered: false, reason: 'declined', answer_source: 'none', tokens: failure.stats.tokens, cost_usd: failure.stats.costUsd ?? null, events: attempted, research_failure: 'spend', research: { mode: 'loop', rounds: failure.stats.rounds, trail: researchTrail(attempted, []), sources: [], failure: 'spend', turns: failure.stats.turns, reserved_cost_usd: failure.stats.reservedCostUsd } })
     if (deps.researchShadow || failure.reason === 'timeout' || !classifyAgentic(question).shape) {
       const steps = attempted.map(event => ({ tool: event.tool ?? 'search', args: {}, ok: event.state === 'done', ms: event.ms ?? 0, label: event.label }))
       return completeLookup({ answered: false, reason: 'declined', answer: '', answer_source: 'none', shape: classifyAgentic(question).shape, period,
@@ -787,7 +787,6 @@ async function attempt(question: string, deps: AgenticDeps, progress: Progress, 
   if (!electorateData) {
     try { named = resolvedScope ?? await resolveNamedScope(question, deps, Math.min(4_000, left()), filters) }
     catch { return base({ reason: 'declined' }) }
-    if(named.partyClarification){const answer=(named.partyClarificationReason==='form'?'Which party do you mean? Please name the party directly so I can check the records for your question.':named.partyClarificationReason==='identity'?"Which party do you mean? Please give the person's full name so I can identify their current party.":"Which party do you mean? This person's current roster affiliation does not identify a political party.");return base({answered:true,answer,answer_source:'template',cost_usd:0,research:{mode:'loop',rounds:0,trail:[],sources:[],turns:[],tokens:{input:0,output:0},cost_usd:0},qualitative:{answer,answer_decision:'clarification',citations:{},sources:[],answer_status:'uncited'}})}
     otherMatches = named.otherMatches ?? []
     if (!deps.research && (named.unresolved || named.ambiguous || named.bills.length)) return base({ reason: 'declined' })
   }

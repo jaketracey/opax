@@ -1,13 +1,17 @@
 // Questions are generated from conjugation, aspect, party and ranking grammars.
+// Money verbs take the receipts calculator.
 export const verbs = [
  ['give','gives','gave','given','giving',true],
  ['donate','donates','donated','donated','donating',true],
  ['fund','funds','funded','funded','funding',false],
  ['bankroll','bankrolls','bankrolled','bankrolled','bankrolling',false],
+ ['contribute','contributes','contributed','contributed','contributing',true],
+]
+// "Who supports, backs or props up a party" asks about more than receipts: these go to research.
+export const researchVerbs = [
  ['back','backs','backed','backed','backing',false],
  ['support','supports','supported','supported','supporting',false],
  ['prop up','props up','propped up','propped up','propping up',false],
- ['contribute','contributes','contributed','contributed','contributing',true],
 ]
 export const parties = ['Labor','the Liberal Party','the Greens']
 export const tenses = [
@@ -19,19 +23,23 @@ export const tenses = [
 export const superlatives = ['biggest','top','largest','major','main']
 export const roles = ['donor','backer','supporter','benefactor','funder','contributor']
 export const cases = [
- ...tenses.flatMap(([tense,conjugate])=>parties.flatMap(party=>['the most','most'].map(form=>({
-  question:`Who ${conjugate(verbs[6]).replace(/ up$/,'')} ${party} up ${form}?`,verb:'prop up',tense,party,form:'separable '+form,
- })))),
  ...verbs.flatMap(v=>tenses.flatMap(([tense,conjugate])=>parties.flatMap(party=>[
   {question:`Who ${conjugate(v)} ${v[5]?'the most money to ':''}${party}${v[5]?'':' the most'}?`,verb:v[0],tense,party,form:'most money'},
   {question:`Who ${conjugate(v)} ${v[5]?'the most to ':''}${party}${v[5]?'':' most'}?`,verb:v[0],tense,party,form:'most'},
  ]))),
+ // A supporter is a donor only when the question says financial.
  ...roles.flatMap(role=>superlatives.flatMap(form=>parties.flatMap(party=>[
-  {question:`Who is the ${form} ${role} to ${party}?`,role,party,form},
+  ...(role==='supporter'?[]:[{question:`Who is the ${form} ${role} to ${party}?`,role,party,form}]),
   {question:`Who is ${party}'s ${form} financial ${role}?`,role,party,form},
  ]))),
 ]
+export const researchCases = [
+ ...tenses.flatMap(([,conjugate])=>parties.flatMap(party=>['the most','most'].map(form=>`Who ${conjugate(researchVerbs[2]).replace(/ up$/,'')} ${party} up ${form}?`))),
+ ...researchVerbs.flatMap(v=>tenses.flatMap(([,conjugate])=>parties.flatMap(party=>[`Who ${conjugate(v)} ${party}?`,`Who ${conjugate(v)} ${party} the most?`,`Who ${conjugate(v)} ${party} most?`,`Who ${conjugate(v)} ${party} in 2010?`]))),
+ ...superlatives.flatMap(form=>parties.flatMap(party=>[`Who is the ${form} supporter to ${party}?`,`Who is the ${form} supporter of ${party}?`,`Who are ${party}'s ${form} supporters?`])),
+]
 export const controls = [
+ ...researchCases,
  'Who has given evidence about Labor housing policy?',
  'Who has donated the most to Labor in Victoria?',
  'Who is giving evidence to the Greens committee?',

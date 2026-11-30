@@ -82,7 +82,8 @@ test('explicit-year head rankings and named histories retain their requested sco
   const period={kind:'all',label:''},named={people:[],parties:[],bills:[],ambiguous:false,unresolved:false}
   const constraints=api.extractAskConstraints('what was the highest paid agency head',period,named)
   const step=api.constrainStep({tool:'annual_reports',args:{view:'remuneration',position:'Secretary',year:'2021-22'}},constraints,{view:{},position:{},year:{}})
-  assert.equal(step.args.view,'agency_heads');assert.equal(step.args.position,undefined);assert.equal(step.args.year,undefined)
+  // Only the view is forced: the position and year the model put on the call stay.
+  assert.equal(step.args.view,'agency_heads');assert.equal(step.args.position,'Secretary');assert.equal(step.args.year,'2021-22')
 })
 
 test('standalone identity re-reads remuneration even without conversation history',async()=>{

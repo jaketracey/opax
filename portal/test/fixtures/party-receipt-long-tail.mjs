@@ -2,11 +2,11 @@
 // verbs. R8 retains only the explicitly allowed spelling corrections.
 const pluralParties=[['Greens','the Greens'],['Nationals','the Nationals']]
 const degrees=['top','biggest','largest','main','major']
-const roles=['donors','backers','supporters','benefactors','funders','contributors']
+const roles=['donors','backers','benefactors','funders','contributors']
 const round7Cases=[
  ...pluralParties.flatMap(([party,owner])=>degrees.flatMap(degree=>roles.flatMap(role=>["'",'’'].map(apostrophe=>({question:`Who are ${owner}${apostrophe} ${degree} ${role}?`,party,form:'plural possessive'}))))),
- ...['Labor','the Liberal Party','the Greens'].flatMap(party=>['giving','donating','funding','bankrolling','backing','supporting'].flatMap(verb=>["Who's",'Who’s','Whos'].map(who=>({question:`${who} been ${verb} ${['giving','donating'].includes(verb)?'the most money to ':''}${party}${['giving','donating'].includes(verb)?'':' the most'}?`,party:party.replace(/^the /,'').replace('Liberal Party','Liberal'),form:'who has been'})))),
- ...['Labor','the Liberal Party','the Greens'].flatMap(party=>['given','donated','funded','bankrolled','backed','supported'].flatMap(verb=>["Who've",'Who’ve'].map(who=>({question:`${who} ${verb} ${['given','donated'].includes(verb)?'the most money to ':''}${party}${['given','donated'].includes(verb)?'':' the most'}?`,party:party.replace(/^the /,'').replace('Liberal Party','Liberal'),form:'who have'})))),
+ ...['Labor','the Liberal Party','the Greens'].flatMap(party=>['giving','donating','funding','bankrolling'].flatMap(verb=>["Who's",'Who’s','Whos'].map(who=>({question:`${who} been ${verb} ${['giving','donating'].includes(verb)?'the most money to ':''}${party}${['giving','donating'].includes(verb)?'':' the most'}?`,party:party.replace(/^the /,'').replace('Liberal Party','Liberal'),form:'who has been'})))),
+ ...['Labor','the Liberal Party','the Greens'].flatMap(party=>['given','donated','funded','bankrolled'].flatMap(verb=>["Who've",'Who’ve'].map(who=>({question:`${who} ${verb} ${['given','donated'].includes(verb)?'the most money to ':''}${party}${['given','donated'].includes(verb)?'':' the most'}?`,party:party.replace(/^the /,'').replace('Liberal Party','Liberal'),form:'who have'})))),
  ...['Labor','the Liberal Party','the Greens'].flatMap(party=>[
   'Who donates teh most to PARTY?', 'Who donates the msot to PARTY?',
   'Who gives the most money to PARTY?', 'Who are the tpo donors to PARTY?',
@@ -30,6 +30,9 @@ export const regressions=[
  'Who gave Labor its name?', 'Who gave Labor advice?', "Labor's biggest donor reform bill",
 ]
 export const negatives=[
+ // Support and backing are not money words: these are researched, not ranked from receipts.
+ "Who are the Greens' top supporters?", 'Who are the Nationals’ biggest supporters?', "Who's been backing Labor the most?", 'Who’s been supporting the Liberal Party the most?',
+ "Who've backed the Greens the most?", 'Who’ve supported Labor the most?', 'Who supported Labor in 2010?', 'Who props up Labor?',
  'What is the most popular Labor policy?', 'Who funds the ABC?', "Greens' top priorities",
  'What are the Nationals’ biggest policy priorities?', 'Who finds Labor policy most appealing?',
  'Which Greens policy gives people the most support?', 'Who is the biggest supporter of Labor housing policy?',

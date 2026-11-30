@@ -88,14 +88,15 @@ const run = over => ({ answered: true, answer: 'An answer.', answer_source: 'tem
 const qualitative = { answer: 'An answer.', citations: {}, sources: [] };
 
 test('a research run’s payload says what wrote it, and the answer’s own word wins', () => {
-  // The party clarification, a calculator and an exact lookup all come back as template runs.
+  // A calculator and an exact lookup come back as template runs.
   assert.equal(agenticAskPayload(run({ qualitative, answer_status: 'uncited' }), 'q').machine_written, false);
   assert.equal(agenticAskPayload(run({}), 'q').machine_written, false);
   assert.equal(agenticAskPayload(run({ answer_source: 'model', qualitative }), 'q').machine_written, true);
   assert.equal(agenticAskPayload(run({ answer_source: 'model' }), 'q').machine_written, true);
   // A model run whose writer fell back to the facts as recorded.
   assert.equal(agenticAskPayload(run({ answer_source: 'model', qualitative: { ...qualitative, machine_written: false } }), 'q').machine_written, false);
-  assert.match(src('agentic-ask.ts'), /named\.partyClarification\)\{[^\n]*return base\(\{answered:true,answer,answer_source:'template'/);
+  // A party subject is never answered with a clarification: there is no such template run.
+  assert.doesNotMatch(src('agentic-ask.ts'), /partyClarification|Which party do you mean/);
 });
 
 test('calculators and the legacy path say so too', () => {

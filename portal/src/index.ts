@@ -28,6 +28,7 @@ import { runSocialPublication, socialStatus, socialEngagement, publicationCopy, 
 import { positionEvidence, positionProposalQuote, positionEligibilityQuotes, positionCostQuote, isPositionEligibilityQuestion, isPositionCostQuestion, isPositionDetailQuestion, positionPointSupported, normalizePositionDraft } from './position-evidence'
 import { fundingResearchFollowUp, rankedMoneyAnswer } from './ask-money'
 import { paidAnswer, mentionsPay, mentionsOfficePay } from './ask-pay'
+import { agencyHeadRanking } from './ask-remuneration'
 import { rewriteFollowUp, clarifyPayload, REWRITE_SYSTEM, type FollowUpRewrite } from './ask-rewrite'
 import { buildPersonOverview, isPersonOverviewCandidate, isPersonOverviewIntent, isPersonRecentCandidate, isPersonRecentIntent, OVERVIEW_INSTRUCTIONS, OVERVIEW_CAPS, OVERVIEW_RETRIEVAL_MS, OVERVIEW_FIRST_ANSWER_MS, OVERVIEW_VERIFICATION_MS, type OverviewPack, type OverviewSpeech, type PersonContext } from './ask-person-overview'
 import { researchModelOverride, researchModelKey } from './research-model'
@@ -7176,7 +7177,8 @@ async function apiAskRoutedCore(request: Request, url: URL, input: Record<string
     const privateTurn = Array.isArray(input.context) && input.context.length > 0
     const loopLimits = researchLimits({ steps: env.RESEARCH_LOOP_STEPS, tokens: env.RESEARCH_LOOP_TOKENS, wallMs: env.RESEARCH_LOOP_MS })
     // ASK_ANSWER_CACHE_VERSION retires answers stored under earlier answer checks.
-    const loopVersion = loopRoute ? `${ASK_ANSWER_CACHE_VERSION}/${AGENTIC_TOOLS_VERSION}/${ANSWER_WRITING_VERSION}/loop/${researchModelKey(env.RESEARCH_LOOP_MODEL_ID, env.RESEARCH_LOOP_PROVIDER, env.RESEARCH_LOOP_REASONING)}/${loopLimits.rounds}/${loopLimits.tokens}/${loopLimits.wallMs}/${String(input.kind ?? 'all')}` : `${ASK_ANSWER_CACHE_VERSION}/${AGENTIC_TOOLS_VERSION}`
+    // An agency-head ranking stored while the model's body, position and year filters were removed from its lookups retires too.
+    const loopVersion = loopRoute ? `${ASK_ANSWER_CACHE_VERSION}/${AGENTIC_TOOLS_VERSION}/${ANSWER_WRITING_VERSION}/loop/${researchModelKey(env.RESEARCH_LOOP_MODEL_ID, env.RESEARCH_LOOP_PROVIDER, env.RESEARCH_LOOP_REASONING)}/${loopLimits.rounds}/${loopLimits.tokens}/${loopLimits.wallMs}/${String(input.kind ?? 'all')}${agencyHeadRanking(question) ? '/head-filters-v1' : ''}` : `${ASK_ANSWER_CACHE_VERSION}/${AGENTIC_TOOLS_VERSION}`
     const key = namedScope.unresolved || namedScope.ambiguous || namedScope.bills.length || loopRoute && Array.isArray(input.prior_resources) && input.prior_resources.length ? undefined : new Request(await agenticCacheKey(question, env.CACHE_EPOCH, env.ASK_MODEL || 'openai-compatible', agenticPeriod(input, loopRoute), loopVersion, agenticFilters(input), classifyAgentic(question).shape, namedScope))
     const streaming = url.searchParams.get('stream') === '1' || (request.headers.get('accept') ?? '').includes('text/event-stream')
     if (key && !privateTurn && !cacheBypass(request, url)) {

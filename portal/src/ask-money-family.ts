@@ -12,10 +12,13 @@ const parties:[string,string[]][]=[
  ["Katter's Australian Party",["katter's australian party"]],['Centre Alliance',['centre alliance']],
 ]
 // Inflection and aspect belong to the question grammar, not separate routes.
-const verbs='(?:giv(?:e[sn]?|ing)|gave|donat(?:e[sd]?|ing)|fund(?:s|ed|ing)?|bankroll(?:s|ed|ing)?|back(?:s|ed|ing)?|support(?:s|ed|ing)?|prop(?:s|ped|ping)? up|contribut(?:e[sd]?|ing))'
+// Money verbs only: "who supports", "who backs" and "who props up" a party ask about more than
+// receipts (allies, unions, voters, crossbench votes), so they go to research, not the table.
+const verbs='(?:giv(?:e[sn]?|ing)|gave|donat(?:e[sd]?|ing)|fund(?:s|ed|ing)?|bankroll(?:s|ed|ing)?|contribut(?:e[sd]?|ing))'
 const auxiliaries='(?:(?:(?:has|have|had)(?: been)?|(?:is|are|was|were)(?: being)?|does|did|will|would|can|could) )?'
 const actions=auxiliaries+verbs
-const roles='(?:(?:financial|political) )?(?:donors?|backers?|supporters?|benefactors?|funders?|contributors?)'
+// A supporter is a donor only when the question says financial; a backer, donor or funder already is.
+const roles='(?:(?:(?:financial|political) )?(?:donors?|backers?|benefactors?|funders?|contributors?)|financial supporters?)'
 const fixedTypos:Record<string,string>={teh:'the',hte:'the',waht:'what',moeny:'money',donatoins:'donations',dontes:'donates'}
 const normal=(q:string)=>trimQuestionEnd(questionSpaces(shortTrailingMarks(q).normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'"))).replace(/^please /,'').replace(/ please$/,'').replace(/^and /,'').replace(/\b(?:teh|hte|waht|moeny|donatoins|dontes)\b/g,word=>fixedTypos[word]).replace(/\b([a-z]+s)'(?=\s|$)/g,"$1's").replace(/^who've /,'who have ')
 const escape=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
@@ -25,7 +28,6 @@ function exactRankingQuestion(q:string):string|null {
  if(/\b(?:queensland|qld|victoria|victorian|vic|tasmania|tasmanian|tas|new south wales|nsw|south australia|western australia|northern territory|act disclosures|state records|state disclosures)\b/.test(q))return null
  let target:string|undefined
  const active=new RegExp('^who '+actions+' (?:(?:the )?most(?: (?:money|disclosed funding|funding|receipts))?(?: to| for)? |(?:money |donations? |receipts? )?to )?(.+)$').exec(q)
- const separable=new RegExp('^who '+auxiliaries+'prop(?:s|ped|ping)? (.+?) up(.*)$').exec(q)
  const copula='(?:is|are|was|were|has been|have been|had been)'
  const nouns=new RegExp('^(?:(?:who '+copula+'|show(?: me)?|list)(?: the)? |the )?(?:biggest|top|largest|major|main) '+roles+' (?:to|for|of) (.+)$').exec(q)
  const taking=/^who (?:does|did|will|would|can|could) (.+?) take (?:the )?most money from(.*)$/.exec(q)
@@ -33,7 +35,7 @@ function exactRankingQuestion(q:string):string|null {
    ??/^who (?:is|was) (.+?) taking (?:the )?most money from(.*)$/.exec(q)
  const neutral=/^who has the most disclosed receipts to (.+)$/.exec(q)
  const possessive=new RegExp('^(?:who '+copula+' )?(.+?)(?:\'s) (?:biggest|top|largest|major|main) '+roles+'(.*)$').exec(q)
- target=active?.[1]??nouns?.[1]??neutral?.[1]??(taking?taking[1]+taking[2]:undefined)??(possessive?possessive[1]+possessive[2]:undefined)??(separable?separable[1]+separable[2]:undefined)
+ target=active?.[1]??nouns?.[1]??neutral?.[1]??(taking?taking[1]+taking[2]:undefined)??(possessive?possessive[1]+possessive[2]:undefined)
  if(!target)return null
  target=target.replace(/^the /,'')
  for(const {party,name}of aliases){
@@ -126,8 +128,8 @@ export type ReceiptMeasureIntent='donations'|'all_types'
 const allTypesNouns=/\b(?:receipts?|payments?|paid|pays?|paying|loans?|lent|lend(?:s|ing)?|borrow(?:s|ed|ing|ings)?|debts?|ow(?:e|es|ed|ing)|all (?:the )?money|every receipt type|all receipt types|other receipts?|subscriptions?)\b/
 const givingWords=/\b(?:giv(?:e[sn]?|ing)|gave|donat(?:e[sd]?|ing|ions?)|donors?|contribut(?:e[sd]?|ing|ions?|ors?)|benefactors?)\b/
 const receivingWords=/\b(?:receiv(?:e[sd]?|ing)|money from|funds from|funding from|tak(?:e[sn]?|ing)|took|got|gets?|getting|income|revenue)\b/
-// The softer verbs of the ranking grammar above (funds, backs, supports, bankrolls, props up).
-const backingWords=new RegExp('\\b(?:'+verbs.slice(3,-1)+'|funders?|backers?|supporters?)\\b')
+// The softer words for giving (funds, backs, supports, bankrolls, props up): when a tool does read receipts for one, it counts donations.
+const backingWords=/\b(?:giv(?:e[sn]?|ing)|gave|donat(?:e[sd]?|ing)|fund(?:s|ed|ing)?|bankroll(?:s|ed|ing)?|back(?:s|ed|ing)?|support(?:s|ed|ing)?|prop(?:s|ped|ping)? up|contribut(?:e[sd]?|ing)|funders?|backers?|supporters?)\b/
 export function receiptMeasureIntent(question:string):ReceiptMeasureIntent|null {
  const q=normal(String(question??'')).replace(/\bpublic funding\b/g,' ').replace(/\b(?:money|funds|funding) from (?=(?:19|20)\d{2}\b)/g,'')
  // The federal ranking route's own reading of a giving question (exactRankingQuestion) ranks donations

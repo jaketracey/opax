@@ -1,10 +1,12 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {build} from 'esbuild';import {MockLanguageModelV4} from 'ai/test';
 
-// Route-mode Ask: a set-rate pay question is answered by the paid_answer calculator before any model
-// turn; reported pay ("total remuneration in 2024-25") goes on to the loop and annual_reports. Every
+// Route-mode Ask: a set-rate pay question the calculator covers in full is answered by paid_answer before
+// any model turn; reported pay ("total remuneration in 2024-25"), allowances and expenses, "public servant"
+// rankings and rankings narrowed to a body or portfolio go on to the loop, where paid_answer and
+// annual_reports are tools. Every
 // fixture reads the stored public data (pay.json, pay-offices.json, the annual-report projection) and
 // the mock model fails the test if a set-rate question reaches it.
-const built=await build({stdin:{contents:"export * from './src/agentic-ask';export * from './src/agentic-response';export * from './src/research-loop';export * from './src/research-credit';export {groundAnswerPayload} from './src/research-grounding';export {calculatedPayAnswer} from './src/research-response';export {routedPayAnswer} from './src/ask-pay-route';export {extractAskConstraints} from './src/ask-constraints';",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,write:false,platform:'browser',format:'esm',external:['node:*']});
+const built=await build({stdin:{contents:"export * from './src/agentic-ask';export * from './src/agentic-response';export * from './src/research-loop';export * from './src/research-credit';export {groundAnswerPayload} from './src/research-grounding';export {calculatedPayAnswer} from './src/research-response';export {routedPayAnswer} from './src/ask-pay-route';export {paidAnswer} from './src/ask-pay';export {extractAskConstraints} from './src/ask-constraints';",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,write:false,platform:'browser',format:'esm',external:['node:*']});
 const api=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
 const asset=async path=>{try{return JSON.parse(await readFile(new URL('../public'+path,import.meta.url),'utf8'))}catch{return null}};
 const emptyScope={people:[],parties:[],bills:[],ambiguous:false,unresolved:false};
@@ -49,11 +51,33 @@ test('"Who is the highest paid agency head?" leads with the annual reports, comp
  bounds(p);
 });
 
-test('"Who is the highest paid public servant?" keeps the set rate first: a company chief executive is not a public servant',async()=>{
- const p=await api.routedPayAnswer({question:'Who is the highest paid public servant?'},{asset,origin:'https://opax.com.au'});
- assert.ok(!p.pay_reported);
+const assets={fetch:async request=>{const data=await asset(new URL(request.url).pathname);return data?Response.json(data):new Response('',{status:404})}};
+// The model is reached, and the calculator is not the answer before it. The mock model declines at once.
+async function researched(q){
+ assert.equal(await api.routedPayAnswer({question:q},{asset,origin:'https://opax.com.au'}),null,q);
+ const f=routed(()=>reply([call('decline',{reason:'out_of_scope'})])),run=await f.run(q).catch(()=>null);
+ assert.ok(f.model.doGenerateCalls.length>=1,q);assert.ok(!run?.steps.some(s=>s.tool==='paid_answer'),q);
+ return JSON.stringify(f.model.doGenerateCalls[0].prompt);
+}
+
+test('"Who is the highest paid public servant?" is researched: "public servant" is wider than the offices the Tribunal pays',async()=>{
+ const q='Who is the highest paid public servant?',prompt=await researched(q);
+ // The annual-report rows are read for the model before its first turn, and paid_answer is a tool it can call.
+ assert.match(prompt,/prior_records/);assert.match(prompt,/Paul Graham/);assert.match(prompt,/paid_answer gives the rate the Remuneration Tribunal sets/);
+ // The calculator itself, when the model calls it, keeps the set rate first: a company chief executive is not a public servant.
+ const p=await api.paidAnswer({question:q},assets);
  assert.match(p.answer,/^\*\*The Secretary of the Department of the Prime Minister and Cabinet is the highest paid public servant: /);
- assert.match(p.answer.split('\n\n')[0],/the highest an agency head’s annual report published for 2024-25 is \$3,302,619, for Paul Graham \(/);
+});
+
+test('pay questions that ask for more than the set rate reach the model',async()=>{
+ for(const q of ['How much do senators get paid in allowances and expenses?','What travel entitlements do MPs get on top of their salary?','How much are MPs paid including electorate allowance?','Who is the highest paid bureaucrat?','Highest paid agency head in the Defence portfolio','Who is the highest paid agency head in the Health portfolio?','How much did the Prime Minister earn in 1975?'])await researched(q);
+});
+
+test('pay questions the rate tables cover in full stay instant',async()=>{
+ for(const q of ['How much is a federal backbencher paid?','Who is the highest paid agency head?',"What is the Commonwealth Ombudsman's salary?",'What is the base salary of an MP?','Who is the highest paid politician?',"What is the Prime Minister's salary?",'Who are the top 5 highest paid agency heads?','Top 10 highest paid departmental secretaries','How much did the Prime Minister earn in 2015?']){
+  const f=routed(),run=await f.run(q);
+  assert.equal(f.model.doGenerateCalls.length,0,q);assert.deepEqual(run.steps.map(s=>s.tool),['paid_answer'],q);
+ }
 });
 
 test('"How much is a federal backbencher paid?" answers in full sentences from the determination',async()=>{
@@ -98,7 +122,7 @@ test('"Highest paid public servant in 2024-25 by total remuneration?" is reporte
 });
 
 test('set-rate wording versus reported wording',async()=>{
- const set=['Who is the highest paid public servant?','What is the Secretary of the Department of Finance paid?','How much are Principal Executive Offices paid?','Compare the Treasury Secretary\'s pay with the Prime Minister\'s'];
+ const set=['What is the Secretary of the Department of Finance paid?','How much are Principal Executive Offices paid?','Compare the Treasury Secretary\'s pay with the Prime Minister\'s'];
  for(const q of set)assert.ok(await api.routedPayAnswer({question:q},{asset,origin:'https://opax.com.au'}),q);
  const reported=['What was the Secretary of the Department of Finance paid in 2023-24?','What is the Ombudsman\'s total remuneration?','Which agency head was actually paid the most according to annual reports?'];
  for(const q of reported)assert.equal(await api.routedPayAnswer({question:q},{asset,origin:'https://opax.com.au'}),null,q);

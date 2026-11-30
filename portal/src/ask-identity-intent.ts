@@ -87,3 +87,9 @@ export function identityRequest(question: string): IdentityRequest | undefined {
   return { subject: first.subject, fields: [...new Set(requests.flatMap(request => request!.fields))] }
 }
 export const isIdentityQuestion = (question: string): boolean => !!identityRequest(question)
+
+/** A year, a date, a period or past wording asks what was true then. Today's roster cannot say, so the
+ *  question is researched; the roster answers plain present-tense questions only. */
+const historical = /\b(?:1[89]|20)\d{2}s?\b|\b(?:ever|histor(?:y|ic|ical|ically)|before|previously|formerly|former|used\s+to|originally|at\s+the\s+time|back\s+then|in\s+the\s+past|since|until|when\s+(?:did|was|were|has|have|had)|in\s+what\s+year|(?:what|which)\s+years?|years?\s+ago|(?:last|previous)\s+(?:year|decade|term|parliament|election)|(?:january|february|march|april|june|july|august|september|october|november|december)\b)\b/i
+export const historicalIdentityQuestion = (question: string): boolean => question.length <= 4000 && historical.test(question)
+
