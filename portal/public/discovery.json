@@ -1364,7 +1364,7 @@
         },
         {
           "label": "Recorded contract value",
-          "value": 145552984.36,
+          "value": 147043883.37,
           "format": "currency"
         },
         {
@@ -1374,7 +1374,7 @@
         },
         {
           "label": "Contract records",
-          "value": 99.0,
+          "value": 100.0,
           "format": "number"
         }
       ],
@@ -1406,11 +1406,11 @@
       "category": "procurement_concentration",
       "entity": "Accenture Australia Pty Ltd",
       "title": "Australian Digital Health Agency: 51% awarded to one supplier",
-      "summary": "Accenture Australia Pty Ltd accounts for 51.2% of the positive recorded contract value for Australian Digital Health Agency.",
+      "summary": "Accenture Australia Pty Ltd accounts for 51.0% of the positive recorded contract value for Australian Digital Health Agency.",
       "metrics": [
         {
           "label": "Largest supplier share",
-          "value": 51.18,
+          "value": 50.97,
           "format": "percent"
         },
         {
@@ -1420,17 +1420,17 @@
         },
         {
           "label": "Total recorded value",
-          "value": 321001251.43,
+          "value": 322359531.43,
           "format": "currency"
         },
         {
           "label": "Distinct suppliers",
-          "value": 62.0,
+          "value": 63.0,
           "format": "number"
         },
         {
           "label": "Records in comparison",
-          "value": 104.0,
+          "value": 105.0,
           "format": "number"
         }
       ],
@@ -1450,46 +1450,46 @@
       "chart": {
         "type": "concentration",
         "group_label": "Australian Digital Health Agency",
-        "group_total": 321001251.43,
+        "group_total": 322359531.43,
         "leading_name": "Accenture Australia Pty Ltd",
         "participant_label": "supplier",
-        "participant_count": 62,
-        "record_count": 104,
+        "participant_count": 63,
+        "record_count": 105,
         "participants": [
           {
             "name": "Accenture Australia Pty Ltd",
             "value": 164299918.84,
-            "share": 51.18,
+            "share": 50.97,
             "record_count": 2
           },
           {
             "name": "ACCENTURE AUSTRALIA HOLDINGS PTY LT",
             "value": 51720251.0,
-            "share": 16.11,
+            "share": 16.04,
             "record_count": 1
           },
           {
             "name": "ORACLE CORPORATION AUSTRALIA PTY LI",
             "value": 39022057.8,
-            "share": 12.16,
+            "share": 12.11,
             "record_count": 3
           },
           {
             "name": "Dexus Property Services Pty Ltd",
             "value": 13623563.83,
-            "share": 4.24,
+            "share": 4.23,
             "record_count": 1
           },
           {
             "name": "Dynatrace Asia Pacific Pty",
             "value": 8935053.69,
-            "share": 2.78,
+            "share": 2.77,
             "record_count": 1
           }
         ],
-        "other_total": 43400406.27,
-        "other_share": 13.52,
-        "other_count": 57,
+        "other_total": 44758686.27,
+        "other_share": 13.88,
+        "other_count": 58,
         "period": {
           "kind": "contract_start_date",
           "from": "2017-12-20",
@@ -2455,12 +2455,12 @@
       "id": "procurement_concentration:bf535c5af7dbb5ad",
       "category": "procurement_concentration",
       "entity": "Department of Climate Change, Energy, the Environment and Water",
-      "title": "Director of National Parks: 54% awarded to one supplier",
-      "summary": "Department of Climate Change, Energy, the Environment and Water accounts for 53.8% of the positive recorded contract value for Director of National Parks.",
+      "title": "Director of National Parks: 53% awarded to one supplier",
+      "summary": "Department of Climate Change, Energy, the Environment and Water accounts for 52.8% of the positive recorded contract value for Director of National Parks.",
       "metrics": [
         {
           "label": "Largest supplier share",
-          "value": 53.76,
+          "value": 52.77,
           "format": "percent"
         },
         {
@@ -2470,7 +2470,7 @@
         },
         {
           "label": "Total recorded value",
-          "value": 105864464.65,
+          "value": 107849964.65,
           "format": "currency"
         },
         {
@@ -2480,7 +2480,7 @@
         },
         {
           "label": "Records in comparison",
-          "value": 25.0,
+          "value": 26.0,
           "format": "number"
         }
       ],
@@ -2500,50 +2500,50 @@
       "chart": {
         "type": "concentration",
         "group_label": "Director of National Parks",
-        "group_total": 105864464.65,
+        "group_total": 107849964.65,
         "leading_name": "Department of Climate Change, Energy, the Environment and Water",
         "participant_label": "supplier",
         "participant_count": 23,
-        "record_count": 25,
+        "record_count": 26,
         "participants": [
           {
             "name": "Department of Climate Change, Energy, the Environment and Water",
             "value": 56909160.87,
-            "share": 53.76,
+            "share": 52.77,
             "record_count": 3
           },
           {
             "name": "Northern Building and Property Services Pty Ltd",
             "value": 12183285.9,
-            "share": 11.51,
+            "share": 11.3,
             "record_count": 1
           },
           {
             "name": "McMahon Services Australia (NT) PTY LTD",
             "value": 9279155.47,
-            "share": 8.77,
+            "share": 8.6,
             "record_count": 1
           },
           {
             "name": "Acker Pty Ltd",
             "value": 3998080.0,
-            "share": 3.78,
+            "share": 3.71,
             "record_count": 1
           },
           {
-            "name": "Geraldton Fuel Company Pty Ltd",
-            "value": 2700000.0,
-            "share": 2.55,
-            "record_count": 1
+            "name": "Fliight Technologies Pty Ltd",
+            "value": 3478860.0,
+            "share": 3.23,
+            "record_count": 2
           }
         ],
-        "other_total": 20794782.41,
-        "other_share": 19.64,
+        "other_total": 22001422.41,
+        "other_share": 20.4,
         "other_count": 18,
         "period": {
           "kind": "contract_start_date",
           "from": "2015-09-30",
-          "to": "2026-10-13",
+          "to": "2026-11-22",
           "undated_records": 0,
           "invalid_date_records": 0
         }
@@ -4554,7 +4554,7 @@
   ],
   "coverage": {
     "donations": 92642,
-    "contracts": 19797,
+    "contracts": 19821,
     "available_categories": [
       "donor_contract_overlap",
       "recipient_concentration",
@@ -4562,7 +4562,7 @@
     ],
     "unavailable_categories": [],
     "source_donation_rows": 199233,
-    "source_contract_rows": 19797,
+    "source_contract_rows": 19821,
     "eligible_annual_party_receipt_rows": 100482,
     "excluded_before_name_checks": 98751,
     "excluded_receipt_rows": {
@@ -4574,7 +4574,7 @@
     "financial_year_from": "1998-99",
     "financial_year_to": "2024-25",
     "receipt_scope": "AEC annual returns to canonical parties, direct classification only",
-    "snapshot_at": "2026-11-26T19:45:45.683951+00:00"
+    "snapshot_at": "2026-11-30T19:56:54.451914+00:00"
   },
   "methodology": [
     "This snapshot uses annual AEC party-receipt records with a canonical party recipient and ingestion classification direct. These are disclosed receipts, not a verified gifts-only dataset.",
@@ -4588,6 +4588,6 @@
     "Source links open the official source register, not an individual receipt or notice. Evidence labels carry original reported names and row amounts, and contract labels the AusTender CN ID; each is one example behind the aggregate.",
     "Reporting thresholds, incomplete coverage and duplicated/amended disclosures can affect totals. Absence of a signal is not evidence of absence."
   ],
-  "generated_at": "2026-11-26T19:45:45.683951+00:00",
-  "export_seconds": 3.691
+  "generated_at": "2026-11-30T19:56:54.451914+00:00",
+  "export_seconds": 3.694
 }
