@@ -1,5 +1,5 @@
 import { paidAnswer } from './ask-pay'
-import type { ReportedHead } from './ask-pay-offices'
+import type { ReportedHead, ReportedHeads } from './ask-pay-offices'
 import type { RecordQuestion } from './ask-records'
 import { callTool } from './tools'
 import type { ToolEnv } from './tools/types'
@@ -10,6 +10,7 @@ import type { ToolEnv } from './tools/types'
  * office holder is paid is set by the Remuneration Tribunal, and the calculator states it with the
  * instrument cited. What a body's annual report says was paid ("total remuneration in 2024-25")
  * is not a set rate; the calculator declines it and the research loop takes it to annual_reports.
+ * The exception is a plain "highest paid agency head" ranking, which leads with the annual reports.
  */
 export async function routedPayAnswer(input: RecordQuestion, env: Pick<ToolEnv, 'asset' | 'origin' | 'signal'>): Promise<Record<string, unknown> | null> {
   if (!env.asset) return null
@@ -20,10 +21,11 @@ export async function routedPayAnswer(input: RecordQuestion, env: Pick<ToolEnv, 
   } } as unknown as Fetcher
   let payload = await paidAnswer(input, assets).catch(() => null) as Record<string, unknown> | null
   if (!payload) return null
-  // "Highest paid agency head" can mean the set rate or what was paid: the rate leads, with the
-  // highest figure the annual reports published beside it.
+  // "Highest paid agency head" leads with what each body's annual report published, company heads
+  // included, and keeps the Tribunal's set rates below it.
   if (payload.office_shape === 'head_ranking') {
-    const reported = await topReportedHead(env).catch(() => null)
+    const limit = Math.min(Math.max(Number(/\btop\s+(\d{1,2})\b/i.exec(input.question ?? '')?.[1]) || 10, 1), 30)
+    const reported = await topReportedHeads(env, limit).catch(() => null)
     if (reported) payload = await paidAnswer(input, assets, reported).catch(() => null) as Record<string, unknown> | null ?? payload
   }
   const origin = env.origin ?? 'https://opax.com.au'
@@ -32,12 +34,23 @@ export async function routedPayAnswer(input: RecordQuestion, env: Pick<ToolEnv, 
     sources: sources.map(s => ({ ...s, slug: typeof s.slug === 'string' ? s.slug : '', url: new URL(String(s.url ?? s.href), origin).href })) }
 }
 
-/** The highest agency-head total remuneration in the latest settled reporting year. */
-async function topReportedHead(env: Pick<ToolEnv, 'asset' | 'origin' | 'signal'>): Promise<ReportedHead | null> {
-  const out = await callTool(env, 'annual_reports', { view: 'agency_heads', limit: 1 })
-  const row = (out.rows as Record<string, unknown>[]).find(r => !r.historical && typeof r.total === 'number')
-  if (!row || typeof row.name !== 'string' || typeof row.body !== 'string' || typeof row.year !== 'string') return null
-  const url = [row.report_url, row.source_url, row.full_record_url].find((u): u is string => typeof u === 'string' && /^https?:/.test(u))
-  if (!url) return null
-  return { name: row.name, position: String(row.position ?? 'Agency head'), body: row.body, total: row.total as number, year: row.year, url }
+/** The agency heads with the highest published total remuneration in the latest settled reporting year,
+ *  highest first. The tool returns at most 8 rows a call and fewer when they are long, so it is paged;
+ *  pages after the first are pinned to that year, which reads one year file instead of all of them. */
+async function topReportedHeads(env: Pick<ToolEnv, 'asset' | 'origin' | 'signal'>, limit: number): Promise<ReportedHeads | null> {
+  const heads: ReportedHead[] = []
+  let year: string | null = null, total = 0, offset: number | null = 0
+  for (let page = 0; page < 8 && offset != null && heads.length < limit; page++) {
+    const out = await callTool(env, 'annual_reports', { view: 'agency_heads', limit: Math.min(8, limit - heads.length), offset, ...(year ? { year } : {}) })
+    if (!year) total = Number(out.total) || 0
+    for (const row of out.rows as Record<string, unknown>[]) {
+      if (row.historical || typeof row.total !== 'number' || typeof row.name !== 'string' || typeof row.body !== 'string' || typeof row.year !== 'string') continue
+      if (year && row.year !== year) continue
+      year ??= row.year
+      const url = [row.report_url, row.source_url, row.full_record_url].find((u): u is string => typeof u === 'string' && /^https?:/.test(u))
+      if (url) heads.push({ name: row.name, position: String(row.position ?? 'Agency head'), body: row.body, total: row.total, year: row.year, url })
+    }
+    offset = typeof out.next_offset === 'number' && out.next_offset > offset ? out.next_offset : null
+  }
+  return year && heads.length ? { year, total, rows: heads.slice(0, limit) } : null
 }

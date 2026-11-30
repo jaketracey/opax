@@ -21,24 +21,39 @@ const shown=(run,q)=>{const p=api.agenticAskPayload(run,q);assert.equal(api.calc
 const sentences=text=>text.replace(/\*\*/g,'').split('\n\n')[0].match(/[^.!?]+[.!?]+(?=\s|$)/g).slice(0,2).map(s=>s.trim());
 const bounds=p=>{for(const ranges of Object.values(p.citations))for(const [a,b] of ranges)assert.ok(a>=0&&b>a&&b<=Array.from(p.answer).length,`${a}-${b}`)};
 
-test('"Who is the highest paid agency head?" leads with the set rate, then one line on what the annual reports published',async()=>{
+test('"Who is the highest paid agency head?" leads with the annual reports, company heads included, then the set rates',async()=>{
  const f=routed(),q='Who is the highest paid agency head?',run=await f.run(q);
  assert.equal(f.model.doGenerateCalls.length,0);
  assert.deepEqual(run.steps.map(s=>s.tool),['paid_answer']);
  const p=shown(run,q);
+ assert.equal(p.pay_reported,true);
  const [first,second]=sentences(p.answer);
- assert.equal(first,'The Secretary of the Department of the Prime Minister and Cabinet is the highest paid agency head: $1,035,690 a year in total remuneration.');
- assert.match(second,/^Next are the Secretary to the Treasury \(\$1,009,790\)/);
- // The one line: reported pay can differ, with the top published agency-head figure and its annual report cited.
+ assert.equal(first,'Paul Graham, Group CEO & MD of the Australian Postal Corporation, was the highest paid agency head in the 2024-25 annual reports: $3,302,619 in total remuneration.');
+ assert.match(second,/^Next are [^.]+ of Snowy Hydro Limited \(\$2,060,925\) and /);
+ // The lead says what the figures are and gives the highest set rate beside them.
  const lead=p.answer.split('\n\n')[0];
- assert.match(lead,/Total remuneration reported in annual reports can differ from these set rates, and includes company heads the Tribunal does not pay: the highest an agency head’s annual report published for 2024-25 is \$3,302,619, for Paul Graham \(/);
- const report=p.sources.find(s=>/annual report 2024-25$/.test(s.title));
+ assert.match(lead,/including the heads of government companies whose pay the Remuneration Tribunal does not set\. Of the offices the Tribunal pays, the Secretary of the Department of the Prime Minister and Cabinet has the highest rate: \$1,035,690 a year\.$/);
+ // The annual-report table: ten heads, each cited to its body's annual report; a business unit's chief is not among them.
+ assert.match(p.answer,/\| 1 \| Paul Graham \| Group CEO & MD \| Australian Postal Corporation \| \$3,302,619 \|/);
+ const reportedRows=p.answer.split('\n').filter(l=>/^\| \d+ \| .* \| \$[\d,]+ \|$/.test(l)&&l.split('|').length===7);
+ assert.equal(reportedRows.length,10);
+ assert.doesNotMatch(p.answer,/Chief Executive Officer Retail/);
+ const report=p.sources.find(s=>/^Australian Postal Corporation annual report 2024-25$/.test(s.title));
  assert.ok(report,'the annual report is a source');assert.match(report.snippet,/\$3,302,619/);
  assert.ok(p.citations[report.resource]?.length);
- // The set rates are cited to the Remuneration Tribunal determinations on the FRL.
+ assert.ok(p.sources.filter(s=>/annual report 2024-25$/.test(s.title)).length>=10);
+ // The set rates follow, cited to the Remuneration Tribunal determinations on the FRL.
+ assert.ok(p.answer.indexOf('**Reported in the 2024-25 annual reports.**')<p.answer.indexOf('**Rates as at '));
  assert.ok(p.sources.some(s=>/legislation\.gov\.au\/F\d{4}L\d{5}/.test(s.url)&&s.cited));
  assert.match(p.answer,/\| 1 \| Secretary of the Department of the Prime Minister and Cabinet \| Level 1 \| \$1,035,690 \|/);
  bounds(p);
+});
+
+test('"Who is the highest paid public servant?" keeps the set rate first: a company chief executive is not a public servant',async()=>{
+ const p=await api.routedPayAnswer({question:'Who is the highest paid public servant?'},{asset,origin:'https://opax.com.au'});
+ assert.ok(!p.pay_reported);
+ assert.match(p.answer,/^\*\*The Secretary of the Department of the Prime Minister and Cabinet is the highest paid public servant: /);
+ assert.match(p.answer.split('\n\n')[0],/the highest an agency head’s annual report published for 2024-25 is \$3,302,619, for Paul Graham \(/);
 });
 
 test('"How much is a federal backbencher paid?" answers in full sentences from the determination',async()=>{

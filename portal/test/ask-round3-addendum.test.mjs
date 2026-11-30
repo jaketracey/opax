@@ -49,11 +49,14 @@ test('a named remuneration history uses reporting-year order despite inherited r
 })
 
 test('head roles exclude deputies, assistants and functional chiefs',()=>{
-  for(const role of ['Secretary','Secretary of Defence','Group CEO & MD','Managing Director and Chief Executive Officer','Acting Director-General','Commissioner','Commissioner of Taxation','Australian Statistician'])assert.equal(api.isAgencyHead(role),true,role)
-  for(const role of ['Deputy Secretary','Associate Secretary','Assistant Commissioner','Second Commissioner','Chief Investment Officer','Chief Financial Officer and Company Secretary','Executive Director Products & Markets *acting CEO for 1 month','Deputy Chief Executive, Acting Chief Executive'])assert.equal(api.isAgencyHead(role),false,role)
+  for(const role of ['Secretary','Secretary of Defence','Group CEO & MD','Managing Director and Chief Executive Officer','Acting Director-General','Commissioner','Commissioner of Taxation','Australian Statistician','MD and CEO','Chief Executive Officer (Acting)'])assert.equal(api.isAgencyHead(role),true,role)
+  for(const role of ['Deputy Secretary','Associate Secretary','Assistant Commissioner','Second Commissioner','Chief Investment Officer','Chief Financial Officer and Company Secretary','Executive Director Products & Markets *acting CEO for 1 month','Deputy Chief Executive, Acting Chief Executive','Chief Executive Officer Retail','Chief Executive Officer (Voyages)','Chief Executive Officer Inland Rail'])assert.equal(api.isAgencyHead(role),false,role)
   assert.equal(api.remunerationName('GAETJENS Philip G'),'Philip Gaetjens')
   assert.equal(api.remunerationName('Dr Raphael Arndt'),'Raphael Arndt')
   assert.equal(api.remunerationName('S Rue'),'S Rue')
+  assert.equal(api.remunerationName('Jane Citizen AM'),'Jane Citizen AM')
+  assert.equal(api.remunerationName('CITIZEN AO Jane'),'Jane Citizen AO')
+  assert.equal(api.remunerationName('The Hon Jane Citizen AM RFD SC'),'The Hon Jane Citizen AM RFD SC')
 })
 
 test('agency-head retrieval ranks a settled year before pagination and keeps a larger older row separate',async()=>{
