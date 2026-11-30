@@ -406,3 +406,38 @@ test('Instruments sits under Parliament with Bills, never on the top level, and 
   assert.equal(label(nav.trail('/video/senate')), 'Senate video');
   assert.equal(label(nav.trail('/instrument/F2026L00001', 'An instrument')), 'Legislative instruments › An instrument');
 });
+
+test('the Money menu draws eight links; the pages it leaves out keep their footer link, trail and group', async () => {
+  const money = nav.groups.find(g => g.id === 'money');
+  const drawn = heading => money.columns.find(c => c.heading === heading).links.filter(l => l.menu !== false).map(l => l.href);
+  assert.deepEqual(drawn('Political money'), ['/money/receipts', '/subject/donor', '/subject/campaigner']);
+  assert.deepEqual(drawn('Public money'), ['/money/contracts', '/money/grants', '/register/gov-advertising', '/register/government-finance', '/register/tax-expenditures']);
+  const out = money.columns.flatMap(c => c.links).filter(l => l.menu === false);
+  assert.deepEqual(out.map(l => l.href), ['/money', '/subject/supplier', '/subject/agency', '/connections', '/register/act-invoices']);
+  // Only the Money group leaves pages out of its menu.
+  assert.equal(menuLinks.filter(l => l.menu === false).length, out.length);
+  const footer = nav.footerHTML(() => true, { slot: false });
+  for (const link of out) {
+    assert.ok(footer.includes(`<a class="footer-link" href="${link.href}">`), `${link.href}: footer index`);
+    assert.equal(label(nav.trail(link.href)), link.label);
+    assert.equal(nav.active(link.href), 'money');
+  }
+  // The panel and the sheet, as a page draws them.
+  const dom = new JSDOM('<nav id="primary-nav"><ul class="nav-list"></ul></nav><dialog id="nav-drawer"><div class="sheet-nav"></div></dialog><div id="footer-index"></div>',
+    { url: 'https://opax.test/about', runScripts: 'outside-only' });
+  dom.window.fetch = async () => ({ ok: false });
+  dom.window.matchMedia = () => ({ matches: false, addEventListener() {} });
+  dom.window.eval(read('navigation.js'));
+  const hrefs = selector => [...dom.window.document.querySelectorAll(selector)].map(a => a.getAttribute('href'));
+  const expected = [...drawn('Political money'), ...drawn('Public money')];
+  assert.deepEqual(hrefs('#menu-money .nav-item-link'), expected);
+  assert.deepEqual(hrefs('#sheet-money .sheet-link'), expected);
+  assert.equal(hrefs('#menu-money .nav-feature')[0], '/money', 'the feature card opens the money map');
+  for (const link of out) assert.ok(hrefs('#footer-index .footer-link').includes(link.href), `${link.href}: drawn footer`);
+  // Each page left out is linked from a page the menu opens: the money tabs
+  // (on every money page) and the Government contracts page.
+  const tabs = nav.money.map(([href]) => href);
+  const contracts = read('index.html').slice(read('index.html').indexOf('<section id="panel-discover"'));
+  const head = contracts.slice(0, contracts.indexOf('</section>'));
+  for (const link of out) assert.ok(tabs.includes(link.href) || head.includes(`href="${link.href}"`), `${link.href} has a way in`);
+});
