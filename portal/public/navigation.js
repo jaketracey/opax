@@ -6,9 +6,12 @@
    Worker imports it too, for the server's trails and the static fallbacks. */
 (() => {
   // A page: its address, its one name (the menu's, the trail's and the
-  // title's), a line for the menu, and two optional marks. `gate`: an optional
+  // title's), a line for the menu, and three optional marks. `gate`: an optional
   // section, kept out of the page until it is known to be published. `record`:
   // a page inside its column's section (a report inside Reports), not one.
+  // `menu: false`: a section page reached from its parent page, so it is left
+  // out of the menu panel and the sheet; the footer's site index, the trails
+  // and the lit group still count it.
   const page = (href, label, blurb = '', more = {}) => ({ href, label, blurb, ...more });
   // Parliament holds the chamber's business and its laws. Divisions and votes
   // have no index of their own: they live in each sitting week, each bill and
@@ -41,21 +44,21 @@
     { id: 'money', label: 'Money', href: '/money', sub: 'Receipts, contracts and grants',
       intro: 'Money into politics, and public money out to organisations.', feature: 'money', columns: [
         { heading: 'Political money', links: [
-          page('/money', 'Money map', 'Who funds whom, across 28 years of returns.'),
+          page('/money', 'Money map', 'Who funds whom, across 28 years of returns.', { menu: false }),
           page('/money/receipts', 'Political receipts', 'Every disclosed receipt, sortable and exportable.'),
           page('/subject/donor', 'Receipt sources', 'Organisations in the disclosure records.'),
           page('/subject/campaigner', 'Campaigners & third parties', 'Organisations spending on politics.'),
         ] },
         { heading: 'Public money', links: [
-          page('/register/act-invoices', 'ACT notifiable invoices', 'Monthly paid-invoice disclosures for invoices valued at $25,000 or more.'),
-          page('/register/gov-advertising', 'Government advertising', 'Published campaign and non-campaign media expenditure.'),
-          page('/register/tax-expenditures', 'Tax expenditures', 'Treasury’s estimates of revenue forgone against tax benchmarks.'),
-          page('/register/government-finance', 'Government finance', 'ABS annual revenue, expenses, balances and debt.'),
-          page('/money/contracts', 'Government contracts', 'Which agencies buy from whom.'),
-          page('/subject/supplier', 'Suppliers', 'The organisations that win government contracts.'),
-          page('/subject/agency', 'Agencies', 'Contract awards, by the agency that made them.'),
+          page('/money/contracts', 'Government contracts', 'Contract awards, by supplier and by agency.'),
+          page('/subject/supplier', 'Suppliers', 'The organisations that win government contracts.', { menu: false }),
+          page('/subject/agency', 'Agencies', 'Contract awards, by the agency that made them.', { menu: false }),
           page('/money/grants', 'Grants', 'Grant awards, resolved to their recipients.'),
-          page('/connections', 'Programs & places', 'Where organisations, programs and places meet.'),
+          page('/connections', 'Programs & places', 'Where organisations, programs and places meet.', { menu: false }),
+          page('/register/gov-advertising', 'Government advertising', 'Published campaign and non-campaign media expenditure.'),
+          page('/register/government-finance', 'Government finance', 'ABS annual revenue, expenses, balances and debt.'),
+          page('/register/tax-expenditures', 'Tax expenditures', 'Treasury’s estimates of revenue forgone against tax benchmarks.'),
+          page('/register/act-invoices', 'ACT notifiable invoices', 'Monthly paid-invoice disclosures for invoices valued at $25,000 or more.', { menu: false }),
         ] },
       ] },
     { id: 'research', label: 'Topics & reports', href: '/subject/topic', sub: 'Debates by subject and sourced reports',
@@ -270,6 +273,8 @@
   }
 
   // --- drawing ----------------------------------------------------------------
+  // The panel and the sheet draw a column's links without the `menu: false` ones.
+  const inMenu = link => link.menu !== false;
   const linkHTML = (link, cls) => `<a class="${cls}" href="${esc(hrefOf(link))}">`;
   function featureHTML(group) {
     if (group.feature === 'week') {
@@ -281,7 +286,7 @@
     return '';
   }
   function panelHTML(group, links) {
-    const cols = group.columns.map(col => `<div class="nav-col${col.compact ? ' nav-col-compact' : ''}"><p class="nav-col-h">${esc(col.heading)}</p><ul class="nav-links" role="list">${col.links.filter(links).map(l => itemHTML(l, () => `${linkHTML(l, 'nav-item-link')}<span class="nav-item-title">${esc(l.label)}</span>${l.blurb && !col.compact ? `<span class="nav-item-blurb">${esc(l.blurb)}</span>` : ''}</a>`)).join('')}</ul>${col.section && visible(col.section) ? `<a class="nav-all" href="${col.section.href}">${esc(col.more)}${ARROW}</a>` : ''}</div>`).join('');
+    const cols = group.columns.map(col => `<div class="nav-col${col.compact ? ' nav-col-compact' : ''}"><p class="nav-col-h">${esc(col.heading)}</p><ul class="nav-links" role="list">${col.links.filter(inMenu).filter(links).map(l => itemHTML(l, () => `${linkHTML(l, 'nav-item-link')}<span class="nav-item-title">${esc(l.label)}</span>${l.blurb && !col.compact ? `<span class="nav-item-blurb">${esc(l.blurb)}</span>` : ''}</a>`)).join('')}</ul>${col.section && visible(col.section) ? `<a class="nav-all" href="${col.section.href}">${esc(col.more)}${ARROW}</a>` : ''}</div>`).join('');
     return `<div class="wrap nav-panel-inner" data-nav-group="${esc(group.id)}"><div class="nav-intro"><p class="nav-intro-title">${esc(group.label)}</p><p class="nav-intro-text">${esc(group.intro)}</p></div>${cols}<div class="nav-feature-slot" data-feature="${group.feature || ''}">${featureHTML(group)}</div></div>`;
   }
   const desktopHTML = (links) => groups.map(g => `<li class="nav-group" data-group="${g.id}"><button type="button" class="nav-trigger" data-nav-trigger="${g.id}" aria-expanded="false" aria-controls="menu-${g.id}">${esc(g.label)}${CARET}</button><div class="nav-panel" id="menu-${g.id}" data-group="${g.id}" hidden>${panelHTML(g, links)}</div></li>`).join('');
@@ -289,7 +294,7 @@
     + `<section class="sheet-start" aria-labelledby="sheet-start-h"><h2 class="sheet-kicker" id="sheet-start-h">Start here</h2><ul class="sheet-chips" role="list">${shortcuts.filter(links).map(s => s.week
       ? `<li><a class="sheet-chip" data-week href="${esc(week ? week.href : s.href)}">${esc(s.label)}</a></li>`
       : itemHTML(s, () => `<a class="sheet-chip" href="${esc(hrefOf(s))}">${esc(s.label)}</a>`)).join('')}</ul></section>`
-    + `<div class="sheet-groups">${groups.map(g => `<section class="sheet-group" data-group="${g.id}"><h2 class="sheet-group-h"><button type="button" class="sheet-group-toggle" aria-expanded="false" aria-controls="sheet-${g.id}"><span class="sheet-group-text"><span class="sheet-group-label">${esc(g.label)}</span><span class="sheet-group-sub">${esc(g.sub)}</span></span>${CARET}</button></h2><div class="sheet-group-body" id="sheet-${g.id}" hidden>${g.columns.map(col => `<p class="sheet-col-h">${esc(col.heading)}</p><ul class="sheet-links" role="list">${col.links.filter(links).map(l => itemHTML(l, () => `${linkHTML(l, 'sheet-link')}${esc(l.label)}</a>`)).join('')}${col.section && visible(col.section) ? `<li><a class="sheet-link sheet-link-all" href="${col.section.href}">${esc(col.more)}</a></li>` : ''}</ul>`).join('')}</div></section>`).join('')}</div>`
+    + `<div class="sheet-groups">${groups.map(g => `<section class="sheet-group" data-group="${g.id}"><h2 class="sheet-group-h"><button type="button" class="sheet-group-toggle" aria-expanded="false" aria-controls="sheet-${g.id}"><span class="sheet-group-text"><span class="sheet-group-label">${esc(g.label)}</span><span class="sheet-group-sub">${esc(g.sub)}</span></span>${CARET}</button></h2><div class="sheet-group-body" id="sheet-${g.id}" hidden>${g.columns.map(col => `<p class="sheet-col-h">${esc(col.heading)}</p><ul class="sheet-links" role="list">${col.links.filter(inMenu).filter(links).map(l => itemHTML(l, () => `${linkHTML(l, 'sheet-link')}${esc(l.label)}</a>`)).join('')}${col.section && visible(col.section) ? `<li><a class="sheet-link sheet-link-all" href="${col.section.href}">${esc(col.more)}</a></li>` : ''}</ul>`).join('')}</div></section>`).join('')}</div>`
     + `<p class="sheet-foot">${footerOnly.map(p => `<a href="${p.href}">${esc(p.label)}</a>`).join('')}</p>`;
   /** The footer's site index. `slot: false` (the build's static copy) leaves
    *  closed gates out entirely instead of drawing a slot for them. */
