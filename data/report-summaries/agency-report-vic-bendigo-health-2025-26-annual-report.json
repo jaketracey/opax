@@ -1,0 +1,85 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-bendigo-health-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Bendigo Health 2025-26 annual report",
+ "body": "Bendigo Health",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4ab3da/globalassets/tabled-paper-documents/tabled-paper-10714/bendigo-health-annual-report-2025-26.pdf",
+  "document": "annual report",
+  "sha256": "41e639d20b80a9301218ba01dfd5cd3a639d4825ec6860694e50c808e0452a3c",
+  "pages": 74,
+  "rights": null
+ },
+ "own_summary": {
+  "label": "The report's own summary",
+  "heading": "Message from the Chair",
+  "first_page": 5,
+  "last_page": 6,
+  "link": "https://www.parliament.vic.gov.au/4ab3da/globalassets/tabled-paper-documents/tabled-paper-10714/bendigo-health-annual-report-2025-26.pdf#page=5"
+ },
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Bendigo Health launched a strategic plan in November 2025 to guide its work over the following five years.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ab3da/globalassets/tabled-paper-documents/tabled-paper-10714/bendigo-health-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 5
+     }
+    ],
+    "section": "Message from the Chair"
+   },
+   {
+    "text": "The service reported 62,904 hospital admissions, 62,471 emergency department presentations and 18,369 operations.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ab3da/globalassets/tabled-paper-documents/tabled-paper-10714/bendigo-health-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 3
+     }
+    ],
+    "section": "Key highlights"
+   },
+   {
+    "text": "Bendigo Health reported employing 5,791 staff with active agreements at 30 June 2026, including contracted staff.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ab3da/globalassets/tabled-paper-documents/tabled-paper-10714/bendigo-health-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 12
+     }
+    ],
+    "section": "Workforce Data"
+   },
+   {
+    "text": "The service recorded 657 occupational violence incidents and reported a staff injury, illness or condition in 51.45% of those incidents.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ab3da/globalassets/tabled-paper-documents/tabled-paper-10714/bendigo-health-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 19
+     }
+    ],
+    "section": "Occupational Violence"
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-03T23:55:17+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "state-annual-reports-sweep"
+ }
+}

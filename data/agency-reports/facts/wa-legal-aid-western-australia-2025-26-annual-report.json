@@ -1,0 +1,52 @@
+{
+  "report_id": "wa-legal-aid-western-australia-2025-26-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "Targeted extraction on physical pages 90",
+  "not_found": [],
+  "facts": [
+    {
+      "metric": "total_expenses",
+      "label_as_published": "Total cost of services",
+      "value": 141457740,
+      "value_as_published": "141,457,740",
+      "unit": "dollars",
+      "period": "2025-26",
+      "page": 90,
+      "quote": "Total cost of services 141,457,740 143,810,607",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Total income other than income from State Government",
+      "value": 69263375,
+      "value_as_published": "69,263,375",
+      "unit": "dollars",
+      "period": "2025-26",
+      "page": 90,
+      "quote": "Total income other than income from State Government 69,263,375 51,800,558",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "employee_expenses",
+      "label_as_published": "Employee benefits expenses",
+      "value": 71960588,
+      "value_as_published": "71,960,588",
+      "unit": "dollars",
+      "period": "2025-26",
+      "page": 90,
+      "quote": "Employee benefits expenses 2.1 (a) 71,960,588 65,053,587",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Total income from State Government",
+      "value": 86178999,
+      "value_as_published": "86,178,999",
+      "unit": "dollars",
+      "period": "2025-26",
+      "page": 90,
+      "quote": "Total income from State Government 86,178,999 94,611,604",
+      "column_as_published": "2026"
+    }
+  ]
+}

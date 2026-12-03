@@ -76,6 +76,10 @@ Read the whole document. Record the figures the metrics name, as the report stat
 * Money: total expenses, total income or revenue, employee expenses, net result, total
   consultancy spend, and each consultancy row of a "consultancies valued at $10,000 or
   greater" style table (Victorian reports).
+* Funding distributed: the published total of payments (`funding_distributed_total`)
+  and payments to individual recipients (`funding_distributed`). For a recipient row,
+  put the published name in `counterparty` and include it next to the amount in the
+  quote. Distinguish actual payments from commitments and accrued expenses.
 * Oversight and integrity bodies: matters, complaints or notifications received;
   investigations commenced and finalised; public hearings; briefs or referrals to a
   prosecutor; recommendations made. Use `operational_other` for at most ten further

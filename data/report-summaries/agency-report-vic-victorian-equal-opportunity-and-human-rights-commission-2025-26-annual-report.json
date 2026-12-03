@@ -1,0 +1,85 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-victorian-equal-opportunity-and-human-rights-commission-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Victorian Equal Opportunity and Human Rights Commission 2025-26 annual report",
+ "body": "Victorian Equal Opportunity and Human Rights Commission",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4ada50/globalassets/tabled-paper-documents/tabled-paper-10776/victorian-equal-opportunity-and-human-rights-commission-2025-26-annual-report.pdf",
+  "document": "annual report",
+  "sha256": "8f422273a1cbd0beb3b872950f359804ce8bf1c981c99c40aeb8b57cec815306",
+  "pages": 100,
+  "rights": null
+ },
+ "own_summary": {
+  "label": "The report's own summary",
+  "heading": "Foreword",
+  "first_page": 6,
+  "last_page": 7,
+  "link": "https://www.parliament.vic.gov.au/4ada50/globalassets/tabled-paper-documents/tabled-paper-10776/victorian-equal-opportunity-and-human-rights-commission-2025-26-annual-report.pdf#page=6"
+ },
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The Victorian Equal Opportunity and Human Rights Commission prepared this report for the year ending 30 June 2026 under the Financial Management Act 1994.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ada50/globalassets/tabled-paper-documents/tabled-paper-10776/victorian-equal-opportunity-and-human-rights-commission-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 4
+     }
+    ],
+    "section": "Responsible body’s declaration"
+   },
+   {
+    "text": "The commission received 1118 complaints and reports covering 2282 instances of conduct including discrimination, harassment and vilification.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ada50/globalassets/tabled-paper-documents/tabled-paper-10776/victorian-equal-opportunity-and-human-rights-commission-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 16
+     }
+    ],
+    "section": "Complaints"
+   },
+   {
+    "text": "The commission finalised 38% of complaints and reports within six months and resolved 59% of complaints where it attempted dispute resolution.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ada50/globalassets/tabled-paper-documents/tabled-paper-10776/victorian-equal-opportunity-and-human-rights-commission-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 16
+     }
+    ],
+    "section": "Complaints"
+   },
+   {
+    "text": "The commission responded to 6665 enquiries covering 8522 issues.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ada50/globalassets/tabled-paper-documents/tabled-paper-10776/victorian-equal-opportunity-and-human-rights-commission-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 10
+     }
+    ],
+    "section": "A 2025–26 snapshot"
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-03T23:55:17+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "state-annual-reports-sweep"
+ }
+}

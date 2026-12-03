@@ -1,0 +1,58 @@
+{
+  "report_id": "sa-state-first-nations-voice-2025-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "Targeted extraction on physical pages 8, 9, 35",
+  "not_found": [],
+  "facts": [
+    {
+      "metric": "operational_other",
+      "label_as_published": "State Voice",
+      "value": 12,
+      "value_as_published": "12",
+      "unit": "people",
+      "period": "2025",
+      "page": 8,
+      "quote": "State Voice 12 elected members"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Kumangka Warrarna Wangkanthi (Central)",
+      "value": 11,
+      "value_as_published": "11",
+      "unit": "people",
+      "period": "2025",
+      "page": 8,
+      "quote": "Kumangka Warrarna Wangkanthi (Central) 11 elected members"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Local Voice regions",
+      "value": 6,
+      "value_as_published": "6",
+      "unit": "count",
+      "period": "2025",
+      "page": 9,
+      "quote": "common across the six (6) Local Voice regions"
+    },
+    {
+      "metric": "recommendations_made",
+      "label_as_published": "priorities",
+      "value": 3,
+      "value_as_published": "3",
+      "unit": "count",
+      "period": "2025",
+      "page": 35,
+      "quote": "The letter outlined three (3) fundamental priorities"
+    },
+    {
+      "metric": "recommendations_made",
+      "label_as_published": "operational priorities",
+      "value": 6,
+      "value_as_published": "6",
+      "unit": "count",
+      "period": "2025",
+      "page": 35,
+      "quote": "Government commit to six (6) operational priorities"
+    }
+  ]
+}

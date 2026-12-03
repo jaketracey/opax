@@ -1,0 +1,74 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-greater-metropolitan-cemeteries-trust-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Greater Metropolitan Cemeteries Trust 2025-26 annual report",
+ "body": "Greater Metropolitan Cemeteries Trust",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4ada36/globalassets/tabled-paper-documents/tabled-paper-10674/greater-metropolitan-cemeteries-trust-annual-report-2025-26.pdf",
+  "document": "annual report",
+  "sha256": "bbb1ef92efa0d2f0e372bba78e00c2ea1eccd142e61cbb2acbbfba2c39e422de",
+  "pages": 104,
+  "rights": null
+ },
+ "own_summary": {
+  "label": "The report's own summary",
+  "heading": "Chief Executive Officer’s message",
+  "first_page": 7,
+  "last_page": 9,
+  "link": "https://www.parliament.vic.gov.au/4ada36/globalassets/tabled-paper-documents/tabled-paper-10674/greater-metropolitan-cemeteries-trust-annual-report-2025-26.pdf#page=7"
+ },
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The Greater Metropolitan Cemeteries Trust reports on the second year of its strategic plan, including service improvements and investment in cemeteries and memorial parks.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ada36/globalassets/tabled-paper-documents/tabled-paper-10674/greater-metropolitan-cemeteries-trust-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 7
+     }
+    ],
+    "section": "Chief Executive Officer’s message"
+   },
+   {
+    "text": "The trust began building the first stage of Harkness Memorial Park and expects more than 4,000 burial and memorial spaces when it opens in 2027.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ada36/globalassets/tabled-paper-documents/tabled-paper-10674/greater-metropolitan-cemeteries-trust-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ],
+    "section": "Building lasting places for our communities"
+   },
+   {
+    "text": "The trust reports work on the River Red Gum Precinct at Northern Memorial Park is expected to provide approximately 1,890 additional spaces.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ada36/globalassets/tabled-paper-documents/tabled-paper-10674/greater-metropolitan-cemeteries-trust-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ],
+    "section": "Building lasting places for our communities"
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-03T23:55:17+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "state-annual-reports-sweep"
+ }
+}

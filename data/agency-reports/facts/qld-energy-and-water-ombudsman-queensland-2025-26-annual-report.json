@@ -1,0 +1,117 @@
+{
+  "report_id": "qld-energy-and-water-ombudsman-queensland-2025-26-annual-report",
+  "read_by": "Codex eastern state reports sweep, 2026-12-04",
+  "pages_read": [
+    7,
+    21,
+    28,
+    54
+  ],
+  "not_found": [],
+  "facts": [
+    {
+      "metric": "staff_fte",
+      "page": 21,
+      "label_as_published": "full time equivalent (FTE) employees",
+      "value": 44,
+      "value_as_published": "44",
+      "unit": "fte",
+      "quote": "44 total full time equivalent (FTE) employees (head count of 45).",
+      "period": "30 June 2026"
+    },
+    {
+      "metric": "staff_headcount",
+      "page": 21,
+      "label_as_published": "head count",
+      "value": 45,
+      "value_as_published": "45",
+      "unit": "people",
+      "quote": "head count of 45",
+      "period": "30 June 2026"
+    },
+    {
+      "metric": "total_income",
+      "page": 54,
+      "label_as_published": "Total income from continuing operations",
+      "value": 9371,
+      "value_as_published": "9,371",
+      "unit": "thousands_of_dollars",
+      "quote": "Total income from continuing operations 9,371 9,152",
+      "period": "2025–26",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "total_expenses",
+      "page": 54,
+      "label_as_published": "Total expenses from continuing operations",
+      "value": 9260,
+      "value_as_published": "9,260",
+      "unit": "thousands_of_dollars",
+      "quote": "Total expenses from continuing operations 9,260 9,139",
+      "period": "2025–26",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "employee_expenses",
+      "page": 54,
+      "label_as_published": "Employee expenses",
+      "value": 6553,
+      "value_as_published": "6,553",
+      "unit": "thousands_of_dollars",
+      "quote": "Employee expenses 4. 6,553 6,438",
+      "period": "2025–26",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "net_result",
+      "page": 54,
+      "label_as_published": "Operating result surplus for the year",
+      "value": 111,
+      "value_as_published": "111",
+      "unit": "thousands_of_dollars",
+      "quote": "Operating result surplus for the year 111 13",
+      "period": "2025–26",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "operational_other",
+      "page": 7,
+      "label_as_published": "cases closed",
+      "value": 10406,
+      "value_as_published": "10,406",
+      "unit": "count",
+      "quote": "10,406 cases closed",
+      "period": "2025–26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 7,
+      "label_as_published": "potential systemic issues identified",
+      "value": 35,
+      "value_as_published": "35",
+      "unit": "count",
+      "quote": "potential systemic issues identified 35",
+      "period": "2025–26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 7,
+      "label_as_published": "worth of outcomes for customers",
+      "value": 1272944,
+      "value_as_published": "$1,272,944",
+      "unit": "dollars",
+      "quote": "$1,272,944 worth of outcomes for customers",
+      "period": "2025–26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 28,
+      "label_as_published": "complaints involving embedded networks",
+      "value": 475,
+      "value_as_published": "475",
+      "unit": "count",
+      "quote": "We closed 475 complaints involving embedded networks:",
+      "period": "2025–26"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "report_id": "wa-state-records-commission-2025-26-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "Targeted extraction on physical pages 6, 37, 53",
+  "not_found": [],
+  "facts": [
+    {
+      "metric": "named_remuneration",
+      "label_as_published": "Gross/actual remuneration for 2025–26",
+      "value": 10067,
+      "value_as_published": "$10,067",
+      "unit": "dollars",
+      "period": "2025-26",
+      "page": 6,
+      "quote": "Gross/actual remuneration for 2025–26: $10,067",
+      "name": "Mr Alan Ralph",
+      "position": "Governor’s Appointee"
+    },
+    {
+      "metric": "matters_received",
+      "label_as_published": "reports of alleged breaches of the Act",
+      "value": 10,
+      "value_as_published": "10",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 37,
+      "quote": "The SRO received 10 reports of alleged breaches of the Act"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "record keeping plans",
+      "value": 48,
+      "value_as_published": "48",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 53,
+      "quote": "The Commission approved 48 record keeping plans."
+    }
+  ]
+}

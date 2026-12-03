@@ -431,17 +431,19 @@ function annual(r: ReportDetail, parts: Part[]): Stat[] {
 // OPAX's own record states, said in words (these are OPAX's labels, not the report's).
 // Edition words as the agency report tool (src/tools/agency-reports.ts) says them; this
 // module stays free of runtime imports so the tests can load it directly.
-const EDITION: Record<string, string> = { current: 'current edition', current_corrected: 'current edition, corrected copy', prior_edition: 'earlier edition (latest verified)', statutory_companion: 'statutory companion document', statutory_return: 'statutory return' }
+const EDITION: Record<string, string> = { current: 'current edition', current_corrected: 'current edition, corrected copy', prior_edition: 'earlier edition (latest verified)', archived: 'archived edition', statutory_companion: 'statutory companion document', statutory_return: 'statutory return' }
 const READING: Record<string, string> = { read: 'Read by OPAX', not_read: 'Not read by OPAX', not_read_no_text: 'Not read: the file is a scan without a text layer' }
 const FAMILIES: [string, string, string[]][] = [
   ['finances', 'Finances', ['total_income', 'total_expenses', 'employee_expenses', 'net_result']],
   ['staff', 'Staff', ['staff_headcount', 'staff_fte']],
   ['executives', 'Executives and remuneration', ['head_remuneration', 'named_remuneration', 'executive_count', 'executive_band', 'executive_remuneration_total', 'executive_average_remuneration']],
   ['consultancies', 'Consultancies', ['consultancy_total', 'consultancy']],
+  ['funding', 'Funding distributed', ['funding_distributed_total', 'funding_distributed']],
   ['activity', 'Complaints and investigations', ['matters_received', 'investigations_commenced', 'investigations_finalised', 'referrals_to_prosecution', 'recommendations_made', 'public_hearings']],
 ]
 const UNIT: Record<string, (v: string) => string> = {
-  millions_of_dollars: v => `${/^\$/.test(v) ? v : '$' + v} million`, thousands_of_dollars: v => `${/^\$/.test(v) ? v : '$' + v} thousand`,
+  millions_of_dollars: v => /(?:\d\s*m|\bmillion)\)?$/i.test(v) ? v : `${v.includes('$') ? v : '$' + v} million`,
+  thousands_of_dollars: v => /(?:\d\s*k|\bthousand)\)?$/i.test(v) ? v : `${v.includes('$') ? v : '$' + v} thousand`,
   dollars: v => /^\$/.test(v) || /\$/.test(v) ? v : '$' + v, percent: v => /%$/.test(v) ? v : v + '%', fte: v => `${v} FTE`, people: v => `${v} people`, days: v => `${v} days`, count: v => v,
 }
 const factValue = (f: RecordRow) => { const v = String(f.value_as_published ?? (finite(f.value) ? figure(f.value) : '')); return (UNIT[String(f.unit)] || (x => `${x} ${human(f.unit).toLowerCase()}`))(v) }

@@ -44,6 +44,7 @@ Editions are kept distinct, as the manifest labels them:
 | `current` | the latest year's report |
 | `current_corrected` | the latest year's report, a corrected copy |
 | `prior_edition` | the latest verified edition when the current year's report was not available at intake (`edition_note` says so) |
+| `archived` | an earlier report when the collection also holds a newer edition |
 | `statutory_companion` | a separate statutory document for the same year, such as audited financial statements (`companion_of` names the report) |
 | `statutory_return` | a statutory return, such as an assumed identities return |
 
@@ -63,6 +64,12 @@ consultant appear on the page; and a Transparency Portal body carries no pay, st
 finance figure. A figure that cannot be quoted cleanly is dropped and its metric listed in
 `not_found`. Scanned documents without a text layer are read only through the OCR path
 below.
+
+The `funding_distributed_total` and `funding_distributed` metrics record published
+payments. A recipient-level record needs the published recipient and amount together
+in its quote. Keep the publisher's payment basis and reporting period, and use the
+financial statement and operational disclosures as distinct sources where they measure
+different things.
 
 Rules for readers: no adding, subtracting, converting or rounding; no totals of a gender
 split; no allegations, subjects of investigations or findings about any person; labels and
@@ -117,6 +124,26 @@ intake or new facts land.
 OPAX publishes figures, short verbatim quotes and links, not the PDFs. Each document keeps
 the rights or attribution note the intake recorded (for example the Northern Territory's
 reserved reproduction and Territory Stories attribution).
+
+## State and territory sweep, 4 December 2026
+
+Codex collected 32 reports across the eight jurisdictions. The batch adds 325 figures from
+these reports and one embedded disclosure to the Victorian Department of Health’s existing
+report. The projection now holds 267 reports and 4,389 page-cited figures. Eleven of the new
+reports also have summaries checked against the source PDF. The enrichment ran in Codex
+and the existing deterministic OPAX verification and projection scripts.
+
+The Victorian Collaborative Centre for Mental Health and Wellbeing has standalone reports
+for 2022–23 through 2024–25. Victoria’s Department of Health consolidates the Centre in its
+2025–26 financial statements and separately identifies the Centre’s executive count in
+its portfolio table. Searching for the Centre also finds the Department's report.
+
+Searching for Gellung Warl finds the First Peoples’ Assembly's transition account and the
+Self-Determination Fund’s trustee report. Each remains attributed to the issuing body. The
+fund’s 2025–26 report discloses actual cash payments to all 18 recipient groups and the
+total cash distributed. OPAX exposes those rows in the report and the `agency_reports`
+tool. See the [Assembly's report, page 43](https://www.parliament.vic.gov.au/4ab327/globalassets/tabled-paper-documents/tabled-paper-10581/arb-annual-report-2026.pdf#page=43)
+and the [fund's report, page 9](https://gellungwarl.org/wp-content/uploads/2026/11/SDF-Annual-Report-FY2026.pdf#page=9).
 
 ## Intake of 11 November 2026
 

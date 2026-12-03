@@ -513,7 +513,11 @@
     "date": "2026-10-30",
     "basis": "released",
     "paper_id": 10581
-   }
+   },
+   "related_bodies": [
+    "Gellung Warl"
+   ],
+   "file_note": "The Assembly’s report covers the establishment of Gellung Warl and its early activity (PDF pages 43–45)."
   },
   {
    "report_id": "vic-respect-victoria-2025-26-annual-report",

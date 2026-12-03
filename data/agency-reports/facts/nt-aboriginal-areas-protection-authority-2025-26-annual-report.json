@@ -1,0 +1,79 @@
+{
+  "report_id": "nt-aboriginal-areas-protection-authority-2025-26-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "Targeted extraction on physical pages 26, 47, 69",
+  "not_found": [],
+  "facts": [
+    {
+      "metric": "matters_received",
+      "label_as_published": "Authority Certificate applications",
+      "value": 173,
+      "value_as_published": "173",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 26,
+      "quote": "the Authority received 173 Authority Certificate applications."
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Authority Certificates issued",
+      "value": 119,
+      "value_as_published": "119",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 26,
+      "quote": "A total of 119 Authority Certificates were issued for projects across the NT"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "requests for information",
+      "value": 1188,
+      "value_as_published": "1188",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 26,
+      "quote": "In 2025-26 the Authority completed 1188 requests for information."
+    },
+    {
+      "metric": "staff_fte",
+      "label_as_published": "full-time equivalent (FTE) workforce",
+      "value": 39.02,
+      "value_as_published": "39.02",
+      "unit": "fte",
+      "period": "2025-26",
+      "page": 47,
+      "quote": "Our full-time equivalent (FTE) workforce increased to 39.02 in 2025-26",
+      "scope_note": "Workforce section figure. Note 7 reports 37.29 FTE for 2025-26."
+    },
+    {
+      "metric": "staff_headcount",
+      "label_as_published": "headcount",
+      "value": 43,
+      "value_as_published": "43",
+      "unit": "people",
+      "period": "2025-26",
+      "page": 47,
+      "quote": "Our headcount decreased from 44 staff to 43 in in 2025-26."
+    },
+    {
+      "metric": "employee_expenses",
+      "label_as_published": "Employee expenses",
+      "value": 5.64,
+      "value_as_published": "$5.640",
+      "unit": "millions_of_dollars",
+      "period": "2025-26",
+      "page": 69,
+      "quote": "Employee expenses of $5.640 million"
+    },
+    {
+      "metric": "net_result",
+      "label_as_published": "surplus",
+      "value": 0.205,
+      "value_as_published": "$0.205",
+      "unit": "millions_of_dollars",
+      "period": "2025-26",
+      "page": 69,
+      "quote": "The Authority achieved a surplus of $0.205 million"
+    }
+  ]
+}

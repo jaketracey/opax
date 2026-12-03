@@ -113,7 +113,7 @@ def main(argv=None) -> int:
             **({"integrity_body": row["integrity_body"]} if row.get("integrity_body") else {}),
             **({"integrity_record": row["integrity_record"]} if row.get("integrity_record") else {}),
             **({"portal_body_id": row["portal_body_id"]} if row.get("portal_body_id") else {}),
-            **{k: row[k] for k in ("tabled", "corrigendum_url", "file_note", "rights_note", "reuse_terms_url", "attribution") if row.get(k)},
+            **{k: row[k] for k in ("tabled", "corrigendum_url", "file_note", "rights_note", "reuse_terms_url", "attribution", "related_bodies") if row.get(k)},
             "facts_file": f"/agency-reports/facts-{jur.lower()}.json" if facts else None,
         })
         for i, f in enumerate(facts):

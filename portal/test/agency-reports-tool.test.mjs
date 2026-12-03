@@ -52,8 +52,8 @@ test('export shape: every figure has a page-anchored publisher link, a quote and
   for (const d of index.documents) {
     assert.match(d.source_url, /^https:\/\//);
     assert.equal(d.facts, allFacts.filter(f => f.report_id === d.id).length, d.id);
-    assert.ok(['current', 'current_corrected', 'prior_edition', 'statutory_companion', 'statutory_return'].includes(d.edition), d.id);
-    if (d.edition === 'prior_edition') assert.ok(d.edition_note, d.id);
+    assert.ok(['current', 'current_corrected', 'prior_edition', 'archived', 'statutory_companion', 'statutory_return'].includes(d.edition), d.id);
+    if (['prior_edition', 'archived'].includes(d.edition)) assert.ok(d.edition_note, d.id);
     if (d.companion_of) assert.ok(ids.has(d.companion_of), d.id);
   }
 });
@@ -103,11 +103,11 @@ test('editions, companions and unread scans are labelled', async () => {
 });
 
 test('figures read from a scan say so: OCR provenance on the row, the citation and the notes', async () => {
-  const nt = await call({ view: 'documents', jurisdiction: 'NT' });
+  const nt = await call({ view: 'documents', jurisdiction: 'NT', agency: 'Integrity NT' });
   cited(nt);
   assert.equal(nt.rows[0].status, 'read'); assert.equal(nt.rows[0].text_source, 'ocr');
   assert.match(nt.citations[1].text, /on-device OCR/);
-  const facts = await call({ view: 'facts', jurisdiction: 'NT', metric: 'investigations_commenced' });
+  const facts = await call({ view: 'facts', jurisdiction: 'NT', agency: 'Integrity NT', metric: 'investigations_commenced' });
   cited(facts);
   assert.equal(facts.rows[0].extraction.method, 'ocr');
   assert.match(facts.citations[1].text, /scanned page, read by on-device OCR/);
@@ -121,6 +121,11 @@ test('coverage lists every jurisdiction held', async () => {
   const out = await call({ view: 'coverage' });
   cited(out);
   assert.deepEqual(out.rows.map(r => r.jurisdiction), Object.keys(index.meta.counts.by_jurisdiction));
+  const vic = out.rows.find(r => r.jurisdiction === 'Vic');
+  assert.equal(vic.agencies, index.meta.counts.by_jurisdiction.Vic.agencies);
+  assert.equal(vic.agencies_list_truncated, true);
+  assert.ok(vic.agencies_list.length <= 10);
+  assert.match(vic.full_record_url, /\/agency-reports\/index\.json$/);
 });
 
 test('consultancy rows keep the consultant and the figure as published', async () => {
@@ -128,6 +133,23 @@ test('consultancy rows keep the consultant and the figure as published', async (
   cited(out);
   for (const r of out.rows) { assert.ok(r.counterparty); assert.ok(r.value_as_published); }
   assert.ok(out.total >= 100);
+});
+
+test('funding payments can be found by recipient, with the amount and physical PDF page', async () => {
+  const out = await call({ view: 'facts', agency: 'Self-Determination Fund', metric: 'funding_distributed', query: 'Taungurung' });
+  cited(out);
+  assert.equal(out.total, 1);
+  assert.equal(out.rows[0].counterparty, 'Taungurung Land and Waters Council Aboriginal Corporation');
+  assert.equal(out.rows[0].value, 300000);
+  assert.match(out.citations[1].url, /#page=9$/);
+});
+
+test('calendar-year reports are filterable', async () => {
+  const out = await call({ view: 'documents', agency: 'State First Nations Voice', jurisdiction: 'SA', year: '2025' });
+  cited(out);
+  assert.equal(out.total, 1);
+  assert.equal(out.rows[0].reporting_year, '2025');
+  assert.equal(out.rows[0].edition, 'current');
 });
 
 test('invalid input is refused before any read', async () => {

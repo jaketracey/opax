@@ -1,0 +1,145 @@
+{
+  "report_id": "vic-victorian-collaborative-centre-for-mental-health-and-wellbeing-2023-24-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "all",
+  "not_found": [
+    "consultancy",
+    "consultancy_total",
+    "executive_average_remuneration",
+    "executive_remuneration_total",
+    "head_remuneration",
+    "investigations_commenced",
+    "investigations_finalised",
+    "matters_received",
+    "named_remuneration",
+    "public_hearings",
+    "recommendations_made",
+    "referrals_to_prosecution",
+    "total_income"
+  ],
+  "facts": [
+    {
+      "metric": "total_expenses",
+      "label_as_published": "Total expenses from transactions",
+      "value": 9630475,
+      "value_as_published": "9,630,475",
+      "unit": "dollars",
+      "period": "2023-24",
+      "page": 40,
+      "quote": "Total expenses from transactions 9,630,475 2,165,405",
+      "column_as_published": "2023-24 Actual"
+    },
+    {
+      "metric": "employee_expenses",
+      "label_as_published": "Employee benefits",
+      "value": 2788627,
+      "value_as_published": "2,788,627",
+      "unit": "dollars",
+      "period": "2023-24",
+      "page": 40,
+      "quote": "Employee benefits 2,788,627 1,251,321",
+      "column_as_published": "2023-24 Actual"
+    },
+    {
+      "metric": "net_result",
+      "label_as_published": "Net operating balance",
+      "value": 1419997,
+      "value_as_published": "1,419,997",
+      "unit": "dollars",
+      "period": "2023-24",
+      "page": 40,
+      "quote": "Net operating balance 1,419,997",
+      "column_as_published": "2023-24 Actual"
+    },
+    {
+      "metric": "executive_count",
+      "label_as_published": "Total",
+      "value": 2,
+      "value_as_published": "2",
+      "unit": "people",
+      "period": "2023-24",
+      "page": 46,
+      "quote": "Total 2 (1) 2 (1) 0 (0)",
+      "column_as_published": "Total number of SES"
+    },
+    {
+      "metric": "executive_band",
+      "label_as_published": "SES-3",
+      "value": 0,
+      "value_as_published": "0",
+      "unit": "count",
+      "period": "2023-24",
+      "page": 46,
+      "quote": "SES-3 0 0 0 0 0 0 n n",
+      "band": "SES-3",
+      "column_as_published": "Total number of SES"
+    },
+    {
+      "metric": "executive_band",
+      "label_as_published": "SES-2",
+      "value": 2,
+      "value_as_published": "2",
+      "unit": "count",
+      "period": "2023-24",
+      "page": 46,
+      "quote": "SES-2 2 (1) 2 (1) 0 (0) n n",
+      "band": "SES-2",
+      "column_as_published": "Total number of SES"
+    },
+    {
+      "metric": "executive_band",
+      "label_as_published": "SES-1",
+      "value": 0,
+      "value_as_published": "0",
+      "unit": "count",
+      "period": "2023-24",
+      "page": 46,
+      "quote": "SES-1 0 (0) 0 (0) 0 (0) n n",
+      "band": "SES-1",
+      "column_as_published": "Total number of SES"
+    },
+    {
+      "metric": "staff_headcount",
+      "label_as_published": "Total employees",
+      "value": 20,
+      "value_as_published": "20",
+      "unit": "people",
+      "period": "2023-24",
+      "page": 48,
+      "quote": "Total employees 20 19.2",
+      "column_as_published": "JUNE 2024"
+    },
+    {
+      "metric": "staff_fte",
+      "label_as_published": "Total employees",
+      "value": 19.2,
+      "value_as_published": "19.2",
+      "unit": "fte",
+      "period": "2023-24",
+      "page": 48,
+      "quote": "Total employees 20 19.2",
+      "column_as_published": "JUNE 2024"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Total Appropriation",
+      "value": 11050472,
+      "value_as_published": "11,050,472",
+      "unit": "dollars",
+      "period": "2023-24",
+      "page": 40,
+      "quote": "Total Appropriation 11,050,472 2,165,405",
+      "column_as_published": "2023-24 Actual"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "total information and communication technology",
+      "value": 208170,
+      "value_as_published": "$208,170",
+      "unit": "dollars",
+      "period": "2023-24",
+      "page": 45,
+      "quote": "total information and communication technology (ICT) expenditure of $208,170"
+    }
+  ]
+}

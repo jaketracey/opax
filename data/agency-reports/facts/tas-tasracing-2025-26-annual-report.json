@@ -1,0 +1,105 @@
+{
+ "report_id": "tas-tasracing-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-04",
+ "pages_read": "Headline operating and financial sections",
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "total_income",
+   "label_as_published": "Total Revenue and Other Income",
+   "value_as_published": "76,121,644",
+   "value": 76121644,
+   "period": "2025-26",
+   "unit": "dollars",
+   "quote": "Total Revenue and Other Income 76,121,644 74,108,629",
+   "page": 53,
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total Expenses",
+   "value_as_published": "78,016,329",
+   "value": 78016329,
+   "period": "2025-26",
+   "unit": "dollars",
+   "quote": "Total Expenses 78,016,329 75,802,233",
+   "page": 53,
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee benefits expenses",
+   "value_as_published": "14,582,307",
+   "value": 14582307,
+   "period": "2025-26",
+   "unit": "dollars",
+   "quote": "Employee benefits expenses A8 14,582,307 12,589,771",
+   "page": 53,
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Profit/(Loss) for the year after tax",
+   "value_as_published": "(1,393,804)",
+   "value": -1393804,
+   "period": "2025-26",
+   "unit": "dollars",
+   "quote": "Profit/(Loss) for the year after tax (1,393,804) (1,194,982)",
+   "page": 53,
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Government funding",
+   "value_as_published": "41,712,412",
+   "value": 41712412,
+   "period": "2025-26",
+   "unit": "dollars",
+   "quote": "Government funding A2 41,712,412 39,040,985",
+   "page": 53,
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Point of Consumption Tax funding",
+   "value_as_published": "7,479,026",
+   "value": 7479026,
+   "period": "2025-26",
+   "unit": "dollars",
+   "quote": "Point of Consumption Tax funding 7,479,026 7,303,611",
+   "page": 53,
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Prizemoney and industry funding",
+   "value_as_published": "41,724,810",
+   "value": 41724810,
+   "period": "2025-26",
+   "unit": "dollars",
+   "quote": "Prizemoney and industry funding A4 41,724,810 41,729,087",
+   "page": 53,
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Greyhound Retirement Preparation Scheme",
+   "value_as_published": "$184,395",
+   "value": 184395,
+   "period": "2025-26",
+   "unit": "dollars",
+   "quote": "A total of $184,395 was invested in the Greyhound Retirement Preparation Scheme",
+   "page": 10
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "grant scheme allocated",
+   "value_as_published": "$91,040",
+   "value": 91040,
+   "period": "2025-26",
+   "unit": "dollars",
+   "quote": "grant scheme allocated $91,040 to 12 successful applicants",
+   "page": 11
+  }
+ ]
+}

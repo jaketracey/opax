@@ -1,0 +1,119 @@
+{
+  "report_id": "vic-victorian-collaborative-centre-for-mental-health-and-wellbeing-2024-25-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "all",
+  "not_found": [
+    "consultancy",
+    "consultancy_total",
+    "employee_expenses",
+    "executive_average_remuneration",
+    "executive_band",
+    "executive_count",
+    "executive_remuneration_total",
+    "head_remuneration",
+    "investigations_commenced",
+    "investigations_finalised",
+    "matters_received",
+    "named_remuneration",
+    "net_result",
+    "public_hearings",
+    "recommendations_made",
+    "referrals_to_prosecution",
+    "staff_fte",
+    "staff_headcount",
+    "total_expenses",
+    "total_income"
+  ],
+  "facts": [
+    {
+      "metric": "operational_other",
+      "label_as_published": "metropolitan and regional health services, research institutions and community organisations",
+      "value": 18,
+      "value_as_published": "18",
+      "unit": "count",
+      "period": "2024-25",
+      "page": 18,
+      "quote": "18 metropolitan and regional health services, research institutions and community organisations"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "reaching more than 25,000 Australians.",
+      "value": null,
+      "value_as_published": "more than 25,000",
+      "unit": "people",
+      "period": "2024-25",
+      "page": 12,
+      "quote": "our convened community knowledge sharing events, reaching more than 25,000 Australians."
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "mental health and wellbeing articles",
+      "value": null,
+      "value_as_published": "more than 80",
+      "unit": "count",
+      "period": "2024-25",
+      "page": 29,
+      "quote": "with more than 80 mental health and wellbeing articles already submitted and published on the platform."
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Promoting gender-based safety across mental health and wellbeing services",
+      "value": 60,
+      "value_as_published": "60",
+      "unit": "people",
+      "period": "2024-25",
+      "page": 30,
+      "quote": "Promoting gender-based safety across mental health and wellbeing services (60 attendees, 51 per cent reported increase in knowledge)"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "reported increase in knowledge",
+      "value": 51,
+      "value_as_published": "51",
+      "unit": "percent",
+      "period": "2024-25",
+      "page": 30,
+      "quote": "(60 attendees, 51 per cent reported increase in knowledge)"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Men’s experience with mental health",
+      "value": 103,
+      "value_as_published": "103",
+      "unit": "people",
+      "period": "2024-25",
+      "page": 30,
+      "quote": "Men’s experience with mental health (103 attendees, 75 per cent reported increase in knowledge)"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "reported increase in knowledge",
+      "value": 75,
+      "value_as_published": "75",
+      "unit": "percent",
+      "period": "2024-25",
+      "page": 30,
+      "quote": "Men’s experience with mental health (103 attendees, 75 per cent reported increase in knowledge)"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Consortium Connect",
+      "value": 84,
+      "value_as_published": "84",
+      "unit": "people",
+      "period": "2024-25",
+      "page": 30,
+      "quote": "community and government sectors (84 attendees) to share new knowledge"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "e-news subscribers",
+      "value": 2160,
+      "value_as_published": "2,160",
+      "unit": "people",
+      "period": "2024-25",
+      "page": 31,
+      "quote": "An increase of 1,260 e-news subscribers, now totalling 2,160"
+    }
+  ]
+}

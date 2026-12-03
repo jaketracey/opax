@@ -1,0 +1,169 @@
+{
+  "report_id": "vic-treaty-authority-2024-25-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "all",
+  "not_found": [
+    "consultancy",
+    "consultancy_total",
+    "executive_average_remuneration",
+    "executive_band",
+    "executive_count",
+    "head_remuneration",
+    "investigations_commenced",
+    "investigations_finalised",
+    "matters_received",
+    "named_remuneration",
+    "public_hearings",
+    "recommendations_made",
+    "referrals_to_prosecution",
+    "staff_fte"
+  ],
+  "facts": [
+    {
+      "metric": "total_income",
+      "label_as_published": "Total income",
+      "value": 18698298,
+      "value_as_published": "18,698,298",
+      "unit": "dollars",
+      "period": "2024-25",
+      "page": 23,
+      "quote": "Total income 18,698,298 4,411,390",
+      "column_as_published": "2025"
+    },
+    {
+      "metric": "employee_expenses",
+      "label_as_published": "Employee benefits expenses",
+      "value": -5933141,
+      "value_as_published": "(5,933,141)",
+      "unit": "dollars",
+      "period": "2024-25",
+      "page": 23,
+      "quote": "Employee benefits expenses 4 (5,933,141) (1,233,054)",
+      "column_as_published": "2025"
+    },
+    {
+      "metric": "total_expenses",
+      "label_as_published": "Total expenses",
+      "value": -10996812,
+      "value_as_published": "(10,996,812)",
+      "unit": "dollars",
+      "period": "2024-25",
+      "page": 23,
+      "quote": "Total expenses (10,996,812) (3,777,901)",
+      "column_as_published": "2025"
+    },
+    {
+      "metric": "net_result",
+      "label_as_published": "Surplus for the year",
+      "value": 7701486,
+      "value_as_published": "7,701,486",
+      "unit": "dollars",
+      "period": "2024-25",
+      "page": 23,
+      "quote": "Surplus for the year 13 7,701,486 633,489",
+      "column_as_published": "2025"
+    },
+    {
+      "metric": "executive_remuneration_total",
+      "label_as_published": "Aggregate compensation",
+      "value": 2209092,
+      "value_as_published": "2,209,092",
+      "unit": "dollars",
+      "period": "2024-25",
+      "page": 28,
+      "quote": "Aggregate compensation 2,209,092 1,054,094",
+      "column_as_published": "2025"
+    },
+    {
+      "metric": "staff_headcount",
+      "label_as_published": "Number of staﬀ as at 30 June 2025",
+      "value": 38,
+      "value_as_published": "38",
+      "unit": "people",
+      "period": "as at 30 June 2025",
+      "page": 8,
+      "quote": "38"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "First Peoples staﬀ",
+      "value": 37,
+      "value_as_published": "37%",
+      "unit": "percent",
+      "period": "as at 30 June 2025",
+      "page": 8,
+      "quote": "37% First Peoples staﬀ as at 30 June 2025"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Special appropriations",
+      "value": 18323990,
+      "value_as_published": "18,323,990",
+      "unit": "dollars",
+      "period": "2024-25",
+      "page": 23,
+      "quote": "Special appropriations 3 18,323,990 4,318,350",
+      "column_as_published": "2025"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Spend on First Peoples suppliers during 2024-25",
+      "value": 1.1,
+      "value_as_published": "$1.1m",
+      "unit": "millions_of_dollars",
+      "period": "2024-25",
+      "page": 8,
+      "quote": "$1.1m Spend on First Peoples suppliers during 2024-25"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "dedicated oversight meetings",
+      "value": 14,
+      "value_as_published": "14",
+      "unit": "count",
+      "period": "2024-25",
+      "page": 15,
+      "quote": "a total of 14 dedicated oversight meetings with the Statewide Treaty Negotiating Parties."
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Number of Victorian Traditional Owner groups",
+      "value": null,
+      "value_as_published": "20+",
+      "unit": "count",
+      "period": "2024-25",
+      "page": 8,
+      "quote": "20+ Number of Victorian Traditional Owner groups the Treaty Authority held engagements with"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Number of Traditional Owner groups on the Negotiations Register",
+      "value": 1,
+      "value_as_published": "01",
+      "unit": "count",
+      "period": "2024-25",
+      "page": 8,
+      "quote": "01 Number of Traditional Owner groups on the Negotiations Register"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Public guides released to build conﬁdence and understanding in the Treaty process",
+      "value": 3,
+      "value_as_published": "03",
+      "unit": "count",
+      "period": "2024-25",
+      "page": 8,
+      "quote": "03 Public guides released to build conﬁdence and understanding in the Treaty process"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Research projects undertaken",
+      "value": 12,
+      "value_as_published": "12",
+      "unit": "count",
+      "period": "2024-25",
+      "page": 9,
+      "quote": "12 Research projects undertaken to build a stronger evidence base"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "report_id": "sa-child-death-and-serious-injury-review-committee-2025-26-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "Targeted extraction on physical pages 12, 28",
+  "not_found": [],
+  "facts": [
+    {
+      "metric": "operational_other",
+      "label_as_published": "deaths recorded on the Child Death Registry",
+      "value": 2405,
+      "value_as_published": "2,405",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 12,
+      "quote": "a total of 2,405 deaths recorded on the Child Death Registry"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "children and young people died",
+      "value": 81,
+      "value_as_published": "81",
+      "unit": "people",
+      "period": "2025",
+      "page": 12,
+      "quote": "In 2025, 81 children and young people died in South Australia."
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "deaths from causes other than natural",
+      "value": 13,
+      "value_as_published": "13",
+      "unit": "count",
+      "period": "2025",
+      "page": 12,
+      "quote": "13 deaths from causes other than natural"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "case reviews",
+      "value": 134,
+      "value_as_published": "134",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 28,
+      "quote": "This process completed 134 case reviews or transferred the relevant issues"
+    }
+  ]
+}

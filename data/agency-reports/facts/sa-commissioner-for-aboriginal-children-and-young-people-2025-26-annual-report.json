@@ -1,0 +1,48 @@
+{
+  "report_id": "sa-commissioner-for-aboriginal-children-and-young-people-2025-26-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "Targeted extraction on physical pages 64, 65",
+  "not_found": [],
+  "facts": [
+    {
+      "metric": "total_expenses",
+      "label_as_published": "TOTAL EXPENDITURE",
+      "value": 1531,
+      "value_as_published": "1,531",
+      "unit": "thousands_of_dollars",
+      "period": "2025-26",
+      "page": 65,
+      "quote": "TOTAL EXPENDITURE 1,531"
+    },
+    {
+      "metric": "employee_expenses",
+      "label_as_published": "Salaries and wages",
+      "value": 1060,
+      "value_as_published": "1,060",
+      "unit": "thousands_of_dollars",
+      "period": "2025-26",
+      "page": 65,
+      "quote": "Salaries and wages 1,060"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Customer service complaint",
+      "value": 0,
+      "value_as_published": "0",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 64,
+      "quote": "Customer service complaint 0"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Total workplace injury claims",
+      "value": 0,
+      "value_as_published": "0",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 64,
+      "quote": "Total workplace injury claims 0"
+    }
+  ]
+}

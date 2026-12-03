@@ -808,6 +808,18 @@
    "period": "2025-26",
    "page": 60,
    "quote": "The total expenditure incurred during 2025-26 in relation to these consultancies is $6.84 million (excluding GST)"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Victorian Collaborative Centre for Mental Health and Wellbeing",
+   "column_as_published": "2026",
+   "value": 3,
+   "value_as_published": "3",
+   "unit": "people",
+   "period": "30 June 2026",
+   "page": 53,
+   "quote": "Victorian Collaborative Centre for Mental Health and Wellbeing 0 1 0 1 1 2 0 3 1 1 0 2",
+   "note": "Total executive officers for the Collaborative Centre in the parent department’s 2026 portfolio table."
   }
  ]
 }

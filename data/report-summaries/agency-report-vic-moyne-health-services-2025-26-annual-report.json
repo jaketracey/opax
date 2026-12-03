@@ -1,0 +1,74 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-moyne-health-services-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Moyne Health Services 2025-26 annual report",
+ "body": "Moyne Health Services",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4ab3db/globalassets/tabled-paper-documents/tabled-paper-10720/moyne-health-services-annual-report-2025-26.pdf",
+  "document": "annual report",
+  "sha256": "3d5626cea73b6ce4aaaf75f9b9ea3e4c65fa601773befd9b69bf9f3a344dd541",
+  "pages": 99,
+  "rights": null
+ },
+ "own_summary": {
+  "label": "The report's own summary",
+  "heading": "Message from our CEO",
+  "first_page": 5,
+  "last_page": 6,
+  "link": "https://www.parliament.vic.gov.au/4ab3db/globalassets/tabled-paper-documents/tabled-paper-10720/moyne-health-services-annual-report-2025-26.pdf#page=5"
+ },
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Moyne Health Services moved to the new aged care arrangements and replaced its Home Care Packages with the Support at Home Program.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ab3db/globalassets/tabled-paper-documents/tabled-paper-10720/moyne-health-services-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 14
+     }
+    ],
+    "section": "Significant highlights of the year"
+   },
+   {
+    "text": "The service reported completing 85 quality improvement initiatives, reviewing more than 300 organisational documents and meeting NDIS and ACHS accreditation requirements.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ab3db/globalassets/tabled-paper-documents/tabled-paper-10720/moyne-health-services-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 5
+     }
+    ],
+    "section": "Message from our CEO"
+   },
+   {
+    "text": "The service changed its end-of-life care pathways, introduced shared allied health arrangements and expanded community engagement.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ab3db/globalassets/tabled-paper-documents/tabled-paper-10720/moyne-health-services-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 5
+     }
+    ],
+    "section": "Message from our CEO"
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-03T23:55:17+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "state-annual-reports-sweep"
+ }
+}

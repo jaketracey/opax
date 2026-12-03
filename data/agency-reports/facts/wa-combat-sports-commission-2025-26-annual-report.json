@@ -1,0 +1,38 @@
+{
+  "report_id": "wa-combat-sports-commission-2025-26-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "Targeted extraction on physical pages 13, 19",
+  "not_found": [],
+  "facts": [
+    {
+      "metric": "operational_other",
+      "label_as_published": "contest permits",
+      "value": 53,
+      "value_as_published": "53",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 13,
+      "quote": "Commission approved 53 contest permits by 19 registered promoters"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "registered promoters",
+      "value": 19,
+      "value_as_published": "19",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 13,
+      "quote": "53 contest permits by 19 registered promoters"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Combat Sports Commission member compensation",
+      "value": 149011.74,
+      "value_as_published": "$149,011.74",
+      "unit": "dollars",
+      "period": "2025-26",
+      "page": 19,
+      "quote": "Total $149,011.74"
+    }
+  ]
+}

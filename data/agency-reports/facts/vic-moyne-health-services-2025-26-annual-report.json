@@ -1,0 +1,99 @@
+{
+  "report_id": "vic-moyne-health-services-2025-26-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "financial, workforce, governance and operational disclosure sections",
+  "not_found": [
+    "consultancy",
+    "consultancy_total",
+    "executive_average_remuneration",
+    "executive_band",
+    "head_remuneration",
+    "investigations_commenced",
+    "investigations_finalised",
+    "matters_received",
+    "named_remuneration",
+    "public_hearings",
+    "recommendations_made",
+    "referrals_to_prosecution",
+    "staff_fte",
+    "staff_headcount"
+  ],
+  "facts": [
+    {
+      "metric": "total_income",
+      "label_as_published": "Total revenue and income from transactions",
+      "value": 30858,
+      "value_as_published": "30,858",
+      "unit": "thousands_of_dollars",
+      "period": "2025-26",
+      "page": 61,
+      "quote": "Total revenue and income from transactions 30,858 29,814",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "employee_expenses",
+      "label_as_published": "Employee expenses",
+      "value": -23987,
+      "value_as_published": "(23,987)",
+      "unit": "thousands_of_dollars",
+      "period": "2025-26",
+      "page": 61,
+      "quote": "Employee expenses 3.1(a) (23,987) (22,049)",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "total_expenses",
+      "label_as_published": "Total expenses from transactions",
+      "value": -32903,
+      "value_as_published": "(32,903)",
+      "unit": "thousands_of_dollars",
+      "period": "2025-26",
+      "page": 61,
+      "quote": "Total expenses from transactions (32,903) (30,229)",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "net_result",
+      "label_as_published": "Net result",
+      "value": -1817,
+      "value_as_published": "(1,817)",
+      "unit": "thousands_of_dollars",
+      "period": "2025-26",
+      "page": 61,
+      "quote": "Net result (1,817) (361)",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "executive_count",
+      "label_as_published": "Total number of executives",
+      "value": 4,
+      "value_as_published": "4",
+      "unit": "people",
+      "period": "2025-26",
+      "page": 91,
+      "quote": "Total number of executives 4 5",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "executive_remuneration_total",
+      "label_as_published": "Total remuneration i",
+      "value": 738,
+      "value_as_published": "738",
+      "unit": "thousands_of_dollars",
+      "period": "2025-26",
+      "page": 91,
+      "quote": "Total remuneration i 738 804",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "quality improvement initiatives",
+      "value": 85,
+      "value_as_published": "85",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 5,
+      "quote": "the delivery of 85 quality improvement initiatives"
+    }
+  ]
+}

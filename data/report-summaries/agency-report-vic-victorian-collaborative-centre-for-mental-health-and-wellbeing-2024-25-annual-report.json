@@ -1,0 +1,85 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-victorian-collaborative-centre-for-mental-health-and-wellbeing-2024-25-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Victorian Collaborative Centre for Mental Health and Wellbeing 2024-25 annual report",
+ "body": "Victorian Collaborative Centre for Mental Health and Wellbeing",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4a2767/globalassets/tabled-paper-documents/tabled-paper-9905/vcc-annual-report_2025.pdf",
+  "document": "annual report",
+  "sha256": "21b21b69cc70d3f241415b56071e3f943c616215964d2e260f49f6a455101beb",
+  "pages": 46,
+  "rights": null
+ },
+ "own_summary": {
+  "label": "The report's own summary",
+  "heading": "A message from the Chair and Co-CEO",
+  "first_page": 8,
+  "last_page": 9,
+  "link": "https://www.parliament.vic.gov.au/4a2767/globalassets/tabled-paper-documents/tabled-paper-9905/vcc-annual-report_2025.pdf#page=8"
+ },
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The Victorian Collaborative Centre for Mental Health and Wellbeing submitted its report for the year to 30 June 2025 under the Mental Health and Wellbeing Act 2022.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a2767/globalassets/tabled-paper-documents/tabled-paper-9905/vcc-annual-report_2025.pdf",
+      "document": "annual report",
+      "page": 3
+     }
+    ],
+    "section": "Declaration"
+   },
+   {
+    "text": "The centre reports that it met the performance indicators in its Statement of Priorities on time and within budget.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a2767/globalassets/tabled-paper-documents/tabled-paper-9905/vcc-annual-report_2025.pdf",
+      "document": "annual report",
+      "page": 27
+     }
+    ],
+    "section": "Delivering on our strategic priorities"
+   },
+   {
+    "text": "The centre launched a platform in June 2025 to share material from people with lived and living experience, care practitioners and researchers.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a2767/globalassets/tabled-paper-documents/tabled-paper-9905/vcc-annual-report_2025.pdf",
+      "document": "annual report",
+      "page": 30
+     }
+    ],
+    "section": "Connecting people, ideas and evidence"
+   },
+   {
+    "text": "The centre prepared to take on mental health workforce training and development from the Centre for Mental Health Learning in July 2025.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a2767/globalassets/tabled-paper-documents/tabled-paper-9905/vcc-annual-report_2025.pdf",
+      "document": "annual report",
+      "page": 9
+     }
+    ],
+    "section": "A message from the Chair and Co-CEO"
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-03T23:55:17+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "state-annual-reports-sweep"
+ }
+}

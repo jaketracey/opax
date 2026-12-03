@@ -1,0 +1,201 @@
+{
+  "report_id": "tas-public-trustee-2025-26-annual-report",
+  "read_by": "Codex eastern state reports sweep, 2026-12-04",
+  "pages_read": [
+    33,
+    49,
+    53,
+    60,
+    67,
+    72
+  ],
+  "not_found": [],
+  "facts": [
+    {
+      "metric": "staff_fte",
+      "page": 33,
+      "label_as_published": "Total FTE (Excl. temp transfer)",
+      "value": 82.45,
+      "value_as_published": "82.45",
+      "unit": "fte",
+      "quote": "65 8.45 5 7 0 82.45 86",
+      "period": "30 June 2026"
+    },
+    {
+      "metric": "staff_headcount",
+      "page": 33,
+      "label_as_published": "Total employee count (Excl. temp transfer)",
+      "value": 86,
+      "value_as_published": "86",
+      "unit": "people",
+      "quote": "65 8.45 5 7 0 82.45 86",
+      "period": "30 June 2026"
+    },
+    {
+      "metric": "total_income",
+      "page": 60,
+      "label_as_published": "Total revenue",
+      "value": 15131,
+      "value_as_published": "15,131",
+      "unit": "thousands_of_dollars",
+      "quote": "Total revenue 15,131 14,040",
+      "period": "2025–26",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "total_expenses",
+      "page": 60,
+      "label_as_published": "Total expenses",
+      "value": -14706,
+      "value_as_published": "(14,706)",
+      "unit": "thousands_of_dollars",
+      "quote": "Total expenses (14,706) (13,694)",
+      "period": "2025–26",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "employee_expenses",
+      "page": 67,
+      "label_as_published": "Employee benefits expense",
+      "value": 9979,
+      "value_as_published": "9,979",
+      "unit": "thousands_of_dollars",
+      "quote": "9,979 9,068",
+      "period": "2025–26",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "net_result",
+      "page": 60,
+      "label_as_published": "Profit / (loss) for the year",
+      "value": 371,
+      "value_as_published": "371",
+      "unit": "thousands_of_dollars",
+      "quote": "Profit / (loss) for the year 371 293",
+      "period": "2025–26",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "head_remuneration",
+      "page": 72,
+      "label_as_published": "Chief Executive Officer",
+      "value": 327,
+      "value_as_published": "327",
+      "unit": "thousands_of_dollars",
+      "quote": "Mr T Kennedy Chief Executive Officer Full Year 259 - - 13 31 303 24 - 327",
+      "period": "2025–26",
+      "column_as_published": "Total"
+    },
+    {
+      "metric": "consultancy",
+      "page": 53,
+      "label_as_published": "Consultancies valued at more than $50,000 (ex GST)",
+      "value": 328385,
+      "value_as_published": "$328,385",
+      "unit": "dollars",
+      "quote": "KPMG Hobart Client Taxation Services 12 mths $328,385",
+      "period": "2025–26",
+      "counterparty": "KPMG",
+      "purpose": "Client Taxation Services",
+      "column_as_published": "Amount"
+    },
+    {
+      "metric": "consultancy",
+      "page": 53,
+      "label_as_published": "Consultancies valued at more than $50,000 (ex GST)",
+      "value": 16935,
+      "value_as_published": "$16,935",
+      "unit": "dollars",
+      "quote": "KPMG Hobart Corporate Taxation Services & Other 12 mths $16,935",
+      "period": "2025–26",
+      "counterparty": "KPMG",
+      "purpose": "Corporate Taxation Services & Other",
+      "column_as_published": "Amount"
+    },
+    {
+      "metric": "consultancy",
+      "page": 53,
+      "label_as_published": "Consultancies valued at more than $50,000 (ex GST)",
+      "value": 105223,
+      "value_as_published": "$105,223",
+      "unit": "dollars",
+      "quote": "Deloitte Touche Tohmatsu Hobart Internal Audit 12 mths $105,223",
+      "period": "2025–26",
+      "counterparty": "Deloitte Touche Tohmatsu",
+      "purpose": "Internal Audit",
+      "column_as_published": "Amount"
+    },
+    {
+      "metric": "consultancy",
+      "page": 53,
+      "label_as_published": "Consultancies valued at more than $50,000 (ex GST)",
+      "value": 76500,
+      "value_as_published": "$76,500",
+      "unit": "dollars",
+      "quote": "Price Waterhouse Cooper Melbourne Strategic Investment Consulting 12 mths $76,500",
+      "period": "2025–26",
+      "counterparty": "Price Waterhouse Cooper",
+      "purpose": "Strategic Investment Consulting",
+      "column_as_published": "Amount"
+    },
+    {
+      "metric": "consultancy",
+      "page": 53,
+      "label_as_published": "Consultancies valued at more than $50,000 (ex GST)",
+      "value": 76227,
+      "value_as_published": "$76,227",
+      "unit": "dollars",
+      "quote": "Positive Solutions Hobart EAP and Professional Supervision services 12 mths $76,227",
+      "period": "2025–26",
+      "counterparty": "Positive Solutions",
+      "purpose": "EAP and Professional Supervision services",
+      "column_as_published": "Amount"
+    },
+    {
+      "metric": "consultancy",
+      "page": 53,
+      "label_as_published": "Consultancies valued at more than $50,000 (ex GST)",
+      "value": 60000,
+      "value_as_published": "$60,000",
+      "unit": "dollars",
+      "quote": "Tasman Public Affairs Hobart B Nowland Public Relations 12 mths $60,000",
+      "period": "2025–26",
+      "counterparty": "Tasman Public Affairs",
+      "purpose": "B Nowland Public Relations",
+      "column_as_published": "Amount"
+    },
+    {
+      "metric": "operational_other",
+      "page": 49,
+      "label_as_published": "Number of total new Wills completed",
+      "value": 738,
+      "value_as_published": "738",
+      "unit": "count",
+      "quote": "Number of total new Wills completed 750 738",
+      "period": "2025–26",
+      "column_as_published": "Actual 2025-26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 49,
+      "label_as_published": "Will client survey results (overall satisfaction rating) (%)",
+      "value": 99,
+      "value_as_published": "99",
+      "unit": "percent",
+      "quote": "Will client survey results (overall satisfaction rating) (%) 95 99",
+      "period": "2025–26",
+      "column_as_published": "Actual 2025-26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 49,
+      "label_as_published": "Beneficiary survey results (overall satisfaction rating) (%)",
+      "value": 87,
+      "value_as_published": "87",
+      "unit": "percent",
+      "quote": "Beneficiary survey results (overall satisfaction rating) (%) 95 87",
+      "period": "2025–26",
+      "column_as_published": "Actual 2025-26"
+    }
+  ]
+}

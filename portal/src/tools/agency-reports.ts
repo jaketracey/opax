@@ -9,16 +9,16 @@ const HOUSE: Record<string, string> = { federal: 'Cth', cth: 'Cth', commonwealth
 const jurisdictionCode = (v: unknown): string | undefined => v == null || v === '' ? undefined : HOUSE[String(v).toLowerCase()] ?? String(v)
 // pay, then workforce, then money, then operations; single consultancies last
 const METRICS = ['head_remuneration', 'named_remuneration', 'executive_count', 'executive_band', 'executive_remuneration_total', 'executive_average_remuneration',
-  'staff_headcount', 'staff_fte', 'total_expenses', 'total_income', 'employee_expenses', 'net_result', 'consultancy_total',
+  'staff_headcount', 'staff_fte', 'total_expenses', 'total_income', 'employee_expenses', 'net_result', 'consultancy_total', 'funding_distributed_total', 'funding_distributed',
   'matters_received', 'investigations_commenced', 'investigations_finalised', 'public_hearings', 'referrals_to_prosecution', 'recommendations_made', 'operational_other', 'consultancy'] as const
 const GROUPS: Record<string, readonly string[]> = {
   pay: ['head_remuneration', 'named_remuneration', 'executive_count', 'executive_band', 'executive_remuneration_total', 'executive_average_remuneration'],
   staff: ['staff_headcount', 'staff_fte'],
-  finance: ['total_expenses', 'total_income', 'employee_expenses', 'net_result', 'consultancy_total', 'consultancy'],
+  finance: ['total_expenses', 'total_income', 'employee_expenses', 'net_result', 'consultancy_total', 'consultancy', 'funding_distributed_total', 'funding_distributed'],
   operations: ['matters_received', 'investigations_commenced', 'investigations_finalised', 'public_hearings', 'referrals_to_prosecution', 'recommendations_made', 'operational_other'],
 }
 const UNIT: Record<string, string> = { dollars: 'dollars', thousands_of_dollars: "$'000", millions_of_dollars: '$ million', people: 'people', fte: 'full-time equivalent', count: 'count', percent: 'per cent', days: 'days' }
-const EDITION: Record<string, string> = { current: 'current edition', current_corrected: 'current edition, corrected copy', prior_edition: 'earlier edition (latest verified)', statutory_companion: 'statutory companion document', statutory_return: 'statutory return' }
+const EDITION: Record<string, string> = { current: 'current edition', current_corrected: 'current edition, corrected copy', prior_edition: 'earlier edition (latest verified)', archived: 'archived edition', statutory_companion: 'statutory companion document', statutory_return: 'statutory return' }
 const NOTE = 'Each figure is quoted from the report with its page; units, labels and definitions differ between reports, so check the unit and label before comparing agencies. Nothing here is an allegation or a finding about any person.'
 const STOP = new Set(['of', 'and', 'the', 'for', 'nsw', 'new', 'south', 'wales'])
 
@@ -94,12 +94,12 @@ function factCite(f: RecordRow): ToolCitation {
 
 export const tool: ToolDefinition = {
   name: 'agency_reports',
-  description: 'Figures quoted, with their PDF page, from state and territory agency annual reports (mostly Vic and NSW; some Cth): agency head and executive pay, executive bands, staff, expenses, consultancies, and oversight counts. Views: coverage, documents, facts. Cth entity pay tables: annual_reports; integrity findings: integrity_reports.',
+  description: 'Page-cited figures from state and territory agency annual reports: executive pay, staff, expenses, consultancies, funding paid to recipients, and oversight counts. Views: coverage, documents, facts. Cth pay: annual_reports. Integrity findings: integrity_reports.',
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     view: { type: 'string', enum: [...VIEWS] },
     agency: { type: 'string', minLength: 2, maxLength: 160, description: 'Name or acronym, e.g. "NSW Ombudsman".' },
     jurisdiction: { type: 'string', enum: [...Object.keys(HOUSE), ...JURISDICTIONS] },
-    year: { type: 'string', pattern: '^\\d{4}-\\d{2}$' },
+    year: { type: 'string', pattern: '^\\d{4}(?:-\\d{2})?$', description: 'Reporting year as YYYY–YY (with a hyphen) or YYYY for a calendar year.' },
     metric: { type: 'string', enum: [...METRICS] },
     group: { type: 'string', enum: Object.keys(GROUPS) },
     query: { type: 'string', minLength: 2, maxLength: 160 },
@@ -118,10 +118,16 @@ export const tool: ToolDefinition = {
 
     if (args.view === 'coverage') {
       const by = object(counts.by_jurisdiction)
-      const rows = Object.entries(by).map(([jur, c]) => ({ jurisdiction: jur, documents: Number(object(c).documents), agencies: Number(object(c).agencies), facts: Number(object(c).facts), agencies_list: [...new Set(ix.documents.filter(d => d.jurisdiction === jur).map(d => String(d.agency)))] }))
+      const rows = Object.entries(by).map(([jur, c]) => {
+        const agencies = [...new Set(ix.documents.filter(d => d.jurisdiction === jur).map(d => String(d.agency)))]
+        return {
+          jurisdiction: jur, documents: Number(object(c).documents), agencies: Number(object(c).agencies), facts: Number(object(c).facts),
+          agencies_list: agencies.slice(0, 10), agencies_list_truncated: agencies.length > 10, full_record_url: indexUrl,
+        }
+      })
       const cites: ToolCitation[] = [{ kind: 'count', url: indexUrl, text: `OPAX holds ${counts.documents} agency annual report documents from ${counts.agencies} agencies and has read ${counts.facts} figures from ${counts.documents_read} of them, each quoted with its page (intake as at ${snapshot}).` },
-        ...rows.map(r => ({ kind: 'count' as const, url: indexUrl, text: clip(`${r.jurisdiction}: ${r.documents} ${r.documents === 1 ? 'document' : 'documents'} from ${r.agencies} ${r.agencies === 1 ? 'agency' : 'agencies'} (${r.agencies_list.join('; ')}), ${r.facts} figures.`, 900) }))]
-      return publishedResult(rows, cites, { view: 'coverage', total: rows.length, offset: 0, snapshot, notes: ['Coverage is the documents in OPAX\'s intake so far, not every agency in each jurisdiction. Commonwealth entities on the Transparency Portal are covered by annual_reports.'] })
+        ...rows.map(r => ({ kind: 'count' as const, url: indexUrl, text: `${r.jurisdiction}: ${r.documents} ${r.documents === 1 ? 'document' : 'documents'} from ${r.agencies} ${r.agencies === 1 ? 'agency' : 'agencies'}, with ${r.facts} figures.` }))]
+      return publishedResult(rows, cites, { view: 'coverage', total: rows.length, offset: 0, snapshot, notes: ['Coverage shows the reports held in OPAX. Each row shows up to ten agency names, with the full list in its linked index. Commonwealth entities on the Transparency Portal are covered by annual_reports.'] })
     }
 
     const docs = matchDocuments(ix, args)
@@ -132,7 +138,7 @@ export const tool: ToolDefinition = {
       const rows = docs.slice(offset, offset + limit).map(d => docRow(env, d))
       const cites: ToolCitation[] = [{ kind: 'count', url: indexUrl, text: `OPAX holds ${docs.length} matching agency annual report ${docs.length === 1 ? 'document' : 'documents'} (intake as at ${snapshot}).` }, ...docs.slice(offset, offset + limit).map(docCite)]
       const notes = [NOTE]
-      if (docs.some(d => d.edition !== 'current')) notes.push('Editions are labelled: an earlier edition is the latest one verified when the current year\'s report was not yet available; companion documents and statutory returns are separate documents.')
+      if (docs.some(d => d.edition !== 'current')) notes.push('Earlier editions are the latest verified for the agency. Archived editions have a newer report in the collection. Companion documents and statutory returns are separate documents.')
       if (docs.some(d => d.portal_body_id)) notes.push(cthHint)
       return publishedResult(rows, cites, { view: 'documents', total: docs.length, offset, next_offset: offset + rows.length < docs.length ? offset + rows.length : null, snapshot, notes })
     }

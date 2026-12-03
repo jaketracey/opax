@@ -79,6 +79,8 @@ METRICS = {
     "net_result": "Net result, surplus or deficit",
     "consultancy_total": "Total consultancy spend",
     "consultancy": "One consultancy engagement (counterparty and amount)",
+    "funding_distributed_total": "Total funding paid out, on the basis stated by the publisher",
+    "funding_distributed": "Funding paid to a named recipient, on the basis stated by the publisher",
     # operations of oversight and integrity bodies
     "matters_received": "Complaints, notifications, reports or matters received",
     "investigations_commenced": "Investigations commenced",
@@ -91,7 +93,7 @@ METRICS = {
 # Pay, workforce and finance figures the Transparency Portal already publishes for a linked Commonwealth body.
 PORTAL_METRICS = {"head_remuneration", "named_remuneration", "executive_band", "executive_count", "executive_remuneration_total",
                   "executive_average_remuneration", "staff_fte", "staff_headcount", "total_expenses", "total_income",
-                  "employee_expenses", "net_result", "consultancy_total", "consultancy"}
+                  "employee_expenses", "net_result", "consultancy_total", "consultancy", "funding_distributed_total", "funding_distributed"}
 UNITS = {"dollars", "thousands_of_dollars", "millions_of_dollars", "people", "fte", "count", "percent", "days"}
 QUOTE_MAX = 320
 # thousands grouped by commas or single spaces ("470 967", as some statements print them), or plain digits
@@ -116,6 +118,8 @@ def edition_of(row) -> tuple[str, str | None]:
         return "statutory_companion", None
     if "statutory annual return" in kind:
         return "statutory_return", None
+    if row.get("edition") in {"current", "current_corrected", "prior_edition", "archived"}:
+        return row["edition"], row.get("edition_note")
     if row["reporting_year"].replace("–", "-") != "2025-26":
         return "prior_edition", "Latest verified edition; the 2025-26 report was not available at intake."
     if "corrected" in kind:
@@ -165,7 +169,7 @@ def stage(args):
         }
         if r.get("tabled"):
             row["tabled"] = r["tabled"]
-        for k in ("corrigendum_url", "edition_note", "file_note", "rights_note", "reuse_terms_url", "attribution"):
+        for k in ("corrigendum_url", "edition_note", "file_note", "rights_note", "reuse_terms_url", "attribution", "related_bodies"):
             if r.get(k):
                 row["intake_" + k if k == "edition_note" else k] = r[k]
         code = INTEGRITY_BODIES.get((r["jurisdiction"], r["agency"]))
@@ -301,6 +305,12 @@ def check_fact(fact, pages, row) -> list[str]:
         errs.append("executive_band needs band")
     if m == "consultancy" and not fact.get("counterparty"):
         errs.append("consultancy needs counterparty")
+    if m in {"funding_distributed", "funding_distributed_total"} and fact.get("unit") not in {
+        "dollars", "thousands_of_dollars", "millions_of_dollars",
+    }:
+        errs.append("funding distributed requires a monetary unit")
+    if m == "funding_distributed" and not verbatim(fact.get("counterparty"), quote):
+        errs.append("funding distributed needs the published recipient in the quote")
     if m == "operational_other" and not fact.get("label_as_published"):
         errs.append("operational_other needs label_as_published")
     for k in ("name", "position", "band", "counterparty", "column_as_published"):

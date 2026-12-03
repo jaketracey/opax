@@ -107,6 +107,11 @@ test('each server page uses only its list index, contains record links and expos
     assert.doesNotMatch(page.prerender,/An association does not prove influence|—/);
   }
 });
+test('a related body can find a report whose publisher remains the reporting body', () => {
+  const found = queryReports(indexes.agency_report, state('agency_report', { q: 'Gellung Warl' }));
+  assert.ok(found.rows.some(row => row.body === 'Self-Determination Fund'));
+});
+
 test('row text and query state are escaped, pagination carries filters', () => {
   const index=structuredClone(indexes.agency_report);index.rows[0].title='<img src=x onerror=alert(1)>';
   const s=state('agency_report',{q:'',jurisdiction:index.rows[0].jurisdiction});

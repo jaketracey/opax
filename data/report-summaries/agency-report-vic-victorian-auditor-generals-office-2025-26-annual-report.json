@@ -1,0 +1,85 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-victorian-auditor-generals-office-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Victorian Auditor-General’s Office 2025-26 annual report",
+ "body": "Victorian Auditor-General’s Office",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4a5622/globalassets/tabled-paper-documents/tabled-paper-10466/20260908_annual-report-2025-26.pdf",
+  "document": "annual report",
+  "sha256": "2c869baab204c40c880d44be6fa7fc263300359b4247280d9270101650bbc2e8",
+  "pages": 150,
+  "rights": null
+ },
+ "own_summary": {
+  "label": "The report's own summary",
+  "heading": "Auditor-General's foreword",
+  "first_page": 7,
+  "last_page": 8,
+  "link": "https://www.parliament.vic.gov.au/4a5622/globalassets/tabled-paper-documents/tabled-paper-10466/20260908_annual-report-2025-26.pdf#page=7"
+ },
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The Victorian Auditor-General’s Office reported on its audit work and progress against its strategic plan for 2025–29.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a5622/globalassets/tabled-paper-documents/tabled-paper-10466/20260908_annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 6
+     }
+    ],
+    "section": "About this report"
+   },
+   {
+    "text": "The office tabled 29 reports during the year, against a plan of 23.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a5622/globalassets/tabled-paper-documents/tabled-paper-10466/20260908_annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 7
+     }
+    ],
+    "section": "A strong year of reporting to Parliament and the Public Sector"
+   },
+   {
+    "text": "The office reported issuing 529 financial report audit opinions and 109 performance statement opinions for councils, water agencies and TAFEs.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a5622/globalassets/tabled-paper-documents/tabled-paper-10466/20260908_annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 7
+     }
+    ],
+    "section": "A strong year of reporting to Parliament and the Public Sector"
+   },
+   {
+    "text": "The office released a discussion paper proposing changes to strengthen audit independence, including timely access to appropriated funds.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a5622/globalassets/tabled-paper-documents/tabled-paper-10466/20260908_annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ],
+    "section": "Auditor-General's foreword"
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-03T23:55:17+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "state-annual-reports-sweep"
+ }
+}

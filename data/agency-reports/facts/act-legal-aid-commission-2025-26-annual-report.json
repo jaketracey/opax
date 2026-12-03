@@ -1,0 +1,83 @@
+{
+  "report_id": "act-legal-aid-commission-2025-26-annual-report",
+  "read_by": "Codex eastern state reports sweep, 2026-12-04",
+  "pages_read": [
+    51,
+    87
+  ],
+  "not_found": [],
+  "facts": [
+    {
+      "metric": "staff_fte",
+      "page": 87,
+      "label_as_published": "Full Time Equivalent",
+      "value": 154.68,
+      "value_as_published": "154.68",
+      "unit": "fte",
+      "quote": "Full Time Equivalent 112.23 42.45 0 154.68",
+      "period": "30 June 2026",
+      "column_as_published": "Total"
+    },
+    {
+      "metric": "staff_headcount",
+      "page": 87,
+      "label_as_published": "Headcount",
+      "value": 175,
+      "value_as_published": "175",
+      "unit": "people",
+      "quote": "Headcount 128 47 0 175",
+      "period": "30 June 2026",
+      "column_as_published": "Total"
+    },
+    {
+      "metric": "operational_other",
+      "page": 51,
+      "label_as_published": "Discrete Assistance services",
+      "value": 42176,
+      "value_as_published": "42,176",
+      "unit": "count",
+      "quote": "the Commission delivered 42,176 Discrete Assistance services",
+      "period": "2025–26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 51,
+      "label_as_published": "Helpline and Chatline services",
+      "value": 23193,
+      "value_as_published": "23,193",
+      "unit": "count",
+      "quote": "Helpline and Chatline services also remained a significant channel, with 23,193 services provided.",
+      "period": "2025–26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 51,
+      "label_as_published": "Duty Lawyer services",
+      "value": 5952,
+      "value_as_published": "5,952",
+      "unit": "count",
+      "quote": "the total number of Duty Lawyer services were 5,952",
+      "period": "2025–26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 51,
+      "label_as_published": "applications for grants of legal assistance",
+      "value": 6095,
+      "value_as_published": "6,095",
+      "unit": "count",
+      "quote": "the Commission received 6,095 applications for grants of legal assistance",
+      "period": "2025–26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 51,
+      "label_as_published": "representation services",
+      "value": 4903,
+      "value_as_published": "4,903",
+      "unit": "count",
+      "quote": "A total of 4,903 representation services were delivered",
+      "period": "2025–26"
+    }
+  ]
+}
