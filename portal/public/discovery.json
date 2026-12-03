@@ -155,12 +155,12 @@
       "id": "procurement_concentration:bf948d98a8a51a93",
       "category": "procurement_concentration",
       "entity": "SECURE JOURNEYS PTY LTD",
-      "title": "Department of Home Affairs: 38% awarded to one supplier",
-      "summary": "SECURE JOURNEYS PTY LTD accounts for 37.6% of the positive recorded contract value for Department of Home Affairs.",
+      "title": "Department of Home Affairs: 37% awarded to one supplier",
+      "summary": "SECURE JOURNEYS PTY LTD accounts for 37.1% of the positive recorded contract value for Department of Home Affairs.",
       "metrics": [
         {
           "label": "Largest supplier share",
-          "value": 37.6,
+          "value": 37.08,
           "format": "percent"
         },
         {
@@ -170,17 +170,17 @@
         },
         {
           "label": "Total recorded value",
-          "value": 6231889975.71,
+          "value": 6319019830.41,
           "format": "currency"
         },
         {
           "label": "Distinct suppliers",
-          "value": 539.0,
+          "value": 543.0,
           "format": "number"
         },
         {
           "label": "Records in comparison",
-          "value": 946.0,
+          "value": 951.0,
           "format": "number"
         }
       ],
@@ -200,46 +200,46 @@
       "chart": {
         "type": "concentration",
         "group_label": "Department of Home Affairs",
-        "group_total": 6231889975.71,
+        "group_total": 6319019830.41,
         "leading_name": "SECURE JOURNEYS PTY LTD",
         "participant_label": "supplier",
-        "participant_count": 539,
-        "record_count": 946,
+        "participant_count": 543,
+        "record_count": 951,
         "participants": [
           {
             "name": "SECURE JOURNEYS PTY LTD",
             "value": 2343038544.0,
-            "share": 37.6,
+            "share": 37.08,
             "record_count": 1
           },
           {
             "name": "CUSHMAN & WAKEFIELD PTY LTD",
             "value": 1019223563.3,
-            "share": 16.35,
+            "share": 16.13,
             "record_count": 3
           },
           {
             "name": "TEEKAY SHIPPING (AUSTRALIA) PTY LTD",
             "value": 211577041.91,
-            "share": 3.4,
+            "share": 3.35,
             "record_count": 1
           },
           {
             "name": "IBM AUSTRALIA LTD",
             "value": 200221225.31,
-            "share": 3.21,
+            "share": 3.17,
             "record_count": 15
           },
           {
             "name": "SKYTRADERS PTY LTD",
             "value": 190795803.32,
-            "share": 3.06,
+            "share": 3.02,
             "record_count": 1
           }
         ],
-        "other_total": 2267033797.87,
-        "other_share": 36.38,
-        "other_count": 534,
+        "other_total": 2354163652.57,
+        "other_share": 37.26,
+        "other_count": 538,
         "period": {
           "kind": "contract_start_date",
           "from": "2009-12-23",
@@ -410,7 +410,7 @@
       "metrics": [
         {
           "label": "Largest supplier share",
-          "value": 28.66,
+          "value": 28.65,
           "format": "percent"
         },
         {
@@ -420,17 +420,17 @@
         },
         {
           "label": "Total recorded value",
-          "value": 4159630787.34,
+          "value": 4160735099.34,
           "format": "currency"
         },
         {
           "label": "Distinct suppliers",
-          "value": 211.0,
+          "value": 212.0,
           "format": "number"
         },
         {
           "label": "Records in comparison",
-          "value": 334.0,
+          "value": 335.0,
           "format": "number"
         }
       ],
@@ -450,22 +450,22 @@
       "chart": {
         "type": "concentration",
         "group_label": "Department of Health, Disability and Ageing",
-        "group_total": 4159630787.34,
+        "group_total": 4160735099.34,
         "leading_name": "API Services Australia Pty Ltd",
         "participant_label": "supplier",
-        "participant_count": 211,
-        "record_count": 334,
+        "participant_count": 212,
+        "record_count": 335,
         "participants": [
           {
             "name": "API Services Australia Pty Ltd",
             "value": 1192129400.0,
-            "share": 28.66,
+            "share": 28.65,
             "record_count": 2
           },
           {
             "name": "GlaxoSmithKline Australia Pty Ltd",
             "value": 718600000.0,
-            "share": 17.28,
+            "share": 17.27,
             "record_count": 2
           },
           {
@@ -477,7 +477,7 @@
           {
             "name": "Accenture Australia Pty Ltd",
             "value": 291811469.99,
-            "share": 7.02,
+            "share": 7.01,
             "record_count": 4
           },
           {
@@ -487,9 +487,9 @@
             "record_count": 2
           }
         ],
-        "other_total": 1223529217.35,
-        "other_share": 29.41,
-        "other_count": 206,
+        "other_total": 1224633529.35,
+        "other_share": 29.43,
+        "other_count": 207,
         "period": {
           "kind": "contract_start_date",
           "from": "2020-02-19",
@@ -3205,12 +3205,12 @@
       "id": "procurement_concentration:01eff87fac5d53f0",
       "category": "procurement_concentration",
       "entity": "Vopak Terminal Darwin Pty Ltd",
-      "title": "National Indigenous Australians Agency: 38% awarded to one supplier",
-      "summary": "Vopak Terminal Darwin Pty Ltd accounts for 38.5% of the positive recorded contract value for National Indigenous Australians Agency.",
+      "title": "National Indigenous Australians Agency: 37% awarded to one supplier",
+      "summary": "Vopak Terminal Darwin Pty Ltd accounts for 37.4% of the positive recorded contract value for National Indigenous Australians Agency.",
       "metrics": [
         {
           "label": "Largest supplier share",
-          "value": 38.47,
+          "value": 37.39,
           "format": "percent"
         },
         {
@@ -3220,17 +3220,17 @@
         },
         {
           "label": "Total recorded value",
-          "value": 118614735.1,
+          "value": 122046763.1,
           "format": "currency"
         },
         {
           "label": "Distinct suppliers",
-          "value": 68.0,
+          "value": 70.0,
           "format": "number"
         },
         {
           "label": "Records in comparison",
-          "value": 85.0,
+          "value": 87.0,
           "format": "number"
         }
       ],
@@ -3250,50 +3250,50 @@
       "chart": {
         "type": "concentration",
         "group_label": "National Indigenous Australians Agency",
-        "group_total": 118614735.1,
+        "group_total": 122046763.1,
         "leading_name": "Vopak Terminal Darwin Pty Ltd",
         "participant_label": "supplier",
-        "participant_count": 68,
-        "record_count": 85,
+        "participant_count": 70,
+        "record_count": 87,
         "participants": [
           {
             "name": "Vopak Terminal Darwin Pty Ltd",
             "value": 45635451.28,
-            "share": 38.47,
+            "share": 37.39,
             "record_count": 1
           },
           {
             "name": "INDIGENOUS DEFENCE AND INFRASTRUCTURE CONSORTIUM PTY LTD",
             "value": 11594250.0,
-            "share": 9.77,
+            "share": 9.5,
             "record_count": 2
           },
           {
             "name": "Power Back Pty Ltd",
             "value": 10927498.36,
-            "share": 9.21,
+            "share": 8.95,
             "record_count": 1
           },
           {
             "name": "Ninti One Limited",
             "value": 5803382.33,
-            "share": 4.89,
+            "share": 4.76,
             "record_count": 3
           },
           {
             "name": "Technology One Limited",
             "value": 5134233.55,
-            "share": 4.33,
+            "share": 4.21,
             "record_count": 1
           }
         ],
-        "other_total": 39519919.58,
-        "other_share": 33.32,
-        "other_count": 63,
+        "other_total": 42951947.58,
+        "other_share": 35.19,
+        "other_count": 65,
         "period": {
           "kind": "contract_start_date",
           "from": "2008-12-03",
-          "to": "2026-11-03",
+          "to": "2027-02-15",
           "undated_records": 0,
           "invalid_date_records": 0
         }
@@ -3805,12 +3805,12 @@
       "id": "procurement_concentration:a564169fdb46a952",
       "category": "procurement_concentration",
       "entity": "Accenture Australia",
-      "title": "Tourism Australia: 38% awarded to one supplier",
-      "summary": "Accenture Australia accounts for 38.1% of the positive recorded contract value for Tourism Australia.",
+      "title": "Tourism Australia: 37% awarded to one supplier",
+      "summary": "Accenture Australia accounts for 37.2% of the positive recorded contract value for Tourism Australia.",
       "metrics": [
         {
           "label": "Largest supplier share",
-          "value": 38.08,
+          "value": 37.22,
           "format": "percent"
         },
         {
@@ -3820,17 +3820,17 @@
         },
         {
           "label": "Total recorded value",
-          "value": 102203848.25,
+          "value": 104563520.75,
           "format": "currency"
         },
         {
           "label": "Distinct suppliers",
-          "value": 24.0,
+          "value": 25.0,
           "format": "number"
         },
         {
           "label": "Records in comparison",
-          "value": 26.0,
+          "value": 27.0,
           "format": "number"
         }
       ],
@@ -3850,50 +3850,50 @@
       "chart": {
         "type": "concentration",
         "group_label": "Tourism Australia",
-        "group_total": 102203848.25,
+        "group_total": 104563520.75,
         "leading_name": "Accenture Australia",
         "participant_label": "supplier",
-        "participant_count": 24,
-        "record_count": 26,
+        "participant_count": 25,
+        "record_count": 27,
         "participants": [
           {
             "name": "Accenture Australia",
             "value": 38914489.0,
-            "share": 38.08,
+            "share": 37.22,
             "record_count": 1
           },
           {
             "name": "Lendlease (Circular Quay) Pty Ltd as trustee for the Lendlease (Circular Quay) Trust",
             "value": 24144598.0,
-            "share": 23.62,
+            "share": 23.09,
             "record_count": 1
           },
           {
             "name": "Expertise Events Pty Ltd",
             "value": 5538935.0,
-            "share": 5.42,
+            "share": 5.3,
             "record_count": 1
           },
           {
             "name": "Sitecore Australia Pty Ltd",
             "value": 3294250.33,
-            "share": 3.22,
+            "share": 3.15,
             "record_count": 1
           },
           {
             "name": "Adobe Systems Pty Ltd",
             "value": 2916444.29,
-            "share": 2.85,
+            "share": 2.79,
             "record_count": 2
           }
         ],
-        "other_total": 27395131.63,
-        "other_share": 26.8,
-        "other_count": 19,
+        "other_total": 29754804.13,
+        "other_share": 28.46,
+        "other_count": 20,
         "period": {
           "kind": "contract_start_date",
           "from": "2014-12-09",
-          "to": "2026-06-30",
+          "to": "2026-10-25",
           "undated_records": 0,
           "invalid_date_records": 0
         }
@@ -4364,7 +4364,7 @@
         },
         {
           "label": "Recorded contract value",
-          "value": 429852544.53,
+          "value": 431157760.53,
           "format": "currency"
         },
         {
@@ -4374,7 +4374,7 @@
         },
         {
           "label": "Contract records",
-          "value": 20.0,
+          "value": 21.0,
           "format": "number"
         }
       ],
@@ -4554,7 +4554,7 @@
   ],
   "coverage": {
     "donations": 92642,
-    "contracts": 19821,
+    "contracts": 19852,
     "available_categories": [
       "donor_contract_overlap",
       "recipient_concentration",
@@ -4562,7 +4562,7 @@
     ],
     "unavailable_categories": [],
     "source_donation_rows": 199233,
-    "source_contract_rows": 19821,
+    "source_contract_rows": 19852,
     "eligible_annual_party_receipt_rows": 100482,
     "excluded_before_name_checks": 98751,
     "excluded_receipt_rows": {
@@ -4574,7 +4574,7 @@
     "financial_year_from": "1998-99",
     "financial_year_to": "2024-25",
     "receipt_scope": "AEC annual returns to canonical parties, direct classification only",
-    "snapshot_at": "2026-11-30T19:56:54.451914+00:00"
+    "snapshot_at": "2026-12-03T19:51:55.369431+00:00"
   },
   "methodology": [
     "This snapshot uses annual AEC party-receipt records with a canonical party recipient and ingestion classification direct. These are disclosed receipts, not a verified gifts-only dataset.",
@@ -4588,6 +4588,6 @@
     "Source links open the official source register, not an individual receipt or notice. Evidence labels carry original reported names and row amounts, and contract labels the AusTender CN ID; each is one example behind the aggregate.",
     "Reporting thresholds, incomplete coverage and duplicated/amended disclosures can affect totals. Absence of a signal is not evidence of absence."
   ],
-  "generated_at": "2026-11-30T19:56:54.451914+00:00",
-  "export_seconds": 3.694
+  "generated_at": "2026-12-03T19:51:55.369431+00:00",
+  "export_seconds": 3.9
 }
