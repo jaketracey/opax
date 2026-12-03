@@ -1,0 +1,98 @@
+{
+  "report_id": "tas-inland-fisheries-service-2025-26-annual-report",
+  "read_by": "Codex eastern state reports sweep, 2026-12-04",
+  "pages_read": [
+    10,
+    19,
+    44,
+    46
+  ],
+  "not_found": [],
+  "facts": [
+    {
+      "metric": "staff_fte",
+      "page": 10,
+      "label_as_published": "paid full-time equivalents",
+      "value": 20.4,
+      "value_as_published": "20.4",
+      "unit": "fte",
+      "quote": "At 30 June 2026, the IFS had 20.4 paid full-time equivalents.",
+      "period": "30 June 2026"
+    },
+    {
+      "metric": "total_income",
+      "page": 46,
+      "label_as_published": "Total income from continuing operations",
+      "value": 4667127,
+      "value_as_published": "4,667,127",
+      "unit": "dollars",
+      "quote": "4,478,000 4,667,127 4,939,794",
+      "period": "2025–26",
+      "column_as_published": "2026 Actual"
+    },
+    {
+      "metric": "total_expenses",
+      "page": 46,
+      "label_as_published": "Total expenses from continuing operations",
+      "value": 4472580,
+      "value_as_published": "4,472,580",
+      "unit": "dollars",
+      "quote": "Total expenses from continuing operations 4,550,000 4,472,580 4,207,780",
+      "period": "2025–26",
+      "column_as_published": "2026 Actual"
+    },
+    {
+      "metric": "employee_expenses",
+      "page": 46,
+      "label_as_published": "Employee benefits",
+      "value": 2773279,
+      "value_as_published": "2,773,279",
+      "unit": "dollars",
+      "quote": "2,784,000 2,773,279 2,579,007",
+      "period": "2025–26",
+      "column_as_published": "2026 Actual"
+    },
+    {
+      "metric": "net_result",
+      "page": 46,
+      "label_as_published": "Net result from continuing operations",
+      "value": 194547,
+      "value_as_published": "194,547",
+      "unit": "dollars",
+      "quote": "(72,000) 194,547 732,014",
+      "period": "2025–26",
+      "column_as_published": "2026 Actual"
+    },
+    {
+      "metric": "operational_other",
+      "page": 19,
+      "label_as_published": "Stocking of inland waters for public fishing",
+      "value": 389357,
+      "value_as_published": "389,357",
+      "unit": "count",
+      "quote": "In 2025, the IFS stocked 389,357 wild brown trout",
+      "period": "2025"
+    },
+    {
+      "metric": "operational_other",
+      "page": 44,
+      "label_as_published": "Number of licences held by Tasmanian, interstate and overseas anglers",
+      "value": 23240,
+      "value_as_published": "23,240",
+      "unit": "count",
+      "quote": "Total 23,240 24,166 26,101 26,165 25,664",
+      "period": "2025–26",
+      "column_as_published": "2025-26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 44,
+      "label_as_published": "Whitebait licence",
+      "value": 515,
+      "value_as_published": "515",
+      "unit": "count",
+      "quote": "515 whitebait licences sold for the six-week period",
+      "period": "2025 whitebait season"
+    }
+  ]
+}

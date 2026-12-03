@@ -1,0 +1,85 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-self-determination-fund-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Self-Determination Fund 2025-26 annual report",
+ "body": "Self-Determination Fund",
+ "source": {
+  "url": "https://gellungwarl.org/wp-content/uploads/2026/11/SDF-Annual-Report-FY2026.pdf",
+  "document": "annual report",
+  "sha256": "246e6d06b2534e015939712127cd3aa664278889c2888878ff2c440aef495504",
+  "pages": 60,
+  "rights": null
+ },
+ "own_summary": {
+  "label": "The report's own summary",
+  "heading": "FY2026 PERFORMANCE SUMMARY",
+  "first_page": 4,
+  "last_page": 4,
+  "link": "https://gellungwarl.org/wp-content/uploads/2026/11/SDF-Annual-Report-FY2026.pdf#page=4"
+ },
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Self-Determination Fund Limited prepared the annual report as trustee, covering the fund’s operations, management and plans.",
+    "cites": [
+     {
+      "url": "https://gellungwarl.org/wp-content/uploads/2026/11/SDF-Annual-Report-FY2026.pdf",
+      "document": "annual report",
+      "page": 2
+     }
+    ],
+    "section": "About this report"
+   },
+   {
+    "text": "The fund made ten new Equal Footing Funding agreements and entered the treaty delegation and negotiation phase for the first time.",
+    "cites": [
+     {
+      "url": "https://gellungwarl.org/wp-content/uploads/2026/11/SDF-Annual-Report-FY2026.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ],
+    "section": "Equal Footing Funding"
+   },
+   {
+    "text": "The fund paid $1,945,784 to Traditional Owner and family groups under Equal Footing Funding during the year.",
+    "cites": [
+     {
+      "url": "https://gellungwarl.org/wp-content/uploads/2026/11/SDF-Annual-Report-FY2026.pdf",
+      "document": "annual report",
+      "page": 9
+     }
+    ],
+    "section": "Equal Footing Funding Distributions"
+   },
+   {
+    "text": "Responsibility for holding the fund to account passed from the First Peoples’ Assembly of Victoria to Gellung Warl during the year.",
+    "cites": [
+     {
+      "url": "https://gellungwarl.org/wp-content/uploads/2026/11/SDF-Annual-Report-FY2026.pdf",
+      "document": "annual report",
+      "page": 17
+     }
+    ],
+    "section": "Governance"
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-03T23:55:17+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex (GPT-6)",
+  "lane": "state-annual-reports-sweep"
+ }
+}

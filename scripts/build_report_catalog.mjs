@@ -37,7 +37,7 @@ export async function projectReports(read) {
       facts: [], tables: [], headline: null, ...extra };
     const aliases = [body, publisher.short, publisher.acronyms, abbreviate(body), year, date, date?.slice(0, 4),
       String(id).replace(/[-_]/g, ' '), String(id).replace(/^[^-]+-/, '').replace(/[-_]/g, ' '),
-      ...rows(record.reports).flatMap(r => [r.title, r.date?.slice(0, 4)]), record.operation].filter(Boolean);
+      ...rows(record.reports).flatMap(r => [r.title, r.date?.slice(0, 4)]), ...rows(record.related_bodies), record.operation].filter(Boolean);
     const row = { kind: 'report', report_type: type, title, body, jurisdiction, date: detail.date,
       year: detail.year, href: `/report/${slug}`, slug, snippet: detail.snippet, citation,
       source_url: citation.url, source: publisher.short || body, resource: '', ...(year ? { dateLabel: year } : {}) };

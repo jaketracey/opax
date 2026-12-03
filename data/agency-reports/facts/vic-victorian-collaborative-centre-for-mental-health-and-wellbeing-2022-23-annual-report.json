@@ -1,0 +1,49 @@
+{
+  "report_id": "vic-victorian-collaborative-centre-for-mental-health-and-wellbeing-2022-23-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "all",
+  "not_found": [
+    "consultancy",
+    "consultancy_total",
+    "employee_expenses",
+    "executive_average_remuneration",
+    "executive_band",
+    "executive_count",
+    "executive_remuneration_total",
+    "head_remuneration",
+    "investigations_commenced",
+    "investigations_finalised",
+    "matters_received",
+    "named_remuneration",
+    "net_result",
+    "public_hearings",
+    "recommendations_made",
+    "referrals_to_prosecution",
+    "staff_fte",
+    "staff_headcount",
+    "total_expenses",
+    "total_income"
+  ],
+  "facts": [
+    {
+      "metric": "operational_other",
+      "label_as_published": "attended by over 120 stakeholders",
+      "value": null,
+      "value_as_published": "over 120",
+      "unit": "people",
+      "period": "2022-23",
+      "page": 13,
+      "quote": "attended by over 120 stakeholders including consumers and carers"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Over 360 responses",
+      "value": null,
+      "value_as_published": "Over 360",
+      "unit": "count",
+      "period": "2022-23",
+      "page": 13,
+      "quote": "Over 360 responses were received to both questions through an online platform."
+    }
+  ]
+}

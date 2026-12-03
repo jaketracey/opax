@@ -1,0 +1,48 @@
+{
+  "report_id": "nt-northern-territory-civil-and-administrative-tribunal-2025-26-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "Targeted extraction on physical pages 15",
+  "not_found": [],
+  "facts": [
+    {
+      "metric": "matters_received",
+      "label_as_published": "new NTCAT proceedings",
+      "value": 3293,
+      "value_as_published": "3,293",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 15,
+      "quote": "In this reporting period 3,293 new NTCAT proceedings were commenced across all jurisdictions"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "guardianship matters",
+      "value": 717,
+      "value_as_published": "717",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 15,
+      "quote": "(together referred to as guardianship matters) with 717 new proceedings commenced"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Small Claims Act 2016",
+      "value": 825,
+      "value_as_published": "825",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 15,
+      "quote": "the Small Claims Act 2016 with 825 new applications"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Residential Tenancies Act 1999",
+      "value": 646,
+      "value_as_published": "646",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 15,
+      "quote": "the Residential Tenancies Act 1999 with 646 new applications"
+    }
+  ]
+}

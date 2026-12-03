@@ -1,0 +1,148 @@
+{
+  "report_id": "vic-wimmera-catchment-management-authority-2025-26-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "financial, workforce, governance and operational disclosure sections",
+  "not_found": [
+    "consultancy",
+    "executive_average_remuneration",
+    "executive_band",
+    "head_remuneration",
+    "investigations_commenced",
+    "investigations_finalised",
+    "matters_received",
+    "named_remuneration",
+    "public_hearings",
+    "recommendations_made",
+    "referrals_to_prosecution"
+  ],
+  "facts": [
+    {
+      "metric": "total_income",
+      "label_as_published": "Total revenue and income from transactions",
+      "value": 9934304,
+      "value_as_published": "9,934,304",
+      "unit": "dollars",
+      "period": "2025-26",
+      "page": 71,
+      "quote": "Total revenue and income from transactions 9,934,304 7,952,690",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "employee_expenses",
+      "label_as_published": "Employee expenses",
+      "value": 2732190,
+      "value_as_published": "2,732,190",
+      "unit": "dollars",
+      "period": "2025-26",
+      "page": 71,
+      "quote": "Employee expenses 3.1.1 2,732,190 2,567,378",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "total_expenses",
+      "label_as_published": "Total expenses from transactions",
+      "value": 8958798,
+      "value_as_published": "8,958,798",
+      "unit": "dollars",
+      "period": "2025-26",
+      "page": 71,
+      "quote": "Total expenses from transactions 8,958,798 6,808,563",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "net_result",
+      "label_as_published": "Net result",
+      "value": 968902,
+      "value_as_published": "968,902",
+      "unit": "dollars",
+      "period": "2025-26",
+      "page": 71,
+      "quote": "Net result 968,902 1,137,950",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "staff_headcount",
+      "label_as_published": "Total",
+      "value": 24,
+      "value_as_published": "24",
+      "unit": "people",
+      "period": "2025-26",
+      "page": 60,
+      "quote": "Total 24 19.62 24 19.63 21 17.89",
+      "column_as_published": "2025-26"
+    },
+    {
+      "metric": "staff_fte",
+      "label_as_published": "Total",
+      "value": 19.62,
+      "value_as_published": "19.62",
+      "unit": "fte",
+      "period": "2025-26",
+      "page": 60,
+      "quote": "Total 24 19.62 24 19.63 21 17.89",
+      "column_as_published": "2025-26"
+    },
+    {
+      "metric": "executive_count",
+      "label_as_published": "Executives",
+      "value": 1,
+      "value_as_published": "1",
+      "unit": "people",
+      "period": "2025-26",
+      "page": 60,
+      "quote": "Executives 1 1 1 1 1 1",
+      "column_as_published": "2025-26"
+    },
+    {
+      "metric": "executive_remuneration_total",
+      "label_as_published": "Total compensation of Key Management Personnel",
+      "value": 447130,
+      "value_as_published": "447,130",
+      "unit": "dollars",
+      "period": "2025-26",
+      "page": 96,
+      "quote": "Total compensation of Key Management Personnel 447,130 435,611",
+      "column_as_published": "2026"
+    },
+    {
+      "metric": "consultancy_total",
+      "label_as_published": "Details of consultancies valued at $10,000 or greater:",
+      "value": 280772,
+      "value_as_published": "$280,772",
+      "unit": "dollars",
+      "period": "2025-26",
+      "page": 62,
+      "quote": "total expenditure incurred in 2025-26 in relation to these consultancies was $280,772 excl. GST."
+    },
+    {
+      "metric": "consultancy_total",
+      "label_as_published": "Details of consultancies valued at less than $10,000:",
+      "value": 36200,
+      "value_as_published": "$36,200",
+      "unit": "dollars",
+      "period": "2025-26",
+      "page": 62,
+      "quote": "total expenditure incurred during 2025-26 in relation to these consultancies was $36,200 excl. GST."
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "funding in advance",
+      "value": 672000,
+      "value_as_published": "$672,000",
+      "unit": "dollars",
+      "period": "2025-26",
+      "page": 50,
+      "quote": "The Authority was able to secure $672,000 of funding in advance"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "natural resource management projects",
+      "value": 7.9,
+      "value_as_published": "$7.9 million",
+      "unit": "millions_of_dollars",
+      "period": "2025-26",
+      "page": 4,
+      "quote": "successfully delivered $7.9 million of natural resource management projects and outcomes for the community."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+ "schema": 1,
+ "slug": "agency-report-nsw-nsw-aboriginal-land-council-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "NSW Aboriginal Land Council 2025-26 annual report",
+ "body": "NSW Aboriginal Land Council",
+ "source": {
+  "url": "https://alc.org.au/wp-content/uploads/2026/11/NSWALC-AR-26-FINAL-10-NOV-WEB.pdf",
+  "document": "annual report",
+  "sha256": "23e1f5fe1c3078e8eab7c87f53df81cbbef0dc0b220a648d7c6097aa0cb9f5d9",
+  "pages": 60,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The NSW Aboriginal Land Council is a statutory corporation with responsibilities for land acquisition, local land council oversight and the management of statutory accounts.",
+    "cites": [
+     {
+      "url": "https://alc.org.au/wp-content/uploads/2026/11/NSWALC-AR-26-FINAL-10-NOV-WEB.pdf",
+      "document": "annual report",
+      "page": 3
+     }
+    ],
+    "section": "About us"
+   },
+   {
+    "text": "The Council reported $19.37 million in operational funding to 117 eligible Local Aboriginal Land Councils during 2025–26.",
+    "cites": [
+     {
+      "url": "https://alc.org.au/wp-content/uploads/2026/11/NSWALC-AR-26-FINAL-10-NOV-WEB.pdf",
+      "document": "annual report",
+      "page": 25
+     }
+    ],
+    "section": "Support our People and LALCS"
+   },
+   {
+    "text": "The NSWALC Community Fund committed $1,155,814.62 to local priorities during the year.",
+    "cites": [
+     {
+      "url": "https://alc.org.au/wp-content/uploads/2026/11/NSWALC-AR-26-FINAL-10-NOV-WEB.pdf",
+      "document": "annual report",
+      "page": 22
+     }
+    ],
+    "section": "NSWALC Community Fund"
+   },
+   {
+    "text": "The Council reported a consolidated surplus after income tax for the year.",
+    "cites": [
+     {
+      "url": "https://alc.org.au/wp-content/uploads/2026/11/NSWALC-AR-26-FINAL-10-NOV-WEB.pdf",
+      "document": "annual report",
+      "page": 36
+     }
+    ],
+    "section": "Consolidated statements of comprehensive income"
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-03T23:55:17+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex (GPT-6)",
+  "lane": "state-annual-reports-sweep"
+ }
+}

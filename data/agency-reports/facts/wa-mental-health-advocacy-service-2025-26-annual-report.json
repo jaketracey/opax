@@ -1,0 +1,88 @@
+{
+  "report_id": "wa-mental-health-advocacy-service-2025-26-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "Targeted extraction on physical pages 15, 21, 32, 92",
+  "not_found": [],
+  "facts": [
+    {
+      "metric": "operational_other",
+      "label_as_published": "People we supported",
+      "value": 5379,
+      "value_as_published": "5,379",
+      "unit": "people",
+      "period": "2025-26",
+      "page": 15,
+      "quote": "5,379 People we supported"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Issues raised by identified persons",
+      "value": 21613,
+      "value_as_published": "21,613",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 15,
+      "quote": "21,613 Issues raised by identified persons"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Calls answered by Consumer Liaison Officers",
+      "value": 10056,
+      "value_as_published": "10,056",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 15,
+      "quote": "10,056 Calls answered by Consumer Liaison Officers"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Complaint letters",
+      "value": 106,
+      "value_as_published": "106",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 15,
+      "quote": "106 Complaint letters"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Inquiry letters",
+      "value": 47,
+      "value_as_published": "47",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 15,
+      "quote": "47 Inquiry letters"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "serious issues",
+      "value": 683,
+      "value_as_published": "683",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 32,
+      "quote": "Advocates responded to 683 serious issues"
+    },
+    {
+      "metric": "staff_fte",
+      "label_as_published": "public servants",
+      "value": 14.8,
+      "value_as_published": "14.8",
+      "unit": "fte",
+      "period": "2025-26",
+      "page": 21,
+      "quote": "MHAS had a total of 14.8 FTE public servants"
+    },
+    {
+      "metric": "total_expenses",
+      "label_as_published": "Actual expenditure",
+      "value": 10.08,
+      "value_as_published": "$10.08",
+      "unit": "millions_of_dollars",
+      "period": "2025-26",
+      "page": 92,
+      "quote": "Actual expenditure at 30 June 2026 was $10.08 million"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "report_id": "nsw-nsw-voluntary-assisted-dying-board-2025-26-annual-report",
+  "read_by": "Codex eastern state reports sweep, 2026-12-04",
+  "pages_read": [
+    12,
+    13,
+    15,
+    19,
+    20
+  ],
+  "not_found": [
+    "staff_fte",
+    "staff_headcount",
+    "total_expenses",
+    "employee_expenses",
+    "net_result"
+  ],
+  "facts": [
+    {
+      "metric": "operational_other",
+      "page": 15,
+      "label_as_published": "authorised practitioners",
+      "value": 384,
+      "value_as_published": "384",
+      "unit": "people",
+      "quote": "As at 30 June 2026, there were 384 authorised practitioners in NSW",
+      "period": "30 June 2026"
+    },
+    {
+      "metric": "operational_other",
+      "page": 12,
+      "label_as_published": "a first assessment",
+      "value": 2875,
+      "value_as_published": "2,875",
+      "unit": "people",
+      "quote": "Of the 2,875 patients who had a first assessment in 2025–26",
+      "period": "2025–26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 12,
+      "label_as_published": "Regional",
+      "value": 1981,
+      "value_as_published": "1,981",
+      "unit": "people",
+      "quote": "Regional 1,981 68.9",
+      "period": "2025–26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 13,
+      "label_as_published": "residency exemptions",
+      "value": 40,
+      "value_as_published": "40",
+      "unit": "count",
+      "quote": "the Board considered and approved 40 residency exemptions.",
+      "period": "2025–26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 19,
+      "label_as_published": "a final review for voluntary assisted dying",
+      "value": 2182,
+      "value_as_published": "2,182",
+      "unit": "people",
+      "quote": "In 2025–26, 2,182 patients had a final review for voluntary assisted dying",
+      "period": "2025–26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 20,
+      "label_as_published": "substance authorisation applications",
+      "value": 2128,
+      "value_as_published": "2,128",
+      "unit": "count",
+      "quote": "All 2,128 substance authorisation applications determined by the Board in 2025–26 were approved",
+      "period": "2025–26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 20,
+      "label_as_published": "voluntary assisted dying deaths reported to the Board",
+      "value": 1419,
+      "value_as_published": "1,419",
+      "unit": "count",
+      "quote": "to 1,419 in 2025–26 (Table 15).",
+      "period": "2025–26"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "report_id": "vic-treaty-authority-2023-24-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "all",
+  "not_found": [
+    "consultancy",
+    "consultancy_total",
+    "executive_average_remuneration",
+    "executive_band",
+    "executive_count",
+    "head_remuneration",
+    "investigations_commenced",
+    "investigations_finalised",
+    "matters_received",
+    "named_remuneration",
+    "public_hearings",
+    "recommendations_made",
+    "referrals_to_prosecution",
+    "staff_fte",
+    "staff_headcount"
+  ],
+  "facts": [
+    {
+      "metric": "total_income",
+      "label_as_published": "Total income",
+      "value": 4411390,
+      "value_as_published": "4,411,390",
+      "unit": "dollars",
+      "period": "2023-24",
+      "page": 25,
+      "quote": "Total income 4,411,390"
+    },
+    {
+      "metric": "employee_expenses",
+      "label_as_published": "Employee benefits expenses",
+      "value": -1233054,
+      "value_as_published": "(1,233,054)",
+      "unit": "dollars",
+      "period": "2023-24",
+      "page": 25,
+      "quote": "Employee benefits expenses 4 (1,233,054)"
+    },
+    {
+      "metric": "total_expenses",
+      "label_as_published": "Total expenses",
+      "value": -3777901,
+      "value_as_published": "(3,777,901)",
+      "unit": "dollars",
+      "period": "2023-24",
+      "page": 25,
+      "quote": "Total expenses (3,777,901)"
+    },
+    {
+      "metric": "net_result",
+      "label_as_published": "Surplus for the period",
+      "value": 633489,
+      "value_as_published": "633,489",
+      "unit": "dollars",
+      "period": "2023-24",
+      "page": 25,
+      "quote": "Surplus for the period 13 633,489"
+    },
+    {
+      "metric": "executive_remuneration_total",
+      "label_as_published": "Aggregate compensation",
+      "value": 1054094,
+      "value_as_published": "1,054,094",
+      "unit": "dollars",
+      "period": "2023-24",
+      "page": 35,
+      "quote": "Aggregate compensation 1,054,094",
+      "column_as_published": "2024"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Special appropriations",
+      "value": 4318350,
+      "value_as_published": "4,318,350",
+      "unit": "dollars",
+      "period": "2023-24",
+      "page": 25,
+      "quote": "Special appropriations 3 4,318,350"
+    }
+  ]
+}

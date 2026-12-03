@@ -1,0 +1,77 @@
+{
+  "report_id": "act-commissioner-for-sustainability-and-the-environment-2025-26-annual-report",
+  "read_by": "Codex eastern state reports sweep, 2026-12-04",
+  "pages_read": [
+    70,
+    78,
+    79
+  ],
+  "not_found": [
+    "total_expenses",
+    "total_income",
+    "employee_expenses",
+    "net_result"
+  ],
+  "facts": [
+    {
+      "metric": "staff_headcount",
+      "page": 70,
+      "label_as_published": "total headcount",
+      "value": 6,
+      "value_as_published": "6",
+      "unit": "people",
+      "quote": "total headcount on 30 June 2026 is 6 staff.",
+      "period": "30 June 2026"
+    },
+    {
+      "metric": "staff_fte",
+      "page": 70,
+      "label_as_published": "FTE count",
+      "value": 5.6,
+      "value_as_published": "5.6",
+      "unit": "fte",
+      "quote": "OCSE’s FTE count is 5.6 as two employees are part-time.",
+      "period": "30 June 2026"
+    },
+    {
+      "metric": "operational_other",
+      "page": 78,
+      "label_as_published": "ACT Government appropriation",
+      "value": 2027000,
+      "value_as_published": "$2,027,000",
+      "unit": "dollars",
+      "quote": "The ACT Government appropriation for the Office in 2025–26 was $2,027,000.",
+      "period": "2025–26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 79,
+      "label_as_published": "individual contracts exceeding $25,000",
+      "value": 2,
+      "value_as_published": "2",
+      "unit": "count",
+      "quote": "the Office initiated 2 individual contracts exceeding $25,000.",
+      "period": "2025–26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 79,
+      "label_as_published": "Sustainable Transport in the ACT",
+      "value": 96329.2,
+      "value_as_published": "$96,329.20",
+      "unit": "dollars",
+      "quote": "Sustainable Transport in the ACT ($96,329.20 including GST)",
+      "period": "2025–26"
+    },
+    {
+      "metric": "operational_other",
+      "page": 79,
+      "label_as_published": "aquatic condition assessments",
+      "value": 97305.2,
+      "value_as_published": "$97,305.20",
+      "unit": "dollars",
+      "quote": "aquatic condition assessments ($97,305.20 including GST)",
+      "period": "2025–26"
+    }
+  ]
+}

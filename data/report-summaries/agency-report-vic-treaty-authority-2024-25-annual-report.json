@@ -1,0 +1,85 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-treaty-authority-2024-25-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Treaty Authority 2024-25 annual report",
+ "body": "Treaty Authority",
+ "source": {
+  "url": "https://treatyauthority.au/wp-content/uploads/2025/10/Treaty-Authority-Annual-Report-2024-25.pdf",
+  "document": "annual report",
+  "sha256": "f7c76bb970a85c8519b0b4a78350337fbec29d43b817ad904d9999db2a4b8d95",
+  "pages": 32,
+  "rights": null
+ },
+ "own_summary": {
+  "label": "The report's own summary",
+  "heading": "MEMBERS’ REPORT",
+  "first_page": 3,
+  "last_page": 3,
+  "link": "https://treatyauthority.au/wp-content/uploads/2025/10/Treaty-Authority-Annual-Report-2024-25.pdf#page=3"
+ },
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The Treaty Authority describes its role as an independent facilitator of treaty negotiations in Victoria, including support for Traditional Owner groups preparing to negotiate.",
+    "cites": [
+     {
+      "url": "https://treatyauthority.au/wp-content/uploads/2025/10/Treaty-Authority-Annual-Report-2024-25.pdf",
+      "document": "annual report",
+      "page": 3
+     }
+    ],
+    "section": "MEMBERS’ REPORT"
+   },
+   {
+    "text": "Dja Dja Wurrung was the first Traditional Owner group to join the Negotiations Register.",
+    "cites": [
+     {
+      "url": "https://treatyauthority.au/wp-content/uploads/2025/10/Treaty-Authority-Annual-Report-2024-25.pdf",
+      "document": "annual report",
+      "page": 7
+     }
+    ],
+    "section": "YEAR AT A GLANCE"
+   },
+   {
+    "text": "The authority reports that it held 14 oversight meetings with the Statewide Treaty negotiating parties to monitor their progress against agreed timeframes and protocols.",
+    "cites": [
+     {
+      "url": "https://treatyauthority.au/wp-content/uploads/2025/10/Treaty-Authority-Annual-Report-2024-25.pdf",
+      "document": "annual report",
+      "page": 15
+     }
+    ],
+    "section": "The Treaty Authority’s role in Statewide Treaty negotiations"
+   },
+   {
+    "text": "The authority developed dispute resolution principles based on First Peoples’ approaches, including listening, consent and flexibility.",
+    "cites": [
+     {
+      "url": "https://treatyauthority.au/wp-content/uploads/2025/10/Treaty-Authority-Annual-Report-2024-25.pdf",
+      "document": "annual report",
+      "page": 15
+     }
+    ],
+    "section": "Finding Common Ground"
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-03T23:55:17+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "state-annual-reports-sweep"
+ }
+}

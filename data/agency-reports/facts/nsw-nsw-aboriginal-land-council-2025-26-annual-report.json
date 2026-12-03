@@ -1,0 +1,170 @@
+{
+ "report_id": "nsw-nsw-aboriginal-land-council-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-04",
+ "pages_read": "Whole document reviewed for headline measures. Selected figures only.",
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "total_income",
+   "label_as_published": "Total revenue",
+   "value": 116788,
+   "value_as_published": "116,788",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 36,
+   "quote": "Total revenue 116,788 74,085 89,035 53,479",
+   "column_as_published": "2026",
+   "note": "Consolidated column."
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total expenses",
+   "value": -100463,
+   "value_as_published": "(100,463)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 36,
+   "quote": "Total expenses (100,463) (84,256) (75,980) (67,097)",
+   "column_as_published": "2026",
+   "note": "Consolidated column. Report presents expenses in parentheses."
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee-related expenses",
+   "value": -33148,
+   "value_as_published": "(33,148)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 36,
+   "quote": "Employee-related expenses 9 (33,148) (30,104) (21,611) (21,249)",
+   "column_as_published": "2026",
+   "note": "Consolidated column."
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Surplus after income tax expense for the year",
+   "value": 20253,
+   "value_as_published": "20,253",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 36,
+   "quote": "Surplus after income tax expense for the year 20,253 16,456 16,983 13,009",
+   "column_as_published": "2026",
+   "note": "Consolidated column."
+  },
+  {
+   "metric": "head_remuneration",
+   "label_as_published": "CEO",
+   "value": 356386,
+   "value_as_published": "356,386",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 34,
+   "quote": "CEO 667,500 329,500 452,570 356,386",
+   "column_as_published": "2025–26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "eligible LALCs received operational funding support",
+   "value": 117,
+   "value_as_published": "117",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 25,
+   "quote": "117 eligible LALCs received operational funding support during 2025–26."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "in operational funding was delivered",
+   "value": 19.37,
+   "value_as_published": "$19.37 million",
+   "unit": "millions_of_dollars",
+   "period": "2025-26",
+   "page": 25,
+   "quote": "$19.37 million in operational funding was delivered across the Network."
+  },
+  {
+   "metric": "funding_distributed_total",
+   "label_as_published": "Total all grants paid",
+   "value": 13510375,
+   "value_as_published": "13,510,375",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 59,
+   "quote": "Total all grants paid 874 13,510,375",
+   "note": "Total as published in the NSWALC grant table."
+  },
+  {
+   "metric": "funding_distributed",
+   "label_as_published": "NSW Social Housing Accelerator Fund",
+   "counterparty": "NSW Social Housing Accelerator Fund",
+   "value": 8069261,
+   "value_as_published": "8,069,261",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 59,
+   "quote": "NSW Social Housing Accelerator Fund Grants for increasing Aboriginal Community (SHAF) Housing supply 8,069,261",
+   "note": "Major grants paid as published by NSWALC."
+  },
+  {
+   "metric": "funding_distributed",
+   "label_as_published": "NUE Corporation Pty Ltd",
+   "counterparty": "NUE Corporation Pty Ltd",
+   "value": 1854330,
+   "value_as_published": "1,854,330",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 59,
+   "quote": "NUE Corporation Pty Ltd NSWALC funding to NUE Corporation Pty Ltd 1,854,330",
+   "note": "Major grants paid as published by NSWALC."
+  },
+  {
+   "metric": "funding_distributed",
+   "label_as_published": "NSWALC Community Connector Program",
+   "counterparty": "NSWALC Community Connector Program",
+   "value": 672585,
+   "value_as_published": "672,585",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 59,
+   "quote": "NSWALC Community Connector Program Aboriginal Community Connector 672,585",
+   "note": "Major grants paid as published by NSWALC."
+  },
+  {
+   "metric": "funding_distributed",
+   "label_as_published": "Deerubbin LALC",
+   "counterparty": "Deerubbin LALC",
+   "value": 266667,
+   "value_as_published": "266,667",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 59,
+   "quote": "Deerubbin LALC NSWALC Cumberland Plain Grant – project development payment 266,667",
+   "note": "Major grants paid as published by NSWALC."
+  },
+  {
+   "metric": "funding_distributed",
+   "label_as_published": "WAC Sports Pty Ltd",
+   "counterparty": "WAC Sports Pty Ltd",
+   "value": 120000,
+   "value_as_published": "120,000",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 59,
+   "quote": "WAC Sports Pty Ltd Statewide Sponsorship to support the 2025 NSW Aboriginal Rugby League Knockout 120,000",
+   "note": "Major grants paid as published by NSWALC."
+  },
+  {
+   "metric": "funding_distributed",
+   "label_as_published": "Mudyala Aboriginal Corporation",
+   "counterparty": "Mudyala Aboriginal Corporation",
+   "value": 50000,
+   "value_as_published": "50,000",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 59,
+   "quote": "Mudyala Aboriginal Corporation Statewide Sponsorship to support the 2025 Elders Olympics 50,000",
+   "note": "Major grants paid as published by NSWALC."
+  }
+ ]
+}

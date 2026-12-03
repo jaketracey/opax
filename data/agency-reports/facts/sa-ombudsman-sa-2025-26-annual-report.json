@@ -1,0 +1,48 @@
+{
+  "report_id": "sa-ombudsman-sa-2025-26-annual-report",
+  "read_by": "Codex, 2026-12-04",
+  "pages_read": "Targeted extraction on physical pages 17, 70",
+  "not_found": [],
+  "facts": [
+    {
+      "metric": "matters_received",
+      "label_as_published": "Complaints received and completed",
+      "value": 5198,
+      "value_as_published": "5,198",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 17,
+      "quote": "Office received 5,198 complaints"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "Complaints received and completed",
+      "value": 5150,
+      "value_as_published": "5,150",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 17,
+      "quote": "The Office completed 5,150 matters"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "matters were categorised as complex",
+      "value": 366,
+      "value_as_published": "366",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 17,
+      "quote": "366 matters were categorised as complex"
+    },
+    {
+      "metric": "recommendations_made",
+      "label_as_published": "formal recommendations",
+      "value": 65,
+      "value_as_published": "65",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 70,
+      "quote": "the Ombudsman made 65 formal recommendations under the Ombudsman Act"
+    }
+  ]
+}
