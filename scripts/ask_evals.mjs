@@ -8,7 +8,8 @@
 //   npm run ask:evals -- merge RUN1.json RUN2.json --label NAME                         # single runs into one card
 //
 // Options: --portal PATH (this checkout's portal/) · --label NAME (the portal's branch) · --runs N (1)
-//          --set all, or any of: core reporter drill adversarial, a core area, a reporter cluster, an adversarial kind
+//          --set all, or any of: core reporter reported drill adversarial, a core area, a reporter cluster,
+//                an adversarial kind, depth-a depth-b depth-c (reporter lookups, aggregates, investigations)
 //          --ids ID[,ID] (a drill turn brings its earlier turns) · --port N (8974) · --concurrency N (2)
 //          --spend-cap USD (5) · --judge-model SLUG (qwen/qwen3.8-flash) · --no-judge · --out DIR · --questions FILE
 //          --base URL (a research:local --serve Worker that is already running; none is started or stopped)
@@ -86,9 +87,10 @@ export function pickQuestions(all, { set = 'all', ids } = {}) {
   } else if (set === 'all') picked = all
   else {
     const names = set.split(','), clusters = new Set(all.map((q) => q.cluster).filter(Boolean))
-    const bad = names.filter((n) => !TRACKS.includes(n) && !AREAS.includes(n) && !clusters.has(n) && !ADVERSARIAL_KINDS.includes(n))
-    if (bad.length) throw new Error(`Unknown set: ${bad.join(', ')}. Use all, a track (${TRACKS.join(', ')}), a core area (${AREAS.join(', ')}), a reporter cluster (${[...clusters].join(', ')}) or an adversarial kind (${ADVERSARIAL_KINDS.join(', ')}).`)
-    picked = all.filter((q) => names.includes(trackOf(q)) || (trackOf(q) === 'core' && names.includes(q.area)) || (q.cluster && names.includes(q.cluster)) || (q.kind && names.includes(q.kind)))
+    const depths = ['depth-a', 'depth-b', 'depth-c']
+    const bad = names.filter((n) => !TRACKS.includes(n) && !AREAS.includes(n) && !clusters.has(n) && !ADVERSARIAL_KINDS.includes(n) && !depths.includes(n))
+    if (bad.length) throw new Error(`Unknown set: ${bad.join(', ')}. Use all, a track (${TRACKS.join(', ')}), a core area (${AREAS.join(', ')}), a reporter cluster (${[...clusters].join(', ')}) an adversarial kind (${ADVERSARIAL_KINDS.join(', ')}) or a reporter depth (depth-a, depth-b, depth-c).`)
+    picked = all.filter((q) => names.includes(trackOf(q)) || (trackOf(q) === 'core' && names.includes(q.area)) || (q.cluster && names.includes(q.cluster)) || (q.kind && names.includes(q.kind)) || (q.depth && names.includes('depth-' + q.depth)))
   }
   const wanted = new Set(picked.map((q) => q.id))
   for (const q of picked) if (q.seq) for (const p of all) if (p.seq === q.seq && p.turn < q.turn) wanted.add(p.id)
