@@ -130,7 +130,7 @@ test('a pay question keeps its record figures: an invented figure in a model poi
     answered(run.body,'invented pay figure')
     assert.doesNotMatch(run.body.answer,/9,999,999/,'the invented figure is not shown: '+run.body.answer)
     assert.match(run.body.answer,/Australian Broadcasting Corporation/)
-    assert.match(run.body.answer,/had reported total remuneration of \$[\d,]{7,}/,'the record lines answer')
+    assert.match(run.body.answer,/^1\. .+: \$[\d,]{7,} \(.+; Australian Broadcasting Corporation; \d{4}-\d{2}\)\./m,'the record list answers with role, body and year')
   }
 })
 

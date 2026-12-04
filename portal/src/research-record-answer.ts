@@ -5,7 +5,7 @@ import { billIntroductionListQuestion, recordCountKind, recordIntentText } from 
 import { speechRankingGrain, partyPolicyTopic } from './ask-answer-grain'
 import type { QualitativeAnswer } from './research-types'
 import { identityPerson, sourceAboutPerson } from './ask-followup'
-import { agencyHeadRanking, isAgencyHead, remunerationName } from './ask-remuneration'
+import { agencyHeadRanking, isAgencyHead, remunerationName, remunerationPersonKey, governancePosition, implausibleRemuneration } from './ask-remuneration'
 
 /** A selected representative vote carries its complete source title, including procedural clauses. */
 export function divisionVoteSource(payload: Pick<QualitativeAnswer, 'sources' | 'citations'>, line: string, from: number, until: number) {
@@ -116,13 +116,33 @@ export function recordAnswerLines(input: WritingInput): WrittenSentence[] | null
         return result
       }
     }
-    const personal = new Set(remuneration.map(f=>f.source.remuneration!.name.toLowerCase())).size===1
-    const ranked = /\b(?:highest|largest|biggest|top|most paid|paid most)\b/i.test(input.question)
-    const selected = personal ? [...remuneration].sort(byYear) : ranked ? [...remuneration].sort((a,b)=>(b.source.remuneration!.total??-1)-(a.source.remuneration!.total??-1)) : remuneration
-    return selected.map(f => {
+    const rows = remuneration.map(f => f.source.remuneration!)
+    const yearMatch = /\b((?:19|20)\d{2})[-–/]((?:\d{4}|\d{2}))\b/.exec(input.question)
+    const year = input.constraints?.remunerationYear ?? (yearMatch ? `${yearMatch[1]}-${yearMatch[2].slice(-2)}` : undefined)
+    const eligible = remuneration.filter(f => !/\bexec(?:s|utives?)?\b/i.test(input.question) || !governancePosition(f.source.remuneration!.position))
+    const excluded = eligible.filter(f => implausibleRemuneration(f.source.remuneration!, rows))
+    const grouped = new Map<string, WritingFact>()
+    for (const f of [...eligible].sort(byYear)) {
+      const r = f.source.remuneration!, key = remunerationPersonKey(r.name)
+      if ((!year || r.year === year) && !excluded.includes(f) && !grouped.has(key)) grouped.set(key, f)
+    }
+    const selected = [...grouped.values()].sort((a,b) => (b.source.remuneration!.total ?? -1) - (a.source.remuneration!.total ?? -1) || remunerationPersonKey(a.source.remuneration!.name).localeCompare(remunerationPersonKey(b.source.remuneration!.name)))
+    const bodies = list([...new Set(eligible.map(f => f.source.remuneration!.body))].sort())
+    const group = /\b(?:first nations|indigenous|aboriginal|torres strait islander)\b/i.test(input.question) ? 'First Nations identity'
+      : /\b(?:women|woman|female|men|male|gender)\b/i.test(input.question) ? 'gender' : null
+    const subject = /\bexec(?:s|utives?)?\b/i.test(input.question) ? 'executives' : 'people'
+    const basis = year ? `their ${year} reported total remuneration` : 'each person’s latest reported total remuneration, with the year shown'
+    const result = [line(`${group ? `OPAX does not record public servants’ ${group}; this list ranks` : 'This list ranks'} ${subject} of ${bodies || 'the bodies found'} by ${basis}`, eligible)]
+    result.push(...selected.slice(0,10).map((f, i) => {
       const r=f.source.remuneration!
-      return line(`${remunerationName(r.name)} (${r.position}), ${r.body}, had reported total remuneration of ${r.total==null?'an unpublished amount':'$'+r.total.toLocaleString('en-AU')} for ${r.year}`,[f])
-    })
+      return line(`${i+1}. ${remunerationName(r.name)}: ${r.total==null?'total unpublished':'$'+r.total.toLocaleString('en-AU')} (${r.position}; ${r.body}; ${r.year})`,[f])
+    }))
+    const more = selected.length - 10
+    if (more > 0) result.push(line(`${more} more ${more === 1 ? subject === 'executives' ? 'executive is' : 'person is' : subject + ' are'} in the retrieved sources`, selected.slice(10)))
+    if (!selected.length) result.push(line(`No ${year ? year + ' ' : ''}rows suitable for this ranking were found in the retrieved sources`, eligible))
+    const dropped = excluded.filter(f => !year || f.source.remuneration!.year === year)
+    if (dropped.length) result.push({ ...line(`Left out of the ranking: ${list(dropped.map(f => `${remunerationName(f.source.remuneration!.name)}’s ${f.source.remuneration!.year} figure`))}, which ${dropped.length === 1 ? 'looks' : 'look'} wrong in the published source`, dropped), remunerationOutlier: true })
+    return result
   }
   const grain = input.constraints?.speechRankingGrain ?? speechRankingGrain(input.question)
   if (grain) {

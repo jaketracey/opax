@@ -4,10 +4,12 @@ import {sentenceParts} from './research-claim-audit.mjs'
 import {plainAnswerPayload,rewriteAnswerPayload} from './research-language'
 import {recordedChamber} from './ask-chamber-phrases'
 import {readableDate} from './tools/record-common'
+import {remunerationListLead} from './ask-remuneration'
 
 /** Lead with a checked answer; repair a supported ranking clause before moving it. */
 export function leadWithFinding<T extends Record<string,unknown>>(payload:T,question?:string,fixedPrefix=''):T {
   if(typeof payload.answer!=='string')return payload
+  if(remunerationListLead(payload))return payload
   if(fixedPrefix&&payload.answer.startsWith(fixedPrefix))return payload
   // Repair an existing supported ranking sentence, preserving its other clauses and anchors.
   if(question&&/most|highest|top/i.test(question)&&/speeches|spoke/i.test(question)){

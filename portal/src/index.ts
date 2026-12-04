@@ -28,7 +28,7 @@ import { runSocialPublication, socialStatus, socialEngagement, publicationCopy, 
 import { positionEvidence, positionProposalQuote, positionEligibilityQuotes, positionCostQuote, isPositionEligibilityQuestion, isPositionCostQuestion, isPositionDetailQuestion, positionPointSupported, normalizePositionDraft } from './position-evidence'
 import { fundingResearchFollowUp, rankedMoneyAnswer } from './ask-money'
 import { paidAnswer, mentionsPay, mentionsOfficePay } from './ask-pay'
-import { agencyHeadRanking } from './ask-remuneration'
+import { agencyHeadRanking, remunerationFollowupPassages } from './ask-remuneration'
 import { rewriteFollowUp, clarifyPayload, REWRITE_SYSTEM, type FollowUpRewrite } from './ask-rewrite'
 import { buildPersonOverview, isPersonOverviewCandidate, isPersonOverviewIntent, isPersonRecentCandidate, isPersonRecentIntent, OVERVIEW_INSTRUCTIONS, OVERVIEW_CAPS, OVERVIEW_RETRIEVAL_MS, OVERVIEW_FIRST_ANSWER_MS, OVERVIEW_VERIFICATION_MS, type OverviewPack, type OverviewSpeech, type PersonContext } from './ask-person-overview'
 import { researchModelOverride, researchModelKey } from './research-model'
@@ -2837,7 +2837,7 @@ async function apiFollowups(request: Request, env: Env, ctx: ExecutionContext): 
   const restricted = inputPassages.some(p => isSaHansard(p) || (!p.kind && !p.source && !p.state && !p.labels))
   // Older clients may send a previous answer containing full source quotations.
   const priorAnswer = restricted ? saEvidenceText({},answer,env.SA_HANSARD_FULL_TEXT,'',true) : answer
-  const clean = inputPassages
+  const clean = remunerationFollowupPassages(inputPassages)
     .map(p => saEvidenceRecord(p,env.SA_HANSARD_FULL_TEXT,question, !p.kind && !p.source && !p.state && !p.labels))
     .map((p) => ({
       title: String(p?.title ?? '').slice(0, 300),

@@ -5,6 +5,8 @@ export interface RemunerationRecord {
   record_id: string; name: string; body: string; position: string; year: string; total: number | null
   rank?: number; ranking_year?: string; historical?: boolean; latest_complete?: boolean
   components?: Record<string, number | null>; checks?: string[]
+  /** The pay-list writer retained this suspect source for review, outside the ranking. */
+  ranking_excluded?: boolean
 }
 
 /** One disclosed receipt as the tool holds it, so no reader of it has to parse the fact's wording. */

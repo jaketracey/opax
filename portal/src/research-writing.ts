@@ -22,14 +22,14 @@ import {dedupeAnswer,sameStatement,statementSource} from './research-dedupe'
 import {isRecordCountQuestion} from './ask-scope-intent'
 import {researchSentences} from './research-sentences'
 
-export const ANSWER_WRITING_VERSION = 'written-answer-31-each-fact-once'
+export const ANSWER_WRITING_VERSION = 'written-answer-32-pay-lists'
 export interface WritingFact { evidenceId?: string; id: number; text: string; source: QualitativeAnswer['sources'][number]; coverage?: boolean; metadata?: boolean; atoms?: ClaimAtom[]; transcript?: TranscriptTurn }
 export interface WritingInput { question: string; period: Period; facts: WritingFact[]; constraints?: QualitativeAnswer['answer_scope']
   /** Sentences the answer already holds: the model's own checked points, which follow the written sentences. */
   said?: string[] }
 /** Added to the writer's contract only when the answer already holds points of its own. */
 export const EACH_FACT_ONCE_RULE = ' The answer already contains the sentences in "said", which follow yours. Each fact appears once across both: write the facts those sentences leave out, and leave to them what they already say.'
-export interface WrittenSentence { text: string; facts: number[]; coverage?: boolean }
+export interface WrittenSentence { text: string; facts: number[]; coverage?: boolean; remunerationOutlier?: boolean }
 const clean = (s: string) => s.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim()
 const key = (s: string) => clean(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 const signedKey = (s: string) => clean(s).toLowerCase().replace(/[^\p{L}\p{N}−+-]+/gu, ' ').trim()
@@ -176,7 +176,7 @@ function assemble(lines: WrittenSentence[], input: WritingInput, preserveCoverag
     for (const id of new Set(line.facts)) {
       const fact = input.facts.find(f => f.id === id)
       if (!fact) continue
-      const source = fact.source
+      const source = line.remunerationOutlier && fact.source.remuneration ? {...fact.source, remuneration: {...fact.source.remuneration, ranking_excluded:true}} : fact.source
       // A selected period fact is associated only with the other facts cited by this sentence.
       // Preserve that verified association for the independent final audit; never infer it globally.
       const metadata=line.facts.map(id=>input.facts.find(f=>f.id===id)).filter((f):f is WritingFact=>!!f&&/^(?:Period|Financial years):/i.test(f.text))
@@ -188,7 +188,7 @@ function assemble(lines: WrittenSentence[], input: WritingInput, preserveCoverag
       if(identity&&citedClaims.has(identity))continue
       if(identity)citedClaims.add(identity)
       const previous=sources.get(source.resource)
-      sources.set(source.resource, previous ? {...previous,cited:true,coverage:source.coverage,snippet:[...new Set([previous.snippet,fact.text])].join('\n'),claim_atoms:[...(previous.claim_atoms??[]),...atoms]} : {...source,snippet:[...new Set([source.snippet,fact.text])].join('\n'),claim_atoms:atoms})
+      sources.set(source.resource, previous ? {...previous,...(line.remunerationOutlier ? {remuneration:source.remuneration} : {}),cited:true,coverage:source.coverage,snippet:[...new Set([previous.snippet,fact.text])].join('\n'),claim_atoms:[...(previous.claim_atoms??[]),...atoms]} : {...source,snippet:[...new Set([source.snippet,fact.text])].join('\n'),claim_atoms:atoms})
       const evidenceId = fact.evidenceId ?? (source.resource.includes('/t/') ? source.resource : source.resource+'/t/body/0')
       const ranges=citations[evidenceId]??=[]
       if(!ranges.some(([a,b])=>a===start&&b===Array.from(answer).length))ranges.push([start,Array.from(answer).length])
