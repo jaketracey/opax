@@ -7,7 +7,7 @@
  */
 import { clip, fold, siteUrl } from './record-common'
 import { object, records, sourceUrl, type RecordRow } from './published-records'
-import type { StructuredToolResult, ToolArgs, ToolCitation, ToolEnv } from './types'
+import { readToolAsset, type StructuredToolResult, type ToolArgs, type ToolCitation, type ToolEnv } from './types'
 
 /** The neutrality line every brief carries. The second sentence is the site's own wording. */
 export const BRIEF_NOTE = 'These are separate public records shown side by side. An association does not prove influence.'
@@ -16,6 +16,9 @@ export const BRIEF_SECTION_MS = 7_000
 /** The whole result stays well inside Ask's 16 KiB tool-result limit, with room for its adapter. */
 export const BRIEF_BYTES = 11_500
 const RECORD_CHARS = 380
+/** Published files one dossier may read, and one section's share. A Worker request has a subrequest limit, and a question can ask for two dossiers. */
+export const BRIEF_READS = 50
+export const SECTION_READS = 12
 const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length
 
 export interface BriefSection {
@@ -33,6 +36,8 @@ export interface BriefSection {
   aside?: string
   /** The OPAX page for this section when a record names none of its own. */
   page?: string
+  /** Published files this section may read (default SECTION_READS). */
+  reads?: number
   run: (env: ToolEnv) => Promise<StructuredToolResult>
 }
 export interface BriefRecord { label: string; opax_url: string; source_url?: string }
@@ -67,13 +72,46 @@ function gather(env: ToolEnv, section: BriefSection, result: StructuredToolResul
   return out
 }
 
+interface Reads { used: number; seen: Map<string, Promise<unknown>>; read: (path: string) => Promise<unknown> }
+const READS = Symbol('brief reads')
+type Counted = ToolEnv & { [READS]?: Reads }
+/**
+ * The env every part of one dossier reads through. Each published file is read once and shared; a new file counts
+ * against the reader's own share and the dossier's total, and a reader past either limit fails (its section is
+ * reported as unavailable) instead of reading on.
+ */
+export function counted(env: ToolEnv, share = SECTION_READS): ToolEnv {
+  const outer = env as Counted
+  const reads: Reads = outer[READS] ?? { used: 0, seen: new Map(), read: (() => { const { asset: _asset, signal: _signal, ...plain } = env; return (path: string) => env.asset ? env.asset(path) : readToolAsset(plain, path) })() }
+  let mine = 0
+  const asset = (path: string) => {
+    const held = reads.seen.get(path)
+    if (held) return held
+    if (mine >= share || reads.used >= BRIEF_READS) return Promise.reject(new Error('Brief read limit reached'))
+    mine++; reads.used++
+    const next = reads.read(path)
+    reads.seen.set(path, next)
+    // A failed read is not kept, so a later section can try it again.
+    next.catch(() => { if (reads.seen.get(path) === next) reads.seen.delete(path) })
+    return next
+  }
+  return { ...env, asset, [READS]: reads } as Counted
+}
+/** A lookup that names the subject, inside the same time limit as a section. Null when it fails or runs out of time. */
+export async function within<T>(env: ToolEnv, run: (env: ToolEnv) => Promise<T>, ms = BRIEF_SECTION_MS): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try { return await Promise.race([run(env), new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), ms) })]) }
+  catch { env.signal?.throwIfAborted(); return null }
+  finally { if (timer !== undefined) clearTimeout(timer) }
+}
+
 /** Run one section inside its own time limit. A slow or failed register is reported, never fatal. */
 async function read(env: ToolEnv, section: BriefSection, ms: number): Promise<Gathered> {
   const empty = (state: Gathered['state']): Gathered => ({ section, records: [], citations: [], notes: [], state })
   const limit = AbortSignal.timeout(ms), signal = env.signal ? AbortSignal.any([env.signal, limit]) : limit
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
-    const result = await Promise.race([section.run({ ...env, signal }), new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), ms) })])
+    const result = await Promise.race([section.run(counted({ ...env, signal }, section.reads ?? SECTION_READS)), new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), ms) })])
     if (!result || result.error) return empty('unavailable')
     return gather(env, section, result)
   } catch {
@@ -83,10 +121,13 @@ async function read(env: ToolEnv, section: BriefSection, ms: number): Promise<Ga
   } finally { if (timer !== undefined) clearTimeout(timer) }
 }
 
-export interface BriefInput { kind: 'person' | 'body' | 'organisation'; subject: string; opax_url: string; sections: BriefSection[]; lead?: ToolCitation[]; extra?: Record<string, unknown>; ms?: number }
+export interface BriefInput { kind: 'person' | 'body' | 'organisation'; subject: string; opax_url: string; sections: BriefSection[]; lead?: ToolCitation[]; extra?: Record<string, unknown>; ms?: number
+  /** Registers this brief leaves to their own tool, with the call that reads them. */
+  also?: { source: string; tool: string; arguments: ToolArgs }[] }
 
 /** Read every section at once and lay the records out by source. */
-export async function brief(env: ToolEnv, input: BriefInput): Promise<StructuredToolResult> {
+export async function brief(plain: ToolEnv, input: BriefInput): Promise<StructuredToolResult> {
+  const env = counted(plain)
   const gathered = await Promise.all(input.sections.map(section => read(env, section, input.ms ?? BRIEF_SECTION_MS)))
   env.signal?.throwIfAborted()
   const held = gathered.filter(g => g.state === 'held')
@@ -96,6 +137,7 @@ export async function brief(env: ToolEnv, input: BriefInput): Promise<Structured
     rows: held.map(g => ({ source: g.section.source, records: g.records, ...(g.total ? { total: g.total } : {}), ...(g.section.more ? { more: { tool: g.section.tool, arguments: g.section.more } } : {}) })),
     no_records: gathered.filter(g => g.state === 'none').map(g => g.section.source),
     unavailable: gathered.filter(g => g.state === 'unavailable').map(g => g.section.source),
+    ...(input.also?.length ? { also: input.also } : {}),
     citations: [...input.lead ?? [], ...held.flatMap(g => g.citations)],
     notes: [...notes, ...(held.length ? ['Each source lists a few records, enough for an overview. For more on one source, call the tool named in its more.', 'no_records lists the registers read that hold nothing under this name; that is not proof nothing exists.'] : ['No register read holds a record under this name. Check the spelling, or try another kind.'])],
     opax_url: input.opax_url,
@@ -117,11 +159,38 @@ export function distinct(result: StructuredToolResult, field: string): Structure
 }
 /** A name without its company suffix, for an exact comparison: "Thales Australia Limited" is "thales australia". */
 export const plainName = (name: unknown) => fold(name).replace(/^the /, '').replace(/[.,]/g, '').replace(/(?: (?:pty|ltd|limited|inc|incorporated))+$/, '').trim()
-/** Keep only the rows whose name is the subject's own, so a brief never lists a namesake as the subject. */
-export function named(result: StructuredToolResult, subject: string): StructuredToolResult {
-  const rows = records(result.rows), plain = (result.citations ?? []).filter(c => c.kind !== 'count')
-  if (plain.length !== rows.length) return { ...result, rows: [], citations: [] }
-  const keep = rows.map(row => plainName(row.name) === plainName(subject))
-  return { ...result, rows: rows.filter((_, i) => keep[i]), citations: plain.filter((_, i) => keep[i]) }
+const WORD = /[\p{L}\p{N}]/u
+/**
+ * Does this published name denote the subject? Its own name, or its name with more words after it
+ * ("Woodside" is "Woodside Energy Ltd"). A name that only contains the letters is someone else:
+ * "ANZ" is not "Allianz", "FAMANZ" or "Vanguard ANZ". With exact, only the name itself.
+ */
+export function sameName(value: unknown, names: readonly string[], exact = false): boolean {
+  const have = plainName(value)
+  return !!have && names.map(plainName).filter(Boolean).some(name => have === name || !exact && have.startsWith(name) && !WORD.test(have[name.length]))
+}
+/** Is the subject named in this text as whole words? "ANZ" is in "ANZ Plus" and not in "ANZAC Day Cup". */
+export function mentions(text: unknown, names: readonly string[]): boolean {
+  const have = fold(text)
+  return names.map(fold).filter(Boolean).some(name => {
+    for (let at = have.indexOf(name); at >= 0; at = have.indexOf(name, at + 1)) if (!(at > 0 && WORD.test(have[at - 1])) && !(at + name.length < have.length && WORD.test(have[at + name.length]))) return true
+    return false
+  })
+}
+/**
+ * Keep only the records that are about the subject. The registers search by the letters of a name, so each
+ * section says how one of its rows names the subject. Where a tool's records do not pair with its rows, the
+ * section is kept only when every row passes; otherwise it is left out. A count of the wider search goes too.
+ */
+export function only(result: StructuredToolResult, about: (row: RecordRow) => boolean): StructuredToolResult {
+  const rows = records(result.rows), plain = (Array.isArray(result.citations) ? result.citations : []).filter(c => c.kind !== 'count')
+  const { total: _total, ...rest } = result
+  if (plain.length !== rows.length) return rows.length && rows.every(about) ? { ...rest, citations: plain } : { ...rest, rows: [], citations: [] }
+  const keep = rows.map(about)
+  return { ...rest, rows: rows.filter((_, i) => keep[i]), citations: plain.filter((_, i) => keep[i]) }
+}
+/** Keep a result only when all its rows are about one thing (one body, one agency): several means the name was not resolved. */
+export function single(result: StructuredToolResult, key: (row: RecordRow) => string): StructuredToolResult {
+  return new Set(records(result.rows).map(key)).size > 1 ? { ...result, rows: [], citations: [] } : result
 }
 export { object, records }

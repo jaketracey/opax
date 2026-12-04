@@ -81,7 +81,7 @@ export function toolOutputSchema(name: string) {
   if (!schema) outputSchemas.set(name, schema = z.fromJSONSchema(declared).meta(declared))
   return schema
 }
-export const listTools = () => tools.map(({ name, title, description, inputSchema, outputSchema }) => ({ name, ...(title ? { title } : {}), description, inputSchema, ...(outputSchema ? { outputSchema } : {}) }))
+export const listTools = () => tools.filter(tool => !tool.askOnly).map(({ name, title, description, inputSchema, outputSchema }) => ({ name, ...(title ? { title } : {}), description, inputSchema, ...(outputSchema ? { outputSchema } : {}) }))
 /** What was wrong and what a valid call looks like, so a model can correct itself in one step. */
 function inputError(name: string, problem?: string, ask = false): ToolInputError {
   const tool = getTool(name), schema = tool && inputSchemaOf(tool, ask), required = Array.isArray(schema?.required) ? schema.required : [], example = schema?.examples?.[0]

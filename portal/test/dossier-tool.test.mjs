@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 
 const root = new URL('../', import.meta.url).pathname;
 // Each sub-tool module the briefs import is replaced by a stub that answers from globalThis.__sub.
-const STUBS = ['pay', 'member-expenses', 'interests', 'member-divisions', 'sponsored-bills', 'person-quotes', 'corpus-records', 'money-totals', 'grants', 'access-registers',
+const STUBS = ['pay', 'member-expenses', 'interests', 'member-divisions', 'sponsored-bills', 'corpus-records', 'money-totals', 'grants', 'access-registers',
   'annual-reports', 'agency-reports', 'contracts', 'integrity-reports', 'entity-profile', 'speech-data'];
 const stubSubTools = { name: 'stub-sub-tools', setup(b) {
   b.onResolve({ filter: /^\.\/[a-z-]+$/ }, args => /\/src\/tools\/(?:person|agency|org)-brief\.ts$/.test(args.importer) && STUBS.includes(args.path.slice(2)) ? { path: args.path.slice(2), namespace: 'stub' } : null);
@@ -17,7 +17,7 @@ const stubSubTools = { name: 'stub-sub-tools', setup(b) {
 } };
 const built = await build({ stdin: { contents: "export {tool} from './src/tools/dossier';export {brief,BRIEF_BYTES,BRIEF_NOTE} from './src/tools/brief-common';", resolveDir: root, loader: 'ts' }, bundle: true, write: false, platform: 'node', format: 'esm', logLevel: 'silent', plugins: [stubSubTools] });
 const api = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
-const registry = await build({ stdin: { contents: "export {askToolSpecs,parseToolArgs,getAskTool,tools} from './src/tools/index';export {MCP_DIRECT,MCP_TEXT} from './src/tools/mcp-listing';", resolveDir: root, loader: 'ts' }, bundle: true, write: false, platform: 'node', format: 'esm', logLevel: 'silent' });
+const registry = await build({ stdin: { contents: "export {askToolSpecs,parseToolArgs,getAskTool,listTools,tools} from './src/tools/index';export {MCP_DIRECT,MCP_TEXT} from './src/tools/mcp-listing';", resolveDir: root, loader: 'ts' }, bundle: true, write: false, platform: 'node', format: 'esm', logLevel: 'silent' });
 const reg = await import('data:text/javascript;base64,' + Buffer.from(registry.outputFiles[0].text).toString('base64'));
 
 const savedFetch = globalThis.fetch;
@@ -47,8 +47,7 @@ const personAnswers = {
   'member-divisions': { rows: [{ title: 'BILLS - Example Bill 2026; Second Reading', url: O + '/doc/division-1', source_url: 'https://hansard.example/1' }, { title: 'BILLS - Example Bill 2026; Second Reading', url: O + '/doc/division-2', source_url: 'https://hansard.example/2' }, { title: 'MOTIONS - Example', url: O + '/doc/division-3', source_url: 'https://hansard.example/3' }],
     citations: [{ kind: 'record', text: 'Alex Member voted aye in BILLS - Example Bill 2026; Second Reading (division 1).', url: 'https://hansard.example/1' }, { kind: 'record', text: 'Alex Member voted aye in BILLS - Example Bill 2026; Second Reading (division 2).', url: 'https://hansard.example/2' }, { kind: 'record', text: 'Alex Member voted no in MOTIONS - Example (division 3).', url: 'https://hansard.example/3' }], notes: [] },
   'sponsored-bills': { rows: [{ url: O + '/bill/au-federal-r1', source_url: 'https://aph.example/bill/r1' }], citations: [{ kind: 'count', text: 'Alex Member: 1 attributable sponsored federal bills.', url: O + '/bills/index.json', value: 1 }, { kind: 'record', text: 'Alex Member is the recorded sponsor of Example Bill 2026.', url: 'https://aph.example/bill/r1' }], notes: [] },
-  'person-quotes': { rows: [{ record_id: 'speech-1', speaker: 'Alex Member', date: '2026-11-20', title: 'Example Bill 2026', excerpt: 'I rise to speak on the example bill.', url: O + '/doc/speech-1' }], citations: [], notes: [] },
-  'corpus-records': none,
+  'corpus-records': a => a.venue === 'committee' ? none : { rows: [{ record_id: 'speech-1', speaker: 'Alex Member', date: '2026-11-20', title: 'Example Bill 2026', excerpt: 'I rise to speak on the example bill.', url: O + '/doc/speech-1' }], citations: [], notes: [] },
   'access-registers': none,
   'money-totals': a => one(`Example Donor Pty Ltd: $1,000,000 in federal disclosed donations to ${a.party}.`, O + '/money?party=example', { donor: 'Example Donor Pty Ltd' }),
   grants: a => one(`Example Shire Council: $2,000,000 grant "Pool upgrade" (${a.electorate}).`, O + '/money/grants/federal/recipient/abn%3A1', { recipient: 'Example Shire Council' }),
@@ -171,7 +170,8 @@ test('a state member is not asked for federal pay, expenses, bills or party rece
   Object.assign(state.data.people[0], { states: ['nsw'], chambers: ['nsw_la'], representation: [{ jurisdiction: 'nsw', chamber: 'nsw_la', electorate: 'Exampleville', state: 'NSW' }] });
   const calls = subs({ ...personAnswers, 'speech-data': state, 'access-registers': one('Alex Member has an exported meeting entry with Example Council, dated 2026-09-30.', O + '/access.json', { latest_diary_url: 'https://nsw.example/diary.pdf' }) });
   const out = await run('Alex Member', 'person');
-  assert.deepEqual([...new Set(calls.map(c => c.name))].sort(), ['access-registers', 'corpus-records', 'interests', 'member-divisions', 'person-quotes', 'speech-data']);
+  assert.deepEqual([...new Set(calls.map(c => c.name))].sort(), ['access-registers', 'corpus-records', 'interests', 'member-divisions', 'speech-data']);
+  assert.equal(calls.find(c => c.name === 'member-divisions').args.chamber, 'nsw_la', 'votes are read in their own chamber');
   // A JSON export is not a page: the record links to the register's page, and to the diary it came from.
   assert.deepEqual(source(out, 'Ministerial diary').records[0], { label: 'Alex Member has an exported meeting entry with Example Council, dated…', opax_url: O + '/money/access', source_url: 'https://nsw.example/diary.pdf' });
 });
@@ -180,26 +180,26 @@ test('a body brief reads the annual report, contracts, grants, integrity, advert
   const calls = subs({
     contracts: a => a.find_agency ? { id: 'a-00000000000000000001', name: 'Example Transport Agency', total: 1 } : one('Example Transport Agency: $10,000,000 across 12 published contracts', O + '/subject/agency/a-00000000000000000001', { supplier: 'Example Supplier Pty Ltd' }),
     'annual-reports': a => a.view === 'profile' ? one('Example Transport Agency, 2024-25 annual report: departmental total expenses 5000 ($\'000); ongoing staff 40.', 'https://transparency.example/report-2024-25', {}, { total: 3 })
-      : a.view === 'agency_heads' ? one('Jane Citizen (Chief Executive), Example Transport Agency, 2024-25: total remuneration $500,000.', 'https://transparency.example/kmp', { report_url: 'https://transparency.example/report-2024-25' }) : none,
+      : a.view === 'agency_heads' ? one('Jane Citizen (Chief Executive), Example Transport Agency, 2024-25: total remuneration $500,000.', 'https://transparency.example/kmp', { body: 'Example Transport Agency', report_url: 'https://transparency.example/report-2024-25' }) : none,
     'corpus-records': { rows: [{ record_id: 'speech-9', speaker: 'Jane Citizen', date: '2026-10-20', title: 'Estimates: Example Transport Agency', excerpt: 'The agency delivered the program.', url: O + '/doc/speech-9', source_url: 'https://aph.example/estimates/9' }], citations: [], notes: [] },
   });
   const out = await run('Example Transport Agency', 'body');
-  assert.deepEqual(out.rows.map(r => r.source), ['Annual report: spending and staff', 'Annual report: pay of the head of the body', 'Contracts and largest suppliers (AusTender)', 'Campaign advertising', 'Estimates and committee hearings']);
+  assert.deepEqual(out.rows.map(r => r.source), ['Annual report: spending and staff', 'Annual report: pay of the head of the body', 'Contracts and largest suppliers (AusTender)', 'Campaign advertising', 'Estimates and committee hearings naming it']);
   assert.equal(out.opax_url, O + '/subject/agency/a-00000000000000000001');
   // Advertising is listed by advertiser from the published register: this body's rows only.
   assert.deepEqual(out.citations.filter(c => /recorded \$/.test(c.text)).map(c => [c.text, c.url, c.value]), [['Road safety for Example Transport Agency recorded $1,500,000 for media advertising buy in financial year 2024-25 ($ (excluding GST)).', 'https://gov.example/advertising-2024-25', 1500000]]);
   assert.deepEqual(source(out, 'Estimates').records[0], { label: 'Jane Citizen, 2026-10-20, Estimates: Example Transport Agency: “The a…', opax_url: O + '/doc/speech-9', source_url: 'https://aph.example/estimates/9' });
   assert.deepEqual(source(out, 'Annual report: spending').more, { tool: 'annual_reports', arguments: { view: 'profile', body: 'Example Transport Agency' } });
   assert.ok(calls.some(c => c.name === 'agency-reports' && c.args.agency === 'Example Transport Agency'), 'state and territory annual reports are read too');
-  assert.deepEqual(out.no_records, ['Annual report: organisations it paid', 'State or territory annual report figures', 'Largest grants naming the body', 'Integrity commission reports', 'Ministerial diary meetings']);
+  assert.deepEqual(out.no_records, ['Annual report: organisations it paid', 'State or territory annual report figures', 'Largest grants it awarded', 'Integrity commission reports naming it', 'Ministerial diary meetings']);
 });
 
 test('an organisation brief takes a supplier identity only from an exact name, and never lists a namesake', async () => {
   const profile = suppliers => a => a.kind === 'supplier' && a.query ? { rows: suppliers, citations: suppliers.map(s => ({ kind: 'record', text: s.name, url: 'https://tenders.example/' })), notes: [] }
     : a.kind === 'supplier' && a.section === 'receipts' ? one('Example Widgets to Example Party: AUD 5000 across 1 disclosed receipt records.', 'https://aec.example/', { full_record_url: O + '/subject/supplier/' + a.record_id })
     : a.kind === 'connection' ? { rows: [{ name: 'Example Widgets Families Association' }, { name: 'Example Widgets' }], citations: [{ kind: 'record', text: 'Example Widgets Families Association: connection.', url: O + '/connections?entity=1' }, { kind: 'record', text: 'Example Widgets: connection.', url: O + '/connections?entity=2' }], notes: [] } : none;
-  const answers = suppliers => ({ 'entity-profile': profile(suppliers), contracts: one('Department of Examples awarded Example Widgets Pty Ltd $3,000,000 across 4 Commonwealth contracts.', O + '/subject/supplier/s-00000000000000000001'),
-    'money-totals': one('Example Widgets Pty Ltd: $5,000 in federal disclosed receipts to Example Party.', O + '/money?focus=example'), 'access-registers': a => a.register === 'lobbyists' ? one('Example Widgets is listed as a client of Example Advisory Pty Ltd.', O + '/access.json') : none });
+  const answers = suppliers => ({ 'entity-profile': profile(suppliers), contracts: one('Department of Examples awarded Example Widgets Pty Ltd $3,000,000 across 4 Commonwealth contracts.', O + '/subject/supplier/s-00000000000000000001', { supplier: 'Example Widgets Pty Ltd' }),
+    'money-totals': one('Example Widgets Pty Ltd: $5,000 in federal disclosed receipts to Example Party.', O + '/money?focus=example', { donor: 'Example Widgets Pty Ltd' }), 'access-registers': a => a.register === 'lobbyists' ? one('Example Widgets is listed as a client of Example Advisory Pty Ltd.', O + '/access.json', { client: 'Example Widgets' }) : none });
   let calls = subs(answers([{ name: 'Example Widgets Pty Ltd', record_id: 's-00000000000000000001', abn: '12345678901' }]));
   let out = await run('Example Widgets', 'organisation');
   assert.deepEqual(out.identity, { name: 'Example Widgets Pty Ltd', abn: '12345678901', supplier_id: 's-00000000000000000001' });
@@ -207,6 +207,9 @@ test('an organisation brief takes a supplier identity only from an exact name, a
   assert.deepEqual(out.rows.map(r => r.source), ['Commonwealth contracts received (AusTender)', 'Receipts disclosed by parties from this name', 'Party receipts linked to the supplier identity', 'Lobbyists registered for it as a client', 'Audited connections (speeches, releases and grants)']);
   assert.deepEqual(source(out, 'Audited connections').records.map(r => r.opax_url), [O + '/connections?entity=2'], 'the namesake association is left out');
   assert.ok(calls.some(c => c.name === 'entity-profile' && c.args.kind === 'tax_charity' && c.args.record_id === '12345678901'));
+  // Searching every member's declarations reads each member's file, so the brief points to that tool instead of calling it.
+  assert.deepEqual(out.also, [{ source: 'Members\' declared interests naming it', tool: 'declared_interests', arguments: { query: 'Example Widgets' } }]);
+  assert.ok(!calls.some(c => c.name === 'interests'));
   // A directory hit under another name gives no identity: only the name-based registers are read.
   calls = subs(answers([{ name: 'Hills Example Community', record_id: 's-00000000000000000002', abn: '10987654321' }]));
   out = await run('Example Widgets', 'organisation');
@@ -214,6 +217,25 @@ test('an organisation brief takes a supplier identity only from an exact name, a
   assert.equal(out.opax_url, O + '/search?q=Example+Widgets');
   assert.ok(!calls.some(c => c.args.record_id), JSON.stringify(calls));
   assert.ok(!source(out, 'Party receipts linked'));
+});
+
+test('money for a party or a seat is shown only beside a sitting member', async () => {
+  const former = structuredClone(person);
+  former.data.people[0].current = false;
+  const calls = subs({ ...personAnswers, 'speech-data': former });
+  const out = await run('Alex Member', 'person');
+  assert.ok(!calls.some(c => c.name === 'money-totals' || c.name === 'grants'), 'party totals and seat grants cover years a former member did not serve');
+  assert.ok(!out.rows.some(r => /party|electorate/.test(r.source)));
+  assert.ok(source(out, 'Pay') && source(out, 'Declared interests'));
+});
+
+test('a roster that cannot be read is reported as an outage, not as "not a parliamentarian"', async () => {
+  for (const answer of [{ tool: 'find_people', ok: false, error: 'The parliamentary roster is unavailable.', cite: [], notes: [] }, async () => { throw Error('asset read failed'); }]) {
+    const calls = subs({ 'speech-data': answer }), out = await run('Alex Member', 'person');
+    assert.match(out.error, /roster could not be read/);
+    assert.deepEqual([out.rows, out.citations, out.candidates], [[], [], undefined]);
+    assert.equal(calls.length, 1);
+  }
 });
 
 test('Ask is offered the one dossier tool; the public MCP listing is unchanged', () => {
@@ -227,6 +249,8 @@ test('Ask is offered the one dossier tool; the public MCP listing is unchanged',
   assert.throws(() => reg.parseToolArgs('dossier', { subject: 'CSIRO', kind: 'company' }, true));
   assert.throws(() => reg.parseToolArgs('dossier', { subject: 'CSIRO' }, true));
   assert.ok(!reg.MCP_DIRECT.has('dossier') && !Object.hasOwn(reg.MCP_TEXT, 'dossier'));
+  assert.equal(reg.getAskTool('dossier').askOnly, true);
+  assert.ok(!reg.listTools().some(t => t.name === 'dossier'), 'not in the public tool listing');
   // One tool, small: every Ask tool's specification is reserved against each turn's spend.
   assert.ok(JSON.stringify({ name: spec.name, description: spec.description, schema: spec.input }).length < 800);
 });

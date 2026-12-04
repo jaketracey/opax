@@ -47,6 +47,8 @@ export interface ToolDefinition {
   evidenceKind?: 'passages'
   /** Temporary compatibility name for an existing Ask plan; never an extra MCP entry. */
   askName?: string
+  /** Ask only: never listed on, or callable through, the public MCP or the tool listing. */
+  askOnly?: boolean
   /** MCP and public JSON only: not offered to Ask's research loop (each Ask tool adds to every turn's reserved spend). */
   mcpOnly?: boolean
 }

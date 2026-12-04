@@ -6,7 +6,7 @@ import { clip } from './record-common'
 import type { ToolDefinition } from './types'
 
 export const tool: ToolDefinition = {
-  name: 'dossier',
+  name: 'dossier', askOnly: true,
   // Kept short on purpose: every Ask tool's specification is reserved against each turn's share of the per-question
   // spend cap (docs/DATA-AGENCY-REPORTS.md), so one tool with three kinds stands in for three tools.
   description: 'Start here for an overview, profile, rundown, "what do we know about" or connections question about a named person (MP, senator, minister), body (agency, department, government company) or organisation (company, donor, supplier). Reads every OPAX register holding the name at once and returns a few records per source with links. Enough for an overview: answer across every source, side by side as records; call a source\'s more tool only for extra depth.',
