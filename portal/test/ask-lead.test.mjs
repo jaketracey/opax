@@ -208,6 +208,24 @@ test('a finding beats a metadata line; the body as subject beats a member report
   assert.equal(api.leadWithAuthority(direct,q),direct)
 })
 
+// A line about what the records hold is OPAX's statement: it is never put in a member's mouth (4 Dec 2026). Invented member.
+test('a gap line or a claim the passage does not hold is not attributed to the cited speaker',()=>{
+  const snippet='Quarterly figures show planned surgery waiting lists are up 7 per cent and category 2 patients wait an extra 205 days.'
+  const speech={resource:'speech-910041',kind:'speech',speaker:'Morgan Tavish',date:'2024-11-12',chamber:'vic_lc',title:'Morgan Tavish — ADJOURNMENT — 2024-11-12',snippet}
+  const cite=text=>({answer:'- '+text,citations:{'speech-910041/t/body/0-90':[[2,2+Array.from(text).length]]},sources:[speech]})
+  for(const gap of [
+    'The Department of Health annual report itself does not appear in the record, no passage quoting its waiting-times statements was found.',
+    'The annual report is not among the records held, and searches returned no committee finding on waiting times.',
+    'No report by the Auditor-General on this subject was found in the records searched.',
+  ]){const out=api.attributeSpokenFindings(cite(gap));assert.equal(out.answer,'- '+gap,gap);assert.doesNotMatch(out.answer,/Morgan Tavish/)}
+  // A finding the passage does not mention is left as written rather than attributed.
+  const stray='The royal commission found ministers ignored legal advice about the scheme.'
+  assert.equal(api.attributeSpokenFindings(cite(stray)).answer,'- '+stray)
+  // A claim the passage does hold is still attributed to its speaker.
+  const held='The quarterly report found planned surgery waiting lists were up 7 per cent.'
+  assert.match(api.attributeSpokenFindings(cite(held)).answer,/^- Morgan Tavish (?:told|said)[^.]* that the quarterly report found planned surgery waiting lists/)
+})
+
 // A body's finding cited only to one member's speech is that member's claim (BACKLOG A39). Invented members and bodies.
 test('a finding resting only on one speech is attributed to its speaker, chamber and date; record findings stay',()=>{
   const speech={resource:'speech-910031',kind:'speech',speaker:'Rowan Ellery',date:'2026-02-04',chamber:'senate',title:'Rowan Ellery — STATEMENTS — 2026-02-04'}

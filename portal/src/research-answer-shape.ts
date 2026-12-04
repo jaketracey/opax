@@ -178,7 +178,9 @@ type SourceRow={resource?:string;kind?:string;title?:string;coverage?:boolean}
 const ABOUT_BODY=new RegExp(String.raw`^[^.;:]{0,60}?\b${BODY}\b`,'i')
 const METADATA=/\b(?:established|Letters Patent|dated|final report|interim report|reported on|delivered|tabled|commissioners?|chaired|led by|recommendations|hearing transcripts?|hearings? (?:were|was) held)\b/i
 const authorityTopic=(question:string)=>(question.toLowerCase().match(/\p{L}{4,}/gu)??[]).filter(w=>!/^(?:who|what|which|were|responsible|accountable|culpable|fault|blame[sd]?|decided|approved|authori[sz]ed|signed|ordered|made|decision|call|most|ultimately|really|mainly|primarily|personally|affair|scandal|scheme|the)$/.test(w)).map(w=>w.slice(0,6))
-type SpokenSource=SourceRow&{speaker?:string;date?:string;chamber?:string}
+type SpokenSource=SourceRow&{speaker?:string;date?:string;chamber?:string;snippet?:string}
+/** A statement about the records themselves: what is or is not held, found, located or covered. */
+const RECORD_GAP=/\b(?:(?:do(?:es)?|did|is|are|was|were|could|can)(?: not|n['’]t)|cannot|no|not)\b[^.]{0,80}\b(?:appear|held|hold|contain|include|located|retrieved|covered|among|available|in the records?|in this record|records? (?:found|held|searched))\b|\b(?:records?|passages?|holdings|corpus|index(?:ed)?|search(?:es|ed)?)\b[^.]{0,60}\b(?:do(?:es)? not|did not|returned no|no (?:passage|record|statement|verified))\b/i
 /** An official body's finding stated as fact ("The NACC found two officials corrupt …") whose only support is one
  * member's speech is that member's claim: the line becomes "Avery Quinlan told the House on 4 March 2026 that the NACC
  * found …", with the speaker, chamber and date the cited passage records. Findings cited to the body's own record
@@ -195,9 +197,14 @@ export function attributeSpokenFindings<T extends Record<string,unknown>>(payloa
     const lead=/^[ \t]*(?:[-*•][ \t]+)?/.exec(m[0])![0],text=m[0].slice(lead.length).trimEnd()
     const found=FINDING.exec(text)
     if(!text||!found||SPEAKER_VERB.test(found[0]))continue
+    // A line about what the records hold or lack is OPAX's own statement, never something a member said.
+    if(RECORD_GAP.test(text))continue
     const a=Array.from(answer.slice(0,m.index!+lead.length)).length,b=a+Array.from(text).length
     const cited=entries.filter(([,ranges])=>Array.isArray(ranges)&&ranges.some(r=>Array.isArray(r)&&r[0]<b&&r[1]>a)).map(([id])=>sourceOf(id))
     if(!cited.length||cited.some(s=>!s||s.kind!=='speech'))continue
+    // The claim must come from the passage: where the passage text is held, the line shares its substance.
+    const held=cited.map(s=>typeof s!.snippet==='string'?s!.snippet:'').join(' ').toLowerCase()
+    if(held.trim()){const words=[...new Set(text.toLowerCase().match(/\p{L}{5,}/gu)??[])];if(words.filter(w=>held.includes(w.slice(0,6))).length<Math.min(3,words.length))continue}
     const speakers=[...new Set(cited.map(s=>s!.speaker?.trim()).filter(Boolean))]
     if(speakers.length!==1||cited.some(s=>!s!.speaker?.trim()))continue
     const speaker=speakers[0]!,surname=speaker.split(/\s+/).at(-1)!
