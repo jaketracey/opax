@@ -67,6 +67,16 @@ OPAX does not adjust published figures. It flags them:
   digits only from a written name of two or more words, never from a numbered
   placeholder such as "Name Withheld 5".
 
+* `reference_mark_removed_from_<fields>`: the 2020-21 data file runs a reference mark into
+  some numbers. Two patterns are undone, only where the row itself proves them
+  (`defuse` in `parli/ingest/transparency_legacy.py`): a total printed as a short number,
+  a space and an ungrouped number ("68 310806" is $310,806, Indigenous Business Australia);
+  and a footnote digit on the end of a value, where the total is over five times its
+  components and dropping the last digit of the total and of one set of components makes
+  them add up exactly, in one way only ("$33042" and "$4557653" are $3,304 and $455,765,
+  five Department of Parliamentary Services rows). The cell as published stays in
+  `as_published`.
+
 * `components_do_not_sum_to_total`: the published components of a key management
   personnel row differ from its published total by more than half a per cent (smaller
   gaps are rounding, often to the nearest thousand).

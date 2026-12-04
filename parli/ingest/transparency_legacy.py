@@ -130,6 +130,44 @@ def row_id(year, family, file, line, *parts):
     return hashlib.md5("|".join([year, family, file, str(line), *map(str, parts)]).encode()).hexdigest()
 
 
+# A short number, a space, then an ungrouped number: a table reference printed against the value ("68 310806" is $310,806).
+FUSED_PREFIX = re.compile(r"^\$?\s*\d{1,3}\s+(\d{4,})$")
+
+
+def defuse(cols, cells):
+    """Reference marks that the data file fused onto a number, undone only where the row itself proves it.
+
+    Two patterns, both from the 2020-21 file. A total printed as a short number, a space and an ungrouped number
+    (Indigenous Business Australia, "68 310806") is the second number. And a footnote digit run onto the end of a value
+    (Department of Parliamentary Services, "$33042" for $3,304 and "$4557653" for $455,765): where the total is more than
+    five times its components, and removing the last digit of the total and of one set of components makes the
+    components add up to the total exactly, in one way only, those digits are footnote marks. The cell as published is
+    kept beside every number changed. Returns {field: number} for the fields changed.
+    """
+    fixed = {}
+    for key, cell in zip(KMP_FIELDS, cells):
+        m = FUSED_PREFIX.match(clean(cell) or "")
+        if m and key == "total":
+            fixed[key] = int(m.group(1))
+    now = {**cols, **fixed}
+    parts = KMP_FIELDS[:-1]
+    if all(isinstance(now.get(k), int) for k in KMP_FIELDS) and now["total"] >= 100000 and 0 < 5 * sum(now[k] for k in parts) < now["total"]:
+        target = now["total"] // 10
+        movable = [k for k in parts if abs(now[k]) >= 1000]
+        ways = []
+        for mask in range(1 << len(movable)):
+            trial = {k: now[k] for k in parts}
+            for i, k in enumerate(movable):
+                if mask >> i & 1:
+                    trial[k] = int(now[k] / 10)
+            if sum(trial.values()) == target:
+                ways.append({k: trial[k] for k in parts if trial[k] != now[k]})
+        if len(ways) == 1:
+            fixed.update(ways[0])
+            fixed["total"] = target
+    return fixed
+
+
 def parse_kmp(year, file, url, rows):
     if norm_header(rows[1])[:11] != KMP_HEADER:
         raise Held(f"{year} {file}: unexpected key management personnel header {rows[1][:11]}")
@@ -148,11 +186,14 @@ def parse_kmp(year, file, url, rows):
             skipped += 1  # placeholder lines, notes and sub-headings inside a table, not people
             continue
         cols = {k: number(v) for k, v in zip(KMP_FIELDS, values)}
+        repaired = defuse(cols, values)
+        cols.update(repaired)
         raw = {k: clean(v) for k, v in zip(KMP_FIELDS, values) if clean(v) is not None and str(cols[k]) != clean(v)}
         # A footnote reference glued to the name ("Christine Holgate1") is not part of it; the cell is kept.
         plain, marker = footnote_free_name(name)
         out.append({"year": year, "entity": entity, "name": plain, **({"name_as_published": name} if marker is not None else {}), "position": position, **cols,
-                    **({"as_published": raw} if raw else {}), "source_url": url, "source_file": file, "source_row": line,
+                    **({"as_published": raw} if raw else {}), **({"repaired": sorted(repaired)} if repaired else {}),
+                    "source_url": url, "source_file": file, "source_row": line,
                     "id": row_id(year, "kmp", file, line, entity, name, position)})
     return out, skipped, no_data
 

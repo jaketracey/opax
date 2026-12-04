@@ -58,7 +58,8 @@ CAVEATS = [
 
 
 # Components may be rounded (often to the nearest thousand), so a gap within half a per cent is not flagged.
-TOTAL_ROW = re.compile(r"^\s*(?:sub-?\s*|grand\s+)?totals?(?![a-z])", re.I)
+# "Toal" and "Totla" are total lines as some entities typed them (Fair Work Commission 2024-25).
+TOTAL_ROW = re.compile(r"^\s*(?:sub-?\s*|grand\s+)?(?:totals?|toal|totla)(?![a-z])", re.I)
 # A line in a key management personnel table that names no one: a bare number or a remuneration band label.
 NO_PERSON = re.compile(r"^\s*(?:\$|[\d\s,.]+$)")
 
@@ -344,6 +345,8 @@ def main(argv=None):
             cols = {k: r.get(k) for k, _ in KMP_COLUMNS}
             parts = [cols.get(k) for k, _ in KMP_COLUMNS[:-1]]
             checks = ["components_do_not_sum_to_total"] if cols.get("total") is not None and all(p is not None for p in parts) and abs(sum(parts) - cols["total"]) > max(2, 0.005 * abs(cols["total"])) else []
+            if r.get("repaired"):
+                checks.append("reference_mark_removed_from_" + "_and_".join(r["repaired"]))
             remuneration[r["year"]].append({**legacy_table(r, "kmp"), "kind": kmp_kind(r.get("name_as_published") or r["name"]),
                 **({"checks": checks} if checks else {}), "record_id": f"tp-{r['year']}-{r['id']}", **kmp_name(r["name"], r.get("name_as_published")), "position": r["position"],
                 "order": r["source_row"], "source_row": r["source_row"], **cols, **({"as_published": r["as_published"]} if r.get("as_published") else {})})
