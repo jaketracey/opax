@@ -19,7 +19,7 @@ import {
   type AskStep,
   type StreamHandlers,
 } from './stream';
-import { runningSteps } from './status';
+import { finishedSteps, runningSteps } from './status';
 
 /** The same eligibility check reserves rows before the answer is saved. */
 function followupPassages(data: Answer) {
@@ -56,6 +56,8 @@ export type AskState = {
   busy: boolean;
   stage: AskStage | null;
   steps: AskStep[];
+  /** The lookups that have ended in this round, in the order they ended. */
+  trail: AskStep[];
   /** How many records the running answer is reading (a count, never titles). */
   reading: number;
   streaming: string;
@@ -146,6 +148,7 @@ export class AskController {
     busy: false,
     stage: null,
     steps: [],
+    trail: [],
     reading: 0,
     streaming: '',
     error: null,
@@ -485,6 +488,7 @@ export class AskController {
       busy: true,
       stage: 'Reading your question',
       streaming: '',
+      trail: [],
       reading: 0,
       error: null,
       failed: null,
@@ -505,7 +509,10 @@ export class AskController {
             },
             step: (step) => {
               if (mine === this.sequence)
-                this.update({ steps: runningSteps(this.state.steps, step) });
+                this.update({
+                  steps: runningSteps(this.state.steps, step),
+                  trail: finishedSteps(this.state.trail, step),
+                });
             },
             delta: (text) => {
               if (mine === this.sequence)
@@ -523,7 +530,12 @@ export class AskController {
             },
             retry: () => {
               if (mine === this.sequence)
-                this.update({ streaming: '', steps: [], reading: 0 });
+                this.update({
+                  streaming: '',
+                  steps: [],
+                  trail: [],
+                  reading: 0,
+                });
             },
             reading: (reading) => {
               if (mine === this.sequence) this.update({ reading });

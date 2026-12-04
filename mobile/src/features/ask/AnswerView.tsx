@@ -77,6 +77,7 @@ import {
   answeredText,
 } from './share-answer';
 import { citedSources, sourceDate, sourceTitle } from './source-present';
+import { SourceTypeGroups } from './SourceGroups';
 import { useAskPane } from './SourcesPane';
 import { askErrors } from './turn-copy';
 
@@ -366,32 +367,32 @@ export function AnswerView({
             {numbered ? 'Records cited' : 'Records found'} (
             {groups.cited.length})
           </Text>
-          <InsetGroup>
-            {groups.cited.map((source, i) => (
+          <SourceTypeGroups
+            sources={groups.cited}
+            testID={`ask-record-types-${index}`}
+            row={(source, n) => (
               <CitedRecordRow
                 key={source.resource}
                 record={source}
                 profiles={profiles}
-                n={numbered ? i + 1 : undefined}
-                selected={mine?.n === i + 1}
+                n={numbered ? n : undefined}
+                selected={mine?.n === n}
                 // An open citation sheet moves to this source instead.
                 onPress={
                   mine
-                    ? () => showCitation({ turn: key, n: i + 1 })
+                    ? () => showCitation({ turn: key, n })
                     : pane || !sourceRoute(source)
                       ? () =>
                           go(sourcePath(source), sourceTitle(source), 'inline')
                       : undefined
                 }
                 onShowPassage={
-                  numbered
-                    ? () => showCitation({ turn: key, n: i + 1 })
-                    : undefined
+                  numbered ? () => showCitation({ turn: key, n }) : undefined
                 }
-                testID={`ask-citation-${i + 1}`}
+                testID={`ask-citation-${n}`}
               />
-            ))}
-          </InsetGroup>
+            )}
+          />
         </View>
       ) : null}
       {people.length ? (
@@ -499,18 +500,29 @@ export function askSourceDetails({
           {question.askedAs || question.text}
         </Text>
         {groups.cited.length ? (
-          <InsetGroup header={groups.numbered ? 'Cited' : 'Found'}>
-            {groups.cited.map((source, i) => (
-              <CitedRecordRow
-                key={source.resource}
-                record={source}
-                profiles={profiles}
-                n={groups.numbered ? i + 1 : undefined}
-                onPress={() => leave(source)}
-                testID={`ask-sources-cited-${i + 1}`}
-              />
-            ))}
-          </InsetGroup>
+          <View style={styles.labelled}>
+            <Text
+              variant="groupHeader"
+              accessibilityRole="header"
+              testID="ask-sources-cited-header"
+            >
+              {groups.numbered ? 'Cited' : 'Found'} ({groups.cited.length})
+            </Text>
+            <SourceTypeGroups
+              sources={groups.cited}
+              testID="ask-sources-types"
+              row={(source, n) => (
+                <CitedRecordRow
+                  key={source.resource}
+                  record={source}
+                  profiles={profiles}
+                  n={groups.numbered ? n : undefined}
+                  onPress={() => leave(source)}
+                  testID={`ask-sources-cited-${n}`}
+                />
+              )}
+            />
+          </View>
         ) : (
           <Text wordSafe variant="body" testID="ask-sources-empty">
             No records were found for this question.
@@ -535,16 +547,23 @@ export function askSourceDetails({
           </InsetGroup>
         ) : null}
         {groups.also.length ? (
-          <InsetGroup header="Also found, not cited">
-            {groups.also.map((source) => (
-              <CitedRecordRow
-                key={source.resource}
-                record={source}
-                profiles={profiles}
-                onPress={() => leave(source)}
-              />
-            ))}
-          </InsetGroup>
+          <View style={styles.labelled}>
+            <Text variant="groupHeader" accessibilityRole="header">
+              Also found, not cited ({groups.also.length})
+            </Text>
+            <SourceTypeGroups
+              sources={groups.also}
+              testID="ask-sources-also-types"
+              row={(source) => (
+                <CitedRecordRow
+                  key={source.resource}
+                  record={source}
+                  profiles={profiles}
+                  onPress={() => leave(source)}
+                />
+              )}
+            />
+          </View>
         ) : null}
         <InsetGroup header="Notes">
           <View style={styles.notes}>

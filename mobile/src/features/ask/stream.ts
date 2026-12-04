@@ -9,6 +9,8 @@ export type AskStep = {
   label: string;
   arg?: string;
   state: 'running' | 'done' | 'failed' | 'error';
+  /** How many records a finished lookup returned, where the Worker says. */
+  results?: number;
 };
 export type StreamHandlers = {
   /** A parsed stage/step or answer token, never a raw chunk or keep-alive. */
@@ -23,7 +25,13 @@ export type StreamHandlers = {
 
 function parseStep(value: unknown): AskStep | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  const { id, label, arg, state } = value as Record<string, unknown>;
+  const { label, arg, state, results } = value as Record<string, unknown>;
+  // The Worker numbers its lookups (1, 2, 3); older fixtures name them.
+  const raw = (value as Record<string, unknown>).id;
+  const id =
+    typeof raw === 'number' && Number.isSafeInteger(raw) && raw >= 0
+      ? String(raw)
+      : raw;
   if (
     typeof id !== 'string' ||
     !id.trim() ||
@@ -39,6 +47,11 @@ function parseStep(value: unknown): AskStep | null {
     label,
     ...(arg ? { arg } : {}),
     state: state as AskStep['state'],
+    ...(typeof results === 'number' &&
+    Number.isSafeInteger(results) &&
+    results >= 0
+      ? { results }
+      : {}),
   };
 }
 export type AskReason =
@@ -167,8 +180,15 @@ export class AskStream {
         this.on.progress?.();
         this.on.stage('Writing the answer');
       }
+      // `sources` is a short preview; `total` is how many were retrieved.
       if (v.phase === 'retrieved' && Array.isArray(v.sources))
-        this.on.reading?.(v.sources.length);
+        this.on.reading?.(
+          typeof v.total === 'number' &&
+            Number.isSafeInteger(v.total) &&
+            v.total >= v.sources.length
+            ? v.total
+            : v.sources.length,
+        );
     }
   }
   result() {

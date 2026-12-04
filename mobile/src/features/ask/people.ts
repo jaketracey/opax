@@ -8,6 +8,7 @@ import {
 import { personForRosterRow } from '../../api/person-identity';
 import type { Catalogs } from '../../api/catalogs';
 import { rosterPeople, type Answer } from './model';
+import { askEndedTerms, statePlaceLine, type EndedTerms } from './place-state';
 
 export type AskPerson = {
   name: string;
@@ -119,15 +120,19 @@ export async function askPeopleCatalog(
  * first rows stand.
  */
 export async function loadAskProfiles(
-  source: Pick<Catalogs, 'roster' | 'slugs' | 'manifest' | 'people'>,
+  source: Pick<Catalogs, 'roster' | 'slugs' | 'manifest' | 'people'> &
+    Partial<Pick<Catalogs, 'electorates'>>,
   show: (profiles: Map<string, AskPerson>, names: string[]) => void,
 ): Promise<void> {
   const dated = askPeopleCatalog(source);
+  // Which state houses have members now, for state place lines.
+  const ended = askEndedTerms(source);
   const [roster, slugs] = await Promise.all([source.roster(), source.slugs()]);
   const names = roster.data.people.map((p) => p.name);
   show(rosterProfiles(roster.data, slugs.data), names);
   const people = await dated;
-  if (people) show(rosterProfiles(roster.data, slugs.data, people), names);
+  if (people)
+    show(rosterProfiles(roster.data, slugs.data, people, await ended), names);
 }
 /** Roster name → the person row's data; the only names People lists. */
 /**
@@ -142,6 +147,8 @@ export function rosterProfiles(
   roster: Roster,
   slugs: Slugs,
   people?: PeopleCatalog | null,
+  /** The ended state terms, once read: state place lines wait for them. */
+  ended?: EndedTerms | null,
 ) {
   const known = rosterPeople(roster, slugs);
   const out = new Map<string, AskPerson>();
@@ -156,10 +163,11 @@ export function rosterProfiles(
       party: people
         ? personPartyFor(dated?.electorates ?? [], p).party
         : p.party_now || p.party || null,
-      place: placeLine(
-        p,
-        people ? federalServiceStatus(p, dated, people) : undefined,
-      ),
+      place:
+        placeLine(
+          p,
+          people ? federalServiceStatus(p, dated, people) : undefined,
+        ) ?? (forms ? null : statePlaceLine(p, ended)),
       ...(forms
         ? { placeForms: [forms.plain, forms.current, forms.former] }
         : {}),
