@@ -440,7 +440,7 @@ test('Ask never has the line while an answer is being written, however the quest
     'the question box': /\$\("ask-form"\)\.addEventListener\("submit", \(e\) => \{[\s\S]{0,400}?runAsk\(q\);/,
     'the question builder': /\$\("ask-builder-form"\)\.addEventListener\("submit", \(e\) => \{[\s\S]{0,400}?runAsk\(q, "builder"\);/,
     'a suggested question': /function askSuggestion\(q\) \{[\s\S]{0,200}?runAsk\(q, "chip"\);/,
-    'a question in the address': /else \{ runAsk\(q, "link"\); askedInPlace = onAskPage; \}/,
+    'a question in the address': /else \{ runAsk\(q, askArrivalTrigger\(\)\); askedInPlace = onAskPage; \}/,
     'a changed filter': /replaceRoute\(askHash\(q, askKind\(\)\)\);\n  runAsk\(q, "filter"\);\n\}/,
     'Try again': /retry\.addEventListener\("click", \(\) => runAsk\(question, "retry"\)\);/,
   };

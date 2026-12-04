@@ -198,7 +198,7 @@ test('Ask page, while streaming: the label is there with the first words, and go
 });
 
 test('shared page: an /ask?q= link runs the same Ask, and a cached answer is labelled on first paint', async t => {
-  assert.match(app, /else \{ runAsk\(q, "link"\); askedInPlace = onAskPage; \}/, 'the route asks the question in the address');
+  assert.match(app, /else \{ runAsk\(q, askArrivalTrigger\(\)\); askedInPlace = onAskPage; \}/, 'the route asks the question in the address');
   const f = fixture(t, { url: 'https://offline.invalid/ask?q=Fixture%20question' });
   await f.w.__ask(WRITTEN['written answer with citations']); // whole, nothing streamed: the generation cache
   assertLabelledOnce(f, f.result, f.doc.getElementById('ask-answer'));

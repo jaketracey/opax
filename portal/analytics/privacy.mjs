@@ -22,8 +22,8 @@ const fields = {
   opax_ask_completed: ['from_section', 'duration_ms', 'source_count', 'has_answer', 'is_overview_intent', 'trigger', 'interacted', 'engaged'],
   opax_ask_failed: ['from_section', 'duration_ms', 'cancelled', 'reason', 'challenged', 'trigger', 'interacted', 'engaged'],
   // The Turnstile check on a web question: asked for, and a token handed over.
-  opax_ask_check_shown: ['from_section', 'trigger', 'interacted'],
-  opax_ask_check_passed: ['from_section', 'duration_ms', 'challenged', 'trigger', 'interacted'],
+  opax_ask_check_shown: ['from_section', 'attempt', 'trigger', 'interacted'],
+  opax_ask_check_passed: ['from_section', 'attempt', 'duration_ms', 'challenged', 'trigger', 'interacted'],
   opax_search_started: ['page', 'filter_count'],
   opax_search_completed: ['page', 'result_count', 'total_count', 'duration_ms', 'had_suggestion', 'suggestion_kind'],
   opax_search_failed: ['page', 'duration_ms'],
@@ -33,7 +33,7 @@ const fields = {
   table_export: ['table_id', 'page_type'],
 };
 // How a question came to be asked (app.js askRecord), and why one failed.
-const ASK_TRIGGERS = ['submit', 'link', 'chip', 'builder', 'followup', 'page', 'retry', 'filter'];
+const ASK_TRIGGERS = ['submit', 'link', 'home', 'chip', 'builder', 'followup', 'page', 'retry', 'filter'];
 const ASK_FAILURES = ['check', 'guard', 'server', 'network', 'abort', 'stream', 'other'];
 // Yes or no only: a word in their place is dropped.
 const ASK_FLAGS = new Set(['interacted', 'engaged', 'challenged']);

@@ -117,7 +117,32 @@ function trackOutcome(event, properties = {}) {
 // Whether the reader has pressed, typed, touched or wheeled anywhere on the
 // page yet. Scroll is left out: the page scrolls itself. An Ask that a link
 // ran on a page nobody has touched is measured as such (analytics/privacy.mjs).
-let pageInteracted = false;
+// events.js marks the tab (sessionStorage) on the first press, key, touch or
+// wheel on any page of the site. A page reached from another page of the
+// site, or reloaded, in a tab so marked starts out interacted: the home page's
+// question box and its sample questions are full page loads of /ask?q=.
+const ASK_TOUCHED_KEY = "opax:touched";
+const ASK_FROM_KEY = "opax:ask-from";
+const arrivedInTouchedTab = (() => {
+  try {
+    if (sessionStorage.getItem(ASK_TOUCHED_KEY) !== "1") return false;
+    const kind = performance.getEntriesByType?.("navigation")?.[0]?.type;
+    if (kind === "reload" || kind === "back_forward") return true;
+    return !!document.referrer && new URL(document.referrer).origin === location.origin;
+  } catch { return false; }
+})();
+/** How a question in the address came to be asked: "home" when the home
+ *  page's box or a sample question sent the reader here (events.js leaves a
+ *  note, read once), otherwise "link". */
+function askArrivalTrigger() {
+  try {
+    const from = sessionStorage.getItem(ASK_FROM_KEY);
+    if (from === null) return "link";
+    sessionStorage.removeItem(ASK_FROM_KEY);
+    return from === "home" && arrivedInTouchedTab ? "home" : "link";
+  } catch { return "link"; }
+}
+let pageInteracted = arrivedInTouchedTab;
 try {
   for (const type of ["pointerdown", "keydown", "touchstart", "wheel"]) {
     addEventListener(type, () => { pageInteracted = true; }, { capture: true, passive: true, once: true });
@@ -628,7 +653,6 @@ async function api(path, options) {
    only. Turnstile's script loads the first time a question needs it, never on
    page load. */
 let askPass = "";
-let askCheckWidget = null;
 let askCheckScript = null;
 function askHeaders(headers = {}) {
   return askPass ? { ...headers, "x-opax-ask-pass": askPass } : headers;
@@ -640,96 +664,118 @@ function keepAskPass(res) {
 function loadTurnstile() {
   if (window.turnstile) return Promise.resolve(window.turnstile);
   askCheckScript ||= new Promise((resolve, reject) => {
+    // A load that failed is forgotten, so the next question loads the script again.
+    const failed = (message) => { askCheckScript = null; script.remove?.(); reject(new Error(message)); };
     const script = document.createElement("script");
     script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     script.async = true;
-    script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error("The check could not load.")));
-    script.onerror = () => { askCheckScript = null; reject(new Error("The check could not load. Please try again.")); };
+    script.onload = () => (window.turnstile ? resolve(window.turnstile) : failed("The check could not load. Please try again."));
+    script.onerror = () => failed("The check could not load. Please try again.");
     document.head.appendChild(script);
   });
   return askCheckScript;
 }
 /** How long the check may run unseen (its script loading, the widget working
- *  in the background) before the question gives up. The clock stops while a
- *  challenge is on screen for the reader to solve: Turnstile times that itself. */
+ *  or retrying in the background) before the question gives up. The clock
+ *  stops while a challenge is on screen for the reader to solve: Turnstile
+ *  times that itself. */
 const ASK_CHECK_WAIT_MS = 30000;
+/** A token the Worker refuses gets one fresh check: its verification can fail on its own. */
+const ASK_CHECK_ATTEMPTS = 2;
+/** The fixed corner the check's widgets are drawn in; each check has its own slot there. */
+function askCheckBox() {
+  let box = document.getElementById("ask-check");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "ask-check";
+    box.setAttribute("role", "region");
+    box.setAttribute("aria-label", "Check before your question is asked");
+    Object.assign(box.style, { position: "fixed", left: "50%", bottom: "1rem", transform: "translateX(-50%)", zIndex: "1000" });
+    document.body.appendChild(box);
+  }
+  return box;
+}
 /**
  * Resolves with {token, challenged}: the Turnstile token, and whether the
- * reader was shown a challenge to solve. A check that fails or runs out of
- * time rejects with `reason: "check"`, which is never asked a second time.
+ * reader was shown a challenge to solve. Turnstile retries its own errors, so
+ * one error is not the end: the check fails, with `reason: "check"`, when the
+ * wait runs out or a challenge on screen times out twice.
  */
 function askCheckToken(sitekey, signal) {
   return new Promise((resolve, reject) => {
     let settled = false;
     let challenged = false;
+    let timeouts = 0;
     let timer = null;
+    // This check's own widget and slot: the Ask page and the conversation can each be in a check.
+    let widget = null;
+    let slot = null;
     const drop = () => {
-      if (askCheckWidget === null) return;
-      try { window.turnstile?.remove(askCheckWidget); } catch { /* already gone */ }
-      askCheckWidget = null;
+      if (widget !== null) { try { window.turnstile?.remove(widget); } catch { /* already gone */ } }
+      widget = null;
+      slot?.remove?.();
+      slot = null;
     };
+    const stop = () => { clearTimeout(timer); timer = null; };
     const settle = (finish) => (value) => {
       if (settled) return;
       settled = true;
-      clearTimeout(timer);
+      stop();
+      drop(); // a finished or abandoned widget must not hand over a token later
       finish(value);
     };
     const pass = settle((token) => resolve({ token, challenged }));
-    const fail = (message) => settle(() => {
-      drop(); // an abandoned widget must not hand over a token later
-      reject(Object.assign(new Error(message), { reason: "check", challenged }));
-    });
+    const fail = (message) => settle(() => reject(Object.assign(new Error(message), { reason: "check", challenged })));
     const wait = () => {
-      clearTimeout(timer);
+      stop();
       if (!settled) timer = setTimeout(fail("The check did not finish. Please try again."), ASK_CHECK_WAIT_MS);
     };
-    signal?.addEventListener("abort", settle(() => { drop(); reject(new DOMException("Aborted", "AbortError")); }), { once: true });
+    signal?.addEventListener("abort", settle(() => reject(new DOMException("Aborted", "AbortError"))), { once: true });
     wait();
     loadTurnstile().then((turnstile) => {
       if (settled) return;
-      let box = document.getElementById("ask-check");
-      if (!box) {
-        box = document.createElement("div");
-        box.id = "ask-check";
-        box.setAttribute("role", "region");
-        box.setAttribute("aria-label", "Check before your question is asked");
-        Object.assign(box.style, { position: "fixed", left: "50%", bottom: "1rem", transform: "translateX(-50%)", zIndex: "1000" });
-        document.body.appendChild(box);
-      }
-      drop();
-      askCheckWidget = turnstile.render(box, {
+      slot = document.createElement("div");
+      askCheckBox().appendChild(slot);
+      widget = turnstile.render(slot, {
         sitekey,
         action: "ask",
         appearance: "interaction-only",
         callback: pass,
         // A challenge on screen is the reader's to solve at their own pace.
-        "before-interactive-callback": () => { challenged = true; clearTimeout(timer); },
+        "before-interactive-callback": () => { challenged = true; stop(); },
         "after-interactive-callback": wait,
-        "error-callback": fail("The check did not finish. Please try again."),
+        // Turnstile tries again by itself (about every 8 s) and may report each
+        // failure. The wait already running decides when to give up; one is
+        // started if a challenge had stopped it.
+        "error-callback": () => { if (timer === null && !settled) wait(); return true; },
         "expired-callback": fail("The check expired. Please try again."),
-        "timeout-callback": fail("The check timed out. Please try again."),
+        // A challenge left unsolved is drawn again once; the second time ends the check.
+        "timeout-callback": () => { if (++timeouts >= 2) fail("The check timed out. Please try again.")(); else wait(); },
       });
     }, (err) => fail(err?.message || "The check could not load. Please try again.")());
   });
 }
 /**
- * fetch() for a question: sends the pass, and runs the check once if the
- * Worker asks. `on.checkShown` fires when the Worker asks for a check and
- * `on.checkPassed` when the widget hands over a token (the Worker verifies it
- * on the request that follows).
+ * fetch() for a question: sends the pass, and runs the check if the Worker
+ * asks. `on.checkShown` fires when the Worker asks for a check and
+ * `on.checkPassed` when the widget hands over a token. The Worker verifies
+ * that token on the request that follows; if it refuses it, one fresh check
+ * is run before the refusal is the answer.
  */
 async function askFetch(path, init = {}, on = {}) {
   let res = await fetch(path, { ...init, headers: askHeaders(init.headers) });
   keepAskPass(res);
-  const sitekey = res.status === 403 ? res.headers.get("x-opax-ask-check") : null;
-  if (!sitekey) return res;
-  askPass = "";
-  on.checkShown?.();
-  const began = performance.now();
-  const { token, challenged } = await askCheckToken(sitekey, init.signal);
-  on.checkPassed?.({ duration_ms: Math.round(performance.now() - began), challenged });
-  res = await fetch(path, { ...init, headers: { ...(init.headers || {}), "x-opax-turnstile": token } });
-  keepAskPass(res);
+  for (let attempt = 1; attempt <= ASK_CHECK_ATTEMPTS; attempt++) {
+    const sitekey = res.status === 403 ? res.headers.get("x-opax-ask-check") : null;
+    if (!sitekey) return res;
+    askPass = "";
+    on.checkShown?.({ attempt });
+    const began = performance.now();
+    const { token, challenged } = await askCheckToken(sitekey, init.signal);
+    on.checkPassed?.({ attempt, duration_ms: Math.round(performance.now() - began), challenged });
+    res = await fetch(path, { ...init, headers: { ...(init.headers || {}), "x-opax-turnstile": token } });
+    keepAskPass(res);
+  }
   return res;
 }
 /** The day's question limit (a 429 from the Ask guard) is the Worker's last word: never asked twice.
@@ -737,6 +783,10 @@ async function askFetch(path, init = {}, on = {}) {
 function askLimitError(res, data) {
   const reason = res.headers.get("x-opax-ask-check") ? "check" : res.status === 429 || res.status === 503 ? "guard" : "server";
   return Object.assign(new Error(data.error || `Request failed (${res.status})`), { shown: res.status === 429, reason });
+}
+/** An error's message as one sentence with one full stop, whether or not it came with its own. */
+function askErrorSentence(err) {
+  return `${String(err?.message || err).trim().replace(/[.\s]+$/, "")}.`;
 }
 /** Why an Ask failed, as one fixed word for analytics: never the message. */
 function askFailureReason(err) {
@@ -889,8 +939,8 @@ async function readAskStream(body, signal, on) {
  * path retries inside the Worker, so its payload is taken as it comes.
  *
  * `trigger` is how the question came to be asked, for analytics only: submit
- * (the box), link (an /ask?q= address or in-page link), chip (a suggested
- * start), builder, followup, page (a prompt on a record page), retry or filter.
+ * (the box), link (an /ask?q= address or in-page link), home (the home page's
+ * box or sample questions), chip (a suggested start), builder, followup, page (a prompt on a record page), retry or filter.
  * Every Ask event carries it with `interacted`, whether the reader had touched
  * the page when the question started; the outcome events add `engaged`,
  * whether they had by the time it ended.
@@ -903,7 +953,7 @@ async function askRecord(body, signal, on = {}, trigger = "submit") {
   trackOutcome("opax_ask_started", { from_section, page_type: growthModules?.askPageType(location.href) || "ask", trigger, interacted });
   const handlers = {
     ...on,
-    checkShown: () => trackOutcome("opax_ask_check_shown", { from_section, trigger, interacted }),
+    checkShown: (check) => trackOutcome("opax_ask_check_shown", { from_section, trigger, interacted, ...check }),
     checkPassed: (check) => trackOutcome("opax_ask_check_passed", { from_section, trigger, interacted, ...check }),
   };
   try {
@@ -923,7 +973,7 @@ async function askRecordRequest(body, signal, on = {}) {
   try {
     return await readAskStream(body, signal, on);
   } catch (err) {
-    // A failed check is not run again: the reader would wait through it twice.
+    // A failed check is not run again here: askFetch has already given a refused token its fresh check.
     if (err.name === "AbortError" || err.shown || err.reason === "check") throw err;
   }
   const once = async () => {
@@ -2534,7 +2584,7 @@ async function route() {
       if (askTopic && $("a-topic")) $("a-topic").value = TOPICS[askTopic] ? askTopic : "";
       renderAskFilterChips(); // preserve an explicitly shared speech-only scope
       if (draft) focusEntry("ask-input");
-      else { runAsk(q, "link"); askedInPlace = onAskPage; }
+      else { runAsk(q, askArrivalTrigger()); askedInPlace = onAskPage; }
     } else if (!q && $("ask-result").hidden) {
       if (!takeEarlyAsk()) focusEntry("ask-input");
     }
@@ -11221,7 +11271,7 @@ async function runAsk(question, trigger = "submit") {
     if (err.name === "AbortError") setStatus($("ask-status"), "Cancelled.");
     else {
       setStatus($("ask-status"),
-        `${err.message || err}. The record is still there.`, true);
+        `${askErrorSentence(err)} The record is still there.`, true);
       // The way back is a button, not a sentence.
       const retry = document.createElement("button");
       retry.type = "button";
@@ -12871,7 +12921,7 @@ async function sendChat(question, carry, trigger = "submit") {
     p.className = "chat-error";
     p.textContent = err.name === "AbortError"
       ? "Cancelled."
-      : `${err.message || err}. The record is still there; try again.`;
+      : `${askErrorSentence(err)} The record is still there; try again.`;
     $("chat-thread").appendChild(p);
   } finally {
     live?.stop();

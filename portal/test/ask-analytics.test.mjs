@@ -17,7 +17,7 @@ const CODE = [
   between('function trackOutcome(', '// --- shared state'),
   between('/* --- the Ask check', '/** How long a page waits for an aggregate count'),
   between('async function readAskStream(', '/**\n * The tail of a half-arrived answer'),
-  'globalThis.askRecord = askRecord; globalThis.ASK_CHECK_WAIT_MS = ASK_CHECK_WAIT_MS;',
+  'globalThis.askRecord = askRecord; globalThis.ASK_CHECK_WAIT_MS = ASK_CHECK_WAIT_MS; globalThis.askArrivalTrigger = askArrivalTrigger; globalThis.askErrorSentence = askErrorSentence;',
 ].join('\n');
 
 const headers = (map = {}) => ({ get: (name) => map[name.toLowerCase()] ?? null });
@@ -31,13 +31,15 @@ const stream = (text) => ({
 const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
 
 /** A page with a fetch that answers from `responses` in turn, timers the test fires by hand, and a Turnstile whose callbacks the test calls. */
-function page(responses) {
-  const events = [], listeners = new Map(), timers = new Map(), requests = [], widgets = [], removed = [];
+function page(responses, { session = null, referrer = '', navigation = 'navigate', turnstile = true } = {}) {
+  const events = [], listeners = new Map(), timers = new Map(), requests = [], widgets = [], removed = [], scripts = [];
+  const stored = new Map(Object.entries(session || {}));
   let nextTimer = 1;
   const context = {
     URL, TextDecoder, DOMException, Promise, Error, TypeError, Object, Math,
-    performance: { now: () => 0 },
-    location: { pathname: '/ask', href: 'https://opax.com.au/ask?q=private' },
+    performance: { now: () => 0, getEntriesByType: () => [{ type: navigation }] },
+    sessionStorage: session === null ? undefined : { getItem: (k) => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, String(v)), removeItem: (k) => stored.delete(k) },
+    location: { origin: 'https://opax.com.au', pathname: '/ask', href: 'https://opax.com.au/ask?q=private' },
     growthModules: null,
     CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
     addEventListener: (type, handler) => listeners.set(type, [...(listeners.get(type) || []), handler]),
@@ -50,12 +52,20 @@ function page(responses) {
       if (next instanceof Error) throw next;
       return typeof next === 'function' ? next() : next;
     },
-    document: { getElementById: () => ({}), createElement: () => ({ style: {}, setAttribute() {} }), body: { appendChild() {} }, head: { appendChild() {} } },
+    document: {
+      referrer,
+      getElementById: () => ({ appendChild() {} }),
+      createElement: () => ({ style: {}, setAttribute() {}, remove() {}, appendChild() {} }),
+      body: { appendChild() {} }, head: { appendChild: (node) => scripts.push(node) },
+    },
   };
-  context.window = { turnstile: { render: (_box, options) => { widgets.push(options); return widgets.length; }, remove: (id) => removed.push(id) } };
+  const widget = { render: (_slot, options) => { widgets.push(options); return widgets.length; }, remove: (id) => removed.push(id) };
+  context.window = turnstile ? { turnstile: widget } : {};
   runInNewContext(CODE, context);
   return {
-    events, requests, widgets, removed, timers,
+    events, requests, widgets, removed, timers, scripts, stored,
+    arrival: () => context.askArrivalTrigger(), sentence: (err) => context.askErrorSentence(err),
+    loadTurnstile: () => { context.window.turnstile = widget; },
     ask: (trigger, signal) => context.askRecord('{"question":"private"}', signal, {}, trigger),
     touch: (type = 'pointerdown') => { for (const handler of listeners.get(type) || []) handler({ type }); },
     fireTimer: () => { const [id, timer] = [...timers][0]; timers.delete(id); timer.f(); return timer.ms; },
@@ -108,7 +118,7 @@ test('a reader who touches the page while the answer is written is engaged, thou
 });
 
 test('the box, a chip and a follow-up are never marked, touched or not', async () => {
-  for (const trigger of ['submit', 'chip', 'builder', 'followup', 'page', 'retry', 'filter']) {
+  for (const trigger of ['submit', 'home', 'chip', 'builder', 'followup', 'page', 'retry', 'filter']) {
     const p = page([answer()]);
     await p.ask(trigger);
     const started = cleanEvent('opax_ask_started', one(p.events, 'opax_ask_started'));
@@ -126,8 +136,8 @@ test('the check is measured: asked for, then passed with how long it took and wh
   p.widgets[0].callback('token-1');
   await asking;
   assert.deepEqual(named(p.events), ['opax_ask_started', 'opax_ask_check_shown', 'opax_ask_check_passed', 'opax_ask_completed']);
-  assert.deepEqual(cleanEvent('opax_ask_check_shown', one(p.events, 'opax_ask_check_shown')), { from_section: 'ask', trigger: 'submit', interacted: false });
-  assert.deepEqual(cleanEvent('opax_ask_check_passed', one(p.events, 'opax_ask_check_passed')), { from_section: 'ask', duration_ms: 0, challenged: false, trigger: 'submit', interacted: false });
+  assert.deepEqual(cleanEvent('opax_ask_check_shown', one(p.events, 'opax_ask_check_shown')), { from_section: 'ask', attempt: 1, trigger: 'submit', interacted: false });
+  assert.deepEqual(cleanEvent('opax_ask_check_passed', one(p.events, 'opax_ask_check_passed')), { from_section: 'ask', attempt: 1, duration_ms: 0, challenged: false, trigger: 'submit', interacted: false });
   assert.equal(p.requests[1].headers['x-opax-turnstile'], 'token-1');
   assert.equal(p.timers.size, 0, 'the wait is cleared once the check passes');
 });
@@ -164,28 +174,130 @@ test('a challenge on screen stops the clock: the reader solves it at their own p
   await asking;
   assert.equal(one(p.events, 'opax_ask_check_passed').challenged, true);
   assert.equal(one(p.events, 'opax_ask_completed').engaged, true);
-  assert.deepEqual(p.removed, []);
 });
 
-test('Turnstile giving up on a visible challenge fails with reason check and challenged', async () => {
-  const p = page([challenge()]);
+test('a challenge left unsolved is drawn again once; the second time fails with reason check and challenged', async () => {
+  const p = page([challenge(), answer()]);
   const asking = p.ask('submit');
   await settle();
+  p.widgets[0]['before-interactive-callback']();
+  p.widgets[0]['timeout-callback']();
+  await settle();
+  assert.deepEqual(named(p.events), ['opax_ask_started', 'opax_ask_check_shown'], 'the first timeout is not the end');
   p.widgets[0]['before-interactive-callback']();
   p.widgets[0]['timeout-callback']();
   await assert.rejects(asking, /The check timed out/);
   const failed = one(p.events, 'opax_ask_failed');
   assert.deepEqual([failed.reason, failed.challenged], ['check', true]);
+  // Solved on the second drawing, the question is asked.
+  const q = page([challenge(), answer()]);
+  const again = q.ask('submit');
+  await settle();
+  q.widgets[0]['timeout-callback']();
+  q.widgets[0].callback('token-3');
+  await again;
+  assert.deepEqual(named(q.events).slice(-2), ['opax_ask_check_passed', 'opax_ask_completed']);
 });
 
-test('a token the Worker refuses is a failed check, not a guard limit', async () => {
-  const p = page([challenge(), challenge()]);
+test('a token the Worker refuses gets one fresh check, and the answer arrives with no error', async () => {
+  const p = page([challenge(), challenge(), answer()]);
   const asking = p.ask('submit');
   await settle();
   p.widgets[0].callback('refused');
+  await settle();
+  assert.equal(p.widgets.length, 2, 'a second check is run');
+  p.widgets[1].callback('accepted');
+  const data = await asking;
+  assert.equal(data.answer, 'An answer.');
+  assert.deepEqual(named(p.events), ['opax_ask_started', 'opax_ask_check_shown', 'opax_ask_check_passed', 'opax_ask_check_shown', 'opax_ask_check_passed', 'opax_ask_completed']);
+  assert.deepEqual(p.events.filter((e) => e.event === 'opax_ask_check_passed').map((e) => cleanEvent(e.event, e.properties).attempt), [1, 2]);
+  assert.deepEqual(p.requests.map((r) => r.headers['x-opax-turnstile']), [undefined, 'refused', 'accepted']);
+});
+
+test('a second refused token is a failed check, not a guard limit, and there is no third check', async () => {
+  const p = page([challenge(), challenge(), challenge(), answer()]);
+  const asking = p.ask('submit');
+  await settle();
+  p.widgets[0].callback('refused-1');
+  await settle();
+  p.widgets[1].callback('refused-2');
   await assert.rejects(asking);
   assert.equal(one(p.events, 'opax_ask_failed').reason, 'check');
-  assert.equal(p.requests.length, 2);
+  assert.equal(p.requests.length, 3);
+  assert.equal(p.widgets.length, 2);
+});
+
+test('one error from the widget is not the end: Turnstile retries and a later token asks the question', async () => {
+  const p = page([challenge(), answer()]);
+  const asking = p.ask('submit');
+  await settle();
+  assert.equal(p.widgets[0]['error-callback']('300030'), true);
+  p.widgets[0]['error-callback']('300030');
+  await settle();
+  assert.deepEqual(named(p.events), ['opax_ask_started', 'opax_ask_check_shown'], 'no failure yet');
+  assert.equal(p.timers.size, 1, 'the one wait keeps running; errors do not restart it');
+  p.widgets[0].callback('token-after-retry');
+  await asking;
+  assert.deepEqual(named(p.events).slice(-2), ['opax_ask_check_passed', 'opax_ask_completed']);
+});
+
+test('errors that never clear end with the wait, and an error during a challenge starts the wait again', async () => {
+  const p = page([challenge()]);
+  const asking = p.ask('submit');
+  await settle();
+  p.widgets[0]['error-callback']('110200');
+  p.fireTimer();
+  await assert.rejects(asking, /The check did not finish/);
+  assert.equal(one(p.events, 'opax_ask_failed').reason, 'check');
+  const q = page([challenge()]);
+  const stuck = q.ask('submit');
+  await settle();
+  q.widgets[0]['before-interactive-callback']();
+  assert.equal(q.timers.size, 0);
+  q.widgets[0]['error-callback']('300030');
+  assert.equal(q.timers.size, 1);
+  q.fireTimer();
+  await assert.rejects(stuck);
+});
+
+test('two checks at once keep their own widgets', async () => {
+  const p = page([challenge(), challenge(), answer()]);
+  const first = p.ask('submit'), second = p.ask('followup');
+  await settle();
+  assert.equal(p.widgets.length, 2);
+  p.fireTimer(); // the first check runs out of time
+  await assert.rejects(first);
+  assert.deepEqual(p.removed, [1], 'only its own widget goes');
+  p.widgets[1].callback('token-b');
+  await second;
+  assert.deepEqual(p.removed, [1, 2]);
+});
+
+test('a check script that loads without Turnstile is forgotten, so Try again loads it afresh', async () => {
+  const p = page([challenge(), challenge(), answer()], { turnstile: false });
+  const first = p.ask('submit');
+  await settle();
+  assert.equal(p.scripts.length, 1);
+  p.scripts[0].onload();
+  await assert.rejects(first, /The check could not load/);
+  assert.equal(one(p.events, 'opax_ask_failed').reason, 'check');
+  const again = p.ask('retry');
+  await settle();
+  assert.equal(p.scripts.length, 2, 'the script is asked for again');
+  p.loadTurnstile();
+  p.scripts[1].onload();
+  await settle();
+  p.widgets[0].callback('token-c');
+  await again;
+});
+
+test('the failure line has one full stop, whatever the message ends with', () => {
+  const p = page([]);
+  assert.equal(p.sentence(new Error('The check did not finish. Please try again.')), 'The check did not finish. Please try again.');
+  assert.equal(p.sentence(new Error('Request failed (500)')), 'Request failed (500).');
+  assert.equal(p.sentence('Something went wrong. '), 'Something went wrong.');
+  assert.doesNotMatch(app, /\$\{err\.message \|\| err\}\. The record is still there/);
+  assert.equal(app.split('${askErrorSentence(err)} The record is still there').length, 3, 'the Ask page and the conversation both use it');
 });
 
 test('every failure carries one fixed reason and never the message', async () => {
@@ -245,4 +357,91 @@ test('PostHog sends likely_bot on an untouched link Ask and keeps its other sign
   assert.equal(send('opax_ask_started', { trigger: 'link', interacted: true }).likely_bot, false);
   assert.equal(send('opax_ask_started', { trigger: 'submit', interacted: false }).likely_bot, false);
   assert.equal(send('opax_view', {}).likely_bot, false);
+});
+
+// --- a question reached from another page of the site ---------------------------
+
+const TOUCHED = { 'opax:touched': '1' };
+test('a tab already touched on another page of the site starts interacted; a cold address does not', async () => {
+  const cases = [
+    ['from the home page', { session: TOUCHED, referrer: 'https://opax.com.au/' }, true],
+    ['a reload of an answered question', { session: TOUCHED, navigation: 'reload' }, true],
+    ['back to an answered question', { session: TOUCHED, navigation: 'back_forward' }, true],
+    ['touched tab, typed address', { session: TOUCHED }, false],
+    ['touched tab, another site\'s link', { session: TOUCHED, referrer: 'https://example.com/' }, false],
+    ['same-site referrer, tab never touched', { session: {}, referrer: 'https://opax.com.au/' }, false],
+    ['a reload nobody touched', { session: {}, navigation: 'reload' }, false],
+    ['no storage', { referrer: 'https://opax.com.au/' }, false],
+  ];
+  for (const [name, options, interacted] of cases) {
+    const p = page([answer()], options);
+    await p.ask('link');
+    const started = one(p.events, 'opax_ask_started');
+    assert.equal(started.interacted, interacted, name);
+    assert.equal(askLikelyBot('opax_ask_started', started), !interacted, name);
+  }
+});
+
+test('the home page\'s note makes the question a home question once; without the tab\'s mark or a same-site arrival it is a link', () => {
+  const home = page([], { session: { ...TOUCHED, 'opax:ask-from': 'home' }, referrer: 'https://opax.com.au/' });
+  assert.equal(home.arrival(), 'home');
+  assert.equal(home.stored.has('opax:ask-from'), false, 'the note is read once');
+  assert.equal(home.arrival(), 'link', 'a later link on the page is a link');
+  assert.equal(page([], { session: { 'opax:ask-from': 'home' }, referrer: 'https://opax.com.au/' }).arrival(), 'link');
+  assert.equal(page([], { session: { ...TOUCHED, 'opax:ask-from': 'home' } }).arrival(), 'link');
+  assert.equal(page([], { session: { ...TOUCHED, 'opax:ask-from': 'private words' }, referrer: 'https://opax.com.au/' }).arrival(), 'link');
+  assert.equal(page([]).arrival(), 'link');
+  assert.match(app, /else \{ runAsk\(q, askArrivalTrigger\(\)\); askedInPlace = onAskPage; \}/);
+  assert.deepEqual(cleanEvent('opax_ask_started', { trigger: 'home', interacted: true }), { trigger: 'home', interacted: true });
+});
+
+/** The shared event script (public/events.js, as built) on a page at `pathname`. */
+function eventsPage(pathname) {
+  const listeners = new Map(), stored = new Map();
+  const location = { hostname: 'opax.com.au', origin: 'https://opax.com.au', href: `https://opax.com.au${pathname}`, pathname, search: '' };
+  const context = {
+    URL, Element: class {}, navigator: {}, window: { location }, location, document: {},
+    sessionStorage: { getItem: (k) => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, String(v)) },
+    CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
+    addEventListener: (type, handler) => listeners.set(type, [...(listeners.get(type) || []), handler]),
+    dispatchEvent: (event) => { for (const handler of listeners.get(event.type) || []) handler(event); },
+  };
+  runInNewContext(readFileSync(new URL('../public/events.js', import.meta.url), 'utf8'), context);
+  return { stored, fire: (type, target = {}, extra = {}) => context.dispatchEvent({ type, target, ...extra }) };
+}
+const form = (action, fields = {}) => ({ tagName: 'FORM', id: '', getAttribute: (name) => (name === 'action' ? action : null), elements: fields, closest: () => null });
+const link = (href) => ({ tagName: 'A', closest: (selector) => (/^a/.test(selector) ? { getAttribute: () => href, closest: () => null, classList: { contains: () => false }, dataset: {} } : null) });
+
+test('the first press, key, touch or wheel marks the tab, and nothing else does', () => {
+  for (const type of ['pointerdown', 'keydown', 'touchstart', 'wheel']) {
+    const p = eventsPage('/subject/person/someone');
+    assert.equal(p.stored.size, 0);
+    p.fire(type);
+    assert.deepEqual([...p.stored], [['opax:touched', '1']], type);
+  }
+  const p = eventsPage('/');
+  p.fire('scroll');
+  assert.equal(p.stored.size, 0);
+});
+
+test('the home page\'s question box and sample questions leave the home note; its search box and other pages do not', () => {
+  const box = eventsPage('/');
+  box.fire('submit', form('/ask'));
+  assert.deepEqual(Object.fromEntries(box.stored), { 'opax:touched': '1', 'opax:ask-from': 'home' });
+  const sample = eventsPage('/');
+  sample.fire('click', link('/ask?q=Who+funds+the+Labor+Party%3F'));
+  assert.equal(sample.stored.get('opax:ask-from'), 'home');
+  assert.ok(![...sample.stored.values()].join(' ').includes('Labor'), 'the question itself is never kept');
+  const search = eventsPage('/');
+  search.fire('submit', form('/ask', { view: {} }));
+  search.fire('click', link('/ask?view=search'));
+  search.fire('click', link('/about'));
+  search.fire('click', link('https://example.com/ask?q=x'));
+  assert.equal(search.stored.has('opax:ask-from'), false);
+  const newTab = eventsPage('/');
+  newTab.fire('click', link('/ask?q=x'), { metaKey: true });
+  assert.equal(newTab.stored.has('opax:ask-from'), false, 'a question opened in a new tab leaves no note in this one');
+  const elsewhere = eventsPage('/search');
+  elsewhere.fire('click', link('/ask?q=x'));
+  assert.equal(elsewhere.stored.has('opax:ask-from'), false);
 });
