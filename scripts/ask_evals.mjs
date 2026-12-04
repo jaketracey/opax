@@ -244,7 +244,8 @@ export const KB_MODEL_SLOT = 'openai-compatible'
 export function modelFlags(usage) {
   const flags = []
   for (const [m, n] of Object.entries(usage.kb_generative_models ?? {})) if (m !== KB_MODEL_SLOT) flags.push(`${n} knowledge-base request(s) named the model "${m}", not the ${KB_MODEL_SLOT} slot`)
-  for (const [m, n] of Object.entries(usage.loop_models ?? {})) if (m !== ANSWER_MODEL) flags.push(`${n} answer(s) report the loop model "${m}", not ${ANSWER_MODEL}`)
+  // A name without a provider prefix ("deterministic-identity") is an answer built from records with no model call.
+  for (const [m, n] of Object.entries(usage.loop_models ?? {})) if (m !== ANSWER_MODEL && m.includes('/')) flags.push(`${n} answer(s) report the loop model "${m}", not ${ANSWER_MODEL}`)
   for (const [h, n] of Object.entries(usage.other_model_hosts ?? {})) flags.push(`${n} model request(s) went to ${h}, not OpenRouter`)
   return flags
 }
