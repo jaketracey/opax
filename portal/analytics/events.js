@@ -19,17 +19,21 @@ import { askPageType } from '../public/growth-modules.js';
   try {
     for (const type of ['pointerdown', 'keydown', 'touchstart', 'wheel']) addEventListener(type, () => note('opax:touched', '1'), { capture: true, passive: true, once: true });
   } catch { /* optional */ }
-  const asksFromHome = (target) => {
+  // The box counts when its form is submitted, a sample question when its
+  // link is clicked: a click that merely lands on the form is neither.
+  const asksFromHome = (e) => {
     try {
       if (location.pathname !== '/') return false;
-      const form = target?.tagName === 'FORM' ? target : null;
+      const target = e.target;
+      const form = e.type === 'submit' && target?.tagName === 'FORM' ? target : null;
+      if (!form && (e.type !== 'click' || target?.tagName === 'FORM')) return false;
       const url = new URL(form ? form.getAttribute('action') || '' : target?.closest?.('a[href]')?.getAttribute('href') || '', location.href);
       if (url.origin !== location.origin || url.pathname !== '/ask') return false;
       return form ? !form.elements?.view : url.searchParams.has('q');
     } catch { return false; }
   };
   // A question opened in a new tab (a modified or middle click) leaves no note in this one.
-  const fromHome = (e) => { if (!(e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) && asksFromHome(e.target)) { note('opax:touched', '1'); note('opax:ask-from', 'home'); } };
+  const fromHome = (e) => { if (!(e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) && asksFromHome(e)) { note('opax:touched', '1'); note('opax:ask-from', 'home'); } };
   try { addEventListener('submit', fromHome, true); addEventListener('click', fromHome, true); } catch { /* optional */ }
   // Do Not Track, or a clearly automated browser: nothing is measured or forwarded.
   const optedOut = () => navigator.doNotTrack === '1' || window.doNotTrack === '1' || !!automationReason(navigator, window, document);
