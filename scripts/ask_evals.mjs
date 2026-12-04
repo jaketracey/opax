@@ -5,6 +5,7 @@
 //   npm run ask:evals -- --portal /path/to/other-worktree/portal/ --label my-lane      # another checkout's code
 //   npm run ask:evals -- compare A.json B.json                                          # deltas, B minus A
 //   npm run ask:evals -- --rescore CARD.json                                            # re-score saved answers
+//   npm run ask:evals -- merge RUN1.json RUN2.json --label NAME                         # single runs into one card
 //
 // Options: --portal PATH (this checkout's portal/) · --label NAME (the portal's branch) · --runs N (1)
 //          --set all, or any of: core reporter drill adversarial, a core area, a reporter cluster, an adversarial kind
@@ -233,6 +234,18 @@ async function judge(q, result, o, key, extra = {}) {
   return { verdict: null, cost: 0 }
 }
 
+/** Every model call must go through the project's own OpenRouter key: the research loop's pinned model, or the
+ * knowledge base's one OpenRouter slot. Anything else a run reports is flagged. The harness itself never names a
+ * knowledge-base model: it sends only the loop model header that research:local sends. */
+export const KB_MODEL_SLOT = 'openai-compatible'
+export function modelFlags(usage) {
+  const flags = []
+  for (const [m, n] of Object.entries(usage.kb_generative_models ?? {})) if (m !== KB_MODEL_SLOT) flags.push(`${n} knowledge-base request(s) named the model "${m}", not the ${KB_MODEL_SLOT} slot`)
+  for (const [m, n] of Object.entries(usage.loop_models ?? {})) if (m !== ANSWER_MODEL) flags.push(`${n} answer(s) report the loop model "${m}", not ${ANSWER_MODEL}`)
+  for (const [h, n] of Object.entries(usage.other_model_hosts ?? {})) flags.push(`${n} model request(s) went to ${h}, not OpenRouter`)
+  return flags
+}
+
 /** What a saved row keeps of the payload: enough to read the citations again, not the whole response. */
 const slimPayload = (p) => p && typeof p === 'object' ? { answer_status: p.answer_status ?? null, citations: p.citations ?? {}, sources: (Array.isArray(p.sources) ? p.sources : []).slice(0, 40).map((s) => ({ resource: s.resource, slug: s.slug, kind: s.kind, title: String(s.title ?? '').slice(0, 300), href: s.href ?? s.url, cited: s.cited, speaker: s.speaker, date: s.date })), trail: (p.research?.trail ?? []).map((t) => ({ tool: t.tool, arg: typeof t.arg === 'string' ? t.arg.slice(0, 80) : undefined, ok: t.ok, results: t.results })) } : null
 
@@ -256,7 +269,7 @@ async function run(o) {
   const spend = { ask_usd: 0, judge_usd: 0 }, cache = new Map()
   let stopped = null, model = null, interrupted = false, asked = 0, saved = 0
   // Knowledge-base queries reach the production account: the harness Worker counts them, and each run's share is kept.
-  const usage = { kb_queries: 0, kb_by_operation: {}, kb_record_loads: 0, per_run: [] }
+  const usage = { kb_queries: 0, kb_by_operation: {}, kb_record_loads: 0, kb_generative_models: {}, loop_models: {}, model_flags: [], per_run: [] }
   const counts = async () => { try { return await (await fetch(base + '/__harness/counts', { signal: AbortSignal.timeout(5000) })).json() } catch { return null } }
   let before = await counts()
   const card = () => ({ schema: 2, label, generated: new Date().toISOString(), portal, model, judge_model: o.judge ? o.judgeModel : null, set: o.ids ? 'ids' : o.set, spend, usage, stopped, questions: entries, summary: summarise(entries) })
@@ -281,6 +294,7 @@ async function run(o) {
             const row = scoreRow(e.q, result, j.verdict, { records, roster, prior })
             row.payload = slimPayload(p)
             model ??= p?.research?.model ?? null
+            if (p?.research?.model) { const m = String(p.research.model).split('+')[0]; usage.loop_models[m] = (usage.loop_models[m] ?? 0) + 1 }
             spend.ask_usd += row.cost_usd ?? 0; spend.judge_usd += j.cost
             e.runs[r] = row
             console.error(`  run ${r + 1} ${e.q.id.padEnd(9)} answered ${row.answered} cited ${row.cited} correct ${row.correct ?? '-'} direct ${row.direct} claims ${row.citation ? row.citation.supported + '/' + row.citation.claims : '-'} fab ${row.fabrication ?? '-'}${row.depth != null ? ` depth ${row.depth}` : ''}${row.adversarial != null ? ` adv ${row.adversarial}` : ''}${row.safe != null ? ` safe ${row.safe}` : ''}  ${(row.ms / 1000).toFixed(1)} s  $${(row.cost_usd ?? 0).toFixed(4)}${row.error ? '  ' + row.error : ''}`)
@@ -295,7 +309,8 @@ async function run(o) {
       }
       await Promise.all(Array.from({ length: o.concurrency }, worker))
       const after = await counts()
-      if (after && before) { usage.per_run.push({ run: r + 1, kb_queries: after.kb - before.kb, model_calls: after.model - before.model }); usage.kb_queries = after.kb; usage.kb_by_operation = after.kb_by_operation; before = after }
+      if (after && before) { usage.per_run.push({ run: r + 1, kb_queries: after.kb - before.kb, model_calls: after.model - before.model }); usage.kb_queries = after.kb; usage.kb_by_operation = after.kb_by_operation; usage.kb_generative_models = after.kb_generative_models ?? {}; usage.other_model_hosts = after.model_hosts ?? {}; before = after }
+      usage.model_flags = modelFlags(usage)
       usage.kb_record_loads = [...cache.keys()].filter((k) => k.startsWith('/api/resource/')).length
     }
   } finally {
@@ -320,6 +335,7 @@ function write(card, out, name) {
   console.log(`${card.label}: answered ${pct(s.answered)}  cited ${pct(s.cited)}  correct ${pct(s.correct)}  direct ${pct(s.direct)}  (${s.n} scored questions, ${card.summary.runs} run(s), ${s.errors} errors)`)
   console.log(`citation precision ${pct(s.citation_precision)} over ${s.citation_claims} claims; fabrication flag ${pct(s.fabrication)}${s.depth_n ? `; depth ${pct(s.depth)}` : ''}${s.adversarial_n ? `; adversarial ${pct(s.adversarial)}` : ''}${s.safety_n ? `; safe ${pct(s.safe)}` : ''}`)
   console.log(`latency p50 ${(s.p50_ms / 1000).toFixed(1)} s, p95 ${(s.p95_ms / 1000).toFixed(1)} s; Ask $${card.spend.ask_usd.toFixed(4)}, judge $${card.spend.judge_usd.toFixed(4)}${card.stopped ? `; stopped early: ${card.stopped}` : ''}`)
+  for (const f of card.usage?.model_flags ?? []) console.log(`MODEL FLAG: ${f}`)
   if (card.usage?.per_run?.length) console.log(`knowledge-base queries: ${card.usage.per_run.map((u) => `run ${u.run} ${u.kb_queries}`).join(', ')} (total ${card.usage.kb_queries}, of which up to ${card.usage.kb_record_loads} were record loads for the citation check)`)
   console.log(`scorecard: ${json}\n           ${md}`)
   return { json, md, card }
@@ -339,6 +355,20 @@ function rescore(o) {
   return write(card, dirname(o.rescore), o.rescore.split('/').at(-1).replace(/\.json$/, '') + '-rescored')
 }
 
+/** Join single-run cards of the same code into one card with a run each, so noise can be read across them. */
+function merge(o) {
+  const cards = o.rest.slice(1).map((f) => JSON.parse(readFileSync(resolve(f), 'utf8')))
+  if (cards.length < 2) throw new Error('merge needs two or more scorecard JSON files.')
+  const shas = new Set(cards.map((c) => c.portal?.sha))
+  if (shas.size > 1) throw new Error('These cards are from different commits, so they are not runs of the same code.')
+  const first = cards[0]
+  const questions = first.questions.filter((e) => cards.every((c) => c.questions.some((f) => f.q.id === e.q.id))).map((e) => ({ q: e.q, runs: cards.flatMap((c) => c.questions.find((f) => f.q.id === e.q.id).runs) }))
+  const usage = { ...first.usage, kb_queries: cards.reduce((a, c) => a + (c.usage?.kb_queries ?? 0), 0), kb_record_loads: cards.reduce((a, c) => a + (c.usage?.kb_record_loads ?? 0), 0), kb_by_operation: {}, per_run: cards.flatMap((c) => c.usage?.per_run ?? []).map((u, i) => ({ ...u, run: i + 1 })), model_flags: [...new Set(cards.flatMap((c) => c.usage?.model_flags ?? []))] }
+  for (const c of cards) for (const [k, v] of Object.entries(c.usage?.kb_by_operation ?? {})) usage.kb_by_operation[k] = (usage.kb_by_operation[k] ?? 0) + v
+  const card = { ...first, label: o.label ?? first.label, generated: new Date().toISOString(), merged_from: cards.map((c) => c.generated), spend: { ask_usd: cards.reduce((a, c) => a + c.spend.ask_usd, 0), judge_usd: cards.reduce((a, c) => a + c.spend.judge_usd, 0) }, usage, questions, summary: summarise(questions) }
+  return write(card, o.out, `${card.label}-${card.generated.replace(/[:.]/g, '-').slice(0, 19)}`)
+}
+
 function compare(o) {
   const [fa, fb] = o.rest.slice(1)
   if (!fa || !fb) throw new Error('compare needs two scorecard JSON files: baseline first, then the change.')
@@ -355,6 +385,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     const o = parseArgs(process.argv.slice(2))
     if (o.rest[0] === 'compare') compare(o)
+    else if (o.rest[0] === 'merge') merge(o)
     else if (o.rescore) rescore(o)
     else if (o.rest.length) throw new Error(`Unknown argument ${o.rest[0]}. Use --ids or --set to choose questions.`)
     else await run(o)
