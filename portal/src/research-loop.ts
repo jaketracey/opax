@@ -24,6 +24,8 @@ import { firstSpeechTurn } from './position-evidence'
 import type { ResearchContext } from './research-types'
 import { originalContext } from './ask-evidence'
 import { transcriptTurns, hearingEvidenceQuestion, TRANSCRIPT_LABEL } from './transcript-answer'
+import { unconfirmedLine } from './research-text-answer'
+export { unconfirmedLine }
 import { verifyResearchAnswer, verifyResearchPoints, passagesAnswer, emptyTally, type AnswerDraft, type AnswerPoint } from './research-evidence'
 import { ResearchError, type Passage, type QualitativeAnswer, type Research, type ResearchStats, type ResearchStop } from './research-types'
 import type { ResearchDailyBudget, ResearchReservation } from './research-budget'
@@ -64,12 +66,6 @@ export const REPLY_OBJECT = /\{\s*"(?:points|facts|unconfirmed)"\s*:/
 const REPLY_HEAD_CHARS = 4000
 /** A passage answer the model wrote as its reply text: the answer tool's input as one JSON object, alone, in a json code
  * fence or after a line about its research. Anything else (prose, a plan, a truncated object) is not an answer object. */
-/** The answer's one closing line on what the records could not confirm: plain text, one paragraph, with a full stop. */
-export function unconfirmedLine(value: unknown): string {
-  if (typeof value !== 'string') return ''
-  const line = value.replace(/\s+/g, ' ').replace(/^[-*•]\s*/, '').trim().slice(0, 400)
-  return !/\p{L}/u.test(line) ? '' : /[.!?]["”’)]*$/.test(line) ? line : line + '.'
-}
 export function replyAnswer(text: string): AnswerArgs | null {
   const at = text.search(REPLY_OBJECT)
   if (at < 0) return null
@@ -419,7 +415,19 @@ export function createResearch(options: ResearchOptions): Research {
       const lines = recordAnswerLines({ question, period: context.period, constraints, facts })
       return lines?.length ? [...new Set(lines.flatMap(l => l.facts))] : null
     }
-    const billRecordsHeld = () => [...recordFacts().tools.values()].includes('count_records')
+    // The listed bill records themselves (count_records include_records), not a bare count.
+    const billRecordsHeld = () => results.some(r => r.ok && r.tool === 'count_records' && Array.isArray(r.data?.records) && (r.data!.records as unknown[]).length > 0)
+    let stringPointsFed = false, coverageFinishFed = false
+    // A list of introduced bills names only bills among the records fetched: each "… Bill 2024" in the points is a held title.
+    const plainTitle = (v: unknown) => String(v ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+    const unlistedBill = (points: unknown): boolean => {
+      const held = results.flatMap(r => r.ok && r.tool === 'count_records' && Array.isArray(r.data?.records) ? (r.data!.records as { title?: unknown }[]).map(row => plainTitle(row.title)) : []).filter(Boolean)
+      return (Array.isArray(points) ? points : []).some(raw => {
+        const claim = ' ' + plainTitle(typeof raw === 'string' ? raw : object(raw).claim) + ' '
+        const named = claim.match(/ bill (?:no \d+ )?(?:19|20)\d{2} /g)?.length ?? 0
+        return named > [...new Set(held)].filter(title => claim.includes(' ' + title + ' ')).length
+      })
+    }
     const validIds = (ids: unknown, max: number): ids is number[] => Array.isArray(ids) && ids.length > 0 && ids.length <= max && new Set(ids).size === ids.length && ids.every(id => Number.isInteger(id))
     // Answer fact ids are a selection, not a contract: repeated or stray ids are dropped rather than failing the answer.
     const idList = (ids: unknown) => Array.isArray(ids) ? [...new Set(ids.filter((id): id is number => Number.isInteger(id)))] : []
@@ -512,16 +520,18 @@ export function createResearch(options: ResearchOptions): Research {
       // A list of introduced bills needs the bill records looked up; once count_records has returned them, the model's
       // own answer from those records stands, whether or not the calculated list line could be built.
       if (constraints.listIntroductions && !focus && !billRecordsHeld()) { why('Fetch the complete introduction list with count_records include_records, preserving the requested date and originating chamber'); return null }
-      // The model's own points are its answer. The complete record lines stand in only when it wrote none (a facts-only
-      // selection); a pay row among the results never replaces what the model wrote about another subject.
       // Reply text is not held to the tool's schema, and a model can write its points as bare sentences. While a turn
       // remains it is asked for the cited form; with none left the sentences stand as points, uncited, rather than be lost.
       if (Array.isArray(args.points) && (args.points as unknown[]).some(p => typeof p === 'string')) {
-        if (!lastChance) { why('each point is an object {"claim","id","quote"}: give every point the id of the passage or fact that supports it and a phrase copied from it'); return null }
+        if (!lastChance && !stringPointsFed) { stringPointsFed = true; why('each point is an object {"claim","id","quote"}: give every point the id of the passage or fact that supports it and a phrase copied from it'); return null }
         args = { ...args, points: (args.points as unknown[]).map(p => typeof p === 'string' && p.trim() ? { claim: p.trim() } : p) }
       }
       const modelPoints = Array.isArray(args.points) && args.points.length > 0
-      const recordLines = focus && !modelPoints ? focus : null
+      if (constraints.listIntroductions && !focus && unlistedBill(args.points)) { why('name only bills from the fetched introduction list (count_records include_records), by their recorded titles'); return null }
+      // Where the question has a complete record answer (a pay figure, a recorded vote, a ranking), the record lines are
+      // the answer and no model sentence restates their figures. recordAnswerLines decides when that is: a pay row among
+      // the results is not one for a question about another subject (payOnlyQuestion), and there the model's points stand.
+      const recordLines = focus
       let facts = recordLines ? factLines(recordLines, why) : args.facts == null ? [] : idList(args.facts).length ? factLines(idList(args.facts).slice(0, 15), why) : (why('invalid fact ids'), [])
       const hearing = hearingEvidenceQuestion(question)
       if (hearing) {
@@ -612,7 +622,7 @@ export function createResearch(options: ResearchOptions): Research {
           if (!lines.length) return errorResult('finish', `no usable fact (${reasons.join('; ')})`)
           // Coverage lines say what a register holds, not what was found. While a turn remains the model answers from
           // the records and passages it has; on the last turn the lines stand, as before.
-          if (lines.every(l => l.coverage) && stats.rounds < limits.rounds) return errorResult('finish', 'these facts only describe what a register covers; answer with points from the records and passages found, and name what could not be confirmed in unconfirmed')
+          if (lines.every(l => l.coverage) && stats.rounds < limits.rounds && !coverageFinishFed) { coverageFinishFed = true; return errorResult('finish', 'these facts only describe what a register covers; answer with points from the records and passages found, and name what could not be confirmed in unconfirmed') }
           qualitative = compose(lines, null); finished = true
           return { tool: 'finish', ok: true, data: { facts: lines.map(l => l.fact.id) }, cite: [], notes: [] }
         }

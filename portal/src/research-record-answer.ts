@@ -72,8 +72,8 @@ export function recordEvidenceText(text: string, url: string): string {
 }
 
 /** Render only facts that directly answer a record question. Counts and dates remain support for names. */
-const PAY_SUBJECT = /\b(?:paid|pay|salar(?:y|ies)|remuneration|earn(?:s|ed|ing)?|wages?|bonus(?:es)?|pay packets?|take[- ]home|package)\b/i
-const OTHER_SUBJECT = /\b(?:spend(?:s|ing)?|spent|budgets?|expenses|staff(?:ing)?|employees|headcount|suppliers?|contracts?|grants?|consultan\w*|redundanc\w*|rundown|overview|summary|profile|everything|what do (?:we|you) know|tell me about)\b/i
+const PAY_SUBJECT = /\b(?:paid|pay|salar(?:y|ies)|remuneration|compensation|income|earn(?:s|ed|ing)?|wages?|bonus(?:es)?|termination payments?|pay packets?|take[- ]home|package)\b|\bhow much (?:does|did|do)\b.{1,80}\b(?:make|get)\b/i
+const OTHER_SUBJECT = /\b(?:spend(?:s|ing)?|spent|budgets?|expenses|staff(?:ing)?|employees|headcount|suppliers?|contracts?|grants?(?! commission)|consultan\w*|redundanc\w*|rundown|overview|summary|profile|everything)\b/i
 /** The question asks what someone was paid, and nothing else about the body. */
 export const payOnlyQuestion = (question: string): boolean => PAY_SUBJECT.test(question) && !OTHER_SUBJECT.test(question)
 export function recordAnswerLines(input: WritingInput): WrittenSentence[] | null {

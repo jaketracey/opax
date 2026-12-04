@@ -113,8 +113,31 @@ for(const [q,body] of [
 })
 
 test('pay lines stay the whole answer only for a pay question',()=>{
-  for(const q of ['How much was the ABC managing director paid?','Who is the highest paid agency head?','What does the Reserve Bank annual report say about the governor\'s pay?','How much did the CSIRO chief executive earn last year?'])assert.equal(api.payOnlyQuestion(q),true,q)
+  for(const q of ['How much was the ABC managing director paid?','Who is the highest paid agency head?','What does the Reserve Bank annual report say about the governor\'s pay?','How much did the CSIRO chief executive earn last year?','How much does the secretary of Defence make?','What compensation did the chief executive receive?','What was the commissioner\'s income from the role?','Was a termination payment made to the former managing director?','Tell me about the pay of the Defence secretary','What is the remuneration of the grants commissioner?'])assert.equal(api.payOnlyQuestion(q),true,q)
   for(const q of ['What did the ABC annual report say about redundancies?','Give me a rundown of the Department of Defence','What do we know about CSIRO: its spending, staff, chief executive\'s pay and biggest suppliers?','How many staff does the department have and what is the secretary paid?'])assert.equal(api.payOnlyQuestion(q),false,q)
+})
+
+// Review of #558: a pay question's figures come from the record lines, whatever the model writes beside them.
+test('a pay question keeps its record figures: an invented figure in a model point never reaches the reader',async()=>{
+  const invented={points:[{claim:'The ABC managing director was paid $9,999,999 in 2023-24.',id:'fact-1',quote:'Managing Director'}],facts:[1]}
+  for(const turn of [prose(JSON.stringify(invented)),calls(['answer',invented])]){
+    const run=await ask('How much was the ABC managing director paid?',[calls(pay),turn,throws])
+    assert.equal(run.status,200)
+    answered(run.body,'invented pay figure')
+    assert.doesNotMatch(run.body.answer,/9,999,999/,'the invented figure is not shown: '+run.body.answer)
+    assert.match(run.body.answer,/Australian Broadcasting Corporation/)
+    assert.match(run.body.answer,/had reported total remuneration of \$[\d,]{7,}/,'the record lines answer')
+  }
+})
+
+test('the highest paid agency head is the one the records rank first, not a name the model supplies',async()=>{
+  const heads=['annual_reports',{view:'agency_heads',limit:3}]
+  const invented={points:[{claim:'Jane Citizen, chief executive of the Example Authority, was the highest paid agency head with $8,765,432.',id:'fact-1',quote:'Chief Executive'}],facts:[1]}
+  const run=await ask('Who is the highest paid agency head according to the annual reports?',[calls(heads),prose(JSON.stringify(invented)),throws])
+  assert.equal(run.status,200)
+  answered(run.body,'invented top head')
+  assert.doesNotMatch(run.body.answer,/Jane Citizen|8,765,432/,'the invented head is not shown: '+run.body.answer)
+  assert.match(run.body.answer,/\$[\d,]{7,}/)
 })
 
 test('with no points written, a pay question still answers from its record lines',async()=>{
@@ -159,10 +182,12 @@ test('points written as plain strings: asked once for the cited form; with no tu
   assert.match(kept.body.answer,/budget had been reduced/)
 })
 
-test('an unconfirmed line alone is not an answer: the model is asked again and the findings answer',async()=>{
-  const run=await ask(question,[calls(search),prose(JSON.stringify({points:[],unconfirmed:gap})),prose(JSON.stringify({points:[point]})),throws])
+test('an unconfirmed line alone is not an answer: the model is asked again, and the findings answer with the gap last',async()=>{
+  const run=await ask(question,[calls(search),prose(JSON.stringify({unconfirmed:gap,points:[]})),prose(JSON.stringify({unconfirmed:gap,points:[point]})),throws])
   answered(run.body,'gap alone')
-  assert.match(run.body.answer,/volunteer for redundancies/)
+  const text=run.body.answer
+  assert.ok(text.indexOf('volunteer for redundancies')>=0&&text.indexOf('is not among these records')>text.indexOf('volunteer for redundancies'),text)
+  assert.equal(run.model.doGenerateCalls.length,3,'the gap alone was sent back once')
 })
 
 test('finish on coverage lines alone gets feedback; the next turn answers from the passage found',async()=>{
@@ -188,6 +213,34 @@ test('a list of introduced bills written from the bill records held is accepted,
   assert.doesNotMatch(JSON.stringify(run.body.research?.rejections??[]),/Fetch the complete introduction list/)
 })
 
+test('a bill list names only bills among the records fetched: an invented title is sent back',async()=>{
+  const q='What federal bills about aged care were introduced in 2024?'
+  const count=['count_records',{record_type:'bills',since:'2024-01-01',until:'2024-12-31',include_records:true}]
+  const made={points:[{claim:'Three bills were introduced in 2024, including the Aged Care (Invented Levy) Bill 2024.'}]}
+  const listed={points:[{claim:'Two federal bills about aged care were introduced in 2024: the Aged Care Example Bill 2024 and the Aged Care (Sample Measures) Bill 2024.'}]}
+  const run=await ask(q,[calls(count),prose(JSON.stringify(made)),prose(JSON.stringify(listed)),throws])
+  answered(run.body,'invented bill title')
+  assert.doesNotMatch(run.body.answer,/Invented Levy/,'the unlisted bill is not shown: '+run.body.answer)
+  assert.match(run.body.answer,/Aged Care \(Sample Measures\) Bill 2024/)
+  assert.match(JSON.stringify(run.model.doGenerateCalls[2].prompt),/name only bills from the fetched introduction list/)
+})
+
+test('each kind of feedback is given once a question: a repeat stands instead of looping to the round limit',async()=>{
+  // Bare-string points twice: the second set stands, uncited.
+  const strings=prose(JSON.stringify({points:[finding]}))
+  const twice=await ask(question,[calls(search),strings,strings,throws,throws,throws])
+  answered(twice.body,'string points twice')
+  assert.match(twice.body.answer,/volunteer for redundancies/)
+  assert.ok(twice.model.doGenerateCalls.length<=4,'no loop: '+twice.model.doGenerateCalls.length+' model calls')
+  // finish on coverage lines twice: the second stands.
+  const state=['annual_reports',{view:'remuneration',body:'Department of Education Western Australia',limit:3}]
+  const finish=calls(['finish',{facts:[1]}])
+  const again=await ask('What did the WA Department of Education annual report say about redundancies?',[calls(state),finish,finish,finish,finish,finish,finish,throws])
+  assert.equal(again.status,200)
+  assert.ok(again.body.answer.trim())
+  assert.ok(again.model.doGenerateCalls.length<=4,'no loop: '+again.model.doGenerateCalls.length+' model calls')
+})
+
 test('the answer instructions say what a good answer does with a gap, in positive terms',async()=>{
   const run=await ask(question,[calls(search),prose(JSON.stringify({points:[point]})),throws])
   const instructions=JSON.stringify(run.model.doGenerateCalls[0].prompt.filter(p=>['system','developer'].includes(p.role)))
@@ -205,6 +258,11 @@ test('the unconfirmed line is one plain sentence, and an empty one is nothing',(
   assert.equal(api.unconfirmedLine('  The report itself\n is not among these records '),'The report itself is not among these records.')
   assert.equal(api.unconfirmedLine('- Its figures were not confirmed.'),'Its figures were not confirmed.')
   for(const empty of ['',' ','…',undefined,null,7,{}])assert.equal(api.unconfirmedLine(empty),'')
+  // It says what was not found and asserts nothing new: no quotation marks, no dollar figure, no allegation.
+  assert.equal(api.unconfirmedLine('The report’s “fraud chapter” is not among these records.'),'The report’s fraud chapter is not among these records.')
+  for(const assertion of ['The minister took “$50,000 in bribes”, which the records do not show.','No record confirms the $50,000 payment.','The records do not show that the secretary acted corruptly.','The department ran the program well.'])
+    assert.equal(api.unconfirmedLine(assertion),'',assertion)
+  assert.equal(api.closeWithUnconfirmed({answer:'A finding.',citations:{},sources:[],unconfirmed:'The minister took “$50,000 in bribes”, not shown here.'}).answer,'A finding.','a stored line is checked again at the boundary')
   assert.ok(api.unconfirmedLine('x'.repeat(900)).length<=401)
   assert.deepEqual(api.replyAnswer('{"unconfirmed":"","points":[{"claim":"A finding."}]}'),{unconfirmed:'',points:[{claim:'A finding.'}]})
   assert.equal(api.replyAnswer('{"unconfirmed":"Only a gap."}'),null,'a gap with no points or facts is not an answer object')
