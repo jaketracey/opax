@@ -13,6 +13,10 @@ import {loadWorker,offline} from './worker-harness.mjs'
 import {budgetDatabase} from './fixtures/research-budget.mjs'
 import {AskStream} from './fixtures/research-app-decoders.mjs'
 
+// The pieces checked alone at the end of the file, bundled from source before any test runs.
+const built=await build({stdin:{contents:"export {foundRecordsAnswer,closeWithUnconfirmed,checkedAnswerPayload,cacheableAskAnswer} from './src/research-response';export {unconfirmedLine,replyAnswer} from './src/research-loop';export {payOnlyQuestion} from './src/research-record-answer';",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,write:false,platform:'browser',format:'esm',external:['node:*']})
+const api=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'))
+
 const restore=offline(),pending=[],ctx={waitUntil:p=>pending.push(p),passThroughOnException(){}}
 const plugin={name:'scripted-model',setup(b){b.onResolve({filter:/^@openrouter\/ai-sdk-provider$/},()=>({path:'scripted',namespace:'ask-answer-first'}));b.onLoad({filter:/.*/,namespace:'ask-answer-first'},()=>({contents:'export const createOpenRouter=()=>()=>globalThis.__researchModel;',loader:'js'}))}}
 const h=await loadWorker(new URL('../src/index.ts',import.meta.url).pathname,new URL('../public',import.meta.url).pathname,ctx,{plugins:[plugin]})
@@ -34,7 +38,7 @@ h.env.ASSETS={fetch:async req=>{
   const path=new URL(req.url).pathname
   if(path==='/parliamentarians.json')return Response.json(roster)
   if(path==='/bills/index.json')return Response.json({generated_at:'2026-12-01T00:00:00Z',bills})
-  if(path.startsWith('/annual-reports/'))return realAssets.fetch(req)
+  if(/^\/(?:annual-reports|agency-reports|audit)\//.test(path))return realAssets.fetch(req)
   return new Response('Missing',{status:404})
 }}
 globalThis.fetch=async(input,init)=>{
@@ -213,16 +217,22 @@ test('a list of introduced bills written from the bill records held is accepted,
   assert.doesNotMatch(JSON.stringify(run.body.research?.rejections??[]),/Fetch the complete introduction list/)
 })
 
-test('a bill list names only bills among the records fetched: an invented title is sent back',async()=>{
+test('a bill list names only bills among the records fetched: an invented title never reaches the reader',async()=>{
   const q='What federal bills about aged care were introduced in 2024?'
-  const count=['count_records',{record_type:'bills',since:'2024-01-01',until:'2024-12-31',include_records:true}]
+  const count=(since,until)=>['count_records',{record_type:'bills',since,until,include_records:true}]
   const made={points:[{claim:'Three bills were introduced in 2024, including the Aged Care (Invented Levy) Bill 2024.'}]}
   const listed={points:[{claim:'Two federal bills about aged care were introduced in 2024: the Aged Care Example Bill 2024 and the Aged Care (Sample Measures) Bill 2024.'}]}
-  const run=await ask(q,[calls(count),prose(JSON.stringify(made)),prose(JSON.stringify(listed)),throws])
-  answered(run.body,'invented bill title')
-  assert.doesNotMatch(run.body.answer,/Invented Levy/,'the unlisted bill is not shown: '+run.body.answer)
-  assert.match(run.body.answer,/Aged Care \(Sample Measures\) Bill 2024/)
-  assert.match(JSON.stringify(run.model.doGenerateCalls[2].prompt),/name only bills from the fetched introduction list/)
+  // One count call: the calculated list answers, whatever the model wrote beside it.
+  const one=await ask(q,[calls(count('2024-01-01','2024-12-31')),prose(JSON.stringify(made)),throws])
+  answered(one.body,'invented bill title, one count')
+  assert.doesNotMatch(one.body.answer,/Invented Levy/,one.body.answer)
+  assert.match(one.body.answer,/Aged Care \(Sample Measures\) Bill 2024/)
+  // Two count calls (the case that used to loop to the step cap): answered within three model calls, from fetched bills only.
+  const two=await ask(q,[calls(count('2024-01-01','2024-06-30'),count('2024-07-01','2024-12-31')),prose(JSON.stringify(made)),prose(JSON.stringify(listed)),throws])
+  answered(two.body,'invented bill title, two counts')
+  assert.doesNotMatch(two.body.answer,/Invented Levy/,two.body.answer)
+  assert.match(two.body.answer,/Aged Care Example Bill 2024/)
+  assert.ok(two.model.doGenerateCalls.length<=3,'no loop of repair turns: '+two.model.doGenerateCalls.length)
 })
 
 test('each kind of feedback is given once a question: a repeat stands instead of looping to the round limit',async()=>{
@@ -249,10 +259,6 @@ test('the answer instructions say what a good answer does with a gap, in positiv
   assert.match(instructions,/answer from the records found that bear on the question/)
   assert.doesNotMatch(instructions,/never in its place/)
 })
-
-// Unit checks on the pieces above, bundled from source.
-const built=await build({stdin:{contents:"export {foundRecordsAnswer,closeWithUnconfirmed,checkedAnswerPayload,cacheableAskAnswer} from './src/research-response';export {unconfirmedLine,replyAnswer} from './src/research-loop';export {payOnlyQuestion} from './src/research-record-answer';",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,write:false,platform:'browser',format:'esm',external:['node:*']})
-const api=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'))
 
 test('the unconfirmed line is one plain sentence, and an empty one is nothing',()=>{
   assert.equal(api.unconfirmedLine('  The report itself\n is not among these records '),'The report itself is not among these records.')
