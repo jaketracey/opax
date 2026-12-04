@@ -42,6 +42,8 @@ test('a wrong introduction date is corrected from the indexed lifecycle field', 
   const bill = bills.bills.find(b => b.introduced === '2026-09-17')
   const out = await lookup(`Why was the ${bill.title} introduced on 18 September 2026?`)
   assert.match(out.answer.answer, /was introduced on 2026-09-17, not 2026-09-18\.$/)
+  // A why question is still researched, with the correction opening its answer.
+  assert.equal(out.terminal, false)
 })
 
 test('missing division dates, including dates before coverage, fall through to the agent', async () => {

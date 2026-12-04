@@ -120,7 +120,7 @@ export async function exactRecordLookup(question: string, deps: ToolDeps, period
       }
       const bill = matches[0]
       if (bill && matches.every(b => b.status === 'passed') && /\b(?:rejected|defeated|voted down|failed to pass)\b/i.test(question)) return decision(`${bill.title} passed parliament; it was not rejected.`, '/bill/' + encodeURIComponent(String(bill.key)), deps, premiseOnly, `${bill.title}: passed.`)
-      if (bill && /\bintroduc\w*\s+on\b/i.test(question) && period.since === period.until && day(bill.introduced) && day(bill.introduced) !== period.since) return decision(`${bill.title} was introduced on ${day(bill.introduced)}, not ${period.since}.`, '/bill/' + encodeURIComponent(String(bill.key)), deps)
+      if (bill && /\bintroduc\w*\s+on\b/i.test(question) && period.since === period.until && day(bill.introduced) && day(bill.introduced) !== period.since) return decision(`${bill.title} was introduced on ${day(bill.introduced)}, not ${period.since}.`, '/bill/' + encodeURIComponent(String(bill.key)), deps, premiseOnly)
     }
   }
 

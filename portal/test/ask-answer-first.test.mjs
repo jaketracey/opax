@@ -116,6 +116,14 @@ test('an answer object that opens with unconfirmed is still read as the answer',
   assert.ok(run.body.answer.indexOf('is not among these records')>run.body.answer.indexOf('volunteer for redundancies'))
 })
 
+test('points written as plain strings are read as points, not dropped',async()=>{
+  const run=await ask(question,[calls(search),prose(JSON.stringify({unconfirmed:gap,points:[finding,'The broadcaster\'s budget had been reduced before the redundancy round.']})),throws])
+  answered(run.body,'string points')
+  assert.match(run.body.answer,/volunteer for redundancies/)
+  assert.match(run.body.answer,/budget had been reduced/)
+  assert.match(run.body.answer.trim(),/not confirmed\.$/)
+})
+
 test('an unconfirmed line alone is not an answer: the model is asked again and the findings answer',async()=>{
   const run=await ask(question,[calls(search),prose(JSON.stringify({points:[],unconfirmed:gap})),prose(JSON.stringify({points:[point]})),throws])
   answered(run.body,'gap alone')
@@ -139,6 +147,44 @@ test('the answer instructions say what a good answer does with a gap, in positiv
   const instructions=JSON.stringify(run.model.doGenerateCalls[0].prompt.filter(p=>['system','developer'].includes(p.role)))
   assert.match(instructions,/one plain sentence for the reader naming what is missing/)
   assert.match(instructions,/Every point is a finding/)
-  assert.match(instructions,/answer from the closest records found/)
+  assert.match(instructions,/answer from the records found that bear on the question/)
   assert.doesNotMatch(instructions,/never in its place/)
+})
+
+// Unit checks on the pieces above, bundled from source.
+const built=await build({stdin:{contents:"export {foundRecordsAnswer,closeWithUnconfirmed,checkedAnswerPayload,cacheableAskAnswer} from './src/research-response';export {unconfirmedLine,replyAnswer} from './src/research-loop';",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,write:false,platform:'browser',format:'esm',external:['node:*']})
+const api=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'))
+
+test('the unconfirmed line is one plain sentence, and an empty one is nothing',()=>{
+  assert.equal(api.unconfirmedLine('  The report itself\n is not among these records '),'The report itself is not among these records.')
+  assert.equal(api.unconfirmedLine('- Its figures were not confirmed.'),'Its figures were not confirmed.')
+  for(const empty of ['',' ','…',undefined,null,7,{}])assert.equal(api.unconfirmedLine(empty),'')
+  assert.ok(api.unconfirmedLine('x'.repeat(900)).length<=401)
+  assert.deepEqual(api.replyAnswer('{"unconfirmed":"","points":[{"claim":"A finding."}]}'),{unconfirmed:'',points:[{claim:'A finding.'}]})
+  assert.equal(api.replyAnswer('{"unconfirmed":"Only a gap."}'),null,'a gap with no points or facts is not an answer object')
+})
+
+test('the boundary appends the unconfirmed line last, once, and leaves non-answers alone',()=>{
+  const base={answer:'A finding from the record.',citations:{'r1/t/body/0':[[0,26]]},sources:[{resource:'r1',cited:true}],unconfirmed:gap}
+  const closed=api.closeWithUnconfirmed(base)
+  assert.equal(closed.answer,'A finding from the record.\n\n'+gap)
+  assert.deepEqual(closed.citations,base.citations,'citation ranges are untouched')
+  assert.equal(api.closeWithUnconfirmed(closed).answer,closed.answer,'a replayed answer does not gain it twice')
+  for(const payload of [{...base,answered:false},{...base,answer_decision:'refusal'},{...base,answer_decision:'clarification'},{...base,answer:''},{...base,unconfirmed:' '}])
+    assert.equal(api.closeWithUnconfirmed(payload),payload)
+  // A prefix shown while the answer streams never carries the line; the completed answer does.
+  assert.doesNotMatch(String(api.checkedAnswerPayload(base,question,true).answer),/not among these records/)
+  assert.match(String(api.checkedAnswerPayload(base,question).answer).trim(),/not confirmed\.$/)
+})
+
+test('speeches that were read answer a position question in their own words when no summary was written',()=>{
+  const speech={resource:'rid9',slug:'speech-930001',title:'Housing supply',href:'/doc/speech-930001',kind:'speech',speaker:'Jordan Sample',date:'2025-02-11',snippet:'I propose a five-year pause on the tax for essential building materials for new homes.',cited:false}
+  const payload={answer:'This selection does not establish their position on that topic.',citations:{},sources:[speech],scope:{speaker:'Jordan Sample'},answer_status:'evidence_gap',machine_written:false}
+  const out=api.foundRecordsAnswer(payload,'What has Jordan Sample said about housing?')
+  assert.ok(out);assert.equal(out.answered,true);assert.equal(out.answer_decision,'answer');assert.equal(out.answer_status,undefined)
+  assert.match(out.answer,/five-year pause/);assert.doesNotMatch(out.answer,/does not establish/)
+  assert.ok(Object.keys(out.citations).some(id=>id.startsWith('rid9')),'the speech is cited')
+  assert.equal(out.sources[0].cited,true)
+  assert.equal(api.cacheableAskAnswer(out,false),false,'a record list is not stored: the next ask may write a summary')
+  assert.equal(api.foundRecordsAnswer({...payload,sources:[]},'What has Jordan Sample said about housing?'),null,'nothing read, nothing to list')
 })
