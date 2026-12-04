@@ -69,7 +69,7 @@ test('how many public servants earn more than $1 million: a count, its scope, th
   assert.ok(out.citations.every(c => c.remuneration === undefined), 'the names are examples under the count, not a pay table');
   // Which bodies, the years around it, and the page to explore.
   assert.ok(out.by_body.length >= 5 && out.by_body[0].people >= out.by_body[1].people && out.by_body.every(b => b.people === b.named + b.band_staff));
-  assert.match(out.citations[1].text, new RegExp(`^${out.by_body[0].body.replace(/[()]/g, '\\$&')} had the most people at \\$1,000,000 or more in ${settled}, with ${out.by_body[0].people}`));
+  assert.match(out.citations[1].text, new RegExp(`^${out.by_body[0].body.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} had the most people at \\$1,000,000 or more in ${settled}, with ${out.by_body[0].people}`));
   assert.match(out.citations[2].text, new RegExp(`in ${latest} \\(\\d+ named\\), so far, from \\d+ of about \\d+ bodies`));
   assert.equal(out.list, 'https://opax.test/official-reports/annual-reports');
   assert.match(out.notes.join(' '), new RegExp(`${latest} reports are still arriving`));
