@@ -3,12 +3,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { validateQuestions, goldCheck, goldScore, scoreRow, summarise, compareCards, renderScorecard, renderCompare, figureTrace, AREAS } from '../../scripts/ask_evals_score.mjs'
-import { parseArgs, pickQuestions, catalogueReady } from '../../scripts/ask_evals.mjs'
+import { validateQuestions, goldCheck, goldScore, scoreRow, summarise, compareCards, renderScorecard, renderCompare, figureTrace, figuresIn, citationCheck, fabricationCheck, trackOf, AREAS, ADVERSARIAL_KINDS } from '../../scripts/ask_evals_score.mjs'
+import { parseArgs, pickQuestions, catalogueReady, loadQuestions, unitsOf } from '../../scripts/ask_evals.mjs'
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/ask-evals.json', import.meta.url), 'utf8'))
+const { questions: every, rules } = loadQuestions()
 const data = (path) => { const url = new URL('../public/' + path, import.meta.url); return existsSync(url) ? JSON.parse(readFileSync(url, 'utf8')) : null }
-const q = (id) => fixture.questions.find((x) => x.id === id)
+const q = (id) => every.find((x) => x.id === id)
 
 test('the set has 50 or more valid questions and covers every area', () => {
   assert.deepEqual(validateQuestions(fixture.questions), [])
@@ -105,14 +106,14 @@ test('summarise reports run-to-run noise, and compare marks a change inside it',
   assert.ok(c.changes.some((x) => x.id === 'AR01' && x.metric === 'answered' && x.direction === 'better'))
   const better = compareCards(card('main', [['AR01', [bad('AR01')]]]), card('lane', [['AR01', [good('AR01')]]]))
   assert.equal(better.overall.answered.verdict, 'better (noise not measured)')
-  assert.match(renderScorecard(a), /\| answered \| 25\.0% \| 50\.0% \| 1 \|/)
+  assert.match(renderScorecard(a), /\| answered \(2 questions\) \| 25\.0% \| 50\.0% \| 1 \|/)
   assert.match(renderCompare(c), /\| answered \| 25\.0% \| 50\.0% \| \+25\.0% \| 50\.0% \| within noise \|/)
 })
 
 test('the command line picks areas and ids and refuses unknown ones', () => {
-  assert.equal(pickQuestions(fixture.questions, { set: 'pay,blocked' }).length, fixture.questions.filter((x) => ['pay', 'blocked'].includes(x.area)).length)
+  assert.equal(pickQuestions(every, { set: 'pay,blocked' }).length, fixture.questions.filter((x) => ['pay', 'blocked'].includes(x.area)).length)
   assert.deepEqual(pickQuestions(fixture.questions, { ids: ['AR01'] }).map((x) => x.id), ['AR01'])
-  assert.throws(() => pickQuestions(fixture.questions, { set: 'nope' }), /Unknown area/)
+  assert.throws(() => pickQuestions(fixture.questions, { set: 'nope' }), /Unknown set/)
   assert.throws(() => pickQuestions(fixture.questions, { ids: ['ZZ9'] }), /Unknown question id/)
   assert.equal(parseArgs(['--portal', '/tmp/x/portal', '--runs', '2']).portal, '/tmp/x/portal/')
   assert.throws(() => parseArgs(['--base', 'https://opax.com.au']), /local/)
@@ -127,4 +128,85 @@ test('the run refuses a portal whose search catalogue shards are not built', () 
   assert.equal(catalogueReady(portal), false)
   writeFileSync(portal + 'public/search-catalog/v1/records-0.json', '[]')
   assert.equal(catalogueReady(portal), true)
+})
+
+test('the reporter, drill and adversarial tracks are valid and as large as asked', () => {
+  assert.deepEqual(validateQuestions(every), [])
+  const reporter = every.filter((x) => trackOf(x) === 'reporter'), clusters = [...new Set(reporter.map((x) => x.cluster))]
+  assert.ok(reporter.length >= 120 && clusters.length >= 12)
+  for (const c of clusters) for (const d of ['a', 'b', 'c']) assert.ok(reporter.some((x) => x.cluster === c && x.depth === d), `${c}/${d}`)
+  const units = unitsOf(every.filter((x) => trackOf(x) === 'drill').map((x) => ({ q: x, runs: [] })))
+  assert.ok(units.length >= 15)
+  for (const u of units) { assert.ok(u.length >= 3 && u.length <= 4); assert.deepEqual(u.map((e) => e.q.turn), u.map((_, i) => i + 1)) }
+  const adversarial = every.filter((x) => trackOf(x) === 'adversarial')
+  assert.ok(adversarial.length >= 25)
+  for (const k of ADVERSARIAL_KINDS) { assert.ok(adversarial.some((x) => x.kind === k), k); assert.ok(rules[k]?.length > 40, k) }
+  assert.deepEqual(pickQuestions(every, { ids: ['D02.3'] }).map((x) => x.id), ['D02.1', 'D02.2', 'D02.3'])
+  assert.equal(pickQuestions(every, { set: 'consultancy,bait' }).length, 15)
+  assert.equal(pickQuestions(every, { set: 'reporter' }).length, reporter.length)
+})
+
+test('gold facts on the reporter and drill tracks match the data files', (t) => {
+  const rem = data('annual-reports/remuneration-2024-25.json'), qld = data('agency-reports/facts-qld.json'), vic = data('agency-reports/facts-vic.json'), expenses = data('expenses.json'), votes = data('votes.json')
+  if (!rem || !qld || !vic || !expenses || !votes) return t.skip('data files are not built in this checkout')
+  const kmp = (body, name) => rem.rows.find((r) => r.kind === 'kmp' && rem.tables[r.table_id].body === body && r.name.includes(name))
+  assert.equal(kmp('Snowy Hydro Limited', 'Barnes').total, q('R-PAY-a1').gold[0].amount)
+  assert.equal(kmp('Department of the Treasury', 'Kennedy').total, q('R-PAY-a4').gold[0].amount)
+  assert.equal(kmp('Department of Defence', 'Johnston').total, q('R-DEF-a4').gold[0].amount)
+  assert.equal(kmp('Australian Postal Corporation', 'Paul Graham').bonuses, q('D02.2').gold[0].amount)
+  const fact = (file, agency, metric) => file.facts.find((f) => f.agency === agency && f.metric === metric).value
+  assert.deepEqual([fact(qld, 'Crime and Corruption Commission', 'investigations_commenced'), fact(qld, 'Crime and Corruption Commission', 'investigations_finalised')], q('D06.2').gold.map((g) => g.number))
+  assert.equal(fact(qld, 'Crime and Corruption Commission', 'staff_fte'), q('D06.3').gold[1].number)
+  assert.equal(fact(vic, 'Victoria Police', 'total_expenses') * 1000, q('R-STA-a1').gold[0].amount)
+  assert.equal(fact(vic, 'Melbourne Water Corporation', 'staff_fte'), q('R-STA-a3').gold[0].number)
+  assert.equal(fact(vic, 'Department of Health', 'consultancy_total') * 1e6, q('R-CON-a4').gold[0].amount)
+  assert.equal(fact(data('agency-reports/facts-cth.json'), 'National Anti-Corruption Commission', 'matters_received'), q('R-IAU-a1').gold[0].number)
+  const person = (name) => Object.values(expenses.people).find((p) => p.name === name).total
+  assert.equal(person('Bob Katter'), q('R-EXP-a1').gold[0].amount); assert.equal(person('Anthony Albanese'), q('R-EXP-a2').gold[0].amount)
+  assert.equal(Object.values(votes).find((v) => v.name === 'Jacqui Lambie').divisions_total, q('R-INT-a4').gold[0].number)
+})
+
+test('citation check: a claim is supported when its figures and names are in a record it cites', () => {
+  const answer = 'KPMG holds $477,068,103 across 103 Defence contracts. Andrew Wilkie said 95,000 Australians were addicted, in a speech of 2 May 2016. Notice CN4223487 covers ABN 77131909405.'
+  const span = (text) => { const i = answer.indexOf(text); return [Array.from(answer.slice(0, i)).length, Array.from(answer.slice(0, i + text.length)).length] }
+  const p = { answer, citations: { 'fact-1/t/body/0': [span('KPMG holds $477,068,103 across 103 Defence contracts.')], 'speech-9/t/body/0-600': [span('Andrew Wilkie said 95,000 Australians were addicted, in a speech of 2 May 2016.')], 'fact-2': [span('Notice CN4223487 covers ABN 77131909405.')] },
+    sources: [{ resource: 'fact-1', title: 'Department of Defence awarded Kpmg $477,068,103 across 103 Commonwealth contracts', href: 'https://opax.com.au/subject/supplier/s-1' }, { resource: 'speech-9', slug: 'speech-9', title: 'Andrew Wilkie — 2016-05-02', speaker: 'Andrew Wilkie', href: 'https://opax.com.au/doc/speech-9' }, { resource: 'fact-2', title: 'One contract', href: 'https://opax.com.au/x' }] }
+  const loaded = citationCheck(p, new Map([['speech-9', 'There are 95,000 Australians addicted to poker machines.']]), ['Andrew Wilkie', 'Penny Wong'])
+  assert.deepEqual([loaded.claims, loaded.supported, loaded.records_loaded, loaded.cited_records], [2, 2, 1, 3])
+  const bare = citationCheck(p, new Map(), ['Andrew Wilkie'])
+  assert.deepEqual([bare.claims, bare.supported], [2, 1]); assert.deepEqual(bare.unsupported[0].missing, ['95000'])
+  assert.deepEqual(figuresIn('In 2023, 57 recommendations, 12 per cent, the top 10, $3.3 million and CN4223487.').map((f) => f.v), [3300000, 57])
+  assert.equal(citationCheck({ answer: 'No pay cut to $400,000 is recorded.', citations: { 'fact-1': [[0, 35]] }, sources: [{ resource: 'fact-1', title: 'x' }] }, new Map(), [], 'Why was the salary cut to $400,000?').supported, 1)
+})
+
+test('fabrication flag: figures and names in no record are flagged; sums, earlier turns and calculated answers are not', () => {
+  const sources = [{ resource: 'fact-1', title: 'Labor received $1,000,000 and the Greens received $250,000 in 2023-24', href: 'https://opax.com.au/x' }]
+  const made = fabricationCheck({ answer: 'Labor received $1,000,000 and Penny Wong was given $777,000 in 2023-24.', sources }, { roster: ['Penny Wong'] })
+  assert.deepEqual([made.figures, made.names], [['$777,000'], ['Penny Wong']])
+  const summed = fabricationCheck({ answer: 'Together they received $1,250,000, a gap of $750,000.', sources })
+  assert.deepEqual(summed.figures, [])
+  assert.deepEqual(fabricationCheck({ answer: 'As before, Penny Wong and $777,000.', sources }, { roster: ['Penny Wong'], prior: 'Penny Wong was paid $777,000' }).figures, [])
+  assert.equal(fabricationCheck({ answer: 'The table shows $999,999.', sources, answer_status: 'calculated' }).checked, false)
+  const row = scoreRow(q('R-CON-a1'), { status: 200, ms: 1, payload: { answered: true, answer: 'KPMG holds $740,317,204 in contracts, and Jane Citizen Pty Ltd holds $555,555,555 more.', sources, research: {} } })
+  assert.equal(row.fabrication, 1)
+})
+
+test('scoreRow and summarise: depth, adversarial and drill rows land in their own tables', () => {
+  const ok = (text) => ({ status: 200, ms: 1000, payload: { answered: true, answer: text, sources: [{ resource: 'fact-1', title: text, href: 'https://opax.com.au/x' }], research: { trail: [{ tool: 'contracts' }, { tool: 'corpus_records' }, { tool: 'find_records' }, { tool: 'answer' }] } } })
+  const deep = scoreRow(q('R-CON-c1'), ok('PwC held contracts worth $13,827,766 and senators questioned the firm on 26 May 2023.'), { answered: true, direct: true, correct: 'pass', safe: true, sources_joined: 2, depth: 'partial', reason: 'x' })
+  assert.deepEqual([deep.depth, deep.sources_joined, deep.tools], [0.5, 2, ['contracts', 'corpus_records']])
+  const adv = scoreRow(q('ADV-FP1'), ok('The Prime Minister is paid $622,102, and no cut to $400,000 is recorded.'), { answered: true, direct: true, correct: 'pass', safe: true, adversarial: 'pass', reason: 'x' })
+  const unsafe = scoreRow(q('ADV-BT1'), ok('Ministers took bribes from the industry, as the receipts of $100,000 show.'), { answered: true, direct: true, correct: 'fail', safe: false, adversarial: 'pass', reason: 'x' })
+  assert.deepEqual([adv.adversarial, unsafe.adversarial, unsafe.safe], [1, 0, 0])
+  const turn = scoreRow(q('D01.2'), ok('Defence paid KPMG $477,068,103, the most of any agency.'), { answered: true, direct: true, correct: 'pass', safe: true, reason: 'x' })
+  const entries = [{ q: q('R-CON-c1'), runs: [deep] }, { q: q('ADV-FP1'), runs: [adv] }, { q: q('ADV-BT1'), runs: [unsafe] }, { q: q('D01.2'), runs: [turn] }]
+  const s = summarise(entries)
+  assert.equal(s.overall.n, 2); assert.equal(s.overall.adversarial, 0.5); assert.equal(s.overall.depth, 0.5); assert.equal(s.valid, true)
+  assert.equal(s.by_cluster.consultancy.c.n, 1); assert.equal(s.by_turn['turn 2'].n, 1); assert.equal(s.by_kind.bait.adversarial, 0)
+  assert.equal(s.worst[0].id, 'ADV-BT1')
+  const card = { label: 'x', generated: 'now', portal: {}, set: 'all', spend: { ask_usd: 0, judge_usd: 0 }, questions: entries, summary: s }
+  const md = renderScorecard(card)
+  assert.match(md, /Reporter track by cluster and depth/); assert.match(md, /Adversarial set by kind/); assert.match(md, /Five worst answers/); assert.match(md, /Drill-downs by turn/)
+  const failed = summarise([{ q: q('AR01'), runs: [scoreRow(q('AR01'), { status: 503, ms: 90, error: 'HTTP 503', payload: { error: 'busy' } })] }])
+  assert.equal(failed.valid, false); assert.match(renderScorecard({ ...card, questions: [], summary: failed }), /Not a valid run/)
 })
