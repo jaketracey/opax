@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 
-const compiled = await build({ stdin: { contents: "export {callTool, askToolSpecs, getTool, ToolInputError} from './src/tools/index';", resolveDir: new URL('../', import.meta.url).pathname }, bundle: true, write: false, platform: 'node', format: 'esm' });
+const compiled = await build({ stdin: { contents: "export {callTool, askToolSpecs, getTool, ToolInputError} from './src/tools/index'; export {PAID_OVER_THRESHOLD} from './src/agentic-ask';", resolveDir: new URL('../', import.meta.url).pathname }, bundle: true, write: false, platform: 'node', format: 'esm' });
 const api = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const savedFetch = globalThis.fetch;
 globalThis.fetch = async () => { throw Error('Threshold count tests must not make network requests'); };
@@ -22,17 +22,26 @@ const ask = args => api.callTool(env, 'annual_reports', args, true);
 const index = await asset('/annual-reports/index.json');
 const years = index.meta.counts.years, latest = years.at(-1), settled = years.at(-2);
 const PARTS = ['base_salary', 'bonuses', 'other_benefits', 'superannuation', 'long_service_leave', 'other_long_term', 'termination'];
-/** The named rows at or above a threshold, read straight from the year file. */
+/** A component as printed: the parsed number, or the published text with a stray mark removed ("772059&nbsp;", "244217-", "-" for nil). */
+const component = (r, k) => { if (typeof r[k] === 'number') return r[k]; const text = r.as_published?.[k]; if (text == null) return 0; const cell = String(text).replace(/&nbsp;| /g, '').replace(/[$,\s]/g, '').replace(/[-–—]$/, ''); return cell === '' ? 0 : /^-?\d+(\.\d+)?$/.test(cell) ? Number(cell) : null; };
+const componentSum = r => { const parts = PARTS.map(k => component(r, k)); return parts.some(v => v == null) ? null : parts.reduce((n, v) => n + v, 0); };
+/** The named rows at or above a threshold, read straight from the year file: without a table's own total line and without
+ *  totals of $1 million or more that are over five times their components. */
 async function named(year, min, body) {
   const file = await asset(`/annual-reports/remuneration-${year}.json`);
-  return file.rows.filter(r => r.kind === 'kmp' && typeof r.total === 'number' && r.total >= min && (!body || body.test(file.tables[r.table_id].body)))
-    .filter(r => { const parts = PARTS.reduce((n, k) => n + (r[k] ?? 0), 0); return !(parts > 0 && r.total > 2 * parts); })
+  const kmp = file.rows.filter(r => r.kind === 'kmp' && typeof r.total === 'number');
+  const tableSum = id => kmp.filter(r => r.table_id === id).reduce((n, r) => n + r.total, 0), tableSize = id => kmp.filter(r => r.table_id === id).length;
+  return kmp.filter(r => r.total >= min && (!body || body.test(file.tables[r.table_id].body)))
+    .filter(r => !(tableSize(r.table_id) >= 3 && Math.abs(tableSum(r.table_id) - 2 * r.total) <= 2))
+    .filter(r => { const sum = componentSum(r); return !(r.total >= 1_000_000 && sum != null && sum > 0 && r.total > 5 * sum); })
     .sort((a, b) => b.total - a.total).map(r => ({ ...r, body: file.tables[r.table_id].body }));
 }
-/** The head counts of one body's bands whose band and average both sit at or above the threshold. */
+/** The head counts of one body's bands whose band and average both sit at or above the threshold, without a band of one that repeats a named person's total. */
 async function banded(year, min, body) {
   const file = await asset(`/annual-reports/remuneration-${year}.json`);
+  const totals = new Set(file.rows.filter(r => r.kind === 'kmp' && body.test(file.tables[r.table_id].body)).map(r => Math.round(r.total)));
   return file.rows.filter(r => /_band$/.test(r.kind) && body.test(file.tables[r.table_id].body) && r.count > 0)
+    .filter(r => !(r.count === 1 && totals.has(Math.round(r.averages?.total))))
     .filter(r => { const [low] = String(r.band).match(/\d[\d,]*/g).map(n => Number(n.replace(/,/g, ''))); return low >= min && (r.averages?.total ?? low) >= min; })
     .reduce((n, r) => n + r.count, 0);
 }
@@ -65,6 +74,8 @@ test('how many public servants earn more than $1 million: a count, its scope, th
   assert.equal(out.list, 'https://opax.test/official-reports/annual-reports');
   assert.match(out.notes.join(' '), new RegExp(`${latest} reports are still arriving`));
   assert.match(out.notes.join(' '), /it includes superannuation, bonuses.*government companies and corporations \(Australia Post, NBN Co/);
+  // With the double counts and the total line out, 2024-25 is 65 people, 46 of them named (it read 68 and 47).
+  if (settled === '2024-25' && index.meta.snapshot_at === '20261110') assert.deepEqual([out.people, out.named], [65, 46]);
 });
 
 test('other thresholds and years count the same way, and fewer people clear a higher bar', async () => {
@@ -105,28 +116,88 @@ test('one body: the named executives and the banded staff of that body only', as
   assert.equal(fund.people, fund.named + staff);
 });
 
-test('published figures that contradict each other are left out of the count and listed', async () => {
-  // 2020-21: a named total of $68 million against components of about $40,000.
+test('misprints are left out and said so; real earners with a stray mark in a cell are kept', async () => {
+  // 2020-21: a named total of $68 million against components of about $285,000, and five totals at nine times their components.
   const file = await asset('/annual-reports/remuneration-2020-21.json');
-  const wrong = file.rows.filter(r => r.kind === 'kmp' && r.total >= 1_000_000 && (() => { const parts = PARTS.reduce((n, k) => n + (r[k] ?? 0), 0); return parts > 0 && r.total > 2 * parts; })());
-  assert.ok(wrong.length >= 1 && wrong.some(r => r.total > 50_000_000));
+  const over = file.rows.filter(r => r.kind === 'kmp' && r.total >= 1_000_000);
+  const misprinted = over.filter(r => { const sum = componentSum(r); return sum != null && sum > 0 && r.total > 5 * sum; });
+  assert.ok(misprinted.length >= 6 && misprinted.some(r => r.total > 50_000_000) && misprinted.filter(r => /Parliamentary Services/.test(file.tables[r.table_id].body)).length === 5);
   const old = await ask({ view: 'paid_over', year: '2020-21' });
-  assert.equal(old.named, file.rows.filter(r => r.kind === 'kmp' && r.total >= 1_000_000).length - wrong.length);
-  assert.ok(old.rows.every(r => r.total < 10_000_000)); assert.match(old.notes.join(' '), /Left out because the published figures contradict each other/);
-  // A band printed as over $2 million whose average is about $230,000 is a misprinted label, not six people on $2 million.
-  const year = await asset(`/annual-reports/remuneration-${latest}.json`);
-  const misprinted = year.rows.filter(r => /_band$/.test(r.kind) && r.count > 0 && Number(String(r.band).match(/\d[\d,]*/)?.[0].replace(/,/g, '')) >= 2_000_000 && r.averages?.total < 500_000);
-  if (misprinted.length) {
-    const body = year.tables[misprinted[0].table_id].body, out = await ask({ view: 'paid_over', year: latest, min_total: 2_000_000 });
-    assert.ok(!out.by_body.some(b => b.body === body && b.band_staff >= misprinted[0].count), body);
-    assert.match(out.notes.join(' '), /Left out because the published figures contradict each other/);
+  assert.equal(old.named, over.length - misprinted.length);
+  assert.ok(old.rows.every(r => r.total < 10_000_000)); assert.match(old.notes.join(' '), new RegExp(`Left out as misprinted totals \\(${misprinted.length}\\)`));
+  // A cell with a stray mark is still a number: CSIRO's chief executive in 2019-20 (base printed "772059&nbsp;") is counted.
+  const csiro = await asset('/annual-reports/remuneration-2019-20.json');
+  const stray = csiro.rows.find(r => r.kind === 'kmp' && r.total >= 1_000_000 && /Scientific and Industrial/.test(csiro.tables[r.table_id].body) && r.base_salary === null && /nbsp/.test(r.as_published?.base_salary ?? ''));
+  assert.ok(stray, 'the published file still carries the stray mark');
+  assert.equal(componentSum(stray), stray.total);
+  const counted = await ask({ view: 'paid_over', body: 'CSIRO', year: '2019-20' });
+  assert.equal(counted.named, 1); assert.equal(counted.rows[0].total, stray.total); assert.doesNotMatch(counted.notes.join(' '), /Left out/);
+  // The plain list over a threshold returns the same rows in Ask as through the public schema, apart from true misprints.
+  const listed = await ask({ view: 'remuneration', min_total: 1_000_000, body: 'CSIRO', year: '2019-20' });
+  const open = await api.callTool(env, 'annual_reports', { view: 'remuneration', min_total: 1_000_000, body: 'CSIRO', year: '2019-20' });
+  assert.deepEqual(listed.rows.map(r => r.record_id), open.rows.map(r => r.record_id)); assert.equal(listed.rows.length, 1);
+  // A total between twice and five times its components, or under $1 million, stays as published.
+  for (const year of years) {
+    const rows = (await asset(`/annual-reports/remuneration-${year}.json`)).rows.filter(r => r.kind === 'kmp' && r.total >= 300_000 && r.total < 1_000_000);
+    const out = await ask({ view: 'paid_over', min_total: 300_000, year });
+    assert.equal(out.named, (await named(year, 300_000)).length, year);
+    assert.ok(out.named >= rows.length - 3, `${year}: at most a total line or two is dropped below $1 million`);
   }
-  // The plain list of rows over a threshold leaves the same rows out, and defaults to the latest full year.
+  const housing = await ask({ view: 'remuneration', min_total: 300_000, year: '2024-25', body: 'Housing Australia' });
+  assert.ok(housing.rows.some(r => r.total === 445040), 'a total 2.2 times its components is kept');
   const list = await ask({ view: 'remuneration', min_total: 2_000_000 });
   assert.ok(list.rows.length && list.rows.every(r => r.year === settled && r.total >= 2_000_000 && r.total < 10_000_000));
   assert.match(list.notes.join(' '), new RegExp(`Defaulted to ${settled}`));
   const all = await ask({ view: 'remuneration', min_total: 2_000_000, year: '2020-21' });
-  assert.ok(all.rows.every(r => r.total < 10_000_000)); assert.match(all.notes.join(' '), /Left out because the published total contradicts its own components/);
+  assert.ok(all.rows.every(r => r.total < 10_000_000)); assert.match(all.notes.join(' '), /Left out as misprinted \(\d+\)/);
+});
+
+test('nobody is counted twice: a band of one that repeats a named total, and a table\'s own total line', async () => {
+  // Commonwealth Superannuation Corporation 2024-25: two named people, whose totals reappear as two senior executive bands of one.
+  const file = await asset('/annual-reports/remuneration-2024-25.json');
+  const csc = r => /^Commonwealth Superannuation Corporation/.test(file.tables[r.table_id].body);
+  const people = file.rows.filter(r => r.kind === 'kmp' && csc(r) && r.total >= 1_000_000), totals = new Set(people.map(r => Math.round(r.total)));
+  const twins = file.rows.filter(r => /_band$/.test(r.kind) && csc(r) && r.count === 1 && totals.has(Math.round(r.averages?.total)));
+  assert.equal(people.length, 2); assert.equal(twins.length, 2);
+  const out = await ask({ view: 'paid_over', body: 'Commonwealth Superannuation Corporation', year: '2024-25' });
+  assert.equal(out.named, 2); assert.equal(out.senior_executives_in_bands, 0); assert.equal(out.people, 2 + out.other_highly_paid_in_bands);
+  assert.equal(out.people, 3); assert.match(out.notes.join(' '), /A band of one whose average is exactly a named person's total is that person, and is counted once/);
+  // Fair Work Commission 2024-25: a row named "Toal" is the sum of the two people above it.
+  const fwc = file.rows.filter(r => r.kind === 'kmp' && /^Fair Work Commission$/.test(file.tables[r.table_id].body));
+  const line = fwc.find(r => Math.abs(fwc.reduce((n, x) => n + x.total, 0) - 2 * r.total) <= 2);
+  assert.ok(line && line.total >= 1_000_000 && fwc.every(r => r === line || r.total < 1_000_000));
+  const none = await ask({ view: 'paid_over', body: 'Fair Work Commission', year: '2024-25' });
+  assert.equal(none.people, 0); assert.match(none.notes.join(' '), /Left out as a table's total line published like a person: "Toal", Fair Work Commission/);
+  const listed = await ask({ view: 'remuneration', min_total: 1_000_000, year: '2024-25' });
+  assert.ok(!listed.rows.some(r => r.record_id === line.record_id));
+  // The headline carries both corrections.
+  const headline = await ask({ view: 'paid_over', year: '2024-25' });
+  assert.ok(!headline.rows.some(r => r.record_id === line.record_id)); assert.equal(headline.named, (await named('2024-25', 1_000_000)).length);
+});
+
+test('bands: both figures must clear the bar when they disagree; open-ended and reversed bands are read', async () => {
+  const rowsOf = async (year, body) => { const f = await asset(`/annual-reports/remuneration-${year}.json`); return f.rows.filter(r => /_band$/.test(r.kind) && body.test(f.tables[r.table_id].body) && r.count > 0); };
+  // A band printed under $1 million whose average is just over it is not a person on $1 million.
+  const dfat = (await rowsOf(latest, /^Department of Foreign Affairs and Trade$/)).filter(r => { const [low, high] = String(r.band).match(/\d[\d,]*/g).map(n => Number(n.replace(/,/g, ''))); return high < 1_000_000 && r.averages?.total >= 1_000_000; });
+  if (dfat.length) {
+    const out = await ask({ view: 'paid_over', body: 'Department of Foreign Affairs and Trade', year: latest });
+    const clear = (await rowsOf(latest, /^Department of Foreign Affairs and Trade$/)).filter(r => { const [low, high] = String(r.band).match(/\d[\d,]*/g).map(n => Number(n.replace(/,/g, ''))), average = r.averages?.total; return average >= 1_000_000 && (low >= 1_000_000 || average >= low && average <= high); }).reduce((n, r) => n + r.count, 0);
+    assert.equal(out.senior_executives_in_bands + out.other_highly_paid_in_bands, clear, 'bands over the bar, and bands straddling it whose average is inside the band');
+    assert.match(out.notes.join(' '), /Not counted: \d+ band rows? covering \d+ (?:person|people) whose printed band and published average disagree.*Department of Foreign Affairs and Trade \d+/);
+  }
+  // "520,001 and over", "$495,001 and above" and "$495,001- …." are floors, counted on their average.
+  for (const [year, name, body, floor] of [['2024-25', 'Department of Agriculture Fisheries and Forestry', /^Department of Agriculture, Fisheries and Forestry$/, 520_001], ['2023-24', 'National Disability Insurance Agency', /^National Disability Insurance Agency/, 495_001], ['2024-25', 'Federal Court of Australia', /^Federal Court of Australia$/, 495_001]]) {
+    const open = (await rowsOf(year, body)).filter(r => !/\d[\d,]*\D+\d[\d,]{4,}/.test(String(r.band)) && String(r.band).includes(floor.toLocaleString('en-AU')));
+    assert.ok(open.length >= 1, `${name}: an open-ended band is published`);
+    const out = await ask({ view: 'paid_over', body: name, year, min_total: floor });
+    assert.ok(out.senior_executives_in_bands + out.other_highly_paid_in_bands >= open.reduce((n, r) => n + r.count, 0), name);
+    assert.doesNotMatch(out.notes.join(' '), /cannot be read/, name);
+  }
+  // The left-out note gives totals and names the bodies with the most, not a clipped list of rows.
+  const all = await ask({ view: 'paid_over', min_total: 500_000, year: '2024-25' });
+  assert.match(all.notes.join(' '), /Not counted: \d+ band rows covering [\d,]+ people whose printed band and published average disagree, with one of the two below \$500,000 \(Department of Defence \d+; Department of Foreign Affairs and Trade \d+/);
+  assert.match(all.notes.join(' '), /A pay band that straddles the threshold is counted on its published average/);
+  await assert.rejects(() => ask({ view: 'paid_over', record_id: 'tp-2024-25-' + 'a'.repeat(32) }), e => e instanceof api.ToolInputError);
 });
 
 test('a state: agency heads at or above a threshold, from the agency reports held', async () => {
@@ -155,4 +226,16 @@ test('the count is an Ask view: the description offers it and the public schema 
   const everyYear = await api.callTool(env, 'annual_reports', { view: 'remuneration', min_total: 2_000_000, limit: 8 });
   assert.ok(new Set(everyYear.rows.map(r => r.year)).size > 1);
   await assert.rejects(() => ask({ view: 'paid_over', person: 'Paul Graham' }), e => e instanceof api.ToolInputError);
+});
+
+test('a pay threshold in a question goes to research, not to the set-rate shortcut', async () => {
+  // "Who at CSIRO was paid more than $1 million in 2019-20?" was answered with the Prime Minister's salary by the zero-round shortcut.
+  for (const q of ['Who at CSIRO was paid more than $1 million in 2019-20?', 'How many public servants earn more than $1 million?', 'How many Commonwealth executives were paid over $1m in 2024-25?',
+    'Which agencies have the most staff paid over $500,000?', 'Who is paid $500,000 or more at Australia Post?', 'Which public servants earn over 800k?', 'How many executives are on $1m+?', 'How many public servants earn more than a million dollars?'])
+    assert.match(q, api.PAID_OVER_THRESHOLD, q);
+  // A set rate is still calculated.
+  for (const q of ['How much is the Prime Minister paid?', 'How much does the Secretary of the Department of Defence earn?', 'What is a backbencher paid?', 'Has MP pay risen more than inflation?'])
+    assert.doesNotMatch(q, api.PAID_OVER_THRESHOLD, q);
+  const source = await readFile(new URL('../src/agentic-ask.ts', import.meta.url), 'utf8');
+  assert.match(source, /PAID_OVER_THRESHOLD\.test\(question\)\?null:await routedPayAnswer\(/, 'the shortcut is skipped for a threshold question');
 });

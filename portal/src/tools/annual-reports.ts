@@ -96,32 +96,78 @@ async function yearFile(env: ToolEnv, kind: 'remuneration' | 'suppliers', year: 
 }
 
 const PARTS = ['base_salary', 'bonuses', 'other_benefits', 'superannuation', 'long_service_leave', 'other_long_term', 'termination'] as const
-/** Both ends of a published band ("$1,020,001 - $1,045,000", "1020001–1045000"). */
-const bandEnds = (band: unknown): [number, number] | null => { const m = String(band ?? '').match(/\d[\d,]*/g)?.map(n => Number(n.replace(/,/g, ''))); return m && m.length >= 2 && m[1] >= 10_000 && m[1] > m[0] ? [m[0], m[1]] : null }
-interface PaidOver { named: { file: RecordRow; row: RecordRow; body: string }[]; senior: number; other: number; byBody: Map<string, { named: number; staff: number }>; left: string[] }
-/** Everyone one year's reports disclose at or above the threshold: named key management personnel, and the head counts of the pay bands.
- *  A row whose own figures contradict each other (a total far above its components; a band label its average is nowhere near) is left out and listed. */
+/** A component as a number: the parsed cell, or the published text where it is a number with a stray mark ("772059&nbsp;", "244217-", "$420040", "-" for nil). */
+function part(r: RecordRow, key: string): number | null {
+  const parsed = num(r[key])
+  if (parsed != null) return parsed
+  const text = object(r.as_published)[key]
+  if (text == null) return r[key] === null && !(key in object(r.as_published)) ? 0 : null
+  const cell = String(text).replace(/&nbsp;| /g, ' ').replace(/[$,\s]/g, '').replace(/(?:[*^†‡]+|\(\w\)|\[\d+\])$/, '').replace(/[-–—]$/, '')
+  return cell === '' ? 0 : /^-?\d+(?:\.\d+)?$/.test(cell) ? Number(cell) : null
+}
+/** A misprinted total: $1 million or more, with every component a number, and more than five times what the components add to
+ *  ($68,310,806 against $284,528). A smaller gap, or a component that cannot be read, leaves the row as published. */
+function misprintedTotal(r: RecordRow): number | null {
+  const total = num(r.total), parts = PARTS.map(k => part(r, k))
+  if (total == null || total < 1_000_000 || parts.some(v => v == null)) return null
+  const sum = parts.reduce<number>((n, v) => n + v!, 0)
+  return sum > 0 && total > 5 * sum ? sum : null
+}
+/** A table's total line published as if it were a person ("Toal", position "-"): its total is the sum of the other rows' totals. */
+function totalLines(rows: RecordRow[]): Set<unknown> {
+  const byTable = new Map<string, RecordRow[]>(), found = new Set<unknown>()
+  for (const r of rows) if (r.kind === 'kmp' && num(r.total) != null) byTable.set(String(r.table_id), [...byTable.get(String(r.table_id)) ?? [], r])
+  for (const table of byTable.values()) {
+    if (table.length < 3) continue
+    const all = table.reduce((n, r) => n + Number(r.total), 0)
+    for (const r of table) if (Math.abs(all - 2 * Number(r.total)) <= 2 && Number(r.total) > 0) found.add(r.record_id)
+  }
+  return found
+}
+/** A published band: both ends ("$1,020,001 - $1,045,000"), a floor only ("520,001 and over", "$495,001- …"), or ends printed the wrong way round. */
+function bandEnds(band: unknown): { low: number; high: number } | 'reversed' | null {
+  const text = String(band ?? ''), m = text.match(/\d[\d,]*/g)?.map(n => Number(n.replace(/,/g, ''))) ?? []
+  if (m.length >= 2 && m[1] >= 10_000) return m[1] > m[0] ? { low: m[0], high: m[1] } : 'reversed'
+  if (m.length === 1 && m[0] >= 10_000 && (/\b(?:and|or)\s+(?:over|above|more)\b|\+\s*$/i.test(text) || /[-–—]\s*[.…]*\s*$/.test(text))) return { low: m[0], high: Infinity }
+  return null
+}
+interface PaidOver { named: { file: RecordRow; row: RecordRow; body: string }[]; senior: number; other: number; byBody: Map<string, { named: number; staff: number }>
+  /** Left out, and why: misprinted named totals, total lines, and bands whose label and average disagree (rows and people, by body). */
+  misprints: string[]; totals: string[]; bands: { rows: number; people: number; byBody: Map<string, number> }; unreadable: number }
+/** Everyone one year's reports disclose at or above the threshold: named key management personnel, and the head counts of the pay bands. */
 async function paidOver(env: ToolEnv, ix: Index, year: string, min: number, bodyIds: Set<string> | null): Promise<PaidOver> {
-  const file = await yearFile(env, 'remuneration', year), tables = object(file.tables)
-  const out: PaidOver = { named: [], senior: 0, other: 0, byBody: new Map(), left: [] }
+  const file = await yearFile(env, 'remuneration', year), tables = object(file.tables), rows = records(file.rows)
+  const out: PaidOver = { named: [], senior: 0, other: 0, byBody: new Map(), misprints: [], totals: [], bands: { rows: 0, people: 0, byBody: new Map() }, unreadable: 0 }
   const tally = (id: string, key: 'named' | 'staff', n: number) => { const b = out.byBody.get(id) ?? { named: 0, staff: 0 }; b[key] += n; out.byBody.set(id, b) }
-  for (const r of records(file.rows)) {
+  const lines = totalLines(rows)
+  // Each body's named totals: a band of one whose average is exactly a named person's total is that person again, not someone else.
+  const namedTotals = new Map<string, Set<number>>()
+  for (const r of rows) if (r.kind === 'kmp' && num(r.total) != null) { const id = String(object(tables[String(r.table_id)]).body_id); namedTotals.set(id, (namedTotals.get(id) ?? new Set()).add(Math.round(Number(r.total)))) }
+  for (const r of rows) {
     const t = object(tables[String(r.table_id)]), id = String(t.body_id), body = String(t.body ?? ix.byId.get(id)?.name ?? id)
     if (bodyIds && !bodyIds.has(id)) continue
     if (r.kind === 'kmp') {
       const total = num(r.total)
       if (total == null || total < min) continue
-      const parts = PARTS.reduce((sum, k) => sum + (num(r[k]) ?? 0), 0)
-      if (parts > 0 && total > 2 * parts) { out.left.push(`${remunerationName(r.name) ?? 'an unnamed row'}, ${body}: a published total of ${money(total)} against components that add to ${money(parts)}`); continue }
+      if (lines.has(r.record_id)) { out.totals.push(`"${r.name}", ${body} (${money(total)})`); continue }
+      const sum = misprintedTotal(r)
+      if (sum != null) { out.misprints.push(`${remunerationName(r.name) ?? 'an unnamed row'}, ${body}: ${money(total)} against components that add to ${money(sum)}`); continue }
       out.named.push({ file, row: r, body }); tally(id, 'named', 1)
     } else if (r.kind === 'senior_executive_band' || r.kind === 'highly_paid_band') {
       const count = num(r.count), ends = bandEnds(r.band), average = num(object(r.averages).total)
-      if (!count || !ends && average == null) continue
-      // The band says what each person was paid; the average confirms it. Where the two disagree, both must clear the threshold,
-      // and a row with no readable band is not counted on its average alone.
-      const agree = !!ends && (average == null || average >= ends[0] * 0.95 && average <= ends[1] * 1.05)
-      const over = ends ? (agree ? (average ?? ends[0]) >= min : ends[0] >= min && average! >= min) : false
-      if (!over) { if (!agree && ((ends?.[0] ?? 0) >= min || (average ?? 0) >= min)) out.left.push(`${body}: ${count} in the band printed as ${r.band ?? 'no band'}, whose average total is ${money(average)}`); continue }
+      if (!count) continue
+      if (count === 1 && average != null && namedTotals.get(id)?.has(Math.round(average))) continue
+      let over: boolean
+      if (ends === 'reversed') over = average != null && average >= min
+      else if (!ends) { if (average != null && average >= min) out.unreadable += count; continue }
+      else {
+        // The band says what each person was paid and the average confirms it. A band that straddles the threshold is counted
+        // on its average. Where the average is outside the band, both must clear the threshold, or the row is left out.
+        const agree = average == null || average >= ends.low - 1 && average <= ends.high + 1
+        over = agree ? (average ?? ends.low) >= min : ends.low >= min && average! >= min
+        if (!over && !agree && (ends.low >= min || average! >= min)) { out.bands.rows++; out.bands.people += count; out.bands.byBody.set(body, (out.bands.byBody.get(body) ?? 0) + count) }
+      }
+      if (!over) continue
       if (r.kind === 'senior_executive_band') out.senior += count; else out.other += count
       tally(id, 'staff', count)
     }
@@ -142,6 +188,7 @@ async function stateReports(env: ToolEnv, args: Record<string, unknown>) {
     ...(ranked && !args.body ? { rank: 'highest' } : {}), ...(counting ? { min_value: Number(args.min_total ?? 1_000_000) } : {}), ...(args.person ?? args.position ? { query: args.person ?? args.position } : {}), limit: Math.min(Number(args.limit) || 6, 10), ...(args.offset ? { offset: args.offset } : {}) }
   let out = await agencyReports.handler(env, { ...query, ...(args.year ? { year: args.year } : {}) })
   const notes: string[] = ['State and territory figures are read from each agency\'s own annual report, each with its page and quote; OPAX holds a growing set of these reports, not every agency.']
+  if (counting && !args.year) notes.push('Each agency is counted once, on the highest figure in the reports held for it; most are 2025-26 reports, and a few agencies are held for another year. Pass year to count one year only.')
   // The reports held are mostly the latest year: a year with none falls back to the years held, and says so.
   if (!out.rows.length && args.year) {
     const any = await agencyReports.handler(env, query)
@@ -191,7 +238,7 @@ export const tool: ToolDefinition = {
     (['remuneration', 'bands'].includes(String(args.view)) || !args.person && (!args.position || args.view === 'top_by_year') && (args.min_total === undefined || args.view === PAID_OVER)) &&
     (args.view !== 'agency_heads' || !args.record_id) &&
     (args.view === 'bands' || !args.band_kind) && (args.view === 'suppliers' || !args.organisation && !args.abn) &&
-    (!args.record_id || ['body', 'person', 'position', 'metric', 'organisation', 'abn', 'min_total', 'offset', 'band_kind'].every(k => args[k] === undefined)),
+    (!args.record_id || args.view !== PAID_OVER && ['body', 'person', 'position', 'metric', 'organisation', 'abn', 'min_total', 'offset', 'band_kind'].every(k => args[k] === undefined)),
   stepLabel: args => ({ label: 'Checking annual reports', arg: clip(args.person ?? args.body ?? args.organisation ?? args.metric ?? args.view, 40) }),
   async handler(env, args) {
     const ix = await index(env)
@@ -237,7 +284,9 @@ export const tool: ToolDefinition = {
       // The same count in the years around it, so a trend or a newer part-year can be stated.
       if (!args.year || args.year === settled) {
         const others = ix.coverage.remuneration.filter(y => y !== year).slice(-4)
-        const counts = await Promise.all(others.map(async y => { const o = await paidOver(env, ix, y, min, scoped); return { year: y, named: o.named.length, people: o.named.length + o.senior + o.other } }))
+        const counts: { year: string; named: number; people: number }[] = []
+        // One year file at a time: each is over a megabyte.
+        for (const y of others) { const o = await paidOver(env, ix, y, min, scoped); counts.push({ year: y, named: o.named.length, people: o.named.length + o.senior + o.other }) }
         if (counts.length) citations.push({ kind: 'count', url: listUrl, text: `Against ${people} in ${year} (${main.named.length} of them named), the same count at ${money(min)} or more was ${list(counts.map(c => `${c.people} in ${c.year} (${c.named} named)${c.year === latest && c.year !== year ? `, so far, from ${reported(c.year)} of about ${reported(settled)} bodies` : ''}`))}.` })
         if (year !== latest) notes.push(`${year} is the latest year whose reports have largely been tabled; ${latest} reports are still arriving (${reported(latest)} bodies so far), so its count will rise.`)
       }
@@ -245,7 +294,14 @@ export const tool: ToolDefinition = {
       // Plain record sentences: the answer here is the count, with these as its leading examples.
       citations.push(...picked.map(citeRow).map(({ remuneration: _record, ...cite }) => cite))
       notes.push('Total remuneration as each body published it, for the period the person held the role: it includes superannuation, bonuses, leave accruals, termination payments and, for staff posted overseas, allowances, so it is more than salary. Bodies include government companies and corporations (Australia Post, NBN Co, Snowy Hydro, the Future Fund) whose staff are not all public servants under the Public Service Act.')
-      if (main.left.length) notes.push(clip(`Left out because the published figures contradict each other: ${main.left.slice(0, 6).join('; ')}.`, 700))
+      notes.push('A pay band that straddles the threshold is counted on its published average. A band of one whose average is exactly a named person\'s total is that person, and is counted once.')
+      if (main.misprints.length) notes.push(clip(`Left out as misprinted totals (${main.misprints.length}): ${main.misprints.slice(0, 6).join('; ')}.`, 600))
+      if (main.totals.length) notes.push(clip(`Left out as a table's total line published like a person: ${main.totals.slice(0, 4).join('; ')}.`, 300))
+      if (main.bands.rows) {
+        const most = [...main.bands.byBody.entries()].sort((a, b) => b[1] - a[1])
+        notes.push(clip(`Not counted: ${plural(main.bands.rows, 'band row', 'band rows')} covering ${plural(main.bands.people, 'person', 'people')} whose printed band and published average disagree, with one of the two below ${money(min)} (${most.slice(0, 4).map(([body, n]) => `${body} ${n}`).join('; ')}${most.length > 4 ? `; ${most.length - 4} more bodies` : ''}). Some of these are misprinted band labels; others, such as bands whose averages sit well above them, may be a different way of presenting the table, so the true count could be higher.`, 700))
+      }
+      if (main.unreadable) notes.push(`Not counted: ${plural(main.unreadable, 'person', 'people')} in rows whose band cannot be read, though the average is ${money(min)} or more.`)
       return publishedResult(picked, citations, { view: args.view, total: main.named.length, people, named: main.named.length, senior_executives_in_bands: main.senior, other_highly_paid_in_bands: main.other, min_total: min, by_body: ranked.slice(0, 10),
         offset, next_offset: offset + picked.length < main.named.length ? offset + picked.length : null, years: [year], snapshot, list: listUrl, notes: [...bodyNote, ...notes] })
     }
@@ -372,7 +428,7 @@ export const tool: ToolDefinition = {
     // In Ask, "everyone paid over X" with no year, person or body is the latest largely tabled year, not eight years of rows.
     const thresholdOnly = env.ask && args.view === 'remuneration' && args.min_total !== undefined && !args.year && !args.person && !args.body && !args.record_id
     if (thresholdOnly) { years = [settled]; notes.push(`Defaulted to ${settled}, the latest reporting year whose reports have largely been tabled; pass year for another. view=paid_over counts everyone at or above the threshold.`) }
-    const contradicted: string[] = []
+    const contradicted: string[] = [], lineCache = new Map<RecordRow, Set<unknown>>()
     const matches: { file: RecordRow; row: RecordRow }[] = []
     for (const year of years) {
       const file = await yearFile(env, kind, year), tables = object(file.tables)
@@ -386,9 +442,12 @@ export const tool: ToolDefinition = {
           if (args.person && !norm(args.person).split(' ').every(word => norm(remunerationName(r.name)).split(' ').includes(word))) continue
           if (args.position && !wordsMatch(args.position, [r.position])) continue
           if (args.min_total !== undefined && !(num(r.total) != null && Number(r.total) >= Number(args.min_total))) continue
-          // A total far above its own components is a publishing error: it does not lead a list of the highest paid.
-          const parts = PARTS.reduce((sum, k) => sum + (num(r[k]) ?? 0), 0)
-          if (env.ask && args.min_total !== undefined && !args.person && parts > 0 && Number(r.total) > 2 * parts) { contradicted.push(`${remunerationName(r.name)}, ${t.body} (${file.year}): a published total of ${money(r.total)} against components that add to ${money(parts)}`); continue }
+          // A misprinted total, or a table's total line, does not lead a list of the highest paid.
+          if (env.ask && args.min_total !== undefined && !args.person) {
+            const sum = misprintedTotal(r)
+            if (sum != null) { contradicted.push(`${remunerationName(r.name)}, ${t.body} (${file.year}): a published total of ${money(r.total)} against components that add to ${money(sum)}`); continue }
+            if ((lineCache.get(file) ?? lineCache.set(file, totalLines(records(file.rows))).get(file)!).has(r.record_id)) { contradicted.push(`"${r.name}", ${t.body} (${file.year}): the table's total line`); continue }
+          }
         } else if (args.view === 'bands') {
           if (!String(r.kind).endsWith('_band') || args.band_kind === 'senior_executives' && r.kind !== 'senior_executive_band' || args.band_kind === 'highly_paid' && r.kind !== 'highly_paid_band') continue
         } else {
@@ -417,7 +476,7 @@ export const tool: ToolDefinition = {
       count.text = `${ranked.length} published agency-head remuneration rows for ${headYear}, ranked by total remuneration, highest first.${!args.year ? ` This is the latest reporting year whose reports have largely been tabled in this snapshot; ${latest} reports are still being tabled.` : ''}`
       notes.push('Agency heads only, excluding deputies, assistants and functional chiefs. Published total remuneration for the period in the role, not necessarily an annual salary. Any materially larger older row is labelled separately with its year and published component caveats.')
     }
-    if (contradicted.length) notes.push(clip(`Left out because the published total contradicts its own components: ${contradicted.slice(0, 5).join('; ')}.`, 600))
+    if (contradicted.length) notes.push(clip(`Left out as misprinted (${contradicted.length}): ${contradicted.slice(0, 5).join('; ')}.`, 600))
     if (args.view === 'remuneration') notes.push(`One row per person per reporting year as the entity published it; a person who held a role for part of the year shows the part-year amount, and a person can appear for more than one body or year. Sorted ${args.person ? 'by reporting year, latest first, then total remuneration' : 'by total remuneration, highest first'}.`)
     if (args.view === 'bands') notes.push('Each band row is a count of people and their average remuneration components. The averages are per person in that band.')
     if (args.view === 'suppliers') notes.push('Organisations receiving a share of reportable contract expenditure, GST inclusive, in each row\'s stated unit (2020-21 rows are in dollars, later years in thousands of dollars), as each entity listed them (entities list their largest recipients, not all of them). A row does not show what the work was. Never add amounts across rows with different units.')
