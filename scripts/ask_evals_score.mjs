@@ -209,7 +209,8 @@ const sum = (values) => values.reduce((a, b) => a + (b ?? 0), 0)
 function rates(entries, runIndex = null) {
   const rowsOf = (e) => runIndex == null ? e.runs : e.runs[runIndex] ? [e.runs[runIndex]] : []
   const scored = entries.filter((e) => scoredQ(e.q))
-  const per = (list, key) => round(mean(list.map((e) => mean(rowsOf(e).map((r) => r[key])))))
+  // A request that failed is an error, counted on its own: it is not an unanswered question, so it stays out of the rates.
+  const per = (list, key) => round(mean(list.map((e) => mean(rowsOf(e).filter((r) => !r.error).map((r) => r[key])))))
   const all = entries.flatMap(rowsOf), scoredRows = scored.flatMap(rowsOf)
   const ms = all.map((r) => r.ms).filter((v) => typeof v === 'number')
   const out = { n: scored.length, answered: per(scored, 'answered'), cited: per(scored, 'cited'), correct: per(scored, 'correct'), direct: per(scored, 'direct') }

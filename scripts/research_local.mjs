@@ -139,6 +139,10 @@ export default { ...worker, fetch(request, env, ctx) {
   const {files} = slimAssets();
   console.error(`Research asset folder: ${files} files.`);
   cfg.vars = {...cfg.vars, INDEXNOW_ENABLED: 'false', INDEXNOW_DRY_RUN: 'true'};
+  // Eval runs ask far faster than a reader. OPAX_LOCAL_RATE_LIMIT raises the per-minute caps on Asks and model calls
+  // in this generated local config only (the simulated limiters hold no production state); the committed config is untouched.
+  const localLimit = Number(process.env.OPAX_LOCAL_RATE_LIMIT);
+  if (localLimit > 0) cfg.ratelimits = (cfg.ratelimits || []).map(r => ['ASK_LIMITER', 'MODEL_LIMITER'].includes(r.name) ? {...r, simple: {...r.simple, limit: localLimit}} : r);
   cfg.assets = {...cfg.assets, directory: './.research-assets'};
   // Lives in portal/ (gitignored) so relative paths and .dev.vars resolve as for the real config.
   const path = portal + 'research-local.wrangler.jsonc';

@@ -134,7 +134,7 @@ function loadRoster() {
 
 /** Start research_local --serve for the portal and wait for its ready line. Stopping it stops its wrangler group. */
 async function startServer(o) {
-  const child = spawn(process.execPath, [resolve(here, 'research_local.mjs'), '--serve', '--portal', o.portal, '--port', String(o.port)], { cwd: o.portal, stdio: ['ignore', 'pipe', 'pipe'], env: process.env })
+  const child = spawn(process.execPath, [resolve(here, 'research_local.mjs'), '--serve', '--portal', o.portal, '--port', String(o.port)], { cwd: o.portal, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, OPAX_LOCAL_RATE_LIMIT: process.env.OPAX_LOCAL_RATE_LIMIT ?? '600' } })
   let log = ''
   const tail = () => log.split('\n').filter((l) => !/KEY|TOKEN|SECRET/.test(l)).slice(-15).join('\n')
   const ready = new Promise((ok, fail) => {
@@ -149,8 +149,8 @@ async function startServer(o) {
   return { stop }
 }
 
-/** One Ask. The local per-minute caps (five Asks an address, sixty model calls in all) answer 429 or 503 with no
- * answer: those wait and go again, and the wait is not counted as latency. Each question sends its own address so
+/** One Ask. The harness raises the local per-minute caps on Asks and model calls for the run (in its generated
+ * config only). Should a cap still answer 429 or 503 with no answer, the request waits and goes again, and the wait is not counted as latency. Each question sends its own address so
  * the first cap does not pace the run. The day's total does not clear by waiting, so it ends the run. */
 async function ask(base, q, secret, n = 0, thread = null) {
   const body = JSON.stringify({ ...(thread?.length ? chatContext(thread, q.question) : {}), ...(q.request ?? {}), question: q.question })
