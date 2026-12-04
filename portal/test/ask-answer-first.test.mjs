@@ -137,7 +137,8 @@ test('finish on coverage lines alone gets feedback; the next turn answers from t
 test('the answer instructions say what a good answer does with a gap, in positive terms',async()=>{
   const run=await ask(question,[calls(search),prose(JSON.stringify({points:[point]})),throws])
   const instructions=JSON.stringify(run.model.doGenerateCalls[0].prompt.filter(p=>['system','developer'].includes(p.role)))
-  assert.match(instructions,/unconfirmed: one plain sentence/)
+  assert.match(instructions,/one plain sentence for the reader naming what is missing/)
+  assert.match(instructions,/Every point is a finding/)
   assert.match(instructions,/answer from the closest records found/)
   assert.doesNotMatch(instructions,/never in its place/)
 })

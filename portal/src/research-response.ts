@@ -233,6 +233,18 @@ export async function withAnswerLanguage(response: Response,question?:string,ask
 
 /** The same public checks run on each research sentence prefix and on the final payload. */
 export function checkedAnswerPayload(payload:Record<string,unknown>,question?:string,partial=false,fixedPrefix=''):Record<string,unknown> {
+  const checked=checkedAnswerText(payload,question,partial,fixedPrefix)
+  return partial?checked:closeWithUnconfirmed(checked)
+}
+/** What the answer could not confirm is its last line, said once: appended after every step that orders or tidies the
+ * text, so it never leads. A stored answer keeps the field and gains the line again on replay. A refusal, a
+ * clarification and an explicit non-answer carry none. */
+export function closeWithUnconfirmed(payload:Record<string,unknown>):Record<string,unknown> {
+  const line=typeof payload.unconfirmed==='string'?payload.unconfirmed.replace(/\s+/g,' ').trim():'',answer=typeof payload.answer==='string'?payload.answer.trimEnd():''
+  if(!line||!answer||payload.answered===false||['refusal','clarification'].includes(String(payload.answer_decision))||answer.includes(line))return payload
+  return {...payload,answer:answer+'\n\n'+line}
+}
+function checkedAnswerText(payload:Record<string,unknown>,question?:string,partial=false,fixedPrefix=''):Record<string,unknown> {
     const ensure=(value:Record<string,unknown>)=>partial?value:ensureAnswerText(value,question)
     payload=ensure(payload)
     if(!question||calculatedPayAnswer(payload))return displayAnswerPayload(ensure(plainAnswerPayload(payload)))
