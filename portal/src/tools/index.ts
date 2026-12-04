@@ -38,7 +38,7 @@ import { MCP_PAGES, PAGED_OUTPUT_SCHEMA, RECORD_OUTPUT_SCHEMA } from './mcp-list
 export * from './identifiers'
 
 const PERSON_PAGES = new Set(['parliamentary_pay', 'member_expenses', 'declared_interests'])
-export const TOOL_REGISTRY_VERSION = 'structured-tools-21-corpus-reach'
+export const TOOL_REGISTRY_VERSION = 'structured-tools-22-dossier'
 /** Add each new data-tool module here once; Ask and MCP both read this catalog. */
 export const tools: readonly ToolDefinition[] = Object.freeze([electorates, findRecords, parliamentaryPay, memberExpenses, contracts, grants, declaredInterests, division, countRecords, moneyTotals, campaignSpend, corpusRecords, legislation, publicFinances, entityProfile, accessRegisters, memberDivisions, sponsoredBills, ...speechDataTools, personQuotes, search, readPassage, personOverview, ...calculatedRecordTools, annualReports, integrityReports, royalCommissions, agencyReports,
   dossier,
