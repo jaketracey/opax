@@ -45,6 +45,7 @@
     "build:registers": "node scripts/build-register-tables.mjs",
     "check:built": "node ../scripts/check_built.mjs",
     "research:local": "node ../scripts/research_local.mjs",
+    "ask:evals": "node ../scripts/ask_evals.mjs",
     "test:a11y": "node test/a11y-browser.mjs"
   },
   "devDependencies": {
