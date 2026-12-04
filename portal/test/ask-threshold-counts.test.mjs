@@ -78,11 +78,19 @@ test('other thresholds and years count the same way, and fewer people clear a hi
   }
   for (const year of [years[0], years.at(-3), latest]) {
     const out = await ask({ view: 'paid_over', year });
-    assert.equal(out.named, (await named(year, 1_000_000)).length, year); assert.match(lead(out), new RegExp(`^In ${year} annual reports`));
+    assert.equal(out.named, (await named(year, 1_000_000)).length, year); assert.ok(out.citations.slice(0, 2).some(c => new RegExp(`^In (?:the )?${year} annual reports`).test(c.text)), year);
   }
   // The reporting was on the 2025-26 reports; that year is still arriving here, and the answer says how far it has got.
   const now = await ask({ view: 'paid_over', year: latest });
-  assert.match(lead(now), new RegExp(`at \\d+ of the ${index.meta.counts.by_year[latest].kmp_bodies} Commonwealth entities and companies that reported`));
+  const reported = y => index.meta.counts.by_year[y].kmp_bodies;
+  if (reported(latest) < reported(settled) * 0.9) {
+    // Asked about the part-year itself, the latest full year is still the headline and the part-year is marked as a count so far.
+    const full = await ask({ view: 'paid_over', year: settled });
+    assert.match(lead(now), new RegExp(`^${settled} is the latest full year of annual reports, and ${full.people} people were disclosed in it with total remuneration of \\$1,000,000 or more \\(${full.named} of them named\\)\\. The ${latest} count is incomplete, because only ${reported(latest)} of about ${reported(settled)} bodies`));
+    assert.equal(now.citations[0].value, full.people);
+    assert.match(now.citations[1].text, new RegExp(`^In the ${latest} annual reports loaded so far, ${now.people} people were disclosed.* at \\d+ of the ${reported(latest)} Commonwealth entities and companies that reported`));
+    assert.match(now.notes.join(' '), new RegExp(`${latest} is incomplete`));
+  } else assert.match(lead(now), new RegExp(`^In ${latest} annual reports`));
 });
 
 test('one body: the named executives and the banded staff of that body only', async () => {

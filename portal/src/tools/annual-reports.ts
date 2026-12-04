@@ -225,6 +225,13 @@ export const tool: ToolDefinition = {
       const listUrl = siteUrl(env, '/official-reports/annual-reports')
       const citations: ToolCitation[] = [{ kind: 'count', url: listUrl, value: people,
         text: `In ${year} annual reports, ${plural(people, 'person was', 'people were')} disclosed with total remuneration of ${money(min)} or more, at ${where}. They are ${split}; executives and staff other than key management personnel are published as head counts in pay bands, without names.` }]
+      // A year whose reports are still arriving is not the headline: the latest full year leads, and the part-year says how far it has got.
+      if (year === latest && latest !== settled) {
+        const full = await paidOver(env, ix, settled, min, scoped), fullPeople = full.named.length + full.senior + full.other
+        citations[0].text = citations[0].text.replace(`In ${year} annual reports, `, `In the ${year} annual reports loaded so far, `)
+        citations.unshift({ kind: 'count', url: listUrl, value: fullPeople, text: `${settled} is the latest full year of annual reports, and ${plural(fullPeople, 'person was', 'people were')} disclosed in it with total remuneration of ${money(min)} or more (${full.named.length} of them named). The ${year} count is incomplete, because only ${reported(year)} of about ${reported(settled)} bodies' ${year} reports have been loaded.` })
+        notes.push(`${year} is incomplete (${reported(year)} of about ${reported(settled)} bodies): give the ${settled} figure as the full-year count and the ${year} figure as a count so far.`)
+      }
       const ranked = [...main.byBody.entries()].map(([id, c]) => ({ body: String(ix.byId.get(id)?.name ?? id), named: c.named, band_staff: c.staff, people: c.named + c.staff })).sort((a, b) => b.people - a.people || a.body.localeCompare(b.body))
       if (ranked.length > 1) citations.push({ kind: 'count', url: listUrl, text: clip(`${ranked[0].body} had the most people at ${money(min)} or more in ${year}, with ${ranked[0].people}, followed by ${ranked.slice(1, 10).map(b => `${b.body} (${b.people})`).join(', ')}.`, 900) })
       // The same count in the years around it, so a trend or a newer part-year can be stated.
