@@ -419,6 +419,7 @@ export function createResearch(options: ResearchOptions): Research {
       const lines = recordAnswerLines({ question, period: context.period, constraints, facts })
       return lines?.length ? [...new Set(lines.flatMap(l => l.facts))] : null
     }
+    const billRecordsHeld = () => [...recordFacts().tools.values()].includes('count_records')
     const validIds = (ids: unknown, max: number): ids is number[] => Array.isArray(ids) && ids.length > 0 && ids.length <= max && new Set(ids).size === ids.length && ids.every(id => Number.isInteger(id))
     // Answer fact ids are a selection, not a contract: repeated or stray ids are dropped rather than failing the answer.
     const idList = (ids: unknown) => Array.isArray(ids) ? [...new Set(ids.filter((id): id is number => Number.isInteger(id)))] : []
@@ -508,7 +509,9 @@ export function createResearch(options: ResearchOptions): Research {
     const draftAnswer = (args: Record<string, unknown>, roster: unknown, why: (reason: string) => void): QualitativeAnswer | null => {
       // Up to 15 record facts are rendered, in the order chosen.
       const focus = focussedIds()
-      if (constraints.listIntroductions && !focus) { why('Fetch the complete introduction list with count_records include_records, preserving the requested date and originating chamber'); return null }
+      // A list of introduced bills needs the bill records looked up; once count_records has returned them, the model's
+      // own answer from those records stands, whether or not the calculated list line could be built.
+      if (constraints.listIntroductions && !focus && !billRecordsHeld()) { why('Fetch the complete introduction list with count_records include_records, preserving the requested date and originating chamber'); return null }
       // The model's own points are its answer. The complete record lines stand in only when it wrote none (a facts-only
       // selection); a pay row among the results never replaces what the model wrote about another subject.
       // A point written as a bare sentence is still a point (reply text is not held to the tool's schema).
@@ -588,7 +591,7 @@ export function createResearch(options: ResearchOptions): Research {
       execute: args => invoke({ tool: 'finish', args }, async () => {
         const { all, tools, coverage } = recordFacts()
         const focus = focussedIds()
-        if (constraints.listIntroductions && !focus) return errorResult('finish', 'Fetch the complete introduction list with count_records include_records before answering')
+        if (constraints.listIntroductions && !focus && !billRecordsHeld()) return errorResult('finish', 'Fetch the complete introduction list with count_records include_records before answering')
         if (focus) args = { ...args, facts: focus }
         if (!validIds(args.facts, 30) || args.facts.some(id => !tools.has(id))) return fail('grounding')
         // Outside the ranking and trend shapes, finish is an answer made only of record facts.

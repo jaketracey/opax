@@ -25,12 +25,15 @@ globalThis.caches={default:{match:async()=>undefined,put:async()=>{}}}
 const rid='2'.repeat(32),passage='The broadcaster has asked staff to volunteer for redundancies as it prepares to cut more than 200 positions after its budget was reduced.'
 const pid=`${rid}/t/body/0-${passage.length}`,origin={created:'2020-06-11T00:00:00Z',collaborators:['Jordan Sample']}
 const roster={people:[{name:'Jordan Sample',speeches:412,party:'Greens',states:['federal'],chambers:['senate'],first:2016,last:2026,current:true,party_now:'Greens',prints:['Sample']}]}
+// Three invented federal bills, two introduced in 2024.
+const bills=[['au-r9001','Aged Care Example Bill 2024','2024-09-12'],['au-r9002','Aged Care (Sample Measures) Bill 2024','2024-03-21'],['au-r9003','Housing Example Bill 2023','2023-05-10']]
+  .map(([key,title,introduced])=>({key,title,short_title:title,introduced,status:'passed',status_raw:'Act',jurisdiction:'federal',originating_house:'representatives',portfolio:'Health and Aged Care'}))
 // Only the assets a question needs; annual-report figures come from the tracked public data.
 const realAssets=h.env.ASSETS
 h.env.ASSETS={fetch:async req=>{
   const path=new URL(req.url).pathname
   if(path==='/parliamentarians.json')return Response.json(roster)
-  if(path==='/bills/index.json')return Response.json({bills:[]})
+  if(path==='/bills/index.json')return Response.json({generated_at:'2026-12-01T00:00:00Z',bills})
   if(path.startsWith('/annual-reports/'))return realAssets.fetch(req)
   return new Response('Missing',{status:404})
 }}
@@ -166,6 +169,17 @@ test('finish on coverage lines alone gets feedback; the next turn answers from t
   assert.doesNotMatch(run.body.answer.split('\n')[0],/none matches|not covered by this tool/,'the coverage line does not lead')
   const feedback=JSON.stringify(run.model.doGenerateCalls[2].prompt)
   assert.match(feedback,/answer with points from the records and passages found/)
+})
+
+test('a list of introduced bills written from the bill records held is accepted, not sent back for a calculated line',async()=>{
+  const q='What federal bills about aged care were introduced in 2024?'
+  const listed={points:[{claim:'Two federal bills about aged care were introduced in 2024: the Aged Care Example Bill 2024 and the Aged Care (Sample Measures) Bill 2024.'}]}
+  const run=await ask(q,[calls(['count_records',{record_type:'bills',since:'2024-01-01',until:'2024-12-31',include_records:true}]),prose(JSON.stringify(listed)),throws])
+  assert.equal(run.status,200)
+  answered(run.body,q)
+  assert.match(run.body.answer,/Aged Care Example Bill 2024/)
+  assert.equal(run.model.doGenerateCalls.length<=3,true,'no repair turns: '+run.model.doGenerateCalls.length)
+  assert.doesNotMatch(JSON.stringify(run.body.research?.rejections??[]),/Fetch the complete introduction list/)
 })
 
 test('the answer instructions say what a good answer does with a gap, in positive terms',async()=>{
