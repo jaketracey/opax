@@ -25,6 +25,7 @@ import { tool as annualReports } from './annual-reports'
 import { tool as royalCommissions } from './royal-commissions'
 import { tool as integrityReports } from './integrity-reports'
 import { tool as agencyReports } from './agency-reports'
+import { tool as dossier } from './dossier'
 import { memberProfile, memberInterests } from './mcp-people'
 import { divisionVotes, memberVotingRecord, billSearch, billDetail, hansardSearch } from './mcp-parliament'
 import { moneyReceipts } from './mcp-money'
@@ -40,6 +41,7 @@ const PERSON_PAGES = new Set(['parliamentary_pay', 'member_expenses', 'declared_
 export const TOOL_REGISTRY_VERSION = 'structured-tools-21-corpus-reach'
 /** Add each new data-tool module here once; Ask and MCP both read this catalog. */
 export const tools: readonly ToolDefinition[] = Object.freeze([electorates, findRecords, parliamentaryPay, memberExpenses, contracts, grants, declaredInterests, division, countRecords, moneyTotals, campaignSpend, corpusRecords, legislation, publicFinances, entityProfile, accessRegisters, memberDivisions, sponsoredBills, ...speechDataTools, personQuotes, search, readPassage, personOverview, ...calculatedRecordTools, annualReports, integrityReports, royalCommissions, agencyReports,
+  dossier,
   // Public MCP record tools (mcpOnly): one paged envelope with an output schema, over the handlers above.
   memberProfile, divisionVotes, memberVotingRecord, billSearch, billDetail, moneyReceipts, memberInterests, hansardSearch])
 const names = new Set<string>()
