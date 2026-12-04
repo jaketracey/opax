@@ -88,6 +88,32 @@ test('a pay row among the results does not replace the model\'s written points w
   }
 })
 
+// On main these two came back as one pay sentence (149 and 122 characters) though figures on staff and spending were held.
+for(const [q,body] of [
+  ['What do we know about CSIRO: its spending, staff, chief executive\'s pay and biggest suppliers?','Commonwealth Scientific and Industrial Research Organisation'],
+  ['Give me a rundown of the Department of Defence','Department of Defence'],
+])test(`a rundown of a body is not collapsed to pay lines: ${body}`,async()=>{
+  const lookups=calls(['annual_reports',{view:'remuneration',body,limit:3}],['annual_reports',{view:'profile',body}])
+  // The model selects every fact and writes no points; the writer then writes one sentence for each fact it was handed.
+  let handed=[]
+  const writer=options=>{
+    const texts=options.prompt.flatMap(m=>typeof m.content==='string'?[m.content]:m.content.filter(part=>part.type==='text').map(part=>part.text))
+    for(const text of texts){try{const value=JSON.parse(text);if(Array.isArray(value.facts))handed=value.facts.map(f=>({id:f.id,text:String(f.text)}))}catch{}}
+    return prose(JSON.stringify({answer_decision:'answer',sentences:handed.map(f=>({text:f.text.replace(/\s+/g,' ').trim().replace(/[.;]*$/,'.'),facts:[f.id],coverage:false}))}))
+  }
+  const run=await ask(q,[lookups,calls(['answer',{facts:[1,2,3,4,5,6,7,8]}]),writer])
+  assert.equal(run.status,200)
+  answered(run.body,q)
+  assert.ok(handed.some(f=>/remuneration/i.test(f.text))&&handed.some(f=>/staff|expenses/i.test(f.text)),'the writer gets the pay rows and the staff and spending figures')
+  assert.match(run.body.answer,/staff|expenses/i,'figures beyond pay are in the answer: '+run.body.answer)
+  assert.ok(run.body.answer.length>300,'more than a pay sentence: '+run.body.answer.length)
+})
+
+test('pay lines stay the whole answer only for a pay question',()=>{
+  for(const q of ['How much was the ABC managing director paid?','Who is the highest paid agency head?','What does the Reserve Bank annual report say about the governor\'s pay?','How much did the CSIRO chief executive earn last year?'])assert.equal(api.payOnlyQuestion(q),true,q)
+  for(const q of ['What did the ABC annual report say about redundancies?','Give me a rundown of the Department of Defence','What do we know about CSIRO: its spending, staff, chief executive\'s pay and biggest suppliers?','How many staff does the department have and what is the secretary paid?'])assert.equal(api.payOnlyQuestion(q),false,q)
+})
+
 test('with no points written, a pay question still answers from its record lines',async()=>{
   const run=await ask('How much was the ABC managing director paid?',[calls(pay),calls(['answer',{facts:[1]}]),throws])
   assert.equal(run.status,200)
@@ -152,7 +178,7 @@ test('the answer instructions say what a good answer does with a gap, in positiv
 })
 
 // Unit checks on the pieces above, bundled from source.
-const built=await build({stdin:{contents:"export {foundRecordsAnswer,closeWithUnconfirmed,checkedAnswerPayload,cacheableAskAnswer} from './src/research-response';export {unconfirmedLine,replyAnswer} from './src/research-loop';",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,write:false,platform:'browser',format:'esm',external:['node:*']})
+const built=await build({stdin:{contents:"export {foundRecordsAnswer,closeWithUnconfirmed,checkedAnswerPayload,cacheableAskAnswer} from './src/research-response';export {unconfirmedLine,replyAnswer} from './src/research-loop';export {payOnlyQuestion} from './src/research-record-answer';",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,write:false,platform:'browser',format:'esm',external:['node:*']})
 const api=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'))
 
 test('the unconfirmed line is one plain sentence, and an empty one is nothing',()=>{
