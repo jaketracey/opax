@@ -208,22 +208,52 @@ test('a finding beats a metadata line; the body as subject beats a member report
   assert.equal(api.leadWithAuthority(direct,q),direct)
 })
 
-// A line about what the records hold is OPAX's statement: it is never put in a member's mouth (4 Dec 2026). Invented member.
-test('a gap line or a claim the passage does not hold is not attributed to the cited speaker',()=>{
-  const snippet='Quarterly figures show planned surgery waiting lists are up 7 per cent and category 2 patients wait an extra 205 days.'
-  const speech={resource:'speech-910041',kind:'speech',speaker:'Morgan Tavish',date:'2024-11-12',chamber:'vic_lc',title:'Morgan Tavish — ADJOURNMENT — 2024-11-12',snippet}
-  const cite=text=>({answer:'- '+text,citations:{'speech-910041/t/body/0-90':[[2,2+Array.from(text).length]]},sources:[speech]})
+// A line about what the records hold is OPAX's statement: it is never put in a member's mouth (4 Dec 2026). A gap line
+// is known by its records subject or object; every other finding, negated or paraphrased, is attributed as before.
+// Invented member; each probe cites her one speech.
+const gapSpeech={resource:'speech-910041',kind:'speech',speaker:'Morgan Tavish',date:'2024-11-12',chamber:'senate',title:'Morgan Tavish — ADJOURNMENT — 2024-11-12',snippet:'The cost blew out by 40 per cent to $2.3 billion, and the royal commission found no evidence of fraud among contractors.'}
+const citeOne=(text,speech=gapSpeech)=>({answer:'- '+text,citations:{[speech.resource+'/t/body/0-90']:[[2,2+Array.from(text).length]]},sources:[speech]})
+test('a line about the records themselves is left as written, never attributed to the cited speaker',()=>{
   for(const gap of [
     'The Department of Health annual report itself does not appear in the record, no passage quoting its waiting-times statements was found.',
     'The annual report is not among the records held, and searches returned no committee finding on waiting times.',
     'No report by the Auditor-General on this subject was found in the records searched.',
-  ]){const out=api.attributeSpokenFindings(cite(gap));assert.equal(out.answer,'- '+gap,gap);assert.doesNotMatch(out.answer,/Morgan Tavish/)}
-  // A finding the passage does not mention is left as written rather than attributed.
-  const stray='The royal commission found ministers ignored legal advice about the scheme.'
-  assert.equal(api.attributeSpokenFindings(cite(stray)).answer,'- '+stray)
-  // A claim the passage does hold is still attributed to its speaker.
-  const held='The quarterly report found planned surgery waiting lists were up 7 per cent.'
-  assert.match(api.attributeSpokenFindings(cite(held)).answer,/^- Morgan Tavish (?:told|said)[^.]* that the quarterly report found planned surgery waiting lists/)
+    'The committee report was not found.',
+    'The records don\'t show what the inquiry concluded.',
+    'The records don’t show what the inquiry concluded.',
+    'The records searched contain no committee report that found wrongdoing.',
+    'OPAX does not have the report in which the Ombudsman reported that finding.',
+    'The Ombudsman report that found the breach isn\'t in OPAX\'s holdings.',
+    'The review that found the overspend is missing from this collection.',
+    'The committee report that found the failure lies outside the records.',
+    'The Ombudsman report itself is absent, only speeches that described it were found.',
+    'The records are silent on what the review concluded.',
+  ]){const out=api.attributeSpokenFindings(citeOne(gap));assert.equal(out.answer,'- '+gap,gap);assert.doesNotMatch(out.answer,/Morgan Tavish/)}
+})
+test('negated, short and paraphrased findings keep their attribution: only a records line is exempt',()=>{
+  const bare={...gapSpeech,snippet:undefined}
+  for(const [finding,speech] of [
+    ['The Ombudsman found the department did not hold records of 400 complaints.',gapSpeech],
+    ['The inquiry found no one at the agency was held to account.',gapSpeech],
+    ['The review found services were not available in remote towns.',gapSpeech],
+    ['The review found services were not available in remote towns.',bare],
+    ['The court held that the minister could not lawfully include the levy.',gapSpeech],
+    ['The royal commission found no evidence of fraud among contractors.',gapSpeech],
+    ['The Ombudsman found costs rose 40 per cent to $2.3 billion.',gapSpeech],
+    ['The ANAO found the cost rose 40 per cent.',gapSpeech],
+    ['The review found spending had ballooned well past its estimate.',gapSpeech],
+    ['The Ombudsman found the department\'s records did not show who approved the payment.',gapSpeech],
+  ]){
+    const out=api.attributeSpokenFindings(citeOne(finding,speech)).answer
+    assert.equal(out,'- Morgan Tavish told the Senate on 12 November 2024 that the'+finding.slice(3),finding)
+  }
+})
+test('attribution folds apostrophes in the speaker\'s surname and lower-cases a plain opening word',()=>{
+  // A line already naming the speaker is left alone, whichever apostrophe either side uses. Invented member.
+  const curly={...gapSpeech,resource:'speech-910042',speaker:'Bryn O’Calloway'}
+  for(const line of ['The Ombudsman found O\'Calloway misled the committee.','The Ombudsman found O’Calloway misled the committee.'])
+    assert.equal(api.attributeSpokenFindings(citeOne(line,curly)).answer,'- '+line,line)
+  assert.equal(api.attributeSpokenFindings(citeOne('There is a report that found the tender was flawed.')).answer,'- Morgan Tavish told the Senate on 12 November 2024 that there is a report that found the tender was flawed.')
 })
 
 // A body's finding cited only to one member's speech is that member's claim (BACKLOG A39). Invented members and bodies.

@@ -179,8 +179,17 @@ const ABOUT_BODY=new RegExp(String.raw`^[^.;:]{0,60}?\b${BODY}\b`,'i')
 const METADATA=/\b(?:established|Letters Patent|dated|final report|interim report|reported on|delivered|tabled|commissioners?|chaired|led by|recommendations|hearing transcripts?|hearings? (?:were|was) held)\b/i
 const authorityTopic=(question:string)=>(question.toLowerCase().match(/\p{L}{4,}/gu)??[]).filter(w=>!/^(?:who|what|which|were|responsible|accountable|culpable|fault|blame[sd]?|decided|approved|authori[sz]ed|signed|ordered|made|decision|call|most|ultimately|really|mainly|primarily|personally|affair|scandal|scheme|the)$/.test(w)).map(w=>w.slice(0,6))
 type SpokenSource=SourceRow&{speaker?:string;date?:string;chamber?:string;snippet?:string}
-/** A statement about the records themselves: what is or is not held, found, located or covered. */
-const RECORD_GAP=/\b(?:(?:do(?:es)?|did|is|are|was|were|could|can)(?: not|n['’]t)|cannot|no|not)\b[^.]{0,80}\b(?:appear|held|hold|contain|include|located|retrieved|covered|among|available|in the records?|in this record|records? (?:found|held|searched))\b|\b(?:records?|passages?|holdings|corpus|index(?:ed)?|search(?:es|ed)?)\b[^.]{0,60}\b(?:do(?:es)? not|did not|returned no|no (?:passage|record|statement|verified))\b/i
+/** A statement about OPAX's records themselves, known by its subject or object: the records (holdings, collection,
+ * searches, OPAX) do not hold or show something; something is not in, missing from or outside them; or a document itself
+ * was not found. A negated finding about anything else ("found the department did not hold records of complaints") is
+ * a finding, and is attributed as before. */
+const RECORD_GAP=new RegExp([
+  String.raw`^(?:(?:the|these|this|those|opax's) )?(?:(?:public |held |available )?(?:records?|holdings|collection|corpus|index)(?: (?:searched|held|found|available))?|search(?:es)?|opax)\b[^.;]{0,40}?(?:\b(?:do(?:es)? not|did not|cannot|contains? no|holds? no|ha(?:s|ve) no|returned no|(?:is|are) silent)\b|n't\b)`,
+  String.raw`(?:\b(?:not|no|missing|absent)\b|n't\b)[^.;]{0,90}?\b(?:in|among|from|within) (?:the |these |this |those |opax's )?(?:records?|holdings|collection|corpus|index)\b`,
+  String.raw`\boutside (?:the |these |this |those |opax's )?(?:records?|holdings|collection|corpus|index)\b`,
+  String.raw`\b(?:report|document|transcript|chapter|text)(?: itself)? (?:was|is|were|are) (?:not (?:found|held|located|retrieved)|absent|missing)\b`,
+].join('|'),'i')
+const foldQuotes=(text:string)=>text.replace(/[‘’]/g,"'")
 /** An official body's finding stated as fact ("The NACC found two officials corrupt …") whose only support is one
  * member's speech is that member's claim: the line becomes "Avery Quinlan told the House on 4 March 2026 that the NACC
  * found …", with the speaker, chamber and date the cited passage records. Findings cited to the body's own record
@@ -198,22 +207,19 @@ export function attributeSpokenFindings<T extends Record<string,unknown>>(payloa
     const found=FINDING.exec(text)
     if(!text||!found||SPEAKER_VERB.test(found[0]))continue
     // A line about what the records hold or lack is OPAX's own statement, never something a member said.
-    if(RECORD_GAP.test(text))continue
+    if(RECORD_GAP.test(foldQuotes(text)))continue
     const a=Array.from(answer.slice(0,m.index!+lead.length)).length,b=a+Array.from(text).length
     const cited=entries.filter(([,ranges])=>Array.isArray(ranges)&&ranges.some(r=>Array.isArray(r)&&r[0]<b&&r[1]>a)).map(([id])=>sourceOf(id))
     if(!cited.length||cited.some(s=>!s||s.kind!=='speech'))continue
-    // The claim must come from the passage: where the passage text is held, the line shares its substance.
-    const held=cited.map(s=>typeof s!.snippet==='string'?s!.snippet:'').join(' ').toLowerCase()
-    if(held.trim()){const words=[...new Set(text.toLowerCase().match(/\p{L}{5,}/gu)??[])];if(words.filter(w=>held.includes(w.slice(0,6))).length<Math.min(3,words.length))continue}
     const speakers=[...new Set(cited.map(s=>s!.speaker?.trim()).filter(Boolean))]
     if(speakers.length!==1||cited.some(s=>!s!.speaker?.trim()))continue
-    const speaker=speakers[0]!,surname=speaker.split(/\s+/).at(-1)!
-    if(new RegExp(`(?<![\\p{L}])${surname.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?![\\p{L}])`,'u').test(text))continue
+    const speaker=speakers[0]!,surname=foldQuotes(speaker.split(/\s+/).at(-1)!)
+    if(new RegExp(`(?<![\\p{L}])${surname.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?![\\p{L}])`,'u').test(foldQuotes(text)))continue
     const dates=[...new Set(cited.map(s=>readableDate(s!.date)).filter(Boolean))],chambers=[...new Set(cited.map(s=>s!.chamber?.trim()).filter(Boolean))]
     const house=chambers.length===1?recordedChamber(chambers[0]!):undefined
     const where=!house?'':house.kind==='representatives'?' the House':house.kind==='senate'?' the Senate':house.house==='committee'?` a ${house.label}`:` the ${house.label}`
     const when=dates.length===1?` on ${dates[0]}`:''
-    const word=/^\S+/.exec(text)![0],opening=/^(?:The|A|An|In|On|At|After|Before|During|When|Its|Their|Both|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)$/.test(word)?word.toLowerCase():word
+    const word=/^\S+/.exec(text)![0],opening=/^(?:The|A|An|In|On|At|After|Before|During|When|Its|Their|Both|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|There|This|That|These|Those|No|None|Some|Many|Most|All|It|They|Each|Every|One|Several|Neither|Only|By|For|Under|Since|While|Although)$/.test(word)?word.toLowerCase():word
     edits.push({at:m.index!+lead.length,word,replacement:`${speaker} ${where?`told${where}`:'said'}${when} that ${opening}`})
   }
   if(!edits.length)return payload
