@@ -250,7 +250,8 @@ async function run(o) {
   mkdirSync(o.out, { recursive: true })
   const base = o.base ?? `http://127.0.0.1:${o.port}`
   console.error(`Ask evals: ${questions.length} questions x ${o.runs} run(s) on ${portal.branch} @ ${portal.sha?.slice(0, 9)}${portal.dirty ? ' (uncommitted changes)' : ''}; label ${label}`)
-  const server = o.base ? null : await startServer(o)
+  // wrangler's remote session sometimes fails to open on the first try; one more start is worth it before giving up.
+  const server = o.base ? null : await startServer(o).catch(async (e) => { console.error(`The local Worker did not start (${String(e.message).split('\n')[0]}); trying once more.`); await new Promise((r) => setTimeout(r, 5000)); return startServer(o) })
   const entries = questions.map((q) => ({ q, runs: [] }))
   const spend = { ask_usd: 0, judge_usd: 0 }, cache = new Map()
   let stopped = null, model = null, interrupted = false, asked = 0, saved = 0
