@@ -6,6 +6,8 @@ import { isAgencyHead, remunerationName } from '../ask-remuneration'
 import { tool as agencyReports } from './agency-reports'
 
 const VIEWS = ['remuneration', 'agency_heads', 'bands', 'profile', 'compare', 'suppliers', 'kmp_counts', 'top_by_year'] as const
+/** Ask's count of people paid at or above a threshold (min_total) in one year. */
+const PAID_OVER = 'paid_over'
 const METRICS = ['total_expenses', 'employee_benefits', 'suppliers_expense', 'consultancy_spend', 'non_consultancy_spend', 'consultancy_contracts', 'ongoing_staff', 'non_ongoing_staff'] as const
 type Metric = typeof METRICS[number]
 const METRIC: Record<Metric, { label: string; unit: string; get: (h: RecordRow) => unknown }> = {
@@ -93,15 +95,51 @@ async function yearFile(env: ToolEnv, kind: 'remuneration' | 'suppliers', year: 
   return data
 }
 
+const PARTS = ['base_salary', 'bonuses', 'other_benefits', 'superannuation', 'long_service_leave', 'other_long_term', 'termination'] as const
+/** Both ends of a published band ("$1,020,001 - $1,045,000", "1020001–1045000"). */
+const bandEnds = (band: unknown): [number, number] | null => { const m = String(band ?? '').match(/\d[\d,]*/g)?.map(n => Number(n.replace(/,/g, ''))); return m && m.length >= 2 && m[1] >= 10_000 && m[1] > m[0] ? [m[0], m[1]] : null }
+interface PaidOver { named: { file: RecordRow; row: RecordRow; body: string }[]; senior: number; other: number; byBody: Map<string, { named: number; staff: number }>; left: string[] }
+/** Everyone one year's reports disclose at or above the threshold: named key management personnel, and the head counts of the pay bands.
+ *  A row whose own figures contradict each other (a total far above its components; a band label its average is nowhere near) is left out and listed. */
+async function paidOver(env: ToolEnv, ix: Index, year: string, min: number, bodyIds: Set<string> | null): Promise<PaidOver> {
+  const file = await yearFile(env, 'remuneration', year), tables = object(file.tables)
+  const out: PaidOver = { named: [], senior: 0, other: 0, byBody: new Map(), left: [] }
+  const tally = (id: string, key: 'named' | 'staff', n: number) => { const b = out.byBody.get(id) ?? { named: 0, staff: 0 }; b[key] += n; out.byBody.set(id, b) }
+  for (const r of records(file.rows)) {
+    const t = object(tables[String(r.table_id)]), id = String(t.body_id), body = String(t.body ?? ix.byId.get(id)?.name ?? id)
+    if (bodyIds && !bodyIds.has(id)) continue
+    if (r.kind === 'kmp') {
+      const total = num(r.total)
+      if (total == null || total < min) continue
+      const parts = PARTS.reduce((sum, k) => sum + (num(r[k]) ?? 0), 0)
+      if (parts > 0 && total > 2 * parts) { out.left.push(`${remunerationName(r.name) ?? 'an unnamed row'}, ${body}: a published total of ${money(total)} against components that add to ${money(parts)}`); continue }
+      out.named.push({ file, row: r, body }); tally(id, 'named', 1)
+    } else if (r.kind === 'senior_executive_band' || r.kind === 'highly_paid_band') {
+      const count = num(r.count), ends = bandEnds(r.band), average = num(object(r.averages).total)
+      if (!count || !ends && average == null) continue
+      // The band says what each person was paid; the average confirms it. Where the two disagree, both must clear the threshold,
+      // and a row with no readable band is not counted on its average alone.
+      const agree = !!ends && (average == null || average >= ends[0] * 0.95 && average <= ends[1] * 1.05)
+      const over = ends ? (agree ? (average ?? ends[0]) >= min : ends[0] >= min && average! >= min) : false
+      if (!over) { if (!agree && ((ends?.[0] ?? 0) >= min || (average ?? 0) >= min)) out.left.push(`${body}: ${count} in the band printed as ${r.band ?? 'no band'}, whose average total is ${money(average)}`); continue }
+      if (r.kind === 'senior_executive_band') out.senior += count; else out.other += count
+      tally(id, 'staff', count)
+    }
+  }
+  out.named.sort((a, b) => Number(b.row.total) - Number(a.row.total))
+  return out
+}
+
 const STATES = ['nsw', 'vic', 'qld', 'wa', 'sa', 'tas', 'act', 'nt']
 const STATE_METRIC: Record<string, string> = { total_expenses: 'total_expenses', employee_benefits: 'employee_expenses', consultancy_spend: 'consultancy_total', ongoing_staff: 'staff_headcount', non_ongoing_staff: 'staff_headcount' }
 /** State and territory bodies: figures read from each agency's own annual report (the agency_reports data), by body name or jurisdiction. */
 async function stateReports(env: ToolEnv, args: Record<string, unknown>) {
   const ranked = args.view === 'agency_heads' || args.view === 'compare'
-  const metric = args.view === 'agency_heads' ? 'head_remuneration' : STATE_METRIC[String(args.metric)]
+  const counting = args.view === PAID_OVER
+  const metric = args.view === 'agency_heads' || counting ? 'head_remuneration' : STATE_METRIC[String(args.metric)]
   const group = metric ? undefined : ['remuneration', 'bands', 'kmp_counts', 'top_by_year'].includes(String(args.view)) ? 'pay' : args.view === 'suppliers' ? 'finance' : undefined
   const query = { view: 'facts', ...(args.body ? { agency: args.body } : {}), ...(args.jurisdiction ? { jurisdiction: args.jurisdiction } : {}), ...(metric ? { metric } : group ? { group } : {}),
-    ...(ranked && !args.body ? { rank: 'highest' } : {}), ...(args.person ?? args.position ? { query: args.person ?? args.position } : {}), limit: Math.min(Number(args.limit) || 6, 10), ...(args.offset ? { offset: args.offset } : {}) }
+    ...(ranked && !args.body ? { rank: 'highest' } : {}), ...(counting ? { min_value: Number(args.min_total ?? 1_000_000) } : {}), ...(args.person ?? args.position ? { query: args.person ?? args.position } : {}), limit: Math.min(Number(args.limit) || 6, 10), ...(args.offset ? { offset: args.offset } : {}) }
   let out = await agencyReports.handler(env, { ...query, ...(args.year ? { year: args.year } : {}) })
   const notes: string[] = ['State and territory figures are read from each agency\'s own annual report, each with its page and quote; OPAX holds a growing set of these reports, not every agency.']
   // The reports held are mostly the latest year: a year with none falls back to the years held, and says so.
@@ -137,10 +175,11 @@ const EXAMPLES = [{ view: 'remuneration', body: 'Department of Finance', year: '
 
 export const tool: ToolDefinition = {
   name: 'annual_reports',
-  description: 'Annual reports of Commonwealth, state and territory bodies: executive pay, staffing and spending as each body reported it. A state or territory body (pass its name in body, or jurisdiction nsw, vic, qld, wa, sa, tas, act or nt) returns page-cited figures from the agency\'s own report: head and executive pay, staff, expenses, consultancies. Commonwealth entities and companies come from the Transparency Portal, from 2018-19, with these views: view=remuneration finds named key management personnel with salary, bonuses, super and total (filter body, person, position, year, min_total); view=agency_heads ranks agency heads by reported total in a year; view=bands lists senior executive and other highly paid staff bands for a body; view=profile gives one body\'s expenses, staff headcounts and consultancy spend by year; view=compare ranks bodies by a metric in one year; view=suppliers lists organisations paid under reportable consultancy and non-consultancy contracts (filter organisation, abn, body); view=kmp_counts counts key management personnel rows by body (rows, not distinct people); view=top_by_year gives one body\'s largest key management personnel total in each year (optional position, first_year, last_year). Follow a row\'s record_id for detail. Amounts are as published: remuneration in dollars for the period each person held the role (part-year amounts are not annual salaries); spend in each row\'s stated unit. Keep each body, table, band and year’s published measure separate. agency_reports has more on state and territory reports (operational counts, audits).',
+  description: 'Annual reports of Commonwealth, state and territory bodies: executive pay, staffing and spending as each body reported it. A state or territory body (pass its name in body, or jurisdiction nsw, vic, qld, wa, sa, tas, act or nt) returns page-cited figures from the agency\'s own report: head and executive pay, staff, expenses, consultancies. view=paid_over counts the people paid min_total or more in a year (how many earn over $1 million), with the top names and bodies. Commonwealth entities and companies come from the Transparency Portal, from 2018-19, with these views: view=remuneration finds named key management personnel with salary, bonuses, super and total (filter body, person, position, year, min_total); view=agency_heads ranks agency heads by reported total in a year; view=bands lists senior executive and other highly paid staff bands for a body; view=profile gives one body\'s expenses, staff headcounts and consultancy spend by year; view=compare ranks bodies by a metric in one year; view=suppliers lists organisations paid under reportable consultancy and non-consultancy contracts (filter organisation, abn, body); view=kmp_counts counts key management personnel rows by body (rows, not distinct people); view=top_by_year gives one body\'s largest key management personnel total in each year (optional position, first_year, last_year). Follow a row\'s record_id for detail. Amounts are as published: remuneration in dollars for the period each person held the role (part-year amounts are not annual salaries); spend in each row\'s stated unit. Keep each body, table, band and year’s published measure separate. agency_reports has more on state and territory reports (operational counts, audits).',
   inputSchema: { type: 'object', additionalProperties: false, properties: PROPS, required: ['view'], examples: EXAMPLES },
   // Ask can name a state or territory; the public schema is unchanged (a state body is still found by its name).
   askInputSchema: { type: 'object', additionalProperties: false, properties: { ...PROPS,
+    view: { type: 'string', enum: [...VIEWS, PAID_OVER] },
     jurisdiction: { type: 'string', enum: ['federal', ...STATES], description: 'Default federal.' },
   }, required: ['view'], examples: [EXAMPLES[0], EXAMPLES[1], { view: 'profile', body: 'Bendigo Health' }] },
   identifierFields: ['body'],
@@ -149,7 +188,7 @@ export const tool: ToolDefinition = {
     (args.view !== 'kmp_counts' || !args.record_id && !args.person && !args.position) &&
     (args.view === 'compare' ? !!args.metric && !args.person && !args.position && !args.organisation && !args.abn : !args.metric) &&
     (args.view === 'profile' ? !!args.body || !!args.record_id : true) &&
-    (['remuneration', 'bands'].includes(String(args.view)) || !args.person && (!args.position || args.view === 'top_by_year') && args.min_total === undefined) &&
+    (['remuneration', 'bands'].includes(String(args.view)) || !args.person && (!args.position || args.view === 'top_by_year') && (args.min_total === undefined || args.view === PAID_OVER)) &&
     (args.view !== 'agency_heads' || !args.record_id) &&
     (args.view === 'bands' || !args.band_kind) && (args.view === 'suppliers' || !args.organisation && !args.abn) &&
     (!args.record_id || ['body', 'person', 'position', 'metric', 'organisation', 'abn', 'min_total', 'offset', 'band_kind'].every(k => args[k] === undefined)),
@@ -175,6 +214,34 @@ export const tool: ToolDefinition = {
     if (args.body && !bodies.length) return { rows: [], citations: [{ kind: 'export', url: indexUrl, text: `${ix.bodies.length} Commonwealth entities and companies are in the published Transparency Portal projection; none matches "${clip(args.body, 80)}".` }], notes: ['No Commonwealth entity or company on the Transparency Portal matches that name. State and territory agencies are not covered by this tool; some of their annual report figures are in the agency_reports dataset.'], total: 0, snapshot }
     const bodyNote = args.body && bodies.length > 1 ? [`"${clip(args.body, 60)}" matches ${bodies.length} bodies: ${bodies.slice(0, 6).map(b => b.name).join('; ')}${bodies.length > 6 ? '…' : ''}. Use the exact name to narrow.`] : []
     const settled = ix.years.length > 1 ? ix.years[ix.years.length - 2] : latest
+
+    // How many people were paid at or above a threshold in one year, who leads, and where they work.
+    if (args.view === PAID_OVER) {
+      const min = Number(args.min_total ?? 1_000_000), year = String(args.year ?? settled), scoped = args.body ? bodyIds : null
+      const main = await paidOver(env, ix, year, min, scoped), people = main.named.length + main.senior + main.other
+      const reported = (y: string) => Number(object(object(object(ix.meta.counts).by_year)[y]).kmp_bodies) || 0
+      const where = args.body ? (bodies.length === 1 ? String(bodies[0].name) : `${bodies.length} bodies matching "${clip(args.body, 40)}"`) : `${main.byBody.size} of the ${reported(year)} Commonwealth entities and companies that reported`
+      const split = `${plural(main.named.length, 'named key management person', 'named key management personnel')}, ${plural(main.senior, 'senior executive', 'senior executives')} and ${plural(main.other, 'other highly paid staff member', 'other highly paid staff')}`
+      const listUrl = siteUrl(env, '/official-reports/annual-reports')
+      const citations: ToolCitation[] = [{ kind: 'count', url: listUrl, value: people,
+        text: `In ${year} annual reports, ${plural(people, 'person was', 'people were')} disclosed with total remuneration of ${money(min)} or more, at ${where}. They are ${split}; executives and staff other than key management personnel are published as head counts in pay bands, without names.` }]
+      const ranked = [...main.byBody.entries()].map(([id, c]) => ({ body: String(ix.byId.get(id)?.name ?? id), named: c.named, band_staff: c.staff, people: c.named + c.staff })).sort((a, b) => b.people - a.people || a.body.localeCompare(b.body))
+      if (ranked.length > 1) citations.push({ kind: 'count', url: listUrl, text: clip(`${ranked[0].body} had the most people at ${money(min)} or more in ${year}, with ${ranked[0].people}, followed by ${ranked.slice(1, 10).map(b => `${b.body} (${b.people})`).join(', ')}.`, 900) })
+      // The same count in the years around it, so a trend or a newer part-year can be stated.
+      if (!args.year || args.year === settled) {
+        const others = ix.coverage.remuneration.filter(y => y !== year).slice(-4)
+        const counts = await Promise.all(others.map(async y => { const o = await paidOver(env, ix, y, min, scoped); return { year: y, named: o.named.length, people: o.named.length + o.senior + o.other } }))
+        if (counts.length) citations.push({ kind: 'count', url: listUrl, text: `Against ${people} in ${year} (${main.named.length} of them named), the same count at ${money(min)} or more was ${list(counts.map(c => `${c.people} in ${c.year} (${c.named} named)${c.year === latest && c.year !== year ? `, so far, from ${reported(c.year)} of about ${reported(settled)} bodies` : ''}`))}.` })
+        if (year !== latest) notes.push(`${year} is the latest year whose reports have largely been tabled; ${latest} reports are still arriving (${reported(latest)} bodies so far), so its count will rise.`)
+      }
+      const picked = main.named.slice(offset, offset + limit).map(m => rowOut(env, ix, m.file, m.row, false))
+      // Plain record sentences: the answer here is the count, with these as its leading examples.
+      citations.push(...picked.map(citeRow).map(({ remuneration: _record, ...cite }) => cite))
+      notes.push('Total remuneration as each body published it, for the period the person held the role: it includes superannuation, bonuses, leave accruals, termination payments and, for staff posted overseas, allowances, so it is more than salary. Bodies include government companies and corporations (Australia Post, NBN Co, Snowy Hydro, the Future Fund) whose staff are not all public servants under the Public Service Act.')
+      if (main.left.length) notes.push(clip(`Left out because the published figures contradict each other: ${main.left.slice(0, 6).join('; ')}.`, 700))
+      return publishedResult(picked, citations, { view: args.view, total: main.named.length, people, named: main.named.length, senior_executives_in_bands: main.senior, other_highly_paid_in_bands: main.other, min_total: min, by_body: ranked.slice(0, 10),
+        offset, next_offset: offset + picked.length < main.named.length ? offset + picked.length : null, years: [year], snapshot, list: listUrl, notes: [...bodyNote, ...notes] })
+    }
 
     // How many key management personnel rows each body published in one year, most first.
     if (args.view === 'kmp_counts') {
@@ -295,6 +362,10 @@ export const tool: ToolDefinition = {
     let years: string[]
     if (args.record_id) { const m = ROW_ID.exec(String(args.record_id)); years = m && ix.years.includes(m[1]) ? [m[1]] : [] }
     else years = args.year ? [String(args.year)] : [...ix.years].reverse().filter(y => !headRanking || y <= headYear)
+    // In Ask, "everyone paid over X" with no year, person or body is the latest largely tabled year, not eight years of rows.
+    const thresholdOnly = env.ask && args.view === 'remuneration' && args.min_total !== undefined && !args.year && !args.person && !args.body && !args.record_id
+    if (thresholdOnly) { years = [settled]; notes.push(`Defaulted to ${settled}, the latest reporting year whose reports have largely been tabled; pass year for another. view=paid_over counts everyone at or above the threshold.`) }
+    const contradicted: string[] = []
     const matches: { file: RecordRow; row: RecordRow }[] = []
     for (const year of years) {
       const file = await yearFile(env, kind, year), tables = object(file.tables)
@@ -308,6 +379,9 @@ export const tool: ToolDefinition = {
           if (args.person && !norm(args.person).split(' ').every(word => norm(remunerationName(r.name)).split(' ').includes(word))) continue
           if (args.position && !wordsMatch(args.position, [r.position])) continue
           if (args.min_total !== undefined && !(num(r.total) != null && Number(r.total) >= Number(args.min_total))) continue
+          // A total far above its own components is a publishing error: it does not lead a list of the highest paid.
+          const parts = PARTS.reduce((sum, k) => sum + (num(r[k]) ?? 0), 0)
+          if (env.ask && args.min_total !== undefined && !args.person && parts > 0 && Number(r.total) > 2 * parts) { contradicted.push(`${remunerationName(r.name)}, ${t.body} (${file.year}): a published total of ${money(r.total)} against components that add to ${money(parts)}`); continue }
         } else if (args.view === 'bands') {
           if (!String(r.kind).endsWith('_band') || args.band_kind === 'senior_executives' && r.kind !== 'senior_executive_band' || args.band_kind === 'highly_paid' && r.kind !== 'highly_paid_band') continue
         } else {
@@ -336,6 +410,7 @@ export const tool: ToolDefinition = {
       count.text = `${ranked.length} published agency-head remuneration rows for ${headYear}, ranked by total remuneration, highest first.${!args.year ? ` This is the latest reporting year whose reports have largely been tabled in this snapshot; ${latest} reports are still being tabled.` : ''}`
       notes.push('Agency heads only, excluding deputies, assistants and functional chiefs. Published total remuneration for the period in the role, not necessarily an annual salary. Any materially larger older row is labelled separately with its year and published component caveats.')
     }
+    if (contradicted.length) notes.push(clip(`Left out because the published total contradicts its own components: ${contradicted.slice(0, 5).join('; ')}.`, 600))
     if (args.view === 'remuneration') notes.push(`One row per person per reporting year as the entity published it; a person who held a role for part of the year shows the part-year amount, and a person can appear for more than one body or year. Sorted ${args.person ? 'by reporting year, latest first, then total remuneration' : 'by total remuneration, highest first'}.`)
     if (args.view === 'bands') notes.push('Each band row is a count of people and their average remuneration components. The averages are per person in that band.')
     if (args.view === 'suppliers') notes.push('Organisations receiving a share of reportable contract expenditure, GST inclusive, in each row\'s stated unit (2020-21 rows are in dollars, later years in thousands of dollars), as each entity listed them (entities list their largest recipients, not all of them). A row does not show what the work was. Never add amounts across rows with different units.')
