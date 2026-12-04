@@ -79,7 +79,8 @@ const reduceTransparency = setting(
   'reduceTransparencyChanged',
 );
 // Android's "High contrast text". iOS never reports it (Increase Contrast
-// resolves there natively through DynamicColorIOS).
+// resolves there natively through DynamicColorIOS, or is read above when
+// the app is in its own appearance).
 const highTextContrast = setting(
   () =>
     Platform.OS === 'android'
@@ -104,6 +105,20 @@ export function useIncreaseContrast(): boolean {
     increaseContrast.get,
   );
 }
+/**
+ * Increase Contrast outside render, and its subscription, for the colour
+ * roles of an app in its own appearance (design/use-colors.ts): hex values
+ * there, so the stronger set is chosen in JavaScript. The first read starts
+ * the app's one subscription if no component has; until iOS answers it is
+ * off.
+ */
+export function increaseContrastNow(): boolean {
+  if (!increaseWatch)
+    increaseWatch = increaseContrast.subscribe(() => undefined);
+  return increaseContrast.get();
+}
+let increaseWatch: (() => void) | undefined;
+export const watchIncreaseContrast = increaseContrast.subscribe;
 export function useReduceTransparency(): boolean {
   return useSyncExternalStore(
     reduceTransparency.subscribe,

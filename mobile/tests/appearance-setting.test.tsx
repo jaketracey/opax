@@ -514,14 +514,21 @@ describe('the app follows the choice at once', () => {
     expect(ticked(group)).toEqual(['account-appearance-dark']);
   });
 
-  test('iOS: the dynamic roles stay as they are and useIsDark follows the override', () => {
+  // React Native on iOS resolves a border colour in the phone's appearance,
+  // not the app's, so a dynamic role cannot be trusted under an override.
+  test('iOS: a mounted screen takes the hex set for the choice, and the dynamic set again on Match phone', () => {
     Platform.OS = 'ios';
     const { seen } = mount();
     expect(seen.isDark).toEqual([false]);
+    expect(seen.colors.at(-1)).toBe(dynamicColors);
     act(() => setAppearance('dark'));
     expect(seen.isDark.at(-1)).toBe(true);
-    expect(new Set(seen.colors)).toEqual(new Set([dynamicColors]));
+    expect(seen.colors.at(-1)).toBe(dark);
     act(() => setAppearance('light'));
     expect(seen.isDark.at(-1)).toBe(false);
+    expect(seen.colors.at(-1)).toBe(light);
+    expect(seen.colors.at(-1)?.raisedOutline).toBe(light.raisedOutline);
+    act(() => setAppearance('system'));
+    expect(seen.colors.at(-1)).toBe(dynamicColors);
   });
 });
