@@ -65,6 +65,7 @@ export const tool: ToolDefinition = {
         // For Ask, a report hit names the tool that reads its figures, findings or recommendations.
         ...(env.ask && r.kind === 'report' && r.report_type && r.body ? { follow_up: { tool: REPORT_TOOL[r.report_type], ...(r.report_type === 'agency_report' ? { view: 'facts', agency: r.body } : r.report_type === 'annual_report' ? { view: 'profile', body: r.body } : r.report_type === 'integrity_report' ? { view: 'reports', body: r.body } : { view: 'profile', commission: clip(r.title, 80) }) } } : {}),
         ...(env.ask && r.kind === 'audit report' && r.record_id ? { follow_up: { tool: 'agency_reports', view: 'audits', report_id: r.record_id } } : {}),
+        ...(env.ask && r.kind === 'estimates' ? { follow_up: { tool: 'corpus_records', kind: 'speech', venue: 'committee', query: clip(query, 120) } } : {}),
         ...(env.ask && r.kind === 'campaigner' ? { follow_up: { tool: 'entity_profile', kind: 'campaigner', query: r.title } } : {}) }
       const recipient = r.kind === 'grant' && /across [\d,]+ grant records/.test(r.snippet) ? /^\/money\/grants\/(federal|qld)\/recipient\/([^?#]+)/.exec(r.href) : null
       if (recipient) {

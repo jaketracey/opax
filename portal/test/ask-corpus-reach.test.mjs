@@ -102,6 +102,12 @@ test('Senate estimates: chamber senate with venue committee searches the committ
   assert.match(filter, /"label":"senate_committee"/); assert.match(filter, /"label":"joint_committee"/);
   assert.doesNotMatch(filter, /"labelset":"chamber","label":"senate"\}/, 'the Senate chamber label would exclude every hearing');
   assert.match(offered.get('corpus_records').description, /Senate estimates/);
+  // A query that names estimates and sets no venue searches the hearings; a plain query says how to reach them.
+  const named = corpus({ chamber: 'senate_committee' });
+  const hearing = await reach('corpus_records', { kind: 'speech', query: 'website estimates' }, named.env);
+  assert.equal(hearing.venue, 'committee'); assert.match(JSON.stringify(named.requests[0].request.filter_expression), /"or":\[\{"prop":"label","labelset":"chamber","label":"senate_committee"\}/);
+  const plain = await reach('corpus_records', { kind: 'speech', query: 'website' }, corpus().env);
+  assert.equal(plain.venue, 'chamber'); assert.match(plain.notes.join(' '), /Senate estimates and other committee hearings are searched with venue=committee/);
   // venue all with a chamber searches that chamber and its hearings together.
   const both = corpus({ chamber: 'senate_committee' });
   await reach('corpus_records', { kind: 'speech', query: 'website', chamber: 'senate', venue: 'all' }, both.env);
