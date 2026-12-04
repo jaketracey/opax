@@ -9,6 +9,28 @@ import { askPageType } from '../public/growth-modules.js';
    question text, a search phrase or any free text they typed: the events say
    what kind of thing happened, not what was asked. */
 (function () {
+  // Two notes for the Ask page, kept in this tab only (sessionStorage) and
+  // never sent anywhere. app.js reads them to tell a reader who came to a
+  // question from another page of the site from a browser that opened an
+  // /ask?q= address cold: that the tab has been pressed, typed in, touched or
+  // wheeled, and that the home page's question box or a sample question was
+  // used. Neither holds anything the reader typed.
+  const note = (key, value) => { try { sessionStorage.setItem(key, value); } catch { /* storage is optional */ } };
+  try {
+    for (const type of ['pointerdown', 'keydown', 'touchstart', 'wheel']) addEventListener(type, () => note('opax:touched', '1'), { capture: true, passive: true, once: true });
+  } catch { /* optional */ }
+  const asksFromHome = (target) => {
+    try {
+      if (location.pathname !== '/') return false;
+      const form = target?.tagName === 'FORM' ? target : null;
+      const url = new URL(form ? form.getAttribute('action') || '' : target?.closest?.('a[href]')?.getAttribute('href') || '', location.href);
+      if (url.origin !== location.origin || url.pathname !== '/ask') return false;
+      return form ? !form.elements?.view : url.searchParams.has('q');
+    } catch { return false; }
+  };
+  // A question opened in a new tab (a modified or middle click) leaves no note in this one.
+  const fromHome = (e) => { if (!(e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) && asksFromHome(e.target)) { note('opax:touched', '1'); note('opax:ask-from', 'home'); } };
+  try { addEventListener('submit', fromHome, true); addEventListener('click', fromHome, true); } catch { /* optional */ }
   // Do Not Track, or a clearly automated browser: nothing is measured or forwarded.
   const optedOut = () => navigator.doNotTrack === '1' || window.doNotTrack === '1' || !!automationReason(navigator, window, document);
   // One privacy boundary for every producer, including async application outcomes.

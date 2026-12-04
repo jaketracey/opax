@@ -10,6 +10,9 @@ import ts from 'typescript';
 const bundle=await build({entryPoints:[new URL('../src/position-evidence.ts',import.meta.url).pathname],bundle:true,write:false,format:'esm',platform:'node'});
 const helpers=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const {firstSpeechTurn,positionEvidence,positionProposalQuote,normalizePositionDraft}=helpers;
+// The real records answer (research-response.ts), as index.ts calls it.
+const responseBundle=await build({stdin:{contents:"export {foundRecordsAnswer} from './src/research-response'",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,write:false,format:'esm',platform:'browser',external:['node:*']});
+const {foundRecordsAnswer}=await import('data:text/javascript;base64,'+Buffer.from(responseBundle.outputFiles[0].text).toString('base64'));
 const proposal='I proposed a five-year GST moratorium on essential building materials for homes up to $1 million to improve housing affordability.';
 const other='Housing affordability is an investor problem, and my home state is Western Australia.';
 
@@ -81,7 +84,7 @@ function harness({rows,texts={},recover=true,unavailable=false,reasoned}={}){
  const fn=runInNewContext(code+';documentedPositionAnswer',{saEvidenceRecord,saEvidenceText,...helpers,...reasoning,scopeSpeakerBody:async()=>{},loadPeople:async()=>({byFold:new Map()}),URL,Request,canonicalSpeaker:s=>s,EVIDENCE_GAP_ANSWER:'This selection does not establish their position on that topic.',
   searchWindow:async(e,args)=>{query=args;return rows===null?null:{results:rows||[{slug:'speech-1',speaker:'Example MP',title:'Example MP — 2025-02-11',date:'2025-02-11',kind:'speech',resource:'rid'}]};},
   apiResource:async(r,u,slug)=>{reads++;return unavailable?Response.json({error:'down'},{status:503}):Response.json(texts[slug]||{speaker:'Example MP',text:proposal+'\n\n1:08 pm\n\n'+other});},
-  quotedPositionAnswer:()=>null, recoverPositionAnswer:async(payload,body)=>{generated=payload;generationBody=body;return recover==='uncited'?{...payload,answer:'Their own summary, uncited.',citations:{},answer_status:'uncited'}:recover?{...payload,answer:'Verified proposal',answer_status:undefined}:null;},
+  quotedPositionAnswer:()=>null, foundRecordsAnswer, recoverPositionAnswer:async(payload,body)=>{generated=payload;generationBody=body;return recover==='uncited'?{...payload,answer:'Their own summary, uncited.',citations:{},answer_status:'uncited'}:recover?{...payload,answer:'Verified proposal',answer_status:undefined}:null;},
  });
  return {run:(question='What rent limit did he propose?')=>fn({question,speaker:'Example MP',kind:'speech',from:'2025',to:'2026',chamber:'senate',topic:'housing'},{query:'housing affordability'},{},{}),get query(){return query},get generated(){return generated},get generationBody(){return generationBody},get reads(){return reads},get reasonedOptions(){return reasonedOptions},get reasonedBody(){return reasonedBody}};
 }
@@ -95,8 +98,9 @@ test('a failed summary gets one reasoned answer before the gap; an uncited one s
  const uncited=await harness({recover:false,reasoned:{answer:'Unsupported claims.',citations:{}}}).run();assert.equal(uncited.answer_status,'uncited');assert.equal(uncited.answer,'Unsupported claims.');
  // Minimum checks: an unattributed causal claim is no longer a hard line; it stands, uncited.
  const causal=await harness({recover:false,reasoned:{answer:'Donations influenced the vote.',citations:{}}}).run();assert.equal(causal.answer_status,'uncited');assert.equal(causal.answer,'Donations influenced the vote.');
- // A refusal leaves the gap (position excerpt answers were removed).
- assert.equal((await harness({recover:false,reasoned:{answer:'The record retrieved for this question does not discuss it.',citations:{'rid':[[0,1]]}}}).run()).answer_status,'evidence_gap');
+ // After a refusal the speeches that were read answer in their own words; the gap is left for when none was read.
+ const refused=await harness({recover:false,reasoned:{answer:'The record retrieved for this question does not discuss it.',citations:{'rid':[[0,1]]}}}).run();
+ assert.ok(refused.answer.includes(proposal.slice(0,40)),refused.answer);assert.ok(Object.keys(refused.citations).length>0);assert.notEqual(refused.answer_status,'evidence_gap');assert.equal(refused.fallback,'record_summary');
  // A verified summary never reaches the fallback.
  const verified=harness({recover:true,reasoned:{answer:'Never used.',citations:{'rid':[[0,1]]}}});assert.equal((await verified.run()).answer,'Verified proposal');assert.equal(verified.reasonedBody,undefined);
  // The model's own summary, uncited, comes before a second model call, the excerpts and the gap.
@@ -113,8 +117,9 @@ test('wrong people and generated records never enter source reads or generation'
 test('source and generation failures cannot replay unverified retrieval snippets',async()=>{
  await assert.rejects(harness({unavailable:true}).run(),/Original speeches unavailable/);
  await assert.rejects(harness({rows:null}).run(),/Speech retrieval failed/);
- // A failed summary with no reasoned answer leaves the gap: no retrieval snippets and no excerpt list.
- const h=harness({recover:false});const out=await h.run();assert.equal(out.answer_status,'evidence_gap');assert.equal(out.sources.length,0);assert.equal(Object.keys(out.citations).length,0);assert.equal(h.generated.sources[0].snippet,proposal);
+ // A failed summary with no reasoned answer is answered from the original speeches that were read (4 Dec 2026), never
+ // from retrieval snippets: the sources are the speaker's own first turns. The gap is left for when none was read.
+ const h=harness({recover:false});const out=await h.run();assert.equal(out.fallback,'record_summary');assert.notEqual(out.answer_status,'evidence_gap');assert.equal(out.sources[0].snippet,proposal);assert.equal(h.generated.sources[0].snippet,proposal);
  const none=harness({recover:false,texts:{'speech-1':{speaker:'Example MP',text:'Procedural remarks only.'}}});const gap=await none.run();assert.equal(gap.answer_status,'evidence_gap');assert.equal(gap.sources.length,0);
 });
 test('position source reads are bounded to twelve original documents',async()=>{

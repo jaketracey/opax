@@ -694,7 +694,9 @@ export async function runAgentic(question: string, deps: AgenticDeps, progress: 
     }
     const writingMs=Math.max(0,Math.min(8000,Math.min(budgetMs, deps.research.writingWallMs ?? budgetMs)-(Date.now()-started)))
     const written = await bounded(signal=>deps.research!.write!(input,stats,signal,writingMs,preview),writingMs,deps.signal).catch(()=>checkedPartial??proseFallback(input)).finally(()=>{active=false})
-    const complete=combine(written)
+    // The loop's one line on what it could not confirm survives the rewrite; the response boundary places it last.
+    const unconfirmed=run.qualitative?.unconfirmed
+    const complete={...combine(written),...(unconfirmed?{unconfirmed}:{})}
     run.answer=complete.answer;run.qualitative=complete;run.answer_source='model'
     run.tokens=stats.tokens;run.cost_usd=stats.costUsd ?? run.cost_usd
     run.timings.compose_ms+=Date.now()-started-run.timings.total_ms;run.timings.total_ms=Date.now()-started

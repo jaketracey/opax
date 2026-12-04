@@ -80,7 +80,8 @@ def evaluate(corpus, status, now, max_age=20):
     return problems, notes, list(dict.fromkeys(warnings))
 
 
-HOLD_FILE = Path(__file__).resolve().parent / 'vm/gate_hold.txt'
+# WATCHDOG_HOLD_FILE lets a test give the watchdog its own hold list, so the real list's dates cannot fail it.
+HOLD_FILE = Path(os.environ.get('WATCHDOG_HOLD_FILE') or Path(__file__).resolve().parent / 'vm/gate_hold.txt')
 HOLD_WARN_DAYS = 7
 HOLD_ALERT_DAYS = 2
 

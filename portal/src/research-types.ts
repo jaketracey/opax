@@ -65,6 +65,9 @@ export interface QualitativeAnswer {
    * for record facts, passages and fixed wording. Unset where a step does not know. The web labels from it. */
   machine_written?: boolean
   coherence?: { fallback?: boolean; method?: string; stripped_ratio?: number }
+  /** One plain sentence on what the records found could not confirm. The response boundary appends it as the answer's
+   * last line (research-response.ts closeWithUnconfirmed), so no ordering step can move it up. */
+  unconfirmed?: string
 }
 export interface ResearchContext {
   selectionWallMs?: number
