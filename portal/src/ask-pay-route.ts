@@ -29,6 +29,9 @@ export async function routedPayAnswer(input: RecordQuestion, env: Pick<ToolEnv, 
   if (!env.asset) return null
   const question = input.question ?? ''
   if (BEYOND_THE_RATE.test(question) || PUBLIC_SERVANTS.test(question)) return null
+  // A named portfolio ("the Minister for Health", "the Defence Minister") is one person's post, in Cabinet or not; the
+  // generic minister rate would be a guess, so research looks up who holds it and what that post pays.
+  if (PORTFOLIO_MINISTER.test(question)) return null
   const asset = env.asset
   const assets = { fetch: async (request: Request) => {
     const data = await asset(new URL(request.url).pathname)
@@ -58,6 +61,8 @@ export async function routedPayAnswer(input: RecordQuestion, env: Pick<ToolEnv, 
 
 // A parliamentary office is the calculator's own ground, whatever portfolio it names ("the Minister for Health").
 const PARLIAMENTARY_OFFICE = /\b(?:(?:prime |assistant |shadow )?ministers?|treasurer|senators?|MPs?|members? of parliament|backbenchers?|speaker|whips?|opposition leader|leader of the)\b/i
+// "Minister for X", "Minister of X" or "X Minister", where X is a portfolio and not a rank (Prime, Cabinet, assistant, shadow).
+const PORTFOLIO_MINISTER = /\bministers?\s+(?:for|of|assisting)\s+(?!state\b)[a-z]|\b(?!(?:prime|cabinet|shadow|assistant|outer|junior|senior|a|an|the|each|every|any|federal|government|former|current|sitting|other|all|most|new|some|many|few|our|their|those|these|which|what|how|much|is|does|do|did|are|was|were|will|would|can|could|should|have|has|had|than|and|or|by|to|of|for|with|from|paid|pay|australian|labor|liberal|coalition|greens|nationals|state|territory|first)\s)[a-z][a-z'’-]+\s+ministers?\b/i
 // An office the Tribunal sets a rate for, named in the question: with a body, "the Secretary of the Department of Defence".
 const NAMED_OFFICE = /\b(?:secretar(?:y|ies)|chief executive(?: officer)?|CEO|managing director|director[- ]general|commissioners?|chair(?:man|woman|person)?|presidents?|governor|auditor[- ]general|ombudsman|registrar|head)\b/i
 const fold = (text: string) => text.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9']+/g, ' ').trim()

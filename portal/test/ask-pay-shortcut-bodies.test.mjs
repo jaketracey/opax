@@ -35,7 +35,8 @@ test('a parliamentary office, or the Secretary of a department, is still answere
   for (const [question, lead] of [['How much is the Prime Minister paid?', /^\*\*The Prime Minister is paid \$[\d,]+ a year/], ['How much do senators get paid?', /base salary is \$[\d,]+ a year/], ['How much is a backbencher paid?', /backbencher’s base salary is \$[\d,]+/],
     ['How much does the Secretary of the Department of Defence earn?', /^\*\*The Secretary of the Department of Defence is paid/], ['How much is the Secretary of Defence paid?', /^\*\*The Secretary of the Department of Defence is paid/],
     ['What does the Secretary of the Treasury earn?', /^\*\*The Secretary to the Treasury is paid/], ['How much is the Auditor-General paid?', /^\*\*The Auditor-General for Australia is paid/], ['What does the Commissioner of Taxation earn?', /^\*\*The Commissioner of Taxation is paid/],
-    ['What is the Minister for Health paid?', /minister/i], ['How much was the Treasurer paid in 2019?', /Treasurer/]]) {
+    ['How much is a Cabinet minister paid?', /Cabinet minister is paid \$[\d,]+/], ['What is a minister paid?', /minister outside Cabinet is paid/], ['How much is an assistant minister paid?', /assistant minister/i],
+    ['How much was the Treasurer paid in 2019?', /Treasurer/]]) {
     const out = await shortcut(question);
     assert.ok(out, question); assert.match(String(out.answer), lead, question);
   }
@@ -74,4 +75,17 @@ test('a range ("between $500,000 and $1 million") lists and counts only the peop
   assert.equal(open.named, inside.length + above.length); assert.match(open.citations[0].text, /with total remuneration of \$500,000 or more/);
   await assert.rejects(() => api.callTool(env, 'annual_reports', { view: 'paid_over', min_total: 1_000_000, max_total: 500_000 }, true));
   await assert.rejects(() => api.callTool(env, 'annual_reports', { view: 'remuneration', max_total: 500_000 }));
+});
+
+test('a named portfolio is one person\'s post, so the generic minister rate steps aside', async () => {
+  // "What is the Minister for Health paid?" was answered "A minister outside Cabinet is paid $376,850"; the Health minister sits in Cabinet.
+  for (const question of ['What is the Minister for Health paid?', 'How much is the Defence Minister paid?', 'How much does the Minister for Foreign Affairs earn?', 'What is the health minister paid?',
+    'How much is the Shadow Minister for Health paid?', 'What does the Minister of Finance earn?', 'How much is the Assistant Minister for Defence paid?'])
+    assert.equal(await shortcut(question), null, question);
+  // Research finds the holder and the post's own rate: the pay tool names the minister and the Cabinet loading.
+  const out = await api.callTool(env, 'parliamentary_pay', { office: 'Minister for Health' }, true);
+  const holder = out.rows.find(r => /^Minister for Health/.test(String(r.post)));
+  assert.ok(holder, 'the pay records name who holds the Health portfolio'); assert.match(String(holder.post), /\(Cabinet\)/);
+  const outer = (await shortcut('What is a minister paid?')).answer.match(/\$([\d,]+)/)[1];
+  assert.ok(out.citations.some(c => /Minister for Health/.test(c.text) && !c.text.includes('$' + outer)), 'the Cabinet post pays more than the outer-ministry rate');
 });
