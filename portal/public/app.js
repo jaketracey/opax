@@ -11084,15 +11084,15 @@ async function runAsk(question, trigger = "submit") {
   setQuoteRail([]);
   resetPeopleRail();
   const started = Date.now();
-  setStatus($("ask-status"), "Checking the record. This can take up to a minute.");
+  setStatus($("ask-status"), "Checking the record. Long questions can take up to two minutes.");
   $("ask-status").classList.add("visually-hidden");
-  showWombat("Checking the record. This can take up to a minute.");
+  showWombat("Checking the record. Long questions can take up to two minutes.");
   clearInterval(askTimer);
   askTimer = setInterval(() => {
     const s = Math.round((Date.now() - started) / 1000);
     if (s >= 10) {
-      $("ask-status").textContent = `Checking the record (${s}s). This can take up to a minute.`;
-      if (wombat && !$("ask-wombat").hidden) wombat.setLabel(`Still digging (${s}s). Long questions can take a minute.`);
+      $("ask-status").textContent = `Checking the record (${s}s). Long questions can take up to two minutes.`;
+      if (wombat && !$("ask-wombat").hidden) wombat.setLabel(`Still digging (${s}s). Long questions can take up to two minutes.`);
     }
   }, 5000);
   try {
@@ -12761,7 +12761,7 @@ async function sendChat(question, carry, trigger = "submit") {
   clearInterval(chatTimer);
   chatTimer = setInterval(() => {
     const s = Math.round((Date.now() - started) / 1000);
-    if (s >= 10 && alive()) setNote(`Still digging (${s}s). Long questions can take a minute.`);
+    if (s >= 10 && alive()) setNote(`Still digging (${s}s). Long questions can take up to two minutes.`);
   }, 5000);
   let live = null;
   try {

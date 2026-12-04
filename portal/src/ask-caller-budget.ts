@@ -1,7 +1,7 @@
 /** A caller's remaining time for one /api/ask run (voice's ask_opax).
  *
- * Without a caller Ask keeps its own allowances: 60 s for the research loop, then a fresh 90 s for the routed
- * fallback. With one, both fit inside the caller's deadline, and when too little is left for the fallback to write an
+ * Without a caller Ask keeps its own allowances: ASK_HARD_WALL_MS for the research loop, then up to 90 s for the routed
+ * fallback, both inside ASK_TOTAL_WALL_MS. With one, both fit inside the caller's deadline, and when too little is left for the fallback to write an
  * answer, Ask returns the records research gathered instead of starting one it cannot finish. A caller can only
  * shorten Ask's allowance, and a shortened run is never stored in the shared answer cache.
  *
@@ -17,7 +17,7 @@ export const ASK_BUDGET_HEADER = 'x-opax-ask-budget-ms'
 export const ASK_INTERNAL_HEADER = 'x-opax-ask-internal'
 /** When the caller's time runs out (an absolute Date.now() time) and how long it was given. */
 export interface AskCaller { deadline: number; ms: number }
-/** Ask's longest path today: the 60 s loop plus the 90 s routed fallback. */
+/** The longest a caller may ask for. Ask's own longest path is ASK_TOTAL_WALL_MS, so anything at or above that is a full run. */
 export const ASK_BUDGET_MAX_MS = 150_000
 /** Below this, the routed fallback (a retrieval and a written answer) is not started. */
 export const ASK_FALLBACK_FLOOR_MS = 12_000
