@@ -103,7 +103,7 @@ test('summarise reports run-to-run noise, and compare marks a change inside it',
   assert.equal(c.overall.answered.delta, 0.25); assert.equal(c.overall.answered.verdict, 'within noise')
   assert.ok(c.changes.some((x) => x.id === 'AR01' && x.metric === 'answered' && x.direction === 'better'))
   const better = compareCards(card('main', [['AR01', [bad('AR01')]]]), card('lane', [['AR01', [good('AR01')]]]))
-  assert.equal(better.overall.answered.verdict, 'better')
+  assert.equal(better.overall.answered.verdict, 'better (noise not measured)')
   assert.match(renderScorecard(a), /\| answered \| 25\.0% \| 50\.0% \| 1 \|/)
   assert.match(renderCompare(c), /\| answered \| 25\.0% \| 50\.0% \| \+25\.0% \| 50\.0% \| within noise \|/)
 })

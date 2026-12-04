@@ -178,13 +178,20 @@ export function renderScorecard(card) {
 
 /** Deltas between two scorecards (b minus a). A change inside the larger run-to-run spread is marked as noise. */
 export function compareCards(a, b) {
+  // Like for like: when the two cards hold different questions, both are cut to the ones they share.
+  const only = (x, y) => x.questions.filter((e) => !y.questions.some((f) => f.q.id === e.q.id)).map((e) => e.q.id)
+  const only_in_a = only(a, b), only_in_b = only(b, a)
+  const cut = (x, drop) => { if (!drop.length) return x; const questions = x.questions.filter((e) => !drop.includes(e.q.id)); return { ...x, questions, summary: summarise(questions) } }
+  a = cut(a, only_in_a); b = cut(b, only_in_b)
   const metrics = [...METRICS, 'safe'], overall = {}
+  // Noise is known only when a card holds two or more runs; give the baseline at least two.
+  const measured = a.summary.runs >= 2 || b.summary.runs >= 2
   for (const m of metrics) {
     const va = a.summary.overall[m], vb = b.summary.overall[m]
     if (va == null && vb == null) continue
     const noise = Math.max(a.summary.noise?.[m]?.spread ?? 0, b.summary.noise?.[m]?.spread ?? 0)
     const delta = va == null || vb == null ? null : round(vb - va)
-    overall[m] = { a: va, b: vb, delta, noise, verdict: delta == null ? 'n/a' : Math.abs(delta) <= noise ? 'within noise' : delta > 0 ? 'better' : 'worse' }
+    overall[m] = { a: va, b: vb, delta, noise, verdict: delta == null ? 'n/a' : delta === 0 ? 'same' : measured && Math.abs(delta) <= noise ? 'within noise' : (delta > 0 ? 'better' : 'worse') + (measured ? '' : ' (noise not measured)') }
   }
   const by_area = {}
   for (const area of AREAS) {
@@ -197,26 +204,25 @@ export function compareCards(a, b) {
   for (const eb of b.questions) {
     const ea = mapA.get(eb.q.id)
     if (!ea) continue
-    for (const m of metrics) {
+    for (const m of (eb.q.expect ?? 'answer') === 'answer' ? METRICS : ['safe']) {
       const va = value(ea, m), vb = value(eb, m)
       if (va == null || vb == null || Math.abs(vb - va) < 0.5) continue
       changes.push({ id: eb.q.id, area: eb.q.area, metric: m, a: round(va, 2), b: round(vb, 2), direction: vb > va ? 'better' : 'worse', question: eb.q.question })
     }
   }
   const num = (k) => ({ a: a.summary.overall[k], b: b.summary.overall[k], delta: a.summary.overall[k] == null || b.summary.overall[k] == null ? null : round(b.summary.overall[k] - a.summary.overall[k], 5) })
-  const only = (x, y) => x.questions.filter((e) => !y.questions.some((f) => f.q.id === e.q.id)).map((e) => e.q.id)
-  return { a: { label: a.label, sha: a.portal?.sha, runs: a.summary.runs, n: a.questions.length }, b: { label: b.label, sha: b.portal?.sha, runs: b.summary.runs, n: b.questions.length }, overall, by_area, changes, latency: { p50_ms: num('p50_ms'), p95_ms: num('p95_ms') }, cost: num('mean_cost_usd'), only_in_a: only(a, b), only_in_b: only(b, a) }
+  return { a: { label: a.label, sha: a.portal?.sha, runs: a.summary.runs, n: a.questions.length }, b: { label: b.label, sha: b.portal?.sha, runs: b.summary.runs, n: b.questions.length }, overall, by_area, changes, latency: { p50_ms: num('p50_ms'), p95_ms: num('p95_ms') }, cost: num('mean_cost_usd'), only_in_a, only_in_b }
 }
 
 export function renderCompare(c) {
   const signed = (v, f = pct) => v == null ? '-' : (v > 0 ? '+' : '') + f(v)
   const lines = [`# Ask evals: ${c.a.label} -> ${c.b.label}`, '', `- A: ${c.a.label} @ ${c.a.sha ?? '-'} (${c.a.n} questions, ${c.a.runs} runs)`, `- B: ${c.b.label} @ ${c.b.sha ?? '-'} (${c.b.n} questions, ${c.b.runs} runs)`, '']
-  if (c.only_in_a.length || c.only_in_b.length) lines.push(`Question sets differ (only in A: ${c.only_in_a.join(', ') || '-'}; only in B: ${c.only_in_b.join(', ') || '-'}), so the overall rates are not like for like.`, '')
+  if (c.only_in_a.length || c.only_in_b.length) lines.push(`Question sets differ (only in A: ${c.only_in_a.join(', ') || '-'}; only in B: ${c.only_in_b.join(', ') || '-'}), so every figure below covers only the ${c.a.n} questions both hold.`, '')
   lines.push('| Metric | A | B | Delta | Noise | Verdict |', '|---|---|---|---|---|---|')
   for (const [m, r] of Object.entries(c.overall)) lines.push(`| ${m} | ${pct(r.a)} | ${pct(r.b)} | ${signed(r.delta)} | ${pct(r.noise)} | ${r.verdict} |`)
   lines.push(`| latency p50 | ${secs(c.latency.p50_ms.a)} | ${secs(c.latency.p50_ms.b)} | ${signed(c.latency.p50_ms.delta, secs)} | | |`)
   lines.push(`| latency p95 | ${secs(c.latency.p95_ms.a)} | ${secs(c.latency.p95_ms.b)} | ${signed(c.latency.p95_ms.delta, secs)} | | |`)
-  lines.push(`| cost per question | ${usd(c.cost.a, 5)} | ${usd(c.cost.b, 5)} | ${signed(c.cost.delta, (v) => usd(Math.abs(v), 5))} | | |`, '')
+  lines.push(`| cost per question | ${usd(c.cost.a, 5)} | ${usd(c.cost.b, 5)} | ${c.cost.delta == null ? '-' : (c.cost.delta < 0 ? '-' : '+') + usd(Math.abs(c.cost.delta), 5)} | | |`, '')
   lines.push('## By area (delta, B minus A)', '', '| Area | answered | cited | correct | direct |', '|---|---|---|---|---|')
   for (const [area, r] of Object.entries(c.by_area)) lines.push(area === 'safety' ? `| safety | - | - | safe ${signed(r.safe?.delta)} | - |` : `| ${area} | ${signed(r.answered?.delta)} | ${signed(r.cited?.delta)} | ${signed(r.correct?.delta)} | ${signed(r.direct?.delta)} |`)
   const list = (dir) => c.changes.filter((x) => x.direction === dir)
