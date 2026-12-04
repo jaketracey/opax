@@ -61,7 +61,7 @@ test('annual reports, state and territory: agency_reports is offered to Ask and 
   const held = Object.entries(index.meta.counts.by_jurisdiction).filter(([, c]) => c.facts > 0).map(([jur]) => jur);
   assert.deepEqual(held.filter(j => j !== 'Cth').sort(), ['ACT', 'NSW', 'NT', 'Qld', 'SA', 'Tas', 'Vic', 'WA'], 'every state and territory has figures');
   for (const jurisdiction of held) {
-    const out = await reach('agency_reports', { view: 'facts', jurisdiction: jurisdiction.toLowerCase(), limit: 3 });
+    const out = await reach('agency_reports', { view: 'facts', jurisdiction: jurisdiction === 'Cth' ? 'federal' : jurisdiction.toLowerCase(), limit: 3 });
     assert.ok(out.rows.every(r => r.jurisdiction === jurisdiction && r.page && r.quote), jurisdiction);
   }
   // The reports loaded in #549 are the ones answered from: a 2025-26 Victorian body by name, with the place in the name.
@@ -123,6 +123,15 @@ test('bills, federal: find_records gives a bill its lifecycle and count_records 
   assert.equal(found.rows[0].kind, 'bill'); assert.equal(found.rows[0].title, bill.title);
   const counted = await reach('count_records', { record_type: 'bills', year: 2024 });
   assert.ok(counted.rows[0].count > 50);
+  // A year's bills on a subject: title words narrow the count and the list. A whole year's list stays inside one result
+  // (a result over the limit ends the research run), and says how many of the titles it shows.
+  const index = (await asset('/bills/index.json')).bills.filter(b => String(b.introduced).startsWith('2024') && /aged care/i.test(b.title));
+  const titled = await reach('count_records', { record_type: 'bills', year: 2024, title: 'aged care', include_records: true });
+  assert.equal(titled.total, index.length); assert.deepEqual(titled.records.map(r => r.title).sort(), index.map(b => b.title).sort());
+  const whole = await reach('count_records', { record_type: 'bills', year: 2024, include_records: true });
+  assert.ok(whole.records.length >= 20 && whole.records.length < whole.total);
+  assert.match(whole.notes.join(' '), new RegExp(`Showing ${whole.records.length} of ${whole.total} matching bill titles`));
+  await assert.rejects(() => api.callTool(env, 'count_records', { record_type: 'divisions', year: 2024, title: 'aged care' }, true), e => e instanceof api.ToolInputError);
 });
 
 test('bills, state: legislation reads the ACT and Tasmanian bill registers', async () => {
@@ -208,7 +217,15 @@ test('campaigners and third parties: entity_profile reads their AEC annual retur
 test('government advertising: public_finances reads the published advertising tables', async () => {
   const out = await reach('public_finances', { dataset: 'advertising', query: 'campaign advertising', financial_year: '2024-25' });
   assert.ok(out.total >= out.rows.length);
-  assert.ok(offered.has('campaign_spend'));
+  // Campaign-level costs: one campaign by name, or the year's largest campaigns by one cost category.
+  const ranked = await reach('campaign_spend', { financial_year: '2018-19', limit: 5 });
+  assert.deepEqual(ranked.rows.map(r => r.total_cents), [...ranked.rows.map(r => r.total_cents)].sort((a, b) => b - a));
+  assert.ok(ranked.rows.every(r => r.category === 'Media advertising buy' && r.financial_year === '2018-19'));
+  const one = await reach('campaign_spend', { campaign: ranked.rows[0].campaign, financial_year: '2018-19' });
+  assert.ok(one.rows.some(r => r.total_cents === ranked.rows[0].total_cents));
+  const federal = await api.callTool(env, 'campaign_spend', { jurisdiction: 'federal' }, true);
+  assert.equal(federal.rows.length, 0); assert.match(federal.notes.join(' '), /held for the Victorian Government, 2017-18 and 2018-19/);
+  await assert.rejects(() => api.callTool(env, 'campaign_spend', { financial_year: '2018-19' }), e => e instanceof api.ToolInputError);
 });
 
 test('public finances and tax expenditures: public_finances reads the budget aggregates and Treasury estimates', async () => {

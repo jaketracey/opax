@@ -238,9 +238,11 @@ test('including bill titles has a presentation cap while the total retains every
   const f = fixture({ '/bills/index.json': { generated_at: GENERATED_AT, count: manyBills.length, bills: manyBills } });
   const result = await count({ record_type: 'bills', date: '2024-02-29', include_records: true }, f);
   assert.equal(result.total, 61);
-  assert.equal(result.records.length, 50);
+  // The list is cut to fit one tool result (a result over the limit ends an Ask research run), never the count.
+  assert.ok(result.records.length >= 30 && result.records.length <= 50, String(result.records.length));
+  assert.ok(Buffer.byteLength(JSON.stringify(result)) <= 14000);
   assert.ok(result.records.every(row => row.title && row.url.startsWith('https://opax.test/bill/')));
-  assert.match(result.notes.join(' '), /50 of 61/);
+  assert.match(result.notes.join(' '), new RegExp(`Showing ${result.records.length} of 61`));
   assert.ok(result.citations.some(citation => citation.kind === 'count' && citation.value === 61));
 });
 

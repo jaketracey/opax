@@ -67,7 +67,7 @@ export const tool: ToolDefinition = {
     rank_by: { type: 'string', enum: ['value', 'count', 'date'], description: 'Ranking basis, default value. count ranks agencies by number of contracts; date lists the latest ACT invoices.' },
     jurisdiction: { type: 'string', enum: ['federal', 'act'], description: 'federal (default) is AusTender; act is the ACT paid invoices register.' },
     financial_year: { type: 'string', pattern: '^\\d{4}-\\d{2}$', description: 'ACT invoices only, e.g. 2024-25.' },
-  }, examples: [...EXAMPLES, { jurisdiction: 'act', agency: 'Health', financial_year: '2024-25' }] },
+  }, examples: [EXAMPLES[0], EXAMPLES[1], { jurisdiction: 'act', agency: 'Health', financial_year: '2024-25' }] },
   validate: args => args.jurisdiction === 'act' ? !args.supplier && !args.group_by && args.rank_by !== 'count' : !args.financial_year && args.rank_by !== 'date',
   stepLabel: args => ({ label: 'Checking contracts', arg: clip(args.agency ?? args.supplier ?? args.query ?? '', 40) }),
   async handler(env, args) {

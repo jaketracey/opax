@@ -9,7 +9,7 @@ import { clip } from './record-common'
 
 export const search: ToolDefinition = {
   name: 'search', evidenceKind: 'passages',
-  description: 'Search verified original Hansard excerpts. Compatibility entry for corpus_records with kind speech; prefer corpus_records for speech and release search, original detail and paging. Use complete scoped counting tools for counts and whole-period absence. Ask adds its question scope and citation IDs around the same retrieval capability.',
+  description: 'Search verified original Hansard excerpts. Compatibility entry for corpus_records with kind speech; prefer corpus_records for speech and release search, original detail and paging. Use complete scoped counting tools for counts and whole-period absence.',
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     query: { type: 'string', minLength: 2, maxLength: 300 }, limit: { type: 'integer', minimum: 1, maximum: 8 },
     party: { type: 'string', minLength: 2, maxLength: 60 },
@@ -20,7 +20,7 @@ export const search: ToolDefinition = {
 }
 export const readPassage: ToolDefinition = {
   name: 'read_passage', evidenceKind: 'passages',
-  description: 'Read an original source excerpt by the public speech or press record ID and optional text_offset returned by corpus_records. Prefer corpus_records for full filters. Ask can also recheck a citation id from the current question, which is request state rather than a public record identifier.',
+  description: 'Read an original source excerpt by the public speech or press record ID and optional text_offset returned by corpus_records. Prefer corpus_records for full filters.',
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     record_id: corpus.inputSchema.properties!.record_id,
     text_offset: { type: 'integer', minimum: 0, maximum: 500000 },
@@ -31,7 +31,7 @@ export const readPassage: ToolDefinition = {
 }
 export const personOverview: ToolDefinition = {
   name: 'person_overview',
-  description: 'Read a parliamentarian identity, sampled recent Hansard excerpts and attributable sponsored bills together. A public data overview, not an inferred position or a complete career history. For historical questions use dated corpus_records or member_divisions; for their words use person_quotes. Ask also has an answer-pack formatter for this data.',
+  description: 'Read a parliamentarian identity, sampled recent Hansard excerpts and attributable sponsored bills together. A public data overview, not an inferred position or a complete career history. For historical questions use dated corpus_records or member_divisions; for their words use person_quotes.',
   inputSchema: { type: 'object', additionalProperties: false, properties: { person: { type: 'string', minLength: 2, maxLength: 120 } }, required: ['person'], examples: [{ person: 'David Pocock' }] },
   identifierFields: ['person'], stepLabel: args => ({ label: 'Reading member records', arg: clip(args.person, 40) }),
   async handler(env, args) {

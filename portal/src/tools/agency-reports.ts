@@ -158,9 +158,10 @@ export const tool: ToolDefinition = {
   // Ask also reads Queensland audit reports and ranks a metric across agencies; the public schema is unchanged.
   askInputSchema: { type: 'object', additionalProperties: false, properties: { ...PROPS,
     view: { type: 'string', enum: [...VIEWS, 'audits'] },
+    jurisdiction: { type: 'string', enum: ['federal', 'nsw', 'vic', 'qld', 'wa', 'sa', 'tas', 'act', 'nt'] },
     query: { type: 'string', minLength: 2, maxLength: 160, description: 'Words in a figure\'s label, name or position, or in an audit report\'s title, sector or entity.' },
     rank: { type: 'string', enum: ['highest', 'lowest'], description: 'facts: order by value, for the largest or smallest figure across agencies.' },
-  }, required: ['view'], examples: [...EXAMPLES, { view: 'facts', jurisdiction: 'Vic', metric: 'head_remuneration', rank: 'highest' }, { view: 'audits', query: 'hospital' }] },
+  }, required: ['view'], examples: [EXAMPLES[0], { view: 'facts', jurisdiction: 'Vic', metric: 'head_remuneration', rank: 'highest' }, { view: 'audits', query: 'hospital' }] },
   validate: args => args.view === 'facts' || ['metric', 'group', 'rank'].every(k => args[k] === undefined) && (args.view === 'audits' || args.query === undefined),
   stepLabel: args => ({ label: 'Checking agency annual reports', arg: clip(args.agency ?? args.metric ?? args.group ?? args.jurisdiction ?? args.view, 40) }),
   async handler(env, args) {

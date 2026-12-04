@@ -10,6 +10,7 @@ import { billTitleMatches, requestedBillTitle } from '../bill-title'
 import { ASK_CHAMBERS } from '../ask-chamber'
 
 const KINDS = [...CATALOG_KINDS].sort()
+const REPORT_TOOL: Record<string, string> = { agency_report: 'agency_reports', annual_report: 'annual_reports', integrity_report: 'integrity_reports', royal_commission: 'royal_commissions' }
 const LABEL: Record<string, string> = { pay: 'Parliamentary pay', receipt: 'Disclosed receipt', interest: 'Declared interest', expense: 'Parliamentary expenses', access: 'Lobbying access', 'audit report': 'Audit report' }
 
 export const tool: ToolDefinition = {
@@ -60,7 +61,11 @@ export const tool: ToolDefinition = {
     const hits = (found.results as CatalogRecord[]).filter(r => r.kind !== 'bill' || !number || /\bno\.?\s*(\d+)\b/i.exec(r.title)?.[1] === number).slice(0, 8)
     const enriched = await Promise.all(hits.map(async r => {
       // `machine`: the catalogue's own flag for a row whose text carries a bill's model-written summary sentences.
-      const row = { kind: r.kind, title: r.kind === 'bill' ? r.title : clip(r.title, 120), summary: clip(r.snippet, 200), url: siteUrl(env, r.href || '/doc/' + r.slug), ...(r.dateLabel || r.date ? { period: r.dateLabel || r.date } : {}), ...(r.machine === true && r.snippet ? { machine: true } : {}) }
+      const row = { kind: r.kind, title: r.kind === 'bill' ? r.title : clip(r.title, 120), summary: clip(r.snippet, 200), url: siteUrl(env, r.href || '/doc/' + r.slug), ...(r.dateLabel || r.date ? { period: r.dateLabel || r.date } : {}), ...(r.machine === true && r.snippet ? { machine: true } : {}),
+        // For Ask, a report hit names the tool that reads its figures, findings or recommendations.
+        ...(env.ask && r.kind === 'report' && r.report_type && r.body ? { follow_up: { tool: REPORT_TOOL[r.report_type], ...(r.report_type === 'agency_report' ? { view: 'facts', agency: r.body } : r.report_type === 'annual_report' ? { view: 'profile', body: r.body } : r.report_type === 'integrity_report' ? { view: 'reports', body: r.body } : { view: 'profile', commission: clip(r.title, 80) }) } } : {}),
+        ...(env.ask && r.kind === 'audit report' && r.record_id ? { follow_up: { tool: 'agency_reports', view: 'audits', report_id: r.record_id } } : {}),
+        ...(env.ask && r.kind === 'campaigner' ? { follow_up: { tool: 'entity_profile', kind: 'campaigner', query: r.title } } : {}) }
       const recipient = r.kind === 'grant' && /across [\d,]+ grant records/.test(r.snippet) ? /^\/money\/grants\/(federal|qld)\/recipient\/([^?#]+)/.exec(r.href) : null
       if (recipient) {
         try {

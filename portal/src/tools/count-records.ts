@@ -1,5 +1,5 @@
 /** Exact counts over the full published page exports, never ranked search hits. */
-import { readToolAsset, type ToolArgs, type ToolCitation, type ToolDefinition } from './types'
+import { readToolAsset, type ToolArgs, type ToolCitation, type ToolDefinition, type ToolInputSchema } from './types'
 import { billEnding as ending, fold, siteUrl } from './record-common'
 import { recordCount } from '../research-record-answer'
 
@@ -62,7 +62,7 @@ function valid(args: ToolArgs): boolean {
   const chamber = CHAMBERS[String(args.chamber)], jurisdiction = args.jurisdiction ?? chamber?.jurisdiction ?? 'federal'
   if (chamber && chamber.jurisdiction !== jurisdiction) return false
   if (args.term && jurisdiction !== 'federal') return false
-  if (args.record_type === 'divisions' && (args.status !== undefined || args.include_records !== undefined)) return false
+  if (args.record_type === 'divisions' && (args.status !== undefined || args.include_records !== undefined || args.title !== undefined)) return false
   if (args.record_type === 'bills' && (jurisdiction !== 'federal' || args.bill !== undefined)) return false
   return true
 }
@@ -98,30 +98,34 @@ function groups(rows: Row[], field: string, by: string, window: Window, range: R
   return [...counts].sort(([a], [b]) => a.localeCompare(b)).map(([period, count]) => ({ period, count }))
 }
 
+const PROPS: ToolInputSchema['properties'] = {
+  record_type: { type: 'string', enum: ['divisions', 'bills'] },
+  jurisdiction: { type: 'string', enum: ['federal', 'nsw', 'vic', 'qld'], description: 'Default federal; inferred from a named state chamber when omitted. Bills cover federal parliament only.' },
+  chamber: { type: 'string', enum: Object.keys(CHAMBERS), description: 'Bills: originating chamber. Divisions: chamber in which the vote occurred.' },
+  date: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'One calendar day, YYYY-MM-DD. Use one period selector, or since/until.' },
+  month: { type: 'string', pattern: '^\\d{4}-\\d{2}$', description: 'One calendar month, YYYY-MM.' },
+  year: { type: 'integer', minimum: 1900, maximum: 2199 },
+  financial_year: { type: 'string', pattern: '^(?:19|20|21)\\d{2}-\\d{2}(?:\\d{2})?$', description: 'Australian financial year, e.g. 2024-25 or 2024-2025, July to June.' },
+  term: { type: 'string', enum: terms, description: 'Federal parliament ordinal. Bills use registry parliament. Divisions use first sitting boundaries, with dissolution bounds for the 46th/47th as in Ask. Current/last term: 48th/47th.' },
+  since: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'Inclusive start, YYYY-MM-DD. Since a year means YYYY-01-01.' },
+  until: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'Inclusive end, YYYY-MM-DD. Omit for counts through the published snapshot.' },
+  group_by: { type: 'string', enum: ['year', 'month'] },
+  status: { type: 'string', enum: ['before_parliament', 'passed', 'lapsed', 'negatived', 'exposure_draft'], description: 'Bills only. negatived: defeated on its final recorded question; lapsed excludes those. Returns count, denominator and share_percent within the same cohort.' },
+  bill: { type: 'string', minLength: 2, maxLength: 500, description: 'Divisions only: exact published bill key or full title. Count the exact bill page links.' },
+  include_records: { type: 'boolean', description: 'Bills only: include up to 50 matching bill titles/links; total always counts every matching record.' },
+  title: { type: 'string', minLength: 2, maxLength: 120, description: 'Bills only: words that must all be in the title, e.g. "aged care".' },
+}
+const EXAMPLES = [
+  { record_type: 'divisions', chamber: 'senate', date: '2025-07-31' },
+  { record_type: 'bills', month: '2015-08' },
+  { record_type: 'divisions', chamber: 'nsw_lc', since: '2025-01-01', group_by: 'month' },
+  { record_type: 'bills', term: '47th', status: 'passed' },
+]
+
 export const tool: ToolDefinition = {
   name: 'count_records',
   description: 'Exact counts of all published divisions or bills, filtered by jurisdiction, chamber and period. Use for any "how many", "number of", "more or fewer than", bill pass rate, division or bill trend question. Use the complete scoped index for counts. group_by year/month returns every period including zero counts. Bills use introduction date and originating chamber; status is the snapshot status of that introduction cohort, not the date a bill passed. term uses the bill parliament field. bill counts all divisions linked on that bill page. include_records lists the matching bill titles. Returns snapshot/build date, latest record date and coverage limits. State the number first, with the requested chamber and period. For exact speech counts use count_speeches, or speech_trend for periods; the bill page speech list is capped.',
-  inputSchema: { type: 'object', additionalProperties: false, properties: {
-    record_type: { type: 'string', enum: ['divisions', 'bills'] },
-    jurisdiction: { type: 'string', enum: ['federal', 'nsw', 'vic', 'qld'], description: 'Default federal; inferred from a named state chamber when omitted. Bills cover federal parliament only.' },
-    chamber: { type: 'string', enum: Object.keys(CHAMBERS), description: 'Bills: originating chamber. Divisions: chamber in which the vote occurred.' },
-    date: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'One calendar day, YYYY-MM-DD. Use one period selector, or since/until.' },
-    month: { type: 'string', pattern: '^\\d{4}-\\d{2}$', description: 'One calendar month, YYYY-MM.' },
-    year: { type: 'integer', minimum: 1900, maximum: 2199 },
-    financial_year: { type: 'string', pattern: '^(?:19|20|21)\\d{2}-\\d{2}(?:\\d{2})?$', description: 'Australian financial year, e.g. 2024-25 or 2024-2025, July to June.' },
-    term: { type: 'string', enum: terms, description: 'Federal parliament ordinal. Bills use registry parliament. Divisions use first sitting boundaries, with dissolution bounds for the 46th/47th as in Ask. Current/last term: 48th/47th.' },
-    since: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'Inclusive start, YYYY-MM-DD. Since a year means YYYY-01-01.' },
-    until: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'Inclusive end, YYYY-MM-DD. Omit for counts through the published snapshot.' },
-    group_by: { type: 'string', enum: ['year', 'month'] },
-    status: { type: 'string', enum: ['before_parliament', 'passed', 'lapsed', 'negatived', 'exposure_draft'], description: 'Bills only. negatived: defeated on its final recorded question; lapsed excludes those. Returns count, denominator and share_percent within the same cohort.' },
-    bill: { type: 'string', minLength: 2, maxLength: 500, description: 'Divisions only: exact published bill key or full title. Count the exact bill page links.' },
-    include_records: { type: 'boolean', description: 'Bills only: include up to 50 matching bill titles/links; total always counts every matching record.' },
-  }, required: ['record_type'], examples: [
-    { record_type: 'divisions', chamber: 'senate', date: '2025-07-31' },
-    { record_type: 'bills', month: '2015-08' },
-    { record_type: 'divisions', chamber: 'nsw_lc', since: '2025-01-01', group_by: 'month' },
-    { record_type: 'bills', term: '47th', status: 'passed' },
-  ] },
+  inputSchema: { type: 'object', additionalProperties: false, properties: PROPS, required: ['record_type'], examples: EXAMPLES },
   validate: valid,
   stepLabel: args => ({ label: `Counting ${args.record_type}`, arg: String(args.date ?? args.month ?? args.year ?? args.term ?? args.since ?? '') }),
   async handler(env, args) {
@@ -147,10 +151,12 @@ export const tool: ToolDefinition = {
     const termNumber = args.term ? Number.parseInt(String(args.term)) : undefined
     const dateFiltered = Boolean(args.date || args.month || args.year || args.financial_year || args.since || args.until || args.term && kind === 'divisions')
     const cohort = rows.filter(row => (!termNumber || kind !== 'bills' || row.parliament === termNumber) && (!dateFiltered || inWindow(row[field], window)))
-    const selected = cohort.filter(row => !args.status || row.status === args.status), total = selected.length
+    const words = typeof args.title === 'string' ? fold(args.title).split(/[^a-z0-9]+/).filter(Boolean) : []
+    const titled = (row: Row) => { const text = fold(`${row.title ?? ''} ${row.short_title ?? ''}`); return words.every(word => text.includes(word)) }
+    const selected = cohort.filter(row => (!args.status || row.status === args.status) && (!words.length || titled(row))), total = selected.length
     const snapshot = { generated_at: typeof index.generated_at === 'string' ? index.generated_at : null, latest_record_date: dateRange(all, field).last_record_date }
     const where = chamber ? `in the ${chamber.label}` : `in ${jurisdiction === 'federal' ? 'federal parliament' : jurisdiction.toUpperCase()}`
-    const metric = kind === 'divisions' ? `recorded divisions${bill ? ` linked to ${bill.title}` : ''}` : `${args.status ? String(args.status).replace(/_/g, ' ') + ' ' : ''}bill records by introduction date`
+    const metric = kind === 'divisions' ? `recorded divisions${bill ? ` linked to ${bill.title}` : ''}` : `${args.status ? String(args.status).replace(/_/g, ' ') + ' ' : ''}bill records${args.title ? ` with "${args.title}" in the title` : ''} by introduction date`
     // Bills have a listing page; divisions are listed through search.
     const url = siteUrl(env, bill ? `/bill/${bill.key}` : kind === 'divisions' ? '/search?kind=division' : '/bills')
     const coverage = { ...range, indexed_records: scopedCount, jurisdiction, chamber: args.chamber ?? null, completeness: 'published-records-only',
@@ -198,9 +204,15 @@ export const tool: ToolDefinition = {
     const records = args.include_records ? selected.slice(0, 50).map(row => ({ key: row.key, title: row.title, introduced: row.introduced, chamber: row.originating_house, status: row.status, ...ending(row), url: siteUrl(env, `/bill/${row.key}`) })) : undefined
     if (records) {
       citations.push(...records.map(row => ({ kind: 'record' as const, text: `${row.title}: ${row.status === 'exposure_draft' ? 'exposure draft released' : 'introduced'} ${row.introduced ?? 'date not recorded'}${row.chamber ? ` in the ${CHAMBERS[String(row.chamber)]?.label ?? row.chamber}` : ''}`, url: row.url })))
-      if (selected.length > records.length) notes.push(`Showing ${records.length} of ${total} matching bill titles; the count includes them all.`)
     }
-    return { total, rows: aggregate, ...(args.group_by ? { ungrouped_records: selected.filter(row => !day(row[field])).length } : {}), ...(args.status ? { denominator: cohort.length, share_percent: share } : {}), ...(records ? { records } : {}), snapshot, coverage,
-      citations, notes, filter: args, query: { method: bill ? 'published-bill-division-links' : 'full-published-index', path, date_field: field, window, ...(bill ? { bill_key: bill.key } : {}) } }
+    if (words.length) notes.push(`Counted bills whose title has ${words.length === 1 ? 'the word' : 'every word of'} "${args.title}"; a bill on the subject under another title is not counted.`)
+    // The listed titles stay inside the tool result limit: a result over it would end the whole research run.
+    const result = () => ({ total, rows: aggregate, ...(args.group_by ? { ungrouped_records: selected.filter(row => !day(row[field])).length } : {}), ...(args.status ? { denominator: cohort.length, share_percent: share } : {}), ...(records ? { records } : {}), snapshot, coverage,
+      citations, notes, filter: args, query: { method: bill ? 'published-bill-division-links' : 'full-published-index', path, date_field: field, window, ...(bill ? { bill_key: bill.key } : {}) } })
+    if (records) {
+      while (records.length > 1 && new TextEncoder().encode(JSON.stringify(result())).length > 13_400) { records.pop(); citations.pop() }
+      if (total > records.length) notes.push(`Showing ${records.length} of ${total} matching bill titles; the count includes them all. Narrow the period to list the rest.`)
+    }
+    return result()
   },
 }
