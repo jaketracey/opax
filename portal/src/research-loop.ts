@@ -506,7 +506,7 @@ export function createResearch(options: ResearchOptions): Research {
     }
     // One answer call, checked: cited points, uncited points that failed only soft checks, record facts; else, with
     // nothing usable written, the best verified passages in their own words. Null when none of those exists.
-    const draftAnswer = (args: Record<string, unknown>, roster: unknown, why: (reason: string) => void): QualitativeAnswer | null => {
+    const draftAnswer = (args: Record<string, unknown>, roster: unknown, why: (reason: string) => void, lastChance = false): QualitativeAnswer | null => {
       // Up to 15 record facts are rendered, in the order chosen.
       const focus = focussedIds()
       // A list of introduced bills needs the bill records looked up; once count_records has returned them, the model's
@@ -514,8 +514,12 @@ export function createResearch(options: ResearchOptions): Research {
       if (constraints.listIntroductions && !focus && !billRecordsHeld()) { why('Fetch the complete introduction list with count_records include_records, preserving the requested date and originating chamber'); return null }
       // The model's own points are its answer. The complete record lines stand in only when it wrote none (a facts-only
       // selection); a pay row among the results never replaces what the model wrote about another subject.
-      // A point written as a bare sentence is still a point (reply text is not held to the tool's schema).
-      if (Array.isArray(args.points)) args = { ...args, points: (args.points as unknown[]).map(p => typeof p === 'string' && p.trim() ? { claim: p.trim() } : p) }
+      // Reply text is not held to the tool's schema, and a model can write its points as bare sentences. While a turn
+      // remains it is asked for the cited form; with none left the sentences stand as points, uncited, rather than be lost.
+      if (Array.isArray(args.points) && (args.points as unknown[]).some(p => typeof p === 'string')) {
+        if (!lastChance) { why('each point is an object {"claim","id","quote"}: give every point the id of the passage or fact that supports it and a phrase copied from it'); return null }
+        args = { ...args, points: (args.points as unknown[]).map(p => typeof p === 'string' && p.trim() ? { claim: p.trim() } : p) }
+      }
       const modelPoints = Array.isArray(args.points) && args.points.length > 0
       const recordLines = focus && !modelPoints ? focus : null
       let facts = recordLines ? factLines(recordLines, why) : args.facts == null ? [] : idList(args.facts).length ? factLines(idList(args.facts).slice(0, 15), why) : (why('invalid fact ids'), [])
@@ -655,10 +659,10 @@ export function createResearch(options: ResearchOptions): Research {
     const salvage = async (reason: ResearchStop): Promise<QualitativeAnswer | null> => {
       // Provider stops and failed selections retain the same hearing scope as an answer call.
       // Hansard passages cannot replace already retrieved evidence before the commission.
-      if (hearingEvidenceQuestion(question)) return draftAnswer(draft ?? {}, null, () => {})
+      if (hearingEvidenceQuestion(question)) return draftAnswer(draft ?? {}, null, () => {}, true)
       // A run that stops after the model drafted its answer (the spend cap, the wall clock, a failed turn) returns that draft.
       // A provider failure can cut the answer off after its first points were shown: that answer says it was cut short.
-      if (draft) { const answer = draftAnswer(draft, null, () => {}); if (answer) return reason === 'error' ? interruptedResearchAnswer(answer, answer.answer, false) : answer }
+      if (draft) { const answer = draftAnswer(draft, null, () => {}, true); if (answer) return reason === 'error' ? interruptedResearchAnswer(answer, answer.answer, false) : answer }
       // A model that answered in prose instead of calling a tool has answered: its prose leads, with what research holds.
       const said = proseAnswer()
       if (said) return said
@@ -727,7 +731,7 @@ export function createResearch(options: ResearchOptions): Research {
       }
       finally { clearTimeout(timer); context.signal.removeEventListener('abort', abort); await reserved.settle(receipt).catch(() => {}) }
       if (!args) return null
-      const answer = draftAnswer(args, null, () => {})
+      const answer = draftAnswer(args, null, () => {}, true)
       if (!answer) return null
       return held.length || facts.length ? answer : { ...answer, coverage: { ...answer.coverage, note: NOT_REACHED } }
     }

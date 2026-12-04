@@ -145,12 +145,18 @@ test('an answer object that opens with unconfirmed is still read as the answer',
   assert.ok(run.body.answer.indexOf('is not among these records')>run.body.answer.indexOf('volunteer for redundancies'))
 })
 
-test('points written as plain strings are read as points, not dropped',async()=>{
-  const run=await ask(question,[calls(search),prose(JSON.stringify({unconfirmed:gap,points:[finding,'The broadcaster\'s budget had been reduced before the redundancy round.']})),throws])
-  answered(run.body,'string points')
-  assert.match(run.body.answer,/volunteer for redundancies/)
-  assert.match(run.body.answer,/budget had been reduced/)
-  assert.match(run.body.answer.trim(),/not confirmed\.$/)
+test('points written as plain strings: asked once for the cited form; with no turn left they stand rather than be lost',async()=>{
+  const strings=prose(JSON.stringify({unconfirmed:gap,points:[finding,'The broadcaster\'s budget had been reduced before the redundancy round.']}))
+  // A turn remains: the model is told the form and its next answer, cited, is the one shown.
+  const repaired=await ask(question,[calls(search),strings,prose(JSON.stringify({points:[point]})),throws])
+  answered(repaired.body,'string points, repaired')
+  assert.match(JSON.stringify(repaired.model.doGenerateCalls[2].prompt),/each point is an object/)
+  assert.ok(Object.keys(repaired.body.citations).some(id=>id.startsWith(rid)),'the repaired answer is cited')
+  // The provider fails after the string answer: the sentences are the answer.
+  const kept=await ask(question,[calls(search),strings,throws,throws])
+  answered(kept.body,'string points, kept')
+  assert.match(kept.body.answer,/volunteer for redundancies/)
+  assert.match(kept.body.answer,/budget had been reduced/)
 })
 
 test('an unconfirmed line alone is not an answer: the model is asked again and the findings answer',async()=>{
