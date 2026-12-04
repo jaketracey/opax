@@ -10,10 +10,12 @@ import type { PeopleCatalog, Roster } from '../src/api/catalog-decoders';
 import { PersonRow } from '../src/design/people';
 import {
   loadAskProfiles,
+  peopleInAnswer,
   placeForms,
   rosterProfiles,
   type AskPerson,
 } from '../src/features/ask/people';
+import type { Answer } from '../src/features/ask/model';
 import { people } from './pinned';
 
 type Row = Roster['people'][number];
@@ -45,9 +47,23 @@ const row = (name: string, electorate: string, over: Partial<Row> = {}): Row =>
 const sitting = row('Invented Member', 'Calare');
 const moved = row('Invented Mover', 'Werriwa');
 const plain = row('Invented Sitting', 'Watson', { states: ['federal'] });
+const stateMember = row('Invented State Member', '', {
+  pid: undefined,
+  party: undefined,
+  current: undefined,
+  states: ['vic'],
+  chambers: ['vic_lc'],
+  representation: [
+    {
+      jurisdiction: 'vic',
+      chamber: 'vic_lc',
+      electorate: 'Northern Metropolitan',
+    },
+  ],
+});
 const roster = {
   meta: { generated: '2026-11-16' },
-  people: [sitting, moved, plain],
+  people: [sitting, moved, plain, stateMember],
 } as unknown as Roster;
 const dated = (person: Row, current: boolean) => ({
   ...template,
@@ -61,18 +77,36 @@ const dated = (person: Row, current: boolean) => ({
       name: person.representation![0]!.electorate,
       chamber: 'representatives',
       current,
+      party: person.party ?? null,
     },
   ],
 });
 const catalogue = {
   ...people,
-  people: [dated(sitting, true), dated(moved, false)],
+  people: [
+    dated(sitting, true),
+    dated(moved, false),
+    {
+      ...dated(stateMember, true),
+      legacy_person_id: 'vic_invented_state_member',
+      electorates: [
+        {
+          ...seatLike,
+          jurisdiction: 'vic',
+          chamber: 'vic_lc',
+          current: true,
+          party: 'Labor',
+        },
+      ],
+    },
+  ],
 } as unknown as PeopleCatalog;
 const slugs = { slugs: {} };
 const rosterLines = {
   'Invented Member': 'Calare, New South Wales',
   'Invented Mover': 'Werriwa, New South Wales',
   'Invented Sitting': 'Member for Watson, New South Wales',
+  'Invented State Member': null,
 };
 const lines = (profiles: Map<string, AskPerson>) =>
   Object.fromEntries([...profiles].map(([name, p]) => [name, p.place]));
@@ -106,6 +140,7 @@ describe('Ask’s people rows load in two steps', () => {
     for (let i = 0; i < 5; i++) await Promise.resolve();
     expect(shown).toHaveLength(1);
     expect(lines(shown[0]!)).toEqual(rosterLines);
+    expect(shown[0]!.get(stateMember.name)!.party).toBeNull();
     expect(names).toEqual(roster.people.map((p) => p.name));
 
     // The read arrives: the lines are sharpened in place.
@@ -116,16 +151,42 @@ describe('Ask’s people rows load in two steps', () => {
       'Invented Member': 'Member for Calare, New South Wales',
       'Invented Mover': 'Former member for Werriwa, New South Wales',
       'Invented Sitting': 'Member for Watson, New South Wales',
+      'Invented State Member': null,
     });
-    // The same people, in the same order, with nothing else changed.
+    expect(shown[1]!.get(stateMember.name)!.party).toBe('Labor');
+    // The same people, in the same order, only party and place sharpened.
     expect([...shown[1]!.keys()]).toEqual([...shown[0]!.keys()]);
     expect(shown[1]!.size).toBe(shown[0]!.size);
     for (const [name, after] of shown[1]!) {
       const before = shown[0]!.get(name)!;
-      expect({ ...after, place: null }).toEqual({ ...before, place: null });
+      expect({ ...after, place: null, party: null }).toEqual({
+        ...before,
+        place: null,
+        party: null,
+      });
       // Each line is one of the forms the row already holds room for.
-      expect(after.placeForms).toContain(after.place);
-      expect(before.placeForms).toContain(before.place);
+      if (after.place) expect(after.placeForms).toContain(after.place);
+      if (before.place) expect(before.placeForms).toContain(before.place);
+    }
+    const citedAnswer: Answer = {
+      answer: 'Invented State Member spoke. Invented Member replied.',
+      citations: {},
+      sources: [sitting, stateMember].map((person, i) => ({
+        resource: `record-${i}`,
+        title: 'A speech',
+        slug: `speech-${i}`,
+        href: `/r/speech-${i}`,
+        snippet: '',
+        speaker: person.name,
+        cited: true,
+        answerRanges: [[0, i === 0 ? 50 : 27]],
+      })),
+    };
+    for (const profiles of shown) {
+      expect(peopleInAnswer(citedAnswer, profiles).map((p) => p.name)).toEqual([
+        stateMember.name,
+        sitting.name,
+      ]);
     }
   });
 

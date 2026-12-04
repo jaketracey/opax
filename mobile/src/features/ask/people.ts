@@ -1,10 +1,11 @@
 import type { PeopleCatalog, Roster, Slugs } from '../../api/catalog-decoders';
 import {
-  datedPeopleByRosterId,
   federalServiceStatus,
+  personPartyFor,
   recordedFederalOnly,
   type PartyStatus,
 } from '../../api/party-transforms';
+import { personForRosterRow } from '../../api/person-identity';
 import type { Catalogs } from '../../api/catalogs';
 import { rosterPeople, type Answer } from './model';
 
@@ -95,9 +96,9 @@ export function placeLine(
       : forms.plain;
 }
 /**
- * The people catalogue for Ask's place lines: the manifest, then the people
- * file it names, both through the catalog cache as Search reads them. Any
- * failure is null: the rows are then drawn from the roster alone.
+ * The people catalogue for Ask's party and place lines: the manifest, then
+ * the people file it names, both through the catalog cache as Search reads
+ * them. Any failure is null: the rows are then drawn from the roster alone.
  */
 export async function askPeopleCatalog(
   source: Pick<Catalogs, 'manifest' | 'people'>,
@@ -113,7 +114,7 @@ export async function askPeopleCatalog(
  * Ask's people rows, in two steps. The rows are shown at once from the
  * roster (as before the people catalogue was read at all), so a slow
  * network never holds them back. The people read, started beside the
- * roster's, then sharpens the place lines in place: the same people in the
+ * roster's, then sharpens the party and place lines: the same people in the
  * same order, each row the same height (`placeForms`). If it fails, the
  * first rows stand.
  */
@@ -131,7 +132,8 @@ export async function loadAskProfiles(
 /** Roster name → the person row's data; the only names People lists. */
 /**
  * With the people catalogue (the read Search already makes), each row's
- * place line rests on the dated federal seats as well as the roster's flag,
+ * party uses the profile's current-seat rule, and the place line rests on
+ * the dated federal seats as well as the roster's flag,
  * as in Search: a sitting federal member the roster also records in a state
  * parliament reads "Member for", not the seat alone. Without it (the read
  * is missing or failed) every line is as the roster alone gives it.
@@ -142,25 +144,21 @@ export function rosterProfiles(
   people?: PeopleCatalog | null,
 ) {
   const known = rosterPeople(roster, slugs);
-  const dated = people ? datedPeopleByRosterId(people) : null;
   const out = new Map<string, AskPerson>();
   for (const p of roster.people) {
     const slug = known.get(p.name);
     if (!slug) continue;
+    const dated = people ? personForRosterRow(p, people) : undefined;
     const forms = placeForms(p);
     out.set(p.name, {
       name: p.name,
       slug,
-      party: p.party_now || p.party || null,
+      party: people
+        ? personPartyFor(dated?.electorates ?? [], p).party
+        : p.party_now || p.party || null,
       place: placeLine(
         p,
-        dated
-          ? federalServiceStatus(
-              p,
-              p.pid ? dated.get(p.pid) : undefined,
-              people,
-            )
-          : undefined,
+        people ? federalServiceStatus(p, dated, people) : undefined,
       ),
       ...(forms
         ? { placeForms: [forms.plain, forms.current, forms.former] }

@@ -188,6 +188,37 @@ export function rosterRowFor(names: string[], roster: Roster, id?: RosterId) {
   }
   return namedRosterRow(names, roster);
 }
+/**
+ * The reverse roster join, using the profile's indexed names and aliases.
+ * An ID match takes priority; otherwise only a unique exact full name can
+ * establish identity. Ambiguous names and conflicting jurisdictions refuse.
+ */
+export function personForRosterRow(row: RosterRow, people: PeopleCatalog) {
+  const index = peopleIndex(people);
+  const byId = row.pid ? (index.ids.get(row.pid) ?? []) : [];
+  const matches = byId.length
+    ? byId
+    : row.name.trim().includes(' ')
+      ? (index.names.get(index.fold(row.name)) ?? [])
+      : [];
+  if (matches.length !== 1) return undefined;
+  const person = matches[0]!;
+  const recorded = new Set([
+    ...(row.states ?? []),
+    ...(row.representation ?? []).map((r) => r.jurisdiction),
+  ]);
+  const dated = new Set([
+    ...(person.jurisdiction ? [person.jurisdiction] : []),
+    ...person.electorates.map((seat) => seat.jurisdiction),
+  ]);
+  if (
+    recorded.size &&
+    dated.size &&
+    ![...dated].some((jurisdiction) => recorded.has(jurisdiction))
+  )
+    return undefined;
+  return person;
+}
 export function numericPersonId(id?: RosterId, row?: Roster['people'][number]) {
   const numeric = [id, row?.pid].find((v) => v && /^\d+$/.test(v));
   return numeric ? legacyPersonId(numeric) : undefined;
