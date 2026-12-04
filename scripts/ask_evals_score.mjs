@@ -168,17 +168,29 @@ export function writtenBy(payload) {
   if (named === 'model' || named === 'template' || named === 'none') return named
   return payload.machine_written === true ? 'model' : payload.machine_written === false ? 'template' : null
 }
-/** Reads as a list: mostly bullet, numbered or table lines, or four or more one-sentence lines in a row with no
- * paragraph of connected prose among them. */
+/** Reads as a list: mostly bullet, numbered or table lines, or lines that repeat one sentence frame with the names
+ * and figures swapped (record lines), with little connecting prose. A model-written answer that sets each point
+ * on its own line does not count unless its lines share a frame. */
+const frame = (line) => {
+  const t = line.replace(/\$?\d[\d,.]*\d|\d/g, '#').replace(/\b[A-Z][\w'’&-]*(?:\s+(?:of|the|and|for)?\s*[A-Z][\w'’&-]*)*/g, 'N').toLowerCase().split(/[^a-z#n]+/).filter(Boolean)
+  const out = new Set()
+  for (let k = 0; k + 2 < t.length; k++) out.add(t.slice(k, k + 3).join(' '))
+  return out
+}
 export function readsAsList(answer) {
   const lines = String(answer ?? '').split(/\n+/).map((l) => l.trim()).filter(Boolean)
   if (lines.length < 3) return false
-  const item = (l) => /^(?:[-*•]\s|\d+[.)]\s|\|)/.test(l)
-  const items = lines.filter(item).length
+  const items = lines.filter((l) => /^(?:[-*•]\s|\d+[.)]\s|\|)/.test(l)).length
   if (items >= 3 && items / lines.length >= 0.5) return true
-  const sentences = (l) => l.split(/(?<=[.!?])\s+(?=[A-Z"“(\[])/).filter((x) => x.trim().length > 20).length
-  const prose = lines.filter((l) => !item(l) && sentences(l) >= 2).length
-  return lines.length >= 4 && prose === 0 && lines.filter((l) => !item(l) && sentences(l) <= 1).length / lines.length >= 0.8
+  const frames = lines.map(frame)
+  let repeated = 0
+  for (let a = 0; a < lines.length; a++) {
+    if (frames[a].size < 3) continue
+    let best = 0
+    for (let b = 0; b < lines.length; b++) { if (a === b) continue; let shared = 0; for (const x of frames[a]) if (frames[b].has(x)) shared++; best = Math.max(best, shared / frames[a].size) }
+    if (best >= 0.5) repeated++
+  }
+  return repeated >= 3 && repeated / lines.length >= 0.5
 }
 /** Research tools that reach a source of records (the lookups that only resolve a name are left out). */
 const SOURCE_TOOLS = (trail) => [...new Set((Array.isArray(trail) ? trail : []).filter((t) => t && t.ok !== false && !['answer', 'finish', 'decline', 'find_records', 'find_people', 'read_passage'].includes(t.tool)).map((t) => t.tool))]
