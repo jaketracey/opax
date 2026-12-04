@@ -48,7 +48,7 @@ function rankedCampaigns(data: { rows?: CampaignRow[]; generated_at?: string }, 
   return { rows: picked.map((r, i) => ({ rank: i + 1, campaign: r.campaign, entity: r.entity, jurisdiction: r.jurisdiction, financial_year: r.financial_year, category: r.category, total_cents: r.total_cents, unit: r.unit, basis: r.basis, source_url: r.source_url, follow_up: { campaign: r.campaign, financial_year: r.financial_year } })),
     total: ranked.length,
     citations: picked.map((r, i) => ({ kind: 'record' as const, url: r.source_url, value: r.total_cents! / 100,
-      text: `Rank ${i + 1} of ${ranked.length} by ${category.toLowerCase()} in ${year}: ${plain(r.campaign)} for ${r.entity} recorded ${money(r.total_cents!)} (${plain(r.basis)}).` })),
+      text: `${plain(r.campaign)} for ${r.entity} recorded ${money(r.total_cents!)} for ${category.toLowerCase()} in financial year ${year} (${plain(r.basis)}), which ranks ${i + 1} of ${ranked.length} campaigns by that category.` })),
     notes: [held, ...(picked.length ? [`Ranked by one published cost category, ${category.toLowerCase()}; the other categories (${CATEGORIES.filter(c => c !== category).join(', ').toLowerCase()}) are separate figures and are not added in. Pass a row's campaign name for all of its categories.`] : ['No campaign cost is published for that year and category.'])],
     coverage: { since: year ? `${year.slice(0, 4)}-07-01` : null, until: year ? `${Number(year.slice(0, 4)) + 1}-06-30` : null, as_of: data.generated_at?.slice(0, 10) ?? null },
     truncated: ranked.length > picked.length }

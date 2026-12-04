@@ -102,6 +102,11 @@ test('Senate estimates: chamber senate with venue committee searches the committ
   assert.match(filter, /"label":"senate_committee"/); assert.match(filter, /"label":"joint_committee"/);
   assert.doesNotMatch(filter, /"labelset":"chamber","label":"senate"\}/, 'the Senate chamber label would exclude every hearing');
   assert.match(offered.get('corpus_records').description, /Senate estimates/);
+  // venue all with a chamber searches that chamber and its hearings together.
+  const both = corpus({ chamber: 'senate_committee' });
+  await reach('corpus_records', { kind: 'speech', query: 'website', chamber: 'senate', venue: 'all' }, both.env);
+  const all = JSON.stringify(both.requests.find(r => r.path === '/find').request.filter_expression);
+  for (const label of ['senate', 'senate_committee', 'joint_committee']) assert.match(all, new RegExp(`"label":"${label}"`));
 });
 
 test('Hansard, federal: corpus_records returns a checked passage with its speaker and source', async () => {
@@ -208,7 +213,7 @@ test('campaigners and third parties: entity_profile reads their AEC annual retur
   const top = data.entities.filter(e => e.kind === 'significant_third_party').map(e => [e.name, e.years.find(y => y[0] === year)?.[4] ?? 0]).sort((a, b) => b[1] - a[1])[0];
   const ranked = await reach('entity_profile', { kind: 'campaigner', group: 'significant_third_party', rank_by: 'electoral_expenditure', financial_year: year });
   assert.equal(ranked.rows[0].name, top[0]); assert.equal(ranked.rows[0].electoral_expenditure, top[1]);
-  assert.match(ranked.citations[1].text, /Rank 1 by electoral expenditure/);
+  assert.ok(ranked.citations[1].text.startsWith(top[0] + ' (significant third party)'), 'each ranked fact leads with the body it is about'); assert.match(ranked.citations[1].text, /It ranks 1 of \d+ by electoral expenditure/);
   const one = await reach('entity_profile', { kind: 'campaigner', query: top[0] });
   assert.equal(one.rows[0].name, top[0]); assert.ok(one.rows[0].years.some(y => y.financial_year === year && y.electoral_expenditure === top[1]));
   await assert.rejects(() => api.callTool(env, 'entity_profile', { kind: 'campaigner', query: top[0] }), e => e instanceof api.ToolInputError);
@@ -233,6 +238,15 @@ test('public finances and tax expenditures: public_finances reads the budget agg
   assert.ok(tax.rows[0].item_id);
   const budget = await reach('public_finances', { dataset: 'federal_budget', query: 'underlying cash balance' });
   assert.match(JSON.stringify(budget.rows[0]), /underlying/i);
+  // "The largest tax expenditures": the rows ordered by value within the statement year, not the first few matched.
+  const data = await asset('/tax-expenditures/data.json');
+  const largest = data.rows.filter(r => r.measure_year === data.statement && typeof r.value === 'number' && r.published !== false).sort((a, b) => b.value - a.value)[0];
+  const ranked = await reach('public_finances', { dataset: 'tax_expenditures', rank: 'largest', limit: 5 });
+  assert.deepEqual(ranked.rows.map(r => r.value), [...ranked.rows.map(r => r.value)].sort((a, b) => b - a));
+  assert.ok(ranked.rows.every(r => r.measure_year === data.statement));
+  assert.equal(ranked.rows[0].value, largest.value); assert.equal(ranked.rows[0].title, largest.title);
+  assert.match(ranked.notes.join(' '), new RegExp('Ranked largest first by published value for ' + data.statement));
+  await assert.rejects(() => api.callTool(env, 'public_finances', { dataset: 'tax_expenditures', rank: 'largest' }), e => e instanceof api.ToolInputError);
 });
 
 test('integrity commission reports: integrity_reports gives findings in the commission\'s words', async () => {

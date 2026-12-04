@@ -106,7 +106,8 @@ export const tool: ToolDefinition = {
     } else if (args.speaker) aliases = [String(args.speaker)]
     // exclude is for other tools that page this search (records already examined); it is not in the public schema.
     const skip = new Set(Array.isArray(args.exclude) ? args.exclude.map(String) : [])
-    const chambers = !args.chamber ? null : args.kind === 'speech' && args.venue === 'committee' && COMMITTEES_OF[String(args.chamber)] || [String(args.chamber)]
+    const hearings = args.kind === 'speech' && COMMITTEES_OF[String(args.chamber)] || []
+    const chambers = !args.chamber ? null : args.venue === 'committee' && hearings.length ? hearings : args.venue === 'all' ? [String(args.chamber), ...hearings] : [String(args.chamber)]
     let candidates: RecordRow[]
     if (args.record_id) candidates = [{ slug: args.record_id }]
     else {

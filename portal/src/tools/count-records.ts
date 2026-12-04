@@ -47,6 +47,9 @@ function windowFor(args: ToolArgs): Window {
     return { since: STARTS[i], ...(until ? { until } : {}), label: `in the ${args.term} Parliament` }
   }
   const since = args.since as string | undefined, until = args.until as string | undefined
+  // A window that is exactly one calendar year or month reads as that year or month ("in 2024"), as the year and month selectors do.
+  if (since && until && since.slice(0, 4) === until.slice(0, 4) && since.endsWith('-01-01') && until.endsWith('-12-31')) return { since, until, label: `in ${since.slice(0, 4)}` }
+  if (since && until && since.slice(0, 7) === until.slice(0, 7) && since.endsWith('-01') && until === endMonth(Number(since.slice(0, 4)), Number(since.slice(5, 7)))) return { since, until, label: `in ${since.slice(0, 7)}` }
   return { since, until, label: since && until ? `from ${since} to ${until} inclusive` : since ? `since ${since} (inclusive, to the published snapshot)` : until ? `up to ${until} inclusive` : 'in the published snapshot' }
 }
 function valid(args: ToolArgs): boolean {
@@ -155,8 +158,8 @@ export const tool: ToolDefinition = {
     const titled = (row: Row) => { const text = fold(`${row.title ?? ''} ${row.short_title ?? ''}`); return words.every(word => text.includes(word)) }
     const selected = cohort.filter(row => (!args.status || row.status === args.status) && (!words.length || titled(row))), total = selected.length
     const snapshot = { generated_at: typeof index.generated_at === 'string' ? index.generated_at : null, latest_record_date: dateRange(all, field).last_record_date }
-    const where = chamber ? `in the ${chamber.label}` : `in ${jurisdiction === 'federal' ? 'federal parliament' : jurisdiction.toUpperCase()}`
-    const metric = kind === 'divisions' ? `recorded divisions${bill ? ` linked to ${bill.title}` : ''}` : `${args.status ? String(args.status).replace(/_/g, ' ') + ' ' : ''}bill records${args.title ? ` with "${args.title}" in the title` : ''} by introduction date`
+    const where = (chamber ? `in the ${chamber.label}` : `in ${jurisdiction === 'federal' ? 'federal parliament' : jurisdiction.toUpperCase()}`) + (kind === 'bills' && args.title ? `, with "${args.title}" in the title,` : '')
+    const metric = kind === 'divisions' ? `recorded divisions${bill ? ` linked to ${bill.title}` : ''}` : `${args.status ? String(args.status).replace(/_/g, ' ') + ' ' : ''}bill records by introduction date`
     // Bills have a listing page; divisions are listed through search.
     const url = siteUrl(env, bill ? `/bill/${bill.key}` : kind === 'divisions' ? '/search?kind=division' : '/bills')
     const coverage = { ...range, indexed_records: scopedCount, jurisdiction, chamber: args.chamber ?? null, completeness: 'published-records-only',
@@ -211,7 +214,7 @@ export const tool: ToolDefinition = {
       citations, notes, filter: args, query: { method: bill ? 'published-bill-division-links' : 'full-published-index', path, date_field: field, window, ...(bill ? { bill_key: bill.key } : {}) } })
     if (records) {
       while (records.length > 1 && new TextEncoder().encode(JSON.stringify(result())).length > 13_400) { records.pop(); citations.pop() }
-      if (total > records.length) notes.push(`Showing ${records.length} of ${total} matching bill titles; the count includes them all. Narrow the period to list the rest.`)
+      if (total > records.length) notes.unshift(`Showing ${records.length} of ${total} matching bill titles; the count includes them all. For bills on one subject pass title words (title: "aged care"); otherwise narrow the period to list the rest.`)
     }
     return result()
   },

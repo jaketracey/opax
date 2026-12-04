@@ -87,7 +87,7 @@ async function campaigners(env: ToolEnv, args: Record<string, unknown>) {
   const picked = ranked.slice(offset, offset + limit)
   const scope = args.group ? `${label(args.group)} bodies` : 'associated entities, significant third parties and third parties'
   const cites: ToolCitation[] = [{ kind: 'count', url: String(listUrl), text: `${ranked.length} ${scope} reported ${label(measure)} in their ${year} AEC annual returns; ranked largest first.` },
-    ...picked.map((r, i) => ({ kind: 'record' as const, value: r.v, url: String(page(r.e)), text: `Rank ${offset + i + 1} by ${label(measure)}: ${line(r.e, r.y)}.` }))]
+    ...picked.map((r, i) => ({ kind: 'record' as const, value: r.v, url: String(page(r.e)), text: `${line(r.e, r.y)}. It ranks ${offset + i + 1} of ${ranked.length} by ${label(measure)} for ${year}.` }))]
   return publishedResult(picked.map((r, i) => ({ rank: offset + i + 1, kind: 'campaigner', name: r.e.name, campaigner_kind: r.e.kind, ...r.y, [measure]: r.v, full_record_url: page(r.e), follow_up: { kind: 'campaigner', query: r.e.name } })), cites,
     { total: ranked.length, offset, next_offset: offset + picked.length < ranked.length ? offset + picked.length : null, snapshot: meta.generated ?? null, notes: [...notes, ...(ranked.length ? [] : [`No ${year} returns are in this export; the latest year held is ${meta.latest_year}.`])] })
 }
