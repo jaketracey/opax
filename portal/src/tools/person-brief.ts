@@ -37,13 +37,13 @@ export async function personBrief(env: ToolEnv, subject: string): Promise<Struct
       { source: 'Sponsored bills', tool: 'sponsored_bills', more: { person: name }, max: 3, counts: true, page: '/bills', run: (e: ToolEnv) => bills.handler(e, { person: name, limit: 2 }) },
     ] : []),
     { source: 'Declared interests', tool: 'declared_interests', more: { person: name }, max: 4, page, run: e => interests.handler(e, { person: name, limit: 4 }) },
-    { source: 'Recent votes in divisions', tool: 'member_divisions', more: { person: name }, max: 3, page, run: async e => distinct(await divisions.handler(e, { person: name, limit: 8, scan_limit: 100 }), 'title') },
+    { source: 'Recent votes in divisions', tool: 'member_divisions', more: { person: name }, max: 3, page, run: async e => distinct(await divisions.handler(e, { person: name, limit: 8, scan_limit: 200 }), 'title') },
     { source: 'Speeches in parliament', tool: 'person_quotes', more: { person: name, topic: 'a subject' }, max: 3, page, run: async e => excerpts(await quotes.handler(e, { person: name, topic: '*', limit: 3 })) },
     { source: 'Committee and estimates hearings', tool: 'corpus_records', more: { kind: 'speech', speaker: name, venue: 'committee' }, max: 2, page, run: async e => excerpts(await corpus.handler(e, { kind: 'speech', speaker: name, venue: 'committee', limit: 2 })) },
     { source: 'Ministerial diary meetings', tool: 'access_registers', more: { register: 'meetings', minister: name }, max: 3, page: '/money/access', run: e => access.handler(e, { register: 'meetings', minister: name, limit: 3 }) },
-    ...(party && federal ? [{ source: `Largest disclosed donors to their party (${party})`, tool: 'money_totals', more: { party, group_by: 'donor' }, max: 3, about: `Receipts of the party, not of ${name}`, page: '/money',
+    ...(party && federal ? [{ source: `Largest disclosed donors to their party (${party})`, tool: 'money_totals', more: { party, group_by: 'donor' }, max: 3, aside: `a receipt of the party, not of ${name}`, page: '/money',
       run: (e: ToolEnv) => moneyTotals.handler(e, { party, group_by: 'donor', limit: 3 }) }] : []),
-    ...(seat ? [{ source: `Largest federal grants recorded in their electorate (${seat.electorate})`, tool: 'grants', more: { electorate: seat.electorate }, max: 3, about: `Grant in the electorate of ${seat.electorate}`, page: '/money/grants',
+    ...(seat ? [{ source: `Largest federal grants recorded in their electorate (${seat.electorate})`, tool: 'grants', more: { electorate: seat.electorate }, max: 3, aside: `a grant recorded in the electorate of ${seat.electorate}, not a payment to ${name}`, page: '/money/grants',
       run: (e: ToolEnv) => grants.handler(e, { electorate: String(seat.electorate), limit: 3 }) }] : []),
   ]
   return brief(env, { kind: 'person', subject: name, opax_url: url, sections, lead: [{ kind: 'record', text: identity, url }], extra: { person: name, party, seats } })

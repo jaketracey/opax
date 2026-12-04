@@ -88,8 +88,8 @@ test('every record is a citable fact; one debate does not fill the votes; the su
 test('money for a party or a seat is labelled as the party\'s or the seat\'s, and the brief says an association does not prove influence', async () => {
   subs(personAnswers);
   const out = await run('Alex Member', 'person');
-  assert.ok(out.citations.some(c => c.text.startsWith('Receipts of the party, not of Alex Member: Example Donor Pty Ltd')));
-  assert.ok(out.citations.some(c => c.text.startsWith('Grant in the electorate of Exampleton: Example Shire Council')));
+  assert.ok(out.citations.some(c => c.text === 'Example Donor Pty Ltd: $1,000,000 in federal disclosed donations to Example Party. (a receipt of the party, not of Alex Member)'));
+  assert.ok(out.citations.some(c => c.text === 'Example Shire Council: $2,000,000 grant "Pool upgrade" (Exampleton). (a grant recorded in the electorate of Exampleton, not a payment to Alex Member)'));
   assert.equal(out.notes[0], api.BRIEF_NOTE);
   assert.match(api.BRIEF_NOTE, /An association does not prove influence\./);
   assert.ok(out.notes.includes('Salary entitlements set by the Remuneration Tribunal, not payslips.'), 'a register keeps its own caveat');
@@ -228,5 +228,5 @@ test('Ask is offered the one dossier tool; the public MCP listing is unchanged',
   assert.throws(() => reg.parseToolArgs('dossier', { subject: 'CSIRO' }, true));
   assert.ok(!reg.MCP_DIRECT.has('dossier') && !Object.hasOwn(reg.MCP_TEXT, 'dossier'));
   // One tool, small: every Ask tool's specification is reserved against each turn's spend.
-  assert.ok(JSON.stringify({ name: spec.name, description: spec.description, schema: spec.input }).length < 1500);
+  assert.ok(JSON.stringify({ name: spec.name, description: spec.description, schema: spec.input }).length < 800);
 });

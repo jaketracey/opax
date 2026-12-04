@@ -29,8 +29,8 @@ export interface BriefSection {
   max?: number
   /** Keep count citations too (they are left out by default: a brief lists records). */
   counts?: boolean
-  /** Words put before each record's text when the record is about something other than the subject (their party, their seat). */
-  about?: string
+  /** Words added after each record's text when the record is about something other than the subject (their party, their seat). */
+  aside?: string
   /** The OPAX page for this section when a record names none of its own. */
   page?: string
   run: (env: ToolEnv) => Promise<StructuredToolResult>
@@ -54,7 +54,8 @@ function gather(env: ToolEnv, section: BriefSection, result: StructuredToolResul
     ...(typeof result.total === 'number' && result.total > picked.length ? { total: result.total } : {}) }
   picked.forEach(cite => {
     const row: RecordRow = aligned && cite.kind !== 'count' ? rows[plain.indexOf(cite)] : {}
-    const text = clip((section.about ? section.about + ': ' : '') + cite.text, RECORD_CHARS)
+    const aside = section.aside ? ` (${section.aside})` : ''
+    const text = clip(cite.text, RECORD_CHARS - aside.length) + aside
     const opax = own(env, cite.url) ?? first([row.full_record_url, row.opax_url, row.url], v => own(env, v)) ?? page
     const source = external(env, cite.url) ?? first([row.source_url, row.url, row.report_url, row.latest_diary_url], v => external(env, v))
     out.records.push({ label: clip(text, 70), opax_url: opax, ...(source ? { source_url: source } : {}) })
@@ -96,7 +97,7 @@ export async function brief(env: ToolEnv, input: BriefInput): Promise<Structured
     no_records: gathered.filter(g => g.state === 'none').map(g => g.section.source),
     unavailable: gathered.filter(g => g.state === 'unavailable').map(g => g.section.source),
     citations: [...input.lead ?? [], ...held.flatMap(g => g.citations)],
-    notes: [...notes, ...(held.length ? ['Each source lists a few records, not all of them. Call the tool named in more for the rest.', 'no_records lists the registers read that hold nothing under this name; that is not proof nothing exists.'] : ['No register read holds a record under this name. Check the spelling, or try another kind.'])],
+    notes: [...notes, ...(held.length ? ['Each source lists a few records, enough for an overview. For more on one source, call the tool named in its more.', 'no_records lists the registers read that hold nothing under this name; that is not proof nothing exists.'] : ['No register read holds a record under this name. Check the spelling, or try another kind.'])],
     opax_url: input.opax_url,
   })
   // Trim the longest section first, so every source keeps at least one record.
