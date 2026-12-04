@@ -248,7 +248,7 @@ export function modelFlags(usage) {
 }
 
 /** What a saved row keeps of the payload: enough to read the citations again, not the whole response. */
-const slimPayload = (p) => p && typeof p === 'object' ? { answer_status: p.answer_status ?? null, citations: p.citations ?? {}, sources: (Array.isArray(p.sources) ? p.sources : []).slice(0, 40).map((s) => ({ resource: s.resource, slug: s.slug, kind: s.kind, title: String(s.title ?? '').slice(0, 300), href: s.href ?? s.url, cited: s.cited, speaker: s.speaker, date: s.date })), trail: (p.research?.trail ?? []).map((t) => ({ tool: t.tool, arg: typeof t.arg === 'string' ? t.arg.slice(0, 80) : undefined, ok: t.ok, results: t.results })) } : null
+const slimPayload = (p) => p && typeof p === 'object' ? { answer_status: p.answer_status ?? null, citations: p.citations ?? {}, sources: (Array.isArray(p.sources) ? p.sources : []).slice(0, 40).map((s) => ({ resource: s.resource, slug: s.slug, kind: s.kind, title: String(s.title ?? '').slice(0, 300), href: s.href ?? s.url, cited: s.cited, speaker: s.speaker, date: s.date })), rounds: p.research?.rounds ?? null, trail: (p.research?.trail ?? []).map((t) => ({ round: t.round, tool: t.tool, arg: typeof t.arg === 'string' ? t.arg.slice(0, 80) : undefined, ok: t.ok, results: t.results })) } : null
 
 async function run(o) {
   const { questions: all, rules } = loadQuestions(o.questions)
@@ -349,7 +349,7 @@ function rescore(o) {
   const byId = new Map(loadQuestions(o.questions).questions.map((q) => [q.id, q]))
   for (const e of card.questions) {
     e.q = byId.get(e.q.id) ?? e.q
-    e.runs = e.runs.map((r) => ({ ...scoreRow(e.q, { ms: r.ms, status: r.status, error: r.error, cost_usd: r.cost_usd, payload: r.error ? null : { answer: r.answer, sources: [] } }, r.judge ?? null), sources: r.sources, figures: r.figures, figures_traced: r.figures_traced, cited: r.answered ? r.cited : 0, citation: r.citation, fabricated: r.fabricated, fabrication: r.fabrication, unsourced_names: r.unsourced_names, tools: r.tools, payload: r.payload }))
+    e.runs = e.runs.map((r) => ({ ...scoreRow(e.q, { ms: r.ms, status: r.status, error: r.error, cost_usd: r.cost_usd, payload: r.error ? null : { answer: r.answer, sources: [] } }, r.judge ?? null), sources: r.sources, figures: r.figures, figures_traced: r.figures_traced, cited: r.answered ? r.cited : 0, citation: r.citation, fabricated: r.fabricated, fabrication: r.fabrication, unsourced_names: r.unsourced_names, tools: r.tools, rounds: r.rounds ?? r.payload?.rounds ?? null, payload: r.payload }))
   }
   card.summary = summarise(card.questions)
   card.rescored = new Date().toISOString()
