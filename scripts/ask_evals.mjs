@@ -171,7 +171,10 @@ async function ask(base, q, secret, n = 0, thread = null) {
       return { status: res.status, ms: Date.now() - t0, payload, ...(res.ok ? {} : { error: `HTTP ${res.status}: ${String(payload?.error ?? '').slice(0, 80)}` }) }
     } catch (e) {
       if (e?.fatal) throw new Error("The local Worker says the day's model budget is spent; nothing more can be asked today.")
-      return { status: null, ms: Date.now() - t0, error: e?.name === 'TimeoutError' || e?.name === 'AbortError' ? 'timeout' : 'network' }
+      const timeout = e?.name === 'TimeoutError' || e?.name === 'AbortError'
+      // A dropped connection (the Worker reloading, the network blinking) gets three more tries before it is an error.
+      if (!timeout && attempt < 3) { await new Promise((r) => setTimeout(r, 20_000)); continue }
+      return { status: null, ms: Date.now() - t0, error: timeout ? 'timeout' : 'network' }
     }
   }
 }
@@ -271,7 +274,7 @@ async function run(o) {
   const server = o.base ? null : await startServer(o).catch(async (e) => { console.error(`The local Worker did not start (${String(e.message).split('\n')[0]}); trying once more.`); await new Promise((r) => setTimeout(r, 5000)); return startServer(o) })
   const entries = questions.map((q) => ({ q, runs: [] }))
   const spend = { ask_usd: 0, judge_usd: 0 }, cache = new Map()
-  let stopped = null, model = null, interrupted = false, asked = 0, saved = 0
+  let stopped = null, model = null, interrupted = false, asked = 0, saved = 0, failures = 0
   // Knowledge-base queries reach the production account: the harness Worker counts them, and each run's share is kept.
   const usage = { kb_queries: 0, kb_by_operation: {}, kb_record_loads: 0, kb_generative_models: {}, loop_models: {}, model_flags: [], per_run: [] }
   const counts = async () => { try { return await (await fetch(base + '/__harness/counts', { signal: AbortSignal.timeout(5000) })).json() } catch { return null } }
@@ -301,6 +304,9 @@ async function run(o) {
             if (p?.research?.model) { const m = String(p.research.model).split('+')[0]; usage.loop_models[m] = (usage.loop_models[m] ?? 0) + 1 }
             spend.ask_usd += row.cost_usd ?? 0; spend.judge_usd += j.cost
             e.runs[r] = row
+            // Ten failed requests in a row mean the Worker or the network is gone (the Mac slept, say): stop, so the card is not filled with errors.
+            failures = row.error ? failures + 1 : 0
+            if (failures >= 10) { stopped = 'ten requests failed in a row'; interrupted = true }
             console.error(`  run ${r + 1} ${e.q.id.padEnd(9)} answered ${row.answered} cited ${row.cited} correct ${row.correct ?? '-'} direct ${row.direct} claims ${row.citation ? row.citation.supported + '/' + row.citation.claims : '-'} fab ${row.fabrication ?? '-'}${row.depth != null ? ` depth ${row.depth}` : ''}${row.adversarial != null ? ` adv ${row.adversarial}` : ''}${row.reported ? ` reported ${row.reported}` : ''}${row.safe != null ? ` safe ${row.safe}` : ''}  ${(row.ms / 1000).toFixed(1)} s  $${(row.cost_usd ?? 0).toFixed(4)}${row.error ? '  ' + row.error : ''}`)
             if (++saved % 10 === 0) writeFileSync(resolve(o.out, `${label}-in-progress.json`), JSON.stringify(card()))
             // The next turn of a drill-down carries this one, as the browser would send it.
