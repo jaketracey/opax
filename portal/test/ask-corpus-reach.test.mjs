@@ -9,7 +9,7 @@ import { resource, speeches } from './fixtures/ask-person.mjs';
 import { actMetadata, actRow } from './act-invoices-fixture.mjs';
 import { tableDatabase } from './table-d1-harness.mjs';
 
-const compiled = await build({ stdin: { contents: "export {callTool, askToolSpecs, listTools, getTool, ToolInputError} from './src/tools/index';", resolveDir: new URL('../', import.meta.url).pathname }, bundle: true, write: false, platform: 'node', format: 'esm' });
+const compiled = await build({ stdin: { contents: "export {callTool, askToolSpecs, listTools, getTool, ToolInputError} from './src/tools/index'; export {chamberCovers} from './src/tools/corpus-records';", resolveDir: new URL('../', import.meta.url).pathname }, bundle: true, write: false, platform: 'node', format: 'esm' });
 const api = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const savedFetch = globalThis.fetch;
 globalThis.fetch = async () => { throw Error('Corpus reach tests must not make network requests'); };
@@ -102,6 +102,9 @@ test('Senate estimates: chamber senate with venue committee searches the committ
   assert.match(filter, /"label":"senate_committee"/); assert.match(filter, /"label":"joint_committee"/);
   assert.doesNotMatch(filter, /"labelset":"chamber","label":"senate"\}/, 'the Senate chamber label would exclude every hearing');
   assert.match(offered.get('corpus_records').description, /Senate estimates/);
+  // A question that names the Senate keeps the hearing passages it finds: the research loop accepts a chamber's hearings for that chamber.
+  assert.ok(api.chamberCovers('senate', 'senate') && api.chamberCovers('senate', 'senate_committee') && api.chamberCovers('senate', 'joint_committee'));
+  assert.ok(api.chamberCovers('representatives', 'house_committee') && !api.chamberCovers('senate', 'house_committee') && !api.chamberCovers('senate', 'representatives') && !api.chamberCovers('nsw_lc', 'senate_committee'));
   // A query that names estimates and sets no venue searches the hearings; a plain query says how to reach them.
   const named = corpus({ chamber: 'senate_committee' });
   const hearing = await reach('corpus_records', { kind: 'speech', query: 'website estimates' }, named.env);

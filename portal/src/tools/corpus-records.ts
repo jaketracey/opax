@@ -14,6 +14,8 @@ import { titledSpeaker } from '../ask-member-label'
 const SLUG = /^(?:speech-\d+|press-(?:pmt|nsw|qld|vic|tre)-[a-z0-9-]+)$/
 const COMMITTEES = ['senate_committee', 'joint_committee', 'house_committee']
 /** Committee turns carry their own chamber labels, so "Senate estimates" (chamber senate, venue committee) means these. */
+/** A chamber named in a question also covers that chamber's committee hearings ("Senate estimates" are Senate records). */
+export const chamberCovers = (chamber: string, recorded: unknown) => recorded === chamber || (COMMITTEES_OF[chamber] ?? []).includes(String(recorded))
 const HEARING_WORDS = /\b(?:estimates|committee hearings?|senate inquiry|parliamentary inquiry)\b/i
 const COMMITTEES_OF: Record<string, string[]> = { senate: ['senate_committee', 'joint_committee'], representatives: ['house_committee', 'joint_committee'] }
 const label = (labelset: string, value: unknown) => ({ prop: 'label', labelset, label: value })

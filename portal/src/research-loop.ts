@@ -16,6 +16,7 @@ import type { RecordQuestion } from './ask-records'
 import { generateText, jsonSchema, tool, isStepCount, wrapLanguageModel, ToolChoiceViolationError, type LanguageModel, type ModelMessage, type ToolSet } from 'ai'
 import { TOOL_SPECS, validToolArgs, toolArgProblem, type ToolDeps, type ToolResult } from './agentic-tools'
 import { getAskTool } from './tools'
+import { chamberCovers } from './tools/corpus-records'
 import { searchPartyLabels } from './party-labels'
 import { rosterPerson } from './roster-person'
 import { classifyAgentic, factSheet, resolveArgs, type PlanStep } from './agentic-ask'
@@ -254,7 +255,7 @@ export function createResearch(options: ResearchOptions): Research {
             for (const raw of result.data.rows as Record<string, unknown>[]) {
               if (typeof raw.record_id !== 'string' || typeof raw.excerpt !== 'string' || !raw.excerpt.trim()) continue
               if (constraints.dated && (typeof raw.date !== 'string' || constraints.period.since && raw.date < constraints.period.since || constraints.period.until && raw.date > constraints.period.until)) continue
-              if (constraints.jurisdiction && raw.jurisdiction !== constraints.jurisdiction || constraints.chamber && raw.chamber !== constraints.chamber) continue
+              if (constraints.jurisdiction && raw.jurisdiction !== constraints.jurisdiction || constraints.chamber && !chamberCovers(constraints.chamber, raw.chamber)) continue
               if (constraints.party && !searchPartyLabels(constraints.party)?.includes(String(raw.party))) continue
               const resource = raw.record_id, id = `${resource}/t/body/${raw.text_offset ?? 0}-${Number(raw.text_offset ?? 0) + raw.excerpt.length}`
               const p: Passage = { id, resource, slug: resource, text: raw.excerpt, title: String(raw.title ?? resource), kind: String(raw.kind ?? 'speech'), url: String(raw.url ?? ''),
