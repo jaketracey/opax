@@ -25,6 +25,7 @@ import { tool as annualReports } from './annual-reports'
 import { tool as royalCommissions } from './royal-commissions'
 import { tool as integrityReports } from './integrity-reports'
 import { tool as agencyReports } from './agency-reports'
+import { tool as dossier } from './dossier'
 import { memberProfile, memberInterests } from './mcp-people'
 import { divisionVotes, memberVotingRecord, billSearch, billDetail, hansardSearch } from './mcp-parliament'
 import { moneyReceipts } from './mcp-money'
@@ -37,9 +38,10 @@ import { MCP_PAGES, PAGED_OUTPUT_SCHEMA, RECORD_OUTPUT_SCHEMA } from './mcp-list
 export * from './identifiers'
 
 const PERSON_PAGES = new Set(['parliamentary_pay', 'member_expenses', 'declared_interests'])
-export const TOOL_REGISTRY_VERSION = 'structured-tools-21-corpus-reach'
+export const TOOL_REGISTRY_VERSION = 'structured-tools-22-dossier'
 /** Add each new data-tool module here once; Ask and MCP both read this catalog. */
 export const tools: readonly ToolDefinition[] = Object.freeze([electorates, findRecords, parliamentaryPay, memberExpenses, contracts, grants, declaredInterests, division, countRecords, moneyTotals, campaignSpend, corpusRecords, legislation, publicFinances, entityProfile, accessRegisters, memberDivisions, sponsoredBills, ...speechDataTools, personQuotes, search, readPassage, personOverview, ...calculatedRecordTools, annualReports, integrityReports, royalCommissions, agencyReports,
+  dossier,
   // Public MCP record tools (mcpOnly): one paged envelope with an output schema, over the handlers above.
   memberProfile, divisionVotes, memberVotingRecord, billSearch, billDetail, moneyReceipts, memberInterests, hansardSearch])
 const names = new Set<string>()
@@ -79,7 +81,7 @@ export function toolOutputSchema(name: string) {
   if (!schema) outputSchemas.set(name, schema = z.fromJSONSchema(declared).meta(declared))
   return schema
 }
-export const listTools = () => tools.map(({ name, title, description, inputSchema, outputSchema }) => ({ name, ...(title ? { title } : {}), description, inputSchema, ...(outputSchema ? { outputSchema } : {}) }))
+export const listTools = () => tools.filter(tool => !tool.askOnly).map(({ name, title, description, inputSchema, outputSchema }) => ({ name, ...(title ? { title } : {}), description, inputSchema, ...(outputSchema ? { outputSchema } : {}) }))
 /** What was wrong and what a valid call looks like, so a model can correct itself in one step. */
 function inputError(name: string, problem?: string, ask = false): ToolInputError {
   const tool = getTool(name), schema = tool && inputSchemaOf(tool, ask), required = Array.isArray(schema?.required) ? schema.required : [], example = schema?.examples?.[0]

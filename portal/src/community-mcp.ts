@@ -38,7 +38,7 @@ export async function communityMcp(req:Request,env:Env,openPublic:(path:string,m
   const failed=(text:string)=>({content:[{type:'text' as const,text}],isError:true})
   // Bad arguments are answered before any read, as a tool result the model can correct from
   // (MCP: input validation errors are tool execution errors, not protocol errors).
-  if(parsed.jsonrpc==='2.0'&&['string','number'].includes(typeof parsed.id)&&parsed.method==='tools/call'&&typeof params?.name==='string'&&getTool(registryName(params.name))){
+  if(parsed.jsonrpc==='2.0'&&['string','number'].includes(typeof parsed.id)&&parsed.method==='tools/call'&&typeof params?.name==='string'&&getTool(registryName(params.name))&&!getTool(registryName(params.name))!.askOnly){
    try{await validateToolArgs(toolEnv(),registryName(params.name),params.arguments??{})}
    catch(error){if(error instanceof ToolInputError)return reported(withCors(json({jsonrpc:'2.0',id:parsed.id,result:failed(error.message.replaceAll(registryName(params.name),params.name))})));throw error}
   }
@@ -222,6 +222,8 @@ export async function communityMcp(req:Request,env:Env,openPublic:(path:string,m
   // Any registry tool still answers a call by its own or its former name until the next release.
   const called=parsed.method==='tools/call'&&typeof params?.name==='string'?params.name:null
   for(const tool of tools){
+   // An Ask-only tool is not part of the MCP surface: it is neither listed nor answered by name.
+   if(tool.askOnly)continue
    const names=MCP_DIRECT.has(tool.name)?[tool.name]:called&&(called===tool.name||called===mcpName(tool.name))?[called]:[]
    for(const name of names)server.registerTool(name,{title:tool.title??MCP_TEXT[tool.name]?.title??mcpToolTitle(name),description:MCP_TEXT[tool.name]?.description??tool.description,inputSchema:toolSchema(tool.name),outputSchema:toolOutputSchema(tool.name),annotations:readOnly},async args=>run(tool,name,args))
   }
