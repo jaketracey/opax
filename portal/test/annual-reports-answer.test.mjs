@@ -77,7 +77,9 @@ test('dated questions keep valid annual_reports arguments after request scoping'
   for(const [q,args] of cases){
     const c=api.extractAskConstraints(q,api.inferPeriod(q),{people:[],parties:[],bills:[],ambiguous:false,unresolved:false})
     const step=api.constrainStep({tool:'annual_reports',args},c,props)
-    assert.deepEqual(step.args,args,q)
+    // The jurisdiction a question names is passed on (a state reads that state's agency reports); these are Commonwealth questions.
+    const {jurisdiction,...rest}=step.args
+    assert.deepEqual(rest,args,q);assert.ok(jurisdiction===undefined||jurisdiction==='federal',q)
     assert.equal(api.toolArgProblem('annual_reports',step.args),null,q)
   }
 })

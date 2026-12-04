@@ -74,6 +74,41 @@ test('annual reports, state and territory: agency_reports is offered to Ask and 
     await reach('agency_reports', { view: 'documents', agency });
 });
 
+// The model's first choice for any annual report question is annual_reports, so it reads the state and territory reports itself.
+test('annual reports, state and territory: annual_reports reads every jurisdiction, by jurisdiction or by body name alone', async () => {
+  const index = await asset('/agency-reports/index.json');
+  for (const jurisdiction of ['nsw', 'vic', 'qld', 'wa', 'sa', 'tas', 'act', 'nt']) {
+    const code = { nsw: 'NSW', vic: 'Vic', qld: 'Qld', wa: 'WA', sa: 'SA', tas: 'Tas', act: 'ACT', nt: 'NT' }[jurisdiction];
+    const all = await reach('annual_reports', { view: 'profile', jurisdiction });
+    assert.ok(all.rows.every(r => r.jurisdiction === code && r.page && r.quote), jurisdiction);
+    // One agency of that jurisdiction, named without the jurisdiction argument, as a reader would ask.
+    const agency = index.documents.find(d => d.jurisdiction === code && d.facts > 0).agency;
+    const one = await reach('annual_reports', { view: 'profile', body: agency });
+    assert.ok(one.rows.every(r => r.jurisdiction !== 'Cth' || index.documents.some(d => d.agency === agency && d.jurisdiction === 'Cth')), agency);
+    assert.ok(one.rows.some(r => r.agency === agency), agency); assert.equal(one.source, 'agency_reports');
+    assert.match(one.notes[0], /read from each agency's own annual report/);
+  }
+  // Each view asks for the matching figures: pay views get pay, a ranking of heads is ranked.
+  const pay = await reach('annual_reports', { view: 'remuneration', body: 'Department of Health', jurisdiction: 'vic' });
+  assert.ok(pay.rows.every(r => r.agency === 'Department of Health' && r.jurisdiction === 'Vic' && /remuneration|executive/.test(r.metric)));
+  const heads = await reach('annual_reports', { view: 'agency_heads', jurisdiction: 'nsw' });
+  assert.ok(heads.rows.every(r => r.metric === 'head_remuneration')); assert.match(heads.notes.join(' '), /Ranked highest first/);
+  // A year with no report held answers from the year that is held, and says so.
+  const year = await reach('annual_reports', { view: 'profile', body: 'Bendigo Health', year: '2023-24' });
+  assert.ok(year.rows.every(r => r.reporting_year === '2025-26')); assert.match(year.notes.join(' '), /No 2023-24 report is held/);
+  // A body that is not held is answered with the agencies that are held for its state.
+  const none = await api.callTool(env, 'annual_reports', { view: 'profile', body: 'Queensland Health' }, true);
+  assert.equal(none.rows.length, 0); assert.match(none.citations[0].text, /For Qld it holds reports from 3 agencies: .*Crime and Corruption Commission/);
+  const wa = await api.callTool(env, 'annual_reports', { view: 'profile', body: 'Department of Education', jurisdiction: 'wa' }, true);
+  assert.equal(wa.rows.length, 0); assert.match(wa.citations[0].text, /For WA it holds reports from 5 agencies/);
+  // A loose match on the words of a name says which body it found.
+  const loose = await reach('annual_reports', { view: 'profile', body: 'NSW Treasury' });
+  assert.match(loose.notes[0], /"NSW Treasury" matched New South Wales Treasury Corporation/);
+  // Commonwealth bodies are unchanged, and the public schema has no jurisdiction argument.
+  const cth = await reach('annual_reports', { view: 'profile', body: 'CSIRO' }); assert.equal(cth.source, undefined);
+  await assert.rejects(() => api.callTool(env, 'annual_reports', { view: 'profile', jurisdiction: 'vic' }), e => e instanceof api.ToolInputError);
+});
+
 test('annual reports, state and territory: a metric can be ranked across agencies, bands by their lower bound', async () => {
   const out = await reach('agency_reports', { view: 'facts', jurisdiction: 'vic', metric: 'head_remuneration', rank: 'highest', limit: 5 });
   const floor = r => typeof r.value === 'number' ? r.value : Number(/\d[\d,]*/.exec(r.value_as_published)[0].replace(/,/g, ''));
@@ -280,7 +315,7 @@ test('electorates: electorates ranks seats on a Census indicator', async () => {
 
 test('descriptions route by what each tool holds: Commonwealth and state annual reports point to each other', () => {
   const annual = offered.get('annual_reports').description, agency = offered.get('agency_reports').description, finder = offered.get('find_records').description;
-  assert.match(annual, /^Commonwealth \(federal\)/); assert.match(annual, /agency_reports/);
+  assert.match(annual, /^Annual reports of Commonwealth, state and territory bodies/); assert.match(annual, /nsw, vic, qld, wa, sa, tas, act or nt/); assert.match(annual, /agency_reports/);
   assert.match(agency, /^State and territory agency annual reports/); assert.match(agency, /annual_reports/);
   for (const name of ['annual_reports', 'agency_reports', 'integrity_reports', 'royal_commissions', 'legislation', 'public_finances', 'entity_profile', 'access_registers', 'corpus_records']) assert.match(finder, new RegExp('\\b' + name + '\\b'), name);
   assert.match(offered.get('contracts').description, /ACT Government paid invoices/);

@@ -62,7 +62,7 @@ const PROPS: ToolInputSchema['properties'] = {
 
 export const tool: ToolDefinition = {
   name: 'campaign_spend',
-  description: 'Victorian Government advertising campaigns and what each cost, 2017-18 and 2018-19 (the campaign-level costs held). Pass the campaign name and financial year, optionally advertiser, for its published amount in each cost category; prefer exact campaign names over longer partial matches. Without a campaign name it ranks that year\'s campaigns by one cost category (default media advertising buy). Keep each published cost category separate and report its recorded amount or availability. Yearly advertising totals by government, advertiser and media: public_finances dataset advertising.',
+  description: 'Victorian Government advertising campaigns and what each cost, 2017-18 and 2018-19 (the campaign-level costs held). Pass the campaign name and financial year, optionally advertiser, for its published amount in each cost category. Without a campaign name it ranks that year\'s campaigns by one cost category (default media advertising buy). Keep each published cost category separate and report its recorded amount or availability. Yearly advertising totals by government, advertiser and media: public_finances dataset advertising.',
   inputSchema: { type: 'object', additionalProperties: false, properties: PROPS, required: ['campaign'], examples: [{ campaign: '2018 recruitment', financial_year: '2017-18' }] },
   // Ask can also rank campaigns by one cost category; the public schema is unchanged.
   askInputSchema: { type: 'object', additionalProperties: false, properties: { ...PROPS,

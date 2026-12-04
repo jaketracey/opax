@@ -160,7 +160,7 @@ const EXAMPLES = [{ view: 'facts', agency: 'Department of Premier and Cabinet', 
 
 export const tool: ToolDefinition = {
   name: 'agency_reports',
-  description: 'State and territory agency annual reports (NSW, Vic, Qld, WA, SA, Tas, ACT, NT: departments, health services and hospitals, water corporations, integrity commissions, ombudsmen, audit offices and other statutory bodies), and a few Commonwealth ones: figures read from each report with page and quote. view=facts gives executive and agency-head pay, staff numbers, expenses, income, consultancies, funding paid out and oversight counts (complaints, investigations): pass agency and/or jurisdiction with group or metric; rank=highest ranks agencies by a metric. view=documents lists the reports held; view=coverage counts them by state. view=audits searches Queensland Audit Office reports to parliament (query words, agency, year) and, with report_id, gives a report\'s recommendations. Commonwealth entities: annual_reports.',
+  description: 'State and territory agency annual reports (departments, health services, water corporations, integrity commissions, ombudsmen and other statutory bodies): figures read from each report with page and quote. view=facts gives executive and agency-head pay, staff numbers, expenses, income, consultancies, funding paid out and oversight counts (complaints, investigations): pass agency and/or jurisdiction with group or metric; rank=highest ranks agencies by a metric. view=documents and view=coverage list what is held. view=audits searches Queensland Audit Office reports to parliament (query words, agency, year) and, with report_id, gives a report\'s recommendations. Commonwealth entities: annual_reports.',
   inputSchema: { type: 'object', additionalProperties: false, properties: PROPS, required: ['view'], examples: EXAMPLES },
   // Ask also reads Queensland audit reports and ranks a metric across agencies; the public schema is unchanged.
   askInputSchema: { type: 'object', additionalProperties: false, properties: { ...PROPS,
@@ -194,7 +194,14 @@ export const tool: ToolDefinition = {
 
     const docs = matchDocuments(ix, args)
     const cthHint = 'Commonwealth entities and companies are covered in full by annual_reports (Transparency Portal); this dataset holds only a few Commonwealth PDFs.'
-    if (!docs.length) return { rows: [], citations: [{ kind: 'export', url: indexUrl, text: `OPAX holds annual report documents from ${counts.agencies} agencies; none matches${args.agency ? ` "${clip(args.agency, 80)}"` : ''}${args.jurisdiction ? ` in ${jurisdictionCode(args.jurisdiction)}` : ''}${args.year ? ` for ${args.year}` : ''}.` }], notes: ['No matching document. This does not mean the agency publishes no annual report: OPAX holds a growing set (view=coverage lists it).', ...(jurisdictionCode(args.jurisdiction) === 'Cth' || !args.jurisdiction ? [cthHint] : [])], total: 0, snapshot }
+    if (!docs.length) {
+      // Say what is held for the place asked about, so the answer can name it.
+      const where = jurisdictionCode(args.jurisdiction) ?? PLACE.find(([re]) => re.test(norm(args.agency ?? '')))?.[1]
+      const held = where ? [...new Set(ix.documents.filter(d => d.jurisdiction === where).map(d => String(d.agency)))] : []
+      const text = `OPAX holds annual report documents from ${counts.agencies} agencies; none matches${args.agency ? ` "${clip(args.agency, 80)}"` : ''}${args.jurisdiction ? ` in ${jurisdictionCode(args.jurisdiction)}` : ''}${args.year ? ` for ${args.year}` : ''}.`
+        + (held.length ? ` For ${where} it holds reports from ${held.length} ${held.length === 1 ? 'agency' : 'agencies'}${held.length > 12 ? ', including' : ':'} ${held.slice(0, 12).join('; ')}.` : '')
+      return { rows: [], citations: [{ kind: 'export', url: indexUrl, text: clip(text, 900) }], notes: ['No matching document. This does not mean the agency publishes no annual report: OPAX holds a growing set (view=coverage lists it).', ...(jurisdictionCode(args.jurisdiction) === 'Cth' || !args.jurisdiction ? [cthHint] : [])], total: 0, snapshot }
+    }
 
     if (args.view === 'documents') {
       const rows = docs.slice(offset, offset + limit).map(d => docRow(env, d))

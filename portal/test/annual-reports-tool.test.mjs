@@ -11,7 +11,7 @@ test.after(() => { globalThis.fetch = savedFetch; });
 const cache = new Map();
 const reads = [];
 async function asset(path) {
-  assert.match(path, /^\/annual-reports\/[a-z0-9-]+\.json$/); reads.push(path);
+  assert.match(path, /^\/(?:annual|agency)-reports\/[a-z0-9-]+\.json$/); reads.push(path);
   if (!cache.has(path)) cache.set(path, JSON.parse(await readFile(new URL('../public' + path, import.meta.url), 'utf8')));
   return cache.get(path);
 }
@@ -97,8 +97,9 @@ test('empty results never claim absence', async () => {
   const none = await call({ view: 'remuneration', person: 'Zqxv Nobody', year: latest });
   assert.equal(none.error, undefined); assert.deepEqual(none.rows, []); assert.match(none.notes.join(' '), /does not establish/);
   const state = await call({ view: 'profile', body: 'Victoria Police' });
-  assert.deepEqual(state.rows, []); assert.match(state.notes.join(' '), /State and territory agencies are read by agency_reports/);
-  assert.deepEqual(state.follow_up, { tool: 'agency_reports', view: 'facts', agency: 'Victoria Police' });
+  // A body that is not on the Commonwealth Portal is looked for among the state and territory reports.
+  assert.deepEqual(state.rows, []); assert.match(state.notes.join(' '), /No Commonwealth entity or company on the Transparency Portal matches that name either/);
+  assert.match(state.citations[0].text, /none matches "Victoria Police"\. For Vic it holds reports from \d+ agencies/);
   const old = await call({ view: 'remuneration', year: '2015-16' });
   assert.deepEqual(old.rows, []); assert.match(old.notes.join(' '), /no annual report data before 2018-19/);
   const noSuppliers = await call({ view: 'suppliers', organisation: 'Deloitte', year: '2019-20' });
