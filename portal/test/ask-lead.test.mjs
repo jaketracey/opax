@@ -228,6 +228,9 @@ test('a line about the records themselves is left as written, never attributed t
     'The committee report that found the failure lies outside the records.',
     'The Ombudsman report itself is absent, only speeches that described it were found.',
     'The records are silent on what the review concluded.',
+    'The records hold nothing on what the committee found.',
+    'The sources include no report that found a breach.',
+    'The passages do not show what the tribunal determined.',
   ]){const out=api.attributeSpokenFindings(citeOne(gap));assert.equal(out.answer,'- '+gap,gap);assert.doesNotMatch(out.answer,/Morgan Tavish/)}
 })
 test('negated, short and paraphrased findings keep their attribution: only a records line is exempt',()=>{
@@ -243,6 +246,16 @@ test('negated, short and paraphrased findings keep their attribution: only a rec
     ['The ANAO found the cost rose 40 per cent.',gapSpeech],
     ['The review found spending had ballooned well past its estimate.',gapSpeech],
     ['The Ombudsman found the department\'s records did not show who approved the payment.',gapSpeech],
+    // A body's finding that mentions a record, a collection, an index or a missing document is still its finding.
+    ['The court found no error in the record.',gapSpeech],
+    ['The review found no bias in the collection of the data.',gapSpeech],
+    ['The Auditor-General found the payments were not entered in the index of contracts.',gapSpeech],
+    ['The commission found no minister was named in the records.',gapSpeech],
+    ['The ANAO found 400 complaints were missing from the records.',gapSpeech],
+    ['The inquiry found the document was missing.',gapSpeech],
+    ['The court ruled the document was not held by the agency.',gapSpeech],
+    ['The Ombudsman found the transcript was not retrieved before the decision was made.',gapSpeech],
+    ['The court found the judge relied on material outside the record.',gapSpeech],
   ]){
     const out=api.attributeSpokenFindings(citeOne(finding,speech)).answer
     assert.equal(out,'- Morgan Tavish told the Senate on 12 November 2024 that the'+finding.slice(3),finding)
@@ -254,6 +267,7 @@ test('attribution folds apostrophes in the speaker\'s surname and lower-cases a 
   for(const line of ['The Ombudsman found O\'Calloway misled the committee.','The Ombudsman found O’Calloway misled the committee.'])
     assert.equal(api.attributeSpokenFindings(citeOne(line,curly)).answer,'- '+line,line)
   assert.equal(api.attributeSpokenFindings(citeOne('There is a report that found the tender was flawed.')).answer,'- Morgan Tavish told the Senate on 12 November 2024 that there is a report that found the tender was flawed.')
+  assert.equal(api.attributeSpokenFindings(citeOne('What the inquiry found was a pattern of late payments.')).answer,'- Morgan Tavish told the Senate on 12 November 2024 that what the inquiry found was a pattern of late payments.')
 })
 
 // A body's finding cited only to one member's speech is that member's claim (BACKLOG A39). Invented members and bodies.

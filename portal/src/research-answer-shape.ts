@@ -184,12 +184,18 @@ type SpokenSource=SourceRow&{speaker?:string;date?:string;chamber?:string;snippe
  * was not found. A negated finding about anything else ("found the department did not hold records of complaints") is
  * a finding, and is attributed as before. */
 const RECORD_GAP=new RegExp([
-  String.raw`^(?:(?:the|these|this|those|opax's) )?(?:(?:public |held |available )?(?:records?|holdings|collection|corpus|index)(?: (?:searched|held|found|available))?|search(?:es)?|opax)\b[^.;]{0,40}?(?:\b(?:do(?:es)? not|did not|cannot|contains? no|holds? no|ha(?:s|ve) no|returned no|(?:is|are) silent)\b|n't\b)`,
+  String.raw`^(?:(?:the|these|this|those|opax's) )?(?:(?:public |held |available )?(?:records?|holdings|collection|corpus|index|passages|sources)(?: (?:searched|held|found|available))?|search(?:es)?|opax)\b[^.;]{0,40}?(?:\b(?:do(?:es)? not|did not|cannot|contains? no|holds? no(?:thing)?|includes? no|ha(?:s|ve) no|returned no|(?:is|are) silent)\b|n't\b)`,
   String.raw`(?:\b(?:not|no|missing|absent)\b|n't\b)[^.;]{0,90}?\b(?:in|among|from|within) (?:the |these |this |those |opax's )?(?:records?|holdings|collection|corpus|index)\b`,
   String.raw`\boutside (?:the |these |this |those |opax's )?(?:records?|holdings|collection|corpus|index)\b`,
   String.raw`\b(?:report|document|transcript|chapter|text)(?: itself)? (?:was|is|were|are) (?:not (?:found|held|located|retrieved)|absent|missing)\b`,
 ].join('|'),'i')
 const foldQuotes=(text:string)=>text.replace(/[‘’]/g,"'")
+/** A line that opens with a body as its subject and a finding verb straight after ("The court found …", "The ANAO
+ * reported …") is that body's finding, whatever it says about a record, an index or a missing document, and is attributed.
+ * Stated limits, left as they are: a finding whose body and verb trail the sentence ("…, the court ruled") can still read
+ * as a gap line and stay unattributed, and a gap line worded outside RECORD_GAP ("No Auditor-General report on this was
+ * found.") is still attributed. The lasting fix is for the writer to attribute speech-sourced findings itself. */
+const BODY_FINDS=new RegExp(String.raw`^(?:(?:the|a|an) )?(?:[\p{L}'-]+ ){0,3}?${BODY}(?:'s)? (?:found|finds|concluded|determined|ruled|reported|held|recorded|described|criticised|rejected)\b`,'iu')
 /** An official body's finding stated as fact ("The NACC found two officials corrupt …") whose only support is one
  * member's speech is that member's claim: the line becomes "Avery Quinlan told the House on 4 March 2026 that the NACC
  * found …", with the speaker, chamber and date the cited passage records. Findings cited to the body's own record
@@ -207,7 +213,7 @@ export function attributeSpokenFindings<T extends Record<string,unknown>>(payloa
     const found=FINDING.exec(text)
     if(!text||!found||SPEAKER_VERB.test(found[0]))continue
     // A line about what the records hold or lack is OPAX's own statement, never something a member said.
-    if(RECORD_GAP.test(foldQuotes(text)))continue
+    if(!BODY_FINDS.test(foldQuotes(text))&&RECORD_GAP.test(foldQuotes(text)))continue
     const a=Array.from(answer.slice(0,m.index!+lead.length)).length,b=a+Array.from(text).length
     const cited=entries.filter(([,ranges])=>Array.isArray(ranges)&&ranges.some(r=>Array.isArray(r)&&r[0]<b&&r[1]>a)).map(([id])=>sourceOf(id))
     if(!cited.length||cited.some(s=>!s||s.kind!=='speech'))continue
@@ -219,7 +225,7 @@ export function attributeSpokenFindings<T extends Record<string,unknown>>(payloa
     const house=chambers.length===1?recordedChamber(chambers[0]!):undefined
     const where=!house?'':house.kind==='representatives'?' the House':house.kind==='senate'?' the Senate':house.house==='committee'?` a ${house.label}`:` the ${house.label}`
     const when=dates.length===1?` on ${dates[0]}`:''
-    const word=/^\S+/.exec(text)![0],opening=/^(?:The|A|An|In|On|At|After|Before|During|When|Its|Their|Both|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|There|This|That|These|Those|No|None|Some|Many|Most|All|It|They|Each|Every|One|Several|Neither|Only|By|For|Under|Since|While|Although)$/.test(word)?word.toLowerCase():word
+    const word=/^\S+/.exec(text)![0],opening=/^(?:The|A|An|In|On|At|After|Before|During|When|Its|Their|Both|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|There|What|This|That|These|Those|No|None|Some|Many|Most|All|It|They|Each|Every|One|Several|Neither|Only|By|For|Under|Since|While|Although)$/.test(word)?word.toLowerCase():word
     edits.push({at:m.index!+lead.length,word,replacement:`${speaker} ${where?`told${where}`:'said'}${when} that ${opening}`})
   }
   if(!edits.length)return payload
