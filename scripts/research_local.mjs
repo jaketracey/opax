@@ -16,7 +16,8 @@
 // Remote public D1/KV reads are retained; telemetry is local and KV writes are suppressed.
 // Starts `wrangler dev` from portal/ with a generated config whose D1 and KV bindings are
 // remote (real data), loads secrets from portal/.dev.vars (OPENROUTER_API_KEY, ARAG_KB_ID,
-// ARAG_KB_TOKEN, DAILY_POST_OPERATOR_SECRET; gitignored, never printed), then asks each
+// ARAG_KB_TOKEN, DAILY_POST_OPERATOR_SECRET; gitignored, never printed) or from the file named
+// by OPAX_DEV_VARS, read in place and passed to wrangler with --env-file, then asks each
 // question through the operator-only `x-opax-research: loop` override and prints per turn:
 // serving provider, ms, tokens in/out/cached; the trail; the answer or fallback reason; and
 // quick checks. Loop code edits hot-reload in wrangler dev; rerun with --port to reuse it.
@@ -71,7 +72,12 @@ if (args.includes('--check-assets')) {
 }
 
 // --start-only asks nothing, so it can run without portal/.dev.vars.
-const vars = startOnly && !existsSync(portal + '.dev.vars') ? {} : Object.fromEntries(readFileSync(portal + '.dev.vars', 'utf8').split('\n')
+// OPAX_DEV_VARS names a secrets file elsewhere (another checkout's .dev.vars), read in place, so a
+// fresh worktree needs no copy. It applies only when this portal has no .dev.vars of its own.
+const ownVars = existsSync(portal + '.dev.vars');
+const varsFile = !ownVars && process.env.OPAX_DEV_VARS ? process.env.OPAX_DEV_VARS : portal + '.dev.vars';
+const envFileArg = varsFile === portal + '.dev.vars' ? '' : ` --env-file "${varsFile}"`;
+const vars = startOnly && !existsSync(varsFile) ? {} : Object.fromEntries(readFileSync(varsFile, 'utf8').split('\n')
   .map(l => l.match(/^([A-Z0-9_]+)=(.*)$/)).filter(Boolean).map(m => [m[1], m[2].replace(/^"|"$/g, '')]));
 if (!startOnly) for (const k of ['OPENROUTER_API_KEY', 'ARAG_KB_ID', 'ARAG_KB_TOKEN', 'DAILY_POST_OPERATOR_SECRET'])
   if (!vars[k]) { console.error(`portal/.dev.vars is missing ${k}`); process.exit(2); }
@@ -161,7 +167,7 @@ async function startServer(base) {
   await new Promise(resolve => bulkAssets.listen(0, '127.0.0.1', resolve));
   assetOrigin = 'http://127.0.0.1:' + bulkAssets.address().port;
   const config = localConfig();
-  const child = spawn('bash', ['-c', `ulimit -n ${FD_LIMIT}; exec npx --no-install wrangler dev -c "${config}" --port ${port}`],
+  const child = spawn('bash', ['-c', `ulimit -n ${FD_LIMIT}; exec npx --no-install wrangler dev -c "${config}" --port ${port}${envFileArg}`],
     {cwd: portal, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: {...process.env, WRANGLER_SEND_METRICS: 'false'}});
   // Own process group (detached), led by child.pid: stopping it stops wrangler, esbuild and workerd.
   // Every exit path stops that group: TERM, then KILL if any of it is still there 5 s later.
