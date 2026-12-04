@@ -143,23 +143,31 @@ test('finished lookups keep the order they ended in and what they found', () => 
   ]);
   expect(stepOutcome(done('4', 'Reading a bill'))).toBeNull();
   expect(stepOutcome(done('5', 'Checking grants', 0))).toBe('none found');
-  expect(foundText(trail, 0)).toBe('1,208 records found so far');
+  // A lookup's count is rows, passages, people or facts: never "records".
+  expect(foundText(trail, 0)).toBe('1,208 results from 2 lookups');
   expect(trailLabel(trail, 0)).toBe(
-    '3 lookups finished. 1,208 records found so far',
+    'Checking contracts, 4 found; Searching Hansard, 1,204 found; Checking grants, not available. 1,208 results from 2 lookups',
   );
 });
 
-test('the records found fall back to the retrieval’s count, and say nothing at zero', () => {
+test('the retrieval’s total is the records found; lookup counts are worded as results', () => {
   expect(foundText([], 0)).toBeNull();
   expect(foundText([], 1)).toBe('1 record found so far');
   expect(foundText([done('1', 'Reading a bill')], 7)).toBe(
     '7 records found so far',
   );
-  // Lookups that counted speak for themselves, even at none.
-  expect(foundText([done('1', 'Checking grants', 0)], 7)).toBeNull();
-  expect(trailLabel([done('1', 'Reading a bill')], 0)).toBe(
-    '1 lookup finished',
+  // The retrieval's own total wins over the lookups' sum.
+  expect(foundText([done('1', 'Counting by speaker', 20)], 7)).toBe(
+    '7 records found so far',
   );
+  expect(foundText([done('1', 'Counting by speaker', 20)], 0)).toBe(
+    '20 results from 1 lookup',
+  );
+  expect(foundText([done('1', 'Checking grants', 1)], 0)).toBe(
+    '1 result from 1 lookup',
+  );
+  expect(foundText([done('1', 'Checking grants', 0)], 0)).toBeNull();
+  expect(trailLabel([done('1', 'Reading a bill')], 0)).toBe('Reading a bill');
 });
 
 function draw(trail: AskStep[], reading = 0) {
@@ -193,13 +201,14 @@ test('the list names each finished lookup, then the records found', () => {
     'Checking annual reports: Treasury · 12 found',
     'Checking grants · not available',
     'Reading a bill',
-    '12 records found so far',
+    '12 results from 1 lookup',
   ]);
   const list = tree.root.findByProps({ testID: 'ask-trail' });
   expect(list.props.accessible).toBe(true);
   expect(list.props.accessibilityLiveRegion).toBe('none');
+  // The spoken line names each lookup, not only how many there were.
   expect(list.props.accessibilityLabel).toBe(
-    '3 lookups finished. 12 records found so far',
+    'Checking annual reports: Treasury, 12 found; Checking grants, not available; Reading a bill. 12 results from 1 lookup',
   );
   expect(JSON.stringify(tree.toJSON())).not.toMatch(/—/);
 });
@@ -212,8 +221,18 @@ test('a long run keeps the latest lookups and counts the rest', () => {
   expect(lines()).toEqual([
     '3 earlier lookups',
     ...trail.slice(-TRAIL_SHOWN).map((step) => `${step.label} · 2 found`),
-    `${(TRAIL_SHOWN + 3) * 2} records found so far`,
+    `${(TRAIL_SHOWN + 3) * 2} results from ${TRAIL_SHOWN + 3} lookups`,
   ]);
+  expect(trailLabel(trail, 30)).toBe(
+    [
+      '3 earlier lookups; ' +
+        trail
+          .slice(-TRAIL_SHOWN)
+          .map((step) => `${step.label}, 2 found`)
+          .join('; '),
+      '30 records found so far',
+    ].join('. '),
+  );
   expect(draw(trail.slice(0, TRAIL_SHOWN + 1)).lines()[0]).toBe(
     '1 earlier lookup',
   );

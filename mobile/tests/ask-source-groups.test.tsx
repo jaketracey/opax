@@ -137,6 +137,32 @@ test('every source row is drawn once under its type header', () => {
   expect(rows).toEqual(['row-1', 'row-4', 'row-3', 'row-6', 'row-5', 'row-2']);
 });
 
+test('one kind of record draws its rows with no type header', () => {
+  let tree!: ReturnType<typeof create>;
+  act(() => {
+    tree = create(
+      <SourceTypeGroups
+        sources={[mixed[0]!, mixed[3]!]}
+        testID="types"
+        row={(s, n) => <View key={s.resource} testID={`row-${n}`} />}
+      />,
+    );
+  });
+  expect(
+    tree.root.findAll(
+      (n) => n.type === Text && n.props.accessibilityRole === 'header',
+    ),
+  ).toEqual([]);
+  expect(
+    tree.root
+      .findAll(
+        (n) =>
+          typeof n.type === 'string' && /^row-\d$/.test(n.props.testID ?? ''),
+      )
+      .map((n) => n.props.testID),
+  ).toEqual(['row-1', 'row-2']);
+});
+
 test('the Worker’s kind is optional: kept when plain, absent from an older answer', () => {
   const decoded = decodeAnswer({
     answer: 'An invented answer.',

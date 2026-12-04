@@ -832,7 +832,7 @@ describe('the Parties and Electorates lists while the term has ended', () => {
 });
 
 describe('Ask people rows', () => {
-  test('claim federal seats only: a Victorian state seat is named with its chamber and never claimed', () => {
+  test('name federal seats only: no Victorian state seat is ever claimed or named', () => {
     const profiles = rosterProfiles(roster, slugs, people);
     const victorian = new Set(
       index.electorates
@@ -850,15 +850,11 @@ describe('Ask people rows', () => {
       const place = profiles.get(person.name)?.place ?? null;
       if (seats.length && seats.every((r) => r.jurisdiction === 'vic')) {
         stateOnly++;
-        // A row recorded only in the Victorian Parliament names its seat and
-        // the chamber, and says nothing of sitting: the Assembly's term can
-        // have ended, and Ask holds no record of that.
+        // A row recorded only in the Victorian Parliament has no place line.
         if (profiles.get(person.name)?.name === person.name)
           expect({ name: person.name, place: askPlace(person) }).toEqual({
             name: person.name,
-            place: expect.stringMatching(
-              /^(?!Member|Former)(?:.+, )?Victorian Legislative (?:Assembly|Council)$/,
-            ),
+            place: null,
           });
       }
       const claimed = /^(?:Former member|Member) for ([^,]+)/.exec(

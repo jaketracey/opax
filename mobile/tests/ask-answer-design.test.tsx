@@ -530,9 +530,9 @@ test('the sources sheet never repeats a record title as a serif line', () => {
   for (const n of [1, 2, 3, 4]) expect(titled(n)).toHaveLength(1);
   const { words } = helpers(renderer);
   // The list is headed "Cited" with its count: the details it sits in
-  // already say answer. Under it the records are grouped by type.
+  // already say answer. One kind of record: no type header repeats it.
   expect(words()).toContain('Cited (3)');
-  expect(words()).toContain('Bills (3)');
+  expect(words()).not.toContain('Bills (');
   expect(words()).not.toContain('Cited in the answer');
   expect(words()).toContain('Also found, not cited (1)');
   expect(words()).not.toMatch(/retrieved|—/);

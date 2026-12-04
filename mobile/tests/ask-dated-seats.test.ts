@@ -389,8 +389,7 @@ describe('Ask’s party agrees with the profile', () => {
           name: stateMember.name,
           slug: 'invented-victorian-member',
           party: null,
-          // A state member's seat is named with its chamber, never claimed.
-          place: 'Northern Metropolitan Region, Victorian Legislative Council',
+          place: null,
         },
         {
           name: house.name,

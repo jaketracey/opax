@@ -58,29 +58,48 @@ export function stepOutcome(step: AskStep): string | null {
 }
 
 /**
- * The records found so far: what the finished lookups returned, or the
- * retrieval's own count where no lookup has said. Null until there is one.
+ * What has been found so far. The retrieval's own total is a count of
+ * records and is said as one. A lookup's `results` counts whatever it
+ * returned (rows of a ranking, passages, people, facts) and two lookups can
+ * return the same record, so their sum is worded as results from lookups,
+ * never as records. Null until there is something to say.
  */
 export function foundText(
   trail: readonly AskStep[],
   reading: number,
 ): string | null {
+  if (reading > 0)
+    return `${number(reading)} ${reading === 1 ? 'record' : 'records'} found so far`;
   const counted = trail.filter((step) => step.results !== undefined);
-  const found = counted.length
-    ? counted.reduce((sum, step) => sum + (step.results ?? 0), 0)
-    : reading;
-  if (!found) return null;
-  return `${number(found)} ${found === 1 ? 'record' : 'records'} found so far`;
+  const results = counted.reduce((sum, step) => sum + (step.results ?? 0), 0);
+  if (!results) return null;
+  return `${number(results)} ${results === 1 ? 'result' : 'results'} from ${counted.length} ${counted.length === 1 ? 'lookup' : 'lookups'}`;
 }
 
-/** The finished lookups as one spoken line, for the list's own label. */
+/** A finished lookup as the list draws it and VoiceOver reads it. */
+export function trailLine(step: AskStep, separator = ' · '): string {
+  const outcome = stepOutcome(step);
+  return outcome ? `${stepText(step)}${separator}${outcome}` : stepText(step);
+}
+
+/** "3 earlier lookups": the finished lookups the list has folded away. */
+export const earlierText = (earlier: number) =>
+  `${earlier} earlier ${earlier === 1 ? 'lookup' : 'lookups'}`;
+
+/**
+ * The list as one spoken line, naming each lookup it shows: "Checking
+ * annual reports: Treasury, 12 found; Checking grants, not available.
+ * 23 records found so far".
+ */
 export function trailLabel(trail: readonly AskStep[], reading: number) {
-  const found = foundText(trail, reading);
+  const earlier = Math.max(0, trail.length - TRAIL_SHOWN);
+  const shown = earlier ? trail.slice(-TRAIL_SHOWN) : trail;
   return [
-    trail.length
-      ? `${trail.length} ${trail.length === 1 ? 'lookup' : 'lookups'} finished`
-      : null,
-    found,
+    [
+      ...(earlier ? [earlierText(earlier)] : []),
+      ...shown.map((step) => trailLine(step, ', ')),
+    ].join('; '),
+    foundText(trail, reading),
   ]
     .filter(Boolean)
     .join('. ');
