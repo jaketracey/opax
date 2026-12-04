@@ -170,8 +170,9 @@ export const tool: ToolDefinition = {
     jurisdiction: { type: 'string', enum: ['federal', 'nsw', 'vic', 'qld', 'wa', 'sa', 'tas', 'act', 'nt'] },
     query: { type: 'string', minLength: 2, maxLength: 160, description: 'Words in a figure\'s label, name or position, or in an audit report\'s title, sector or entity.' },
     rank: { type: 'string', enum: ['highest', 'lowest'], description: 'facts: order by value, for the largest or smallest figure across agencies.' },
+    min_value: { type: 'integer', minimum: 0, maximum: 100000000000, description: 'facts: only figures at or above this, e.g. heads paid 500000 or more; total is the count.' },
   }, required: ['view'], examples: [EXAMPLES[0], { view: 'facts', jurisdiction: 'Vic', metric: 'head_remuneration', rank: 'highest' }, { view: 'audits', query: 'hospital' }] },
-  validate: args => args.view === 'facts' || ['metric', 'group', 'rank'].every(k => args[k] === undefined) && (args.view === 'audits' || args.query === undefined),
+  validate: args => args.view === 'facts' || ['metric', 'group', 'rank', 'min_value'].every(k => args[k] === undefined) && (args.view === 'audits' || args.query === undefined),
   stepLabel: args => ({ label: 'Checking agency annual reports', arg: clip(args.agency ?? args.metric ?? args.group ?? args.jurisdiction ?? args.view, 40) }),
   async handler(env, args) {
     if (args.view === 'audits') return audits(env, args)
@@ -237,11 +238,19 @@ export const tool: ToolDefinition = {
     for (let i = all.length - 1; i >= 0; i--) if (all[i].metric === 'named_remuneration' && headKeys.has(`${all[i].report_id}|${all[i].page}|${all[i].value_as_published}`)) all.splice(i, 1)
     const order = (m: unknown) => (METRICS as readonly string[]).indexOf(String(m))
     all.sort((a, b) => order(a.metric) - order(b.metric) || String(a.agency).localeCompare(String(b.agency)) || Number(a.page) - Number(b.page))
+    // A printed band ("$640,000–$649,999") is placed by its lower bound.
+    // ("$890 000–$900 000" and "$0.81 million" are read as printed.)
+    const printed = (f: RecordRow) => { const m = /(\d{1,3}(?:[ ,]\d{3})+|\d+(?:\.\d+)?)\s*(million|thousand)?/i.exec(String(f.value_as_published ?? '')); return m ? { n: Number(m[1].replace(/[ ,]/g, '')), word: /million/i.test(m[2] ?? '') ? 1e6 : m[2] ? 1e3 : 1 } : null }
+    const scaled = (f: RecordRow) => { if (typeof f.value === 'number') return Number.isFinite(f.value) ? f.value * (SCALE[String(f.unit)] ?? 1) : null; const p = printed(f); return p ? p.n * (SCALE[String(f.unit)] ?? p.word) : null }
+    // A threshold keeps the figures at or above it, one an agency for a single metric, so the total is a count of agencies.
+    const floor = typeof args.min_value === 'number' ? args.min_value : null
+    if (floor !== null) {
+      for (let i = all.length - 1; i >= 0; i--) { const v = scaled(all[i]); if (v === null || v < floor) all.splice(i, 1) }
+      all.sort((a, b) => scaled(b)! - scaled(a)!)
+      if (args.metric) { const seen = new Set<string>(); for (let i = 0; i < all.length; i++) { const key = `${all[i].jurisdiction}|${all[i].agency}`; if (seen.has(key)) all.splice(i--, 1); else seen.add(key) } }
+    }
     // A ranking compares like with like: numeric values in one base unit, largest or smallest first; bands and words go last.
     if (args.rank) {
-      // A printed band ("$640,000–$649,999") is placed by its lower bound.
-      const printed = (f: RecordRow) => { const m = /\d[\d,]*(?:\.\d+)?/.exec(String(f.value_as_published ?? '')); return m ? Number(m[0].replace(/,/g, '')) : NaN }
-      const scaled = (f: RecordRow) => { const v = typeof f.value === 'number' ? f.value : printed(f); return Number.isFinite(v) ? v * (SCALE[String(f.unit)] ?? 1) : null }
       const sign = args.rank === 'lowest' ? 1 : -1
       all.sort((a, b) => { const x = scaled(a), y = scaled(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : sign * (x - y) })
       // One row an agency for a ranked metric: its leading figure (a report can print the same measure more than once).
@@ -252,7 +261,10 @@ export const tool: ToolDefinition = {
     const notFound = docs.filter(d => d.status === 'read' && wanted && wanted.some(m => (d.not_found as unknown[] ?? []).includes(m)))
     const noun = args.metric ? String(args.metric).replace(/_/g, ' ') : args.group ? `${args.group} figures` : 'figures'
     const scope = docs.length === 1 ? `the ${docTitle(docs[0])}` : `${docs.length} matching documents`
-    const cites: ToolCitation[] = [{ kind: 'count', url: indexUrl, text: `OPAX holds ${all.length} ${noun}${args.query ? ` matching "${clip(args.query, 60)}"` : ''} read from ${scope} (intake as at ${snapshot}).` }, ...picked.map(factCite)]
+    const reportsRead = docs.filter(d => d.status === 'read').length
+    const cites: ToolCitation[] = [{ kind: 'count', url: indexUrl, value: all.length, text: floor !== null
+      ? `${all.length} ${args.metric ? (all.length === 1 ? 'agency prints' : 'agencies print') : (all.length === 1 ? 'figure is' : 'figures are')} ${noun} of $${floor.toLocaleString('en-AU')} or more (a pay band counted by its lower bound), among the ${reportsRead} annual reports OPAX has read for ${scope} (intake as at ${snapshot}). The reports held are not every agency.`
+      : `OPAX holds ${all.length} ${noun}${args.query ? ` matching "${clip(args.query, 60)}"` : ''} read from ${scope} (intake as at ${snapshot}).` }, ...picked.map(factCite)]
     const notes = [NOTE]
     if (notFound.length) notes.push(clip(`Looked for and not found: ${notFound.slice(0, 6).map(d => `${d.agency} (${d.reporting_year}): ${(d.not_found as string[]).filter(m => wanted!.includes(m)).join(', ').replace(/_/g, ' ')}`).join('; ')}. A figure may be published elsewhere, such as a separate table on the agency's website.`, 700))
     const unread = docs.filter(d => d.status !== 'read')

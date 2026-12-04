@@ -46,6 +46,8 @@ export type Shape = 'ranking' | 'trend' | 'comparison' | 'money'
 export { inferPeriod, type Period } from './ask-period'
 import { inferPeriod, type Period } from './ask-period'
 import { transcriptListingOnly } from './transcript-answer'
+/** A pay threshold in a question: "more than $1 million", "over $500,000", "$1m or more", "at least $800k". */
+export const PAID_OVER_THRESHOLD = /\b(?:more than|over|above|at least|exceed(?:s|ed|ing)?|in excess of|upwards? of|greater than|north of)\s+(?:a\s+|one\s+)?(?:(?:AU?D?\s*)?\$\s?\d|million\b|\d[\d,.]*\s*(?:k|m|million|thousand)\b)|\$\s?\d[\d,.]*\s*(?:k|m|million|thousand)?\s*(?:\+|or more\b|and (?:over|above|more)\b|plus\b)/i
 // ---------------------------------------------------------------- route classifier
 /**
  * Route-only rollout: only these shapes take the agentic path; every other
@@ -635,7 +637,8 @@ export async function runAgentic(question: string, deps: AgenticDeps, progress: 
   if(calculated)return {answered:true,answer:calculated.answer,answer_source:'template',shape:'money',period,facts:[],notes:[],steps:[],events:[],timings:{plan_ms:0,tools_ms:0,compose_ms:0,total_ms:0},tokens:{input:0,output:0},cost_usd:0,over_budget:false,version:AGENTIC_PROMPT_VERSION,qualitative:publicPartyMoneyAnswer(calculated) as unknown as QualitativeAnswer}
   // A set rate (a parliamentarian, a departmental secretary, a statutory office) is calculated, not researched:
   // paid_answer answers first, as on the ordinary Ask path. Reported pay goes on to annual_reports in the loop.
-  const paid=await routedPayAnswer({...filters,...(kind?{kind}:{}),question} as import('./ask-records').RecordQuestion,{asset:deps.asset,origin:deps.origin,signal:deps.signal}).catch(()=>null)
+  // "Who was paid more than $1 million" asks who clears a threshold in the reported pay records, not what a set rate is: research answers it.
+  const paid=PAID_OVER_THRESHOLD.test(question)?null:await routedPayAnswer({...filters,...(kind?{kind}:{}),question} as import('./ask-records').RecordQuestion,{asset:deps.asset,origin:deps.origin,signal:deps.signal}).catch(()=>null)
   if(paid){
     const ms=Date.now()-started,event:StepEvent={...stepEvent({tool:'paid_answer',args:{}},1),tool:'paid_answer',round:1,results:1,ms,state:'done'}
     return {answered:true,answer:String(paid.answer),answer_source:'template',shape:classifyAgentic(question).shape,period,facts:[],notes:[],steps:[{tool:'paid_answer',args:{},ok:true,ms}],events:[event],timings:{plan_ms:0,tools_ms:ms,compose_ms:0,total_ms:ms},tokens:{input:0,output:0},cost_usd:0,over_budget:false,version:AGENTIC_PROMPT_VERSION,qualitative:paid as unknown as QualitativeAnswer,

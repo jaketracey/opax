@@ -126,7 +126,8 @@ test('annual reports, state and territory: annual_reports reads every jurisdicti
 
 test('annual reports, state and territory: a metric can be ranked across agencies, bands by their lower bound', async () => {
   const out = await reach('agency_reports', { view: 'facts', jurisdiction: 'vic', metric: 'head_remuneration', rank: 'highest', limit: 5 });
-  const floor = r => typeof r.value === 'number' ? r.value : Number(/\d[\d,]*/.exec(r.value_as_published)[0].replace(/,/g, ''));
+  // A printed band is placed by its lower bound, read as printed ("$890 000–$900 000", "$0.81 million").
+  const floor = r => { if (typeof r.value === 'number') return r.value; const m = /(\d{1,3}(?:[ ,]\d{3})+|\d+(?:\.\d+)?)\s*(million)?/.exec(r.value_as_published); return Number(m[1].replace(/[ ,]/g, '')) * (m[2] ? 1e6 : 1); };
   const values = out.rows.map(floor);
   assert.deepEqual(values, [...values].sort((a, b) => b - a));
   assert.ok(out.total > out.rows.length, 'the ranking covers more figures than the default page of rows');

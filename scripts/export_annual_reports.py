@@ -58,7 +58,8 @@ CAVEATS = [
 
 
 # Components may be rounded (often to the nearest thousand), so a gap within half a per cent is not flagged.
-TOTAL_ROW = re.compile(r"^\s*(?:sub-?\s*|grand\s+)?totals?(?![a-z])", re.I)
+# "Toal" and "Totla" are total lines as some entities typed them (Fair Work Commission 2024-25).
+TOTAL_ROW = re.compile(r"^\s*(?:sub-?\s*|grand\s+)?(?:totals?|toal|totla)(?![a-z])", re.I)
 # A line in a key management personnel table that names no one: a bare number or a remuneration band label.
 NO_PERSON = re.compile(r"^\s*(?:\$|[\d\s,.]+$)")
 
