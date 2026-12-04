@@ -195,3 +195,79 @@ test('a service-only profile establishes identity without claiming a zero speech
  assert.equal(result.data.people[0].speeches_indexed,null);
  assert.match(result.notes.join(' '),/no speech total is published/);
 });
+
+// State Hansards rarely print a party, so a state profile records none: the dated roster of the person's own
+// seat does (public/roster-party.js), and the lookup gives it with its date. Invented people.
+let fixtureRelease = 0;
+const seatDeps = (people, { seats = [], lists = [] } = {}, reads = []) => {
+  const index = `/electorates/releases/fixture${++fixtureRelease}/index.json`; // each fixture is its own release
+  return {
+    origin: 'https://fixture.invalid',
+    asset: async path => { reads.push(path); return path === '/parliamentarians.json' ? { people }
+      : path === '/electorates/manifest.json' ? { index_url: index }
+      : path === index ? { electorates: seats }
+      : path === '/data/roster-list-parties.json' ? { observations: lists } : null; },
+    kb: async () => { throw new Error('Name resolution must use the roster only'); },
+  };
+};
+const stateMember = (over = {}) => ({ name: 'Jane Citizen', speeches: 40, states: ['nsw'], chambers: ['nsw_la'], first: 2019, last: 2026,
+  representation: [{ jurisdiction: 'nsw', chamber: 'nsw_la', electorate: 'Example Bay', state: 'NSW' }], ...over });
+const exampleBay = (over = {}) => ({ jurisdiction: 'nsw', chamber: 'nsw_la', name: 'Example Bay', representation_status: 'verified',
+  representation_as_of: '2026-12-03', url: '/subject/electorate/nsw-example-bay',
+  representatives: [{ party: 'Labor', person: { name: 'Jane Citizen', aliases: [] } }], ...over });
+
+test('a state member with no party on the profile gets the dated party of their seat roster', async () => {
+  const result = await findPeople(seatDeps([stateMember()], { seats: [exampleBay()] }), { name: 'Jane Citizen' });
+  resolved(result, 'Jane Citizen');
+  const hit = result.data.people[0];
+  assert.deepEqual([hit.party, hit.party_as_of, hit.party_basis], ['Labor', '2026-12-03', 'parliamentary roster on that date']);
+  assert.match(result.notes.join(' '), /parliamentary roster on that date records \(2026-12-03\): give it with that date/);
+});
+
+test('the seats and lists of a release are read once, however many party-less profiles are looked up', async () => {
+  const reads = [];
+  const deps = seatDeps([stateMember(), stateMember({ name: 'Joan Citizen' })], { seats: [exampleBay()] }, reads);
+  for (const name of ['Jane Citizen', 'Joan Citizen', 'Jane Citizen']) await findPeople(deps, { name });
+  assert.equal(reads.filter(p => p.endsWith('/index.json')).length, 1);
+  assert.equal(reads.filter(p => p === '/data/roster-list-parties.json').length, 1);
+  // A profile with its own party reads neither.
+  const own = [];
+  await findPeople(seatDeps([stateMember({ party: 'Greens' })], { seats: [exampleBay()] }, own), { name: 'Jane Citizen' });
+  assert.deepEqual(own.filter(p => p.endsWith('/index.json') || p === '/data/roster-list-parties.json'), []);
+});
+
+test('the profile’s own party stands, and a seat that is unverified or held by another name gives none', async () => {
+  const own = await findPeople(seatDeps([stateMember({ party: 'Greens' })], { seats: [exampleBay()] }), { name: 'Jane Citizen' });
+  assert.equal(own.data.people[0].party, 'Greens');
+  assert.equal('party_as_of' in own.data.people[0], false);
+  for (const seat of [exampleBay({ representation_status: 'partial' }), exampleBay({ representatives: [{ party: 'Labor', person: { name: 'Jan Citizen', aliases: [] } }] })]) {
+    const none = await findPeople(seatDeps([stateMember()], { seats: [seat] }), { name: 'Jane Citizen' });
+    assert.equal(none.data.people[0].party, null);
+    assert.equal('party_as_of' in none.data.people[0], false);
+  }
+  // A surname print never takes a roster's party.
+  const print = await findPeople(seatDeps([stateMember({ name: 'Citizen' })], { seats: [exampleBay({ representatives: [{ party: 'Labor', person: { name: 'Citizen', aliases: [] } }] })] }), { name: 'Citizen' });
+  assert.equal(print.data.people[0]?.party ?? null, null);
+});
+
+test('with no seat roster the latest dated official list of the house gives the party', async () => {
+  const lists = [{ name: 'Jane Citizen', aliases: [], jurisdiction: 'nsw', chamber: 'nsw_la', electorate: 'Example Bay', party: 'Nationals',
+    as_of: '2026-06-02', source_url: 'https://example.test/list.pdf', basis: 'official list' }];
+  const result = await findPeople(seatDeps([stateMember()], { lists }), { name: 'Jane Citizen' });
+  assert.deepEqual([result.data.people[0].party, result.data.people[0].party_as_of], ['Nationals', '2026-06-02']);
+});
+
+test('on the published data NSW members answer with their party as at the Assembly and Council lists', async () => {
+  const asset = async path => JSON.parse(await readFile(new URL('../public' + path, import.meta.url), 'utf8'));
+  const live = { origin: 'https://fixture.invalid', asset, kb: async () => { throw new Error('roster only'); } };
+  for (const [name, party, date] of [['Chris Minns', 'Labor', '2026-12-03'], ['Tanya Davies', 'Liberal', '2026-12-03'],
+    ['Tania Mihailuk', 'Independent', '2026-09-25'], ['Jacinta Allan', 'Labor', '2026-09-09'], ['Georgie Crozier', 'Liberal', '2026-09-09'],
+    ['Bev McArthur', 'Liberal', '2026-09-09'], ['Melina Bath', 'Nationals', '2026-09-09'], ['Sheena Watt', 'Labor', '2026-09-09']]) {
+    const hit = (await findPeople(live, { name })).data.people[0];
+    assert.deepEqual([hit.name, hit.party, hit.party_as_of], [name, party, date], name);
+  }
+  // A federal member's own party is given as it always was.
+  const federal = (await findPeople(live, { name: 'Anthony Albanese' })).data.people[0];
+  assert.equal(federal.party, 'Labor');
+  assert.equal('party_as_of' in federal, false);
+});

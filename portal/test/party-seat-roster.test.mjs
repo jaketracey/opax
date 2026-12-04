@@ -99,6 +99,16 @@ test('an initials print the seat roster explains is shown once; an ambiguous one
   assert.equal(other.current.length + other.former.length, 2);
 });
 
+test('with no recorded election after the roster, the house’s reviewed term end ends a seat-roster entry', () => {
+  // A house the release seats from its official list keeps the end that list's term window gave its members.
+  const windows = {vic_lc: {start: '2022-11-26', end: '2026-11-28'}};
+  const at = (elections, w) => seatRosterMembers([member()], [seat()], elections, [], w)['Animal Justice Party'][0].next_election;
+  assert.equal(at({}, windows), '2026-11-28');
+  assert.equal(at({vic: ['2026-10-01']}, windows), '2026-10-01', 'a recorded election comes first');
+  assert.equal(at({}, {vic_lc: {start: '2022-11-26', end: '2026-09-01'}}), null, 'an end before the roster date ends nothing');
+  assert.equal(at({}, {}), null);
+});
+
 test('seat-roster members are dated, and after the next recorded election they no longer sit', (t) => {
   const people = [vicMember('Wren Talbot', 'vic_lc', 'Fixture Region'),
     {name: 'Ida Marsh', party: 'Animal Justice Party', current: false, end:'2019-06-30', states: ['nsw'], first: 2015, last: 2019}];

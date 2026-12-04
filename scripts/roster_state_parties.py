@@ -39,6 +39,9 @@ def observations(bundle, state):
                     and not sources[s].get('label', '').startswith('OPAX existing')]
         if seat['jurisdiction'] == 'federal' or not roster.get('as_of') or not official:
             continue
+        if state.get('current_lists', {}).get(seat['chamber']) == roster['as_of']:
+            # Published from the snapshot above (scripts/state_list_rosters.py): one observation, not two.
+            continue
         for member in roster['members']:
             person = people[member['person_id']]
             out.append(dict(name=person['name'], aliases=person.get('aliases', []),
