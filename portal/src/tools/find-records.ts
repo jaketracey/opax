@@ -10,11 +10,12 @@ import { billTitleMatches, requestedBillTitle } from '../bill-title'
 import { ASK_CHAMBERS } from '../ask-chamber'
 
 const KINDS = [...CATALOG_KINDS].sort()
+const REPORT_TOOL: Record<string, string> = { agency_report: 'agency_reports', annual_report: 'annual_reports', integrity_report: 'integrity_reports', royal_commission: 'royal_commissions' }
 const LABEL: Record<string, string> = { pay: 'Parliamentary pay', receipt: 'Disclosed receipt', interest: 'Declared interest', expense: 'Parliamentary expenses', access: 'Lobbying access', 'audit report': 'Audit report' }
 
 export const tool: ToolDefinition = {
   name: 'find_records',
-  description: 'Discover which OPAX register holds a name or subject: people, parties, donors and disclosed receipts, grants, contracts, suppliers, agencies, federal bills, declared interests, parliamentary pay, expenses, lobbying access, reports and audit reports. Returns up to 8 typed hits. Federal bill hits include introduction, recorded stages, passage, royal assent, Act number and sponsor where recorded; answer date questions with the date first. Use legislation for ACT/Tasmania bills and federal instruments, public_finances for budget and state register cells, entity_profile for profile detail, and corpus_records for Hansard speeches, statements and committee passages. Use access_registers for filtered ministerial diaries, lobbyists and FITS, member_divisions for member voting history, sponsored_bills for a member\'s sponsorship list and count, annual_reports for Commonwealth entity annual report pay, staffing and spend, integrity_reports for integrity commission reports, and royal_commissions for royal commission reports, recommendations and their published status. Use the dedicated complete count for those totals.',
+  description: 'Find which register holds a name or subject. Searches the catalogue of people, parties, donors and disclosed receipts, third-party campaigners, grants, contracts, suppliers, agencies, federal bills, divisions, declared interests, parliamentary pay, expenses, lobbying access, Senate estimates rounds, electorates, instruments and reports (royal commission, integrity, annual, agency and audit reports). Returns up to 8 typed hits with their pages. Federal bill hits include introduction, recorded stages, passage, royal assent, Act number and sponsor where recorded; answer date questions with the date first. For figures and detail open the matching tool: annual_reports (Commonwealth bodies), agency_reports (state and territory bodies, Queensland audits), integrity_reports, royal_commissions, legislation (ACT and Tasmania bills, instruments), public_finances, entity_profile, access_registers, member_divisions, sponsored_bills, and corpus_records for Hansard, press releases and committee hearings. Use the dedicated complete count for totals.',
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     query: { type: 'string', minLength: 2, maxLength: 200, description: 'Names or subject words, e.g. "Thales Australia" or "Defence secretary pay".' },
     kind: { type: 'string', enum: KINDS, description: 'Optional: only this kind of record.' },
@@ -60,7 +61,12 @@ export const tool: ToolDefinition = {
     const hits = (found.results as CatalogRecord[]).filter(r => r.kind !== 'bill' || !number || /\bno\.?\s*(\d+)\b/i.exec(r.title)?.[1] === number).slice(0, 8)
     const enriched = await Promise.all(hits.map(async r => {
       // `machine`: the catalogue's own flag for a row whose text carries a bill's model-written summary sentences.
-      const row = { kind: r.kind, title: r.kind === 'bill' ? r.title : clip(r.title, 120), summary: clip(r.snippet, 200), url: siteUrl(env, r.href || '/doc/' + r.slug), ...(r.dateLabel || r.date ? { period: r.dateLabel || r.date } : {}), ...(r.machine === true && r.snippet ? { machine: true } : {}) }
+      const row = { kind: r.kind, title: r.kind === 'bill' ? r.title : clip(r.title, 120), summary: clip(r.snippet, 200), url: siteUrl(env, r.href || '/doc/' + r.slug), ...(r.dateLabel || r.date ? { period: r.dateLabel || r.date } : {}), ...(r.machine === true && r.snippet ? { machine: true } : {}),
+        // For Ask, a report hit names the tool that reads its figures, findings or recommendations.
+        ...(env.ask && r.kind === 'report' && r.report_type && r.body ? { follow_up: { tool: REPORT_TOOL[r.report_type], ...(r.report_type === 'agency_report' ? { view: 'facts', agency: r.body } : r.report_type === 'annual_report' ? { view: 'profile', body: r.body } : r.report_type === 'integrity_report' ? { view: 'reports', body: r.body } : { view: 'profile', commission: clip(r.title, 80) }) } } : {}),
+        ...(env.ask && r.kind === 'audit report' && r.record_id ? { follow_up: { tool: 'agency_reports', view: 'audits', report_id: r.record_id } } : {}),
+        ...(env.ask && r.kind === 'estimates' ? { follow_up: { tool: 'corpus_records', kind: 'speech', venue: 'committee', query: clip(query, 120) } } : {}),
+        ...(env.ask && r.kind === 'campaigner' ? { follow_up: { tool: 'entity_profile', kind: 'campaigner', query: r.title } } : {}) }
       const recipient = r.kind === 'grant' && /across [\d,]+ grant records/.test(r.snippet) ? /^\/money\/grants\/(federal|qld)\/recipient\/([^?#]+)/.exec(r.href) : null
       if (recipient) {
         try {

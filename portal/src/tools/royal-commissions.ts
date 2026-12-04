@@ -144,7 +144,7 @@ export const tool: ToolDefinition = {
     report: { type: 'string', pattern: '^[a-z0-9-]{2,40}$', description: 'Report key from a profile row (for commissions with several reports).' },
     status: { type: 'string', minLength: 2, maxLength: 60, description: 'Words in the published status, e.g. "Implemented".' },
     limit: { type: 'integer', minimum: 1, maximum: 8 }, offset: { type: 'integer', minimum: 0, maximum: 5000 },
-  }, required: ['view'], examples: [{ view: 'list' }, { view: 'profile', commission: 'family violence' }, { view: 'recommendations', commission: 'family violence', words: 'information sharing' }, { view: 'recommendations', words: 'National Disability Insurance Scheme', jurisdiction: 'Cth' }, { view: 'recommendations', commission: 'robodebt', number: '23.1' }, { view: 'transcripts', commission: 'robodebt', words: '2023-03' }] },
+  }, required: ['view'], examples: [{ view: 'list' }, { view: 'profile', commission: 'family violence' }, { view: 'recommendations', commission: 'family violence', words: 'information sharing' }, { view: 'recommendations', commission: 'robodebt', number: '23.1' }, { view: 'transcripts', commission: 'robodebt', words: '2023-03' }] },
   identifierFields: ['commission'],
   validate: args => (args.view === 'profile' ? !!args.commission && !args.words && !args.number && !args.status : true) &&
     (args.view === 'transcripts' ? !!args.commission && !args.number && !args.status && !args.report : true) &&

@@ -1,6 +1,6 @@
 /** Published campaign costs retain their source categories, GST basis and reporting periods. */
 import { clip, fold } from './record-common'
-import { readToolAsset, type StructuredToolResult, type ToolArgs, type ToolDefinition, type ToolEnv } from './types'
+import { readToolAsset, type StructuredToolResult, type ToolArgs, type ToolDefinition, type ToolEnv, type ToolInputSchema } from './types'
 
 interface CampaignRow {
   id: string; campaign: string; entity: string; jurisdiction: string; financial_year: string
@@ -20,6 +20,8 @@ export async function campaignSpend(env: ToolEnv, args: ToolArgs): Promise<Struc
     (!args.jurisdiction || fold(r.jurisdiction) === fold(args.jurisdiction)) && (!args.entity || fold(r.entity) === fold(args.entity)) &&
     (!args.since || `${r.financial_year.slice(0, 4)}-07-01` >= String(args.since)) &&
     (!args.until || `${Number(r.financial_year.slice(0, 4)) + 1}-06-30` <= String(args.until)))
+  // No campaign named: the largest campaigns in one year by one published cost category (categories are never added together).
+  if (!name) return rankedCampaigns(data, eligible, args)
   const exact = eligible.filter(r => campaignName(r.campaign) === name)
   const matched = exact.length ? exact : eligible.filter(r => name && name.split(' ').every(word => campaignName(r.campaign).split(' ').includes(word)))
   const rows = matched.slice(0, 30).map(({ id, campaign, entity, jurisdiction, financial_year, record_kind, category, total_cents, unit, basis, campaign_period, source_url, source_locator }) =>
@@ -35,14 +37,39 @@ export async function campaignSpend(env: ToolEnv, args: ToolArgs): Promise<Struc
     truncated: matched.length > rows.length }
 }
 
+const CATEGORIES = ['Media advertising buy', 'Creative and campaign development', 'Research and evaluation', 'Print and collateral', 'Other campaign costs']
+function rankedCampaigns(data: { rows?: CampaignRow[]; generated_at?: string }, eligible: CampaignRow[], args: ToolArgs): StructuredToolResult {
+  const category = typeof args.category === 'string' ? args.category : CATEGORIES[0]
+  const years = [...new Set((data.rows ?? []).filter(r => r.record_kind === 'campaign cost').map(r => r.financial_year))].sort()
+  const year = typeof args.financial_year === 'string' ? args.financial_year : [...new Set(eligible.map(r => r.financial_year))].sort().at(-1) ?? years.at(-1)
+  const ranked = eligible.filter(r => r.financial_year === year && r.category === category && typeof r.total_cents === 'number' && r.unit === 'AUD').sort((a, b) => b.total_cents! - a.total_cents!)
+  const picked = ranked.slice(0, Math.min(Number(args.limit) || 8, 15))
+  const held = `Campaign-level costs are held for the Victorian Government, ${years.join(' and ')}.`
+  return { rows: picked.map((r, i) => ({ rank: i + 1, campaign: r.campaign, entity: r.entity, jurisdiction: r.jurisdiction, financial_year: r.financial_year, category: r.category, total_cents: r.total_cents, unit: r.unit, basis: r.basis, source_url: r.source_url, follow_up: { campaign: r.campaign, financial_year: r.financial_year } })),
+    total: ranked.length,
+    citations: picked.map((r, i) => ({ kind: 'record' as const, url: r.source_url, value: r.total_cents! / 100,
+      text: `${plain(r.campaign)} for ${r.entity} recorded ${money(r.total_cents!)} for ${category.toLowerCase()} in financial year ${year} (${plain(r.basis)}), which ranks ${i + 1} of ${ranked.length} campaigns by that category.` })),
+    notes: [held, ...(picked.length ? [`Ranked by one published cost category, ${category.toLowerCase()}; the other categories (${CATEGORIES.filter(c => c !== category).join(', ').toLowerCase()}) are separate figures and are not added in. Pass a row's campaign name for all of its categories.`] : ['No campaign cost is published for that year and category.'])],
+    coverage: { since: year ? `${year.slice(0, 4)}-07-01` : null, until: year ? `${Number(year.slice(0, 4)) + 1}-06-30` : null, as_of: data.generated_at?.slice(0, 10) ?? null },
+    truncated: ranked.length > picked.length }
+}
+
+const PROPS: ToolInputSchema['properties'] = {
+  campaign: { type: 'string', minLength: 2, maxLength: 200 }, entity: { type: 'string', minLength: 2, maxLength: 160 },
+  financial_year: { type: 'string', pattern: '^\\d{4}-\\d{2}$' }, jurisdiction: { type: 'string', enum: ['vic', 'nsw', 'qld', 'sa', 'wa', 'tas', 'nt', 'act', 'federal'] },
+  since: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' }, until: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' },
+}
+
 export const tool: ToolDefinition = {
   name: 'campaign_spend',
-  description: 'Recorded government campaign advertising costs. Pass the campaign name and financial year, optionally advertiser and jurisdiction. Prefer exact campaign names over longer partial matches. Returns the published amount for each named cost category with GST basis and campaign period. Keep each published cost category separate and report its recorded amount or availability.',
-  inputSchema: { type: 'object', additionalProperties: false, properties: {
-    campaign: { type: 'string', minLength: 2, maxLength: 200 }, entity: { type: 'string', minLength: 2, maxLength: 160 },
-    financial_year: { type: 'string', pattern: '^\\d{4}-\\d{2}$' }, jurisdiction: { type: 'string', enum: ['vic', 'nsw', 'qld', 'sa', 'wa', 'tas', 'nt', 'act', 'federal'] },
-    since: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' }, until: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' },
-  }, required: ['campaign'], examples: [{ campaign: '2018 recruitment', financial_year: '2017-18' }] },
-  stepLabel: args => ({ label: 'Checking campaign spending', arg: clip(args.campaign, 40) }),
+  description: 'Victorian Government advertising campaigns and what each cost, 2017-18 and 2018-19 (the campaign-level costs held). Pass the campaign name and financial year, optionally advertiser, for its published amount in each cost category. Without a campaign name it ranks that year\'s campaigns by one cost category (default media advertising buy). Keep each published cost category separate and report its recorded amount or availability. Yearly advertising totals by government, advertiser and media: public_finances dataset advertising.',
+  inputSchema: { type: 'object', additionalProperties: false, properties: PROPS, required: ['campaign'], examples: [{ campaign: '2018 recruitment', financial_year: '2017-18' }] },
+  // Ask can also rank campaigns by one cost category; the public schema is unchanged.
+  askInputSchema: { type: 'object', additionalProperties: false, properties: { ...PROPS,
+    category: { type: 'string', enum: CATEGORIES, description: 'Ranking only: the cost category to rank by (default media advertising buy).' },
+    limit: { type: 'integer', minimum: 1, maximum: 15 },
+  }, examples: [{ campaign: '2018 recruitment', financial_year: '2017-18' }, { financial_year: '2018-19' }] },
+  validate: args => !!args.campaign ? args.category === undefined && args.limit === undefined : true,
+  stepLabel: args => ({ label: 'Checking campaign spending', arg: clip(args.campaign ?? args.financial_year ?? 'largest campaigns', 40) }),
   handler: campaignSpend,
 }

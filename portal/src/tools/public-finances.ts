@@ -10,7 +10,7 @@ import { clearedAdvertising } from '../gov-advertising'
 import { clip, fold, siteUrl } from './record-common'
 import { ASK_CHAMBERS } from '../ask-chamber'
 import { boundedValue, fiscalYearValid, object, publishedResult, records, sourceUrl, wordsMatch, type RecordRow } from './published-records'
-import { readToolAsset, type ToolDefinition } from './types'
+import { readToolAsset, type ToolDefinition, type ToolInputSchema } from './types'
 
 const DATASETS = ['federal_budget', 'sa_budget', 'tax_expenditures', 'government_finance', 'advertising', 'sa_grants', 'vic_gifts'] as const
 const PATHS = { federal_budget: 'budget', sa_budget: 'sa-budget', tax_expenditures: 'tax-expenditures', government_finance: 'government-finance', advertising: 'gov-advertising', sa_grants: 'sa-grants', vic_gifts: 'vic-gifts' }
@@ -47,22 +47,29 @@ function summary(r: RecordRow): string {
   return clip(`${String(label).replace(/_/g, ' ')}: ${money}. ${dimensions.join('; ')}${locator ? '. Source: ' + locator : ''}.`, 1200)
 }
 
+const PROPS: ToolInputSchema['properties'] = {
+  dataset: { type: 'string', enum: [...DATASETS] },
+  query: { type: 'string', minLength: 2, maxLength: 200 },
+  record_id: { type: 'string', pattern: '^v[0-9]{8,14}-[0-9]{1,6}$', description: 'Copy from a row. Identifies a row in this export snapshot.' },
+  financial_year: { type: 'string', pattern: '^\\d{4}-\\d{2}$' },
+  release: { type: 'string', minLength: 2, maxLength: 80, description: 'Exact publication vintage/release, separate from the measured financial year.' },
+  entity: { type: 'string', minLength: 2, maxLength: 160, description: 'Words in recipient, office holder, giver, advertiser or government jurisdiction.' },
+  chamber: { type: 'string', enum: ASK_CHAMBERS },
+  since: { type: 'string', format: 'date' },
+  until: { type: 'string', format: 'date' },
+  view: { type: 'string', enum: ['rows', 'documents'], description: 'Default rows; documents lists cleared federal budget source papers.' },
+  limit: { type: 'integer', minimum: 1, maximum: 8 }, offset: { type: 'integer', minimum: 0, maximum: 100000 },
+}
+const EXAMPLES = [{ dataset: 'sa_grants', query: 'Aboriginal Legal Rights' }, { dataset: 'federal_budget', query: 'net debt', financial_year: '2025-26' }, { dataset: 'vic_gifts', entity: 'Jacinta Allan' }]
+
 export const tool: ToolDefinition = {
   name: 'public_finances',
-  description: 'Search and open published federal budget aggregates and papers, historical SA budget cells, Treasury tax expenditures, ABS government finances and spending by function, government advertising (all row kinds), historical SA grants, and Victorian ministerial gifts (chamber and since/until filters apply only to these gifts). Choose dataset, then query words and optional financial_year, release or entity. Returns original units, source cells, dated snapshot and row citations. Follow a row with dataset + record_id for detail; use offset to page. For federal budget papers use view=documents. Measure-level federal budget lines are not exported. Nulls and suppression markers are not zero. Use each published non-overlapping measure with its release vintage and hierarchy level.',
-  inputSchema: { type: 'object', additionalProperties: false, properties: {
-    dataset: { type: 'string', enum: [...DATASETS] },
-    query: { type: 'string', minLength: 2, maxLength: 200 },
-    record_id: { type: 'string', pattern: '^v[0-9]{8,14}-[0-9]{1,6}$', description: 'Copy from a row. Identifies a row in this export snapshot.' },
-    financial_year: { type: 'string', pattern: '^\\d{4}-\\d{2}$' },
-    release: { type: 'string', minLength: 2, maxLength: 80, description: 'Exact publication vintage/release, separate from the measured financial year.' },
-    entity: { type: 'string', minLength: 2, maxLength: 160, description: 'Words in recipient, office holder, giver, advertiser or government jurisdiction.' },
-    chamber: { type: 'string', enum: ASK_CHAMBERS },
-    since: { type: 'string', format: 'date' },
-    until: { type: 'string', format: 'date' },
-    view: { type: 'string', enum: ['rows', 'documents'], description: 'Default rows; documents lists cleared federal budget source papers.' },
-    limit: { type: 'integer', minimum: 1, maximum: 8 }, offset: { type: 'integer', minimum: 0, maximum: 100000 },
-  }, required: ['dataset'], examples: [{ dataset: 'sa_grants', query: 'Aboriginal Legal Rights' }, { dataset: 'federal_budget', query: 'net debt', financial_year: '2025-26' }, { dataset: 'vic_gifts', entity: 'Jacinta Allan' }] },
+  description: 'Search and open published federal budget aggregates and papers, historical SA budget cells, Treasury tax expenditures, ABS government finances and spending by function, government advertising (all row kinds), historical SA grants, and Victorian ministerial gifts (chamber and since/until filters apply only to these gifts). Choose dataset, then query words and optional financial_year, release or entity. Returns original units, source cells, dated snapshot and row citations. Follow a row with dataset + record_id for detail; use offset to page. For federal budget papers use view=documents. Nulls and suppression markers are not zero. Use each published non-overlapping measure with its release vintage and hierarchy level.',
+  inputSchema: { type: 'object', additionalProperties: false, properties: PROPS, required: ['dataset'], examples: EXAMPLES },
+  // Ask can also rank the matched rows by value; the public schema is unchanged.
+  askInputSchema: { type: 'object', additionalProperties: false, properties: { ...PROPS,
+    rank: { type: 'string', enum: ['largest', 'smallest'], description: 'Order rows by published value within one financial year, e.g. the largest tax expenditures.' },
+  }, required: ['dataset'], examples: [EXAMPLES[1], EXAMPLES[2], { dataset: 'tax_expenditures', rank: 'largest', financial_year: '2025-26' }] },
   validate: args => fiscalYearValid(args.financial_year) && (!args.view || args.view === 'rows' || args.dataset === 'federal_budget') &&
     (args.dataset === 'vic_gifts' || !['chamber','since','until'].some(k => args[k] !== undefined)) && (!args.since || !args.until || String(args.since) <= String(args.until)) &&
     (!args.record_id || !['query', 'entity', 'financial_year', 'release'].some(k => args[k] !== undefined)),
@@ -88,11 +95,42 @@ export const tool: ToolDefinition = {
     }
     const version = 'v' + String(data.generated_at ?? '').replace(/\D/g, '').slice(0, 14)
     if (!/^v\d{8,14}$/.test(version)) throw new Error('Register snapshot unavailable')
-    const matched = all.map((r, index) => ({ r, record_id: `${version}-${index}` })).filter(({ r, record_id }) =>
+    let matched = all.map((r, index) => ({ r, record_id: `${version}-${index}` })).filter(({ r, record_id }) =>
       (!args.chamber || !!chamberFor(r)) && inPeriod(r) && (!args.record_id || args.record_id === record_id) && (!args.financial_year || yearOf(r) === args.financial_year) &&
       (!args.release || [r.release, r.vintage, r.statement].includes(args.release)) &&
       (!args.entity || wordsMatch(args.entity, [r.recipient, r.office_holder, r.giver, r.entity, r.jurisdiction, r.level_of_government])) &&
       (!args.query || wordsMatch(args.query, fields.map(k => r[k]))))
+    // A ranking compares like with like: one measure, one year, one unit, without the total rows.
+    let rankNote: string | undefined
+    if (args.rank && !documents && !args.record_id) {
+      const unitOf = (r: RecordRow) => String(r.unit ?? r.units ?? 'AUD')
+      const money = (r: RecordRow) => typeof r.total_cents === 'number' || /AUD|\$/.test(unitOf(r))
+      const scale = (r: RecordRow) => /billion/i.test(unitOf(r)) ? 1e9 : /million/i.test(unitOf(r)) ? 1e6 : /thousand|'000/i.test(unitOf(r)) ? 1e3 : 1
+      const amount = (r: RecordRow) => { if (typeof r.total_cents === 'number') return r.total_cents / 100; const v = [r.value, r.amount, r.estimated_value].find((n): n is number => typeof n === 'number'); return v === undefined ? null : money(r) ? v * scale(r) : v }
+      const total = (r: RecordRow) => /total/i.test(String(r.record_kind ?? '')) || dataset === 'tax_expenditures' && r.record_kind !== 'item'
+      // What a row measures: budget rows by metric, finance cells by measure, advertising by row kind, the rest one measure a dataset.
+      const measure = (r: RecordRow) => [dataset === 'advertising' ? (r.record_kind === 'campaign cost' ? `${r.record_kind}: ${r.category}` : `advertising by ${r.record_kind}`) : r.metric ?? r.measure ?? dataset, money(r) ? 'AUD' : unitOf(r)].join(' in ')
+      let pool = matched.filter(m => amount(m.r) !== null && !total(m.r))
+      if (!pool.length) rankNote = matched.length ? 'None of the matching rows publishes a number to rank by (or only total rows do), so they are listed in published order.' : undefined
+      else {
+        let year = typeof args.financial_year === 'string' ? args.financial_year : undefined
+        if (!year) {
+          const years = (rows: typeof pool) => [...new Set(rows.map(m => yearOf(m.r)).filter((y): y is string => typeof y === 'string'))].sort()
+          const actual = years(pool.filter(m => [m.r.status, m.r.estimate_or_actual].includes('actual')))
+          year = actual.at(-1) ?? (typeof data.statement === 'string' && years(pool).includes(data.statement) ? data.statement : years(pool).at(-1))
+          if (year) pool = pool.filter(m => yearOf(m.r) === year)
+        }
+        const groups = new Map<string, typeof pool>()
+        for (const m of pool) groups.set(measure(m.r), [...groups.get(measure(m.r)) ?? [], m])
+        // The measure the query names, else the one with the most rows.
+        const named = (key: string) => args.query && wordsMatch(args.query, [key]) ? 1 : 0
+        const [chosen, rows] = [...groups.entries()].sort((x, y) => named(y[0]) - named(x[0]) || y[1].length - x[1].length)[0]
+        matched = rows.sort((x, y) => (args.rank === 'smallest' ? 1 : -1) * (amount(x.r)! - amount(y.r)!))
+        const actualYear = !args.financial_year && year && rows.some(m => [m.r.status, m.r.estimate_or_actual].includes('actual'))
+        rankNote = `Ranked ${args.rank} first by published value, in one unit, for ${String(chosen).replace(/_/g, ' ')}${year ? ` in ${year}${actualYear ? ' (the latest year with actual figures)' : args.financial_year ? '' : ' (the latest year held)'}` : ''}: ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}. Total rows and rows without a number are left out.`
+          + (groups.size > 1 ? ` ${groups.size - 1} other ${groups.size === 2 ? 'measure' : 'measures'} matched (${[...groups.keys()].filter(k => k !== chosen).slice(0, 4).map(k => k.replace(/_/g, ' ')).join('; ')}): pass query words to rank one of those.` : '')
+      }
+    }
     const offset = Number(args.offset) || 0, limit = Number(args.limit) || 5
     const rows = matched.slice(offset, offset + limit).map(({ r, record_id }) => {
       const url = sourceUrl(r.source_url ?? r.url)!
@@ -104,7 +142,9 @@ export const tool: ToolDefinition = {
     const citations = rows.map(row => ({ kind: 'record' as const, url: row.source_url, text: String(row.summary) }))
     if (!rows.length && args.chamber) citations.push({ kind: 'record', url: siteUrl(env, '/' + PATHS[dataset] + '/data.json'), text: `The published Victorian ministerial gifts preview has no matching rows for ${args.chamber}${args.since || args.until ? ` from ${args.since ?? 'the start of the record'} to ${args.until ?? 'the present'}` : ''}. These register previews do not establish that no gifts were declared.` })
     return publishedResult(rows, citations, {
-      notes: [...NOTES[dataset], ...(matched.length ? [] : ['No published row matches these filters. This does not establish a zero amount.']), 'Record identifiers are scoped to this export snapshot; repeat the search after a refresh.'],
+      notes: [...NOTES[dataset], ...(matched.length ? [] : ['No published row matches these filters. This does not establish a zero amount.']),
+        ...(rankNote ? [rankNote] : []),
+        'Record identifiers are scoped to this export snapshot; repeat the search after a refresh.'],
       total: matched.length, offset, next_offset: offset + rows.length < matched.length ? offset + rows.length : null,
       truncated: offset + rows.length < matched.length, snapshot: data.generated_at,
       ...(dataset === 'vic_gifts' && (args.since || args.until) ? { coverage: { since: args.since ?? null, until: args.until ?? null, as_of: null, note: 'Gift dates where recorded, otherwise the explicitly declared register period; register periods crossing a requested boundary are excluded.' } } : {}),

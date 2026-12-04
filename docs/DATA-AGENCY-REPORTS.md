@@ -4,13 +4,16 @@ Figures read from Commonwealth, state and territory agency annual reports that O
 the publisher's own PDF. The MCP reads them through the `agency_reports` tool; the public
 JSON is at `/agency-reports/`.
 
-The tool is marked `mcpOnly`, so Ask's research loop is not offered it yet. Every tool Ask
-offers adds its specification to each turn's input reserve, and the research loop reserves
-each turn's ceiling against the $0.25 per-question cap (`ASK_MAX_MODEL_USD`) without
-releasing it. With 34 Ask tools a run already reserves about $0.20 over four turns, so one
-more tool of any size stopped the five-turn bill speech scenario (`ask-r2-said.test.mjs`,
-NP-SAID-002) at the cap. Offering it to Ask is a one-line change once that budget is
-revisited.
+Ask's research loop is offered the tool too. Ask's schema adds two things the public MCP
+schema does not list yet: `rank` (order a metric's figures across agencies, a printed band by
+its lower bound) and `view=audits` (Queensland Audit Office reports to parliament from
+`/audit/`, with a report's recommendations by `report_id`).
+
+Every tool Ask offers adds its specification to each turn's input reserve. Live turns settle
+to their actual cost, so this does not limit production. One test
+(`ask-minimum-checks.test.mjs`, "a stop at the spend cap") sets prices at which the first
+turn's reserve only just fits the per-question cap, so a much larger tool list would need
+those prices lowered again.
 
 This complements two other datasets:
 

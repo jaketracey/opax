@@ -186,7 +186,8 @@ test('research that gathered nothing answers from general knowledge, and the not
 // With no model call left, the passages research already holds answer in their own words, never nothing.
 for(const [name,options,second] of [
   ['the wall clock',{wallMs:1500},()=>new Promise(()=>{})],
-  ['the spend cap',{inputPrice:5,outputPrice:15},reply([call('answer',{points:[{claim:'never reached'}]},'b')])],
+  // Prices at which the first turn's reserve (tool list included) fits under the per-question cap with room to spare, and a second cannot.
+  ['the spend cap',{inputPrice:4,outputPrice:12},reply([call('answer',{points:[{claim:'never reached'}]},'b')])],
 ])test(`a stop at ${name} with passages held answers from them, cited`,async()=>{
   const q='Who was responsible for the Leppington Triangle land purchase?'
   const m=new MockLanguageModelV4({doGenerate:[reply([call('search',{query:'Leppington Triangle purchase'},'a')]),second]})

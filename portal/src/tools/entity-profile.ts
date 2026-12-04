@@ -1,8 +1,8 @@
 /** Published identities only: supplier funding links and ABNs are explicit joins. */
 import { receiptGraph, receiptScopeLabel } from '../../public/donor-disclosure.js'
-import { clip, siteUrl } from './record-common'
+import { aud, clip, fold, siteUrl } from './record-common'
 import { boundedValue, object, publishedResult, records, sourceUrl, wordsMatch, type RecordRow } from './published-records'
-import { readToolAsset, type ToolDefinition, type ToolEnv } from './types'
+import { readToolAsset, type ToolCitation, type ToolDefinition, type ToolEnv, type ToolInputSchema } from './types'
 import { evidenceAsAt } from '../../public/evidence-date.js'
 
 const NOTE = 'Published connections do not establish influence or misconduct. Contract values are awards, not payments. Evidence matches can be mentions rather than financial relationships.'
@@ -59,21 +59,65 @@ function fact(row: RecordRow) {
   return clip(`${row.name ?? row.n ?? row.id}: ${row.kind}; ${row.total_aud != null ? 'published contract value AUD ' + row.total_aud + ', ' + row.records + ' contracts' : row.abn ? 'ABN ' + row.abn : 'published profile'}.`, 900)
 }
 
+const CAMPAIGNER_KINDS = ['associated_entity', 'significant_third_party', 'political_campaigner', 'third_party'] as const
+const CAMPAIGNER_MEASURES = ['receipts', 'payments', 'debts', 'electoral_expenditure'] as const
+/** Associated entities, significant third parties and third parties from their AEC annual returns: one body's yearly figures, or a ranking for one year. */
+async function campaigners(env: ToolEnv, args: Record<string, unknown>) {
+  const data = object(await readToolAsset(env, '/graph/campaigners.json')), meta = object(data.meta), entities = records(data.entities)
+  if (!entities.length) throw new Error('Campaigner register unavailable')
+  const limit = Number(args.limit) || 5, offset = Number(args.offset) || 0, listUrl = siteUrl(env, '/graph/campaigners.json')
+  const label = (k: unknown) => String(k).replace(/_/g, ' ')
+  const yearly = (e: RecordRow) => (Array.isArray(e.years) ? e.years as unknown[][] : []).map(y => ({ financial_year: String(y[0]), receipts: y[1] ?? null, payments: y[2] ?? null, debts: y[3] ?? null, electoral_expenditure: y[4] ?? null }))
+  const page = (e: RecordRow) => siteUrl(env, '/subject/campaigner/' + encodeURIComponent(String(e.name)))
+  const money = (v: unknown) => typeof v === 'number' ? aud(v) : 'not reported'
+  const line = (e: RecordRow, y: ReturnType<typeof yearly>[number]) => `${e.name} (${label(e.kind)}), AEC annual return ${y.financial_year}: receipts ${money(y.receipts)}, payments ${money(y.payments)}, electoral expenditure ${money(y.electoral_expenditure)}, debts ${money(y.debts)}`
+  const notes = ['Figures are each body\'s own headline totals in its Australian Electoral Commission annual return (CC BY 4.0). Electoral expenditure is spending on electoral matter, not donations to parties; bodies whose receipts, electoral expenditure and gifts all stayed under $100,000 in every year are not listed.']
+  const pool = entities.filter(e => !args.group || e.kind === args.group)
+  if (args.query) {
+    const exact = pool.filter(e => fold(e.name) === fold(args.query)), matches = exact.length ? exact : pool.filter(e => wordsMatch(args.query, [e.name, e.abn, e.associated_parties]))
+    const picked = matches.sort((a, b) => Number(b.peak) - Number(a.peak)).slice(offset, offset + limit)
+    const wanted = (y: { financial_year: string }) => !args.financial_year || y.financial_year === args.financial_year
+    const rows = picked.map(e => ({ kind: 'campaigner', name: e.name, campaigner_kind: e.kind, abn: e.abn ?? null, associated_parties: e.associated_parties, years: yearly(e).filter(wanted).slice(-8), source_url: sourceUrl(meta.register_url), full_record_url: page(e) }))
+    const cites: ToolCitation[] = picked.flatMap(e => yearly(e).filter(wanted).slice(-4).reverse().map(y => ({ kind: 'record' as const, url: String(page(e)), text: line(e, y) + '.' })))
+    if (!cites.length) cites.push({ kind: 'export', url: String(listUrl), text: `${entities.length} associated entities, significant third parties and third parties are in the register export; none matches "${clip(args.query, 60)}"${args.financial_year ? ` with a ${args.financial_year} return` : ''}.` })
+    return publishedResult(rows, cites, { total: matches.length, offset, snapshot: meta.generated ?? null, notes })
+  }
+  const measure = String(args.rank_by ?? 'electoral_expenditure'), year = String(args.financial_year ?? meta.latest_year)
+  const ranked = pool.flatMap(e => { const y = yearly(e).find(r => r.financial_year === year), v = y?.[measure as 'receipts']; return y && typeof v === 'number' && v > 0 ? [{ e, y, v }] : [] }).sort((a, b) => b.v - a.v)
+  const picked = ranked.slice(offset, offset + limit)
+  const scope = args.group ? `${label(args.group)} bodies` : 'associated entities, significant third parties and third parties'
+  const cites: ToolCitation[] = [{ kind: 'count', url: String(listUrl), text: `${ranked.length} ${scope} reported ${label(measure)} in their ${year} AEC annual returns; ranked largest first.` },
+    ...picked.map((r, i) => ({ kind: 'record' as const, value: r.v, url: String(page(r.e)), text: `${line(r.e, r.y)}. It ranks ${offset + i + 1} of ${ranked.length} by ${label(measure)} for ${year}.` }))]
+  return publishedResult(picked.map((r, i) => ({ rank: offset + i + 1, kind: 'campaigner', name: r.e.name, campaigner_kind: r.e.kind, ...r.y, [measure]: r.v, full_record_url: page(r.e), follow_up: { kind: 'campaigner', query: r.e.name } })), cites,
+    { total: ranked.length, offset, next_offset: offset + picked.length < ranked.length ? offset + picked.length : null, snapshot: meta.generated ?? null, notes: [...notes, ...(ranked.length ? [] : [`No ${year} returns are in this export; the latest year held is ${meta.latest_year}.`])] })
+}
+
+const PROPS: ToolInputSchema['properties'] = {
+  kind: { type: 'string', enum: ['supplier', 'agency', 'connection', 'tax_charity'] },
+  query: { type: 'string', minLength: 2, maxLength: 200 },
+  record_id: { type: 'string', pattern: '^(?:[sa]-[a-f0-9]{20}|[a-f0-9]{24}|[0-9]{11})$' },
+  section: { type: 'string', enum: ['overview', 'contracts', 'receipts', 'grants', 'evidence', 'tax'] },
+  limit: { type: 'integer', minimum: 1, maximum: 8 }, offset: { type: 'integer', minimum: 0, maximum: 100000 },
+}
+const EXAMPLES = [{ kind: 'supplier', query: 'Thales' }, { kind: 'connection', query: 'Woollahra' }, { kind: 'tax_charity', record_id: '18151340608' }]
+
 export const tool: ToolDefinition = {
   name: 'entity_profile',
-  description: 'Find and open supplier, agency and audited connection profiles, or tax/charity records by ABN. Search with kind + query; copy record_id into a follow-up. section=contracts opens individual notices; receipts shows the supplier’s explicitly linked federal political receipt aggregates; grants joins by ABN to federal and Queensland awards; evidence opens audited mention excerpts; tax opens ATO/ACNC figures by ABN. offset pages each section. Join entities using published identity links or exact ABNs. source_scope distinguishes individual record links from dataset/register provenance. Listings can omit awards held in complete summaries; use grants for complete recipient totals. Tax payable is not tax paid, and charity donations received are not political donations.',
-  inputSchema: { type: 'object', additionalProperties: false, properties: {
-    kind: { type: 'string', enum: ['supplier', 'agency', 'connection', 'tax_charity'] },
-    query: { type: 'string', minLength: 2, maxLength: 200 },
-    record_id: { type: 'string', pattern: '^(?:[sa]-[a-f0-9]{20}|[a-f0-9]{24}|[0-9]{11})$' },
-    section: { type: 'string', enum: ['overview', 'contracts', 'receipts', 'grants', 'evidence', 'tax'] },
-    limit: { type: 'integer', minimum: 1, maximum: 8 }, offset: { type: 'integer', minimum: 0, maximum: 100000 },
-  }, required: ['kind'], examples: [{ kind: 'supplier', query: 'Thales' }, { kind: 'connection', query: 'Woollahra' }, { kind: 'tax_charity', record_id: '18151340608' }] },
-  validate: args => !!args.query !== !!args.record_id && (args.kind !== 'tax_charity' || !!args.record_id) &&
+  description: 'Find and open supplier, agency and audited connection profiles, tax/charity records by ABN, or (kind=campaigner) associated entities, significant third parties and third parties with the receipts, payments, debts and electoral expenditure in their AEC annual returns: query for one body, or rank_by to rank them. Search with kind + query; copy record_id into a follow-up. section=contracts opens individual notices; receipts shows the supplier’s explicitly linked federal political receipt aggregates; grants joins by ABN to federal and Queensland awards; evidence opens audited mention excerpts; tax opens ATO/ACNC figures by ABN. Join entities using published identity links or exact ABNs. Use grants for complete recipient totals. Tax payable is not tax paid, and charity donations received are not political donations.',
+  inputSchema: { type: 'object', additionalProperties: false, properties: PROPS, required: ['kind'], examples: EXAMPLES },
+  // Ask also reads the AEC register of associated entities and third parties; the public schema is unchanged.
+  askInputSchema: { type: 'object', additionalProperties: false, properties: { ...PROPS,
+    kind: { type: 'string', enum: ['supplier', 'agency', 'connection', 'tax_charity', 'campaigner'] },
+    rank_by: { type: 'string', enum: [...CAMPAIGNER_MEASURES], description: 'campaigner without query: rank bodies by this figure in one financial_year (default electoral_expenditure, latest year).' },
+    group: { type: 'string', enum: [...CAMPAIGNER_KINDS], description: 'campaigner: only this kind of body.' },
+    financial_year: { type: 'string', pattern: '^\\d{4}-\\d{2}$', description: 'campaigner: the annual return year, e.g. 2024-25.' },
+  }, required: ['kind'], examples: [EXAMPLES[0], { kind: 'campaigner', query: 'Climate 200' }, { kind: 'campaigner', group: 'significant_third_party', rank_by: 'electoral_expenditure', financial_year: '2024-25' }] },
+  validate: args => args.kind === 'campaigner' ? !args.record_id && !args.section && (!args.query || !args.rank_by) : !args.rank_by && !args.group && !args.financial_year && !!args.query !== !!args.record_id && (args.kind !== 'tax_charity' || !!args.record_id) &&
     (!args.record_id || ({ supplier: /^s-[a-f0-9]{20}$/, agency: /^a-[a-f0-9]{20}$/, connection: /^[a-f0-9]{24}$/, tax_charity: /^\d{11}$/ }[String(args.kind)]?.test(String(args.record_id)) ?? false)) &&
     (args.record_id ? ({ supplier: ['overview', 'contracts', 'receipts', 'grants', 'tax'], agency: ['overview', 'contracts'], connection: ['overview', 'evidence', 'grants', 'tax'], tax_charity: ['overview', 'tax'] }[String(args.kind)]?.includes(String(args.section ?? 'overview')) ?? false) : !args.section || args.section === 'overview'),
   stepLabel: args => ({ label: 'Reading entity profile', arg: clip(args.query ?? args.record_id, 40) }),
   async handler(env, args) {
+    if (args.kind === 'campaigner') return campaigners(env, args)
     const kind = String(args.kind), section = String(args.section ?? 'overview'), id = String(args.record_id ?? ''), limit = Number(args.limit) || 5, offset = Number(args.offset) || 0
     let rows: RecordRow[] = [], snapshot: unknown = null, asAt = ''
     if (kind === 'tax_charity') rows = await taxRows(env, id)

@@ -81,7 +81,10 @@ test('the registry exposes one count schema shared by Ask and MCP', async () => 
   assert.equal(listed.length, 1);
   const ask = askToolSpecs.find(tool => tool.name === 'count_records');
   assert.ok(ask);
-  assert.deepEqual(ask.input, listed[0].inputSchema);
+  // Ask's schema is the public one plus title words (Ask-only until the public listing takes it).
+  const { title, ...shared } = ask.input.properties;
+  assert.equal(title.type, 'string'); assert.deepEqual(shared, listed[0].inputSchema.properties); assert.equal('title' in listed[0].inputSchema.properties, false);
+  assert.deepEqual(ask.input.required, listed[0].inputSchema.required);
   assert.equal(ask.description, listed[0].description);
   assert.match(listed[0].description, /how many/i);
   assert.match(listed[0].description, /more|fewer/i);

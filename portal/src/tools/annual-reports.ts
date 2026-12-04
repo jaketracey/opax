@@ -1,8 +1,9 @@
 /** Commonwealth annual report disclosures from the Transparency Portal (public/annual-reports). */
 import { clip, fold, siteUrl } from './record-common'
 import { fiscalYearValid, object, publishedResult, records, sourceUrl, wordsMatch, type RecordRow } from './published-records'
-import { readToolAsset, type ToolCitation, type ToolDefinition, type ToolEnv } from './types'
+import { readToolAsset, type ToolCitation, type ToolDefinition, type ToolEnv, type ToolInputSchema } from './types'
 import { isAgencyHead, remunerationName } from '../ask-remuneration'
+import { tool as agencyReports } from './agency-reports'
 
 const VIEWS = ['remuneration', 'agency_heads', 'bands', 'profile', 'compare', 'suppliers', 'kmp_counts', 'top_by_year'] as const
 const METRICS = ['total_expenses', 'employee_benefits', 'suppliers_expense', 'consultancy_spend', 'non_consultancy_spend', 'consultancy_contracts', 'ongoing_staff', 'non_ongoing_staff'] as const
@@ -92,27 +93,58 @@ async function yearFile(env: ToolEnv, kind: 'remuneration' | 'suppliers', year: 
   return data
 }
 
+const STATES = ['nsw', 'vic', 'qld', 'wa', 'sa', 'tas', 'act', 'nt']
+const STATE_METRIC: Record<string, string> = { total_expenses: 'total_expenses', employee_benefits: 'employee_expenses', consultancy_spend: 'consultancy_total', ongoing_staff: 'staff_headcount', non_ongoing_staff: 'staff_headcount' }
+/** State and territory bodies: figures read from each agency's own annual report (the agency_reports data), by body name or jurisdiction. */
+async function stateReports(env: ToolEnv, args: Record<string, unknown>) {
+  const ranked = args.view === 'agency_heads' || args.view === 'compare'
+  const metric = args.view === 'agency_heads' ? 'head_remuneration' : STATE_METRIC[String(args.metric)]
+  const group = metric ? undefined : ['remuneration', 'bands', 'kmp_counts', 'top_by_year'].includes(String(args.view)) ? 'pay' : args.view === 'suppliers' ? 'finance' : undefined
+  const query = { view: 'facts', ...(args.body ? { agency: args.body } : {}), ...(args.jurisdiction ? { jurisdiction: args.jurisdiction } : {}), ...(metric ? { metric } : group ? { group } : {}),
+    ...(ranked && !args.body ? { rank: 'highest' } : {}), ...(args.person ?? args.position ? { query: args.person ?? args.position } : {}), limit: Math.min(Number(args.limit) || 6, 10), ...(args.offset ? { offset: args.offset } : {}) }
+  let out = await agencyReports.handler(env, { ...query, ...(args.year ? { year: args.year } : {}) })
+  const notes: string[] = ['State and territory figures are read from each agency\'s own annual report, each with its page and quote; OPAX holds a growing set of these reports, not every agency.']
+  // The reports held are mostly the latest year: a year with none falls back to the years held, and says so.
+  if (!out.rows.length && args.year) {
+    const any = await agencyReports.handler(env, query)
+    if (any.rows.length) { out = any; notes.push(`No ${args.year} report is held for this selection; these figures are from the reporting years shown on each row.`) }
+  }
+  // A name or position that matches no figure still gets the body's figures.
+  if (!out.rows.length && query.query) { const { query: _words, ...rest } = query; const any = await agencyReports.handler(env, rest); if (any.rows.length) out = any }
+  const asked = norm(args.body ?? ''), got = [...new Set(out.rows.map(r => String(object(r).agency)))]
+  if (asked && got.length && !got.some(name => norm(name) === asked)) notes.unshift(`"${clip(args.body, 60)}" matched ${got.slice(0, 3).join('; ')} by its words: name the body as the row does, and say so if it is not the body asked about.`)
+  if (!out.rows.length && !args.jurisdiction) notes.unshift('No Commonwealth entity or company on the Transparency Portal matches that name either.')
+  return { ...out, notes: [...notes, ...out.notes], source: 'agency_reports' }
+}
+
+const PROPS: ToolInputSchema['properties'] = {
+  view: { type: 'string', enum: [...VIEWS] },
+  body: { type: 'string', minLength: 2, maxLength: 160, description: 'Entity or company name or acronym, e.g. "Department of Finance", "CSIRO", "NBN Co".' },
+  person: { type: 'string', minLength: 2, maxLength: 120, description: 'Words in a key management person\'s published name.' },
+  position: { type: 'string', minLength: 2, maxLength: 120, description: 'Words in the published position title, e.g. "Secretary", "Chief Executive".' },
+  year: { type: 'string', pattern: '^\\d{4}-\\d{2}$', description: 'Reporting year. agency_heads ranks heads in the latest settled year by default, compare and kmp_counts likewise; remuneration searches all years.' },
+  first_year: { type: 'string', pattern: '^\\d{4}-\\d{2}$', description: 'top_by_year only: first reporting year to include.' },
+  last_year: { type: 'string', pattern: '^\\d{4}-\\d{2}$', description: 'top_by_year only: last reporting year to include.' },
+  metric: { type: 'string', enum: [...METRICS] },
+  organisation: { type: 'string', minLength: 2, maxLength: 200 },
+  abn: { type: 'string', pattern: '^\\d{11}$' },
+  min_total: { type: 'integer', minimum: 0, maximum: 100000000 },
+  band_kind: { type: 'string', enum: ['senior_executives', 'highly_paid', 'all'] },
+  record_id: { type: 'string', pattern: '^tp-(?:\\d{4}-\\d{2}-[0-9a-f]{32}|[a-z0-9_]{2,160}-\\d{4}-\\d{2})$', description: 'Copy from a row.' },
+  limit: { type: 'integer', minimum: 1, maximum: 8 }, offset: { type: 'integer', minimum: 0, maximum: 100000 },
+}
+const EXAMPLES = [{ view: 'remuneration', body: 'Department of Finance', year: '2024-25' }, { view: 'compare', metric: 'consultancy_spend', year: '2024-25' }, { view: 'profile', body: 'CSIRO' }, { view: 'top_by_year', body: 'Department of Health', first_year: '2018-19', last_year: '2024-25' }]
+
 export const tool: ToolDefinition = {
   name: 'annual_reports',
-  description: 'Commonwealth entity and company annual report disclosures from the Transparency Portal (Department of Finance): key management personnel and remuneration bands from 2018-19 reports, organisations paid from 2020-21, headline figures from 2022-23. Covers key management personnel remuneration by name and position (base salary, bonuses, super, long service leave, termination, total), senior executive and other highly paid staff remuneration bands, staff headcounts, reportable consultancy and non-consultancy contract spend (with the organisations paid, by ABN), and departmental total expenses. view=remuneration finds named people (filter body, person, position, year, min_total); view=bands lists bands for a body; view=profile gives one body\'s headline figures by year; view=compare ranks bodies by a metric in one year; view=suppliers lists organisations paid (filter organisation, abn, body); view=kmp_counts ranks bodies by how many key management personnel rows each published in one year (for "which agencies reported the most key management personnel"; counts are published disclosure rows, not distinct people); view=top_by_year gives one body\'s largest key management personnel total remuneration row in each year, oldest first (for "how has the highest paid executive\'s pay changed", optional position, first_year, last_year; each year retains its recorded person and total separately). Follow record_id from any row for its full detail. Amounts are as published: remuneration in dollars for the period each person held the role (part-year amounts are not annual salaries); spend and expenses in each row\'s stated unit (thousands of dollars, except 2020-21 supplier rows in dollars). Keep each body, table, band and year’s published measure separate.',
-  inputSchema: { type: 'object', additionalProperties: false, properties: {
-    view: { type: 'string', enum: [...VIEWS] },
-    body: { type: 'string', minLength: 2, maxLength: 160, description: 'Entity or company name or acronym, e.g. "Department of Finance", "CSIRO", "NBN Co".' },
-    person: { type: 'string', minLength: 2, maxLength: 120, description: 'Words in a key management person\'s published name.' },
-    position: { type: 'string', minLength: 2, maxLength: 120, description: 'Words in the published position title, e.g. "Secretary", "Chief Executive".' },
-    year: { type: 'string', pattern: '^\\d{4}-\\d{2}$', description: 'Reporting year. agency_heads ranks heads in the latest settled year by default, compare and kmp_counts likewise; remuneration searches all years.' },
-    first_year: { type: 'string', pattern: '^\\d{4}-\\d{2}$', description: 'top_by_year only: first reporting year to include.' },
-    last_year: { type: 'string', pattern: '^\\d{4}-\\d{2}$', description: 'top_by_year only: last reporting year to include.' },
-    metric: { type: 'string', enum: [...METRICS] },
-    organisation: { type: 'string', minLength: 2, maxLength: 200 },
-    abn: { type: 'string', pattern: '^\\d{11}$' },
-    min_total: { type: 'integer', minimum: 0, maximum: 100000000 },
-    band_kind: { type: 'string', enum: ['senior_executives', 'highly_paid', 'all'] },
-    record_id: { type: 'string', pattern: '^tp-(?:\\d{4}-\\d{2}-[0-9a-f]{32}|[a-z0-9_]{2,160}-\\d{4}-\\d{2})$', description: 'Copy from a row.' },
-    limit: { type: 'integer', minimum: 1, maximum: 8 }, offset: { type: 'integer', minimum: 0, maximum: 100000 },
-  }, required: ['view'], examples: [{ view: 'remuneration', body: 'Department of Finance', year: '2024-25' }, { view: 'remuneration', position: 'Chief Executive', year: '2024-25', min_total: 1000000 }, { view: 'compare', metric: 'consultancy_spend', year: '2024-25' }, { view: 'profile', body: 'CSIRO' }, { view: 'suppliers', organisation: 'Deloitte', year: '2024-25' }, { view: 'kmp_counts', year: '2018-19' }, { view: 'top_by_year', body: 'Department of Health', first_year: '2018-19', last_year: '2024-25' }] },
+  description: 'Annual reports of Commonwealth, state and territory bodies: executive pay, staffing and spending as each body reported it. A state or territory body (pass its name in body, or jurisdiction nsw, vic, qld, wa, sa, tas, act or nt) returns page-cited figures from the agency\'s own report: head and executive pay, staff, expenses, consultancies. Commonwealth entities and companies come from the Transparency Portal, from 2018-19, with these views: view=remuneration finds named key management personnel with salary, bonuses, super and total (filter body, person, position, year, min_total); view=agency_heads ranks agency heads by reported total in a year; view=bands lists senior executive and other highly paid staff bands for a body; view=profile gives one body\'s expenses, staff headcounts and consultancy spend by year; view=compare ranks bodies by a metric in one year; view=suppliers lists organisations paid under reportable consultancy and non-consultancy contracts (filter organisation, abn, body); view=kmp_counts counts key management personnel rows by body (rows, not distinct people); view=top_by_year gives one body\'s largest key management personnel total in each year (optional position, first_year, last_year). Follow a row\'s record_id for detail. Amounts are as published: remuneration in dollars for the period each person held the role (part-year amounts are not annual salaries); spend in each row\'s stated unit. Keep each body, table, band and year’s published measure separate. agency_reports has more on state and territory reports (operational counts, audits).',
+  inputSchema: { type: 'object', additionalProperties: false, properties: PROPS, required: ['view'], examples: EXAMPLES },
+  // Ask can name a state or territory; the public schema is unchanged (a state body is still found by its name).
+  askInputSchema: { type: 'object', additionalProperties: false, properties: { ...PROPS,
+    jurisdiction: { type: 'string', enum: ['federal', ...STATES], description: 'Default federal.' },
+  }, required: ['view'], examples: [EXAMPLES[0], EXAMPLES[1], { view: 'profile', body: 'Bendigo Health' }] },
   identifierFields: ['body'],
-  validate: args => fiscalYearValid(args.year) && fiscalYearValid(args.first_year) && fiscalYearValid(args.last_year) &&
+  validate: args => STATES.includes(String(args.jurisdiction)) ? fiscalYearValid(args.year) && !args.record_id : fiscalYearValid(args.year) && fiscalYearValid(args.first_year) && fiscalYearValid(args.last_year) &&
     (args.view === 'top_by_year' ? !!args.body && !args.year && !args.record_id && (!args.first_year || !args.last_year || String(args.first_year) <= String(args.last_year)) : !args.first_year && !args.last_year) &&
     (args.view !== 'kmp_counts' || !args.record_id && !args.person && !args.position) &&
     (args.view === 'compare' ? !!args.metric && !args.person && !args.position && !args.organisation && !args.abn : !args.metric) &&
@@ -124,6 +156,12 @@ export const tool: ToolDefinition = {
   stepLabel: args => ({ label: 'Checking annual reports', arg: clip(args.person ?? args.body ?? args.organisation ?? args.metric ?? args.view, 40) }),
   async handler(env, args) {
     const ix = await index(env)
+    if (STATES.includes(String(args.jurisdiction))) {
+      const state = await stateReports(env, args)
+      // A state is never answered with a Commonwealth body of the same name; the result says that one exists.
+      const federal = !state.rows.length && args.body ? matchBodies(ix, args.body) : []
+      return federal.length ? { ...state, notes: [`A Commonwealth body named ${federal[0].name} reports on the Transparency Portal; it is not the ${String(args.jurisdiction).toUpperCase()} body.`, ...state.notes] } : state
+    }
     const offset = Number(args.offset) || 0, limit = args.record_id ? 1 : Number(args.limit) || 5
     const notes = [NOTE]
     const snapshot = ix.meta.snapshot_at, indexUrl = siteUrl(env, '/annual-reports/index.json')
@@ -132,6 +170,8 @@ export const tool: ToolDefinition = {
       return { rows: [], citations: [{ kind: 'export', url: indexUrl, text: `The published annual report projection covers reporting years ${ix.years.join(', ')}.` }], notes: [`No ${args.year} reports are in this projection. Coverage is ${fromTo(ix.years)}; the Portal holds no annual report data before 2018-19.`], total: 0, snapshot }
     }
     const bodies = matchBodies(ix, args.body), bodyIds = new Set(bodies.map(b => String(b.id)))
+    // In Ask, a body that is not on the Commonwealth Portal is looked for among the state and territory reports. Other callers keep the Commonwealth answer.
+    if (args.body && !bodies.length && env.ask && !args.record_id) return stateReports(env, args)
     if (args.body && !bodies.length) return { rows: [], citations: [{ kind: 'export', url: indexUrl, text: `${ix.bodies.length} Commonwealth entities and companies are in the published Transparency Portal projection; none matches "${clip(args.body, 80)}".` }], notes: ['No Commonwealth entity or company on the Transparency Portal matches that name. State and territory agencies are not covered by this tool; some of their annual report figures are in the agency_reports dataset.'], total: 0, snapshot }
     const bodyNote = args.body && bodies.length > 1 ? [`"${clip(args.body, 60)}" matches ${bodies.length} bodies: ${bodies.slice(0, 6).map(b => b.name).join('; ')}${bodies.length > 6 ? '…' : ''}. Use the exact name to narrow.`] : []
     const settled = ix.years.length > 1 ? ix.years[ix.years.length - 2] : latest
