@@ -69,7 +69,21 @@ test('annual reports, state and territory: agency_reports is offered to Ask and 
   assert.ok(vago.rows.every(r => /Auditor-General/.test(r.agency) && r.reporting_year === '2025-26'));
   // The head's pay and the same figure printed against a name on the same page are one row, with the name.
   const head = vago.rows.filter(r => ['head_remuneration', 'named_remuneration'].includes(r.metric));
-  assert.equal(head.length, 1); assert.equal(head[0].metric, 'head_remuneration'); assert.ok(head[0].name && vago.citations.some(c => c.text.includes(head[0].name) && c.text.includes(head[0].value_as_published)));
+  assert.equal(head.length, 1); assert.equal(head[0].metric, 'head_remuneration');
+  // Asked for by either metric, the figure is there: the named row is dropped only beside its head twin.
+  const facts = (await asset('/agency-reports/facts-vic.json')).facts.filter(f => /Auditor-General/.test(f.agency));
+  for (const metric of ['head_remuneration', 'named_remuneration']) {
+    const out = await reach('agency_reports', { view: 'facts', agency: 'Victorian Auditor-General', metric });
+    assert.equal(out.rows.length, facts.filter(f => f.metric === metric).length, metric); assert.ok(out.rows.every(r => r.metric === metric && r.name), metric);
+    const mcp = await api.callTool(env, 'agency_reports', { view: 'facts', agency: 'Victorian Auditor-General', metric });
+    assert.equal(mcp.rows.length, out.rows.length, metric + ' through the public schema');
+  }
+  // Every named pay figure in every jurisdiction is still reachable by its metric.
+  for (const [jurisdiction, code] of [['nsw', 'NSW'], ['vic', 'Vic'], ['qld', 'Qld'], ['wa', 'WA'], ['sa', 'SA'], ['tas', 'Tas'], ['act', 'ACT'], ['nt', 'NT']]) {
+    const want = (await asset(`/agency-reports/facts-${jurisdiction}.json`)).facts.filter(f => f.metric === 'named_remuneration').length;
+    const got = await api.callTool(env, 'agency_reports', { view: 'facts', jurisdiction, metric: 'named_remuneration', limit: 1 }, true);
+    assert.equal(got.total, want, code);
+  } assert.ok(head[0].name && vago.citations.some(c => c.text.includes(head[0].name) && c.text.includes(head[0].value_as_published)));
   for (const agency of ['Auditor-General Victoria', 'Victorian Department of Health', 'Bendigo Health', 'NSW Ombudsman', 'Ombudsman SA', 'Tasmanian Public Trustee'])
     await reach('agency_reports', { view: 'documents', agency });
 });
@@ -117,6 +131,11 @@ test('annual reports, state and territory: a metric can be ranked across agencie
   assert.deepEqual(values, [...values].sort((a, b) => b - a));
   assert.ok(out.total > out.rows.length, 'the ranking covers more figures than the default page of rows');
   assert.match(out.notes.join(' '), /Ranked highest first/);
+  // A ranked metric lists each agency once (a report can print the same measure twice).
+  const fte = await api.callTool(env, 'agency_reports', { view: 'facts', jurisdiction: 'vic', metric: 'staff_fte', rank: 'highest', limit: 10 }, true);
+  const printed = (await asset('/agency-reports/facts-vic.json')).facts.filter(f => f.metric === 'staff_fte');
+  assert.ok(printed.length > new Set(printed.map(f => f.agency)).size, 'some agency prints staff FTE more than once');
+  assert.equal(fte.total, new Set(printed.map(f => f.agency)).size); assert.equal(new Set(fte.rows.map(r => r.agency)).size, fte.rows.length);
   // The public MCP schema is unchanged: the ranking and the audit view are Ask arguments.
   await assert.rejects(() => api.callTool(env, 'agency_reports', { view: 'facts', jurisdiction: 'vic', rank: 'highest' }), e => e instanceof api.ToolInputError);
   await assert.rejects(() => api.callTool(env, 'agency_reports', { view: 'audits', query: 'hospital' }), e => e instanceof api.ToolInputError);
@@ -128,7 +147,11 @@ test('agency and audit reports: operational counts by agency, and Queensland Aud
   // A dated question ("in 2025-26") is answered without a period caveat: the figures say which reporting year they cover.
   assert.deepEqual([ombudsman.coverage.since, ombudsman.coverage.until], ['2025-07-01', '2026-06-30']);
   const list = await reach('agency_reports', { view: 'audits', query: 'prisons prisoners' });
-  assert.ok(list.rows.length >= 2 && list.rows.every(r => /^qao-/.test(r.report_id) && /^https:\/\/www\.qao\.qld\.gov\.au\//.test(r.source_url)));
+  assert.ok(list.rows.every(r => /^qao-/.test(r.report_id) && /^https:\/\/www\.qao\.qld\.gov\.au\//.test(r.source_url)));
+  const audits = (await asset('/audit/index.json')).records.filter(r => /prison/i.test([r.title, ...(r.sectors ?? []), ...(r.entities ?? [])].join(' ')));
+  assert.equal(list.total, audits.length); assert.deepEqual(list.rows.map(r => r.report_id).sort(), audits.map(r => r.id).sort());
+  assert.ok(list.rows.some(r => r.title === 'Rehabilitating and reintegrating prisoners') && list.rows.some(r => r.title === 'Management of privately operated prisons'));
+  assert.ok(list.rows[0].tabled_date >= list.rows.at(-1).tabled_date, 'newest first');
   const withRecommendations = (await asset('/audit/reports-3.json')).records.find(r => r.recommendations.length && !r.licence.body_skipped);
   const detail = await reach('agency_reports', { view: 'audits', report_id: withRecommendations.id });
   assert.equal(detail.total, withRecommendations.recommendations.length);
@@ -146,12 +169,15 @@ test('Senate estimates: chamber senate with venue committee searches the committ
   // A question that names the Senate keeps the hearing passages it finds: the research loop accepts a chamber's hearings for that chamber.
   assert.ok(api.chamberCovers('senate', 'senate') && api.chamberCovers('senate', 'senate_committee') && api.chamberCovers('senate', 'joint_committee'));
   assert.ok(api.chamberCovers('representatives', 'house_committee') && !api.chamberCovers('senate', 'house_committee') && !api.chamberCovers('senate', 'representatives') && !api.chamberCovers('nsw_lc', 'senate_committee'));
-  // A query that names estimates and sets no venue searches the hearings; a plain query says how to reach them.
-  const named = corpus({ chamber: 'senate_committee' });
-  const hearing = await reach('corpus_records', { kind: 'speech', query: 'website estimates' }, named.env);
-  assert.equal(hearing.venue, 'committee'); assert.match(JSON.stringify(named.requests[0].request.filter_expression), /"or":\[\{"prop":"label","labelset":"chamber","label":"senate_committee"\}/);
-  const plain = await reach('corpus_records', { kind: 'speech', query: 'website' }, corpus().env);
-  assert.equal(plain.venue, 'chamber'); assert.match(plain.notes.join(' '), /Senate estimates and other committee hearings are searched with venue=committee/);
+  // In Ask, a search for Senate estimates hearings with no venue reads the hearings. An estimate of something stays a chamber search,
+  // and so does every search by another caller (the public MCP default is chamber speeches, as documented).
+  const committeeOnly = /\{"or":\[\{"prop":"label","labelset":"chamber","label":"senate_committee"\}/, chamberOnly = /\{"not":\{"or":\[\{"prop":"label","labelset":"chamber","label":"senate_committee"\}/;
+  const filterOf = async (args, ask = true) => { const f = corpus({ chamber: 'senate_committee' }); await api.callTool(f.env, 'corpus_records', { kind: 'speech', ...args }, ask); return JSON.stringify(f.requests[0].request.filter_expression); };
+  for (const query of ['Senate estimates website', 'website at estimates', 'website estimates hearing', 'supplementary budget estimates website']) assert.match(await filterOf({ query }), committeeOnly, query);
+  for (const query of ['cost estimates submarines', 'revised estimates of revenue', 'budget estimates for the program']) assert.match(await filterOf({ query }), chamberOnly, query);
+  assert.match(await filterOf({ query: 'Senate estimates submarines', until: '2019-12-31' }), chamberOnly, 'no hearings are held before 2025');
+  assert.match(await filterOf({ query: 'Senate estimates website' }, false), chamberOnly, 'other callers keep the chamber default');
+  assert.match(await filterOf({ query: 'Senate estimates website', venue: 'chamber' }), chamberOnly, 'an explicit venue is kept');
   // venue all with a chamber searches that chamber and its hearings together.
   const both = corpus({ chamber: 'senate_committee' });
   await reach('corpus_records', { kind: 'speech', query: 'website', chamber: 'senate', venue: 'all' }, both.env);
@@ -181,19 +207,39 @@ test('bills, federal: find_records gives a bill its lifecycle and count_records 
   // A year's bills on a subject: title words narrow the count and the list. A whole year's list stays inside one result
   // (a result over the limit ends the research run), and says how many of the titles it shows.
   const index = (await asset('/bills/index.json')).bills.filter(b => String(b.introduced).startsWith('2024') && /aged care/i.test(b.title));
+  // Title words are whole words in an exact count: "care" is not "Medicare", "ban" is not "banking", "age" is not "aged".
+  const bills = (await asset('/bills/index.json')).bills, wordsOf = b => new Set(`${b.title} ${b.short_title ?? ''}`.toLowerCase().split(/[^a-z0-9]+/));
+  for (const word of ['ban', 'care', 'age']) {
+    const whole = bills.filter(b => wordsOf(b).has(word)).length, within = bills.filter(b => `${b.title} ${b.short_title ?? ''}`.toLowerCase().includes(word)).length;
+    assert.ok(whole > 0 && whole < within, word);
+    const out = await reach('count_records', { record_type: 'bills', title: word });
+    assert.equal(out.total, whole, word); assert.match(out.notes.join(' '), new RegExp(`the whole word "${word}"`));
+  }
+  assert.equal('title' in api.getTool('count_records').inputSchema.properties, false, 'title is an Ask argument');
   const titled = await reach('count_records', { record_type: 'bills', year: 2024, title: 'aged care', include_records: true });
   assert.equal(titled.total, index.length); assert.deepEqual(titled.records.map(r => r.title).sort(), index.map(b => b.title).sort());
   const whole = await reach('count_records', { record_type: 'bills', year: 2024, include_records: true });
   assert.ok(whole.records.length >= 20 && whole.records.length < whole.total);
   assert.match(whole.notes.join(' '), new RegExp(`Showing ${whole.records.length} of ${whole.total} matching bill titles`));
   await assert.rejects(() => api.callTool(env, 'count_records', { record_type: 'divisions', year: 2024, title: 'aged care' }, true), e => e instanceof api.ToolInputError);
+  // Other callers keep the documented list of up to 50 titles and their own period wording.
+  const listed = await api.callTool(env, 'count_records', { record_type: 'bills', since: '2024-01-01', until: '2024-12-31', include_records: true });
+  assert.equal(listed.records.length, 50); assert.match(listed.notes.join(' '), /Showing 50 of 191/); assert.match(listed.citations[0].text, /from 2024-01-01 to 2024-12-31 inclusive/);
+  await assert.rejects(() => api.callTool(env, 'count_records', { record_type: 'bills', title: 'aged care' }), e => e instanceof api.ToolInputError);
 });
 
 test('bills, state: legislation reads the ACT and Tasmanian bill registers', async () => {
   for (const jurisdiction of ['act', 'tas']) {
     const out = await reach('legislation', { kind: 'state_bill', jurisdiction, query: 'bill', limit: 3 });
     assert.ok(out.rows.every(r => r.kind === 'state_bill' && String(r.record_id).startsWith('au-' + jurisdiction + '-')));
+    // A row opens to its record: the same bill by id, with its title.
+    const detail = await reach('legislation', { kind: 'state_bill', record_id: out.rows[0].record_id });
+    assert.equal(detail.rows[0].record_id, out.rows[0].record_id); assert.equal(detail.rows[0].title, out.rows[0].title);
   }
+  const vad = await reach('legislation', { kind: 'state_bill', jurisdiction: 'act', query: 'voluntary assisted dying' });
+  assert.match(vad.rows[0].title, /Voluntary Assisted Dying Bill 2023/); assert.equal(vad.rows[0].introduced_date, '2023-10-31');
+  const stadium = await reach('legislation', { kind: 'state_bill', jurisdiction: 'tas', query: 'Macquarie Point' });
+  assert.match(stadium.rows[0].title, /Macquarie Point Planning Permit Bill 2025/);
 });
 
 test('divisions and votes: count_records counts a chamber year from the complete index', async () => {
@@ -204,7 +250,13 @@ test('divisions and votes: count_records counts a chamber year from the complete
 
 test('registers of interests: declared_interests lists a member\'s published entries', async () => {
   const out = await reach('declared_interests', { person: 'Anthony Albanese' });
-  assert.ok(out.rows.every(r => r.name === 'Anthony Albanese' && r.category));
+  assert.ok(out.rows.every(r => r.name === 'Anthony Albanese' && r.category && r.jurisdiction === 'federal') && out.rows.some(r => /^https:\/\/static\.aph\.gov\.au\//.test(r.url)));
+  assert.ok(out.total >= out.rows.length && new Set(out.rows.map(r => r.category)).size >= 2);
+  assert.match(text(out), /Anthony Albanese declared \d+ memberships entries/);
+  const one = await reach('declared_interests', { person: 'Anthony Albanese', category: 'memberships' });
+  assert.ok(one.rows.length && one.rows.every(r => r.category === 'memberships'));
+  const ministers = await reach('declared_interests', { category: 'shareholdings', ministers: true });
+  assert.ok(new Set(ministers.rows.map(r => r.name)).size >= 3); assert.match(JSON.stringify(ministers.rows[0]), /"category":"shareholdings"/); assert.doesNotMatch(JSON.stringify(ministers.rows), /"category":"(?:gifts|travel|real_estate)"/);
 });
 
 test('members\' expenses: member_expenses gives a year\'s IPEA total', async () => {
@@ -288,14 +340,29 @@ test('public finances and tax expenditures: public_finances reads the budget agg
   assert.ok(tax.rows[0].item_id);
   const budget = await reach('public_finances', { dataset: 'federal_budget', query: 'underlying cash balance' });
   assert.match(JSON.stringify(budget.rows[0]), /underlying/i);
-  // "The largest tax expenditures": the rows ordered by value within the statement year, not the first few matched.
+  // "The largest tax expenditures": items ordered by value within the statement year, without the total rows.
   const data = await asset('/tax-expenditures/data.json');
-  const largest = data.rows.filter(r => r.measure_year === data.statement && typeof r.value === 'number' && r.published !== false).sort((a, b) => b.value - a.value)[0];
+  const largest = data.rows.filter(r => r.measure_year === data.statement && r.record_kind === 'item' && typeof r.value === 'number' && r.published !== false).sort((a, b) => b.value - a.value)[0];
   const ranked = await reach('public_finances', { dataset: 'tax_expenditures', rank: 'largest', limit: 5 });
   assert.deepEqual(ranked.rows.map(r => r.value), [...ranked.rows.map(r => r.value)].sort((a, b) => b - a));
-  assert.ok(ranked.rows.every(r => r.measure_year === data.statement));
+  assert.ok(ranked.rows.every(r => r.measure_year === data.statement && r.record_kind === 'item'));
   assert.equal(ranked.rows[0].value, largest.value); assert.equal(ranked.rows[0].title, largest.title);
-  assert.match(ranked.notes.join(' '), new RegExp('Ranked largest first by published value for ' + data.statement));
+  assert.match(ranked.notes.join(' '), new RegExp('Ranked largest first by published value, in one unit, for tax expenditures in AUD in ' + data.statement));
+  // One measure, one year, one unit: a budget ranking never sets net debt in millions against payments in billions.
+  const budgetRank = await reach('public_finances', { dataset: 'federal_budget', rank: 'largest', limit: 8 });
+  assert.equal(new Set(budgetRank.rows.map(r => r.metric)).size, 1); assert.equal(new Set(budgetRank.rows.map(r => r.fiscal_year)).size, 1);
+  const dollars = r => r.value * (/billion/.test(r.unit) ? 1e9 : /million/.test(r.unit) ? 1e6 : 1);
+  assert.deepEqual(budgetRank.rows.map(dollars), [...budgetRank.rows.map(dollars)].sort((a, b) => b - a), 'ordered in one unit');
+  assert.ok(new Set(budgetRank.rows.map(r => r.unit)).size > 1, 'the rows really do mix AUD million and AUD billion');
+  assert.match(budgetRank.notes.join(' '), /the latest year with actual figures\).*other measures matched/);
+  const debt = await reach('public_finances', { dataset: 'federal_budget', rank: 'largest', query: 'net debt', limit: 4 });
+  assert.ok(debt.rows.every(r => r.metric === 'net_debt')); assert.match(debt.notes.join(' '), /for net debt in AUD/);
+  // Advertising: the published total rows are not ranked against their own parts.
+  const ads = await reach('public_finances', { dataset: 'advertising', rank: 'largest', limit: 8 });
+  assert.ok(ads.rows.every(r => !/total/i.test(r.record_kind))); assert.equal(new Set(ads.rows.map(r => r.record_kind)).size, 1); assert.equal(new Set(ads.rows.map(r => r.financial_year)).size, 1);
+  // Gifts publish no values: the rows come back in published order, and the note says why.
+  const gifts = await reach('public_finances', { dataset: 'vic_gifts', rank: 'largest', limit: 3 });
+  assert.match(gifts.notes.join(' '), /None of the matching rows publishes a number to rank by/); assert.doesNotMatch(gifts.notes.join(' '), /No published row matches/);
   await assert.rejects(() => api.callTool(env, 'public_finances', { dataset: 'tax_expenditures', rank: 'largest' }), e => e instanceof api.ToolInputError);
 });
 

@@ -56,14 +56,16 @@ function matchDocuments(ix: Index, args: Record<string, unknown>): RecordRow[] {
     return exact.length ? exact : pool.filter(d => wordsMatch(n, [norm(d.agency)]))
   }
   if (!q) return scoped(jur)
-  // The name as given first ("NSW Ombudsman", "Victorian Auditor-General's Office" are agency names).
-  const direct = named(scoped(jur), q)
-  if (direct.length) return direct
-  // Then with the place taken out of the name and used as the jurisdiction ("Victorian Department of Health").
+  // A place in the name is the jurisdiction ("NSW ICAC", "Auditor-General Victoria", "Victorian Department of Health"):
+  // the rest of the name is looked for there first, so a short code never matches inside another word.
   const place = PLACE.find(([re]) => re.test(norm(q)))
-  if (!place) return []
-  const rest = norm(q).replace(place[0], ' ').replace(/\s+/g, ' ').trim()
-  return rest ? named(scoped(jur ?? place[1]), rest) : scoped(jur ?? place[1])
+  if (place) {
+    const rest = norm(q).replace(place[0], ' ').replace(/\s+/g, ' ').trim()
+    const local = rest ? named(scoped(jur ?? place[1]), rest) : scoped(jur ?? place[1])
+    if (local.length) return local
+  }
+  // Otherwise the name as given, where the place is part of the agency's own name.
+  return named(scoped(jur), q).filter(d => !place || jur || d.jurisdiction === place[1] || norm(d.agency).split(' ').some(w => place[0].test(w)))
 }
 
 /** The reporting years the returned figures cover, as dates: 2025-26 is 1 July 2025 to 30 June 2026; a calendar-year report is that year. */
@@ -222,9 +224,7 @@ export const tool: ToolDefinition = {
       // figure carries that name and the two are one row.
       const same = (f: RecordRow) => `${f.report_id}|${f.page}|${f.value_as_published}`
       const named = new Map(facts.filter(f => f.metric === 'named_remuneration' && f.name).map(f => [same(f), f]))
-      const heads = new Set(facts.filter(f => f.metric === 'head_remuneration' && !f.name && named.has(same(f))).map(same))
       for (const raw of facts) {
-        if (raw.metric === 'named_remuneration' && heads.has(same(raw))) continue
         const twin = raw.metric === 'head_remuneration' && !raw.name ? named.get(same(raw)) : undefined
         const f = twin ? { ...raw, name: twin.name, ...(twin.position ? { position: twin.position } : {}) } : raw
         if (wanted && !wanted.includes(String(f.metric))) continue
@@ -232,6 +232,9 @@ export const tool: ToolDefinition = {
         all.push({ ...f, jurisdiction: jur })
       }
     }
+    // Where both the head's figure and its named twin are in the result, the head's row (which now carries the name) stands for both.
+    const headKeys = new Set(all.filter(f => f.metric === 'head_remuneration').map(f => `${f.report_id}|${f.page}|${f.value_as_published}`))
+    for (let i = all.length - 1; i >= 0; i--) if (all[i].metric === 'named_remuneration' && headKeys.has(`${all[i].report_id}|${all[i].page}|${all[i].value_as_published}`)) all.splice(i, 1)
     const order = (m: unknown) => (METRICS as readonly string[]).indexOf(String(m))
     all.sort((a, b) => order(a.metric) - order(b.metric) || String(a.agency).localeCompare(String(b.agency)) || Number(a.page) - Number(b.page))
     // A ranking compares like with like: numeric values in one base unit, largest or smallest first; bands and words go last.
@@ -241,6 +244,8 @@ export const tool: ToolDefinition = {
       const scaled = (f: RecordRow) => { const v = typeof f.value === 'number' ? f.value : printed(f); return Number.isFinite(v) ? v * (SCALE[String(f.unit)] ?? 1) : null }
       const sign = args.rank === 'lowest' ? 1 : -1
       all.sort((a, b) => { const x = scaled(a), y = scaled(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : sign * (x - y) })
+      // One row an agency for a ranked metric: its leading figure (a report can print the same measure more than once).
+      if (args.metric) { const seen = new Set<string>(); for (let i = 0; i < all.length; i++) { const key = `${all[i].jurisdiction}|${all[i].agency}`; if (seen.has(key)) all.splice(i--, 1); else seen.add(key) } }
     }
     const picked = all.slice(offset, offset + limit)
     const rows = picked.map(factRow)

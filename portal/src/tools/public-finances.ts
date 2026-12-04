@@ -100,17 +100,36 @@ export const tool: ToolDefinition = {
       (!args.release || [r.release, r.vintage, r.statement].includes(args.release)) &&
       (!args.entity || wordsMatch(args.entity, [r.recipient, r.office_holder, r.giver, r.entity, r.jurisdiction, r.level_of_government])) &&
       (!args.query || wordsMatch(args.query, fields.map(k => r[k]))))
-    // A ranking orders the matched rows by their published number, within one year: the largest tax expenditures, the biggest advertisers.
-    let rankedYear: string | undefined
+    // A ranking compares like with like: one measure, one year, one unit, without the total rows.
+    let rankNote: string | undefined
     if (args.rank && !documents && !args.record_id) {
-      const amount = (r: RecordRow) => typeof r.total_cents === 'number' ? r.total_cents / 100 : [r.value, r.amount, r.estimated_value].find((v): v is number => typeof v === 'number') ?? null
-      let pool = matched.filter(m => amount(m.r) !== null)
-      if (!args.financial_year) {
-        const years = [...new Set(pool.map(m => yearOf(m.r)).filter((y): y is string => typeof y === 'string'))].sort()
-        rankedYear = typeof data.statement === 'string' && years.includes(data.statement) ? data.statement : years.at(-1)
-        if (rankedYear) pool = pool.filter(m => yearOf(m.r) === rankedYear)
+      const unitOf = (r: RecordRow) => String(r.unit ?? r.units ?? 'AUD')
+      const money = (r: RecordRow) => typeof r.total_cents === 'number' || /AUD|\$/.test(unitOf(r))
+      const scale = (r: RecordRow) => /billion/i.test(unitOf(r)) ? 1e9 : /million/i.test(unitOf(r)) ? 1e6 : /thousand|'000/i.test(unitOf(r)) ? 1e3 : 1
+      const amount = (r: RecordRow) => { if (typeof r.total_cents === 'number') return r.total_cents / 100; const v = [r.value, r.amount, r.estimated_value].find((n): n is number => typeof n === 'number'); return v === undefined ? null : money(r) ? v * scale(r) : v }
+      const total = (r: RecordRow) => /total/i.test(String(r.record_kind ?? '')) || dataset === 'tax_expenditures' && r.record_kind !== 'item'
+      // What a row measures: budget rows by metric, finance cells by measure, advertising by row kind, the rest one measure a dataset.
+      const measure = (r: RecordRow) => [dataset === 'advertising' ? (r.record_kind === 'campaign cost' ? `${r.record_kind}: ${r.category}` : `advertising by ${r.record_kind}`) : r.metric ?? r.measure ?? dataset, money(r) ? 'AUD' : unitOf(r)].join(' in ')
+      let pool = matched.filter(m => amount(m.r) !== null && !total(m.r))
+      if (!pool.length) rankNote = matched.length ? 'None of the matching rows publishes a number to rank by (or only total rows do), so they are listed in published order.' : undefined
+      else {
+        let year = typeof args.financial_year === 'string' ? args.financial_year : undefined
+        if (!year) {
+          const years = (rows: typeof pool) => [...new Set(rows.map(m => yearOf(m.r)).filter((y): y is string => typeof y === 'string'))].sort()
+          const actual = years(pool.filter(m => [m.r.status, m.r.estimate_or_actual].includes('actual')))
+          year = actual.at(-1) ?? (typeof data.statement === 'string' && years(pool).includes(data.statement) ? data.statement : years(pool).at(-1))
+          if (year) pool = pool.filter(m => yearOf(m.r) === year)
+        }
+        const groups = new Map<string, typeof pool>()
+        for (const m of pool) groups.set(measure(m.r), [...groups.get(measure(m.r)) ?? [], m])
+        // The measure the query names, else the one with the most rows.
+        const named = (key: string) => args.query && wordsMatch(args.query, [key]) ? 1 : 0
+        const [chosen, rows] = [...groups.entries()].sort((x, y) => named(y[0]) - named(x[0]) || y[1].length - x[1].length)[0]
+        matched = rows.sort((x, y) => (args.rank === 'smallest' ? 1 : -1) * (amount(x.r)! - amount(y.r)!))
+        const actualYear = !args.financial_year && year && rows.some(m => [m.r.status, m.r.estimate_or_actual].includes('actual'))
+        rankNote = `Ranked ${args.rank} first by published value, in one unit, for ${String(chosen).replace(/_/g, ' ')}${year ? ` in ${year}${actualYear ? ' (the latest year with actual figures)' : args.financial_year ? '' : ' (the latest year held)'}` : ''}: ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}. Total rows and rows without a number are left out.`
+          + (groups.size > 1 ? ` ${groups.size - 1} other ${groups.size === 2 ? 'measure' : 'measures'} matched (${[...groups.keys()].filter(k => k !== chosen).slice(0, 4).map(k => k.replace(/_/g, ' ')).join('; ')}): pass query words to rank one of those.` : '')
       }
-      matched = pool.sort((a, b) => (args.rank === 'smallest' ? 1 : -1) * (amount(a.r)! - amount(b.r)!))
     }
     const offset = Number(args.offset) || 0, limit = Number(args.limit) || 5
     const rows = matched.slice(offset, offset + limit).map(({ r, record_id }) => {
@@ -124,7 +143,7 @@ export const tool: ToolDefinition = {
     if (!rows.length && args.chamber) citations.push({ kind: 'record', url: siteUrl(env, '/' + PATHS[dataset] + '/data.json'), text: `The published Victorian ministerial gifts preview has no matching rows for ${args.chamber}${args.since || args.until ? ` from ${args.since ?? 'the start of the record'} to ${args.until ?? 'the present'}` : ''}. These register previews do not establish that no gifts were declared.` })
     return publishedResult(rows, citations, {
       notes: [...NOTES[dataset], ...(matched.length ? [] : ['No published row matches these filters. This does not establish a zero amount.']),
-        ...(args.rank && matched.length ? [`Ranked ${args.rank} first by published value${rankedYear ? ` for ${rankedYear}` : ''} among the ${matched.length} matching rows with a number; rows without a published number are left out, and rows in different units or measures are not comparable.`] : []),
+        ...(rankNote ? [rankNote] : []),
         'Record identifiers are scoped to this export snapshot; repeat the search after a refresh.'],
       total: matched.length, offset, next_offset: offset + rows.length < matched.length ? offset + rows.length : null,
       truncated: offset + rows.length < matched.length, snapshot: data.generated_at,

@@ -774,7 +774,7 @@ export function createResearch(options: ResearchOptions): Research {
           if (round > limits.rounds) fail('steps')
           // Estimate this call's input in tokens, then add it once to the
           // cumulative reported usage of previous calls.
-          const inputReserve = Math.ceil((bytes(messages) + bytes(OFFERED_SPECS.map(s => ({ name: s.name, description: s.description, schema: s.input }))) + bytes(instructions) + 4096) / 4)
+          const inputReserve = Math.ceil((bytes(messages) + bytes(OFFERED_SPECS.map(s => ({ name: s.name, description: s.description, schema: s.input }))) + bytes(['answer', 'finish'].map(name => ({ name, description: tools[name]?.description, schema: (tools[name]?.inputSchema as { jsonSchema?: unknown } | undefined)?.jsonSchema }))) + bytes(instructions) + 4096) / 4)
           const remaining = limits.tokens - stats.tokens.input - stats.tokens.output - inputReserve
           if (remaining <= 0) fail('tokens')
           reservedInput = inputReserve; reservedOutput = Math.min(ASK_TURN_OUTPUT_TOKENS, remaining)

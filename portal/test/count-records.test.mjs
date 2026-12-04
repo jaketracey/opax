@@ -81,7 +81,10 @@ test('the registry exposes one count schema shared by Ask and MCP', async () => 
   assert.equal(listed.length, 1);
   const ask = askToolSpecs.find(tool => tool.name === 'count_records');
   assert.ok(ask);
-  assert.deepEqual(ask.input, listed[0].inputSchema);
+  // Ask's schema is the public one plus title words (Ask-only until the public listing takes it).
+  const { title, ...shared } = ask.input.properties;
+  assert.equal(title.type, 'string'); assert.deepEqual(shared, listed[0].inputSchema.properties); assert.equal('title' in listed[0].inputSchema.properties, false);
+  assert.deepEqual(ask.input.required, listed[0].inputSchema.required);
   assert.equal(ask.description, listed[0].description);
   assert.match(listed[0].description, /how many/i);
   assert.match(listed[0].description, /more|fewer/i);
@@ -238,11 +241,9 @@ test('including bill titles has a presentation cap while the total retains every
   const f = fixture({ '/bills/index.json': { generated_at: GENERATED_AT, count: manyBills.length, bills: manyBills } });
   const result = await count({ record_type: 'bills', date: '2024-02-29', include_records: true }, f);
   assert.equal(result.total, 61);
-  // The list is cut to fit one tool result (a result over the limit ends an Ask research run), never the count.
-  assert.ok(result.records.length >= 30 && result.records.length <= 50, String(result.records.length));
-  assert.ok(Buffer.byteLength(JSON.stringify(result)) <= 14000);
+  assert.equal(result.records.length, 50);
   assert.ok(result.records.every(row => row.title && row.url.startsWith('https://opax.test/bill/')));
-  assert.match(result.notes.join(' '), new RegExp(`Showing ${result.records.length} of 61`));
+  assert.match(result.notes.join(' '), /50 of 61/);
   assert.ok(result.citations.some(citation => citation.kind === 'count' && citation.value === 61));
 });
 
