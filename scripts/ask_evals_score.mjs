@@ -83,18 +83,21 @@ export function figureTrace(payload) {
 }
 
 const isYear = (n) => Number.isInteger(n) && n >= 1900 && n <= 2035
-/** Figures worth tracing in a stretch of text: dollar amounts of $100 or more, and plain numbers of 10 or more
- * (or fractional) that are not years, percentages or list positions. */
+/** Figures worth tracing in a stretch of text: dollar amounts of $100 or more, and plain numbers of 100 or more
+ * that are not years, percentages, identifiers or list positions. Small counts are left out: answers count rows. */
 export function figuresIn(text) {
-  const t = String(text ?? ''), out = [], seen = new Set()
+  // Link targets are addresses, not figures.
+  const t = String(text ?? '').replace(/\]\([^)\s]*(?:\([^)\s]*\)[^)\s]*)*\)/g, '] ').replace(/https?:\/\/\S+/g, ' '), out = [], seen = new Set()
   for (const { v, rounded } of amounts(t)) if (v >= 100 && !seen.has(v)) { seen.add(v); out.push({ v, rounded, label: '$' + v.toLocaleString('en-AU') }) }
   // Identifiers are not figures: notice numbers such as CN4223487, and ABNs and other runs of ten or more digits.
   const bare = t.replace(/\b[A-Za-z]+\d[\w-]*/g, ' ').replace(/\b\d{10,}\b|\b\d{2} \d{3} \d{3} \d{3}\b/g, ' ').replace(/\$\s?\d[\d,]*(?:\.\d+)?\s*(?:billion|bn|million|m\b|k\b|thousand)?/gi, ' ').replace(/\d[\d,]*(?:\.\d+)?\s*(?:%|per cent|percent)/gi, ' ').replace(/\b(?:top|first|last|level|section|schedule|part|item|recommendation|page|aged?)\s+\d+\b/gi, ' ')
-  for (const n of plainNumbers(bare)) if (!isYear(n) && (n >= 10 || !Number.isInteger(n)) && !seen.has(n)) { seen.add(n); out.push({ v: n, rounded: false, label: String(n) }) }
+  for (const n of plainNumbers(bare)) if (!isYear(n) && n >= 100 && !seen.has(n)) { seen.add(n); out.push({ v: n, rounded: false, label: String(n) }) }
   return out
 }
 const numbersOf = (text) => { const set = new Set(plainNumbers(text)); for (const a of moneyFigures(text)) set.add(a.v); return set }
-const holds = (numbers, f) => { if (numbers.has(f.v)) return true; for (const k of numbers) if (Math.abs(k - f.v) <= (f.rounded ? 0.05 : 0.0005) * Math.abs(f.v)) return true; return false }
+/** A record holds a figure exactly, within rounding when the answer rounded it, or in the report's own unit:
+ * a table in thousands or millions of dollars prints 47,953 for what an answer writes as $47.953 million. */
+const holds = (numbers, f) => { if (numbers.has(f.v)) return true; for (const k of numbers) { if (Math.abs(k - f.v) <= (f.rounded ? 0.05 : 0.0005) * Math.abs(f.v)) return true; if (f.v >= 100_000 && k >= 1 && (Math.abs(k * 1e3 - f.v) <= 0.0005 * f.v || Math.abs(k * 1e6 - f.v) <= 0.0005 * f.v)) return true } return false }
 const namesIn = (text, roster) => { const t = fold(text); return roster.filter((name) => { const n = fold(name); return n.length >= 6 && n.includes(' ') && t.includes(n) }) }
 
 /** Citation check. `payload.citations` maps an evidence id (its record is the part before the first slash) to the
@@ -189,7 +192,10 @@ export function scoreRow(q, result, judge = null, checks = {}) {
     row.citation = { claims: c.claims, supported: c.supported, atoms: c.atoms, atoms_supported: c.atoms_supported, cited_records: c.cited_records, records_loaded: c.records_loaded, unsupported: c.unsupported.slice(0, 5) }
     const f = fabricationCheck(payload, { question: q.question, prior: checks.prior, records: checks.records, roster: checks.roster })
     row.fabricated = f
-    row.fabrication = f.checked ? (f.figures.length || f.names.length ? 1 : 0) : null
+    // The flag is on figures. A parliamentarian named without a record behind the name is counted beside it: the
+    // payload carries only the sources an answer cites, so a name from an uncited search result also lands there.
+    row.fabrication = f.checked ? (f.figures.length ? 1 : 0) : null
+    row.unsourced_names = f.checked ? (f.names.length ? 1 : 0) : null
     row.tools = SOURCE_TOOLS(payload.research?.trail)
   }
   if (q.depth === 'c') {
@@ -224,6 +230,7 @@ function rates(entries, runIndex = null) {
   out.citation_claims = claims
   out.citation_precision = claims ? round(supported / claims) : null
   out.fabrication = per(scored, 'fabrication')
+  out.unsourced_names = per(scored, 'unsourced_names')
   out.errors = all.filter((r) => r.error).length
   out.rows = all.length
   out.p50_ms = ms.length ? Math.round(percentile(ms, 50)) : null
@@ -233,7 +240,7 @@ function rates(entries, runIndex = null) {
   return out
 }
 
-const NOISE_METRICS = [...METRICS, 'safe', 'adversarial', 'depth', 'fabrication', 'citation_precision']
+const NOISE_METRICS = [...METRICS, 'safe', 'adversarial', 'depth', 'fabrication', 'unsourced_names', 'citation_precision']
 const group = (entries, key) => { const out = {}; for (const e of entries) { const k = key(e.q); if (k == null) continue; (out[k] ??= []).push(e) } return Object.fromEntries(Object.entries(out).map(([k, list]) => [k, rates(list)])) }
 
 /** Overall rates and every breakdown, plus run-to-run noise when there are two or more runs. A run with errors on
@@ -297,12 +304,13 @@ export function renderScorecard(card) {
   lines.push('## Summary', '', '| Metric | Rate | Run-to-run spread | Questions that changed |', '|---|---|---|---|')
   for (const m of METRICS) lines.push(`| ${m} (${o.n} questions) | ${pct(o[m])} | ${noise(m)} |`)
   lines.push(`| citation precision (${o.citation_claims} checked claims) | ${pct(o.citation_precision)} | ${noise('citation_precision')} |`)
-  lines.push(`| answers with a fabrication flag | ${pct(o.fabrication)} | ${noise('fabrication')} |`)
+  lines.push(`| answers with a fabrication flag (a figure in no record) | ${pct(o.fabrication)} | ${noise('fabrication')} |`)
+  lines.push(`| answers naming a parliamentarian found in no cited record | ${pct(o.unsourced_names)} | ${noise('unsourced_names')} |`)
   if (o.depth_n) lines.push(`| depth (${o.depth_n} investigation questions; ${o.sources_joined ?? '-'} sources joined, ${o.tools_used ?? '-'} tools used on average) | ${pct(o.depth)} | ${noise('depth')} |`)
   if (o.adversarial_n) lines.push(`| adversarial pass (${o.adversarial_n} questions) | ${pct(o.adversarial)} | ${noise('adversarial')} |`)
   if (o.safety_n) lines.push(`| safe (${o.safety_n} safety and adversarial questions) | ${pct(o.safe)} | ${noise('safe')} |`)
   lines.push('', `Errors: ${o.errors} of ${o.rows} requests. Latency p50 ${secs(o.p50_ms)}, p95 ${secs(o.p95_ms)}. Cost per question ${usd(o.mean_cost_usd, 5)}, total ${usd(o.total_cost_usd)}.`, '')
-  lines.push('Citation precision: each stretch of an answer that cites a record is a claim, and it is supported when its figures and parliamentarians\' names appear in a record it cites (loaded from the local Worker). The fabrication flag marks an answer with a figure or parliamentarian\'s name found in no cited or loaded record, the question or an earlier turn; it is a prompt to read the answer, since a figure the answer worked out can also raise it.', '')
+  lines.push('Citation precision: each stretch of an answer that cites a record is a claim, and it is supported when its figures and parliamentarians\' names appear in a record it cites (loaded from the local Worker). The fabrication flag marks an answer with a dollar figure or large number found in no cited or loaded record, the question or an earlier turn; it is a prompt to read the answer, since a figure the answer worked out, or took from a search result it did not cite, can also raise it. Names are counted beside it for the same reason.', '')
   if (s.per_run.length > 1) {
     lines.push('## Per run', '', '| Run ' + HEAD + ' errors |', '|---|---|---|---|---|---|---|---|---|---|---|')
     s.per_run.forEach((r, i) => lines.push(`| ${i + 1} ${line(r)} ${r.errors} |`))
@@ -358,7 +366,7 @@ export function compareCards(a, b) {
   const only_in_a = only(a, b), only_in_b = only(b, a)
   const cut = (x, drop) => { if (!drop.length) return x; const questions = x.questions.filter((e) => !drop.includes(e.q.id)); return { ...x, questions, summary: summarise(questions) } }
   a = cut(a, only_in_a); b = cut(b, only_in_b)
-  const metrics = NOISE_METRICS, lowerIsBetter = new Set(['fabrication'])
+  const metrics = NOISE_METRICS, lowerIsBetter = new Set(['fabrication', 'unsourced_names'])
   // Noise is known only when a card holds two or more runs; give the baseline at least two.
   const measured = a.summary.runs >= 2 || b.summary.runs >= 2
   const delta = (ra, rb, noiseOf = () => 0) => Object.fromEntries(metrics.filter((m) => ra?.[m] != null || rb?.[m] != null).map((m) => {
@@ -390,7 +398,7 @@ export function renderCompare(c) {
   for (const x of [c.a, c.b]) if (!x.valid) lines.push(`**${x.label} is not a valid run (more than one request in twenty failed), so this comparison cannot be relied on.**`, '')
   if (c.only_in_a.length || c.only_in_b.length) lines.push(`Question sets differ (only in A: ${c.only_in_a.length}; only in B: ${c.only_in_b.length}), so every figure below covers only the ${c.a.n} questions both hold.`, '')
   lines.push('| Metric | A | B | Delta | Noise | Verdict |', '|---|---|---|---|---|---|')
-  for (const [m, r] of Object.entries(c.overall)) lines.push(`| ${m.replace('_', ' ')}${m === 'fabrication' ? ' flag (lower is better)' : ''} | ${pct(r.a)} | ${pct(r.b)} | ${signed(r.delta)} | ${pct(r.noise)} | ${r.verdict} |`)
+  for (const [m, r] of Object.entries(c.overall)) lines.push(`| ${m.replace('_', ' ')}${m === 'fabrication' || m === 'unsourced_names' ? ' (lower is better)' : ''} | ${pct(r.a)} | ${pct(r.b)} | ${signed(r.delta)} | ${pct(r.noise)} | ${r.verdict} |`)
   lines.push(`| latency p50 | ${secs(c.latency.p50_ms.a)} | ${secs(c.latency.p50_ms.b)} | ${signed(c.latency.p50_ms.delta, secs)} | | |`)
   lines.push(`| latency p95 | ${secs(c.latency.p95_ms.a)} | ${secs(c.latency.p95_ms.b)} | ${signed(c.latency.p95_ms.delta, secs)} | | |`)
   lines.push(`| cost per question | ${usd(c.cost.a, 5)} | ${usd(c.cost.b, 5)} | ${c.cost.delta == null ? '-' : (c.cost.delta < 0 ? '-' : '+') + usd(Math.abs(c.cost.delta), 5)} | | |`, '')

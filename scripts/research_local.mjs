@@ -133,10 +133,10 @@ globalThis.fetch = (request, init) => {
     const kb = headers instanceof Headers ? headers.has('x-nuclia-serviceaccount') : Boolean(headers && Object.keys(headers).some(k => k.toLowerCase() === 'x-nuclia-serviceaccount'));
     if (kb) { harnessCounts.kb++; const parts = target.pathname.split('/'); const op = parts[parts.indexOf('kb') + 2] || 'other'; harnessCounts.kb_by_operation[op] = (harnessCounts.kb_by_operation[op] || 0) + 1;
       // Which model slot a knowledge-base request names (the slot name only), so a run can show none but the configured one was used.
-      const named = typeof init?.body === 'string' ? /"generative_model"\s*:\s*"([^"]{1,80})"/.exec(init.body)?.[1] : undefined;
-      if (named) harnessCounts.kb_generative_models[named] = (harnessCounts.kb_generative_models[named] || 0) + 1; }
+      let named; try { named = typeof init?.body === 'string' ? JSON.parse(init.body)?.generative_model : undefined; } catch {}
+      if (typeof named === 'string' && named) harnessCounts.kb_generative_models[named.slice(0, 80)] = (harnessCounts.kb_generative_models[named.slice(0, 80)] || 0) + 1; }
     else if (target.hostname === 'openrouter.ai') harnessCounts.model++;
-    else if (/\/(?:chat\/completions|completions|messages|responses|generateContent)\b/.test(target.pathname)) harnessCounts.model_hosts[target.hostname] = (harnessCounts.model_hosts[target.hostname] || 0) + 1;
+    else if (['chat/completions', '/completions', '/messages', '/responses', 'generateContent'].some(part => target.pathname.includes(part))) harnessCounts.model_hosts[target.hostname] = (harnessCounts.model_hosts[target.hostname] || 0) + 1;
   } catch {}
   return countedFetch(request, init);
 };

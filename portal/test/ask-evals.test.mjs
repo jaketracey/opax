@@ -175,7 +175,8 @@ test('citation check: a claim is supported when its figures and names are in a r
   assert.deepEqual([loaded.claims, loaded.supported, loaded.records_loaded, loaded.cited_records], [2, 2, 1, 3])
   const bare = citationCheck(p, new Map(), ['Andrew Wilkie'])
   assert.deepEqual([bare.claims, bare.supported], [2, 1]); assert.deepEqual(bare.unsupported[0].missing, ['95000'])
-  assert.deepEqual(figuresIn('In 2023, 57 recommendations, 12 per cent, the top 10, $3.3 million and CN4223487.').map((f) => f.v), [3300000, 57])
+  assert.deepEqual(figuresIn('In 2023, 57 recommendations, 5,801 complaints, 12 per cent, the top 10, $3.3 million, CN4223487 and [x](https://opax.com.au/a%20(No.%202092)).').map((f) => f.v), [3300000, 5801])
+  assert.equal(citationCheck({ answer: 'Total expenses were $47.953 million.', citations: { 'fact-1': [[0, 36]] }, sources: [{ resource: 'fact-1', title: 'Total expenses excluding losses 47,953 thousands_of_dollars' }] }).supported, 1)
   assert.equal(citationCheck({ answer: 'No pay cut to $400,000 is recorded.', citations: { 'fact-1': [[0, 35]] }, sources: [{ resource: 'fact-1', title: 'x' }] }, new Map(), [], 'Why was the salary cut to $400,000?').supported, 1)
 })
 
