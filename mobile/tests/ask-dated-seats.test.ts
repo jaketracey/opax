@@ -12,12 +12,14 @@ import {
 import { Catalogs } from '../src/api/catalogs';
 import type { Roster } from '../src/api/catalog-decoders';
 import { ApiClient } from '../src/api/client';
+import { rosterId } from '../src/api/ids';
+import { joinPerson } from '../src/api/person-identity';
 import {
   datedPeopleByRosterId,
   federalServiceStatus,
 } from '../src/api/party-transforms';
 import { askPeopleCatalog, rosterProfiles } from '../src/features/ask/people';
-import { people, pinned, pinnedBytes, slugs } from './pinned';
+import { manifest, people, pinned, pinnedBytes, slugs } from './pinned';
 
 type Row = Roster['people'][number];
 const template = people.people.find((p) =>
@@ -52,10 +54,10 @@ const row = (
   }) as unknown as Row;
 const dated = (name: string, seats: Seat[]) => ({
   ...template,
-  person_id: `person_${name.replace(/\W/g, '')}`,
+  person_id: `person_${name.replace(/\W/g, '')}` as typeof template.person_id,
   name,
   aliases: [],
-  legacy_person_id: `pid-${name}`,
+  legacy_person_id: `pid-${name}` as NonNullable<Row['pid']>,
   electorates: seats,
 });
 
@@ -159,6 +161,251 @@ describe('Ask’s people rows with the people catalogue', () => {
     );
     expect(federalServiceStatus(house, undefined, catalogue)).toBe('unknown');
   });
+});
+
+describe('Ask’s party agrees with the profile', () => {
+  const stateMember = row('Invented Victorian Member', 'representatives', '', {
+    pid: undefined,
+    party: undefined,
+    party_now: undefined,
+    current: undefined,
+    states: ['vic'],
+    chambers: ['vic_lc'],
+    representation: [
+      {
+        jurisdiction: 'vic',
+        chamber: 'vic_lc',
+        electorate: 'Northern Metropolitan',
+      },
+    ],
+  });
+  const statePerson = {
+    ...dated(stateMember.name, [
+      seat({
+        jurisdiction: 'vic',
+        chamber: 'vic_lc',
+        name: 'Northern Metropolitan',
+        party: 'Labor',
+        current: true,
+      }),
+    ]),
+    legacy_person_id: rosterId('vic_invented_member'),
+    jurisdiction: 'vic',
+  };
+  const stateRoster = { ...roster, people: [stateMember] };
+  const release = { ...people, people: [statePerson] };
+  const party = (
+    members = stateRoster,
+    catalogue: typeof people | null | undefined = release,
+  ) =>
+    rosterProfiles(members, noSlugs, catalogue).get(members.people[0]!.name)!
+      .party;
+
+  test.each([undefined, rosterId('vic_unknown_member')])(
+    'a state row with absent or unmatched pid (%s) joins by exact name and gets Labor, as its profile does',
+    (pid) => {
+      const members = { ...stateRoster, people: [{ ...stateMember, pid }] };
+      expect(party(members)).toBe('Labor');
+      const profile = joinPerson(
+        'invented-victorian-member',
+        { ...slugs, slugs: { 'invented-victorian-member': stateMember.name } },
+        members,
+        release,
+        manifest,
+      );
+      expect(party(members)).toBe(profile.party);
+    },
+  );
+
+  test('a unique exact alias uses the same identity index as the profile', () => {
+    expect(
+      party(stateRoster, {
+        ...release,
+        people: [
+          {
+            ...statePerson,
+            name: 'Invented Formal Name',
+            aliases: [stateMember.name, stateMember.name],
+          },
+        ],
+      }),
+    ).toBe('Labor');
+  });
+
+  test('a federal pid still joins a differently named record and takes priority over a name match', () => {
+    const federal = { ...house, states: ['federal'] };
+    const sameParty = dated('Invented Formal Federal Name', [
+      seat({ current: true, party: house.party! }),
+    ]);
+    sameParty.legacy_person_id = house.pid!;
+    expect(
+      party(
+        { ...roster, people: [federal] },
+        {
+          ...people,
+          people: [
+            {
+              ...dated(house.name, [
+                seat({ current: true, party: 'Other Party' }),
+              ]),
+              legacy_person_id: rosterId('vic_other_member'),
+            },
+            sameParty,
+          ],
+        },
+      ),
+    ).toBe(house.party);
+  });
+
+  test('the current dated party takes priority over both roster party fields', () => {
+    expect(
+      party({
+        ...stateRoster,
+        people: [{ ...stateMember, party_now: 'Greens', party: 'Liberal' }],
+      }),
+    ).toBe('Labor');
+  });
+
+  test('an ambiguous exact name gets no join, even when only one candidate has a current seat', () => {
+    expect(
+      party(stateRoster, {
+        ...release,
+        people: [
+          statePerson,
+          {
+            ...statePerson,
+            person_id: 'person_other_member' as typeof statePerson.person_id,
+            electorates: statePerson.electorates.map((s) => ({
+              ...s,
+              current: false,
+            })),
+          },
+        ],
+      }),
+    ).toBeNull();
+  });
+
+  test('a surname alone never joins a catalogue name or alias', () => {
+    expect(
+      party(
+        { ...stateRoster, people: [{ ...stateMember, name: 'Member' }] },
+        {
+          ...release,
+          people: [{ ...statePerson, aliases: ['Member'] }],
+        },
+      ),
+    ).toBeNull();
+  });
+
+  test.each([undefined, rosterId('vic_invented_member')])(
+    'a conflicting jurisdiction refuses a name or ID join (pid %s)',
+    (pid) => {
+      expect(
+        party({
+          ...stateRoster,
+          people: [
+            {
+              ...stateMember,
+              pid,
+              states: ['nsw'],
+              representation: [
+                {
+                  jurisdiction: 'nsw',
+                  chamber: 'nsw_lc',
+                  electorate: 'New South Wales',
+                },
+              ],
+            },
+          ],
+        }),
+      ).toBeNull();
+    },
+  );
+
+  test('missing jurisdiction evidence does not prevent a unique full-name join', () => {
+    expect(
+      party({
+        ...stateRoster,
+        people: [
+          {
+            ...stateMember,
+            states: undefined,
+            chambers: undefined,
+            representation: undefined,
+          },
+        ],
+      }),
+    ).toBe('Labor');
+  });
+
+  test('a former seat party is never used, with roster party fields as the fallback', () => {
+    const ended = {
+      ...release,
+      people: [
+        {
+          ...statePerson,
+          electorates: statePerson.electorates.map((s) => ({
+            ...s,
+            current: false,
+          })),
+        },
+      ],
+    };
+    expect(party(stateRoster, ended)).toBeNull();
+    expect(
+      party(
+        {
+          ...stateRoster,
+          people: [{ ...stateMember, party_now: 'Greens', party: 'Liberal' }],
+        },
+        ended,
+      ),
+    ).toBe('Greens');
+    expect(
+      party(
+        { ...stateRoster, people: [{ ...stateMember, party: 'Liberal' }] },
+        ended,
+      ),
+    ).toBe('Liberal');
+  });
+
+  test.each([undefined, null])(
+    'without a catalogue (%s), every profile is exactly as before',
+    (catalogue) => {
+      const members = {
+        ...roster,
+        people: [stateMember, house, { ...plain, party_now: '' }],
+      };
+      const profiles = rosterProfiles(members, noSlugs, catalogue);
+      expect(
+        [...profiles.values()].map(({ name, slug, party, place }) => ({
+          name,
+          slug,
+          party,
+          place,
+        })),
+      ).toEqual([
+        {
+          name: stateMember.name,
+          slug: 'invented-victorian-member',
+          party: null,
+          place: null,
+        },
+        {
+          name: house.name,
+          slug: 'invented-member',
+          party: 'Invented Party',
+          place: 'Calare, New South Wales',
+        },
+        {
+          name: plain.name,
+          slug: 'invented-sitting',
+          party: 'Invented Party',
+          place: 'Member for Watson, New South Wales',
+        },
+      ]);
+    },
+  );
 });
 
 describe('without the people catalogue Ask is as it was', () => {
