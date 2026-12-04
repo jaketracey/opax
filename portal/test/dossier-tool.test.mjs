@@ -173,7 +173,7 @@ test('a state member is not asked for federal pay, expenses, bills or party rece
   assert.deepEqual([...new Set(calls.map(c => c.name))].sort(), ['access-registers', 'corpus-records', 'interests', 'member-divisions', 'speech-data']);
   assert.equal(calls.find(c => c.name === 'member-divisions').args.chamber, 'nsw_la', 'votes are read in their own chamber');
   // A JSON export is not a page: the record links to the register's page, and to the diary it came from.
-  assert.deepEqual(source(out, 'Ministerial diary').records[0], { label: 'Alex Member has an exported meeting entry with Example Council, dated…', opax_url: O + '/money/access', source_url: 'https://nsw.example/diary.pdf' });
+  assert.deepEqual(source(out, 'Ministerial diary').records[0], { label: 'Alex Member has an exported meeting entry with Example Council, dated…', opax_url: O + '/connections', source_url: 'https://nsw.example/diary.pdf' });
 });
 
 test('a body brief reads the annual report, contracts, grants, integrity, advertising and hearings for the name', async () => {
