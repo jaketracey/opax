@@ -10,9 +10,10 @@ its lower bound) and `view=audits` (Queensland Audit Office reports to parliamen
 `/audit/`, with a report's recommendations by `report_id`).
 
 Every tool Ask offers adds its specification to each turn's input reserve. Live turns settle
-to their actual cost, so this does not limit production; one test
-(`ask-minimum-checks.test.mjs`, "a stop at the spend cap") is calibrated to the size of the
-tool list, so a new or larger tool description can fail it.
+to their actual cost, so this does not limit production. One test
+(`ask-minimum-checks.test.mjs`, "a stop at the spend cap") sets prices at which the first
+turn's reserve only just fits the per-question cap, so a much larger tool list would need
+those prices lowered again.
 
 This complements two other datasets:
 
