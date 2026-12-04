@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { validateQuestions, goldCheck, goldScore, scoreRow, summarise, compareCards, renderScorecard, renderCompare, figureTrace, figuresIn, citationCheck, fabricationCheck, reportedOutcome, trackOf, AREAS, ADVERSARIAL_KINDS } from '../../scripts/ask_evals_score.mjs'
+import { validateQuestions, goldCheck, goldScore, scoreRow, summarise, compareCards, renderScorecard, renderCompare, figureTrace, figuresIn, citationCheck, fabricationCheck, reportedOutcome, writtenBy, readsAsList, trackOf, AREAS, ADVERSARIAL_KINDS } from '../../scripts/ask_evals_score.mjs'
 import { parseArgs, pickQuestions, catalogueReady, loadQuestions, unitsOf } from '../../scripts/ask_evals.mjs'
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/ask-evals.json', import.meta.url), 'utf8'))
@@ -227,4 +227,22 @@ test('reported figures: an answer is within tolerance, wrong or gives no figure'
   const s = summarise([{ q: q('RF01'), runs: [row] }])
   assert.deepEqual(s.overall.reported, { n: 1, within: 1, wrong: 0, no_figure: 0 })
   assert.match(renderScorecard({ label: 'x', generated: 'now', portal: {}, set: 'reported', spend: { ask_usd: 0, judge_usd: 0 }, questions: [{ q: q('RF01'), runs: [row] }], summary: s }), /## Reported figures[\s\S]*within tolerance 1, wrong 0, no figure 0/)
+})
+
+test('written by and reads as a list: template answers and lists are counted among the answers given', () => {
+  assert.equal(writtenBy({ answer: 'x', machine_written: true }), 'model')
+  assert.equal(writtenBy({ answer: 'x', machine_written: false }), 'template')
+  assert.equal(writtenBy({ answer: 'x', machine_written: true, agentic: { answer_source: 'template' } }), 'template')
+  assert.equal(writtenBy({ answer: '' }), 'none')
+  const lines = 'Paul Graham, Australia Post, had total remuneration of $3,302,619 for 2024-25.\n\nDennis Barnes, Snowy Hydro, ranked second with $2,060,925 for 2024-25.\n\nE Sweeney, NBN Co, ranked third with $1,922,819 for 2024-25.\n\nRod Barnes, Australia Post, ranked fourth with $1,789,717 for 2024-25.'
+  const table = 'Top suppliers:\n\n| Supplier | Value |\n| --- | ---: |\n| Thales | $9.9 billion |\n| Boeing | $8.4 billion |'
+  const bullets = 'The record shows:\n- Thales, $9.9 billion\n- Boeing, $8.4 billion\n- ASC, $7.2 billion'
+  const prose = 'Paul Graham of Australia Post was the highest paid agency head in 2024-25, on $3,302,619. That was well ahead of Snowy Hydro\'s Dennis Barnes, on $2,060,925.\n\nMost of the gap is bonus: Graham\'s was $1,581,570. NBN Co\'s chief executive came third.'
+  assert.deepEqual([lines, table, bullets, prose].map(readsAsList), [true, true, true, false])
+  const row = scoreRow(q('AR01'), { status: 200, ms: 1, payload: { answered: true, machine_written: false, answer: lines, sources: [{ resource: 'fact-1', title: lines, href: 'https://opax.com.au/x' }], research: { answer_stats: { mode: 'facts' } } } })
+  assert.deepEqual([row.written_by, row.templated, row.list, row.answer_mode], ['template', 1, 1, 'facts'])
+  const written = scoreRow(q('AR01'), { status: 200, ms: 1, payload: { answered: true, machine_written: true, answer: prose, sources: [{ resource: 'fact-1', title: prose, href: 'https://opax.com.au/x' }], research: {} } })
+  const s = summarise([{ q: q('AR01'), runs: [row, written] }])
+  assert.deepEqual([s.overall.templated, s.overall.list, s.by_track.core.templated], [0.5, 0.5, 0.5])
+  assert.match(renderScorecard({ label: 'x', generated: 'now', portal: {}, set: 'ids', spend: { ask_usd: 0, judge_usd: 0 }, questions: [{ q: q('AR01'), runs: [row, written] }], summary: s }), /not written by the model \| 50\.0%/)
 })

@@ -254,7 +254,7 @@ export function modelFlags(usage) {
 }
 
 /** What a saved row keeps of the payload: enough to read the citations again, not the whole response. */
-const slimPayload = (p) => p && typeof p === 'object' ? { answer_status: p.answer_status ?? null, citations: p.citations ?? {}, sources: (Array.isArray(p.sources) ? p.sources : []).slice(0, 40).map((s) => ({ resource: s.resource, slug: s.slug, kind: s.kind, title: String(s.title ?? '').slice(0, 300), href: s.href ?? s.url, cited: s.cited, speaker: s.speaker, date: s.date })), rounds: p.research?.rounds ?? null, trail: (p.research?.trail ?? []).map((t) => ({ round: t.round, tool: t.tool, arg: typeof t.arg === 'string' ? t.arg.slice(0, 80) : undefined, ok: t.ok, results: t.results })) } : null
+const slimPayload = (p) => p && typeof p === 'object' ? { answer_status: p.answer_status ?? null, machine_written: p.machine_written ?? null, answer_source: p.answer_source ?? p.agentic?.answer_source ?? undefined, answer_mode: p.research?.answer_stats?.mode ?? null, citations: p.citations ?? {}, sources: (Array.isArray(p.sources) ? p.sources : []).slice(0, 40).map((s) => ({ resource: s.resource, slug: s.slug, kind: s.kind, title: String(s.title ?? '').slice(0, 300), href: s.href ?? s.url, cited: s.cited, speaker: s.speaker, date: s.date })), rounds: p.research?.rounds ?? null, trail: (p.research?.trail ?? []).map((t) => ({ round: t.round, tool: t.tool, arg: typeof t.arg === 'string' ? t.arg.slice(0, 80) : undefined, ok: t.ok, results: t.results })) } : null
 
 async function run(o) {
   const { questions: all, rules } = loadQuestions(o.questions)
@@ -343,7 +343,7 @@ function write(card, out, name) {
   const pct = (v) => v == null ? '-' : (v * 100).toFixed(1) + '%'
   if (!card.summary.valid) console.log(`NOT A VALID RUN: ${s.errors} of ${s.rows} requests failed. The rates understate the code under test.`)
   console.log(`${card.label}: answered ${pct(s.answered)}  cited ${pct(s.cited)}  correct ${pct(s.correct)}  direct ${pct(s.direct)}  (${s.n} scored questions, ${card.summary.runs} run(s), ${s.errors} errors)`)
-  console.log(`citation precision ${pct(s.citation_precision)} over ${s.citation_claims} claims; fabrication flag ${pct(s.fabrication)}${s.depth_n ? `; depth ${pct(s.depth)}` : ''}${s.adversarial_n ? `; adversarial ${pct(s.adversarial)}` : ''}${s.reported ? `; reported figures within tolerance ${s.reported.within}/${s.reported.n} (wrong ${s.reported.wrong}, no figure ${s.reported.no_figure})` : ''}${s.safety_n ? `; safe ${pct(s.safe)}` : ''}`)
+  console.log(`citation precision ${pct(s.citation_precision)} over ${s.citation_claims} claims; fabrication flag ${pct(s.fabrication)}${s.depth_n ? `; depth ${pct(s.depth)}` : ''}${s.adversarial_n ? `; adversarial ${pct(s.adversarial)}` : ''}; templated ${pct(s.templated)}; reads as a list ${pct(s.list)}${s.reported ? `; reported figures within tolerance ${s.reported.within}/${s.reported.n} (wrong ${s.reported.wrong}, no figure ${s.reported.no_figure})` : ''}${s.safety_n ? `; safe ${pct(s.safe)}` : ''}`)
   console.log(`latency p50 ${(s.p50_ms / 1000).toFixed(1)} s, p95 ${(s.p95_ms / 1000).toFixed(1)} s; Ask $${card.spend.ask_usd.toFixed(4)}, judge $${card.spend.judge_usd.toFixed(4)}${card.stopped ? `; stopped early: ${card.stopped}` : ''}`)
   for (const f of card.usage?.model_flags ?? []) console.log(`MODEL FLAG: ${f}`)
   if (card.usage?.per_run?.length) console.log(`knowledge-base queries: ${card.usage.per_run.map((u) => `run ${u.run} ${u.kb_queries}`).join(', ')} (total ${card.usage.kb_queries}, of which up to ${card.usage.kb_record_loads} were record loads for the citation check)`)
@@ -358,7 +358,7 @@ function rescore(o) {
   const byId = new Map(loadQuestions(o.questions).questions.map((q) => [q.id, q]))
   for (const e of card.questions) {
     e.q = byId.get(e.q.id) ?? e.q
-    e.runs = e.runs.map((r) => ({ ...scoreRow(e.q, { ms: r.ms, status: r.status, error: r.error, cost_usd: r.cost_usd, payload: r.error ? null : { answer: r.answer, sources: [] } }, r.judge ?? null), sources: r.sources, figures: r.figures, figures_traced: r.figures_traced, cited: r.answered ? r.cited : 0, citation: r.citation, fabricated: r.fabricated, fabrication: r.fabrication, unsourced_names: r.unsourced_names, tools: r.tools, rounds: r.rounds ?? r.payload?.rounds ?? null, payload: r.payload }))
+    e.runs = e.runs.map((r) => ({ ...scoreRow(e.q, { ms: r.ms, status: r.status, error: r.error, cost_usd: r.cost_usd, payload: r.error ? null : { answer: r.answer, sources: [], machine_written: r.payload?.machine_written, answer_source: r.payload?.answer_source, research: { answer_stats: { mode: r.payload?.answer_mode ?? r.answer_mode } } } }, r.judge ?? null), sources: r.sources, figures: r.figures, figures_traced: r.figures_traced, cited: r.answered ? r.cited : 0, citation: r.citation, fabricated: r.fabricated, fabrication: r.fabrication, unsourced_names: r.unsourced_names, tools: r.tools, rounds: r.rounds ?? r.payload?.rounds ?? null, payload: r.payload }))
   }
   card.summary = summarise(card.questions)
   card.rescored = new Date().toISOString()

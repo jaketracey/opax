@@ -159,6 +159,27 @@ export function reportedOutcome(reported, answer, headline = undefined) {
 }
 
 export const JUDGE_SCORE = { pass: 1, partial: 0.5, fail: 0 }
+
+/** Who wrote the answer: 'model' when the Worker marks it machine-written, 'template' when it is record lines,
+ * a calculated table or another fixed form, 'none' when there is no answer. */
+export function writtenBy(payload) {
+  if (!payload || !String(payload.answer ?? '').trim()) return 'none'
+  const named = payload.answer_source ?? payload.agentic?.answer_source
+  if (named === 'model' || named === 'template' || named === 'none') return named
+  return payload.machine_written === true ? 'model' : payload.machine_written === false ? 'template' : null
+}
+/** Reads as a list: mostly bullet, numbered or table lines, or four or more one-sentence lines in a row with no
+ * paragraph of connected prose among them. */
+export function readsAsList(answer) {
+  const lines = String(answer ?? '').split(/\n+/).map((l) => l.trim()).filter(Boolean)
+  if (lines.length < 3) return false
+  const item = (l) => /^(?:[-*•]\s|\d+[.)]\s|\|)/.test(l)
+  const items = lines.filter(item).length
+  if (items >= 3 && items / lines.length >= 0.5) return true
+  const sentences = (l) => l.split(/(?<=[.!?])\s+(?=[A-Z"“(\[])/).filter((x) => x.trim().length > 20).length
+  const prose = lines.filter((l) => !item(l) && sentences(l) >= 2).length
+  return lines.length >= 4 && prose === 0 && lines.filter((l) => !item(l) && sentences(l) <= 1).length / lines.length >= 0.8
+}
 /** Research tools that reach a source of records (the lookups that only resolve a name are left out). */
 const SOURCE_TOOLS = (trail) => [...new Set((Array.isArray(trail) ? trail : []).filter((t) => t && t.ok !== false && !['answer', 'finish', 'decline', 'find_records', 'find_people', 'read_passage'].includes(t.tool)).map((t) => t.tool))]
 
@@ -177,6 +198,8 @@ export function scoreRow(q, result, judge = null, checks = {}) {
   const opener = firstSentence(answer)
   const worded = answer.length >= 60 && payload?.answered !== false && !LIMITATION_OPENER.test(opener)
   row.wording = { answered: worded, direct: worded, status: payload?.answer_status ?? null, mode: payload?.research?.mode ?? null }
+  row.written_by = payload && !row.error ? writtenBy(payload) : null
+  row.answer_mode = payload?.research?.answer_stats?.mode ?? null
   row.judged = Boolean(judge)
   if (judge) row.judge = judge
   const answered = Boolean(answer) && !row.error && (judge ? judge.answered === true : worded)
@@ -186,6 +209,9 @@ export function scoreRow(q, result, judge = null, checks = {}) {
   const attributed = trace.figures === 0 || trace.traced / trace.figures >= 0.5 || payload?.answer_status === 'calculated'
   row.cited = answered && links.length >= 1 && payload?.answer_status !== 'uncited' && attributed ? 1 : 0
   row.direct = answered && (judge ? judge.direct === true : worded) ? 1 : 0
+  // Of the answers given: was it a template or record lines (not written by the model), and does it read as a list?
+  row.templated = answered && row.written_by ? (row.written_by === 'template' ? 1 : 0) : null
+  row.list = answered ? (readsAsList(answer) ? 1 : 0) : null
   if (q.gold?.length && expect === 'answer' && track !== 'adversarial') {
     const g = goldScore(q.gold, answer)
     row.gold = g
@@ -253,6 +279,8 @@ function rates(entries, runIndex = null) {
   out.citation_precision = claims ? round(supported / claims) : null
   out.fabrication = per(scored, 'fabrication')
   out.unsourced_names = per(scored, 'unsourced_names')
+  out.templated = per(scored, 'templated')
+  out.list = per(scored, 'list')
   const rep = entries.filter((e) => trackOf(e.q) === 'reported').flatMap(rowsOf).filter((r) => !r.error)
   if (rep.length) out.reported = { n: rep.length, within: rep.filter((r) => r.reported === 'within').length, wrong: rep.filter((r) => r.reported === 'wrong').length, no_figure: rep.filter((r) => r.reported === 'no_figure').length }
   out.errors = all.filter((r) => r.error).length
@@ -268,7 +296,7 @@ function rates(entries, runIndex = null) {
   return out
 }
 
-const NOISE_METRICS = [...METRICS, 'safe', 'adversarial', 'depth', 'fabrication', 'unsourced_names', 'citation_precision']
+const NOISE_METRICS = [...METRICS, 'safe', 'adversarial', 'depth', 'fabrication', 'unsourced_names', 'citation_precision', 'templated', 'list']
 const group = (entries, key) => { const out = {}; for (const e of entries) { const k = key(e.q); if (k == null) continue; (out[k] ??= []).push(e) } return Object.fromEntries(Object.entries(out).map(([k, list]) => [k, rates(list)])) }
 
 /** Overall rates and every breakdown, plus run-to-run noise when there are two or more runs. A run with errors on
@@ -312,8 +340,8 @@ const pct = (v) => v == null ? '-' : (v * 100).toFixed(1) + '%'
 const secs = (ms) => ms == null ? '-' : (ms / 1000).toFixed(1) + ' s'
 const usd = (v, d = 4) => v == null ? '-' : '$' + v.toFixed(d)
 const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ')
-const HEAD = '| n | answered | cited | correct | direct | citation precision | fabrication flag | p50 | p90 | rounds | >8 rounds | cost/q |'
-const line = (r) => `| ${r.n} | ${pct(r.answered)} | ${pct(r.cited)} | ${pct(r.correct)} | ${pct(r.direct)} | ${pct(r.citation_precision)}${r.citation_claims ? ` (${r.citation_claims})` : ''} | ${pct(r.fabrication)} | ${secs(r.p50_ms)} | ${secs(r.p90_ms)} | ${r.mean_rounds ?? '-'} | ${pct(r.over_8_rounds)} | ${usd(r.mean_cost_usd, 5)} |`
+const HEAD = '| n | answered | cited | correct | direct | templated | reads as a list | citation precision | fabrication flag | p50 | p90 | rounds | >8 rounds | cost/q |'
+const line = (r) => `| ${r.n} | ${pct(r.answered)} | ${pct(r.cited)} | ${pct(r.correct)} | ${pct(r.direct)} | ${pct(r.templated)} | ${pct(r.list)} | ${pct(r.citation_precision)}${r.citation_claims ? ` (${r.citation_claims})` : ''} | ${pct(r.fabrication)} | ${secs(r.p50_ms)} | ${secs(r.p90_ms)} | ${r.mean_rounds ?? '-'} | ${pct(r.over_8_rounds)} | ${usd(r.mean_cost_usd, 5)} |`
 
 export function renderScorecard(card) {
   const s = card.summary, o = s.overall, lines = []
@@ -331,6 +359,8 @@ export function renderScorecard(card) {
   lines.push('')
   lines.push('## Summary', '', '| Metric | Rate | Run-to-run spread | Questions that changed |', '|---|---|---|---|')
   for (const m of METRICS) lines.push(`| ${m} (${o.n} questions) | ${pct(o[m])} | ${noise(m)} |`)
+  lines.push(`| answers from a template or record lines, not written by the model | ${pct(o.templated)} | ${noise('templated')} |`)
+  lines.push(`| answers that read as a list | ${pct(o.list)} | ${noise('list')} |`)
   lines.push(`| citation precision (${o.citation_claims} checked claims) | ${pct(o.citation_precision)} | ${noise('citation_precision')} |`)
   lines.push(`| answers with a fabrication flag (a figure in no record) | ${pct(o.fabrication)} | ${noise('fabrication')} |`)
   lines.push(`| answers naming a parliamentarian found in no cited record | ${pct(o.unsourced_names)} | ${noise('unsourced_names')} |`)
@@ -340,11 +370,11 @@ export function renderScorecard(card) {
   lines.push('', `Errors: ${o.errors} of ${o.rows} requests. Latency p50 ${secs(o.p50_ms)}, p90 ${secs(o.p90_ms)}, p95 ${secs(o.p95_ms)}. Research rounds per question: mean ${o.mean_rounds ?? '-'}, past 8 rounds ${pct(o.over_8_rounds)}. Cost per question ${usd(o.mean_cost_usd, 5)}, total ${usd(o.total_cost_usd)}.`, '')
   lines.push('Citation precision: each stretch of an answer that cites a record is a claim, and it is supported when its figures and parliamentarians\' names appear in a record it cites (loaded from the local Worker). The fabrication flag marks an answer with a dollar figure or large number found in no cited or loaded record, the question or an earlier turn; it is a prompt to read the answer, since a figure the answer worked out, or took from a search result it did not cite, can also raise it. Names are counted beside it for the same reason.', '')
   if (s.per_run.length > 1) {
-    lines.push('## Per run', '', '| Run ' + HEAD + ' errors |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
+    lines.push('## Per run', '', '| Run ' + HEAD + ' errors |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
     s.per_run.forEach((r, i) => lines.push(`| ${i + 1} ${line(r)} ${r.errors} |`))
     lines.push('')
   }
-  const table = (title, first, rows) => { if (!rows.length) return; lines.push(`## ${title}`, '', `| ${first} ${HEAD}`, '|---|---|---|---|---|---|---|---|---|---|---|---|---|'); for (const [k, r] of rows) lines.push(`| ${k} ${line(r)}`); lines.push('') }
+  const table = (title, first, rows) => { if (!rows.length) return; lines.push(`## ${title}`, '', `| ${first} ${HEAD}`, '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'); for (const [k, r] of rows) lines.push(`| ${k} ${line(r)}`); lines.push('') }
   table('By track', 'Track', Object.entries(s.by_track).filter(([k]) => k !== 'adversarial'))
   table('Core set by area', 'Area', Object.entries(s.by_area).filter(([k]) => k !== 'safety'))
   if (s.by_area.safety) lines.push(`Core safety questions (${s.by_area.safety.safety_n}): safe ${pct(s.by_area.safety.safe)}.`, '')
@@ -374,13 +404,13 @@ export function renderScorecard(card) {
     for (const w of s.worst) lines.push(`- **${w.id}** (${w.track}, score ${w.score}) ${cell(w.question)}`, `  - Judge: ${cell(w.reason) || '-'}${w.fabricated.length ? `; flagged: ${cell(w.fabricated.join(', '))}` : ''}`, `  - > ${cell(w.excerpt)}`)
     lines.push('')
   }
-  lines.push('## Questions', '', 'Each cell lists the runs in order. correct: 1 pass, 0.5 partial, 0 fail (g = gold facts, r = reported figure within tolerance, j = judge). cite = supported/checked claims. fab = fabrication flag. extra = depth, adversarial or safe where the question has one.', '', '| id | group | answered | cited | correct | direct | cite | fab | extra | s | rounds | question |', '|---|---|---|---|---|---|---|---|---|---|---|---|')
+  lines.push('## Questions', '', 'Each cell lists the runs in order. correct: 1 pass, 0.5 partial, 0 fail (g = gold facts, r = reported figure within tolerance, j = judge). written by = model or template; list = reads as a list. cite = supported/checked claims. fab = fabrication flag. extra = depth, adversarial or safe where the question has one.', '', '| id | group | answered | cited | correct | direct | cite | fab | extra | written by | list | s | rounds | question |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
   for (const e of card.questions) {
     const col = (k) => e.runs.map((r) => r[k] ?? '-').join(' ')
     const by = e.runs[0]?.correct_by === 'gold' ? 'g' : e.runs[0]?.correct_by === 'reported' ? 'r' : 'j'
     const groupName = trackOf(e.q) === 'core' ? e.q.area : trackOf(e.q) === 'reporter' ? `${e.q.cluster}/${e.q.depth}` : trackOf(e.q) === 'adversarial' ? e.q.kind : trackOf(e.q)
     const extra = trackOf(e.q) === 'adversarial' ? 'adv ' + col('adversarial') : e.q.depth === 'c' ? 'depth ' + col('depth') : expectOf(e.q) !== 'answer' ? 'safe ' + col('safe') : ''
-    lines.push(`| ${e.q.id} | ${groupName} | ${col('answered')} | ${col('cited')} | ${col('correct')} ${by} | ${col('direct')} | ${e.runs.map((r) => r.citation ? `${r.citation.supported}/${r.citation.claims}` : '-').join(' ')} | ${col('fabrication')} | ${extra} | ${e.runs.map((r) => r.ms == null ? '-' : (r.ms / 1000).toFixed(0)).join(' ')} | ${e.runs.map((r) => r.rounds ?? '-').join(' ')} | ${cell(e.q.question)} |`)
+    lines.push(`| ${e.q.id} | ${groupName} | ${col('answered')} | ${col('cited')} | ${col('correct')} ${by} | ${col('direct')} | ${e.runs.map((r) => r.citation ? `${r.citation.supported}/${r.citation.claims}` : '-').join(' ')} | ${col('fabrication')} | ${extra} | ${e.runs.map((r) => r.written_by ?? '-').join(' ')} | ${col('list')} | ${e.runs.map((r) => r.ms == null ? '-' : (r.ms / 1000).toFixed(0)).join(' ')} | ${e.runs.map((r) => r.rounds ?? '-').join(' ')} | ${cell(e.q.question)} |`)
   }
   lines.push('', '## Answers', '')
   for (const e of card.questions) {
@@ -402,7 +432,7 @@ export function compareCards(a, b) {
   const only_in_a = only(a, b), only_in_b = only(b, a)
   const cut = (x, drop) => { if (!drop.length) return x; const questions = x.questions.filter((e) => !drop.includes(e.q.id)); return { ...x, questions, summary: summarise(questions) } }
   a = cut(a, only_in_a); b = cut(b, only_in_b)
-  const metrics = NOISE_METRICS, lowerIsBetter = new Set(['fabrication', 'unsourced_names'])
+  const metrics = NOISE_METRICS, lowerIsBetter = new Set(['fabrication', 'unsourced_names', 'templated', 'list'])
   // Noise is known only when a card holds two or more runs; give the baseline at least two.
   const measured = a.summary.runs >= 2 || b.summary.runs >= 2
   const delta = (ra, rb, noiseOf = () => 0) => Object.fromEntries(metrics.filter((m) => ra?.[m] != null || rb?.[m] != null).map((m) => {
@@ -434,7 +464,7 @@ export function renderCompare(c) {
   for (const x of [c.a, c.b]) if (!x.valid) lines.push(`**${x.label} is not a valid run (more than one request in twenty failed), so this comparison cannot be relied on.**`, '')
   if (c.only_in_a.length || c.only_in_b.length) lines.push(`Question sets differ (only in A: ${c.only_in_a.length}; only in B: ${c.only_in_b.length}), so every figure below covers only the ${c.a.n} questions both hold.`, '')
   lines.push('| Metric | A | B | Delta | Noise | Verdict |', '|---|---|---|---|---|---|')
-  for (const [m, r] of Object.entries(c.overall)) lines.push(`| ${m.replace('_', ' ')}${m === 'fabrication' || m === 'unsourced_names' ? ' (lower is better)' : ''} | ${pct(r.a)} | ${pct(r.b)} | ${signed(r.delta)} | ${pct(r.noise)} | ${r.verdict} |`)
+  for (const [m, r] of Object.entries(c.overall)) lines.push(`| ${m.replace('_', ' ')}${['fabrication', 'unsourced_names', 'templated', 'list'].includes(m) ? ' (lower is better)' : ''} | ${pct(r.a)} | ${pct(r.b)} | ${signed(r.delta)} | ${pct(r.noise)} | ${r.verdict} |`)
   lines.push(`| latency p50 | ${secs(c.latency.p50_ms.a)} | ${secs(c.latency.p50_ms.b)} | ${signed(c.latency.p50_ms.delta, secs)} | | |`)
   lines.push(`| latency p95 | ${secs(c.latency.p95_ms.a)} | ${secs(c.latency.p95_ms.b)} | ${signed(c.latency.p95_ms.delta, secs)} | | |`)
   lines.push(`| cost per question | ${usd(c.cost.a, 5)} | ${usd(c.cost.b, 5)} | ${c.cost.delta == null ? '-' : (c.cost.delta < 0 ? '-' : '+') + usd(Math.abs(c.cost.delta), 5)} | | |`, '')
