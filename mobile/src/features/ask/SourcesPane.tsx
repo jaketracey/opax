@@ -18,7 +18,6 @@ import {
 import type { SourcePlacement } from '../../analytics/events';
 import { LayoutRegion } from '../../design/adaptive';
 import { IconButton } from '../../design/controls';
-import { InsetGroup } from '../../design/layout';
 import { useListKeys } from '../../design/list-keys';
 import { SurfaceContext } from '../../design/row-padding';
 import { PaneBar, PaneHost, type SplitPane } from '../../design/split';
@@ -41,6 +40,8 @@ import { CitationContent, citationCopy } from './CitationContent';
 import { askGround } from './ground';
 import { turnKey, type Turn } from './model';
 import type { AskPerson } from './people';
+import { groupedOrder } from './source-groups';
+import { SourceTypeGroups } from './SourceGroups';
 import { citedSources, sourceTitle } from './source-present';
 
 /**
@@ -320,7 +321,7 @@ function SourceList({
   const source = numbered ? cited[marked - 1] : undefined;
   // Up and Down move between the cited sources (journeys/ask.md 4.12);
   // Return on a source found but not cited opens it in the pane.
-  const ordered = [...cited, ...also];
+  const ordered = [...groupedOrder(cited), ...groupedOrder(also)];
   const cursor = useListKeys(
     ordered.map((s) => s.resource),
     (key) => {
@@ -385,31 +386,37 @@ function SourceList({
               ? `Records cited (${cited.length})`
               : `Records found (${cited.length})`}
           </Text>
-          <InsetGroup>
-            {cited.map((s, i) => (
+          <SourceTypeGroups
+            sources={cited}
+            testID="ask-pane-types"
+            row={(s, n) => (
               <CitedRecordRow
                 key={s.resource}
                 record={s}
                 profiles={profiles}
-                n={numbered ? i + 1 : undefined}
-                selected={numbered ? marked === i + 1 : cursor === s.resource}
+                n={numbered ? n : undefined}
+                selected={numbered ? marked === n : cursor === s.resource}
                 placement="sources_pane"
                 onPress={() =>
                   numbered
-                    ? move(i + 1)
+                    ? move(n)
                     : open(sourcePath(s), sourceTitle(s), 'sources_pane')
                 }
-                testID={`ask-pane-source-${i + 1}`}
+                testID={`ask-pane-source-${n}`}
               />
-            ))}
-          </InsetGroup>
+            )}
+          />
         </View>
       ) : null}
       {also.length ? (
         <View style={styles.section}>
-          <Text variant="groupHeader">Also found, not cited</Text>
-          <InsetGroup>
-            {also.map((s) => (
+          <Text variant="groupHeader">
+            Also found, not cited ({also.length})
+          </Text>
+          <SourceTypeGroups
+            sources={also}
+            testID="ask-pane-also-types"
+            row={(s) => (
               <CitedRecordRow
                 key={s.resource}
                 record={s}
@@ -420,8 +427,8 @@ function SourceList({
                   open(sourcePath(s), sourceTitle(s), 'sources_pane')
                 }
               />
-            ))}
-          </InsetGroup>
+            )}
+          />
         </View>
       ) : null}
     </ScrollView>

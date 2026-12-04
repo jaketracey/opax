@@ -1,6 +1,5 @@
 import type { PeopleCatalog, Roster, Slugs } from '../../api/catalog-decoders';
 import {
-  federalServiceStatus,
   personPartyFor,
   recordedFederalOnly,
   type PartyStatus,
@@ -8,6 +7,7 @@ import {
 import { personForRosterRow } from '../../api/person-identity';
 import type { Catalogs } from '../../api/catalogs';
 import { rosterPeople, type Answer } from './model';
+import { placeStatus, statePlaceForms } from './place-state';
 
 export type AskPerson = {
   name: string;
@@ -53,7 +53,8 @@ export function placeForms(
     (r) => r.jurisdiction === 'federal',
   );
   const seat = seats.at(-1);
-  if (!seat) return null;
+  // No federal seat: a state or territory member's line (place-state.ts).
+  if (!seat) return statePlaceForms(person);
   const state = stateName(seat.state ?? person.states?.at(-1));
   if (/senate/i.test(seat.chamber))
     return state
@@ -158,7 +159,7 @@ export function rosterProfiles(
         : p.party_now || p.party || null,
       place: placeLine(
         p,
-        people ? federalServiceStatus(p, dated, people) : undefined,
+        people ? placeStatus(p, dated, people) : undefined,
       ),
       ...(forms
         ? { placeForms: [forms.plain, forms.current, forms.former] }

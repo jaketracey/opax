@@ -55,6 +55,8 @@ export type Source = {
   state?: string;
   url?: string;
   source?: string;
+  /** The Worker's record type for a research source ("contract", "grant"). */
+  kind?: string;
   answerRanges: Range[];
 };
 /** `kind` is the server's coarse category for analytics, kept only from a fixed list. */
@@ -175,6 +177,9 @@ export function decodeAnswer(raw: unknown): Answer {
       'source',
     ] as const)
       if (typeof s[k] === 'string') out[k] = s[k];
+    // Optional and short: an older Worker sends none.
+    if (typeof s.kind === 'string' && /^[a-z_]{1,24}$/.test(s.kind))
+      out.kind = s.kind;
     return [out];
   });
   // Citation ranges refer to the Worker's original Unicode code points.

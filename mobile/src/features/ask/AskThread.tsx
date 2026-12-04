@@ -331,6 +331,8 @@ export function AskThread({
           <AskProgress
             stage={s.stage}
             steps={s.steps}
+            trail={s.trail}
+            reading={s.reading}
             announcement={statusAnnouncement}
             streaming={s.streaming}
             onTailFocus={onTailFocus}

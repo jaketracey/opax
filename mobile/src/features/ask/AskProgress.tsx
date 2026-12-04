@@ -31,6 +31,7 @@ import { AnswerBody } from './AnswerBody';
 import { machineNote } from './AnswerView';
 import type { AskStage, AskStep } from './stream';
 import { AskStatus } from './AskStatus';
+import { AskTrail } from './AskTrail';
 import { revealLength, revealWindow } from './stream-reveal';
 
 /** One fade for each arriving piece, and for the status line giving way. */
@@ -278,6 +279,8 @@ export function StreamedAnswer({
 export function AskProgress({
   stage,
   steps = [],
+  trail = [],
+  reading = 0,
   announcement = stage ?? 'Reading your question',
   streaming,
   onTailFocus,
@@ -285,6 +288,10 @@ export function AskProgress({
 }: {
   stage: AskStage | null;
   steps?: readonly AskStep[];
+  /** The lookups that have ended, listed under the status line. */
+  trail?: readonly AskStep[];
+  /** How many records the retrieval found (a count, never titles). */
+  reading?: number;
   announcement?: string;
   streaming: string;
   /** VoiceOver moved to the tail row, which reads the stage itself. */
@@ -350,7 +357,7 @@ export function AskProgress({
           pointerEvents={leaving ? 'none' : 'auto'}
           accessibilityElementsHidden={leaving}
           importantForAccessibility={leaving ? 'no-hide-descendants' : 'auto'}
-          style={[leaving ? styles.leaving : null, fading]}
+          style={[styles.status, leaving ? styles.leaving : null, fading]}
           testID="ask-status-slot"
         >
           <AskStatus
@@ -359,6 +366,7 @@ export function AskProgress({
             announcement={announcement}
             onTookFocus={tookFocus}
           />
+          <AskTrail trail={trail} reading={reading} />
         </Animated.View>
       ) : null}
       {started ? (
@@ -381,6 +389,7 @@ const useStyles = makeStyles((colors) =>
   StyleSheet.create({
     progress: { gap: rhythm.heading },
     block: { gap: rhythm.tight },
+    status: { gap: rhythm.tight },
     leaving: { position: 'absolute', top: 0, left: 0, right: 0 },
     // The small system spinner's height, at every text size.
     tail: { height: 20, flexDirection: 'row', alignItems: 'center' },

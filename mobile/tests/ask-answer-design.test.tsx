@@ -529,12 +529,12 @@ test('the sources sheet never repeats a record title as a serif line', () => {
     );
   for (const n of [1, 2, 3, 4]) expect(titled(n)).toHaveLength(1);
   const { words } = helpers(renderer);
-  // The group is headed "Cited": the details it sits in already say answer.
-  expect(
-    renderer.root.findAll((n) => n.props.header === 'Cited').length,
-  ).toBeGreaterThan(0);
+  // The list is headed "Cited" with its count: the details it sits in
+  // already say answer. Under it the records are grouped by type.
+  expect(words()).toContain('Cited (3)');
+  expect(words()).toContain('Bills (3)');
   expect(words()).not.toContain('Cited in the answer');
-  expect(words()).toContain('Also found, not cited');
+  expect(words()).toContain('Also found, not cited (1)');
   expect(words()).not.toMatch(/retrieved|—/);
 });
 
@@ -756,7 +756,7 @@ describe('the iPad pane is never empty', () => {
     expect(ids('citation-passage').length).toBeGreaterThan(0);
     expect(ids('citation-open-record').length).toBeGreaterThan(0);
     expect(words()).toContain('Records cited (3)');
-    expect(words()).toContain('Also found, not cited');
+    expect(words()).toContain('Also found, not cited (1)');
     expect(words()).toContain('Synthetic Fixture Bill 4');
     // A record row selects its citation in the pane and highlights its claim.
     act(() => press('ask-pane-source-3'));
