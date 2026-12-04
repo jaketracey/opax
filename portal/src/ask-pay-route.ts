@@ -19,7 +19,8 @@ import type { ToolEnv } from './tools/types'
 // What a set rate does not include: allowances, expenses, entitlements, superannuation, travel and other benefits.
 const BEYOND_THE_RATE = /\b(?:allowances?|expenses?|entitlements?|super(?:annuation)?|pensions?|travel\w*|perks?|benefits?|bonus(?:es)?)\b/i
 // "Public servant" and "bureaucrat" take in far more people than the offices the Tribunal sets a rate for.
-const PUBLIC_SERVANTS = /\b(?:public\s+servants?|bureaucrats?|public\s+service|APS)\b/i
+// Executives, staff and employees likewise: who was paid what inside a body is in its annual report, not a set rate.
+const PUBLIC_SERVANTS = /\b(?:public\s+servants?|bureaucrats?|public\s+service|APS|executives|senior\s+executive\s+service|SES|staff|employees|officials|workforce)\b/i
 // A plain office ranking uses these words and no others; a named body, portfolio or other qualifier is the model's to filter.
 const PLAIN_RANKING = new Set(('who what which is are was the a an of in and now currently today right show me list give name top highest best most lowest least biggest largest paid paying earning earner earners earns earn pay salary salaries remuneration wage wages gets get agency agencies head heads departmental department secretary secretaries statutory office offices officer officers holder holders tribunal set by how do does rank ranked ranking rankings has have with commonwealth federal australian australia government australias').split(' '))
 const plainRanking = (question: string) => (question.toLowerCase().replace(/[’']s\b/g, '').match(/[a-z]+/g) ?? []).every(word => PLAIN_RANKING.has(word))
@@ -45,10 +46,32 @@ export async function routedPayAnswer(input: RecordQuestion, env: Pick<ToolEnv, 
     const reported = await topReportedHeads(env, limit).catch(() => null)
     if (reported) payload = await paidAnswer(input, assets, reported).catch(() => null) as Record<string, unknown> | null ?? payload
   }
+  // A question that names a Commonwealth body ("Who at Australia Post was paid the most?") is answered here only when the
+  // calculated answer is about that body (the Secretary of the Department of Defence); otherwise research reads its reports.
+  const bodies = PARLIAMENTARY_OFFICE.test(question) ? [] : await bodiesNamed(question, asset).catch(() => [])
+  if (bodies.length && !(NAMED_OFFICE.test(question) && bodies.some(alias => fold(String(payload!.answer ?? '')).includes(fold(alias))))) return null
   const origin = env.origin ?? 'https://opax.com.au'
   const sources = (Array.isArray(payload.sources) ? payload.sources : []) as Record<string, unknown>[]
   return { ...payload, answer_decision: 'answer',
     sources: sources.map(s => ({ ...s, slug: typeof s.slug === 'string' ? s.slug : '', url: new URL(String(s.url ?? s.href), origin).href })) }
+}
+
+// A parliamentary office is the calculator's own ground, whatever portfolio it names ("the Minister for Health").
+const PARLIAMENTARY_OFFICE = /\b(?:(?:prime |assistant |shadow )?ministers?|treasurer|senators?|MPs?|members? of parliament|backbenchers?|speaker|whips?|opposition leader|leader of the)\b/i
+// An office the Tribunal sets a rate for, named in the question: with a body, "the Secretary of the Department of Defence".
+const NAMED_OFFICE = /\b(?:secretar(?:y|ies)|chief executive(?: officer)?|CEO|managing director|director[- ]general|commissioners?|chair(?:man|woman|person)?|presidents?|governor|auditor[- ]general|ombudsman|registrar|head)\b/i
+const fold = (text: string) => text.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9']+/g, ' ').trim()
+/** The Commonwealth entities and companies a question names, by the names and short names the annual reports index lists.
+ *  An acronym in capitals matches as written (ABC, CSIRO); other names match as whole phrases in any case. */
+export async function bodiesNamed(question: string, asset: NonNullable<ToolEnv['asset']>): Promise<string[]> {
+  const index = await asset('/annual-reports/index.json') as { bodies?: { name?: unknown; acronyms?: unknown }[] } | null
+  const text = ` ${fold(question)} `, found: string[] = []
+  for (const body of index?.bodies ?? []) {
+    const names = [String(body.name ?? ''), ...String(body.acronyms ?? '').split(/[,;/]/)].map(n => n.trim()).filter(n => n.length >= 3 && !/^ACN\b/.test(n))
+    const hit = names.filter(n => /^[A-Z0-9&]{2,8}$/.test(n) ? new RegExp(`(?<![A-Za-z0-9])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z0-9])`).test(question) : text.includes(` ${fold(n)} `))
+    if (hit.length) found.push(...names)
+  }
+  return [...new Set(found)]
 }
 
 /** The agency heads with the highest published total remuneration in the latest settled reporting year,

@@ -1,0 +1,61 @@
+// The set-rate pay shortcut answers before any model turn. It keeps what it answers directly (a parliamentary office,
+// the Secretary of a department) and leaves to research anything about who was paid what inside a body.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { build } from 'esbuild';
+
+const compiled = await build({ stdin: { contents: "export {routedPayAnswer, bodiesNamed} from './src/ask-pay-route'; export {PAID_OVER_THRESHOLD} from './src/agentic-ask'; export {callTool} from './src/tools/index';", resolveDir: new URL('../', import.meta.url).pathname }, bundle: true, write: false, platform: 'node', format: 'esm' });
+const api = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].text).toString('base64'));
+const savedFetch = globalThis.fetch;
+globalThis.fetch = async () => { throw Error('Pay shortcut tests must not make network requests'); };
+test.after(() => { globalThis.fetch = savedFetch; });
+const cache = new Map();
+const asset = async path => { if (!cache.has(path)) cache.set(path, await readFile(new URL('../public' + path, import.meta.url), 'utf8').then(JSON.parse, () => null)); return cache.get(path); };
+const env = { asset, origin: 'https://opax.test' };
+const shortcut = question => api.routedPayAnswer({ question }, env);
+
+test('a question about who was paid what inside a named body goes to research', async () => {
+  for (const question of ['Who at Australia Post was paid the most in 2019-20?', 'Who at CSIRO was paid the most?', 'Who was the highest paid person at the Department of Health in 2023-24?', 'Who is the highest paid at the Reserve Bank?',
+    'What did the Australian Taxation Office pay its commissioner?', 'How much is the CEO of Australia Post paid?', 'Who earns the most at NBN Co?'])
+    assert.equal(await shortcut(question), null, question);
+  // The bodies are the ones the annual reports index names, by name or short name; an acronym matches as written.
+  assert.ok((await api.bodiesNamed('Who at Australia Post was paid the most?', asset)).includes('Australian Postal Corporation'));
+  assert.ok((await api.bodiesNamed('What does the ABC pay its presenters?', asset)).includes('Australian Broadcasting Corporation'));
+  assert.deepEqual(await api.bodiesNamed('How do I learn my abc?', asset), []);
+  assert.deepEqual(await api.bodiesNamed('How much is a backbencher paid?', asset), []);
+});
+
+test('executives, staff and employees are not a set rate', async () => {
+  for (const question of ['How much do NBN Co executives earn?', 'How much do Treasury staff earn?', 'What are public servants paid?', 'How much are SES officers paid?', 'What are Defence employees paid?'])
+    assert.equal(await shortcut(question), null, question);
+});
+
+test('a parliamentary office, or the Secretary of a department, is still answered directly', async () => {
+  for (const [question, lead] of [['How much is the Prime Minister paid?', /^\*\*The Prime Minister is paid \$[\d,]+ a year/], ['How much do senators get paid?', /base salary is \$[\d,]+ a year/], ['How much is a backbencher paid?', /backbencher’s base salary is \$[\d,]+/],
+    ['How much does the Secretary of the Department of Defence earn?', /^\*\*The Secretary of the Department of Defence is paid/], ['How much is the Secretary of Defence paid?', /^\*\*The Secretary of the Department of Defence is paid/],
+    ['What does the Secretary of the Treasury earn?', /^\*\*The Secretary to the Treasury is paid/], ['How much is the Auditor-General paid?', /^\*\*The Auditor-General for Australia is paid/], ['What does the Commissioner of Taxation earn?', /^\*\*The Commissioner of Taxation is paid/],
+    ['What is the Minister for Health paid?', /minister/i], ['How much was the Treasurer paid in 2019?', /Treasurer/]]) {
+    const out = await shortcut(question);
+    assert.ok(out, question); assert.match(String(out.answer), lead, question);
+  }
+});
+
+test('a pay threshold is read in every common wording', () => {
+  for (const question of ['Who was paid >$1m at NBN Co?', 'Who is paid ≥ $500,000?', 'Who earns a million dollars or more?', 'Who is paid between $500,000 and $1 million at the ABC?', 'Who earns between 500k and 1m?',
+    'Is the Secretary of Defence paid over $1 million?', 'How many public servants earn more than $1 million?', 'Which executives are on $1m+?', 'Who is paid $500,000 or more at Australia Post?', 'Which public servants earn over 800k?', 'Who earns more than a million dollars?'])
+    assert.match(question, api.PAID_OVER_THRESHOLD, question);
+  for (const question of ['How much is the Prime Minister paid?', 'How much does the Secretary of the Department of Defence earn?', 'Has MP pay risen more than inflation?', 'How much was the Treasurer paid between 2019 and 2022?', 'What is a backbencher paid?'])
+    assert.doesNotMatch(question, api.PAID_OVER_THRESHOLD, question);
+});
+
+test('the left-out note counts one more body as a body', async () => {
+  const index = await asset('/annual-reports/index.json');
+  let seen = 0;
+  for (const year of index.meta.counts.years) for (const min_total of [300_000, 400_000, 500_000, 600_000, 800_000, 1_000_000]) {
+    const notes = (await api.callTool(env, 'annual_reports', { view: 'paid_over', year, min_total }, true)).notes.join(' ');
+    assert.doesNotMatch(notes, /\b1 more bodies\b/, `${year} ${min_total}`);
+    if (/; 1 more body\)/.test(notes)) seen++;
+  }
+  assert.ok(seen > 0, 'at least one year and threshold leaves exactly one more body unnamed');
+});

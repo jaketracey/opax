@@ -47,7 +47,9 @@ export { inferPeriod, type Period } from './ask-period'
 import { inferPeriod, type Period } from './ask-period'
 import { transcriptListingOnly } from './transcript-answer'
 /** A pay threshold in a question: "more than $1 million", "over $500,000", "$1m or more", "at least $800k". */
-export const PAID_OVER_THRESHOLD = /\b(?:more than|over|above|at least|exceed(?:s|ed|ing)?|in excess of|upwards? of|greater than|north of)\s+(?:a\s+|one\s+)?(?:(?:AU?D?\s*)?\$\s?\d|million\b|\d[\d,.]*\s*(?:k|m|million|thousand)\b)|\$\s?\d[\d,.]*\s*(?:k|m|million|thousand)?\s*(?:\+|or more\b|and (?:over|above|more)\b|plus\b)/i
+/** A dollar amount in a pay question: "$1 million", "$500,000", "800k", "a million dollars". */
+const PAY_AMOUNT = String.raw`(?:(?:AU?D?\s*)?\$\s?\d[\d,.]*\s*(?:k|m|million|thousand)?\b|\d[\d,.]*\s*(?:k|m|million|thousand)\b|(?:a|one|two|three|half a)\s+million(?:\s+dollars)?)`
+export const PAID_OVER_THRESHOLD = new RegExp(String.raw`(?:\b(?:more than|over|above|at least|exceed(?:s|ed|ing)?|in excess of|upwards? of|greater than|north of)\s+|[>≥]\s*=?\s*)${PAY_AMOUNT}|${PAY_AMOUNT}\s*(?:\+|or more\b|and (?:over|above|more)\b|plus\b)|\bbetween\s+${PAY_AMOUNT}\s+and\s+${PAY_AMOUNT}`, 'i')
 // ---------------------------------------------------------------- route classifier
 /**
  * Route-only rollout: only these shapes take the agentic path; every other
