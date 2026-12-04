@@ -1,0 +1,243 @@
+// Ask can reach every corpus OPAX holds: for each one, the tool the research loop offers and a representative call
+// that returns cited rows from the published files (or a stubbed knowledge box or table database), with no network.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { build } from 'esbuild';
+import release from '../../data/promoted/act-invoices/release.json' with { type: 'json' };
+import { resource, speeches } from './fixtures/ask-person.mjs';
+import { actMetadata, actRow } from './act-invoices-fixture.mjs';
+import { tableDatabase } from './table-d1-harness.mjs';
+
+const compiled = await build({ stdin: { contents: "export {callTool, askToolSpecs, listTools, getTool, ToolInputError} from './src/tools/index';", resolveDir: new URL('../', import.meta.url).pathname }, bundle: true, write: false, platform: 'node', format: 'esm' });
+const api = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].text).toString('base64'));
+const savedFetch = globalThis.fetch;
+globalThis.fetch = async () => { throw Error('Corpus reach tests must not make network requests'); };
+test.after(() => { globalThis.fetch = savedFetch; });
+
+const cache = new Map();
+async function asset(path) {
+  assert.match(path, /^\/[a-zA-Z0-9./_-]+\.json$/);
+  assert.ok(!path.includes('..'));
+  if (!cache.has(path)) cache.set(path, JSON.parse(await readFile(new URL('../public' + path, import.meta.url), 'utf8')));
+  return cache.get(path);
+}
+const assets = { async fetch(req) { try { return Response.json(await asset(new URL(req.url).pathname)); } catch (e) { if (e.code === 'ENOENT') return new Response('missing', { status: 404 }); throw e; } } };
+const env = { asset, ASSETS: assets, origin: 'https://opax.test' };
+const offered = new Map(api.askToolSpecs.map(spec => [spec.name, spec]));
+/** A call as Ask makes it: the tool is offered to the research loop, the arguments pass Ask's schema, and rows come back cited. */
+async function reach(name, args, from = env) {
+  assert.ok(offered.has(name), name + ' is offered to Ask');
+  const registry = api.listTools().map(t => t.name).find(n => (api.getTool(n).askName ?? n) === name);
+  const out = await api.callTool(from, registry, args, true);
+  assert.equal(out.error, undefined, JSON.stringify(out).slice(0, 400));
+  assert.ok(out.rows.length, name + ' ' + JSON.stringify(args) + ' returned no rows: ' + JSON.stringify(out.notes));
+  assert.ok(out.citations.length, name + ' cites its rows');
+  for (const c of out.citations) { assert.match(c.url, /^https?:\/\//); assert.ok(c.text.length > 10); }
+  assert.ok(Buffer.byteLength(JSON.stringify(out)) <= 14000, name + ' stays inside the tool result limit');
+  return out;
+}
+const text = out => out.citations.map(c => c.text).join('\n');
+
+/** A knowledge box holding one record: the /find filter is kept for the test to read. */
+function corpus({ kind = 'speech', state = 'federal', chamber = 'senate', speaker = 'David Shoebridge', body = 'The agency told the committee the new website cost more than planned and the rollout was reviewed.' } = {}) {
+  const r = resource({ ...speeches[0], slug: kind === 'speech' ? 'speech-1' : 'press-pmt-website-2026', text: body, state, chamber, speaker, date: '2026-02-10' });
+  r.usermetadata.classifications = r.usermetadata.classifications.filter(c => !['kind', 'chamber', 'state'].includes(c.labelset));
+  r.usermetadata.classifications.push({ labelset: 'kind', label: kind }, { labelset: 'chamber', label: chamber }, { labelset: 'state', label: state });
+  r.origin.url = 'https://www.aph.gov.au/fixture-record';
+  const requests = [];
+  return { requests, env: { ...env, kb: async (path, request) => { requests.push({ path, request }); return path === '/find' ? { resources: { ['a'.repeat(32)]: r } } : r; } } };
+}
+
+test('annual reports, Commonwealth: annual_reports reads the Transparency Portal tables', async () => {
+  const years = (await asset('/annual-reports/index.json')).meta.counts.years, settled = years.at(-2);
+  const out = await reach('annual_reports', { view: 'remuneration', body: 'CSIRO', year: settled });
+  assert.match(text(out), /Commonwealth Scientific and Industrial Research Organisation/);
+  await reach('annual_reports', { view: 'compare', metric: 'consultancy_spend', year: settled });
+});
+
+test('annual reports, state and territory: agency_reports is offered to Ask and reads every jurisdiction loaded', async () => {
+  const index = await asset('/agency-reports/index.json');
+  const held = Object.entries(index.meta.counts.by_jurisdiction).filter(([, c]) => c.facts > 0).map(([jur]) => jur);
+  assert.deepEqual(held.filter(j => j !== 'Cth').sort(), ['ACT', 'NSW', 'NT', 'Qld', 'SA', 'Tas', 'Vic', 'WA'], 'every state and territory has figures');
+  for (const jurisdiction of held) {
+    const out = await reach('agency_reports', { view: 'facts', jurisdiction: jurisdiction.toLowerCase(), limit: 3 });
+    assert.ok(out.rows.every(r => r.jurisdiction === jurisdiction && r.page && r.quote), jurisdiction);
+  }
+  // The reports loaded in #549 are the ones answered from: a 2025-26 Victorian body by name, with the place in the name.
+  const vago = await reach('agency_reports', { view: 'facts', agency: 'Victorian Auditor-General', group: 'pay' });
+  assert.ok(vago.rows.every(r => /Auditor-General/.test(r.agency) && r.reporting_year === '2025-26'));
+  for (const agency of ['Auditor-General Victoria', 'Victorian Department of Health', 'Bendigo Health', 'NSW Ombudsman', 'Ombudsman SA', 'Tasmanian Public Trustee'])
+    await reach('agency_reports', { view: 'documents', agency });
+});
+
+test('annual reports, state and territory: a metric can be ranked across agencies, bands by their lower bound', async () => {
+  const out = await reach('agency_reports', { view: 'facts', jurisdiction: 'vic', metric: 'head_remuneration', rank: 'highest', limit: 5 });
+  const floor = r => typeof r.value === 'number' ? r.value : Number(/\d[\d,]*/.exec(r.value_as_published)[0].replace(/,/g, ''));
+  const values = out.rows.map(floor);
+  assert.deepEqual(values, [...values].sort((a, b) => b - a));
+  assert.ok(out.total > out.rows.length, 'the ranking covers more figures than the default page of rows');
+  assert.match(out.notes.join(' '), /Ranked highest first/);
+  // The public MCP schema is unchanged: the ranking and the audit view are Ask arguments.
+  await assert.rejects(() => api.callTool(env, 'agency_reports', { view: 'facts', jurisdiction: 'vic', rank: 'highest' }), e => e instanceof api.ToolInputError);
+  await assert.rejects(() => api.callTool(env, 'agency_reports', { view: 'audits', query: 'hospital' }), e => e instanceof api.ToolInputError);
+});
+
+test('agency and audit reports: operational counts by agency, and Queensland Audit Office reports with recommendations', async () => {
+  const ombudsman = await reach('agency_reports', { view: 'facts', agency: 'NSW Ombudsman', group: 'operations' });
+  assert.ok(ombudsman.rows.some(r => r.metric === 'matters_received'));
+  const list = await reach('agency_reports', { view: 'audits', query: 'prisons prisoners' });
+  assert.ok(list.rows.length >= 2 && list.rows.every(r => /^qao-/.test(r.report_id) && /^https:\/\/www\.qao\.qld\.gov\.au\//.test(r.source_url)));
+  const withRecommendations = (await asset('/audit/reports-3.json')).records.find(r => r.recommendations.length && !r.licence.body_skipped);
+  const detail = await reach('agency_reports', { view: 'audits', report_id: withRecommendations.id });
+  assert.equal(detail.total, withRecommendations.recommendations.length);
+  assert.ok(detail.rows[0].text.length > 20);
+});
+
+test('Senate estimates: chamber senate with venue committee searches the committee hearing records', async () => {
+  const fixture = corpus({ chamber: 'senate_committee' });
+  const out = await reach('corpus_records', { kind: 'speech', query: 'website', chamber: 'senate', venue: 'committee' }, fixture.env);
+  assert.equal(out.rows[0].chamber, 'senate_committee');
+  const filter = JSON.stringify(fixture.requests.find(r => r.path === '/find').request.filter_expression);
+  assert.match(filter, /"label":"senate_committee"/); assert.match(filter, /"label":"joint_committee"/);
+  assert.doesNotMatch(filter, /"labelset":"chamber","label":"senate"\}/, 'the Senate chamber label would exclude every hearing');
+  assert.match(offered.get('corpus_records').description, /Senate estimates/);
+});
+
+test('Hansard, federal: corpus_records returns a checked passage with its speaker and source', async () => {
+  const out = await reach('corpus_records', { kind: 'speech', query: 'website', jurisdiction: 'federal' }, corpus().env);
+  assert.equal(out.rows[0].speaker, 'David Shoebridge'); assert.equal(out.rows[0].chamber, 'senate');
+  assert.match(out.rows[0].source_url, /^https:\/\/www\.aph\.gov\.au\//);
+});
+
+test('Hansard, state: corpus_records filters to a state parliament', async () => {
+  const fixture = corpus({ state: 'nsw', chamber: 'nsw_lc' });
+  const out = await reach('corpus_records', { kind: 'speech', query: 'website', jurisdiction: 'nsw' }, fixture.env);
+  assert.equal(out.rows[0].jurisdiction, 'nsw');
+  assert.match(JSON.stringify(fixture.requests[0].request.filter_expression), /"labelset":"state","label":"nsw"/);
+});
+
+test('bills, federal: find_records gives a bill its lifecycle and count_records counts introductions', async () => {
+  const bill = (await asset('/bills/index.json')).bills.find(b => /^Help to Buy Bill/.test(b.title));
+  const found = await reach('find_records', { query: bill.title, kind: 'bill' });
+  assert.equal(found.rows[0].kind, 'bill'); assert.equal(found.rows[0].title, bill.title);
+  const counted = await reach('count_records', { record_type: 'bills', year: 2024 });
+  assert.ok(counted.rows[0].count > 50);
+});
+
+test('bills, state: legislation reads the ACT and Tasmanian bill registers', async () => {
+  for (const jurisdiction of ['act', 'tas']) {
+    const out = await reach('legislation', { kind: 'state_bill', jurisdiction, query: 'bill', limit: 3 });
+    assert.ok(out.rows.every(r => r.kind === 'state_bill' && String(r.record_id).startsWith('au-' + jurisdiction + '-')));
+  }
+});
+
+test('divisions and votes: count_records counts a chamber year from the complete index', async () => {
+  const out = await reach('count_records', { record_type: 'divisions', chamber: 'senate', year: 2024 });
+  assert.ok(out.rows[0].count > 100);
+  for (const name of ['division', 'member_divisions']) assert.ok(offered.has(name), name);
+});
+
+test('registers of interests: declared_interests lists a member\'s published entries', async () => {
+  const out = await reach('declared_interests', { person: 'Anthony Albanese' });
+  assert.ok(out.rows.every(r => r.name === 'Anthony Albanese' && r.category));
+});
+
+test('members\' expenses: member_expenses gives a year\'s IPEA total', async () => {
+  const out = await reach('member_expenses', { person: 'Bob Katter', year: 2024 });
+  assert.match(text(out), /Bob Katter/); assert.match(text(out), /\$[\d,]{6,}/);
+});
+
+test('MP and office-holder pay: parliamentary_pay gives what an office is paid', async () => {
+  const out = await reach('parliamentary_pay', { office: 'Prime Minister' });
+  assert.ok(out.rows.some(r => r.office === 'Prime Minister' && r.salary > 400000));
+  for (const name of ['paid_answer', 'annual_reports']) assert.ok(offered.has(name), name);
+});
+
+test('grants: grants gives a recipient\'s complete published total', async () => {
+  const out = await reach('grants', { operation: 'totals', recipient: 'Australian Red Cross Society' });
+  assert.equal(out.rows[0].recipient, 'Australian Red Cross Society'); assert.ok(out.rows[0].total_aud > 0);
+});
+
+test('contracts: contracts gives an agency\'s largest suppliers from AusTender', async () => {
+  const out = await reach('contracts', { agency: 'Defence' });
+  assert.ok(out.rows.every(r => r.supplier && r.total_aud > 0));
+});
+
+test('ACT invoices: contracts with jurisdiction act reads the Notifiable Invoices Register', async () => {
+  // Synthetic suppliers only; the real manifest contributes snapshot coordinates.
+  const metadata = { ...actMetadata, snapshot: release.snapshot, snapshot_sha256: release.snapshot_sha256, promotion: { reviewed_commit: release.review.reviewed_commit } };
+  const rows = [1, 2, 3].map(n => ({ row: { ...actRow(n), snapshot: metadata.snapshot, snapshot_sha256: metadata.snapshot_sha256, amount: 30000 * n, payment_amount: String(30000 * n) } }));
+  const local = await tableDatabase({ memorySQL: true, datasets: { 'act-invoices': rows }, metadata: { 'act-invoices': metadata } });
+  try {
+    const from = { ...env, TABLE_DB: local.db };
+    const out = await reach('contracts', { jurisdiction: 'act', agency: 'Example Territory Agency', financial_year: '2026-27' }, from);
+    assert.deepEqual(out.rows.map(r => r.amount_aud), [90000, 60000, 30000], 'largest first');
+    assert.ok(out.rows.every(r => r.reporting_entity === 'Example Territory Agency' && r.supplier === 'Morgan Synthetic Trading'));
+    assert.match(out.citations[0].text, /ACT Notifiable Invoices Register lists 3 paid invoices/);
+    assert.match(out.notes.join(' '), /payments on invoices, not contract values/);
+    assert.match(String(out.list), /\/register\/act-invoices$/);
+    // An entity or year the register does not hold is answered with what it does hold, without a query.
+    const none = await api.callTool(from, 'contracts', { jurisdiction: 'act', agency: 'Department of Nowhere' }, true);
+    assert.equal(none.rows.length, 0); assert.match(none.notes.join(' '), /Example Territory Agency/);
+    const year = await api.callTool(from, 'contracts', { jurisdiction: 'act', financial_year: '2001-02' }, true);
+    assert.equal(year.rows.length, 0); assert.match(year.citations[0].text, /2026-27/);
+    // A supplier name is record text only: no search by supplier, and the public MCP schema is unchanged.
+    await assert.rejects(() => api.callTool(from, 'contracts', { jurisdiction: 'act', supplier: 'Morgan Synthetic Trading' }, true), e => e instanceof api.ToolInputError);
+    await assert.rejects(() => api.callTool(from, 'contracts', { jurisdiction: 'act' }), e => e instanceof api.ToolInputError);
+  } finally { await local.close(); }
+});
+
+test('donations and receipts: money_totals ranks a party\'s donors', async () => {
+  const out = await reach('money_totals', { party: 'Nationals', group_by: 'donor' });
+  assert.ok(out.rows.length >= 3);
+  for (const name of ['party_receipts', 'ranked_money']) assert.ok(offered.has(name), name);
+});
+
+test('campaigners and third parties: entity_profile reads their AEC annual returns and ranks a year', async () => {
+  const data = await asset('/graph/campaigners.json'), year = data.meta.latest_year;
+  const top = data.entities.filter(e => e.kind === 'significant_third_party').map(e => [e.name, e.years.find(y => y[0] === year)?.[4] ?? 0]).sort((a, b) => b[1] - a[1])[0];
+  const ranked = await reach('entity_profile', { kind: 'campaigner', group: 'significant_third_party', rank_by: 'electoral_expenditure', financial_year: year });
+  assert.equal(ranked.rows[0].name, top[0]); assert.equal(ranked.rows[0].electoral_expenditure, top[1]);
+  assert.match(ranked.citations[1].text, /Rank 1 by electoral expenditure/);
+  const one = await reach('entity_profile', { kind: 'campaigner', query: top[0] });
+  assert.equal(one.rows[0].name, top[0]); assert.ok(one.rows[0].years.some(y => y.financial_year === year && y.electoral_expenditure === top[1]));
+  await assert.rejects(() => api.callTool(env, 'entity_profile', { kind: 'campaigner', query: top[0] }), e => e instanceof api.ToolInputError);
+});
+
+test('government advertising: public_finances reads the published advertising tables', async () => {
+  const out = await reach('public_finances', { dataset: 'advertising', query: 'campaign advertising', financial_year: '2024-25' });
+  assert.ok(out.total >= out.rows.length);
+  assert.ok(offered.has('campaign_spend'));
+});
+
+test('public finances and tax expenditures: public_finances reads the budget aggregates and Treasury estimates', async () => {
+  const tax = await reach('public_finances', { dataset: 'tax_expenditures', query: 'superannuation' });
+  assert.ok(tax.rows[0].item_id);
+  const budget = await reach('public_finances', { dataset: 'federal_budget', query: 'underlying cash balance' });
+  assert.match(JSON.stringify(budget.rows[0]), /underlying/i);
+});
+
+test('integrity commission reports: integrity_reports gives findings in the commission\'s words', async () => {
+  const out = await reach('integrity_reports', { view: 'findings', operation: 'Operation Keppel' });
+  assert.match(JSON.stringify(out.rows), /Keppel/);
+});
+
+test('royal commissions: royal_commissions searches recommendations', async () => {
+  const out = await reach('royal_commissions', { view: 'recommendations', commission: 'robodebt', words: 'automated' });
+  assert.match(text(out), /automated/i);
+});
+
+test('electorates: electorates ranks seats on a Census indicator', async () => {
+  const out = await reach('electorates', { indicator: 'median_income', operation: 'rank', order: 'desc', limit: 3 });
+  assert.equal(out.rows.length, 3); assert.ok(out.rows[0].value >= out.rows[2].value && out.rows[0].unit === 'AUD/week');
+});
+
+test('descriptions route by what each tool holds: Commonwealth and state annual reports point to each other', () => {
+  const annual = offered.get('annual_reports').description, agency = offered.get('agency_reports').description, finder = offered.get('find_records').description;
+  assert.match(annual, /^Commonwealth \(federal\)/); assert.match(annual, /agency_reports/);
+  assert.match(agency, /^State and territory agency annual reports/); assert.match(agency, /annual_reports/);
+  for (const name of ['annual_reports', 'agency_reports', 'integrity_reports', 'royal_commissions', 'legislation', 'public_finances', 'entity_profile', 'access_registers', 'corpus_records']) assert.match(finder, new RegExp('\\b' + name + '\\b'), name);
+  assert.match(offered.get('contracts').description, /ACT Government paid invoices/);
+  assert.match(offered.get('entity_profile').description, /third parties/);
+});

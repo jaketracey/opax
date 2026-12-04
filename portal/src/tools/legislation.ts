@@ -87,7 +87,7 @@ async function instruments(env: ToolEnv, args: RecordRow) {
 
 export const tool: ToolDefinition = {
   name: 'legislation',
-  description: 'Search or open ACT and Tasmania state bills, or federal legislative instruments. State bills return sponsors, introduction, status as-of and, with record_id, published dated stages and original version/explanatory links. Instruments return Federal Register metadata, making/registration/commencement dates and bounded version details. Use kind, query words or record_id copied from a prior row. since/until filter bill introduction or instrument as-made registration dates. offset pages search results. Metadata only: held state bill bodies and instrument legal text are read at the original source. Federal bills remain in find_records(kind=bill).',
+  description: 'Search or open ACT and Tasmania state bills, or federal legislative instruments. State bills return sponsors, introduction, status as-of and, with record_id, published dated stages and original version/explanatory links. Instruments return Federal Register metadata, making/registration/commencement dates and bounded version details. Use kind, query words or record_id copied from a prior row. since/until filter bill introduction or instrument registration dates; offset pages results. Metadata only: bill and instrument text is read at the original source. Federal bills: find_records(kind=bill).',
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     kind: { type: 'string', enum: ['state_bill', 'instrument'] }, query: { type: 'string', minLength: 2, maxLength: 200 },
     record_id: { type: 'string', pattern: '^(?:au-(?:act|tas)-[a-z0-9-]{1,100}|[CF][0-9]{4}[A-Z][0-9]{5})$' },

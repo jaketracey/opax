@@ -37,7 +37,7 @@ import { MCP_PAGES, PAGED_OUTPUT_SCHEMA, RECORD_OUTPUT_SCHEMA } from './mcp-list
 export * from './identifiers'
 
 const PERSON_PAGES = new Set(['parliamentary_pay', 'member_expenses', 'declared_interests'])
-export const TOOL_REGISTRY_VERSION = 'structured-tools-20-expense-lines'
+export const TOOL_REGISTRY_VERSION = 'structured-tools-21-corpus-reach'
 /** Add each new data-tool module here once; Ask and MCP both read this catalog. */
 export const tools: readonly ToolDefinition[] = Object.freeze([electorates, findRecords, parliamentaryPay, memberExpenses, contracts, grants, declaredInterests, division, countRecords, moneyTotals, campaignSpend, corpusRecords, legislation, publicFinances, entityProfile, accessRegisters, memberDivisions, sponsoredBills, ...speechDataTools, personQuotes, search, readPassage, personOverview, ...calculatedRecordTools, annualReports, integrityReports, royalCommissions, agencyReports,
   // Public MCP record tools (mcpOnly): one paged envelope with an output schema, over the handlers above.
@@ -143,7 +143,7 @@ export const askToolSpecs: ToolSpec[] = tools.filter(tool => !tool.mcpOnly).map(
       ...(data.coverage ? { coverage: data.coverage as ToolResult['coverage'] } : {}),
       notes: data.notes, query: data.query,
       // The register a result was drawn from: its coverage row opens this, not one of its records.
-      ...(REGISTER_PAGES[tool.name] ? { list: `${deps.origin ?? 'https://opax.com.au'}${REGISTER_PAGES[tool.name]}` } : {}),
+      ...(REGISTER_PAGES[tool.name] && !data.list ? { list: `${deps.origin ?? 'https://opax.com.au'}${REGISTER_PAGES[tool.name]}` } : {}),
     }
   },
 }))

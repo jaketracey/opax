@@ -41,6 +41,8 @@ import { broadTopicOverview, overviewResearchHint, overviewContextOnly, overview
 import { modelProse, usableProse } from './research-text-answer'
 import { generateResearchText, answerEntryScanner, researchPreviewGuard } from './research-generation'
 import { interruptedResearchAnswer } from './research-sentence-stream'
+/** The registry tools this loop offers the model: find_quotes is an alias kept for older plans only. The input reserve counts these. */
+const OFFERED_SPECS = TOOL_SPECS.filter(spec => spec.name !== 'find_quotes')
 
 /** What each answer field holds, for the answer tool and for an answer written as reply text. */
 const ANSWER_FIELDS = 'facts: structured record fact ids whose figures answer the question, each selected once. points: 2 to 8 complete sentences in Australian English (4 to 8 for a broad topic overview), the first answering the question directly. Cite a point with the id of the passage that supports it, or "fact-N" for record fact N, and a phrase of 5 to 25 words copied exactly from it; a point of context or background from general knowledge carries no id. '
@@ -299,7 +301,7 @@ export function createResearch(options: ResearchOptions): Research {
       return true
     }
     // Registry passage tools return verified originals. Stateful adapters below keep Ask citation IDs and scope.
-    const tools: ToolSet = Object.fromEntries(TOOL_SPECS.filter(spec => spec.name !== 'find_quotes').map(spec => [spec.name, tool({
+    const tools: ToolSet = Object.fromEntries(OFFERED_SPECS.map(spec => [spec.name, tool({
       description: spec.description,
       inputSchema: jsonSchema<Record<string, unknown>>(spec.input),
       // A null or empty optional argument means "not set"; models send them for unused filters.
@@ -771,7 +773,7 @@ export function createResearch(options: ResearchOptions): Research {
           if (round > limits.rounds) fail('steps')
           // Estimate this call's input in tokens, then add it once to the
           // cumulative reported usage of previous calls.
-          const inputReserve = Math.ceil((bytes(messages) + bytes(TOOL_SPECS.map(s => ({ name: s.name, description: s.description, schema: s.input }))) + bytes(instructions) + 4096) / 4)
+          const inputReserve = Math.ceil((bytes(messages) + bytes(OFFERED_SPECS.map(s => ({ name: s.name, description: s.description, schema: s.input }))) + bytes(instructions) + 4096) / 4)
           const remaining = limits.tokens - stats.tokens.input - stats.tokens.output - inputReserve
           if (remaining <= 0) fail('tokens')
           reservedInput = inputReserve; reservedOutput = Math.min(ASK_TURN_OUTPUT_TOKENS, remaining)
