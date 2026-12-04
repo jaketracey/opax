@@ -43,8 +43,10 @@ test('IBAC matches the publisher short name and a named integrity report beats m
 test('Department of Defence returns annual report rows, one per body and year', async () => {
   const result = await find('Department of Defence');
   const defence = result.results.filter(r => r.report_type === 'annual_report' && r.body === 'Department of Defence');
-  assert.equal(defence.length, 7);
-  assert.equal(new Set(defence.map(r => r.year)).size, 7);
+  // One row per year held; the count grows as the Transparency Portal publishes a new year.
+  assert.ok(defence.length >= 8, `Defence annual report years: ${defence.length}`);
+  assert.equal(new Set(defence.map(r => r.year)).size, defence.length);
+  assert.ok(defence.some(r => r.year === '2025-26'));
   const year = await find('Department of Defence 2024-25');
   assert.ok(year.results.some(r => r.body === 'Department of Defence' && r.year === '2024-25'));
 });
