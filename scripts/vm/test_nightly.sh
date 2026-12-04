@@ -489,8 +489,12 @@ status_is()   { status_json | python3 -c "import json,sys; s=json.load(sys.stdin
 fixture_watchdog() {
   # Run the real watchdog entrypoint against the two actually published fixture
   # documents. Only its HTTP transport is replaced; no external requests occur.
+  # Its hold list is an empty fixture: the repository's real holds expire on real
+  # dates, and a hold near expiry is a watchdog error that would fail these checks
+  # on the calendar alone (scripts/test_refresh_watchdog.py covers the hold rules).
   origin_show portal/public/corpus.json > "$SB/watchdog-corpus.json"
   status_json > "$SB/watchdog-status.json"
+  printf '# no review holds in this fixture\n' > "$SB/watchdog-holds.txt"
   python3 - "$SRC/scripts/refresh_watchdog.py" "$SB" > "$SB/watchdog.out" 2>&1 <<'PYEOF'
 import io, os, pathlib, runpy, sys
 from unittest import mock
@@ -499,7 +503,8 @@ script, fixtures = sys.argv[1], pathlib.Path(sys.argv[2])
 def fixture_response(request, timeout):
     name = {'/corpus.json': 'watchdog-corpus.json', '/status.json': 'watchdog-status.json'}[urlsplit(request.full_url).path]
     return io.BytesIO((fixtures / name).read_bytes())
-with mock.patch.dict(os.environ, SITE='https://fixture.invalid', STATUS_URL='https://fixture.invalid/status.json'), \
+with mock.patch.dict(os.environ, SITE='https://fixture.invalid', STATUS_URL='https://fixture.invalid/status.json',
+                     WATCHDOG_HOLD_FILE=str(fixtures / 'watchdog-holds.txt')), \
      mock.patch('urllib.request.urlopen', side_effect=fixture_response):
     runpy.run_path(script, run_name='__main__')
 PYEOF
