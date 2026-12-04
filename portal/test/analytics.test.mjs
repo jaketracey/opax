@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cleanEvent, beforeSend, safePath, automationReason, likelyBot, whenMeasurable } from '../analytics/privacy.mjs';
+import { cleanEvent, beforeSend, safePath, automationReason, likelyBot, askLikelyBot, whenMeasurable } from '../analytics/privacy.mjs';
 
 test('search recovery adds only a boolean and a fixed category, never queries or corrections',()=>{
  const existing={page:1,result_count:0,total_count:0,duration_ms:42};
@@ -178,7 +178,7 @@ test('footer partners have explicit referral UTMs and fixed tracking identifiers
   const { runInNewContext } = await import('node:vm');
   const { context, emit } = browserHarness();
   const captured = [];
-  Object.assign(context, { cleanEvent, beforeSend, automationReason, likelyBot, whenMeasurable });
+  Object.assign(context, { cleanEvent, beforeSend, automationReason, likelyBot, askLikelyBot, whenMeasurable });
   context.posthog = { init(){}, capture:(event,properties)=>captured.push({event,properties}) };
   const adapter = readFileSync(new URL('../analytics/index.js', import.meta.url), 'utf8').replace(/^import .*;\n/gm,'');
   runInNewContext(adapter, context);
@@ -196,7 +196,7 @@ test('PostHog loaded after the app replays every earlier event once, even after 
   const { runInNewContext } = await import('node:vm');
   const { context, emit } = browserHarness();
   const captured = [];
-  Object.assign(context, { cleanEvent, beforeSend, automationReason, likelyBot, whenMeasurable });
+  Object.assign(context, { cleanEvent, beforeSend, automationReason, likelyBot, askLikelyBot, whenMeasurable });
   context.posthog = { init(){}, capture:(event,properties)=>captured.push({event,properties}) };
   runInNewContext(readFileSync(new URL('../public/events.js', import.meta.url), 'utf8'), context);
   emit('opax:analytics', {event:'opax_search_completed',properties:{result_count:4,query:'private'}});
@@ -241,7 +241,7 @@ for (const [name, nav, win, doc] of [['navigator.webdriver', { webdriver: true }
     const { runInNewContext } = await import('node:vm');
     const { context, emit, measured, scripts } = browserHarness('0', nav, win, doc);
     let inits = 0; const captured = [];
-    Object.assign(context, { cleanEvent, beforeSend, automationReason, likelyBot, whenMeasurable });
+    Object.assign(context, { cleanEvent, beforeSend, automationReason, likelyBot, askLikelyBot, whenMeasurable });
     context.posthog = { init() { inits++; }, capture: (event) => captured.push(event) };
     for (const file of ['events', 'ga']) runInNewContext(readFileSync(new URL(`../public/${file}.js`, import.meta.url), 'utf8'), context);
     runInNewContext(readFileSync(new URL('../analytics/index.js', import.meta.url), 'utf8').replace(/^import .*;\n/gm, ''), context);
@@ -259,7 +259,7 @@ test('PostHog SDK events are dropped if automation appears later, and $pageleave
   const { runInNewContext } = await import('node:vm');
   const { context, emit } = browserHarness('0', { userAgent: CHROME, languages: ['en-AU'] }, { innerWidth: 1280, innerHeight: 720, outerWidth: 1280, outerHeight: 800 });
   let options;
-  Object.assign(context, { cleanEvent, beforeSend, automationReason, likelyBot, whenMeasurable });
+  Object.assign(context, { cleanEvent, beforeSend, automationReason, likelyBot, askLikelyBot, whenMeasurable });
   context.posthog = { init(_token, o) { options = o; }, capture() {} };
   runInNewContext(readFileSync(new URL('../analytics/index.js', import.meta.url), 'utf8').replace(/^import .*;\n/gm, ''), context);
   const leave = () => options.before_send({ event: '$pageleave', properties: { $current_url: 'https://opax.com.au/ask?q=private' } });
@@ -279,7 +279,7 @@ function deferredHarness(visibilityState) {
   const doc = { visibilityState, addEventListener: (type, fn) => docListeners.set(type, [...(docListeners.get(type) || []), fn]) };
   const h = browserHarness('0', { userAgent: CHROME, languages: ['en-AU'] }, { innerWidth: 0, innerHeight: 0 }, doc);
   let inits = 0; const captured = [];
-  Object.assign(h.context, { cleanEvent, beforeSend, automationReason, likelyBot, whenMeasurable });
+  Object.assign(h.context, { cleanEvent, beforeSend, automationReason, likelyBot, askLikelyBot, whenMeasurable });
   h.context.posthog = { init() { inits++; }, capture: (event) => captured.push(event) };
   h.fire = (type) => { for (const fn of docListeners.get(type) || []) fn(); };
   h.posthogInits = () => inits; h.captured = captured;
@@ -372,7 +372,7 @@ async function clickHarness(html, doc = {}) {
   const h = browserHarness('0', {}, {}, doc);
   h.context.Element = dom.window.Element;
   const captured = [];
-  Object.assign(h.context, { cleanEvent, beforeSend, automationReason, likelyBot, whenMeasurable });
+  Object.assign(h.context, { cleanEvent, beforeSend, automationReason, likelyBot, askLikelyBot, whenMeasurable });
   h.context.posthog = { init() {}, capture: (event, properties) => captured.push({ event, properties }) };
   runInNewContext(readFileSync(new URL('../public/events.js', import.meta.url), 'utf8'), h.context);
   runInNewContext(readFileSync(new URL('../analytics/index.js', import.meta.url), 'utf8').replace(/^import .*;\n/gm, ''), h.context);
@@ -481,7 +481,7 @@ test('a record page view reaches GA and PostHog as its template only', async () 
   const { runInNewContext } = await import('node:vm');
   const { context, location, emit } = browserHarness();
   const captured = [];
-  Object.assign(context, { cleanEvent, beforeSend, automationReason, likelyBot, whenMeasurable });
+  Object.assign(context, { cleanEvent, beforeSend, automationReason, likelyBot, askLikelyBot, whenMeasurable });
   let options;
   context.posthog = { init(_t, o) { options = o; }, capture: (event, properties) => captured.push({ event, properties }) };
   Object.assign(location, { href: 'https://opax.com.au/subject/person/jane-private', pathname: '/subject/person/jane-private', search: '' });

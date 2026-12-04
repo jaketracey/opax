@@ -3,7 +3,7 @@ import posthog from 'posthog-js/dist/module.no-external';
 // PostHog's servers unless they are already on the page; external loading is
 // off here, so they are bundled.
 import 'posthog-js/dist/exception-autocapture';
-import { cleanEvent, beforeSend, automationReason, likelyBot, whenMeasurable } from './privacy.mjs';
+import { cleanEvent, beforeSend, automationReason, likelyBot, askLikelyBot, whenMeasurable } from './privacy.mjs';
 
 // Public, write-only ingestion token for PostHog project 507367 (Opax).
 const TOKEN = 'phc_AsHnQM2UrGBubA5HU9sagkGbg8vqQLNXu3WjEhPRDejr';
@@ -19,7 +19,7 @@ if (['opax.com.au', 'www.opax.com.au'].includes(location.hostname)) whenMeasurab
       // Re-checked per event: SDK events ($pageleave) skip the router path.
       if (!event || automationReason(navigator, window, document)) return null;
       const clean = beforeSend(event);
-      if (clean) clean.properties.likely_bot = likelyBot(navigator, { leaving: clean.event === '$pageleave', interacted });
+      if (clean) clean.properties.likely_bot = likelyBot(navigator, { leaving: clean.event === '$pageleave', interacted }) || askLikelyBot(clean.event, clean.properties);
       return clean;
     };
     posthog.init(TOKEN, {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { ErrorTracking as T } from '@posthog/core';
-import { beforeSend, cleanEvent, cleanMessage, automationReason, likelyBot, whenMeasurable } from '../analytics/privacy.mjs';
+import { beforeSend, cleanEvent, cleanMessage, automationReason, likelyBot, askLikelyBot, whenMeasurable } from '../analytics/privacy.mjs';
 
 // Error reports ($exception) are built by posthog-js and scrubbed by
 // cleanException inside beforeSend. The builder here is the one posthog-js
@@ -126,7 +126,7 @@ function loadAdapter(nav = {}, win = {}, doc = {}) {
   const context = {
     URL, location: { hostname: 'opax.com.au' }, navigator: { userAgent: 'Mozilla/5.0 Chrome/141.0.0.0 Safari/537.36', languages: ['en-AU'], ...nav },
     window: { innerWidth: 1280, innerHeight: 720, ...win }, document: { visibilityState: 'visible', ...doc }, addEventListener() {},
-    cleanEvent, beforeSend, automationReason, likelyBot, whenMeasurable,
+    cleanEvent, beforeSend, automationReason, likelyBot, askLikelyBot, whenMeasurable,
     posthog: { init(_token, o) { inits++; options = o; }, capture() {} },
   };
   runInNewContext(readFileSync(new URL('../analytics/index.js', import.meta.url), 'utf8').replace(/^import .*;\n/gm, ''), context);

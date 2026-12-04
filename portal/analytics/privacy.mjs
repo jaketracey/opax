@@ -17,10 +17,13 @@ const fields = {
   opax_press: ['action'],
   opax_app_prompt_view: ['page_type'],
   opax_app_prompt_tap: ['page_type'],
-  opax_ask_started: ['from_section', 'page_type'],
+  opax_ask_started: ['from_section', 'page_type', 'trigger', 'interacted'],
   opax_module_click: ['module', 'page_type', 'position'],
-  opax_ask_completed: ['from_section', 'duration_ms', 'source_count', 'has_answer', 'is_overview_intent'],
-  opax_ask_failed: ['from_section', 'duration_ms', 'cancelled'],
+  opax_ask_completed: ['from_section', 'duration_ms', 'source_count', 'has_answer', 'is_overview_intent', 'trigger', 'interacted', 'engaged'],
+  opax_ask_failed: ['from_section', 'duration_ms', 'cancelled', 'reason', 'challenged', 'trigger', 'interacted', 'engaged'],
+  // The Turnstile check on a web question: asked for, and a token handed over.
+  opax_ask_check_shown: ['from_section', 'attempt', 'trigger', 'interacted'],
+  opax_ask_check_passed: ['from_section', 'attempt', 'duration_ms', 'challenged', 'trigger', 'interacted'],
   opax_search_started: ['page', 'filter_count'],
   opax_search_completed: ['page', 'result_count', 'total_count', 'duration_ms', 'had_suggestion', 'suggestion_kind'],
   opax_search_failed: ['page', 'duration_ms'],
@@ -29,10 +32,20 @@ const fields = {
   table_filter: ['table_id', 'page_type'],
   table_export: ['table_id', 'page_type'],
 };
+// How a question came to be asked (app.js askRecord), and why one failed.
+const ASK_TRIGGERS = ['submit', 'link', 'home', 'chip', 'builder', 'followup', 'page', 'retry', 'filter'];
+const ASK_FAILURES = ['check', 'guard', 'server', 'network', 'abort', 'stream', 'other'];
+// Yes or no only: a word in their place is dropped.
+const ASK_FLAGS = new Set(['interacted', 'engaged', 'challenged']);
 const APP_PROMPT_PAGES = ['document', 'supplier', 'grant_recipient', 'ask', 'vic_district', 'member', 'electorate', 'bill', 'donor'];
 // Properties that take one of a fixed set of words; anything else is dropped.
 // A shared link says what sort of record it was (record_type), never which.
 const CHOICES = {
+  opax_ask_started: { trigger: ASK_TRIGGERS },
+  opax_ask_completed: { trigger: ASK_TRIGGERS },
+  opax_ask_failed: { trigger: ASK_TRIGGERS, reason: ASK_FAILURES },
+  opax_ask_check_shown: { trigger: ASK_TRIGGERS },
+  opax_ask_check_passed: { trigger: ASK_TRIGGERS },
   opax_source_open: { placement: ['inline', 'sources_pane', 'talk_sources', 'other'] },
   opax_share: { kind: ['record', 'question', 'answer', 'copy_link'], record_type: ['person', 'party', 'bill', 'electorate', 'doc', 'money', 'other'] },
   opax_press: { action: ['asset_download', 'boilerplate_copy'] },
@@ -117,7 +130,7 @@ export function cleanEvent(event, props = {}) {
     }
     const choices = CHOICES[event]?.[key];
     if (choices) { if (choices.includes(value)) clean[key] = value; continue; }
-    if (key === 'is_overview_intent') { if (typeof value === 'boolean') clean[key] = value; continue; }
+    if (key === 'is_overview_intent' || ASK_FLAGS.has(key)) { if (typeof value === 'boolean') clean[key] = value; continue; }
     if (key === 'page_path') clean[key] = safePath(value);
     else if (typeof value === 'number' && Number.isFinite(value)) clean[key] = value;
     else if (typeof value === 'boolean') clean[key] = value;
@@ -271,4 +284,12 @@ export function whenMeasurable(nav, win, doc, start) {
 export function likelyBot(nav = {}, { leaving = false, interacted = true } = {}) {
   if (Array.isArray(nav.languages) && nav.languages.length === 0) return true;
   return leaving && !interacted;
+}
+// A question a link ran on a page nobody had pressed, typed on, touched or
+// wheeled: what a scripted browser opening /ask?q= addresses looks like. Every
+// event of that Ask is marked, so one filter takes the whole Ask in or out. A
+// reader who lands from a link and only reads is marked too; `engaged` on the
+// outcome events says whether they touched the page before it ended.
+export function askLikelyBot(event, props = {}) {
+  return typeof event === 'string' && event.startsWith('opax_ask_') && props?.trigger === 'link' && props.interacted === false;
 }
