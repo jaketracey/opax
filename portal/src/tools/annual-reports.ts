@@ -158,8 +158,9 @@ export const tool: ToolDefinition = {
     const ix = await index(env)
     if (STATES.includes(String(args.jurisdiction))) {
       const state = await stateReports(env, args)
-      // A Commonwealth body asked about with a state in the question is still that Commonwealth body.
-      if (state.rows.length || !args.body || !matchBodies(ix, args.body).length) return state
+      // A state is never answered with a Commonwealth body of the same name; the result says that one exists.
+      const federal = !state.rows.length && args.body ? matchBodies(ix, args.body) : []
+      return federal.length ? { ...state, notes: [`A Commonwealth body named ${federal[0].name} reports on the Transparency Portal; it is not the ${String(args.jurisdiction).toUpperCase()} body.`, ...state.notes] } : state
     }
     const offset = Number(args.offset) || 0, limit = args.record_id ? 1 : Number(args.limit) || 5
     const notes = [NOTE]

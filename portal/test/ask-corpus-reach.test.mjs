@@ -101,6 +101,7 @@ test('annual reports, state and territory: annual_reports reads every jurisdicti
   assert.equal(none.rows.length, 0); assert.match(none.citations[0].text, /For Qld it holds reports from 3 agencies: .*Crime and Corruption Commission/);
   const wa = await api.callTool(env, 'annual_reports', { view: 'profile', body: 'Department of Education', jurisdiction: 'wa' }, true);
   assert.equal(wa.rows.length, 0); assert.match(wa.citations[0].text, /For WA it holds reports from 5 agencies/);
+  assert.match(wa.notes[0], /A Commonwealth body named Department of Education .* is not the WA body/);
   // A loose match on the words of a name says which body it found.
   const loose = await reach('annual_reports', { view: 'profile', body: 'NSW Treasury' });
   assert.match(loose.notes[0], /"NSW Treasury" matched New South Wales Treasury Corporation/);
