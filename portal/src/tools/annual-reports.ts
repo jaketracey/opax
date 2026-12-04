@@ -135,7 +135,7 @@ interface PaidOver { named: { file: RecordRow; row: RecordRow; body: string }[];
   /** Left out, and why: misprinted named totals, total lines, and bands whose label and average disagree (rows and people, by body). */
   misprints: string[]; totals: string[]; bands: { rows: number; people: number; byBody: Map<string, number> }; unreadable: number }
 /** Everyone one year's reports disclose at or above the threshold: named key management personnel, and the head counts of the pay bands. */
-async function paidOver(env: ToolEnv, ix: Index, year: string, min: number, bodyIds: Set<string> | null): Promise<PaidOver> {
+async function paidOver(env: ToolEnv, ix: Index, year: string, min: number, bodyIds: Set<string> | null, max = Infinity): Promise<PaidOver> {
   const file = await yearFile(env, 'remuneration', year), tables = object(file.tables), rows = records(file.rows)
   const out: PaidOver = { named: [], senior: 0, other: 0, byBody: new Map(), misprints: [], totals: [], bands: { rows: 0, people: 0, byBody: new Map() }, unreadable: 0 }
   const tally = (id: string, key: 'named' | 'staff', n: number) => { const b = out.byBody.get(id) ?? { named: 0, staff: 0 }; b[key] += n; out.byBody.set(id, b) }
@@ -148,7 +148,7 @@ async function paidOver(env: ToolEnv, ix: Index, year: string, min: number, body
     if (bodyIds && !bodyIds.has(id)) continue
     if (r.kind === 'kmp') {
       const total = num(r.total)
-      if (total == null || total < min) continue
+      if (total == null || total < min || total > max) continue
       if (lines.has(r.record_id)) { out.totals.push(`"${r.name}", ${body} (${money(total)})`); continue }
       const sum = misprintedTotal(r)
       if (sum != null) { out.misprints.push(`${remunerationName(r.name) ?? 'an unnamed row'}, ${body}: ${money(total)} against components that add to ${money(sum)}`); continue }
@@ -167,7 +167,8 @@ async function paidOver(env: ToolEnv, ix: Index, year: string, min: number, body
         over = agree ? (average ?? ends.low) >= min : ends.low >= min && average! >= min
         if (!over && !agree && (ends.low >= min || average! >= min)) { out.bands.rows++; out.bands.people += count; out.bands.byBody.set(body, (out.bands.byBody.get(body) ?? 0) + count) }
       }
-      if (!over) continue
+      // With a ceiling, a band is inside the range on its average, or on its floor where no average is published.
+      if (!over || (average ?? (ends === 'reversed' || !ends ? 0 : ends.low)) > max) continue
       if (r.kind === 'senior_executive_band') out.senior += count; else out.other += count
       tally(id, 'staff', count)
     }
@@ -227,6 +228,7 @@ export const tool: ToolDefinition = {
   // Ask can name a state or territory; the public schema is unchanged (a state body is still found by its name).
   askInputSchema: { type: 'object', additionalProperties: false, properties: { ...PROPS,
     view: { type: 'string', enum: [...VIEWS, PAID_OVER] },
+    max_total: { type: 'integer', minimum: 0, maximum: 100000000, description: 'remuneration, paid_over: a ceiling, for a range with min_total.' },
     jurisdiction: { type: 'string', enum: ['federal', ...STATES], description: 'Default federal.' },
   }, required: ['view'], examples: [EXAMPLES[0], EXAMPLES[1], { view: 'profile', body: 'Bendigo Health' }] },
   identifierFields: ['body'],
@@ -236,6 +238,7 @@ export const tool: ToolDefinition = {
     (args.view === 'compare' ? !!args.metric && !args.person && !args.position && !args.organisation && !args.abn : !args.metric) &&
     (args.view === 'profile' ? !!args.body || !!args.record_id : true) &&
     (['remuneration', 'bands'].includes(String(args.view)) || !args.person && (!args.position || args.view === 'top_by_year') && (args.min_total === undefined || args.view === PAID_OVER)) &&
+    (args.max_total === undefined || ['remuneration', PAID_OVER].includes(String(args.view)) && (args.min_total === undefined || Number(args.min_total) <= Number(args.max_total))) &&
     (args.view !== 'agency_heads' || !args.record_id) &&
     (args.view === 'bands' || !args.band_kind) && (args.view === 'suppliers' || !args.organisation && !args.abn) &&
     (!args.record_id || args.view !== PAID_OVER && ['body', 'person', 'position', 'metric', 'organisation', 'abn', 'min_total', 'offset', 'band_kind'].every(k => args[k] === undefined)),
@@ -264,30 +267,33 @@ export const tool: ToolDefinition = {
 
     // How many people were paid at or above a threshold in one year, who leads, and where they work.
     if (args.view === PAID_OVER) {
-      const min = Number(args.min_total ?? 1_000_000), year = String(args.year ?? settled), scoped = args.body ? bodyIds : null
-      const main = await paidOver(env, ix, year, min, scoped), people = main.named.length + main.senior + main.other
+      const max = typeof args.max_total === 'number' ? args.max_total : Infinity, min = Number(args.min_total ?? (max === Infinity ? 1_000_000 : 0)), year = String(args.year ?? settled), scoped = args.body ? bodyIds : null
+      // "$500,000 or more", or "between $500,000 and $1,000,000" where the question gives a ceiling.
+      const atLeast = (amount: number) => max === Infinity ? `of ${money(amount)} or more` : `between ${money(amount)} and ${money(max)}`
+      const range = max === Infinity ? `at ${money(min)} or more` : `between ${money(min)} and ${money(max)}`
+      const main = await paidOver(env, ix, year, min, scoped, max), people = main.named.length + main.senior + main.other
       const reported = (y: string) => Number(object(object(object(ix.meta.counts).by_year)[y]).kmp_bodies) || 0
       const where = args.body ? (bodies.length === 1 ? String(bodies[0].name) : `${bodies.length} bodies matching "${clip(args.body, 40)}"`) : `${main.byBody.size} of the ${reported(year)} Commonwealth entities and companies that reported`
       const split = `${plural(main.named.length, 'named key management person', 'named key management personnel')}, ${plural(main.senior, 'senior executive', 'senior executives')} and ${plural(main.other, 'other highly paid staff member', 'other highly paid staff')}`
       const listUrl = siteUrl(env, '/official-reports/annual-reports')
       const citations: ToolCitation[] = [{ kind: 'count', url: listUrl, value: people,
-        text: `In ${year} annual reports, ${plural(people, 'person was', 'people were')} disclosed with total remuneration of ${money(min)} or more, at ${where}. They are ${split}; executives and staff other than key management personnel are published as head counts in pay bands, without names.` }]
+        text: `In ${year} annual reports, ${plural(people, 'person was', 'people were')} disclosed with total remuneration ${atLeast(min)}, at ${where}. They are ${split}; executives and staff other than key management personnel are published as head counts in pay bands, without names.` }]
       // A year whose reports are still arriving is not the headline: the latest full year leads, and the part-year says how far it has got.
       if (year === latest && latest !== settled) {
-        const full = await paidOver(env, ix, settled, min, scoped), fullPeople = full.named.length + full.senior + full.other
+        const full = await paidOver(env, ix, settled, min, scoped, max), fullPeople = full.named.length + full.senior + full.other
         citations[0].text = citations[0].text.replace(`In ${year} annual reports, `, `In the ${year} annual reports loaded so far, `)
-        citations.unshift({ kind: 'count', url: listUrl, value: fullPeople, text: `${settled} is the latest full year of annual reports, and ${plural(fullPeople, 'person was', 'people were')} disclosed in it with total remuneration of ${money(min)} or more (${full.named.length} of them named). The ${year} count is incomplete, because only ${reported(year)} of about ${reported(settled)} bodies' ${year} reports have been loaded.` })
+        citations.unshift({ kind: 'count', url: listUrl, value: fullPeople, text: `${settled} is the latest full year of annual reports, and ${plural(fullPeople, 'person was', 'people were')} disclosed in it with total remuneration ${atLeast(min)} (${full.named.length} of them named). The ${year} count is incomplete, because only ${reported(year)} of about ${reported(settled)} bodies' ${year} reports have been loaded.` })
         notes.push(`${year} is incomplete (${reported(year)} of about ${reported(settled)} bodies): give the ${settled} figure as the full-year count and the ${year} figure as a count so far.`)
       }
       const ranked = [...main.byBody.entries()].map(([id, c]) => ({ body: String(ix.byId.get(id)?.name ?? id), named: c.named, band_staff: c.staff, people: c.named + c.staff })).sort((a, b) => b.people - a.people || a.body.localeCompare(b.body))
-      if (ranked.length > 1) citations.push({ kind: 'count', url: listUrl, text: clip(`${ranked[0].body} had the most people at ${money(min)} or more in ${year}, with ${ranked[0].people}, followed by ${ranked.slice(1, 10).map(b => `${b.body} (${b.people})`).join(', ')}.`, 900) })
+      if (ranked.length > 1) citations.push({ kind: 'count', url: listUrl, text: clip(`${ranked[0].body} had the most people ${range} in ${year}, with ${ranked[0].people}, followed by ${ranked.slice(1, 10).map(b => `${b.body} (${b.people})`).join(', ')}.`, 900) })
       // The same count in the years around it, so a trend or a newer part-year can be stated.
       if (!args.year || args.year === settled) {
         const others = ix.coverage.remuneration.filter(y => y !== year).slice(-4)
         const counts: { year: string; named: number; people: number }[] = []
         // One year file at a time: each is over a megabyte.
-        for (const y of others) { const o = await paidOver(env, ix, y, min, scoped); counts.push({ year: y, named: o.named.length, people: o.named.length + o.senior + o.other }) }
-        if (counts.length) citations.push({ kind: 'count', url: listUrl, text: `Against ${people} in ${year} (${main.named.length} of them named), the same count at ${money(min)} or more was ${list(counts.map(c => `${c.people} in ${c.year} (${c.named} named)${c.year === latest && c.year !== year ? `, so far, from ${reported(c.year)} of about ${reported(settled)} bodies` : ''}`))}.` })
+        for (const y of others) { const o = await paidOver(env, ix, y, min, scoped, max); counts.push({ year: y, named: o.named.length, people: o.named.length + o.senior + o.other }) }
+        if (counts.length) citations.push({ kind: 'count', url: listUrl, text: `Against ${people} in ${year} (${main.named.length} of them named), the same count ${range} was ${list(counts.map(c => `${c.people} in ${c.year} (${c.named} named)${c.year === latest && c.year !== year ? `, so far, from ${reported(c.year)} of about ${reported(settled)} bodies` : ''}`))}.` })
         if (year !== latest) notes.push(`${year} is the latest year whose reports have largely been tabled; ${latest} reports are still arriving (${reported(latest)} bodies so far), so its count will rise.`)
       }
       const picked = main.named.slice(offset, offset + limit).map(m => rowOut(env, ix, m.file, m.row, false))
@@ -442,6 +448,7 @@ export const tool: ToolDefinition = {
           if (args.person && !norm(args.person).split(' ').every(word => norm(remunerationName(r.name)).split(' ').includes(word))) continue
           if (args.position && !wordsMatch(args.position, [r.position])) continue
           if (args.min_total !== undefined && !(num(r.total) != null && Number(r.total) >= Number(args.min_total))) continue
+          if (args.max_total !== undefined && !(num(r.total) != null && Number(r.total) <= Number(args.max_total))) continue
           // A misprinted total, or a table's total line, does not lead a list of the highest paid.
           if (env.ask && args.min_total !== undefined && !args.person) {
             const sum = misprintedTotal(r)

@@ -59,3 +59,19 @@ test('the left-out note counts one more body as a body', async () => {
   }
   assert.ok(seen > 0, 'at least one year and threshold leaves exactly one more body unnamed');
 });
+
+test('a range ("between $500,000 and $1 million") lists and counts only the people inside it', async () => {
+  const file = await asset('/annual-reports/remuneration-2024-25.json');
+  const abc = file.rows.filter(r => r.kind === 'kmp' && file.tables[r.table_id].body === 'Australian Broadcasting Corporation');
+  const inside = abc.filter(r => r.total >= 500_000 && r.total <= 1_000_000), above = abc.filter(r => r.total > 1_000_000);
+  assert.ok(inside.length >= 2 && above.length >= 1, 'the ABC has people inside the range and above it');
+  const listed = await api.callTool(env, 'annual_reports', { view: 'remuneration', body: 'ABC', year: '2024-25', min_total: 500_000, max_total: 1_000_000, limit: 8 }, true);
+  assert.equal(listed.total, inside.length); assert.ok(listed.rows.every(r => r.total >= 500_000 && r.total <= 1_000_000));
+  const counted = await api.callTool(env, 'annual_reports', { view: 'paid_over', body: 'ABC', year: '2024-25', min_total: 500_000, max_total: 1_000_000 }, true);
+  assert.equal(counted.named, inside.length); assert.ok(counted.rows.every(r => r.total <= 1_000_000));
+  assert.match(counted.citations[0].text, /with total remuneration between \$500,000 and \$1,000,000, at Australian Broadcasting Corporation\./);
+  const open = await api.callTool(env, 'annual_reports', { view: 'paid_over', body: 'ABC', year: '2024-25', min_total: 500_000 }, true);
+  assert.equal(open.named, inside.length + above.length); assert.match(open.citations[0].text, /with total remuneration of \$500,000 or more/);
+  await assert.rejects(() => api.callTool(env, 'annual_reports', { view: 'paid_over', min_total: 1_000_000, max_total: 500_000 }, true));
+  await assert.rejects(() => api.callTool(env, 'annual_reports', { view: 'remuneration', max_total: 500_000 }));
+});
