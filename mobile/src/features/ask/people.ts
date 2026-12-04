@@ -1,5 +1,6 @@
 import type { PeopleCatalog, Roster, Slugs } from '../../api/catalog-decoders';
 import {
+  federalServiceStatus,
   personPartyFor,
   recordedFederalOnly,
   type PartyStatus,
@@ -7,7 +8,7 @@ import {
 import { personForRosterRow } from '../../api/person-identity';
 import type { Catalogs } from '../../api/catalogs';
 import { rosterPeople, type Answer } from './model';
-import { placeStatus, statePlaceForms } from './place-state';
+import { statePlaceForms } from './place-state';
 
 export type AskPerson = {
   name: string;
@@ -159,10 +160,15 @@ export function rosterProfiles(
         : p.party_now || p.party || null,
       place: placeLine(
         p,
-        people ? placeStatus(p, dated, people) : undefined,
+        people ? federalServiceStatus(p, dated, people) : undefined,
       ),
       ...(forms
-        ? { placeForms: [forms.plain, forms.current, forms.former] }
+        ? {
+            // A state member's line has one form (place-state.ts).
+            placeForms: [
+              ...new Set([forms.plain, forms.current, forms.former]),
+            ],
+          }
         : {}),
     });
   }

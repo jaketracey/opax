@@ -106,7 +106,8 @@ const rosterLines = {
   'Invented Member': 'Calare, New South Wales',
   'Invented Mover': 'Werriwa, New South Wales',
   'Invented Sitting': 'Member for Watson, New South Wales',
-  'Invented State Member': null,
+  'Invented State Member':
+    'Northern Metropolitan Region, Victorian Legislative Council',
 };
 const lines = (profiles: Map<string, AskPerson>) =>
   Object.fromEntries([...profiles].map(([name, p]) => [name, p.place]));
@@ -151,7 +152,8 @@ describe('Ask’s people rows load in two steps', () => {
       'Invented Member': 'Member for Calare, New South Wales',
       'Invented Mover': 'Former member for Werriwa, New South Wales',
       'Invented Sitting': 'Member for Watson, New South Wales',
-      'Invented State Member': null,
+      'Invented State Member':
+        'Northern Metropolitan Region, Victorian Legislative Council',
     });
     expect(shown[1]!.get(stateMember.name)!.party).toBe('Labor');
     // The same people, in the same order, only party and place sharpened.

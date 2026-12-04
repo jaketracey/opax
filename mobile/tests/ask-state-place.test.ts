@@ -6,10 +6,7 @@ import {
   placeLine,
   rosterProfiles,
 } from '../src/features/ask/people';
-import {
-  statePlaceForms,
-  stateServiceStatus,
-} from '../src/features/ask/place-state';
+import { statePlaceLine } from '../src/features/ask/place-state';
 import { people } from './pinned';
 
 type Row = Roster['people'][number];
@@ -58,50 +55,49 @@ const region = row('Invented Region', [
 const council = row('Invented Council', [
   rep('sa', 'sa_lc', 'South Australia'),
 ]);
-const assembly = row('Invented Assembly', [rep('sa', 'sa_ha', 'Morialta')]);
-const territory = row('Invented Territory', [
-  rep('act', 'act_la', 'Kurrajong'),
-]);
 
 test('a state district names its chamber, so it never reads as a federal seat', () => {
-  expect(statePlaceForms(district)).toEqual({
-    plain: 'Terrigal, New South Wales Legislative Assembly',
-    current: 'Member for Terrigal, New South Wales Legislative Assembly',
-    former: 'Former member for Terrigal, New South Wales Legislative Assembly',
-  });
-  expect(placeForms(assembly)?.plain).toBe(
+  expect(statePlaceLine(district)).toBe(
+    'Terrigal, New South Wales Legislative Assembly',
+  );
+  expect(placeLine(row('Invented', [rep('sa', 'sa_ha', 'Morialta')]))).toBe(
     'Morialta, South Australian House of Assembly',
   );
-  expect(placeForms(territory)?.plain).toBe(
+  expect(placeLine(row('Invented', [rep('act', 'act_la', 'Kurrajong')]))).toBe(
     'Kurrajong, ACT Legislative Assembly',
+  );
+  expect(placeLine(row('Invented', [rep('qld', 'qld_la', 'Gaven')]))).toBe(
+    'Gaven, Queensland Legislative Assembly',
   );
 });
 
 test('a Victorian upper house region is named as a region', () => {
-  expect(placeForms(region)).toEqual({
-    plain: 'Southern Metropolitan Region, Victorian Legislative Council',
-    current:
-      'Member for Southern Metropolitan Region, Victorian Legislative Council',
-    former:
-      'Former member for Southern Metropolitan Region, Victorian Legislative Council',
-  });
+  expect(placeLine(region)).toBe(
+    'Southern Metropolitan Region, Victorian Legislative Council',
+  );
   expect(
-    placeForms(
+    placeLine(
       row('Invented', [rep('vic', 'vic_lc', 'Eastern Victoria Region')]),
-    )?.plain,
+    ),
   ).toBe('Eastern Victoria Region, Victorian Legislative Council');
 });
 
 test('an upper house elected by the whole state names the chamber alone', () => {
-  expect(placeForms(council)).toEqual({
-    plain: 'South Australian Legislative Council',
-    current: 'Member of the South Australian Legislative Council',
-    former: 'Former member of the South Australian Legislative Council',
-  });
+  expect(placeLine(council)).toBe('South Australian Legislative Council');
   expect(
-    placeForms(row('Invented', [rep('nsw', 'nsw_lc', 'New South Wales')]))
-      ?.plain,
+    placeLine(row('Invented', [rep('nsw', 'nsw_lc', 'New South Wales')])),
   ).toBe('New South Wales Legislative Council');
+  // Roster values that are the chamber or an office, not a place.
+  expect(
+    placeLine(
+      row('Invented', [
+        rep('nsw', 'nsw_lc', 'Legislative Council district of New South Wales'),
+      ]),
+    ),
+  ).toBe('New South Wales Legislative Council');
+  expect(
+    placeLine(row('Invented', [rep('sa', 'sa_lc', 'Minister for Examples')])),
+  ).toBe('South Australian Legislative Council');
 });
 
 test('a federal seat still decides the line, and an unknown chamber gives none', () => {
@@ -109,7 +105,7 @@ test('a federal seat still decides the line, and an unknown chamber gives none',
     rep('federal', 'representatives', 'Page', 'NSW'),
     rep('nsw', 'nsw_la', 'Lismore'),
   ]);
-  expect(statePlaceForms(both)).toBeNull();
+  expect(statePlaceLine(both)).toBeNull();
   expect(placeForms(both)?.plain).toBe('Page, New South Wales');
   expect(
     placeForms(row('Invented', [rep('zz', 'zz_xx', 'Nowhere')])),
@@ -117,127 +113,48 @@ test('a federal seat still decides the line, and an unknown chamber gives none',
   expect(placeForms(row('Invented', []))).toBeNull();
 });
 
-test('from the roster alone the seat is named without a claim, unless the roster says former', () => {
-  expect(placeLine(district)).toBe(
-    'Terrigal, New South Wales Legislative Assembly',
-  );
-  // `current: true` is set for few state members and names no seat.
-  expect(placeLine({ ...district, current: true } as Row)).toBe(
-    'Terrigal, New South Wales Legislative Assembly',
-  );
-  expect(placeLine({ ...district, current: false } as Row)).toBe(
-    'Former member for Terrigal, New South Wales Legislative Assembly',
-  );
-});
-
-test('"Member for" needs a dated seat of the same name held now in that parliament', () => {
+test('the line names the seat and never claims service, whatever the record says', () => {
+  const line = 'Terrigal, New South Wales Legislative Assembly';
+  for (const current of [undefined, true, false])
+    for (const status of [undefined, 'current', 'former', 'unknown'] as const)
+      expect(placeLine({ ...district, current } as Row, status)).toBe(line);
   const held = seat({
     name: 'Terrigal',
     jurisdiction: 'nsw',
     chamber: 'nsw_la',
     current: true,
   });
-  expect(stateServiceStatus(district, dated(district.name, [held]))).toBe(
-    'current',
-  );
-  expect(
-    stateServiceStatus(
-      district,
-      dated(district.name, [{ ...held, current: false }]),
-    ),
-  ).toBe('former');
-  // Sitting now for another district, or in another parliament: no claim.
-  expect(
-    stateServiceStatus(
-      district,
-      dated(district.name, [{ ...held, name: 'Gosford' }]),
-    ),
-  ).toBe('unknown');
-  expect(
-    stateServiceStatus(
-      district,
-      dated(district.name, [
-        seat({
-          name: 'Robertson',
-          jurisdiction: 'federal',
-          chamber: 'representatives',
-          current: true,
-        }),
-      ]),
-    ),
-  ).toBe('unknown');
-  expect(stateServiceStatus(district)).toBe('unknown');
-  // The dated release names the region in full.
-  expect(
-    stateServiceStatus(
-      region,
-      dated(region.name, [
-        seat({
-          name: 'Southern Metropolitan Region',
-          jurisdiction: 'vic',
-          chamber: 'vic_lc',
-          current: true,
-        }),
-      ]),
-    ),
-  ).toBe('current');
-});
-
-test('Ask’s people rows give state members a line of the same height in every form', () => {
   const roster = {
     meta: { generated: '2026-12-04' },
     people: [district, region, council],
   } as unknown as Roster;
-  const slugs = {
-    slugs: Object.fromEntries(
-      roster.people.map((p) => [
-        p.name,
-        p.name.toLowerCase().replace(/\s+/g, '-'),
-      ]),
-    ),
-  } as never;
-  const first = rosterProfiles(roster, slugs);
-  if (!first.size) throw new Error('The slug fixture did not match.');
-  expect(first.get(district.name)).toMatchObject({
-    place: 'Terrigal, New South Wales Legislative Assembly',
-    placeForms: [
-      'Terrigal, New South Wales Legislative Assembly',
-      'Member for Terrigal, New South Wales Legislative Assembly',
-      'Former member for Terrigal, New South Wales Legislative Assembly',
-    ],
-  });
+  const slugs = { slugs: {} } as never;
   const catalogue = {
     ...people,
     people: [
-      dated(district.name, [
-        seat({
-          name: 'Terrigal',
-          jurisdiction: 'nsw',
-          chamber: 'nsw_la',
-          current: true,
-        }),
-      ]),
+      dated(district.name, [held]),
       dated(council.name, [
-        seat({
+        {
+          ...held,
           name: 'South Australia',
           jurisdiction: 'sa',
           chamber: 'sa_lc',
           current: false,
-        }),
+        },
       ]),
     ],
   } as unknown as typeof people;
-  const sharpened = rosterProfiles(roster, slugs, catalogue);
-  expect(sharpened.get(district.name)?.place).toBe(
-    'Member for Terrigal, New South Wales Legislative Assembly',
-  );
-  expect(sharpened.get(council.name)?.place).toBe(
-    'Former member of the South Australian Legislative Council',
-  );
-  expect(sharpened.get(region.name)?.place).toBe(
-    'Southern Metropolitan Region, Victorian Legislative Council',
-  );
-  // The line shown is always one of the forms laid out.
-  for (const person of sharpened.values())
-    expect(person.placeForms).toContain(person.place);
+  for (const profiles of [
+    rosterProfiles(roster, slugs),
+    rosterProfiles(roster, slugs, catalogue),
+  ]) {
+    expect([...profiles.values()].map((p) => p.place)).toEqual([
+      line,
+      'Southern Metropolitan Region, Victorian Legislative Council',
+      'South Australian Legislative Council',
+    ]);
+    // One form to lay out, so the row is one line tall from the first frame.
+    for (const person of profiles.values())
+      expect(person.placeForms).toEqual([person.place]);
+  }
 });
