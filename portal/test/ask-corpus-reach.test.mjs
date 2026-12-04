@@ -67,6 +67,9 @@ test('annual reports, state and territory: agency_reports is offered to Ask and 
   // The reports loaded in #549 are the ones answered from: a 2025-26 Victorian body by name, with the place in the name.
   const vago = await reach('agency_reports', { view: 'facts', agency: 'Victorian Auditor-General', group: 'pay' });
   assert.ok(vago.rows.every(r => /Auditor-General/.test(r.agency) && r.reporting_year === '2025-26'));
+  // The head's pay and the same figure printed against a name on the same page are one row, with the name.
+  const head = vago.rows.filter(r => ['head_remuneration', 'named_remuneration'].includes(r.metric));
+  assert.equal(head.length, 1); assert.equal(head[0].metric, 'head_remuneration'); assert.ok(head[0].name && vago.citations.some(c => c.text.includes(head[0].name) && c.text.includes(head[0].value_as_published)));
   for (const agency of ['Auditor-General Victoria', 'Victorian Department of Health', 'Bendigo Health', 'NSW Ombudsman', 'Ombudsman SA', 'Tasmanian Public Trustee'])
     await reach('agency_reports', { view: 'documents', agency });
 });
@@ -86,6 +89,8 @@ test('annual reports, state and territory: a metric can be ranked across agencie
 test('agency and audit reports: operational counts by agency, and Queensland Audit Office reports with recommendations', async () => {
   const ombudsman = await reach('agency_reports', { view: 'facts', agency: 'NSW Ombudsman', group: 'operations' });
   assert.ok(ombudsman.rows.some(r => r.metric === 'matters_received'));
+  // A dated question ("in 2025-26") is answered without a period caveat: the figures say which reporting year they cover.
+  assert.deepEqual([ombudsman.coverage.since, ombudsman.coverage.until], ['2025-07-01', '2026-06-30']);
   const list = await reach('agency_reports', { view: 'audits', query: 'prisons prisoners' });
   assert.ok(list.rows.length >= 2 && list.rows.every(r => /^qao-/.test(r.report_id) && /^https:\/\/www\.qao\.qld\.gov\.au\//.test(r.source_url)));
   const withRecommendations = (await asset('/audit/reports-3.json')).records.find(r => r.recommendations.length && !r.licence.body_skipped);

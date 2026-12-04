@@ -66,6 +66,13 @@ function matchDocuments(ix: Index, args: Record<string, unknown>): RecordRow[] {
   return rest ? named(scoped(jur ?? place[1]), rest) : scoped(jur ?? place[1])
 }
 
+/** The reporting years the returned figures cover, as dates: 2025-26 is 1 July 2025 to 30 June 2026; a calendar-year report is that year. */
+function reportingPeriod(rows: RecordRow[], snapshot: unknown) {
+  const spans = rows.map(r => /^(\d{4})(-\d{2})?$/.exec(String(r.reporting_year))).filter((m): m is RegExpExecArray => !!m)
+    .map(m => m[2] ? [`${m[1]}-07-01`, `${Number(m[1]) + 1}-06-30`] : [`${m[1]}-01-01`, `${m[1]}-12-31`])
+  if (spans.length !== rows.length) return { since: null, until: null, as_of: null, note: 'Reporting years of the returned figures are not all recorded.' }
+  return { since: spans.map(s => s[0]).sort()[0], until: spans.map(s => s[1]).sort().at(-1)!, as_of: typeof snapshot === 'string' ? snapshot.slice(0, 10) : null, note: 'Reporting years of the returned annual report figures.' }
+}
 const docTitle = (d: RecordRow) => `${d.agency} (${d.jurisdiction}) ${d.reporting_year} ${d.kind}`
 function docRow(env: ToolEnv, d: RecordRow): RecordRow {
   return { report_id: d.id, agency: d.agency, jurisdiction: d.jurisdiction, reporting_year: d.reporting_year, kind: d.kind, edition: d.edition, edition_label: EDITION[String(d.edition)] ?? d.edition,
@@ -108,7 +115,7 @@ async function audits(env: ToolEnv, args: Record<string, unknown>) {
   const index = records(object(await readToolAsset(env, '/audit/index.json')).records)
   if (!index.length) throw new Error('Audit report index unavailable')
   const offset = Number(args.offset) || 0, limit = Number(args.limit) || 6
-  const NOTES = ['Queensland Audit Office reports to parliament, CC BY 4.0. Other audit offices are not held as report records; their own annual reports are in view=facts.']
+  const NOTES = ['Source: Queensland Audit Office reports to parliament (CC BY 4.0).']
   const base = (r: RecordRow): RecordRow => ({ report_id: r.id, title: r.title, report_label: r.report_label, year: r.year, tabled_date: r.tabled_date ?? null, sectors: r.sectors, entities: r.entities,
     opax_url: siteUrl(env, `/audit/${r.id}`), source_url: sourceUrl(r.canonical_url), has_responses: r.has_responses === true })
   const lead = (r: RecordRow) => `Queensland Audit Office ${r.report_label}, "${r.title}"${r.tabled_date ? `, tabled ${r.tabled_date}` : ''}${Array.isArray(r.entities) && r.entities.length ? `, about ${clip(r.entities.join('; '), 200)}` : ''}`
@@ -202,11 +209,21 @@ export const tool: ToolDefinition = {
     const ids = new Set(docs.map(d => String(d.id)))
     const wanted = args.metric ? [String(args.metric)] : args.group ? GROUPS[String(args.group)] : null
     const all: RecordRow[] = []
-    for (const jur of [...new Set(docs.map(d => String(d.jurisdiction)))]) for (const f of await factsFor(env, jur)) {
-      if (!ids.has(String(f.report_id))) continue
-      if (wanted && !wanted.includes(String(f.metric))) continue
-      if (args.query && !wordsMatch(args.query, [f.label, f.column, f.band, f.name, f.position, f.counterparty, f.purpose, f.note])) continue
-      all.push({ ...f, jurisdiction: jur })
+    for (const jur of [...new Set(docs.map(d => String(d.jurisdiction)))]) {
+      const facts = (await factsFor(env, jur)).filter(f => ids.has(String(f.report_id)))
+      // Where a report prints the agency head's pay and, on the same page, the same figure against a name, the head's
+      // figure carries that name and the two are one row.
+      const same = (f: RecordRow) => `${f.report_id}|${f.page}|${f.value_as_published}`
+      const named = new Map(facts.filter(f => f.metric === 'named_remuneration' && f.name).map(f => [same(f), f]))
+      const heads = new Set(facts.filter(f => f.metric === 'head_remuneration' && !f.name && named.has(same(f))).map(same))
+      for (const raw of facts) {
+        if (raw.metric === 'named_remuneration' && heads.has(same(raw))) continue
+        const twin = raw.metric === 'head_remuneration' && !raw.name ? named.get(same(raw)) : undefined
+        const f = twin ? { ...raw, name: twin.name, ...(twin.position ? { position: twin.position } : {}) } : raw
+        if (wanted && !wanted.includes(String(f.metric))) continue
+        if (args.query && !wordsMatch(args.query, [f.label, f.column, f.band, f.name, f.position, f.counterparty, f.purpose, f.note])) continue
+        all.push({ ...f, jurisdiction: jur })
+      }
     }
     const order = (m: unknown) => (METRICS as readonly string[]).indexOf(String(m))
     all.sort((a, b) => order(a.metric) - order(b.metric) || String(a.agency).localeCompare(String(b.agency)) || Number(a.page) - Number(b.page))
@@ -235,6 +252,6 @@ export const tool: ToolDefinition = {
     if (args.rank && new Set(all.map(f => f.metric)).size > 1) notes.push('Ranked across more than one metric: pass metric for a like-for-like ranking.')
     if (args.rank && all.length) notes.push(`Ranked ${args.rank} first by published value (a band by its lower bound) among the ${all.length} figures read from the reports OPAX holds, which is not every agency.`)
     if (!all.length) notes.push('No figure matched. Try view=documents for what was read and not found in each report.')
-    return publishedResult(rows, cites, { view: 'facts', total: all.length, offset, next_offset: offset + rows.length < all.length ? offset + rows.length : null, snapshot, notes })
+    return publishedResult(rows, cites, { view: 'facts', total: all.length, offset, next_offset: offset + rows.length < all.length ? offset + rows.length : null, snapshot, notes, ...(rows.length ? { coverage: reportingPeriod(picked, snapshot) } : {}) })
   },
 }
