@@ -644,6 +644,10 @@ def main():
     b = Builder(args.cache, args.as_of, refresh=args.refresh)
     b.aec(); b.geography(); b.legacy(args.legacy); b.history(); b.victoria(); b.statewide_councils()
     bundle = b.bundle()
+    # The other state houses' rosters come from their reviewed official lists (scripts/state_list_rosters.py),
+    # so a full rebuild holds the same seats the published release does.
+    from scripts.state_list_rosters import EVIDENCE, add_lists
+    bundle = add_lists(bundle, json.loads(EVIDENCE.read_text()))
     validate(bundle)
     print(check_people(bundle))
     args.out.parent.mkdir(parents=True, exist_ok=True)

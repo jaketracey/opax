@@ -24,6 +24,7 @@ import { receiptYearWindow } from '../receipt-period'
 import { lendingLines } from './declared-debts'
 import { industryModifier } from '../receipt-copy'
 import { resolvePersonName } from '../person-name-matching'
+import { rosterSeatParty, rosterListParty, type RosterListObservation } from '../../public/roster-party.js'
 import { tool as memberDivisionTool } from './member-divisions'
 import { tool as divisionTool } from './division'
 import { tool as corpusTool } from './corpus-records'
@@ -292,6 +293,33 @@ export async function speechTrend(deps: ToolDeps, input: TrendInput): Promise<To
 }
 
 // ---------------------------------------------------------------- find_people
+type DatedParties = { seats: readonly unknown[] | null; lists: readonly RosterListObservation[] | null }
+// One parsed copy per release in an isolate: a release is immutable and the list file ships with it, so the
+// 0.7 MB of seats and lists are read once, not on every lookup of a party-less profile. A failed read is not kept.
+let datedMemo: { release: string; value: Promise<DatedParties> } | null = null
+/** The electorate release's seats and the dated official lists, or nothing when they cannot be read:
+ *  a lookup then answers as it did, with the profile's own party only. */
+async function datedParties(deps: ToolDeps): Promise<DatedParties | null> {
+  try {
+    const manifest = await deps.asset('/electorates/manifest.json') as { index_url?: string } | null
+    const release = manifest?.index_url
+    if (!release) return null
+    if (datedMemo?.release !== release) {
+      const value = Promise.all([
+        deps.asset(release) as Promise<{ electorates?: unknown[] } | null>,
+        (deps.asset('/data/roster-list-parties.json') as Promise<{ observations?: RosterListObservation[] } | null>).catch(() => null),
+      ]).then(([index, lists]) => {
+        if (!Array.isArray(index?.electorates)) throw new Error('Electorate index unavailable')
+        return { seats: index.electorates, lists: lists?.observations ?? null }
+      })
+      datedMemo = { release, value }
+      value.catch(() => { if (datedMemo?.value === value) datedMemo = null })
+    }
+    return await datedMemo.value
+  } catch {
+    return null
+  }
+}
 interface Person { name: string; speeches: number | null; roster_only?: boolean; party?: string; party_now?: string; states?: string[]; chambers?: string[]; first?: number; last?: number; pid?: string; person_id?: string; current?: boolean; representation?: { electorate: string; jurisdiction: string; chamber: string; state?: string | null }[] }
 const fold = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[‘’ʼ`]/g, "'").toLowerCase().replace(/\s+/g, ' ').trim()
 export async function findPeople(deps: ToolDeps, input: { name: string; limit?: number }): Promise<ToolResult> {
@@ -302,7 +330,14 @@ export async function findPeople(deps: ToolDeps, input: { name: string; limit?: 
   if (!Array.isArray(data?.people)) return { tool: 'find_people', ok: false, error: 'The parliamentary roster is unavailable.', cite: [], notes: [] }
   const resolution = resolvePersonName(name, data.people)
   const limit = Math.max(resolution.status === 'ambiguous' ? 2 : 1, Math.min(Math.floor(Number(input.limit)) || 5, 10))
-  const candidates = resolution.candidates.slice(0, limit).map(({ person: p, confidence }) => ({ name: p.name, confidence, party: p.party_now ?? p.party ?? null, states: p.states ?? [], chambers: p.chambers ?? [], years: [p.first ?? null, p.last ?? null], current: p.current ?? null, speeches_indexed: p.roster_only ? null : p.speeches, representation: p.representation ?? [] }))
+  // State Hansards rarely print a party, so most state profiles record none. The dated roster of the person's
+  // own seat does, or failing that the latest dated official list of their house (public/roster-party.js, the
+  // rule the person page uses): that party is given with its date, never as an undated fact.
+  const shown = resolution.candidates.slice(0, limit)
+  const dated = shown.some(({ person: p }) => !(p.party_now ?? p.party)) ? await datedParties(deps) : null
+  const datedParty = (p: Person) => p.party_now ?? p.party ? null : dated && (rosterSeatParty(p, dated.seats) || rosterListParty(p, dated.lists))
+  const candidates = shown.map(({ person: p, confidence }) => ({ p, confidence, roster: datedParty(p) })).map(({ p, confidence, roster }) => ({ name: p.name, confidence, party: p.party_now ?? p.party ?? roster?.party ?? null,
+    ...(roster ? { party_as_of: roster.as_of, party_basis: 'parliamentary roster on that date' } : {}), states: p.states ?? [], chambers: p.chambers ?? [], years: [p.first ?? null, p.last ?? null], current: p.current ?? null, speeches_indexed: p.roster_only ? null : p.speeches, representation: p.representation ?? [] }))
   // Existing callers use people[0] in subsequent filters. Only put a resolved
   // identity there, so an ambiguous lookup cannot silently select a stranger.
   const hits = resolution.status === 'matched' ? candidates.slice(0, 1) : []
@@ -316,7 +351,8 @@ export async function findPeople(deps: ToolDeps, input: { name: string; limit?: 
   return {
     tool: 'find_people', ok: true, data: { people: enriched, candidates, match_status: resolution.status, ...(clarification ? { clarification } : {}) }, query: { name },
     cite: hits.map((h) => ({ kind: 'record' as const, label: h.name, url: `${origin}/subject/person/${encodeURIComponent(h.name)}` })),
-    notes: hits.length ? resolved?.roster_only ? ['Recorded parliamentary service identifies this person; no speech total is published for this profile.'] : ['Use the name exactly as returned in speaker filters: it is the name the record indexes speeches under.']
+    notes: hits.length ? [resolved?.roster_only ? 'Recorded parliamentary service identifies this person; no speech total is published for this profile.' : 'Use the name exactly as returned in speaker filters: it is the name the record indexes speeches under.',
+        ...('party_as_of' in hits[0] ? [`The party is the one the ${hits[0].party_basis} records (${hits[0].party_as_of}): give it with that date.`] : [])]
       : clarification ? ['Multiple real people match equally. Ask the clarification question before using a person in another tool.']
       : [`OPAX has no record of a parliamentarian named "${name}" in this roster. Do not substitute someone who matches only part of the supplied name.`],
   }

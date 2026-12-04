@@ -39,9 +39,14 @@ const ISO_DAY=/^\d{4}-\d{2}-\d{2}$/;
 /** Party -> roster people whose only party is a verified seat roster's, with the roster's seat and date, and
  *  the first recorded election in that jurisdiction after the date (null when none is recorded).
  *  `elections` maps a jurisdiction to its election days. */
-export function seatRosterMembers(people,electorates,elections={},reference=[]) {
+export function seatRosterMembers(people,electorates,elections={},reference=[],windows={}) {
   const out={};
-  const nextElection=(jur,asOf)=>(elections[jur] || []).filter(d=>ISO_DAY.test(d) && d>asOf).sort()[0] || null;
+  // With no recorded election after the roster, the chamber's reviewed term end (scripts/roster_service.json
+  // snapshot_party_windows, the next periodic election) ends it, as it does for an official-list entry: a
+  // member the release now seats from that same list keeps the end the list gave them.
+  const termEnd=(chamber,date)=>{const end=windows[chamber]?.end;return ISO_DAY.test(String(end || '')) && end>date ? end : null;};
+  const recorded=(jur,asOf)=>(elections[jur] || []).filter(d=>ISO_DAY.test(d) && d>asOf).sort()[0] || null;
+  const nextElection=(jur,asOf,chamber)=>recorded(jur,asOf) || termEnd(chamber,asOf);
   // A sitting member with no roster row at all (referenceOnlyPeople): the Worker adds them to its roster, so
   // the index lists them too, with `reference` set. The party is their first current seat's, as the Worker
   // files them; no party, no entry.
@@ -49,14 +54,14 @@ export function seatRosterMembers(people,electorates,elections={},reference=[]) 
     const seat=seats[0],party=typeof seat.party==='string' ? seat.party.trim() : '';
     if(!party || !ISO_DAY.test(String(seat.as_of || '')))continue;
     (out[party] ||= []).push({name:person.name,pid:person.legacy_person_id || person.person_id || null,jurisdiction:seat.jurisdiction || null,
-      chamber:seat.chamber || null,electorate:seat.name,as_of:seat.as_of,next_election:nextElection(seat.jurisdiction,seat.as_of),reference:true});
+      chamber:seat.chamber || null,electorate:seat.name,as_of:seat.as_of,next_election:nextElection(seat.jurisdiction,seat.as_of,seat.chamber),reference:true});
   }
   for(const p of people || []){
     if(p.party_now || p.party)continue;
     const r=rosterSeatParty(p,electorates);
     if(!r)continue;
     const seat=(p.representation || []).find(x=>rosterFold(x.electorate)===rosterFold(r.electorate)) || {};
-    const next=nextElection(seat.jurisdiction,r.as_of);
+    const next=nextElection(seat.jurisdiction,r.as_of,seat.chamber);
     (out[r.party] ||= []).push({name:p.name,pid:p.pid || null,jurisdiction:seat.jurisdiction || null,chamber:seat.chamber || null,
       electorate:r.electorate,as_of:r.as_of,next_election:next});
   }
@@ -147,9 +152,9 @@ function seatRosters(publicRoot) {
   const manifest=JSON.parse(readFileSync(join(publicRoot,'electorates','manifest.json'),'utf8'));
   const asset=url=>JSON.parse(readFileSync(join(publicRoot,...String(url).split('/').filter(Boolean)),'utf8'));
   const elections=recordedElections(manifest);
-  const seats=seatRosterMembers(people,asset(manifest.index_url).electorates,elections,asset(manifest.people_url).people);
-  const lists=JSON.parse(readFileSync(join(publicRoot,'data','roster-list-parties.json'),'utf8')).observations;
   const windows=JSON.parse(readFileSync(join(SCRIPTS,'roster_service.json'),'utf8')).snapshot_party_windows;
+  const seats=seatRosterMembers(people,asset(manifest.index_url).electorates,elections,asset(manifest.people_url).people,windows);
+  const lists=JSON.parse(readFileSync(join(publicRoot,'data','roster-list-parties.json'),'utf8')).observations;
   return withEndedHouses(officialListMembers(people,lists,windows,elections,seats));
 }
 

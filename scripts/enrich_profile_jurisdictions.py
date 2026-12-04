@@ -103,6 +103,10 @@ def dated_records(reference,reviewed,state_evidence=None):
     seats={e['electorate_id']:e for e in reference.get('electorates',[])}
     sources={s['source_id']:s for s in reference.get('sources',[])}
     records=[]
+    if state_evidence is None:state_evidence=json.loads(STATE_EVIDENCE.read_text())
+    # A roster the release publishes from a reviewed list below (scripts/state_list_rosters.py) is that list:
+    # it is read once, as the snapshot, never as a second observation of the same day.
+    listed=state_evidence.get('current_lists',{})
     for t in reference.get('terms',[]):
         if not t.get('start'):continue
         p,e=people[t['person_id']],seats[t['electorate_id']]
@@ -117,6 +121,7 @@ def dated_records(reference,reviewed,state_evidence=None):
                   and not sources[s].get('label','').startswith('OPAX existing')]
         if not roster.get('as_of') or not official:continue
         e=seats[roster['electorate_id']]
+        if listed.get(e['chamber'])==roster['as_of']:continue
         for m in roster.get('members',[]):
             p=people[m['person_id']]
             records.append({'name':p['name'],'aliases':p.get('aliases',[]),'identity':p['person_id'],'jurisdiction':e['jurisdiction'],
@@ -127,7 +132,6 @@ def dated_records(reference,reviewed,state_evidence=None):
         records.append(dict(r,identity='reviewed:'+key(r['name'])))
     # These reviewed extracts carry their own dates, URLs and document hashes.
     # They are snapshots, not invented open-ended terms or copied member stubs.
-    if state_evidence is None:state_evidence=json.loads(STATE_EVIDENCE.read_text())
     for snapshot in state_evidence.get('snapshots',[]):
         for m in snapshot['members']:
             date=m.get('as_of',snapshot['as_of'])

@@ -95,7 +95,7 @@ import { reviewerLoginEnabled } from './community-auth'
 import { operatorAuthorized } from './operator-auth'
 import { deliverReplyEmails, REPLY_EMAIL_CRON } from './community-notifications'
 import { partyUrl, personUrl, personNameKey } from '../public/party-page.js'
-import { referenceOnlyPeople } from '../public/roster-party.js'
+import { referenceOnlyPeople, rosterSeatParty, rosterListParty, type RosterListObservation } from '../public/roster-party.js'
 import { findPerson } from '../public/member-seats.js'
 import { NO_HANSARD_HELD } from '../public/held-back-transcripts.js'
 import {foldDonorName} from '../public/donor-entity.js'
@@ -1853,7 +1853,13 @@ async function buildOverviewPack(input: AskInput, env: Env, ctx: ExecutionContex
   })
   const belongs = (s: OverviewSpeech) => /^speech-\d+$/.test(s.slug) &&
     (attribution ? belongsToScope({...s,kind:'speech'},attribution) : (prints.length ? prints : [person.name]).some(n => foldName(s.speaker) === foldName(n)))
-  return buildPersonOverview(person,asOf,personPath(people,person.name),{
+  // A state member's profile records no party of its own. The dated roster of their seat does, or the latest
+  // dated official list of their house (public/roster-party.js, the person page's rule): given with its date.
+  const dated = person.party_now || person.party ? null : await Promise.all([
+    loadElectorates(env).then(d => d.electorates).catch(() => null),
+    sharedAssetJson<{observations?: RosterListObservation[]}>(env,'/data/roster-list-parties.json').then(d => d.observations).catch(() => undefined),
+  ]).then(([seats,lists]) => rosterSeatParty(person,seats) || rosterListParty(person,lists))
+  return buildPersonOverview(dated ? {...person,party:dated.party,party_as_of:dated.as_of} : person,asOf,personPath(people,person.name),{
     belongs,
     catalogue: async (page,signal) => {
       const response = await kbFetch(env,'/catalog',{signal,body:{filter_expression:filter,faceted:[TOPIC_FILTER_PREFIX],page_size:OVERVIEW_CAPS.page_size,page_number:page,show:['basic','origin','extra']}})

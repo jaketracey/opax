@@ -149,6 +149,26 @@ class Element {
 }
 const textOf=node=>[node.textContent,...node.children.map(textOf)].filter(Boolean).join(' ');
 
+test('the pack carries a dated roster party with its date, and none for the profile’s own party',async()=>{
+ const dated=await buildPersonOverview({...subject,party:'Labor',party_now:undefined,party_as_of:'2026-12-03'},'2026-10-10',profile,evidence().deps);
+ assert.deepEqual([dated.context.party,dated.context.party_as_of],['Labor','2026-12-03']);
+ const own=await buildPersonOverview(subject,'2026-10-10',profile,evidence().deps);
+ assert.equal('party_as_of' in own.context,false);
+});
+
+test('a party a dated roster records is shown with the roster date, and the profile’s own party as it was',()=>{
+ const previous=globalThis.document;globalThis.document={createElement:tag=>new Element(tag)};
+ try {
+  const slot=new Element('aside');
+  renderPersonContext(slot,{...context,party:'Labor',party_as_of:'2026-12-03'});
+  assert.match(textOf(slot),/Labor \(parliamentary roster as at 3 Dec 2026\)/);
+  renderPersonContext(slot,{...context,party:'Labor',party_as_of:'not a date'});
+  assert.doesNotMatch(textOf(slot),/parliamentary roster/);
+  renderPersonContext(slot,context);
+  assert.doesNotMatch(textOf(slot),/parliamentary roster/);
+ } finally {globalThis.document=previous}
+});
+
 test('the context panel shows public identity, count, topics and record links using text nodes',()=>{
  const previous=globalThis.document;globalThis.document={createElement:tag=>new Element(tag)};
  try {

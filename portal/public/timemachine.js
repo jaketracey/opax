@@ -1,4 +1,4 @@
-import { personUrl, partyUrl } from './canonical-urls.js?v=97f48e0107';
+import { personUrl, partyUrl } from './canonical-urls.js?v=b6f9c02a98';
 import {isMultiSpeaker, speakerLabel, isUnattributed, resolvedParticipants, groupAvatarHTML} from './speech-attribution.js?v=7280d96f90';
 /**
  * OPAX Time Machine — an Encarta-style year explorer for the Australian

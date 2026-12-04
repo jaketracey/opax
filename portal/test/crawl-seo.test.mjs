@@ -94,10 +94,14 @@ test('the server page shows the same parliamentarian count as the browser page',
   // Council members from the dated official lists: Labor +8 NSW (A17); Liberal +5 NSW (A17), +2 SA (A22); Greens +3 NSW (A17).
   // SA Council list-only profiles (A27; no SA Hansard after 2023): Labor +2 (El Dannawi, Gumbys), Liberal +1
   // (Benjamin Hood), Greens +1 (Selwood). Cory Bernardi is linked to his existing row, so Liberal does not count him twice.
-  assert.equal(shown.Labor, 496);
+  // NSW Assembly members from the dated seat rosters the release now publishes from the Assembly's list of
+  // 3 December 2026 (scripts/state_list_rosters.py): Labor +43, Liberal +24, Greens +3. The same people, by
+  // their existing full-name profiles; none is added as a second, seat-only person. Three of the Liberals
+  // (Davies, Henskens, Taylor) recorded only their seat before the 2023 redistribution; the list's seat was added.
+  assert.equal(shown.Labor, 540);
   // The separately identified Dickson member adds one former Liberal.
-  assert.equal(shown.Liberal, 348);
-  assert.equal(shown.Greens, 51);
+  assert.equal(shown.Liberal, 372);
+  assert.equal(shown.Greens, 54);
 });
 
 test('an SA Council list-only profile is a sitting MLC with no speeches attributed yet', async () => {

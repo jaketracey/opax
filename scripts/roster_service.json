@@ -137,10 +137,17 @@
     "D O’Brien"
   ],
   "snapshot_party_windows": {
+    "nsw_la": {
+      "start": "2023-03-25",
+      "end": "2027-03-27",
+      "source_url": "https://legislation.nsw.gov.au/view/html/inforce/current/act-1902-032",
+      "note": "The 58th Parliament's Assembly: elected 25 March 2023; the next general election is on the fourth Saturday in March 2027 (Constitution Act 1902 (NSW) ss 24A and 24B), 27 March 2027. The Assembly's dated member list says who sits only until then."
+    },
     "nsw_lc": {
       "start": "2023-03-25",
+      "end": "2027-03-27",
       "source_url": "https://www.parliament.nsw.gov.au/researchpapers/Documents/2023-NSW-election-Analysis-of-results.pdf",
-      "note": "Hold earlier speech years until dated party history exists. The election year alone cannot establish which side of the election a speech falls on.",
+      "note": "Hold earlier speech years until dated party history exists. The election year alone cannot establish which side of the election a speech falls on. The end is the next periodic Council election, held with the general election of 27 March 2027 (Constitution Act 1902 (NSW) ss 22B, 24A and 24B): half the Council is elected then, and a list dated before it no longer says who sits.",
       "first_terms": {
         "Chris Rath": {
           "start": "2022-03-24",

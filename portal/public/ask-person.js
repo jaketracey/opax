@@ -1,4 +1,5 @@
 import {machineLabelHTML} from './labels.js?v=3d4c26573f';
+import {shortDate} from './format.js';
 
 // Suggestions use only this answer and its public-record context. No model call.
 export function personFollowups(answer, sources = [], context) {
@@ -49,7 +50,9 @@ export function renderPersonContext(slot, context, {portrait = '', partyDot} = {
   if (context.party) {
     const party = node('p', null, 'ask-person-party');
     if (partyDot) party.appendChild(partyDot);
-    party.appendChild(node('span', context.party)); slot.appendChild(party);
+    // A state member's party is often the one a dated roster records, not the profile's own: say the date.
+    const asAt = /^\d{4}-\d{2}-\d{2}$/.test(context.party_as_of || '') ? shortDate(context.party_as_of) : '';
+    party.appendChild(node('span', asAt ? `${context.party} (parliamentary roster as at ${asAt})` : context.party)); slot.appendChild(party);
   }
   if (context.electorate) slot.appendChild(node('p', context.electorate, 'ask-person-seat'));
   slot.appendChild(node('p', `${Number(context.speeches).toLocaleString()} speeches in the record`, 'ask-person-count'));
