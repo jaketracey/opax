@@ -18,7 +18,7 @@
 // place from the portal's .dev.vars or OPAX_DEV_VARS and never printed. The judge is one cheap
 // OpenRouter call per answer at temperature 0. The run stops asking once the spend cap is reached.
 import { spawn, execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { validateQuestions, scoreRow, summarise, renderScorecard, compareCards, renderCompare, AREAS } from './ask_evals_score.mjs'
@@ -77,6 +77,16 @@ function readVars(portal) {
 function gitInfo(portal) {
   const git = (...args) => { try { return execFileSync('git', ['-C', portal, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch { return null } }
   return { path: portal, sha: git('rev-parse', 'HEAD'), branch: git('rev-parse', '--abbrev-ref', 'HEAD'), dirty: Boolean(git('status', '--porcelain', '--untracked-files=no', '--', '.')) }
+}
+
+/** A fresh worktree holds only the catalogue's manifest: every find_records call then fails and the scores understate
+ * bills, audit reports, campaigners and name lookups. Refuse to start until the shards are built. */
+export function catalogueReady(portal) {
+  try {
+    const dir = portal + 'public/search-catalog/'
+    const { version } = JSON.parse(readFileSync(dir + 'manifest.json', 'utf8'))
+    return Boolean(version) && readdirSync(dir + version).some((f) => /^records-\d+\.json$/.test(f))
+  } catch { return false }
 }
 
 /** Start research_local --serve for the portal and wait for its ready line. Stopping it stops its wrangler group. */
@@ -150,6 +160,7 @@ async function run(o) {
   const questions = pickQuestions(all, o)
   const vars = readVars(o.portal)
   for (const k of ['DAILY_POST_OPERATOR_SECRET', ...(o.judge ? ['OPENROUTER_API_KEY'] : [])]) if (!vars[k]) throw new Error(`The secrets file is missing ${k}.`)
+  if (!o.base && !catalogueReady(o.portal)) throw new Error(`The search catalogue is not built in ${o.portal}public/search-catalog (find_records would fail on every call). Run: cd ${o.portal} && node ../scripts/build_search_catalog.mjs`)
   const portal = gitInfo(o.portal)
   const label = (o.label ?? portal.branch ?? 'run').replace(/[^A-Za-z0-9._-]+/g, '-')
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)

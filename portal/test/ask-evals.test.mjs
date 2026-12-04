@@ -1,9 +1,10 @@
 // The Ask evals set (test/fixtures/ask-evals.json) and its scoring (scripts/ask_evals_score.mjs).
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { validateQuestions, goldCheck, goldScore, scoreRow, summarise, compareCards, renderScorecard, renderCompare, figureTrace, AREAS } from '../../scripts/ask_evals_score.mjs'
-import { parseArgs, pickQuestions } from '../../scripts/ask_evals.mjs'
+import { parseArgs, pickQuestions, catalogueReady } from '../../scripts/ask_evals.mjs'
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/ask-evals.json', import.meta.url), 'utf8'))
 const data = (path) => { const url = new URL('../public/' + path, import.meta.url); return existsSync(url) ? JSON.parse(readFileSync(url, 'utf8')) : null }
@@ -116,4 +117,14 @@ test('the command line picks areas and ids and refuses unknown ones', () => {
   assert.equal(parseArgs(['--portal', '/tmp/x/portal', '--runs', '2']).portal, '/tmp/x/portal/')
   assert.throws(() => parseArgs(['--base', 'https://opax.com.au']), /local/)
   assert.throws(() => parseArgs(['--runs', '9']), /--runs/)
+})
+
+test('the run refuses a portal whose search catalogue shards are not built', () => {
+  const portal = mkdtempSync(tmpdir() + '/ask-evals-') + '/'
+  assert.equal(catalogueReady(portal), false)
+  mkdirSync(portal + 'public/search-catalog/v1', { recursive: true })
+  writeFileSync(portal + 'public/search-catalog/manifest.json', JSON.stringify({ version: 'v1' }))
+  assert.equal(catalogueReady(portal), false)
+  writeFileSync(portal + 'public/search-catalog/v1/records-0.json', '[]')
+  assert.equal(catalogueReady(portal), true)
 })
