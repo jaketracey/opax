@@ -159,5 +159,18 @@
         "after": "68dde30df20968b20352840edb6d4728783f80559db6fa17924c280e641b6f3e"
       }
     ]
+  },
+  {
+    "package": "react-native",
+    "version": "0.86.3",
+    "patch": "react-native+0.86.3.patch",
+    "sha256": "89d0936475780535563c9c73811304654bb917a65748a3f4af31d8b1a3d50389",
+    "files": [
+      {
+        "path": "React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm",
+        "before": "cbdbe8224168362cd14c2065691cb2548b873c5e51988f64ade50fa0173e51fa",
+        "after": "f47e39dde6db3d76510f2f8aaae70d2203a6077aaac6aefdf16354df9c4ec6fa"
+      }
+    ]
   }
 ]

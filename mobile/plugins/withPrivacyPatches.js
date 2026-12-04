@@ -1,4 +1,8 @@
-const { withDangerousMod, withPodfile } = require('expo/config-plugins');
+const {
+  withDangerousMod,
+  withPodfile,
+  withPodfileProperties,
+} = require('expo/config-plugins');
 const { execFileSync } = require('node:child_process');
 const { join } = require('node:path');
 
@@ -15,11 +19,23 @@ const replay = async (mod) => {
 };
 
 module.exports = (config) => {
+  // React's prebuilt framework cannot include our reviewed native colour fix.
+  config = withPodfileProperties(config, (mod) => {
+    mod.modResults['ios.buildReactNativeFromSource'] = 'true';
+    return mod;
+  });
   // Direct `expo prebuild` must replay before pod installation too, and
   // before Gradle compiles the patched PostHog plugin module on Android.
   config = withDangerousMod(config, ['ios', replay]);
   config = withDangerousMod(config, ['android', replay]);
   return withPodfile(config, (mod) => {
+    const sourceMarker =
+      '# OPAX: compile the reviewed React Native colour patch';
+    if (!mod.modResults.contents.includes(sourceMarker))
+      mod.modResults.contents =
+        sourceMarker +
+        "\nENV['RCT_USE_RN_DEP'] = '0'\nENV['RCT_USE_PREBUILT_RNCORE'] = '0'\n" +
+        mod.modResults.contents;
     const patchMarker = '# OPAX: pinned privacy patches before any pod install';
     if (!mod.modResults.contents.includes(patchMarker))
       mod.modResults.contents =

@@ -228,9 +228,8 @@ describe('source links', () => {
 
 // React Native's ActionSheetManager presents every sheet as a popover and
 // sets its source on the iPad idiom only (react-native 0.86.3,
-// RCTActionSheetManager.mm), and the app links React Native prebuilt, so a
-// source patch cannot reach it. Every sheet goes through confirmAction (and
-// OPAX's module) or shareSourceLink instead.
+// RCTActionSheetManager.mm). Every sheet goes through confirmAction (and
+// OPAX's module) or shareSourceLink to anchor it on every device idiom.
 test('no screen calls React Native’s action or share sheet directly', () => {
   const offenders: string[] = [];
   const walk = (dir: string) => {

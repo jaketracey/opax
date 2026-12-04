@@ -249,6 +249,21 @@ Expo Router 57.0.24 has a version and hash pinned navigation queue patch in
 actions publish a new external-store snapshot, while an empty flush keeps the
 snapshot stable. `tests/android-navigation-queue.test.ts` checks this contract
 and the real router emitter's link and Back dispatch.
+React Native 0.86.3 also has a version and hash pinned patch in that manifest.
+Fabric resolves layer colours using the view's traits, so borders, outlines,
+gradients and shadows follow Account > Appearance when it differs from the
+phone. The iOS prebuild plugin forces React Native to compile from source;
+the prebuilt framework would bypass this fix. Pod installation and native
+config checks require `RCTViewComponentView.mm` in Sources. Source builds use
+CocoaPods' privacy resources and app-level aggregation, with no prebuilt React
+bundle to stage. iOS build and device verification are still required.
+The native colour audit also checked text decoration, text shadows, SVG,
+Screens, Reanimated and Expo converters. Text decoration and text shadows
+retain `UIColor` attributes for UIKit drawing. SVG's normal display path
+converts colours during drawing, and Reanimated CSS constructs static colours.
+Text opacity and Screens header transparency still read colour alpha, and Expo
+has a generic `CGColor` converter without an owning view. No further affected
+OPAX rendering path was confirmed, so these sites were left unchanged.
 `scripts/check-release-bundle.sh` exports iOS production JS through the build
 gate, prebuilds production and verifies native ATS, then scans the shipped JS for
 loopback/fixture origins and mandatory allow-list/origin/redirect guards. SDK 57's dormant Metro/SSR URL

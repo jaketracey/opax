@@ -128,6 +128,41 @@ class PrivacyScanTests(unittest.TestCase):
 
 
 class ManifestStagingTests(unittest.TestCase):
+    def test_source_build_requires_the_patched_view_in_a_sources_phase(self):
+        mobile = Path(__file__).resolve().parent.parent
+        harness = '''require ARGV.fetch(0)
+FileRef = Struct.new(:path)
+Sources = Struct.new(:files_references)
+Target = Struct.new(:name, :source_build_phase)
+Project = Struct.new(:targets)
+Installer = Struct.new(:pods_project)
+targets = [Target.new('React-RCTFabric', Sources.new([FileRef.new(ARGV.fetch(1))]))]
+targets << Target.new('React-Core-prebuilt', nil) if ARGV[2] == 'prebuilt'
+install_react_privacy_staging(Installer.new(Project.new(targets)))
+'''
+        def run(file, *extra):
+            return subprocess.run(['ruby', '-e', harness, str(mobile / 'plugins/privacy-staging.rb'), file, *extra],
+                                  env={**os.environ, 'RCT_USE_PREBUILT_RNCORE': '0'}, capture_output=True, text=True)
+        self.assertEqual(run('Fabric/ComponentViews/View/RCTViewComponentView.mm').returncode, 0)
+        missing = run('UnpatchedView.mm')
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn('missing from Sources', missing.stderr)
+        prebuilt = run('RCTViewComponentView.mm', 'prebuilt')
+        self.assertNotEqual(prebuilt.returncode, 0)
+        self.assertIn('bypass the reviewed native colour patch', prebuilt.stderr)
+
+    def test_source_build_skips_framework_staging_but_refuses_stale_prebuilt_pods(self):
+        spec = importlib.util.spec_from_file_location('privacy_stage', Path(__file__).parent / 'stage-privacy-manifests.py')
+        stage = importlib.util.module_from_spec(spec); spec.loader.exec_module(stage)
+        with tempfile.TemporaryDirectory() as directory:
+            mobile = Path(directory)
+            pods = mobile / 'ios/Pods'; pods.mkdir(parents=True)
+            (mobile / 'ios/Podfile.properties.json').write_text(json.dumps({'ios.buildReactNativeFromSource': 'true'}))
+            stage.stage(mobile)
+            (pods / 'React.xcframework/ios-arm64/React.framework').mkdir(parents=True)
+            with self.assertRaisesRegex(ValueError, 'reinstall Pods'):
+                stage.stage(mobile)
+
     def test_build_replacement_restages_before_copy_and_preserves_failure(self):
         mobile = Path(__file__).resolve().parent.parent
         with tempfile.TemporaryDirectory(prefix='opax privacy ') as directory:
@@ -357,6 +392,8 @@ class PatchReplayTests(unittest.TestCase):
         if content is None:
             path.unlink(missing_ok=True)
         else:
+            # GNU patch also removes empty parent directories after deletions.
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
 
     def assert_all_after(self, root, entries):

@@ -1,7 +1,19 @@
-# React switches its prebuilt slices during Xcode builds, after pod install.
-# Stage inside that existing phase, before CocoaPods copies/embeds/signs React.
+# Source builds must compile our patched view. Older prebuilt builds stage
+# privacy inside the replacement phase before CocoaPods copies/signs React.
 def install_react_privacy_staging(installer)
   target = installer.pods_project.targets.find { |item| item.name == 'React-Core-prebuilt' }
+  if ENV['RCT_USE_PREBUILT_RNCORE'] == '0'
+    raise 'Prebuilt React would bypass the reviewed native colour patch' if target
+    # Prove the patched implementation is in a real Sources phase. Source
+    # builds use CocoaPods' normal privacy resources and app aggregation.
+    compiled = installer.pods_project.targets.any? do |item|
+      item.name == 'React-RCTFabric' && item.source_build_phase&.files_references&.any? do |file|
+        File.basename(file.path.to_s) == 'RCTViewComponentView.mm'
+      end
+    end
+    raise 'Patched RCTViewComponentView.mm is missing from Sources' unless compiled
+    return
+  end
   raise 'Expected prebuilt React target for privacy staging' unless target
   replacement = target.build_phases.find { |phase| phase.respond_to?(:shell_script) && phase.name&.include?('[RNCore] Replace React Native Core') }
   copy = target.build_phases.find { |phase| phase.respond_to?(:shell_script) && phase.name == '[CP] Copy XCFrameworks' }

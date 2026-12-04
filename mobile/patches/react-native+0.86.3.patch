@@ -1,0 +1,39 @@
+--- a/node_modules/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm
++++ b/node_modules/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm
+@@ -304,7 +304,7 @@
+   // `shadowColor`
+   if (oldViewProps.shadowColor != newViewProps.shadowColor) {
+     UIColor *shadowColor = RCTUIColorFromSharedColor(newViewProps.shadowColor);
+-    self.layer.shadowColor = shadowColor.CGColor;
++    self.layer.shadowColor = [shadowColor resolvedColorWithTraitCollection:self.traitCollection].CGColor;
+     needsInvalidateLayer = YES;
+   }
+ 
+@@ -988,6 +988,15 @@
+ 
+ - (void)invalidateLayer
+ {
++  // Fabric updates can run outside UIKit's trait-scoped callbacks. Resolve
++  // all layer colours, including border images and box shadows, for this view.
++  [self.traitCollection performAsCurrentTraitCollection:^{
++    [self invalidateLayerWithCurrentTraitCollection];
++  }];
++}
++
++- (void)invalidateLayerWithCurrentTraitCollection
++{
+   CALayer *layer = self.effectiveContentView.layer;
+ 
+   if (CGSizeEqualToSize(layer.bounds.size, CGSizeZero)) {
+@@ -995,6 +1004,11 @@
+   }
+ 
+   const auto borderMetrics = _props->resolveBorderMetrics(_layoutMetrics);
++
++  // Refresh dynamic shadow colours when the view's appearance changes too.
++  if (_props->shadowColor) {
++    layer.shadowColor = RCTUIColorFromSharedColor(_props->shadowColor).CGColor;
++  }
+ 
+   // Stage 1. Shadow Path
+   BOOL const layerHasShadow = layer.shadowOpacity > 0 && CGColorGetAlpha(layer.shadowColor) > 0;
