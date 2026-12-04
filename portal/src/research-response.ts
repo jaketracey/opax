@@ -13,6 +13,7 @@ import { inferPeriod } from './ask-period'
 import { divisionVoteSource } from './research-record-answer'
 import {isEvidenceGap} from './ask-evidence'
 import {hearingEvidenceQuestion} from './transcript-answer'
+import {unconfirmedLine} from './research-text-answer'
 
 function plannerPayload(payload: Record<string, unknown>, previous?: ResearchPayload): Record<string, unknown> {
   if (payload.research) return payload
@@ -165,6 +166,15 @@ function joinAnswers(first: Record<string, unknown>, second: Record<string, unkn
   return { ...first, ...eitherMachineWritten(first, second), answer: head + '\n\n' + String(second.answer ?? ''), citations, sources: [...rows.values()], answered: true }
 }
 
+/** The records a run read, as the answer, when no summary of them could be written: each in its own words and cited,
+ * else named by its title. Null when the payload lists no record a reader can open. Never stored (a fresh ask may
+ * write a summary). */
+export function foundRecordsAnswer(payload: Record<string, unknown>, question: string): Record<string, unknown> | null {
+  const { answer_status: _status, ...found } = payload
+  const listed = recordsAnswer({ ...found, answer: '' }, question) ?? recordSummaryAnswer({ ...found, answer: '' }, [])
+  return listed ? { ...listed, answered: true, answer_decision: 'answer', fallback: 'record_summary' satisfies AnswerFallback } : null
+}
+
 /** An answer with no text is written from what the response holds (old cached and streamed payloads included): the facts
  * research gathered, else the records retrieval found, in their own words and cited; else, for a response that claimed
  * an answer, one plain line on what the records could not establish; else the record lines the run found, cited, under
@@ -224,6 +234,18 @@ export async function withAnswerLanguage(response: Response,question?:string,ask
 
 /** The same public checks run on each research sentence prefix and on the final payload. */
 export function checkedAnswerPayload(payload:Record<string,unknown>,question?:string,partial=false,fixedPrefix=''):Record<string,unknown> {
+  const checked=checkedAnswerText(payload,question,partial,fixedPrefix)
+  return partial?checked:closeWithUnconfirmed(checked)
+}
+/** What the answer could not confirm is its last line, said once: appended after every step that orders or tidies the
+ * text, so it never leads. A stored answer keeps the field and gains the line again on replay. A refusal, a
+ * clarification and an explicit non-answer carry none. */
+export function closeWithUnconfirmed(payload:Record<string,unknown>):Record<string,unknown> {
+  const line=unconfirmedLine(payload.unconfirmed),answer=typeof payload.answer==='string'?payload.answer.trimEnd():''
+  if(!line||!answer||payload.answered===false||['refusal','clarification'].includes(String(payload.answer_decision))||answer.includes(line))return payload
+  return {...payload,answer:answer+'\n\n'+line}
+}
+function checkedAnswerText(payload:Record<string,unknown>,question?:string,partial=false,fixedPrefix=''):Record<string,unknown> {
     const ensure=(value:Record<string,unknown>)=>partial?value:ensureAnswerText(value,question)
     payload=ensure(payload)
     if(!question||calculatedPayAnswer(payload))return displayAnswerPayload(ensure(plainAnswerPayload(payload)))

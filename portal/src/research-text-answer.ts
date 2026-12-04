@@ -17,6 +17,18 @@ const PLAN = /^(?:i(?:'ll|’ll| will| shall| need to| should| must| am going to
 const REFUSAL = /^(?:i(?:['’]m| am)? ?(?:sorry|unable|not able)|i (?:can(?:no|['’])t|cannot|do not|don['’]t) (?:answer|help|provide|find|access|have)|as an ai\b|sorry\b)/i
 const LIMITATION = /\b(?:no (?:public |matching )?records?|(?:could|can) ?not (?:find|answer|establish|identify)|does not (?:establish|show|identify|hold)|do not (?:establish|show|identify|hold)|no (?:answer|information|passages?)|unable to|not enough (?:evidence|information))\b/i
 const MAX_CHARS = 8000
+// The closing line says what was not found. It never asserts something new: no figure, no quotation, no allegation.
+const GAP_STATEMENT = /\b(?:not|no|none|cannot|can['’]t|could ?n['’]?t|without|unconfirmed|unavailable|missing|only)\b/i
+const NEW_ASSERTION = /\$\s?\d|\b(?:brib\w*|corrupt\w*|illegal\w*|unlawful\w*|criminal\w*|stole\w*|theft|lied|lying|misconduct|embezzl\w*|kickbacks?)\b/i
+/** The answer's one closing line on what the records could not confirm: plain text, one paragraph, with a full stop.
+ * Quotation marks come off (nothing here is a quotation), and a line that is not a statement of what is missing, or
+ * that carries a dollar figure or an allegation, is dropped. */
+export function unconfirmedLine(value: unknown): string {
+  if (typeof value !== 'string') return ''
+  const line = value.replace(/\s+/g, ' ').replace(/^[-*•]\s*/, '').replace(/["“”]/g, '').replace(/(?<![\p{L}])['‘’]|['‘’](?![\p{L}])/gu, '').trim().slice(0, 400)
+  if (!/\p{L}/u.test(line) || !GAP_STATEMENT.test(line) || NEW_ASSERTION.test(line)) return ''
+  return /[.!?][)]*$/.test(line) ? line : line + '.'
+}
 
 /** The prose as an answer, or null when it is not one: tool markup, a plan, a refusal, a limitation alone, or too short
  * to say anything. Hidden reasoning tags are dropped; a very long reply is cut at a sentence end. */

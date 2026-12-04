@@ -138,7 +138,7 @@ import { createResearch, researchLimits } from './research-loop'
 import { recordResearchAnswer, recordResearchComparison, recordResearchFailure } from './research-monitor'
 import { cachedKbLookup } from './kb-cache'
 import { ANSWER_WRITING_VERSION } from './research-writing'
-import { cacheableAskAnswer, cacheableRoutedAnswer, calculatedPayAnswer, withAnswerLanguage, withFallbackPeriod, withPlannerResearch, withResearchEval } from './research-response'
+import { cacheableAskAnswer, cacheableRoutedAnswer, calculatedPayAnswer, foundRecordsAnswer, withAnswerLanguage, withFallbackPeriod, withPlannerResearch, withResearchEval } from './research-response'
 import { researchSentenceStream, interruptedResearchAnswer } from './research-sentence-stream'
 import { groundAnswerPayload } from './research-grounding'
 import { askDailyBudget, combinedDailyBudget, researchDailyBudget, researchReservationUsd, unmeteredResearchBudget } from './research-budget'
@@ -474,7 +474,7 @@ async function sha256Hex(text: string): Promise<string> {
 }
 
 /** Bumped when the answer checks change, so stored answers made under the old checks are not served again. */
-const ASK_ANSWER_CACHE_VERSION = 'ask-answers-2-minimum-checks'
+const ASK_ANSWER_CACHE_VERSION = 'ask-answers-3-answer-first'
 /** A cache key that can never collide with a real route. */
 const cacheRequest = (kind: string, id: string): Request => new Request(`${CACHE_ORIGIN}/${kind}/${id}`)
 
@@ -1995,8 +1995,9 @@ async function documentedPositionAnswer(input: AskInput, body: Record<string, un
   // own summary uncited (16 Oct); excerpts and the gap only with no draft.
   const recovered = await recoverPositionAnswer(payload,{...body,position_question:input.question},env,progress)
   if (recovered && recovered.answer_status !== 'uncited') return recovered
+  // With speeches read and no summary written, the speeches themselves answer, each in the speaker's words and cited.
   return quotedPositionAnswer(payload,query,input.question) || recovered
-    || await reasonedPositionAnswer(input, payload, env) || gap
+    || await reasonedPositionAnswer(input, payload, env) || foundRecordsAnswer(payload, input.question || query) as AskPayload | null || gap
 }
 
 /**
@@ -2080,7 +2081,7 @@ async function recoverPositionAnswer(payload: AskPayload, body: Record<string,un
   try {
     const makePrompt = (repair: string) => summaryPrompt(query.slice(0,2000), {speaker:payload.scope?.speaker || ''}, sources) +
       '\nLatest reader question: ' + JSON.stringify(String(body.position_question || body.query || '').slice(0,2000)) +
-      '\nAnswer the latest question specifically. Give its recorded date, attributed reason, stated cost or other requested detail. Use an empty points array when that detail needs further evidence.' +
+      '\nAnswer the latest question specifically. Give its recorded date, attributed reason, stated cost or other requested detail. When the speeches do not state that detail, give the closest recorded statement on the topic and say which detail they leave out.' +
       '\nDescribe the politician’s own documented position in past tense from the indexed speaker’s first speaking turn. Keep each proposal’s eligibility, duration, amount and lower-of conditions together. Use up to four short points from distinct original speeches, one speech per point. Each point cites an exact contiguous excerpt of up to 1,000 characters from that speech’s passage, with every stated number inside that excerpt. Give the speaker’s stated costing with attribution when supplied. Use a single concrete policy proposal or attributed position per point, with its own date and evidence.' +
       repair
     // The evidence travels in the prompt's user template, not `query`: the

@@ -72,13 +72,20 @@ export function recordEvidenceText(text: string, url: string): string {
 }
 
 /** Render only facts that directly answer a record question. Counts and dates remain support for names. */
+const PAY_SUBJECT = /\b(?:paid|pay|salar(?:y|ies)|remuneration|compensation|income|earn(?:s|ed|ing)?|wages?|bonus(?:es)?|termination payments?|pay packets?|take[- ]home|package)\b|\bhow much (?:does|did|do)\b.{1,80}\b(?:make|get)\b/i
+const OTHER_SUBJECT = /\b(?:spend(?:s|ing)?|spent|budgets?|expenses|staff(?:ing)?|employees|headcount|suppliers?|contracts?|grants?(?! commission)|consultan\w*|redundanc\w*|rundown|overview|summary|profile|everything)\b/i
+/** The question asks what someone was paid, and nothing else about the body. */
+export const payOnlyQuestion = (question: string): boolean => PAY_SUBJECT.test(question) && !OTHER_SUBJECT.test(question)
 export function recordAnswerLines(input: WritingInput): WrittenSentence[] | null {
   input = { ...input, question: recordIntentText(input.question) }
   const facts = input.facts.filter(f => !f.coverage && !f.metadata)
   const identity = identityPerson(input.question)
   const remuneration = facts.filter(f => f.source.remuneration && (!identity || sourceAboutPerson(f.source, identity,true)))
     .filter((f,i,all) => all.findIndex(other => other.source.remuneration!.record_id === f.source.remuneration!.record_id) === i)
-  if (remuneration.length) {
+  // Pay lines are the whole answer only to a pay question (or a named person's role). A question about anything else,
+  // or a rundown of a body that also asks for its spending, staff or suppliers, is written from everything gathered,
+  // with the pay rows as one part of it.
+  if (remuneration.length && (identity || payOnlyQuestion(input.question))) {
     const byYear = (a: WritingFact,b: WritingFact) => b.source.remuneration!.year.localeCompare(a.source.remuneration!.year) || (b.source.remuneration!.total??-1)-(a.source.remuneration!.total??-1)
     if (identity) {
       const grouped = new Map<string, WritingFact[]>()
