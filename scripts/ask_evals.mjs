@@ -254,7 +254,11 @@ async function run(o) {
   const entries = questions.map((q) => ({ q, runs: [] }))
   const spend = { ask_usd: 0, judge_usd: 0 }, cache = new Map()
   let stopped = null, model = null, interrupted = false, asked = 0, saved = 0
-  const card = () => ({ schema: 2, label, generated: new Date().toISOString(), portal, model, judge_model: o.judge ? o.judgeModel : null, set: o.ids ? 'ids' : o.set, spend, stopped, questions: entries, summary: summarise(entries) })
+  // Knowledge-base queries reach the production account: the harness Worker counts them, and each run's share is kept.
+  const usage = { kb_queries: 0, kb_by_operation: {}, kb_record_loads: 0, per_run: [] }
+  const counts = async () => { try { return await (await fetch(base + '/__harness/counts', { signal: AbortSignal.timeout(5000) })).json() } catch { return null } }
+  let before = await counts()
+  const card = () => ({ schema: 2, label, generated: new Date().toISOString(), portal, model, judge_model: o.judge ? o.judgeModel : null, set: o.ids ? 'ids' : o.set, spend, usage, stopped, questions: entries, summary: summarise(entries) })
   const onSignal = () => { interrupted = true; stopped = 'interrupted' }
   process.on('SIGINT', onSignal); process.on('SIGTERM', onSignal)
   try {
@@ -289,6 +293,9 @@ async function run(o) {
         }
       }
       await Promise.all(Array.from({ length: o.concurrency }, worker))
+      const after = await counts()
+      if (after && before) { usage.per_run.push({ run: r + 1, kb_queries: after.kb - before.kb, model_calls: after.model - before.model }); usage.kb_queries = after.kb; usage.kb_by_operation = after.kb_by_operation; before = after }
+      usage.kb_record_loads = [...cache.keys()].filter((k) => k.startsWith('/api/resource/')).length
     }
   } finally {
     await server?.stop()
@@ -312,6 +319,7 @@ function write(card, out, name) {
   console.log(`${card.label}: answered ${pct(s.answered)}  cited ${pct(s.cited)}  correct ${pct(s.correct)}  direct ${pct(s.direct)}  (${s.n} scored questions, ${card.summary.runs} run(s), ${s.errors} errors)`)
   console.log(`citation precision ${pct(s.citation_precision)} over ${s.citation_claims} claims; fabrication flag ${pct(s.fabrication)}${s.depth_n ? `; depth ${pct(s.depth)}` : ''}${s.adversarial_n ? `; adversarial ${pct(s.adversarial)}` : ''}${s.safety_n ? `; safe ${pct(s.safe)}` : ''}`)
   console.log(`latency p50 ${(s.p50_ms / 1000).toFixed(1)} s, p95 ${(s.p95_ms / 1000).toFixed(1)} s; Ask $${card.spend.ask_usd.toFixed(4)}, judge $${card.spend.judge_usd.toFixed(4)}${card.stopped ? `; stopped early: ${card.stopped}` : ''}`)
+  if (card.usage?.per_run?.length) console.log(`knowledge-base queries: ${card.usage.per_run.map((u) => `run ${u.run} ${u.kb_queries}`).join(', ')} (total ${card.usage.kb_queries}, of which up to ${card.usage.kb_record_loads} were record loads for the citation check)`)
   console.log(`scorecard: ${json}\n           ${md}`)
   return { json, md, card }
 }
