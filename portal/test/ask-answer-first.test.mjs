@@ -1,0 +1,143 @@
+// Ask answers from what research found (4 Dec 2026). A scripted model drives the real /api/ask route, with no provider
+// or network calls, through the paths that used to replace or withhold the model's answer:
+//  - a pay row among the results no longer swaps the model's written points for a list of pay lines;
+//  - what the records could not confirm travels in its own `unconfirmed` field and closes the answer, once;
+//  - a finish call that selects only coverage lines gets feedback, and the next turn answers from the records;
+//  - a named-politician question on the ordinary path answers from the speeches it read rather than a gap sentence.
+// Names of private people are invented; public bodies, offices and their published annual-report figures are real.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {build} from 'esbuild'
+import {StreamingResearchModel as MockLanguageModelV4} from './fixtures/research-scripted-model.mjs'
+import {loadWorker,offline} from './worker-harness.mjs'
+import {budgetDatabase} from './fixtures/research-budget.mjs'
+import {AskStream} from './fixtures/research-app-decoders.mjs'
+
+const restore=offline(),pending=[],ctx={waitUntil:p=>pending.push(p),passThroughOnException(){}}
+const plugin={name:'scripted-model',setup(b){b.onResolve({filter:/^@openrouter\/ai-sdk-provider$/},()=>({path:'scripted',namespace:'ask-answer-first'}));b.onLoad({filter:/.*/,namespace:'ask-answer-first'},()=>({contents:'export const createOpenRouter=()=>()=>globalThis.__researchModel;',loader:'js'}))}}
+const h=await loadWorker(new URL('../src/index.ts',import.meta.url).pathname,new URL('../public',import.meta.url).pathname,ctx,{plugins:[plugin]})
+const daily=budgetDatabase()
+Object.assign(h.env,{OPENROUTER_API_KEY:'test-only-placeholder',AGENTIC_ASK_MODE:'route',RESEARCH_LOOP:'route',AGENTIC_INPUT_USD_PER_MILLION:'0.66',AGENTIC_OUTPUT_USD_PER_MILLION:'1.98',SA_HANSARD_FULL_TEXT:'true',
+  COMMUNITY_DB:daily.db,ASK_LIMITER:{limit:async()=>({success:true})},MODEL_LIMITER:{limit:async()=>({success:true})}})
+globalThis.caches={default:{match:async()=>undefined,put:async()=>{}}}
+
+// One Senate passage about redundancies at the national broadcaster, attributed to an invented senator.
+const rid='2'.repeat(32),passage='The broadcaster has asked staff to volunteer for redundancies as it prepares to cut more than 200 positions after its budget was reduced.'
+const pid=`${rid}/t/body/0-${passage.length}`,origin={created:'2020-06-11T00:00:00Z',collaborators:['Jordan Sample']}
+const roster={people:[{name:'Jordan Sample',speeches:412,party:'Greens',states:['federal'],chambers:['senate'],first:2016,last:2026,current:true,party_now:'Greens',prints:['Sample']}]}
+// Only the assets a question needs; annual-report figures come from the tracked public data.
+const realAssets=h.env.ASSETS
+h.env.ASSETS={fetch:async req=>{
+  const path=new URL(req.url).pathname
+  if(path==='/parliamentarians.json')return Response.json(roster)
+  if(path==='/bills/index.json')return Response.json({bills:[]})
+  if(path.startsWith('/annual-reports/'))return realAssets.fetch(req)
+  return new Response('Missing',{status:404})
+}}
+globalThis.fetch=async(input,init)=>{
+  const url=new URL(String(input)),body=String(init?.body??'')
+  assert.ok(url.hostname.startsWith('offline.'),`no network: ${url.href}`)
+  if(url.pathname.endsWith('/find'))return Response.json(/redundanc/i.test(body)?{resources:{[rid]:{slug:'speech-920001',title:'Broadcasting budget',origin,extra:{metadata:{kind:'speech'}},fields:{body:{paragraphs:{[pid]:{text:passage}}}}}}}:{resources:{}})
+  if(url.pathname.endsWith('/slug/speech-920001'))return Response.json({id:rid,title:'Broadcasting budget',origin,extra:{metadata:{date:'2020-06-11',speaker:'Jordan Sample'}},data:{texts:{body:{value:{body:passage}}}},usermetadata:{classifications:[{labelset:'kind',label:'speech'}]}})
+  return Response.json({resources:{},fulltext:{total:0,facets:{}}})
+}
+
+const usage={inputTokens:{total:900,noCache:900,cacheRead:0,cacheWrite:0},outputTokens:{total:120,text:120,reasoning:0}}
+const calls=(...list)=>({content:list.map(([name,args],i)=>({type:'tool-call',toolName:name,toolCallId:`call-${i}`,input:typeof args==='string'?args:JSON.stringify(args)})),finishReason:{unified:'tool-calls',raw:'tool_calls'},usage,warnings:[]})
+const prose=text=>({content:[{type:'text',text}],finishReason:{unified:'stop',raw:'stop'},usage,warnings:[]})
+const throws=()=>{throw new Error('provider unavailable')}
+const script=turns=>{let n=0;return new MockLanguageModelV4({doGenerate:async options=>{const t=turns[n++];if(!t)throw new Error('no scripted turn left');return typeof t==='function'?t(options):t}})}
+const decodeStream=raw=>{const parser=new AskStream({stage(){},delta(){},retry(){}});for(let i=0;i<raw.length;i+=23)parser.push(raw.slice(i,i+23));parser.push('',true);return parser.result()}
+const ask=async(question,turns,{stream=false,input={}}={})=>{
+  globalThis.__researchModel=script(turns)
+  const quiet=[console.log,console.warn,console.error];console.log=console.warn=console.error=()=>{}
+  try{
+    const response=await h.fetch('/api/ask'+(stream?'?stream=1':''),{method:'POST',headers:{'content-type':'application/json','x-opax-nocache':'1'},body:JSON.stringify({question,...input})})
+    const raw=await response.text()
+    while(pending.length)await Promise.all(pending.splice(0))
+    return {status:response.status,body:stream?decodeStream(raw):JSON.parse(raw),model:globalThis.__researchModel}
+  }finally{[console.log,console.warn,console.error]=quiet;daily.sqlite.exec('DELETE FROM research_daily_spend')}
+}
+/** Every answer: non-empty, answered, and each citation range inside the answer on a listed source. */
+const answered=(body,label)=>{
+  assert.equal(typeof body.answer,'string',label);assert.ok(body.answer.trim(),`empty answer: ${label}`)
+  assert.notEqual(body.answered,false,label)
+  const length=Array.from(body.answer).length
+  for(const [id,ranges] of Object.entries(body.citations??{})){
+    for(const [a,b] of ranges)assert.ok(a>=0&&b>a&&b<=length,`${id} ${a}-${b} inside the answer: ${label}`)
+    assert.ok(body.sources.some(s=>id.split('/')[0]===s.resource),`${id} is a listed source: ${label}`)
+  }
+}
+test.after(()=>{restore();daily.close()})
+
+const question='What did the ABC annual report say about redundancies?'
+const pay=['annual_reports',{view:'remuneration',body:'Australian Broadcasting Corporation',limit:3}]
+const search=['search',{query:'ABC redundancies staff'}]
+const finding='Jordan Sample told the Senate on 11 June 2020 that the broadcaster had asked staff to volunteer for redundancies as it prepared to cut more than 200 positions.'
+const gap='The text of the ABC annual report itself is not among these records, so its own wording on redundancies is not confirmed.'
+const point={claim:finding,id:pid,quote:'asked staff to volunteer for redundancies'}
+
+test('a pay row among the results does not replace the model\'s written points with a list of pay lines',async()=>{
+  for(const stream of [false,true]){
+    const run=await ask(question,[calls(pay,search),prose(JSON.stringify({points:[point]})),throws],{stream})
+    assert.equal(run.status,200)
+    answered(run.body,'points beside a pay row')
+    assert.match(run.body.answer,/volunteer for redundancies/,'the written point is kept')
+    assert.doesNotMatch(run.body.answer,/had reported total remuneration of/,'no pay list in its place')
+    assert.ok(Object.keys(run.body.citations).some(id=>id.startsWith(rid)),'the passage is cited')
+  }
+})
+
+test('with no points written, a pay question still answers from its record lines',async()=>{
+  const run=await ask('How much was the ABC managing director paid?',[calls(pay),calls(['answer',{facts:[1]}]),throws])
+  assert.equal(run.status,200)
+  answered(run.body,'facts only')
+  assert.match(run.body.answer,/Australian Broadcasting Corporation/)
+  assert.match(run.body.answer,/\$[\d,]{7,}/,'the reported figure is given')
+})
+
+test('what the records could not confirm closes the answer once, after the findings',async()=>{
+  for(const stream of [false,true]){
+    const run=await ask(question,[calls(search),prose(JSON.stringify({points:[point],unconfirmed:gap})),throws],{stream})
+    assert.equal(run.status,200)
+    answered(run.body,'unconfirmed line')
+    const text=run.body.answer,at=text.indexOf('is not among these records')
+    assert.ok(at>text.indexOf('volunteer for redundancies')&&text.indexOf('volunteer for redundancies')>=0,'the finding leads and the gap follows: '+text)
+    assert.equal(text.split('is not among these records').length,2,'said once')
+    assert.match(text.trim(),/not confirmed\.$/,'it is the last line')
+    assert.equal(run.body.answer_decision,'answer')
+  }
+})
+
+test('an answer object that opens with unconfirmed is still read as the answer',async()=>{
+  const run=await ask(question,[calls(search),prose(JSON.stringify({unconfirmed:gap,points:[point]})),throws])
+  answered(run.body,'unconfirmed first')
+  assert.match(run.body.answer,/volunteer for redundancies/)
+  assert.ok(run.body.answer.indexOf('is not among these records')>run.body.answer.indexOf('volunteer for redundancies'))
+})
+
+test('an unconfirmed line alone is not an answer: the model is asked again and the findings answer',async()=>{
+  const run=await ask(question,[calls(search),prose(JSON.stringify({points:[],unconfirmed:gap})),prose(JSON.stringify({points:[point]})),throws])
+  answered(run.body,'gap alone')
+  assert.match(run.body.answer,/volunteer for redundancies/)
+})
+
+test('finish on coverage lines alone gets feedback; the next turn answers from the passage found',async()=>{
+  const state=['annual_reports',{view:'remuneration',body:'Department of Education Western Australia',limit:3}]
+  const run=await ask('What did the WA Department of Education annual report say about redundancies?',[calls(state,search),calls(['finish',{facts:[1]}]),prose(JSON.stringify({points:[point],unconfirmed:'The WA Department of Education annual report is not among these records.'})),throws])
+  assert.equal(run.status,200)
+  answered(run.body,'finish on coverage')
+  assert.equal(run.body.answer_decision,'answer')
+  assert.match(run.body.answer,/volunteer for redundancies/)
+  assert.doesNotMatch(run.body.answer.split('\n')[0],/none matches|not covered by this tool/,'the coverage line does not lead')
+  const feedback=JSON.stringify(run.model.doGenerateCalls[2].prompt)
+  assert.match(feedback,/answer with points from the records and passages found/)
+})
+
+test('the answer instructions say what a good answer does with a gap, in positive terms',async()=>{
+  const run=await ask(question,[calls(search),prose(JSON.stringify({points:[point]})),throws])
+  const instructions=JSON.stringify(run.model.doGenerateCalls[0].prompt.filter(p=>['system','developer'].includes(p.role)))
+  assert.match(instructions,/unconfirmed: one plain sentence/)
+  assert.match(instructions,/answer from the closest records found/)
+  assert.doesNotMatch(instructions,/never in its place/)
+})

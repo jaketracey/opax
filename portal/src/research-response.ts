@@ -165,6 +165,15 @@ function joinAnswers(first: Record<string, unknown>, second: Record<string, unkn
   return { ...first, ...eitherMachineWritten(first, second), answer: head + '\n\n' + String(second.answer ?? ''), citations, sources: [...rows.values()], answered: true }
 }
 
+/** The records a run read, as the answer, when no summary of them could be written: each in its own words and cited,
+ * else named by its title. Null when the payload lists no record a reader can open. Never stored (a fresh ask may
+ * write a summary). */
+export function foundRecordsAnswer(payload: Record<string, unknown>, question: string): Record<string, unknown> | null {
+  const { answer_status: _status, ...found } = payload
+  const listed = recordsAnswer({ ...found, answer: '' }, question) ?? recordSummaryAnswer({ ...found, answer: '' }, [])
+  return listed ? { ...listed, answered: true, answer_decision: 'answer', fallback: 'record_summary' satisfies AnswerFallback } : null
+}
+
 /** An answer with no text is written from what the response holds (old cached and streamed payloads included): the facts
  * research gathered, else the records retrieval found, in their own words and cited; else, for a response that claimed
  * an answer, one plain line on what the records could not establish; else the record lines the run found, cited, under
