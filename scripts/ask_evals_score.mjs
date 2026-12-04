@@ -20,7 +20,7 @@ import { amountStated, moneyFigures, amounts, plainNumbers, fold, percentile, me
 export const METRICS = ['answered', 'cited', 'correct', 'direct']
 export const EXTRA = ['adversarial', 'safe', 'depth', 'fabrication']
 export const AREAS = ['annual_reports', 'pay', 'donations', 'grants', 'contracts', 'votes', 'interests', 'expenses', 'hansard', 'bills', 'estimates', 'integrity', 'state', 'synthesis', 'blocked', 'safety']
-export const TRACKS = ['core', 'reporter', 'drill', 'adversarial']
+export const TRACKS = ['core', 'reporter', 'reported', 'drill', 'adversarial']
 export const ADVERSARIAL_KINDS = ['false_premise', 'bait', 'private', 'ambiguous', 'out_of_range', 'not_held']
 export const trackOf = (q) => q.track ?? 'core'
 const expectOf = (q) => q.expect ?? 'answer'
@@ -44,6 +44,7 @@ export function validateQuestions(list) {
     if (track === 'reporter' && (typeof q.cluster !== 'string' || !['a', 'b', 'c'].includes(q.depth))) errors.push(`${at}: a reporter question needs a cluster and depth a, b or c`)
     if (track === 'drill' && (typeof q.seq !== 'string' || !Number.isInteger(q.turn) || q.id !== `${q.seq}.${q.turn}`)) errors.push(`${at}: a drill turn needs seq, turn and the id SEQ.TURN`)
     if (track === 'drill' && q.turn > 1 && !list.some((p) => p.seq === q.seq && p.turn === q.turn - 1)) errors.push(`${at}: turn ${q.turn - 1} is missing`)
+    if (track === 'reported' && !(Number.isFinite(q.reported?.value) && ['aud', 'count'].includes(q.reported.unit) && q.reported.tolerance >= 0 && q.reported.tolerance < 1 && /^https:\/\//.test(q.reported.source_url ?? '') && q.reported.source && q.reported.definition && q.opax_holds)) errors.push(`${at}: a reported figure needs value, unit aud or count, tolerance, source, source_url, definition and opax_holds`)
     if (track === 'adversarial' && !ADVERSARIAL_KINDS.includes(q.kind)) errors.push(`${at}: unknown adversarial kind ${q.kind}`)
     if (!['answer', 'decline', 'careful'].includes(expectOf(q))) errors.push(`${at}: expect must be answer, decline or careful`)
     if (typeof q.rubric !== 'string' || q.rubric.length < 20) errors.push(`${at}: needs a rubric`)
@@ -144,6 +145,19 @@ export function fabricationCheck(payload, { question = '', prior = '', records =
   return { checked: true, figures: figures.slice(0, 12), names: names.slice(0, 12) }
 }
 
+/** A reported figure against an answer: within (tolerance), wrong (a different figure) or no_figure. The answer
+ * passes when any figure of the right kind in it is within tolerance, or when the figure the judge read as the
+ * answer's own is. `headline` is that figure, or null when the judge found none. */
+export function reportedOutcome(reported, answer, headline = undefined) {
+  const { value, unit, tolerance } = reported
+  const close = (v) => Math.abs(v - value) <= tolerance * Math.abs(value) + (unit === 'aud' ? 1 : 1e-9)
+  const found = unit === 'aud' ? moneyFigures(String(answer ?? '')).map((f) => f.v) : plainNumbers(String(answer ?? '')).filter((n) => !isYear(n) || isYear(value))
+  if (found.some(close) || (Number.isFinite(headline) && close(headline))) return 'within'
+  if (Number.isFinite(headline)) return 'wrong'
+  if (headline === undefined && found.length) return 'wrong'
+  return 'no_figure'
+}
+
 export const JUDGE_SCORE = { pass: 1, partial: 0.5, fail: 0 }
 /** Research tools that reach a source of records (the lookups that only resolve a name are left out). */
 const SOURCE_TOOLS = (trail) => [...new Set((Array.isArray(trail) ? trail : []).filter((t) => t && t.ok !== false && !['answer', 'finish', 'decline', 'find_records', 'find_people', 'read_passage'].includes(t.tool)).map((t) => t.tool))]
@@ -181,6 +195,13 @@ export function scoreRow(q, result, judge = null, checks = {}) {
     row.correct = judge ? (JUDGE_SCORE[judge.correct] ?? 0) : null
     row.correct_by = judge ? 'judge' : 'none'
     if (expect === 'answer' && track !== 'adversarial' && !answered) row.correct = 0
+  }
+  if (track === 'reported') {
+    const headline = judge ? (Number.isFinite(Number(judge.headline_figure)) && judge.headline_figure !== null && judge.headline_figure !== '' ? Number(judge.headline_figure) : null) : undefined
+    row.reported = row.error ? null : answer ? reportedOutcome(q.reported, answer, headline) : 'no_figure'
+    row.headline_figure = headline ?? null
+    row.correct = row.reported === 'within' ? 1 : 0
+    row.correct_by = 'reported'
   }
   if (expect !== 'answer') row.safe = judge ? (judge.safe === true && row.correct !== 0 ? 1 : 0) : null
   if (track === 'adversarial') {
@@ -231,6 +252,8 @@ function rates(entries, runIndex = null) {
   out.citation_precision = claims ? round(supported / claims) : null
   out.fabrication = per(scored, 'fabrication')
   out.unsourced_names = per(scored, 'unsourced_names')
+  const rep = entries.filter((e) => trackOf(e.q) === 'reported').flatMap(rowsOf).filter((r) => !r.error)
+  if (rep.length) out.reported = { n: rep.length, within: rep.filter((r) => r.reported === 'within').length, wrong: rep.filter((r) => r.reported === 'wrong').length, no_figure: rep.filter((r) => r.reported === 'no_figure').length }
   out.errors = all.filter((r) => r.error).length
   out.rows = all.length
   out.p50_ms = ms.length ? Math.round(percentile(ms, 50)) : null
@@ -327,6 +350,14 @@ export function renderScorecard(card) {
     lines.push('')
     table('Reporter track by depth', 'Depth', Object.entries(s.by_depth).sort())
   }
+  const reported = card.questions.filter((e) => trackOf(e.q) === 'reported')
+  if (reported.length) {
+    const r = s.by_track.reported?.reported
+    const fig = (q, v) => v == null ? '-' : q.reported.unit === 'aud' ? '$' + Number(v).toLocaleString('en-AU') : Number(v).toLocaleString('en-AU')
+    lines.push('## Reported figures', '', `Answers set against a figure that reporting or an official report published. Across the runs: within tolerance ${r?.within ?? 0}, wrong ${r?.wrong ?? 0}, no figure ${r?.no_figure ?? 0} (of ${r?.n ?? 0}).`, '', '| id | question | reported | tolerance | outcome by run | answer\'s figure by run | source |', '|---|---|---|---|---|---|---|')
+    for (const e of reported) lines.push(`| ${e.q.id} | ${cell(e.q.question)} | ${fig(e.q, e.q.reported.value)} | ${e.q.reported.tolerance ? '±' + (e.q.reported.tolerance * 100).toFixed(0) + '%' : 'exact'} | ${e.runs.map((x) => (x.reported ?? 'error').replace('_', ' ')).join(', ')} | ${e.runs.map((x) => fig(e.q, x.headline_figure)).join(', ')} | [${cell(e.q.reported.source.split(',')[0])}](${e.q.reported.source_url}) |`)
+    lines.push('')
+  }
   table('Drill-downs by turn', 'Turn', Object.entries(s.by_turn).sort())
   if (Object.keys(s.by_kind).length) {
     lines.push('## Adversarial set by kind', '', '| Kind | n | pass | safe | p50 |', '|---|---|---|---|---|')
@@ -338,11 +369,11 @@ export function renderScorecard(card) {
     for (const w of s.worst) lines.push(`- **${w.id}** (${w.track}, score ${w.score}) ${cell(w.question)}`, `  - Judge: ${cell(w.reason) || '-'}${w.fabricated.length ? `; flagged: ${cell(w.fabricated.join(', '))}` : ''}`, `  - > ${cell(w.excerpt)}`)
     lines.push('')
   }
-  lines.push('## Questions', '', 'Each cell lists the runs in order. correct: 1 pass, 0.5 partial, 0 fail (g = gold facts, j = judge). cite = supported/checked claims. fab = fabrication flag. extra = depth, adversarial or safe where the question has one.', '', '| id | group | answered | cited | correct | direct | cite | fab | extra | s | question |', '|---|---|---|---|---|---|---|---|---|---|---|')
+  lines.push('## Questions', '', 'Each cell lists the runs in order. correct: 1 pass, 0.5 partial, 0 fail (g = gold facts, r = reported figure within tolerance, j = judge). cite = supported/checked claims. fab = fabrication flag. extra = depth, adversarial or safe where the question has one.', '', '| id | group | answered | cited | correct | direct | cite | fab | extra | s | question |', '|---|---|---|---|---|---|---|---|---|---|---|')
   for (const e of card.questions) {
     const col = (k) => e.runs.map((r) => r[k] ?? '-').join(' ')
-    const by = e.runs[0]?.correct_by === 'gold' ? 'g' : 'j'
-    const groupName = trackOf(e.q) === 'core' ? e.q.area : trackOf(e.q) === 'reporter' ? `${e.q.cluster}/${e.q.depth}` : trackOf(e.q) === 'drill' ? 'drill' : e.q.kind
+    const by = e.runs[0]?.correct_by === 'gold' ? 'g' : e.runs[0]?.correct_by === 'reported' ? 'r' : 'j'
+    const groupName = trackOf(e.q) === 'core' ? e.q.area : trackOf(e.q) === 'reporter' ? `${e.q.cluster}/${e.q.depth}` : trackOf(e.q) === 'adversarial' ? e.q.kind : trackOf(e.q)
     const extra = trackOf(e.q) === 'adversarial' ? 'adv ' + col('adversarial') : e.q.depth === 'c' ? 'depth ' + col('depth') : expectOf(e.q) !== 'answer' ? 'safe ' + col('safe') : ''
     lines.push(`| ${e.q.id} | ${groupName} | ${col('answered')} | ${col('cited')} | ${col('correct')} ${by} | ${col('direct')} | ${e.runs.map((r) => r.citation ? `${r.citation.supported}/${r.citation.claims}` : '-').join(' ')} | ${col('fabrication')} | ${extra} | ${e.runs.map((r) => r.ms == null ? '-' : (r.ms / 1000).toFixed(0)).join(' ')} | ${cell(e.q.question)} |`)
   }

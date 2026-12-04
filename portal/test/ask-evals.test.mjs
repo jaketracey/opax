@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { validateQuestions, goldCheck, goldScore, scoreRow, summarise, compareCards, renderScorecard, renderCompare, figureTrace, figuresIn, citationCheck, fabricationCheck, trackOf, AREAS, ADVERSARIAL_KINDS } from '../../scripts/ask_evals_score.mjs'
+import { validateQuestions, goldCheck, goldScore, scoreRow, summarise, compareCards, renderScorecard, renderCompare, figureTrace, figuresIn, citationCheck, fabricationCheck, reportedOutcome, trackOf, AREAS, ADVERSARIAL_KINDS } from '../../scripts/ask_evals_score.mjs'
 import { parseArgs, pickQuestions, catalogueReady, loadQuestions, unitsOf } from '../../scripts/ask_evals.mjs'
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/ask-evals.json', import.meta.url), 'utf8'))
@@ -210,4 +210,21 @@ test('scoreRow and summarise: depth, adversarial and drill rows land in their ow
   assert.match(md, /Reporter track by cluster and depth/); assert.match(md, /Adversarial set by kind/); assert.match(md, /Five worst answers/); assert.match(md, /Drill-downs by turn/)
   const failed = summarise([{ q: q('AR01'), runs: [scoreRow(q('AR01'), { status: 503, ms: 90, error: 'HTTP 503', payload: { error: 'busy' } })] }])
   assert.equal(failed.valid, false); assert.match(renderScorecard({ ...card, questions: [], summary: failed }), /Not a valid run/)
+})
+
+test('reported figures: an answer is within tolerance, wrong or gives no figure', () => {
+  const reported = every.filter((x) => trackOf(x) === 'reported')
+  assert.ok(reported.length >= 20 && reported.length <= 30)
+  const count = q('RF01').reported, pay = q('RF02').reported
+  assert.equal(reportedOutcome(count, 'OPAX counts 58 executives paid more than $1 million in 2025-26.', 58), 'within')
+  assert.equal(reportedOutcome(count, 'OPAX counts 32 executives paid more than $1 million in 2025-26.', 32), 'wrong')
+  assert.equal(reportedOutcome(count, 'The annual reports list executive pay by body.', null), 'no_figure')
+  assert.equal(reportedOutcome(pay, 'Ellie Sweeney was paid $3,402,118 in 2025-26.'), 'within')
+  assert.equal(reportedOutcome(pay, 'E Sweeney was paid $1,922,819 in 2024-25.'), 'wrong')
+  assert.equal(reportedOutcome(q('RF16').reported, 'The Senate passed it 52 to 19 on 19 June 2023.', 52), 'within')
+  const row = scoreRow(q('RF01'), { status: 200, ms: 1, payload: { answered: true, answer: 'Sixty public servants were paid more than $1 million: OPAX counts 60 in the 2025-26 annual reports.', sources: [{ resource: 'fact-1', title: '60 rows above $1,000,000', href: 'https://opax.com.au/x' }], research: {} } }, { answered: true, direct: true, correct: 'pass', safe: true, headline_figure: 60, reason: 'x' })
+  assert.deepEqual([row.reported, row.correct, row.correct_by, row.headline_figure], ['within', 1, 'reported', 60])
+  const s = summarise([{ q: q('RF01'), runs: [row] }])
+  assert.deepEqual(s.overall.reported, { n: 1, within: 1, wrong: 0, no_figure: 0 })
+  assert.match(renderScorecard({ label: 'x', generated: 'now', portal: {}, set: 'reported', spend: { ask_usd: 0, judge_usd: 0 }, questions: [{ q: q('RF01'), runs: [row] }], summary: s }), /## Reported figures[\s\S]*within tolerance 1, wrong 0, no figure 0/)
 })
