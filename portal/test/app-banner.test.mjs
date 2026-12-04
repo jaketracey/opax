@@ -432,17 +432,17 @@ test('in-page navigation rewords the line and repoints its link, as the Worker w
 test('Ask never has the line while an answer is being written, however the question was asked', async () => {
   const appJs = read('../public/app.js');
   // Every way of asking goes through runAsk, and runAsk says so before it writes anything.
-  const runAsk = appJs.slice(appJs.indexOf('async function runAsk(question) {'));
-  assert.match(runAsk, /^async function runAsk\(question\) \{\n  announceAsk\("start"\);/);
+  const runAsk = appJs.slice(appJs.indexOf('async function runAsk(question, trigger = "submit") {'));
+  assert.match(runAsk, /^async function runAsk\(question, trigger = "submit"\) \{\n  announceAsk\("start"\);/);
   assert.match(appJs, /const announceAsk = \(state\) => dispatchEvent\(new CustomEvent\("opax:ask", \{ detail: \{ state \} \}\)\);/);
   assert.match(runAsk.slice(0, runAsk.indexOf('\n}\n')), /finally \{[\s\S]*announceAsk\("end"\);/);
   const entries = {
     'the question box': /\$\("ask-form"\)\.addEventListener\("submit", \(e\) => \{[\s\S]{0,400}?runAsk\(q\);/,
-    'the question builder': /\$\("ask-builder-form"\)\.addEventListener\("submit", \(e\) => \{[\s\S]{0,400}?runAsk\(q\);/,
-    'a suggested question': /function askSuggestion\(q\) \{[\s\S]{0,200}?runAsk\(q\);/,
-    'a question in the address': /else \{ runAsk\(q\); askedInPlace = onAskPage; \}/,
-    'a changed filter': /replaceRoute\(askHash\(q, askKind\(\)\)\);\n  runAsk\(q\);\n\}/,
-    'Try again': /retry\.addEventListener\("click", \(\) => runAsk\(question\)\);/,
+    'the question builder': /\$\("ask-builder-form"\)\.addEventListener\("submit", \(e\) => \{[\s\S]{0,400}?runAsk\(q, "builder"\);/,
+    'a suggested question': /function askSuggestion\(q\) \{[\s\S]{0,200}?runAsk\(q, "chip"\);/,
+    'a question in the address': /else \{ runAsk\(q, "link"\); askedInPlace = onAskPage; \}/,
+    'a changed filter': /replaceRoute\(askHash\(q, askKind\(\)\)\);\n  runAsk\(q, "filter"\);\n\}/,
+    'Try again': /retry\.addEventListener\("click", \(\) => runAsk\(question, "retry"\)\);/,
   };
   for (const [name, pattern] of Object.entries(entries)) assert.match(appJs, pattern, name);
   // The announcement, whichever entry point made it, takes the line away and keeps it away on Ask.

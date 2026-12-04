@@ -114,6 +114,15 @@ function excerptNoticeHTML(record) {
 function trackOutcome(event, properties = {}) {
   try { dispatchEvent(new CustomEvent("opax:analytics", { detail: { event, properties } })); } catch { /* optional */ }
 }
+// Whether the reader has pressed, typed, touched or wheeled anywhere on the
+// page yet. Scroll is left out: the page scrolls itself. An Ask that a link
+// ran on a page nobody has touched is measured as such (analytics/privacy.mjs).
+let pageInteracted = false;
+try {
+  for (const type of ["pointerdown", "keydown", "touchstart", "wheel"]) {
+    addEventListener(type, () => { pageInteracted = true; }, { capture: true, passive: true, once: true });
+  }
+} catch { /* optional */ }
 
 // --- shared state -----------------------------------------------------------
 
@@ -640,47 +649,100 @@ function loadTurnstile() {
   });
   return askCheckScript;
 }
-async function askCheckToken(sitekey, signal) {
-  const turnstile = await loadTurnstile();
-  let box = document.getElementById("ask-check");
-  if (!box) {
-    box = document.createElement("div");
-    box.id = "ask-check";
-    box.setAttribute("role", "region");
-    box.setAttribute("aria-label", "Check before your question is asked");
-    Object.assign(box.style, { position: "fixed", left: "50%", bottom: "1rem", transform: "translateX(-50%)", zIndex: "1000" });
-    document.body.appendChild(box);
-  }
-  if (askCheckWidget !== null) { try { turnstile.remove(askCheckWidget); } catch { /* already gone */ } askCheckWidget = null; }
+/** How long the check may run unseen (its script loading, the widget working
+ *  in the background) before the question gives up. The clock stops while a
+ *  challenge is on screen for the reader to solve: Turnstile times that itself. */
+const ASK_CHECK_WAIT_MS = 30000;
+/**
+ * Resolves with {token, challenged}: the Turnstile token, and whether the
+ * reader was shown a challenge to solve. A check that fails or runs out of
+ * time rejects with `reason: "check"`, which is never asked a second time.
+ */
+function askCheckToken(sitekey, signal) {
   return new Promise((resolve, reject) => {
-    const fail = (message) => () => reject(new Error(message));
-    signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
-    askCheckWidget = turnstile.render(box, {
-      sitekey,
-      action: "ask",
-      appearance: "interaction-only",
-      callback: resolve,
-      "error-callback": fail("The check did not finish. Please try again."),
-      "expired-callback": fail("The check expired. Please try again."),
-      "timeout-callback": fail("The check timed out. Please try again."),
+    let settled = false;
+    let challenged = false;
+    let timer = null;
+    const drop = () => {
+      if (askCheckWidget === null) return;
+      try { window.turnstile?.remove(askCheckWidget); } catch { /* already gone */ }
+      askCheckWidget = null;
+    };
+    const settle = (finish) => (value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      finish(value);
+    };
+    const pass = settle((token) => resolve({ token, challenged }));
+    const fail = (message) => settle(() => {
+      drop(); // an abandoned widget must not hand over a token later
+      reject(Object.assign(new Error(message), { reason: "check", challenged }));
     });
+    const wait = () => {
+      clearTimeout(timer);
+      if (!settled) timer = setTimeout(fail("The check did not finish. Please try again."), ASK_CHECK_WAIT_MS);
+    };
+    signal?.addEventListener("abort", settle(() => { drop(); reject(new DOMException("Aborted", "AbortError")); }), { once: true });
+    wait();
+    loadTurnstile().then((turnstile) => {
+      if (settled) return;
+      let box = document.getElementById("ask-check");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "ask-check";
+        box.setAttribute("role", "region");
+        box.setAttribute("aria-label", "Check before your question is asked");
+        Object.assign(box.style, { position: "fixed", left: "50%", bottom: "1rem", transform: "translateX(-50%)", zIndex: "1000" });
+        document.body.appendChild(box);
+      }
+      drop();
+      askCheckWidget = turnstile.render(box, {
+        sitekey,
+        action: "ask",
+        appearance: "interaction-only",
+        callback: pass,
+        // A challenge on screen is the reader's to solve at their own pace.
+        "before-interactive-callback": () => { challenged = true; clearTimeout(timer); },
+        "after-interactive-callback": wait,
+        "error-callback": fail("The check did not finish. Please try again."),
+        "expired-callback": fail("The check expired. Please try again."),
+        "timeout-callback": fail("The check timed out. Please try again."),
+      });
+    }, (err) => fail(err?.message || "The check could not load. Please try again.")());
   });
 }
-/** fetch() for a question or its follow-ups: sends the pass, and runs the check once if the Worker asks. */
-async function askFetch(path, init = {}) {
+/**
+ * fetch() for a question: sends the pass, and runs the check once if the
+ * Worker asks. `on.checkShown` fires when the Worker asks for a check and
+ * `on.checkPassed` when the widget hands over a token (the Worker verifies it
+ * on the request that follows).
+ */
+async function askFetch(path, init = {}, on = {}) {
   let res = await fetch(path, { ...init, headers: askHeaders(init.headers) });
   keepAskPass(res);
   const sitekey = res.status === 403 ? res.headers.get("x-opax-ask-check") : null;
   if (!sitekey) return res;
   askPass = "";
-  const token = await askCheckToken(sitekey, init.signal);
+  on.checkShown?.();
+  const began = performance.now();
+  const { token, challenged } = await askCheckToken(sitekey, init.signal);
+  on.checkPassed?.({ duration_ms: Math.round(performance.now() - began), challenged });
   res = await fetch(path, { ...init, headers: { ...(init.headers || {}), "x-opax-turnstile": token } });
   keepAskPass(res);
   return res;
 }
-/** The day's question limit (a 429 from the Ask guard) is the Worker's last word: never asked twice. */
+/** The day's question limit (a 429 from the Ask guard) is the Worker's last word: never asked twice.
+ *  `reason` says which refusal it was: the check (still asked for after a token), the guard's limits, or the server. */
 function askLimitError(res, data) {
-  return Object.assign(new Error(data.error || `Request failed (${res.status})`), { shown: res.status === 429 });
+  const reason = res.headers.get("x-opax-ask-check") ? "check" : res.status === 429 || res.status === 503 ? "guard" : "server";
+  return Object.assign(new Error(data.error || `Request failed (${res.status})`), { shown: res.status === 429, reason });
+}
+/** Why an Ask failed, as one fixed word for analytics: never the message. */
+function askFailureReason(err) {
+  if (err?.name === "AbortError") return "abort";
+  if (["check", "guard", "server", "stream"].includes(err?.reason)) return err.reason;
+  return err instanceof TypeError ? "network" : "other";
 }
 
 /** How long a page waits for an aggregate count (topics, parties, stats, tide)
@@ -750,7 +812,7 @@ async function readAskStream(body, signal, on) {
     headers: { "content-type": "application/json", accept: "text/event-stream" },
     body,
     signal,
-  });
+  }, on);
   if (!(res.headers.get("content-type") || "").includes("text/event-stream")) {
     // Not a stream (an error, or something between us answered whole): the
     // body is the synchronous payload.
@@ -763,7 +825,7 @@ async function readAskStream(body, signal, on) {
   on.open?.();
   let shown = false;
   let final = null;
-  const fail = (message) => Object.assign(new Error(message), { shown });
+  const fail = (message) => Object.assign(new Error(message), { shown, reason: "stream" });
   const dispatch = (block) => {
     let event = "message";
     const data = [];
@@ -825,17 +887,34 @@ async function readAskStream(body, signal, on) {
  * before any text has been shown, the synchronous call answers instead, with
  * its one silent retry on a blank answer (a reasoning burn). The streamed
  * path retries inside the Worker, so its payload is taken as it comes.
+ *
+ * `trigger` is how the question came to be asked, for analytics only: submit
+ * (the box), link (an /ask?q= address or in-page link), chip (a suggested
+ * start), builder, followup, page (a prompt on a record page), retry or filter.
+ * Every Ask event carries it with `interacted`, whether the reader had touched
+ * the page when the question started; the outcome events add `engaged`,
+ * whether they had by the time it ended.
  */
-async function askRecord(body, signal, on = {}) {
+async function askRecord(body, signal, on = {}, trigger = "submit") {
   const started = performance.now();
   const from_section = location.pathname.split("/")[1] || "home";
-  trackOutcome("opax_ask_started", { from_section, page_type: growthModules?.askPageType(location.href) || "ask" });
+  const interacted = pageInteracted;
+  const since = () => Math.round(performance.now() - started);
+  trackOutcome("opax_ask_started", { from_section, page_type: growthModules?.askPageType(location.href) || "ask", trigger, interacted });
+  const handlers = {
+    ...on,
+    checkShown: () => trackOutcome("opax_ask_check_shown", { from_section, trigger, interacted }),
+    checkPassed: (check) => trackOutcome("opax_ask_check_passed", { from_section, trigger, interacted, ...check }),
+  };
   try {
-    const data = await askRecordRequest(body, signal, on);
-    trackOutcome("opax_ask_completed", { from_section, duration_ms: Math.round(performance.now() - started), source_count: data.sources?.length || 0, has_answer: !!data.answer?.trim(), is_overview_intent: data.is_overview_intent === true });
+    const data = await askRecordRequest(body, signal, handlers);
+    trackOutcome("opax_ask_completed", { from_section, trigger, interacted, engaged: pageInteracted, duration_ms: since(), source_count: data.sources?.length || 0, has_answer: !!data.answer?.trim(), is_overview_intent: data.is_overview_intent === true });
     return data;
   } catch (err) {
-    trackOutcome("opax_ask_failed", { from_section, duration_ms: Math.round(performance.now() - started), cancelled: err.name === "AbortError" });
+    trackOutcome("opax_ask_failed", {
+      from_section, trigger, interacted, engaged: pageInteracted, duration_ms: since(), cancelled: err.name === "AbortError", reason: askFailureReason(err),
+      ...(typeof err.challenged === "boolean" ? { challenged: err.challenged } : {}),
+    });
     throw err;
   }
 }
@@ -844,10 +923,11 @@ async function askRecordRequest(body, signal, on = {}) {
   try {
     return await readAskStream(body, signal, on);
   } catch (err) {
-    if (err.name === "AbortError" || err.shown) throw err;
+    // A failed check is not run again: the reader would wait through it twice.
+    if (err.name === "AbortError" || err.shown || err.reason === "check") throw err;
   }
   const once = async () => {
-    const res = await askFetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body, signal });
+    const res = await askFetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body, signal }, on);
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw askLimitError(res, data);
     return data;
@@ -2454,7 +2534,7 @@ async function route() {
       if (askTopic && $("a-topic")) $("a-topic").value = TOPICS[askTopic] ? askTopic : "";
       renderAskFilterChips(); // preserve an explicitly shared speech-only scope
       if (draft) focusEntry("ask-input");
-      else { runAsk(q); askedInPlace = onAskPage; }
+      else { runAsk(q, "link"); askedInPlace = onAskPage; }
     } else if (!q && $("ask-result").hidden) {
       if (!takeEarlyAsk()) focusEntry("ask-input");
     }
@@ -10904,7 +10984,7 @@ function bringAskIntoView() {
  * complete, has failed or was cancelled. The app banner leaves on "start". */
 const announceAsk = (state) => dispatchEvent(new CustomEvent("opax:ask", { detail: { state } }));
 
-async function runAsk(question) {
+async function runAsk(question, trigger = "submit") {
   announceAsk("start");
   renderRegisterNote(question);
   setAskQuestion(question);
@@ -11018,7 +11098,7 @@ async function runAsk(question) {
         $("ask-result").hidden = true;
         showWombat("Reading the record again.");
       },
-    });
+    }, trigger);
     live.stop();
     if (askAbort !== myAbort) return; // superseded by a newer question
     // Trim before every use: a whitespace-only answer is truthy and would
@@ -11083,7 +11163,7 @@ async function runAsk(question) {
       renderNoAnswer($("ask-answer"), data);
     } else if (answerText) {
       // Final rendering uses the complete citation ranges, including cache hits.
-      renderAnswer($("ask-answer"), answerText, { ...data, onRetry: () => runAsk(question) });
+      renderAnswer($("ask-answer"), answerText, { ...data, onRetry: () => runAsk(question, "retry") });
       // A calculated money answer gets no generated follow-ups, so it carries
       // two fixed next steps instead of dead-ending under its table.
       if (data.money_ranking && data.answer_status === "calculated") renderMoneyNextSteps($("ask-answer"), answerText);
@@ -11097,7 +11177,7 @@ async function runAsk(question) {
       retry.type = "button";
       retry.className = "ui-button"; retry.dataset.variant = "primary";
       retry.textContent = "Ask again";
-      retry.addEventListener("click", () => runAsk(question));
+      retry.addEventListener("click", () => runAsk(question, "retry"));
       $("ask-answer").replaceChildren(p, retry);
     }
     const inferredScope = [data.scope?.speaker, data.scope?.party,
@@ -11148,7 +11228,7 @@ async function runAsk(question) {
       retry.className = "ui-button ask-retry";
       retry.dataset.uiSize = "compact";
       retry.textContent = "Try again";
-      retry.addEventListener("click", () => runAsk(question));
+      retry.addEventListener("click", () => runAsk(question, "retry"));
       $("ask-status").append(" ", retry);
       // A failed ask leaves the page empty; the suggested starts return.
       // (A stream that broke after its first words leaves them standing.)
@@ -11340,7 +11420,7 @@ function initAskBuilder() {
     $("ask-input").dispatchEvent(new Event("input", { bubbles: true }));
     replaceRoute(askHash(q, askKind()));
     setCrumbs(crumbsFor("/ask"));
-    runAsk(q);
+    runAsk(q, "builder");
     bringAskIntoView();
   });
 }
@@ -11392,7 +11472,7 @@ function askSuggestion(q) {
   setQueryValue("ask-input", q);
   replaceRoute(askHash(q));
   setCrumbs(crumbsFor("/ask"));
-  runAsk(q);
+  runAsk(q, "chip");
   bringAskIntoView();
 }
 
@@ -12020,7 +12100,7 @@ async function initChat(manageFocus) {
   renderChatHistory();
   // A follow-up chosen on the Ask page is asked now, into the seeded thread.
   const arriving = takeChatArrival();
-  if (arriving) sendChat(arriving.question, arriving.carry);
+  if (arriving) sendChat(arriving.question, arriving.carry, "followup");
   else requestChatFollowups();
   chatSyncPull();
   // Land at the end of the thread: the history above is context, the last
@@ -12169,7 +12249,7 @@ async function askSpeakerInConversation(name, question) {
   chatSpeaker = (await resolveSpeaker(name)) || "";
   chatKind = chatSpeaker ? "speech" : "all";
   renderChatScope();
-  sendChat(question);
+  sendChat(question, undefined, "page");
 }
 
 /* A conversation held with one speaker says so, above the thread and for as
@@ -12298,7 +12378,7 @@ function renderChatOpening(thread) {
     arrow.setAttribute("aria-hidden", "true");
     arrow.textContent = "→";
     b.append(text, arrow);
-    b.addEventListener("click", () => sendChat(question));
+    b.addEventListener("click", () => sendChat(question, undefined, "chip"));
     row.appendChild(b);
   }
   thread.appendChild(row);
@@ -12411,7 +12491,7 @@ function chatAnswerEl(msg) {
   }
   if (msg.next?.length) {
     const next = document.createElement('div');
-    renderFollowups(msg.next, next, item => sendChat(item.question, item));
+    renderFollowups(msg.next, next, item => sendChat(item.question, item, "followup"));
     wrap.appendChild(next);
   }
   return wrap;
@@ -12476,7 +12556,7 @@ function renderChatNext(questions) {
   const last = chatThread[chatThread.length - 1];
   if (last?.role === 'answer' && last.next?.length) { renderChatThread(); return; }
   const next = $("chat-next");
-  renderFollowups(questions, next, (item) => sendChat(item.question, item));
+  renderFollowups(questions, next, (item) => sendChat(item.question, item, "followup"));
 }
 
 function renderFollowups(questions, next, onSelect, caption) {
@@ -12523,7 +12603,7 @@ function renderFollowups(questions, next, onSelect, caption) {
   next.appendChild(row);
 }
 
-async function sendChat(question, carry) {
+async function sendChat(question, carry, trigger = "submit") {
   const q = String(question || "").trim();
   if (!q) return;
   if (chatAbort) chatAbort.abort();
@@ -12714,7 +12794,7 @@ async function sendChat(question, carry) {
         setNote("Reading the record again.");
         announce("Reading the record again.");
       },
-    });
+    }, trigger);
     live?.stop();
     if (chatAbort !== myAbort) return;
     if (data.money_ranking && typeof data.money_question === "string") userTurn.fundingQuestion = data.money_question;
@@ -13357,7 +13437,7 @@ function askFiltersChanged() {
   // again under the new ones. The URL carries the scope the way it always has,
   // so the link still re-asks what is being read.
   replaceRoute(askHash(q, askKind()));
-  runAsk(q);
+  runAsk(q, "filter");
 }
 
 let searchApplied = null; // guards re-running the same URL state (null: nothing applied yet)
