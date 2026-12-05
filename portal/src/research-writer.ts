@@ -14,6 +14,7 @@ import {unsupportedRecordFigures} from './research-record-figures'
 import type { QualitativeAnswer, ResearchStats, AnswerPreview } from './research-types'
 import {moneyWritingInput} from './research-money-writing'
 import {remunerationWritingInput} from './research-pay-facts'
+import {payOnlyQuestion} from './research-record-answer'
 
 /** Same pinned model, provider, limiter, token ceiling, wall cap and D1 reservation as research. */
 export function createAnswerWriter(options: ResearchOptions) {
@@ -38,23 +39,31 @@ export function createAnswerWriter(options: ResearchOptions) {
       stats.coherence={...stats.coherence,fallback:true}
       if(releasedDraft)return {...releasedDraft,coherence:{...releasedDraft.coherence,fallback:true}}
       if(lastDraft&&lastDraft.answer.trim()&&!saysLent(lastDraft.answer)){const checked=requiredDraft(ground(lastDraft));return {...checked,coherence:{...checked.coherence,fallback:true}}}
-      const facts=proseFallback(input)
-      return ground({...facts,coherence:{...facts.coherence,fallback:true}})
+      const facts=input.calculatedAnswer??proseFallback(input)
+      return ground({...facts,machine_written:false,coherence:{...facts.coherence,fallback:true}})
     }, credits=options.creditCooldown ?? researchCreditCooldown
     if (!input.facts.length || !options.model || signal?.aborted || remainingMs<250 || credits.blocked()) return fallback()
-    const required=proseFallback(input),lead=required.answer.split('\n')[0]
+    const required=input.calculatedAnswer??proseFallback(input),lead=required.answer.split('\n')[0]
     const headlineRequired=/highest|most|top|largest|biggest|how much/i.test(input.question)&&!/cannot|not identified|do not identify/i.test(lead)
     const ownerFigure=(fact:WritingInput['facts'][number])=>{
       const receipt=fact.source.receipt
       if(receipt)return {owner:receipt.source,amount:'$'+receipt.amount.toLocaleString('en-AU'),party:receipt.party}
-      const rate=/^([^:]+): (\$[\d,]+)/.exec(fact.text) ?? /^(.+?) (?:received|provided) (\$[\d,]+)/.exec(fact.text)
+      // Tool rate/receipt lines name their owners; an arbitrary prose lead before a colon is not an entity.
+      const rate=/^([^:]+): (\$[\d,]+) a year\b/.exec(fact.text)??/^(.+?) (?:received|provided) (\$[\d,]+)/.exec(fact.text)
       return rate?{owner:rate[1],amount:rate[2]}:null
     }
     const named=input.facts.filter(f=>{const pair=ownerFigure(f);return pair&&input.question.toLowerCase().includes(pair.owner.toLowerCase())&&(!pair.party||input.question.toLowerCase().includes(pair.party.toLowerCase()))})
     const recipientFacts=/\b(?:which|what) parties\b/i.test(input.question)?input.facts.flatMap(f=>{const m=/^Disclosed receipt:\s*(.+?)\s*→\s*(.+?)\s*—/.exec(f.text);return m?[{f,party:m[2]}]:[]}):[]
     const requiredIds=new Set([...recipientFacts.map(r=>r.f.id),...named.map(f=>f.id),...(headlineRequired?Object.entries(required.citations).filter(([,ranges])=>ranges.some(([a])=>a<lead.length)).flatMap(([id])=>input.facts.filter(f=>id===(f.evidenceId??f.source.resource+'/t/body/0')).map(f=>f.id)):[])])
     const recipients=recipientFacts.map(r=>r.party)
-    const keepsHeadline=(answer:string)=>recipients.every(p=>answer.toLowerCase().includes(p.toLowerCase()))&&input.facts.filter(f=>requiredIds.has(f.id)).every(f=>{const pair=ownerFigure(f);return !pair||answer.includes(pair.owner)&&answer.includes(pair.amount)})
+    const primary=/\$([\d,]+(?:\.\d+)?)/.exec(required.answer.split('\n\n')[0])?.[1]
+    const asksComponents=/\b(?:base salary|bonuses|benefits|superannuation|leave|termination|components)\b/i.test(input.question)
+    const payAmounts=input.facts.flatMap(f=>{
+      const r=f.source.remuneration
+      return r&&!r.ranking_excluded?[r.total,...(asksComponents?Object.values(r.components??{}):[])].filter((n):n is number=>typeof n==='number'):[]
+    })
+    const keepsFigure=(answer:string)=>!headlineRequired||!(input.calculatedAnswer||payOnlyQuestion(input.question))||(!primary&&!payAmounts.length)||(input.calculatedAnswer?!!primary&&answer.includes('$'+primary):payAmounts.some(n=>answer.includes('$'+n.toLocaleString('en-AU'))))
+    const keepsHeadline=(answer:string)=>keepsFigure(answer)&&recipients.every(p=>answer.toLowerCase().includes(p.toLowerCase()))&&input.facts.filter(f=>requiredIds.has(f.id)).every(f=>{const pair=ownerFigure(f);return !pair||answer.includes(pair.owner)&&answer.includes(pair.amount)})
     // A recorded vote count keeps its split: "aye 6, no 7" is the answer to how someone voted, and a writer
     // sentence that words it differently ("6 aye and 7 no") loses it to the figure checks.
     const voteFacts=input.facts.filter(f=>!f.coverage&&(f.atoms??[]).some(a=>VOTE_METRICS.has(a.metric)))
@@ -63,7 +72,12 @@ export function createAnswerWriter(options: ResearchOptions) {
     // The writer's draft keeps the requested dollar figure and the aye/no split; one that drops them gives way to the
     // facts-only version, which carries them. That protects content and never swaps in a limitation.
     const keepsAll=(payload:QualitativeAnswer)=>keepsHeadline(payload.answer)&&(!voteFacts.length||!keepsVotes(required.answer)||keepsVotes(payload.answer))
-    const withRequired=(checked:QualitativeAnswer)=>required.answer_decision==='limitation'||keepsAll(checked)?checked:ground(required)
+    const withRequired=(checked:QualitativeAnswer)=>{
+      if(required.answer_decision==='limitation'||keepsAll(checked))return checked
+      stats.coherence={...stats.coherence,fallback:true}
+      releasedDraft=undefined
+      return ground({...required,machine_written:false,coherence:{...required.coherence,fallback:true}})
+    }
     requiredDraft=withRequired
     const activeInput=input
     let prompt=writingPrompt(input)
@@ -103,7 +117,7 @@ export function createAnswerWriter(options: ResearchOptions) {
             const checked=verifyWrittenAnswer({sentences},activeInput)
             // A receipt's lending check and the required headline/vote split can replace the complete draft.
             // Retain that affected tail until its decision is known; no weaker per-sentence variant is substituted.
-            if(!checked||unsupportedRecordFigures(input.question,checked)||input.facts.some(f=>f.source.receipt))return
+            if(!checked||!keepsAll(checked)||unsupportedRecordFigures(input.question,checked,activeInput.facts)||input.facts.some(f=>f.source.receipt))return
             const released=await preview({...withRecordedChambers(checked),research:{pre_writer_sources:found}} as QualitativeAnswer,keepsAll)
             if(released)releasedDraft=released
           })
@@ -116,13 +130,13 @@ export function createAnswerWriter(options: ResearchOptions) {
         stats.tokens.input+=inputTokens;stats.tokens.output+=outputTokens;stats.costUsd=(stats.costUsd??0)+cost
         Object.assign(turn,{input:inputTokens,output:outputTokens,cached_input:result.usage.inputTokenDetails?.cacheReadTokens??0,cost_usd:cost,provider:meta?.provider??'',ms:Date.now()-started})
         if(stats.tokens.input+stats.tokens.output>Math.min(ASK_MAX_TOKENS,Number(options.tokens ?? ASK_DEFAULT_TOKENS)))return fallback()
-        let raw;try{raw=JSON.parse(result.text.replace(/^```(?:json)?\s*|\s*```$/g,''))}catch{return fallback()}
+        let raw;try{raw=JSON.parse(result.text.replace(/^```(?:json)?\s*|\s*```$/g,''))}catch{releasedDraft=undefined;lastDraft=null;return fallback()}
         const verified=verifyWrittenAnswer(raw,activeInput)
         researchTrace('writer.verify', {question:input.question,raw,verified})
-        if(!verified){if(pass===0&&remainingMs-(Date.now()-startedWriting)>=500){prompt=writingPrompt(input);continue}return fallback()}
+        if(!verified){releasedDraft=undefined;lastDraft=null;if(pass===0&&remainingMs-(Date.now()-startedWriting)>=500){prompt=writingPrompt(input);continue}return fallback()}
         const audit=auditPayload(input.question,verified)
         researchTrace('writer.audit',{question:input.question,counts:audit.counts})
-        if(unsupportedRecordFigures(input.question,verified))return fallback()
+        if(unsupportedRecordFigures(input.question,verified,activeInput.facts)){releasedDraft=undefined;lastDraft=null;return fallback()}
         lastDraft=verified
         // Checked on the draft as written: grounding may drop the sentence and leave nothing in its place.
         if(lastDraft&&saysLent(lastDraft.answer)&&!saysLent(required.answer))return ground(required)

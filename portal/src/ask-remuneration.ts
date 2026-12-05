@@ -40,7 +40,13 @@ export function remunerationName(value: unknown): string {
 
 const personKey = (name: string) => remunerationName(name).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 export const remunerationPersonKey = personKey
-export const governancePosition = (position: string) => /\b(?:board|committee|non[- ]executive|chair(?:person|man|woman)?)\b/i.test(position)
+export function governancePosition(position: string, body = ''): boolean {
+  if (/\b(?:chief executive|CEO|chief [\w -]+ officer|managing director)\b/i.test(position)) return false
+  if (/\bnon[- ]executive\b/i.test(position)) return true
+  if (/\bexecutive (?:director|chair)\b/i.test(position)) return false
+  if (/^chair(?:person|man|woman)?$/i.test(position.trim()) && /Australian (?:Prudential Regulation Authority|Securities and Investments Commission|Communications and Media Authority)/i.test(body)) return false
+  return /\b(?:board|committee|non[- ]executive|chair(?:person|man|woman)?)\b/i.test(position)
+}
 const failedCheck = (row: RemunerationRecord) => row.ranking_excluded || (Array.isArray(row.checks) && row.checks.some(check => /do not add up|components_do_not_sum_to_total/i.test(check)))
 
 /** Conservative extension of the older-row comparison: a million-dollar row over five times
@@ -50,9 +56,9 @@ export function implausibleRemuneration(row: RemunerationRecord, rows: Remunerat
   if (failedCheck(row)) return true
   if (row.total == null || row.total < 1_000_000) return false
   const peers = rows.filter(other => other.record_id !== row.record_id && other.total != null && other.total > 0 && !failedCheck(other))
-  const years = peers.filter(other => personKey(other.name) === personKey(row.name) && other.year !== row.year)
+  const years = peers.filter(other => other.body === row.body && personKey(other.name) === personKey(row.name) && other.year !== row.year)
   if (years.length && row.total > Math.max(...years.map(other => other.total!)) * 5) return true
-  const body = peers.filter(other => other.body === row.body && personKey(other.name) !== personKey(row.name) && !governancePosition(other.position))
+  const body = peers.filter(other => other.body === row.body && personKey(other.name) !== personKey(row.name) && !governancePosition(other.position,other.body))
   return new Set(body.map(other => personKey(other.name))).size >= 2 && row.total > Math.max(...body.map(other => other.total!)) * 5
 }
 

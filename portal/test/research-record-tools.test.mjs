@@ -161,23 +161,23 @@ function loop(question, responses, scope = { people: [], parties: [], bills: [],
   return api.runAgentic(question, deps, async () => {}, 40_000, api.inferPeriod(question), {}, scope).then(out => ({ out, failures, m }));
 }
 
-test('a qualitative answer leads with the model’s own point, then the record facts rendered from tool rows, each cited', async () => {
+test('a qualitative rewrite answers from record facts and the checked point once, each cited', async () => {
   const { out, failures, m } = await loop('Which suppliers got the Department of Fixtures contracts, and what was said about them?', [
     reply([call('contracts', { agency: 'Department of Fixtures', limit: 2 }, 'a'), call('search', { query: 'fixture contracts' }, 'b')]),
-    reply([call('answer', { facts: [2, 3, 2, 99], points: [{ claim: 'Robin Example said the contracts must be published in full.', id: passageId, quote: 'the fixture contracts must be published in full' }] }, 'c')])]);
+    reply([call('answer', { facts: [2, 3, 2, 99], points: [{ claim: 'Robin Example said the contracts must be published in full.', id: passageId, quote: 'the fixture contracts must be published in full' }] }, 'c')]),
+    {...reply([]),content:[{type:'text',text:JSON.stringify({sentences:[{text:'Example Shipyards Pty Ltd recorded $4,000,000,000 across 12 Department of Fixtures contracts.',facts:[1]},{text:'Sample Systems Ltd recorded $2,000,000,000 across 40 Department of Fixtures contracts.',facts:[2]},{text:'Robin Example said the contracts must be published in full.',facts:[3]}]})}],finishReason:{unified:'stop',raw:'stop'}}]);
   assert.deepEqual(failures, []); assert.equal(out.answered, true); assert.equal(out.research.mode, 'loop');
   const lines = out.answer.split('\n\n');
-  assert.equal(lines[0], '- Robin Example said the contracts must be published in full.');
-  assert.equal(lines[1], 'Example Shipyards Pty Ltd recorded $4,000,000,000 across 12 Department of Fixtures contracts.');
-  assert.equal(lines[2], 'Sample Systems Ltd recorded $2,000,000,000 across 40 Department of Fixtures contracts.');
+  assert.equal(lines[0], 'Example Shipyards Pty Ltd recorded $4,000,000,000 across 12 Department of Fixtures contracts.');
+  assert.equal(lines[1], 'Sample Systems Ltd recorded $2,000,000,000 across 40 Department of Fixtures contracts.');
   const point=lines.find(line=>line.includes('Robin Example said'));
-  assert.equal(point, '- Robin Example said the contracts must be published in full.');
+  assert.equal(point, 'Robin Example said the contracts must be published in full.');
+  assert.equal(out.answer.split(point).length,2)
   assert.doesNotMatch(out.answer, /published contract values/);
   assert.match(out.qualitative.coverage?.note??'', /published contract values/);
-  const factStart = Array.from(lines[0] + '\n\n').length;
-  assert.deepEqual(out.qualitative.citations['fact-2/t/body/0'], [[factStart, factStart + Array.from(lines[1]).length]]);
-  const pointStart = Array.from(out.answer.slice(0,out.answer.indexOf(point)+2)).length;
-  assert.deepEqual(out.qualitative.citations[passageId], [[pointStart, pointStart + Array.from(point.slice(2)).length]]);
+  assert.deepEqual(out.qualitative.citations['fact-2/t/body/0'], [[0, Array.from(lines[0]).length]]);
+  const pointStart = Array.from(out.answer.slice(0,out.answer.indexOf(point))).length;
+  assert.deepEqual(out.qualitative.citations[passageId], [[pointStart, pointStart + Array.from(point).length]]);
   assert.equal(out.qualitative.sources.find(s => s.resource === 'fact-2').url, 'https://opax.com.au/subject/supplier/s-00000000000000000001');
   // Tool output shows each fact once, with global ids.
   assert.match(JSON.stringify(m.doGenerateCalls[1].prompt).replace(/\\"/g, '"'), /"id":2,"text":"Example Shipyards/);

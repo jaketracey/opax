@@ -179,8 +179,8 @@ test('a selected-facts preamble is kept as written and the writer contract asks 
  const out=api.verifyWrittenAnswer({sentences:[{text,facts:[1]}]},query)
  assert.equal(out.answer,text)
  const contract=JSON.parse(api.writingPrompt(query)).contract
- assert.match(contract,/Open with the requested name, figure, date or outcome/)
- assert.match(contract,/coverage:true.*coverage.note/)
+ assert.match(contract,/The first sentence must answer the question with the requested name, figure, date or outcome/)
+ assert.match(contract,/coverage.note.*coverage:true|coverage:true.*coverage.note/)
  assert.match(contract,/Each figure has one supporting fact id/)
 })
 

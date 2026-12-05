@@ -42,7 +42,8 @@ export const after = (await modelAnswer(inputFor())).out.answer
 test('a pay question runs the writing turn and accepts the stubbed prose with exact cited figures',async()=>{
   const {out,model,prompt} = await modelAnswer(inputFor())
   assert.equal(model.doGenerateCalls.length,1,'the model writes even when exact record lines exist')
-  assert.equal(out.answer,payDraft(inputFor()).sentences.map(s=>s.text).join('\n\n'))
+  const sentences=payDraft(inputFor()).sentences.map(s=>s.text)
+  assert.equal(out.answer,[sentences[1],sentences[0],...sentences.slice(2)].join('\n\n'),'the checked headline is promoted ahead of scope context')
   assert.equal(out.answer,after)
   assert.equal(out.machine_written,true)
   assert.deepEqual(prompt.scope,{unrecorded_public_servant_attributes:['First Nations identity'],searched_bodies:['Indigenous Business Australia','Indigenous Land and Sea Corporation','National Indigenous Australians Agency']})
@@ -58,12 +59,12 @@ test('a pay question runs the writing turn and accepts the stubbed prose with ex
   assert.equal(out.sources.find(s=>s.remuneration?.total===68310806).remuneration.ranking_excluded,true)
 })
 
-test('the writing evidence selects one latest plausible row per person or the requested year, and retains warnings',()=>{
+test('the writing evidence retains distinct roles, requested years and warnings',()=>{
   const prepared = api.remunerationWritingInput(inputFor())
   const plausible = prepared.facts.filter(f=>f.source.remuneration&&!f.source.remuneration.ranking_excluded)
-  assert.equal(plausible.length,3)
+  assert.equal(plausible.length,6,'distinct published roles remain available for the model to compare')
   assert.equal(new Set(plausible.map(f=>f.source.remuneration.name)).size,3)
-  assert.ok(plausible.every(f=>f.source.remuneration.year===(f.source.remuneration.name==='Kirsty Moore'?'2024-25':'2025-26')))
+  assert.equal(new Set(plausible.map(f=>{const r=f.source.remuneration;return [r.name,r.body,r.position].join('|')})).size,6)
   const year = api.remunerationWritingInput(inputFor(fixture.question+' in 2024-25'))
   assert.ok(year.facts.filter(f=>!f.source.remuneration?.ranking_excluded).every(f=>f.source.remuneration.year==='2024-25'))
   assert.ok(year.facts.some(f=>f.source.remuneration.ranking_excluded),'warnings still reach the writing turn')
@@ -92,7 +93,7 @@ test('executive evidence excludes governance roles and gives the model the unrec
   const prompt=JSON.parse(api.writingPrompt(inputFor('Who are the top paid women executives?',[...fixture.rows,committee])))
   assert.deepEqual(prompt.scope.unrecorded_public_servant_attributes,['gender'])
   assert.ok(prompt.facts.every(f=>!['Example Member','Claire Woodley'].includes(f.remuneration?.name)))
-  assert.match(prompt.contract,/open with one factual sentence stating that scope and the bodies searched instead/)
+  assert.match(prompt.contract,/one factual sentence stating that OPAX does not record that attribute and naming those bodies/)
 })
 
 test('record prose remains available when the writer fails',async()=>{

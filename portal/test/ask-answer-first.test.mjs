@@ -130,7 +130,7 @@ test('a pay question keeps its record figures: an invented figure in a model poi
     answered(run.body,'invented pay figure')
     assert.doesNotMatch(run.body.answer,/9,999,999/,'the invented figure is not shown: '+run.body.answer)
     assert.match(run.body.answer,/Australian Broadcasting Corporation/)
-    assert.match(run.body.answer,/\$[\d,]{7,}/,'a cited reported figure survives recovery')
+    assert.match(run.body.answer,/David Anderson \(Managing Director\), Australian Broadcasting Corporation, had reported total remuneration of \$1,226,614 for 2024-25\./,'the exact recorded sentence survives recovery')
   }
 })
 

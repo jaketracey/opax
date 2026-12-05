@@ -1,21 +1,167 @@
-import type {QualitativeAnswer} from './research-types'
-import {auditPayload} from './research-claim-audit.mjs'
-import {atomsFromText} from './research-claims'
+import type {QualitativeAnswer, RemunerationRecord, ReceiptFact} from './research-types'
+import type {WritingFact} from './research-writing'
+import {atomsFromText, claimClauses, metricOf, normalClaim, type ClaimAtom} from './research-claims'
+import {sentenceParts} from './research-claim-audit.mjs'
+import {researchTrace} from './research-trace'
 
-/** Acceptance checks supplement the unchanged grounding audit: every record figure has a cited
- * value and owner. Structured facts also support source wording the prose audit cannot parse. */
-export function unsupportedRecordFigures(question: string, payload: Pick<QualitativeAnswer,'answer'|'citations'|'sources'>): boolean {
-  const normal = (value: string) => value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
-  return auditPayload(question,payload).findings.some(finding => {
-    if(finding.type!=='figure')return false
-    const offset=finding.offset
-    if(offset==null)return true
-    const ids=Object.entries(payload.citations).filter(([,ranges])=>ranges.some(([start,end])=>start<=offset&&end>offset)).map(([id])=>id)
-    return !payload.sources.some(source=>{
-      if(!ids.some(id=>id===source.resource||id.startsWith(source.resource+'/')))return false
-      const owner=normal(finding.entity??'')
-      if(owner&&!(' '+normal(source.snippet)+' ').includes(' '+owner+' '))return false
-      return atomsFromText(source.snippet,source.resource,source).some(atom=>atom.value===finding.value)
-    })
-  })
+type EvidenceFact=Pick<WritingFact,'text'|'source'> & Partial<Pick<WritingFact,'atoms'|'evidenceId'>>
+type Bound={fact:EvidenceFact; value:number; unit:string; metric:string; entity:string; period:ClaimAtom['period']; periods?:string[]; pay?:RemunerationRecord; receipt?:ReceiptFact; division?:{result:string;ayes:number;noes:number;date:string}; side?:string}
+type Quantity={value:number;unit:string;at:number;end:number;raw:string}
+const fold=normalClaim
+const escape=(value:string)=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+const has=(text:string,name:string)=>!!name&&(' '+fold(text)+' ').includes(' '+fold(name)+' ')
+const acronym=(name:string)=>name.split(/[^\p{L}]+/u).filter(w=>w&&!/^(?:the|and|of|for)$/i.test(w)).map(w=>w[0]).join('')
+const equivalent=(a:string,b:string)=>fold(a)===fold(b)||a.length>=3&&a===acronym(b)||b.length>=3&&b===acronym(a)
+const party=(name:string)=>fold(name).replace(/australian labor party|australian labour party|alp/g,'labor').replace(/liberal party of australia|liberal party|lpa/g,'liberal').replace(/^the /,'')
+const WORDS:Record<string,number>={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90}
+const numberWords=Object.keys(WORDS).join('|')
+const wordNumber=(raw:string)=>{
+ let total=0,group=0
+ for(const word of raw.toLowerCase().split(/[ -]+/)){if(word in WORDS)group+=WORDS[word];else if(word==='hundred')group=(group||1)*100;else if(['thousand','million','billion'].includes(word)){total+=(group||1)*({thousand:1000,million:1e6,billion:1e9}[word]!);group=0}}
+ return total+group
+}
+const dateRanges=(text:string)=>[...text.matchAll(/\b(?:19|20)\d{2}[-–/]\d{2}(?:[-/]\d{2})?\b|\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/g)].map(m=>({at:m.index!,end:m.index!+m[0].length}))
+function quantities(text:string):Quantity[]{
+ const out:Quantity[]=[],dates=dateRanges(text)
+ const money=new RegExp(String.raw`(?:\$|AUD\s*)\s*\d[\d,]*(?:\.\d+)?\s*(?:million|billion|thousand|[mbk](?!\w))?|\b\d[\d,]*(?:\.\d+)?\s*(?:million|billion|thousand)?\s+dollars?\b|\b(?:(?:${numberWords}|hundred|thousand|million|billion|and)[ -]+){1,16}dollars?\b`,'gi')
+ for(const m of text.matchAll(money)){
+  const raw=m[0],digits=/\d[\d,]*(?:\.\d+)?/.exec(raw),scale=/million|[\d\s]m\b/i.test(raw)?1e6:/billion|[\d\s]b\b/i.test(raw)?1e9:/thousand|[\d\s]k\b/i.test(raw)?1000:1
+  const value=digits?Number(digits[0].replaceAll(',',''))*scale:wordNumber(raw)
+  out.push({value,unit:'AUD',at:m.index!,end:m.index!+raw.length,raw})
+ }
+ const counts=new RegExp(String.raw`\b\d[\d,]*(?:\.\d+)?%?|\b(?:${numberWords})(?:[ -]+(?:${numberWords}|hundred|thousand|million|billion|and))*\b`,'gi')
+ for(const m of text.matchAll(counts)){
+  const at=m.index!,raw=m[0],end=at+raw.length
+  if(out.some(q=>q.at<=at&&q.end>=end)||dates.some(d=>at>=d.at&&at<d.end)||/^(?:19|20)\d{2}$/.test(raw))continue
+  if(/\b(?:s(?:ection)?\.?|page|item|article|chapter|table|note|record|fact|row)[ -]*$/i.test(text.slice(Math.max(0,at-25),at))||/^one$/i.test(raw)&&/^\s+of\b/i.test(text.slice(end)))continue
+  // Number words in idioms and coverage qualifications are prose, rather than record counts.
+  if(!/^\d/.test(raw)&&!/^\s+(?:(?:chamber|recorded|federal)\s+)?(?:bodies|speeches|bills?|divisions?|ayes?|noes?|donations?|receipts?|contracts?|grants?|people|persons?|executives?)\b/i.test(text.slice(end)))continue
+  out.push({value:/^\d/.test(raw)?Number(raw.replace(/[,%]/g,'')):wordNumber(raw),unit:raw.endsWith('%')?'%':'count',at,end,raw})
+ }
+ return out.sort((a,b)=>a.at-b.at)
+}
+function boundFacts(facts:EvidenceFact[]):Bound[]{
+ return facts.flatMap<Bound>(f=>{
+  const pay=f.source.remuneration,receipt=f.source.receipt
+  if(pay){const values:[string,number|null|undefined][]=[['remuneration',pay.total],...Object.entries(pay.components??{})];return values.filter(([,n])=>typeof n==='number').map(([metric,n])=>({fact:f,value:n!,metric,unit:'AUD',entity:pay.name,period:{label:pay.year},pay}))}
+  if(receipt)return [{fact:f,value:receipt.amount,metric:receipt.measure==='donations'?'donations':'receipts',unit:'AUD',entity:receipt.source,period:{label:receipt.period},receipt}]
+  const d=/^Division (passed|defeated|outcome not recorded)(?:, (\d[\d,]*) ayes to (\d[\d,]*) noes)?: .+ \([^,()]+, (\d{4}-\d{2}-\d{2})\)/.exec(f.text)
+  if(d&&d[2]&&d[3]){
+   const division={result:d[1],ayes:Number(d[2].replaceAll(',','')),noes:Number(d[3].replaceAll(',','')),date:d[4]}
+   return ['ayes','noes'].map(side=>({fact:f,value:side==='ayes'?division.ayes:division.noes,metric:'division',unit:'count',entity:'',period:{label:division.date},division,side}))
+  }
+  const periods=/reporting years/i.test(f.text)?[...f.text.matchAll(/\b(?:19|20)\d{2}-\d{2}\b/g)].map(m=>m[0]):undefined
+  return (f.atoms??atomsFromText(f.text,f.evidenceId??f.source.resource,f.source)).map(a=>({fact:f,value:Number(a.value),metric:f.source.kind==='pay'&&a.unit.startsWith('AUD')?'salary':a.metric,unit:a.unit.startsWith('AUD')?'AUD':a.unit,entity:a.entity,period:a.period,periods}))
+ })
+}
+function periodMatches(text:string,b:Bound):boolean{
+ const periods=[...text.matchAll(/\b(?:19|20)\d{2}(?:[-–/]\d{2}(?:[-/]\d{2})?)?\b/g)].map(m=>m[0].replaceAll('–','-').replaceAll('/','-'))
+ if(!periods.length)return true
+ const label=b.period.label?.replaceAll('–','-'),since=b.period.since,until=b.period.until
+ return periods.every(p=>{
+  if(b.division)return p===b.division.date||p.length===4&&b.division.date.startsWith(p)
+  if(b.periods)return b.periods.includes(p)
+  if(since){if(p.length===4)return p>=since.slice(0,4)&&(!until||p<=until.slice(0,4));if(p.length===10)return p>=since&&(!until||p<=until)}
+  if(label){
+   if(p===label)return true
+   if(label.includes(' to ')){
+    const years=[...label.matchAll(/\b(?:19|20)\d{2}/g)].map(m=>Number(m[0]))
+    if(years.length>=2)return Number(p.slice(0,4))>=years[0]&&Number(p.slice(0,4))<=years.at(-1)!+(p.length===4?1:0)
+   }
+   if(p.length===4)return p===label.slice(0,4)||p===String(Number(label.slice(0,4))+1)
+   return false
+  }
+  return true
+ })
+}
+const payRoles=/\b(?:chief (?:executive|financial|operating|investment|information|people|technology) officer|managing director|executive director|deputy CEO|acting CEO|CEO|CFO|COO|chair(?:person)?)\b/gi
+const roleKey=(role:string)=>fold(role).replace(/chief executive officer/g,'ceo').replace(/chief financial officer/g,'cfo').replace(/chief operating officer/g,'coo')
+function bodiesIn(text:string,bodies:string[]):string[]{
+ const out=bodies.filter(body=>has(text,body)||acronym(body).length>=3&&new RegExp(`\\b${escape(acronym(body))}\\b`).test(text))
+ for(const m of text.matchAll(/\b(?:at|from|of|by)\s+(?:the\s+)?((?:[A-Z][\p{L}'’-]*|[A-Z]{2,})(?:\s+(?:[A-Z][\p{L}'’-]*|and|of|the|&)){0,12})/gu)){
+  const name=m[1].trim()
+  if(/\b(?:Corporation|Authority|Agency|Commission|Department|Service|Bank|Council|Office|Australia)\b|^[A-Z]{3,}$/.test(name)&&!['CEO','CFO','COO','AUD'].includes(name))out.push(name)
+ }
+ return [...new Set(out)]
+}
+function subjectFor(text:string,q:Quantity,names:string[]):string|undefined{
+ const hits=names.flatMap(name=>[...text.matchAll(new RegExp(`(?<![\\p{L}])${escape(name).replace(/ /g,'\\s+')}(?![\\p{L}])`,'giu'))].map(m=>({name,at:m.index!,end:m.index!+m[0].length}))).sort((a,b)=>a.at-b.at||b.end-a.end)
+ const after=hits.find(h=>h.at>=q.end&&/^\s*(?:for|to|by|paid to|received by)\s+/i.test(text.slice(q.end,h.at)))
+ return after?.name??hits.filter(h=>h.end<=q.at).at(-1)?.name??hits[0]?.name
+}
+function associationMatches(text:string,q:Quantity,b:Bound,all:Bound[]):boolean{
+ if(!periodMatches(text,b))return false
+ if(b.pay){
+  const names=[...new Set(all.flatMap(a=>a.pay?[a.pay.name]:[]))],owner=subjectFor(text,q,names)
+  if(owner&&fold(owner)!==fold(b.pay.name))return false
+  const namedSubject=/^([A-Z][\p{L}'’-]+(?:\s+[A-Z][\p{L}'’-]+){1,5})(?:[’']s)?\s+(?:received|earned|was paid|had (?:reported )?(?:total )?remuneration)\b/u.exec(text)?.[1]
+  if(namedSubject&&!owner&&!has(b.pay.name,namedSubject)&&!has(b.pay.position,namedSubject))return false
+  const bodies=[...new Set(all.flatMap(a=>a.pay?[a.pay.body]:[]))]
+  if(bodiesIn(text,bodies).some(body=>!equivalent(body,b.pay!.body)))return false
+  if([...text.matchAll(payRoles)].some(m=>!roleKey(b.pay!.position).includes(roleKey(m[0]))))return false
+  const componentName=[...text.slice(Math.max(0,q.at-120),q.at).matchAll(/\b(total(?: remuneration| pay| salary| package)?|remuneration|base salary|bonuses|other benefits|superannuation|long service leave|other long-term benefits|annual leave|termination)\b/gi)].at(-1)?.[1].toLowerCase()
+  const component=componentName?.startsWith('total')||componentName==='remuneration'?undefined:componentName==='other long-term benefits'?'other_long_term':componentName?.replaceAll(' ','_')
+  if(component ? b.metric!==component : b.metric!=='remuneration')return false
+  if(b.pay.ranking_excluded&&(/highest|largest|most|best paid|top paid/i.test(text)||!/flagged|source review|looks wrong|implausible|left out|excluded/i.test(text)))return false
+  if(/\b(?:funding|donat\w*|receipts?)\b/i.test(text))return false
+ }else if(b.receipt){
+  const r=b.receipt,knownParties=[...text.matchAll(/\b(?:Australian Labor Party|Australian Labour Party|Labor|ALP|Liberal Party(?: of Australia)?|Liberal|Greens|Nationals|LNP|One Nation)\b/gi)].map(m=>m[0])
+  if(knownParties.some(p=>party(p)!==party(r.party)))return false
+  const recipient=/\bto (?:the )?([A-Z][\p{L}'’-]*(?:\s+(?:[A-Z][\p{L}'’-]*|of|the|and)){0,6})/u.exec(text)?.[1]
+  if(recipient&&party(recipient)!==party(r.party))return false
+  if(/\b(?:did not|never)\s+(?:give|donate|receive|provide|contribute)\b/i.test(text))return false
+  const relation=/\b(?:gave|gives|donat\w*|provided|contributed|received|receives|took|takes|got|gets)\b/i.exec(text)
+  const subject=relation?subjectFor(text.slice(0,relation.index),{...q,at:relation.index,end:relation.index},[r.source,r.party]):subjectFor(text,q,[r.source,r.party]),before=relation?.[0]??text.slice(0,q.at)
+  const receiving=/\b(?:received|receives|recipient|took|takes|got|gets)\b/i.test(before),giving=/\b(?:gave|gives|donat\w*|provided|contributed)\b/i.test(before)
+  if(!r.aggregate&&subject&&fold(subject)===fold(r.source)&&receiving||subject&&party(subject)===party(r.party)&&giving)return false
+  if(/\b(?:gave|donat\w*)\b/i.test(text)&&r.measure&&r.measure!=='donations')return false
+ }else if(b.division){
+  const result=/\b(?:not defeated|not rejected)\b/i.test(text)?'passed':/\b(?:did not pass|not passed|not carried|defeated|rejected|failed|lost)\b/i.test(text)?'defeated':/\b(?:passed|carried|adopted|approved)\b/i.test(text)?'passed':undefined
+  if(result&&result!==b.division.result)return false
+  const after=text.slice(q.end),before=text.slice(0,q.at)
+  const side=/^\s*(?:votes?\s+)?(ayes?|noes?|nos?|for|against)\b/i.exec(after)?.[1]??/\b(ayes?|noes?|nos?)\s*$/i.exec(before)?.[1]
+  const tally=[...text.matchAll(/\b(\d+)\s*[-–]\s*(\d+)\b/g)].find(m=>m.index!<=q.at&&m.index!+m[0].length>=q.end)
+  const claimedSide=side?(/aye|for/i.test(side)?'ayes':'noes'):tally?(q.at===tally.index?'ayes':'noes'):undefined
+  if(claimedSide&&claimedSide!==b.side)return false
+ }else{
+  if(b.fact.source.kind==='pay'&&q.unit==='AUD'&&/\b(?:funding|donat\w*|receipts?)\b/i.test(text))return false
+  const metric=metricOf(text,q.unit)
+  if(q.unit==='count'&&metric!=='count'&&metric!==b.metric)return false
+  const names=[...new Set(all.filter(a=>!a.pay&&!a.receipt&&!a.division).map(a=>a.entity).filter(Boolean))],owner=subjectFor(text,q,names)
+  if(owner&&b.entity&&!equivalent(owner,b.entity))return false
+ }
+ return true
+}
+function unsupportedIdentity(text:string,facts:EvidenceFact[]):boolean{
+ let remaining=text
+ for(const f of facts)if(f.source.remuneration){remaining=remaining.replace(new RegExp(escape(f.source.remuneration.body),'gi'),' ')}
+ const assertion=/\b(?:identifies? as|is|are|was|were)\s+(?:an?\s+)?(?:[\p{L}-]+\s+){0,3}(?:Aboriginal|First Nations|Indigenous|Torres Strait Islander|female|male|woman|women)\b|\b(?:First Nations|Indigenous)[- ]specific\s+(?:office|body|agency)\b|\b(?:First Nations|Indigenous|Aboriginal|Torres Strait Islander|female|male|women)\s+(?:executives?|leaders?|chairs?|members?|officials?|public servants?|bodies|agenc(?:y|ies))\b/iu.test(remaining)
+ if(!assertion)return false
+ return !facts.some(f=>/\b(?:identifies? as|is|are|was|were)\s+(?:an?\s+)?(?:Aboriginal|First Nations|Indigenous|female|male|woman|women)\b|\b(?:First Nations|Indigenous)[- ]specific\s+(?:office|body|agency)\b/i.test(f.text)&&has(f.text,remaining.replace(/[.!]$/,'')))
+}
+/** Verify the selected fact's tuple, including provenance fields. Snippet co-occurrence is never evidence. */
+export function unsupportedRecordFigures(question:string,payload:Pick<QualitativeAnswer,'answer'|'citations'|'sources'>,facts?:EvidenceFact[]):boolean{
+ const trusted=facts??payload.sources.map(source=>({text:source.snippet,source,atoms:source.claim_atoms})),all=boundFacts(trusted)
+ for(const [index,part]of sentenceParts(payload.answer).entries()){
+  const from=Array.from(payload.answer.slice(0,part.at)).length,to=from+Array.from(part.text).length
+  const ids=Object.entries(payload.citations).filter(([,ranges])=>ranges.some(([a,b])=>a<to&&b>from)).map(([id])=>id)
+  const selected=trusted.filter(f=>ids.some(id=>id===f.source.resource||id.startsWith(f.source.resource+'/')))
+  const available=all.filter(b=>selected.includes(b.fact))
+  if(unsupportedIdentity(part.text,selected))return true
+  // Outcome words carry a vote claim even when its tallies were omitted.
+  for(const b of available.filter(b=>b.division))if(!associationMatches(part.text,{value:b.value,unit:b.unit,at:part.text.length,end:part.text.length,raw:''},b,all))return true
+  for(const clause of claimClauses(part.text))for(const q of quantities(clause.text)){
+   const candidates=available.filter(b=>b.value===q.value&&b.unit===q.unit&&associationMatches(clause.text,q,b,all))
+   if(candidates.some(b=>!(index===0&&b.pay?.ranking_excluded)))continue
+   const exact=quantities(clause.text).filter(n=>n.unit===q.unit&&n!==q&&available.some(b=>b.value===n.value&&b.unit===n.unit&&associationMatches(clause.text,n,b,all)))
+   const qualifier=clause.text.slice(Math.max(0,q.at-20),q.at)
+   if(q.unit==='AUD'&&/above|over|at least|more than|below|under/i.test(qualifier)&&quantities(question).some(n=>n.unit==='AUD'&&n.value===q.value)&&available.some(b=>b.unit==='AUD'&&(/below|under/i.test(qualifier)?b.value<q.value:/at least/i.test(qualifier)?b.value>=q.value:b.value>q.value)&&associationMatches(clause.text,{...q,value:b.value},b,all)))continue
+   if(q.unit==='AUD'&&/just over|nearly|about|around/i.test(qualifier)&&exact.some(n=>Math.abs(n.value-q.value)/q.value<=0.1&&(!/just over/i.test(qualifier)||n.value>q.value)&&(!/nearly/i.test(qualifier)||n.value<q.value)))continue
+   if(q.unit==='AUD'&&/\bdifference\b/i.test(clause.text)&&available.some((a,i)=>available.some((b,j)=>i!==j&&a.unit==='AUD'&&b.unit==='AUD'&&a.metric===b.metric&&!a.pay?.ranking_excluded&&!b.pay?.ranking_excluded&&periodMatches(clause.text,a)&&periodMatches(clause.text,b)&&has(clause.text,a.entity)&&has(clause.text,b.entity)&&Math.abs(a.value-b.value)===q.value)))continue
+   if(q.unit==='count'&&/\bbodies\b/i.test(clause.text)&&q.value===new Set(available.flatMap(b=>b.pay?[b.pay.body]:[])).size)continue
+   researchTrace('record.figure_rejected',{question,claim:clause.text,figure:q,available:available.map(b=>({value:b.value,entity:b.entity,metric:b.metric,period:b.period}))})
+   return true
+  }
+ }
+ return false
 }

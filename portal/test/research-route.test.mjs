@@ -171,16 +171,17 @@ test('failed shadow inference never invokes a second planner',async()=>{
 });
 test('route money and pay calculations reach the model writer in JSON and SSE',async()=>{
  const fixtures=h.env.ASSETS;h.env.ASSETS=realAssets;h.env.RESEARCH_LOOP='route';
- try{for(const question of ['Who gets the most from mining?','Who is the highest paid politician?','who is the highest paid politician in 2005'])for(const stream of [false,true]){
+ try{for(const question of ['Who gets the most from mining?','Who funds Labor?','Who is the highest paid politician?','who is the highest paid politician in 2005'])for(const stream of [false,true]){
   let draft
   const fake=new MockLanguageModelV4({doGenerate:options=>{
    const texts=options.prompt.flatMap(m=>typeof m.content==='string'?[m.content]:m.content.filter(p=>p.type==='text').map(p=>p.text))
    const input=texts.map(text=>{try{return JSON.parse(text)}catch{return null}}).find(value=>value?.facts&&value?.contract)
    assert.ok(input,'calculated records are handed to the writer')
    const rows=input.facts.flatMap(f=>(f.atoms??[]).filter(a=>a.unit.startsWith('AUD')&&a.entity&&!/^Total\b|parties$/i.test(a.entity)).map(atom=>({f,atom}))).sort((a,b)=>Number(b.atom.value)-Number(a.atom.value))
-   const top=rows[0];assert.ok(top,'the calculator supplies money evidence')
+   const receipts=rows.filter(row=>row.f.receipt&&!row.f.receipt.aside)
+   const top=receipts[0]??rows.find(row=>row.atom.metric==='salary')??rows[0];assert.ok(top,'the calculator supplies money evidence')
    const historical=question.includes('2005')
-   draft=historical?'John Howard had annual salary entitlements of $277,602 and $288,990 during 2005.':`${top.f.receipt?.party??top.atom.entity} recorded $${Number(top.atom.value).toLocaleString('en-AU')}${top.f.receipt?.source?' from '+top.f.receipt.source:''} in the published figures.`
+   draft=historical?'John Howard had annual salary entitlements of $277,602 and $288,990 during 2005.':top.f.receipt?`${top.f.receipt.aggregate?top.f.receipt.party+' received':top.f.receipt.source+' provided'} $${top.f.receipt.amount.toLocaleString('en-AU')}${top.f.receipt.aggregate?' from '+top.f.receipt.source+'-linked sources':' to '+top.f.receipt.party} in ${top.f.receipt.period}.`:`${top.atom.entity} had salary entitlements of $${Number(top.atom.value).toLocaleString('en-AU')}.`
    return {...reply([]),content:[{type:'text',text:JSON.stringify({sentences:[{text:draft,facts:historical?[...new Set(rows.filter(row=>row.atom.entity===top.atom.entity).map(row=>row.f.id))]:[top.f.id]}]})}],finishReason:{unified:'stop',raw:'stop'}}
   }});globalThis.__researchModel=fake
   const models=modelQuota,plans=plannerCalls,ordinary=ordinaryCalls,response=await post(question,stream,{kind:'all'}),raw=await response.text(),body=stream?decodeStream(raw):JSON.parse(raw);native(body)

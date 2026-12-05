@@ -31,8 +31,8 @@ import { getAskTool } from './tools'
 import type { AnswerTally } from './research-evidence'
 import { ResearchError, researchSources, type Research, type ResearchPayload, type QualitativeAnswer, type ReceiptFact, type RemunerationRecord, type ResearchResult } from './research-types'
 
-import { writingFacts, appendWrittenPoints, proseFallback, ANSWER_WRITING_VERSION } from './research-writing'
-import { leadWithModelAnswer, ACCOUNTABILITY_QUESTION } from './research-answer-shape'
+import { writingFacts, proseFallback, ANSWER_WRITING_VERSION } from './research-writing'
+import { ACCOUNTABILITY_QUESTION } from './research-answer-shape'
 import { whoBasis } from './research-who-lead'
 import { researchPreviewGuard } from './research-generation'
 
@@ -46,6 +46,8 @@ export type Shape = 'ranking' | 'trend' | 'comparison' | 'money'
 export { inferPeriod, type Period } from './ask-period'
 import { inferPeriod, type Period } from './ask-period'
 import { remunerationWritingInput } from './research-pay-facts'
+import {unsupportedRecordFigures} from './research-record-figures'
+import {payOnlyQuestion} from './research-record-answer'
 import { transcriptListingOnly } from './transcript-answer'
 // ---------------------------------------------------------------- route classifier
 /**
@@ -660,8 +662,16 @@ export async function runAgentic(question: string, deps: AgenticDeps, progress: 
     const facts: Fact[] = run.facts.filter(f => !chosen.size || chosen.has(f.id)).map(f => ({id:f.id,text:f.text,cite:{kind:f.kind as Fact['cite']['kind'],url:f.url,label:f.text,value:f.value,...(f.remuneration?{remuneration:f.remuneration}:{})},...(f.receipt?{receipt:f.receipt}:{}),...(f.entities?.length?{entities:f.entities}:{}),...(f.member?{member:f.member}:{})}))
     // Passage points have already been written and checked by the model; retain the 16 Oct loose-point contract.
     if (run.qualitative && !run.qualitative.sources.some(s=>!['speech','bill'].includes(s.kind))) return run
-    const recordAnswer = run.qualitative && run.passage_answer ? {...run.qualitative,answer:'',citations:{},sources:run.qualitative.sources.filter(s=>!['speech','bill'].includes(s.kind))} : run.qualitative
-    const sheet = remunerationWritingInput({question,period,facts:writingFacts(recordAnswer, facts, run.notes),constraints:run.answer_scope}).facts
+    // Original passage snippets remain citable facts for the complete rewrite; checked prose stays draft context.
+    const recordAnswer = run.qualitative && run.passage_answer ? {...run.qualitative,answer:'',citations:Object.fromEntries(Object.keys(run.qualitative.citations).map(id=>[id,[]]))} : run.qualitative
+    const computed=run.qualitative&&((run.qualitative as unknown as Record<string,unknown>).pay_answer||(run.qualitative as unknown as Record<string,unknown>).answer_status==='calculated')?run.qualitative:undefined
+    const head=computed?.answer.split('\n\n')[0].replace(/\*\*/g,'')
+    const headEnd=Array.from(computed?.answer.split('\n\n')[0]??'').length
+    // The calculator's headline is also evidence for its original cited source, including a spoken office label.
+    const calculated=computed&&head?{...computed,sources:computed.sources.map(s=>Object.entries(computed.citations).some(([id,ranges])=>(id===s.resource||id.startsWith(s.resource+'/'))&&ranges.some(([a])=>a<headEnd))?{...s,snippet:s.snippet+'\n'+head}:s)}:computed
+    const calculation=head&&calculated?.sources[0]?{...calculated.sources[0],resource:'calculated-head',title:'Computed answer from the cited records',snippet:head,cited:true,kind:(calculated as unknown as Record<string,unknown>).pay_answer?'pay':'record'}:undefined
+    const raw=writingFacts(recordAnswer, facts, run.notes)
+    const sheet = remunerationWritingInput({question,period,facts:calculation?[...raw,...writingFacts({answer:'',citations:{},sources:[calculation]}).map((f,i)=>({...f,id:raw.length+i+1}))]:raw,constraints:run.answer_scope}).facts
     // A decline or an intentionally uncited 16 Oct point has no tool block to write from.
     if (!sheet.length) return run
     // A hearing transcript listing is answered in the tool's own lines (transcript-answer.ts).
@@ -669,11 +679,16 @@ export async function runAgentic(question: string, deps: AgenticDeps, progress: 
     await progress('status', {phase:'writing'})
     const stats = { reservedCostUsd:run.research?.reserved_cost_usd,rounds:run.research?.rounds ?? 0,tokens:{...run.tokens},costUsd:run.cost_usd ?? undefined,turns:run.research?.turns ? [...run.research.turns] : [] }
     if(run.research)run.research.pre_writer_sources=sheet.map(f=>({...f.source,snippet:f.text,...(f.coverage?{coverage:true}:{})}))
-    // The model's own points follow the written sentences in the answer (combine below). The writer is told what they
-    // say, so a fact one of them states is not written a second time.
+    // The checked points are a draft for the writer's complete answer, or a recovery answer if rewriting fails.
     const said=(run.passage_answer?.answer??'').split(/\n+/).map(line=>line.replace(/^[-*•]\s*/,'').trim()).filter(Boolean)
-    const input={question,period,facts:sheet,constraints:run.qualitative?.answer_scope??run.answer_scope??{period,jurisdiction:typeof filters.state==='string'?filters.state:undefined,chamber:typeof filters.chamber==='string'?filters.chamber:undefined,party:typeof filters.party==='string'?filters.party:undefined},...(said.length?{said}:{})}
-    const combine=(written:QualitativeAnswer)=>run.passage_answer?leadWithModelAnswer(appendWrittenPoints(written,run.passage_answer) as unknown as Record<string,unknown>,run.passage_answer,question) as unknown as QualitativeAnswer:written
+    const input={question,period,facts:sheet,...(calculated?{calculatedAnswer:calculated}:{}),constraints:run.qualitative?.answer_scope??run.answer_scope??{period,jurisdiction:typeof filters.state==='string'?filters.state:undefined,chamber:typeof filters.chamber==='string'?filters.chamber:undefined,party:typeof filters.party==='string'?filters.party:undefined},...(said.length?{said}:{})}
+    const points=run.passage_answer
+    const pointsValid=points&&!unsupportedRecordFigures(question,points,sheet)
+    const needsMoney=payOnlyQuestion(question)||sheet.some(f=>!f.coverage&&/\$[\d,]+/.test(f.text))
+    const pointsComplete=pointsValid&&(!needsMoney||/\$[\d,]+/.test(points.answer))
+    // A failed rewrite uses one checked answer. It never joins a record fallback to the model draft.
+    const combine=(written:QualitativeAnswer)=>written.coherence?.fallback&&pointsComplete?points!:written
+
     let active=true,checkedPartial:QualitativeAnswer|undefined
     // Everything this answer can cite: the writer's facts with their sources, and any model passage answer it extends.
     // A source's snippet, fact texts and title are read alone and joined, as written sources join them.
@@ -683,8 +698,7 @@ export async function runAgentic(question: string, deps: AgenticDeps, progress: 
     const who=!lookup&&progress.answer&&ACCOUNTABILITY_QUESTION.test(question)?whoBasis([...bySource.values()].map(group=>({kind:group[0].source.kind,coverage:group.every(f=>f.coverage),texts:[group[0].source.snippet,...group.map(f=>f.text),group[0].source.title]}))
       .concat((run.passage_answer?.sources??[]).map(s=>({kind:s.kind,coverage:!!s.coverage,texts:[s.snippet,s.title]})))):undefined
     const previewCheck=researchPreviewGuard('compose')
-    // Beside the model's own passage points the composed order (leadWithModelAnswer) depends on the complete written
-    // answer, so a released prefix could later move: that answer is shown whole at completion instead.
+    // With a checked draft available, choose the complete rewrite or recovery answer at completion.
     const preview:import('./research-types').AnswerPreview|undefined=lookup||!progress.answer||run.passage_answer?undefined:async(written,accept)=>{
       if(!active)return
       return previewCheck(async()=>{
@@ -695,7 +709,7 @@ export async function runAgentic(question: string, deps: AgenticDeps, progress: 
       })
     }
     const writingMs=Math.max(0,Math.min(8000,Math.min(budgetMs, deps.research.writingWallMs ?? budgetMs)-(Date.now()-started)))
-    const written = await bounded(signal=>deps.research!.write!(input,stats,signal,writingMs,preview),writingMs,deps.signal).catch(()=>checkedPartial??proseFallback(input)).finally(()=>{active=false})
+    const written = await bounded(signal=>deps.research!.write!(input,stats,signal,writingMs,preview),writingMs,deps.signal).catch(()=>checkedPartial??{...(input.calculatedAnswer??proseFallback(input)),machine_written:false,coherence:{fallback:true}}).finally(()=>{active=false})
     // The loop's one line on what it could not confirm survives the rewrite; the response boundary places it last.
     const unconfirmed=run.qualitative?.unconfirmed
     const complete={...combine(written),...(unconfirmed?{unconfirmed}:{})}

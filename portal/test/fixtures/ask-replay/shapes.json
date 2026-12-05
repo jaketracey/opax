@@ -203,6 +203,9 @@
     ]
    ]
   },
+  "coherence": {
+   "fallback": "boolean"
+  },
   "followups": [],
   "machine_written": "boolean",
   "money_context": "string",
@@ -215,6 +218,7 @@
   ],
   "research": {
    "mode": "string",
+   "pre_writer_sources": "array",
    "rounds": "number",
    "sources": "array",
    "trail": "array"
@@ -828,7 +832,17 @@
   "sources": [
    {
     "cited": "boolean",
-    "claim_atoms": [],
+    "claim_atoms": [
+     {
+      "chamber": "string",
+      "entity": "string",
+      "evidenceId": "string",
+      "metric": "string",
+      "period": {},
+      "unit": "string",
+      "value": "string"
+     }
+    ],
     "href": "string",
     "kind": "string",
     "resource": "string",
