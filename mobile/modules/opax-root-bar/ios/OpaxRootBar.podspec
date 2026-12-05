@@ -21,7 +21,7 @@ Pod::Spec.new do |s|
   s.static_framework = true
   s.dependency 'ExpoModulesCore'
   s.source_files = '**/*.{swift,h,hpp,mm}'
-  s.public_header_files = 'OpaxScrollBarDirection.h'
+  s.public_header_files = 'OpaxScrollBarDirection.h', 'OpaxScrollBarVisibilityGuard.h'
   s.frameworks = 'UIKit', 'GameController'
   s.libraries = 'c++'
   s.pod_target_xcconfig = {

@@ -1,11 +1,15 @@
 #import "OpaxScrollBarDirection.h"
 #include "ScrollBarDirection.hpp"
+#include "ScrollBarLayout.hpp"
 
 @implementation OpaxScrollBarDirection {
   opax::ScrollBarDirection _direction;
 }
-- (void)resetAt:(double)offset { _direction.reset(offset); }
-- (void)rebaseAt:(double)offset { _direction.rebase(offset); }
+- (void)resetAt:(double)offset range:(double)range { _direction.reset(offset, range); }
+- (void)rebaseAt:(double)offset range:(double)range { _direction.rebase(offset, range); }
+- (double)offsetPreservingContent:(double)offset originBefore:(double)originBefore originAfter:(double)originAfter {
+  return opax::ScrollBarLayout::offsetPreservingContent(offset, originBefore, originAfter);
+}
 - (BOOL)canHideAt:(double)offset range:(double)range { return opax::ScrollBarDirection::canHide(offset, range); }
 - (BOOL)contentOverflows:(double)contentHeight viewport:(double)viewportHeight {
   return opax::ScrollBarDirection::contentOverflows(contentHeight, viewportHeight);

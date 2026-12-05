@@ -25,30 +25,38 @@ class ScrollBarDirection {
       contentHeight - viewportHeight > threshold;
   }
 
-  void reset(double offset = 0) {
+  static double clampSample(double offset, double range) {
+    if (!std::isfinite(offset) || !std::isfinite(range)) return 0;
+    return std::clamp(offset, 0.0, std::max(0.0, range));
+  }
+
+  void reset() { reset(0, 0); }
+
+  void reset(double offset, double range) {
     hidden = false;
-    rebase(offset);
+    rebase(offset, range);
   }
 
   // Insets/layout changes and programmatic scrolling are not user travel.
-  void rebase(double offset) {
-    previous = offset;
+  void rebase(double offset, double range) {
+    previous = clampSample(offset, range);
     travel = 0;
     direction = 0;
   }
 
   bool update(double offset, double range, bool userDriven, bool blocked) {
     if (!std::isfinite(offset) || !std::isfinite(range)) return hidden;
-    const double y = std::clamp(offset, 0.0, std::max(0.0, range));
+    const double y = clampSample(offset, range);
     if (blocked || !canHide(y, range)) {
-      reset(y);
+      reset(y, range);
       return hidden;
     }
     if (!userDriven) {
-      rebase(y);
+      rebase(y, range);
       return hidden;
     }
-    const double delta = y - previous;
+    // A deferred UIKit layout can shrink the range before its rebase runs.
+    const double delta = y - clampSample(previous, range);
     previous = y;
     if (delta == 0) return hidden;
     const int next = delta > 0 ? 1 : -1;

@@ -31,7 +31,9 @@ algorithm. Travel resets on direction reversal, focus, policy overrides and
 inset/layout changes. Top means within 1 pt of rest; down/up travel is 10 pt;
 content that overflows its viewport by at most 10 pt stays visible, ignoring
 automatic native bar insets when deciding whether content fits. Offsets
-are clamped before direction detection so bottom bounce cannot reveal bars.
+are clamped before direction detection, reset and rebase, using the current
+range. Finishing a collapse in bottom overscroll, or shrinking the range during
+layout, cannot turn the next unchanged sample into upward travel.
 
 The native view animates the navigation bar, tab bar, solid backing and the
 outer wrapper of the page's existing bar fade together: 200 ms ease-out to
@@ -40,8 +42,24 @@ zero, with hit testing and accessibility elements disabled on fade-out. The
 `setNavigationBarHidden` and `setTabBarHidden` release UIKit's reserved area,
 including the Duo side rail. On reveal UIKit restores the native bars and
 their automatic insets before crossfading them in over extended content.
-The existing first/last-row padding remains, and offset baselines are rebased
-across native inset changes. The Ask composer is never a fade target.
+The existing first/last-row padding remains. Layout captures each scroll
+viewport's origin in window coordinates and its raw content offset, then
+restores `oldOffset + newOrigin - oldOrigin` synchronously. Inset changes alone
+leave the reading position unchanged. A moved viewport preserves the same
+visible content point. The deferred Fabric pass only rebases direction; it
+does not replay an old offset over a frame of user scrolling. The Ask composer
+is never a fade target.
+
+While collapsed, a scoped native guard intercepts the public
+`setNavigationBarHidden:animated:` setter. React Native Screens unconditionally
+requests `NO` after title/options updates; the hold keeps the mounted host's
+current top screen hidden before UIKit can change safe areas or commit a frame.
+It also restores the extended-layout edges that RNS updates before that setter.
+No fade, reveal or direction reset runs for these header updates. The weak hold
+is cleared before reveal/blur/unmount, and other navigation controllers or a
+different top screen pass their original requests through. The ownership
+decision and visible-position maths are in `ScrollBarLayout.hpp`, executed by
+Jest on Linux alongside `ScrollBarDirection.hpp`.
 
 VoiceOver, Switch Control, text focus anywhere in the window and the software
 keyboard keep bars visible. UIKit provides no public Full Keyboard Access
@@ -118,12 +136,12 @@ Deliberate exclusions:
 - `test-screens/VoiceBridgeTestScreen` has no native header in its development
   root route and is excluded from production bundles; it is a voice test panel.
 
-## Mac and phone checks
+## Native build and phone checks
 
 Desktop Jest, TypeScript, lint and mobile-static cannot establish UIKit pixel
-layout or compile the Swift/Objective-C++ integration. Build the pod with the
-Mac's selected SDK, then check on a regular iPhone and on the Duo's outer and
-inner displays:
+layout. The unsigned Release GitHub Actions build checks the Swift/Objective-C++
+integration on Xcode 27.2. Check the resulting app on a regular iPhone and on the
+Duo's outer and inner displays:
 
 1. Today, Bills and Search: down 10 pt, up 10 pt, tiny direction changes,
    momentum, top rubber-banding, bottom rubber-banding, pull-to-refresh,
@@ -151,5 +169,5 @@ inner displays:
    capsules must animate, not merely the title band, and the safe area must
    follow the new edge. Check iPad sidebar/top-tab behavior as well.
 
-The orchestrator builds TestFlight after the Mac returns; no release submission
-or version change is part of this change.
+The native compile and pure Linux tests do not replace these device checks.
+No release submission or version change is part of this change.

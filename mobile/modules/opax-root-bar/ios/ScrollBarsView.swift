@@ -72,7 +72,7 @@ final class ScrollBarsView: ExpoView {
     layoutChanging = false
     keyboard = false
     editing = hasTextFocus(window)
-    direction.reset(at: 0)
+    direction.reset(at: 0, range: 0)
     lastScan = -1
     let proxy = ScrollBarsTick()
     proxy.view = self
@@ -113,6 +113,7 @@ final class ScrollBarsView: ExpoView {
     notifications.forEach { NotificationCenter.default.removeObserver($0) }
     notifications.removeAll()
     if Self.owner === self {
+      if let navigation { OpaxScrollBarVisibilityGuard.clear(navigation: navigation, host: self) }
       reveal(animated: false)
       controller?.edgesForExtendedLayout = originalExtendedLayout
       controller?.extendedLayoutIncludesOpaqueBars = originalIncludesOpaque
@@ -248,12 +249,20 @@ final class ScrollBarsView: ExpoView {
 
   private func rebase() {
     if let scroll = currentScroll {
-      direction.rebase(at: max(0, scroll.contentOffset.y + scroll.adjustedContentInset.top))
+      let inset = scroll.adjustedContentInset
+      direction.rebase(at: scroll.contentOffset.y + inset.top,
+        range: scroll.contentSize.height + inset.top + inset.bottom - scroll.bounds.height)
     }
   }
 
   private func reveal(animated: Bool = true) {
-    direction.reset(at: max(0, (currentScroll?.contentOffset.y ?? 0) + (currentScroll?.adjustedContentInset.top ?? 0)))
+    if let scroll = currentScroll {
+      let inset = scroll.adjustedContentInset
+      direction.reset(at: scroll.contentOffset.y + inset.top,
+        range: scroll.contentSize.height + inset.top + inset.bottom - scroll.bounds.height)
+    } else {
+      direction.reset(at: 0, range: 0)
+    }
     setBarsHidden(false, animated: animated)
   }
 
@@ -295,33 +304,47 @@ final class ScrollBarsView: ExpoView {
     guard let navigation else { return }
     collapsed = value
     layoutChanging = true
-    let distance = currentScroll.map { max(0, $0.contentOffset.y + $0.adjustedContentInset.top) }
+    // UIScrollView.bounds.origin is its content offset. Converting the bounds
+    // (not CGPoint.zero) measures the viewport in window coordinates.
+    let positions = scrolls.filter { $0.window != nil && $0.window === window }.map { scroll in
+      (scroll: scroll, offset: scroll.contentOffset, origin: scroll.convert(scroll.bounds, to: window).origin)
+    }
     let token = generation
     // UIKit owns the actual bar containers, including both Duo capsules.
     // Alpha alone would leave their safe-area strip reserving screen space.
     UIView.performWithoutAnimation {
+      if value, headerShown, navigation.topViewController === controller, let controller {
+        OpaxScrollBarVisibilityGuard.hold(navigation: navigation, screen: controller, host: self)
+      } else {
+        OpaxScrollBarVisibilityGuard.clear(navigation: navigation, host: self)
+      }
       if headerShown && navigation.topViewController === controller {
         navigation.setNavigationBarHidden(value, animated: false)
       }
       tabs?.setTabBarHidden(value, animated: false)
       navigation.view.layoutIfNeeded()
       tabs?.view.layoutIfNeeded()
-    }
-    let settle = { [weak self] in
-      guard let self, self.generation == token, Self.owner === self else { return }
-      if let scroll = self.currentScroll, let distance {
-        // Removing a native bar changes adjustedContentInset. Keep the same
-        // logical distance from rest so that layout cannot look like an
-        // upward gesture or a scroll-to-top and immediately undo the fade.
-        scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: distance - scroll.adjustedContentInset.top), animated: false)
+      for position in positions where position.scroll.window === window {
+        let scroll = position.scroll
+        let origin = scroll.convert(scroll.bounds, to: window).origin
+        let offset = CGPoint(
+          x: direction.offsetPreservingContent(position.offset.x, originBefore: position.origin.x, originAfter: origin.x),
+          y: direction.offsetPreservingContent(position.offset.y, originBefore: position.origin.y, originAfter: origin.y))
+        // UIKit may adjust the offset itself as safe-area insets change.
+        // Restore the visible content anchor, but do not stop momentum by
+        // issuing a redundant setContentOffset on transparent-bar screens.
+        if abs(scroll.contentOffset.x - offset.x) > 0.01 || abs(scroll.contentOffset.y - offset.y) > 0.01 {
+          scroll.setContentOffset(offset, animated: false)
+        }
       }
-      self.rebase()
     }
-    settle()
+    rebase()
     // Header-height/safe-area updates may finish in the next Fabric layout.
+    // Rebase the tracker there without rewinding a frame of user scrolling.
     DispatchQueue.main.async { [weak self] in
-      settle()
-      self?.layoutChanging = false
+      guard let self, self.generation == token, Self.owner === self else { return }
+      self.rebase()
+      self.layoutChanging = false
     }
   }
 }

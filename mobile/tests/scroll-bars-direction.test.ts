@@ -21,8 +21,8 @@ int main() {
   bool driven;
   int overrides;
   while (std::cin >> operation >> offset >> range >> driven >> overrides) {
-    if (operation == 'r') state.reset(offset);
-    else if (operation == 'b') state.rebase(offset);
+    if (operation == 'r') state.reset(offset, range);
+    else if (operation == 'b') state.rebase(offset, range);
     else if (operation == 'c') {
       // offset/range carry content/viewport heights for this geometry case.
       // 200 pt of native bar insets still produce a positive scroll range.
@@ -62,14 +62,17 @@ type Step =
       driven?: boolean,
       blocked?: boolean | number,
     ]
-  | ['reset' | 'rebase', number];
+  | ['reset' | 'rebase', offset: number, range?: number];
 function run(steps: Step[]) {
   const input = steps
-    .map(([offset, range = 1000, driven = true, blocked = false]) =>
-      typeof offset === 'number'
-        ? `u ${offset} ${range} ${Number(driven)} ${typeof blocked === 'number' ? blocked : blocked ? 31 : 0}`
-        : `${offset === 'reset' ? 'r' : 'b'} ${range} 0 0 0`,
-    )
+    .map((step) => {
+      if (typeof step[0] === 'string') {
+        const [operation, offset, range = 1000] = step;
+        return `${operation === 'reset' ? 'r' : 'b'} ${offset} ${range} 0 0`;
+      }
+      const [offset, range = 1000, driven = true, blocked = false] = step;
+      return `u ${offset} ${range} ${Number(driven)} ${typeof blocked === 'number' ? blocked : blocked ? 31 : 0}`;
+    })
     .join('\n');
   return execFileSync(binary, { input, encoding: 'utf8' })
     .trim()
@@ -151,6 +154,55 @@ test('bottom rubber banding cannot create an upward direction', () => {
       [90, 100],
     ]),
   ).toEqual([true, true, true, true, false]);
+});
+test('a collapse finishing in bottom overscroll clamps the rebased baseline before the unchanged sample', () => {
+  expect(
+    run([
+      [130, 100],
+      ['rebase', 130, 100],
+      [130, 100],
+      [100, 100],
+      [91, 100],
+      [90, 100],
+    ]),
+  ).toEqual([true, true, true, true, true, false]);
+});
+test('shrinking the valid range during layout cannot manufacture upward travel', () => {
+  expect(
+    run([
+      [500],
+      ['rebase', 500, 120],
+      [500, 120],
+      [120, 120],
+      [111, 120],
+      [110, 120],
+    ]),
+  ).toEqual([true, true, true, true, true, false]);
+});
+test('a range shrink arriving before the deferred rebase also cannot manufacture upward travel', () => {
+  expect(run([[500], [500, 120], [120, 120], [111, 120], [110, 120]])).toEqual([
+    true,
+    true,
+    true,
+    true,
+    false,
+  ]);
+});
+test('rebase also clamps top overscroll, so bouncing back to rest is not downward travel', () => {
+  expect(
+    run([
+      ['rebase', -80, 100],
+      [0, 100],
+      [1, 100],
+      [10, 100],
+      [11, 100],
+    ]),
+  ).toEqual([false, false, false, false, true]);
+});
+test('an overscrolled focus reset uses the current range before fresh travel', () => {
+  expect(
+    run([[500], ['reset', 500, 100], [500, 100], [100, 100], [90, 100]]),
+  ).toEqual([true, false, false, false, false]);
 });
 test('focus/navigation/tab resets at a retained offset; new downward travel is required', () => {
   expect(run([[200], ['reset', 200], [205], [209], [210]])).toEqual([
