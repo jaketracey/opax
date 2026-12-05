@@ -623,5 +623,21 @@
     "portal_duration_ms": 416225.176394,
     "typecheck": "pass",
     "asset_stamp_check": "pass"
+  },
+  "merge_readiness": {
+    "merged_main": "ece9e9d09bb32dc9351010db5f6bf4ea1e18528f",
+    "cache_epoch": "2026-12-05-model-writes",
+    "indexnow_epoch_version": "1796451002445",
+    "portal_tests": 6326,
+    "portal_pass": 6325,
+    "portal_fail": 0,
+    "portal_skipped": 1,
+    "portal_duration_ms": 288961.87371,
+    "portal_command": "node --test --test-concurrency=8 test/*.test.mjs",
+    "probe_pass": 64,
+    "harness_pass": 14,
+    "deep_research_pass": 10,
+    "typecheck": "pass",
+    "stamp_check": "pass"
   }
 }

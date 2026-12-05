@@ -159,3 +159,16 @@ This is a discrepancy in the published CSV, carried into the numeric projection,
 | Empty-answer, timeout, provider and budget recovery | Kept. These supply cited facts or the exact calculation when writing cannot complete. |
 
 No annual-report numeric data, exporter, MCP surface or deployment configuration was changed. The procedural-title release asset was regenerated to match the current shared classifier and published files; the rebased index stamp was regenerated with `stamp_assets`.
+
+## Merge readiness after #574, #577 and #579
+
+Merged `origin/main` at `ece9e9d09bb32dc9351010db5f6bf4ea1e18528f` into this branch, preserving the existing PR head as a parent. No rebase or force-push.
+
+- `portal/public/index.html`: took main’s version, then regenerated stamps from the combined assets. The merged app retains tap-to-run and follow-up remuneration flags.
+- `portal/src/index.ts`: retained main’s arrival-based 112-second request deadline and its routing/budget changes; research-mode calculated money answers still reach the model writer.
+- `portal/src/research-loop.ts`: retained main’s depth rule and rounds-used/remaining budget state, combined with globally numbered, flagged remuneration facts. Writer, fact-binding and single-answer recovery remain intact.
+- Regenerated the statute-title source metadata and party bill index from main’s corrected bill records; the latter carries the corrected negatived status instead of the stale lapsed status.
+
+`bump_cache_epoch.py` sets **CACHE_EPOCH `2026-12-05-model-writes`** in production and staging, with matching monotonic INDEXNOW_EPOCH_VERSION `1796451002445`. This retires the answers cached under #579’s epoch when deployed.
+
+Validation: **6,326 tests, 6,325 passed, zero failed, one skipped**, running every `portal/test/*.test.mjs` with concurrency 8 in 289.0 seconds. TypeScript and asset-stamp checks pass. The 64 probes, 14-question reconstructed harness and all 10 #574 deep-research tests pass independently.

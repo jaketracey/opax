@@ -224,12 +224,51 @@ test('ordinary loop timeout gives fallback its full budget beyond the former 40s
   assert.equal(response.status,200,raw);native(body);assert.equal(body.research.failure,'timeout');assert.equal(body.research.mode,'planner');assert.equal(plannerCalls,plans);assert.equal(ordinaryCalls,ordinary+1);await flush();assert.equal(logs.filter(r=>r.kind==='research_loop_fallback').length,failures+1);
  }}finally{Date.now=oldNow;globalThis.fetch=fetchFixture;delete h.env.RESEARCH_LOOP_MS;}
 });
+test('the whole request ends inside 112 s of arrival: a late loop failure starts no fallback, and a slow Ask guard counts',async()=>{
+ h.env.RESEARCH_LOOP='route';const realNow=Date.now,question='What does the record say about housing affordability?';
+ const failing=at=>new MockLanguageModelV4({doGenerate:()=>{at?.();throw Error('fixture failure')}});
+ // Early failure: the routed fallback runs as before.
+ globalThis.__researchModel=failing();
+ let before=ordinaryCalls,response=await post(question),body=await response.json();
+ assert.equal(response.status,200);assert.equal(body.research.failure,'error');assert.ok(ordinaryCalls>before,'an early failure still gets the fallback');await flush();
+ // Late failure: 105 s after the request arrived there are 7 s left, under the fallback's 12 s floor, so none is started.
+ for(const stream of [false,true]){
+  let shift=0;Date.now=()=>realNow()+shift;
+  try{
+   globalThis.__researchModel=failing(()=>{shift=105_000});
+   before=ordinaryCalls;const plans=plannerCalls;response=await post(question,stream);const raw=await response.text();
+   assert.equal(ordinaryCalls,before,'no fallback is started with 7 s of the request left');assert.equal(plannerCalls,plans);
+   // JSON says the answer took too long (503); the stream ends on one final error event. Neither is an empty success.
+   if(stream)assert.match(raw,/event: error\ndata: \{"error":"[^"]+ Please try again\.","final":true\}/);
+   else{assert.equal(response.status,503);assert.match(raw,/The answer took too long\. Please try again\./);}
+   assert.ok(Date.now()-realNow()<=112_000);
+  }finally{Date.now=realNow;}
+  await flush();
+ }
+ // A slow guard: the day's ledger read takes 5 s before research starts, then the loop fails 96 s into its own run.
+ // That is 101 s after arrival with 11 s left: no fallback. Counted from when research started it would have looked
+ // like 16 s left, and a fallback would have run to about 117 s.
+ const guard=h.env.ASK_GUARD,db=h.env.COMMUNITY_DB;
+ for(const [guardMs,loopMs,falls] of [[5_000,96_000,false],[0,96_000,true],[5_000,90_000,true]]){
+  let shift=0,guardReads=0;Date.now=()=>realNow()+shift;
+  h.env.ASK_GUARD='on';
+  h.env.COMMUNITY_DB={...db,prepare(sql){const statement=db.prepare(sql);return {bind(...values){const bound=statement.bind(...values);return {...bound,first:async()=>{if(/ask_daily_spend/.test(sql)&&!guardReads++)shift+=guardMs;return bound.first()}}}}}};
+  try{
+   globalThis.__researchModel=failing(()=>{shift+=loopMs});
+   before=ordinaryCalls;response=await post(question);body=await response.json();
+   assert.ok(guardReads>0,'the guard ran before research');
+   assert.equal(ordinaryCalls>before,falls,`guard ${guardMs} ms, loop ${loopMs} ms`);
+   if(!falls){assert.equal(response.status,503);assert.match(body.error,/took too long/);}
+  }finally{Date.now=realNow;h.env.ASK_GUARD=guard;h.env.COMMUNITY_DB=db;}
+  await flush();
+ }
+});
 test('every ordinary fallback carries exactly one failure code and one compact log',async()=>{
  h.env.RESEARCH_LOOP='route';
  for(const [reason,configure] of [
   ['error',()=>{globalThis.__researchModel=new MockLanguageModelV4({doGenerate:()=>{throw Error('fixture failure')}})}],
-  // Searches that find nothing citable keep only search active, so eight empty rounds exhaust the qualitative turns.
-  ['steps',()=>{const fixture=globalThis.fetch;globalThis.fetch=(input,init)=>new URL(input).pathname.endsWith('/find')?Promise.resolve(Response.json({resources:{}})):fixture(input,init);globalThis.__researchModel=new MockLanguageModelV4({doGenerate:Array.from({length:9},(_,i)=>reply([call('search',{query:'housing '+i})]))})}],
+  // Searches that find nothing citable keep only search active, so twenty empty rounds exhaust the qualitative turns.
+  ['steps',()=>{const fixture=globalThis.fetch;globalThis.fetch=(input,init)=>new URL(input).pathname.endsWith('/find')?Promise.resolve(Response.json({resources:{}})):fixture(input,init);globalThis.__researchModel=new MockLanguageModelV4({doGenerate:Array.from({length:21},(_,i)=>reply([call('search',{query:'housing '+i})]))})}],
   ['tokens',()=>{h.env.RESEARCH_LOOP_TOKENS='1';globalThis.__researchModel=qualitative()}],
   ['limiter',()=>{let calls=0;h.env.MODEL_LIMITER={limit:async()=>({success:++calls>1})};globalThis.__researchModel=qualitative()}],
  ]){const limiter=h.env.MODEL_LIMITER,fetchFixture=globalThis.fetch;configure();const before=logs.filter(r=>r.kind==='research_loop_fallback').length,plans=plannerCalls;

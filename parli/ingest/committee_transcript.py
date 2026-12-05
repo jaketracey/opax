@@ -464,6 +464,12 @@ def parse_fragment(page_html: str, hearing: HearingMetadata, fragment_id: str,
             body = label.body
         else:
             body = _squash("".join(t for t, _, _ in chunks))
+            if current is None and re.fullmatch(r"in attendance:?", body, re.I):
+                # A new portfolio can open with its own attendance fragment.
+                # That list is metadata, not a continuation of the previous
+                # fragment's last speaker. Ignore it until a real label appears.
+                carry = None
+                continue
             if not body or (len(body) < 120 and _PROCEDURAL_RE.match(body)):
                 continue          # a reporter's line ("Committee met at 09:30", "Proceedings suspended ..."), not speech
             if current is None:

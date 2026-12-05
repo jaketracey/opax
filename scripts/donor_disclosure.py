@@ -29,6 +29,25 @@ from urllib.parse import quote
 AEC_SOURCES = ("aec_annual", "aec_election", "aec_referendum")
 AEC_SOURCE_SQL = "source IN ('aec_annual','aec_election','aec_referendum')"
 
+
+def require_current_qld_party_mapping(db):
+    """Hold exports if a failed/paused refresh retained the known stale mapping.
+
+    This is read-only. A successful staged QLD ingestion recalculates the field;
+    an earlier production DB needs Jake's approved, bounded one-off repair.
+    """
+    columns = {r[1] for r in db.execute('PRAGMA table_info(ext_donations)')}
+    if not {'source', 'recipient', 'recipient_party'} <= columns:
+        return
+    count = db.execute("SELECT count(*) FROM ext_donations WHERE source='qld_ecq' "
+                       "AND recipient='Green Shirts Movement Australia LTD' "
+                       "AND coalesce(recipient_party,'')!=''").fetchone()[0]
+    if count:
+        raise ValueError(f'QLD party mapping is stale ({count} Green Shirts rows); export held. '
+                         'Re-ingest/apply QLD, or have Jake approve scripts.repair_qld_party_mapping --apply. '
+                         'Keep the corrected published files until the database is repaired.')
+
+
 def own_party_recipients(db) -> dict:
     """Rule 10: recipient spelling -> money-map party, for AEC rows with no canonical
     recipient whose name reads as a party selected in its own right."""
