@@ -111,8 +111,8 @@ import { oauthRoute } from './community-oauth'
 import { anonymousVolume, MCP_PATHS } from './mcp-access'
 import { expireVoiceSessions, voiceRoute } from './voice'
 import { voiceAsk } from './voice-ask'
-import { ASK_HARD_WALL_MS, ASK_MAX_MODEL_USD, ASK_TOTAL_WALL_MS } from './ask-budgets'
-import { ASK_FALLBACK_FLOOR_MS, fallbackAllowanceMs, gatheredPayload, shortenedCaller, trustedCaller, type AskCaller } from './ask-caller-budget'
+import { ASK_HARD_WALL_MS, ASK_MAX_MODEL_USD } from './ask-budgets'
+import { ASK_FALLBACK_FLOOR_MS, fallbackAllowanceMs, requestEndMs, gatheredPayload, shortenedCaller, trustedCaller, type AskCaller } from './ask-caller-budget'
 import { appEdition } from './app-edition'
 import { appWidgetToday } from './app-widget'
 import { appVicElection } from './app-vic-election'
@@ -7017,6 +7017,9 @@ async function apiAskReply(request: Request, url: URL, env: Env, ctx: ExecutionC
   return transcriptNoteResponse(await apiAskRouted(request, url, env, ctx, caller)).then(machineNoticeResponse) // and the error notice, as `machine_notice` (machine-notice.ts)
 }
 async function apiAskRouted(request: Request, url: URL, env: Env, ctx: ExecutionContext, caller?: AskCaller): Promise<Response> {
+  // When the request arrived. The whole-request wall (ASK_TOTAL_WALL_MS) counts from here: the reader's wait includes
+  // the Ask guard's human check, the body read and the identity lookup that run before research starts.
+  const arrived = Date.now()
   caller ??= await trustedCaller(request, env.ASK_INTERNAL_SECRET)
   const override = request.headers.get('x-opax-research')
   const usage = (override === 'loop' || override === 'old') && await operatorAuthorized(request, env) ? researchEvalState() : undefined
@@ -7046,7 +7049,7 @@ async function apiAskRouted(request: Request, url: URL, env: Env, ctx: Execution
     if (identity) return identityResponse(identity, request)
     const money=await federalPartyMoneyAnswer(body.value as AskInput,selected.ASSETS)
     if(money)return federalPartyMoneyResponse(money,request)
-    return apiAskRoutedCore(replayPost(request, body.text), url, body.value, selected, ctx, undefined, caller)
+    return apiAskRoutedCore(replayPost(request, body.text), url, body.value, selected, ctx, undefined, caller, arrived)
   }
   const served=passed(await serve())
   if (served.headers.has('x-opax-identity-route')) return usage ? withResearchEval(served, () => ({ ...researchEvalUsage(usage), model: 'deterministic-identity' })) : served
@@ -7056,7 +7059,7 @@ async function apiAskRouted(request: Request, url: URL, env: Env, ctx: Execution
   // Operator evals also see which model and routing the loop used.
   return usage ? withResearchEval(response, () => ({ ...researchEvalUsage(usage), model: researchModelKey(selected.RESEARCH_LOOP_MODEL_ID, selected.RESEARCH_LOOP_PROVIDER, selected.RESEARCH_LOOP_REASONING) })) : response
 }
-async function apiAskRoutedCore(request: Request, url: URL, input: Record<string, unknown>, env: Env, ctx: ExecutionContext, onRun?: (run: AgenticPayload) => void, caller?: AskCaller): Promise<Response> {
+async function apiAskRoutedCore(request: Request, url: URL, input: Record<string, unknown>, env: Env, ctx: ExecutionContext, onRun?: (run: AgenticPayload) => void, caller?: AskCaller, arrived = Date.now()): Promise<Response> {
   const started = Date.now()
   let question = String(input.question).trim()
   let quotaTaken = false
@@ -7078,7 +7081,7 @@ async function apiAskRoutedCore(request: Request, url: URL, input: Record<string
         return result
       },
     } } : {}) }
-    const response = await apiAskRoutedCore(request, url, input, servedEnv, ctx, run => { planner = run }, caller)
+    const response = await apiAskRoutedCore(request, url, input, servedEnv, ctx, run => { planner = run }, caller, arrived)
     const rate = env.RESEARCH_LOOP_SHADOW_RATE === undefined ? 0.2 : Number(env.RESEARCH_LOOP_SHADOW_RATE)
     const sampled = response.ok && response.headers.get('x-opax-cache') !== 'HIT' && readerQuota && Number.isFinite(rate) && rate > 0 && Math.random() < Math.min(1, rate)
     if (sampled) {
@@ -7130,7 +7133,9 @@ async function apiAskRoutedCore(request: Request, url: URL, input: Record<string
   // its wall time from the old path's two 40s attempts plus verification.
   // An internal caller with less time (voice's ask_opax) shortens both allowances, counted from its own deadline.
   const callerEnd = caller?.deadline
-  let budget = new AskDeadline(Math.max(0, Math.min((loopRoute ? ASK_HARD_WALL_MS : AGENTIC_BUDGET_MS) - (Date.now() - started), callerEnd === undefined ? Infinity : callerEnd - Date.now())), request.signal)
+  // The research-loop route ends ASK_TOTAL_WALL_MS after the request arrived, whatever ran before research.
+  const requestEnd = requestEndMs(arrived, callerEnd, loopRoute)
+  let budget = new AskDeadline(Math.max(0, Math.min((loopRoute ? ASK_HARD_WALL_MS : AGENTIC_BUDGET_MS) - (Date.now() - started), requestEnd === undefined ? Infinity : requestEnd - Date.now())), request.signal)
   let lastResearch: ResearchPayload | undefined, failureLogged = false
   const trackRun = (run: AgenticPayload) => { lastResearch = run.research; failureLogged ||= !!run.research_failure; onRun?.(run) }
   const routedFallback = async (research?: ResearchPayload) => {
@@ -7144,7 +7149,6 @@ async function apiAskRoutedCore(request: Request, url: URL, input: Record<string
     if (request.signal.aborted) return json({ error: 'The request was cancelled.', research }, 503)
     // The whole request ends inside ASK_TOTAL_WALL_MS (the shipped apps stop waiting at 120 s), so the fallback
     // gets its usual allowance only while that much of the request is left.
-    const requestEnd = loopRoute ? Math.min(callerEnd ?? Infinity, started + ASK_TOTAL_WALL_MS) : callerEnd
     const allowance = fallbackAllowanceMs(requestEnd)
     // Too little time left to retrieve and write: answer with what research gathered.
     if (requestEnd !== undefined && allowance < ASK_FALLBACK_FLOOR_MS) {

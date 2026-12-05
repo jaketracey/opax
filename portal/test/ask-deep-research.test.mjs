@@ -53,7 +53,10 @@ test('the deep tier: 20 rounds, 40 calls, US$1, and time inside what the shipped
 })
 
 test('the routed fallback fits in what is left of the whole request, not a fresh 90 seconds',()=>{
-  const arrived=1_000_000,end=arrived+api.ASK_TOTAL_WALL_MS
+  const arrived=1_000_000,end=api.requestEndMs(arrived,undefined,true)
+  assert.equal(end,arrived+api.ASK_TOTAL_WALL_MS)
+  // A caller's own deadline can only shorten it, and the older planner route has no such end.
+  assert.deepEqual([api.requestEndMs(arrived,arrived+50_000,true),api.requestEndMs(arrived,arrived+500_000,true),api.requestEndMs(arrived,undefined,false)],[arrived+50_000,end,undefined])
   assert.equal(api.fallbackAllowanceMs(end,arrived+10_000),90_000,'research that failed fast leaves the fallback its usual time')
   assert.equal(api.fallbackAllowanceMs(end,arrived+api.ASK_HARD_WALL_MS),api.ASK_TOTAL_WALL_MS-api.ASK_HARD_WALL_MS)
   assert.ok(api.fallbackAllowanceMs(end,arrived+api.ASK_HARD_WALL_MS-8_000)>=api.ASK_FALLBACK_FLOOR_MS,'a fallback started near the end still has its floor')

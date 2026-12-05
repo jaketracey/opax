@@ -11,6 +11,7 @@
  * ignored: Cloudflare does not document that client-supplied cf-* headers are replaced, so no header a reader can
  * send is trusted. */
 import type { ResearchPayload } from './research-types'
+import { ASK_TOTAL_WALL_MS } from './ask-budgets'
 
 export const ASK_BUDGET_HEADER = 'x-opax-ask-budget-ms'
 /** Carries ASK_INTERNAL_SECRET on the staging-to-production hop; without a match the budget header is ignored. */
@@ -41,7 +42,12 @@ export async function trustedCaller(request: Request, secret: string | undefined
   return crypto.subtle.timingSafeEqual(new Uint8Array(a), new Uint8Array(b)) ? askCaller(ms, arrived) : undefined
 }
 
-/** The fallback's allowance: its usual 90 s, cut to what the caller has left. */
+/** When a research-loop request must end: the caller's deadline if it has one, and never later than ASK_TOTAL_WALL_MS
+ *  after it arrived. The older planner route has no such end of its own. */
+export function requestEndMs(arrived: number, callerEnd: number | undefined, loopRoute: boolean): number | undefined {
+  return loopRoute ? Math.min(callerEnd ?? Infinity, arrived + ASK_TOTAL_WALL_MS) : callerEnd
+}
+/** The fallback's allowance: its usual 90 s, cut to what the request has left. */
 export function fallbackAllowanceMs(callerEnd: number | undefined, now = Date.now(), usual = 90_000): number {
   return callerEnd === undefined ? usual : Math.max(0, Math.min(usual, callerEnd - now))
 }
