@@ -3,7 +3,7 @@ import {federalPartyMoneyAnswer,publicPartyMoneyAnswer} from './ask-money-routin
 import { routingRefused } from './research-model'
 import { researchPhaseWallMs } from './research-time'
 import { ASK_MAX_MODEL_USD, ASK_HARD_WALL_MS, ASK_ANSWER_TARGET_MS, ASK_MAX_TOOL_CALLS, ASK_MAX_ROUNDS, ASK_DEFAULT_TOKENS, ASK_MAX_TOKENS, ASK_TURN_OUTPUT_TOKENS, ASK_RESULT_BYTES, reserveQuestionTurn } from './ask-budgets'
-export { researchPhaseWallMs, WRITING_RESERVE_MS } from './research-time'
+export { researchPhaseWallMs, writingReserveMs, WRITING_RESERVE_MS } from './research-time'
 import { createAnswerWriter } from './research-writer'
 import { leadWithModelAnswer, ACCOUNTABILITY_QUESTION } from './research-answer-shape'
 import { whoBasis, type WhoBasis } from './research-who-lead'

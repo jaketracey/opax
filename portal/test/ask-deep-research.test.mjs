@@ -60,6 +60,19 @@ test('the routed fallback fits in what is left of the whole request, not a fresh
   assert.equal(api.fallbackAllowanceMs(end,end+5_000),0)
 })
 
+test('a long run keeps the writer its time: ten seconds of a 100 s wall, so the answer is written, not listed',()=>{
+  // The writer's own cap is 8 s. With the old flat 4 s, research that ran to its wall left the writer too little and the
+  // answer fell back to record lines.
+  assert.equal(api.writingReserveMs(api.ASK_HARD_WALL_MS),10_000)
+  assert.equal(api.researchPhaseWallMs(api.ASK_HARD_WALL_MS),90_000)
+  assert.ok(api.writingReserveMs(api.ASK_HARD_WALL_MS)>=8_000)
+  // Short runs (a caller with little time, the older 60 s route) keep what they had or a little more.
+  assert.deepEqual([12_000,15_000,30_000,60_000].map(api.writingReserveMs),[4_000,4_000,4_000,6_000])
+  assert.deepEqual([12_000,15_000].map(api.researchPhaseWallMs),[8_000,11_000])
+  assert.equal(api.writingReserveMs(6_000),3_000,'never more than half')
+  assert.equal(api.researchPhaseWallMs(500),500)
+})
+
 test('an investigation keeps researching until the model answers: thirteen rounds, nothing forces it sooner',async()=>{
   const rounds=12,model=new MockLanguageModelV4({doGenerate:[...Array.from({length:rounds},(_,i)=>search(i)),answer]})
   const f=fixture(model),run=await f.run(investigation)
