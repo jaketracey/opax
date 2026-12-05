@@ -1,6 +1,7 @@
 """Reference marks fused onto pay figures in the 2020-21 Transparency Portal data file."""
 from parli.ingest.transparency_legacy import KMP_FIELDS, defuse, parse_kmp
 from parli.ingest.transparency_portal import number
+from scripts.export_annual_reports import kmp_kind
 
 HEADER = ["", "Entity", "Position title", "Base salary", "Bonuses", "Other benefits and allowances", "Superannuation contributions",
           "Long service leave", "Other long-term benefits", "Termination benefits", "Total remuneration"]
@@ -27,6 +28,14 @@ def test_rows_that_do_not_prove_a_fused_mark_are_left_as_published():
     assert fixed(["420040", "0", "33042", "21788", "10633", "0", "0", "4557000"]) == {}         # ten times, and no way to add up
     assert fixed(["1 234 567", "0", "0", "0", "0", "0", "0", "1 234 567"]) == {}                # spaces as thousands separators
     assert fixed(["77372", "0", "-", "11915", "0", "0", "-", "89287"]) == {}
+    # A space inside a total is a reference number only where the cell read whole is far more than the components.
+    assert fixed(["400000", "0", "0", "50000", "0", "0", "0", "1 234567"]) == {}
+    assert fixed(["1000000", "0", "0", "200000", "34567", "0", "0", "1 234567"]) == {}
+
+
+def test_a_mistyped_total_line_is_a_total_only_as_the_whole_cell():
+    assert [kmp_kind(n) for n in ["Toal", " toal ", "Totla", "Total", "Grand Total", "Total1", "Sub-total"]] == ["kmp_total"] * 7
+    assert [kmp_kind(n) for n in ["Toal, Jane", "TOAL Jane", "Jane Toal", "Totla Citizen", "Tony Totalis", "Jane Citizen"]] == ["kmp"] * 6
 
 
 def test_the_repaired_row_keeps_the_cells_as_published():

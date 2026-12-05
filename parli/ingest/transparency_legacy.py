@@ -138,7 +138,8 @@ def defuse(cols, cells):
     """Reference marks that the data file fused onto a number, undone only where the row itself proves it.
 
     Two patterns, both from the 2020-21 file. A total printed as a short number, a space and an ungrouped number
-    (Indigenous Business Australia, "68 310806") is the second number. And a footnote digit run onto the end of a value
+    (Indigenous Business Australia, "68 310806") is the second number, but only where the cell read whole is more than
+    five times the row's components (that row is 240 times). And a footnote digit run onto the end of a value
     (Department of Parliamentary Services, "$33042" for $3,304 and "$4557653" for $455,765): where the total is more than
     five times its components, and removing the last digit of the total and of one set of components makes the
     components add up to the total exactly, in one way only, those digits are footnote marks. The cell as published is
@@ -147,7 +148,8 @@ def defuse(cols, cells):
     fixed = {}
     for key, cell in zip(KMP_FIELDS, cells):
         m = FUSED_PREFIX.match(clean(cell) or "")
-        if m and key == "total":
+        known = [cols[k] for k in KMP_FIELDS[:-1] if isinstance(cols.get(k), int)]
+        if m and key == "total" and isinstance(cols.get("total"), int) and 0 < 5 * sum(known) < cols["total"]:
             fixed[key] = int(m.group(1))
     now = {**cols, **fixed}
     parts = KMP_FIELDS[:-1]

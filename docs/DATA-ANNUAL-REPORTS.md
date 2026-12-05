@@ -56,7 +56,8 @@ the `annual_reports` tool.
 
 ## Figures shown as published
 
-OPAX does not adjust published figures. It flags them:
+OPAX does not adjust published figures, with one exception (`reference_mark_removed`, below).
+It flags them:
 
 * Names: a footnote reference that an entity attached to a person's name
   ("Christine Holgate1", "Jane Cutler 1", "Nell Greenwood*", "Adrian Collette AM¹",
@@ -67,15 +68,17 @@ OPAX does not adjust published figures. It flags them:
   digits only from a written name of two or more words, never from a numbered
   placeholder such as "Name Withheld 5".
 
-* `reference_mark_removed_from_<fields>`: the 2020-21 data file runs a reference mark into
-  some numbers. Two patterns are undone, only where the row itself proves them
-  (`defuse` in `parli/ingest/transparency_legacy.py`): a total printed as a short number,
-  a space and an ungrouped number ("68 310806" is $310,806, Indigenous Business Australia);
-  and a footnote digit on the end of a value, where the total is over five times its
-  components and dropping the last digit of the total and of one set of components makes
-  them add up exactly, in one way only ("$33042" and "$4557653" are $3,304 and $455,765,
-  five Department of Parliamentary Services rows). The cell as published stays in
-  `as_published`.
+* `reference_mark_removed`: the one adjustment. The 2020-21 data file runs a footnote or
+  reference mark into some numbers, and two patterns are undone, only where the row itself
+  proves them (`defuse` in `parli/ingest/transparency_legacy.py`). A total printed as a
+  short number, a space and an ungrouped number is the second number, where the cell read
+  whole is over five times the row's components ("68 310806" is $310,806, Indigenous
+  Business Australia, Table 06 of its report). A footnote digit on the end of a value is
+  dropped where the total is over five times its components and dropping the last digit of
+  the total and of one set of components makes them add up exactly, in one way only
+  ("$33042" and "$4557653" are $3,304 and $455,765: five Department of Parliamentary
+  Services rows, whose Table 36 column headings carry those footnote marks). The row lists
+  the fields changed in `repaired`, and the cell as published stays in `as_published`.
 
 * `components_do_not_sum_to_total`: the published components of a key management
   personnel row differ from its published total by more than half a per cent (smaller
