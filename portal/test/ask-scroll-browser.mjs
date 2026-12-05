@@ -132,6 +132,8 @@ try {
 
       const first = 'What has parliament said about housing?';
       await page.goto(`${origin}/ask?q=${encodeURIComponent(first)}`, { waitUntil: 'domcontentloaded' });
+      // A cold /ask?q= address waits for the reader: press Ask.
+      await page.locator('#ask-submit').click();
       await answer(plain);
 
       // 1. A suggestion under the answer ("Ask something else").
