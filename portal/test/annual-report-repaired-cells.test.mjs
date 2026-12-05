@@ -25,11 +25,15 @@ test('the tool states the repair in a sentence, and the public tool list is unch
   const asset = path => read(path);
   const out = await api.callTool({ asset, origin: 'https://opax.test' }, 'annual_reports', { view: 'remuneration', body: 'Indigenous Business Australia', person: 'Moore', year: '2020-21' });
   assert.equal(out.rows[0].total, 310806); assert.equal(out.rows[0].as_published.total, '68 310806');
-  assert.ok(out.rows[0].checks.some(c => c === 'The data file ran a footnote or reference mark into total (published as "68 310806"); the mark is removed here, and the row then adds up.'));
+  assert.ok(out.rows[0].checks.some(c => c === 'The data file ran a footnote or reference mark into total (published as "68 310806"); the mark is removed here, and the total then matches the key management personnel total in the body\'s financial statements.'));
   assert.doesNotMatch(JSON.stringify(out), /reference_mark_removed|68,310,806/);
   const index = await read('/annual-reports/index.json');
   assert.equal(index.meta.counts.kmp_reference_marks_removed, 6);
   assert.match(index.meta.caveats[0], /adjusts them in one case only/);
+  assert.match(index.meta.caveats[0], /components then add up to its total, or, for one total with a reference number printed before it, where the figure matches the body's financial statements/);
+  // The Indigenous Business Australia row does not add up as published, so nothing says it does.
+  const row = out.rows[0], parts = ['base_salary', 'bonuses', 'other_benefits', 'superannuation', 'long_service_leave', 'other_long_term', 'termination'].reduce((n, k) => n + (row[k] ?? 0), 0);
+  assert.notEqual(parts, row.total); assert.doesNotMatch(JSON.stringify(out), /row then adds up/);
   // Only citation and note text changed: no tool was added, removed or given a new argument.
   const main = JSON.parse(await readFile(new URL('./fixtures/mcp-tools-list.json', import.meta.url), 'utf8'));
   assert.ok(Array.isArray(main) && main.length === 16);

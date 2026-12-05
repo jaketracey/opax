@@ -45,7 +45,7 @@ BAND_COLUMNS = [("base_salary", "average_base_salary"), ("bonuses", "average_bon
                 ("other_long_term", "average_other_long_term_benefits"), ("termination", "average_termination_benefits"),
                 ("total", "average_total_remuneration")]
 CAVEATS = [
-    "Figures are as each entity published them on the Transparency Portal under the PGPA Rule. OPAX does not audit them, and adjusts them in one case only: where the 2020-21 data file runs a footnote or reference mark into a number and the row adds up once the mark is removed, the mark is removed, the row is flagged and the cell as published is kept.",
+    "Figures are as each entity published them on the Transparency Portal under the PGPA Rule. OPAX does not audit them, and adjusts them in one case only: where the 2020-21 data file runs a footnote or reference mark into a number, the mark is removed, the row is flagged and the cell as published is kept. That is done only where the row's components then add up to its total, or, for one total with a reference number printed before it, where the figure matches the body's financial statements.",
     "Key management personnel remuneration is reported on an accrual basis for the period each person held the role, so part-year amounts are not annual salaries.",
     "Senior executive and other highly paid staff rows are bands with a count and averages, not individuals. Never multiply or add averages across bands, bodies or years.",
     "Contract spend is in thousands of dollars, GST inclusive, as published. Total expenses come from the departmental statement of comprehensive income extract; administered items are excluded.",
