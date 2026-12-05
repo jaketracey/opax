@@ -44,7 +44,7 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: app/mobile
+        working-directory: opax-app/mobile
     env:
       CI: '1'
       EXPO_NO_TELEMETRY: '1'
@@ -66,17 +66,20 @@ jobs:
           ref: ${{ github.workflow_sha }}
           path: ci
           persist-credentials: false
+      # Not plain 'app': mobile/tests/screen-a11y-inventory.cjs matches '/app/'
+      # anywhere in a path, so a checkout under app/ marks every file a route and
+      # the screen-accessibility gate fails (runs 47520264911, 47525786911: 100/102).
       - name: Check out selected app ref
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ inputs.ref }}
-          path: app
+          path: opax-app
           fetch-depth: 0
           persist-credentials: false
       - name: Check inputs, exact HEAD and release capability
         # Runs at app root so selecting main (which has no mobile tree) gives
         # a useful failure before any installation or secret is accessed.
-        working-directory: app
+        working-directory: opax-app
         run: python3 ../ci/scripts/ci/ios-dispatch.py check
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -127,13 +130,13 @@ jobs:
           bash scripts/release-ios.sh "${args[@]}"
       - name: Remove CI credentials
         if: always() && inputs.mode == 'testflight'
-        working-directory: app
+        working-directory: opax-app
         run: rm -rf "$RUNNER_TEMP/opax-asc"
       # Deliberately no upload-artifact, cache, or export-log upload. Public
       # artifacts would expose IPAs, archives, dSYMs or signing metadata.
       - name: Text summary
         if: always()
-        working-directory: app
+        working-directory: opax-app
         env:
           RESULT: ${{ job.status }}
         run: |
