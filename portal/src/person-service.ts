@@ -35,7 +35,11 @@ export async function personService(deps: ToolDeps, people: { name: string; pid?
   const servicePeople = electorates.status === 'fulfilled' ? electorates.value?.people ?? [] : []
   const payData = pay.status === 'fulfilled' ? pay.value : null
   return people.map(person => {
-    const matches = servicePeople.filter(p => person.pid && (p.legacy_person_id === person.pid || p.person_id === person.pid) || person.person_id && p.person_id === person.person_id || fold(p.name) === fold(person.name))
+    // A member may also have a state history under a different source id. An
+    // exact id selects its record before name fallback; the other namespace's
+    // same-name row must not make the verified federal history disappear.
+    const identified = servicePeople.filter(p => person.pid && (p.legacy_person_id === person.pid || p.person_id === person.pid) || person.person_id && p.person_id === person.person_id)
+    const matches = identified.length ? identified : servicePeople.filter(p => fold(p.name) === fold(person.name))
     const seats = matches.length === 1 ? matches[0].electorates ?? [] : []
     const periods: ServicePeriod[] = seats.flatMap(seat => (seat.periods ?? []).filter(p => date(p.start) && (p.end == null || date(p.end))).map(p => ({
       jurisdiction: seat.jurisdiction, chamber: seat.chamber, electorate: seat.name,

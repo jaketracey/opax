@@ -31,9 +31,9 @@ class MainPreservationTests(unittest.TestCase):
     def test_every_changed_record_has_evidence_and_all_clean_records_are_exact_main(self):
         result=audit.audit(self.main,self.shipped,self.reference,self.reviewed)
         self.assertEqual(result['counts']['clean record changed'],0)
-        self.assertEqual(result['counts'],{'witness split':16,'mix-up corrected':17,'witness-dominated':115,
+        self.assertEqual(result['counts'],{'witness split':16,'mix-up corrected':15,'witness-dominated':115,
                                          'spans parliaments':108,'alias normalisation':11,'print folded':103,
-                                         'id folded':57,'clean record changed':0})
+                                         'id folded':57,'twin folded':6,'clean record changed':0})
         changed={r['name'] for r in result['changes']}
         _,merged=audit.folds(self.main,self.shipped,self.reference)
         for name in self.old.keys()-changed-merged.keys():self.assertEqual(self.new[name],self.old[name],name)
@@ -158,10 +158,17 @@ class MainPreservationTests(unittest.TestCase):
         title=lambda r:r['title'].removesuffix(' — recorded representation')
         retired=sorted(title(before[k]) for k in before.keys()-after.keys())
         added=sorted(title(after[k]) for k in after.keys()-before.keys())
-        self.assertEqual([k for k in before.keys()&after.keys() if before[k]!=after[k]],[])
+        # D'Ambrosio's reviewed full name follows its spelling twin onto the
+        # existing record. Its source, seat and identifier remain identical.
+        changed=[k for k in before.keys()&after.keys() if before[k]!=after[k]]
+        self.assertEqual(changed,['roster-profile-f10c3dd20768dbfa'])
+        old_record=copy.deepcopy(before[changed[0]])
+        old_record['texts']['t-body']['body'] += " The uniquely matched parliamentary name is Lily D'Ambrosio."
+        old_record['extra']['metadata']['identity_name'] = "Lily D'Ambrosio"
+        self.assertEqual(after[changed[0]],old_record)
         self.assertEqual(retired,sorted(["Yvette D'Ath",'Ken O’Dowd','Gavan O’Connor','Bert van Manen',
-                                         'Kelly O’Dwyer','Brendan O’Connor']))
-        self.assertTrue(set(retired)<=by_id)
+                                         'Kelly O’Dwyer','Brendan O’Connor', "D'Ambrosio", 'Hugh Mcdermott', 'Jodi Mckay']))
+        self.assertTrue(set(retired)<=by_id | {"D'Ambrosio", 'Hugh Mcdermott', 'Jodi Mckay'})
         self.assertEqual(added,[])
 
     def test_transcript_counts_scopes_dates_and_verified_numeric_ids_are_unchanged(self):

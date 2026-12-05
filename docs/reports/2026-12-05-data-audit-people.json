@@ -1,0 +1,3016 @@
+{
+  "date": "2026-12-05",
+  "corpus": "people",
+  "baseline_commit": "790c23baceb0d91cb43eea0a7da46223583d2937",
+  "scope": [
+    "federal/state rosters",
+    "people catalogue",
+    "dated parties/seats",
+    "Ask find_people",
+    "MCP member_profile",
+    "browser/server person pages",
+    "party index",
+    "app decoder compatibility",
+    "photo identity mappings"
+  ],
+  "counts": {
+    "before_roster": 1559,
+    "after_roster": 1553,
+    "speeches_before": 669758,
+    "speeches_after": 669758,
+    "current_rows_before": 235,
+    "current_rows_after": 235,
+    "numeric_date_column_errors_confirmed": 0,
+    "stale_party_fixes": 1,
+    "provisional_id_fixes": 1,
+    "spelling_duplicates_folded": 6,
+    "service_joins_fixed": 3,
+    "missing_name_lookups_fixed": 2,
+    "baseline_mcp_dates_missing": 242,
+    "final_mcp_profiles_with_dated_notes": 243,
+    "photo_mapping_defects": 0,
+    "wrong_electorate_or_chamber_confirmed": 0,
+    "current_without_recorded_seat": 0
+  },
+  "fixes": [
+    {
+      "id": "people-001",
+      "class": "stale_party",
+      "count": 1,
+      "name": "Darren Cheeseman",
+      "before": "Labor (undated person/Ask/MCP affiliation)",
+      "after": "Independent (parliamentary roster as at 2026-09-09)",
+      "source_url": "https://www.parliament.vic.gov.au/members/darren-cheeseman/",
+      "cell": "Party history: Independent 2024–2026; ALP 2018–2024; South Barwon; active release representatives.party",
+      "source_status": 200,
+      "cause": "Historical speech party took precedence over verified seat roster. Shared rosterProfileParty fixes browser, server, Ask, MCP and party index; explicit party_now remains authoritative.",
+      "historical_party_retained": "Labor"
+    },
+    {
+      "id": "people-002",
+      "class": "split_identity",
+      "count": 1,
+      "name": "Vanessa Bleyer",
+      "before": {
+        "legacy_person_id": "aph_25813",
+        "person_id": "person_f4a03aa73a9657ef860b75a1"
+      },
+      "after": {
+        "legacy_person_id": "11065",
+        "person_id": "person_d13d4da75e29571dabe3693f"
+      },
+      "source_url": "https://raw.githubusercontent.com/openaustralia/openaustralia-parser/061ec16fdc68ef52544a35d8c4f6413e4622e6cb/data/people.csv",
+      "cell": "physical line 1098: 1065,25813,Vanessa Bleyer; OPAX id 10000+1065",
+      "source_status": 200,
+      "cause": "Republish bypassed member_ids mapping already applied by fresh Builder.legacy; now all person foreign keys move atomically. Existing reviewed mapping reused."
+    },
+    {
+      "id": "people-003",
+      "class": "duplicate_spelling",
+      "count": 6,
+      "records": [
+        {
+          "name": "D O’Brien",
+          "removed_print": "D O'Brien",
+          "before": {
+            "target_speeches": 264,
+            "duplicate_speeches": 16
+          },
+          "after": {
+            "speeches": 280,
+            "prints": [
+              "D O'Brien"
+            ]
+          },
+          "source_url": "https://www.vec.vic.gov.au/results/state-election-results/2022-state-election-results/results-by-district/gippsland-south-district-results",
+          "cell": "Candidate/first preference and preference tables: O'BRIEN, Danny; HTTP 200 class sample",
+          "rule": "scripts/roster_fold.py twin_target/fold_twins",
+          "before_records": [
+            {
+              "name": "D O’Brien",
+              "speeches": 264,
+              "party": "Nationals",
+              "states": [
+                "vic"
+              ],
+              "chambers": [
+                "vic_la"
+              ],
+              "first": 2018,
+              "last": 2022,
+              "representation": [],
+              "full": "Danny O'Brien",
+              "identity_evidence": [
+                {
+                  "name": "Danny O’Brien",
+                  "jurisdiction": "vic",
+                  "chamber": "vic_la",
+                  "electorate": "Gippsland South",
+                  "as_of": "2018-10-30",
+                  "start": "2018-10-30",
+                  "end": "2018-10-30",
+                  "source_url": "https://www.parliament.vic.gov.au/495e92/contentassets/4e53fff3154a497daaed2fe9dcdf4475/votes_vol_1_combined.pdf"
+                },
+                {
+                  "name": "Danny O'Brien",
+                  "jurisdiction": "vic",
+                  "chamber": "vic_la",
+                  "electorate": "Gippsland South",
+                  "as_of": "2022-11-26",
+                  "start": "2022-11-26",
+                  "end": "2022-11-26",
+                  "source_url": "https://www.vec.vic.gov.au/results/state-election-results/2022-state-election-results/results-by-district/gippsland-south-district-results"
+                }
+              ]
+            },
+            {
+              "name": "D O'Brien",
+              "speeches": 16,
+              "states": [
+                "vic"
+              ],
+              "chambers": [
+                "vic_la"
+              ],
+              "first": 2019,
+              "last": 2019,
+              "representation": [],
+              "full": "Danny O'Brien",
+              "identity_basis": "One compatible roster name and chamber; state stub service dates not recorded",
+              "party": "Nationals"
+            }
+          ],
+          "after_record": {
+            "name": "D O’Brien",
+            "speeches": 280,
+            "party": "Nationals",
+            "states": [
+              "vic"
+            ],
+            "chambers": [
+              "vic_la"
+            ],
+            "first": 2018,
+            "last": 2022,
+            "representation": [],
+            "full": "Danny O'Brien",
+            "identity_evidence": [
+              {
+                "name": "Danny O’Brien",
+                "jurisdiction": "vic",
+                "chamber": "vic_la",
+                "electorate": "Gippsland South",
+                "as_of": "2018-10-30",
+                "start": "2018-10-30",
+                "end": "2018-10-30",
+                "source_url": "https://www.parliament.vic.gov.au/495e92/contentassets/4e53fff3154a497daaed2fe9dcdf4475/votes_vol_1_combined.pdf"
+              },
+              {
+                "name": "Danny O'Brien",
+                "jurisdiction": "vic",
+                "chamber": "vic_la",
+                "electorate": "Gippsland South",
+                "as_of": "2022-11-26",
+                "start": "2022-11-26",
+                "end": "2022-11-26",
+                "source_url": "https://www.vec.vic.gov.au/results/state-election-results/2022-state-election-results/results-by-district/gippsland-south-district-results"
+              }
+            ],
+            "prints": [
+              "D O'Brien"
+            ]
+          }
+        },
+        {
+          "name": "M O’Brien",
+          "removed_print": "M O'Brien",
+          "before": {
+            "target_speeches": 272,
+            "duplicate_speeches": 14
+          },
+          "after": {
+            "speeches": 286,
+            "prints": [
+              "M O'Brien"
+            ]
+          },
+          "source_url": "https://www.parliament.vic.gov.au/495e92/contentassets/4e53fff3154a497daaed2fe9dcdf4475/votes_vol_1_combined.pdf",
+          "cell": "Reviewed snapshot 2018-10-30 members[56], Michael O'Brien, Malvern",
+          "rule": "scripts/roster_fold.py twin_target/fold_twins",
+          "before_records": [
+            {
+              "name": "M O’Brien",
+              "speeches": 272,
+              "party": "Liberal",
+              "states": [
+                "vic"
+              ],
+              "chambers": [
+                "vic_la"
+              ],
+              "first": 2018,
+              "last": 2022,
+              "representation": []
+            },
+            {
+              "name": "M O'Brien",
+              "speeches": 14,
+              "states": [
+                "vic"
+              ],
+              "chambers": [
+                "vic_la"
+              ],
+              "first": 2018,
+              "last": 2019,
+              "representation": []
+            }
+          ],
+          "after_record": {
+            "name": "M O’Brien",
+            "speeches": 286,
+            "party": "Liberal",
+            "states": [
+              "vic"
+            ],
+            "chambers": [
+              "vic_la"
+            ],
+            "first": 2018,
+            "last": 2022,
+            "representation": [],
+            "prints": [
+              "M O'Brien"
+            ]
+          }
+        },
+        {
+          "name": "Hugh McDermott",
+          "removed_print": "Hugh Mcdermott",
+          "before": {
+            "target_speeches": 956,
+            "duplicate_speeches": 13
+          },
+          "after": {
+            "speeches": 969,
+            "prints": [
+              "Hugh Mcdermott"
+            ]
+          },
+          "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/List-of-Members-No-49.pdf",
+          "cell": "Reviewed snapshot 2026-12-03 members[48], Hugh McDermott, Prospect",
+          "rule": "scripts/roster_fold.py twin_target/fold_twins",
+          "before_records": [
+            {
+              "name": "Hugh McDermott",
+              "speeches": 956,
+              "states": [
+                "nsw"
+              ],
+              "chambers": [
+                "nsw_la"
+              ],
+              "first": 2015,
+              "last": 2026,
+              "representation": [
+                {
+                  "jurisdiction": "nsw",
+                  "chamber": "nsw_la",
+                  "electorate": "Prospect",
+                  "state": "NSW",
+                  "basis": "Recorded parliamentary roster; exact name and chamber match"
+                }
+              ]
+            },
+            {
+              "name": "Hugh Mcdermott",
+              "speeches": 13,
+              "states": [
+                "nsw"
+              ],
+              "chambers": [
+                "nsw_la"
+              ],
+              "first": 2015,
+              "last": 2016,
+              "representation": [
+                {
+                  "jurisdiction": "nsw",
+                  "chamber": "nsw_la",
+                  "electorate": "Prospect",
+                  "state": "NSW",
+                  "basis": "Recorded parliamentary roster; exact name and chamber match"
+                }
+              ]
+            }
+          ],
+          "after_record": {
+            "name": "Hugh McDermott",
+            "speeches": 969,
+            "states": [
+              "nsw"
+            ],
+            "chambers": [
+              "nsw_la"
+            ],
+            "first": 2015,
+            "last": 2026,
+            "representation": [
+              {
+                "jurisdiction": "nsw",
+                "chamber": "nsw_la",
+                "electorate": "Prospect",
+                "state": "NSW",
+                "basis": "Recorded parliamentary roster; exact name and chamber match"
+              }
+            ],
+            "prints": [
+              "Hugh Mcdermott"
+            ]
+          }
+        },
+        {
+          "name": "Jodi McKay",
+          "removed_print": "Jodi Mckay",
+          "before": {
+            "target_speeches": 415,
+            "duplicate_speeches": 13
+          },
+          "after": {
+            "speeches": 428,
+            "prints": [
+              "Jodi Mckay"
+            ]
+          },
+          "source_url": "https://opax.com.au/parliamentarians.json",
+          "cell": "Paired people[name] cells; matching name, NSW Assembly, contained years and Newcastle seat; reviewed twin rule; no fresh NSW fetch",
+          "rule": "scripts/roster_fold.py twin_target/fold_twins",
+          "before_records": [
+            {
+              "name": "Jodi McKay",
+              "speeches": 415,
+              "states": [
+                "nsw"
+              ],
+              "chambers": [
+                "nsw_la"
+              ],
+              "first": 2015,
+              "last": 2021,
+              "representation": [
+                {
+                  "jurisdiction": "nsw",
+                  "chamber": "nsw_la",
+                  "electorate": "Strathfield",
+                  "state": "NSW",
+                  "basis": "Recorded parliamentary roster; exact name and chamber match"
+                }
+              ]
+            },
+            {
+              "name": "Jodi Mckay",
+              "speeches": 13,
+              "states": [
+                "nsw"
+              ],
+              "chambers": [
+                "nsw_la"
+              ],
+              "first": 2015,
+              "last": 2016,
+              "representation": [
+                {
+                  "jurisdiction": "nsw",
+                  "chamber": "nsw_la",
+                  "electorate": "Strathfield",
+                  "state": "NSW",
+                  "basis": "Recorded parliamentary roster; exact name and chamber match"
+                }
+              ]
+            }
+          ],
+          "after_record": {
+            "name": "Jodi McKay",
+            "speeches": 428,
+            "states": [
+              "nsw"
+            ],
+            "chambers": [
+              "nsw_la"
+            ],
+            "first": 2015,
+            "last": 2021,
+            "representation": [
+              {
+                "jurisdiction": "nsw",
+                "chamber": "nsw_la",
+                "electorate": "Strathfield",
+                "state": "NSW",
+                "basis": "Recorded parliamentary roster; exact name and chamber match"
+              }
+            ],
+            "prints": [
+              "Jodi Mckay"
+            ]
+          }
+        },
+        {
+          "name": "D’Ambrosio",
+          "removed_print": "D'Ambrosio",
+          "before": {
+            "target_speeches": 243,
+            "duplicate_speeches": 12
+          },
+          "after": {
+            "speeches": 255,
+            "prints": [
+              "D'Ambrosio"
+            ]
+          },
+          "source_url": "https://www.parliament.vic.gov.au/495e92/contentassets/4e53fff3154a497daaed2fe9dcdf4475/votes_vol_1_combined.pdf",
+          "cell": "Reviewed snapshot 2018-10-30 members[17], Lily D'Ambrosio, Mill Park",
+          "rule": "scripts/roster_fold.py twin_target/fold_twins",
+          "before_records": [
+            {
+              "name": "D’Ambrosio",
+              "speeches": 243,
+              "states": [
+                "vic"
+              ],
+              "chambers": [
+                "vic_la"
+              ],
+              "first": 2018,
+              "last": 2022,
+              "representation": [
+                {
+                  "jurisdiction": "vic",
+                  "chamber": "vic_la",
+                  "electorate": "Mill Park",
+                  "state": "VIC",
+                  "basis": "Recorded parliamentary roster; exact name and chamber match"
+                }
+              ]
+            },
+            {
+              "name": "D'Ambrosio",
+              "speeches": 12,
+              "states": [
+                "vic"
+              ],
+              "chambers": [
+                "vic_la"
+              ],
+              "first": 2018,
+              "last": 2019,
+              "full": "Lily D'Ambrosio",
+              "representation": [
+                {
+                  "jurisdiction": "vic",
+                  "chamber": "vic_la",
+                  "electorate": "Mill Park",
+                  "state": "VIC",
+                  "basis": "Recorded parliamentary roster; exact name and chamber match"
+                }
+              ]
+            }
+          ],
+          "after_record": {
+            "name": "D’Ambrosio",
+            "speeches": 255,
+            "states": [
+              "vic"
+            ],
+            "chambers": [
+              "vic_la"
+            ],
+            "first": 2018,
+            "last": 2022,
+            "representation": [
+              {
+                "jurisdiction": "vic",
+                "chamber": "vic_la",
+                "electorate": "Mill Park",
+                "state": "VIC",
+                "basis": "Recorded parliamentary roster; exact name and chamber match"
+              }
+            ],
+            "full": "Lily D'Ambrosio",
+            "prints": [
+              "D'Ambrosio"
+            ]
+          }
+        },
+        {
+          "name": "Scot MacDonald",
+          "removed_print": "Scot Macdonald",
+          "before": {
+            "target_speeches": 440,
+            "duplicate_speeches": 8
+          },
+          "after": {
+            "speeches": 448,
+            "prints": [
+              "Scot Macdonald"
+            ]
+          },
+          "source_url": "https://opax.com.au/parliamentarians.json",
+          "cell": "Paired people[name] cells; matching name, NSW Council and contained years; reviewed twin rule; no fresh NSW fetch",
+          "rule": "scripts/roster_fold.py twin_target/fold_twins",
+          "before_records": [
+            {
+              "name": "Scot MacDonald",
+              "speeches": 440,
+              "states": [
+                "nsw"
+              ],
+              "chambers": [
+                "nsw_lc"
+              ],
+              "first": 2015,
+              "last": 2018,
+              "representation": []
+            },
+            {
+              "name": "Scot Macdonald",
+              "speeches": 8,
+              "states": [
+                "nsw"
+              ],
+              "chambers": [
+                "nsw_lc"
+              ],
+              "first": 2015,
+              "last": 2016,
+              "representation": []
+            }
+          ],
+          "after_record": {
+            "name": "Scot MacDonald",
+            "speeches": 448,
+            "states": [
+              "nsw"
+            ],
+            "chambers": [
+              "nsw_lc"
+            ],
+            "first": 2015,
+            "last": 2018,
+            "representation": [],
+            "prints": [
+              "Scot Macdonald"
+            ]
+          }
+        }
+      ],
+      "cause": "Existing fold_twins ran before preservation overlay; shipped duplicates were restored. Apply existing reviewed fold and rebase accepted counts; preserve overlay protections."
+    },
+    {
+      "id": "people-004",
+      "class": "service_join",
+      "count": 3,
+      "records": [
+        {
+          "name": "Darren Cheeseman",
+          "pid": "10117",
+          "before": [],
+          "after": [
+            {
+              "electorate": "Corangamite",
+              "chamber": "representatives",
+              "start": "2007-11-24",
+              "end": "2013-09-07"
+            }
+          ],
+          "source_url": "https://raw.githubusercontent.com/openaustralia/openaustralia-parser/061ec16fdc68ef52544a35d8c4f6413e4622e6cb/data/representatives.csv",
+          "cell": "parsed row 101; House service for Darren Cheeseman: Corangamite, 2007-11-24 to 2013-09-07",
+          "source_status": 200
+        },
+        {
+          "name": "Chris Crewther",
+          "pid": "10879",
+          "before": [],
+          "after": [
+            {
+              "electorate": "Dunkley",
+              "chamber": "representatives",
+              "start": "2016-07-02",
+              "end": "2019-05-18"
+            }
+          ],
+          "source_url": "https://raw.githubusercontent.com/openaustralia/openaustralia-parser/061ec16fdc68ef52544a35d8c4f6413e4622e6cb/data/representatives.csv",
+          "cell": "parsed row 703; House service for Chris Crewther: Dunkley, 2016-07-02 to 2019-05-18",
+          "source_status": 200
+        },
+        {
+          "name": "Janelle Saffin",
+          "pid": "10555",
+          "before": [],
+          "after": [
+            {
+              "electorate": "Page",
+              "chamber": "representatives",
+              "start": "2007-11-24",
+              "end": "2013-09-07"
+            }
+          ],
+          "source_url": "https://raw.githubusercontent.com/openaustralia/openaustralia-parser/061ec16fdc68ef52544a35d8c4f6413e4622e6cb/data/representatives.csv",
+          "cell": "parsed row 452; House service for Janelle Saffin: Page, 2007-11-24 to 2013-09-07",
+          "source_status": 200
+        }
+      ],
+      "cause": "Exact verified ID now takes precedence over ambiguous cross-jurisdiction name matches."
+    },
+    {
+      "id": "people-005",
+      "class": "cross_surface_name_lookup",
+      "count": 2,
+      "records": [
+        {
+          "name": "Chris Gatenby",
+          "before": "Ask/MCP no_match for full name",
+          "after": "Matched indexed Gatenby identity, pid11064, 31 speeches, Senate chamber retained",
+          "source_url": "https://raw.githubusercontent.com/openaustralia/openaustralia-parser/061ec16fdc68ef52544a35d8c4f6413e4622e6cb/data/people.csv",
+          "cell": "people.csv parsed row1096:1064,324140,Chris Gatenby; roster Gatenby pid11064/full Chris Gatenby; Tasmania Senate roster as_of2026-09-04",
+          "fresh_aph_status": 403,
+          "note": "APH refusal was not bypassed; correction uses existing verified identity."
+        },
+        {
+          "name": "Maree Edwards",
+          "before": "Ask/MCP no_match",
+          "after": "Matched catalogue identity, Labor as_of2026-09-09, null speech count; expired Victorian seat not marked sitting",
+          "source_url": "https://www.parliament.vic.gov.au/members/maree-edwards/",
+          "cell": "Member heading, Bendigo West, Legislative Assembly, Australian Labor Party",
+          "source_status": 200
+        }
+      ],
+      "cause": "Ask/MCP read only speech roster; now supplement from same catalogue as person pages, joining existing verified IDs before adding service-only profiles."
+    },
+    {
+      "id": "people-006",
+      "class": "cross_surface_dated_party_provenance",
+      "baseline_profiles": 242,
+      "retained_profiles_fixed": 241,
+      "folded_duplicate_profiles": 1,
+      "final_raw_profiles": 242,
+      "final_including_catalogue_only": 243,
+      "before": "MCP omitted party observation dates supplied by Ask/profile",
+      "after": "Existing MCP notes retain name, party and ISO roster date for all243 resolved profiles",
+      "provenance": "Each dated_party_profiles record below contains source_url, party and as_of; Maree uses member source above. No output field names/types added."
+    }
+  ],
+  "inventory": {
+    "release_id": "00647ffdd2ff4621",
+    "counts": {
+      "roster": 1553,
+      "current": 235,
+      "electorates": 625,
+      "catalogue_people": 2822,
+      "duplicate_roster_ids": 0,
+      "duplicate_roster_names": 0,
+      "current_without_recorded_seat": 0,
+      "dated_party_profiles": 242,
+      "dated_seat_supersedes_historical_party": 1,
+      "reference_only_names": 2,
+      "cross_namespace_seat_ids": 2,
+      "service_id_name_collisions": 3,
+      "same_jurisdiction_catalogue_name_groups": 56,
+      "multiple_referenced_catalogue_name_groups": 0
+    },
+    "duplicate_roster_ids": [],
+    "duplicate_roster_names": [],
+    "current_without_recorded_seat": [],
+    "dated_party_corrections": [
+      {
+        "name": "Darren Cheeseman",
+        "before": "Labor",
+        "party": "Independent",
+        "as_of": "2026-09-09",
+        "electorate": "South Barwon",
+        "url": "/subject/electorate/vic-vic-la-vic-south-barwon",
+        "source_url": "https://www.parliament.vic.gov.au/members/darren-cheeseman/"
+      }
+    ],
+    "dated_party_profiles": [
+      {
+        "name": "Penny Sharpe",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Adam Crouch",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Terrigal",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-terrigal",
+        "source_url": null
+      },
+      {
+        "name": "Damien Tudehope",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Jenny Aitchison",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Maitland",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-maitland",
+        "source_url": null
+      },
+      {
+        "name": "Mark Coure",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Oatley",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-oatley",
+        "source_url": null
+      },
+      {
+        "name": "John Graham",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Felicity Wilson",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "North Shore",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-north-shore",
+        "source_url": null
+      },
+      {
+        "name": "Eleni Petinos",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Miranda",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-miranda",
+        "source_url": null
+      },
+      {
+        "name": "Abigail Boyd",
+        "before": null,
+        "party": "Greens",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Steph Cooke",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-12-03",
+        "electorate": "Cootamundra",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-cootamundra",
+        "source_url": null
+      },
+      {
+        "name": "Scott Farlow",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Mark Speakman",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Cronulla",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-cronulla",
+        "source_url": null
+      },
+      {
+        "name": "Hugh McDermott",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Prospect",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-prospect",
+        "source_url": null
+      },
+      {
+        "name": "Tanya Davies",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Badgerys Creek",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-badgerys-creek",
+        "source_url": null
+      },
+      {
+        "name": "David Harris",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Wyong",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-wyong",
+        "source_url": null
+      },
+      {
+        "name": "Jodie Harrison",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Charlestown",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-charlestown",
+        "source_url": null
+      },
+      {
+        "name": "Jenny Leong",
+        "before": null,
+        "party": "Greens",
+        "as_of": "2026-12-03",
+        "electorate": "Newtown",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-newtown",
+        "source_url": null
+      },
+      {
+        "name": "Tania Mihailuk",
+        "before": null,
+        "party": "Independent",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Jo Haylen",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Summer Hill",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-summer-hill",
+        "source_url": null
+      },
+      {
+        "name": "Liesl Tesch",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Gosford",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-gosford",
+        "source_url": null
+      },
+      {
+        "name": "Daniel Mookhey",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Sarah Mitchell",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Sonia Hornery",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Wallsend",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-wallsend",
+        "source_url": null
+      },
+      {
+        "name": "Jihad Dib",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Bankstown",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-bankstown",
+        "source_url": null
+      },
+      {
+        "name": "Julia Finn",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Granville",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-granville",
+        "source_url": null
+      },
+      {
+        "name": "Courtney Houssos",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Alex Greenwich",
+        "before": null,
+        "party": "Independent",
+        "as_of": "2026-12-03",
+        "electorate": "Sydney",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-sydney",
+        "source_url": null
+      },
+      {
+        "name": "James Griffin",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Manly",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-manly",
+        "source_url": null
+      },
+      {
+        "name": "Tim Crakanthorp",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Newcastle",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-newcastle",
+        "source_url": null
+      },
+      {
+        "name": "Cate Faehrmann",
+        "before": null,
+        "party": "Greens",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Marjorie O'Neill",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Coogee",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-coogee",
+        "source_url": null
+      },
+      {
+        "name": "Anna Watson",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Shellharbour",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-shellharbour",
+        "source_url": null
+      },
+      {
+        "name": "Justin Clancy",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Albury",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-albury",
+        "source_url": null
+      },
+      {
+        "name": "Dugald Saunders",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-12-03",
+        "electorate": "Dubbo",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-dubbo",
+        "source_url": null
+      },
+      {
+        "name": "Mark Taylor",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Winston Hills",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-winston-hills",
+        "source_url": null
+      },
+      {
+        "name": "Ben Franklin",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Jacinta Allan",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Bendigo East",
+        "url": "/subject/electorate/vic-vic-la-vic-bendigo-east",
+        "source_url": "https://www.parliament.vic.gov.au/members/jacinta-allan/"
+      },
+      {
+        "name": "Philip Donato",
+        "before": null,
+        "party": "Independent",
+        "as_of": "2026-12-03",
+        "electorate": "Orange",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-orange",
+        "source_url": null
+      },
+      {
+        "name": "Wes Fang",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Natalie Ward",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Alister Henskens",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Wahroonga",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-wahroonga",
+        "source_url": null
+      },
+      {
+        "name": "Mark Buttigieg",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Robert Borsak",
+        "before": null,
+        "party": "Shooters, Fishers and Farmers Party",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Tamara Smith",
+        "before": null,
+        "party": "Greens",
+        "as_of": "2026-12-03",
+        "electorate": "Ballina",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-ballina",
+        "source_url": null
+      },
+      {
+        "name": "Ron Hoenig",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Heffron",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-heffron",
+        "source_url": null
+      },
+      {
+        "name": "Natasha Maclaren-Jones",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Kate Washington",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Port Stephens",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-port-stephens",
+        "source_url": null
+      },
+      {
+        "name": "Mark Banasiak",
+        "before": null,
+        "party": "Shooters, Fishers and Farmers Party",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "David Davis",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Southern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-southern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/david-davis/"
+      },
+      {
+        "name": "Evan Mulholland",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Northern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-northern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/evan-mulholland/"
+      },
+      {
+        "name": "Sue Higginson",
+        "before": null,
+        "party": "Greens",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Jeremy Buckingham",
+        "before": null,
+        "party": "Legalise Cannabis",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Taylor Martin",
+        "before": null,
+        "party": "Independent",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Greg Warren",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Campbelltown",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-campbelltown",
+        "source_url": null
+      },
+      {
+        "name": "Emma Hurst",
+        "before": null,
+        "party": "Animal Justice Party",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Tim James",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Willoughby",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-willoughby",
+        "source_url": null
+      },
+      {
+        "name": "Trish Doyle",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Blue Mountains",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-blue-mountains",
+        "source_url": null
+      },
+      {
+        "name": "Chris Minns",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Kogarah",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-kogarah",
+        "source_url": null
+      },
+      {
+        "name": "David Mehan",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "The Entrance",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-the-entrance",
+        "source_url": null
+      },
+      {
+        "name": "James Newbury",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Brighton",
+        "url": "/subject/electorate/vic-vic-la-vic-brighton",
+        "source_url": "https://www.parliament.vic.gov.au/members/james-newbury/"
+      },
+      {
+        "name": "Peter Primrose",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Ryan Park",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Keira",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-keira",
+        "source_url": null
+      },
+      {
+        "name": "Joe McGirr",
+        "before": null,
+        "party": "Independent",
+        "as_of": "2026-12-03",
+        "electorate": "Wagga Wagga",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-wagga-wagga",
+        "source_url": null
+      },
+      {
+        "name": "Wendy Tuckerman",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Goulburn",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-goulburn",
+        "source_url": null
+      },
+      {
+        "name": "Darren Cheeseman",
+        "before": "Labor",
+        "party": "Independent",
+        "as_of": "2026-09-09",
+        "electorate": "South Barwon",
+        "url": "/subject/electorate/vic-vic-la-vic-south-barwon",
+        "source_url": "https://www.parliament.vic.gov.au/members/darren-cheeseman/"
+      },
+      {
+        "name": "Paul Toole",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-12-03",
+        "electorate": "Bathurst",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-bathurst",
+        "source_url": null
+      },
+      {
+        "name": "Rod Roberts",
+        "before": null,
+        "party": "Independent",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Greg Piper",
+        "before": null,
+        "party": "Independent",
+        "as_of": "2026-12-03",
+        "electorate": "Lake Macquarie",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-lake-macquarie",
+        "source_url": null
+      },
+      {
+        "name": "Geoff Provest",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-12-03",
+        "electorate": "Tweed",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-tweed",
+        "source_url": null
+      },
+      {
+        "name": "Georgie Crozier",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Southern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-southern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/georgie-crozier/"
+      },
+      {
+        "name": "Kevin Anderson",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-12-03",
+        "electorate": "Tamworth",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-tamworth",
+        "source_url": null
+      },
+      {
+        "name": "Anthony Roberts",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Lane Cove",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-lane-cove",
+        "source_url": null
+      },
+      {
+        "name": "Sophie Cotsis",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Canterbury",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-canterbury",
+        "source_url": null
+      },
+      {
+        "name": "Jaclyn Symes",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Northern Victoria",
+        "url": "/subject/electorate/vic-vic-lc-vic-northern-victoria",
+        "source_url": "https://www.parliament.vic.gov.au/members/jaclyn-symes/"
+      },
+      {
+        "name": "Bev McArthur",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Western Victoria",
+        "url": "/subject/electorate/vic-vic-lc-vic-western-victoria",
+        "source_url": "https://www.parliament.vic.gov.au/members/bev-mcarthur/"
+      },
+      {
+        "name": "Roy Butler",
+        "before": null,
+        "party": "Independent",
+        "as_of": "2026-12-03",
+        "electorate": "Barwon",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-barwon",
+        "source_url": null
+      },
+      {
+        "name": "Helen Dalton",
+        "before": null,
+        "party": "Independent",
+        "as_of": "2026-12-03",
+        "electorate": "Murray",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-murray",
+        "source_url": null
+      },
+      {
+        "name": "Nathan Hagarty",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Leppington",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-leppington",
+        "source_url": null
+      },
+      {
+        "name": "Robyn Preston",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Hawkesbury",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-hawkesbury",
+        "source_url": null
+      },
+      {
+        "name": "Melina Bath",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-09-09",
+        "electorate": "Eastern Victoria",
+        "url": "/subject/electorate/vic-vic-lc-vic-eastern-victoria",
+        "source_url": "https://www.parliament.vic.gov.au/members/melina-bath/"
+      },
+      {
+        "name": "David Southwick",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Caulfield",
+        "url": "/subject/electorate/vic-vic-la-vic-caulfield",
+        "source_url": "https://www.parliament.vic.gov.au/members/david-southwick/"
+      },
+      {
+        "name": "Wendy Lovell",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Northern Victoria",
+        "url": "/subject/electorate/vic-vic-lc-vic-northern-victoria",
+        "source_url": "https://www.parliament.vic.gov.au/members/wendy-lovell/"
+      },
+      {
+        "name": "Michael Daley",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Maroubra",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-maroubra",
+        "source_url": null
+      },
+      {
+        "name": "Ray Williams",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Kellyville",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-kellyville",
+        "source_url": null
+      },
+      {
+        "name": "Sarah Mansfield",
+        "before": null,
+        "party": "Greens",
+        "as_of": "2026-09-09",
+        "electorate": "Western Victoria",
+        "url": "/subject/electorate/vic-vic-lc-vic-western-victoria",
+        "source_url": "https://www.parliament.vic.gov.au/members/sarah-mansfield/"
+      },
+      {
+        "name": "Mary-Anne Thomas",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Macedon",
+        "url": "/subject/electorate/vic-vic-la-vic-macedon",
+        "source_url": "https://www.parliament.vic.gov.au/members/mary-anne-thomas/"
+      },
+      {
+        "name": "Donna Davis",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Parramatta",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-parramatta",
+        "source_url": null
+      },
+      {
+        "name": "Rose Jackson",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Paul Scully",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Wollongong",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-wollongong",
+        "source_url": null
+      },
+      {
+        "name": "Gurmesh Singh",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-12-03",
+        "electorate": "Coffs Harbour",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-coffs-harbour",
+        "source_url": null
+      },
+      {
+        "name": "Anoulack Chanthivong",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Macquarie Fields",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-macquarie-fields",
+        "source_url": null
+      },
+      {
+        "name": "Michael Galea",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "South-Eastern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-south-eastern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/michael-galea/"
+      },
+      {
+        "name": "Judy Hannan",
+        "before": null,
+        "party": "Independent",
+        "as_of": "2026-12-03",
+        "electorate": "Wollondilly",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-wollondilly",
+        "source_url": null
+      },
+      {
+        "name": "Ann-Marie Hermans",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "South-Eastern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-south-eastern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/ann-marie-hermans/"
+      },
+      {
+        "name": "David Limbrick",
+        "before": null,
+        "party": "Libertarian Party",
+        "as_of": "2026-09-09",
+        "electorate": "South-Eastern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-south-eastern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/david-limbrick/"
+      },
+      {
+        "name": "Clayton Barr",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Cessnock",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-cessnock",
+        "source_url": null
+      },
+      {
+        "name": "Ryan Batchelor",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Southern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-southern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/ryan-batchelor/"
+      },
+      {
+        "name": "Jacqui Scruby",
+        "before": null,
+        "party": "Independent",
+        "as_of": "2026-12-03",
+        "electorate": "Pittwater",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-pittwater",
+        "source_url": null
+      },
+      {
+        "name": "Cindy McLeish",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Eildon",
+        "url": "/subject/electorate/vic-vic-la-vic-eildon",
+        "source_url": "https://www.parliament.vic.gov.au/members/cindy-mcleish/"
+      },
+      {
+        "name": "Gaelle Broad",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-09-09",
+        "electorate": "Northern Victoria",
+        "url": "/subject/electorate/vic-vic-lc-vic-northern-victoria",
+        "source_url": "https://www.parliament.vic.gov.au/members/gaelle-broad/"
+      },
+      {
+        "name": "Matt Cross",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Davidson",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-davidson",
+        "source_url": null
+      },
+      {
+        "name": "Nina Taylor",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Albert Park",
+        "url": "/subject/electorate/vic-vic-la-vic-albert-park",
+        "source_url": "https://www.parliament.vic.gov.au/members/nina-taylor/"
+      },
+      {
+        "name": "Mark Hodges",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Castle Hill",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-castle-hill",
+        "source_url": null
+      },
+      {
+        "name": "Charishma Kaliyanda",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Liverpool",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-liverpool",
+        "source_url": null
+      },
+      {
+        "name": "Jess Wilson",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Kew",
+        "url": "/subject/electorate/vic-vic-la-vic-kew",
+        "source_url": "https://www.parliament.vic.gov.au/members/jess-wilson/"
+      },
+      {
+        "name": "Tara Moriarty",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Georgie Purcell",
+        "before": null,
+        "party": "Animal Justice Party",
+        "as_of": "2026-09-09",
+        "electorate": "Northern Victoria",
+        "url": "/subject/electorate/vic-vic-lc-vic-northern-victoria",
+        "source_url": "https://www.parliament.vic.gov.au/members/georgie-purcell/"
+      },
+      {
+        "name": "Anthony Cianflone",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Pascoe Vale",
+        "url": "/subject/electorate/vic-vic-la-vic-pascoe-vale",
+        "source_url": "https://www.parliament.vic.gov.au/members/anthony-cianflone/"
+      },
+      {
+        "name": "Brendan Moylan",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-12-03",
+        "electorate": "Northern Tablelands",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-northern-tablelands",
+        "source_url": null
+      },
+      {
+        "name": "Michael Kemp",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-12-03",
+        "electorate": "Oxley",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-oxley",
+        "source_url": null
+      },
+      {
+        "name": "John Pesutto",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Hawthorn",
+        "url": "/subject/electorate/vic-vic-la-vic-hawthorn",
+        "source_url": "https://www.parliament.vic.gov.au/members/john-pesutto/"
+      },
+      {
+        "name": "Jade Benham",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-09-09",
+        "electorate": "Mildura",
+        "url": "/subject/electorate/vic-vic-la-vic-mildura",
+        "source_url": "https://www.parliament.vic.gov.au/members/jade-benham/"
+      },
+      {
+        "name": "Jordan Lane",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Ryde",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-ryde",
+        "source_url": null
+      },
+      {
+        "name": "Harriet Shing",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Eastern Victoria",
+        "url": "/subject/electorate/vic-vic-lc-vic-eastern-victoria",
+        "source_url": "https://www.parliament.vic.gov.au/members/harriet-shing/"
+      },
+      {
+        "name": "Richard Welch",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "North-Eastern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-north-eastern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/richard-welch/"
+      },
+      {
+        "name": "Kobi Shetty",
+        "before": null,
+        "party": "Greens",
+        "as_of": "2026-12-03",
+        "electorate": "Balmain",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-balmain",
+        "source_url": null
+      },
+      {
+        "name": "Danny O’Brien",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-09-09",
+        "electorate": "Gippsland South",
+        "url": "/subject/electorate/vic-vic-la-vic-gippsland-south",
+        "source_url": "https://www.parliament.vic.gov.au/members/danny-obrien/"
+      },
+      {
+        "name": "Karen McKeown",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Penrith",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-penrith",
+        "source_url": null
+      },
+      {
+        "name": "Aiv Puglielli",
+        "before": null,
+        "party": "Greens",
+        "as_of": "2026-09-09",
+        "electorate": "North-Eastern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-north-eastern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/aiv-puglielli/"
+      },
+      {
+        "name": "Richie Williamson",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-12-03",
+        "electorate": "Clarence",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-clarence",
+        "source_url": null
+      },
+      {
+        "name": "Ingrid Stitt",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Western Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-western-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/ingrid-stitt/"
+      },
+      {
+        "name": "Sheena Watt",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Northern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-northern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/sheena-watt/"
+      },
+      {
+        "name": "Katherine Copsey",
+        "before": null,
+        "party": "Greens",
+        "as_of": "2026-09-09",
+        "electorate": "Southern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-southern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/katherine-copsey/"
+      },
+      {
+        "name": "Renee Heath",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Eastern Victoria",
+        "url": "/subject/electorate/vic-vic-lc-vic-eastern-victoria",
+        "source_url": "https://www.parliament.vic.gov.au/members/renee-heath/"
+      },
+      {
+        "name": "Enver Erdogan",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Northern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-northern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/enver-erdogan/"
+      },
+      {
+        "name": "Stephanie Di Pasqua",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Drummoyne",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-drummoyne",
+        "source_url": null
+      },
+      {
+        "name": "Jacinta Ermacora",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Western Victoria",
+        "url": "/subject/electorate/vic-vic-lc-vic-western-victoria",
+        "source_url": "https://www.parliament.vic.gov.au/members/jacinta-ermacora/"
+      },
+      {
+        "name": "Edmond Atalla",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Mount Druitt",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-mount-druitt",
+        "source_url": null
+      },
+      {
+        "name": "Sarah Connolly",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Laverton",
+        "url": "/subject/electorate/vic-vic-la-vic-laverton",
+        "source_url": "https://www.parliament.vic.gov.au/members/sarah-connolly/"
+      },
+      {
+        "name": "Brad Rowswell",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Sandringham",
+        "url": "/subject/electorate/vic-vic-la-vic-sandringham",
+        "source_url": "https://www.parliament.vic.gov.au/members/brad-rowswell/"
+      },
+      {
+        "name": "Tanya Thompson",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-12-03",
+        "electorate": "Myall Lakes",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-myall-lakes",
+        "source_url": null
+      },
+      {
+        "name": "Wayne Farnham",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Narracan",
+        "url": "/subject/electorate/vic-vic-la-vic-narracan",
+        "source_url": "https://www.parliament.vic.gov.au/members/wayne-farnham/"
+      },
+      {
+        "name": "Prue Car",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Londonderry",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-londonderry",
+        "source_url": null
+      },
+      {
+        "name": "Stephen Kamper",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Rockdale",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-rockdale",
+        "source_url": null
+      },
+      {
+        "name": "Anthony D'Adam",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "David Layzell",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-12-03",
+        "electorate": "Upper Hunter",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-upper-hunter",
+        "source_url": null
+      },
+      {
+        "name": "Martin Cameron",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-09-09",
+        "electorate": "Morwell",
+        "url": "/subject/electorate/vic-vic-la-vic-morwell",
+        "source_url": "https://www.parliament.vic.gov.au/members/martin-cameron/"
+      },
+      {
+        "name": "Scott Barrett",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Brad Battin",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Berwick",
+        "url": "/subject/electorate/vic-vic-la-vic-berwick",
+        "source_url": "https://www.parliament.vic.gov.au/members/brad-battin/"
+      },
+      {
+        "name": "Rachel Payne",
+        "before": null,
+        "party": "Legalise Cannabis Victoria",
+        "as_of": "2026-09-09",
+        "electorate": "South-Eastern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-south-eastern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/rachel-payne/"
+      },
+      {
+        "name": "Emma Kealy",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-09-09",
+        "electorate": "Lowan",
+        "url": "/subject/electorate/vic-vic-la-vic-lowan",
+        "source_url": "https://www.parliament.vic.gov.au/members/emma-kealy/"
+      },
+      {
+        "name": "John Berger",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Southern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-southern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/john-berger/"
+      },
+      {
+        "name": "Anthony Carbines",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Ivanhoe",
+        "url": "/subject/electorate/vic-vic-la-vic-ivanhoe",
+        "source_url": "https://www.parliament.vic.gov.au/members/anthony-carbines/"
+      },
+      {
+        "name": "Roma Britnell",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "South-West Coast",
+        "url": "/subject/electorate/vic-vic-la-vic-south-west-coast",
+        "source_url": "https://www.parliament.vic.gov.au/members/roma-britnell/"
+      },
+      {
+        "name": "Stephen Bali",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Blacktown",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-blacktown",
+        "source_url": null
+      },
+      {
+        "name": "Liza Butler",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "South Coast",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-south-coast",
+        "source_url": null
+      },
+      {
+        "name": "Sonja Terpstra",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "North-Eastern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-north-eastern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/sonja-terpstra/"
+      },
+      {
+        "name": "David Ettershank",
+        "before": null,
+        "party": "Legalise Cannabis Victoria",
+        "as_of": "2026-09-09",
+        "electorate": "Western Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-western-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/david-ettershank/"
+      },
+      {
+        "name": "Tom McIntosh",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Eastern Victoria",
+        "url": "/subject/electorate/vic-vic-lc-vic-eastern-victoria",
+        "source_url": "https://www.parliament.vic.gov.au/members/tom-mcintosh/"
+      },
+      {
+        "name": "Gary Maas",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Narre Warren South",
+        "url": "/subject/electorate/vic-vic-la-vic-narre-warren-south",
+        "source_url": "https://www.parliament.vic.gov.au/members/gary-maas/"
+      },
+      {
+        "name": "Kylie Wilkinson",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "East Hills",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-east-hills",
+        "source_url": null
+      },
+      {
+        "name": "Tim McCurdy",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-09-09",
+        "electorate": "Ovens Valley",
+        "url": "/subject/electorate/vic-vic-la-vic-ovens-valley",
+        "source_url": "https://www.parliament.vic.gov.au/members/tim-mccurdy/"
+      },
+      {
+        "name": "Daniela De Martino",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Monbulk",
+        "url": "/subject/electorate/vic-vic-la-vic-monbulk",
+        "source_url": "https://www.parliament.vic.gov.au/members/daniela-de-martino/"
+      },
+      {
+        "name": "Lizzie Blandthorn",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Western Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-western-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/lizzie-blandthorn/"
+      },
+      {
+        "name": "Michael Holland",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Bega",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-bega",
+        "source_url": null
+      },
+      {
+        "name": "Trung Luu",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Western Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-western-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/trung-luu/"
+      },
+      {
+        "name": "Richard Riordan",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Polwarth",
+        "url": "/subject/electorate/vic-vic-la-vic-polwarth",
+        "source_url": "https://www.parliament.vic.gov.au/members/richard-riordan/"
+      },
+      {
+        "name": "Robert Dwyer",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Port Macquarie",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-port-macquarie",
+        "source_url": null
+      },
+      {
+        "name": "Ellen Sandell",
+        "before": null,
+        "party": "Greens",
+        "as_of": "2026-09-09",
+        "electorate": "Melbourne",
+        "url": "/subject/electorate/vic-vic-la-vic-melbourne",
+        "source_url": "https://www.parliament.vic.gov.au/members/ellen-sandell/"
+      },
+      {
+        "name": "Tim Bull",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-09-09",
+        "electorate": "Gippsland East",
+        "url": "/subject/electorate/vic-vic-la-vic-gippsland-east",
+        "source_url": "https://www.parliament.vic.gov.au/members/tim-bull/"
+      },
+      {
+        "name": "Joe McCracken",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Western Victoria",
+        "url": "/subject/electorate/vic-vic-lc-vic-western-victoria",
+        "source_url": "https://www.parliament.vic.gov.au/members/joe-mccracken/"
+      },
+      {
+        "name": "Dylan Wight",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Tarneit",
+        "url": "/subject/electorate/vic-vic-la-vic-tarneit",
+        "source_url": "https://www.parliament.vic.gov.au/members/dylan-wight/"
+      },
+      {
+        "name": "Nathan Lambert",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Preston",
+        "url": "/subject/electorate/vic-vic-la-vic-preston",
+        "source_url": "https://www.parliament.vic.gov.au/members/nathan-lambert/"
+      },
+      {
+        "name": "Monica Tudehope",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Epping",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-epping",
+        "source_url": null
+      },
+      {
+        "name": "Ben Carroll",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Niddrie",
+        "url": "/subject/electorate/vic-vic-la-vic-niddrie",
+        "source_url": "https://www.parliament.vic.gov.au/members/ben-carroll/"
+      },
+      {
+        "name": "Kellie Sloane",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Vaucluse",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-vaucluse",
+        "source_url": null
+      },
+      {
+        "name": "Tina Ayyad",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Holsworthy",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-holsworthy",
+        "source_url": null
+      },
+      {
+        "name": "Gabrielle De Vietri",
+        "before": null,
+        "party": "Greens",
+        "as_of": "2026-09-09",
+        "electorate": "Richmond",
+        "url": "/subject/electorate/vic-vic-la-vic-richmond",
+        "source_url": "https://www.parliament.vic.gov.au/members/gabrielle-de-vietri/"
+      },
+      {
+        "name": "Mathew Hilakari",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Point Cook",
+        "url": "/subject/electorate/vic-vic-la-vic-point-cook",
+        "source_url": "https://www.parliament.vic.gov.au/members/mathew-hilakari/"
+      },
+      {
+        "name": "Nichole Overall",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Gayle Tierney",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Western Victoria",
+        "url": "/subject/electorate/vic-vic-lc-vic-western-victoria",
+        "source_url": "https://www.parliament.vic.gov.au/members/gayle-tierney/"
+      },
+      {
+        "name": "Iwan Walters",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Greenvale",
+        "url": "/subject/electorate/vic-vic-la-vic-greenvale",
+        "source_url": "https://www.parliament.vic.gov.au/members/iwan-walters/"
+      },
+      {
+        "name": "Lily D’Ambrosio",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Mill Park",
+        "url": "/subject/electorate/vic-vic-la-vic-mill-park",
+        "source_url": "https://www.parliament.vic.gov.au/members/lily-dambrosio/"
+      },
+      {
+        "name": "Peter Walsh",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-09-09",
+        "electorate": "Murray Plains",
+        "url": "/subject/electorate/vic-vic-la-vic-murray-plains",
+        "source_url": "https://www.parliament.vic.gov.au/members/peter-walsh/"
+      },
+      {
+        "name": "Josh Bull",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Sunbury",
+        "url": "/subject/electorate/vic-vic-la-vic-sunbury",
+        "source_url": "https://www.parliament.vic.gov.au/members/josh-bull/"
+      },
+      {
+        "name": "Rikkie-Lee Tyrrell",
+        "before": null,
+        "party": "Pauline Hanson's One Nation",
+        "as_of": "2026-09-09",
+        "electorate": "Northern Victoria",
+        "url": "/subject/electorate/vic-vic-lc-vic-northern-victoria",
+        "source_url": "https://www.parliament.vic.gov.au/members/rikkielee-tyrrell/"
+      },
+      {
+        "name": "Tri Vo",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Cabramatta",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-cabramatta",
+        "source_url": null
+      },
+      {
+        "name": "Anasina Gray-barberio",
+        "before": null,
+        "party": "Greens",
+        "as_of": "2026-09-09",
+        "electorate": "Northern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-northern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/anasina-gray-barberio/"
+      },
+      {
+        "name": "Bridget Vallence",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Evelyn",
+        "url": "/subject/electorate/vic-vic-la-vic-evelyn",
+        "source_url": "https://www.parliament.vic.gov.au/members/bridget-vallence/"
+      },
+      {
+        "name": "Pauline Richards",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Cranbourne",
+        "url": "/subject/electorate/vic-vic-la-vic-cranbourne",
+        "source_url": "https://www.parliament.vic.gov.au/members/pauline-richards/"
+      },
+      {
+        "name": "Nicole Werner",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Warrandyte",
+        "url": "/subject/electorate/vic-vic-la-vic-warrandyte",
+        "source_url": "https://www.parliament.vic.gov.au/members/nicole-werner/"
+      },
+      {
+        "name": "Paul Hamer",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Box Hill",
+        "url": "/subject/electorate/vic-vic-la-vic-box-hill",
+        "source_url": "https://www.parliament.vic.gov.au/members/paul-hamer/"
+      },
+      {
+        "name": "Vicki Ward",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Eltham",
+        "url": "/subject/electorate/vic-vic-la-vic-eltham",
+        "source_url": "https://www.parliament.vic.gov.au/members/vicki-ward/"
+      },
+      {
+        "name": "Kathleen Matthews-ward",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Broadmeadows",
+        "url": "/subject/electorate/vic-vic-la-vic-broadmeadows",
+        "source_url": "https://www.parliament.vic.gov.au/members/kathleen-matthews-ward/"
+      },
+      {
+        "name": "Tim Richardson",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Mordialloc",
+        "url": "/subject/electorate/vic-vic-la-vic-mordialloc",
+        "source_url": "https://www.parliament.vic.gov.au/members/tim-richardson/"
+      },
+      {
+        "name": "Michael Regan",
+        "before": null,
+        "party": "Independent",
+        "as_of": "2026-12-03",
+        "electorate": "Wakehurst",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-wakehurst",
+        "source_url": null
+      },
+      {
+        "name": "Kim O’Keeffe",
+        "before": null,
+        "party": "Nationals",
+        "as_of": "2026-09-09",
+        "electorate": "Shepparton",
+        "url": "/subject/electorate/vic-vic-la-vic-shepparton",
+        "source_url": "https://www.parliament.vic.gov.au/members/kim-okeeffe/"
+      },
+      {
+        "name": "Ella George",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Lara",
+        "url": "/subject/electorate/vic-vic-la-vic-lara",
+        "source_url": "https://www.parliament.vic.gov.au/members/ella-george/"
+      },
+      {
+        "name": "Paul Mercurio",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Hastings",
+        "url": "/subject/electorate/vic-vic-la-vic-hastings",
+        "source_url": "https://www.parliament.vic.gov.au/members/paul-mercurio/"
+      },
+      {
+        "name": "Jason Li",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Strathfield",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-strathfield",
+        "source_url": null
+      },
+      {
+        "name": "John Mullahy",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Glen Waverley",
+        "url": "/subject/electorate/vic-vic-la-vic-glen-waverley",
+        "source_url": "https://www.parliament.vic.gov.au/members/john-mullahy/"
+      },
+      {
+        "name": "Alison Marchant",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Bellarine",
+        "url": "/subject/electorate/vic-vic-la-vic-bellarine",
+        "source_url": "https://www.parliament.vic.gov.au/members/alison-marchant/"
+      },
+      {
+        "name": "Danny Pearson",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Essendon",
+        "url": "/subject/electorate/vic-vic-la-vic-essendon",
+        "source_url": "https://www.parliament.vic.gov.au/members/danny-pearson/"
+      },
+      {
+        "name": "Juliana Addison",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Wendouree",
+        "url": "/subject/electorate/vic-vic-la-vic-wendouree",
+        "source_url": "https://www.parliament.vic.gov.au/members/juliana-addison/"
+      },
+      {
+        "name": "Sonya Kilkenny",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Carrum",
+        "url": "/subject/electorate/vic-vic-la-vic-carrum",
+        "source_url": "https://www.parliament.vic.gov.au/members/sonya-kilkenny/"
+      },
+      {
+        "name": "Sally Quinnell",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Camden",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-camden",
+        "source_url": null
+      },
+      {
+        "name": "Luba Grigorovitch",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Kororoit",
+        "url": "/subject/electorate/vic-vic-la-vic-kororoit",
+        "source_url": "https://www.parliament.vic.gov.au/members/luba-grigorovitch/"
+      },
+      {
+        "name": "Jackson Taylor",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Bayswater",
+        "url": "/subject/electorate/vic-vic-la-vic-bayswater",
+        "source_url": "https://www.parliament.vic.gov.au/members/jackson-taylor/"
+      },
+      {
+        "name": "Maryanne Stuart",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Heathcote",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-heathcote",
+        "source_url": null
+      },
+      {
+        "name": "Lauren Kathage",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Yan Yean",
+        "url": "/subject/electorate/vic-vic-la-vic-yan-yean",
+        "source_url": "https://www.parliament.vic.gov.au/members/lauren-kathage/"
+      },
+      {
+        "name": "Steve McGhie",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Melton",
+        "url": "/subject/electorate/vic-vic-la-vic-melton",
+        "source_url": "https://www.parliament.vic.gov.au/members/steve-mcghie/"
+      },
+      {
+        "name": "Nick McGowan",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "North-Eastern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-north-eastern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/nicholas-mcgowan/"
+      },
+      {
+        "name": "Paul Edbrooke",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Frankston",
+        "url": "/subject/electorate/vic-vic-la-vic-frankston",
+        "source_url": "https://www.parliament.vic.gov.au/members/paul-edbrooke/"
+      },
+      {
+        "name": "Will Fowles",
+        "before": null,
+        "party": "Independent",
+        "as_of": "2026-09-09",
+        "electorate": "Ringwood",
+        "url": "/subject/electorate/vic-vic-la-vic-ringwood",
+        "source_url": "https://www.parliament.vic.gov.au/members/will-fowles/"
+      },
+      {
+        "name": "Warren Kirby",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Riverstone",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-riverstone",
+        "source_url": null
+      },
+      {
+        "name": "Aileen MacDonald",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-25",
+        "electorate": "New South Wales",
+        "url": null,
+        "source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf"
+      },
+      {
+        "name": "Jeff Bourman",
+        "before": null,
+        "party": "Shooters, Fishers and Farmers Party Victoria",
+        "as_of": "2026-09-09",
+        "electorate": "Eastern Victoria",
+        "url": "/subject/electorate/vic-vic-lc-vic-eastern-victoria",
+        "source_url": "https://www.parliament.vic.gov.au/members/jeff-bourman/"
+      },
+      {
+        "name": "Meng Heang Tak",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Clarinda",
+        "url": "/subject/electorate/vic-vic-la-vic-clarinda",
+        "source_url": "https://www.parliament.vic.gov.au/members/meng-heang-tak/"
+      },
+      {
+        "name": "Michael O’Brien",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Malvern",
+        "url": "/subject/electorate/vic-vic-la-vic-malvern",
+        "source_url": "https://www.parliament.vic.gov.au/members/michael-obrien/"
+      },
+      {
+        "name": "Matthew Guy",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Bulleen",
+        "url": "/subject/electorate/vic-vic-la-vic-bulleen",
+        "source_url": "https://www.parliament.vic.gov.au/members/matthew-guy/"
+      },
+      {
+        "name": "Bronwyn Halfpenny",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Thomastown",
+        "url": "/subject/electorate/vic-vic-la-vic-thomastown",
+        "source_url": "https://www.parliament.vic.gov.au/members/bronwyn-halfpenny/"
+      },
+      {
+        "name": "Steve Whan",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Monaro",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-monaro",
+        "source_url": null
+      },
+      {
+        "name": "Chris Couzens",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Geelong",
+        "url": "/subject/electorate/vic-vic-la-vic-geelong",
+        "source_url": "https://www.parliament.vic.gov.au/members/chris-couzens/"
+      },
+      {
+        "name": "Natalie Suleyman",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "St Albans",
+        "url": "/subject/electorate/vic-vic-la-vic-st-albans",
+        "source_url": "https://www.parliament.vic.gov.au/members/natalie-suleyman/"
+      },
+      {
+        "name": "Eden Foster",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Mulgrave",
+        "url": "/subject/electorate/vic-vic-la-vic-mulgrave",
+        "source_url": "https://www.parliament.vic.gov.au/members/eden-foster/"
+      },
+      {
+        "name": "Michaela Settle",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Eureka",
+        "url": "/subject/electorate/vic-vic-la-vic-eureka",
+        "source_url": "https://www.parliament.vic.gov.au/members/michaela-settle/"
+      },
+      {
+        "name": "Katie Hall",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Footscray",
+        "url": "/subject/electorate/vic-vic-la-vic-footscray",
+        "source_url": "https://www.parliament.vic.gov.au/members/katie-hall/"
+      },
+      {
+        "name": "Belinda Wilson",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Narre Warren North",
+        "url": "/subject/electorate/vic-vic-la-vic-narre-warren-north",
+        "source_url": "https://www.parliament.vic.gov.au/members/belinda-wilson/"
+      },
+      {
+        "name": "John Lister",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Werribee",
+        "url": "/subject/electorate/vic-vic-la-vic-werribee",
+        "source_url": "https://www.parliament.vic.gov.au/members/john-lister/"
+      },
+      {
+        "name": "Moira Deeming",
+        "before": null,
+        "party": "Independent",
+        "as_of": "2026-09-09",
+        "electorate": "Western Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-western-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/moira-deeming/"
+      },
+      {
+        "name": "Kat Theophanous",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Northcote",
+        "url": "/subject/electorate/vic-vic-la-vic-northcote",
+        "source_url": "https://www.parliament.vic.gov.au/members/kat-theophanous/"
+      },
+      {
+        "name": "Steve Dimopoulos",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Oakleigh",
+        "url": "/subject/electorate/vic-vic-la-vic-oakleigh",
+        "source_url": "https://www.parliament.vic.gov.au/members/steve-dimopoulos/"
+      },
+      {
+        "name": "Gabrielle Williams",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Dandenong",
+        "url": "/subject/electorate/vic-vic-la-vic-dandenong",
+        "source_url": "https://www.parliament.vic.gov.au/members/gabrielle-williams/"
+      },
+      {
+        "name": "Natalie Hutchins",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Sydenham",
+        "url": "/subject/electorate/vic-vic-la-vic-sydenham",
+        "source_url": "https://www.parliament.vic.gov.au/members/natalie-hutchins/"
+      },
+      {
+        "name": "David Hodgett",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Croydon",
+        "url": "/subject/electorate/vic-vic-la-vic-croydon",
+        "source_url": "https://www.parliament.vic.gov.au/members/david-hodgett/"
+      },
+      {
+        "name": "Colin Brooks",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Bundoora",
+        "url": "/subject/electorate/vic-vic-la-vic-bundoora",
+        "source_url": "https://www.parliament.vic.gov.au/members/colin-brooks/"
+      },
+      {
+        "name": "Matt Fregon",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Ashwood",
+        "url": "/subject/electorate/vic-vic-la-vic-ashwood",
+        "source_url": "https://www.parliament.vic.gov.au/members/matt-fregon/"
+      },
+      {
+        "name": "Jordan Crugnale",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Bass",
+        "url": "/subject/electorate/vic-vic-la-vic-bass",
+        "source_url": "https://www.parliament.vic.gov.au/members/jordan-crugnale/"
+      },
+      {
+        "name": "Ros Spence",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Kalkallo",
+        "url": "/subject/electorate/vic-vic-la-vic-kalkallo",
+        "source_url": "https://www.parliament.vic.gov.au/members/ros-spence/"
+      },
+      {
+        "name": "Nick Staikos",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Bentleigh",
+        "url": "/subject/electorate/vic-vic-la-vic-bentleigh",
+        "source_url": "https://www.parliament.vic.gov.au/members/nick-staikos/"
+      },
+      {
+        "name": "Kim Wells",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Rowville",
+        "url": "/subject/electorate/vic-vic-la-vic-rowville",
+        "source_url": "https://www.parliament.vic.gov.au/members/kim-wells/"
+      },
+      {
+        "name": "Emma Vulin",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Pakenham",
+        "url": "/subject/electorate/vic-vic-la-vic-pakenham",
+        "source_url": "https://www.parliament.vic.gov.au/members/emma-vulin/"
+      },
+      {
+        "name": "Martha Haylett",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "Ripon",
+        "url": "/subject/electorate/vic-vic-la-vic-ripon",
+        "source_url": "https://www.parliament.vic.gov.au/members/martha-haylett/"
+      },
+      {
+        "name": "David Saliba",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Fairfield",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-fairfield",
+        "source_url": null
+      },
+      {
+        "name": "James Wallace",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-12-03",
+        "electorate": "Hornsby",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-hornsby",
+        "source_url": null
+      },
+      {
+        "name": "Katelin McInerney",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-12-03",
+        "electorate": "Kiama",
+        "url": "/subject/electorate/nsw-nsw-la-nsw-kiama",
+        "source_url": null
+      },
+      {
+        "name": "Rachel Westaway",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Prahran",
+        "url": "/subject/electorate/vic-vic-la-vic-prahran",
+        "source_url": "https://www.parliament.vic.gov.au/members/rachel-westaway/"
+      },
+      {
+        "name": "Bill Tilley",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Benambra",
+        "url": "/subject/electorate/vic-vic-la-vic-benambra",
+        "source_url": "https://www.parliament.vic.gov.au/members/bill-tilley/"
+      },
+      {
+        "name": "Lee Tarlamis",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "South-Eastern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-south-eastern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/lee-tarlamis/"
+      },
+      {
+        "name": "Anthony Marsh",
+        "before": null,
+        "party": "Liberal",
+        "as_of": "2026-09-09",
+        "electorate": "Nepean",
+        "url": "/subject/electorate/vic-vic-la-vic-nepean",
+        "source_url": "https://www.parliament.vic.gov.au/members/anthony-marsh/"
+      },
+      {
+        "name": "Adem Somyurek",
+        "before": null,
+        "party": "Independent",
+        "as_of": "2026-09-09",
+        "electorate": "Northern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-northern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/adem-somyurek/"
+      },
+      {
+        "name": "Shaun Leane",
+        "before": null,
+        "party": "Labor",
+        "as_of": "2026-09-09",
+        "electorate": "North-Eastern Metropolitan",
+        "url": "/subject/electorate/vic-vic-lc-vic-north-eastern-metropolitan",
+        "source_url": "https://www.parliament.vic.gov.au/members/shaun-leane/"
+      }
+    ],
+    "reference_only_names": [
+      {
+        "name": "Chris Gatenby",
+        "id": "11064",
+        "seats": [
+          {
+            "as_of": "2026-09-04",
+            "chamber": "senate",
+            "current": true,
+            "electorate_id": "el_4e0476a71482548aac966d2b",
+            "jurisdiction": "federal",
+            "name": "Tasmania",
+            "party": "Liberal",
+            "periods": [],
+            "url": "/subject/electorate/federal-senate-tas-tasmania"
+          }
+        ]
+      },
+      {
+        "name": "Maree Edwards",
+        "id": "vic_edwards",
+        "seats": [
+          {
+            "as_of": "2026-09-09",
+            "chamber": "vic_la",
+            "current": true,
+            "electorate_id": "el_0316de9f2b285f10a064bdbb",
+            "jurisdiction": "vic",
+            "name": "Bendigo West",
+            "party": "Labor",
+            "periods": [],
+            "url": "/subject/electorate/vic-vic-la-vic-bendigo-west"
+          }
+        ]
+      }
+    ],
+    "cross_namespace_seat_ids": [
+      {
+        "name": "Janelle Saffin",
+        "roster_id": "10555",
+        "seat_id": "nsw_janelle_saffin",
+        "chamber": "nsw_la"
+      },
+      {
+        "name": "Chris Crewther",
+        "roster_id": "10879",
+        "seat_id": "vic_chris_crewther",
+        "chamber": "vic_la"
+      }
+    ],
+    "service_id_name_collisions": [
+      {
+        "name": "Janelle Saffin",
+        "id": "10555",
+        "named_records": 2,
+        "service_periods": 1
+      },
+      {
+        "name": "Darren Cheeseman",
+        "id": "10117",
+        "named_records": 2,
+        "service_periods": 1
+      },
+      {
+        "name": "Chris Crewther",
+        "id": "10879",
+        "named_records": 2,
+        "service_periods": 1
+      }
+    ],
+    "notes": [
+      "A historical party is retained in raw data; dated presentation is computed by rosterProfileParty.",
+      "Different jurisdiction ID namespaces and unused catalogue seeds are review candidates, not proven different people.",
+      "current means the published roster observation, not a live source check. Blocked sources were not fetched."
+    ]
+  },
+  "open_items": [
+    {
+      "id": "people-open-001",
+      "item": "WA, Tasmania, NT and Queensland official state member lists remain missing/paused (403); no bypass or new fetch attempted."
+    },
+    {
+      "id": "people-open-002",
+      "item": "Victorian roster remains pre-election (2026-09-09). Do not mark it as a post-28-November roster. Primary Cheeseman profile now gives service end27Nov, while committed general term-expiry handling uses3Nov; needs authoritative term/source reconciliation, no date guessed."
+    },
+    {
+      "id": "people-open-003",
+      "item": "56 same-jurisdiction folded-name catalogue groups have at most one referenced identity. Cross-jurisdiction IDs for Cheeseman, Crewther and Saffin remain separate. No speculative global merge; exact-ID service fix is sufficient."
+    },
+    {
+      "id": "people-open-004",
+      "item": "Existing Franklin audit cannot date parties for32 votes; sponsors have274 class-c bills without held dated evidence and6 convention/rename cases. Fraser Anning party periods remain held pending Senate Journals/primary evidence."
+    },
+    {
+      "id": "people-open-005",
+      "item": "Existing roster gap audit needs a private read-only DB/aggregate snapshot; no fresh snapshot used. Published linking still has124 service people without legacy ID, zero elected candidacies unlinked."
+    },
+    {
+      "id": "people-open-006",
+      "item": "Next authorised research/KB publication should retire duplicate roster-profile resources D'Ambrosio, Hugh Mcdermott, Jodi Mckay, and update D’Ambrosio reviewed identity_name. This PR does not publish to KB."
+    },
+    {
+      "id": "people-open-007",
+      "item": "Photo audit checks mapping identity/provenance, not a face-by-face visual audit of every image; zero mapping defects found."
+    },
+    {
+      "id": "people-open-008",
+      "item": "Broader MCP record suite has one absent postcode fixture (null.postcode before tool call); 36 other cases passed. Targeted changed-code suites pass."
+    }
+  ],
+  "validation": {
+    "node_tests": 97,
+    "python_tests": 92,
+    "python_subtests": 955,
+    "app_decoders": [
+      {
+        "label": "1.1.3 (57)",
+        "commit": "eb6fd2dce90364763fb59911205b8910f952fa20",
+        "targeted_tests": 10,
+        "problems": 0
+      },
+      {
+        "label": "1.1.4 (73)",
+        "commit": "ade1bb3fb6e4d49db7ff6657df3f3f4c4f945b2d",
+        "targeted_tests": 10,
+        "problems": 0
+      }
+    ],
+    "schema_changes": false,
+    "portal_typecheck": "pass after wrangler types",
+    "roster_accept_problems": 0,
+    "photo_mappings_checked": 1060,
+    "distinct_photo_keys": 898,
+    "release_hashes_checked": 629,
+    "republish_idempotent": true
+  },
+  "published_release": {
+    "before": "818d9784805d1103",
+    "after": "00647ffdd2ff4621"
+  },
+  "review_hold_changed": false,
+  "new_override_files": false
+}

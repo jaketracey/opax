@@ -6922,10 +6922,8 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
   if (currentSubjectKey !== key) return;
   const representation = profileJurisdictions(roster);
   let party = partyNow || roster?.party || spokeAs;
-  // With no party of its own, the record may take the one a verified seat roster
-  // records for this person (roster-party.js through electorates.js): read below,
-  // with the electorate data, and preferred to the speeches' labels.
-  const rosterFallback = !partyNow && !roster?.party && Boolean(roster?.representation?.length);
+  // A verified dated seat roster can supersede a historical speech party.
+  const rosterFallback = !partyNow && Boolean(roster?.representation?.length);
   // Else a full-name profile may take the latest dated official chamber list's party
   // (public/data/roster-list-parties.json); never a single-name print.
   const listFallback = !partyNow && !roster?.party && /\S\s+\S/.test(String(roster?.name || ""));
@@ -7000,10 +6998,8 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
     listFallback ? fetch("/data/roster-list-parties.json").then((r) => (r.ok ? r.json() : null)).catch(() => null) : null,
   ]);
   if (currentSubjectKey !== key) return;
-  const seatParty = (rosterFallback && electorateReference
-    ? electorateReference.module.rosterSeatParty?.(roster, electorateReference.data.electorates) || null : null)
-    || (listFallback && electorateReference && rosterLists
-      ? electorateReference.module.rosterListParty?.(roster, rosterLists.observations) || null : null);
+  const seatParty = (rosterFallback || listFallback) && electorateReference
+    ? electorateReference.module.rosterProfileParty?.(roster, electorateReference.data.electorates, rosterLists?.observations) || null : null;
   if (seatParty) party = seatParty.party;
   const partyOnMap = Boolean(party && findMoneyNode("party", party));
   // The house a sitting member sits in now, from their verified current seats or, without
@@ -8147,7 +8143,7 @@ const DIRECTORY_KINDS = {
 };
 let electorateModulePromise;
 function loadElectorateModule() {
-  return electorateModulePromise ??= import("./electorates.js?v=0993519284").catch((e) => { electorateModulePromise = null; throw e; });
+  return electorateModulePromise ??= import("./electorates.js?v=7719b09cde").catch((e) => { electorateModulePromise = null; throw e; });
 }
 const DIR_CHUNK = 60;
 

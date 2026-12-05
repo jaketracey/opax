@@ -9,7 +9,7 @@ export const nextStepsReady = import('./next-steps.js').then((module) => { nextS
 import { partyLabelHTML, statusLabelHTML, sourceLineHTML } from './labels.js?v=3d4c26573f';
 import { pageMenuHTML as moreMenuHTML } from './page-actions-menu.js?v=8640c3d1ca';
 // The person page reads its verified-roster and dated official-list party fallbacks through this module (roster-party.js).
-export { rosterSeatParty, rosterListParty } from './roster-party.js';
+export { rosterSeatParty, rosterListParty, rosterProfileParty } from './roster-party.js';
 import { vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicExpiredPhrase } from './vic-term.js?v=3f01e33797';
 // A vacancy recorded in the release itself, and its last member, are read and worded in one module.
 import { seatVacancy, vacatedSeat, lastMemberText, servedText } from './seat-vacancy.js';

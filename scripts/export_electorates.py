@@ -22,6 +22,11 @@ has new roster ids) is not applied and is reported on a line of its own, never f
 One whose roster is here but whose member is gone, or whose party is neither the reviewed `from` nor
 `to`, stops the export. They exist for a party the members table has not caught up with: when the
 database is corrected and a fresh roster exported, delete the entries.
+
+Reviewed provisional member ids (scripts/corrections/member-ids.json) are also
+canonicalised before every export, including republish: the people record and
+its roster, service and candidacy references move to the same OpenAustralia id
+the fresh snapshot builder uses. Existing immutable releases remain unchanged.
 """
 from __future__ import annotations
 import argparse
@@ -38,6 +43,7 @@ _donor_sys.path.insert(0, str(_DonorPath(__file__).resolve().parents[1]))
 from parli.electorates import (TABLES, apply_vacancies, canonical_json, covered_by_dissolution, dissolved_for, export_bundle,
                                import_bundle, read_bundle)
 from scripts.corrections import apply as corrections
+from scripts.member_ids import electorate_bundle
 
 ROSTER_CORRECTIONS = "electorate-rosters"
 
@@ -148,7 +154,7 @@ def republish(out_dir: Path, dissolutions: list[dict], as_of: str, gold: Path | 
     bundle = json.loads((release / "reference.json").read_text())
     published = {row["electorate_id"]: row["dissolved_for"]
                  for row in json.loads((release / "index.json").read_text())["electorates"] if "dissolved_for" in row}
-    current = {**bundle, "dissolutions": dissolutions}
+    current = electorate_bundle({**bundle, "dissolutions": dissolutions})
     if not dissolutions:
         current.pop("dissolutions")
     corrected, absent = correct_rosters(current)
@@ -189,7 +195,7 @@ def main():
             p.error("--republish reads the published release; it takes no --bundle or --db")
         manifest = republish(args.out_dir, dissolutions, args.as_of, GOLD, vacancies)
         print(f"Republished electorate references: {manifest['release_id']}" if manifest
-              else "Electorate references unchanged: no dissolution began or cleared, no roster correction to apply, no vacancy record changed")
+              else "Electorate references unchanged: no dissolution began or cleared, no roster or member-id correction to apply, no vacancy record changed")
         return
     if not args.bundle and not args.db:
         p.error("--bundle, --db or --republish is required")
@@ -203,6 +209,7 @@ def main():
             bundle = read_bundle(db)
             if dissolutions:
                 bundle["dissolutions"] = dissolutions
+    bundle = electorate_bundle(bundle)
     report_corrections(*correct_rosters(bundle))
     bundle = apply_vacancies(bundle, vacancies)
     manifest = export_bundle(bundle, args.out_dir, generated=args.as_of)
