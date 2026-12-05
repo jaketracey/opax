@@ -189,6 +189,14 @@ test('a challenge left unsolved is drawn again once; the second time fails with 
   await assert.rejects(asking, /The check timed out/);
   const failed = one(p.events, 'opax_ask_failed');
   assert.deepEqual([failed.reason, failed.challenged], ['check', true]);
+  // Turnstile resets the widget itself straight after this callback, and throws
+  // if it has gone: it is removed a moment later, not inside the callback.
+  assert.deepEqual(p.removed, [], 'still there when the callback returns');
+  assert.equal(p.fireTimer(), 1000);
+  assert.deepEqual(p.removed, [1]);
+  p.widgets[0].callback('late');
+  await settle();
+  assert.equal(p.requests.length, 1, 'a token from the held widget asks nothing');
   // Solved on the second drawing, the question is asked.
   const q = page([challenge(), answer()]);
   const again = q.ask('submit');
@@ -428,6 +436,11 @@ test('the home page\'s question box and sample questions leave the home note; it
   const box = eventsPage('/');
   box.fire('submit', form('/ask'));
   assert.deepEqual(Object.fromEntries(box.stored), { 'opax:touched': '1', 'opax:ask-from': 'home' });
+  const background = eventsPage('/');
+  background.fire('click', form('/ask'));
+  assert.equal(background.stored.has('opax:ask-from'), false, 'a click that lands on the form is not a question');
+  background.fire('submit', link('/ask?q=x'));
+  assert.equal(background.stored.has('opax:ask-from'), false);
   const sample = eventsPage('/');
   sample.fire('click', link('/ask?q=Who+funds+the+Labor+Party%3F'));
   assert.equal(sample.stored.get('opax:ask-from'), 'home');
