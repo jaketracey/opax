@@ -145,14 +145,14 @@ test('keep rules cover native entry points without disabling R8 globally', () =>
 // previous three hashes exactly, so a light build's iOS config is unchanged.
 // Re-pinned for 1.1.6: the only change is the version string; swapping it
 // back to 1.1.5 gives the previous hashes exactly.
-// Re-pinned for 1.1.7: the only change is the version string; swapping it
-// back to 1.1.6 gives the previous hashes exactly.
+// Re-pinned for 1.1.8: the only change is the version string; swapping it
+// back to 1.1.7 gives the previous hashes exactly.
 const iosPrebuildHashes = {
   development:
-    'f03e3d67882651dbac46b40baee204ee9f3f9de9845d0924ef3774af3e9cd212',
-  e2e: 'bd8f6f62949ed0bc79bbd7ca937b909d6b8bf0ef57d5352282255f25b87eee68',
+    '0a88328954ead136004698a747be9e47325a08ee870ab74404ac5cce98911739',
+  e2e: 'aff401777be6ca9916820cab4af97934fc4e1cb8f94e85c40af2842cd1ee941e',
   production:
-    'b8cc2bcbad7c12317f30ec2b496b312b2a78b4810dc2d71fa4e667c72a6ef8ea',
+    '73718ec95291ba8a6c9619efb19775c355556f114b89a0a32dd2e7e9943540e8',
 };
 test.each(variants)(
   'iOS %s prebuild output stays byte-identical to the baseline',
