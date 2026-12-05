@@ -22,7 +22,7 @@ const COMPONENTS = ['base_salary', 'bonuses', 'other_benefits', 'superannuation'
 const ROW_ID = /^tp-(\d{4}-\d{2})-[0-9a-f]{32}$/
 const HEADLINE_ID = /^tp-([a-z0-9_]{2,160})-(\d{4}-\d{2})$/
 const API = 'https://previewapi.transparency.gov.au/delivery/items'
-const NOTE = 'As published by each entity on the Transparency Portal (Department of Finance) under the PGPA Rule; OPAX does not audit or adjust them. Never add totals across tables, bands, bodies or years, and never multiply band averages by counts.'
+const NOTE = 'As published by each entity on the Transparency Portal (Department of Finance) under the PGPA Rule; OPAX does not audit them, and changes one thing only: a footnote or reference mark run into a 2020-21 figure is removed, with the published cell kept. Never add totals across tables, bands, bodies or years, and never multiply band averages by counts.'
 
 const norm = (v: unknown) => fold(v).replace(/&/g, ' and ').replace(/^the\s+/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 const num = (v: unknown): number | null => typeof v === 'number' && Number.isFinite(v) ? v : null
@@ -64,7 +64,8 @@ function rowOut(env: ToolEnv, ix: Index, file: RecordRow, r: RecordRow, detail: 
   else if (r.kind === 'consultancy' || r.kind === 'non_consultancy') Object.assign(base, { organisation: r.organisation, abn: r.abn ?? null,
     ...('expenditure_dollars' in r ? { expenditure_dollars: r.expenditure_dollars ?? null, unit: 'dollars GST inclusive' } : { expenditure_thousands: r.expenditure_thousands ?? null, unit: "$'000 GST inclusive" }) })
   else Object.assign(base, { band: r.band, count: r.count ?? null, averages: detail ? r.averages : { total: object(r.averages).total ?? null, base_salary: object(r.averages).base_salary ?? null }, unit: 'dollars (averages per person in the band)' })
-  if (Array.isArray(r.checks) && r.checks.length) base.checks = r.checks.map(c => c === 'components_do_not_sum_to_total' ? 'The published components do not add up to the published total; both are shown as published.' : String(c))
+  if (Array.isArray(r.checks) && r.checks.length) base.checks = r.checks.map(c => c === 'components_do_not_sum_to_total' ? 'The published components do not add up to the published total; both are shown as published.'
+    : c === 'reference_mark_removed' ? `The data file ran a footnote or reference mark into ${Array.isArray(r.repaired) ? r.repaired.map(k => String(k).replace(/_/g, ' ')).join(' and ') : 'a figure'} (published as ${Array.isArray(r.repaired) ? r.repaired.map(k => `"${object(r.as_published)[String(k)]}"`).join(' and ') : 'shown'}); the mark is removed here${Array.isArray(r.repaired) && r.repaired.length === 1 && r.repaired[0] === 'total' ? ', and the total then matches the key management personnel total in the body\'s financial statements' : ', and the row then adds up'}.` : String(c))
   if (r.as_published || r.count_as_published || r.expenditure_as_published) base.as_published = r.as_published ?? r.count_as_published ?? r.expenditure_as_published
   if (t.source_file) Object.assign(base, { source_file: t.source_file, source_row: r.source_row ?? null, ...(r.source_column ? { source_column: r.source_column } : {}), ...(t.entity_as_published !== base.body ? { entity_as_published: t.entity_as_published } : {}) })
   if (detail) Object.assign(base, { ...(t.source_file ? { source_page: t.source_page } : { source_table_last_modified: t.last_modified }), row_order: r.order, caveats: Array.isArray(ix.meta.caveats) ? ix.meta.caveats : [] })
