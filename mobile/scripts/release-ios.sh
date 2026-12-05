@@ -52,7 +52,12 @@ unset OPAX_QA_PASS_RECORD_DIR
 if [ "$CALLER_VOICE_MODE_SET" = x ]; then export OPAX_PRODUCTION_VOICE=$CALLER_VOICE_MODE; fi
 # Values remain local; do not enable tracing or echo any signing arguments.
 python3 scripts/release_support.py --scan-tracked "$ROOT"
-export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+if [ "${OPAX_SIGNING:-local}" = asc-api ]; then
+  # The runner's default Xcode can move independently of our release allow-list.
+  export DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer
+else
+  export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+fi
 export OPAX_VARIANT=production EXPO_NO_TELEMETRY=1 EXPO_NO_DOTENV=1 CI=1 PYTHONDONTWRITEBYTECODE=1
 export OPAX_PRODUCTION_VOICE=${OPAX_PRODUCTION_VOICE-1}
 case "$OPAX_PRODUCTION_VOICE" in 0|1) ;; *) echo 'OPAX_PRODUCTION_VOICE must be 0 or 1.' >&2; exit 2 ;; esac
@@ -72,8 +77,10 @@ from release_inputs import refuse_dotenv
 refuse_dotenv(Path.cwd())
 PY
 XCODE_BUILD=$(python3 - <<'PY'
-import pathlib,plistlib
+import os,pathlib,plistlib
 root=pathlib.Path('/Applications/Xcode.app')
+if os.environ.get('OPAX_SIGNING') == 'asc-api':
+    root=pathlib.Path('/Applications/Xcode_27.2.app')
 info=plistlib.loads((root/'Contents/version.plist').read_bytes())
 build=info['ProductBuildVersion']
 # Fail closed for unknown tools. Update this public release-build allow-list only
@@ -126,6 +133,7 @@ if log.exists():
             shutil.rmtree(target)
 PY
 }
+# shellcheck disable=SC2154 # Assigned earlier in this same trap; bash 3.2 compatible.
 trap 'release_status=$?; cleanup; exit "$release_status"' EXIT
 logged_public() { python3 scripts/release_support.py --log "$OUT/$1.log" --public-env -- "${@:2}"; }
 release_step() { python3 scripts/release_support.py --log "$OUT/$1.log" --step "$1"; }
@@ -136,7 +144,13 @@ source scripts/tf-lenient.sh
 lenient_step 'capacity wait' scripts/capacity.sh
 echo "Release $VERSION ($BUILD_NUMBER), exact commit $COMMIT; Xcode $XCODE_BUILD"
 release_step dependencies
-logged_public qa nice -n 10 npm run qa
+if [ "${OPAX_SIGNING:-local}" = asc-api ]; then
+  # Offline tooling tests exercise the local path with synthetic credentials;
+  # never let the outer release's CI signing selector override those fixtures.
+  logged_public qa env -u OPAX_SIGNING nice -n 10 npm run qa
+else
+  logged_public qa nice -n 10 npm run qa
+fi
 release_step prebuild
 logged_public native-config ./node_modules/.bin/tsx scripts/native-config.ts
 [ -z "$(git status --porcelain --untracked-files=all)" ] || {

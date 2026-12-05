@@ -36,7 +36,48 @@ class ReleaseError(Exception):
     pass
 
 
+def signing_mode():
+    """The hosted-runner path is opt-in; local release behavior is unchanged."""
+    mode = os.environ.get("OPAX_SIGNING", "local")
+    if mode not in {"local", "asc-api"}:
+        raise ReleaseError("OPAX_SIGNING must be local or asc-api.")
+    if mode == "asc-api" and os.environ.get("GITHUB_ACTIONS") != "true":
+        raise ReleaseError("asc-api signing requires an explicit GitHub Actions CI run.")
+    return mode
+
+
+def load_ci_credentials():
+    """Reload inside each private step, after its parent strips credentials."""
+    folder = Path(os.environ["RUNNER_TEMP"]) / "opax-asc"
+    env_file = folder / "credentials.json"
+    key = folder / "AuthKey.p8"
+    if (folder.is_symlink() or not folder.is_dir() or
+            stat.S_IMODE(folder.stat().st_mode) != 0o700):
+        raise ReleaseError("CI credential directory must be private with mode 700.")
+    for path in (env_file, key):
+        if (path.is_symlink() or not path.is_file() or
+                path.stat().st_uid != os.getuid() or
+                stat.S_IMODE(path.stat().st_mode) != 0o600):
+            raise ReleaseError("CI credential files must be owned by the runner with mode 600.")
+    try:
+        values = json.loads(env_file.read_text())
+    except (ValueError, UnicodeError):
+        raise ReleaseError("Could not read the CI ASC credentials.") from None
+    if not isinstance(values, dict):
+        raise ReleaseError("Invalid CI ASC credential record.")
+    for name in (*PRIVATE_NAMES, "OPAX_BUNDLE_ID"):
+        if not isinstance(values.get(name), str) or not values[name].strip():
+            raise ReleaseError(f"Missing CI credential variable: {name}.")
+    if values["ASC_KEY_PATH"] != str(key) or values["OPAX_BUNDLE_ID"] != "au.com.opax.app":
+        raise ReleaseError("CI credentials must identify the staged API key and OPAX app.")
+    values = {name: values[name] for name in (*PRIVATE_NAMES, "OPAX_BUNDLE_ID")}
+    os.environ.update(values)
+    return values
+
+
 def load_credentials():
+    if signing_mode() == "asc-api":
+        return load_ci_credentials()
     env_file = Path.home() / ".config/opax/asc.env"
     if not env_file.is_file() or stat.S_IMODE(env_file.stat().st_mode) != 0o600:
         raise ReleaseError("The local ASC environment file must exist with mode 600.")

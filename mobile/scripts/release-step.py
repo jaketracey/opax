@@ -11,7 +11,7 @@ import sys
 
 sys.dont_write_bytecode = True
 from release_inputs import clean_commit, dependency_command, refuse_dotenv
-from release_support import JS_SOURCE_MAP, ReleaseError, load_credentials, redact, run_logged
+from release_support import JS_SOURCE_MAP, ReleaseError, load_credentials, redact, run_logged, signing_mode
 
 
 # Xcode's export copies with whichever rsync PATH finds first and fails with
@@ -69,7 +69,9 @@ def run(step, mobile, out, expected_voice_mode=None):
         cmd = ["nice", "-n", "10", "./node_modules/.bin/expo", "prebuild", "--platform", "ios", "--clean"]
     else:
         load_credentials()  # Source the local mode-600 file inside the gated process.
-        if os.environ.get("DEVELOPER_DIR") != "/Applications/Xcode.app/Contents/Developer":
+        developer_dir = ("/Applications/Xcode_27.2.app/Contents/Developer" if signing_mode() == "asc-api"
+                         else "/Applications/Xcode.app/Contents/Developer")
+        if os.environ.get("DEVELOPER_DIR") != developer_dir:
             raise ReleaseError("Release step requires the released Xcode path.")
         clean_commit(mobile.parent, os.environ["OPAX_RELEASE_COMMIT"])
         auth = ["-allowProvisioningUpdates", "-authenticationKeyPath", os.environ["ASC_KEY_PATH"],
