@@ -75,3 +75,11 @@ No shared local DB mutation, remote DB write, source/review hold change, merge o
 ## Additional staged/state scope
 
 South Australia: checked all 677 awards (318 in 2016–17, 359 in 2017–18), independent source-amount conversion, duplicate source coordinates/normalized awards and resource-title year labels. Public rows/documents/holds equal the existing staged projection; both reconciliation checks pass. Zero errors or fixes. The original private acquisition cache is absent, so original-byte reparse could not be repeated; five PCIF held files remain held. No source requests or schema changes.
+
+## Orchestrator review follow-up — 5 December 2026
+
+Corrected the same coverage label in all 141 federal seat pages and regenerated all 164 agency growth pages with `node scripts/build_growth_modules.mjs`. Each of these 305 JSON files changes only `/meta/coverage`; no amounts, IDs, dates or shapes change. Their provenance is the same cached GrantConnect column evidence recorded above and in the JSON. `python3 scripts/vm/validate_data.py grants` now passes.
+
+The remote-export regression now executes the complete generated program against isolated SQLite databases in opposite insertion orders, exercising Decimal total/donor/ad-hoc/agency aggregation, index/detail agreement and actual JSON serialization. Queensland parsing skips an entire malformed or mixed-encoding resource before any rows are parsed, instead of aborting the ingest or mangling valid UTF-8 recipient keys. Supported UTF-8/Windows-1252 files preserve exact text. Requested one-year, sub-year, one-time and once-only labels classify as one-off; multi-year cases remain multi-year. Synthetic regression fixtures require no source fetches. Removed personal workspace/cache paths and scratch log locations from report JSON.
+
+Follow-up validation: 79 targeted Python tests and 34 targeted Node tests pass. All 121 validator tests pass on the clean committed publication, including the committed-data integration check, with no skips. The actual published-data suite also passes again under b78-int and both pinned builds (only the existing unread-family skips for pinned builds). Public data comparison confirms exactly 305 coverage leaves and no other public value/shape changes.

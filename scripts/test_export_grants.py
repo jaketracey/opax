@@ -8,6 +8,9 @@ runs. build_program_file is fed hand-made grant dicts in the shape the remote
 program builds; write_outputs is fed a fake remote payload.
 """
 import json
+import os
+import sqlite3
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -707,6 +710,85 @@ class SeatFilesTests(unittest.TestCase):
 
 
 class RemoteProgramTests(unittest.TestCase):
+    def test_complete_export_serializes_exact_program_totals_in_either_row_order(self):
+        # These six decimal amounts total 258782040.50. Binary float += can
+        # round the donor/ad-hoc subset up in forward order and down in reverse.
+        # A second agency's non-donor row exercises both subset and grand totals.
+        values = [77197924.73, 50380284.41, 16093372.32, 21836751.58, 33433855.72, 59839851.74]
+        rows = [(i + 1, "Donor recipient", "11111111111", value, "QRA", "one_off")
+                for i, value in enumerate(values)]
+        rows.append((7, "Other recipient", "22222222222", 2.0, "DTMR", "formula"))
+        results = []
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, ordered in (("forward", rows), ("reverse", list(reversed(rows)))):
+                path = Path(tmp) / f"{name}.sqlite"
+                with sqlite3.connect(path) as db:
+                    db.executescript("""
+                        CREATE TABLE ext_grant_recipients (recipient_id TEXT, canonical_name TEXT,
+                            kind TEXT, abn TEXT, donor_entity_id TEXT);
+                        INSERT INTO ext_grant_recipients VALUES
+                            ('abn:11111111111','Donor recipient','company','11111111111','donor1'),
+                            ('abn:22222222222','Other recipient','company','22222222222',NULL);
+                        CREATE TABLE ext_grant_recipient_keys
+                            (source TEXT, key_type TEXT, key_value TEXT, recipient_id TEXT);
+                        INSERT INTO ext_grant_recipient_keys VALUES
+                            ('qld_expenditure','abn','11111111111','abn:11111111111'),
+                            ('qld_expenditure','abn','22222222222','abn:22222222222');
+                        CREATE TABLE postcode_electorates
+                            (postcode TEXT, electorate_name TEXT, state TEXT, ratio REAL);
+                        CREATE TABLE government_grants (grant_id INTEGER, title TEXT, description TEXT,
+                            recipient TEXT, recipient_abn TEXT, amount REAL, agency TEXT, program TEXT,
+                            electorate TEXT, start_date TEXT, end_date TEXT, grant_type TEXT,
+                            source_url TEXT, category TEXT, recipient_type TEXT, financial_year TEXT, source TEXT);
+                        CREATE TABLE ext_donor_aliases (alias_raw TEXT, entity_id TEXT, seen_in TEXT);
+                        CREATE TABLE ext_donor_entities (entity_id TEXT, canonical_name TEXT, kind TEXT, abn TEXT);
+                        INSERT INTO ext_donor_entities VALUES ('donor1','Donor recipient','company','11111111111');
+                        CREATE TABLE donations (donor_name TEXT, recipient_canonical TEXT, amount REAL,
+                            financial_year TEXT, donation_type TEXT, source TEXT);
+                        CREATE TABLE ext_donations (donor_name TEXT, jurisdiction TEXT, recipient_party TEXT,
+                            amount REAL, financial_year TEXT, disclosure_type TEXT);
+                        CREATE TABLE members (full_name TEXT, party_canonical TEXT, party TEXT, electorate TEXT,
+                            entered_house TEXT, left_house TEXT, chamber TEXT, state TEXT);
+                        CREATE TABLE electorates (electorate_name TEXT, state TEXT, year INTEGER,
+                            margin_pct REAL, winning_party TEXT, seat_type TEXT, winning_candidate TEXT);
+                    """)
+                    db.executemany("""INSERT INTO government_grants VALUES
+                        (?, 'Award', NULL, ?, ?, ?, ?, 'Program one', NULL, '2024-07-01',
+                         '2025-06-30', ?, 'https://example.test/source.csv', 'Community', 'company',
+                         '2024-25', 'qld_expenditure')""", ordered)
+                proc = subprocess.run([sys.executable, "-", "qld"], input=eg.remote_program(),
+                                      capture_output=True, text=True, timeout=30,
+                                      env={**os.environ, "OPAX_DB": str(path)})
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                # Parsing the subprocess's actual stdout also proves no Decimal
+                # escaped to json.dump as a non-serializable monetary value.
+                payload = json.loads(proc.stdout)
+                index = payload["index"]
+                self.assertEqual(len(index["programs"]), 1)
+                entry = index["programs"][0]
+                detail = payload["programs"][entry["key"]]
+                for field, expected in (("t", 258782042), ("dt", 258782040), ("adhoc", 258782040), ("c", 7)):
+                    self.assertIs(type(entry[field]), int)
+                    self.assertEqual(entry[field], expected, (name, field))
+                    self.assertEqual(entry[field], detail[field], (name, field))
+                self.assertEqual(detail["agencies"], [
+                    ["Queensland Reconstruction Authority (QRA)", 258782040],
+                    ["Transport and Main Roads (DTMR)", 2]])
+                self.assertEqual(index["agencies"][entry["ag"]], detail["agencies"][0][0])
+                self.assertEqual(detail["by"], {"2024-25": [258782042, 7]})
+                self.assertEqual(entry["selk"], detail["sel_known"][0])
+                self.assertEqual(detail["sel_known"], [258782042, 7])
+                self.assertEqual(detail["sel"], {"One-off": [258782040, 6], "Formula or entitlement": [2, 1]})
+                self.assertEqual(detail["recipients"][0][3:5], [258782040, 6])
+                for recipient in index["recipients"]:
+                    shard = payload["details"][f"shard-{recipient['sh']:02d}"]
+                    recipient_detail = shard[recipient["id"].replace(":", "-")]
+                    self.assertEqual((recipient["t"], recipient["c"]),
+                                     (recipient_detail["t"], recipient_detail["c"]))
+                results.append({"index": entry, "detail": {k: detail[k] for k in
+                    ("t", "dt", "adhoc", "c", "agencies", "sel", "by", "recipients")}})
+        self.assertEqual(results[0], results[1])
+
     def test_streamed_program_carries_the_shared_rules_and_compiles(self):
         src = eg.remote_program({"Bass": ["Jess Teesdale", "Labor"]}, {"calare": [["2016-07-02", "2022-12-23", "Andrew Gee", "Nationals"]]})
         compile(src, "remote", "exec")

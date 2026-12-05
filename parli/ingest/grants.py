@@ -106,8 +106,9 @@ def classify_grant_type(row: dict) -> str:
     """Classify grant as discretionary, multi_year, one_off, or formula."""
     duration = row.get("duration", "") or row.get("Funding agreement duration", "") or ""
     if duration:
-        dur_lower = duration.strip().lower()
-        if dur_lower in {"1 year or less", "one year or less", "one year"} or re.search(r"\bone[ -]off\b", dur_lower):
+        dur_lower = re.sub(r"\s+", " ", duration).strip().lower()
+        if (re.fullmatch(r"(?:1|one) year(?: or less)?|(?:less than|<) ?(?:1|one) year|once only", dur_lower)
+                or re.search(r"\bone[ -](?:off|time)\b", dur_lower)):
             return "one_off"
         if "multi" in dur_lower or "year" in dur_lower:
             return "multi_year"
@@ -153,11 +154,22 @@ def decode_qld_csv(content: bytes) -> str:
     """Preserve UTF-8 and the Windows-1252 text used by QLD CSV exports.
 
     Never replace undecodable name bytes: those strings are also identity keys.
+    A UTF-8 sequence alongside invalid UTF-8 bytes is ambiguous/mixed encoding;
+    reject that resource rather than reinterpret its valid names as CP1252.
     """
     try:
         return content.decode("utf-8-sig")
     except UnicodeDecodeError:
-        return content.decode("cp1252")
+        # Surrogateescape is only a lossless probe, never the returned text.
+        # Valid non-ASCII UTF-8 characters distinguish this from a CP1252-only
+        # resource. A BOM also makes the intended UTF-8 encoding unambiguous.
+        probe = content.decode("utf-8", errors="surrogateescape")
+        if any(ord(char) >= 128 and not 0xDC80 <= ord(char) <= 0xDCFF for char in probe):
+            raise ValueError("Mixed or ambiguous UTF-8/Windows-1252 encoding") from None
+        try:
+            return content.decode("cp1252")
+        except UnicodeDecodeError:
+            raise ValueError("Resource is neither valid UTF-8 nor Windows-1252") from None
 
 
 # ---------------------------------------------------------------------------
@@ -174,7 +186,11 @@ def fetch_qld_expenditure(year: str, url: str) -> list[dict]:
         print(f"    Error fetching {year}: {e}")
         return []
 
-    content = decode_qld_csv(resp.content)
+    try:
+        content = decode_qld_csv(resp.content)
+    except ValueError as error:
+        print(f"    Skipping QLD {year} resource: {error}; no grant rows parsed")
+        return []
     reader = csv.DictReader(io.StringIO(content))
     grants = []
 

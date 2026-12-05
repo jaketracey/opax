@@ -5583,7 +5583,6 @@
             "source_url": "https://www.data.qld.gov.au/dataset/1e494c75-89f6-4f45-acc0-f70bdd1e1590/resource/b376de9a-bdd1-4630-a9cf-f471e582ec3a/download/queensland-museum-contract-disclosure-2025-26.csv",
             "ingested_at": "2026-09-07T05:04:07Z",
             "cached_source_evidence": {
-              "cache_path": "/home/jake/.cache/autoresearch/qld_contracts/b1955e5d876b142f.csv",
               "matches": [
                 [
                   8,
@@ -5636,7 +5635,6 @@
             "source_url": "https://www.data.qld.gov.au/dataset/e4a9d01b-45c0-4ac6-b6dc-6986af6e8688/resource/b8db4942-4c38-4ed9-8de5-246f0f5d446f/download/january-upload-file.csv",
             "ingested_at": "2026-09-07T05:04:07Z",
             "cached_source_evidence": {
-              "cache_path": "/home/jake/.cache/autoresearch/qld_contracts/dd7489952e7d253d.csv",
               "matches": [
                 [
                   2,
@@ -5838,7 +5836,6 @@
             "amount": 92398.9,
             "source_url": "https://www.families.qld.gov.au/_media/documents/open-data/dyjvs-contract-disclosure-jun-26.csv",
             "cached_source_evidence": {
-              "cache_path": "/home/jake/.cache/autoresearch/qld_contracts/370ca39a2fe35bd5.csv",
               "matches": [
                 {
                   "logical_csv_row": 24,
@@ -5858,7 +5855,6 @@
             "amount": 72820.0,
             "source_url": "https://www.data.qld.gov.au/dataset/1e494c75-89f6-4f45-acc0-f70bdd1e1590/resource/b376de9a-bdd1-4630-a9cf-f471e582ec3a/download/queensland-museum-contract-disclosure-2025-26.csv",
             "cached_source_evidence": {
-              "cache_path": "/home/jake/.cache/autoresearch/qld_contracts/b1955e5d876b142f.csv",
               "matches": [
                 {
                   "logical_csv_row": 8,
@@ -5878,7 +5874,6 @@
             "amount": 200000.0,
             "source_url": "https://www.data.qld.gov.au/dataset/e4a9d01b-45c0-4ac6-b6dc-6986af6e8688/resource/b8db4942-4c38-4ed9-8de5-246f0f5d446f/download/january-upload-file.csv",
             "cached_source_evidence": {
-              "cache_path": "/home/jake/.cache/autoresearch/qld_contracts/dd7489952e7d253d.csv",
               "matches": [
                 {
                   "logical_csv_row": 2,
@@ -8346,31 +8341,25 @@
     },
     "app_decoders": {
       "method": "Unmodified exported published-data.test.ts/helper and build-specific decoder source trees; entire current portal/public; in-band execution",
-      "export_command": "APP_REF=ad/b78-int PINNED_BUILDS=<exact CI pins> scripts/ci/app-data-guard.sh export /tmp/opax-audit-app-guard",
-      "runner": "Existing Jest 29.7.0 reused read-only from /home/jake/Projects/tia-app/mobile/node_modules; isolated esbuild TypeScript transform; node test environment and __DEV__ true; no dependency install",
+      "export_command": "APP_REF=ad/b78-int PINNED_BUILDS=<exact CI pins> scripts/ci/app-data-guard.sh export <guard-work-dir>",
+      "runner": "Existing Jest 29.7.0 reused read-only from an existing local dependency installation; isolated esbuild TypeScript transform; node test environment and __DEV__ true; no dependency install",
       "builds": [
         {
           "label": "ad/b78-int",
           "passed": 71,
-          "skipped": 0,
-          "decoder_source": "/tmp/opax-audit-app-guard/app/mobile/src",
-          "log": "/tmp/opax-audit-app-guard/latest.log"
+          "skipped": 0
         },
         {
           "label": "1.1.4 (73)",
           "commit": "ade1bb3fb6e4d49db7ff6657df3f3f4c4f945b2d",
           "passed": 55,
-          "skipped": 2,
-          "decoder_source": "/tmp/opax-audit-app-guard/app/mobile/pinned-builds/1-1-4-73/src",
-          "log": "/tmp/opax-audit-app-guard/1-1-4-73.log"
+          "skipped": 2
         },
         {
           "label": "1.1.3 (57)",
           "commit": "eb6fd2dce90364763fb59911205b8910f952fa20",
           "passed": 53,
-          "skipped": 3,
-          "decoder_source": "/tmp/opax-audit-app-guard/app/mobile/pinned-builds/1-1-3-57/src",
-          "log": "/tmp/opax-audit-app-guard/1-1-3-57.log"
+          "skipped": 3
         }
       ],
       "limits": [
@@ -8455,5 +8444,1864 @@
         "result": "12 tests pass"
       }
     ]
+  },
+  "review_followup": {
+    "base_commit": "28a0482fc",
+    "coverage_mirrors": {
+      "federal_seat_files": 141,
+      "agency_growth_files": 164,
+      "provenance": {
+        "url": "https://www.grants.gov.au/Ga/DownloadResult?Type=Ga&AgencyStatus=-1&KeywordTypeSearch=AllWord&DateType=Publish%20Date&DateStart=07-Sep-2026&DateEnd=21-Sep-2026",
+        "cached_primary_sha256": "a5a03b18a1d455728c2cba813a4dd4b4203dcc6ef94752c4501c6b9c202120f7",
+        "cell": "Sheet1 D19=Publish Date, F19=Start Date; GA580012 D20=2026-09-16, F20=2026-09-14. Export s is sourced from start_date, not publish_date. Extrema preserved, label corrected."
+      },
+      "fixes": [
+        {
+          "file": "portal/public/grants/federal/seats/adelaide.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/aston.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/ballarat.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/banks.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/barker.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/barton.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/bass.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/bean.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/bendigo.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/bennelong.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/berowra.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/blair.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/blaxland.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/bonner.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/boothby.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/bowman.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/braddon.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/bradfield.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/brand.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/brisbane.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/bruce.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/burt.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/calare.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/calwell.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/canberra.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/canning.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/capricornia.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/casey.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/chifley.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/chisholm.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/clark.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/cook.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/cooper.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/corangamite.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/corio.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/cowper.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/cunningham.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/curtin.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/dawson.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/deakin.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/dickson.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/dobell.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/dunkley.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/durack.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/eden-monaro.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/fadden.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/fairfax.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/fenner.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/fisher.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/flinders.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/flynn.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/forde.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/forrest.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/fowler.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/franklin.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/fraser.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/fremantle.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/gellibrand.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/gilmore.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/gippsland.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/goldstein.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/gorton.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/grayndler.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/greenway.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/grey.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/griffith.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/groom.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/hasluck.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/herbert.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/higgins.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/hindmarsh.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/hinkler.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/holt.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/hotham.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/hughes.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/hume.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/hunter.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/indi.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/isaacs.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/jagajaga.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/kennedy.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/kingsford-smith.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/kingston.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/kooyong.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/la-trobe.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/leichhardt.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/lilley.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/lindsay.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/lingiari.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/longman.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/lyne.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/lyons.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/macarthur.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/mackellar.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/macnamara.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/makin.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/mallee.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/maranoa.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/maribyrnong.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/mayo.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/mcewen.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/mcmahon.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/mcpherson.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/melbourne-2.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/melbourne.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/menzies.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/mitchell.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/monash.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/moncrieff.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/moore.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/new-england.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/newcastle.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/nicholls.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/north-sydney.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/o-connor.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/oxley.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/page.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/parramatta.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/paterson.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/pearce.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/perth.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/petrie.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/rankin.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/reid.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/richmond.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/ryan.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/scullin.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/shortland.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/solomon.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/spence.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/stirling.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/sturt.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/sydney-2.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/sydney.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/wannon.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/warringah.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/wentworth.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/whitlam.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/wide-bay.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/wills.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/grants/federal/seats/wright.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/0039ba3c8c3013e9642ef4f8.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/014c4669ba7d57db9ec71206.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/026ee844c4390fddaf36f22e.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/0397853d513b452f426e7c12.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/065e80c9b39a3d08f16aa372.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/0751b77bcf8b8abde6357613.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/07a7659b170a1581d175ccbc.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/0883ac20c36be05fc129f46d.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/0b950c9b8d70c94239ebf13c.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/0bd407a9ee5e344eb295c205.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/0df7daf777f88dd7a6254c48.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/0f0491d3755b566bf2ede8f3.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/0fecf32dcace9e2221e0df15.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/0ff6b32af9b40111a8b440c8.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/11e948517d850eb8f1893a65.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/12656bd0adf8a08d6b7568fd.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/12b9eee295b2682f9aa5ff72.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/156238ff0b4ae460a321067f.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/15b5f2c93993e96806c3ea78.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/16f4a5a417948ba85539cac9.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/1788adbe01429569c5b4c085.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/17ec0b3d0372a64fd9dd3cd7.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/17fee5ece89a71f3a13ca11c.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/1aa0dbe23d80aba7507a70a4.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/1bee56ecfd804281f4777e46.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/1e250192142404656d3ecee0.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/1f3af33e59203cedeb34b522.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/2514400e06f653444dfd1ac0.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/259e4d02ecfac16d9998c754.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/265e50dc3f57882af142f5f3.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/27ad960fc1833cff7923ef75.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/28c87720a5359633369d683d.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/29b5c7f4d0f61a74b2b3b318.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/2a10048ec58d0583e765fb68.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/2b81905e026989dc1f3db782.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/2bc48ae65b0437f6f7162c95.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/2fb76175e466bc50836d9760.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/2ffe69090d3edcaff720f831.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/32006ad1f61ae99bde1ee5bc.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/32744ef7130ab8660c3d66d2.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/329f383434c447fe405ef008.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/32f092e4596669f67ea7fe86.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/356b9e3f7b7741ce6123efe2.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/37339128b6d3e1c214b5e44f.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/37cb9e987da371949e99bb8a.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/3803adb0b3d329136537639e.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/399ba8e85afb6a76aefcbadc.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/39aaffdf29740662c84abb3d.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/3a9adb94e4381f44eb87261c.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/3d508c8dff52af698c2d4fe9.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/4143a16700de96bc21dfc691.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/41c66e3ed949e14d1571c1ce.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/42d5cb45313d0cb464a58ba6.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/438942a2f9692676c1c6a354.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/468e9858c26baf79446ae6d1.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/48ab2d01dc5ae01f67650680.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/4922398336e39fe85e2dd05c.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/49ec7c7395ba90960f7faa35.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/4d583853cf00dba0d338d6f5.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/4ebd1348825fb9b43842b645.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/51ca8e2aae2ea9b34b9b240a.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/52f830b021710006a4468904.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/546ae17ee4707efc0c971a24.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/57007c071b4fc2ad43be8043.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/5b95c7affdc36c9b5a027506.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/5e14ff15217575f37deb6b72.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/5ee54dbf3a10ec0a4a44147f.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/6057641b164936feb88f8785.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/606634d0d94b513d74726cab.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/60abd9c1a8aefd708b8b0c93.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/615c3b69d45616118d8cab7e.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/6210316ccea1f83a007006b0.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/6534269de162fd1702d9aa81.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/6553805cabfd29000627de44.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/6993b32fd2a5d773bc0c4ceb.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/69cf0e564d7f061022b80ce4.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/6a5d2cafb570808d94956a33.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/6c12337546744bda2deff8fe.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/6d13b331698015eebe4d9275.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/6d91c54d249993aa76b6e0b5.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/6ed1c3e651c6448306b19dbd.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/6f72f6891dc35002c21fcff0.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/73156754f3560e36380785e0.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/73d96f3dc75913edd3ef271c.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/75bae2ce32f71b76d5826bab.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/75d128198440bc6521f0eb22.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/7f8d656707b07a062f4c4064.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/8267496e04dcf24bde3f8b98.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/830de51be59d33826594e674.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/843fde89d3294fab1839179f.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/8545312d5b9b3c86be811daf.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/85d6816c8b113d31861e5834.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/86a0e6cb066c8a4c8dba341b.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/86d0948d34623c689084fe5c.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/8ca9a6c4e1fae1ca74ec5364.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/8da176d95305172852dab58e.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/92227a7f3732b862c8d9d3a9.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/93219be61c12893d2c58a664.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/968faaaf77d0c2b9f469496a.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/970e43b138be61875e2ee5d0.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/983d9c49165fc7898eaa3b02.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/9d323c6746c6fca37d8353c2.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/9ed607bd34ba0820b3a7e6a0.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/a07ead8c5507834d470afed1.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/a197dac73e18bc1b4b68de01.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/a33664ba93a8a0df45fd4d1f.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/a3e7cebb3ba06f6da17d9714.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/a3f6d3ad3586c7b9ee327ac9.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/a8022221cdb2dd6eebdea5fc.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/aa5e2daedd95225699c9b4c1.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/ab01f9fa001043e00b326d57.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/ac2f5a041a288f661243f05c.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/aedeb3346412fd58a37b6949.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/affd95871103c14c5ab98f1e.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/b200dbcbcbc0b5341b7aa1dc.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/b4cdedf92d5ad7e9e7ffbc68.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/b60a5e537f7f7ab555b07673.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/b776df939d8c8bacd5b221ea.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/b9edc1dc60760304a6d6e2f7.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/baa01dc795a53796294c1545.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/baa816f02207120453749d2b.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/bca69bc26bac2122b09a73f1.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/bcd7340aaf02f0699ad502c2.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/bd27f24747a31df85da08b3c.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/be3bce654621326e147d16da.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/becd1d02da288b53fdcd6e73.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/c3fd4e678cc2a6da09530ed1.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/c43ea69a157dd2e51c171570.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/c95b3651a300eca844411851.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/ca9e0c94cfb0a9b5d1f9227e.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/cb868c8f9e6e35fe9ba2b381.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/cc6c52c02304662cc0edbcf1.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/cd25c26559f4b130c74b9358.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/d02e5d0008d9ca313421835a.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/d1cbdf80864a842e0acf9328.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/d3e3dcf1b9a8832e1bed59c1.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/d6ebb13940e8793e9ab69878.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/d779fa38e01ec1140c69e057.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/d7d84223e0cb89fb07ab97a0.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/d7f71836f099f6d19163083d.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/d827a6323f981fd490119e69.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/d91c821ba30726fc37239bd1.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/dff3aeac89af1cc6bc766054.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/e10152b902a549ffb1a1a865.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/e134f55ff81bd0d49fe4511b.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/e1559181a626f55b8709cfcf.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/e2aeed2a32b9d5cf7618085b.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/e581132ffb290c6b8be286f3.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/e595667e3a0dc1d589e3c0d3.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/e5a168b12b989b17f782d296.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/e6769fe178e9bb27bf53e269.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/e853c53577171b26cf7315db.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/e87b92ed82af0c7bc451d90e.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/e931c8570344cb9a9fed5d45.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/ec404856ff081ba542a3d323.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/ecc317abe6d871b9813cce3a.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/ecd6f96a4d7ed61f4cd3d635.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/ececba0fa3db05b79e63d4c7.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/ef1f69de05d1916ed79d9e90.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/ef8c80c45ffbec4411340499.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/f0210e3d6a678f4b3c91a608.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/f21f621493bdc3bc6f605763.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/fb267bf256e80653b524f837.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        },
+        {
+          "file": "portal/public/growth/agencies/fc0171c0619ba99e987f559e.json",
+          "pointer": "/meta/coverage",
+          "before": "awards published 2011-03-30 to 2028-05-01",
+          "after": "award start dates 2011-03-30 to 2028-05-01"
+        }
+      ],
+      "validation": "Every changed public JSON differs only at /meta/coverage; existing shapes and all other values preserved."
+    },
+    "remote_export_regression": "Executes entire generated remote_program/REMOTE_BODY in subprocesses against two isolated SQLite fixtures with opposite row orders; asserts exact Decimal program/donor/ad-hoc/agency subtotals, serialized integers and index/detail consistency.",
+    "qld_parser_hardening": "Malformed or mixed/ambiguous UTF-8 and Windows-1252 resources are skipped with an explicit reason before any rows are parsed. Valid supported encodings preserve recipient keys. One-year, sub-year, one-time and once-only duration labels remain one_off; multi-year labels remain multi_year.",
+    "report_cleanup": "Removed personal workspace/dependency/cache paths and temporary decoder/log locations; retained pinned commits, source URLs and source row coordinates.",
+    "validation": {
+      "grant_data_guard": "python3 scripts/vm/validate_data.py grants: pass",
+      "public_values_and_shapes": "305 coverage leaves only; all other public values, keys, types and container lengths unchanged",
+      "focused_python": "79 tests passed: exporter, published grant values and Queensland parser (including full remote-program execution).",
+      "focused_node": "34 tests passed: growth suppliers, growth modules and grant totals; concurrency capped at 2.",
+      "validator_tests": "All 121 tests passed on the clean committed publication, including RealTreeTests.test_committed_data_passes_every_new_group; no skips.",
+      "app_decoders": "Actual published-data suite rerun against final publication with build-specific sources: ad/b78-int, 1.1.4 (73), 1.1.3 (57) pass; only the pinned builds retain their expected unread-family skips."
+    },
+    "fetches": 0,
+    "holds_changed": false,
+    "schema_changes": false
   }
 }
