@@ -38,7 +38,7 @@ for (const [id, args, expected] of [
   assert.match(out.answer, expected);
   assert.doesNotMatch(out.answer, /lifecycle stages|available records do not establish/);
   nonempty(await checkedResponse(out, saved[id].question));
-  assert.equal(model.doGenerateCalls.length, 2);
+  assert.equal(model.doGenerateCalls.length, 3, 'selection, answer selection, then one writing attempt');
   if (/Which|what|What/.test(saved[id].question)) assert.equal(out.steps[0].args.include_records, true);
 });
 
@@ -77,9 +77,9 @@ test('DV-BCNT-008: the saved linked-division fact takes precedence over its life
 
 const inputFor = id => ({ question: saved[id].question, period: api.inferPeriod(saved[id].question), facts: api.writingFacts({ answer: '', citations: {}, sources: saved[id].payload.research.pre_writer_sources.map(s => ({ ...s, cited: true })) }) });
 const write = async id => {
-  const model = new MockLanguageModelV4({ doGenerate: () => { throw Error('A complete typed answer needs no writing turn'); } });
+  const model = new MockLanguageModelV4({ doGenerate: () => { throw Error('Writer unavailable: recover the complete typed answer'); } });
   const out = await api.createAnswerWriter(options(model))(inputFor(id), { rounds: 2, tokens: { input: 0, output: 0 } }, undefined, 30000);
-  assert.equal(model.doGenerateCalls.length, 0); return out;
+  assert.equal(model.doGenerateCalls.length, 1, 'typed records still get a writing attempt'); return out;
 };
 for (const [id, expected] of [
   ['MN-STAT-006', /^2018 recruitment.*\$122,722/],
@@ -108,7 +108,7 @@ for (const terminal of ['answer', 'finish']) test('a successful zero count answe
   const model = new MockLanguageModelV4({ doGenerate: [reply([call('count_records', { record_type: 'bills', year: 2020 })]), reply([call(terminal, { facts: [1] })])] });
   const out = await run(q, model, { asset: async path => path === '/bills/index.json' ? { count: 2, bills } : null });
   nonempty(out); assert.match(out.answer, /^No bills were introduced/);
-  assert.equal(model.doGenerateCalls.length, 2);
+  assert.equal(model.doGenerateCalls.length, 3, 'selection, answer selection, then one writing attempt');
 });
 
 for (const sse of [false, true]) test('response boundary never sends empty text as an answer (' + (sse ? 'SSE/cache replay' : 'JSON') + ')', async () => {

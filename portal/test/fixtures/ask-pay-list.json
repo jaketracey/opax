@@ -1,0 +1,158 @@
+{
+  "question": "Who are the top paid First Nations execs",
+  "provenance": "Rows copied from public/annual-reports/remuneration-{year}.json at 790c23bac; a compact reproduction of the live answer, not a capture of its full retrieval.",
+  "rows": [
+    {
+      "record_id": "tp-2020-21-96177e4ed16aa634bedd1a89e7d3d1a2",
+      "name": "Kirsty Moore",
+      "position": "Executive Director Products & Markets *acting CEO for 1 month",
+      "body": "Indigenous Business Australia",
+      "year": "2020-21",
+      "total": 68310806,
+      "components": {
+        "base_salary": null,
+        "bonuses": 0,
+        "other_benefits": 6743,
+        "superannuation": 25000,
+        "long_service_leave": 8568,
+        "other_long_term": null,
+        "termination": null
+      },
+      "checks": [],
+      "url": "https://www.transparency.gov.au/publications/prime-minister-and-cabinet/indigenous_business_australia/indigenous-business-australia-annual-report-2020-21"
+    },
+    {
+      "record_id": "tp-2023-24-9e748fcc3e3446bd93866a2bf589c628",
+      "name": "Matthew Cameron-Smith",
+      "position": "Chief Executive Officer (Voyagers)",
+      "body": "Indigenous Land and Sea Corporation",
+      "year": "2023-24",
+      "total": 939425,
+      "components": {
+        "base_salary": 578869,
+        "bonuses": 111499,
+        "other_benefits": 59866,
+        "superannuation": 30000,
+        "long_service_leave": 159191,
+        "other_long_term": 0,
+        "termination": 0
+      },
+      "checks": [],
+      "url": "https://www.transparency.gov.au/publications/prime-minister-and-cabinet/indigenous_land_and_sea_corporation/indigenous-land-and-sea-corporation-annual-report-2023-24"
+    },
+    {
+      "record_id": "tp-2024-25-0c03394090054481901b2a5336d1e67c",
+      "name": "Claire Woodley",
+      "position": "Board",
+      "body": "Indigenous Business Australia",
+      "year": "2024-25",
+      "total": 63103,
+      "components": {
+        "base_salary": 42764,
+        "bonuses": 0,
+        "other_benefits": 11391,
+        "superannuation": 8948,
+        "long_service_leave": 0,
+        "other_long_term": 0,
+        "termination": 0
+      },
+      "checks": [],
+      "url": "https://www.transparency.gov.au/publications/prime-minister-and-cabinet-i/indigenous_business_australia/indigenous-business-australia-annual-report-2024-25"
+    },
+    {
+      "record_id": "tp-2024-25-a1f03e9f7c1d41d9992158f8d8b2797b",
+      "name": "Kirsty Moore",
+      "position": "Chief Executive Officer",
+      "body": "Indigenous Business Australia",
+      "year": "2024-25",
+      "total": 381941,
+      "components": {
+        "base_salary": 140099,
+        "bonuses": 47154,
+        "other_benefits": 0,
+        "superannuation": 11010,
+        "long_service_leave": 0,
+        "other_long_term": 0,
+        "termination": 183678
+      },
+      "checks": [],
+      "url": "https://www.transparency.gov.au/publications/prime-minister-and-cabinet-i/indigenous_business_australia/indigenous-business-australia-annual-report-2024-25"
+    },
+    {
+      "record_id": "tp-2024-25-afa8bd3ef43640fd90c2bbc01759ab00",
+      "name": "Matthew Cameron-Smith",
+      "position": "Chief Executive Officer (Voyages)",
+      "body": "Indigenous Land and Sea Corporation",
+      "year": "2024-25",
+      "total": 820005,
+      "components": {
+        "base_salary": 610308,
+        "bonuses": 69335,
+        "other_benefits": 87282,
+        "superannuation": 30000,
+        "long_service_leave": 23080,
+        "other_long_term": 0,
+        "termination": 0
+      },
+      "checks": [],
+      "url": "https://www.transparency.gov.au/publications/prime-minister-and-cabinet-i/indigenous_land_and_sea_corporation/indigenous-land-and-sea-corporation-annual-report-2024-25"
+    },
+    {
+      "record_id": "tp-2024-25-fae86d8d378d41439635569bb48122ee",
+      "name": "Julie-Ann Guivarra",
+      "position": "Deputy CEO Policy and Programs",
+      "body": "National Indigenous Australians Agency",
+      "year": "2024-25",
+      "total": 534655,
+      "components": {
+        "base_salary": 427749,
+        "bonuses": 0,
+        "other_benefits": 572,
+        "superannuation": 80071,
+        "long_service_leave": 26274,
+        "other_long_term": 0,
+        "termination": 0
+      },
+      "checks": [],
+      "url": "https://www.transparency.gov.au/publications/prime-minister-and-cabinet-i/national_indigenous_australians_agency/national-indigenous-australians-agency-annual-report-2024-25"
+    },
+    {
+      "record_id": "tp-2025-26-55aa282478744fb69a707f8a3b07c82d",
+      "name": "Matthew Cameron-Smith",
+      "position": "Chief Executive Officer",
+      "body": "Indigenous Land and Sea Corporation",
+      "year": "2025-26",
+      "total": 1048448,
+      "components": {
+        "base_salary": 489407,
+        "bonuses": 472980,
+        "other_benefits": 41075,
+        "superannuation": 22500,
+        "long_service_leave": 22486,
+        "other_long_term": 0,
+        "termination": 0
+      },
+      "checks": [],
+      "url": "https://www.transparency.gov.au/publications/prime-minister-and-cabinet-i/indigenous_land_and_sea_corporation/indigenous-land-and-sea-corporation-annual-report-2025-26"
+    },
+    {
+      "record_id": "tp-2025-26-0c453d7dca0840f08e7acfd72afb22c7",
+      "name": "Julie-Ann Guivarra",
+      "position": "Chief Executive Officer / Deputy CEO",
+      "body": "National Indigenous Australians Agency",
+      "year": "2025-26",
+      "total": 779542,
+      "components": {
+        "base_salary": 613972,
+        "bonuses": 0,
+        "other_benefits": 1589,
+        "superannuation": 86162,
+        "long_service_leave": 77820,
+        "other_long_term": 0,
+        "termination": 0
+      },
+      "checks": [],
+      "url": "https://www.transparency.gov.au/publications/prime-minister-and-cabinet-i/national_indigenous_australians_agency/national-indigenous-australians-agency-annual-report-2025-26"
+    }
+  ]
+}

@@ -71,7 +71,7 @@ export function recordEvidenceText(text: string, url: string): string {
   return [decoded, ...projected.filter(text => !decoded.split('\n').includes(text))].join('\n')
 }
 
-/** Render only facts that directly answer a record question. Counts and dates remain support for names. */
+/** Fallback record prose; selection may reuse its fact ids while the model writes the answer. */
 const PAY_SUBJECT = /\b(?:paid|pay|salar(?:y|ies)|remuneration|compensation|income|earn(?:s|ed|ing)?|wages?|bonus(?:es)?|termination payments?|pay packets?|take[- ]home|package)\b|\bhow much (?:does|did|do)\b.{1,80}\b(?:make|get)\b/i
 const OTHER_SUBJECT = /\b(?:spend(?:s|ing)?|spent|budgets?|expenses|staff(?:ing)?|employees|headcount|suppliers?|contracts?|grants?(?! commission)|consultan\w*|redundanc\w*|rundown|overview|summary|profile|everything)\b/i
 /** The question asks what someone was paid, and nothing else about the body. */
@@ -119,7 +119,7 @@ export function recordAnswerLines(input: WritingInput): WrittenSentence[] | null
     const personal = new Set(remuneration.map(f=>f.source.remuneration!.name.toLowerCase())).size===1
     const ranked = /\b(?:highest|largest|biggest|top|most paid|paid most)\b/i.test(input.question)
     const selected = personal ? [...remuneration].sort(byYear) : ranked ? [...remuneration].sort((a,b)=>(b.source.remuneration!.total??-1)-(a.source.remuneration!.total??-1)) : remuneration
-    return selected.map(f => {
+    return selected.filter(f => !f.source.remuneration!.ranking_excluded).map(f => {
       const r=f.source.remuneration!
       return line(`${remunerationName(r.name)} (${r.position}), ${r.body}, had reported total remuneration of ${r.total==null?'an unpublished amount':'$'+r.total.toLocaleString('en-AU')} for ${r.year}`,[f])
     })

@@ -143,7 +143,7 @@ test('follow-up prompts cap both SA evidence and legacy copied answers before ge
   const code=ast.statements.filter(n=>ts.isFunctionDeclaration(n)&&names.has(n.name?.text)).map(n=>n.getText(ast)).join('\n');
   let request;
   const followups=runInNewContext(ts.transpile(code)+';apiFollowups',{
-    ASK_EVIDENCE_RULES:'Use supplied evidence. ',saEvidenceRecord,saEvidenceText,isSaHansard,Response,URL,AbortSignal,
+    ASK_EVIDENCE_RULES:'Use supplied evidence. ',remunerationFollowupPassages:p=>p,saEvidenceRecord,saEvidenceText,isSaHansard,Response,URL,AbortSignal,
     FOLLOWUP_MIN_CONTEXT:200,FOLLOWUP_WANT:3,FOLLOWUP_ANSWER_BUDGET:2500,FOLLOWUP_PASSAGE_BUDGET:6000,
     json:Response.json,cacheRequest:()=>new Request('https://cache.test/followup'),sha256Hex:async()=>'',cacheBypass:()=>true,rateLimited:async()=>null,
     withCacheStatus:r=>r,kbFetch:async(_env,_path,init)=>{request=init.body;return Response.json({answer:''});},parseFollowUpLines:()=>[],selectFollowUps:()=>[],

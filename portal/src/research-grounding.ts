@@ -110,8 +110,8 @@ export function groundAnswerPayload(payload:Record<string,unknown>,question:stri
   // A body's finding cited only to one member's speech is that member's claim, and says so (ASK_ATTRIBUTION_RULE).
   out=attributeSpokenFindings(out)
   // The research loop's own point answer keeps the order the model wrote: its instructions put the direct answer first,
-  // and moving a later finding ahead of it would reorder model prose (and move text a stream had already shown). A
-  // written record answer (pre_writer_sources) keeps its lead shaping.
+  // and moving a later finding ahead of it would move text a stream had already shown.
+  // Record rewrites and their recovery answers retain headline promotion.
   const origin=payload.research as {mode?:string;pre_writer_sources?:unknown}|undefined
   const loopPoints=origin?.mode==='loop'&&!origin.pre_writer_sources
   out=distinctSummary(cleanAnswerShape(protectedDecision(out)||ACCOUNTABILITY_QUESTION.test(question)||loopPoints?out:leadWithFinding(leadWithFinding(out,undefined,fixedPrefix),question,fixedPrefix)))

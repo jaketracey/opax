@@ -28,7 +28,7 @@ import { runSocialPublication, socialStatus, socialEngagement, publicationCopy, 
 import { positionEvidence, positionProposalQuote, positionEligibilityQuotes, positionCostQuote, isPositionEligibilityQuestion, isPositionCostQuestion, isPositionDetailQuestion, positionPointSupported, normalizePositionDraft } from './position-evidence'
 import { fundingResearchFollowUp, rankedMoneyAnswer } from './ask-money'
 import { paidAnswer, mentionsPay, mentionsOfficePay } from './ask-pay'
-import { agencyHeadRanking } from './ask-remuneration'
+import { agencyHeadRanking, remunerationFollowupPassages } from './ask-remuneration'
 import { rewriteFollowUp, clarifyPayload, REWRITE_SYSTEM, type FollowUpRewrite } from './ask-rewrite'
 import { buildPersonOverview, isPersonOverviewCandidate, isPersonOverviewIntent, isPersonRecentCandidate, isPersonRecentIntent, OVERVIEW_INSTRUCTIONS, OVERVIEW_CAPS, OVERVIEW_RETRIEVAL_MS, OVERVIEW_FIRST_ANSWER_MS, OVERVIEW_VERIFICATION_MS, type OverviewPack, type OverviewSpeech, type PersonContext } from './ask-person-overview'
 import { researchModelOverride, researchModelKey } from './research-model'
@@ -2838,7 +2838,7 @@ async function apiFollowups(request: Request, env: Env, ctx: ExecutionContext): 
   const restricted = inputPassages.some(p => isSaHansard(p) || (!p.kind && !p.source && !p.state && !p.labels))
   // Older clients may send a previous answer containing full source quotations.
   const priorAnswer = restricted ? saEvidenceText({},answer,env.SA_HANSARD_FULL_TEXT,'',true) : answer
-  const clean = inputPassages
+  const clean = remunerationFollowupPassages(inputPassages)
     .map(p => saEvidenceRecord(p,env.SA_HANSARD_FULL_TEXT,question, !p.kind && !p.source && !p.state && !p.labels))
     .map((p) => ({
       title: String(p?.title ?? '').slice(0, 300),
@@ -7001,7 +7001,7 @@ async function apiAgenticGold(request: Request, env: Env, ctx: ExecutionContext)
   const input = body.value, q = input.question
   if (typeof q !== 'string' || !q.trim() || q.length > MAX_QUESTION_CHARS) return json({ error: 'question is required' }, 400)
   const money=await federalPartyMoneyAnswer(input as AskInput,env.ASSETS)
-  if(money)return federalPartyMoneyResponse(money,request)
+  if(money&&env.RESEARCH_LOOP!=='route')return federalPartyMoneyResponse(money,request)
   if (classifyAgentic(q).route !== 'agentic') return json({ error: 'question is outside the route classifier' }, 409)
   const bad = validateFilters(k => input[k]); if (bad) return json({ error: bad }, 400)
   const limited = await rateLimited(env.ASK_LIMITER, request); if (limited) return limited
@@ -7048,7 +7048,7 @@ async function apiAskRouted(request: Request, url: URL, env: Env, ctx: Execution
     const identity = await identityAnswer(body.value as AskInput, agenticToolDeps(selected, request.signal, ctx))
     if (identity) return identityResponse(identity, request)
     const money=await federalPartyMoneyAnswer(body.value as AskInput,selected.ASSETS)
-    if(money)return federalPartyMoneyResponse(money,request)
+    if(money&&selected.RESEARCH_LOOP!=='route')return federalPartyMoneyResponse(money,request)
     return apiAskRoutedCore(replayPost(request, body.text), url, body.value, selected, ctx, undefined, caller, arrived)
   }
   const served=passed(await serve())

@@ -54,9 +54,9 @@ test('RESEARCH_LOOP off is byte-identical to the current path in JSON and SSE',a
   try{h.env.RESEARCH_LOOP=undefined;const a=await post(question,stream),before=await a.text();h.env.RESEARCH_LOOP='off';const b=await post(question,stream);assert.equal(await b.text(),before);assert.equal(b.headers.get('x-opax-cache'),a.headers.get('x-opax-cache'));}finally{Date.now=oldNow;}
  }await flush();
 });
-test('route counts use templates; app decoders accept loop JSON, SSE, and fallback',async()=>{
+test('route counts use model prose; app decoders accept loop JSON, SSE, and fallback',async()=>{
  h.env.RESEARCH_LOOP='route';
- for(const stream of [false,true]){globalThis.__researchModel=counted();const before=plannerCalls,mq=modelQuota,aq=quota,response=await post(q,stream),raw=await response.text(),body=stream?decodeStream(raw):JSON.parse(raw);native(body);assert.equal(body.research.mode,'loop',JSON.stringify(logs.filter(r=>r.kind==='research_loop_fallback')));assert.equal(body.answered,true);assert.match(body.answer,/Taylor Example(?: recorded|:| led the recorded member ranking, with) 87/);assert.equal(plannerCalls,before);assert.equal(modelQuota,mq+2);assert.equal(quota,aq+1);assert.equal(response.headers.get('x-opax-cache'),'MISS');if(stream)assert.match(raw,/"phase":"step"/);await flush();}
+ for(const stream of [false,true]){globalThis.__researchModel=counted();const before=plannerCalls,mq=modelQuota,aq=quota,response=await post(q,stream),raw=await response.text(),body=stream?decodeStream(raw):JSON.parse(raw);native(body);assert.equal(body.research.mode,'loop',JSON.stringify(logs.filter(r=>r.kind==='research_loop_fallback')));assert.equal(body.answered,true);assert.match(body.answer,/Taylor Example(?: recorded|:| led the recorded member ranking, with) 87/);assert.equal(plannerCalls,before);assert.equal(modelQuota,mq+3);assert.equal(quota,aq+1);assert.equal(response.headers.get('x-opax-cache'),'MISS');if(stream)assert.match(raw,/"phase":"step"/);await flush();}
  delete h.env.OPENROUTER_API_KEY;const response=await post(),body=await response.json();native(body);assert.equal(body.research.mode,'planner');assert.ok(body.research.trail.length);assert.ok(body.research.sources.every(source=>body.sources.some(s=>s.href===source.url)));h.env.OPENROUTER_API_KEY='test-only-placeholder';await flush();
 });
 test('ordinary and non-speech questions go through qualitative search/answer in route mode',async()=>{
@@ -72,7 +72,7 @@ test('stepped old-path failures retain their executed research trail in ordinary
 test('shadow serves the planner and logs the loop facts, figures, time, tokens and cost',async()=>{
  h.env.RESEARCH_LOOP='off';const previous=Date.now;Date.now=()=>1791900000000;let baseline;
  try{baseline=await(await post()).text();h.env.RESEARCH_LOOP='shadow';globalThis.__researchModel=counted();const response=await post();assert.equal(await response.text(),baseline);await flush();}finally{Date.now=previous;}
- const record=logs.findLast(r=>r.kind==='research_loop_shadow');assert.ok(record);assert.equal(record.loop.mode,'loop');assert.deepEqual(record.loop.chosen_facts,[1]);assert.deepEqual(record.loop.tokens,{input:20,output:10});assert.equal(typeof record.loop.cost_usd,'number');assert.ok(record.planner.steps.length);assert.equal(typeof record.agreement.facts,'boolean');assert.equal(typeof record.agreement.figures,'boolean');assert.doesNotMatch(JSON.stringify(record),/Example|gambling|housing|api key|test-only|https:/);
+ const record=logs.findLast(r=>r.kind==='research_loop_shadow');assert.ok(record);assert.equal(record.loop.mode,'loop');assert.deepEqual(record.loop.chosen_facts,[1]);assert.deepEqual(record.loop.tokens,{input:30,output:15});assert.equal(typeof record.loop.cost_usd,'number');assert.ok(record.planner.steps.length);assert.equal(typeof record.agreement.facts,'boolean');assert.equal(typeof record.agreement.figures,'boolean');assert.doesNotMatch(JSON.stringify(record),/Example|gambling|housing|api key|test-only|https:/);
 });
 test('SSE cancellation aborts an active fake model and never runs the old path',async()=>{
  h.env.RESEARCH_LOOP='route';let start,signal;const started=new Promise(r=>start=r);globalThis.__researchModel=new MockLanguageModelV4({doGenerate:options=>{signal=options.abortSignal;start();return new Promise(()=>{})}});
@@ -103,8 +103,8 @@ test('authenticated loop and old overrides serve JSON/SSE with usage and never r
    const fake=counted();globalThis.__researchModel=fake;const before=plannerCalls,shadowRecords=logs.filter(r=>r.kind==='research_loop_shadow').length;
    const response=await evalPost(override,stream),raw=await response.text(),body=stream?decodeStream(raw):JSON.parse(raw);native(body);
    assert.equal(response.headers.get('cache-control'),'no-store');assert.equal(response.headers.get('x-opax-cache'),'BYPASS');assert.equal(body.research.mode,override==='loop'?'loop':'planner');assert.match(body.answer,/Taylor Example(?: recorded|:| led the recorded member ranking, with) 87/);
-   assert.deepEqual(body.research.tokens,override==='loop'?{input:20,output:10}:{input:11,output:6});assert.equal(typeof body.research.cost_usd,'number');assert.equal(typeof body.research.ms,'number');assert.ok(body.research.trail.length);
-   assert.equal(plannerCalls,before+(override==='old'?1:0));assert.equal(fake.doGenerateCalls.length,override==='loop'?2:0);await flush();assert.equal(logs.filter(r=>r.kind==='research_loop_shadow').length,shadowRecords,'overrides do not launch a shadow');
+   assert.deepEqual(body.research.tokens,override==='loop'?{input:30,output:15}:{input:11,output:6});assert.equal(typeof body.research.cost_usd,'number');assert.equal(typeof body.research.ms,'number');assert.ok(body.research.trail.length);
+   assert.equal(plannerCalls,before+(override==='old'?1:0));assert.equal(fake.doGenerateCalls.length,override==='loop'?3:0);await flush();assert.equal(logs.filter(r=>r.kind==='research_loop_shadow').length,shadowRecords,'overrides do not launch a shadow');
   }
   assert.deepEqual(reads,[]);assert.deepEqual(writes,[]);
  }finally{globalThis.caches=previousCaches;delete h.env.GENERATION_CACHE;}
@@ -126,7 +126,7 @@ test('unauthorized or invalid research headers are ignored in both JSON and SSE'
    h.env.RESEARCH_LOOP='off';const baseline=await(await post(q,stream)).text();
    for(const [override,auth] of [['loop',null],['old','Bearer wrong'],['invalid','Bearer fixture-operator']]){
     h.env.RESEARCH_LOOP='shadow';const fake=counted();globalThis.__researchModel=fake;
-    const response=await evalPost(override,stream,q,auth);assert.equal(await response.text(),baseline);assert.notEqual(response.headers.get('x-opax-cache'),'BYPASS');await flush();assert.equal(fake.doGenerateCalls.length,2,'unauthorized old must not suppress global shadow');
+    const response=await evalPost(override,stream,q,auth);assert.equal(await response.text(),baseline);assert.notEqual(response.headers.get('x-opax-cache'),'BYPASS');await flush();assert.equal(fake.doGenerateCalls.length,3,'unauthorized old must not suppress global shadow');
    }
    const secret=h.env.DAILY_POST_OPERATOR_SECRET;delete h.env.DAILY_POST_OPERATOR_SECRET;
    globalThis.__researchModel=counted();assert.equal(await(await evalPost('loop',stream)).text(),baseline);await flush();h.env.DAILY_POST_OPERATOR_SECRET=secret;
@@ -159,7 +159,7 @@ test('shadow skips unmetered requests, samples at default 0.2, and fails closed 
  const attempt=async()=>{const fake=counted();globalThis.__researchModel=fake;await(await post()).text();await flush();return fake.doGenerateCalls.length};
  try{
   delete h.env.ASK_LIMITER;assert.equal(await attempt(),0);h.env.ASK_LIMITER={limit:async()=>{throw Error('fixture limiter unavailable')}};assert.equal(await attempt(),0);h.env.ASK_LIMITER=limiter;
-  delete h.env.RESEARCH_LOOP_SHADOW_RATE;Math.random=()=>0.2;assert.equal(await attempt(),0);Math.random=()=>0.19;assert.equal(await attempt(),2);
+  delete h.env.RESEARCH_LOOP_SHADOW_RATE;Math.random=()=>0.2;assert.equal(await attempt(),0);Math.random=()=>0.19;assert.equal(await attempt(),3);
   h.env.RESEARCH_LOOP_SHADOW_RATE='0';assert.equal(await attempt(),0);h.env.RESEARCH_LOOP_SHADOW_RATE='invalid';assert.equal(await attempt(),0);h.env.RESEARCH_LOOP_SHADOW_RATE='1';
   h.env.RESEARCH_LOOP_DAILY_USD='0';assert.equal(await attempt(),0);delete h.env.RESEARCH_LOOP_DAILY_USD;
   h.env.COMMUNITY_DB={prepare(){throw Error('fixture unavailable ledger')}};assert.equal(await attempt(),0);assert.ok(logs.some(r=>r.reason==='daily_budget_unavailable'));
@@ -169,22 +169,29 @@ test('failed shadow inference never invokes a second planner',async()=>{
  h.env.RESEARCH_LOOP='shadow';const fake=new MockLanguageModelV4({doGenerate:()=>{throw Error('fixture provider failure')}});globalThis.__researchModel=fake;const before=plannerCalls;
  await(await post()).text();await flush();assert.equal(plannerCalls,before+1);assert.equal(fake.doGenerateCalls.length,2,'a failed provider gets one final answer call, which fails too');assert.equal(logs.findLast(r=>r.kind==='research_loop_shadow').loop.failure,'error');
 });
-test('route money and pay calculations are answered by the calculators before any model turn, in JSON and SSE',async()=>{
+test('route money and pay calculations reach the model writer in JSON and SSE',async()=>{
  const fixtures=h.env.ASSETS;h.env.ASSETS=realAssets;h.env.RESEARCH_LOOP='route';
- try{for(const [question,tool] of [['Who gets the most from mining?','ranked_money'],['Who is the highest paid politician?','paid_answer'],['who is the highest paid politician in 2005','parliamentary_pay']])for(const stream of [false,true]){
-  const historical=question.includes('2005');
-  const fake=new MockLanguageModelV4({doGenerate:[reply([call(tool,historical?{as_of:'2026-10-19',limit:1}:{})]),reply([call('answer',{facts:historical?[1,2]:[1]})])]});globalThis.__researchModel=fake;
-  const models=modelQuota,plans=plannerCalls,ordinary=ordinaryCalls,aq=quota,response=await post(question,stream,{kind:'all'}),raw=await response.text(),body=stream?decodeStream(raw):JSON.parse(raw);native(body);
-  if(tool==='ranked_money'){assert.equal(body.answer_status,'calculated');assert.equal(body.money_route,'federal-party-ranking-v1');assert.equal(fake.doGenerateCalls.length,0);assert.equal(modelQuota,models);assert.equal(plannerCalls,plans);assert.equal(ordinaryCalls,ordinary);await flush();continue}
-  // Pay, current or dated, is calculated (paid_answer), as on the ordinary path: no model turn, no planner, no fallback.
-  assert.equal(body.answer_status,'calculated',JSON.stringify({s:body.answer_status,a:body.answer.slice(0,400)}));assert.equal(body.pay_answer,true);assert.equal(fake.doGenerateCalls.length,0);assert.equal(modelQuota,models);assert.equal(plannerCalls,plans);assert.equal(ordinaryCalls,ordinary);
-  assert.equal(body.research.mode,'loop');assert.deepEqual(body.research.trail.map(t=>t.tool),['paid_answer']);
-  if(historical){assert.match(body.answer,/John Howard/);assert.match(body.answer,/277,602/);assert.match(body.answer,/288,990/);assert.doesNotMatch(body.answer,/622,102|Anthony Albanese|Salaries as at 19 October 2026/);}
-  else assert.match(body.answer,/Anthony Albanese.*\$622,102/);
-  await flush();continue
-  assert.equal(body.research.mode,'loop',JSON.stringify({research:body.research,prompt:fake.doGenerateCalls[1]?.prompt.slice(-3),logs:logs.slice(-1)}));assert.equal(fake.doGenerateCalls.length,3);assert.equal(modelQuota,models+3);assert.equal(quota,aq+1);assert.equal(plannerCalls,plans);assert.equal(ordinaryCalls,ordinary);assert.ok(body.research.trail.some(t=>t.tool===tool));
-  assert.deepEqual(answerStyleChecks(question,body.answer),{no_tool_echo:'pass',no_duplicates:'pass',direct_first_sentence:'pass'},JSON.stringify({question,answer:body.answer}));
-  if(historical){assert.match(body.answer,/John Howard/);assert.match(body.answer,/277,602/);assert.match(body.answer,/288,990/);assert.doesNotMatch(body.answer,/622,102|Anthony Albanese|Salaries as at 19 October 2026/);}await flush();
+ try{for(const question of ['Who gets the most from mining?','Who funds Labor?','Who is the highest paid politician?','who is the highest paid politician in 2005'])for(const stream of [false,true]){
+  let draft
+  const fake=new MockLanguageModelV4({doGenerate:options=>{
+   const texts=options.prompt.flatMap(m=>typeof m.content==='string'?[m.content]:m.content.filter(p=>p.type==='text').map(p=>p.text))
+   const input=texts.map(text=>{try{return JSON.parse(text)}catch{return null}}).find(value=>value?.facts&&value?.contract)
+   assert.ok(input,'calculated records are handed to the writer')
+   const rows=input.facts.flatMap(f=>(f.atoms??[]).filter(a=>a.unit.startsWith('AUD')&&a.entity&&!/^Total\b|parties$/i.test(a.entity)).map(atom=>({f,atom}))).sort((a,b)=>Number(b.atom.value)-Number(a.atom.value))
+   const receipts=rows.filter(row=>row.f.receipt&&!row.f.receipt.aside)
+   const top=receipts[0]??rows.find(row=>row.atom.metric==='salary')??rows[0];assert.ok(top,'the calculator supplies money evidence')
+   const historical=question.includes('2005')
+   draft=historical?'John Howard had annual salary entitlements of $277,602 and $288,990 during 2005.':top.f.receipt?`${top.f.receipt.aggregate?top.f.receipt.party+' received':top.f.receipt.source+' provided'} $${top.f.receipt.amount.toLocaleString('en-AU')}${top.f.receipt.aggregate?' from '+top.f.receipt.source+'-linked sources':' to '+top.f.receipt.party} in ${top.f.receipt.period}.`:`${top.atom.entity} had salary entitlements of $${Number(top.atom.value).toLocaleString('en-AU')}.`
+   return {...reply([]),content:[{type:'text',text:JSON.stringify({sentences:[{text:draft,facts:historical?[...new Set(rows.filter(row=>row.atom.entity===top.atom.entity).map(row=>row.f.id))]:[top.f.id]}]})}],finishReason:{unified:'stop',raw:'stop'}}
+  }});globalThis.__researchModel=fake
+  const models=modelQuota,plans=plannerCalls,ordinary=ordinaryCalls,response=await post(question,stream,{kind:'all'}),raw=await response.text(),body=stream?decodeStream(raw):JSON.parse(raw);native(body)
+  assert.equal(fake.doGenerateCalls.length,1,'one writing turn over calculated facts')
+  assert.equal(modelQuota,models+1)
+  assert.equal(body.answer,draft)
+  assert.equal(body.machine_written,true)
+  assert.equal(plannerCalls,plans);assert.equal(ordinaryCalls,ordinary)
+  assert.ok(Object.keys(body.citations).length)
+  await flush()
  }}finally{h.env.ASSETS=fixtures;}
 });
 test('route Census answers require the agent to call and select the electorate tool, JSON and SSE',async()=>{
@@ -196,15 +203,14 @@ test('route Census answers require the agent to call and select the electorate t
   assert.equal(body.research.mode,'loop',JSON.stringify({research:body.research,prompt:fake.doGenerateCalls[1]?.prompt.slice(-3),logs:logs.slice(-1)}));assert.equal(fake.doGenerateCalls.length,3);assert.equal(modelQuota,models+3);assert.ok(body.research.trail.some(t=>t.tool==='electorates'));await flush();
  }}finally{h.env.ASSETS=previous;}
 });
-test('moved salary route keeps the request guard; a calculated salary answer spends no model budget',async()=>{
+test('salary writing retains the request, model and daily-budget guards',async()=>{
  h.env.RESEARCH_LOOP='route';const limiter=h.env.ASK_LIMITER,ml=h.env.MODEL_LIMITER,oldDaily=h.env.RESEARCH_LOOP_DAILY_USD;
  const q='who is the highest paid politician in 2005';
  try{
   h.env.ASK_LIMITER={limit:async()=>({success:false})};let fake=counted();globalThis.__researchModel=fake;assert.equal((await post(q)).status,429);assert.equal(fake.doGenerateCalls.length,0);
   h.env.ASK_LIMITER=limiter;h.env.MODEL_LIMITER={limit:async()=>({success:false})};fake=counted();globalThis.__researchModel=fake;const exhausted=await(await post(q,false,{kind:'all'})).json();assert.equal(fake.doGenerateCalls.length,0);
-  // The dated salary is calculated before any model turn, so the model limiter and the daily model budget have nothing to stop.
-  assert.equal(exhausted.answer_status,'calculated');assert.match(exhausted.answer,/John Howard/);assert.equal(exhausted.research.failure,undefined);assert.equal(exhausted.research.cost_usd,0);
-  h.env.MODEL_LIMITER=ml;h.env.RESEARCH_LOOP_DAILY_USD='0';fake=counted();globalThis.__researchModel=fake;const capped=await(await post(q,false,{kind:'all'})).json();assert.equal(fake.doGenerateCalls.length,0);assert.equal(capped.answer_status,'calculated');assert.match(capped.answer,/John Howard/);
+  assert.ok(exhausted.error||exhausted.answer,'a model limiter stop still returns a response');assert.equal(exhausted.machine_written,false,'a blocked writer uses factual recovery');assert.equal(exhausted.research?.cost_usd??0,0);
+  h.env.MODEL_LIMITER=ml;h.env.RESEARCH_LOOP_DAILY_USD='0';fake=counted();globalThis.__researchModel=fake;const capped=await(await post(q,false,{kind:'all'})).json();assert.equal(fake.doGenerateCalls.length,0);assert.ok(capped.error||capped.answer,'the daily budget stop returns a response');
   // A question the calculator cannot take still meets both model guards.
   h.env.MODEL_LIMITER={limit:async()=>({success:false})};delete h.env.RESEARCH_LOOP_DAILY_USD;fake=counted();globalThis.__researchModel=fake;const guarded=await(await post('What did the Treasurer say about wages policy?',false,{kind:'all'})).json();assert.equal(fake.doGenerateCalls.length,0);if(guarded.research)assert.equal(guarded.research.failure,'limiter');
  }finally{h.env.ASK_LIMITER=limiter;h.env.MODEL_LIMITER=ml;h.env.RESEARCH_LOOP_DAILY_USD=oldDaily;}
@@ -365,7 +371,7 @@ test('three receipt follow-ups use fresh tool fields with the iOS author/text co
    assert.equal(response.status,200)
    assert.match(payload.answer,[/^37 disclosed receipts/,/^No, internal party transfers/,/financial years 1998-99 to 2024-25/][i])
    assert.doesNotMatch(payload.answer,/(?:^|\n)(?:The )?Mining\./)
-   assert.equal(model.doGenerateCalls.length,2,'a complete selected receipt field needs no model writing turn')
+   assert.equal(model.doGenerateCalls.length,3,'the selected receipt field reaches the writing turn, with recovery if that turn fails')
    assert.ok(payload.research.trail.some(step=>step.tool==='money_totals'))
    assert.ok(payload.sources.some(s=>s.cited&&/1 July 1998 to 30 June 2025/.test(s.title)))
    for(const ranges of Object.values(payload.citations))for(const [a,b]of ranges)assert.ok(a>=0&&a<b&&b<=Array.from(payload.answer).length)

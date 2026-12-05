@@ -294,7 +294,7 @@ function postAnswer(question: string, data: PayData) {
     const salary = ministerial ? Math.round(step.amount * (1 + office.pct / 100)) : step.amount + Math.ceil((step.amount * office.pct) / 1000) * 10
     const holders = data.current.filter(row => row.pct === office.pct && post.pattern.test(row.post))
     b.add(`**${/^[A-Z]/.test(post.label) ? `The ${post.label}` : `A ${post.label}`} is paid ${aud(salary)} a year**: the base salary of ${aud(step.amount)} plus a loading of ${loading(office.pct)}.`)
-    b.instrument(ministerial ? 'ministerial-report' : 'mp-determination', `${office.label}: ${loading(office.pct)} of the base salary.`)
+    b.instrument(ministerial ? 'ministerial-report' : 'mp-determination', `${post.label}: ${aud(salary)} a year in salary, calculated from base salary ${aud(step.amount)} plus ${loading(office.pct)}.`)
     if (holders.length === 1) b.add(` ${plain(holders[0].name)} holds the post.`)
   } else {
     const who = /\bbackbench/i.test(question) ? 'backbencher' : 'parliamentarian'

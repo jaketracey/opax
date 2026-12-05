@@ -11777,7 +11777,7 @@ function followupPassages(sources) {
   return (sources || [])
     .map((s) => ({ title: s.title || s.slug || "", text: (s.snippet || "").trim(),
       date: s.date, cited: s.cited === true,
-      ...Object.fromEntries(['slug','kind','source','state','chamber','source_url'].filter(key => s[key]).map(key => [key,s[key]])) }))
+      ...Object.fromEntries(['slug','kind','source','state','chamber','source_url','remuneration'].filter(key => s[key]).map(key => [key,s[key]])) }))
     .filter((p) => p.text)
     .slice(0, 8);
 }
