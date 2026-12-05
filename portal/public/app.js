@@ -680,6 +680,8 @@ function loadTurnstile() {
  *  stops while a challenge is on screen for the reader to solve: Turnstile
  *  times that itself. */
 const ASK_CHECK_WAIT_MS = 30000;
+/** How long a widget whose challenge timed out is kept, hidden, so Turnstile's own reset still finds it. */
+const ASK_CHECK_DROP_MS = 1000;
 /** A token the Worker refuses gets one fresh check: its verification can fail on its own. */
 const ASK_CHECK_ATTEMPTS = 2;
 /** The fixed corner the check's widgets are drawn in; each check has its own slot there. */
@@ -716,16 +718,30 @@ function askCheckToken(sitekey, signal) {
       slot?.remove?.();
       slot = null;
     };
+    // Turnstile resets a widget itself straight after telling the page its
+    // challenge timed out, and throws if the widget has gone by then. From
+    // that callback the widget is hidden at once and removed a moment later.
+    const dropSoon = () => {
+      const heldWidget = widget, heldSlot = slot;
+      if (heldSlot) heldSlot.hidden = true;
+      widget = null;
+      slot = null;
+      setTimeout(() => {
+        if (heldWidget !== null) { try { window.turnstile?.remove(heldWidget); } catch { /* already gone */ } }
+        heldSlot?.remove?.();
+      }, ASK_CHECK_DROP_MS);
+    };
     const stop = () => { clearTimeout(timer); timer = null; };
-    const settle = (finish) => (value) => {
+    const settle = (finish, remove = drop) => (value) => {
       if (settled) return;
       settled = true;
       stop();
-      drop(); // a finished or abandoned widget must not hand over a token later
+      remove(); // a finished or abandoned widget must not hand over a token later
       finish(value);
     };
     const pass = settle((token) => resolve({ token, challenged }));
-    const fail = (message) => settle(() => reject(Object.assign(new Error(message), { reason: "check", challenged })));
+    const failing = (message) => () => reject(Object.assign(new Error(message), { reason: "check", challenged }));
+    const fail = (message) => settle(failing(message));
     const wait = () => {
       stop();
       if (!settled) timer = setTimeout(fail("The check did not finish. Please try again."), ASK_CHECK_WAIT_MS);
@@ -750,7 +766,7 @@ function askCheckToken(sitekey, signal) {
         "error-callback": () => { if (timer === null && !settled) wait(); return true; },
         "expired-callback": fail("The check expired. Please try again."),
         // A challenge left unsolved is drawn again once; the second time ends the check.
-        "timeout-callback": () => { if (++timeouts >= 2) fail("The check timed out. Please try again.")(); else wait(); },
+        "timeout-callback": () => { if (++timeouts >= 2) settle(failing("The check timed out. Please try again."), dropSoon)(); else wait(); },
       });
     }, (err) => fail(err?.message || "The check could not load. Please try again.")());
   });
