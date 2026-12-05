@@ -34,7 +34,9 @@ export const tool: ToolDefinition = {
       const owner = sponsorPerson(b.sponsor, typeof b.sponsor_person_id === 'string' ? b.sponsor_person_id : null, people)
       return !!owner && (person.pid ? owner.pid === person.pid : fold(owner.name) === fold(person.name)) &&
         (!args.bill_id || b.key === args.bill_id) && (!args.chamber || b.originating_house === args.chamber) &&
-        (!args.status || b.status === args.status) && inWindow(b.introduced, args) && (!args.query || wordsMatch(args.query, [b.title, b.short_title]))
+        // MCP's frozen lapsed scope includes defeated bills. This internal
+        // flag is not accepted by this tool's public input schema.
+        (!args.status || b.status === args.status || (args._includeNegatived && args.status === 'lapsed' && b.status === 'negatived')) && inWindow(b.introduced, args) && (!args.query || wordsMatch(args.query, [b.title, b.short_title]))
     }).sort((a, b) => String(b.introduced ?? '').localeCompare(String(a.introduced ?? '')) || String(a.key).localeCompare(String(b.key)))
     const offset = Number(args.offset) || 0, rows: RecordRow[] = [], citations: ToolCitation[] = []
     for (const b of matches.slice(offset, offset + (args.bill_id ? 1 : Number(args.limit) || 5))) {

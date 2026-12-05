@@ -66,6 +66,15 @@ class PublishedBillFacts(unittest.TestCase):
         self.assertEqual(changes, {
             'au-federal-s1309': ('Nationals', 'Country Liberal Party'),
             'au-federal-s1127': ('Nick Xenophon Team', 'Centre Alliance'),
+            # The December metadata audit recovered these printed ALRC sponsors.
+            # Their parties remain null in this value-only repair; a future full
+            # export can now resolve them against the existing dated records.
+            **{key: (None, party) for party, keys in {
+                "Katter's Australian Party": ['4177', '4173', '4172', '4167', '4150', '4141', '4140', '4139', '4138'],
+                'Greens': ['4168', '4159', '4158', '4135'],
+                'Independent': ['4157', '4149', '4144'],
+                'Liberal': ['4143', '4134', '4132'],
+            }.items() for key in ('au-federal-alrc-' + suffix for suffix in keys)},
         })
 
     def test_retained_label_repair_never_infers_missing_affiliations(self):
@@ -104,7 +113,8 @@ class PublishedBillFacts(unittest.TestCase):
         self.assertEqual(len(AUDIT['sponsor_party_null_keys']), 20)
         for key in AUDIT['sponsor_party_null_keys']:
             bill = json.loads((directory / f'{key}.json').read_text())
-            self.assertIsNone(bill['sponsor'], key)
+            self.assertTrue(bill['sponsor'], key)
+            self.assertIsNone(bill['portfolio'], key)
             self.assertIsNone(bill['sponsor_party'], key)
 
     def test_all_published_sponsors_use_canonical_tokens(self):

@@ -203,6 +203,27 @@ def test_a_short_labelled_turn_does_not_hand_the_next_paragraphs_to_the_previous
     assert len(turns) == 1 and turns[0].speaker_name == "Ms Smith" and turns[0].text.startswith("Yes.\n\nAnd to add")
 
 
+@pytest.mark.parametrize("has_label", [False, True])
+def test_new_portfolio_attendance_does_not_continue_the_previous_speaker(has_label):
+    # Cached APH estimates/28734/0012 opens with this separate Finance roster,
+    # following Senator Wong's final turn in 0011. It is not Wong's speech.
+    page = ('<div id="documentContent"><div class="docDiv">'
+            '<p class="HPS-Normal"><span class="HPS-Normal">'
+            '<span style="font-weight:bold;">In Attendance</span></span></p>'
+            '<p class="HPS-Normal"><span class="HPS-Normal">Senator Farrell, Special Minister of State, '
+            'Minister for Trade and Tourism</span></p>'
+            '<p class="HPS-Normal"><span style="font-weight:bold;">Department of Finance</span></p>'
+            '<p class="HPS-Normal">Ms Jenny Wilkinson PSM, Secretary, Department of Finance</p>')
+    if has_label:
+        page += '<p class="HPS-Normal"><span class="HPS-OfficeCommittee">CHAIR:</span> Welcome to the hearing.</p>'
+    page += '</div></div>'
+    previous = ct.SpeechRecord("Senator Wong", "member", "Last answer.", "committees/estimate/28734/0011",
+                               "Committee", "2025-02-24", "topic", "estimate")
+    hearing = ct.HearingMetadata("committees/estimate/28734", "estimate", date="2025-02-24")
+    turns = ct.parse_fragment(page, hearing, "0012", carry=previous)
+    assert [(t.speaker_name, t.text) for t in turns] == ([("CHAIR", "Welcome to the hearing.")] if has_label else [])
+
+
 def test_a_page_without_a_transcript_gives_no_turns():
     assert ct.parse_fragment("<html><body>Not found</body></html>", HOUSE, "0001") == []
 
