@@ -108,7 +108,8 @@ do not prove Apple account permissions or a successful upload.
 | Crash symbols | Optional `POSTHOG_CLI_API_KEY`; installs pinned CLI 0.20.0 when configured. Without it, the existing uploader logs its clean skip. Upload failure remains nonfatal as on the Mac. |
 | Evidence retention | No artifact or cache upload at all. IPA, xcarchive, dSYMs, source maps, export options and all command/export logs stay on the ephemeral VM. Only status, commit and voice mode enter the text job summary. Local release evidence remains retained on the Mac. |
 
-Signing runs with tracing disabled. Credentials and PEM fragments are masked;
+Signing runs with tracing disabled. Credentials arrive as `secrets.*`, which the
+runner masks itself (every line of the .p8 included), and nothing prints them;
 the release logger still scrubs signing output, and the existing export cleanup
 still removes export options/distribution-log bundles. No signing or export log
 is uploaded, even on failure. CI credentials are removed by an `always()` step.

@@ -42,12 +42,6 @@ def check(root):
     print(f'Validated {mode} app commit: {head}')
 
 
-def mask(value):
-    # Escape workflow-command control characters, including multiline .p8 keys.
-    escaped = value.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
-    print(f'::add-mask::{escaped}')
-
-
 def credentials():
     names = ('ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_KEY_P8', 'APPLE_TEAM_ID')
     values = {name: os.environ.get(name, '') for name in names}
@@ -56,12 +50,8 @@ def credentials():
     if not (values['ASC_KEY_P8'].startswith('-----BEGIN PRIVATE KEY-----') and
             values['ASC_KEY_P8'].strip().endswith('-----END PRIVATE KEY-----')):
         raise ValueError('ASC_KEY_P8 must contain the .p8 PEM contents.')
-    for value in (*values.values(), os.environ.get('POSTHOG_CLI_API_KEY', '')):
-        if value:
-            mask(value)
-            for line in value.splitlines():
-                if len(line) >= 40:
-                    mask(line)
+    # The values arrive from `secrets.*`, which the runner already masks (each line
+    # of a multi-line secret included). Never print them, even to register a mask.
     os.umask(0o077)
     folder = Path(os.environ['RUNNER_TEMP']) / 'opax-asc'
     folder.mkdir(mode=0o700)
@@ -69,7 +59,6 @@ def credentials():
     key.write_text(values.pop('ASC_KEY_P8'))
     values.update(ASC_KEY_PATH=str(key), OPAX_BUNDLE_ID='au.com.opax.app')
     (folder / 'credentials.json').write_text(json.dumps(values))
-    mask(str(key))
     print('CI signing credentials staged privately in RUNNER_TEMP.')
 
 

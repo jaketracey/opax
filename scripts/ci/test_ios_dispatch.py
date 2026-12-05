@@ -57,7 +57,7 @@ class DispatchTests(unittest.TestCase):
         (self.root / 'uncommitted').write_text('changed')
         with self.assertRaisesRegex(ValueError, 'clean'): self.check()
 
-    def test_credentials_are_private_and_masked_before_any_other_output(self):
+    def test_credentials_are_private_and_never_printed(self):
         key = '-----BEGIN PRIVATE KEY-----\n' + 'synthetic-key-data-' * 4 + '\n-----END PRIVATE KEY-----\n'
         env = dict(ASC_KEY_ID='SYNTHETIC_KEY', ASC_ISSUER_ID='SYNTHETIC_ISSUER',
                    APPLE_TEAM_ID='SYNTHETIC_TEAM', ASC_KEY_P8=key, RUNNER_TEMP=str(self.root))
@@ -76,10 +76,12 @@ class DispatchTests(unittest.TestCase):
         record = json.loads((folder / 'credentials.json').read_text())
         self.assertEqual(record['OPAX_BUNDLE_ID'], 'au.com.opax.app')
         self.assertNotIn('ASC_KEY_P8', record)
-        ordinary_output = '\n'.join(line for line in output.getvalue().splitlines()
-                                    if not line.startswith('::add-mask::'))
-        for value in env.values(): self.assertNotIn(value, ordinary_output)
-        self.assertIn('%0A', output.getvalue())
+        printed = output.getvalue()
+        self.assertNotIn('::add-mask::', printed)
+        for value in env.values():
+            self.assertNotIn(value, printed)
+            for line in value.splitlines():
+                if len(line) >= 8: self.assertNotIn(line, printed)
 
 
 if __name__ == '__main__':
