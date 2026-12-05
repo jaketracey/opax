@@ -21,11 +21,17 @@ const wordNumber=(raw:string)=>{
  return total+group
 }
 const dateRanges=(text:string)=>[...text.matchAll(/\b(?:19|20)\d{2}[-–/]\d{2}(?:[-/]\d{2})?\b|\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December)(?: \d{4})?\b/g)].map(m=>({at:m.index!,end:m.index!+m[0].length}))
+/** Drops trailing commas and whitespace without a backtracking regex (CodeQL js/polynomial-redos). */
+function trimTrailingSeparators(value:string):string{
+ let end=value.length
+ while(end>0){const c=value.charCodeAt(end-1);if(c===44||c===32||c===9||c===10||c===13||c===160)end--;else break}
+ return value.slice(0,end)
+}
 function quantities(text:string):Quantity[]{
  const out:Quantity[]=[],dates=dateRanges(text)
- const money=new RegExp(String.raw`(?:\$|AUD\s*)\s*\d[\d,]*(?:\.\d+)?\s*(?:million|billion|thousand|[mbk](?!\w))?|\b\d[\d,]*(?:\.\d+)?\s*(?:million|billion|thousand)?\s+dollars?\b|\b(?:(?:${numberWords}|hundred|thousand|million|billion|and)[ -]+){1,16}dollars?\b`,'gi')
+ const money=new RegExp(String.raw`(?:\$|AUD)\s*\d[\d,]*(?:\.\d+)?\s*(?:million|billion|thousand|[mbk](?!\w))?|\b\d[\d,]*(?:\.\d+)?\s*(?:million|billion|thousand)?\s+dollars?\b|\b(?:(?:${numberWords}|hundred|thousand|million|billion|and)[ -]+){1,16}dollars?\b`,'gi')
  for(const m of text.matchAll(money)){
-  const raw=m[0].replace(/[,\s]+$/,''),digits=/\d[\d,]*(?:\.\d+)?/.exec(raw),scale=/million|[\d\s]m\b/i.test(raw)?1e6:/billion|[\d\s]b\b/i.test(raw)?1e9:/thousand|[\d\s]k\b/i.test(raw)?1000:1
+  const raw=trimTrailingSeparators(m[0]),digits=/\d[\d,]*(?:\.\d+)?/.exec(raw),scale=/million|[\d\s]m\b/i.test(raw)?1e6:/billion|[\d\s]b\b/i.test(raw)?1e9:/thousand|[\d\s]k\b/i.test(raw)?1000:1
   const value=digits?Number(digits[0].replaceAll(',',''))*scale:wordNumber(raw)
   out.push({value,unit:'AUD',at:m.index!,end:m.index!+raw.length,raw})
  }
