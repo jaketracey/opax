@@ -18,6 +18,7 @@ const defaults = {
   searchTab: true,
   talkInAsk: true,
   groupedSurfaces: true,
+  fadeBarsOnScroll: true,
 };
 afterEach(() => jest.dontMock('expo-constants'));
 

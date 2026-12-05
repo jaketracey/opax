@@ -15,6 +15,7 @@ import type { FilterList } from '../../navigation/routes/filters';
 import { filterModels, ensureFilterModel } from './filter-models';
 import { beginFilterSession } from './filter-model';
 import { AndroidReadingHeader } from '../../navigation/AndroidReadingHeader';
+import { scrollBarsLayout } from '../../navigation/scroll-bars';
 
 /**
  * The filters' full-screen dialog sits in a tab stack, where the native safe
@@ -28,6 +29,7 @@ export function FiltersHeader(props: NativeStackHeaderProps) {
 export function FiltersLayout() {
   const stack = (
     <Stack
+      screenLayout={scrollBarsLayout}
       screenOptions={{
         ...useStackChrome(),
         headerLargeTitleEnabled: false,

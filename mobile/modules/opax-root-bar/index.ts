@@ -1,10 +1,12 @@
-import { requireOptionalNativeModule } from 'expo';
-import { Platform, type ColorValue } from 'react-native';
+import { requireNativeView, requireOptionalNativeModule } from 'expo';
+import { Platform, type ColorValue, type ViewProps } from 'react-native';
 import { useSyncExternalStore } from 'react';
 
 export type VerticalBarEdge = 'unspecified' | 'leading' | 'trailing';
 
 interface RootBarModule {
+  supportsScrollFade?(): boolean;
+  revealScrollBars?(): Promise<void>;
   getVerticalBarEdge?(): VerticalBarEdge;
   addListener?(
     event: 'onVerticalBarEdge',
@@ -18,6 +20,17 @@ export const RootBar =
   Platform.OS === 'ios'
     ? requireOptionalNativeModule<RootBarModule>('OpaxRootBar')
     : null;
+
+// An older binary/Expo Go keeps the existing chrome until the module is built.
+export const RootBarScrollView = RootBar?.supportsScrollFade?.()
+  ? requireNativeView<
+      ViewProps & {
+        active: boolean;
+        headerShown: boolean;
+        barsHidden?: boolean;
+      }
+    >('OpaxRootBar')
+  : null;
 
 let edge: VerticalBarEdge = 'unspecified';
 const listeners = new Set<() => void>();

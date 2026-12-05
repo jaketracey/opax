@@ -130,7 +130,9 @@ test('keep rules cover native entry points without disabling R8 globally', () =>
 // then independently matched against the merged config. Only the checkout's absolute path is replaced
 // for portability. The only inventory exception is the Android-only text
 // conversion module; all runtime config, including iOS, extra and plugin order,
-// remains pinned to the original hashes. Re-pinned for crash reports
+// remains pinned to the original hashes. The scroll-fade change below checks
+// its one new design flag separately, then recovers this exact baseline.
+// Re-pinned for crash reports
 // (docs/ANALYTICS.md): every variant adds the PostHog push opt-out Info.plist
 // key, and production's privacy manifest adds Crash Data and Other Diagnostic
 // Data; nothing else changed.
@@ -155,7 +157,7 @@ const iosPrebuildHashes = {
     '73718ec95291ba8a6c9619efb19775c355556f114b89a0a32dd2e7e9943540e8',
 };
 test.each(variants)(
-  'iOS %s prebuild output stays byte-identical to the baseline',
+  'iOS %s prebuild adds only the default-on scroll-fade flag to the baseline',
   (variant) => {
     const env = { ...process.env };
     for (const key of Object.keys(env))
@@ -190,6 +192,8 @@ test.each(variants)(
       expect(inventory.filter((name) => name === module)).toHaveLength(1);
       inventory.splice(inventory.indexOf(module), 1);
     }
+    expect(inspected.extra.designFlags.fadeBarsOnScroll).toBe(true);
+    delete inspected.extra.designFlags.fadeBarsOnScroll;
     const normalised = JSON.stringify(inspected);
     expect(createHash('sha256').update(normalised).digest('hex')).toBe(
       iosPrebuildHashes[variant],

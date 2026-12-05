@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { Platform, View } from 'react-native';
 import { useVerticalBarEdge } from '../../modules/opax-root-bar';
+import { scrollBarsLayout } from './scroll-bars';
 
 /**
  * Keeps a page's title at the top while the page scrolls, beside a vertical
@@ -75,7 +76,7 @@ export function titlePinLayout({
     <TitlePin
       presented={!!options.presentation && options.presentation !== 'card'}
     >
-      {children}
+      {scrollBarsLayout({ options, children })}
     </TitlePin>
   );
 }

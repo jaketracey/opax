@@ -4,6 +4,7 @@ import {
   useAnimatedValue,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  View,
 } from 'react-native';
 import { AnimatedHeaderHeightContext } from 'expo-router/build/react-navigation/native-stack/utils/useAnimatedHeaderHeight';
 import { useSolidBar } from './accessibility';
@@ -147,18 +148,25 @@ export function BarFade({
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('./ground-fade') as typeof import('./ground-fade');
   return (
-    <Animated.View
+    <View
+      testID="opax-scroll-bar-fade"
+      collapsable={false}
       pointerEvents="none"
-      testID="bar-fade"
-      style={[layer, style]}
+      style={layer}
     >
-      <GroundFade
-        side="top"
-        ground={ground}
-        hold={(BAR_FADE_HEIGHT - tail - BAR_FADE_LEAD) / BAR_FADE_HEIGHT}
-        style={fill}
-      />
-    </Animated.View>
+      <Animated.View
+        pointerEvents="none"
+        testID="bar-fade"
+        style={[layer, style]}
+      >
+        <GroundFade
+          side="top"
+          ground={ground}
+          hold={(BAR_FADE_HEIGHT - tail - BAR_FADE_LEAD) / BAR_FADE_HEIGHT}
+          style={fill}
+        />
+      </Animated.View>
+    </View>
   );
 }
 

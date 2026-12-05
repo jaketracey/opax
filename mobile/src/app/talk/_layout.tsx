@@ -6,6 +6,7 @@ import { sheetOptions } from '../../navigation/stack/screen';
 import { sheetSnapListeners } from '../../navigation/sheet-snap';
 import { useColors } from '../../design/use-colors';
 import { copy } from '../../design/copy';
+import { scrollBarsLayout } from '../../navigation/scroll-bars';
 
 export { RouteErrorBoundary as ErrorBoundary } from '../../navigation/RouteErrorBoundary';
 
@@ -23,6 +24,7 @@ export default function TalkStack() {
 
   return (
     <Stack
+      screenLayout={scrollBarsLayout}
       screenOptions={{
         ...useStackChrome(),
         contentStyle: { backgroundColor: colors.paper },

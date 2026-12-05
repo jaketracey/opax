@@ -36,6 +36,7 @@ import {
   holdSplashForWelcome,
 } from '../launch/splash';
 import { useStackChrome } from '../navigation/chrome';
+import { scrollBarsLayout } from '../navigation/scroll-bars';
 import { useLinkReadiness } from '../navigation/useLinkReadiness';
 import { KeyboardShortcuts } from '../navigation/KeyboardShortcuts';
 import { welcomeRoute } from '../navigation/routes';
@@ -154,6 +155,7 @@ export default function Layout() {
             {isPad ? <KeyboardShortcuts /> : null}
             <ThemeProvider value={navigationTheme(scheme)}>
               <Stack
+                screenLayout={scrollBarsLayout}
                 screenOptions={{
                   ...chrome,
                   headerShown: false,
