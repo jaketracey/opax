@@ -11,18 +11,31 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { useReduceMotionSetting } from '../src/design/accessibility';
 import {
   easeOut,
+  borderWidth,
+  exitEase,
+  exitTime,
+  landAt,
   letterWindow,
   lerp,
+  markFlight,
   name,
   nameFontSize,
   progress,
   restWindow,
+  seatAt,
+  shutterAt,
   splashLayout,
+  starAt,
+  starWindow,
 } from '../src/launch/choreography';
 import { splashCopy } from '../src/launch/copy';
 import { splashGeometry } from '../src/launch/geometry.generated';
 import { LaunchHandoff } from '../src/launch/LaunchHandoff';
+import { launchMap } from '../src/launch/map.generated';
 import * as played from '../src/launch/played';
+import { loadLaunchSeat, seatDrawing } from '../src/launch/seat';
+import seatOutlines from '../src/launch/seat-outlines.generated.json';
+import { forgetChoice, saveChoice } from '../src/features/your-mp/choice-store';
 import * as splashState from '../src/launch/splash';
 import {
   fullSequenceLength,
@@ -147,7 +160,7 @@ const has = (id: string) =>
   view!.root.findAll((n) => n.props.testID === id).length > 0;
 /** Both layers have loaded: the cover is drawn and hides the native splash. */
 function loaded(id = 'launch-handoff') {
-  act(() => node(`${id}-star`).props.onLoad());
+  act(() => node(`${id}-mark`).props.onLoad());
   act(() => node(`${id}-wordmark`).props.onLoad());
 }
 const style = (id: string) => StyleSheet.flatten(node(id).props.style);
@@ -213,8 +226,8 @@ describe('the name and its art agree', () => {
     );
   });
   test('the wordmark geometry is the native lockup', () => {
-    expect(splashGeometry.canvas).toEqual({ width: 200, height: 120 });
-    expect(splashGeometry.mark).toEqual({ x: 70, y: 6, size: 60 });
+    expect(splashGeometry.canvas).toEqual({ width: 200, height: 144 });
+    expect(splashGeometry.mark).toEqual({ x: 58, y: 6, size: 84 });
     expect(splashGeometry.wordmark.fontSize).toBe(30);
     expect(splashGeometry.wordmark.pens).toHaveLength(4);
   });
@@ -250,12 +263,12 @@ describe('the name fits every screen and text size', () => {
   });
   test('each letter starts on the native wordmark and lands on its line', () => {
     const layout = splashLayout(phone);
-    const canvas = { x: (390 - 200) / 2, y: (844 - 120) / 2 };
+    const canvas = { x: (390 - 200) / 2, y: (844 - 144) / 2 };
     expect(layout.canvas).toEqual(canvas);
     expect(layout.star.from).toEqual({
-      x: canvas.x + 70,
+      x: canvas.x + 58,
       y: canvas.y + 6,
-      size: 60,
+      size: 84,
     });
     layout.lines.forEach((line, i) => {
       expect(line.letter.text).toBe(splashCopy.wordmark[i]);
@@ -298,21 +311,21 @@ describe('the launch cover', () => {
   test('draws the native layers, then hides the native splash under them', () => {
     draw({ sequence: 'full' });
     expect(SplashScreen.hide).not.toHaveBeenCalled();
-    expect(has('launch-handoff-star')).toBe(true);
+    expect(has('launch-handoff-mark')).toBe(true);
     expect(has('launch-handoff-wordmark')).toBe(true);
     // The star and the wordmark image sit exactly where the native splash draws them.
     const layout = splashLayout(phone);
-    expect(style('launch-handoff-star')).toMatchObject({
+    expect(style('launch-handoff-mark')).toMatchObject({
       left: layout.star.from.x,
       top: layout.star.from.y,
-      width: 60,
-      height: 60,
+      width: 84,
+      height: 84,
     });
     expect(style('launch-handoff-wordmark')).toMatchObject({
       left: layout.canvas.x,
       top: layout.canvas.y,
       width: 200,
-      height: 120,
+      height: 144,
     });
     loaded();
     expect(SplashScreen.hide).toHaveBeenCalledTimes(1);
@@ -329,7 +342,7 @@ describe('the launch cover', () => {
     });
     expect(style('launch-handoff-line-0-letter')).toMatchObject({
       color: '#FAF9F6',
-      fontFamily: 'Merriweather-Bold',
+      fontFamily: 'PublicSans-Bold',
       fontSize: 30,
     });
   });
@@ -441,35 +454,388 @@ describe('the launch cover', () => {
       }
     },
   );
-  test('records the full sequence as played, once per splash version', async () => {
+  test('records the full sequence as played, and still plays it on the next launch', async () => {
     draw({ sequence: 'full' });
     loaded();
     await expect(played.fullSplashPlayed()).resolves.toBe(false);
     advance(motionLength + full.exit + 1);
     await flush();
     await expect(played.fullSplashPlayed()).resolves.toBe(true);
-    await expect(played.chooseLaunchSequence()).resolves.toBe('short');
+    await expect(played.chooseLaunchSequence()).resolves.toBe('full');
   });
-  test('a plain launch unfolds the name until it has played, never in e2e', async () => {
+  test('a plain launch unfolds the name on every cold launch, never in e2e', async () => {
+    expect(played.fullSplashPolicy).toBe('always');
     await expect(played.chooseLaunchSequence()).resolves.toBe('full');
     mockE2E = true;
     await expect(played.chooseLaunchSequence()).resolves.toBe('short');
     mockE2E = false;
     await played.markFullSplashPlayed();
-    await expect(played.chooseLaunchSequence()).resolves.toBe('short');
+    await expect(played.chooseLaunchSequence()).resolves.toBe('full');
     // The root reads the decision through splash.ts, once per launch.
     splashState.resetSplashForTests();
     expect(splashState.launchSequence()).toBe('pending');
     await splashState.decideLaunchSequence();
-    expect(splashState.launchSequence()).toBe('short');
+    expect(splashState.launchSequence()).toBe('full');
+  });
+  test('the exit flies into the land: it starts where the mark settled and ends 1000 times the size', () => {
+    const layout = splashLayout(phone);
+    const flight = markFlight(layout, phone);
+    const { art, mark } = splashGeometry;
+    const settled = layout.star.to.size / mark.size;
+    // Before the exit the paths sit exactly over the settled land image.
+    const start = landAt(1, 0, flight, art.focus);
+    expect(start.scale).toBeCloseTo(settled);
+    expect(start.x).toBeCloseTo(layout.star.to.x + art.focus.x * settled);
+    expect(start.y).toBeCloseTo(layout.star.to.y + art.focus.y * settled);
+    // And over the lockup's, for a tap during the unfold.
+    const lockup = landAt(0, 0, flight, art.focus);
+    expect(lockup.scale).toBe(1);
+    expect(lockup.x).toBeCloseTo(layout.star.from.x + art.focus.x);
+    // By the end the land's middle is the screen's and the land is huge.
+    const end = landAt(1, 1, flight, art.focus);
+    expect(end.scale).toBeCloseTo(settled * splash.zoom.scale);
+    expect(splash.zoom.scale).toBe(1000);
+    expect(end.x).toBeCloseTo(phone.width / 2);
+    expect(end.y).toBeCloseTo(phone.height / 2);
+    // The scale only ever grows.
+    let last = 0;
+    for (let e = 0; e <= 1; e += 0.05) {
+      const { scale } = landAt(1, e, flight, art.focus);
+      expect(scale).toBeGreaterThan(last);
+      last = scale;
+    }
+    // The gold covers the whole screen before the cover has faded far: the
+    // land's nearest coast to its middle is about 6pt away on the square.
+    const covered = landAt(1, 0.75, flight, art.focus);
+    expect(6 * covered.scale).toBeGreaterThan(
+      Math.hypot(phone.width, phone.height) / 2,
+    );
+    // Wherever the view flies to, the mark starts in the same place: a point
+    // of the square is on screen where the image has it, whatever the focus.
+    const elsewhere = { x: 60, y: 48 };
+    const other = landAt(1, 0, flight, elsewhere);
+    expect(other.x - elsewhere.x * other.scale).toBeCloseTo(
+      start.x - art.focus.x * start.scale,
+    );
+    expect(landAt(1, 1, flight, elsewhere).x).toBeCloseTo(phone.width / 2);
+  });
+  test('the seven stars arrive clockwise from the top, then scatter off the screen', () => {
+    const layout = splashLayout(phone);
+    const flight = markFlight(layout, phone);
+    const { art, mark } = splashGeometry;
+    const settled = layout.star.to.size / mark.size;
+    expect(art.stars).toHaveLength(7);
+    // Clockwise from the top: each star is further round the land's square.
+    const angle = (star: { x: number; y: number }) =>
+      (Math.atan2(star.x - mark.size / 2, mark.size / 2 - star.y) +
+        2 * Math.PI) %
+      (2 * Math.PI);
+    const angles = art.stars.map(angle);
+    expect(angles[0]).toBeCloseTo(0);
+    angles.slice(1).forEach((a, i) => expect(a).toBeGreaterThan(angles[i]!));
+    // Each arrives after the one before it, and all within the unfold.
+    art.stars.forEach((_, i) => {
+      const [from, to] = starWindow(i);
+      expect(to).toBeLessThanOrEqual(1);
+      if (i) expect(from).toBeGreaterThan(starWindow(i - 1)[0]);
+    });
+    art.stars.forEach((star, i) => {
+      const at = (t: number, e: number, motion = true) =>
+        starAt(t, e, flight, art.focus, star, i, motion);
+      // Not there at first: the native image has the land alone.
+      expect(at(0, 0).opacity).toBe(0);
+      expect(at(0, 0).scale).toBeCloseTo(splash.stars.from);
+      expect(at(0, 0).turn).toBeCloseTo(splash.stars.turn);
+      // Arrived: on the mark, upright, at the mark's size.
+      const start = at(1, 0);
+      expect(start.x).toBeCloseTo(layout.star.to.x + star.x * settled);
+      expect(start.y).toBeCloseTo(layout.star.to.y + star.y * settled);
+      expect(start.scale).toBeCloseTo(settled);
+      expect(start.turn).toBeCloseTo(0);
+      expect(start.opacity).toBe(1);
+      // It grows as it goes, but only so far.
+      expect(at(1, 0.9).scale).toBeCloseTo(settled * splash.zoom.starMax);
+      // The exit carries it off the screen, and it has faded by then.
+      const end = at(1, 1);
+      expect(end.opacity).toBe(0);
+      const off =
+        end.x < 0 || end.x > phone.width || end.y < 0 || end.y > phone.height;
+      expect(off).toBe(true);
+      // Reduce Motion: it fades up in its settled place and stays there.
+      const still = at(0.5, 0, false);
+      expect(still.x).toBeCloseTo(start.x);
+      expect(still.y).toBeCloseTo(start.y);
+      expect(still.turn).toBe(0);
+      expect(still.opacity).toBe(0.5);
+      expect(at(1, 0.7, false).x).toBeCloseTo(start.x);
+    });
+    // Part way through, the first star is further along than the last.
+    const part = (i: number) =>
+      starAt(0.3, 0, flight, art.focus, art.stars[i]!, i, true).opacity;
+    expect(part(0)).toBeGreaterThan(part(6));
+  });
+  test('the state borders are the ten on the drawing, and keep a steady line on screen', () => {
+    // Ten line strips, each already cut to the coast: every point is on the
+    // land or on its edge, so nothing has to clip them as they draw.
+    expect(launchMap.borders.length).toBeGreaterThanOrEqual(10);
+    const rings = splashGeometry.art.land
+      .split('M')
+      .filter(Boolean)
+      .map((part) => {
+        const numbers = part.match(/-?\d+(?:\.\d+)?/g)!.map(Number);
+        return numbers
+          .filter((_, i) => i % 2 === 0)
+          .map((x, i) => ({ x, y: numbers[2 * i + 1]! }));
+      });
+    const toEdge = (p: { x: number; y: number }) =>
+      Math.min(
+        ...rings.flatMap((ring) =>
+          ring.map((a, i) => {
+            const b = ring[(i + 1) % ring.length]!;
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const along = Math.max(
+              0,
+              Math.min(
+                1,
+                ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy),
+              ),
+            );
+            return Math.hypot(p.x - a.x - along * dx, p.y - a.y - along * dy);
+          }),
+        ),
+      );
+    const inside = (p: { x: number; y: number }) =>
+      rings.some((ring) => {
+        let within = false;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const a = ring[i]!;
+          const b = ring[j]!;
+          if (
+            a.y > p.y !== b.y > p.y &&
+            p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x
+          )
+            within = !within;
+        }
+        return within;
+      });
+    for (const strip of launchMap.borders) {
+      expect(strip.length % 2).toBe(0);
+      expect(strip.length).toBeGreaterThanOrEqual(4);
+      for (let i = 0; i < strip.length; i += 2) {
+        const p = { x: strip[i]!, y: strip[i + 1]! };
+        expect(inside(p) || toEdge(p) < 0.01).toBe(true);
+      }
+    }
+    // The land is drawn as triangles: they use the land's own vertices and
+    // cover exactly its area, the mainland and Tasmania.
+    const { points, triangles } = launchMap.land;
+    expect(points).toHaveLength(2 * rings.flat().length);
+    expect(triangles.length % 3).toBe(0);
+    expect(triangles.length / 3).toBe(rings.flat().length - 2 * rings.length);
+    const vertex = (i: number) => ({
+      x: points[2 * i]!,
+      y: points[2 * i + 1]!,
+    });
+    let covered = 0;
+    for (let i = 0; i < triangles.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => vertex(triangles[i + k]!));
+      covered +=
+        Math.abs(
+          (b!.x - a!.x) * (c!.y - a!.y) - (b!.y - a!.y) * (c!.x - a!.x),
+        ) / 2;
+    }
+    const shoelace = (ring: { x: number; y: number }[]) =>
+      Math.abs(
+        ring.reduce((sum, a, i) => {
+          const b = ring[(i + 1) % ring.length]!;
+          return sum + a.x * b.y - b.x * a.y;
+        }, 0),
+      ) / 2;
+    expect(covered).toBeCloseTo(
+      rings.reduce((sum, ring) => sum + shoelace(ring), 0),
+      6,
+    );
+    // Places land on the square where the land is: the capitals are inside
+    // the land's box, Perth to the west of Sydney and Darwin north of Hobart.
+    const { ax, bx, ay, by } = launchMap.project;
+    const place = (lon: number, lat: number) => ({
+      x: ax * lon + bx,
+      y: ay * lat + by,
+    });
+    const perth = place(115.86, -31.95);
+    const sydney = place(151.21, -33.87);
+    const darwin = place(130.84, -12.46);
+    const hobart = place(147.33, -42.88);
+    expect(perth.x).toBeLessThan(sydney.x);
+    expect(darwin.y).toBeLessThan(hobart.y);
+    const { size } = splashGeometry.mark;
+    for (const p of [perth, sydney, darwin, hobart]) {
+      expect(p.x).toBeGreaterThan(0.23 * size);
+      expect(p.x).toBeLessThan(0.78 * size);
+      expect(p.y).toBeGreaterThan(0.25 * size);
+      expect(p.y).toBeLessThan(0.77 * size);
+    }
+    // The line is hair-thin on the small mark and thickens as the land
+    // grows, then holds: its width on screen never passes the larger figure.
+    const [thin, thick] = splash.zoom.borders.width;
+    expect(borderWidth(0.667, 0.667) * 0.667).toBeCloseTo(thin);
+    expect(borderWidth(667, 0.667) * 667).toBeCloseTo(thick);
+    let last = 0;
+    for (let scale = 0.667; scale < 700; scale *= 1.7) {
+      const onScreen = borderWidth(scale, 0.667) * scale;
+      expect(onScreen).toBeGreaterThanOrEqual(last);
+      expect(onScreen).toBeLessThanOrEqual(thick + 1e-9);
+      last = onScreen;
+    }
+  });
+  test('motion blur reads the exit back in time, most where it moves fastest', () => {
+    for (const x of [0, 0.1, 0.25, 0.5, 0.8, 1]) {
+      expect(exitTime(exitEase(x))).toBeCloseTo(x);
+      expect(exitEase(exitTime(x))).toBeCloseTo(x);
+    }
+    const shutter = splash.zoom.shutter / splash.full.exit;
+    // Now is now; nothing moves before the exit starts.
+    expect(shutterAt(0.4, 0, shutter)).toBe(0.4);
+    expect(shutterAt(0, 1, shutter)).toBe(0);
+    // Earlier moments are earlier, never before the start.
+    for (const e of [0.001, 0.2, 0.5, 0.9, 1]) {
+      const opening = shutterAt(e, 1, shutter);
+      expect(opening).toBeLessThan(e);
+      expect(opening).toBeGreaterThanOrEqual(0);
+      expect(shutterAt(e, 0.5, shutter)).toBeGreaterThan(opening);
+    }
+    // The smear is widest mid-exit and nearly nothing at its ends.
+    const smear = (e: number) => e - shutterAt(e, 1, shutter);
+    expect(smear(0.5)).toBeGreaterThan(4 * smear(0.999));
+    expect(smear(0.5)).toBeGreaterThan(smear(0.1));
+    // Before the exit the zoom's layers are drawn, but too faint to see.
+    expect(splash.zoom.warm).toBeGreaterThan(1 / 255);
+    expect(splash.zoom.warm).toBeLessThanOrEqual(0.02);
+    // A dozen moments of the land, a few trailing copies of borders and stars.
+    expect(splash.zoom.samples).toBeGreaterThanOrEqual(5);
+    expect(splash.zoom.shutter).toBeLessThanOrEqual(1000 / 60);
+  });
+  test('every division has a drawing: a place on the land and an outline about its middle', () => {
+    const ids = Object.keys(seatOutlines.seats);
+    const { size } = splashGeometry.mark;
+    expect(ids).toHaveLength(150);
+    expect(seatOutlines.source.licence).toBe('CC BY 4.0');
+    for (const id of ids) {
+      const seat = seatDrawing(
+        (seatOutlines.seats as Record<string, number[][]>)[id]!,
+        seatOutlines.precision,
+      );
+      expect(seat).not.toBeNull();
+      // On the mark's square, within the land's box (and Tasmania's).
+      expect(seat!.target.x).toBeGreaterThan(0.21 * size);
+      expect(seat!.target.x).toBeLessThan(0.79 * size);
+      expect(seat!.target.y).toBeGreaterThan(0.23 * size);
+      expect(seat!.target.y).toBeLessThan(0.79 * size);
+      // The outline is closed rings within half a unit of its middle.
+      expect(seat!.d).toMatch(/^M[-0-9. L]+Z/);
+      const numbers = seat!.d.match(/-?\d+(?:\.\d+)?/g)!.map(Number);
+      expect(Math.max(...numbers.map(Math.abs))).toBeLessThanOrEqual(0.5001);
+      expect(Math.max(...numbers.map(Math.abs))).toBeGreaterThan(0.3);
+    }
+    expect(seatDrawing([], 10000)).toBeNull();
+    expect(seatDrawing([[1, 2]], 10000)).toBeNull();
+  });
+  test('the saved seat is read from the device, never in e2e, and none means none', async () => {
+    const [seatId] = Object.keys(seatOutlines.seats);
+    await expect(loadLaunchSeat()).resolves.toBeNull();
+    await saveChoice({ version: 1, seatId: seatId!, stateSeatIds: [] });
+    const seat = await loadLaunchSeat();
+    expect(seat).toEqual(
+      seatDrawing(
+        (seatOutlines.seats as Record<string, number[][]>)[seatId!]!,
+        seatOutlines.precision,
+      ),
+    );
+    mockE2E = true;
+    await expect(loadLaunchSeat()).resolves.toBeNull();
+    mockE2E = false;
+    // The root reads it through splash.ts, once per launch.
+    expect(splashState.launchSeat()).toBeNull();
+    await splashState.decideLaunchSeat();
+    expect(splashState.launchSeat()).toEqual(seat);
+    // A seat with no bundled outline, or a forgotten one: straight in.
+    await saveChoice({
+      version: 1,
+      seatId: 'el_000000000000000000000000',
+      stateSeatIds: [],
+    });
+    await expect(loadLaunchSeat()).resolves.toBeNull();
+    await forgetChoice();
+    await expect(loadLaunchSeat()).resolves.toBeNull();
+  });
+  test('with a saved seat the exit flies to it, shows its outline and takes a little longer', () => {
+    const [seatId] = Object.keys(seatOutlines.seats);
+    const seat = seatDrawing(
+      (seatOutlines.seats as Record<string, number[][]>)[seatId!]!,
+      seatOutlines.precision,
+    )!;
+    // The view ends on the seat's place, and the outline grows out of it.
+    const flight = markFlight(splashLayout(phone), phone);
+    const end = landAt(1, 1, flight, seat.target);
+    expect(end.x).toBeCloseTo(phone.width / 2);
+    expect(end.y).toBeCloseTo(phone.height / 2);
+    expect(seatAt(splash.seat.in[0], phone.width).opacity).toBe(0);
+    expect(seatAt(splash.seat.in[1], phone.width).opacity).toBe(1);
+    expect(seatAt(1, phone.width).scale).toBeCloseTo(
+      phone.width * splash.seat.size,
+    );
+    expect(seatAt(0.5, phone.width).scale).toBeLessThan(
+      seatAt(0.9, phone.width).scale,
+    );
+    // It is seen before the cover starts to fade.
+    expect(splash.seat.in[1]).toBeLessThan(splash.seat.fade[0]);
+    expect(splash.seat.wash[1]).toBeLessThan(splash.seat.fade[0]);
+    expect(fullSequenceLength(false, true)).toBeLessThanOrEqual(2200);
+    expect(splash.seatExit).toBeGreaterThan(full.exit);
+
+    const { onDone } = draw({ sequence: 'full', seat });
+    loaded();
+    advance(motionLength + 1);
+    expect(style('launch-handoff').pointerEvents).toBe('none');
+    advance(full.exit);
+    expect(onDone).not.toHaveBeenCalled();
+    advance(splash.seatExit - full.exit);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+  test('a tap’s quick exit has no time for the seat: it leaves on the skip beat', () => {
+    const [seatId] = Object.keys(seatOutlines.seats);
+    const seat = seatDrawing(
+      (seatOutlines.seats as Record<string, number[][]>)[seatId!]!,
+      seatOutlines.precision,
+    )!;
+    const { onDone } = draw({ sequence: 'full', seat });
+    loaded();
+    act(() => node('launch-handoff-skip').props.onPress());
+    advance(splash.skipExit + 1);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+  test('the stars are drawn for the full sequence only, with or without motion', () => {
+    draw({ sequence: 'full' });
+    loaded();
+    expect(has('launch-handoff-sky')).toBe(true);
+    act(() => view?.unmount());
+    draw({ sequence: 'short' });
+    loaded();
+    expect(has('launch-handoff-sky')).toBe(false);
+    act(() => view?.unmount());
+    jest.mocked(useReduceMotionSetting).mockReturnValue(true);
+    draw({ sequence: 'full' });
+    loaded();
+    expect(has('launch-handoff-sky')).toBe(true);
   });
   test('Reduce Motion crossfades the name in place and fades out', () => {
     jest.mocked(useReduceMotionSetting).mockReturnValue(true);
     const { onDone, refresh } = draw({ sequence: 'full' });
     loaded();
-    expect(has('launch-handoff-star-settled')).toBe(true);
+    expect(has('launch-handoff-mark-settled')).toBe(true);
     const layout = splashLayout(phone);
-    expect(style('launch-handoff-star-settled')).toMatchObject({
+    expect(style('launch-handoff-mark-settled')).toMatchObject({
       left: layout.star.to.x,
       top: layout.star.to.y,
       width: layout.star.to.size,
@@ -483,8 +849,8 @@ describe('the launch cover', () => {
     refresh();
     expect(style('launch-handoff-line-1-letter').transform).toEqual([]);
     expect(style('launch-handoff-line-1-letter').opacity).toBe(1);
-    expect(style('launch-handoff-star-settled').opacity).toBe(1);
-    expect(style('launch-handoff-star').opacity).toBe(0);
+    expect(style('launch-handoff-mark-settled').opacity).toBe(1);
+    expect(style('launch-handoff-mark').opacity).toBe(0);
     expect(announce).toHaveBeenCalledTimes(1);
     advance(r.crossfade + r.hold - 1);
     expect(onDone).not.toHaveBeenCalled();

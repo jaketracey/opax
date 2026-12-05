@@ -1,5 +1,6 @@
 import * as SplashScreen from 'expo-splash-screen';
 import { chooseLaunchSequence } from './played';
+import type { LaunchSeat } from './seat';
 import { handoff, type SplashSequence } from './timing';
 
 // Keep the native splash until the handoff has drawn the same layers on top
@@ -90,12 +91,41 @@ export function launchSequence(): LaunchSequence {
   return sequence;
 }
 
+/**
+ * The reader's saved seat, for the end of the full sequence's exit (seat.ts):
+ * read once per launch, beside the sequence. Null until it is known and when
+ * there is none; the exit starts well over a second after the read, and one
+ * that starts first flies straight in. seat.ts is loaded here, not at the
+ * top, so nothing it imports runs before the splash is held.
+ */
+let seat: LaunchSeat | null = null;
+let seating: Promise<void> | null = null;
+export function decideLaunchSeat(): Promise<void> {
+  seating ??= Promise.resolve()
+    .then(() =>
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      (require('./seat') as typeof import('./seat')).loadLaunchSeat(),
+    )
+    .catch(() => null)
+    .then((found) => {
+      if (!found) return;
+      seat = found;
+      emit();
+    });
+  return seating;
+}
+export function launchSeat(): LaunchSeat | null {
+  return seat;
+}
+
 /** Tests only. */
 export function resetSplashForTests() {
   phase = 'pending';
   signals.today = signals.welcome = signals.failsafe = false;
   sequence = 'pending';
   choosing = null;
+  seat = null;
+  seating = null;
   listeners.clear();
 }
 

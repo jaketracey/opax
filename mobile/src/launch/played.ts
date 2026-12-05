@@ -4,17 +4,16 @@ import type { SplashSequence } from './timing';
 
 /**
  * Which launch sequence a cold launch plays (timing.ts). The full unfold is
- * a brand moment, not a loading screen, so by default it plays once per
- * device per splash version: the first cold launch after install or after
- * this version first ships, including for readers who already saw the
- * welcome. Every later cold launch gets the short handoff. Flip the policy
- * to 'always' to unfold the name on every cold launch.
+ * the app's opening, so it plays on every cold launch (Jake, 23 Nov 2026).
+ * Flip the policy to 'once' to play it once per device per splash version
+ * and give every later cold launch the short handoff.
  *
  * "Played" is a small file in the app's documents, like the welcome flag.
+ * It is still written, so a return to 'once' knows who has seen the name.
  * E2E journeys start from cleared state and run many launches, so e2e
  * builds always take the short sequence.
  */
-export const fullSplashPolicy: 'once' | 'always' = 'once';
+export const fullSplashPolicy: 'once' | 'always' = 'always';
 export const SPLASH_VERSION = 1;
 
 interface Played {

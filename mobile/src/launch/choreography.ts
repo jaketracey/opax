@@ -14,15 +14,15 @@ import {
  * numbers from the window size and the text size, so the component's
  * worklets only interpolate and tests can read the same positions.
  *
- * The start uses the native splash's 200 x 120 artwork, the star on its
- * 60pt square and the "OPAX" wordmark at 30pt, centred on the whole window
+ * The start uses the native splash's 200 x 144 artwork, the land on its
+ * 84pt square and the "OPAX" wordmark at 30pt, centred on the whole window
  * on every device, as the native storyboard centres it, so the handoff from
  * the native splash has no seam. Each letter's pen comes from
  * geometry.generated.ts, where CoreText put it, so four live glyphs drawn at
  * those pens are the wordmark image.
  *
  * The end is the full name, one word a line, left-aligned as a block
- * centred in the safe content area, with the star settled above it. On
+ * centred in the safe content area, with the mark settled above it. On
  * adaptive displays that area clears the safe area and local reserved
  * regions, so the unfold carries the lockup from the window's centre to the
  * content's (navigation/DUO.md, "Launch screen"). The letter of OPAX in each
@@ -69,7 +69,7 @@ export interface SplashLayout {
   lineHeight: number;
   /** A glyph's Text box at `size`: its height and the baseline's offset in it. */
   glyph: { height: number; ascent: number };
-  /** Top-left of the 200 x 120 lockup canvas (the wordmark image's frame). */
+  /** Top-left of the 200 x 144 lockup canvas (the wordmark image's frame). */
   canvas: Point;
   star: { from: Square; to: Square };
   lines: Line[];
@@ -85,8 +85,13 @@ export const name = {
   margin: 32,
   /** Line height as a multiple of the size. */
   leading: 1.3,
-  /** The settled star's size at the default name size. */
-  star: 40,
+  /** The settled mark's size at the default name size. */
+  star: 64,
+  /**
+   * And on a display with a fold or camera to settle clear of, where the
+   * group has less room (the closed Duo's outer screen).
+   */
+  compactStar: 40,
   /** The gap between the settled star and the name. */
   gap: 24,
   /** How far the rest of a word slides in, in ems. */
@@ -144,7 +149,11 @@ export function splashLayout(frame: Frame): SplashLayout {
     y: canvas.y + geometry.mark.y,
     size: geometry.mark.size,
   };
-  const starSize = name.star * (size / name.base);
+  const crowded = [...regions.divisions, ...regions.occlusions].some(
+    (region) => region.active,
+  );
+  const starSize =
+    (crowded ? name.compactStar : name.star) * (size / name.base);
   const block = {
     width: longestWord * size,
     height: lineHeight * geometry.words.length,
@@ -260,4 +269,164 @@ export function easeOut(p: number) {
 export function lerp(from: number, to: number, p: number) {
   'worklet';
   return from + (to - from) * p;
+}
+
+/**
+ * The mark beyond the land's image: its seven stars, and the exit's zoom
+ * (timing.ts `splash.stars`, `splash.zoom`, `splash.seat`). The land, the
+ * stars and the state borders are paths on the mark's square
+ * (geometry.generated.ts `art`, map.generated.ts); these worklets say where
+ * the square's points land on screen at unfold time `t` and exit time `e`.
+ *
+ * Until the exit starts the mark is exactly where the land's image is: on
+ * its way from the lockup to its settled place above the name. The exit then
+ * scales everything about `focus`, a place on the square (the middle of the
+ * mainland, or the reader's seat), `zoom.scale` times by the end, while that
+ * place drifts to the middle of the screen. Scale grows as a power of `e`,
+ * so the flight reads as one steady approach.
+ */
+export interface MarkFlight {
+  /** The centre of the mark's square in the lockup. */
+  from: Point;
+  /** How far that centre travels, and the scale it settles at. */
+  shift: { x: number; y: number; scale: number };
+  /** The middle of the screen. */
+  centre: Point;
+}
+export function markFlight(layout: SplashLayout, frame: Frame): MarkFlight {
+  const { from, to } = layout.star;
+  return {
+    from: { x: from.x + from.size / 2, y: from.y + from.size / 2 },
+    shift: {
+      x: to.x + to.size / 2 - (from.x + from.size / 2),
+      y: to.y + to.size / 2 - (from.y + from.size / 2),
+      scale: to.size / from.size,
+    },
+    centre: { x: frame.width / 2, y: frame.height / 2 },
+  };
+}
+const half = geometry.mark.size / 2;
+
+/** Where `focus` is on screen, and the scale the mark is drawn at. */
+export function landAt(t: number, e: number, flight: MarkFlight, focus: Point) {
+  'worklet';
+  const p = easeOut(progress(t, splash.windows.star));
+  const settled = lerp(1, flight.shift.scale, p);
+  const x = flight.from.x + flight.shift.x * p + (focus.x - half) * settled;
+  const y = flight.from.y + flight.shift.y * p + (focus.y - half) * settled;
+  const drift = easeOut(progress(e, splash.zoom.drift));
+  return {
+    x: lerp(x, flight.centre.x, drift),
+    y: lerp(y, flight.centre.y, drift),
+    /** The mark's scale before the zoom. */
+    settled,
+    scale: settled * Math.pow(splash.zoom.scale, e),
+  };
+}
+
+/** A star's arrival window: clockwise from the top, each after the last. */
+export function starWindow(index: number): [number, number] {
+  'worklet';
+  const delay = index * splash.stars.stagger;
+  return [
+    splash.stars.window[0] + delay,
+    Math.min(1, splash.stars.window[1] + delay),
+  ];
+}
+
+/**
+ * One star, by its centre on the square and its place in the clockwise
+ * order: where it is, its size, turn and opacity. It arrives during the
+ * unfold, then keeps its place beside the land, so the exit carries it out
+ * past the edge of the screen. `motion` false (Reduce Motion, or a display
+ * the mark cannot cross): it fades up in its settled place and stays there.
+ */
+export function starAt(
+  t: number,
+  e: number,
+  flight: MarkFlight,
+  focus: Point,
+  star: Point,
+  index: number,
+  motion: boolean,
+) {
+  'worklet';
+  if (!motion) {
+    const land = landAt(1, 0, flight, focus);
+    return {
+      x: land.x + (star.x - focus.x) * land.scale,
+      y: land.y + (star.y - focus.y) * land.scale,
+      scale: land.settled,
+      turn: 0,
+      opacity: progress(t, [0, 1]),
+    };
+  }
+  const land = landAt(t, e, flight, focus);
+  const span = starWindow(index);
+  const arrived = easeOut(progress(t, span));
+  const shown = progress(t, [span[0], span[0] + 0.45 * (span[1] - span[0])]);
+  return {
+    x: land.x + (star.x - focus.x) * land.scale,
+    y: land.y + (star.y - focus.y) * land.scale,
+    scale:
+      land.settled *
+      lerp(splash.stars.from, 1, arrived) *
+      Math.min(
+        splash.zoom.starMax,
+        Math.pow(splash.zoom.scale, e * splash.zoom.starGrow),
+      ),
+    turn: splash.stars.turn * (1 - arrived) + splash.zoom.starTurn * e,
+    opacity: shown * (1 - progress(e, splash.zoom.starFade)),
+  };
+}
+
+/**
+ * The borders' line width in the square's own units, so it is a steady
+ * width on screen however large the land is drawn (`zoom.borders`).
+ */
+export function borderWidth(scale: number, settled: number) {
+  'worklet';
+  const { width, widthBy } = splash.zoom.borders;
+  const grown = Math.min(
+    1,
+    Math.log(Math.max(1, scale / settled)) / Math.log(widthBy),
+  );
+  return lerp(width[0], width[1], grown) / scale;
+}
+
+/**
+ * The reader's seat at the end of the exit: its opacity and the size of its
+ * unit outline in points, given the screen's shorter side (`splash.seat`).
+ */
+export function seatAt(e: number, shorter: number) {
+  'worklet';
+  const grown = easeOut(progress(e, splash.seat.grow));
+  return {
+    opacity: progress(e, splash.seat.in),
+    scale: shorter * splash.seat.size * lerp(splash.seat.from, 1, grown),
+  };
+}
+
+/**
+ * Motion blur's clock. The cover eases the exit in and out (a quadratic,
+ * LaunchHandoff's `exitEasing`); `exitTime` turns its progress back into
+ * plain time and `exitEase` forward again. `shutterAt` is the exit as it was
+ * `back` of the way across a shutter that is `shutter` of the exit long:
+ * 0 is now, 1 the shutter's opening. At the ends of the exit, where it moves
+ * slowly, every moment is nearly the same and nothing smears.
+ */
+export function exitEase(time: number) {
+  'worklet';
+  const x = Math.min(1, Math.max(0, time));
+  return x < 0.5 ? 2 * x * x : 1 - 2 * (1 - x) * (1 - x);
+}
+export function exitTime(e: number) {
+  'worklet';
+  const x = Math.min(1, Math.max(0, e));
+  return x < 0.5 ? Math.sqrt(x / 2) : 1 - Math.sqrt((1 - x) / 2);
+}
+export function shutterAt(e: number, back: number, shutter: number) {
+  'worklet';
+  if (back <= 0 || shutter <= 0 || e <= 0) return e;
+  return exitEase(exitTime(e) - shutter * back);
 }

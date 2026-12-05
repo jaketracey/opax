@@ -1,13 +1,17 @@
 // Renders the launch artwork: `swift scripts/render-splash.swift` from mobile/.
 //
-// 1. Builds the SVG sources in assets/splash/: the gold seven-point star from
-//    portal/public/favicon.svg (path copied unchanged) and the "OPAX"
-//    wordmark, outlined from the bundled Merriweather Bold, so the SVGs need
-//    no font to render. The ground is navy (app.config.ts paints it), so the
-//    mark's navy square is not drawn: the star stands alone.
+// 1. Builds the SVG sources in assets/splash/: the app icon's gold land from
+//    assets/icon/icon.svg (paths copied, scaled to the mark's 84pt square),
+//    and the "OPAX" wordmark, outlined from the bundled Public Sans Bold, so
+//    the SVGs need no font to render. The icon's seven stars are not in the
+//    image: the animated splash draws them arriving. The ground is navy
+//    (app.config.ts paints it), so the icon's navy square is not drawn. The
+//    welcome's small masthead mark is still the seven-point star from
+//    portal/public/favicon.svg.
 // 2. Renders every PNG from those SVG files with Core Graphics.
 // 3. Writes src/launch/geometry.generated.ts: where each glyph of the wordmark
-//    sits on the canvas and the advances of the full name's words, so the
+//    sits on the canvas, the mark's land and stars as paths on its square,
+//    and the advances of the full name's words, so the
 //    animated splash (src/launch/LaunchHandoff.tsx) starts from the same
 //    pixels the native splash shows and the two can never drift apart.
 //
@@ -24,19 +28,23 @@ let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
 let out = root.appendingPathComponent("assets/splash")
 let generated = root.appendingPathComponent("src/launch/geometry.generated.ts")
 let favicon = root.appendingPathComponent("../portal/public/favicon.svg")
-let fontURL = root.appendingPathComponent("assets/fonts/Merriweather-Bold.ttf")
+// The app's bundled sans (Android's interface face; iOS's interface face is
+// the system font, which cannot be outlined into an image or this repository).
+let fontURL = root.appendingPathComponent("assets/fonts/PublicSans-Bold.ttf")
 
 // Palette roles (src/design/palette.ts). The launch field is brand artwork:
 // navy in both appearances, like the icon.
 let navy = "#142A43"
-let gold = "#D9A84A"  // bronzeBright: the mark's star
+let gold = "#D9A84A"  // bronzeBright: the mark's land
+let starlight = "#B7C6D9"  // the icon's seven stars
 let paper = "#FAF9F6"
 
-// The lockup, in points, on a 200 x 120 canvas: the 60pt mark above the
+// The lockup, in points, on a 200 x 144 canvas: the 84pt mark above the
 // wordmark, centred. The launch screen centres the canvas, so the lockup's
 // centre is the screen's. LaunchHandoff (src/launch/) draws the same layers.
-let canvas = CGSize(width: 200, height: 120)
-let markSize: CGFloat = 60
+let canvas = CGSize(width: 200, height: 144)
+// The land is a little over half the square's width: its stars ring it.
+let markSize: CGFloat = 84
 let markTop: CGFloat = 6
 let wordmarkSize: CGFloat = 30
 let wordmarkGap: CGFloat = 16  // mark bottom to the wordmark's cap top
@@ -79,12 +87,85 @@ for token in starD.split(whereSeparator: { "MLZ".contains($0) }) {
 if starPoints.count != 14 { fail("expected a seven-point star (14 vertices)") }
 
 let markX = (canvas.width - markSize) / 2
-let unit = markSize / 24  // favicon viewBox units to points
-func markPoint(_ p: CGPoint) -> CGPoint {
-  CGPoint(x: markX + (p.x + 2) * unit, y: markTop + (p.y + 2) * unit)
-}
 func starPath(_ place: (CGPoint) -> CGPoint) -> String {
   "M" + starPoints.map { "\(n(place($0).x)) \(n(place($0).y))" }.joined(separator: "L") + "Z"
+}
+
+// MARK: The launch mark: the icon's land and seven stars
+
+let iconURL = root.appendingPathComponent("assets/icon/icon.svg")
+guard let iconText = try? String(contentsOf: iconURL, encoding: .utf8) else {
+  fail("cannot read \(iconURL.path)")
+}
+/// The `d` of every path inside the first group filled with `fill`.
+func iconPaths(_ fill: String) -> [String] {
+  guard
+    let open = iconText.range(of: "<g fill=\"\(fill)\"[^>]*>", options: .regularExpression),
+    let close = iconText.range(of: "</g>", range: open.upperBound..<iconText.endIndex)
+  else { fail("icon.svg has no group filled \(fill)") }
+  let body = String(iconText[open.upperBound..<close.lowerBound])
+  let pattern = try! NSRegularExpression(pattern: "<path d=\"([^\"]+)\"/>")
+  return pattern.matches(in: body, range: NSRange(body.startIndex..., in: body)).map {
+    String(body[Range($0.range(at: 1), in: body)!])
+  }
+}
+// The icon draws the mark on a 176 x 164 box whose top is 2 units above the
+// stars' origin, with the land 14 units down (icon.svg, the film's Mark.tsx).
+// Fit that box to the mark's square, centred.
+let iconBox = CGRect(x: 0, y: -2, width: 176, height: 164)
+let iconUnit = markSize / iconBox.width
+let iconInset = (markSize - iconBox.height * iconUnit) / 2
+func squarePoint(_ p: CGPoint, drop: CGFloat) -> CGPoint {
+  CGPoint(x: (p.x - iconBox.minX) * iconUnit, y: (p.y + drop - iconBox.minY) * iconUnit + iconInset)
+}
+/// An icon path (absolute M, L, C, Z) re-drawn on the mark's square.
+func onSquare(_ d: String, drop: CGFloat, offset: CGPoint = .zero) -> (d: String, points: [CGPoint]) {
+  var result = ""
+  var points: [CGPoint] = []
+  var command: Character? = nil
+  var token = ""
+  func flush() {
+    guard let command else { return }
+    if command == "Z" { result += "Z"; return }
+    let numbers = token.split(separator: " ").compactMap { Double($0) }
+    if numbers.count % 2 != 0 || numbers.isEmpty { fail("icon path: bad \(command) \(token)") }
+    let placed = stride(from: 0, to: numbers.count, by: 2).map {
+      squarePoint(CGPoint(x: numbers[$0], y: numbers[$0 + 1]), drop: drop)
+    }
+    points += placed
+    result += String(command)
+      + placed.map { "\(n($0.x + offset.x)) \(n($0.y + offset.y))" }.joined(separator: " ")
+  }
+  for character in d {
+    if "MLCZ".contains(character) {
+      flush()
+      command = character
+      token = ""
+    } else if character.isLetter {
+      fail("icon path: unsupported command \(character)")
+    } else {
+      token.append(character)
+    }
+  }
+  flush()
+  return (result, points)
+}
+let landSources = iconPaths(gold)
+let starSources = iconPaths(starlight)
+if landSources.count != 2 || starSources.count != 7 {
+  fail("icon.svg: expected the land's two paths and seven stars")
+}
+func centre(_ points: [CGPoint]) -> CGPoint {
+  let xs = points.map { $0.x }
+  let ys = points.map { $0.y }
+  return CGPoint(x: (xs.min()! + xs.max()!) / 2, y: (ys.min()! + ys.max()!) / 2)
+}
+let land = landSources.map { onSquare($0, drop: 14) }
+let sevenStars = starSources.map { onSquare($0, drop: 0) }
+// The middle of the mainland: where the launch exit's zoom looks.
+let landFocus = centre(land[0].points)
+func launchLand(at offset: CGPoint) -> [String] {
+  landSources.map { "<path fill=\"\(gold)\" d=\"\(onSquare($0, drop: 14, offset: offset).d)\"/>" }
 }
 
 // MARK: The wordmark
@@ -171,21 +252,15 @@ func svg(_ body: [String], width: CGFloat, height: CGFloat) -> String {
     "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"\(n(width))\" height=\"\(n(height))\" viewBox=\"0 0 \(n(width)) \(n(height))\">"
   ] + body.map { "  " + $0 } + ["</svg>", ""]).joined(separator: "\n")
 }
-let star = "<path fill=\"\(gold)\" d=\"\(starPath(markPoint))\"/>"
+let lockupLand = launchLand(at: CGPoint(x: markX, y: markTop))
 let wordmark = "<path fill=\"\(paper)\" d=\"\(wordmarkD)\"/>"
 let sources: [(name: String, text: String)] = [
-  // The native launch image: the star and the paper wordmark on the navy
+  // The native launch image: the land and the paper wordmark on the navy
   // ground the launch screen paints. One image for both appearances.
-  ("splash", svg([star, wordmark], width: canvas.width, height: canvas.height)),
-  // The star alone on the mark's 60pt square, for the animated splash: it
+  ("splash", svg(lockupLand + [wordmark], width: canvas.width, height: canvas.height)),
+  // The land alone on the mark's 84pt square, for the animated splash: it
   // scales about the square's centre, as the icon would.
-  (
-    "star",
-    svg(
-      [
-        "<path fill=\"\(gold)\" d=\"\(starPath { CGPoint(x: ($0.x + 2) * unit, y: ($0.y + 2) * unit) })\"/>"
-      ], width: markSize, height: markSize)
-  ),
+  ("land", svg(launchLand(at: .zero), width: markSize, height: markSize)),
   // The wordmark alone on the same canvas, for the animated splash's first
   // frame; the live letters replace it as they start to move.
   ("wordmark", svg([wordmark], width: canvas.width, height: canvas.height)),
@@ -291,11 +366,14 @@ func render(svgNamed name: String, width points: CGFloat, scale: Int, to file: S
 render(svgNamed: "splash", width: canvas.width, scale: 3, to: "splash@3x.png")
 for scale in 1...3 {
   let suffix = scale == 1 ? "" : "@\(scale)x"
-  render(svgNamed: "star", width: markSize, scale: scale, to: "star\(suffix).png")
+  render(svgNamed: "land", width: markSize, scale: scale, to: "land\(suffix).png")
   render(svgNamed: "wordmark", width: canvas.width, scale: scale, to: "wordmark\(suffix).png")
   render(svgNamed: "mark", width: 28, scale: scale, to: "mark\(suffix).png")
 }
-for stale in ["splash.png", "splash@2x.png", "splash-dark.svg", "splash-dark@3x.png"] {
+for stale in [
+  "splash.png", "splash@2x.png", "splash-dark.svg", "splash-dark@3x.png",
+  "star.svg", "star.png", "star@2x.png", "star@3x.png",
+] {
   try? FileManager.default.removeItem(at: out.appendingPathComponent(stale))
 }
 
@@ -305,15 +383,26 @@ var ts = """
   // Launch artwork geometry. Generated by scripts/render-splash.swift from the
   // same layout and font as assets/splash/*.svg; never edit by hand.
   //
-  // Canvas coordinates are points on the 200 x 120 launch image, y down. Em
+  // Canvas coordinates are points on the 200 x 144 launch image, y down. Em
   // values multiply by a font size. The wordmark pens are where CoreText puts
   // each glyph of "OPAX" at \(n(wordmarkSize))pt with kerning, so four separate
   // glyphs drawn at these pens reproduce the wordmark image exactly.
 
   export const splashGeometry = {
     canvas: { width: \(n(canvas.width)), height: \(n(canvas.height)) },
-    /** The star's 60pt square (the mark without its navy ground). */
+    /** The mark's 84pt square (the icon's land; its stars are drawn live). */
     mark: { x: \(n(markX)), y: \(n(markTop)), size: \(n(markSize)) },
+    /**
+     * The mark as paths on that square, for the exit's zoom: the land, the
+     * middle of the mainland it zooms into, and each star with its centre.
+     */
+    art: {
+      land: '\(land.map { $0.d }.joined(separator: " "))',
+      focus: { x: \(n(landFocus.x)), y: \(n(landFocus.y)) },
+      stars: [
+  \(sevenStars.map { "      { d: '\($0.d)', x: \(n(centre($0.points).x)), y: \(n(centre($0.points).y)) }," }.joined(separator: "\n"))
+      ],
+    },
     wordmark: {
       fontSize: \(n(wordmarkSize)),
       /** Baseline of the wordmark on the canvas. */
@@ -322,7 +411,7 @@ var ts = """
       pens: [\(penX.map { n($0 + penOrigin) }.joined(separator: ", "))],
       ink: { x: \(n(wordmarkBox.minX)), y: \(n(wordmarkBox.minY)), width: \(n(wordmarkBox.width)), height: \(n(wordmarkBox.height)) },
     },
-    /** Merriweather Bold, in ems. */
+    /** Public Sans Bold, in ems. */
     font: {
       ascent: \(n(CTFontGetAscent(em))),
       descent: \(n(CTFontGetDescent(em))),

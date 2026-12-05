@@ -214,10 +214,10 @@ afterEach(() => {
   });
 });
 
-/** The native storyboard's lockup: 200 x 120, centred on the whole window. */
+/** The native storyboard's lockup: 200 x 144, centred on the whole window. */
 const storyboard = (width: number, height: number) => ({
   x: (width - 200) / 2,
-  y: (height - 120) / 2,
+  y: (height - 144) / 2,
 });
 
 describe('safe launch geometry', () => {
@@ -230,9 +230,9 @@ describe('safe launch geometry', () => {
       expect(layout.canvas).toEqual(storyboard(380, 560));
       expect(layout.canvas.x + 100).toBe(190);
       expect(layout.star.from).toEqual({
-        x: 190 - 30,
+        x: 190 - 42,
         y: layout.canvas.y + 6,
-        size: 60,
+        size: 84,
       });
     }
   });
@@ -285,7 +285,7 @@ describe('safe launch geometry', () => {
       asymmetric,
       regions,
     );
-    expect(host(tree, 'launch-handoff-star-settled')).toBeTruthy();
+    expect(host(tree, 'launch-handoff-mark-settled')).toBeTruthy();
   });
   test.each([
     [380, 560],
@@ -370,17 +370,17 @@ describe('safe launch geometry', () => {
     const expected = splashLayout({ ...outer, safeArea: asymmetric, regions });
     expect(style(tree, 'launch-handoff-wordmark')).toMatchObject({
       left: 90,
-      top: 220,
+      top: 208,
       width: 200,
-      height: 120,
+      height: 144,
     });
-    expect(style(tree, 'launch-handoff-star')).toMatchObject({
-      left: 160,
-      top: 226,
-      width: 60,
-      height: 60,
+    expect(style(tree, 'launch-handoff-mark')).toMatchObject({
+      left: 148,
+      top: 214,
+      width: 84,
+      height: 84,
     });
-    expect(style(tree, 'launch-handoff-star-settled')).toMatchObject({
+    expect(style(tree, 'launch-handoff-mark-settled')).toMatchObject({
       left: expected.star.to.x,
       top: expected.star.to.y,
     });
@@ -396,18 +396,18 @@ describe('safe launch geometry', () => {
     // Frame one: the native lockup, centred on the 380pt window.
     expect(style(tree, 'launch-handoff-wordmark')).toMatchObject({
       left: 90,
-      top: 220,
+      top: 208,
     });
-    expect(style(tree, 'launch-handoff-star')).toMatchObject({
-      left: 160,
-      top: 226,
+    expect(style(tree, 'launch-handoff-mark')).toMatchObject({
+      left: 148,
+      top: 214,
     });
     // The star travels, not jumps, to the 320pt content area's centre.
     expect(layout.star.to.x + layout.star.to.size / 2).toBe(160);
     expect(
       tree.root.findAll(
         (node) =>
-          node.props.testID === 'launch-handoff-star-settled' &&
+          node.props.testID === 'launch-handoff-mark-settled' &&
           typeof node.type === 'string',
       ),
     ).toHaveLength(0);
@@ -428,15 +428,15 @@ describe('safe launch geometry', () => {
       top: 59,
       bottom: 34,
     });
-    expect(style(tree, 'launch-handoff-star')).toMatchObject({
-      left: 165,
-      top: 368,
-      width: 60,
-      height: 60,
+    expect(style(tree, 'launch-handoff-mark')).toMatchObject({
+      left: 153,
+      top: 356,
+      width: 84,
+      height: 84,
     });
     expect(style(tree, 'launch-handoff-wordmark')).toMatchObject({
       left: 95,
-      top: 362,
+      top: 350,
     });
   });
 });

@@ -30,6 +30,7 @@ import { installGloss } from '../features/newcomer/gloss-source';
 import { primeScreenReader } from '../features/money/screen-reader';
 import { RootLaunchCover } from '../launch/RootLaunchCover';
 import {
+  decideLaunchSeat,
   decideLaunchSequence,
   decideSplashPlain,
   holdSplashForWelcome,
@@ -92,6 +93,8 @@ export default function Layout() {
     // Beside the first-launch check: which splash sequence a plain launch
     // plays (launch/played.ts). The cover draws either way; motion waits.
     void decideLaunchSequence();
+    // And the reader's saved seat, for the end of that sequence (launch/seat.ts).
+    void decideLaunchSeat();
     startAnalytics();
     // Recent searches are read from the device now, so Search's first frame
     // already has the Recent group in its place.

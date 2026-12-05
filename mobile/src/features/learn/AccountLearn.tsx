@@ -29,7 +29,8 @@ export default function AccountTerms() {
         />
         <SwitchRow
           label={learnCopy.explain}
-          value={explain}
+          // Tips off hides the plain lines too, so this reads off with them.
+          value={underline && explain}
           onValueChange={(next) => void setExplainTerms(next)}
           testID="account-explain-terms"
         />

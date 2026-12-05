@@ -33,6 +33,7 @@ jest.mock('@shopify/react-native-skia', () => {
     Points: () => null,
     Circle: () => null,
     Rect: () => null,
+    Vertices: () => null,
     Group: ({ children }) => children ?? null,
     Picture: () => null,
     RadialGradient: () => null,

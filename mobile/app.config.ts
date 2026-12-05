@@ -312,7 +312,7 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
-        // The gold star and the paper "OPAX" wordmark, centred on the brand
+        // The gold land and the paper "OPAX" wordmark, centred on the brand
         // navy, with no other text. Rendered from assets/splash/*.svg by
         // scripts/render-splash.swift. The lockup is 200pt wide;
         // src/launch/LaunchHandoff.tsx draws the same layers in the same
