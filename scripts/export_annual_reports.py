@@ -14,8 +14,8 @@ and writes portal/public/annual-reports/:
   manifest.json             counts, snapshot dates, source, licences and caveats
 
 Every row keeps the Portal's item id (stable GUID), its last-modified time, the API
-URL that returns it and the report page it belongs to. Values stay as published;
-`*_value` numbers are set only where the whole cell is a number.
+URL that returns it and the report page it belongs to. Original monetary text is
+retained; guarded source corrections are documented in the remuneration registry.
 """
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from parli.ingest.transparency_portal import CACHE, LICENCE_NCE, LICENCE_OWN, SITE, number, clean, footnote_free_name, projected_publication_date  # noqa: E402
 from parli.ingest.transparency_legacy import DATASETS_PAGE, SNAPSHOT as LEGACY_SNAPSHOT  # noqa: E402
+from parli.ingest.remuneration_values import normalize_values, component_checks  # noqa: E402
 
 OUT = ROOT / "portal" / "public" / "annual-reports"
 SCHEMA = 1
@@ -45,7 +46,7 @@ BAND_COLUMNS = [("base_salary", "average_base_salary"), ("bonuses", "average_bon
                 ("other_long_term", "average_other_long_term_benefits"), ("termination", "average_termination_benefits"),
                 ("total", "average_total_remuneration")]
 CAVEATS = [
-    "Figures are as each entity published them on the Transparency Portal under the PGPA Rule. OPAX does not audit them, and adjusts them in one case only: where the 2020-21 data file runs a footnote or reference mark into a number and the row adds up once the mark is removed, the mark is removed, the row is flagged and the cell as published is kept.",
+    "Figures originate in each entity's Transparency Portal disclosures under the PGPA Rule. Source-verified corrections to malformed or misaligned cells are documented in OPAX's remuneration audit; original monetary text is retained in as_published.",
     "Key management personnel remuneration is reported on an accrual basis for the period each person held the role, so part-year amounts are not annual salaries.",
     "Senior executive and other highly paid staff rows are bands with a count and averages, not individuals. Never multiply or add averages across bands, bodies or years.",
     "Contract spend is in thousands of dollars, GST inclusive, as published. Total expenses come from the departmental statement of comprehensive income extract; administered items are excluded.",
@@ -131,7 +132,7 @@ def cell(cells, key):
 
 
 def money_cols(cells, columns):
-    """Numbers where the whole cell is a number; the published text is kept in `as_published`
+    """Numbers parsed from complete monetary cells; published text is kept in `as_published`
     whenever it is not exactly that number's plain digits (or is not a number at all)."""
     out, raw_cells = {}, {}
     for name, key in columns:
@@ -160,7 +161,7 @@ def unit_for(table):
 
 
 def replay_export(source, out):
-    """Replay retained public inputs through the source date parser, offline.
+    """Replay retained public inputs through date and monetary parsers, offline.
 
     Preserve the complete published coverage and observation timestamps when
     the acquisition snapshot is unavailable locally. Other files stay byte exact.
@@ -168,7 +169,22 @@ def replay_export(source, out):
     source, out = Path(source), Path(out)
     index = json.loads((source / "index.json").read_text())
     manifest = json.loads((source / "manifest.json").read_text())
+    index["meta"]["caveats"][0] = CAVEATS[0]
     files = {name: (source / name).read_bytes() for name in manifest["files"] if name != "index.json"}
+    mismatch_count = 0
+    for name, data in list(files.items()):
+        if not name.startswith("remuneration-"):
+            continue
+        doc = json.loads(data)
+        for row in doc["rows"]:
+            normalize_values(row)
+            component_checks(row)
+            mismatch_count += "components_do_not_sum_to_total" in (row.get("checks") or [])
+        # Leave unrelated files byte exact, including their hashes.
+        if doc != json.loads(data):
+            files[name] = (json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+    for counts in (index["meta"]["counts"], manifest["counts"]):
+        counts["kmp_component_mismatches"] = mismatch_count
     for body in index["bodies"]:
         for report in body["reports"].values():
             report["published_on"] = projected_publication_date(report.get("published_on"))
@@ -177,6 +193,9 @@ def replay_export(source, out):
     out.mkdir(parents=True, exist_ok=True)
     for name, data in files.items():
         (out / name).write_bytes(data)
+        # A newer manifest may be replayed over already corrected year files
+        # during a refresh conflict resolution. Hash the actual output bytes.
+        manifest["files"][name] = {**manifest["files"][name], "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
     atomic(out / "index.json", index)
     atomic(out / "manifest.json", manifest)
     return index["meta"]["counts"]
@@ -375,6 +394,9 @@ def main(argv=None):
     years = sorted(set(remuneration) | set(suppliers) | {r["year"] for r in headline_rows})
     files = {}
     for y in years:
+        for row in remuneration.get(y, []):
+            normalize_values(row)
+            component_checks(row)
         rows = sorted(remuneration.get(y, []), key=lambda r: (tables_by_year[y][r["table_id"]]["body"].lower(), r["kind"], r["order"]))
         used = {r["table_id"] for r in rows}
         files[f"remuneration-{y}.json"] = atomic(out / f"remuneration-{y}.json", {"year": y,

@@ -13,7 +13,8 @@ reads three table families from them:
                              2020-21 states dollars, 2021-22 states thousands of dollars)
 
 Every row keeps the asset URL, the CSV file name and its 1-based line number. Values stay
-as published; `number()` is applied only where the whole cell is a number.
+as published; `number()` accepts complete monetary syntax, with guarded source-backed
+corrections documented in data/annual-report-value-corrections.json.
 
   python -m parli.ingest.transparency_legacy fetch    # download any asset not yet cached
   python -m parli.ingest.transparency_legacy build    # parse the cache into legacy-snapshot.json
@@ -35,6 +36,7 @@ from datetime import datetime, timezone
 
 from parli.ingest import http as source_http
 from parli.ingest.transparency_portal import CACHE, INTERVAL, Held, atomic_json, clean, footnote_free_name, number
+from parli.ingest.remuneration_values import normalize_values
 
 BASE = "https://previewapi.transparency.gov.au/delivery/assets/80a82ed1-3e33-027b-b7e0-6493f97f18f8/"
 DATASETS_PAGE = "https://www.transparency.gov.au/data-sets"
@@ -149,7 +151,7 @@ def defuse(cols, cells):
     for key, cell in zip(KMP_FIELDS, cells):
         m = FUSED_PREFIX.match(clean(cell) or "")
         known = [cols[k] for k in KMP_FIELDS[:-1] if isinstance(cols.get(k), int)]
-        if m and key == "total" and isinstance(cols.get("total"), int) and 0 < 5 * sum(known) < cols["total"]:
+        if m and key == "total" and 0 < 5 * sum(known) < int(re.sub(r"[^0-9]", "", clean(cell))):
             fixed[key] = int(m.group(1))
     now = {**cols, **fixed}
     parts = KMP_FIELDS[:-1]
@@ -197,6 +199,8 @@ def parse_kmp(year, file, url, rows):
                     **({"as_published": raw} if raw else {}), **({"repaired": sorted(repaired)} if repaired else {}),
                     "source_url": url, "source_file": file, "source_row": line,
                     "id": row_id(year, "kmp", file, line, entity, name, position)})
+    for row in out:
+        normalize_values(row, f"tp-{year}-{row['id']}")
     return out, skipped, no_data
 
 
