@@ -12,9 +12,9 @@ from pathlib import Path
 from urllib.parse import quote
 
 try:
-    from scripts.donor_disclosure import attach_donor_disclosures, clean_name
+    from scripts.donor_disclosure import attach_donor_disclosures, clean_name, require_current_qld_party_mapping
 except ModuleNotFoundError:
-    from donor_disclosure import attach_donor_disclosures, clean_name
+    from donor_disclosure import attach_donor_disclosures, clean_name, require_current_qld_party_mapping
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -227,6 +227,7 @@ def main():
     db = sqlite3.connect("file:" + quote(str(Path(args.db).resolve()), safe="/") + "?mode=ro", uri=True)
     db.execute("PRAGMA query_only=ON")
     try:
+        require_current_qld_party_mapping(db)
         result = disclosure_catalog(db, published_references(Path(args.public)))
         print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
     finally:
