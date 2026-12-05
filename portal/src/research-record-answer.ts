@@ -6,6 +6,7 @@ import { speechRankingGrain, partyPolicyTopic } from './ask-answer-grain'
 import type { QualitativeAnswer } from './research-types'
 import { identityPerson, sourceAboutPerson } from './ask-followup'
 import { agencyHeadRanking, isAgencyHead, remunerationName } from './ask-remuneration'
+import { remunerationBodyRemit } from './body-remits'
 
 /** A selected representative vote carries its complete source title, including procedural clauses. */
 export function divisionVoteSource(payload: Pick<QualitativeAnswer, 'sources' | 'citations'>, line: string, from: number, until: number) {
@@ -119,6 +120,12 @@ export function recordAnswerLines(input: WritingInput): WrittenSentence[] | null
     const personal = new Set(remuneration.map(f=>f.source.remuneration!.name.toLowerCase())).size===1
     const ranked = /\b(?:highest|largest|biggest|top|most paid|paid most)\b/i.test(input.question)
     const selected = personal ? [...remuneration].sort(byYear) : ranked ? [...remuneration].sort((a,b)=>(b.source.remuneration!.total??-1)-(a.source.remuneration!.total??-1)) : remuneration
+    if(remunerationBodyRemit(input.question)) {
+      const eligible=selected.filter(f=>!f.source.remuneration!.ranking_excluded&&f.source.remuneration!.total!=null)
+      const clauses=eligible.map(f=>{const r=f.source.remuneration!;return `${remunerationName(r.name)}, ${r.position} at ${r.body}, received $${r.total!.toLocaleString('en-AU')} in ${r.year}`})
+      return clauses.length ? [line('OPAX does not record whether a person is Aboriginal or Torres Strait Islander',[]),
+        line('Among executives at Commonwealth bodies whose remit is First Nations affairs, '+clauses.join('; '),eligible)] : []
+    }
     return selected.filter(f => !f.source.remuneration!.ranking_excluded).map(f => {
       const r=f.source.remuneration!
       return line(`${remunerationName(r.name)} (${r.position}), ${r.body}, had reported total remuneration of ${r.total==null?'an unpublished amount':'$'+r.total.toLocaleString('en-AU')} for ${r.year}`,[f])

@@ -224,6 +224,18 @@ def ministry_office(row, assistants_are_secretaries_from):
     return None, title
 
 
+def current_ministerial_roles(rows, as_of):
+    """Keep portfolio titles alongside the highest-paid post; never infer Cabinet rank from a title."""
+    roles = defaultdict(set)
+    for row in rows:
+        start = parse(row["RDateStart"])
+        end = parse(row["RDateEnd"]) or parse(row["MDateEnd"]) or OPEN
+        office, title = ministry_office(row, as_of)
+        if office and start and start <= as_of < end:
+            roles[row["PHID"].upper()].add(title)
+    return {phid: sorted(titles) for phid, titles in roles.items()}
+
+
 def shadow_office(row):
     role, prep, entity = clean(row["Role"]), clean(row["Prep"]), clean(row["Entity"])
     title = clean(" ".join(filter(None, [role, prep, entity])))
@@ -604,6 +616,10 @@ def build(args, raw=None, oa=None, roster=None):
             current.append({"id": phid, "name": name, "party": party, "chamber": entry["chamber"], "post": last_spell["post"],
                             "pct": last_spell["pct"], "salary": last_spell["salary"], **({"assumed": True} if last_spell["assumed"] else {})})
 
+    roles = current_ministerial_roles(raw["ministryrecords"], as_of)
+    for row in current:
+        if row["id"] in roles:
+            row["roles"] = roles[row["id"]]
     current.sort(key=lambda row: (-row["salary"], row["name"]))
     office_view = {oid: {"label": office["label"], "kind": office["kind"], "pct": pct_on(office, as_of), "source": office.get("source")}
                    for oid, office in offices.items() if pct_on(office, as_of) is not None}

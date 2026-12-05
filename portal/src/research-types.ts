@@ -7,6 +7,7 @@ export interface RemunerationRecord {
   components?: Record<string, number | null>; checks?: string[]
   /** The remuneration fact is flagged for source review and excluded from follow-up evidence. */
   ranking_excluded?: boolean
+  body_remit?: {id:'first_nations'; label:string; source:string}
 }
 
 /** One disclosed receipt as the tool holds it, so no reader of it has to parse the fact's wording. */

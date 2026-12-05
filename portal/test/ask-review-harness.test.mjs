@@ -20,7 +20,7 @@ const abc=pay('David Anderson','Australian Broadcasting Corporation',1226614,'20
 const donation=record('Pratt Holdings gave Labor $2,900,000 in donations in 2024-25.',1,{receipt:{source:'Pratt Holdings',party:'Labor',amount:2900000,period:'2024-25',measure:'donations'}})
 const text=(text,facts)=>({text,facts})
 const cases=[
- {question:'How much is the Defence Minister paid?',calculate:true,draft:[text('The Defence Minister attracts a loading of 57.5% on the parliamentary base salary.',[1])],includes:['$376,850']},
+ {question:'How much is the Defence Minister paid?',calculate:true,draft:[text('The Defence Minister attracts a loading of 57.5% on the parliamentary base salary.',[1])],includes:['$490,503']},
  {question:'Highest paid executives at APRA',calculate:true,failWriter:true,includes:['$1,004,300'],excludes:['disclosed funding','Chair of the Chair']},
  {question:'Who gave the most donations to Labor?',facts:[donation],draft:[text('Pratt Holdings received the most donations, $2,900,000 in 2024-25.',[1])],includes:['Pratt Holdings','$2,900,000','Labor'],excludes:['Pratt Holdings received']},
  {question:'What was Paul Graham paid in each of the last three years?',facts:history,draft:history.map(f=>text(`Paul Graham received $${f.source.remuneration.total.toLocaleString('en-AU')} at Australian Postal Corporation in ${f.source.remuneration.year}.`,[f.id])),includes:['$3,127,416','$3,302,619','$2,687,562','2023-24','2024-25','2025-26']},

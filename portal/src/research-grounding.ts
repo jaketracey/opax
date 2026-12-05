@@ -12,6 +12,7 @@ import {researchTrace} from './research-trace'
 import {repairQuotes} from './research-evidence'
 import {distinctSummary} from './research-writing'
 import {leadWithWho} from './research-who-lead'
+import {remunerationBodyRemit} from './body-remits'
 type SelectedSource=WritingInput['facts'][number]['source']
 const ORPHAN_LEAD=/^(?:(?:It|They)\s+(?:also\s+|further\s+)?(?=(?:found|formed|made|recommended|concluded|noted|reported|published|stated|determined|considered|identified)\b)|A further\s+(?:(finding|opinion|recommendation)s?\s+(?:was|is|were)\s+that\s+|(opinion|finding)\s+of\s+))/
 const BODY_WORDS=/\b(?:Commission|Commissioner|Ombudsman|Inspector|Office|Department|Authority|Tribunal|Court|Committee|Agency)\b/
@@ -126,6 +127,9 @@ export function groundAnswerPayload(payload:Record<string,unknown>,question:stri
     if(written){const lead=sentenceParts(String(out.answer??''))[0]?.text;out={...out,research:{...(out.research as object|undefined),who_lead_written:!!lead&&written.includes(lead)}}}
   }
   if(!partial)out=completePersonOverview(payload,out,question)
+  // Sentence-level citations survive the prose layout; do this after headline promotion,
+  // which otherwise turns every pay sentence back into its own paragraph.
+  if(remunerationBodyRemit(question))out=rewriteAnswerPayload(out,replace=>replace(/\s*\n\s*\n\s*/g,' '))
   const research=out.research&&typeof out.research==='object'?out.research as Record<string,unknown>:undefined
   return {...out,...(research?{research:{...research,claim_audit:audit.counts}}:{})}
 }

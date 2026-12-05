@@ -99,6 +99,16 @@ class PayRules(unittest.TestCase):
         self.assertEqual(self.out["base"][-1], {"from": "2025-07-01", "amount": BASE, "source": self.out["base"][-1]["source"], "url": self.out["base"][-1]["url"]})
         self.assertEqual([step["amount"] for step in self.out["base"] if step["from"].startswith("2011")], [BASE_2011])
 
+    def test_portfolio_titles_survive_the_highest_rate_selection(self):
+        current = {r["id"]: r for r in self.out["current"]}
+        self.assertEqual(current["CAB"]["roles"], ["Cabinet Minister", "Minister for Health"])
+        self.assertEqual(current["CAB"]["pct"], 72.5)
+        self.assertEqual(current["OUT"]["roles"], ["Minister for Sport"])
+        self.assertEqual(current["SEC"]["roles"], ["Assistant Minister for Trade"])
+        self.assertNotIn("roles", current["BACK"])
+        ended = {**ministry("CAB", "Minister", "2022-01-01", entity="Old Portfolio"), "MDateEnd":"2022-05-01"}
+        self.assertEqual(bp.current_ministerial_roles([ended], bp.date(2026, 9, 1)), {})
+
     def test_a_minister_is_paid_one_exact_rate(self):
         self.assertEqual(self.now["Pat Premier"]["salary"], round(BASE * 2.6))
         self.assertEqual(self.now["Pat Premier"]["post"], "Prime Minister")
