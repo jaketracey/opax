@@ -19,18 +19,14 @@ class ChristianPartyMappingTests(unittest.TestCase):
             'Christian Democratic Party (Fred Nile Group) QLD',
             'Christian Democratic Party (Fred Nile Group) - NATIONAL',
             'Christian Democratic Party (Fred Nile Group) Natio',
-        ):
-            with self.subTest(name=name):
-                self.assertEqual(canonical_party(name), 'Christian Democratic Party (Fred Nile Group)')
-        for name in (
-            'Australian Christians',
             'Christian Democratic Party (Fred Nile Group) WA Branch',
             'Christian Democratic Party (Fred Nile Group) WA Branch CDP-WA',
             'Christian Democratic Party - WA',
             'Christian Democratic Party (Western Australia)',
         ):
             with self.subTest(name=name):
-                self.assertEqual(canonical_party(name), 'Australian Christians')
+                self.assertEqual(canonical_party(name), 'Christian Democratic Party (Fred Nile Group)')
+        self.assertEqual(canonical_party('Australian Christians'), 'Australian Christians')
         self.assertEqual(canonical_party('National Party of Australia'), 'Nationals')
 
     def source_bundle(self):
@@ -50,7 +46,8 @@ class ChristianPartyMappingTests(unittest.TestCase):
             # headline records. Also retain a genuinely distinct branch name.
             writer.writerow(['2021-22', 'CHRISTIAN DEMOCRATIC PARTY (FRED NILE GROUP)', '', 100, 50, 0])
             writer.writerow(['2021-22', 'Christian Democratic Party (Fred Nile Group) NSW', '', 200, 100, 0])
-            writer.writerow(['2010-2011', 'Christian Democratic Party (Fred Nile Group) WA Branch', '', 200, 100, 0])
+            writer.writerow(['2010-2011', 'Christian Democratic Party (Fred Nile Group) WA Branch',
+                             'Christian Democratic Party (Fred Nile Group)', 200, 100, 0])
             writer.writerow(['2021-22', "Pauline Hanson's One Nation", '', 500, 200, 0])
             zf.writestr('Party Returns.csv', parties.getvalue())
             receipts = io.StringIO()
@@ -66,10 +63,10 @@ class ChristianPartyMappingTests(unittest.TestCase):
     def test_annual_builder_and_published_blocks_do_not_combine_concurrent_returns(self):
         blocks = source_party_blocks(self.source_bundle())
         self.assertEqual(blocks['Australian Christians']['returns'], [
-            ['2010-11', 200, 100, 0, 1, None, None, None],
             ['2021-22', 291244, 302681, 0, 1, 20000, None, None],
         ])
         self.assertEqual(blocks['Christian Democratic Party (Fred Nile Group)']['returns'], [
+            ['2010-11', 200, 100, 0, 1, None, None, None],
             ['2021-22', 992095, 888482, 410479, 3, 50000, 40000, None],
         ])
 
@@ -92,6 +89,18 @@ class ChristianPartyMappingTests(unittest.TestCase):
             self.assertEqual(published, first_repair)
             self.assertEqual(again['itemised_changes'], [])
             self.assertEqual(again['before'], again['after'])
+
+    def test_reviewed_wa_predecessor_projection_is_corrected_from_the_same_source(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / 'AllAnnualData.zip'
+            archive.write_bytes(self.source_bundle().getvalue())
+            reviewed = source_party_blocks(archive, ('Australian Christians', 'Christian Democratic Party (Fred Nile Group)',
+                                                     'One Nation'), wa_predecessor_projection=True)
+            published = {'parties': reviewed, 'meta': {'counts': {'parties': 3}}}
+            repair(published, archive)
+            self.assertEqual(published['parties']['Australian Christians']['returns'][0][0], '2021-22')
+            self.assertEqual(published['parties']['Christian Democratic Party (Fred Nile Group)']['returns'][0],
+                             ['2010-11', 200, 100, 0, 1, None, None, None])
 
 
 if __name__ == '__main__':

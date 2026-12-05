@@ -205,11 +205,10 @@ def classify_donor_type(donor_name: str | None) -> str:
 
 
 _PARTY_CANON = [
-    # The WA CDP branch became Australian Christians (WA) in 2012. The
-    # concurrently registered Fred Nile party remained a separate party.
+    # AEC returns, including the historical WA branch, belong to CDP.
+    # Australian Christians was registered separately (Reg4424).
     # Resolve these before generic branch words such as "NATIONAL" below.
     (re.compile(r"australian christians", re.I), "Australian Christians"),
-    (re.compile(r"christian democrat.*\b(?:wa|western australia)\b", re.I), "Australian Christians"),
     (re.compile(r"christian democrat", re.I), "Christian Democratic Party (Fred Nile Group)"),
     (re.compile(r"liberal national party|\blnp\b", re.I), "LNP"),
     (re.compile(r"australian labor party|\balp\b|\blabor\b", re.I), "Labor"),

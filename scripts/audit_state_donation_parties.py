@@ -32,6 +32,30 @@ from scripts import export_state_money as exporter
 RECIPIENT = "Green Shirts Movement Australia LTD"
 SOURCE_URL = "https://disclosures.ecq.qld.gov.au/Map/ExportCsv"
 REGISTER_URL = "https://www.ecq.qld.gov.au/donations-and-expenditure-disclosure/registers"
+DONOR_REMOVALS = {'Queensland Seafood Industry Association': (Decimal('6699.43'), 3),
+                  'Grand Hotel Clermont': (Decimal('7000'), 2)}
+
+
+def repair_donor_catalog(catalog, rows):
+    """Remove the reviewed QLD catalogue entries whose only gifts are third-party gifts."""
+    removed = []
+    result = copy.deepcopy(catalog)
+    for node in catalog['donors']:
+        if node.get('jurisdiction') != 'qld' or node.get('label') not in DONOR_REMOVALS:
+            continue
+        expected_amount, expected_count = DONOR_REMOVALS[node['label']]
+        names = {node['label'], node.get('source_name'), *node.get('lookup_names', []), *node.get('aliases', [])}
+        source = [(line, row) for line, row in enumerate(rows, 2) if row['Donor'] in names]
+        if (Decimal(str(node.get('total'))) != expected_amount or node.get('count') != expected_count
+                or len(source) != expected_count
+                or sum((Decimal(row['Gift value']) for _, row in source), Decimal(0)) != expected_amount
+                or any(row['Recipient'] != RECIPIENT for _, row in source)):
+            raise ValueError(f"Donor baseline differs from reviewed third-party gifts: {node['label']}")
+        removed.append({'before': node, 'after': None, 'source_url': SOURCE_URL,
+                        'source_rows': [{'row': line, 'value': row} for line, row in source]})
+    ids = {change['before']['id'] for change in removed}
+    result['donors'] = [node for node in result['donors'] if node['id'] not in ids]
+    return result, removed
 
 
 def project(db_path, corrected):
@@ -43,7 +67,10 @@ def project(db_path, corrected):
         if corrected:
             db.execute("UPDATE ext_donations SET recipient_party=NULL WHERE source='qld_ecq' AND recipient=?", (RECIPIENT,))
         out = io.StringIO()
+        # The before projection deliberately reproduces the stale mapping; the
+        # normal exporter refuses it rather than reverting the published repair.
         with patch.object(exporter.sqlite3, "connect", return_value=db), \
+                patch.object(exporter, "require_current_qld_party_mapping", return_value=None), \
                 patch.object(exporter, "grants_layer", return_value=None), \
                 patch.object(exporter, "contracts_layer", return_value=None), \
                 patch("sys.argv", ["export_state_money", "qld"]), contextlib.redirect_stdout(out):
@@ -130,9 +157,16 @@ def main():
     p.add_argument("--db", type=Path, required=True)
     p.add_argument("--graph", type=Path, default=Path("portal/public/graph/money.qld.json"))
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--donor-disclosures", type=Path, help="also check/remove the two reviewed off-map QLD donor records")
     p.add_argument("--fix", action="store_true")
     args = p.parse_args()
     report, corrected = audit(args.qld_csv, args.db, json.loads(args.graph.read_text()))
+    if args.donor_disclosures:
+        with args.qld_csv.open(encoding='utf-8-sig') as source:
+            catalog, removed = repair_donor_catalog(json.loads(args.donor_disclosures.read_text()), list(csv.DictReader(source)))
+        report['donor_catalog_removals'] = removed
+        if args.fix and removed:
+            args.donor_disclosures.write_text(json.dumps(catalog, ensure_ascii=False, separators=(',', ':')) + '\n')
     report["repair_applied"] = args.fix and report["repair_required"]
     if report["repair_applied"]:
         args.graph.write_text(json.dumps(corrected, ensure_ascii=False, separators=(",", ":")) + "\n")

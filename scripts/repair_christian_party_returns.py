@@ -22,7 +22,7 @@ from scripts import export_aec_extras as exporter
 PARTIES = ('Australian Christians', 'Christian Democratic Party (Fred Nile Group)')
 
 
-def source_party_blocks(archive, parties=PARTIES, *, former_projection=False):
+def source_party_blocks(archive, parties=PARTIES, *, former_projection=False, wa_predecessor_projection=False):
     with zipfile.ZipFile(archive) as zf:
         bundle = loader.Bundle(zf)
         db = sqlite3.connect(':memory:')
@@ -33,6 +33,16 @@ def source_party_blocks(archive, parties=PARTIES, *, former_projection=False):
                 db.executemany(
                     f"INSERT INTO {table} ({','.join(columns)}) VALUES ({','.join('?' for _ in columns)})",
                     build(bundle))
+            if wa_predecessor_projection:
+                # Reproduce only the reviewed PR's earlier WA grouping, so its
+                # correction is guarded by the same exact source-baseline check.
+                for table, column, name in (
+                    ('ext_aec_returns', 'entity_canonical', 'entity_name'),
+                    ('ext_aec_debts', 'recipient_canonical', 'recipient'),
+                    ('ext_aec_benefits', 'recipient_canonical', 'recipient'),
+                ):
+                    db.execute(f"UPDATE {table} SET {column}=? WHERE {name} LIKE ?",
+                               (PARTIES[0], 'Christian Democratic Party%WA Branch%'))
             if former_projection:
                 # Reproduce the former label mapping solely for a precondition
                 # check. This never writes a source or the shared database.
@@ -63,9 +73,12 @@ def repair(published, archive):
     before = {party: published['parties'].get(party) for party in PARTIES}
     baseline = source_party_blocks(archive, ('Australian Christians', 'One Nation'), former_projection=True)
     already_correct = all(before[party] == blocks[party] for party in PARTIES)
-    if not already_correct and (before['Australian Christians'] != baseline['Australian Christians']
-                                or before[PARTIES[1]] is not None):
-        raise ValueError('Published Christian party blocks differ from the cached source baseline; review required')
+    if not already_correct:
+        previous = source_party_blocks(archive, wa_predecessor_projection=True)
+        original_baseline = before['Australian Christians'] == baseline['Australian Christians'] and before[PARTIES[1]] is None
+        reviewed_baseline = all(before[party] == previous[party] for party in PARTIES)
+        if not original_baseline and not reviewed_baseline:
+            raise ValueError('Published Christian party blocks differ from the cached source baseline; review required')
     itemised_changes = []
     # One Nation's three repeated-name years have the same join problem as
     # the Fred Nile party. Guard their independently retained headline cells

@@ -15,10 +15,13 @@
   "fixed_records": {
     "qld_recipient_assignments": 20,
     "qld_misassigned_aud": "35247.14",
-    "cdp_headline_source_rows_separated": 64,
+    "cdp_headline_source_rows_separated": 69,
     "associated_entity_source_rows_separated": 2,
     "itemised_summary_year_rows": 10,
-    "itemised_summary_numeric_cells": 21
+    "itemised_summary_numeric_cells": 21,
+    "wa_cdp_headline_rows_reclassified": 5,
+    "wa_cdp_receipts_aud": 1266876,
+    "qld_donor_catalogue_entries_removed": 2
   },
   "source_and_published_measurements": {
     "method": "Read-only primary-source and published typed-cell audit. Identical source rows, outliers and dates outside a return year require source review; they are not confirmed errors.",
@@ -1013,7 +1016,7 @@
       },
       {
         "file": "money.qld.json",
-        "sha256": "43d3d6681ff9d82e7a342a07b07e02ae25a70607dc8c80c69ee5b44b05e9f669",
+        "sha256": "c3d81b834bdfe26e0157d94251932e1a429344578887c466d1b80671360dd597",
         "counts": {
           "nodes": 263,
           "edges": 452,
@@ -1378,7 +1381,148 @@
         "qld_content_hash_rows_beyond_first": 507,
         "note": "Repeated source rows/content hashes lack transaction IDs: separate gifts cannot safely be deduplicated."
       },
-      "repair_applied": true
+      "repair_applied": true,
+      "donor_catalog_removals": [
+        {
+          "before": {
+            "id": "donor:queensland-seafood-industry-association:qld",
+            "label": "Queensland Seafood Industry Association",
+            "kind": "donor",
+            "aliases": [],
+            "source_name": "Queensland Seafood Industry Association",
+            "lookup_names": [
+              "Queensland Seafood Industry Association"
+            ],
+            "total": 6699.43,
+            "count": 3,
+            "firstYear": 2020,
+            "lastYear": 2020,
+            "industry": "other",
+            "match": {
+              "confidence": 1,
+              "method": "exact",
+              "entity_id": "queensland-seafood-industry-association",
+              "href": "/subject/donor/Queensland%20Seafood%20Industry%20Association"
+            },
+            "returnReferences": [
+              {
+                "source_name": "Queensland Seafood Industry Association",
+                "return_type": "ECQ gift",
+                "year": "2020-21",
+                "url": "https://disclosures.ecq.qld.gov.au/Map",
+                "transaction_id": "6c2d4a4c9de935b0"
+              }
+            ],
+            "jurisdiction": "qld"
+          },
+          "after": null,
+          "source_url": "https://disclosures.ecq.qld.gov.au/Map/ExportCsv",
+          "source_rows": [
+            {
+              "row": 11962,
+              "value": {
+                "Donor": "Queensland Seafood Industry Association",
+                "Recipient": "Green Shirts Movement Australia LTD",
+                "Election": "2020 State General Election",
+                "Date Gift Made": "16-10-2020",
+                "Gift value": "572.43",
+                "Political donation": "-",
+                "Electoral committee": "",
+                "Name of electoral committee": ""
+              }
+            },
+            {
+              "row": 11997,
+              "value": {
+                "Donor": "Queensland Seafood Industry Association",
+                "Recipient": "Green Shirts Movement Australia LTD",
+                "Election": "2020 State General Election",
+                "Date Gift Made": "15-10-2020",
+                "Gift value": "352.00",
+                "Political donation": "-",
+                "Electoral committee": "",
+                "Name of electoral committee": ""
+              }
+            },
+            {
+              "row": 12502,
+              "value": {
+                "Donor": "Queensland Seafood Industry Association",
+                "Recipient": "Green Shirts Movement Australia LTD",
+                "Election": "2020 State General Election",
+                "Date Gift Made": "05-10-2020",
+                "Gift value": "5775.00",
+                "Political donation": "-",
+                "Electoral committee": "",
+                "Name of electoral committee": ""
+              }
+            }
+          ]
+        },
+        {
+          "before": {
+            "id": "donor:grand-hotel-clermont:qld",
+            "label": "Grand Hotel Clermont",
+            "kind": "donor",
+            "aliases": [],
+            "source_name": "Grand Hotel Clermont",
+            "lookup_names": [
+              "Grand Hotel Clermont"
+            ],
+            "total": 7000.0,
+            "count": 2,
+            "firstYear": 2020,
+            "lastYear": 2020,
+            "industry": "other",
+            "match": {
+              "confidence": 1,
+              "method": "exact",
+              "entity_id": "grand-hotel-clermont",
+              "href": "/subject/donor/Grand%20Hotel%20Clermont"
+            },
+            "returnReferences": [
+              {
+                "source_name": "Grand Hotel Clermont",
+                "return_type": "ECQ gift",
+                "year": "2020-21",
+                "url": "https://disclosures.ecq.qld.gov.au/Map",
+                "transaction_id": "faae11d1327e2725"
+              }
+            ],
+            "jurisdiction": "qld"
+          },
+          "after": null,
+          "source_url": "https://disclosures.ecq.qld.gov.au/Map/ExportCsv",
+          "source_rows": [
+            {
+              "row": 11344,
+              "value": {
+                "Donor": "Grand Hotel Clermont",
+                "Recipient": "Green Shirts Movement Australia LTD",
+                "Election": "2020 State General Election",
+                "Date Gift Made": "03-11-2020",
+                "Gift value": "2500.00",
+                "Political donation": "-",
+                "Electoral committee": "",
+                "Name of electoral committee": ""
+              }
+            },
+            {
+              "row": 12418,
+              "value": {
+                "Donor": "Grand Hotel Clermont",
+                "Recipient": "Green Shirts Movement Australia LTD",
+                "Election": "2020 State General Election",
+                "Date Gift Made": "07-10-2020",
+                "Gift value": "4500.00",
+                "Political donation": "-",
+                "Electoral committee": "",
+                "Name of electoral committee": ""
+              }
+            }
+          ]
+        }
+      ]
     },
     "christian_party_mapping": {
       "source_url": "https://transparency.aec.gov.au/Download/AllAnnualData",
@@ -1399,12 +1543,7 @@
             895,
             980,
             1072,
-            1145,
-            1170,
-            1238,
-            1300,
-            1366,
-            1441
+            1145
           ],
           "Detailed Receipts.csv": [
             23064,
@@ -1425,24 +1564,10 @@
             66655,
             70835,
             70836,
-            70837,
-            71772,
-            75892,
-            75893,
-            80140,
-            83135,
-            83136,
-            83137,
-            83138,
-            86065,
-            86066,
-            86067
+            70837
           ],
           "Detailed Debts.csv": [
-            8360,
-            9685,
-            10198,
-            10745
+            8360
           ]
         },
         "Christian Democratic Party (Fred Nile Group)": {
@@ -1458,10 +1583,15 @@
             1012,
             1098,
             1169,
+            1170,
             1237,
+            1238,
             1299,
+            1300,
             1365,
+            1366,
             1440,
+            1441,
             1562,
             1563,
             1564,
@@ -1584,18 +1714,29 @@
             71769,
             71770,
             71771,
+            71772,
             75887,
             75888,
             75889,
             75890,
             75891,
+            75892,
+            75893,
             80137,
             80138,
             80139,
+            80140,
             83134,
+            83135,
+            83136,
+            83137,
+            83138,
             86062,
             86063,
             86064,
+            86065,
+            86066,
+            86067,
             92626,
             97047,
             97048,
@@ -1748,6 +1889,8 @@
             9137,
             9138,
             9684,
+            9685,
+            10198,
             10731,
             10732,
             10733,
@@ -1762,6 +1905,7 @@
             10742,
             10743,
             10744,
+            10745,
             12905,
             12906,
             12907,
@@ -2703,52 +2847,12 @@
           "latest_year": "2024-25",
           "returns": [
             [
-              "2007-08",
-              378372,
-              377765,
-              30000,
-              1,
-              26500,
-              20000,
-              null
-            ],
-            [
-              "2008-09",
-              338103,
-              378078,
-              42226,
-              1,
-              14250,
-              29203,
-              null
-            ],
-            [
-              "2009-10",
-              198781,
-              150917,
-              24506,
-              1,
-              null,
-              25000,
-              null
-            ],
-            [
-              "2010-11",
-              281448,
-              247797,
-              0,
-              1,
-              25000,
-              17000,
-              null
-            ],
-            [
               "2011-12",
-              192236,
-              226356,
+              122064,
+              142127,
               19282,
-              2,
-              25000,
+              1,
+              12500,
               36363,
               null
             ],
@@ -2900,24 +3004,6 @@
             ],
             "by_year": [
               [
-                "2007-08",
-                30000,
-                0,
-                1
-              ],
-              [
-                "2008-09",
-                31520,
-                0,
-                1
-              ],
-              [
-                "2009-10",
-                24506,
-                0,
-                1
-              ],
-              [
                 "2011-12",
                 19282,
                 0,
@@ -3014,51 +3100,51 @@
             ],
             [
               "2007-08",
-              826943,
-              676143,
-              0,
-              1,
-              null,
-              114776,
+              1205315,
+              1053908,
+              30000,
+              2,
+              26500,
+              134776,
               null
             ],
             [
               "2008-09",
-              358809,
-              434754,
-              4305,
-              1,
-              null,
-              53523,
+              696912,
+              812832,
+              46531,
+              2,
+              14250,
+              82726,
               null
             ],
             [
               "2009-10",
-              382870,
-              317396,
-              20954,
-              1,
+              581651,
+              468313,
+              45460,
+              2,
               5265,
-              12500,
+              37500,
               null
             ],
             [
               "2010-11",
-              773956,
-              859718,
+              1055404,
+              1107515,
               74124,
-              1,
-              null,
-              138089,
+              2,
+              25000,
+              155089,
               null
             ],
             [
               "2011-12",
-              803691,
-              452733,
+              873863,
+              536962,
               19393,
-              1,
-              null,
+              2,
+              12500,
               503150,
               null
             ],
@@ -3231,15 +3317,21 @@
               ],
               [
                 "2007-08",
-                309861,
+                339861,
                 0,
-                14
+                15
+              ],
+              [
+                "2008-09",
+                31520,
+                0,
+                1
               ],
               [
                 "2009-10",
-                12500,
+                37006,
                 0,
-                1
+                2
               ],
               [
                 "2010-11",
@@ -4386,7 +4478,7 @@
   "compatibility": {
     "schema_change": false,
     "published_field_names_or_types_changed": false,
-    "array_membership_changes": "One Nation Ltd and Trust separate; uncapped roster gains one entry; capped roster displaces its lowest associated entity, retained uncapped. AEC parties gains distinct Fred Nile party block.",
+    "array_membership_changes": "One Nation Ltd and Trust separate; uncapped roster gains one entry; capped roster displaces its lowest associated entity, retained uncapped. AEC parties gains distinct Fred Nile party block. Two reviewed QLD off-map donor entries supported only by Green Shirts gifts removed from catalogue/index.",
     "app_guard_helper_commit": "8403383e366ca06fd5ee6a4d9ae7647b4781af28",
     "app_decoder_pins": {
       "1.1.3 (57)": "eb6fd2dce90364763fb59911205b8910f952fa20",
@@ -4416,14 +4508,14 @@
   },
   "validation": {
     "python": {
-      "passed": 153,
-      "subtests_passed": 39,
-      "command": "python3 -m pytest -q tests/test_aec_receipt_types.py tests/test_receipt_donor_match.py tests/test_money_associated_entities.py tests/test_money_sources.py tests/test_audit_donation_data.py tests/test_state_donation_parties.py tests/test_aec_roster_identities.py tests/test_christian_party_mapping.py tests/test_ext_common.py"
+      "passed": 158,
+      "subtests_passed": 38,
+      "command": "python3 -m pytest -q tests/test_aec_receipt_types.py tests/test_receipt_donor_match.py tests/test_money_associated_entities.py tests/test_money_sources.py tests/test_audit_donation_data.py tests/test_state_donation_parties.py tests/test_aec_roster_identities.py tests/test_christian_party_mapping.py tests/test_ext_common.py tests/test_qld_mapping_durability.py"
     },
     "node": {
       "status": "passed",
-      "command": "node --test --test-concurrency=2 portal/test/donation-data-audit.test.mjs portal/test/donor-receipt-aliases.test.mjs portal/test/aec-receipt-types.test.mjs portal/test/donor-cross-jurisdiction.test.mjs portal/test/party-receipt-totals.test.mjs portal/test/money-totals.test.mjs portal/test/party-money-buckets.test.mjs portal/test/money-parties.test.mjs",
-      "passed": 56,
+      "command": "node --test --test-concurrency=2 portal/test/donation-data-audit.test.mjs portal/test/donor-receipt-aliases.test.mjs portal/test/aec-receipt-types.test.mjs portal/test/donor-cross-jurisdiction.test.mjs portal/test/party-receipt-totals.test.mjs portal/test/money-totals.test.mjs portal/test/party-money-buckets.test.mjs portal/test/money-parties.test.mjs portal/test/donor-view-index.test.mjs portal/test/donor-deploy-build.test.mjs",
+      "passed": 62,
       "skipped": 1,
       "failed": 0
     },
@@ -4432,7 +4524,13 @@
     "final_audit_test_rerun": {
       "passed": 3,
       "command": "python3 -m pytest -q tests/test_audit_donation_data.py"
-    }
+    },
+    "review_wa_regression_rerun": {
+      "passed": 4,
+      "subtests_passed": 9,
+      "command": "python3 -m pytest -q tests/test_christian_party_mapping.py"
+    },
+    "weekly_shell_syntax": "bash -n scripts/weekly_refresh.sh passed"
   },
   "deployment": {
     "shared_database_modified": false,
@@ -4445,6 +4543,1443 @@
       "base": "main",
       "merged": false
     },
-    "required": "Before full DB-driven export, apply source party corrections through staged ingestion (or bounded asserted20-row QLD migration), rebuild AEC extras classifications from cached annual source, and regenerate normal release growth/party-money outputs. Do not refresh blocked sources."
+    "required": "Jake must approve production one-off QLD DB repair or run successful complete staged QLD ingestion/apply. Stale-map guard holds both map and donor-catalogue exports until repaired. Rebuild AEC extras classifications from cached source with current CDP mapping before export. Rebuild donor index and normal growth outputs. No production DB writes performed."
+  },
+  "review_updates": {
+    "reviewed_head": "fd755422588beffa1fb5e37f145b9c5a7d4a8bb5",
+    "wa_cdp": {
+      "source_url": "https://transparency.aec.gov.au/Download/AllAnnualData",
+      "archive_sha256": "16c5de7ffdddf62ee90ac68ababcb0e3e10647f08ccbe6713a08abd13431b2af",
+      "registration_decision_url": "https://www.aec.gov.au/Parties_and_Representatives/party_registration/Registration_Decisions/2011/4424.htm",
+      "decision": "New Australian Christians registration 15 Dec2011, page updated20 Dec2011; not a CDP rename.",
+      "source_records": [
+        {
+          "file": "Party Returns.csv",
+          "row": 1170,
+          "value": {
+            "Financial Year": "2011-12",
+            "Name": "Christian Democratic Party (Fred Nile Group) WA Branch",
+            "Party Group": "Christian Democratic Party (Fred Nile Group)",
+            "Total Receipts": "70172",
+            "Total Payments": "84229",
+            "Total Debts": "0",
+            "Total Discretionary Benefits": "0"
+          },
+          "before_canonical_party": "Australian Christians",
+          "after_canonical_party": "Christian Democratic Party (Fred Nile Group)"
+        },
+        {
+          "file": "Party Returns.csv",
+          "row": 1238,
+          "value": {
+            "Financial Year": "2010-2011",
+            "Name": "Christian Democratic Party (Fred Nile Group) WA Branch",
+            "Party Group": "Christian Democratic Party (Fred Nile Group)",
+            "Total Receipts": "281448",
+            "Total Payments": "247797",
+            "Total Debts": "0",
+            "Total Discretionary Benefits": "0"
+          },
+          "before_canonical_party": "Australian Christians",
+          "after_canonical_party": "Christian Democratic Party (Fred Nile Group)"
+        },
+        {
+          "file": "Party Returns.csv",
+          "row": 1300,
+          "value": {
+            "Financial Year": "2009-2010",
+            "Name": "Christian Democratic Party (Fred Nile Group) WA Branch",
+            "Party Group": "Christian Democratic Party (Fred Nile Group)",
+            "Total Receipts": "198781",
+            "Total Payments": "150917",
+            "Total Debts": "24506",
+            "Total Discretionary Benefits": "0"
+          },
+          "before_canonical_party": "Australian Christians",
+          "after_canonical_party": "Christian Democratic Party (Fred Nile Group)"
+        },
+        {
+          "file": "Party Returns.csv",
+          "row": 1366,
+          "value": {
+            "Financial Year": "2008-2009",
+            "Name": "Christian Democratic Party (Fred Nile Group) WA Branch",
+            "Party Group": "Christian Democratic Party (Fred Nile Group)",
+            "Total Receipts": "338103",
+            "Total Payments": "378078",
+            "Total Debts": "42226",
+            "Total Discretionary Benefits": "0"
+          },
+          "before_canonical_party": "Australian Christians",
+          "after_canonical_party": "Christian Democratic Party (Fred Nile Group)"
+        },
+        {
+          "file": "Party Returns.csv",
+          "row": 1441,
+          "value": {
+            "Financial Year": "2007-2008",
+            "Name": "Christian Democratic Party (Fred Nile Group) WA Branch",
+            "Party Group": "Christian Democratic Party (Fred Nile Group)",
+            "Total Receipts": "378372",
+            "Total Payments": "377765",
+            "Total Debts": "30000",
+            "Total Discretionary Benefits": "0"
+          },
+          "before_canonical_party": "Australian Christians",
+          "after_canonical_party": "Christian Democratic Party (Fred Nile Group)"
+        }
+      ],
+      "before": {
+        "Australian Christians": {
+          "latest_year": "2024-25",
+          "returns": [
+            [
+              "2007-08",
+              378372,
+              377765,
+              30000,
+              1,
+              26500,
+              20000,
+              null
+            ],
+            [
+              "2008-09",
+              338103,
+              378078,
+              42226,
+              1,
+              14250,
+              29203,
+              null
+            ],
+            [
+              "2009-10",
+              198781,
+              150917,
+              24506,
+              1,
+              null,
+              25000,
+              null
+            ],
+            [
+              "2010-11",
+              281448,
+              247797,
+              0,
+              1,
+              25000,
+              17000,
+              null
+            ],
+            [
+              "2011-12",
+              192236,
+              226356,
+              19282,
+              2,
+              25000,
+              36363,
+              null
+            ],
+            [
+              "2012-13",
+              466217,
+              373922,
+              0,
+              1,
+              50000,
+              15000,
+              null
+            ],
+            [
+              "2013-14",
+              398319,
+              437644,
+              0,
+              1,
+              12500,
+              30000,
+              null
+            ],
+            [
+              "2014-15",
+              280222,
+              216009,
+              0,
+              1,
+              20000,
+              null,
+              null
+            ],
+            [
+              "2015-16",
+              346832,
+              350159,
+              0,
+              1,
+              20000,
+              null,
+              null
+            ],
+            [
+              "2016-17",
+              284700,
+              331199,
+              3000,
+              1,
+              20000,
+              20604,
+              null
+            ],
+            [
+              "2017-18",
+              221465,
+              154086,
+              0,
+              1,
+              75000,
+              null,
+              null
+            ],
+            [
+              "2018-19",
+              209211,
+              214895,
+              0,
+              1,
+              25000,
+              null,
+              null
+            ],
+            [
+              "2019-20",
+              226615,
+              175768,
+              0,
+              1,
+              17603,
+              null,
+              null
+            ],
+            [
+              "2020-21",
+              344129,
+              323250,
+              0,
+              1,
+              20000,
+              null,
+              null
+            ],
+            [
+              "2021-22",
+              291244,
+              302681,
+              0,
+              1,
+              20050,
+              null,
+              null
+            ],
+            [
+              "2022-23",
+              240415,
+              239097,
+              0,
+              1,
+              null,
+              null,
+              null
+            ],
+            [
+              "2023-24",
+              302405,
+              299969,
+              0,
+              1,
+              null,
+              null,
+              null
+            ],
+            [
+              "2024-25",
+              618360,
+              509187,
+              0,
+              1,
+              null,
+              null,
+              null
+            ]
+          ],
+          "debts": {
+            "year": "2011-12",
+            "total": 19282,
+            "financial_total": 0,
+            "lenders": 1,
+            "top": [
+              {
+                "name": "Raymond James Moran",
+                "amount": 19282,
+                "type": "Non-financial",
+                "to": [
+                  "Australian Christians"
+                ]
+              }
+            ],
+            "by_year": [
+              [
+                "2007-08",
+                30000,
+                0,
+                1
+              ],
+              [
+                "2008-09",
+                31520,
+                0,
+                1
+              ],
+              [
+                "2009-10",
+                24506,
+                0,
+                1
+              ],
+              [
+                "2011-12",
+                19282,
+                0,
+                1
+              ]
+            ]
+          },
+          "benefits": null,
+          "associated_entities": [],
+          "associated_entities_total": 0
+        },
+        "Christian Democratic Party (Fred Nile Group)": {
+          "latest_year": "2021-22",
+          "returns": [
+            [
+              "1998-99",
+              843669,
+              802090,
+              130951,
+              9,
+              202861,
+              null,
+              273656
+            ],
+            [
+              "1999-00",
+              218027,
+              117629,
+              47103,
+              9,
+              null,
+              4265,
+              7221
+            ],
+            [
+              "2000-01",
+              201818,
+              149420,
+              13643,
+              3,
+              null,
+              30618,
+              null
+            ],
+            [
+              "2001-02",
+              251084,
+              236558,
+              2662,
+              5,
+              7500,
+              27018,
+              7265
+            ],
+            [
+              "2002-03",
+              581825,
+              568289,
+              42022,
+              5,
+              24171,
+              31281,
+              231711
+            ],
+            [
+              "2003-04",
+              417393,
+              278116,
+              37614,
+              6,
+              21548,
+              78456,
+              null
+            ],
+            [
+              "2004-05",
+              802282,
+              880403,
+              0,
+              6,
+              114537,
+              49746,
+              6244
+            ],
+            [
+              "2005-06",
+              337854,
+              231963,
+              0,
+              6,
+              24000,
+              null,
+              null
+            ],
+            [
+              "2007-08",
+              826943,
+              676143,
+              0,
+              1,
+              null,
+              114776,
+              null
+            ],
+            [
+              "2008-09",
+              358809,
+              434754,
+              4305,
+              1,
+              null,
+              53523,
+              null
+            ],
+            [
+              "2009-10",
+              382870,
+              317396,
+              20954,
+              1,
+              5265,
+              12500,
+              null
+            ],
+            [
+              "2010-11",
+              773956,
+              859718,
+              74124,
+              1,
+              null,
+              138089,
+              null
+            ],
+            [
+              "2011-12",
+              803691,
+              452733,
+              19393,
+              1,
+              null,
+              503150,
+              null
+            ],
+            [
+              "2012-13",
+              760588,
+              506190,
+              28749,
+              1,
+              null,
+              334120,
+              null
+            ],
+            [
+              "2013-14",
+              808932,
+              796938,
+              27665,
+              1,
+              13260,
+              481704,
+              null
+            ],
+            [
+              "2014-15",
+              1196969,
+              1424746,
+              210765,
+              1,
+              null,
+              632290,
+              null
+            ],
+            [
+              "2015-16",
+              1986848,
+              1407380,
+              358376,
+              1,
+              null,
+              1243664,
+              null
+            ],
+            [
+              "2016-17",
+              1185709,
+              1033216,
+              145944,
+              1,
+              null,
+              902743,
+              null
+            ],
+            [
+              "2017-18",
+              852597,
+              797193,
+              78125,
+              1,
+              null,
+              485349,
+              null
+            ],
+            [
+              "2018-19",
+              624054,
+              1507143,
+              121393,
+              1,
+              null,
+              227948,
+              null
+            ],
+            [
+              "2019-20",
+              1310397,
+              685697,
+              67038,
+              1,
+              60597,
+              1164066,
+              null
+            ],
+            [
+              "2020-21",
+              553148,
+              559382,
+              112018,
+              1,
+              null,
+              363650,
+              null
+            ],
+            [
+              "2021-22",
+              991795,
+              888332,
+              410479,
+              1,
+              null,
+              null,
+              null
+            ]
+          ],
+          "debts": {
+            "year": "2021-22",
+            "total": 408279,
+            "financial_total": 0,
+            "lenders": 5,
+            "top": [
+              {
+                "name": "Wood Marshall Williams Pty Ltd",
+                "amount": 155279,
+                "type": "Non-financial",
+                "to": [
+                  "Christian Democratic Party (Fred Nile Group)"
+                ]
+              },
+              {
+                "name": "Investors Choice Property Services",
+                "amount": 92000,
+                "type": "Non-financial",
+                "to": [
+                  "Christian Democratic Party (Fred Nile Group)"
+                ]
+              },
+              {
+                "name": "Craig Leslie Hall",
+                "amount": 66000,
+                "type": "Non-financial",
+                "to": [
+                  "Christian Democratic Party (Fred Nile Group)"
+                ]
+              },
+              {
+                "name": "Frederick John Nile",
+                "amount": 60000,
+                "type": "Non-financial",
+                "to": [
+                  "Christian Democratic Party (Fred Nile Group)"
+                ]
+              },
+              {
+                "name": "Family Word News Pty Ltd",
+                "amount": 35000,
+                "type": "Non-financial",
+                "to": [
+                  "Christian Democratic Party (Fred Nile Group)"
+                ]
+              }
+            ],
+            "by_year": [
+              [
+                "2000-01",
+                13120,
+                0,
+                1
+              ],
+              [
+                "2002-03",
+                36188,
+                0,
+                4
+              ],
+              [
+                "2003-04",
+                33329,
+                0,
+                3
+              ],
+              [
+                "2007-08",
+                309861,
+                0,
+                14
+              ],
+              [
+                "2009-10",
+                12500,
+                0,
+                1
+              ],
+              [
+                "2010-11",
+                55342,
+                0,
+                2
+              ],
+              [
+                "2011-12",
+                16949,
+                0,
+                1
+              ],
+              [
+                "2014-15",
+                200794,
+                0,
+                2
+              ],
+              [
+                "2015-16",
+                294740,
+                0,
+                6
+              ],
+              [
+                "2016-17",
+                109077,
+                0,
+                2
+              ],
+              [
+                "2017-18",
+                49499,
+                0,
+                1
+              ],
+              [
+                "2018-19",
+                40000,
+                0,
+                1
+              ],
+              [
+                "2020-21",
+                63786,
+                63786,
+                1
+              ],
+              [
+                "2021-22",
+                408279,
+                0,
+                5
+              ]
+            ]
+          },
+          "benefits": null,
+          "associated_entities": [],
+          "associated_entities_total": 0
+        }
+      },
+      "after": {
+        "Australian Christians": {
+          "latest_year": "2024-25",
+          "returns": [
+            [
+              "2011-12",
+              122064,
+              142127,
+              19282,
+              1,
+              12500,
+              36363,
+              null
+            ],
+            [
+              "2012-13",
+              466217,
+              373922,
+              0,
+              1,
+              50000,
+              15000,
+              null
+            ],
+            [
+              "2013-14",
+              398319,
+              437644,
+              0,
+              1,
+              12500,
+              30000,
+              null
+            ],
+            [
+              "2014-15",
+              280222,
+              216009,
+              0,
+              1,
+              20000,
+              null,
+              null
+            ],
+            [
+              "2015-16",
+              346832,
+              350159,
+              0,
+              1,
+              20000,
+              null,
+              null
+            ],
+            [
+              "2016-17",
+              284700,
+              331199,
+              3000,
+              1,
+              20000,
+              20604,
+              null
+            ],
+            [
+              "2017-18",
+              221465,
+              154086,
+              0,
+              1,
+              75000,
+              null,
+              null
+            ],
+            [
+              "2018-19",
+              209211,
+              214895,
+              0,
+              1,
+              25000,
+              null,
+              null
+            ],
+            [
+              "2019-20",
+              226615,
+              175768,
+              0,
+              1,
+              17603,
+              null,
+              null
+            ],
+            [
+              "2020-21",
+              344129,
+              323250,
+              0,
+              1,
+              20000,
+              null,
+              null
+            ],
+            [
+              "2021-22",
+              291244,
+              302681,
+              0,
+              1,
+              20050,
+              null,
+              null
+            ],
+            [
+              "2022-23",
+              240415,
+              239097,
+              0,
+              1,
+              null,
+              null,
+              null
+            ],
+            [
+              "2023-24",
+              302405,
+              299969,
+              0,
+              1,
+              null,
+              null,
+              null
+            ],
+            [
+              "2024-25",
+              618360,
+              509187,
+              0,
+              1,
+              null,
+              null,
+              null
+            ]
+          ],
+          "debts": {
+            "year": "2011-12",
+            "total": 19282,
+            "financial_total": 0,
+            "lenders": 1,
+            "top": [
+              {
+                "name": "Raymond James Moran",
+                "amount": 19282,
+                "type": "Non-financial",
+                "to": [
+                  "Australian Christians"
+                ]
+              }
+            ],
+            "by_year": [
+              [
+                "2011-12",
+                19282,
+                0,
+                1
+              ]
+            ]
+          },
+          "benefits": null,
+          "associated_entities": [],
+          "associated_entities_total": 0
+        },
+        "Christian Democratic Party (Fred Nile Group)": {
+          "latest_year": "2021-22",
+          "returns": [
+            [
+              "1998-99",
+              843669,
+              802090,
+              130951,
+              9,
+              202861,
+              null,
+              273656
+            ],
+            [
+              "1999-00",
+              218027,
+              117629,
+              47103,
+              9,
+              null,
+              4265,
+              7221
+            ],
+            [
+              "2000-01",
+              201818,
+              149420,
+              13643,
+              3,
+              null,
+              30618,
+              null
+            ],
+            [
+              "2001-02",
+              251084,
+              236558,
+              2662,
+              5,
+              7500,
+              27018,
+              7265
+            ],
+            [
+              "2002-03",
+              581825,
+              568289,
+              42022,
+              5,
+              24171,
+              31281,
+              231711
+            ],
+            [
+              "2003-04",
+              417393,
+              278116,
+              37614,
+              6,
+              21548,
+              78456,
+              null
+            ],
+            [
+              "2004-05",
+              802282,
+              880403,
+              0,
+              6,
+              114537,
+              49746,
+              6244
+            ],
+            [
+              "2005-06",
+              337854,
+              231963,
+              0,
+              6,
+              24000,
+              null,
+              null
+            ],
+            [
+              "2007-08",
+              1205315,
+              1053908,
+              30000,
+              2,
+              26500,
+              134776,
+              null
+            ],
+            [
+              "2008-09",
+              696912,
+              812832,
+              46531,
+              2,
+              14250,
+              82726,
+              null
+            ],
+            [
+              "2009-10",
+              581651,
+              468313,
+              45460,
+              2,
+              5265,
+              37500,
+              null
+            ],
+            [
+              "2010-11",
+              1055404,
+              1107515,
+              74124,
+              2,
+              25000,
+              155089,
+              null
+            ],
+            [
+              "2011-12",
+              873863,
+              536962,
+              19393,
+              2,
+              12500,
+              503150,
+              null
+            ],
+            [
+              "2012-13",
+              760588,
+              506190,
+              28749,
+              1,
+              null,
+              334120,
+              null
+            ],
+            [
+              "2013-14",
+              808932,
+              796938,
+              27665,
+              1,
+              13260,
+              481704,
+              null
+            ],
+            [
+              "2014-15",
+              1196969,
+              1424746,
+              210765,
+              1,
+              null,
+              632290,
+              null
+            ],
+            [
+              "2015-16",
+              1986848,
+              1407380,
+              358376,
+              1,
+              null,
+              1243664,
+              null
+            ],
+            [
+              "2016-17",
+              1185709,
+              1033216,
+              145944,
+              1,
+              null,
+              902743,
+              null
+            ],
+            [
+              "2017-18",
+              852597,
+              797193,
+              78125,
+              1,
+              null,
+              485349,
+              null
+            ],
+            [
+              "2018-19",
+              624054,
+              1507143,
+              121393,
+              1,
+              null,
+              227948,
+              null
+            ],
+            [
+              "2019-20",
+              1310397,
+              685697,
+              67038,
+              1,
+              60597,
+              1164066,
+              null
+            ],
+            [
+              "2020-21",
+              553148,
+              559382,
+              112018,
+              1,
+              null,
+              363650,
+              null
+            ],
+            [
+              "2021-22",
+              991795,
+              888332,
+              410479,
+              1,
+              null,
+              null,
+              null
+            ]
+          ],
+          "debts": {
+            "year": "2021-22",
+            "total": 408279,
+            "financial_total": 0,
+            "lenders": 5,
+            "top": [
+              {
+                "name": "Wood Marshall Williams Pty Ltd",
+                "amount": 155279,
+                "type": "Non-financial",
+                "to": [
+                  "Christian Democratic Party (Fred Nile Group)"
+                ]
+              },
+              {
+                "name": "Investors Choice Property Services",
+                "amount": 92000,
+                "type": "Non-financial",
+                "to": [
+                  "Christian Democratic Party (Fred Nile Group)"
+                ]
+              },
+              {
+                "name": "Craig Leslie Hall",
+                "amount": 66000,
+                "type": "Non-financial",
+                "to": [
+                  "Christian Democratic Party (Fred Nile Group)"
+                ]
+              },
+              {
+                "name": "Frederick John Nile",
+                "amount": 60000,
+                "type": "Non-financial",
+                "to": [
+                  "Christian Democratic Party (Fred Nile Group)"
+                ]
+              },
+              {
+                "name": "Family Word News Pty Ltd",
+                "amount": 35000,
+                "type": "Non-financial",
+                "to": [
+                  "Christian Democratic Party (Fred Nile Group)"
+                ]
+              }
+            ],
+            "by_year": [
+              [
+                "2000-01",
+                13120,
+                0,
+                1
+              ],
+              [
+                "2002-03",
+                36188,
+                0,
+                4
+              ],
+              [
+                "2003-04",
+                33329,
+                0,
+                3
+              ],
+              [
+                "2007-08",
+                339861,
+                0,
+                15
+              ],
+              [
+                "2008-09",
+                31520,
+                0,
+                1
+              ],
+              [
+                "2009-10",
+                37006,
+                0,
+                2
+              ],
+              [
+                "2010-11",
+                55342,
+                0,
+                2
+              ],
+              [
+                "2011-12",
+                16949,
+                0,
+                1
+              ],
+              [
+                "2014-15",
+                200794,
+                0,
+                2
+              ],
+              [
+                "2015-16",
+                294740,
+                0,
+                6
+              ],
+              [
+                "2016-17",
+                109077,
+                0,
+                2
+              ],
+              [
+                "2017-18",
+                49499,
+                0,
+                1
+              ],
+              [
+                "2018-19",
+                40000,
+                0,
+                1
+              ],
+              [
+                "2020-21",
+                63786,
+                63786,
+                1
+              ],
+              [
+                "2021-22",
+                408279,
+                0,
+                5
+              ]
+            ]
+          },
+          "benefits": null,
+          "associated_entities": [],
+          "associated_entities_total": 0
+        }
+      }
+    },
+    "donor_catalogue": {
+      "removals": [
+        {
+          "before": {
+            "id": "donor:queensland-seafood-industry-association:qld",
+            "label": "Queensland Seafood Industry Association",
+            "kind": "donor",
+            "aliases": [],
+            "source_name": "Queensland Seafood Industry Association",
+            "lookup_names": [
+              "Queensland Seafood Industry Association"
+            ],
+            "total": 6699.43,
+            "count": 3,
+            "firstYear": 2020,
+            "lastYear": 2020,
+            "industry": "other",
+            "match": {
+              "confidence": 1,
+              "method": "exact",
+              "entity_id": "queensland-seafood-industry-association",
+              "href": "/subject/donor/Queensland%20Seafood%20Industry%20Association"
+            },
+            "returnReferences": [
+              {
+                "source_name": "Queensland Seafood Industry Association",
+                "return_type": "ECQ gift",
+                "year": "2020-21",
+                "url": "https://disclosures.ecq.qld.gov.au/Map",
+                "transaction_id": "6c2d4a4c9de935b0"
+              }
+            ],
+            "jurisdiction": "qld"
+          },
+          "after": null,
+          "source_url": "https://disclosures.ecq.qld.gov.au/Map/ExportCsv",
+          "source_rows": [
+            {
+              "row": 11962,
+              "value": {
+                "Donor": "Queensland Seafood Industry Association",
+                "Recipient": "Green Shirts Movement Australia LTD",
+                "Election": "2020 State General Election",
+                "Date Gift Made": "16-10-2020",
+                "Gift value": "572.43",
+                "Political donation": "-",
+                "Electoral committee": "",
+                "Name of electoral committee": ""
+              }
+            },
+            {
+              "row": 11997,
+              "value": {
+                "Donor": "Queensland Seafood Industry Association",
+                "Recipient": "Green Shirts Movement Australia LTD",
+                "Election": "2020 State General Election",
+                "Date Gift Made": "15-10-2020",
+                "Gift value": "352.00",
+                "Political donation": "-",
+                "Electoral committee": "",
+                "Name of electoral committee": ""
+              }
+            },
+            {
+              "row": 12502,
+              "value": {
+                "Donor": "Queensland Seafood Industry Association",
+                "Recipient": "Green Shirts Movement Australia LTD",
+                "Election": "2020 State General Election",
+                "Date Gift Made": "05-10-2020",
+                "Gift value": "5775.00",
+                "Political donation": "-",
+                "Electoral committee": "",
+                "Name of electoral committee": ""
+              }
+            }
+          ]
+        },
+        {
+          "before": {
+            "id": "donor:grand-hotel-clermont:qld",
+            "label": "Grand Hotel Clermont",
+            "kind": "donor",
+            "aliases": [],
+            "source_name": "Grand Hotel Clermont",
+            "lookup_names": [
+              "Grand Hotel Clermont"
+            ],
+            "total": 7000.0,
+            "count": 2,
+            "firstYear": 2020,
+            "lastYear": 2020,
+            "industry": "other",
+            "match": {
+              "confidence": 1,
+              "method": "exact",
+              "entity_id": "grand-hotel-clermont",
+              "href": "/subject/donor/Grand%20Hotel%20Clermont"
+            },
+            "returnReferences": [
+              {
+                "source_name": "Grand Hotel Clermont",
+                "return_type": "ECQ gift",
+                "year": "2020-21",
+                "url": "https://disclosures.ecq.qld.gov.au/Map",
+                "transaction_id": "faae11d1327e2725"
+              }
+            ],
+            "jurisdiction": "qld"
+          },
+          "after": null,
+          "source_url": "https://disclosures.ecq.qld.gov.au/Map/ExportCsv",
+          "source_rows": [
+            {
+              "row": 11344,
+              "value": {
+                "Donor": "Grand Hotel Clermont",
+                "Recipient": "Green Shirts Movement Australia LTD",
+                "Election": "2020 State General Election",
+                "Date Gift Made": "03-11-2020",
+                "Gift value": "2500.00",
+                "Political donation": "-",
+                "Electoral committee": "",
+                "Name of electoral committee": ""
+              }
+            },
+            {
+              "row": 12418,
+              "value": {
+                "Donor": "Grand Hotel Clermont",
+                "Recipient": "Green Shirts Movement Australia LTD",
+                "Election": "2020 State General Election",
+                "Date Gift Made": "07-10-2020",
+                "Gift value": "4500.00",
+                "Political donation": "-",
+                "Electoral committee": "",
+                "Name of electoral committee": ""
+              }
+            }
+          ]
+        }
+      ],
+      "index_count": {
+        "before": 2439,
+        "after": 2437
+      },
+      "catalogue_count": {
+        "before": 1533,
+        "after": 1531
+      },
+      "other_records_preserved": true,
+      "index_builder_check": "passed"
+    },
+    "timestamps": [
+      {
+        "file": "portal/public/graph/aec-extras.json",
+        "field": "meta.generated",
+        "before": "2026-09-02",
+        "after": "2026-12-05"
+      },
+      {
+        "file": "portal/public/graph/campaigners.json",
+        "field": "meta.generated",
+        "before": "2026-09-03",
+        "after": "2026-12-05"
+      },
+      {
+        "file": "portal/public/graph/money.qld.json",
+        "field": "meta.generated",
+        "before": "2026-10-18",
+        "after": "2026-12-05"
+      }
+    ],
+    "durability": {
+      "weekly_order": [
+        "money_state_donations --source qld into stage",
+        "ext_apply donations (recipient_party not preserved as review label)",
+        "money_classify",
+        "export_state_money qld",
+        "export_donor_disclosures"
+      ],
+      "failure_case": "Held/failed QLD acquisition or monthly-only refresh can retain stale DB mappings. Both exporters now reject nonempty Green Shirts party assignments before output; export_step keeps published files.",
+      "shared_db_readonly_check": {
+        "rows": 20,
+        "aud": "35247.14",
+        "parties": [
+          "Greens"
+        ],
+        "applied": false
+      },
+      "production_action_requires": "Jake approval; no production writes performed.",
+      "check_command": "python3 -m scripts.repair_qld_party_mapping --db /path/to/production/parli.db",
+      "approved_apply_command": "python3 -m scripts.repair_qld_party_mapping --db /path/to/production/parli.db --apply",
+      "transaction": "BEGIN IMMEDIATE; assert20 rows /35247.14 /Greens for source qld_ecq and exact Green Shirts recipient; set only recipient_party NULL; assert20 updates and zero stale rows; COMMIT. Reject/rollback other baselines; already-correct DB is no-op."
+    }
   }
 }

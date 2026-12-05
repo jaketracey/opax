@@ -35,8 +35,26 @@ test('published party figures separate Australian Christians and CDP and count e
   const year = (party, fy) => party.returns.find(row => row[0] === fy);
   assert.equal(year(christians, '2021-22')[1], 291244);
   assert.equal(year(cdp, '2021-22')[1], 991795);
+  assert.equal(year(christians, '2007-08'), undefined, 'WA CDP returns are not Australian Christians predecessors');
+  assert.equal(year(cdp, '2007-08')[1], 1205315);
+  assert.equal(year(christians, '2011-12')[1], 122064);
+  assert.equal(year(cdp, '2011-12')[1], 873863);
   const earliest = year(cdp, '1998-99');
   assert.equal(earliest[4], 9, 'all nine disclosed headline returns remain');
   assert.equal(earliest[5], 202861, 'itemised donations are not multiplied by nine');
   assert.equal(earliest[7], 273656, 'the same applies to separately labelled public funding');
+});
+
+test('off-map Queensland catalogues exclude donors supported only by Green Shirts gifts', () => {
+  for (const file of ['donor-index', 'donor-disclosures']) {
+    for (const label of ['Queensland Seafood Industry Association', 'Grand Hotel Clermont']) {
+      assert.ok(!data(file).donors.some(n => n.jurisdiction === 'qld' && n.label === label), file);
+    }
+  }
+});
+
+test('corrected graph metadata is at least as recent as the audit', () => {
+  for (const file of ['aec-extras', 'campaigners', 'money.qld']) {
+    assert.ok(data(file).meta.generated >= '2026-12-05');
+  }
 });
