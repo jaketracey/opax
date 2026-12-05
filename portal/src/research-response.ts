@@ -13,7 +13,7 @@ import { inferPeriod } from './ask-period'
 import { divisionVoteSource } from './research-record-answer'
 import {isEvidenceGap} from './ask-evidence'
 import {hearingEvidenceQuestion} from './transcript-answer'
-import {unconfirmedLine} from './research-text-answer'
+import {unconfirmedLine,identityCaveat} from './research-text-answer'
 
 function plannerPayload(payload: Record<string, unknown>, previous?: ResearchPayload): Record<string, unknown> {
   if (payload.research) return payload
@@ -242,7 +242,7 @@ export function checkedAnswerPayload(payload:Record<string,unknown>,question?:st
  * clarification and an explicit non-answer carry none. */
 export function closeWithUnconfirmed(payload:Record<string,unknown>):Record<string,unknown> {
   const line=unconfirmedLine(payload.unconfirmed),answer=typeof payload.answer==='string'?payload.answer.trimEnd():''
-  if(!line||!answer||payload.answered===false||['refusal','clarification'].includes(String(payload.answer_decision))||answer.includes(line))return payload
+  if(!line||!answer||payload.answered===false||['refusal','clarification'].includes(String(payload.answer_decision))||answer.includes(line)||identityCaveat(line)&&sentenceParts(answer).some(part=>identityCaveat(part.text)))return payload
   return {...payload,answer:answer+'\n\n'+line}
 }
 function checkedAnswerText(payload:Record<string,unknown>,question?:string,partial=false,fixedPrefix=''):Record<string,unknown> {

@@ -122,9 +122,15 @@ export function recordAnswerLines(input: WritingInput): WrittenSentence[] | null
     const selected = personal ? [...remuneration].sort(byYear) : ranked ? [...remuneration].sort((a,b)=>(b.source.remuneration!.total??-1)-(a.source.remuneration!.total??-1)) : remuneration
     if(remunerationBodyRemit(input.question)) {
       const eligible=selected.filter(f=>!f.source.remuneration!.ranking_excluded&&f.source.remuneration!.total!=null)
-      const clauses=eligible.map(f=>{const r=f.source.remuneration!;return `${remunerationName(r.name)}, ${r.position} at ${r.body}, received $${r.total!.toLocaleString('en-AU')} in ${r.year}`})
-      return clauses.length ? [line('OPAX does not record whether a person is Aboriginal or Torres Strait Islander',[]),
-        line('Among executives at Commonwealth bodies whose remit is First Nations affairs, '+clauses.join('; '),eligible)] : []
+      if(!eligible.length)return []
+      const first=eligible[0],r=first.source.remuneration!
+      const out=[line(`Among executives at Commonwealth bodies whose remit is First Nations affairs, ${remunerationName(r.name)}, ${r.position} at ${r.body}, had the highest total in the latest available records: $${r.total!.toLocaleString('en-AU')} in ${r.year}`,[first])]
+      for(let i=1;i<eligible.length;i+=3){
+        const group=eligible.slice(i,i+3)
+        out.push(line(group.map(f=>{const p=f.source.remuneration!,body=p.body.split(/[^\p{L}]+/u).filter(w=>w&&!/^(?:the|and|of|for)$/i.test(w)).map(w=>w[0]).join('');return `${remunerationName(p.name)} at ${body} received $${p.total!.toLocaleString('en-AU')} in ${p.year}`}).join('. '),group))
+      }
+      out.push(line('OPAX does not record whether a person is Aboriginal or Torres Strait Islander',[]))
+      return out
     }
     return selected.filter(f => !f.source.remuneration!.ranking_excluded).map(f => {
       const r=f.source.remuneration!

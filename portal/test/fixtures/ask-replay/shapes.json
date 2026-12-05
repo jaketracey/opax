@@ -114,6 +114,9 @@
     ]
    ]
   },
+  "coherence": {
+   "fallback": "boolean"
+  },
   "coverage": {
    "note": "string"
   },
@@ -204,7 +207,10 @@
    ]
   },
   "coherence": {
-   "fallback": "boolean"
+   "fallback": "boolean",
+   "reasons": [
+    "string"
+   ]
   },
   "followups": [],
   "machine_written": "boolean",
@@ -375,6 +381,9 @@
      "number"
     ]
    ]
+  },
+  "coherence": {
+   "fallback": "boolean"
   },
   "followups": [],
   "machine_notice": "string",
@@ -700,6 +709,9 @@
     ]
    ]
   },
+  "coherence": {
+   "fallback": "boolean"
+  },
   "followups": [],
   "machine_notice": "string",
   "machine_written": "boolean",
@@ -816,6 +828,9 @@
      "number"
     ]
    ]
+  },
+  "coherence": {
+   "fallback": "boolean"
   },
   "followups": [],
   "machine_notice": "string",

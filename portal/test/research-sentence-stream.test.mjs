@@ -567,7 +567,7 @@ test('writer check exceptions on the first or second preview stop previews, whil
     const preview=async(p,accept)=>{if(++checks===throwAt)throw TypeError('partial check failed');return stream.preview(p,accept)}
     const out=await api.createAnswerWriter(budgetOptions(model))(input,{rounds:1,tokens:{input:0,output:0}},undefined,8000,preview)
     assert.equal(out.answer,baseline.answer)
-    assert.equal(out.coherence?.fallback,undefined)
+    assert.notEqual(out.coherence?.fallback,true)
     assert.equal(checks,throwAt)
     assert.equal(model.calls.length,1)
   }

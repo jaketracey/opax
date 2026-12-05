@@ -13,6 +13,8 @@ import {repairQuotes} from './research-evidence'
 import {distinctSummary} from './research-writing'
 import {leadWithWho} from './research-who-lead'
 import {remunerationBodyRemit} from './body-remits'
+import {recordFigureFailures} from './research-record-figures'
+import {identityCaveat} from './research-text-answer'
 type SelectedSource=WritingInput['facts'][number]['source']
 const ORPHAN_LEAD=/^(?:(?:It|They)\s+(?:also\s+|further\s+)?(?=(?:found|formed|made|recommended|concluded|noted|reported|published|stated|determined|considered|identified)\b)|A further\s+(?:(finding|opinion|recommendation)s?\s+(?:was|is|were)\s+that\s+|(opinion|finding)\s+of\s+))/
 const BODY_WORDS=/\b(?:Commission|Commissioner|Ombudsman|Inspector|Office|Department|Authority|Tribunal|Court|Committee|Agency)\b/
@@ -99,7 +101,18 @@ export function groundAnswerPayload(payload:Record<string,unknown>,question:stri
   let out=plainAnswerPayload(payload)
   const audit=auditPayload(question,out)
   researchTrace('grounding.audit',{question,counts:audit.counts,findings:audit.findings})
-  const edits=moneySentenceEdits(out)
+  // Typed pay tuples have already established the person/body/role/year association.
+  // The older generic owner heuristic must not delete a valid role-only sentence or
+  // replace a person with the other body's name in a valid comparison.
+  const paySources=(Array.isArray(out.sources)?out.sources:[]) as SelectedSource[]
+  const parts=sentenceParts(String(out.answer??'')),payFailures=paySources.some(s=>s.remuneration)?recordFigureFailures(question,{answer:String(out.answer??''),sources:paySources,citations:(out.citations??{}) as QualitativeAnswer['citations']}):[]
+  const edits=moneySentenceEdits(out).filter(edit=>{
+    const index=parts.findIndex(part=>part.at===edit.at)
+    if(payFailures.some(f=>f.sentence===index+1))return true
+    const from=Array.from(String(out.answer).slice(0,edit.at)).length,to=from+Array.from(edit.text).length
+    const ids=Object.entries((out.citations??{}) as QualitativeAnswer['citations']).filter(([,ranges])=>ranges.some(([a,b])=>a<to&&b>from)).map(([id])=>id)
+    return !paySources.some(s=>s.remuneration&&ids.some(id=>id===s.resource||id.startsWith(s.resource+'/')))
+  })
   if(edits.length)researchTrace('grounding.money',{question,edits})
   out=rewriteAnswerPayload(out,replace=>{
     for(const edit of edits)replace(new RegExp(`(?<=^[\\s\\S]{${edit.at}})[\\s\\S]{${edit.text.length}}`,'g'),edit.replacement)
@@ -129,7 +142,13 @@ export function groundAnswerPayload(payload:Record<string,unknown>,question:stri
   if(!partial)out=completePersonOverview(payload,out,question)
   // Sentence-level citations survive the prose layout; do this after headline promotion,
   // which otherwise turns every pay sentence back into its own paragraph.
-  if(remunerationBodyRemit(question))out=rewriteAnswerPayload(out,replace=>replace(/\s*\n\s*\n\s*/g,' '))
+  if(remunerationBodyRemit(question)&&payload.machine_written!==false)out=rewriteAnswerPayload(out,replace=>replace(/\s*\n\s*\n\s*/g,' '))
+  let identitySeen=false
+  const repeated=sentenceParts(String(out.answer??'')).filter(part=>{if(!identityCaveat(part.text))return false;if(identitySeen&&!/\$|\b\d[\d,]*\b/.test(part.text))return true;identitySeen=true;return false})
+  if(repeated.length)out=rewriteAnswerPayload(out,replace=>{
+    for(const part of repeated.reverse())replace(new RegExp(`(?<=^[\\s\\S]{${part.at}})[\\s\\S]{${part.text.length}}`,'g'),'')
+    replace(/[ \t]{2,}/g,' ');replace(/\n{3,}/g,'\n\n');replace(/^\s+|\s+$/g,'')
+  })
   const research=out.research&&typeof out.research==='object'?out.research as Record<string,unknown>:undefined
   return {...out,...(research?{research:{...research,claim_audit:audit.counts}}:{})}
 }

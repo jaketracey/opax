@@ -61,14 +61,14 @@ test('RESEARCH-Q04 drops the empty record refusal beside supported passage point
  const out=api.appendWrittenPoints(written,{answer:text,sources:[source],citations:{'s/t/body/0':[[0,text.length]]}})
  assert.equal(out.answer,text);assert.ok(out.citations['s/t/body/0'])
 })
-test('FOLLOW-PAY one writer call: recovery keeps the supported salary and removes invented payments',async()=>{
+test('FOLLOW-PAY one revision: recovery keeps the supported salary and removes invented payments',async()=>{
  let calls=0;const response=text=>({content:[{type:'text',text:JSON.stringify({sentences:[{text,facts:[calls===1?1:2]}]})}],finishReason:{unified:'stop',raw:'stop'},usage:{inputTokens:{total:10},outputTokens:{total:10}},warnings:[]})
  const model=new MockLanguageModelV4({doGenerate:()=>{calls++;return response(calls===1?'John Howard was Prime Minister, with annual salary entitlements of $288,990, plus an unverified additional payment of $999 and a separate claimed special payment of $888.':'Peter Costello earned $208,406 a year as Treasurer.')}})
  const facts=[['John Howard: $288,990 a year as Prime Minister, 2005-07-01 to 2005-12-31; base $111,150 plus 160%.'],['Peter Costello: $208,406 a year as Treasurer, 2005-07-01 to 2005-12-31; base $111,150 plus 87.5%.']].map(([text],i)=>({id:i+1,text,source:{resource:'fact-'+(i+1),kind:'record',snippet:text,cited:true,title:'Federal pay'}}))
  const write=api.createAnswerWriter({model,modelBudgetSpent:async()=>false,dailyBudget:{reserve:async()=>({settle:async()=>{}})}}),stats={rounds:1,tokens:{input:0,output:0}}
  const out=await write({question:'Who was the highest paid politician in 2005?',period:{kind:'range',since:'2005-01-01',until:'2005-12-31',label:'2005'},facts},stats,undefined,3000)
  assert.match(out.answer,/John Howard/);assert.match(out.answer,/288,990/);assert.doesNotMatch(out.answer,/\$999|\$888/);assert.ok(out.citations['fact-1/t/body/0'])
- assert.equal(model.doGenerateCalls.length,1)
+ assert.equal(model.doGenerateCalls.length,2)
 })
 test('eval harness preserves non-2xx bodies and structured research error evidence',async()=>{
  const body={error:'grounding failed',research:{failure:'grounding',cost_usd:0.012}}

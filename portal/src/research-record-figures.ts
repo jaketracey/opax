@@ -1,8 +1,7 @@
-import type {QualitativeAnswer, RemunerationRecord, ReceiptFact} from './research-types'
+import type {QualitativeAnswer, RemunerationRecord, ReceiptFact, WriterFailure} from './research-types'
 import type {WritingFact} from './research-writing'
 import {atomsFromText, claimClauses, metricOf, normalClaim, type ClaimAtom} from './research-claims'
 import {sentenceParts} from './research-claim-audit.mjs'
-import {researchTrace} from './research-trace'
 import {bodyRemit,remunerationBodyRemit} from './body-remits'
 
 type EvidenceFact=Pick<WritingFact,'text'|'source'> & Partial<Pick<WritingFact,'atoms'|'evidenceId'>>
@@ -21,19 +20,25 @@ const wordNumber=(raw:string)=>{
  for(const word of raw.toLowerCase().split(/[ -]+/)){if(word in WORDS)group+=WORDS[word];else if(word==='hundred')group=(group||1)*100;else if(['thousand','million','billion'].includes(word)){total+=(group||1)*({thousand:1000,million:1e6,billion:1e9}[word]!);group=0}}
  return total+group
 }
-const dateRanges=(text:string)=>[...text.matchAll(/\b(?:19|20)\d{2}[-–/]\d{2}(?:[-/]\d{2})?\b|\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/g)].map(m=>({at:m.index!,end:m.index!+m[0].length}))
+const dateRanges=(text:string)=>[...text.matchAll(/\b(?:19|20)\d{2}[-–/]\d{2}(?:[-/]\d{2})?\b|\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December)(?: \d{4})?\b/g)].map(m=>({at:m.index!,end:m.index!+m[0].length}))
+/** Drops trailing commas and whitespace without a backtracking regex (CodeQL js/polynomial-redos). */
+function trimTrailingSeparators(value:string):string{
+ let end=value.length
+ while(end>0){const c=value.charCodeAt(end-1);if(c===44||c===32||c===9||c===10||c===13||c===160)end--;else break}
+ return value.slice(0,end)
+}
 function quantities(text:string):Quantity[]{
  const out:Quantity[]=[],dates=dateRanges(text)
- const money=new RegExp(String.raw`(?:\$|AUD\s*)\s*\d[\d,]*(?:\.\d+)?\s*(?:million|billion|thousand|[mbk](?!\w))?|\b\d[\d,]*(?:\.\d+)?\s*(?:million|billion|thousand)?\s+dollars?\b|\b(?:(?:${numberWords}|hundred|thousand|million|billion|and)[ -]+){1,16}dollars?\b`,'gi')
+ const money=new RegExp(String.raw`(?:\$|AUD)\s*\d[\d,]*(?:\.\d+)?\s*(?:million|billion|thousand|[mbk](?!\w))?|\b\d[\d,]*(?:\.\d+)?\s*(?:million|billion|thousand)?\s+dollars?\b|\b(?:(?:${numberWords}|hundred|thousand|million|billion|and)[ -]+){1,16}dollars?\b`,'gi')
  for(const m of text.matchAll(money)){
-  const raw=m[0],digits=/\d[\d,]*(?:\.\d+)?/.exec(raw),scale=/million|[\d\s]m\b/i.test(raw)?1e6:/billion|[\d\s]b\b/i.test(raw)?1e9:/thousand|[\d\s]k\b/i.test(raw)?1000:1
+  const raw=trimTrailingSeparators(m[0]),digits=/\d[\d,]*(?:\.\d+)?/.exec(raw),scale=/million|[\d\s]m\b/i.test(raw)?1e6:/billion|[\d\s]b\b/i.test(raw)?1e9:/thousand|[\d\s]k\b/i.test(raw)?1000:1
   const value=digits?Number(digits[0].replaceAll(',',''))*scale:wordNumber(raw)
   out.push({value,unit:'AUD',at:m.index!,end:m.index!+raw.length,raw})
  }
  const counts=new RegExp(String.raw`\b\d[\d,]*(?:\.\d+)?%?|\b(?:${numberWords})(?:[ -]+(?:${numberWords}|hundred|thousand|million|billion|and))*\b`,'gi')
  for(const m of text.matchAll(counts)){
   const at=m.index!,raw=m[0],end=at+raw.length
-  if(out.some(q=>q.at<=at&&q.end>=end)||dates.some(d=>at>=d.at&&at<d.end)||/^(?:19|20)\d{2}$/.test(raw))continue
+  if(out.some(q=>q.at<=at&&q.end>at)||dates.some(d=>at>=d.at&&at<d.end)||/^(?:19|20)\d{2}$/.test(raw))continue
   if(/\b(?:s(?:ection)?\.?|page|item|article|chapter|table|note|record|fact|row)[ -]*$/i.test(text.slice(Math.max(0,at-25),at))||/^one$/i.test(raw)&&/^\s+of\b/i.test(text.slice(end)))continue
   // Number words in idioms and coverage qualifications are prose, rather than record counts.
   if(!/^\d/.test(raw)&&!/^\s+(?:(?:chamber|recorded|federal)\s+)?(?:bodies|speeches|bills?|divisions?|ayes?|noes?|donations?|receipts?|contracts?|grants?|people|persons?|executives?)\b/i.test(text.slice(end)))continue
@@ -41,6 +46,8 @@ function quantities(text:string):Quantity[]{
  }
  return out.sort((a,b)=>a.at-b.at)
 }
+/** Exact numeric equality, independent of commas, dollar signs or money words. */
+export const moneyValueMentioned=(text:string,value:number):boolean=>quantities(text).some(q=>q.unit==='AUD'&&q.value===value)
 function boundFacts(facts:EvidenceFact[]):Bound[]{
  return facts.flatMap<Bound>(f=>{
   const pay=f.source.remuneration,receipt=f.source.receipt
@@ -90,48 +97,71 @@ function subjectFor(text:string,q:Quantity,names:string[]):string|undefined{
  const after=hits.find(h=>h.at>=q.end&&/^\s*(?:for|to|by|paid to|received by)\s+/i.test(text.slice(q.end,h.at)))
  return after?.name??hits.filter(h=>h.end<=q.at).at(-1)?.name??hits[0]?.name
 }
-function associationMatches(text:string,q:Quantity,b:Bound,all:Bound[]):boolean{
- if(!periodMatches(text,b))return false
+/** A comparison's other subject does not own this amount, body or role. */
+function associationClause(text:string,q:Quantity):{text:string;q:Quantity}{
+ const boundaries=[...text.matchAll(/[,;]?\s+(?:(?:compared|contrasted)\s+with|versus|whereas|while)\s+/gi)]
+ const before=boundaries.filter(m=>m.index!+m[0].length<=q.at).at(-1),after=boundaries.find(m=>m.index!>=q.end)
+ const start=before?before.index!+before[0].length:0,end=after?.index??text.length
+ return {text:text.slice(start,end),q:{...q,at:q.at-start,end:q.end-start}}
+}
+function associationProblem(text:string,q:Quantity,b:Bound,all:Bound[]):string|undefined{
+ if(b.pay){const local=associationClause(text,q);text=local.text;q=local.q}
+ if(!periodMatches(text,b))return 'period_mismatch'
  if(b.pay){
   const names=[...new Set(all.flatMap(a=>a.pay?[a.pay.name]:[]))],owner=subjectFor(text,q,names)
-  if(owner&&fold(owner)!==fold(b.pay.name))return false
+  if(owner&&fold(owner)!==fold(b.pay.name))return 'person_mismatch'
   const namedSubject=/^([A-Z][\p{L}'’-]+(?:\s+[A-Z][\p{L}'’-]+){1,5})(?:[’']s)?\s+(?:received|earned|was paid|had (?:reported )?(?:total )?remuneration)\b/u.exec(text)?.[1]
-  if(namedSubject&&!owner&&!has(b.pay.name,namedSubject)&&!has(b.pay.position,namedSubject))return false
+  if(namedSubject&&!owner&&!has(b.pay.name,namedSubject)&&!has(b.pay.position,namedSubject))return 'person_mismatch'
   const bodies=[...new Set(all.flatMap(a=>a.pay?[a.pay.body]:[]))]
-  if(bodiesIn(text,bodies).some(body=>!equivalent(body,b.pay!.body)))return false
-  if([...text.matchAll(payRoles)].some(m=>!roleKey(b.pay!.position).includes(roleKey(m[0]))))return false
+  if(bodiesIn(text,bodies).some(body=>!equivalent(body,b.pay!.body)))return 'body_mismatch'
+  if([...text.matchAll(payRoles)].some(m=>!roleKey(b.pay!.position).includes(roleKey(m[0]))))return 'role_mismatch'
   const componentName=[...text.slice(Math.max(0,q.at-120),q.at).matchAll(/\b(total(?: remuneration| pay| salary| package)?|remuneration|base salary|bonuses|other benefits|superannuation|long service leave|other long-term benefits|annual leave|termination)\b/gi)].at(-1)?.[1].toLowerCase()
   const component=componentName?.startsWith('total')||componentName==='remuneration'?undefined:componentName==='other long-term benefits'?'other_long_term':componentName?.replaceAll(' ','_')
-  if(component ? b.metric!==component : b.metric!=='remuneration')return false
-  if(b.pay.ranking_excluded&&(/highest|largest|most|best paid|top paid/i.test(text)||!/flagged|source review|looks wrong|implausible|left out|excluded/i.test(text)))return false
-  if(/\b(?:funding|donat\w*|receipts?)\b/i.test(text))return false
+  if(component ? b.metric!==component : b.metric!=='remuneration')return 'metric_mismatch'
+  if(b.pay.ranking_excluded&&(/highest|largest|most|best paid|top paid/i.test(text)||!/flagged|source review|looks wrong|implausible|left out|excluded/i.test(text)))return 'flagged_ranking'
+  if(/\b(?:funding|donat\w*|receipts?)\b/i.test(text))return 'metric_mismatch'
  }else if(b.receipt){
   const r=b.receipt,knownParties=[...text.matchAll(/\b(?:Australian Labor Party|Australian Labour Party|Labor|ALP|Liberal Party(?: of Australia)?|Liberal|Greens|Nationals|LNP|One Nation)\b/gi)].map(m=>m[0])
-  if(knownParties.some(p=>party(p)!==party(r.party)))return false
+  if(knownParties.some(p=>party(p)!==party(r.party)))return 'recipient_mismatch'
   const recipient=/\bto (?:the )?([A-Z][\p{L}'’-]*(?:\s+(?:[A-Z][\p{L}'’-]*|of|the|and)){0,6})/u.exec(text)?.[1]
-  if(recipient&&party(recipient)!==party(r.party))return false
-  if(/\b(?:did not|never)\s+(?:give|donate|receive|provide|contribute)\b/i.test(text))return false
+  if(recipient&&party(recipient)!==party(r.party))return 'recipient_mismatch'
+  if(/\b(?:did not|never)\s+(?:give|donate|receive|provide|contribute)\b/i.test(text))return 'receipt_direction'
   const relation=/\b(?:gave|gives|donat\w*|provided|contributed|received|receives|took|takes|got|gets)\b/i.exec(text)
   const subject=relation?subjectFor(text.slice(0,relation.index),{...q,at:relation.index,end:relation.index},[r.source,r.party]):subjectFor(text,q,[r.source,r.party]),before=relation?.[0]??text.slice(0,q.at)
   const receiving=/\b(?:received|receives|recipient|took|takes|got|gets)\b/i.test(before),giving=/\b(?:gave|gives|donat\w*|provided|contributed)\b/i.test(before)
-  if(!r.aggregate&&subject&&fold(subject)===fold(r.source)&&receiving||subject&&party(subject)===party(r.party)&&giving)return false
-  if(/\b(?:gave|donat\w*)\b/i.test(text)&&r.measure&&r.measure!=='donations')return false
+  if(!r.aggregate&&subject&&fold(subject)===fold(r.source)&&receiving||subject&&party(subject)===party(r.party)&&giving)return 'receipt_direction'
+  if(/\b(?:gave|donat\w*)\b/i.test(text)&&r.measure&&r.measure!=='donations')return 'metric_mismatch'
  }else if(b.division){
   const result=/\b(?:not defeated|not rejected)\b/i.test(text)?'passed':/\b(?:did not pass|not passed|not carried|defeated|rejected|failed|lost)\b/i.test(text)?'defeated':/\b(?:passed|carried|adopted|approved)\b/i.test(text)?'passed':undefined
-  if(result&&result!==b.division.result)return false
+  if(result&&result!==b.division.result)return 'division_outcome'
   const after=text.slice(q.end),before=text.slice(0,q.at)
   const side=/^\s*(?:votes?\s+)?(ayes?|noes?|nos?|for|against)\b/i.exec(after)?.[1]??/\b(ayes?|noes?|nos?)\s*$/i.exec(before)?.[1]
   const tally=[...text.matchAll(/\b(\d+)\s*[-–]\s*(\d+)\b/g)].find(m=>m.index!<=q.at&&m.index!+m[0].length>=q.end)
   const claimedSide=side?(/aye|for/i.test(side)?'ayes':'noes'):tally?(q.at===tally.index?'ayes':'noes'):undefined
-  if(claimedSide&&claimedSide!==b.side)return false
+  if(claimedSide&&claimedSide!==b.side)return 'division_tally'
  }else{
-  if(b.fact.source.kind==='pay'&&q.unit==='AUD'&&/\b(?:funding|donat\w*|receipts?)\b/i.test(text))return false
+  if(b.fact.source.kind==='pay'&&q.unit==='AUD'&&/\b(?:funding|donat\w*|receipts?)\b/i.test(text))return 'metric_mismatch'
   const metric=metricOf(text,q.unit)
-  if(q.unit==='count'&&metric!=='count'&&metric!==b.metric)return false
+  if(q.unit==='count'&&metric!=='count'&&metric!==b.metric)return 'metric_mismatch'
   const names=[...new Set(all.filter(a=>!a.pay&&!a.receipt&&!a.division).map(a=>a.entity).filter(Boolean))],owner=subjectFor(text,q,names)
-  if(owner&&b.entity&&!equivalent(owner,b.entity))return false
+  if(owner&&b.entity&&!equivalent(owner,b.entity))return 'person_mismatch'
  }
- return true
+ return undefined
+}
+const associationMatches=(text:string,q:Quantity,b:Bound,all:Bound[])=>!associationProblem(text,q,b,all)
+function comparisonCheck(text:string,q:Quantity,available:Bound[]):string|true|undefined {
+ if(q.unit!=='AUD')return
+ const relation=/^\s*(more|less|higher|lower)\s+than\b/i.exec(text.slice(q.end))
+ if(!relation&&!/\bdifference\b/i.test(text))return
+ const usable=available.filter(b=>b.unit==='AUD'&&!b.pay?.ranking_excluded&&periodMatches(text,b))
+ const pairs=usable.flatMap(a=>usable.filter(b=>a!==b&&a.metric===b.metric&&JSON.stringify(a.period)===JSON.stringify(b.period)&&has(text,a.entity)&&has(text,b.entity)).map(b=>({a,b})))
+ if(!relation)return pairs.some(({a,b})=>Math.abs(a.value-b.value)===q.value)?true:'comparison_unbound'
+ const names=[...new Set(usable.map(b=>b.entity))]
+ const left=subjectFor(text.slice(0,q.at),{...q,at:q.at,end:q.at},names)
+ const rightText=text.slice(q.end+relation[0].length),right=subjectFor(rightText,{...q,at:0,end:0},names)
+ const pair=pairs.find(({a,b})=>a.entity===left&&b.entity===right)
+ if(!pair||Math.abs(pair.a.value-pair.b.value)!==q.value)return 'comparison_unbound'
+ return (/(?:more|higher)/i.test(relation[1])?pair.a.value-pair.b.value:pair.b.value-pair.a.value)===q.value?true:'comparison_direction'
 }
 function unsupportedIdentity(text:string,facts:EvidenceFact[]):boolean{
  let remaining=text
@@ -150,29 +180,49 @@ function unsupportedIdentity(text:string,facts:EvidenceFact[]):boolean{
  return !facts.some(f=>/\b(?:identifies? as|is|are|was|were)\s+(?:an?\s+)?(?:Aboriginal|First Nations|Indigenous|female|male|woman|women)\b|\b(?:First Nations|Indigenous)[- ]specific\s+(?:office|body|agency)\b/i.test(f.text)&&has(f.text,remaining.replace(/[.!]$/,'')))
 }
 /** Verify the selected fact's tuple, including provenance fields. Snippet co-occurrence is never evidence. */
-export function unsupportedRecordFigures(question:string,payload:Pick<QualitativeAnswer,'answer'|'citations'|'sources'>,facts?:EvidenceFact[]):boolean{
+export function recordFigureFailures(question:string,payload:Pick<QualitativeAnswer,'answer'|'citations'|'sources'>,facts?:EvidenceFact[]):WriterFailure[]{
+ const failures:WriterFailure[]=[]
  const trusted=facts??payload.sources.map(source=>({text:source.snippet,source,atoms:source.claim_atoms})),all=boundFacts(trusted)
- for(const [index,part]of sentenceParts(payload.answer).entries()){
+ const parts=sentenceParts(payload.answer)
+ const evidenceFor=(part:{at:number;text:string})=>{
   const from=Array.from(payload.answer.slice(0,part.at)).length,to=from+Array.from(part.text).length
   const ids=Object.entries(payload.citations).filter(([,ranges])=>ranges.some(([a,b])=>a<to&&b>from)).map(([id])=>id)
-  const selected=trusted.filter(f=>ids.some(id=>id===f.source.resource||id.startsWith(f.source.resource+'/')))
+  return trusted.filter(f=>ids.some(id=>id===f.source.resource||id.startsWith(f.source.resource+'/')))
+ }
+ // An ordinary rounded amount needs the same correctly bound exact figure elsewhere in this answer.
+ const exactMentions=parts.flatMap(part=>{const selected=evidenceFor(part);return claimClauses(part.text).flatMap(clause=>quantities(clause.text).flatMap(q=>all.filter(b=>selected.includes(b.fact)&&!b.pay?.ranking_excluded&&b.value===q.value&&b.unit===q.unit&&associationMatches(clause.text,q,b,all))))})
+ const sameFact=(a:Bound,b:Bound)=>a.fact===b.fact||!!a.pay&&!!b.pay&&a.pay.record_id===b.pay.record_id&&a.metric===b.metric&&a.value===b.value
+ for(const [index,part]of parts.entries()){
+  const selected=evidenceFor(part)
   const available=all.filter(b=>selected.includes(b.fact))
-  const identityFacts=remunerationBodyRemit(question)?selected.filter(f=>f.source.remuneration):selected
-  if(unsupportedIdentity(part.text,identityFacts)){researchTrace('record.identity_rejected',{question,claim:part.text});return true}
+  const scopedPay=selected.filter(f=>f.source.remuneration)
+  const identityFacts=remunerationBodyRemit(question)?(scopedPay.length?scopedPay:trusted.filter(f=>f.source.remuneration)):selected
+  const reject=(rule:string,claim=part.text,evidence:EvidenceFact[]=selected)=>failures.push({rule,claim,sentence:index+1,facts:evidence.slice(0,4).map(f=>({id:(f as WritingFact).id??0,text:f.text}))})
+  if(unsupportedIdentity(part.text,identityFacts))reject('identity_unrecorded')
   // Outcome words carry a vote claim even when its tallies were omitted.
-  for(const b of available.filter(b=>b.division))if(!associationMatches(part.text,{value:b.value,unit:b.unit,at:part.text.length,end:part.text.length,raw:''},b,all))return true
+  for(const b of available.filter(b=>b.division))if(!associationMatches(part.text,{value:b.value,unit:b.unit,at:part.text.length,end:part.text.length,raw:''},b,all))reject('division_outcome')
   for(const clause of claimClauses(part.text))for(const q of quantities(clause.text)){
    const candidates=available.filter(b=>b.value===q.value&&b.unit===q.unit&&associationMatches(clause.text,q,b,all))
    if(candidates.some(b=>!(index===0&&b.pay?.ranking_excluded)))continue
+   if(q.unit==='AUD'&&available.some(b=>b.unit==='AUD'&&b.value>0&&!b.pay?.ranking_excluded&&Math.abs(q.value-b.value)<=b.value*0.005+1e-9&&associationMatches(clause.text,q,b,all)&&exactMentions.some(exact=>sameFact(b,exact))))continue
    const exact=quantities(clause.text).filter(n=>n.unit===q.unit&&n!==q&&available.some(b=>b.value===n.value&&b.unit===n.unit&&associationMatches(clause.text,n,b,all)))
    const qualifier=clause.text.slice(Math.max(0,q.at-20),q.at)
    if(q.unit==='AUD'&&/above|over|at least|more than|below|under/i.test(qualifier)&&quantities(question).some(n=>n.unit==='AUD'&&n.value===q.value)&&available.some(b=>b.unit==='AUD'&&(/below|under/i.test(qualifier)?b.value<q.value:/at least/i.test(qualifier)?b.value>=q.value:b.value>q.value)&&associationMatches(clause.text,{...q,value:b.value},b,all)))continue
-   if(q.unit==='AUD'&&/just over|nearly|about|around/i.test(qualifier)&&exact.some(n=>Math.abs(n.value-q.value)/q.value<=0.1&&(!/just over/i.test(qualifier)||n.value>q.value)&&(!/nearly/i.test(qualifier)||n.value<q.value)))continue
-   if(q.unit==='AUD'&&/\bdifference\b/i.test(clause.text)&&available.some((a,i)=>available.some((b,j)=>i!==j&&a.unit==='AUD'&&b.unit==='AUD'&&a.metric===b.metric&&!a.pay?.ranking_excluded&&!b.pay?.ranking_excluded&&periodMatches(clause.text,a)&&periodMatches(clause.text,b)&&has(clause.text,a.entity)&&has(clause.text,b.entity)&&Math.abs(a.value-b.value)===q.value)))continue
+   if(q.unit==='AUD'&&/just over|nearly/i.test(qualifier)&&exact.some(n=>Math.abs(n.value-q.value)/q.value<=0.1&&(!/just over/i.test(qualifier)||n.value>q.value)&&(!/nearly/i.test(qualifier)||n.value<q.value)))continue
+   const comparison=comparisonCheck(clause.text,q,available)
+   if(comparison===true)continue
    if(q.unit==='count'&&/\bbodies\b/i.test(clause.text)&&q.value===new Set(available.flatMap(b=>b.pay?[b.pay.body]:[])).size)continue
-   researchTrace('record.figure_rejected',{question,claim:clause.text,figure:q,available:available.map(b=>({value:b.value,entity:b.entity,metric:b.metric,period:b.period}))})
-   return true
+   const equal=available.filter(b=>b.value===q.value&&b.unit===q.unit)
+   const rule=comparison??equal.map(b=>associationProblem(clause.text,q,b,all)).find(Boolean)??(!available.length?'figure_uncited':'figure_unbound')
+   const related=equal.length?equal:available.filter(b=>b.unit===q.unit&&associationMatches(part.text,{...q,at:clause.start+q.at,end:clause.start+q.end},b,all))
+   const proof=[...new Set(related.map(b=>b.fact))]
+   reject(rule,clause.text,proof.length?proof:selected)
   }
  }
- return false
+ return failures
+}
+
+/** Compatibility boolean for callers that only need an accept/reject decision. */
+export function unsupportedRecordFigures(question:string,payload:Pick<QualitativeAnswer,'answer'|'citations'|'sources'>,facts?:EvidenceFact[]):boolean {
+ return recordFigureFailures(question,payload,facts).length>0
 }
