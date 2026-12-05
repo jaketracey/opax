@@ -111,7 +111,7 @@ import { oauthRoute } from './community-oauth'
 import { anonymousVolume, MCP_PATHS } from './mcp-access'
 import { expireVoiceSessions, voiceRoute } from './voice'
 import { voiceAsk } from './voice-ask'
-import { ASK_FALLBACK_FLOOR_MS, fallbackAllowanceMs, gatheredPayload, shortenedCaller, trustedCaller, type AskCaller } from './ask-caller-budget'
+import { ASK_FALLBACK_FLOOR_MS, fallbackAllowanceMs, requestEndMs, gatheredPayload, shortenedCaller, trustedCaller, type AskCaller } from './ask-caller-budget'
 import { appEdition } from './app-edition'
 import { appWidgetToday } from './app-widget'
 import { appVicElection } from './app-vic-election'
@@ -7140,9 +7140,12 @@ async function apiAskRoutedCore(request: Request, url: URL, input: Record<string
       if (!failureLogged) { failureLogged = true; await recordResearchFailure(question, failure) }
     }
     if (request.signal.aborted) return json({ error: 'The request was cancelled.', research }, 503)
-    const allowance = fallbackAllowanceMs(callerEnd)
-    // Too little of the caller's time left to retrieve and write: answer with what research gathered.
-    if (callerEnd !== undefined && allowance < ASK_FALLBACK_FLOOR_MS) {
+    // The whole request ends inside ASK_TOTAL_WALL_MS (the shipped apps stop waiting at 120 s), so the fallback
+    // gets its usual allowance only while that much of the request is left.
+    const requestEnd = requestEndMs(started, callerEnd, loopRoute)
+    const allowance = fallbackAllowanceMs(requestEnd)
+    // Too little time left to retrieve and write: answer with what research gathered.
+    if (requestEnd !== undefined && allowance < ASK_FALLBACK_FLOOR_MS) {
       const gathered = gatheredPayload(research)
       return gathered ? json(gathered) : json({ error: 'The answer took too long. Please try again.', research }, 503)
     }
@@ -7153,7 +7156,7 @@ async function apiAskRoutedCore(request: Request, url: URL, input: Record<string
       const response = await apiAsk(unshared(new Request(request, { signal: budget.signal })), env, ctx, fallbackInput as AskInput | undefined, budget, quotaTaken, loopRoute)
       const safe = loopRoute && response.status === 504 ? new Response(response.body, { status: 503, headers: response.headers }) : response
       // A fallback that timed out inside the caller's time (504/503) still leaves what research found.
-      const gathered = callerEnd !== undefined && (safe.status === 503 || safe.status === 504) ? gatheredPayload(research) : null
+      const gathered = requestEnd !== undefined && (safe.status === 503 || safe.status === 504) ? gatheredPayload(research) : null
       if (gathered) { await safe.body?.cancel().catch(() => {}); return json(gathered) }
       // Ordinary RAG consumption is observed for operator evals. Otherwise,
       // keep total usage unknown; per-turn telemetry still describes the loop.
@@ -7162,7 +7165,7 @@ async function apiAskRoutedCore(request: Request, url: URL, input: Record<string
     }) } catch (error) {
       if (request.signal.aborted) throw error
       // Out of the caller's time: offer what research found rather than nothing.
-      const gathered = callerEnd === undefined ? null : gatheredPayload(research)
+      const gathered = requestEnd === undefined ? null : gatheredPayload(research)
       if (gathered) return json(gathered)
       if (!loopRoute) throw error
       return json({ error: 'The record is temporarily unavailable. Please try again.', research: { ...research, mode: 'planner', failure: research?.failure ?? 'timeout' } }, 503)

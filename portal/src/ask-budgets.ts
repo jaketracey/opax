@@ -1,6 +1,12 @@
 /** Request ceilings shared by research, orchestration and answer writing. Awaited I/O is wall time, not CPU time. */
 export const ASK_HARD_WALL_MS = 60_000
 export const ASK_ANSWER_TARGET_MS = 30_000
+/**
+ * One request from arrival to its last byte, the routed fallback included. Every app build in the stores gives up
+ * 120 s after the question is sent unless answer text has arrived, and the research route sends its answer at the
+ * end. A failed 60 s loop used to hand the fallback a fresh 90 s, 150 s in all, which no app waited for.
+ */
+export const ASK_TOTAL_WALL_MS = 112_000
 export const ASK_MAX_TOOL_CALLS = 16
 export const ASK_MAX_ROUNDS = 8
 export const ASK_MAX_MODEL_USD = 0.25

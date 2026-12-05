@@ -17,7 +17,7 @@ await build({entryPoints:[new URL('../src/voice.ts',import.meta.url).pathname,ne
 const {voiceRoute,reserveVoiceSession,claimVoiceSession}=await import(pathToFileURL(join(folder,'voice.js')));
 const {voiceSource,spokenAnswer,plainCase,askOpaxResult}=await import(pathToFileURL(join(folder,'voice-sources.js')));
 const {voiceAsk}=await import(pathToFileURL(join(folder,'voice-ask.js')));
-const {callerBudgetMs,fallbackAllowanceMs,gatheredPayload,ASK_FALLBACK_FLOOR_MS,trustedCaller,shortenedCaller}=await import(pathToFileURL(join(folder,'ask-caller-budget.js')));
+const {callerBudgetMs,fallbackAllowanceMs,requestEndMs,gatheredPayload,ASK_FALLBACK_FLOOR_MS,trustedCaller,shortenedCaller}=await import(pathToFileURL(join(folder,'ask-caller-budget.js')));
 const stored=JSON.parse(readFileSync(new URL('./fixtures/voice-ask-payload.json',import.meta.url),'utf8'));
 const hash=async value=>Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))).toString('hex');
 
@@ -243,6 +243,12 @@ test('a caller budget only shortens Ask, and when it runs short Ask returns what
   assert.equal(fallbackAllowanceMs(undefined,0),90_000);
   assert.equal(fallbackAllowanceMs(100_000,70_000),30_000);
   assert.equal(fallbackAllowanceMs(100_000,95_000),5_000);assert.ok(fallbackAllowanceMs(100_000,95_000)<ASK_FALLBACK_FLOOR_MS);
+  // A research-loop request ends 112 s after it arrived, under the 120 s the shipped apps wait; a caller can only shorten that.
+  assert.equal(requestEndMs(1_000,undefined,true),113_000);assert.equal(requestEndMs(1_000,50_000,true),50_000);assert.equal(requestEndMs(1_000,500_000,true),113_000);
+  assert.equal(requestEndMs(1_000,undefined,false),undefined,'the older planner route keeps its own allowances');assert.equal(requestEndMs(1_000,50_000,false),50_000);
+  // After a full 60 s loop the fallback gets the 52 s that are left, not a fresh 90 s; after a fast failure it gets its usual 90 s.
+  assert.equal(fallbackAllowanceMs(requestEndMs(0,undefined,true),60_000),52_000);assert.equal(fallbackAllowanceMs(requestEndMs(0,undefined,true),5_000),90_000);
+  assert.ok(60_000+fallbackAllowanceMs(requestEndMs(0,undefined,true),60_000)<120_000);
   assert.equal(gatheredPayload(undefined),null);assert.equal(gatheredPayload({sources:[]}),null);
   const research={mode:'loop',rounds:2,trail:[],failure:'timeout',sources:[{title:'Example Office Determination 2025',url:'https://opax.com.au/doc/legal-700001',kind:'legal',date:'2025-07-01'},{title:'Robin Example — PAY — 2025-02-05',url:'https://opax.com.au/doc/speech-800003',kind:'speech',speaker:'EXAMPLE, Robin'}]};
   const gathered=gatheredPayload(research);

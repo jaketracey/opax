@@ -218,6 +218,27 @@ test('ordinary loop timeout gives fallback its full budget beyond the former 40s
   assert.equal(response.status,200,raw);native(body);assert.equal(body.research.failure,'timeout');assert.equal(body.research.mode,'planner');assert.equal(plannerCalls,plans);assert.equal(ordinaryCalls,ordinary+1);await flush();assert.equal(logs.filter(r=>r.kind==='research_loop_fallback').length,failures+1);
  }}finally{Date.now=oldNow;globalThis.fetch=fetchFixture;delete h.env.RESEARCH_LOOP_MS;}
 });
+test('the whole request ends inside 112 s: a loop that fails late starts no fallback, one that fails early still does',async()=>{
+ h.env.RESEARCH_LOOP='route';const realNow=Date.now;
+ // Early failure: the routed fallback runs as before.
+ globalThis.__researchModel=new MockLanguageModelV4({doGenerate:()=>{throw Error('fixture failure')}});
+ let before=ordinaryCalls,response=await post('What does the record say about housing affordability?'),body=await response.json();
+ assert.equal(response.status,200);assert.equal(body.research.failure,'error');assert.ok(ordinaryCalls>before,'an early failure still gets the fallback');await flush();
+ // Late failure: 105 s after the request arrived there are 7 s left, under the fallback's floor, so none is started.
+ for(const stream of [false,true]){
+  let shift=0;Date.now=()=>realNow()+shift;
+  try{
+   globalThis.__researchModel=new MockLanguageModelV4({doGenerate:()=>{shift=105_000;throw Error('fixture failure')}});
+   before=ordinaryCalls;const plans=plannerCalls;response=await post('What does the record say about housing affordability?',stream);
+   const raw=await response.text();
+   assert.equal(ordinaryCalls,before,'no fallback is started with 7 s of the request left');assert.equal(plannerCalls,plans);
+   // JSON says the answer took too long (503); the stream ends on one final error event. Neither is an empty success.
+   if(stream)assert.match(raw,/event: error\ndata: \{"error":"[^"]+ Please try again\.","final":true\}/);
+   else{assert.equal(response.status,503);assert.match(raw,/The answer took too long\. Please try again\./);}
+  }finally{Date.now=realNow;}
+  await flush();
+ }
+});
 test('every ordinary fallback carries exactly one failure code and one compact log',async()=>{
  h.env.RESEARCH_LOOP='route';
  for(const [reason,configure] of [
