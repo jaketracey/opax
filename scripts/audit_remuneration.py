@@ -8,6 +8,7 @@ pay or combine withheld identities. Does not fetch or mutate published data.
 import argparse
 from collections import Counter, defaultdict
 import json
+from html import unescape
 from pathlib import Path
 import re
 import statistics
@@ -20,6 +21,8 @@ from parli.ingest.transparency_portal import clean, number, MONEY_FOOTNOTE
 
 
 def cell_class(raw):
+    if (clean(unescape(raw)) or "").replace("−", "-").replace("–", "-") in ("-", "—", "0-", "0 -"):
+        return "nil_marker"
     if "&" in raw and re.search(r"&(?:nbsp|#\d+|#x[0-9a-f]+);", raw, re.I):
         return "html_space_entity"
     marker = MONEY_FOOTNOTE.search(raw)
@@ -96,12 +99,13 @@ def audit(directory, baseline=None, verify_legacy_source=False):
                                     "source_url": override["source_url"] if override else source_url,
                                     "source_location": override["source_location"] if override else location,
                                     "reason": override["reason"] if override else "Strict parsing of the retained primary-source cell; original text preserved."})
-            if row.get("position") != previous.get("position"):
-                entry = next(e for e in corrections()[row["record_id"]] if e["field"] == "position")
-                changes.append({**entry, "class": "role_typo"})
+            for field in ("position", "band", "count"):
+                if row.get(field) != previous.get(field):
+                    entry = next(e for e in corrections()[row["record_id"]] if e["field"] == field)
+                    changes.append({**entry, "class": {"position": "role_typo", "band": "band_label", "count": "band_count"}[field]})
             checked = dict(row)
             component_checks(checked)
-            if checked.get("checks"):
+            if "components_do_not_sum_to_total" in (checked.get("checks") or []):
                 mismatches.append({**context, "total": row["total"], "parts_sum": sum(row[k] for k in MONEY_FIELDS[:-1]),
                                    "difference": sum(row[k] for k in MONEY_FIELDS[:-1]) - row["total"]})
             if row["kind"] == "kmp":

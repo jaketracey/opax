@@ -242,6 +242,8 @@ def number(value):
     if marker and re.search(r"[0-9]", text[:marker.start()]):
         text = text[:marker.start()].strip()
     text = text.replace("−", "-").replace("–", "-")
+    if text in ("-", "—", "0-", "0 -"):
+        return 0  # Published dash means nil, including HTML-space variants.
     if text.startswith("$") and text[1:].strip().startswith("("):
         text = text[1:].strip()
     negative = text.startswith("(") and text.endswith(")")

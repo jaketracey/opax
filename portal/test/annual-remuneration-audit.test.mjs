@@ -6,12 +6,14 @@ import { projectReports } from '../../scripts/build_report_catalog.mjs';
 
 const built = await build({
   stdin: {
-    contents: "export { tool } from './src/tools/annual-reports'; export { decodeRemunerationRow } from './test/fixtures/remuneration-app-decoder';",
+    contents: "export { tool } from './src/tools/annual-reports'; export { renderReport } from './src/report-records'; export { decodeRemunerationRow } from './test/fixtures/remuneration-app-decoder';",
     resolveDir: new URL('../', import.meta.url).pathname,
   },
   bundle: true, write: false, platform: 'node', format: 'esm',
 });
-const { tool, decodeRemunerationRow } = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
+const { tool, renderReport, decodeRemunerationRow } = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
+let projectedReports;
+const reportData = () => projectedReports ||= projectReports(async path => JSON.parse(await readFile(new URL('../public' + path, import.meta.url), 'utf8')));
 const cache = new Map();
 async function asset(path) {
   assert.match(path, /^\/annual-reports\/[a-z0-9-]+\.json$/);
@@ -65,7 +67,7 @@ test('all remuneration rows satisfy the frozen shipped 1.1.3/1.1.4 table decoder
 test('report pages and the app report API project every reviewed correction unchanged', async () => {
   // projectReports is the production builder for both web report pages and the
   // app's /api/report records; the injected reader keeps the check offline.
-  const projected = await projectReports(async path => JSON.parse(await readFile(new URL('../public' + path, import.meta.url), 'utf8')));
+  const projected = await reportData();
   const reportRows = new Map(projected.filter(r => r.detail.report_type === 'annual_report')
     .flatMap(r => r.detail.tables.flatMap(table => table.rows.map(row => [row.record_id, row]))));
   const { corrections } = JSON.parse(await readFile(new URL('../../data/annual-report-value-corrections.json', import.meta.url), 'utf8'));
@@ -75,8 +77,35 @@ test('report pages and the app report API project every reviewed correction unch
     assert.ok(projectedRow, `No app/page row for ${correction.record_id}`);
     const rawRow = (await asset(`/annual-reports/remuneration-${correction.year}.json`)).rows.find(row => row.record_id === correction.record_id);
     assert.deepEqual(projectedRow, rawRow);
-    assert.equal(projectedRow[correction.field], correction.after, `${correction.record_id} ${correction.field}`);
+    const target = ['position', 'band', 'count'].includes(correction.field) ? projectedRow : projectedRow.averages || projectedRow;
+    assert.equal(target[correction.field], correction.after, `${correction.record_id} ${correction.field}`);
     assert.doesNotThrow(() => decodeRemunerationRow(projectedRow));
   }
   assert.equal(reportRows.get(mooreId).total, 310806);
+});
+
+test('rendered pay cells show corrected values and retain the wrong Portal cell as provenance', async () => {
+  const reports = await reportData();
+  const aspi = reports.find(r => r.detail.tables.some(t => t.rows.some(row => row.record_id === 'tp-2022-23-262165f0504c4d0fa76135c3074e1328')));
+  const rendered = JSON.stringify(renderReport(aspi.detail));
+  assert.match(rendered, /288,679\.51 <small>\(Portal cell: 28867951\)/);
+  assert.doesNotMatch(rendered, />28,867,951</);
+  const defence = reports.find(r => r.detail.tables.some(t => t.rows.some(row => row.record_id === 'tp-2022-23-7f9f06e0389946c2aa0d1982ec893433')));
+  const bands = JSON.stringify(renderReport(defence.detail));
+  assert.match(bands, /Unknown <small>\(Portal cell: 323733\)/);
+  assert.match(bands, /APS and ADF averages are published separately/);
+});
+
+test('bands return source-correct totals, unknown combined averages and aggregate labels', async () => {
+  const dfat = await tool.handler(env, { view: 'bands', record_id: 'tp-2024-25-dea7e124f8ab45bb9afdb16c4508b899' });
+  assert.equal(dfat.rows[0].averages.total, 269648);
+  const defence = await tool.handler(env, { view: 'bands', record_id: 'tp-2022-23-7f9f06e0389946c2aa0d1982ec893433' });
+  assert.equal(defence.rows[0].averages.base_salary, null);
+  assert.ok(defence.rows[0].checks.some(c => /no combined average is published/.test(c)));
+  const docs = await asset('/annual-reports/remuneration-2022-23.json');
+  const aggregate = docs.rows.find(r => r.kind.endsWith('_band') && r.band === 'Total');
+  assert.ok(aggregate);
+  const total = await tool.handler(env, { view: 'bands', record_id: aggregate.record_id });
+  assert.match(total.rows[0].unit, /not a per-person average/);
+  assert.ok(total.citations.some(c => /not an additional head count/.test(c.text)));
 });

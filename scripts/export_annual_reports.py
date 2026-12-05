@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from parli.ingest.transparency_portal import CACHE, LICENCE_NCE, LICENCE_OWN, SITE, number, clean, footnote_free_name, projected_publication_date  # noqa: E402
 from parli.ingest.transparency_legacy import DATASETS_PAGE, SNAPSHOT as LEGACY_SNAPSHOT  # noqa: E402
-from parli.ingest.remuneration_values import normalize_values, component_checks  # noqa: E402
+from parli.ingest.remuneration_values import normalize_values, component_checks, table_relationship_checks  # noqa: E402
 
 OUT = ROOT / "portal" / "public" / "annual-reports"
 SCHEMA = 1
@@ -180,6 +180,7 @@ def replay_export(source, out):
             normalize_values(row)
             component_checks(row)
             mismatch_count += "components_do_not_sum_to_total" in (row.get("checks") or [])
+        table_relationship_checks(doc["rows"], doc["tables"])
         # Leave unrelated files byte exact, including their hashes.
         if doc != json.loads(data):
             files[name] = (json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
@@ -397,6 +398,7 @@ def main(argv=None):
         for row in remuneration.get(y, []):
             normalize_values(row)
             component_checks(row)
+        table_relationship_checks(remuneration.get(y, []), tables_by_year[y])
         rows = sorted(remuneration.get(y, []), key=lambda r: (tables_by_year[y][r["table_id"]]["body"].lower(), r["kind"], r["order"]))
         used = {r["table_id"] for r in rows}
         files[f"remuneration-{y}.json"] = atomic(out / f"remuneration-{y}.json", {"year": y,

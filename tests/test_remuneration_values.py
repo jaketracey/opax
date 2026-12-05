@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from parli.ingest.remuneration_values import REGISTRY, component_checks, normalize_values
+from parli.ingest.remuneration_values import table_relationship_checks
 from parli.ingest.transparency_legacy import parse_kmp, KMP_HEADER
 from parli.ingest.transparency_portal import number
 from scripts.audit_remuneration import audit
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
     ("12,345¹", 12345), ("70544&nbsp;", 70544), ("&nbsp;18633&nbsp;", 18633),
     ("−$3482", -3482), ("–$11193", -11193), ("−21093", -21093),
     ("($16241)", -16241), ("$(13410)", -13410), ("(12)", -12),
+    ("-", 0), ("-&nbsp;", 0), ("&nbsp;-&nbsp;", 0), ("0-", 0), ("0 -", 0),
     ("$-1,000", -1000), ("-$1,000", -1000), ("(0)", 0), ("0", 0),
 ])
 def test_complete_monetary_cells(raw, expected):
@@ -36,15 +38,16 @@ def test_ambiguous_or_incomplete_cells_are_not_invented_numbers(raw):
     assert number(raw) is None
 
 
-def test_iba_source_row_repair_keeps_raw_text_and_guard_rejects_source_changes():
-    record = "tp-2020-21-96177e4ed16aa634bedd1a89e7d3d1a2"
-    row = {"record_id": record, "total": 68310806, "as_published": {"total": "68 310806"}}
+def test_source_row_repair_keeps_raw_text_and_guard_rejects_source_changes():
+    record = "tp-2021-22-a81b08db015551c7aef0c4c0b58809e2"
+    row = {"record_id": record, "base_salary": 2689122, "long_service_leave": -43841,
+           "as_published": {"base_salary": "268912 2", "long_service_leave": "-4384 1"}}
     normalize_values(row)
-    assert row["total"] == 310806
-    assert row["as_published"]["total"] == "68 310806"
+    assert row["base_salary"] == 268912
+    assert row["as_published"]["base_salary"] == "268912 2"
     normalize_values(row)
-    assert row["total"] == 310806
-    row["as_published"]["total"] = "68 999999"
+    assert row["base_salary"] == 268912
+    row["as_published"]["base_salary"] = "268912 9"
     with pytest.raises(ValueError, match="Source changed"):
         normalize_values(row)
 
@@ -68,7 +71,7 @@ def test_source_shifted_csc_columns_are_reconciled_before_component_check():
     normalize_values(row)
     component_checks(row)
     assert (row["bonuses"], row["superannuation"], row["long_service_leave"]) == (0, 6411, 0)
-    assert "checks" not in row
+    assert "components_do_not_sum_to_total" not in row.get("checks", [])
 
 
 def test_nfsa_term_dates_are_not_salary_and_blank_source_cells_stay_text_free():
@@ -80,7 +83,7 @@ def test_nfsa_term_dates_are_not_salary_and_blank_source_cells_stay_text_free():
                termination=None, total=168027,
                as_published={"base_salary": "20 Dec - 30 Jun"})
     normalize_values(row)
-    assert (row["base_salary"], row["bonuses"], row["superannuation"], row["long_service_leave"]) == (149327, None, 12514, 6186)
+    assert (row["base_salary"], row["bonuses"], row["superannuation"], row["long_service_leave"]) == (149327, 0, 12514, 6186)
     assert row["as_published"]["base_salary"] == "20 Dec - 30 Jun"
     assert "superannuation" not in row["as_published"]  # source cell was blank
     normalize_values(row)
@@ -123,6 +126,69 @@ def test_legacy_band_raw_layout_is_preserved():
     assert row["as_published"] == {"base_salary": "70544&nbsp;"}
 
 
+def test_stricter_number_parser_preserves_upstream_repairs_and_provenance():
+    source = ROOT / "portal/public/annual-reports/remuneration-2020-21.json"
+    rows = json.loads(source.read_text())["rows"]
+    repaired = [r for r in rows if r.get("repaired")]
+    assert len(repaired) == 6
+    for row in repaired:
+        before = {k: row[k] for k in row["repaired"]}
+        normalize_values(row)
+        component_checks(row)
+        assert {k: row[k] for k in row["repaired"]} == before
+        assert "reference_mark_removed" in row["checks"]
+
+
+def test_defuse_does_not_expand_to_newly_parseable_nil_cells_without_source_review():
+    from parli.ingest.transparency_legacy import defuse, KMP_FIELDS
+    cells = ["420040", "-", "33042", "21788", "10633", "0", "0", "4557653"]
+    assert defuse(dict(zip(KMP_FIELDS, map(number, cells))), cells) == {}
+
+
+def test_sammy_wilson_missing_salary_digit_is_not_a_reference_mark_on_valid_cells():
+    row = {"record_id": "tp-2020-21-52f08f01d7386a1762706f05cd38dde7", "base_salary": 19223,
+           "superannuation": 23800, "total": 216031}
+    normalize_values(row)
+    assert (row["base_salary"], row["superannuation"], row["total"]) == (192231, 23800, 216031)
+
+
+def test_band_source_correction_keeps_raw_total_and_is_idempotent_with_label():
+    row = {"record_id": "tp-2024-25-dea7e124f8ab45bb9afdb16c4508b899", "kind": "highly_paid_band",
+           "band": "260000 - 270000", "averages": {"total": 501700}}
+    normalize_values(row)
+    before = json.loads(json.dumps(row))
+    normalize_values(row)
+    assert row == before
+    assert row["averages"]["total"] == 269648
+    assert row["averages"]["as_published"]["total"] == "501700"
+    assert row["band"] == "$260,001 - $270,000"
+
+
+def test_combined_averages_are_unknown_not_divided_or_presented_as_source_values():
+    row = {"record_id": "tp-2022-23-7f9f06e0389946c2aa0d1982ec893433", "kind": "highly_paid_band",
+           "averages": {"base_salary": 323733, "bonuses": 0, "other_benefits": 180820,
+                        "superannuation": 67583, "long_service_leave": 3830,
+                        "other_long_term": 0, "termination": 0, "total": 1066647}}
+    # Exercise just the source-verified field without assuming the other raw cells.
+    source = json.loads((ROOT / "portal/public/annual-reports/remuneration-2022-23.json").read_text())
+    row = next(r for r in source["rows"] if r["record_id"] == row["record_id"])
+    normalize_values(row)
+    assert row["averages"]["base_salary"] is None
+    assert "combined_population_average_not_published" in row["checks"]
+
+
+def test_table_sum_and_named_band_overlap_do_not_erase_people_or_add_population():
+    rows = [{"table_id": "people", "kind": "kmp", "total": n, "name": name} for n, name in [(400, "Chief"), (200, "Deputy A"), (200, "Deputy B")]]
+    rows += [{"table_id": "bands", "kind": "senior_executive_band", "band": "Total", "count": 3, "averages": {"total": 800}},
+             {"table_id": "bands", "kind": "senior_executive_band", "band": "300-500", "count": 1, "averages": {"total": 400}}]
+    table_relationship_checks(rows, {"people": {"body_id": "a"}, "bands": {"body_id": "a"}})
+    assert rows[0]["kind"] == "kmp"  # Arithmetic equality alone is not proof of a total line.
+    assert "total_matches_other_table_rows" in rows[0]["checks"]
+    assert "band_aggregate_row" in rows[3]["checks"]
+    assert "band_matches_named_kmp_total" in rows[4]["checks"]
+    assert sum(r["kind"] == "kmp" for r in rows) == 3
+
+
 def test_every_documented_source_repair_is_published_with_provenance():
     docs = {}
     for entry in json.loads(REGISTRY.read_text())["corrections"]:
@@ -131,10 +197,13 @@ def test_every_documented_source_repair_is_published_with_provenance():
             docs[year] = {r["record_id"]: r for r in json.loads(
                 (ROOT / f"portal/public/annual-reports/remuneration-{year}.json").read_text())["rows"]}
         row = docs[year][entry["record_id"]]
-        assert row[entry["field"]] == entry["after"], entry
+        field = entry["field"]
+        target = row if field in ("position", "band", "count") else row.get("averages", row)
+        assert target[field] == entry["after"], entry
         assert entry["source_url"].startswith("https://") and entry["source_location"] and entry["reason"]
         if entry["field"] != "position" and entry["raw"] is not None:
-            assert row["as_published"][entry["field"]] == entry["raw"]
+            raw = row.get("as_published", {}) if field in ("band", "count") else target.get("as_published", row.get("as_published", {}))
+            assert raw[field] == entry["raw"]
 
 
 def test_replay_is_idempotent_and_rebuilds_manifest_hashes(tmp_path):

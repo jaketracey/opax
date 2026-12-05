@@ -137,8 +137,10 @@ FUSED_PREFIX = re.compile(r"^\$?\s*\d{1,3}\s+(\d{4,})$")
 
 
 def defuse(cols, cells):
-    """Reference marks that the data file fused onto a number, undone only where the row itself proves it.
+    """Bounded reference-mark repair inherited from PR #566, using its numerical gates.
 
+    Arithmetic gates are not independent source confirmation (see the Sammy Wilson
+    regression). The shared parser must not expand these gates to newly parseable cells.
     Two patterns, both from the 2020-21 file. A total printed as a short number, a space and an ungrouped number
     (Indigenous Business Australia, "68 310806") is the second number, but only where the cell read whole is more than
     five times the row's components (that row is 240 times). And a footnote digit run onto the end of a value
@@ -155,7 +157,10 @@ def defuse(cols, cells):
             fixed[key] = int(m.group(1))
     now = {**cols, **fixed}
     parts = KMP_FIELDS[:-1]
-    if all(isinstance(now.get(k), int) for k in KMP_FIELDS) and now["total"] >= 100000 and 0 < 5 * sum(now[k] for k in parts) < now["total"]:
+    # Preserve #566's inference scope when the shared parser learns new syntax
+    # (notably nil dashes). Newly parseable rows need independent source review.
+    plain_cells = all(re.fullmatch(r"-?\$?\(?-?[0-9,]+(?:\.[0-9]+)?\)?", (clean(c) or "").replace(" ", "")) for c in cells)
+    if plain_cells and all(isinstance(now.get(k), int) for k in KMP_FIELDS) and now["total"] >= 100000 and 0 < 5 * sum(now[k] for k in parts) < now["total"]:
         target = now["total"] // 10
         movable = [k for k in parts if abs(now[k]) >= 1000]
         ways = []

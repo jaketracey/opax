@@ -56,8 +56,8 @@ the `annual_reports` tool.
 
 ## Figures shown as published
 
-OPAX does not adjust published figures, with one exception (`reference_mark_removed`, below).
-It flags them:
+OPAX retains original monetary cells and applies documented parsing and source corrections. The 2026-12-05 remuneration audit and its JSON provenance are in [the audit report](reports/2026-12-05-data-audit-remuneration.md); guarded source-cell overrides are in `data/annual-report-value-corrections.json`. Published nil dashes project as zero; blanks and unresolved cells remain null.
+The projection records these checks:
 
 * Names: a footnote reference that an entity attached to a person's name
   ("Christine Holgate1", "Jane Cutler 1", "Nell Greenwood*", "Adrian Collette AM¹",
@@ -68,9 +68,10 @@ It flags them:
   digits only from a written name of two or more words, never from a numbered
   placeholder such as "Name Withheld 5".
 
-* `reference_mark_removed`: the one adjustment. The 2020-21 data file runs a footnote or
-  reference mark into some numbers, and two patterns are undone, only where the row itself
-  proves them (`defuse` in `parli/ingest/transparency_legacy.py`). A total printed as a
+* `reference_mark_removed`: the inherited 2020–21 reference-mark repair. The 2020-21 data file runs a footnote or
+  reference mark into some numbers. The bounded patterns inherited from PR #566 use numerical
+  gates (`defuse` in `parli/ingest/transparency_legacy.py`); arithmetic alone is not independent
+  source verification, and newly parseable nil rows do not expand their scope. A total printed as a
   short number, a space and an ungrouped number is the second number, where the cell read
   whole is over five times the row's components ("68 310806" is $310,806, Indigenous
   Business Australia, Table 06 of its report). A footnote digit on the end of a value is
@@ -113,3 +114,11 @@ person does not exist.
 Tests: `portal/test/annual-reports-tool.test.mjs` (contract and Ask/MCP parity),
 `portal/test/annual-reports-answer.test.mjs` (the final claim audit over these rows)
 and `tests/test_transparency_names.py` (name footnotes).
+
+### Remuneration audit integration (5 December 2026)
+
+PR #566 owns the IBA/DPS cell repairs and `Toal` classification; the audit is stacked on that branch and does not repeat those overrides. The stricter number parser preserves `repaired` fields. Its new nil handling does not broaden arithmetic digit removal: the source-verified Sammy Wilson case has a missing salary digit, while its superannuation and total are correct. An arithmetic-only repair would corrupt those correct cells.
+
+Band source corrections use the same guarded registry. Separate APS/ADF averages are never added or silently weighted; when no combined average is published, affected cells are null with an explanatory check. Two combined counts are exact sums of separately published population counts and are explicitly documented as derived. Source aggregates and exact singleton/named-total coincidences are flagged in the existing `checks` array; neither people nor rows are deduplicated. A numeric equality alone does not change a person's row kind.
+
+Both web rendering and the report API preserve corrected numbers; original Portal cells remain adjacent provenance. The report renderer must not substitute an old `as_published` cell for a source-corrected numeric value. Strict released app decoders accept the existing fields and nullable numeric values.
