@@ -460,6 +460,10 @@ def build(args, raw=None, oa=None, roster=None):
             hold(row["PHID"], a, b, office_id, title)
 
     step_days = [day for day, _ in steps]
+    # `now.since` dates the displayed salary, not merely the appointment. A
+    # continuing office does not make today's rate retrospective to its start.
+    base_changes = [day for i, (day, step) in enumerate(steps)
+                    if day <= as_of and (i == 0 or step["amount"] != steps[i - 1][1]["amount"])]
     period_days = {edge for office in offices.values() for a, b, _ in office["periods"] for edge in (a, b) if edge != OPEN}
 
     def rate(day, office_ids):
@@ -586,7 +590,7 @@ def build(args, raw=None, oa=None, roster=None):
             "chamber": chamber.get(phid, (None, None))[1], "from": first.isoformat(),
             "to": None if sitting else (spans[-1][1] - timedelta(days=1)).isoformat(), "sitting": sitting,
             "now": {"post": last_spell["post"], "pct": last_spell["pct"], "salary": last_spell["salary"],
-                    "since": last_spell["from"].isoformat(), **({"assumed": True} if last_spell["assumed"] else {})} if sitting else None,
+                    "since": max(last_spell["from"], base_changes[-1]).isoformat(), **({"assumed": True} if last_spell["assumed"] else {})} if sitting else None,
             "peak": {"post": peak["post"], "pct": peak["pct"], "salary": peak["salary"], "year": fy_start(peak["to"] - timedelta(days=1))},
             "total": int(round(sum(by_year.values()))),
             "spells": [[s["from"].isoformat(), None if s["to"] > as_of else s["to"].isoformat(), s["post"], s["pct"], s["salary"], *([1] if s["assumed"] else [])]
