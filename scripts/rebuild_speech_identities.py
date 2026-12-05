@@ -22,11 +22,12 @@ from scripts.export_speakers import eligible_where  # noqa: E402
 
 def rebuild(db, out):
     out.mkdir(parents=True, exist_ok=True)
-    old_ids = [p['old_person_id'] for p in IDENTITIES]
+    old_ids = list(dict.fromkeys(pid for p in IDENTITIES
+                                for pid in (p['old_person_id'], *p.get('additional_old_person_ids', ()))))
     ids = old_ids + [p['person_id'] for p in IDENTITIES]
     # Stephen Martin already has an accurately named transcript profile. Reuse
-    # its existing cohort when recounting that profile; only the 89 reviewed
-    # rows are reassigned or exported as changed documents.
+    # its existing cohort when recounting that profile; only rows matching the
+    # reviewed dated/seat identity rules are exported as changed documents.
     where = '(person_id IN (' + ','.join('?' for _ in ids) + ") OR speaker_name_clean='Stephen Martin')"
     all_rows = list(db.execute('SELECT * FROM speeches WHERE ' + where, ids))
     changed = [r for r in all_rows if identity_for(r)]

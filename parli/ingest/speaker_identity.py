@@ -36,8 +36,9 @@ def identity_for(row):
     printed = normalize_speaker(row.get('speaker_name'))
     for person in IDENTITIES:
         pid = row.get('person_id')
+        prior_ids = (person['old_person_id'], *person.get('additional_old_person_ids', ()))
         if (printed not in person['prints'] or not person['start'] <= day <= person['end']
-                or pid not in (None, '', person['old_person_id'], person['person_id'])):
+                or pid not in (None, '', *prior_ids, person['person_id'])):
             continue
         seat = (row.get('electorate') or '').strip()
         if seat != person['seat'] and not (not seat and person['allow_missing_seat']):
