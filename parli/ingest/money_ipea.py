@@ -218,16 +218,24 @@ def parse_csv(path: Path, ds: dict) -> list[list]:
             continue
         high, major, minor = g("HighLevelCategory"), g("MajorSubCategory"), g("MinorSubCategory")
         traveller = f"{g('UserFirstName')} {g('UserSurname')}".strip() or None
+        # Before 2022 Q3 IPEA used ReportDataID, RoleType and separate Notes /
+        # AnnotationText columns (and PrincipalOffice in the live 2017 file).
+        # Preserve those published facts too. An annotation can explain a
+        # cancellation or adjustment;
+        # its superscript is a reference marker, not part of the amount.
+        notes = "; ".join(dict.fromkeys(
+            value for value in (g("PublishableNotes"), g("Notes"), g("AnnotationText")) if value))
         rows.append([
-            "ipea", g("UniqueId") or None, g("ReportingPeriodId") or period_id, g("ReportingPeriod") or None,
+            "ipea", g("UniqueId") or g("ReportDataID") or None, g("ReportingPeriodId") or period_id, g("ReportingPeriod") or None,
             g("ReportingPeriodStartDate") or None, g("ReportingPeriodEndDate") or None, g("OfficeCode") or None,
             member, g("Surname") or None, g("FirstName") or None, g("Party") or None, g("StateOrTerritory") or None,
-            g("Electorate") or None, g("Homebase") or None, g("Role") or None, traveller,
+            g("Electorate") or None, g("Homebase") or g("PrincipalOffice") or None,
+            g("Role") or g("RoleType") or None, traveller,
             high or None, major or None, minor or None, map_category(high, major) or None,
             g("FromDate") or None, g("ToDate") or None, _int(g("NumberNights")), parse_amount(g("NightlyRate")),
             g("Description") or None, g("FromLocation") or None, g("ToLocation") or None, parse_amount(g("Amount")),
             g("TripSequence") or None, g("LegNumber") or None, g("ReasonForTravel") or None,
-            g("PublishableNotes") or None, None, ds["dataset_url"], now,
+            notes or None, None, ds["dataset_url"], now,
         ])
     return rows
 
