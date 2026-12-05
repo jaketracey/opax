@@ -13,8 +13,6 @@ subprocess.run(dependency_command(Path.cwd()), check=True)
 PY
 python3 scripts/apply-privacy-patches.py
 node node_modules/@shopify/react-native-skia/scripts/install-libs.js
-# Use the app's retry wrapper and Node flags, with bounded memory/CPU.
-npm test -- --maxWorkers=3
 ./node_modules/.bin/expo prebuild --platform ios --clean --no-install
 pod install --project-directory=ios
 ./node_modules/.bin/tsx scripts/native-config.ts
@@ -37,3 +35,8 @@ xcodebuild -jobs 3 -workspace ios/OPAX.xcworkspace -scheme OPAX \
   -configuration Release -destination 'generic/platform=iOS' \
   -derivedDataPath "$RUNNER_TEMP/opax-compile" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+# Jest runs after the native compile so a slow runner can't hide the compile
+# result. The hosted runner is several times slower than the Macs: run 47520264911
+# took 26 min and 16 suites hit Jest's 5 s default timeout. Use the app's retry
+# wrapper and its own maxWorkers, with a CI-only default timeout.
+npm test -- --testTimeout=30000
