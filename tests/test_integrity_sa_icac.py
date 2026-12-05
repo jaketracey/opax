@@ -55,6 +55,22 @@ def test_report_page_facts_pdf_and_tabled_date():
     assert [s["name"] for s in subjects] == ["SAFECOM"] and subjects[0]["kind"] == "body"
 
 
+def test_page_title_never_takes_the_site_banner():
+    url = "https://icac.sa.gov.au/indexable-assets/reports/investigation-reports/integrity-state-2025-26"
+    html = (FIX / "banner-h1-page.html").read_text()
+    facts = sa_icac.page_facts(html, url)
+    assert facts["title"] == "Integrity State 2025-26"
+    # No og:title either: no page title, so the listing title stands.
+    bare = html.replace('<meta property="og:title" content="Integrity State 2025-26">', "")
+    assert sa_icac.page_facts(bare, url)["title"] is None
+    # An og:title that is only the site name is not a title.
+    named = html.replace('content="Integrity State 2025-26"', 'content="Independent Commission Against Corruption SA"')
+    assert sa_icac.page_facts(named, url)["title"] is None
+    # An h1 inside the content still wins.
+    inner = html.replace("<h2>Integrity state report", "<h1>Integrity State Report 2025-26</h1><h2>Integrity state report")
+    assert sa_icac.page_facts(inner, url)["title"] == "Integrity State Report 2025-26"
+
+
 def test_listing_date_before_the_commission_is_not_used():
     date, basis, notes = sa_icac.report_date({"date_text": "4 June 2005"}, {"text": ""})
     assert date is None and basis is None and "before the Commission began" in notes[0]
