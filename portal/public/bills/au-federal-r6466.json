@@ -183,7 +183,7 @@
    "question": "The majority voted against an amendment to the usual second reading motion, which is that the bill be read for a [second time](https://www.peo.gov.au/understand-our-parliament/how-parliament-works/bills-and-laws/making-a-law-in-the-australian-parliament/) (paliamentary jargon for agreeing with the main idea of the bill). ### Amendment text > *That all words after \"That\" be omitted with a view to substituting the following words:* > > *\"whilst not declining to give the bill a second reading, the House criticises the Government and the responsible Ministers for their mishandling of and delays to the reforms to professional standards for financial advisers, resulting in significant uncertainty for both members of the industry and consumers\".*",
    "stage": "Second reading",
    "ayes": 66,
-   "noes": 78,
+   "noes": 77,
    "outcome": "negative",
    "party_splits": {
     "Centre Alliance": {
@@ -232,7 +232,7 @@
    "question": "The majority voted against [amendments](https://www.openaustralia.org.au/debates/?id=2020-02-11.92.1) introduced by Whitlam MP [Stephen Jones](https://theyvoteforyou.org.au/people/representatives/whitlam/stephen_jones) (Labor), which means they failed. The amendments related to conflicted remuneration, which is defined as: > *… any benefit, whether monetary or non-monetary, given to a financial services licensee, or a representative of a financial services licensee, who provides financial product advice to persons as retail clients that, because of the nature of the benefit or the circumstances in which it is given:* > > *(a) could reasonably be expected to influence the choice of financial product …*",
    "stage": "Consideration in detail",
    "ayes": 68,
-   "noes": 75,
+   "noes": 74,
    "outcome": "negative",
    "party_splits": {
     "Centre Alliance": {
@@ -276,7 +276,7 @@
    "house": "representatives",
    "question": "The majority voted in favour of *disagreeing* with the Senate amendments to this [bill](https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id:legislation/billhome/r6466). The bill will now return to the Senate to ask whether the Senate will insist on their amendments. If they do, the bill will not become law. If they do not, then it will pass without the Senate amendments. Read more about the amendments in the [House debate](https://www.openaustralia.org.au/debates/?id=2020-06-15.29.2).",
    "stage": "Consideration of Senate message",
-   "ayes": 56,
+   "ayes": 55,
    "noes": 53,
    "outcome": "affirmative",
    "party_splits": {
@@ -431,7 +431,7 @@
    "house": "representatives",
    "question": "The majority voted in favour of \"*insist[ing] on disagreeing to the amendments insisted on by the Senate.*\" This means that the bill will now return once more to the Senate. If the Senate agrees to *not* insist on their amendments, the bill can become law. However, if the Senate insists on them, the bill won't succeed.",
    "stage": "Consideration of Senate message",
-   "ayes": 57,
+   "ayes": 56,
    "noes": 53,
    "outcome": "affirmative",
    "party_splits": {

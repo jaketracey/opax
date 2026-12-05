@@ -1,0 +1,1070 @@
+{
+  "reviewed": "2026-12-05",
+  "note": "Held source evidence for votes omitted when the NSW TOC prints an office-only name. Sources correctly name Franklin in division tables. All 32 entire surname rolls rechecked against primary fragment XML; dated identity retained from docs/evidence/franklin-vote-party-review.json. No vote, tally or party is inferred from current office.",
+  "identity_review": "docs/evidence/franklin-vote-party-review.json",
+  "recovered": [
+    {
+      "division": "nsw-lc-2025-11-27-2",
+      "date": "2025-11-27",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-102504"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 3,
+      "expected_noes": 33,
+      "expected_members_sha256": "6069db4c16018d946f6c06576df205c296c2b8f25e7620a552ff5dccd561f7e3",
+      "primary_check": {
+        "source_sha256": "ff095f5526a6201661c0e50cb6c702019a597488514607807a12f04cdf071f54",
+        "matching_blocks": [
+          1
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2025-11-27-3",
+      "date": "2025-11-27",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-102504"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "aye"
+      },
+      "expected_ayes": 14,
+      "expected_noes": 21,
+      "expected_members_sha256": "27200aa6d625286200f1951803aafd127db77974ae45f9a9ee62423ba1d1991b",
+      "primary_check": {
+        "source_sha256": "ff095f5526a6201661c0e50cb6c702019a597488514607807a12f04cdf071f54",
+        "matching_blocks": [
+          2
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2025-11-27-5",
+      "date": "2025-11-27",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-102506"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 5,
+      "expected_noes": 28,
+      "expected_members_sha256": "2dc68277f43e8c5048a33cb9dc87ea9d9e55d6912f14e857b590fe2fe3696617",
+      "primary_check": {
+        "source_sha256": "fc85bd4edee25fc2c930e317ecef6c159d2a6523da4be1cecb9aef52d009785d",
+        "matching_blocks": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2025-11-27-6",
+      "date": "2025-11-27",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-102506"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 5,
+      "expected_noes": 28,
+      "expected_members_sha256": "2dc68277f43e8c5048a33cb9dc87ea9d9e55d6912f14e857b590fe2fe3696617",
+      "primary_check": {
+        "source_sha256": "fc85bd4edee25fc2c930e317ecef6c159d2a6523da4be1cecb9aef52d009785d",
+        "matching_blocks": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2025-11-27-7",
+      "date": "2025-11-27",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-102506"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 6,
+      "expected_noes": 26,
+      "expected_members_sha256": "171c0d96efed3bd6698802f82299ea6504b5c280a68f706bcec05a266f4f82d2",
+      "primary_check": {
+        "source_sha256": "fc85bd4edee25fc2c930e317ecef6c159d2a6523da4be1cecb9aef52d009785d",
+        "matching_blocks": [
+          4
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2025-12-23-19",
+      "date": "2025-12-23",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-102591"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 6,
+      "expected_noes": 26,
+      "expected_members_sha256": "e1d1d4ceaa289ab202c153b9d3a144f1392761babc5850852ee86370e1127782",
+      "primary_check": {
+        "source_sha256": "813008d18b92541ad0cb40809f6865e8ef41604208cc03eedfa2238e7bd3d208",
+        "matching_blocks": [
+          18
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2025-12-23-20",
+      "date": "2025-12-23",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1304599,
+          "held_speech_sha256": "3b6425142063025820eb6708d3d03eb879cd9e771115d323405808f88208fa26",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-102591"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 6,
+      "expected_noes": 20,
+      "expected_members_sha256": "c2ff60bc0c6b24b72e974ec67edfb4c3d7b729e4d62c4258e2abe16279005c89",
+      "primary_check": {
+        "source_sha256": "813008d18b92541ad0cb40809f6865e8ef41604208cc03eedfa2238e7bd3d208",
+        "matching_blocks": [
+          19
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2025-12-23-21",
+      "date": "2025-12-23",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1304602,
+          "held_speech_sha256": "370b59c43a7ea6fba6124b93292d08cf05bddde56a43dee2de18658b6534814e",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-102591"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 5,
+      "expected_noes": 23,
+      "expected_members_sha256": "c92a3ba71f553b49a1823207d286b10879a314ac018605e3b07672e26f917765",
+      "primary_check": {
+        "source_sha256": "813008d18b92541ad0cb40809f6865e8ef41604208cc03eedfa2238e7bd3d208",
+        "matching_blocks": [
+          20
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2025-12-23-22",
+      "date": "2025-12-23",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1304603,
+          "held_speech_sha256": "4fd9f333dabb7457eda51edf94c0e97824c03d3f031e7269357ea3cbaf1fe573",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-102591"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 5,
+      "expected_noes": 24,
+      "expected_members_sha256": "d0cecbfc920eacf9fc6a2a60bd6e36f80d22034c46d6d7bd2d53e43df6d4fc16",
+      "primary_check": {
+        "source_sha256": "813008d18b92541ad0cb40809f6865e8ef41604208cc03eedfa2238e7bd3d208",
+        "matching_blocks": [
+          21
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2025-12-23-23",
+      "date": "2025-12-23",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1304605,
+          "held_speech_sha256": "68fd0ebb98c21a6ca350844d6881c140154175e1f5f9b85b711919dce73890c9",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-102591"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 5,
+      "expected_noes": 25,
+      "expected_members_sha256": "457c829bf4fa7a972989970240baa49aad1c769ac4bc72c89f73b8a116922bf1",
+      "primary_check": {
+        "source_sha256": "813008d18b92541ad0cb40809f6865e8ef41604208cc03eedfa2238e7bd3d208",
+        "matching_blocks": [
+          22
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2025-12-23-5",
+      "date": "2025-12-23",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-102591"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 2,
+      "expected_noes": 35,
+      "expected_members_sha256": "5db00ea5413d2dff14faee7d8549161a4b63c1fce31caef27b39a65ed5bc25bd",
+      "primary_check": {
+        "source_sha256": "813008d18b92541ad0cb40809f6865e8ef41604208cc03eedfa2238e7bd3d208",
+        "matching_blocks": [
+          4
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2025-12-23-6",
+      "date": "2025-12-23",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-102591"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 2,
+      "expected_noes": 31,
+      "expected_members_sha256": "39b7e08504743fa82f6e7fe85630afdbb06831b147093fa185a3259ab747fe2e",
+      "primary_check": {
+        "source_sha256": "813008d18b92541ad0cb40809f6865e8ef41604208cc03eedfa2238e7bd3d208",
+        "matching_blocks": [
+          5
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-15-3",
+      "date": "2026-09-15",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105203"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 8,
+      "expected_noes": 27,
+      "expected_members_sha256": "bc1e722cf674aea42c9023430ff955a3ae178b0e21129beb69bba1dd7e86c327",
+      "primary_check": {
+        "source_sha256": "a9ebd534ca50e77e1af7c9bb76d96ff9945ce77c5e82009078d1da1203042232",
+        "matching_blocks": [
+          2
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-15-4",
+      "date": "2026-09-15",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105203"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 5,
+      "expected_noes": 29,
+      "expected_members_sha256": "cf7948674ac66668de967e16e28e7c18e10ef8461be64205c32fd6181823990b",
+      "primary_check": {
+        "source_sha256": "a9ebd534ca50e77e1af7c9bb76d96ff9945ce77c5e82009078d1da1203042232",
+        "matching_blocks": [
+          3
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-17-11",
+      "date": "2026-09-17",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105382"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "aye"
+      },
+      "expected_ayes": 11,
+      "expected_noes": 18,
+      "expected_members_sha256": "ea4f71d3fbd95acd85225d88339a3e5d4c1ec478c0a3a394e451e0aa95013464",
+      "primary_check": {
+        "source_sha256": "c23c306614d6c0bb225d48387a4db28787f700b24d0671a9727fb83930bd9ee0",
+        "matching_blocks": [
+          2
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-17-2",
+      "date": "2026-09-17",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105370"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 23,
+      "expected_noes": 12,
+      "expected_members_sha256": "5a09f5efad2bad1f54d4f1c3c1b66d7114150d8dd30170ef40db48d84b0e1295",
+      "primary_check": {
+        "source_sha256": "0aa5dbb8be6edab404bc7789073a2b5925306d22243950c3ed8a0718d6d9fe31",
+        "matching_blocks": [
+          1
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-17-4",
+      "date": "2026-09-17",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105373"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "aye"
+      },
+      "expected_ayes": 20,
+      "expected_noes": 14,
+      "expected_members_sha256": "2e594027f5acc1a34504005c2151169634b4a46087dd39672d1e93cf822caf71",
+      "primary_check": {
+        "source_sha256": "45d5e259c8349e49d64c49b724fb72dbd4f2b24583baead6dc052648b2fa6d59",
+        "matching_blocks": [
+          1
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-17-5",
+      "date": "2026-09-17",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105374"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "aye"
+      },
+      "expected_ayes": 19,
+      "expected_noes": 13,
+      "expected_members_sha256": "b85debbce0b5267e4f0f989a5250551d90a452370bca00f0ff16c17bd92a6974",
+      "primary_check": {
+        "source_sha256": "754e268b8a514e74394b8b95b823ba3de9f03123dd89889465c530cba035b7ee",
+        "matching_blocks": [
+          1
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-17-8",
+      "date": "2026-09-17",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105380"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "aye"
+      },
+      "expected_ayes": 12,
+      "expected_noes": 17,
+      "expected_members_sha256": "7179be09f4e71340984c739b7e3f383851572c129ccb07febe782bee1543f411",
+      "primary_check": {
+        "source_sha256": "5ca516f3394c2498943f7976f3e83ed5e558781096bb962b90633db34295a10a",
+        "matching_blocks": [
+          1
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-17-9",
+      "date": "2026-09-17",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "ext_divisions.extra.table_names",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105380"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 5,
+      "expected_noes": 24,
+      "expected_members_sha256": "60c4029acd8246434d60c5f6d77df8bd64f78399e5cd7ec84c1ccdb2e01ab846",
+      "primary_check": {
+        "source_sha256": "5ca516f3394c2498943f7976f3e83ed5e558781096bb962b90633db34295a10a",
+        "matching_blocks": [
+          2
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-23-5",
+      "date": "2026-09-23",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1323123,
+          "held_speech_sha256": "87bff4de808be20b849ca3c827d595043bea74690fa1132f4110bbbcccc791d7",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105550"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "aye"
+      },
+      "expected_ayes": 14,
+      "expected_noes": 19,
+      "expected_members_sha256": "47a99ecb0816f9e902fb09b3cb5a21aaae760185b77c49a48330f704bbc23ef2",
+      "primary_check": {
+        "source_sha256": "f4e927f9202fa6c2456055fe250f2deda6ded93123162265ff5c5f2579b54af3",
+        "matching_blocks": [
+          1
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-24-13",
+      "date": "2026-09-24",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1323563,
+          "held_speech_sha256": "6b0de6c36ff459bb1f9c7880a9d5660a990910b57ec6e45bb5b7580e8e9a000c",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105617"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "aye"
+      },
+      "expected_ayes": 10,
+      "expected_noes": 19,
+      "expected_members_sha256": "5fd0205ceee13c617a99767ff66879eed78e09518272c1adcf7b14bc51529b43",
+      "primary_check": {
+        "source_sha256": "c873b6015c5a2909868d655bc0f478df8726d4a0bfcf8203029e32b340ac4174",
+        "matching_blocks": [
+          8
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-24-14",
+      "date": "2026-09-24",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1323567,
+          "held_speech_sha256": "df2c28eefd55d06b521b46f139e21593109ce791bd10849b33478ebac0660581",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105617"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "aye"
+      },
+      "expected_ayes": 11,
+      "expected_noes": 18,
+      "expected_members_sha256": "695d4444366f3a0449cae080ecba462c227b1342dd284d44662409467b3386b8",
+      "primary_check": {
+        "source_sha256": "c873b6015c5a2909868d655bc0f478df8726d4a0bfcf8203029e32b340ac4174",
+        "matching_blocks": [
+          9
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-24-15",
+      "date": "2026-09-24",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1323570,
+          "held_speech_sha256": "64a07a76527b31f90630db5bc71970b75ce28d8fc954cd847a718d1f36371782",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105617"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "aye"
+      },
+      "expected_ayes": 17,
+      "expected_noes": 12,
+      "expected_members_sha256": "1257077b3ae17d7b0fb9b44d2bf92f09f970037f42c9cbbbadb90083b794e3f7",
+      "primary_check": {
+        "source_sha256": "c873b6015c5a2909868d655bc0f478df8726d4a0bfcf8203029e32b340ac4174",
+        "matching_blocks": [
+          10
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-24-16",
+      "date": "2026-09-24",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1323580,
+          "held_speech_sha256": "3ffad06f0860504c9f690c5129d18df354bfee5d35f9185b8cbfdb0a6987eeb8",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105617"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "aye"
+      },
+      "expected_ayes": 14,
+      "expected_noes": 18,
+      "expected_members_sha256": "eded197d317745c294b5fa469c9716e7871ecd4e854df0bd28358992944365ff",
+      "primary_check": {
+        "source_sha256": "c873b6015c5a2909868d655bc0f478df8726d4a0bfcf8203029e32b340ac4174",
+        "matching_blocks": [
+          11
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-24-18",
+      "date": "2026-09-24",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1323609,
+          "held_speech_sha256": "ee6d51893abaed64c0bb8bdd6fc52a2e621348a943d05598bee7038d60d0b0e4",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105625"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "aye"
+      },
+      "expected_ayes": 11,
+      "expected_noes": 20,
+      "expected_members_sha256": "69b99c2418c428575098085caea67112f4945eadd4b69fc43e70b21af68c77a0",
+      "primary_check": {
+        "source_sha256": "b1d1e15e07f4d53efc7a08c7ef1b7f326a6094a3f6f6680c15040c65d2baa163",
+        "matching_blocks": [
+          1
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-24-19",
+      "date": "2026-09-24",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1323622,
+          "held_speech_sha256": "194de72111f6846b7e511ebcb7d143671e13ebbd574160dc918c01322d6d4779",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105625"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 5,
+      "expected_noes": 26,
+      "expected_members_sha256": "2abf40e46b8e7d384dbea6a5c2f82a5cce31cff0d2a2d3548ca35ba97f727f8f",
+      "primary_check": {
+        "source_sha256": "b1d1e15e07f4d53efc7a08c7ef1b7f326a6094a3f6f6680c15040c65d2baa163",
+        "matching_blocks": [
+          2
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-24-3",
+      "date": "2026-09-24",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1323506,
+          "held_speech_sha256": "b7c3b3ebc8dac0b143cf26c33ba460c5b6f6ca66a535ed6d073599c0b43e323f",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105613"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 5,
+      "expected_noes": 29,
+      "expected_members_sha256": "56ee0f3f55317fb83c4e258b542fa6958d144030e704620a1a686eaea32c90c8",
+      "primary_check": {
+        "source_sha256": "d64f7ee5b9ae37cf9487d7afe76528dd7bb9b11caf0ddb1c15a4c1e886d4bbd7",
+        "matching_blocks": [
+          2
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-24-4",
+      "date": "2026-09-24",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1323512,
+          "held_speech_sha256": "03f6d523c3f65603934d4f82973c15fa67251787befdf1db41a5cc161216c0e1",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105613"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 5,
+      "expected_noes": 25,
+      "expected_members_sha256": "5ce8b448e4f514af7b1133d31abd22ffcaeafee83a2e858aceb1b6fbb2e833e5",
+      "primary_check": {
+        "source_sha256": "d64f7ee5b9ae37cf9487d7afe76528dd7bb9b11caf0ddb1c15a4c1e886d4bbd7",
+        "matching_blocks": [
+          3
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-24-6",
+      "date": "2026-09-24",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1323527,
+          "held_speech_sha256": "5e9b624f1ecbed77bdec26865f0f19a0f32da1ea662562900b1e4a5b15aa9f06",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105617"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "no"
+      },
+      "expected_ayes": 6,
+      "expected_noes": 27,
+      "expected_members_sha256": "294cd54d6ddc3674224f16957e3f36c41f89f9ca38abac9cff47a9964421cbc3",
+      "primary_check": {
+        "source_sha256": "c873b6015c5a2909868d655bc0f478df8726d4a0bfcf8203029e32b340ac4174",
+        "matching_blocks": [
+          1
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-24-7",
+      "date": "2026-09-24",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1323537,
+          "held_speech_sha256": "cef7a32bac068536edd8f648208eddcd8ed51c76e0c7bec0e45c65c476b34497",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105617"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "aye"
+      },
+      "expected_ayes": 20,
+      "expected_noes": 12,
+      "expected_members_sha256": "8a5c6ca26ba2bc71b5dd152555b9f9184043dd3a291e589bb907a05b3de686ff",
+      "primary_check": {
+        "source_sha256": "c873b6015c5a2909868d655bc0f478df8726d4a0bfcf8203029e32b340ac4174",
+        "matching_blocks": [
+          2
+        ]
+      }
+    },
+    {
+      "division": "nsw-lc-2026-09-24-8",
+      "date": "2026-09-24",
+      "member": {
+        "member_source": {
+          "chamber": "nsw_lc",
+          "held_speech_id": 1323543,
+          "held_speech_sha256": "f83fc7adb2fbd003180421cfe82eaea79fe66754655cfcbd5b20635faeb20c77",
+          "identity_url": "https://www.wikidata.org/wiki/Q19873536",
+          "matching": "chamber-date-topic-totals-held-votes",
+          "printed": "Franklin",
+          "qid": "Q19873536",
+          "seat": "New South Wales",
+          "seat_source_url": "https://www.parliament.nsw.gov.au/_media/documents/members-and-electorates/downloadable-lists/lc-list-of-members.pdf",
+          "service_from": "2019-05-08",
+          "service_through": "2026-09-25",
+          "table": "speeches.text",
+          "url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105617"
+        },
+        "name": "Ben Franklin",
+        "person_id": null,
+        "person_slug": "ben-franklin",
+        "vote": "aye"
+      },
+      "expected_ayes": 19,
+      "expected_noes": 11,
+      "expected_members_sha256": "cb27a17ff32348f3e4a05c63b7672f7af77d960251f7c387b600dee910af9fd4",
+      "primary_check": {
+        "source_sha256": "c873b6015c5a2909868d655bc0f478df8726d4a0bfcf8203029e32b340ac4174",
+        "matching_blocks": [
+          3
+        ]
+      }
+    }
+  ],
+  "questions": [
+    {
+      "division": "nsw-lc-2026-09-24-6",
+      "date": "2026-09-24",
+      "house": "nsw_lc",
+      "jurisdiction": "nsw",
+      "source_url": "https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105617",
+      "from": "That is true of all criminal offences committed by children and young people, including offences that may be linked to organised crime. Stakeholders have said they are particularly outraged that sections 196 (1) (b) and 196 (2) (b) of the Crimes Act have been included as serious children's indictable offences. I note that both sections are table 1 offences under the Criminal Procedure Act, meaning they are usually finalised in the Children's Court and have a maximum penalty of not more than two years.",
+      "to": "That the amendment be agreed to.",
+      "expected_ayes": 6,
+      "expected_noes": 27,
+      "expected_members_sha256": "f3ef72a4421a529afcc18162e26d36e92bb367490ea73c7f3719b9b4323a2b97",
+      "primary_check": {
+        "source_sha256": "c873b6015c5a2909868d655bc0f478df8726d4a0bfcf8203029e32b340ac4174",
+        "matching_blocks": [
+          1
+        ]
+      },
+      "source_excerpt": "The CHAIR ( The Hon. Rod Roberts ): Ms Sue Higginson has moved The Greens amendment No. 1 on sheet c2026-227E. The question is that the amendment be agreed to."
+    }
+  ]
+}

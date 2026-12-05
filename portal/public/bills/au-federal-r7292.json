@@ -166,7 +166,7 @@
    "house": "representatives",
    "question": "The majority voted against an amendment to the usual second reading motion, which is \"*that the bill be read a second time*\" (parliamentary jargon for agreeing with the main idea of the bill). This amendment was introduced by Farrer MP [Sussan Ley](https://theyvoteforyou.org.au/people/representatives/farrer/sussan_ley) (Liberal). ### Amendment text > *That all words after \"That\" be omitted with a view to substituting the following words:* > > *\"the House notes that under this Government, Australians' access to affordable health care through the Medicare Benefits Schedule has only gone backwards, and it has never been harder or more expensive to see a GP\".*",
    "stage": "Second reading",
-   "ayes": 47,
+   "ayes": 46,
    "noes": 74,
    "outcome": "negative",
    "party_splits": {

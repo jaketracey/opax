@@ -261,7 +261,7 @@
    "question": "Commonwealth Inscribed Stock Amendment Bill 2013 - In Committee - Debt ceiling of $400 billion",
    "stage": "In committee",
    "ayes": 37,
-   "noes": 33,
+   "noes": 32,
    "outcome": "affirmative",
    "party_splits": {
     "Country Liberal Party": {
@@ -437,7 +437,7 @@
    "house": "senate",
    "question": "Commonwealth Inscribed Stock Amendment Bill 2013 - Consideration of House of Representatives Message - Removing debt limit",
    "stage": "Consideration of House message",
-   "ayes": 41,
+   "ayes": 40,
    "noes": 25,
    "outcome": "affirmative",
    "party_splits": {
@@ -483,7 +483,7 @@
    "house": "senate",
    "question": "Commonwealth Inscribed Stock Amendment Bill 2013 - Consideration of House of Representatives Message - Agree to bill as amended",
    "stage": "Consideration of House message",
-   "ayes": 41,
+   "ayes": 40,
    "noes": 25,
    "outcome": "affirmative",
    "party_splits": {
@@ -529,7 +529,7 @@
    "house": "senate",
    "question": "Commonwealth Inscribed Stock Amendment Bill 2013 - Consideration of House of Representatives Message - Adopt report",
    "stage": "Consideration of House message",
-   "ayes": 41,
+   "ayes": 40,
    "noes": 26,
    "outcome": "affirmative",
    "party_splits": {

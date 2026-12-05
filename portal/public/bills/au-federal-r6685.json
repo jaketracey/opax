@@ -125,7 +125,7 @@
    "house": "representatives",
    "question": "The majority voted in favour of *disagreeing* with an [amendment](https://www.openaustralia.org.au/debates/?id=2021-06-24.25.2) to the usual [second reading motion](https://peo.gov.au/understand-our-parliament/how-parliament-works/bills-and-laws/making-a-law-in-the-australian-parliament/), which is \"*that the bill be read a second time*\" (parliamentary jargon for agreeing with the main idea of the bill). This means that the amendment failed. ### Amendment text > *That all words after \"That\" be omitted with a view to substituting the following words:* > > *\"whilst not declining to give the bill a second reading, the House notes that after eight years this Government has yet to deliver any reforms to Australia's waste sector that have resulted in clear improvement to the health of our environment or significant progress towards a circular economy\".*",
    "stage": "Second reading",
-   "ayes": 74,
+   "ayes": 73,
    "noes": 62,
    "outcome": "affirmative",
    "party_splits": {

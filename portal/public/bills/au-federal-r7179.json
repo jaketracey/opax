@@ -213,7 +213,7 @@
    "house": "representatives",
    "question": "The majority voted against an [amendment](https://www.openaustralia.org.au/debates/?id=2024-03-26.30.1) introduced by Wannon MP [Dan Tehan](https://theyvoteforyou.org.au/people/representatives/wannon/dan_tehan) (Liberal), which means it failed. ### Amendment text > *(1) Schedule 1, item 3, page 9 (after line 15), after section 199E, insert:* > >> *199EA Statement about each removal pathway direction* >> >> *Minister must prepare statement* >> >> *(1) The Minister must prepare a statement about each removal pathway non-citizen who is given a removal pathway direction.* >> >>> *Note: Statements about 2 or more removal pathway non-citizens could be included in the same document.* >>> >>> *Information included in the statement* >> >> *(2) The statement about the removal pathway non-citizen must include the following:* >> >>> *(a) the non-citizen's country of origin;* >>> >>> *(b) the class of visa (if any) held by the non-citizen at the time the removal pathway direction was given;* >>> >>> *(c) the number and classes of visas (if any) previously held by the non-citizen;* >>> >>> *(d) whether the non-citizen is a serious offender (within the meaning of Division 395 of the Criminal Code) and, if so, any offences for which the non-citizen has been convicted;* >>> >>> *(e) whether the non-citizen is, or has been, the subject of a community safety order (within the meaning of that Division) and, if so, the details of that order;* >>> >>> *(f) whether, in the absence of compliance with the removal pathway direction, there would be no real prospect of the removal of the non-citizen from Australia under section 198 becoming practicable in the reasonably foreseeable future.* >> >> *(3) The statement about the removal pathway non-citizen must not include:* >> >>> *(a) the non-citizen's name, date of birth or residential address; or* >>> >>> *(b) information that would otherwise reveal the non-citizen's identity; or* >>> >>> *(c) information the disclosure of which would, or coul",
    "stage": "Consideration in detail",
-   "ayes": 46,
+   "ayes": 45,
    "noes": 84,
    "outcome": "negative",
    "party_splits": {
@@ -313,7 +313,7 @@
    "house": "representatives",
    "question": "The majority voted in favour of a [motion](https://www.openaustralia.org.au/debates/?id=2024-03-26.34.1) to pass the bill, which means it will now be sent to the Senate for their consideration. In parliamentary jargon, they voted to read the bill for a third time. ### What does this bill do? According to the [bills homepage](https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id:legislation/billhome/r7179), this bill: > *Amends the Migration Act 1958 to: require non-citizens who are on a removal pathway and have exhausted all avenues to remain in Australia to cooperate with steps taken for the purpose of arranging their lawful removal from Australia; and make minor and technical amendments.*",
    "stage": "Third reading",
-   "ayes": 103,
+   "ayes": 102,
    "noes": 13,
    "outcome": "affirmative",
    "party_splits": {

@@ -158,7 +158,7 @@
    "house": "senate",
    "question": "The majority voted to support the [main idea](https://www.aph.gov.au/Parliamentary_Business/Bills_Legislation/bd/bd1718a/18bd067#_Toc504660817) of [the bill](http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id:legislation/billhome/r6016). In parliamentary jargon, they voted to read the bill [for a second time](https://www.peo.gov.au/learning/fact-sheets/making-a-law.html), meaning that they can now discuss the bill in more detail. ### What is the bill's main idea? The [bills digest](https://www.aph.gov.au/Parliamentary_Business/Bills_Legislation/bd/bd1718a/18bd067) explains that: > *On 18 July 2017, the Prime Minister announced that the Government would establish a Home Affairs portfolio that will bring together Australia’s immigration, border protection, law enforcement and domestic security agencies in a single portfolio. Australian governments had previously considered but rejected the establishment of something similar to the US Department of Homeland Security or the UK Home Office on several occasions since the early 2000s. The new portfolio will be ‘modelled loosely’ on the UK’s arrangements, comprising a central department responsible for policy and strategic planning and several agencies that will retain their statutory independence.*",
    "stage": "Second reading",
-   "ayes": 48,
+   "ayes": 46,
    "noes": 9,
    "outcome": "affirmative",
    "party_splits": {
@@ -221,7 +221,7 @@
    "house": "senate",
    "question": "Home Affairs and Integrity Agencies Legislation Amendment Bill 2017 - in Committee - Parliamentary oversight",
    "stage": "In committee",
-   "ayes": 15,
+   "ayes": 13,
    "noes": 33,
    "outcome": "negative",
    "party_splits": {

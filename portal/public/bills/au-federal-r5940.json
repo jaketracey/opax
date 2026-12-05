@@ -120,7 +120,7 @@
    "house": "representatives",
    "question": "The majority voted to agree with the main idea of the bill. In parliamentary jargon, they voted to give the bill a [second reading](https://www.peo.gov.au/learning/fact-sheets/making-a-law.html). ### What is the bill's main idea? The [bill](http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id:legislation/billhome/r5940) is: > *Part of a package of 11 bills to fund the Commonwealth’s contribution to the National Disability Insurance Scheme ... [and] repeals the [Nation-building Funds Act 2008](https://www.aph.gov.au/Parliamentary_Business/Bills_Legislation/Bills_Search_Results/Result?bId=r3099); and makes consequential amendments to five Acts.* That Act established *\"three financial asset funds to provide capital investment in transport, communications, energy, water, higher and vocational education and health infrastructure: the Building Australia Fund, the Education Investment Fund and the Health and Hospitals Fund.\"*",
    "stage": "Second reading",
-   "ayes": 76,
+   "ayes": 74,
    "noes": 66,
    "outcome": "affirmative",
    "party_splits": {
