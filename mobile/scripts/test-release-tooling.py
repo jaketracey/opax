@@ -1517,6 +1517,7 @@ class CrashSymbolKeyTests(unittest.TestCase):
 
 
 from test_android_release import AndroidReleaseTests
+from test_ci_signing import CISigningTests
 
 
 if __name__ == "__main__":
