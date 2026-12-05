@@ -19,40 +19,51 @@ beforeAll(() => {
 int main() {
   char operation;
   double first, second, third;
+  opax::ScrollBarDirection tableDirection;
+  bool tableHidden = false;
   while (std::cin >> operation >> first >> second >> third) {
-    if (operation == 'c') {
-      // One transaction through both production headers, not independent
-      // direction/offset assertions. first/second/third are raw offset and
-      // the top insets before/after hiding; the last two fields are origins.
-      double originBefore, originAfter;
-      std::cin >> originBefore >> originAfter;
-      opax::ScrollBarPosition position;
-      opax::ScrollBarDirection direction;
-      const double heightAfter = 700 + originBefore - originAfter;
-      const auto before = position.sample(first, second, 34, 1200, 700, originBefore);
-      const bool hid = direction.update(before.offset, before.range, true, false);
-      position.captureRest(second, originBefore);
-      const double rawAfter = opax::ScrollBarLayout::offsetPreservingContent(first, originBefore, originAfter);
-      const auto after = position.sample(rawAfter, third, 0, 1200, heightAfter, originAfter);
-      direction.rebase(after.offset, after.range);
-      bool held = true;
-      // 30 idle frames cover the fade completion and deferred rebasing.
-      for (int frame = 0; frame < 30; ++frame) {
-        held = direction.update(after.offset, after.range, false, false) && held;
+    if (operation == 't') {
+      // A single geometry/state runs through the ENTIRE table in one process.
+      // first/second/third: commanded raw offset, content height, user-driven.
+      double blocked, nativeInset, height, origin, tabReset;
+      int frames;
+      std::cin >> blocked >> nativeInset >> height >> origin >> tabReset >> frames;
+      double raw = first;
+      const auto sample = [&]() {
+        return opax::ScrollBarLayout::sample(raw, nativeInset + (tableHidden ? 0 : 58),
+          tableHidden ? 0 : 34, second, height, origin);
+      };
+      const auto before = sample();
+      const double pointBefore = origin + 300 - raw;
+      for (int frame = 0; frame < frames; ++frame) {
+        const auto current = sample();
+        if (tabReset != 0 && frame == 0) tableDirection.reset(current.offset, current.range, current.minimum);
+        const double space = opax::ScrollBarLayout::removableTopSpace(0, nativeInset + (tableHidden ? 0 : 58), 0, nativeInset);
+        const bool allowed = opax::ScrollBarLayout::canCollapse(current.offset, current.range, space);
+        const bool fits = !tableDirection.contentOverflows(second, height);
+        bool next = tableDirection.update(current.offset, current.range, frame == 0 && third != 0,
+          blocked != 0 || fits, current.minimum, allowed);
+        next = next && allowed && !fits && blocked == 0 && tableDirection.canHide(current.offset, current.range);
+        if (next != tableHidden) {
+          // Native visibility changes the inset (82 <-> 24), not the raw
+          // offset or viewport origin on these transparent-bar screens.
+          raw = opax::ScrollBarLayout::offsetPreservingContent(raw, origin, origin);
+          tableHidden = next;
+          const auto after = sample();
+          if (tableHidden) tableDirection.rebase(after.offset, after.range, after.minimum);
+          else tableDirection.reset(after.offset, after.range, after.minimum);
+        }
       }
-      const bool eligible = direction.canHide(after.offset, after.range);
-      auto atTopDirection = direction;
-      const auto top = position.sample(-second + originAfter - originBefore, third, 0, 1200, heightAfter, originAfter);
-      const bool hiddenAtTop = atTopDirection.update(top.offset, top.range, false, false);
-      const auto up = position.sample(rawAfter - 10, third, 0, 1200, heightAfter, originAfter);
-      const bool hiddenAfterUp = direction.update(up.offset, up.range, true, false);
-      const double shownRaw = opax::ScrollBarLayout::offsetPreservingContent(rawAfter - 10, originAfter, originBefore);
-      position.clearRest();
-      const auto shown = position.sample(shownRaw, second, 34, 1200, 700, originBefore);
-      const auto newFocus = position.sample(20, 0, 0, 1200, 700, 0);
-      std::cout << std::setprecision(17) << rawAfter << ' ' << before.offset << ' ' << after.offset << ' '
-        << rawAfter + third << ' ' << hid << ' ' << held << ' ' << eligible << ' '
-        << hiddenAfterUp << ' ' << hiddenAtTop << ' ' << shown.offset << ' ' << newFocus.offset;
+      const auto after = sample();
+      std::cout << std::setprecision(17) << tableHidden << ' ' << tableDirection.hidden << ' '
+        << before.offset << ' ' << after.offset << ' ' << raw << ' '
+        << (origin + 300 - raw - pointBefore);
+    } else if (operation == 's') {
+      double systemTop;
+      std::cin >> systemTop;
+      std::cout << opax::ScrollBarLayout::removableTopSpace(first, second, third, systemTop);
+    } else if (operation == 'c') {
+      std::cout << opax::ScrollBarLayout::canCollapse(first, second, third);
     } else if (operation == 'h') {
       std::cout << opax::ScrollBarLayout::navigationBarHidden(first != 0, second != 0, third != 0);
     } else {
@@ -82,7 +93,7 @@ int main() {
 afterAll(() => rmSync(temporary, { recursive: true, force: true }));
 
 function run(
-  operation: 'h' | 'p',
+  operation: 'h' | 'p' | 'c',
   cases: readonly (readonly [number, number, number])[],
 ) {
   return execFileSync(binary, {
@@ -155,47 +166,200 @@ test('UIKit offset auto-adjustment is replaced by the captured visual anchor, no
   expect(target).not.toBe(automaticallyAdjustedOffset);
 });
 
-test.each([
-  ['10 pt from rest', -72, 82, 24, 0, 0, -72, 10],
-  ['11 pt from rest', -71, 82, 24, 0, 0, -71, 11],
-  ['review reproduction', -65, 82, 24, 0, 0, -65, 17],
-  ['20 pt from rest', -62, 82, 24, 0, 0, -62, 20],
-  ['fractional position', -65.5, 82, 24, 0, 0, -65.5, 16.5],
-  ['farther down', 220, 98, 24, 0, 0, 220, 318],
-  ['near the bottom', 480, 82, 24, 0, 0, 480, 562],
-  ['viewport moves upward', -65, 82, 24, 82, 24, -123, 17],
-  ['viewport moves downward', -65, 82, 24, 24, 82, -7, 17],
-] as const)(
-  '%s: collapse and the next idle sample retain the bars until upward travel or a true top return',
-  (
-    _name,
-    raw,
-    insetBefore,
-    insetAfter,
-    originBefore,
-    originAfter,
-    expectedRaw,
-    travel,
-  ) => {
-    const output = execFileSync(binary, {
-      input: `c ${raw} ${insetBefore} ${insetAfter} ${originBefore} ${originAfter}\n`,
-      encoding: 'utf8',
-    })
-      .trim()
-      .split(/\s+/)
-      .map(Number);
-    expect(output).toEqual([
-      expectedRaw, // Row position is preserved through the native layout.
-      travel,
-      travel, // The same normalized coordinate survives the collapse.
-      expectedRaw + insetAfter, // -41 in the review reproduction; this is not the resting reference.
-      1,
-      1,
-      1, // Hides, stays hidden for 30 idle frames, passes the native eligibility guard.
-      0,
-      0, // A real 10 pt upward scroll or reaching the captured top reveals.
-      travel - 10, // Reveal restores the visible layout and its live reference.
-      20, // A new focus/scroll view no longer inherits the captured inset.
+type StateCase = {
+  name: string;
+  raw: number;
+  hidden: boolean;
+  driven?: boolean;
+  blocked?: boolean;
+  content?: number;
+  inset?: number;
+  height?: number;
+  tab?: boolean;
+  frames?: number;
+};
+
+// One geometry through every path, with re-hides between the reveal cases.
+// "inset" is the native top inset with collapsed bars; shown chrome adds 58.
+const stateTable: StateCase[] = [
+  { name: 'rest', raw: -82, hidden: false },
+  {
+    name: '17 pt from rest, then 30 idle frames: defer collapse',
+    raw: -65,
+    driven: true,
+    frames: 30,
+    hidden: false,
+  },
+  {
+    name: 'past the removable bar space, then idle: hide',
+    raw: -10,
+    driven: true,
+    frames: 30,
+    hidden: true,
+  },
+  {
+    name: '10 pt upward scroll reveals before the native top',
+    raw: -20,
+    driven: true,
+    hidden: false,
+  },
+  { name: 'hide before status-bar tap', raw: -10, driven: true, hidden: true },
+  {
+    name: 'status-bar tap to native -24, then idle: reveal',
+    raw: -24,
+    frames: 30,
+    hidden: false,
+  },
+  { name: 'hide before tab reselect', raw: -10, driven: true, hidden: true },
+  {
+    name: 'tab reselect to native -24, then idle: reveal',
+    raw: -24,
+    tab: true,
+    frames: 30,
+    hidden: false,
+  },
+  { name: 'hide before drag to top', raw: -10, driven: true, hidden: true },
+  {
+    name: 'drag back to native -24: reveal',
+    raw: -24,
+    driven: true,
+    hidden: false,
+  },
+  { name: 'hide before pull-to-refresh', raw: -10, driven: true, hidden: true },
+  {
+    name: 'pull-to-refresh above native top: reveal',
+    raw: -40,
+    driven: true,
+    frames: 30,
+    hidden: false,
+  },
+  {
+    name: 'hide before content-size shrink',
+    raw: 0,
+    driven: true,
+    hidden: true,
+  },
+  {
+    name: 'content shrinks below viewport while hidden: reveal',
+    raw: 0,
+    content: 500,
+    frames: 30,
+    hidden: false,
+  },
+  {
+    name: 'content restored without user scrolling: remain visible',
+    raw: 0,
+    hidden: false,
+  },
+  { name: 'hide before inset changes', raw: 20, driven: true, hidden: true },
+  {
+    name: 'inset grows during a drag with stationary content: stay hidden',
+    raw: 20,
+    inset: 40,
+    driven: true,
+    hidden: true,
+  },
+  {
+    name: 'large-title inset shrinks during a drag: stay hidden',
+    raw: 20,
+    inset: 24,
+    driven: true,
+    hidden: true,
+  },
+  {
+    name: 'programmatic scroll below native top: stay hidden',
+    raw: -10,
+    hidden: true,
+  },
+  {
+    name: 'inset change places content at the CURRENT native top: reveal',
+    raw: -10,
+    inset: 10,
+    hidden: false,
+  },
+  { name: 'hide before keyboard', raw: 0, driven: true, hidden: true },
+  {
+    name: 'keyboard changes geometry while hidden: reveal',
+    raw: 0,
+    blocked: true,
+    height: 400,
+    frames: 30,
+    hidden: false,
+  },
+  {
+    name: 'keyboard dismissed but field retains focus: stay visible',
+    raw: 0,
+    blocked: true,
+    hidden: false,
+  },
+  { name: 'focus ends without scrolling: stay visible', raw: 0, hidden: false },
+  {
+    name: 'fresh downward travel after focus: hide',
+    raw: 10,
+    driven: true,
+    hidden: true,
+  },
+  {
+    name: 'status-bar top still reveals after all geometry changes',
+    raw: -24,
+    frames: 30,
+    hidden: false,
+  },
+];
+let tableOutput: number[][];
+beforeAll(() => {
+  const input = stateTable
+    .map(
+      (row) =>
+        `t ${row.raw} ${row.content ?? 1200} ${Number(row.driven ?? false)} ${Number(row.blocked ?? false)} ${row.inset ?? 24} ${row.height ?? 700} 0 ${Number(row.tab ?? false)} ${row.frames ?? 1}`,
+    )
+    .join('\n');
+  tableOutput = execFileSync(binary, { input, encoding: 'utf8' })
+    .trim()
+    .split('\n')
+    .map((line) => line.trim().split(/\s+/).map(Number));
+});
+test.each(stateTable.map((row, index) => [row.name, row, index] as const))(
+  '%s',
+  (_name, row, index) => {
+    const wasHidden = stateTable[index - 1]?.hidden ?? false;
+    const nativeInset = row.inset ?? 24;
+    expect(tableOutput[index]).toEqual([
+      Number(row.hidden),
+      Number(row.hidden), // Native visibility and the direction rule agree.
+      row.raw + nativeInset + (wasHidden ? 0 : 58), // CURRENT native top before the transition.
+      row.raw + nativeInset + (row.hidden ? 0 : 58), // CURRENT native top after the transition.
+      row.raw, // Chrome does not settle, clamp or otherwise move the commanded offset.
+      0, // No extra visible-content movement from changing chrome.
     ]);
+  },
+);
+
+test('eligibility waits until preserved content is below the prospective native top', () => {
+  expect(
+    run('c', [
+      [17, 616, 58],
+      [58, 616, 58],
+      [59, 616, 58],
+      [60, 616, 58],
+      [68, 616, 58],
+    ]),
+  ).toEqual([0, 0, 0, 1, 1]);
+});
+
+test.each([
+  ['transparent phone / Duo title band', 0, 82, 0, 24, 58],
+  ['opaque screen below its bar', 82, 0, 0, 24, 58],
+  ['top-aligned iPad tabs and navigation', 0, 120, 0, 24, 96],
+  ['navigation inside a presented sheet', 100, 44, 100, 24, 44],
+  ['already collapsed', 0, 24, 0, 24, 0],
+] as const)(
+  '%s measures removable chrome in the same coordinate system',
+  (_name, origin, inset, container, system, expected) => {
+    const output = execFileSync(binary, {
+      input: `s ${origin} ${inset} ${container} ${system}\n`,
+      encoding: 'utf8',
+    });
+    expect(Number(output.trim())).toBe(expected);
   },
 );

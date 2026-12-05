@@ -1,6 +1,13 @@
 #pragma once
+#include "ScrollBarDirection.hpp"
 
 namespace opax {
+struct ScrollBarSample {
+  double offset;
+  double range;
+  double minimum;
+};
+
 struct ScrollBarLayout {
   static bool navigationBarHidden(bool requestedHidden, bool holdActive, bool ownerIsTop) {
     return requestedHidden || (holdActive && ownerIsTop);
@@ -12,39 +19,25 @@ struct ScrollBarLayout {
   static double offsetPreservingContent(double offset, double originBefore, double originAfter) {
     return offset + originAfter - originBefore;
   }
-};
-
-struct ScrollBarSample {
-  double offset;
-  double range;
-};
-
-class ScrollBarPosition {
- public:
-  void captureRest(double insetTop, double viewportOrigin) {
-    captured = true;
-    restingOffset = -insetTop;
-    originAtCapture = viewportOrigin;
+  static ScrollBarSample sample(double offset, double insetTop, double insetBottom,
+                                double contentHeight, double viewportHeight, double viewportOrigin) {
+    // One top: raw + CURRENT adjusted inset. minimum expresses that same top
+    // in movement coordinates, so minimum + offset == raw - viewportOrigin.
+    return {offset + insetTop, contentHeight + insetTop + insetBottom - viewportHeight,
+      -insetTop - viewportOrigin};
   }
 
-  void clearRest() { captured = false; }
-
-  ScrollBarSample sample(double offset, double insetTop, double insetBottom,
-                         double contentHeight, double viewportHeight, double viewportOrigin) const {
-    // Offset preservation translates both the content and its resting point
-    // with the viewport. A bar's new inset must not redefine "top" underneath
-    // a stationary row: -65 + 82 stays 17 after the inset becomes 24.
-    const double rest = captured
-      ? ScrollBarLayout::offsetPreservingContent(restingOffset, originAtCapture, viewportOrigin)
-      : -insetTop;
-    // Use the same origin for the upper bound, so bottom-bounce clamping and
-    // the top check continue to describe one coordinate system.
-    return {offset - rest, contentHeight + insetBottom - viewportHeight - rest};
+  static bool canCollapse(double offset, double range, double removableTopSpace) {
+    if (!std::isfinite(removableTopSpace)) return false;
+    const double space = std::max(0.0, removableTopSpace);
+    // Delay hiding until preserving the row also leaves it BELOW the future
+    // native top. Never collapse into top overscroll and then bounce/reveal.
+    return ScrollBarDirection::canHide(offset - space, range - space);
   }
 
- private:
-  bool captured = false;
-  double restingOffset = 0;
-  double originAtCapture = 0;
+  static double removableTopSpace(double contentOrigin, double contentInset,
+                                  double containerOrigin, double systemTop) {
+    return std::max(0.0, contentOrigin + contentInset - std::max(containerOrigin, systemTop));
+  }
 };
 }  // namespace opax

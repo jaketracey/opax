@@ -61,15 +61,53 @@ different top screen pass their original requests through. The ownership
 decision and visible-position maths are in `ScrollBarLayout.hpp`, executed by
 Jest on Linux alongside `ScrollBarDirection.hpp`.
 
-When hiding begins, the current scroll view's resting position is captured.
-Top detection, hide eligibility and direction rebasing share that reference
-through fade-out and collapse, translating it with any viewport movement just
-as the preserved content offset is translated. A changed native inset alone
-cannot turn 17 pt of travel into a false top return. The scroll range uses the
-same reference for bottom-bounce clamping. Reveal clears the capture after
-restoring the visible layout; focus changes start with a fresh live reference.
-The combined regression runs offset preservation, collapse, idle samples and
-the next upward/top gesture through both production C++ headers together.
+### Scroll model: defer an unsafe collapse (option a)
+
+There is one top: `rawOffset + currentAdjustedInset.top <= 1 pt`.
+`ScrollBarDirection::atTop`, used through `canHide` by both the direction rule
+and native visibility eligibility, defines it. No captured inset or alternate
+resting reference remains. At inset 24, a status-bar tap, tab reselect or drag
+to raw offset -24 is at the top and reveals, even without user-driven travel.
+
+We defer hiding until preserving the current row would also put the offset
+below the prospective native top. The removable top space is measured from
+the screen's safe-area edge in window coordinates to the container's physical
+top, accounting for bars reserved in either the frame or the safe-area inset.
+For `82 -> 24`, the 58 pt difference must be scrolled past before collapse:
+raw -65 (17 pt from rest) stays visible; raw -10 can hide and remains 14 pt
+below the new native top. Eligibility is checked again at fade completion.
+This deliberately delays the fade, as Safari does, instead of settling an
+invalid offset to -24 and moving a row. The row-preserving layout maths is
+unchanged.
+
+Top detection always uses the current inset. Direction travel compares
+`rawOffset - viewportOrigin`, clamped to the current native limits, so an
+inset-only change or a preserved viewport translation is not an upward gesture.
+The movement minimum is `-currentInset - viewportOrigin`: another expression
+of the same current native top, never a stored historical top. Downward intent
+cannot latch a hidden state while collapse is unsafe, nor hide the bars on a
+later idle/programmatic scroll.
+
+The C++ state table runs one geometry through the sequence below, re-hiding
+between reveal cases. Every row checks native and direction visibility agree,
+current-inset normalization is correct, and chrome adds **0 pt** of movement
+to the commanded position. A requested scroll-to-top naturally moves content;
+the assertion forbids an additional jump from changing the bars.
+
+| Case | Expected bars |
+| --- | --- |
+| 17 pt from rest, then 30 idle frames | Visible; collapse deferred |
+| Past removable top space, then idle | Hidden |
+| 10 pt upward travel | Visible |
+| Status-bar scroll to native -24 | Visible |
+| Tab reselect to native -24 | Visible |
+| Drag to native -24 | Visible |
+| Pull-to-refresh above native top | Visible |
+| Content shrinks below the viewport while hidden | Visible |
+| Content restored without user scrolling | Visible |
+| Large-title/inset change with stationary content below top | Hidden |
+| Inset change puts content at the current native top | Visible |
+| Keyboard appears, or field retains focus after dismissal | Visible |
 
 VoiceOver, Switch Control, text focus anywhere in the window and the software
 keyboard keep bars visible. UIKit provides no public Full Keyboard Access

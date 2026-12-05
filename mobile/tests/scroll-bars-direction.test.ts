@@ -14,15 +14,21 @@ beforeAll(() => {
     `
 #include "ScrollBarDirection.hpp"
 #include <iostream>
+#include <sstream>
+#include <string>
 int main() {
   opax::ScrollBarDirection state;
-  char operation;
-  double offset, range;
-  bool driven;
-  int overrides;
-  while (std::cin >> operation >> offset >> range >> driven >> overrides) {
-    if (operation == 'r') state.reset(offset, range);
-    else if (operation == 'b') state.rebase(offset, range);
+  std::string line;
+  while (std::getline(std::cin, line)) {
+    std::istringstream input(line);
+    char operation;
+    double offset, range, minimum = 0;
+    bool driven, allowed = true;
+    int overrides;
+    if (!(input >> operation >> offset >> range >> driven >> overrides)) continue;
+    input >> minimum >> allowed;
+    if (operation == 'r') state.reset(offset, range, minimum);
+    else if (operation == 'b') state.rebase(offset, range, minimum);
     else if (operation == 'c') {
       // offset/range carry content/viewport heights for this geometry case.
       // 200 pt of native bar insets still produce a positive scroll range.
@@ -31,7 +37,7 @@ int main() {
         !opax::ScrollBarDirection::contentOverflows(offset, range));
     }
     else state.update(offset, range, driven, opax::ScrollBarDirection::keepVisible(
-      overrides & 1, overrides & 2, overrides & 4, overrides & 8, overrides & 16));
+      overrides & 1, overrides & 2, overrides & 4, overrides & 8, overrides & 16), minimum, allowed);
     std::cout << state.hidden << '\\n';
   }
 }
@@ -61,17 +67,26 @@ type Step =
       range?: number,
       driven?: boolean,
       blocked?: boolean | number,
+      minimum?: number,
+      collapseAllowed?: boolean,
     ]
-  | ['reset' | 'rebase', offset: number, range?: number];
+  | ['reset' | 'rebase', offset: number, range?: number, minimum?: number];
 function run(steps: Step[]) {
   const input = steps
     .map((step) => {
       if (typeof step[0] === 'string') {
-        const [operation, offset, range = 1000] = step;
-        return `${operation === 'reset' ? 'r' : 'b'} ${offset} ${range} 0 0`;
+        const [operation, offset, range = 1000, minimum = 0] = step;
+        return `${operation === 'reset' ? 'r' : 'b'} ${offset} ${range} 0 0 ${minimum} 1`;
       }
-      const [offset, range = 1000, driven = true, blocked = false] = step;
-      return `u ${offset} ${range} ${Number(driven)} ${typeof blocked === 'number' ? blocked : blocked ? 31 : 0}`;
+      const [
+        offset,
+        range = 1000,
+        driven = true,
+        blocked = false,
+        minimum = 0,
+        allowed = true,
+      ] = step;
+      return `u ${offset} ${range} ${Number(driven)} ${typeof blocked === 'number' ? blocked : blocked ? 31 : 0} ${minimum} ${Number(allowed)}`;
     })
     .join('\n');
   return execFileSync(binary, { input, encoding: 'utf8' })
@@ -224,6 +239,53 @@ test('programmatic scrolling and inset rebases do not count as travel', () => {
   expect(
     run([[200, 1000, false], [205], ['rebase', 400], [405], [409], [410]]),
   ).toEqual([false, false, false, false, false, true]);
+});
+test('an unsafe near-top candidate cannot latch hidden for a later programmatic scroll', () => {
+  expect(
+    run([
+      [17, 616, true, false, -82, false],
+      [17, 616, false, false, -82, false],
+      [82, 616, false, false, -82, true],
+      [92, 616, true, false, -82, true],
+    ]),
+  ).toEqual([false, false, false, true]);
+});
+test('downward intent waits for collapse eligibility without moving the top reference', () => {
+  expect(
+    run([
+      [17, 616, true, false, -82, false],
+      [30, 616, true, false, -82, false],
+      [60, 616, true, false, -82, true],
+    ]),
+  ).toEqual([false, false, true]);
+});
+test('inset-only movement cannot count as upward travel during a drag', () => {
+  expect(
+    run([
+      [224, 724, true, false, -24],
+      [210, 710, true, false, -10],
+      [200, 710, true, false, -10],
+    ]),
+  ).toEqual([true, true, false]);
+});
+test('viewport translation with a preserved row is not scroll travel', () => {
+  expect(
+    run([
+      [200, 1000, true, false, -82],
+      [142, 942, true, false, -24],
+      [132, 942, true, false, -24],
+    ]),
+  ).toEqual([true, true, false]);
+});
+test('every non-user return to the CURRENT native top reveals', () => {
+  expect(
+    run([
+      [224, 724, true, false, -24],
+      [0, 724, false, false, -24],
+      [100, 740, true, false, -40],
+      [0, 740, false, false, -40],
+    ]),
+  ).toEqual([true, false, true, false]);
 });
 test.each([
   ['VoiceOver', 1],

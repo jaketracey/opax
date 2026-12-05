@@ -72,8 +72,7 @@ final class ScrollBarsView: ExpoView {
     layoutChanging = false
     keyboard = false
     editing = hasTextFocus(window)
-    direction.clearRest()
-    direction.reset(at: 0, range: 0)
+    direction.reset(at: 0, range: 0, minimum: 0)
     lastScan = -1
     let proxy = ScrollBarsTick()
     proxy.view = self
@@ -240,9 +239,10 @@ final class ScrollBarsView: ExpoView {
     }
     guard !layoutChanging else { rebase(); return }
     let sample = scrollSample(scroll)
-    let next = direction.update(at: sample.offset, range: sample.range,
+    let next = direction.update(at: sample.offset, range: sample.range, minimum: sample.minimum,
       userDriven: scroll.isDragging || scroll.isDecelerating,
-      blocked: !direction.contentOverflows(scroll.contentSize.height, viewport: scroll.bounds.height))
+      blocked: !direction.contentOverflows(scroll.contentSize.height, viewport: scroll.bounds.height),
+      collapseAllowed: collapseAllowed(sample))
     setBarsHidden(barsHiddenOverride ?? next)
   }
 
@@ -254,20 +254,35 @@ final class ScrollBarsView: ExpoView {
       viewportOrigin: scroll.convert(scroll.bounds, to: window).minY)
   }
 
+  private func topSpaceToRemove() -> CGFloat {
+    if collapsed { return 0 }
+    guard let window, let content = controller?.viewIfLoaded,
+      let container = tabs?.viewIfLoaded ?? navigation?.viewIfLoaded else { return .infinity }
+    // Include both top-aligned tabs and the navigation bar, whether UIKit
+    // reserves their space in the view's frame or in its safe-area inset.
+    // Using the container's physical top also works inside a presented sheet.
+    return CGFloat(direction.removableTopSpace(contentOrigin: content.convert(content.bounds, to: window).minY,
+      contentInset: content.safeAreaInsets.top, containerOrigin: container.convert(container.bounds, to: window).minY,
+      systemTop: window.bounds.minY + window.safeAreaInsets.top))
+  }
+
+  private func collapseAllowed(_ sample: OpaxScrollBarSample) -> Bool {
+    direction.canCollapse(at: sample.offset, range: sample.range, removableTopSpace: topSpaceToRemove())
+  }
+
   private func rebase() {
     if let scroll = currentScroll {
       let sample = scrollSample(scroll)
-      direction.rebase(at: sample.offset, range: sample.range)
+      direction.rebase(at: sample.offset, range: sample.range, minimum: sample.minimum)
     }
   }
 
   private func resetDirection() {
-    direction.clearRest()
     if let scroll = currentScroll {
       let sample = scrollSample(scroll)
-      direction.reset(at: sample.offset, range: sample.range)
+      direction.reset(at: sample.offset, range: sample.range, minimum: sample.minimum)
     } else {
-      direction.reset(at: 0, range: 0)
+      direction.reset(at: 0, range: 0, minimum: 0)
     }
   }
 
@@ -277,17 +292,14 @@ final class ScrollBarsView: ExpoView {
   }
 
   func setBarsHidden(_ requested: Bool, animated: Bool = true) {
-    let atRest = currentScroll.map { scroll in
+    let eligible = currentScroll.map { scroll in
       let sample = scrollSample(scroll)
-      return !direction.canHide(at: sample.offset, range: sample.range) ||
-        !direction.contentOverflows(scroll.contentSize.height, viewport: scroll.bounds.height)
-    } ?? true
-    let next = requested && !blocked && !atRest
+      return direction.canHide(at: sample.offset, range: sample.range) &&
+        direction.contentOverflows(scroll.contentSize.height, viewport: scroll.bounds.height) &&
+        collapseAllowed(sample)
+    } ?? false
+    let next = requested && !blocked && eligible
     guard Self.owner === self, next != barsAreHidden || (!animated && animator != nil) else { return }
-    if next && !barsAreHidden, let scroll = currentScroll {
-      direction.captureRest(insetTop: scroll.adjustedContentInset.top,
-        viewportOrigin: scroll.convert(scroll.bounds, to: window).minY)
-    }
     barsAreHidden = next
     generation += 1
     let token = generation
@@ -304,7 +316,15 @@ final class ScrollBarsView: ExpoView {
     let finish = { [weak self] in
       guard let self, self.generation == token, Self.owner === self else { return }
       self.animator = nil
-      if next { self.setCollapsed(true) }
+      if next {
+        // The reader or UIKit may have moved during the crossfade. Recheck
+        // before changing layout; never create a new top-overscroll state.
+        guard let scroll = self.currentScroll, self.collapseAllowed(self.scrollSample(scroll)) else {
+          self.reveal()
+          return
+        }
+        self.setCollapsed(true)
+      }
     }
     guard animated else { changes(); finish(); return }
     // Crossfade only: no transforms or sliding, including Reduce Motion.
