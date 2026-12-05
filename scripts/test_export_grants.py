@@ -78,6 +78,38 @@ class KeyTests(unittest.TestCase):
 
 
 class DateTests(unittest.TestCase):
+    def test_program_money_rounding_is_independent_of_award_order(self):
+        # Decimal cents total 258782040.50. Naive float += rounds these up in
+        # this order and down in reverse order, splitting index and program facts.
+        values = [77197924.73, 50380284.41, 16093372.32, 21836751.58, 33433855.72, 59839851.74]
+        expected = round(eg.money_total(values))
+        self.assertEqual(expected, 258782040)
+        for vals in (values, list(reversed(values))):
+            gs = [grant(id=f"GA{i}", v=v) for i, v in enumerate(vals)]
+            result = eg.build_program_file("GO1", "go1", "qld", gs, ctx("qld"))
+            self.assertEqual(result["t"], expected)
+            self.assertEqual(result["by"]["2018-19"][0], expected)
+        self.assertIn('p["t"] = money_total(g["v"] for g in p["grants"])', eg.remote_program())
+
+    def test_coverage_labels_agreement_starts_instead_of_publication(self):
+        grants = [{"s": "2011-03-30", "publish_date": "2020-03-26"},
+                  {"s": "2028-05-01", "publish_date": "2026-08-17"}, {"s": None}]
+        self.assertEqual(eg.grant_coverage("federal", grants, []),
+                         "award start dates 2011-03-30 to 2028-05-01")
+        self.assertEqual(eg.grant_coverage("federal", [{"s": None}], []),
+                         "award start dates not recorded")
+        self.assertEqual(eg.grant_coverage("qld", grants, ["2017-18", "2024-25"]),
+                         "financial years 2017-18 to 2024-25")
+
+    def test_value_caveat_uses_each_jurisdictions_accounting_basis(self):
+        self.assertIn("annual expenditure lines", eg.grant_value_caveat("qld"))
+        self.assertIn("once per financial year", eg.grant_value_caveat("qld"))
+        self.assertIn("awarded values", eg.grant_value_caveat("federal"))
+        program = eg.remote_program()
+        compile(program, "remote", "exec")
+        self.assertIn('"coverage": grant_coverage(JUR, grants, all_years)', program)
+        self.assertIn("grant_value_caveat(JUR)", program)
+
     def test_iso_day_rejects_junk(self):
         self.assertEqual(eg.iso_day("2019-02-12"), "2019-02-12")
         self.assertEqual(eg.iso_day("2019-02-12T10:00:00"), "2019-02-12")

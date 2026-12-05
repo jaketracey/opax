@@ -106,11 +106,11 @@ def classify_grant_type(row: dict) -> str:
     """Classify grant as discretionary, multi_year, one_off, or formula."""
     duration = row.get("duration", "") or row.get("Funding agreement duration", "") or ""
     if duration:
-        dur_lower = duration.lower()
+        dur_lower = duration.strip().lower()
+        if dur_lower in {"1 year or less", "one year or less", "one year"} or re.search(r"\bone[ -]off\b", dur_lower):
+            return "one_off"
         if "multi" in dur_lower or "year" in dur_lower:
             return "multi_year"
-        if "one" in dur_lower or "1 year or less" in dur_lower:
-            return "one_off"
 
     text = " ".join([
         row.get("program", "") or "",
@@ -149,6 +149,17 @@ def parse_amount(val) -> float | None:
         return None
 
 
+def decode_qld_csv(content: bytes) -> str:
+    """Preserve UTF-8 and the Windows-1252 text used by QLD CSV exports.
+
+    Never replace undecodable name bytes: those strings are also identity keys.
+    """
+    try:
+        return content.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return content.decode("cp1252")
+
+
 # ---------------------------------------------------------------------------
 # QLD Government Investment Portal
 # ---------------------------------------------------------------------------
@@ -163,7 +174,7 @@ def fetch_qld_expenditure(year: str, url: str) -> list[dict]:
         print(f"    Error fetching {year}: {e}")
         return []
 
-    content = resp.content.decode("utf-8-sig", errors="replace")
+    content = decode_qld_csv(resp.content)
     reader = csv.DictReader(io.StringIO(content))
     grants = []
 
