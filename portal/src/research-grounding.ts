@@ -111,9 +111,9 @@ export function groundAnswerPayload(payload:Record<string,unknown>,question:stri
   out=attributeSpokenFindings(out)
   // The research loop's own point answer keeps the order the model wrote: its instructions put the direct answer first,
   // and moving a later finding ahead of it would reorder model prose (and move text a stream had already shown). A
-  // written record answer (pre_writer_sources) keeps its lead shaping.
+  // model-written record answer keeps that same order; deterministic recovery still uses lead shaping.
   const origin=payload.research as {mode?:string;pre_writer_sources?:unknown}|undefined
-  const loopPoints=origin?.mode==='loop'&&!origin.pre_writer_sources
+  const loopPoints=out.machine_written===true||origin?.mode==='loop'&&!origin.pre_writer_sources
   out=distinctSummary(cleanAnswerShape(protectedDecision(out)||ACCOUNTABILITY_QUESTION.test(question)||loopPoints?out:leadWithFinding(leadWithFinding(out,undefined,fixedPrefix),question,fixedPrefix)))
   // The who lead has no released-prefix exemption: the stream releases a who answer only once this lead is decided
   // (research-sentence-stream.ts), and a final order that would still move released text takes the response's retry

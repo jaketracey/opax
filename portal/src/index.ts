@@ -7000,7 +7000,7 @@ async function apiAgenticGold(request: Request, env: Env, ctx: ExecutionContext)
   const input = body.value, q = input.question
   if (typeof q !== 'string' || !q.trim() || q.length > MAX_QUESTION_CHARS) return json({ error: 'question is required' }, 400)
   const money=await federalPartyMoneyAnswer(input as AskInput,env.ASSETS)
-  if(money)return federalPartyMoneyResponse(money,request)
+  if(money&&env.RESEARCH_LOOP!=='route')return federalPartyMoneyResponse(money,request)
   if (classifyAgentic(q).route !== 'agentic') return json({ error: 'question is outside the route classifier' }, 409)
   const bad = validateFilters(k => input[k]); if (bad) return json({ error: bad }, 400)
   const limited = await rateLimited(env.ASK_LIMITER, request); if (limited) return limited
@@ -7044,7 +7044,7 @@ async function apiAskRouted(request: Request, url: URL, env: Env, ctx: Execution
     const identity = await identityAnswer(body.value as AskInput, agenticToolDeps(selected, request.signal, ctx))
     if (identity) return identityResponse(identity, request)
     const money=await federalPartyMoneyAnswer(body.value as AskInput,selected.ASSETS)
-    if(money)return federalPartyMoneyResponse(money,request)
+    if(money&&selected.RESEARCH_LOOP!=='route')return federalPartyMoneyResponse(money,request)
     return apiAskRoutedCore(replayPost(request, body.text), url, body.value, selected, ctx, undefined, caller)
   }
   const served=passed(await serve())

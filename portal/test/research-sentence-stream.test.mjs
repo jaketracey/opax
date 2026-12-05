@@ -299,7 +299,7 @@ for(const salvaged of [false,true])test(salvaged?'a salvaged bill answer keeps t
   for(const e of events){if(e.event==='retry')client='';if(e.event==='delta')client+=e.data.text}
   assert.equal(client,events.at(-1).data.answer)
   assert.ok(events.at(-1).data.answer.startsWith(points[0].claim))
-  assert.ok(api.groundAnswerPayload({...final,research:{mode:'planner'}},q).answer.startsWith(points[1].claim),'the planner path still promotes the cited speaker')
+  assert.ok(api.groundAnswerPayload({...final,research:{mode:'planner'}},q).answer.startsWith(points[0].claim),'model-written planner prose keeps its order')
 })
 
 // Revert checks (review, 14 November 2026). The bill answer's first point fails the direct-lead test, and leadWithFinding
@@ -313,11 +313,11 @@ const billLead=()=>{
   const map=new Map(passages.map(p=>[p.id,p])),named={people:[],parties:[],bills:[],ambiguous:false,unresolved:false}
   return {q,points,one:api.verifyResearchPoints(points.slice(0,1),map,q,named),full:api.verifyResearchPoints(points,map,q,named)}
 }
-test('revert check, grounding: a loop point answer keeps the model\'s first point; a written record or planner answer still leads with the cited speaker',()=>{
+test('revert check, grounding: model-written loop, record and planner answers keep their first point',()=>{
   const {q,points,full}=billLead()
   assert.ok(api.groundAnswerPayload({...full,research:{mode:'loop'}},q).answer.startsWith(points[0].claim),'loop points keep the model order')
-  assert.ok(api.groundAnswerPayload({...full,research:{mode:'loop',pre_writer_sources:[]}},q).answer.startsWith(points[1].claim),'a written record answer keeps its lead shaping')
-  assert.ok(api.groundAnswerPayload({...full,research:{mode:'planner'}},q).answer.startsWith(points[1].claim),'the planner keeps its lead shaping')
+  assert.ok(api.groundAnswerPayload({...full,research:{mode:'loop',pre_writer_sources:[]}},q).answer.startsWith(points[0].claim),'model-written records keep the model order')
+  assert.ok(api.groundAnswerPayload({...full,research:{mode:'planner'}},q).answer.startsWith(points[0].claim),'model-written planner prose keeps its order')
 })
 // A written record answer keeps the stable-lead hold; the money-ranking replay stream resets without it (ask-replay).
 test('revert check, stream gate: a loop answer whose lead fails the direct-lead test is released at once, in the model order',async()=>{

@@ -29,7 +29,7 @@ import { TOOL_SPECS, TOPICS, STATES, CHAMBERS, TERMS, runTool, validToolArgs, AG
 import { isElectorateDataQuestion, electoratePlan } from './agentic-tool-electorates'
 import { getAskTool } from './tools'
 import type { AnswerTally } from './research-evidence'
-import { ResearchError, researchSources, type Research, type ResearchPayload, type QualitativeAnswer, type ReceiptFact, type ResearchResult } from './research-types'
+import { ResearchError, researchSources, type Research, type ResearchPayload, type QualitativeAnswer, type ReceiptFact, type RemunerationRecord, type ResearchResult } from './research-types'
 
 import { writingFacts, appendWrittenPoints, proseFallback, ANSWER_WRITING_VERSION } from './research-writing'
 import { leadWithModelAnswer, ACCOUNTABILITY_QUESTION } from './research-answer-shape'
@@ -45,6 +45,7 @@ export const LOOP_ANSWER_TARGET_MS = ASK_ANSWER_TARGET_MS
 export type Shape = 'ranking' | 'trend' | 'comparison' | 'money'
 export { inferPeriod, type Period } from './ask-period'
 import { inferPeriod, type Period } from './ask-period'
+import { remunerationWritingInput } from './research-pay-facts'
 import { transcriptListingOnly } from './transcript-answer'
 // ---------------------------------------------------------------- route classifier
 /**
@@ -539,7 +540,7 @@ export interface AgenticPayload {
   answer_source: 'model' | 'template' | 'none'
   shape: Plan['shape'] | null
   period: Period
-  facts: { id: number; text: string; url: string; kind: string; value?: number | string; receipt?: ReceiptFact; entities?: string[]; member?: Fact['member'] }[]
+  facts: { id: number; text: string; url: string; kind: string; value?: number | string; remuneration?: RemunerationRecord; receipt?: ReceiptFact; entities?: string[]; member?: Fact['member'] }[]
   notes: string[]
   steps: { tool: string; args: unknown; ok: boolean; error?: string; ms?: number; label?: string }[]
   events: StepEvent[]
@@ -632,13 +633,14 @@ export async function runAgentic(question: string, deps: AgenticDeps, progress: 
   }
   const assets={fetch:async(request:Request)=>{const data=await deps.asset(new URL(request.url).pathname);return data?Response.json(data):new Response('',{status:404})}} as Fetcher
   const calculated=await federalPartyMoneyAnswer({...filters,question} as import('./ask-records').RecordQuestion,assets)
-  if(calculated)return {answered:true,answer:calculated.answer,answer_source:'template',shape:'money',period,facts:[],notes:[],steps:[],events:[],timings:{plan_ms:0,tools_ms:0,compose_ms:0,total_ms:0},tokens:{input:0,output:0},cost_usd:0,over_budget:false,version:AGENTIC_PROMPT_VERSION,qualitative:publicPartyMoneyAnswer(calculated) as unknown as QualitativeAnswer}
-  // A set rate (a parliamentarian, a departmental secretary, a statutory office) is calculated, not researched:
-  // paid_answer answers first, as on the ordinary Ask path. Reported pay goes on to annual_reports in the loop.
-  const paid=await routedPayAnswer({...filters,...(kind?{kind}:{}),question} as import('./ask-records').RecordQuestion,{asset:deps.asset,origin:deps.origin,signal:deps.signal}).catch(()=>null)
+  let calculatedRun:AgenticPayload|undefined
+  if(calculated)calculatedRun={answered:true,answer:calculated.answer,answer_source:'template',shape:'money',period,facts:[],notes:[],steps:[],events:[],timings:{plan_ms:0,tools_ms:0,compose_ms:0,total_ms:0},tokens:{input:0,output:0},cost_usd:0,over_budget:false,version:AGENTIC_PROMPT_VERSION,qualitative:publicPartyMoneyAnswer(calculated) as unknown as QualitativeAnswer,research:{mode:'loop',rounds:0,trail:[],sources:(calculated as unknown as QualitativeAnswer).sources.map(s=>({title:s.title,url:s.url,kind:s.kind}))}}
+  // Calculate set rates before research, then hand those exact figures to the writer.
+  // Reported pay goes on to annual_reports in the loop.
+  const paid=calculated?null:await routedPayAnswer({...filters,...(kind?{kind}:{}),question} as import('./ask-records').RecordQuestion,{asset:deps.asset,origin:deps.origin,signal:deps.signal}).catch(()=>null)
   if(paid){
     const ms=Date.now()-started,event:StepEvent={...stepEvent({tool:'paid_answer',args:{}},1),tool:'paid_answer',round:1,results:1,ms,state:'done'}
-    return {answered:true,answer:String(paid.answer),answer_source:'template',shape:classifyAgentic(question).shape,period,facts:[],notes:[],steps:[{tool:'paid_answer',args:{},ok:true,ms}],events:[event],timings:{plan_ms:0,tools_ms:ms,compose_ms:0,total_ms:ms},tokens:{input:0,output:0},cost_usd:0,over_budget:false,version:AGENTIC_PROMPT_VERSION,qualitative:paid as unknown as QualitativeAnswer,
+    calculatedRun={answered:true,answer:String(paid.answer),answer_source:'template',shape:classifyAgentic(question).shape,period,facts:[],notes:[],steps:[{tool:'paid_answer',args:{},ok:true,ms}],events:[event],timings:{plan_ms:0,tools_ms:ms,compose_ms:0,total_ms:ms},tokens:{input:0,output:0},cost_usd:0,over_budget:false,version:AGENTIC_PROMPT_VERSION,qualitative:paid as unknown as QualitativeAnswer,
       research:{mode:'loop',rounds:0,trail:researchTrail([event],[{tool:'paid_answer',args:{},ok:true,ms}]),sources:(paid as unknown as QualitativeAnswer).sources.map(s=>({title:s.title,url:s.url,kind:s.kind}))}}
   }
   const reserveEnabled=!!deps.research?.write&&(deps.research.writingWallMs??budgetMs)>=1000
@@ -655,11 +657,11 @@ export async function runAgentic(question: string, deps: AgenticDeps, progress: 
     if (!run.answered || !deps.research?.write) return run
     if(run.qualitative?.answer_decision&&run.qualitative.answer_decision!=='answer')return run
     const chosen = new Set(run.chosen_facts ?? [])
-    const facts: Fact[] = run.facts.filter(f => !chosen.size || chosen.has(f.id)).map(f => ({id:f.id,text:f.text,cite:{kind:f.kind as Fact['cite']['kind'],url:f.url,label:f.text,value:f.value},...(f.receipt?{receipt:f.receipt}:{}),...(f.entities?.length?{entities:f.entities}:{}),...(f.member?{member:f.member}:{})}))
+    const facts: Fact[] = run.facts.filter(f => !chosen.size || chosen.has(f.id)).map(f => ({id:f.id,text:f.text,cite:{kind:f.kind as Fact['cite']['kind'],url:f.url,label:f.text,value:f.value,...(f.remuneration?{remuneration:f.remuneration}:{})},...(f.receipt?{receipt:f.receipt}:{}),...(f.entities?.length?{entities:f.entities}:{}),...(f.member?{member:f.member}:{})}))
     // Passage points have already been written and checked by the model; retain the 16 Oct loose-point contract.
     if (run.qualitative && !run.qualitative.sources.some(s=>!['speech','bill'].includes(s.kind))) return run
-    const recordAnswer = run.qualitative && run.passage_answer ? {...run.qualitative,sources:run.qualitative.sources.filter(s=>!['speech','bill'].includes(s.kind))} : run.qualitative
-    const sheet = writingFacts(recordAnswer, facts, run.notes)
+    const recordAnswer = run.qualitative && run.passage_answer ? {...run.qualitative,answer:'',citations:{},sources:run.qualitative.sources.filter(s=>!['speech','bill'].includes(s.kind))} : run.qualitative
+    const sheet = remunerationWritingInput({question,period,facts:writingFacts(recordAnswer, facts, run.notes),constraints:run.answer_scope}).facts
     // A decline or an intentionally uncited 16 Oct point has no tool block to write from.
     if (!sheet.length) return run
     // A hearing transcript listing is answered in the tool's own lines (transcript-answer.ts).
@@ -703,6 +705,7 @@ export async function runAgentic(question: string, deps: AgenticDeps, progress: 
     if(run.research){run.research.reserved_cost_usd=stats.reservedCostUsd;run.research.turns=stats.turns;run.research.sources=complete.sources.map(s=>({title:s.title,url:s.url,kind:s.kind,...(s.date?{date:s.date}:{}),...(s.speaker?{speaker:s.speaker}:{})}))}
     return run
   }
+  if(calculatedRun)return otherMatchLine(completeLookup(await writeRun(calculatedRun)))
   try {
     const primary=(signal?:AbortSignal)=>runAgenticAttempt(question,{...deps,signal},deps.research?loopProgress:progress,budgetMs,period,filters,resolvedScope,started)
     const run = await (reserveEnabled?bounded(primary,selectionLeft(),deps.signal):primary(deps.signal))
@@ -957,7 +960,7 @@ async function attempt(question: string, deps: AgenticDeps, progress: Progress, 
   timings.tools_ms = Date.now() - tTools
   const { facts } = factSheet(results)
   const { notes } = factSheet(researched ? results.filter(r => !['search', 'read_passage'].includes(r.tool)) : results)
-  const factOut = facts.map(f => ({ id: f.id, text: f.text, url: f.cite?.url ?? '', kind: f.cite?.kind ?? 'count', value: f.cite?.value, ...(f.receipt ? { receipt: f.receipt } : {}), ...(f.entities?.length ? { entities: f.entities } : {}), ...(f.member ? { member: f.member } : {}) }))
+  const factOut = facts.map(f => ({ id: f.id, text: f.text, url: f.cite?.url ?? '', kind: f.cite?.kind ?? 'count', value: f.cite?.value, ...(f.cite?.remuneration ? {remuneration:f.cite.remuneration} : {}), ...(f.receipt ? { receipt: f.receipt } : {}), ...(f.entities?.length ? { entities: f.entities } : {}), ...(f.member ? { member: f.member } : {}) }))
   if (!facts.length) return base({ reason: 'no_supported_claim', notes })
   await progress('status', { phase: 'writing' })
   const tCompose = Date.now()

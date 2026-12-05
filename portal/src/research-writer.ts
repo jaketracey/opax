@@ -2,7 +2,7 @@ import { generateResearchText, answerEntryScanner, researchPreviewGuard } from '
 import { routingRefused } from './research-model'
 import {researchTrace} from './research-trace'
 import { reserveQuestionTurn, ASK_DEFAULT_TOKENS, ASK_MAX_TOKENS } from './ask-budgets'
-import { proseFallback, verifyWrittenAnswer, writingPrompt, draftWrittenAnswer, dedupeWritingFacts, type WritingInput } from './research-writing'
+import { proseFallback, verifyWrittenAnswer, writingPrompt, dedupeWritingFacts, type WritingInput } from './research-writing'
 const VOTE_METRICS=new Set(['aye','no','all_aye','all_no','split'])
 import { researchTurnReservationUsd } from './research-budget'
 import { isResearchCreditError, researchCreditCooldown } from './research-credit'
@@ -10,24 +10,23 @@ import type { ResearchOptions } from './research-loop'
 import {groundAnswerPayload} from './research-grounding'
 import {withRecordedChambers} from './ask-chamber-phrases'
 import {auditPayload} from './research-claim-audit.mjs'
+import {unsupportedRecordFigures} from './research-record-figures'
 import type { QualitativeAnswer, ResearchStats, AnswerPreview } from './research-types'
-import {recordAnswerLines} from './research-record-answer'
-import {moneyWritingInput,receiptWritingLines,completeMoneySelection} from './research-money-writing'
+import {moneyWritingInput} from './research-money-writing'
+import {remunerationWritingInput} from './research-pay-facts'
 
 /** Same pinned model, provider, limiter, token ceiling, wall cap and D1 reservation as research. */
 export function createAnswerWriter(options: ResearchOptions) {
   return async (input: WritingInput, stats: ResearchStats, signal: AbortSignal | undefined, remainingMs: number, preview?: AnswerPreview): Promise<QualitativeAnswer> => {
     // Leave the enclosing bounded() race time to receive this writer's checked stopped-draft result.
     const deadline=Date.now()+Math.max(0,remainingMs-50)
-    input=moneyWritingInput({...input,facts:dedupeWritingFacts(input.facts)})
+    input=remunerationWritingInput(moneyWritingInput({...input,facts:dedupeWritingFacts(input.facts)}))
     // Every check sees all the facts handed in, not just those a draft happened to cite.
     let releasedDraft:QualitativeAnswer|undefined
     const previewCheck=researchPreviewGuard('writer')
     const found=input.facts.map(f=>({...f.source,snippet:f.text,...(f.coverage?{coverage:true}:{})}))
     // A chamber named for a cited speaker is the one their source records (ask-chamber-phrases.ts).
     const ground=(payload:QualitativeAnswer)=>{const {research:_found,...checked}=groundAnswerPayload({...withRecordedChambers(payload),research:{pre_writer_sources:found}},input.question,releasedDraft?.answer);return checked as unknown as QualitativeAnswer}
-    // Exact record findings have a complete prose answer without a writing turn, unless that prose is only a limit.
-    if(recordAnswerLines(input)||receiptWritingLines(input)||completeMoneySelection(input)){const exact=proseFallback(input);if(exact.answer_decision!=='limitation')return ground(exact)}
     // No receipt is ever said to be lent (A34 review): the AEC types none as a loan, and OPAX matches none to a
     // declared debt. A draft that uses a lending word outside the facts' own text gives way to the facts-only version.
     const lendingWord=/\b(?:lent|lends?|lending|loan(?:s|ed)?|borrow(?:s|ed|ing)?)\b/i
@@ -104,7 +103,7 @@ export function createAnswerWriter(options: ResearchOptions) {
             const checked=verifyWrittenAnswer({sentences},activeInput)
             // A receipt's lending check and the required headline/vote split can replace the complete draft.
             // Retain that affected tail until its decision is known; no weaker per-sentence variant is substituted.
-            if(!checked||input.facts.some(f=>f.source.receipt))return
+            if(!checked||unsupportedRecordFigures(input.question,checked)||input.facts.some(f=>f.source.receipt))return
             const released=await preview({...withRecordedChambers(checked),research:{pre_writer_sources:found}} as QualitativeAnswer,keepsAll)
             if(released)releasedDraft=released
           })
@@ -118,11 +117,13 @@ export function createAnswerWriter(options: ResearchOptions) {
         Object.assign(turn,{input:inputTokens,output:outputTokens,cached_input:result.usage.inputTokenDetails?.cacheReadTokens??0,cost_usd:cost,provider:meta?.provider??'',ms:Date.now()-started})
         if(stats.tokens.input+stats.tokens.output>Math.min(ASK_MAX_TOKENS,Number(options.tokens ?? ASK_DEFAULT_TOKENS)))return fallback()
         let raw;try{raw=JSON.parse(result.text.replace(/^```(?:json)?\s*|\s*```$/g,''))}catch{return fallback()}
-        lastDraft=draftWrittenAnswer(raw,activeInput)
         const verified=verifyWrittenAnswer(raw,activeInput)
         researchTrace('writer.verify', {question:input.question,raw,verified})
         if(!verified){if(pass===0&&remainingMs-(Date.now()-startedWriting)>=500){prompt=writingPrompt(input);continue}return fallback()}
-        researchTrace('writer.audit',{question:input.question,counts:auditPayload(input.question,verified).counts})
+        const audit=auditPayload(input.question,verified)
+        researchTrace('writer.audit',{question:input.question,counts:audit.counts})
+        if(unsupportedRecordFigures(input.question,verified))return fallback()
+        lastDraft=verified
         // Checked on the draft as written: grounding may drop the sentence and leave nothing in its place.
         if(lastDraft&&saysLent(lastDraft.answer)&&!saysLent(required.answer))return ground(required)
         return withRequired(ground(verified))

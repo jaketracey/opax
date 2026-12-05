@@ -3,11 +3,12 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import ts from 'typescript'
+import {MockLanguageModelV4} from 'ai/test'
 import {build} from 'esbuild'
 import {importBundle} from './fixtures/import-bundle.mjs'
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/ask-pay-list.json', import.meta.url)))
-const built = await build({stdin:{contents:"export {proseFallback,writingFacts} from './src/research-writing'; export {recordAnswerLines} from './src/research-record-answer'; export {groundAnswerPayload} from './src/research-grounding'; export {createAnswerWriter} from './src/research-writer'; export * from './src/ask-remuneration';",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,write:false,platform:'browser',format:'esm'})
+const built = await build({stdin:{contents:"export {proseFallback,writingFacts} from './src/research-writing'; export {recordAnswerLines} from './src/research-record-answer'; export {groundAnswerPayload} from './src/research-grounding'; export {createAnswerWriter} from './src/research-writer'; export * from './src/ask-remuneration'; export * from './src/research-pay-facts'; export {writingPrompt} from './src/research-writing';",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,write:false,platform:'browser',format:'esm'})
 const api = await importBundle(built.outputFiles[0].text, 'ask-pay-list')
 const source = (row, i) => {
   const {url = 'https://opax.test/report', ...remuneration} = row
@@ -15,56 +16,60 @@ const source = (row, i) => {
   return {resource:`pay-${i}`,slug:'',title:`${row.body} ${row.year}`,url,href:url,snippet:text,cited:true,kind:'record',remuneration}
 }
 const inputFor = (question = fixture.question, rows = fixture.rows) => ({question,period:{kind:'all',label:''},facts:api.writingFacts({answer:'',citations:{},sources:rows.map(source)})})
-const listLines = text => text.split('\n').filter(line => /^\d+\. /.test(line))
-const render = input => api.groundAnswerPayload(api.proseFallback(input), input.question)
-
-// Before/after in the PR are both rendered from this compact, real-data fixture.
+const renderFallback = input => api.groundAnswerPayload(api.proseFallback(input), input.question)
 export const before = [...fixture.rows].sort((a,b) => b.total-a.total).map(r => `${api.remunerationName(r.name)} (${r.position}), ${r.body}, had reported total remuneration of $${r.total.toLocaleString('en-AU')} for ${r.year}.`).join('\n\n')
-export const after = render(inputFor()).answer
+const payDraft = input => {
+  const id = (name,year) => input.facts.find(f=>f.source.remuneration?.name===name&&f.source.remuneration.year===year).id
+  return {answer_decision:'answer',sentences:[
+    {text:'OPAX does not record public servants’ First Nations identity; I searched remuneration reported by Indigenous Business Australia, Indigenous Land and Sea Corporation and the National Indigenous Australians Agency.',facts:[]},
+    {text:'Among the latest reports found, Chief Executive Officer Matthew Cameron-Smith of Indigenous Land and Sea Corporation had the largest total, $1,048,448 in 2025-26; Julie-Ann Guivarra, Chief Executive Officer / Deputy CEO of National Indigenous Australians Agency, received $779,542 that year.',facts:[id('Matthew Cameron-Smith','2025-26'),id('Julie-Ann Guivarra','2025-26')]},
+    {text:'At Indigenous Business Australia, Chief Executive Officer Kirsty Moore’s latest available total was $381,941 for 2024-25.',facts:[id('Kirsty Moore','2024-25')]},
+    {text:'Kirsty Moore’s 2020-21 figure is flagged for source review and is left out of this comparison.',facts:[id('Kirsty Moore','2020-21')]},
+  ]}
+}
+const modelAnswer = async (input, draft=payDraft(input)) => {
+  let prompt
+  const model = new MockLanguageModelV4({doGenerate:options=>{
+    prompt=JSON.parse(options.prompt.flatMap(m=>typeof m.content==='string'?[m.content]:m.content.filter(p=>p.type==='text').map(p=>p.text)).find(text=>text.startsWith('{"scope"')||text.startsWith('{"question"')))
+    return {content:[{type:'text',text:JSON.stringify(draft)}],finishReason:{unified:'stop',raw:'stop'},usage:{inputTokens:{total:10},outputTokens:{total:10}},warnings:[]}
+  }})
+  const writer = api.createAnswerWriter({model,modelBudgetSpent:async()=>false,dailyBudget:{reserve:async()=>({settle:async()=>{}})}})
+  const out = await writer(input,{rounds:0,tokens:{input:0,output:0}},undefined,3000)
+  return {out,model,prompt}
+}
+export const after = (await modelAnswer(inputFor())).out.answer
 
-test('First Nations executive pay is scoped, grouped by person, dated, ranked and grounded through the answer writer', async () => {
-  const input = inputFor()
-  const writer = api.createAnswerWriter({modelBudgetSpent:async()=>{throw Error('record lists need no model')}})
-  const out = api.groundAnswerPayload(await writer(input,{rounds:0,tokens:{input:0,output:0}},undefined,3000),input.question)
-  assert.equal(out.answer, after)
-  assert.match(out.answer,/^OPAX does not record public servants’ First Nations identity; this list ranks executives of Indigenous Business Australia, Indigenous Land and Sea Corporation and National Indigenous Australians Agency by each person’s latest reported total remuneration, with the year shown\./)
-  assert.deepEqual(listLines(out.answer),[
-    '1. Matthew Cameron-Smith: $1,048,448 (Chief Executive Officer; Indigenous Land and Sea Corporation; 2025-26).',
-    '2. Julie-Ann Guivarra: $779,542 (Chief Executive Officer / Deputy CEO; National Indigenous Australians Agency; 2025-26).',
-    '3. Kirsty Moore: $381,941 (Chief Executive Officer; Indigenous Business Australia; 2024-25).',
-  ])
-  assert.doesNotMatch(out.answer,/68,310,806|Claire Woodley|had reported total remuneration/)
-  assert.match(out.answer,/Left out of the ranking: Kirsty Moore’s 2020-21 figure, which looks wrong in the published source\./)
-  assert.equal(out.sources.find(s=>s.remuneration?.total===68310806).remuneration.ranking_excluded,true)
-  for (const [id,ranges] of Object.entries(out.citations)) {
+test('a pay question runs the writing turn and accepts the stubbed prose with exact cited figures',async()=>{
+  const {out,model,prompt} = await modelAnswer(inputFor())
+  assert.equal(model.doGenerateCalls.length,1,'the model writes even when exact record lines exist')
+  assert.equal(out.answer,payDraft(inputFor()).sentences.map(s=>s.text).join('\n\n'))
+  assert.equal(out.answer,after)
+  assert.equal(out.machine_written,true)
+  assert.deepEqual(prompt.scope,{unrecorded_public_servant_attributes:['First Nations identity'],searched_bodies:['Indigenous Business Australia','Indigenous Land and Sea Corporation','National Indigenous Australians Agency']})
+  const bad = prompt.facts.find(f=>f.remuneration?.total===68310806)
+  assert.equal(bad.remuneration.ranking_excluded,true)
+  assert.match(bad.text,/Pay record warning/)
+  assert.doesNotMatch(out.answer,/68,310,806|Claire Woodley|had reported total remuneration|^\d+\. /m)
+  assert.deepEqual(out.answer.match(/\$[\d,]+/g),['$1,048,448','$779,542','$381,941'])
+  for(const [id,ranges] of Object.entries(out.citations)){
     assert.ok(out.sources.some(s=>id.startsWith(s.resource+'/')))
-    for (const [start,end] of ranges) assert.ok(start>=0 && end>start && end<=Array.from(out.answer).length)
+    for(const [start,end] of ranges)assert.ok(start>=0&&end>start&&end<=Array.from(out.answer).length)
   }
-  const sourceByPerson = name => out.sources.find(s=>s.remuneration?.name===name && s.remuneration.year==='2025-26')
-  for(const name of ['Matthew Cameron-Smith','Julie-Ann Guivarra']) {
-    const s = sourceByPerson(name)
-    assert.ok(out.citations[s.resource+'/t/body/0'].some(([start,end])=>Array.from(out.answer).slice(start,end).join('').includes(`${name}:`)))
-  }
+  assert.equal(out.sources.find(s=>s.remuneration?.total===68310806).remuneration.ranking_excluded,true)
 })
 
-test('a requested year selects that year; ranking uses the latest row even when an older row pays more', () => {
-  const out = render(inputFor(fixture.question+' in 2024-25'))
-  assert.deepEqual(listLines(out.answer).map(s=>/: (\$[\d,]+)/.exec(s)[1]),['$820,005','$534,655','$381,941'])
-  assert.ok(listLines(out.answer).every(s=>s.includes('; 2024-25)')))
-  assert.doesNotMatch(out.answer,/2025-26|2020-21 figure/)
-  const constrained = inputFor(fixture.question)
-  constrained.constraints = {remunerationYear:'2023-24'}
-  assert.equal(listLines(render(constrained).answer).length,1)
-  assert.match(render(constrained).answer,/Matthew Cameron-Smith: \$939,425/)
-})
-
-test('ten distinct people are shown and additional eligible people are counted in the sources', () => {
-  const extras = Array.from({length:12},(_,i)=>({...fixture.rows[1],record_id:`extra-${i}`,name:`Example Person ${i}`,total:300000-i,year:'2025-26'}))
-  const out = render(inputFor(fixture.question,[...fixture.rows,...extras]))
-  assert.equal(listLines(out.answer).length,10)
-  assert.match(out.answer,/5 more executives are in the retrieved sources\./)
-  assert.equal(new Set(listLines(out.answer).map(s=>s.split(': ')[0].replace(/^\d+\. /,''))).size,10)
-  assert.match(render(inputFor(fixture.question,[...fixture.rows,...extras.slice(0,8)])).answer,/1 more executive is in the retrieved sources\./)
+test('the writing evidence selects one latest plausible row per person or the requested year, and retains warnings',()=>{
+  const prepared = api.remunerationWritingInput(inputFor())
+  const plausible = prepared.facts.filter(f=>f.source.remuneration&&!f.source.remuneration.ranking_excluded)
+  assert.equal(plausible.length,3)
+  assert.equal(new Set(plausible.map(f=>f.source.remuneration.name)).size,3)
+  assert.ok(plausible.every(f=>f.source.remuneration.year===(f.source.remuneration.name==='Kirsty Moore'?'2024-25':'2025-26')))
+  const year = api.remunerationWritingInput(inputFor(fixture.question+' in 2024-25'))
+  assert.ok(year.facts.filter(f=>!f.source.remuneration?.ranking_excluded).every(f=>f.source.remuneration.year==='2024-25'))
+  assert.ok(year.facts.some(f=>f.source.remuneration.ranking_excluded),'warnings still reach the writing turn')
+  assert.ok(!prepared.facts.some(f=>f.source.remuneration?.name==='Claire Woodley'))
+  const series=api.remunerationWritingInput(inputFor('How did Matthew Cameron-Smith’s pay change over time?'))
+  assert.equal(series.facts.filter(f=>f.source.remuneration?.name==='Matthew Cameron-Smith').length,3,'a requested series retains every reported year')
 })
 
 test('published arithmetic checks, other years and executive peers flag implausible totals conservatively', () => {
@@ -77,28 +82,27 @@ test('published arithmetic checks, other years and executive peers flag implausi
   for(const check of ['The published components do not add up to the published total.','components_do_not_sum_to_total']) {
     const checked = {...fixture.rows[1],checks:[check]}
     assert.equal(api.implausibleRemuneration(checked,[]),true)
-    const out = render(inputFor('Who are the top paid executives?',[checked]))
-    assert.equal(listLines(out.answer).length,0)
-    assert.match(out.answer,/No rows suitable for this ranking/)
+    const marked = api.remunerationWritingInput(inputFor('Who are the top paid executives?',[checked]))
+    assert.equal(marked.facts[0].source.remuneration.ranking_excluded,true)
   }
 })
 
-test('board and committee members are excluded for exec questions; unrecorded gender is stated', () => {
+test('executive evidence excludes governance roles and gives the model the unrecorded gender scope',()=>{
   const committee = {...fixture.rows.at(-1),name:'Example Member',record_id:'committee',position:'Audit Committee member',total:900000}
-  const out = render(inputFor('Who are the top paid women executives?',[...fixture.rows,committee]))
-  assert.match(out.answer,/OPAX does not record public servants’ gender/)
-  assert.doesNotMatch(out.answer,/Example Member|Claire Woodley/)
-  assert.ok(render(inputFor('Who are the top paid people?')).answer.includes('Claire Woodley'))
+  const prompt=JSON.parse(api.writingPrompt(inputFor('Who are the top paid women executives?',[...fixture.rows,committee])))
+  assert.deepEqual(prompt.scope.unrecorded_public_servant_attributes,['gender'])
+  assert.ok(prompt.facts.every(f=>!['Example Member','Claire Woodley'].includes(f.remuneration?.name)))
+  assert.match(prompt.contract,/open with one factual sentence stating that scope and the bodies searched instead/)
 })
 
-test('identity answers and agency-head ranking keep their existing rendering', () => {
-  const identity = render(inputFor('Who is Kirsty Moore?')).answer
-  assert.match(identity,/Kirsty Moore is listed as Chief Executive Officer at Indigenous Business Australia in the 2024-25 annual report/)
-  assert.doesNotMatch(identity,/^1\.|This list|OPAX/)
-  const input = inputFor('Who are the highest paid agency heads?')
-  const answer = render(input).answer
-  assert.match(answer,/^Matthew Cameron-Smith \(Chief Executive Officer\), Indigenous Land and Sea Corporation, had the highest reported total remuneration among agency heads in the published 2025-26 records: \$1,048,448\./)
-  assert.doesNotMatch(answer,/This list|OPAX|Left out/)
+test('record prose remains available when the writer fails',async()=>{
+  const model = new MockLanguageModelV4({doGenerate:()=>{throw Error('provider unavailable')}})
+  const writer=api.createAnswerWriter({model,modelBudgetSpent:async()=>false,dailyBudget:{reserve:async()=>({settle:async()=>{}})}})
+  const out=await writer(inputFor(),{rounds:0,tokens:{input:0,output:0}},undefined,3000)
+  assert.equal(model.doGenerateCalls.length,1)
+  assert.equal(out.coherence.fallback,true)
+  assert.match(out.answer,/1,048,448/)
+  assert.doesNotMatch(out.answer,/68,310,806/)
 })
 
 const app = ts.createSourceFile('app.js',readFileSync(new URL('../public/app.js',import.meta.url),'utf8'),ts.ScriptTarget.Latest,true)
@@ -109,7 +113,7 @@ const followupNames = new Set(['apiFollowups','passageContext','clipText','parse
 const followupCode = worker.statements.filter(n=>ts.isFunctionDeclaration(n)&&followupNames.has(n.name?.text)).map(n=>n.getText(worker)).join('\n')
 
 test('/api/followups omits flagged pay sources from its prompt and grounds chips only in eligible evidence', async () => {
-  const out = render(inputFor())
+  const {out} = await modelAnswer(inputFor())
   const passages = JSON.parse(JSON.stringify(clientPassages(out.sources)))
   assert.equal(passages.find(p=>p.remuneration?.total===68310806).remuneration.ranking_excluded,true,'the client preserves the writer’s flag')
   let prompt
@@ -132,4 +136,41 @@ test('/api/followups omits flagged pay sources from its prompt and grounds chips
   const raw = fixture.rows.map((r,i)=>({...source(r,i),text:source(r,i).snippet}))
   assert.equal(api.remunerationFollowupPassages(raw).some(p=>p.remuneration.total===68310806),false,'relative outliers are filtered even before writer annotation')
   assert.deepEqual(api.remunerationFollowupPassages([{text:'The published components do not add up to the published total.'}]),[],'legacy checked source text is also excluded')
+})
+
+for(const {question,text,draft,extra={}} of [
+  {question:'Who made the most speeches?',text:'Jane Example: 42 chamber speeches from 2024-01-01 to 2024-12-31.',draft:'Jane Example led the speech count with 42 chamber speeches during 2024.',extra:{kind:'count',entities:['person:Jane Example']}},
+  {question:'What was the division result?',text:'Division defeated, 12 ayes to 14 noes: Example motion (Senate, 2024-05-01).',draft:'The Senate defeated the Example motion on 1 May 2024, with 12 ayes and 14 noes.',extra:{url:'https://opax.test/doc/division-example'}},
+  {question:'How much did Example Donor give?',text:'Example Donor: $500 in federal disclosed donations to Labor across 1 donation in financial years 2024-25 (published selection).',draft:'Example Donor gave Labor $500 in disclosed donations in financial year 2024-25.',extra:{receipt:{source:'Example Donor',party:'Labor',amount:500,period:'2024-25',measure:'donations'}}},
+  {question:'What interests did Jane Example declare?',text:"Jane Example declared shareholdings: Example Company (federal register of interests).",draft:'Jane Example declared a shareholding in Example Company.'},
+])test('the model writes exact-record evidence: '+question,async()=>{
+  const input={question,period:{kind:'all',label:''},facts:api.writingFacts({answer:'',citations:{},sources:[{resource:'fact-1',slug:'',title:'Example record',url:'https://opax.test/record',href:'https://opax.test/record',snippet:text,cited:true,kind:'record',...extra}]})}
+  const {out,model}=await modelAnswer(input,{answer_decision:'answer',sentences:[{text:draft,facts:[1]}]})
+  assert.equal(model.doGenerateCalls.length,1)
+  assert.equal(out.answer,draft)
+  assert.equal(out.machine_written,true)
+  assert.ok(Object.keys(out.citations).length)
+})
+
+test('a complete money comparison is written by the model rather than a calculated selection shortcut',async()=>{
+  const rows=[['Labor',500],['Liberal Party',300]]
+  const input={question:'Compare Labor and Liberal Party receipts in 2024-25',period:{kind:'all',label:''},facts:rows.map(([party,amount],i)=>{
+    const text=`${party} received $${amount} in federal disclosed receipts across 1 receipt in financial years 2024-25 (published selection).`
+    return {id:i+1,text,source:{resource:`total-${i}`,slug:'',title:party,href:'https://opax.test/record',url:'https://opax.test/record',snippet:text,cited:true,kind:'record',receipt:{source:party,party,amount,period:'2024-25',aggregate:true}}}
+  })}
+  const draft={answer_decision:'answer',sentences:rows.map(([party,amount],i)=>({text:`${party} received $${amount} in federal disclosed receipts in financial year 2024-25.`,facts:[i+1]}))}
+  const {out,model}=await modelAnswer(input,draft)
+  assert.equal(model.doGenerateCalls.length,1)
+  assert.equal(out.answer,draft.sentences.map(s=>s.text).join('\n\n'))
+  assert.equal(out.machine_written,true)
+})
+
+test('an unsupported figure in the writer draft uses recovery with original facts',async()=>{
+  const input=inputFor(),draft=payDraft(input)
+  draft.sentences[1].text=draft.sentences[1].text.replace('$1,048,448','$9,999,999')
+  const {out,model}=await modelAnswer(input,draft)
+  assert.equal(model.doGenerateCalls.length,1)
+  assert.equal(out.coherence.fallback,true)
+  assert.doesNotMatch(out.answer,/9,999,999/)
+  assert.match(out.answer,/1,048,448/)
 })

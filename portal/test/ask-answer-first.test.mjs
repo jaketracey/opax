@@ -116,7 +116,7 @@ for(const [q,body] of [
   assert.ok(run.body.answer.length>300,'more than a pay sentence: '+run.body.answer.length)
 })
 
-test('pay lines stay the whole answer only for a pay question',()=>{
+test('pay-only intent selects remuneration evidence',()=>{
   for(const q of ['How much was the ABC managing director paid?','Who is the highest paid agency head?','What does the Reserve Bank annual report say about the governor\'s pay?','How much did the CSIRO chief executive earn last year?','How much does the secretary of Defence make?','What compensation did the chief executive receive?','What was the commissioner\'s income from the role?','Was a termination payment made to the former managing director?','Tell me about the pay of the Defence secretary','What is the remuneration of the grants commissioner?'])assert.equal(api.payOnlyQuestion(q),true,q)
   for(const q of ['What did the ABC annual report say about redundancies?','Give me a rundown of the Department of Defence','What do we know about CSIRO: its spending, staff, chief executive\'s pay and biggest suppliers?','How many staff does the department have and what is the secretary paid?'])assert.equal(api.payOnlyQuestion(q),false,q)
 })
@@ -130,7 +130,7 @@ test('a pay question keeps its record figures: an invented figure in a model poi
     answered(run.body,'invented pay figure')
     assert.doesNotMatch(run.body.answer,/9,999,999/,'the invented figure is not shown: '+run.body.answer)
     assert.match(run.body.answer,/Australian Broadcasting Corporation/)
-    assert.match(run.body.answer,/^1\. .+: \$[\d,]{7,} \(.+; Australian Broadcasting Corporation; \d{4}-\d{2}\)\./m,'the record list answers with role, body and year')
+    assert.match(run.body.answer,/\$[\d,]{7,}/,'a cited reported figure survives recovery')
   }
 })
 
@@ -222,17 +222,17 @@ test('a bill list names only bills among the records fetched: an invented title 
   const count=(since,until)=>['count_records',{record_type:'bills',since,until,include_records:true}]
   const made={points:[{claim:'Three bills were introduced in 2024, including the Aged Care (Invented Levy) Bill 2024.'}]}
   const listed={points:[{claim:'Two federal bills about aged care were introduced in 2024: the Aged Care Example Bill 2024 and the Aged Care (Sample Measures) Bill 2024.'}]}
-  // One count call: the calculated list answers, whatever the model wrote beside it.
+  // An invented title fails checking; recovery retains the fetched bill evidence.
   const one=await ask(q,[calls(count('2024-01-01','2024-12-31')),prose(JSON.stringify(made)),throws])
   answered(one.body,'invented bill title, one count')
   assert.doesNotMatch(one.body.answer,/Invented Levy/,one.body.answer)
   assert.match(one.body.answer,/Aged Care \(Sample Measures\) Bill 2024/)
-  // Two count calls (the case that used to loop to the step cap): answered within three model calls, from fetched bills only.
+  // Two count calls: one model repair and the writing turn, from fetched bills only.
   const two=await ask(q,[calls(count('2024-01-01','2024-06-30'),count('2024-07-01','2024-12-31')),prose(JSON.stringify(made)),prose(JSON.stringify(listed)),throws])
   answered(two.body,'invented bill title, two counts')
   assert.doesNotMatch(two.body.answer,/Invented Levy/,two.body.answer)
   assert.match(two.body.answer,/Aged Care Example Bill 2024/)
-  assert.ok(two.model.doGenerateCalls.length<=3,'no loop of repair turns: '+two.model.doGenerateCalls.length)
+  assert.ok(two.model.doGenerateCalls.length<=4,'one repair and one writing turn: '+two.model.doGenerateCalls.length)
 })
 
 test('each kind of feedback is given once a question: a repeat stands instead of looping to the round limit',async()=>{
@@ -297,4 +297,31 @@ test('speeches that were read answer a position question in their own words when
   assert.equal(out.sources[0].cited,true)
   assert.equal(api.cacheableAskAnswer(out,false),false,'a record list is not stored: the next ask may write a summary')
   assert.equal(api.foundRecordsAnswer({...payload,sources:[]},'What has Jordan Sample said about housing?'),null,'nothing read, nothing to list')
+})
+
+test('a pay question reaches the writer and its supported model draft is the answer',async()=>{
+  const draft='David Anderson’s reported remuneration at the Australian Broadcasting Corporation was $1,226,614 in 2024-25.'
+  let received
+  const write=options=>{
+    const texts=options.prompt.flatMap(m=>typeof m.content==='string'?[m.content]:m.content.filter(p=>p.type==='text').map(p=>p.text))
+    received=texts.map(text=>{try{return JSON.parse(text)}catch{return null}}).find(value=>value?.facts&&value?.contract)
+    const fact=received.facts.find(f=>f.remuneration?.name==='David Anderson'&&f.remuneration.year==='2024-25')
+    assert.ok(fact,'the writer gets the original pay evidence')
+    return prose(JSON.stringify({answer_decision:'answer',sentences:[{text:draft,facts:[fact.id]}]}))
+  }
+  const run=await ask('How much was the ABC managing director paid?',[calls(pay),calls(['answer',{facts:[1,2,3,4]}]),write])
+  answered(run.body,'model-written pay')
+  assert.equal(run.model.doGenerateCalls.length,3,'lookup, selection and writing turn')
+  assert.equal(run.body.answer,draft)
+  assert.doesNotMatch(run.body.answer,/had reported total remuneration|^\d+\. /m)
+})
+
+test('checked record points keep the model’s wording through the research loop',async()=>{
+  const claim='David Anderson’s reported remuneration at the Australian Broadcasting Corporation was $1,226,614 in 2024-25.'
+  const context='The figures describe remuneration for the reporting periods shown.'
+  const run=await ask('How much was the ABC managing director paid?',[calls(pay),calls(['answer',{facts:[1,2,3,4],points:[{claim,id:'fact-3',quote:'Managing Director'}]}]),prose(JSON.stringify({answer_decision:'answer',sentences:[{text:context,facts:[]}]}))])
+  answered(run.body,'checked model record point')
+  assert.match(run.body.answer,/David Anderson’s reported remuneration/)
+  assert.equal(run.body.answer.split(claim).length,2)
+  assert.doesNotMatch(run.body.answer,/had reported total remuneration/)
 })

@@ -41,11 +41,6 @@ export function remunerationName(value: unknown): string {
 const personKey = (name: string) => remunerationName(name).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 export const remunerationPersonKey = personKey
 export const governancePosition = (position: string) => /\b(?:board|committee|non[- ]executive|chair(?:person|man|woman)?)\b/i.test(position)
-/** A pay list's scope sentence belongs before its ranked rows. */
-export function remunerationListLead(payload: Record<string, unknown>): boolean {
-  return /^(?:This list ranks|OPAX does not record public servants’ (?:First Nations identity|gender); this list ranks) /.test(String(payload.answer ?? '')) &&
-    Array.isArray(payload.sources) && payload.sources.some(source => source?.remuneration)
-}
 const failedCheck = (row: RemunerationRecord) => row.ranking_excluded || (Array.isArray(row.checks) && row.checks.some(check => /do not add up|components_do_not_sum_to_total/i.test(check)))
 
 /** Conservative extension of the older-row comparison: a million-dollar row over five times

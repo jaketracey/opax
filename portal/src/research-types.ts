@@ -5,7 +5,7 @@ export interface RemunerationRecord {
   record_id: string; name: string; body: string; position: string; year: string; total: number | null
   rank?: number; ranking_year?: string; historical?: boolean; latest_complete?: boolean
   components?: Record<string, number | null>; checks?: string[]
-  /** The pay-list writer retained this suspect source for review, outside the ranking. */
+  /** The remuneration fact is flagged for source review and excluded from follow-up evidence. */
   ranking_excluded?: boolean
 }
 
@@ -41,7 +41,7 @@ export interface ResearchPayload {
 export interface ResearchTurn { round: number; input: number | null; output: number | null; cached_input: number | null; input_reserve: number; ms: number; cost_usd: number | null; provider?: string; reasoning?: number | null; cached?: number | null }
 export interface Passage {
   id: string; resource: string; slug: string; title: string; text: string; url: string
-  date?: string; speaker?: string; kind: string
+  date?: string; speaker?: string; kind: string; remuneration?: RemunerationRecord
   /** The speaker's party on the day, from the original record. */
   party?: string
   /** The chamber the original record names (a corpus key such as senate, representatives or nsw_lc). */

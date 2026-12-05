@@ -1,8 +1,8 @@
-# Pay-list answer shape, 5 December 2026
+# Model-written record answers, 5 December 2026
 
 Question: Who are the top paid First Nations execs
 
-These before/after answers are rendered from the same eight real rows in `portal/test/fixtures/ask-pay-list.json`. This is a compact reproduction, not a capture of the live answer’s complete 22-row retrieval. The fixture includes Matthew Cameron-Smith in three years, Julie-Ann Guivarra in two, Kirsty Moore’s malformed 2020-21 row and latest available row, and Claire Woodley’s board row. Additional synthetic people in the cap regression verify ten shown and five more in the sources.
+Both answers below use the same eight real rows in `portal/test/fixtures/ask-pay-list.json`. This is a compact reproduction of the live failure, not a capture of all 22 retrieved rows. The after answer is the accepted draft from a stubbed writing model; its wording is an example, not a new template.
 
 ## Before
 
@@ -22,17 +22,15 @@ Kirsty Moore (Chief Executive Officer), Indigenous Business Australia, had repor
 
 Claire Woodley (Board), Indigenous Business Australia, had reported total remuneration of $63,103 for 2024-25.
 
-## After
+## After: accepted stubbed model draft
 
-OPAX does not record public servants’ First Nations identity; this list ranks executives of Indigenous Business Australia, Indigenous Land and Sea Corporation and National Indigenous Australians Agency by each person’s latest reported total remuneration, with the year shown.
+OPAX does not record public servants’ First Nations identity; I searched remuneration reported by Indigenous Business Australia, Indigenous Land and Sea Corporation and the National Indigenous Australians Agency.
 
-1. Matthew Cameron-Smith: $1,048,448 (Chief Executive Officer; Indigenous Land and Sea Corporation; 2025-26).
+Among the latest reports found, Chief Executive Officer Matthew Cameron-Smith of Indigenous Land and Sea Corporation had the largest total, $1,048,448 in 2025-26; Julie-Ann Guivarra, Chief Executive Officer / Deputy CEO of National Indigenous Australians Agency, received $779,542 that year.
 
-2. Julie-Ann Guivarra: $779,542 (Chief Executive Officer / Deputy CEO; National Indigenous Australians Agency; 2025-26).
+At Indigenous Business Australia, Chief Executive Officer Kirsty Moore’s latest available total was $381,941 for 2024-25.
 
-3. Kirsty Moore: $381,941 (Chief Executive Officer; Indigenous Business Australia; 2024-25).
-
-Left out of the ranking: Kirsty Moore’s 2020-21 figure, which looks wrong in the published source.
+Kirsty Moore’s 2020-21 figure is flagged for source review and is left out of this comparison.
 
 ## Published figure and data follow-up
 
@@ -42,16 +40,42 @@ The [Transparency Portal 2020–21 data export](https://previewapi.transparency.
 
 This is a discrepancy in the published CSV, carried into the numeric projection, rather than evidence that Moore received $68.3m. A **separate data PR** should reconcile that row against the PDF with explicit provenance, retain the original CSV cells and account for the annual-leave column. A blanket whitespace/parser change would not resolve the malformed source cells safely. This web PR leaves the data and exporter unchanged.
 
-## Implementation scope
 
-Generic pay lists use one latest eligible row per person (or the requested financial year), rank that row’s total, show role/body/year, cap at ten, count remaining eligible people, and omit governance roles for executive questions. The scope sentence states the unrecorded First Nations identity or gender field and names the retrieved bodies. The final lead formatter preserves that sentence.
+## Normal writing path
 
-Rows fail the ranking if published checks say components do not add up, or if a total is at least $1m and exceeds five times every other available year for that person, or every available executive peer at that body (at least two distinct people). This is a conservative display heuristic over the retrieved rows, not a correction to the data. Suspect sources remain available with a short note and an exclusion flag. The client carries remuneration metadata to /api/followups; that route filters suspect evidence before prompting, caching and grounding suggestions. Legacy passages carrying the arithmetic warning are also filtered. The answer-writing cache version advances so old answer shapes are retired.
+The writer attempts the model for record evidence, including remuneration, speech counts, divisions, bills, receipts and complete money selections. The loop keeps its checked model points instead of discarding them when record facts exist. Record facts remain available with their original provenance; already written model claims are not promoted into authoritative record facts when the writing turn is prepared.
 
-Identity answers, the agency-head ranking branch, non-pay record lines and model prompt text are unchanged. Source retrieval breadth, the published CSV and parser are outside this PR. No merge or deployment is performed.
+Remuneration evidence carries arithmetic warnings and relative-outlier flags into the loop and writer. A generic pay question selects the latest plausible row per person, or the requested financial year, with suspect rows retained and marked for source review. Executive questions select executive evidence. Requested series and comparisons retain their years. These are evidence choices; the model decides the prose, scope explanation and how many results to discuss. There is no new deterministic ten-person list.
+
+One shared positive scope instruction tells the model to open with the unrecorded public-servant attribute and the bodies searched instead, then use recorded roles and pay as the evidence about people. The prompt includes those attributes and body names explicitly. The model's own prose order is preserved, including its opening scope sentence.
+
+`verifyResearchPoints`, the grounding claim audit, money ownership/period repair and quotation checks retain their existing logic. Model acceptance additionally rejects unsupported numeric record claims, using the existing audit and cited structured atoms; partial writer previews use the same acceptance gate. An invalid draft uses recovery instead of publishing an invented figure. The published check/outlier logic also filters follow-up evidence before prompting and grounding chips. The client continues to carry remuneration metadata.
+
+## Listing shortcuts removed, converted or retained
+
+| Shortcut | Treatment and reason |
+| --- | --- |
+| Writer's `recordAnswerLines` early return | Removed. Pay, identity/role, agency-head, speech-ranking, division and bill record prose no longer skip a configured writing model. |
+| Writer's `receiptWritingLines` early return | Removed. Selected receipt fields, counts and periods go through the writing turn. |
+| Writer's `completeMoneySelection` early return | Removed, and the unused predicate deleted. Money comparisons, agency/supplier results, interests and campaign spending are evidence for the model. |
+| Loop's `recordLines = focus` suppression | Removed. Focus still chooses fact IDs; checked model points stand beside that evidence. Bill-title and numeric acceptance checks apply when focus exists too. |
+| Fixed headline promotion in `verifyWrittenAnswer` | Removed. The model's supported sentences keep their order. Deterministic fallback still chooses a leading figure when recovery is needed. |
+| Grounding's generic finding promotion for model-written records/planner prose | Model-written prose keeps its order. Claim, attribution, quotation and financial corrections still run. Deterministic recovery retains lead shaping. |
+| Public federal-money POST shortcut with `RESEARCH_LOOP=route` | Converted to the normal route. Active research-mode answers reach the writer instead of returning the calculated table immediately. The operator gold route follows the same rule. |
+| `runAgentic` calculated pay/money early returns | Converted to staged calculated evidence passed through `writeRun`. Current and historical salary rates and money totals stay exact; the configured model writes the response. |
+| `recordAnswerLines`, `factsProse`, `receiptWritingLines`, `moneyWritingLines` and other `proseFallback` renderers | Retained only for recovery or internal fact-ID selection. Their speech/division/pay/bill/money lines do not replace a successful model draft. The earlier ten-person pay-list template and its special scope-lead guard were removed from this PR. |
+| Loop's fact composition, calculated-payload unwrapping and `finish` selections | Retained as intermediate evidence. The shared writer writes it before normal publication. Bare calculator/research callers with no configured writer retain their existing data/fallback behavior. |
+| Exact vote tallies and required money/recipient coverage | Retained as correctness checks on model prose. A draft losing a required tally, comparison arm or requested figure uses recovery. These checks do not skip the writing turn. |
+| Hearing transcript listings and hearing-point suppression | Retained as a scoped exception: exact excerpts, witness attribution, page references and publication restrictions are risky to alter in this lane. The existing transcript-listing bypass remains. |
+| Canonical identity route and terminal exact-record lookup/corrections | Retained as a scoped exception: these establish exact identities/IDs, clarify scope or correct a premise. Altering their routing contract is outside this writing change. They remain deterministic before the research writer. |
+| Legacy `RESEARCH_LOOP` off/shadow calculator publication | Retained. The active research route uses model writing; changing the separate legacy engine and shadow-control baseline would be a broader routing rollout. |
+| Empty-answer, stopped-run and provider/budget recovery summaries | Retained. They supply cited records when no usable model answer can be written, and remain fallback paths. |
+
+The answer-writing cache version advances to `written-answer-33-model-records` so old cached shapes are retired. The annual-report data/exporter and the outlier threshold remain unchanged: published arithmetic failures, or totals at least $1m and more than five times the person's other available years or the body's executive peers (at least two distinct peers).
 
 ## Validation
 
-- 358 tests passed across 16 touched-area portal test files, including the new fixture, annual reports, writing, grounding, streaming, identity and follow-up coverage.
-- 61 additional answer/cache tests passed, including the updated answer-writing cache version assertion.
-- `npm run types` followed by `npm run typecheck` passed.
+- 1,155 tests passed across the affected remuneration, money, record, writer, grounding, streaming, route, cache, identity and follow-up suites, with real Worker JSON/SSE tests.
+- The final 12-test pay regression rerun passed, including accepted model wording, grouping/year selection, outlier warnings, unsupported figures, writer failure, speech/division/receipt/interests writing, complete money comparisons and follow-ups.
+- `npm run typecheck` passed.
+- No merge or deployment is performed. PR #565 is updated in place.
