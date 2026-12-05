@@ -1,7 +1,8 @@
 import Constants from 'expo-constants';
 import { File, Paths } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
-import { Appearance } from 'react-native';
+import { Appearance, Platform } from 'react-native';
+import { increaseContrastNow } from './accessibility';
 
 /**
  * The reader's own appearance for OPAX (20 Nov 2026): Match phone, Light or
@@ -14,6 +15,12 @@ import { Appearance } from 'react-native';
  * too (alerts, pickers, the keyboard, every DynamicColorIOS role), and that
  * `Appearance.getColorScheme()` then reports, so `useColors()` on Android
  * and `useIsDark()` follow with no change of their own.
+ *
+ * One thing on iOS does not follow the override: React Native resolves a
+ * border or outline colour in the phone's appearance, not the app's. So
+ * while the choice is Light or Dark, `useColors()` on iOS hands out the hex
+ * palette for that choice, as on Android (design/use-colors.ts), and reads
+ * the choice from here.
  *
  * Only a build that follows the system offers it (plugins/appearance.js,
  * read here as the Expo config's `userInterfaceStyle`). A light-only build
@@ -86,7 +93,11 @@ const listeners = new Set<() => void>();
  */
 export function startAppearance() {
   choice = appearanceSettingOffered() ? readStored() : 'system';
-  if (choice !== 'system') apply(choice);
+  if (choice === 'system') return;
+  apply(choice);
+  // The hex roles of an iOS app in its own appearance take Increase Contrast
+  // from JavaScript: ask now, so the answer is in by the first frames.
+  if (Platform.OS === 'ios') increaseContrastNow();
 }
 
 /** The reader's choice now. Always `system` in a light-only build. */

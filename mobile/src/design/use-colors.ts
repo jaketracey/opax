@@ -6,7 +6,13 @@ import {
   type ColorSchemeName,
   type ColorValue,
 } from 'react-native';
-import { highTextContrastNow, useHighTextContrast } from './accessibility';
+import {
+  highTextContrastNow,
+  increaseContrastNow,
+  useHighTextContrast,
+  watchIncreaseContrast,
+} from './accessibility';
+import { appearanceChoice, useAppearanceChoice } from './appearance-setting';
 import {
   dark,
   darkHighContrast,
@@ -20,10 +26,19 @@ import { colors as dynamicColors } from './tokens';
 /**
  * Colour roles for the appearance on screen (dark mode, 19 Nov 2026).
  *
- * iOS needs nothing from this file: `colors` in tokens.ts is a
- * DynamicColorIOS value per role, and UIKit resolves light, dark and both
- * Increase Contrast sets wherever it is drawn. `useColors()` returns that
- * same object on iOS, every time.
+ * iOS that follows the phone needs nothing from this file: `colors` in
+ * tokens.ts is a DynamicColorIOS value per role, and UIKit resolves light,
+ * dark and both Increase Contrast sets wherever it is drawn. `useColors()`
+ * returns that same object there, every time.
+ *
+ * iOS with the reader's own appearance (Light or Dark in the Account sheet,
+ * design/appearance-setting.ts) takes the plain hex palette, as Android
+ * does. React Native resolves a view's background in the view's own traits,
+ * which follow the override, but a border or outline colour in the phone's
+ * appearance: a dynamic `raisedOutline` drew its dark value around a light
+ * card when the app was Light on a Dark phone. A hex value has nothing to
+ * resolve. Increase Contrast is then read in JavaScript and its set laid
+ * over the palette.
  *
  * Android has no dynamic colour value, so a role must be chosen in
  * JavaScript and the component drawn again when the system changes. There
@@ -53,7 +68,7 @@ export type ColorTheme =
   | 'darkHighContrast';
 
 const lightPalette = paletteFor('light');
-const androidPalettes: Record<ColorTheme, Colors> = {
+const hexPalettes: Record<ColorTheme, Colors> = {
   light,
   dark,
   lightHighContrast: { ...light, ...lightHighContrast },
@@ -69,14 +84,21 @@ export function colorTheme(
   return highContrast ? 'lightHighContrast' : 'light';
 }
 
+/** iOS with the reader's own Light or Dark, not the phone's appearance. */
+const iosOverride = () =>
+  Platform.OS === 'ios' && appearanceChoice() !== 'system';
+
 /**
- * Every role in one theme. On iOS the dynamic set already holds all four, so
- * it is returned whatever the theme; on Android it is that theme's hex set.
+ * Every role in one theme. On iOS that follows the phone the dynamic set
+ * already holds all four, so it is returned whatever the theme; on Android,
+ * and on iOS with the reader's own appearance, it is that theme's hex set.
  * The object for a theme is always the same one, so it is safe in a
  * dependency list.
  */
 export function colorsFor(theme: ColorTheme): Colors {
-  return Platform.OS === 'ios' ? dynamicColors : androidPalettes[theme];
+  return Platform.OS === 'ios' && !iosOverride()
+    ? dynamicColors
+    : hexPalettes[theme];
 }
 
 // The system's scheme, for Android only. iOS takes a constant and never
@@ -90,16 +112,29 @@ const watchScheme = (changed: () => void) => {
   return () => subscription.remove();
 };
 const readScheme = () => Appearance.getColorScheme();
+const never = () => false;
 
-/** The theme on screen now, for a component. Always `light` on iOS. */
+/**
+ * The theme on screen now, for a component. Always `light` on iOS that
+ * follows the phone; with the reader's own appearance it is that choice,
+ * with Increase Contrast read from the system (and watched only then).
+ */
 export function useColorTheme(): ColorTheme {
   const ios = Platform.OS === 'ios';
+  const choice = useAppearanceChoice();
+  const own = ios && choice !== 'system';
   const scheme = useSyncExternalStore(
     ios ? idle : watchScheme,
     ios ? constantScheme : readScheme,
     ios ? constantScheme : readScheme,
   );
-  return colorTheme(scheme, useHighTextContrast());
+  const highText = useHighTextContrast();
+  const increase = useSyncExternalStore(
+    own ? watchIncreaseContrast : idle,
+    own ? increaseContrastNow : never,
+    own ? increaseContrastNow : never,
+  );
+  return own ? colorTheme(choice, increase) : colorTheme(scheme, highText);
 }
 
 /** Colour roles for the appearance on screen. See the note at the top. */
@@ -178,9 +213,15 @@ export function useIsDark(): boolean {
  * will not draw again when the system changes.
  */
 export function currentColors(): Colors {
-  // iOS asks the system nothing: its set is the same in every theme. (A
-  // bar helper may be called while a module loads, before anything draws.)
-  if (Platform.OS === 'ios') return dynamicColors;
+  // iOS that follows the phone asks the system nothing: its set is the same
+  // in every theme. (A bar helper may be called while a module loads, before
+  // anything draws.)
+  if (Platform.OS === 'ios') {
+    const choice = appearanceChoice();
+    return choice === 'system'
+      ? dynamicColors
+      : colorsFor(colorTheme(choice, increaseContrastNow()));
+  }
   return colorsFor(
     colorTheme(Appearance.getColorScheme(), highTextContrastNow()),
   );
@@ -189,8 +230,8 @@ export function currentColors(): Colors {
 /**
  * Material state layers in the colours on screen: navy at 16% (32% with
  * High contrast text) over a page, and the filled control's own text colour
- * at 12% over a filled control. Android only; iOS draws no ripple, and its
- * dynamic roles are not hex, so it gets the light values it never uses.
+ * at 12% over a filled control. Android only; iOS draws no ripple, and where
+ * its roles are dynamic, not hex, it gets the light values it never uses.
  */
 export function androidRipples(colors: Colors) {
   const hex = (role: 'navy' | 'onNavy') => {
@@ -206,7 +247,7 @@ export function androidRipples(colors: Colors) {
 
 /**
  * A style sheet that holds roles. The factory runs once per theme (once in
- * all on iOS), and the hook it returns gives every component the same sheet
+ * all on iOS that follows the phone), and the hook it returns gives every component the same sheet
  * for the theme on screen.
  */
 export function makeStyles<T>(factory: (colors: Colors) => T): () => T {
