@@ -4439,7 +4439,12 @@
     "review_hold_modified": false,
     "merged": false,
     "deployed": false,
-    "pr": "pending creation",
+    "pr": {
+      "number": 569,
+      "url": "https://github.com/jaketracey/opax/pull/569",
+      "base": "main",
+      "merged": false
+    },
     "required": "Before full DB-driven export, apply source party corrections through staged ingestion (or bounded asserted20-row QLD migration), rebuild AEC extras classifications from cached annual source, and regenerate normal release growth/party-money outputs. Do not refresh blocked sources."
   }
 }

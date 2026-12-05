@@ -1,5 +1,7 @@
 # Political donations and receipts audit — 5 December 2026
 
+PR: [#569](https://github.com/jaketracey/opax/pull/569), into `main`; not merged.
+
 Four confirmed defects were fixed: two recipient-party mapping rules, one associated-entity identity merge, and one repeated aggregate join. Source receipt rows were retained. Published field names and types are unchanged.
 
 ## Scope and method
