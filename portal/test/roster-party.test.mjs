@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {rosterSeatParty, rosterListParty} from '../public/roster-party.js';
+import {rosterSeatParty, rosterListParty, rosterProfileParty} from '../public/roster-party.js';
 import {datedAffiliationParty} from '../public/speech-attribution.js';
 import {renderPersonAnswer, renderDirectory, partyLine} from '../src/seo-content.ts';
 
@@ -89,12 +89,25 @@ test('an unverified, ambiguous or unmatched roster gives no party', async () => 
   assert.equal(partyLine(person()), 'Party not recorded');
 });
 
-test('a party the person record already carries is unchanged by the roster', async () => {
+test('a dated seat party supersedes a historical speech label but preserves an explicit current party', async () => {
   const roster = [seat({representatives: [{party: 'Other Party', person: {name: 'Alex Example'}}]})];
-  assert.equal(await descriptionOf(person({party: 'Example Party'}), roster), 'Alex Example. Example Party (recorded affiliation). Fixtureton, Legislative Assembly (Victoria).');
-  assert.equal(await partyItemOf(person({party: 'Example Party'}), roster), '<a href="/subject/party/example-party">Example Party (recorded affiliation)</a>');
-  assert.equal(partyLine(person({party: 'Example Party', current: false}), roster), 'Formerly Example Party');
+  assert.equal(await descriptionOf(person({party: 'Example Party'}), roster), 'Alex Example. Other Party (parliamentary roster as at 9 Sep 2026). Fixtureton, Legislative Assembly (Victoria).');
+  assert.equal(await partyItemOf(person({party: 'Example Party'}), roster), '<a href="/subject/party/other-party">Other Party (parliamentary roster as at 9 Sep 2026)</a>');
+  assert.equal(partyLine(person({party: 'Example Party', current: false}), roster), 'Other Party (parliamentary roster as at 9 Sep 2026)');
   assert.equal(partyLine(person({party: 'Example Party', party_now: 'Third Party', current: true}), roster), 'Third Party; formerly Example Party');
+  assert.equal(rosterProfileParty(person({party: 'Example Party'}), [seat()]), null, 'an agreeing label keeps its presentation');
+  assert.equal(partyLine(person({party: 'Example Party'}), [seat({representation_status: 'unknown'})]), 'Example Party (recorded affiliation)');
+});
+
+test('Darren Cheeseman retains historical Labor speeches and shows the dated Independent seat affiliation', async () => {
+  const roster = JSON.parse(readFileSync(new URL('../public/parliamentarians.json', import.meta.url), 'utf8'));
+  const manifest = JSON.parse(readFileSync(new URL('../public/electorates/manifest.json', import.meta.url), 'utf8'));
+  const index = JSON.parse(readFileSync(new URL('../public' + manifest.index_url, import.meta.url), 'utf8'));
+  const member = roster.people.find(p => p.name === 'Darren Cheeseman');
+  assert.equal(member.party, 'Labor');
+  assert.equal(partyLine(member, index.electorates), 'Independent (parliamentary roster as at 9 Sep 2026)');
+  assert.match(await partyItemOf(member, index.electorates), /href="\/subject\/party\/independent"/);
+  assert.equal(datedAffiliationParty({kind: 'speech', state: 'vic', chamber: 'vic_la', date: '2020-01-01'}, member), null);
 });
 
 test('the person directory uses the same fallback', async () => {
@@ -104,16 +117,15 @@ test('the person directory uses the same fallback', async () => {
   assert.match(html, /Jo Former<\/a>: Party not recorded/);
 });
 
-test('the person page reads the same fallback, only for a record with no party of its own', () => {
+test('the person page uses the shared dated party precedence and retains its provenance', () => {
   const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /const rosterFallback = !partyNow && !roster\?\.party && Boolean\(roster\?\.representation\?\.length\);/);
-  assert.match(app, /electorateReference\.module\.rosterSeatParty\?\.\(roster, electorateReference\.data\.electorates\)/);
+  assert.match(app, /const rosterFallback = !partyNow && Boolean\(roster\?\.representation\?\.length\);/);
+  assert.match(app, /electorateReference\.module\.rosterProfileParty\?\.\(roster, electorateReference\.data\.electorates, rosterLists\?\.observations\)/);
   assert.match(app, /if \(seatParty\) party = seatParty\.party;/);
   const electorates = readFileSync(new URL('../public/electorates.js', import.meta.url), 'utf8');
-  assert.match(electorates, /export \{ rosterSeatParty, rosterListParty \} from '\.\/roster-party\.js/);
+  assert.match(electorates, /export \{ rosterSeatParty, rosterListParty, rosterProfileParty \} from '\.\/roster-party\.js/);
   // The dated official-list fallback: a full name only, never a single-name print, dated on the page.
   assert.match(app, /const listFallback = !partyNow && !roster\?\.party && \/\\S\\s\+\\S\/\.test\(String\(roster\?\.name \|\| ""\)\);/);
-  assert.match(app, /electorateReference\.module\.rosterListParty\?\.\(roster, rosterLists\.observations\)/);
   // The chip in the meta line is dated too, not only the source-details panel.
   assert.match(app, /seatParty \? `<span>parliamentary roster as at \$\{esc\(fmtDate\(seatParty\.as_of\)\)\}<\/span>` : "",/);
   assert.match(app, /\["Party", esc\(`\$\{seatParty\.party\} \(parliamentary roster as at \$\{fmtDate\(seatParty\.as_of\)\}\)`\)\]/);
