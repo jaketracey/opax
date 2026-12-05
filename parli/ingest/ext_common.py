@@ -205,9 +205,17 @@ def classify_donor_type(donor_name: str | None) -> str:
 
 
 _PARTY_CANON = [
+    # The WA CDP branch became Australian Christians (WA) in 2012. The
+    # concurrently registered Fred Nile party remained a separate party.
+    # Resolve these before generic branch words such as "NATIONAL" below.
+    (re.compile(r"australian christians", re.I), "Australian Christians"),
+    (re.compile(r"christian democrat.*\b(?:wa|western australia)\b", re.I), "Australian Christians"),
+    (re.compile(r"christian democrat", re.I), "Christian Democratic Party (Fred Nile Group)"),
     (re.compile(r"liberal national party|\blnp\b", re.I), "LNP"),
     (re.compile(r"australian labor party|\balp\b|\blabor\b", re.I), "Labor"),
-    (re.compile(r"\bgreens?\b", re.I), "Greens"),
+    # The party uses the plural Greens. Singular Green also matches unrelated
+    # people and third parties, such as Green Shirts Movement Australia.
+    (re.compile(r"\bgreens\b", re.I), "Greens"),
     (re.compile(r"national party|\bnationals\b|\bnational\b(?! trust)", re.I), "Nationals"),
     (re.compile(r"liberal", re.I), "Liberal"),
     (re.compile(r"one nation", re.I), "One Nation"),
@@ -217,7 +225,6 @@ _PARTY_CANON = [
     (re.compile(r"legalise cannabis", re.I), "Legalise Cannabis"),
     (re.compile(r"animal justice", re.I), "Animal Justice Party"),
     (re.compile(r"shooters", re.I), "Shooters, Fishers and Farmers"),
-    (re.compile(r"australian christians|christian democrat", re.I), "Australian Christians"),
     (re.compile(r"reason party|sex party", re.I), "Reason Party"),
     (re.compile(r"country liberal", re.I), "Country Liberal Party"),
 ]
