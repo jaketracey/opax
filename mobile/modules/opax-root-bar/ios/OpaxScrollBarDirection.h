@@ -1,0 +1,13 @@
+#import <Foundation/Foundation.h>
+
+NS_ASSUME_NONNULL_BEGIN
+// A small Objective-C boundary keeps C++ out of the Swift module interface.
+@interface OpaxScrollBarDirection : NSObject
+- (void)resetAt:(double)offset NS_SWIFT_NAME(reset(at:));
+- (void)rebaseAt:(double)offset NS_SWIFT_NAME(rebase(at:));
+- (BOOL)canHideAt:(double)offset range:(double)range NS_SWIFT_NAME(canHide(at:range:));
+- (BOOL)contentOverflows:(double)contentHeight viewport:(double)viewportHeight NS_SWIFT_NAME(contentOverflows(_:viewport:));
+- (BOOL)keepVisibleWithVoiceOver:(BOOL)voiceOver switchControl:(BOOL)switchControl keyboardAccess:(BOOL)keyboardAccess textFocus:(BOOL)textFocus keyboard:(BOOL)keyboard NS_SWIFT_NAME(keepVisible(voiceOver:switchControl:keyboardAccess:textFocus:keyboard:));
+- (BOOL)updateAt:(double)offset range:(double)range userDriven:(BOOL)userDriven blocked:(BOOL)blocked NS_SWIFT_NAME(update(at:range:userDriven:blocked:));
+@end
+NS_ASSUME_NONNULL_END

@@ -1,5 +1,10 @@
 # Duo shell verification
 
+The shared, flagged scroll-to-fade behavior added after build 96 is documented
+in [SCROLL-BARS.md](./SCROLL-BARS.md), including native API choices, route
+coverage, exclusions and the required Duo/phone checks. The title-pin and
+appearance details below describe the underlying shell and flag-off behavior.
+
 The installed versions are Expo Router 57.0.24 and react-native-screens 4.26.0.
 Their NativeTabs, native stack options, native tab host props and native screen
 props expose no `verticalBarEdge` property or event. NativeTabs uses UIKit's tab

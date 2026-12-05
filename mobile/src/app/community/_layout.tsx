@@ -6,12 +6,14 @@ import {
 } from '../../navigation/chrome';
 import { openSource } from '../../navigation/external';
 import { webOrigin } from '../../design/environment';
+import { scrollBarsLayout } from '../../navigation/scroll-bars';
 
 export { RouteErrorBoundary as ErrorBoundary } from '../../navigation/RouteErrorBoundary';
 export default function CommunityStack() {
   const chrome = useStackChrome();
   return (
     <Stack
+      screenLayout={scrollBarsLayout}
       screenOptions={{
         ...chrome,
         ...headerItems(() => [

@@ -14,4 +14,5 @@ export const designFlags = Object.freeze({
   searchTab: flag('searchTab'),
   talkInAsk: flag('talkInAsk'),
   groupedSurfaces: flag('groupedSurfaces'),
+  fadeBarsOnScroll: flag('fadeBarsOnScroll'),
 });

@@ -1,0 +1,195 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+// Execute the production native rules even when the iOS build host is offline.
+// c++ is provided by Xcode on the Mac and build-essential on the desktop.
+const temporary = mkdtempSync(join(tmpdir(), 'opax-scroll-bars-'));
+const binary = join(temporary, 'direction');
+beforeAll(() => {
+  const source = join(temporary, 'direction.cpp');
+  writeFileSync(
+    source,
+    `
+#include "ScrollBarDirection.hpp"
+#include <iostream>
+int main() {
+  opax::ScrollBarDirection state;
+  char operation;
+  double offset, range;
+  bool driven;
+  int overrides;
+  while (std::cin >> operation >> offset >> range >> driven >> overrides) {
+    if (operation == 'r') state.reset(offset);
+    else if (operation == 'b') state.rebase(offset);
+    else if (operation == 'c') {
+      // offset/range carry content/viewport heights for this geometry case.
+      // 200 pt of native bar insets still produce a positive scroll range.
+      state.reset();
+      state.update(30, offset + 200 - range, true,
+        !opax::ScrollBarDirection::contentOverflows(offset, range));
+    }
+    else state.update(offset, range, driven, opax::ScrollBarDirection::keepVisible(
+      overrides & 1, overrides & 2, overrides & 4, overrides & 8, overrides & 16));
+    std::cout << state.hidden << '\\n';
+  }
+}
+`,
+  );
+  execFileSync(
+    process.env.CXX ?? 'c++',
+    [
+      '-std=c++17',
+      '-Wall',
+      '-Wextra',
+      '-Werror',
+      '-I',
+      resolve(__dirname, '../modules/opax-root-bar/ios'),
+      source,
+      '-o',
+      binary,
+    ],
+    { timeout: 30_000 },
+  );
+});
+afterAll(() => rmSync(temporary, { recursive: true, force: true }));
+
+type Step =
+  | [
+      offset: number,
+      range?: number,
+      driven?: boolean,
+      blocked?: boolean | number,
+    ]
+  | ['reset' | 'rebase', number];
+function run(steps: Step[]) {
+  const input = steps
+    .map(([offset, range = 1000, driven = true, blocked = false]) =>
+      typeof offset === 'number'
+        ? `u ${offset} ${range} ${Number(driven)} ${typeof blocked === 'number' ? blocked : blocked ? 31 : 0}`
+        : `${offset === 'reset' ? 'r' : 'b'} ${range} 0 0 0`,
+    )
+    .join('\n');
+  return execFileSync(binary, { input, encoding: 'utf8' })
+    .trim()
+    .split('\n')
+    .map((value) => value === '1');
+}
+
+test('10 pt of downward travel after leaving the top hides; jitter below it does not', () => {
+  expect(run([[0], [1], [5], [9], [10], [11]])).toEqual([
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+  ]);
+});
+test('a deliberate 10 pt reversal reveals immediately, including during deceleration', () => {
+  expect(run([[30], [29], [25], [21], [20]])).toEqual([
+    true,
+    true,
+    true,
+    true,
+    false,
+  ]);
+});
+test('reversals discard previous travel; tiny oscillations cannot accumulate', () => {
+  expect(run([[30], [26], [29], [24], [28], [23], [27]])).toEqual(
+    Array(7).fill(true),
+  );
+  expect(run([[30], [20], [24], [21], [29], [31]])).toEqual([
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+  ]);
+});
+test('top-of-list and pull-to-refresh overscroll always reveal', () => {
+  expect(run([[80], [1], [-60], [0], [9], [10]])).toEqual([
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+  ]);
+});
+test.each([-200, 0, 9, 10])(
+  'short content (range %s) stays visible',
+  (range) => {
+    expect(run([[40], [200, range], [220, range]])).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  },
+);
+test('short content loaded in place of a long list restores the bars', () => {
+  expect(run([[100], [100, 0]])).toEqual([true, false]);
+});
+test('native bar insets cannot make content that fits the viewport hide the bars', () => {
+  const output = execFileSync(binary, {
+    input: [600, 700, 710, 711, 800]
+      .map((height) => `c ${height} 700 1 0`)
+      .join('\n'),
+    encoding: 'utf8',
+  });
+  expect(output.trim().split('\n')).toEqual(['0', '0', '0', '1', '1']);
+});
+test('bottom rubber banding cannot create an upward direction', () => {
+  expect(
+    run([
+      [99, 100],
+      [130, 100],
+      [100, 100],
+      [91, 100],
+      [90, 100],
+    ]),
+  ).toEqual([true, true, true, true, false]);
+});
+test('focus/navigation/tab resets at a retained offset; new downward travel is required', () => {
+  expect(run([[200], ['reset', 200], [205], [209], [210]])).toEqual([
+    true,
+    false,
+    false,
+    false,
+    true,
+  ]);
+});
+test('scroll-to-top taps reveal even for programmatic offsets', () => {
+  expect(run([[200], [100, 1000, false], [0, 1000, false]])).toEqual([
+    true,
+    true,
+    false,
+  ]);
+});
+test('programmatic scrolling and inset rebases do not count as travel', () => {
+  expect(
+    run([[200, 1000, false], [205], ['rebase', 400], [405], [409], [410]]),
+  ).toEqual([false, false, false, false, false, true]);
+});
+test.each([
+  ['VoiceOver', 1],
+  ['Switch Control', 2],
+  ['Full Keyboard Access / hardware keyboard', 4],
+  ['text focus', 8],
+  ['software keyboard', 16],
+] as const)(
+  '%s forces visible and resets direction, including if enabled while hidden',
+  (_name, override) => {
+    expect(
+      run([
+        [100],
+        [110, 1000, true, override],
+        [300, 1000, true, override],
+        [305],
+        [310],
+      ]),
+    ).toEqual([true, false, false, false, true]);
+  },
+);

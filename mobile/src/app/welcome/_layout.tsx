@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { useStackChrome } from '../../navigation/chrome';
 import { welcomeScreens } from '../../navigation/stack/seat';
+import { scrollBarsLayout } from '../../navigation/scroll-bars';
 
 /**
  * The welcome page has no bar, so the stack's hard top scroll edge would
@@ -9,5 +10,9 @@ import { welcomeScreens } from '../../navigation/stack/seat';
  */
 export default function Layout() {
   const chrome = useStackChrome();
-  return <Stack screenOptions={chrome}>{[...welcomeScreens()]}</Stack>;
+  return (
+    <Stack screenLayout={scrollBarsLayout} screenOptions={chrome}>
+      {[...welcomeScreens()]}
+    </Stack>
+  );
 }

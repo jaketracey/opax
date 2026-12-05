@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { useStackChrome, opaqueBar } from '../../navigation/chrome';
 import { useColors } from '../../design/use-colors';
 import { licenceScreens } from '../../navigation/stack/reference';
+import { scrollBarsLayout } from '../../navigation/scroll-bars';
 
 export { RouteErrorBoundary as ErrorBoundary } from '../../navigation/RouteErrorBoundary';
 
@@ -11,6 +12,7 @@ export default function LicenceStack() {
 
   return (
     <Stack
+      screenLayout={scrollBarsLayout}
       screenOptions={{
         ...useStackChrome(),
         ...opaqueBar(colors.sunken),

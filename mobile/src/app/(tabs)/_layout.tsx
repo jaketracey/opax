@@ -12,6 +12,7 @@ import { noteSelectedTab } from '../../features/ask/return';
 import { requestSearchTabReset } from '../../features/search/tab-reset';
 import { AndroidTabs } from '../../navigation/AndroidTabs';
 import { setSelectedTab } from '../../navigation/link-tab';
+import { scrollBarsAvailable } from '../../navigation/scroll-bars';
 export { RouteErrorBoundary as ErrorBoundary } from '../../navigation/RouteErrorBoundary';
 // Search takes the system role on iOS 26; older iOS and Android keep five tabs.
 // Deviation: the role gives the detached search item on iOS 26, but on iOS 27
@@ -84,7 +85,11 @@ export default function TabsLayout() {
   return (
     <NativeTabs
       sidebarAdaptable={isPad}
-      minimizeBehavior="onScrollDown"
+      minimizeBehavior={
+        designFlags.fadeBarsOnScroll && scrollBarsAvailable
+          ? 'never'
+          : 'onScrollDown'
+      }
       tintColor={colors.navy}
     >
       <NativeTabs.Trigger

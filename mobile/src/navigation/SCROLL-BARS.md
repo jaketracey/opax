@@ -1,0 +1,155 @@
+# iOS scroll bars
+
+`designFlags.fadeBarsOnScroll` is on by default. Change that one property to
+`false` in `src/design/flags.ts` to disable it in every build. Development/e2e
+also accepts `OPAX_DESIGN_FLAGS='{"fadeBarsOnScroll":false}'`. An older binary
+without `supportsScrollFade` keeps the previous shell until it is rebuilt.
+Android retains its existing shell.
+
+## Mechanism
+
+Every native stack supplies `scrollBarsLayout`, directly or through the tab
+stacks' existing `titlePinLayout`. `ScrollBars` keeps a stable native wrapper
+around the screen; changing `headerShown` activates/deactivates the observer
+without remounting the page. Navigator shells deactivate their observer and
+their leaf screen owns it. Focus and tab reselect restore visible bars.
+
+`ScrollBarsView` in `modules/opax-root-bar` observes UIKit scroll views on a
+native display link. It reads offsets, dragging and deceleration without JS
+scroll callbacks, gesture interception or replacing list/sheet delegates.
+Every 250 ms it discovers newly mounted lists and split panes. This covers
+React Native ScrollView, FlatList, SectionList, Animated lists and the native
+scroll view underneath a future FlashList. There are no FlashList routes in
+this checkout. Programmatic scrolling does not hide bars; reaching the top
+does reveal them. The largest viewport is the idle primary scroll view, and
+a dragged pane takes ownership while the reader uses it.
+
+The production direction rules are `ScrollBarDirection.hpp`, called from Swift
+through a small Objective-C++ adapter. Mobile Jest compiles and executes that
+same header using the desktop C++ compiler. There is no JS duplicate of the
+algorithm. Travel resets on direction reversal, focus, policy overrides and
+inset/layout changes. Top means within 1 pt of rest; down/up travel is 10 pt;
+content that overflows its viewport by at most 10 pt stays visible, ignoring
+automatic native bar insets when deciding whether content fits. Offsets
+are clamped before direction detection so bottom bounce cannot reveal bars.
+
+The native view animates the navigation bar, tab bar, solid backing and the
+outer wrapper of the page's existing bar fade together: 200 ms ease-out to
+zero, with hit testing and accessibility elements disabled on fade-out. The
+`barsHidden` native view prop also uses this animation. After fade-out,
+`setNavigationBarHidden` and `setTabBarHidden` release UIKit's reserved area,
+including the Duo side rail. On reveal UIKit restores the native bars and
+their automatic insets before crossfading them in over extended content.
+The existing first/last-row padding remains, and offset baselines are rebased
+across native inset changes. The Ask composer is never a fade target.
+
+VoiceOver, Switch Control, text focus anywhere in the window and the software
+keyboard keep bars visible. UIKit provides no public Full Keyboard Access
+status getter, so **every connected hardware keyboard** keeps them visible,
+covering Full Keyboard Access without using a private preference or API.
+Reduce Motion uses an 80 ms crossfade; neither mode applies a transform.
+
+Native APIs evaluated:
+
+- [`hidesBarsOnSwipe`](https://developer.apple.com/documentation/uikit/uinavigationcontroller/hidesbarsonswipe)
+  controls the navigation bar and toolbar, with UIKit's swipe behavior. It
+  cannot synchronize the tab group with these thresholds and crossfades.
+- [`tabBarMinimizeBehavior`](https://developer.apple.com/documentation/uikit/uitabbarcontroller/tabbarminimizebehavior)
+  and Expo Router 57.0.24's `NativeTabs.minimizeBehavior` minimize the tab bar
+  independently. The flag selects `never` so minimization cannot compete with
+  the shared fade. Turning the flag off restores `onScrollDown`.
+- [`setTabBarHidden`](https://developer.apple.com/documentation/uikit/uitabbarcontroller/settabbarhidden(_:animated:))
+  is available below the app's iOS 18.4 floor and releases native layout space.
+- iOS 27's `navigationItem.navigationBarMinimization.minimizationBehavior`
+  is set to `.never` while observing and restored on release. It is guarded by
+  both runtime availability and an SDK-derived `OPAX_BAR_MINIMIZATION` define,
+  like the module's existing iOS 27.1 vertical-edge guard. Installed
+  react-native-screens 4.26.0 does not expose this option or hidesBarsOnSwipe.
+
+## Screen coverage
+
+The coverage Jest test parses all JSX native stacks in `src`, including
+Filters' re-exported layout, and requires the shared screen layout. No route
+with native navigation and a vertical scrolling surface opts out.
+
+| Screen family | Covered surfaces |
+| --- | --- |
+| Today, Your MP, Bills, Search, Ask | All five tab roots, root reselect, cold/warm links and every pushed page in their shared stack |
+| Edition, Following, Leads | Shared `Screen` scroll view, including skeleton-to-loaded replacement |
+| Person, Party, Electorate | Profile `Screen`s; votes, speeches, interests, party sources and records' own lists |
+| Directories and declarations | Directory SectionList, division history SectionList, Just declared SectionList |
+| Bills and records | Bills FlatList, bill detail/text reader FlatList, bill text contents FlatList, record lists and reader pages |
+| Money | Public money, grants, largest grants, allocation, programs, agencies, donor/funding lists and record pages; Money map's scrollable panels |
+| Reports and topics | Report reader, topic pages and their shared scroll containers |
+| Explore and learn | Quiz, Time machine, year galleries, tide/words/matrix tools, chapters, glossary, photographic captions |
+| Ask and Talk | Conversation, sources, answer tables, consent, report-answer and conversations; Talk transcript, sources, records and sign-in inside its own stack |
+| Account and reference | Account/settings, sign-in/deletion, About, Coverage, Methods, sources/licences, datasets, portraits, photo credits and fonts; Licence's nested stack |
+| Seat, welcome steps, filters, community | Seat chooser/state list, welcome minute/seat steps, Filters/facets and Community's native stack |
+| Other native routes | Source destination and source/citation/rule/term sheet frames; fixed/short/loading states restore visible bars |
+
+Direct-container audit (in addition to the shared `Screen` / `ClearBarRest`
+routes):
+
+| Container | Owners under the shared stack layouts |
+| --- | --- |
+| FlatList | `bills/BillsList`, `records/ReaderList`, `records/BillTextContents`, `people/RecordList`, `people/PersonLists`, `money-public/parts`, `sources/PortraitsList` |
+| SectionList | `directories/DirectoryScreen`, `directories/DivisionHistory`, `declarations/Declarations`, `people/PersonLists`, `people/PartySources`, `vic-election/shared`, `explore/PhotoCredits` |
+| Vertical ScrollView | `design/layout` (Screen and shared sheet lists), `navigation/SourceDestination`, `features/sheets/frame`, `ask/AskScreen`, `ask/SourcesPane`, `ask/AskConsent`, `ask/ReportSheet`, `talk/TalkScreen`, `talk/Consent`, `quick-search/WideSearch`, `money/MoneyScreen`, `money/map/MoneyMapPanel`, `explore/PhotoViewer` captions |
+
+Deliberate exclusions:
+
+- Screens that already set `headerShown: false`: the main Welcome page and
+  `term-tip` retain their own close/content controls. The `money-node` alias
+  only redirects to the covered Money record; it renders no scrolling page. Nested
+  Account, Talk, Seat, Licence, Conversations and Filters *shells* have no
+  header of their own; their leaf stacks are covered above.
+- Photo pinch/zoom and horizontal paging, year-gallery horizontal scrolling,
+  Today people cards, Ask dock starters and answer tables, search scope chips
+  and other horizontal selectors.
+  Horizontal travel is not a reading direction; photo chrome retains its
+  explicit tap-to-toggle behavior. Vertical photo captions are covered while
+  that native chrome is enabled.
+- Portal menus and AndroidSheet/AndroidPhoto/PhotoViewer.android are not iOS
+  routes with native navigation. The main Money map has no vertical scrolling;
+  its bars stay visible until a scrollable panel is used.
+- A layout-level route error replaces its navigator with the short recovery
+  ScrollView (`design/route-error`); unmounting releases the native observer
+  and restores bars. Recovery controls stay available rather than hiding.
+- `test-screens/VoiceBridgeTestScreen` has no native header in its development
+  root route and is excluded from production bundles; it is a voice test panel.
+
+## Mac and phone checks
+
+Desktop Jest, TypeScript, lint and mobile-static cannot establish UIKit pixel
+layout or compile the Swift/Objective-C++ integration. Build the pod with the
+Mac's selected SDK, then check on a regular iPhone and on the Duo's outer and
+inner displays:
+
+1. Today, Bills and Search: down 10 pt, up 10 pt, tiny direction changes,
+   momentum, top rubber-banding, bottom rubber-banding, pull-to-refresh,
+   status-bar scroll-to-top and selected-tab reselect. Both groups must fade
+   together, their old locations must pass touches through, and hidden chrome
+   must leave no top/bottom/side reservation or page-ground fade behind it.
+2. Open a person and party from a scrolled list; test profile, votes, speeches,
+   interests, directory sticky sections, Just declared, largest grants, report
+   reader and bill text/contents. Check slow data/skeleton replacement, first
+   and final rows with visible bars, and no jump or hide/reveal oscillation when
+   insets change. Test Back, interactive back/cancel and tab switches mid-fade.
+3. Ask: scroll a long conversation and its sources pane, focus “Ask about the
+   record”, open/dismiss the software keyboard, dismiss it while keeping text
+   focus, then leave Ask. The composer stays visible and bars remain visible
+   while editing. Test Search's native field and Account email/code fields too.
+4. Account → Methods/Portraits/Photo credits, Filters/facets, Seat chooser and
+   Talk → sources/record: scroll, change sheet detents and dismiss. Short and
+   fixed screens must show bars. Photo: pinch/pan, page sideways, scroll a long
+   caption and tap chrome off/on without resetting the image.
+5. Turn VoiceOver and Switch Control on while bars are hidden. Connect a
+   hardware keyboard, enable Full Keyboard Access and navigate with Tab. Each
+   restores/pins bars. Repeat with Reduce Motion (quick crossfade), Reduce
+   Transparency and Increase Contrast (the solid backing must fade too).
+6. Fold/unfold and rotate while scrolled/hidden and during a fade. Both Duo
+   capsules must animate, not merely the title band, and the safe area must
+   follow the new edge. Check iPad sidebar/top-tab behavior as well.
+
+The orchestrator builds TestFlight after the Mac returns; no release submission
+or version change is part of this change.

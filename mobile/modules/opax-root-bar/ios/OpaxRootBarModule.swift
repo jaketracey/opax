@@ -1,7 +1,7 @@
 import ExpoModulesCore
 import UIKit
 
-private final class SolidBarBacking: UIView {
+final class SolidBarBacking: UIView {
   weak var screen: UIView?
 
   init() {
@@ -20,6 +20,23 @@ public final class OpaxRootBarModule: Module {
   public func definition() -> ModuleDefinition {
     Name("OpaxRootBar")
     Events("onVerticalBarEdge")
+
+    Function("supportsScrollFade") { true }
+    AsyncFunction("revealScrollBars") {
+      MainActor.assumeIsolated { ScrollBarsView.revealCurrent() }
+    }.runOnQueue(.main)
+    View(ScrollBarsView.self) {
+      Prop("active") { (view, active: Bool) in
+        MainActor.assumeIsolated { view.active = active }
+      }
+      Prop("headerShown") { (view, shown: Bool) in
+        MainActor.assumeIsolated { view.headerShown = shown }
+      }
+      // Also available to native/React callers; animations always run in UIKit.
+      Prop("barsHidden") { (view, hidden: Bool?) in
+        MainActor.assumeIsolated { view.setHiddenOverride(hidden) }
+      }
+    }
 
     OnCreate { DispatchQueue.main.async { MainActor.assumeIsolated { self.verticalBar.refresh() } } }
     Function("getVerticalBarEdge") { () -> String in self.verticalBar.snapshot() }
@@ -53,6 +70,7 @@ public final class OpaxRootBarModule: Module {
       let backings = Array(self.backings.values)
       self.backings.removeAll()
       DispatchQueue.main.async { MainActor.assumeIsolated {
+        ScrollBarsView.stopCurrent()
         self.verticalBar.stop()
         backings.forEach { $0.removeFromSuperview() }
       } }
