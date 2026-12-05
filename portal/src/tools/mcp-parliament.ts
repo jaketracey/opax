@@ -145,7 +145,7 @@ export const memberVotingRecord: ToolDefinition = {
   },
 }
 
-const STATUSES = ['before_parliament', 'passed', 'lapsed', 'exposure_draft']
+const STATUSES = ['before_parliament', 'passed', 'lapsed', 'negatived', 'exposure_draft']
 const stageName = (stage: unknown) => String(stage).replaceAll('_', ' ')
 export const billSearch: ToolDefinition = {
   name: 'bill_search', title: 'Search federal bills', mcpOnly: true,
@@ -153,7 +153,7 @@ export const billSearch: ToolDefinition = {
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     query: { type: 'string', minLength: 2, maxLength: 200, description: 'Words from the bill title, or a bill_id.' },
     sponsor: { type: 'string', minLength: 2, maxLength: 120, description: 'A member\'s name: bills that record them as sponsor.' },
-    status: { type: 'string', enum: STATUSES, description: 'passed means passed both houses; lapsed includes bills defeated or not proceeded with.' },
+    status: { type: 'string', enum: STATUSES, description: 'passed means passed both houses; negatived means defeated on the final recorded question; lapsed excludes those.' },
     chamber: { type: 'string', enum: ['representatives', 'senate'], description: 'Originating chamber.' },
     since: { ...since, description: 'Introduced on or after, YYYY-MM-DD.' }, until: { ...until, description: 'Introduced on or before, YYYY-MM-DD.' },
     detail: detailProp('the parliament number, portfolio and counts of linked divisions, speeches and Acts.'),

@@ -385,6 +385,17 @@ test('bill_search matches title words and filters, newest first, with stable cur
   const none = await run('bill_search', { query: 'zzzqqq nonexistent' });
   assert.deepEqual([none.items.length, none.total], [0, 0]);
 });
+test('bill_search can filter defeated bills separately from lapsed bills', async () => {
+  const index = await asset('/bills/index.json');
+  const expected = index.bills.filter(b => b.status === 'negatived');
+  assert.ok(expected.length > 0);
+  const out = await run('bill_search', { status: 'negatived', limit: 20 });
+  assert.equal(out.total, expected.length);
+  assert.ok(out.items.length && out.items.every(b => b.status === 'negatived'));
+  const lapsed = await run('bill_search', { status: 'lapsed', limit: 20 });
+  assert.equal(lapsed.total, index.bills.filter(b => b.status === 'lapsed').length);
+  assert.ok(lapsed.items.every(b => b.status === 'lapsed'));
+});
 test('bill_search by sponsor uses the sponsorship rules and says the metadata is partial', async () => {
   const out = await run('bill_search', { sponsor: 'David Pocock', limit: 3 });
   assert.ok(out.total >= out.items.length && out.items.length === 3 && out.items.every(b => b.sponsor === 'David Pocock'));

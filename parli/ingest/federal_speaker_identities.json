@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-11-14",
+  "reviewed": "2026-12-05",
   "note": "Reuse these existing catalogue identities. Match House, service date, original print, seat and prior id; retain raw attribution as evidence. No surname-wide alias.",
   "handbook_cache_sha256": "3754df31cdb3df2e7f08eb06a08e501f0cb26ca5d2f211bdb819f957eb3ed3b8",
   "handbook_people": [
@@ -149,8 +149,21 @@
       "name": "Stephen Martin",
       "phid": "8I4",
       "old_person_id": "10937",
+      "additional_old_person_ids": [
+        "10905"
+      ],
+      "additional_identity_evidence": {
+        "reviewed": "2026-12-05",
+        "source_url": "https://github.com/wragge/hansard-xml/blob/master/hofreps/1998/reps_1998-03-02.xml",
+        "source_sha256": "3438469a5f4245f08c1677d5dd31e078f3fb2370e96a9c3dbfffde9f6a1e79e2",
+        "page": 44,
+        "speech_id": 91,
+        "name_id": "8I4",
+        "note": "The exact speech opening belongs to PHID 8I4, Stephen Martin; the stored 10905 belongs to Senate namesake Steve Martin. Replay 344 explicitly Cunningham-attributed rows from tests/fixtures/speech-identities/stephen-martin.json. Two empty-seat rows remain unresolved."
+      },
       "prints": [
-        "Martin"
+        "Martin",
+        "Stephen Martin"
       ],
       "seat": "Cunningham",
       "allow_missing_seat": false,
