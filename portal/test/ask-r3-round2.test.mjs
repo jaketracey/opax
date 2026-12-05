@@ -136,10 +136,11 @@ for (const id of ['TT-YDEB-004', 'NP-SAID-012']) test(id + ': real cumulative us
 test('TT-YDEB-003: the saved four-turn usage permits further recovery instead of a token stop', async () => {
   const fixture = saved['TT-YDEB-003'];
   assert.equal(fixture.answer_stats.salvaged, 'tokens');
-  const model = new MockLanguageModelV4({ doGenerate: Array.from({ length: 8 }, (_, i) => reply([call('search', { query: 'drought exceptional circumstances farmers ' + i })], fixture.turns[i]?.input ?? 24000)) });
+  const model = new MockLanguageModelV4({ doGenerate: Array.from({ length: api.RESEARCH_MAX_ROUNDS }, (_, i) => reply([call('search', { query: 'drought exceptional circumstances farmers ' + i })], fixture.turns[i]?.input ?? 24000)) });
   const out = await run(fixture.question, model);
-  // Eight research turns, then one final answer call after the round cap.
-  assert.equal(model.doGenerateCalls.length, 9);
+  // Every research turn the ceiling allows, then one final answer call after the round cap.
+  assert.equal(api.RESEARCH_MAX_ROUNDS, 20);
+  assert.equal(model.doGenerateCalls.length, api.RESEARCH_MAX_ROUNDS + 1);
   assert.equal(out.research.failure, 'steps');
 });
 

@@ -3,7 +3,7 @@ import { extractAskConstraints, constrainStep, type AskConstraints } from './ask
 import {federalPartyMoneyAnswer,publicPartyMoneyAnswer} from './ask-money-routing'
 import { routedPayAnswer } from './ask-pay-route'
 import { researchPhaseWallMs } from './research-time'
-import { ASK_HARD_WALL_MS, ASK_ANSWER_TARGET_MS, ASK_MAX_TOOL_CALLS, ASK_TOOL_WALL_MS, ASK_MAX_MODEL_USD, ASK_FALLBACK_RESERVE_USD, reserveQuestionTurn } from './ask-budgets'
+import { ASK_ANSWER_TARGET_MS, ASK_PLANNER_MAX_STEPS, ASK_PLANNER_WALL_MS, ASK_TOOL_WALL_MS, ASK_MAX_MODEL_USD, ASK_FALLBACK_RESERVE_USD, reserveQuestionTurn } from './ask-budgets'
 import { researchTurnReservationUsd, unmeteredResearchBudget } from './research-budget'
 import { resolvePartySubject } from './ask-party-subject'
 import { receiptYearWindow } from './receipt-period'
@@ -37,8 +37,9 @@ import { whoBasis } from './research-who-lead'
 import { researchPreviewGuard } from './research-generation'
 
 export const AGENTIC_PROMPT_VERSION = `agentic-ask-11-topic-scope/${ANSWER_WRITING_VERSION}`
-export const AGENTIC_BUDGET_MS = ASK_HARD_WALL_MS
-export const AGENTIC_MAX_STEPS = ASK_MAX_TOOL_CALLS
+/** The older planner route's allowance. The research loop route runs to ASK_HARD_WALL_MS. */
+export const AGENTIC_BUDGET_MS = ASK_PLANNER_WALL_MS
+export const AGENTIC_MAX_STEPS = ASK_PLANNER_MAX_STEPS
 /** Soft answer target; a missing fact or recovery may use the rest of the hard allowance. */
 export const LOOP_ANSWER_TARGET_MS = ASK_ANSWER_TARGET_MS
 
