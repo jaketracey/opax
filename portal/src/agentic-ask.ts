@@ -13,6 +13,7 @@ import { requestedPersonSlot } from './ask-person-slot'
 import { resolvePersonName } from './person-name-matching'
 import { serviceText, type ServicePeriod } from './person-service'
 import { speechRankingGrain } from './ask-answer-grain'
+import {logWriterRejection} from './research-writer-diagnostics'
 /**
  * OPAX-owned Ask orchestration in the Worker
  * (docs/design/agentic-ask-2026-10.md). /api/ask uses AGENTIC_ASK_MODE;
@@ -29,7 +30,7 @@ import { TOOL_SPECS, TOPICS, STATES, CHAMBERS, TERMS, runTool, validToolArgs, AG
 import { isElectorateDataQuestion, electoratePlan } from './agentic-tool-electorates'
 import { getAskTool } from './tools'
 import type { AnswerTally } from './research-evidence'
-import { ResearchError, researchSources, type Research, type ResearchPayload, type QualitativeAnswer, type ReceiptFact, type RemunerationRecord, type ResearchResult } from './research-types'
+import { ResearchError, researchSources, type Research, type ResearchPayload, type QualitativeAnswer, type ReceiptFact, type RemunerationRecord, type ResearchResult, type ResearchStats } from './research-types'
 
 import { writingFacts, proseFallback, ANSWER_WRITING_VERSION } from './research-writing'
 import { ACCOUNTABILITY_QUESTION } from './research-answer-shape'
@@ -678,7 +679,7 @@ export async function runAgentic(question: string, deps: AgenticDeps, progress: 
     // A hearing transcript listing is answered in the tool's own lines (transcript-answer.ts).
     if (transcriptListingOnly(sheet)) return run
     await progress('status', {phase:'writing'})
-    const stats = { reservedCostUsd:run.research?.reserved_cost_usd,rounds:run.research?.rounds ?? 0,tokens:{...run.tokens},costUsd:run.cost_usd ?? undefined,turns:run.research?.turns ? [...run.research.turns] : [] }
+    const stats:ResearchStats = { reservedCostUsd:run.research?.reserved_cost_usd,rounds:run.research?.rounds ?? 0,tokens:{...run.tokens},costUsd:run.cost_usd ?? undefined,turns:run.research?.turns ? [...run.research.turns] : [] }
     if(run.research)run.research.pre_writer_sources=sheet.map(f=>({...f.source,snippet:f.text,...(f.coverage?{coverage:true}:{})}))
     // The checked points are a draft for the writer's complete answer, or a recovery answer if rewriting fails.
     const said=(run.passage_answer?.answer??'').split(/\n+/).map(line=>line.replace(/^[-*•]\s*/,'').trim()).filter(Boolean)
@@ -688,7 +689,7 @@ export async function runAgentic(question: string, deps: AgenticDeps, progress: 
     const needsMoney=payOnlyQuestion(question)||sheet.some(f=>!f.coverage&&/\$[\d,]+/.test(f.text))
     const pointsComplete=pointsValid&&(!needsMoney||/\$[\d,]+/.test(points.answer))
     // A failed rewrite uses one checked answer. It never joins a record fallback to the model draft.
-    const combine=(written:QualitativeAnswer)=>written.coherence?.fallback&&pointsComplete?points!:written
+    const combine=(written:QualitativeAnswer)=>written.coherence?.fallback&&pointsComplete?{...points!,coherence:{...points!.coherence,...written.coherence}}:written
 
     let active=true,checkedPartial:QualitativeAnswer|undefined
     // Everything this answer can cite: the writer's facts with their sources, and any model passage answer it extends.
@@ -710,7 +711,11 @@ export async function runAgentic(question: string, deps: AgenticDeps, progress: 
       })
     }
     const writingMs=Math.max(0,Math.min(8000,Math.min(budgetMs, deps.research.writingWallMs ?? budgetMs)-(Date.now()-started)))
-    const written = await bounded(signal=>deps.research!.write!(input,stats,signal,writingMs,preview),writingMs,deps.signal).catch(()=>checkedPartial??{...(input.calculatedAnswer??proseFallback(input)),machine_written:false,coherence:{fallback:true}}).finally(()=>{active=false})
+    const written = await bounded(signal=>deps.research!.write!(input,stats,signal,writingMs,preview),writingMs,deps.signal).catch(error=>{
+      const rule=error instanceof Error&&error.name==='TimeoutError'?'writer_timeout':'writer_failed'
+      logWriterRejection('writing_deadline',[{rule,claim:'',sentence:0,facts:[]}],question)
+      return {...(checkedPartial??{...(input.calculatedAnswer??proseFallback(input)),machine_written:false}),coherence:{fallback:true,reasons:[...new Set([...(stats.coherence?.reasons??[]),rule])]}}
+    }).finally(()=>{active=false})
     // The loop's one line on what it could not confirm survives the rewrite; the response boundary places it last.
     const unconfirmed=run.qualitative?.unconfirmed
     const complete={...combine(written),...(unconfirmed?{unconfirmed}:{})}

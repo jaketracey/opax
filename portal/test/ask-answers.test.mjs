@@ -48,10 +48,10 @@ test('a draft of the tool wording, in either direction, passes the audit that us
   assert.deepEqual(auditPayload(gambling,written).findings,[]);assert.ok(api.groundAnswerPayload(written,gambling).answer.includes('$2,371,237'))
  }
 })
-test('a draft that drops the requested top figure gives way to the facts-only version, in one pass',async()=>{
+test('a draft that drops the requested top figure gives way to the facts-only version, after one revision',async()=>{
  const {model,write}=writer(()=>({answer_decision:'answer',sentences:[{text:'Tabcorp Holdings Limited provided $9,999,999.',facts:[1]},{text:'These are disclosed receipts.',facts:[4],coverage:true}]}))
  const out=await write(moneyInput(gambling,'Labor'),stats(),undefined,3000)
- assert.equal(model.doGenerateCalls.length,1);assert.match(out.answer,/^Tabcorp Holdings Limited provided the most disclosed funding to Labor: \$2,371,237/);assert.doesNotMatch(out.answer,/\$9,999,999|cannot establish/)
+ assert.equal(model.doGenerateCalls.length,2);assert.match(out.answer,/^Tabcorp Holdings Limited provided the most disclosed funding to Labor: \$2,371,237/);assert.doesNotMatch(out.answer,/\$9,999,999|cannot establish/)
 })
 test('a writer limitation that drops the requested figure gives way to the facts, never the reverse',async()=>{
  const text='The selected records do not establish a ranking of companies.',{write}=writer(()=>({answer_decision:'limitation',sentences:[{text,facts:[1,2,3]}]}))

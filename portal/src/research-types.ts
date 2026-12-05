@@ -1,6 +1,10 @@
 import type { ClaimAtom } from './research-claims'
 import type { PlanStep, Period, NamedScope, Fact, Progress } from './agentic-ask'
 import type { ToolDeps, ToolResult } from './agentic-tools'
+export interface WriterFailure {
+  rule:string; claim:string; sentence:number
+  facts:{id:number;text:string}[]
+}
 export interface RemunerationRecord {
   record_id: string; name: string; body: string; position: string; year: string; total: number | null
   rank?: number; ranking_year?: string; historical?: boolean; latest_complete?: boolean
@@ -67,7 +71,7 @@ export interface QualitativeAnswer {
   /** Whether a language model wrote the answer text a reader sees: true for a writer's or the loop's own words, false
    * for record facts, passages and fixed wording. Unset where a step does not know. The web labels from it. */
   machine_written?: boolean
-  coherence?: { fallback?: boolean; method?: string; stripped_ratio?: number }
+  coherence?: { fallback?: boolean; method?: string; stripped_ratio?: number; reasons?:string[]; revised?:boolean }
   /** One plain sentence on what the records found could not confirm. The response boundary appends it as the answer's
    * last line (research-response.ts closeWithUnconfirmed), so no ordering step can move it up. */
   unconfirmed?: string
@@ -104,7 +108,7 @@ export type Research = ((question: string, context: ResearchContext) => Promise<
 }
 import type { AnswerTally } from './research-evidence'
 export interface ResearchStats {
-  reservedCostUsd?: number; coherence?: {writer_passes?:number;second_passes?:number;fallback?:boolean}; answer?: AnswerTally; rounds: number; tokens: { input: number; output: number }; costUsd?: number; usageUnknown?: boolean; turns?: ResearchTurn[]; cachedByTurn?: (number | null)[]; rejections?: string[] }
+  reservedCostUsd?: number; coherence?: {writer_passes?:number;second_passes?:number;fallback?:boolean;reasons?:string[]}; answer?: AnswerTally; rounds: number; tokens: { input: number; output: number }; costUsd?: number; usageUnknown?: boolean; turns?: ResearchTurn[]; cachedByTurn?: (number | null)[]; rejections?: string[] }
 export type ResearchStop = 'error' | 'timeout' | 'steps' | 'tokens' | 'limiter' | 'aborted' | 'malformed_args' | 'grounding' | 'no_supported_claim' | 'no_finish' | 'missing_key' | 'result_size' | 'daily_budget' | 'daily_budget_unavailable' | 'research_credit_exhausted' | 'spend' | 'provider_refused'
 export class ResearchError extends Error {
   constructor(readonly reason: ResearchStop, readonly stats: ResearchStats = { rounds: 0, tokens: { input: 0, output: 0 } }) {
