@@ -46,7 +46,7 @@ BAND_COLUMNS = [("base_salary", "average_base_salary"), ("bonuses", "average_bon
                 ("other_long_term", "average_other_long_term_benefits"), ("termination", "average_termination_benefits"),
                 ("total", "average_total_remuneration")]
 CAVEATS = [
-    "Figures originate in each entity's Transparency Portal disclosures under the PGPA Rule. Source-verified corrections to malformed or misaligned cells are documented in OPAX's remuneration audit; original monetary text is retained in as_published.",
+    "Figures originate in each entity's Transparency Portal disclosures under the PGPA Rule. Documented source corrections and inherited reference-mark repairs retain original monetary text in as_published; see OPAX's remuneration audit for provenance and verification limits.",
     "Key management personnel remuneration is reported on an accrual basis for the period each person held the role, so part-year amounts are not annual salaries.",
     "Senior executive and other highly paid staff rows are bands with a count and averages, not individuals. Never multiply or add averages across bands, bodies or years.",
     "Contract spend is in thousands of dollars, GST inclusive, as published. Total expenses come from the departmental statement of comprehensive income extract; administered items are excluded.",

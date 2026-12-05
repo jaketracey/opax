@@ -1,7 +1,7 @@
 {
   "audit_date": "2026-12-05",
   "corpus": "remuneration",
-  "baseline_commit": "30126945e0a421d52b0bca0be640e9c0e80a26f4",
+  "baseline_commit": "e3e55c58099afce591879c795eaa1b354a4d49bc",
   "baseline_branch": "data/annual-reports-iba-cell (#566)",
   "original_base_before_followup": "e2b18e76713f7f8c2be6f853012cb837b655cdb0",
   "branch": "data/audit-remuneration-fixes",
@@ -41,10 +41,11 @@
   },
   "upstream_566": {
     "state": "OPEN",
-    "source_commit": "30126945e0a421d52b0bca0be640e9c0e80a26f4",
+    "source_commit": "e3e55c58099afce591879c795eaa1b354a4d49bc",
     "owned_fixes": "IBA2020-21total310806;fiveDPSrows;Toalclassification. Retained checks/repaired metadata, no duplicate overrides. Upstream cells remain excluded from lane delta counts.",
     "integration": "Strict parser respects repaired fields; prefix guard evaluates narrow raw prefix despite numericprojectionnull. Newly recognized nil cells do not broaden arithmetic digit stripping. SammyWilsonPDF proves such expansion can corrupt correct cells.",
-    "independent_PDF_limit": "DPS sourcePDF remains paused; this lane preserves upstream decision without claiming independent PDF confirmation. IBA total primary-table reading was supplied by Jake."
+    "independent_PDF_limit": "DPS sourcePDF remains paused; this lane preserves upstream decision without claiming independent PDF confirmation. IBA total primary-table reading was supplied by Jake.",
+    "latest_provenance_review": "Integrated latest566e3e55c580provenance/captionreview; no monetaryfilechanges. IBAincompletecomponentsassertionretainedwithoutclaimingfulllineadds up."
   },
   "method": {
     "commonwealth": "Audited24248rows/193984monetaryslots over8financialyears;84272legacyCSVcells reconciled with0disagreements. Complete KMP sum tolerance max($2,0.5%). High annualoutlier screen >$2m and5xownmedian with>=3positiveyears. Whole-labelbandparser classifies ranges/floors/ceilings/totals/ambiguoussingleamounts; >5%averageendpointconflicts are reviewcandidates, not automaticerrors.",
@@ -61918,7 +61919,7 @@
     },
     {
       "class": "dependency_PR566",
-      "detail": "StillOPEN at final update. Branch rebased onto30126945e0a421d52b0bca0be640e9c0e80a26f4and merged currentmain ancestry. Merge566first; no duplicate IBA/DPS/Toal source overrides in757entryregistry."
+      "detail": "StillOPEN at final update;rebased onto30126945e,integratedlatest566e3e55c580andcurrentmainancestry. Merge566first; no duplicateIBA/DPS/Toaloverrides."
     }
   ],
   "compatibility": {
@@ -61936,8 +61937,8 @@
   "pr_overlap": {
     "566": {
       "state": "OPEN",
-      "base_commit": "30126945e0a421d52b0bca0be640e9c0e80a26f4",
-      "action": "Rebased onto branch; retained upstream repairs; own IBAoverride removed; merge dependency first."
+      "base_commit": "e3e55c58099afce591879c795eaa1b354a4d49bc",
+      "action": "Rebased onto branch; retained upstream repairs; own IBAoverride removed; merge dependency first. Latest e3e55c580provenance review integrated; source/value warning text is generalized for the audit and IBA remains explicitly unreconciled."
     },
     "561": {
       "state": "MERGED",
@@ -97719,5 +97720,6 @@
       }
     ]
   },
-  "change_representation": "6030cells:833nonnilchanges in commonwealth.changes plus5197null-to-zero cells grouped in nil_normalizations with explicit shared before/after and source references."
+  "change_representation": "6030cells:833nonnilchanges in commonwealth.changes plus5197null-to-zero cells grouped in nil_normalizations with explicit shared before/after and source references.",
+  "rebased_onto_commit": "30126945e0a421d52b0bca0be640e9c0e80a26f4"
 }

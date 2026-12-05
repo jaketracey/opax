@@ -28,9 +28,11 @@ test('the tool states the repair in a sentence, and the public tool list is unch
   assert.ok(out.rows[0].checks.some(c => c === 'The data file ran a footnote or reference mark into total (published as "68 310806"); the mark is removed here. This correction does not establish that all components reconcile.'));
   assert.ok(!out.rows[0].checks.some(c => /row then adds up/.test(c)), 'IBA base salary is still unknown');
   assert.doesNotMatch(JSON.stringify(out), /reference_mark_removed|68,310,806/);
+  const row = out.rows[0], parts = ['base_salary', 'bonuses', 'other_benefits', 'superannuation', 'long_service_leave', 'other_long_term', 'termination'].reduce((n, k) => n + (row[k] ?? 0), 0);
+  assert.notEqual(parts, row.total); assert.doesNotMatch(JSON.stringify(out), /row then adds up/);
   const index = await read('/annual-reports/index.json');
   assert.equal(index.meta.counts.kmp_reference_marks_removed, 6);
-  assert.match(index.meta.caveats[0], /Source-verified corrections/);
+  assert.match(index.meta.caveats[0], /Documented source corrections/);
   // Only citation and note text changed: no tool was added, removed or given a new argument.
   const main = JSON.parse(await readFile(new URL('./fixtures/mcp-tools-list.json', import.meta.url), 'utf8'));
   assert.ok(Array.isArray(main) && main.length === 16);
