@@ -4,6 +4,15 @@
 
 @implementation OpaxScrollBarDirection {
   opax::ScrollBarDirection _direction;
+  opax::ScrollBarPosition _position;
+}
+- (void)captureRestWithInsetTop:(double)insetTop viewportOrigin:(double)viewportOrigin {
+  _position.captureRest(insetTop, viewportOrigin);
+}
+- (void)clearRest { _position.clearRest(); }
+- (OpaxScrollBarSample)sampleOffset:(double)offset insetTop:(double)insetTop insetBottom:(double)insetBottom contentHeight:(double)contentHeight viewportHeight:(double)viewportHeight viewportOrigin:(double)viewportOrigin {
+  const auto sample = _position.sample(offset, insetTop, insetBottom, contentHeight, viewportHeight, viewportOrigin);
+  return {sample.offset, sample.range};
 }
 - (void)resetAt:(double)offset range:(double)range { _direction.reset(offset, range); }
 - (void)rebaseAt:(double)offset range:(double)range { _direction.rebase(offset, range); }

@@ -72,6 +72,7 @@ final class ScrollBarsView: ExpoView {
     layoutChanging = false
     keyboard = false
     editing = hasTextFocus(window)
+    direction.clearRest()
     direction.reset(at: 0, range: 0)
     lastScan = -1
     let proxy = ScrollBarsTick()
@@ -238,43 +239,55 @@ final class ScrollBarsView: ExpoView {
       reveal()
     }
     guard !layoutChanging else { rebase(); return }
-    let inset = scroll.adjustedContentInset
-    let offset = scroll.contentOffset.y + inset.top
-    let range = scroll.contentSize.height + inset.top + inset.bottom - scroll.bounds.height
-    let next = direction.update(at: offset, range: range,
+    let sample = scrollSample(scroll)
+    let next = direction.update(at: sample.offset, range: sample.range,
       userDriven: scroll.isDragging || scroll.isDecelerating,
       blocked: !direction.contentOverflows(scroll.contentSize.height, viewport: scroll.bounds.height))
     setBarsHidden(barsHiddenOverride ?? next)
   }
 
+  private func scrollSample(_ scroll: UIScrollView) -> OpaxScrollBarSample {
+    let inset = scroll.adjustedContentInset
+    return direction.sample(offset: scroll.contentOffset.y,
+      insetTop: inset.top, insetBottom: inset.bottom,
+      contentHeight: scroll.contentSize.height, viewportHeight: scroll.bounds.height,
+      viewportOrigin: scroll.convert(scroll.bounds, to: window).minY)
+  }
+
   private func rebase() {
     if let scroll = currentScroll {
-      let inset = scroll.adjustedContentInset
-      direction.rebase(at: scroll.contentOffset.y + inset.top,
-        range: scroll.contentSize.height + inset.top + inset.bottom - scroll.bounds.height)
+      let sample = scrollSample(scroll)
+      direction.rebase(at: sample.offset, range: sample.range)
+    }
+  }
+
+  private func resetDirection() {
+    direction.clearRest()
+    if let scroll = currentScroll {
+      let sample = scrollSample(scroll)
+      direction.reset(at: sample.offset, range: sample.range)
+    } else {
+      direction.reset(at: 0, range: 0)
     }
   }
 
   private func reveal(animated: Bool = true) {
-    if let scroll = currentScroll {
-      let inset = scroll.adjustedContentInset
-      direction.reset(at: scroll.contentOffset.y + inset.top,
-        range: scroll.contentSize.height + inset.top + inset.bottom - scroll.bounds.height)
-    } else {
-      direction.reset(at: 0, range: 0)
-    }
     setBarsHidden(false, animated: animated)
+    resetDirection()
   }
 
   func setBarsHidden(_ requested: Bool, animated: Bool = true) {
     let atRest = currentScroll.map { scroll in
-      let insets = scroll.adjustedContentInset
-      return !direction.canHide(at: scroll.contentOffset.y + insets.top,
-        range: scroll.contentSize.height + insets.top + insets.bottom - scroll.bounds.height) ||
+      let sample = scrollSample(scroll)
+      return !direction.canHide(at: sample.offset, range: sample.range) ||
         !direction.contentOverflows(scroll.contentSize.height, viewport: scroll.bounds.height)
     } ?? true
     let next = requested && !blocked && !atRest
     guard Self.owner === self, next != barsAreHidden || (!animated && animator != nil) else { return }
+    if next && !barsAreHidden, let scroll = currentScroll {
+      direction.captureRest(insetTop: scroll.adjustedContentInset.top,
+        viewportOrigin: scroll.convert(scroll.bounds, to: window).minY)
+    }
     barsAreHidden = next
     generation += 1
     let token = generation
@@ -286,6 +299,7 @@ final class ScrollBarsView: ExpoView {
       if $0 is UINavigationBar || $0 is UITabBar { $0.accessibilityElementsHidden = next }
     }
     if !next && collapsed { setCollapsed(false) }
+    if !next { resetDirection() }
     let changes: () -> Void = { [weak self] in self?.chrome.forEach { $0.alpha = next ? 0 : 1 } }
     let finish = { [weak self] in
       guard let self, self.generation == token, Self.owner === self else { return }

@@ -61,6 +61,16 @@ different top screen pass their original requests through. The ownership
 decision and visible-position maths are in `ScrollBarLayout.hpp`, executed by
 Jest on Linux alongside `ScrollBarDirection.hpp`.
 
+When hiding begins, the current scroll view's resting position is captured.
+Top detection, hide eligibility and direction rebasing share that reference
+through fade-out and collapse, translating it with any viewport movement just
+as the preserved content offset is translated. A changed native inset alone
+cannot turn 17 pt of travel into a false top return. The scroll range uses the
+same reference for bottom-bounce clamping. Reveal clears the capture after
+restoring the visible layout; focus changes start with a fresh live reference.
+The combined regression runs offset preservation, collapse, idle samples and
+the next upward/top gesture through both production C++ headers together.
+
 VoiceOver, Switch Control, text focus anywhere in the window and the software
 keyboard keep bars visible. UIKit provides no public Full Keyboard Access
 status getter, so **every connected hardware keyboard** keeps them visible,
