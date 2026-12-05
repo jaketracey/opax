@@ -22,7 +22,17 @@ const COMPONENTS = ['base_salary', 'bonuses', 'other_benefits', 'superannuation'
 const ROW_ID = /^tp-(\d{4}-\d{2})-[0-9a-f]{32}$/
 const HEADLINE_ID = /^tp-([a-z0-9_]{2,160})-(\d{4}-\d{2})$/
 const API = 'https://previewapi.transparency.gov.au/delivery/items'
-const NOTE = 'As published by each entity on the Transparency Portal (Department of Finance) under the PGPA Rule; OPAX does not audit or adjust them. Never add totals across tables, bands, bodies or years, and never multiply band averages by counts.'
+const NOTE = 'Figures originate in Transparency Portal disclosures under the PGPA Rule. Documented source corrections and reference-mark repairs retain the original monetary cell. Never add totals across tables, bands, bodies or years, and never multiply band averages by counts.'
+const CHECK_TEXT: Record<string, string> = {
+  source_value_corrected: 'A documented source correction has been applied; the original Portal cell is retained.',
+  numeric_cell_normalized: 'Published number formatting, signs or footnote symbols have been normalized; the original cell is retained.',
+  band_aggregate_row: 'The source labels this as an aggregate across bands; it is not an additional band or head count.',
+  band_matches_named_kmp_total: 'This one-person band matches a named KMP total in the same report and may overlap it. Check the population before adding counts.',
+  total_matches_other_table_rows: 'This total equals the sum of the other rows in its table. It may be an aggregate; the published identity has been retained for review.',
+  combined_population_average_not_published: 'The source publishes separate APS and ADF populations. Their averages were added in the Portal; no combined average is published, so the affected averages are unknown here.',
+  band_average_is_named_sum: 'The Portal average is a sum of named KMP remuneration, rather than a published average for an additional population. The affected averages are unknown here.',
+  source_population_count_corrected: 'The count is the sum of the separately published APS and ADF counts; the Portal count disagreed with those components.',
+}
 
 const norm = (v: unknown) => fold(v).replace(/&/g, ' and ').replace(/^the\s+/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 const num = (v: unknown): number | null => typeof v === 'number' && Number.isFinite(v) ? v : null
@@ -31,6 +41,7 @@ const fromTo = (ys: string[]) => ys.length > 1 ? `${ys[0]} to ${ys[ys.length - 1
 const plural = (n: unknown, one: string, many: string) => `${n} ${Number(n) === 1 ? one : many}`
 const list = (items: string[]) => items.length > 1 ? items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1] : items.join('')
 const apiUrl = (codename: unknown) => typeof codename === 'string' && /^[a-z0-9_]+$/.test(codename) ? `${API}?system.codename=${codename}&depth=1` : null
+const aggregateBand = (r: RecordRow) => /^(?:(?:grand\s+)?totals?|all)$/i.test(String(r.band ?? '').trim())
 
 async function index(env: ToolEnv) {
   const data = object(await readToolAsset(env, '/annual-reports/index.json')), meta = object(data.meta)
@@ -63,8 +74,11 @@ function rowOut(env: ToolEnv, ix: Index, file: RecordRow, r: RecordRow, detail: 
   if (r.kind === 'kmp') Object.assign(base, { name: remunerationName(r.name), ...(r.name_as_published != null || remunerationName(r.name) !== r.name ? { name_as_published: r.name_as_published ?? r.name } : {}), position: r.position, ...Object.fromEntries(COMPONENTS.map(c => [c, r[c] ?? null])), unit: 'dollars' })
   else if (r.kind === 'consultancy' || r.kind === 'non_consultancy') Object.assign(base, { organisation: r.organisation, abn: r.abn ?? null,
     ...('expenditure_dollars' in r ? { expenditure_dollars: r.expenditure_dollars ?? null, unit: 'dollars GST inclusive' } : { expenditure_thousands: r.expenditure_thousands ?? null, unit: "$'000 GST inclusive" }) })
-  else Object.assign(base, { band: r.band, count: r.count ?? null, averages: detail ? r.averages : { total: object(r.averages).total ?? null, base_salary: object(r.averages).base_salary ?? null }, unit: 'dollars (averages per person in the band)' })
-  if (Array.isArray(r.checks) && r.checks.length) base.checks = r.checks.map(c => c === 'components_do_not_sum_to_total' ? 'The published components do not add up to the published total; both are shown as published.' : String(c))
+  else Object.assign(base, { band: r.band, count: r.count ?? null, averages: detail ? r.averages : { total: object(r.averages).total ?? null, base_salary: object(r.averages).base_salary ?? null }, unit: aggregateBand(r) ? 'source aggregate across bands; not a per-person average' : 'dollars (averages per person in the band)' })
+  const completeParts = COMPONENTS.every(k => num(r[k]) != null)
+  const reconciles = completeParts && Math.abs(COMPONENTS.filter(k => k !== 'total').reduce((sum, k) => sum + Number(r[k]), 0) - Number(r.total)) < 0.01
+  if (Array.isArray(r.checks) && r.checks.length) base.checks = r.checks.map(c => c === 'components_do_not_sum_to_total' ? 'The published components do not add up to the published total; both are shown as published.'
+    : c === 'reference_mark_removed' ? `The data file ran a footnote or reference mark into ${Array.isArray(r.repaired) ? r.repaired.map(k => String(k).replace(/_/g, ' ')).join(' and ') : 'a figure'} (published as ${Array.isArray(r.repaired) ? r.repaired.map(k => `"${object(r.as_published)[String(k)]}"`).join(' and ') : 'shown'}); the mark is removed here${reconciles ? ', and the row then adds up.' : '. This correction does not establish that all components reconcile.'}` : CHECK_TEXT[String(c)] || String(c))
   if (r.as_published || r.count_as_published || r.expenditure_as_published) base.as_published = r.as_published ?? r.count_as_published ?? r.expenditure_as_published
   if (t.source_file) Object.assign(base, { source_file: t.source_file, source_row: r.source_row ?? null, ...(r.source_column ? { source_column: r.source_column } : {}), ...(t.entity_as_published !== base.body ? { entity_as_published: t.entity_as_published } : {}) })
   if (detail) Object.assign(base, { ...(t.source_file ? { source_page: t.source_page } : { source_table_last_modified: t.last_modified }), row_order: r.order, caveats: Array.isArray(ix.meta.caveats) ? ix.meta.caveats : [] })
@@ -84,7 +98,8 @@ function citeRow(r: RecordRow): ToolCitation {
       text: `${r.name ?? 'Unnamed'} (${r.position ?? 'position not published'}), ${where}: total remuneration ${money(r.total)} (base salary ${money(r.base_salary)}, bonuses ${money(r.bonuses)}, other benefits ${money(r.other_benefits)}, superannuation ${money(r.superannuation)}, long service leave ${money(r.long_service_leave)}, other long-term benefits ${money(r.other_long_term)}, termination ${money(r.termination)}). Reported for the period the person held the role.${ranking}${checks.length ? ' ' + checks.join(' ') : ''}` }
   }
   if (r.kind === 'consultancy' || r.kind === 'non_consultancy') return { kind: 'record', url, text: clip(`${r.organisation}${r.abn ? ' (ABN ' + r.abn + ')' : ''} received ${'expenditure_dollars' in r ? (num(r.expenditure_dollars) == null ? 'an amount not published as a number' : '$' + Number(r.expenditure_dollars).toLocaleString('en-AU')) : num(r.expenditure_thousands) == null ? 'an amount not published as a number' : '$' + Number(r.expenditure_thousands).toLocaleString('en-AU') + ",000"} (GST inclusive) of ${r.kind === 'consultancy' ? 'reportable consultancy' : 'reportable non-consultancy'} contract expenditure, ${where}.`, 600) }
-  return { kind: 'record', url, text: clip(`${r.kind === 'senior_executive_band' ? 'Senior executives' : 'Other highly paid staff'} in the ${r.band} band, ${where}: ${r.count == null ? 'count not published' : plural(r.count, 'person', 'people')}, average total remuneration ${money(object(r.averages).total)}.`, 600) }
+  if (aggregateBand(r)) return { kind: 'record', url, text: clip(`Source aggregate row labelled ${r.band}, ${where}: count ${r.count ?? 'not stated'}, reported total field ${money(object(r.averages).total)}. This overlaps its component bands; it is not an additional head count or per-person average.`, 600) }
+  return { kind: 'record', url, text: clip(`${r.kind === 'senior_executive_band' ? 'Senior executives' : 'Other highly paid staff'} in the ${r.band} band, ${where}: ${r.count == null ? 'count not published' : plural(r.count, 'person', 'people')}, average total remuneration ${money(object(r.averages).total)}.${Array.isArray(r.checks) ? ' ' + r.checks.join(' ') : ''}`, 1000) }
 }
 
 async function yearFile(env: ToolEnv, kind: 'remuneration' | 'suppliers', year: string): Promise<RecordRow> {

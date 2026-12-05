@@ -13,7 +13,8 @@ reads three table families from them:
                              2020-21 states dollars, 2021-22 states thousands of dollars)
 
 Every row keeps the asset URL, the CSV file name and its 1-based line number. Values stay
-as published; `number()` is applied only where the whole cell is a number.
+as published; `number()` accepts complete monetary syntax, with guarded source-backed
+corrections documented in data/annual-report-value-corrections.json.
 
   python -m parli.ingest.transparency_legacy fetch    # download any asset not yet cached
   python -m parli.ingest.transparency_legacy build    # parse the cache into legacy-snapshot.json
@@ -35,6 +36,7 @@ from datetime import datetime, timezone
 
 from parli.ingest import http as source_http
 from parli.ingest.transparency_portal import CACHE, INTERVAL, Held, atomic_json, clean, footnote_free_name, number
+from parli.ingest.remuneration_values import normalize_values
 
 BASE = "https://previewapi.transparency.gov.au/delivery/assets/80a82ed1-3e33-027b-b7e0-6493f97f18f8/"
 DATASETS_PAGE = "https://www.transparency.gov.au/data-sets"
@@ -130,6 +132,51 @@ def row_id(year, family, file, line, *parts):
     return hashlib.md5("|".join([year, family, file, str(line), *map(str, parts)]).encode()).hexdigest()
 
 
+# A short number, a space, then an ungrouped number: a table reference printed against the value ("68 310806" is $310,806).
+FUSED_PREFIX = re.compile(r"^\$?\s*\d{1,3}\s+(\d{4,})$")
+
+
+def defuse(cols, cells):
+    """Bounded reference-mark repair inherited from PR #566, using its numerical gates.
+
+    Arithmetic gates are not independent source confirmation (see the Sammy Wilson
+    regression). The shared parser must not expand these gates to newly parseable cells.
+    Two patterns, both from the 2020-21 file. A total printed as a short number, a space and an ungrouped number
+    (Indigenous Business Australia, "68 310806") is the second number, but only where the cell read whole is more than
+    five times the row's components (that row is 240 times). And a footnote digit run onto the end of a value
+    (Department of Parliamentary Services, "$33042" for $3,304 and "$4557653" for $455,765): where the total is more than
+    five times its components, and removing the last digit of the total and of one set of components makes the
+    components add up to the total exactly, in one way only, those digits are footnote marks. The cell as published is
+    kept beside every number changed. Returns {field: number} for the fields changed.
+    """
+    fixed = {}
+    for key, cell in zip(KMP_FIELDS, cells):
+        m = FUSED_PREFIX.match(clean(cell) or "")
+        known = [cols[k] for k in KMP_FIELDS[:-1] if isinstance(cols.get(k), int)]
+        if m and key == "total" and 0 < 5 * sum(known) < int(re.sub(r"[^0-9]", "", clean(cell))):
+            fixed[key] = int(m.group(1))
+    now = {**cols, **fixed}
+    parts = KMP_FIELDS[:-1]
+    # Preserve #566's inference scope when the shared parser learns new syntax
+    # (notably nil dashes). Newly parseable rows need independent source review.
+    plain_cells = all(re.fullmatch(r"-?\$?\(?-?[0-9,]+(?:\.[0-9]+)?\)?", (clean(c) or "").replace(" ", "")) for c in cells)
+    if plain_cells and all(isinstance(now.get(k), int) for k in KMP_FIELDS) and now["total"] >= 100000 and 0 < 5 * sum(now[k] for k in parts) < now["total"]:
+        target = now["total"] // 10
+        movable = [k for k in parts if abs(now[k]) >= 1000]
+        ways = []
+        for mask in range(1 << len(movable)):
+            trial = {k: now[k] for k in parts}
+            for i, k in enumerate(movable):
+                if mask >> i & 1:
+                    trial[k] = int(now[k] / 10)
+            if sum(trial.values()) == target:
+                ways.append({k: trial[k] for k in parts if trial[k] != now[k]})
+        if len(ways) == 1:
+            fixed.update(ways[0])
+            fixed["total"] = target
+    return fixed
+
+
 def parse_kmp(year, file, url, rows):
     if norm_header(rows[1])[:11] != KMP_HEADER:
         raise Held(f"{year} {file}: unexpected key management personnel header {rows[1][:11]}")
@@ -148,12 +195,17 @@ def parse_kmp(year, file, url, rows):
             skipped += 1  # placeholder lines, notes and sub-headings inside a table, not people
             continue
         cols = {k: number(v) for k, v in zip(KMP_FIELDS, values)}
+        repaired = defuse(cols, values)
+        cols.update(repaired)
         raw = {k: clean(v) for k, v in zip(KMP_FIELDS, values) if clean(v) is not None and str(cols[k]) != clean(v)}
         # A footnote reference glued to the name ("Christine Holgate1") is not part of it; the cell is kept.
         plain, marker = footnote_free_name(name)
         out.append({"year": year, "entity": entity, "name": plain, **({"name_as_published": name} if marker is not None else {}), "position": position, **cols,
-                    **({"as_published": raw} if raw else {}), "source_url": url, "source_file": file, "source_row": line,
+                    **({"as_published": raw} if raw else {}), **({"repaired": sorted(repaired)} if repaired else {}),
+                    "source_url": url, "source_file": file, "source_row": line,
                     "id": row_id(year, "kmp", file, line, entity, name, position)})
+    for row in out:
+        normalize_values(row, f"tp-{year}-{row['id']}")
     return out, skipped, no_data
 
 

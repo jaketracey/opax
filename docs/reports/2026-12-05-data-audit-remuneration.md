@@ -1,0 +1,103 @@
+# Remuneration data audit — 5 December 2026
+
+Updated after the hub2 handover. **PR #573 is stacked on PR #566**, which remains open at this update. The branch was rebased onto `data/annual-reports-iba-cell` at `30126945e0a421d52b0bca0be640e9c0e80a26f4`, then integrated current main ancestry and #566’s latest provenance review `e3e55c58099afce591879c795eaa1b354a4d49bc`. Final delta counts use that latest #566 baseline (its monetary files are unchanged by the provenance review). **IBA’s $310,806 total, the five DPS repairs and the “Toal” classification belong to #566.** This lane’s duplicate IBA override was removed; those upstream cell changes are excluded from the counts below. Their `repaired`/`reference_mark_removed` metadata is preserved. Merge #566 first.
+
+Against that baseline, this lane changes **6,030 cells across 1,970 rows**: **5,197 nil markers normalized to zero, 417 other confirmed corrections, 415 unsupported averages withdrawn as `null`, and one unresolved projection withdrawn as `null`**. No record was added, removed, split or deduplicated. No state/territory value error was confirmed among 788 facts.
+
+The [JSON sidecar](2026-12-05-data-audit-remuneration.json) records every changed cell’s original value/text, resulting value, source URL and CSV cell or PDF location. The [757-entry guarded registry](../../data/annual-report-value-corrections.json) covers erroneous source cells and source-confirmed withdrawals. General syntax and nil handling are parser fixes, not thousands of hand-entered overrides. Nil provenance is grouped by source and record in JSON, with shared explicit before=`null`/after=`0`; all 5,197 cells remain individually identified. Registry entries identify `field_path` for band averages and explicitly distinguish the two derived counts from printed figures.
+
+## What was checked
+
+Read the Commonwealth structured and legacy loaders, exporter, agency extraction/export, shared Ask/MCP annual-report handler, report/API builder, actual HTML renderer and released app decoders. Added reusable offline audits in `scripts/audit_remuneration.py`, `scripts/audit_remuneration_bands.py` and `scripts/audit_agency_remuneration.py`. They do not fetch or mutate data.
+
+Checked **24,248 Commonwealth rows**, spanning 2018–19 to 2025–26: 13,291 named KMP rows, 159 table totals, 16 other rows and 10,782 bands. Checked 193,984 monetary slots, including blanks. Normally downloaded the eight pinned legacy assets, then reconciled **84,272 retained CSV cells with zero source/export disagreements**. Asset checksums and all fix provenance are in JSON. Reconciliation establishes what the CSV said; it does not certify its financial accuracy.
+
+Screened complete KMP component sums with the existing tolerance of the larger of $2 or 0.5%; named annual outliers above $2 million and five times that person/body’s median with at least three positive years; exact same-name/role duplicates; acting/partial-year context; and financial-year labels. No annualisation, inferred missing salary or identity merge was used. The new structural total check records equality with other table rows as a review candidate; arithmetic equality alone does not reclassify a real person. A regression uses a chief whose pay coincides with two deputies’ combined pay.
+
+For bands, the full-label parser recognizes **61 open floors, six ceilings, ten aggregate lines, 25 single `0` placeholders (all zero-count), one reversed range, six malformed labels and two N/A labels**. Open floors/ceilings are valid source presentations, not errors. No endpoint was inferred from an average, and genuine million-dollar bands were preserved. The broad seven-digit scan found 208 candidates, including 179 zero-count templates; it would be wrong to remove a leading digit indiscriminately.
+
+Before source corrections, **427 positive-count averages** were more than 5% outside a parsed endpoint. After the confirmed corrections/withdrawals, **265 remain**. These are review signals: salary versus total remuneration, housing, part-year service and other definitions can explain a difference. They are not 265 proven errors. The sidecar records each candidate and both pre/post inventories.
+
+Checked **788 state/territory facts in 208 documents**: 305 totals, 211 counts, 168 bands, 70 agency-head facts, 18 named facts and 16 averages. Numeric projection, public JSON parity, duplicate keys including columns, and explicit unit labels produced zero findings. Coverage is Vic 700, NSW 65, WA 11, Tas 4, Qld 4, SA 3, ACT 1, NT 0. Primary PDF samples covered Tasmania Integrity Commission, Public Trustee Tasmania and Victoria’s Suburban Rail Loop Authority, including rounding and acting/partial-year distinctions. Full state source-text caches were unavailable, so this is not a claim to have reread every PDF cell.
+
+## Counts and fixes
+
+These classes partition the 6,030 changed cells. Metadata-only checks are counted separately in JSON.
+
+| Changed-cell class | Cells |
+| --- | ---: |
+| Published nil markers → zero | 5,197 |
+| Guarded monetary source corrections, including 415 withdrawn averages | 745 |
+| HTML space entities blocking numeric projection | 38 |
+| Accounting/Unicode negative syntax | 24 |
+| Explicit numeric footnote syntax | 13 |
+| Source-confirmed band-label corrections | 8 |
+| Source-derived combined count corrections | 2 |
+| Role-title typos | 2 |
+| Unverified irregular digit projection withdrawn | 1 |
+| **Total** | **6,030** |
+
+The nil rule follows the hub2 handover: a published bare dash means nil, so `-`, `-&nbsp;`, `&nbsp;-&nbsp;` and verified zero/dash forms project as zero. Blank cells remain `null`. Thus CSIRO 2019–20 base salary `772059&nbsp;` becomes $772,059 and its components reconcile to $1,049,921. A malformed nonzero cell such as IBA’s `244217-` remains unknown; there is no general trailing-dash guessing rule.
+
+### New handover findings
+
+| Finding | Before | After and provenance |
+| --- | --- | --- |
+| DFAT 2024–25, 67 band totals | Added the published total excluding housing to the total including housing; first total $501,700 | **$269,648** in the first band; all 67 mapped to the including-housing total, consistent with housing already included in benefits. [DFAT report](https://www.dfat.gov.au/sites/default/files/dfat-annual-report-2024-25.pdf), Tables B4/B5, printed pp212–216; precise cells in registry. |
+| FWO 2023–24, three bands / 15 average cells | First total $1,292,372 | **$258,474**; other affected totals $1,702,370 → $340,474 and $1,075,495 → $358,499. Full components copied from Table24, printed p65/PDF79; no blind division. Source URL and all cells in registry. |
+| Defence, 114 band rows over three years | Added APS and ADF population averages; also added alternative housing totals | **410 average fields across 65 mixed-population rows → unknown**. There is no printed combined average; none was weighted or fabricated. **48 single-population rows** use exact printed totals; one termination value $363 → $363,000. One zero-only template is retained. The 2024 report’s D10 amendment supplies the relevant corrected 2023 ADF table; both PDFs/pages are cited where needed. |
+| Defence combined counts, 2024–25 | 72 and 92 | **71 = 67 + 4; 87 = 54 + 33**, from the separately published, non-overlapping ADF and APS counts. These sums are explicitly **derived counts**, not numbers claimed to be printed as combined totals. Count remains an integer. |
+| NTAIC 2024–25 band `0–220000` | “Average” $1,100,040 for six people | **Five aggregate fields → unknown**. The cells are sums of six named KMP disclosures, not published averages for an additional population. Retain count, true zeros and overlap warning. The singleton reproducing Brian Wyborn also had superannuation **$2,158 → $21,588**. [Report](https://www.aboriginalinvestment.org.au/wp-content/uploads/2026/05/AnnualReport2024-25.pdf), Table6 p60. |
+| Sammy Wilson, Central Land Council 2020–21 | Base salary $19,223 | **$192,231**; super $23,800 and total $216,031 were already correct and stay unchanged. [Report](https://www.clc.org.au/wp-content/uploads/CLC-Annual-Report-2020-21.pdf), Table36 printed p107/PDF109, visually checked. |
+| Eight band labels | Extra digits or wrong endpoint | CASA two, DHA one, PWSS two, Maritime Museum one, AAFCANS one and DFAT one, each confirmed against its primary table. PWSS/AAFCANS `2195001–2220000` means **$0–$220,000**, not $195,001–$220,000. Maritime’s missing average total is also restored to **$258,318**. Exact URLs/pages and original labels are in the registry. |
+
+**Sammy Wilson is a counterexample to arithmetic-only digit removal.** Once nil dashes parse as zero, the inherited heuristic could turn his already correct super/total into $2,380/$21,603, making the wrong salary balance. The PDF proves that the missing salary digit is the error. The integration now preserves #566’s original eligibility boundary: newly parseable nil/formatting cells do not activate new digit-removal guesses. Offline legacy rebuild retains exactly six inherited repaired rows and gives Sammy $192,231/$23,800/$216,031, with no digit-removal flag.
+
+All 279 exact one-person-band/named-total coincidences are marked as **possible overlap**, not deduplicated. CSC’s 23 examples across 2021–22, 2023–24 and 2024–25 match every component and total (8/6/9 rows); primary Portal APIs were checked. The ten aggregate band lines are marked as source totals and tool citations explicitly say they are not extra head counts or per-person averages.
+
+### Earlier findings retained in this PR
+
+- **Justin Bassi, ASPI 2022–23:** base $28,867,951 → **$288,679.51**, benefits $2,965,074 → $29,650.74, total $93,063 → **$381,744**. All eleven affected rows reconciled against Table13, printed p151/PDF165.
+- **Anthea Raven, Safe Work 2019–20:** long-service leave $256,729,950 → **$4,255**, Table18 PDF p90.
+- **Mark le Dieu, Aged Care 2024–25:** base $3,057,457 → **$305,745**, Table20 printed p109/PDF116.
+- **CSC/NFSA 2020–21:** 156 displaced component cells across 38 rows reconciled. NFSA’s unheaded terms column placed dates in salary and salaries in bonuses. Distinct acting roles are retained; source dashes now follow the explicit nil-as-zero rule.
+- **AWM 2021–22:** Anne Bennie base $2,689,122 → **$268,912**; footnote digits in negative leave balances and waived fees resolved from printed pp21–23/PDF24–26.
+- **SBS Jim Carroll 2018–19:** `714824(4)` → **$71,482**, not $714,824. The source duplicated the superscript4; Appendix20 printed p182/PDF184 was visually checked.
+- **Titles:** Mark Booth `Cheif Executive Officer` → `Chief Executive Officer`; Kevin Brahim `Deuptay CEO Operations and Delivery` → `Deputy CEO Operations and Delivery`, each from its published PDF.
+
+Every retained and new fix has its URL/page/cell and before/after in the registry or sidecar. Unambiguous primary CSV syntax supports the parser changes; independent AG/GRDC PDF corroboration remains unavailable and is not claimed.
+
+## Surfaces, provenance and compatibility
+
+The shared number parser validates thousands groups and preserves signs, explicit footnotes and HTML spaces. Valid space-grouped thousands remain unchanged. Guarded source overrides fail for review when source text changes. Normal ingestion/export and offline replay share normalization. Component mismatch counts test the specific component check, rather than counting every row with any warning; #566’s six reference-mark repairs remain a separate count.
+
+The report renderer previously preferred `as_published` even when its numeric projection was corrected. It now displays the corrected value (or **Unknown** for a withdrawn average) beside the original Portal cell. Legacy and modern band raw-cell layouts are both handled. Actual rendered HTML is tested for ASPI and Defence, not just JSON object equality. Ask/MCP, report JSON and app/API projections all retain the same corrected values. IBA’s tool explanation no longer claims its incomplete components add up.
+
+No schema version, field names/types or record identities changed. Existing optional `checks` and `as_published` maps carry explanations/provenance. No string replaces a numeric field; unknown averages are `null`, and counts remain nonnegative integers. Nil markers are zero; absent cells remain unknown.
+
+The requested `mobile/tests/published-data.test.ts` is absent in this checkout. Retrieved and ran the actual released report decoders from **ios-1.1.3-b57 and ios-1.1.4-b73**; the relevant source file has identical blob `1ac43f00fd92588d74faa901e3114698e2f414c0`. **24,248 rows passed each exact decoder, with zero dropped rows.** The committed frozen decoder also tests decimals/null averages and rejects numeric strings. These are distinct from the deliberately withdrawn 415 fields; no row was dropped.
+
+## Open items and decisions
+
+- **277 complete-component KMP warnings**, versus 285 on #566’s baseline. Nil normalization also exposes previously incomplete rows. Remaining or cleared warnings are not, by themselves, proof of source errors.
+- **265 band/average endpoint candidates**, including definition/partial-year differences. GBRMPA’s $271,806 agrees with the mean of two named general managers, but its $220,001–$245,000 band basis is unresolved; values retained.
+- **AGD reversed band** `$870,001–$845,000` is printed that way in the primary PDF. **NTC** `$250,000–$270-000` is confirmed malformed by primary API, without an independent corrected range. ILSC six and Screen two targeted seven-digit labels remain unverified; AHRC’s additional label is also unresolved. Do not infer fixes from averages or strip all leading digits.
+- **AUASB 2024–25:** unusually small dollar band/average and possible AASB/AUASB table mapping need review. Indexed primary text contains exact values such as $195,080, so multiplying rounded $195 by1,000 is not a valid repair. The PDF refused403; no scale or identity guess was applied.
+- **415 withdrawn average fields:** future weighted averages would be derived observations; splitting populations would require separate record identities. This PR instead retains source counts/population caveats and uses unknown where a combined average was not published. Review the 757 guarded corrections, including the two explicitly derived combined counts.
+- **Overlap/counting policy:** retain the 279 singleton/named-total candidates and both disclosures. A straddling band plus an average cannot establish an exact number over a threshold. PR #559 owns threshold counting; whole-label grammar and identity/rounding/straddling policy remain review points, not guessed counts in this lane.
+- **54 prior-year bodies absent in 2025–26 projection**, including NBN. They also have no current-year report metadata in the retained index. This is observed coverage, not proof of non-publication elsewhere. Latest coverage remains 126 bodies; no missing report was fabricated.
+- **Still unresolved from the first pass:** ILSC John Maher `$50900 1` is unknown, not $509,001 or a guessed $50,900; IBA base `244217-` remains unknown; NFSA Matt Ravier’s super has conflicting indexed/CSV digits, and an additional Nancy Bennison Acting COO source row is missing from the CSV. No row/ID was invented. Two ASIO withheld-name groups remain separate. Tasmania Integrity Commission’s Robert Hay commencement date conflicts between source sections; OPAX retains the remuneration table date.
+
+Refused sources stayed paused, including IBA, APH, ACCC, GRDC, OAIC, NMA, ILSC, NFSA and newly refused Screen, CSC, AHRC and AUASB sources. No alternate identity or route around a block was used. Some primary indexed tables were obtained before a direct refusal; timing/methods are explicit in JSON. Eleven apparent ACCC 2020–21 column shifts remain unconfirmed because its PDF is paused. DPS/IBA upstream handling is credited to #566; this lane does not claim independent retrieval of the paused DPS PDF.
+
+## Validation and PR coordination
+
+- **139 targeted Python tests passed**, including #566 fused-mark regressions, source override guards, nil/HTML/negative parsing, band grammar, arithmetic counterexamples, structural equality without person deletion, state audits and manifest/replay integrity.
+- **37 portal tests passed with concurrency2**, covering upstream repairs and agency-head/Ask integration, corrected rendered HTML, band totals/unknown averages, Ask/MCP parity, report/app projection and strict app decoding. Production report catalog rebuilt **2,428 records** locally; generated files remain ignored.
+- Offline legacy rebuild preserves exactly six inherited repaired rows. Replay is idempotent, and all manifest hashes/byte counts match actual output.
+- **#566 is the open dependency.** Rebased onto its latest branch; duplicate IBA override removed. Preserved DPS fixes, “Toal”, metadata and regression coverage. Merge it first; no merge or deploy performed here.
+- **#561 is merged.** Its 126-body refreshed coverage is retained. This follow-up additionally corrects audited PWSS band labels in the refreshed 2025–26 file; it does not overwrite that refresh with older data.
+- **#559 remains open.** Exporter and shared tool caveat/check/aggregate-rendering code overlap. Preserve its threshold implementation when combining; this lane does not copy that read-time counting algorithm. Counting-policy limits above need review.
+- `scripts/vm/gate_hold.txt` is untouched.
+
+Reproduce with `python3 scripts/audit_remuneration.py --baseline <566-baseline-directory> --verify-legacy-source --out <audit.json>`, plus `python3 scripts/audit_remuneration_bands.py --out <bands.json>` and `python3 scripts/audit_agency_remuneration.py --out <states.json>`. Omit the legacy-source option for a cache-free audit. Reapply corrections with `python3 scripts/export_annual_reports.py --from-export <current-directory> --out <output-directory>`, rebuild `scripts/build_report_catalog.mjs`, then run the targeted tests above. Baseline commit, asset checksums, detailed sources and residual candidates are in the sidecar.
