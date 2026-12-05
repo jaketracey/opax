@@ -130,3 +130,25 @@ test('set-rate wording versus reported wording',async()=>{
  const secretaries=await api.routedPayAnswer({question:'Top 10 highest paid departmental secretaries'},{asset,origin:'https://opax.com.au'});
  assert.doesNotMatch(secretaries.answer,/annual reports can differ/);
 });
+
+test('named ministerial portfolios use the holder’s highest-paid recorded office',async()=>{
+ for(const [question,name,post,pct,amount] of [
+  ['How much is the Defence Minister paid?','Richard Marles','Deputy Prime Minister','105%','$490,503'],
+  ['What is the Minister for Defence salary?','Richard Marles','Deputy Prime Minister','105%','$490,503'],
+  ['How much is the Foreign Affairs Minister paid?','Penny Wong','Leader of the Government in the Senate','87.5%','$448,631'],
+  ['How much is the Minister for Finance paid?','Katy Gallagher','Manager of Government Business in the Senate','75%','$418,722'],
+  ['How much is the Minister for the Environment and Water paid?','Murray Watt','Cabinet','72.5%','$412,741'],
+  ['How much is the Assistant Minister for Defence paid?','Peter Khalil','Assistant Minister','25%','$299,088'],
+ ]){
+  const p=await api.routedPayAnswer({question},{asset,origin:'https://opax.com.au'})
+  assert.ok(p,question)
+  const lead=p.answer.split('\n\n')[0]
+  for(const term of [name,post,pct,amount])assert.ok(lead.includes(term),lead)
+  assert.ok(p.sources.some(s=>/handbook\.aph\.gov\.au/.test(s.url)),question)
+  assert.ok(p.sources.some(s=>/remtribunal/.test(s.url)),question)
+  bounds(p)
+ }
+ assert.equal(await api.routedPayAnswer({question:'How much is the Minister for Unrecorded Affairs paid?'},{asset}),null)
+ assert.equal(await api.routedPayAnswer({question:'How much is the unrecorded affairs minister paid?'},{asset}),null)
+ assert.equal(await api.routedPayAnswer({question:'How much is the Shadow Defence Minister paid?'},{asset}),null)
+});

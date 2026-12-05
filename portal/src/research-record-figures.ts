@@ -3,6 +3,7 @@ import type {WritingFact} from './research-writing'
 import {atomsFromText, claimClauses, metricOf, normalClaim, type ClaimAtom} from './research-claims'
 import {sentenceParts} from './research-claim-audit.mjs'
 import {researchTrace} from './research-trace'
+import {bodyRemit,remunerationBodyRemit} from './body-remits'
 
 type EvidenceFact=Pick<WritingFact,'text'|'source'> & Partial<Pick<WritingFact,'atoms'|'evidenceId'>>
 type Bound={fact:EvidenceFact; value:number; unit:string; metric:string; entity:string; period:ClaimAtom['period']; periods?:string[]; pay?:RemunerationRecord; receipt?:ReceiptFact; division?:{result:string;ayes:number;noes:number;date:string}; side?:string}
@@ -134,7 +135,16 @@ function associationMatches(text:string,q:Quantity,b:Bound,all:Bound[]):boolean{
 }
 function unsupportedIdentity(text:string,facts:EvidenceFact[]):boolean{
  let remaining=text
+ // A statement about a missing field is not a claim about a person's identity. Strip
+ // only these negative constructions; a following positive claim still faces the gate.
+ remaining=remaining.replace(/\b(?:OPAX(?:['’]s records)?|(?:the|these) records) (?:do not|does not|cannot) (?:record|identify|confirm) whether (?:a person|an individual|someone|anyone) is (?:Aboriginal(?: or Torres Strait Islander)?|Torres Strait Islander|First Nations|Indigenous|female|male|a woman)\b/gi,' ')
+   .replace(/\b(?:do not|does not|cannot) (?:identify|confirm) (?:any individual|any person|anyone) as (?:an? )?(?:First Nations|Indigenous|Aboriginal|Torres Strait Islander) (?:executive|person)\b/gi,' ')
+   .replace(/\bno (?:ranked list|list|ranking) of (?:top[- ]paid )?(?:First Nations|Indigenous|Aboriginal|Torres Strait Islander) (?:executives|public servants) can be (?:confirmed|established)\b/gi,' ')
  for(const f of facts)if(f.source.remuneration){remaining=remaining.replace(new RegExp(escape(f.source.remuneration.body),'gi'),' ')}
+ const pay=facts.flatMap(f=>f.source.remuneration?[f.source.remuneration]:[])
+ if(pay.length&&pay.every(r=>bodyRemit(r.body)))remaining=remaining
+   .replace(/\b(?:Commonwealth )?bodies whose (?:documented )?remit is First Nations affairs\b/gi,' ')
+   .replace(/\b(?:First Nations|Indigenous)[- ](?:specific|focused) (?:bodies|agencies|offices?)\b/gi,' ')
  const assertion=/\b(?:identifies? as|is|are|was|were)\s+(?:an?\s+)?(?:[\p{L}-]+\s+){0,3}(?:Aboriginal|First Nations|Indigenous|Torres Strait Islander|female|male|woman|women)\b|\b(?:First Nations|Indigenous)[- ]specific\s+(?:office|body|agency)\b|\b(?:First Nations|Indigenous|Aboriginal|Torres Strait Islander|female|male|women)\s+(?:executives?|leaders?|chairs?|members?|officials?|public servants?|bodies|agenc(?:y|ies))\b/iu.test(remaining)
  if(!assertion)return false
  return !facts.some(f=>/\b(?:identifies? as|is|are|was|were)\s+(?:an?\s+)?(?:Aboriginal|First Nations|Indigenous|female|male|woman|women)\b|\b(?:First Nations|Indigenous)[- ]specific\s+(?:office|body|agency)\b/i.test(f.text)&&has(f.text,remaining.replace(/[.!]$/,'')))
@@ -147,7 +157,8 @@ export function unsupportedRecordFigures(question:string,payload:Pick<Qualitativ
   const ids=Object.entries(payload.citations).filter(([,ranges])=>ranges.some(([a,b])=>a<to&&b>from)).map(([id])=>id)
   const selected=trusted.filter(f=>ids.some(id=>id===f.source.resource||id.startsWith(f.source.resource+'/')))
   const available=all.filter(b=>selected.includes(b.fact))
-  if(unsupportedIdentity(part.text,selected))return true
+  const identityFacts=remunerationBodyRemit(question)?selected.filter(f=>f.source.remuneration):selected
+  if(unsupportedIdentity(part.text,identityFacts)){researchTrace('record.identity_rejected',{question,claim:part.text});return true}
   // Outcome words carry a vote claim even when its tallies were omitted.
   for(const b of available.filter(b=>b.division))if(!associationMatches(part.text,{value:b.value,unit:b.unit,at:part.text.length,end:part.text.length,raw:''},b,all))return true
   for(const clause of claimClauses(part.text))for(const q of quantities(clause.text)){

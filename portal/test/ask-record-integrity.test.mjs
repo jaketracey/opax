@@ -98,7 +98,7 @@ const asset=async path=>{try{return JSON.parse(readFileSync(new URL('../public'+
 test('review calculator: a figureless Defence Minister draft retains the computed dollars',async()=>{
  const model=new MockLanguageModelV4({doGenerate:()=>reply({sentences:[{text:'The Defence Minister attracts a loading of 57.5% on the parliamentary base salary.',facts:[1]}]})})
  const run=await api.runAgentic('How much is the Defence Minister paid?',{asset,origin:'https://opax.test',kb:async()=>({}),research:api.createResearch(options(model)),generate:async()=>{throw Error('unexpected planner')}},async()=>{},40000,period,{}, {people:[],parties:[],bills:[],ambiguous:false,unresolved:false})
- probeResults.push({probe:'Defence Minister figure',actual:run.answer});assert.match(run.answer,/\$376,850/)
+ probeResults.push({probe:'Defence Minister figure',actual:run.answer});assert.match(run.answer,/\$490,503/)
 })
 test('review fallback: APRA remuneration remains pay rather than disclosed funding',()=>{
  const out=api.proseFallback(input('Highest paid executives at APRA',[pay(rm('Jane Example','Australian Prudential Regulation Authority',1004300,'2024-25','Chair'))]))

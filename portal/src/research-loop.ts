@@ -790,6 +790,15 @@ export function createResearch(options: ResearchOptions): Research {
       if (!options.model) fail('missing_key')
       const carried = remunerationFollowUp(question, options.input?.context ?? [])
       const identity = identityPerson(question)
+      if (constraints.remunerationRemit) {
+        let offset=0
+        for(let page=0;page<3&&offset<8;page++) {
+          await invoke({tool:'annual_reports',args:{view:'remuneration',remit:constraints.remunerationRemit,latest_per_person:true,executives_only:true,highest_per_body:true,...(constraints.remunerationYear?{year:constraints.remunerationYear}:{}),limit:8-offset,offset}})
+          const next=results.at(-1)?.data?.next_offset
+          if(typeof next!=='number'||next<=offset)break
+          offset=next
+        }
+      }
       if (constraints.agencyHeadRanking) await invoke({tool:'annual_reports',args:{view:'agency_heads',...(constraints.remunerationYear?{year:constraints.remunerationYear}:{}),limit:3}})
       if (carried || identity) {
         const subject = carried ?? {person:identity!}
@@ -806,7 +815,7 @@ export function createResearch(options: ResearchOptions): Research {
         context.constraints = constraints
         check()
       }
-      const request = JSON.stringify({ question, period: context.period, namedScope: context.named, constraints, budget: { rounds: limits.rounds, calls: RESEARCH_MAX_CALLS, wall_ms: limits.wallMs, lookup_target_ms: ASK_ANSWER_TARGET_MS }, conversation: options.conversation ?? [], ...(results.length?{prior_records:results.map(output),prior_record_note:'These records were re-read for the person in the previous answer. Answer their role from these records and search for further records about the same person if needed. A non-parliamentarian need not have Hansard speeches.'}:{}) })
+      const request = JSON.stringify({ question, period: context.period, namedScope: context.named, constraints, budget: { rounds: limits.rounds, calls: RESEARCH_MAX_CALLS, wall_ms: limits.wallMs, lookup_target_ms: ASK_ANSWER_TARGET_MS }, conversation: options.conversation ?? [], ...(results.length?{prior_records:results.map(output),prior_record_note:constraints.remunerationRemit?'These are remuneration records for Commonwealth bodies whose remit is First Nations affairs. Compare each person’s latest reporting year, not their identity. OPAX does not record whether a person is Aboriginal or Torres Strait Islander. Do not retrieve unrelated bodies.': 'These records were re-read for the person in the previous answer. Answer their role from these records and search for further records about the same person if needed. A non-parliamentarian need not have Hansard speeches.'}:{}) })
       // One research conversation; it continues past a rejected reply-text answer with the turns so far (see below).
       // A qualitative run offers every tool but answer on every turn (one tool list keeps the prompt cache), so the model
       // writes the answer object as its reply text, which streams (REPLY_ANSWER_RULE). The tool set still holds answer:
