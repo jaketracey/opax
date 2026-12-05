@@ -5,6 +5,9 @@ const path = require('node:path');
 const ts = require('typescript');
 
 function screenInventory(root) {
+  // Path checks use the path relative to the project root, never the absolute
+  // path, so a checkout under a directory named `app` or `features` counts the same.
+  const rel = (file) => path.relative(root, file).split(path.sep).join('/');
   const screens = new Map();
   const visited = new Set();
   const parse = (file) =>
@@ -79,7 +82,7 @@ function screenInventory(root) {
       Matrix: 'matrix',
       WordsDollars: 'wd',
     }[path.basename(file, '.tsx')];
-    if (file.includes('/features/explore/') && tool)
+    if (rel(file).includes('/features/explore/') && tool)
       nativeTitle ??= toolTitles[tool];
     const key = file + ':' + requested;
     if (visited.has(key)) {
@@ -166,7 +169,7 @@ function screenInventory(root) {
       }
       // Routes also wrap imported screens (Search, electorate chooser, tools).
       if (
-        file.includes(path.sep + 'app' + path.sep) &&
+        rel(file).startsWith('src/app/') &&
         ts.isImportDeclaration(statement)
       ) {
         const next = resolve(file, statement.moduleSpecifier.text);
@@ -174,8 +177,8 @@ function screenInventory(root) {
         const named = clause?.namedBindings;
         if (
           next &&
-          (next.includes('/features/') ||
-            next.endsWith('/navigation/SourceDestination.tsx'))
+          (rel(next).includes('/features/') ||
+            rel(next).endsWith('/navigation/SourceDestination.tsx'))
         ) {
           if (clause?.name) {
             reusesScreen = true;
@@ -215,7 +218,8 @@ function screenInventory(root) {
           ).values(),
         ],
         nativeTitle: nativeTitle ?? previous?.nativeTitle,
-        implementation: !file.includes('/src/app/') || (hasUI && !reusesScreen),
+        implementation:
+          !rel(file).startsWith('src/app/') || (hasUI && !reusesScreen),
       });
     }
   }

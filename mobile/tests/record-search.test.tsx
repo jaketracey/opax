@@ -162,8 +162,28 @@ async function mount() {
 test('typing makes no paid request; Search reads speeches and reports; scope switches reuse both', async () => {
   const r = await mount();
   expect(paid()).toEqual([]);
-  for (const text of ['h', 'ho', 'hou', 'hous', 'housi', 'housing'])
-    await type(text);
+  // The report read debounces 350 ms while typing (ReportResults). Fake
+  // timers make "each keystroke lands inside that window" deterministic, so a
+  // slow host cannot let the debounce fire for a partial query.
+  const reports = () =>
+    mockCalls.filter(
+      (path) =>
+        new URL(path, 'https://example.test').searchParams.get('kind') ===
+        'report',
+    );
+  jest.useFakeTimers();
+  try {
+    for (const text of ['h', 'ho', 'hou', 'hous', 'housi', 'housing']) {
+      await type(text);
+      await act(async () => {
+        jest.advanceTimersByTime(100);
+      });
+    }
+    expect(reports()).toEqual([]);
+    jest.clearAllTimers();
+  } finally {
+    jest.useRealTimers();
+  }
   expect(
     r.root.findAll((n) => n.props.testID === 'search-suggestions'),
   ).not.toHaveLength(0);
