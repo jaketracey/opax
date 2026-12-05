@@ -160,7 +160,7 @@
    "house": "representatives",
    "question": "The majority voted against a [motion](https://www.openaustralia.org.au/debates/?id=2024-10-09.137.1) introduced by Bradfield MP [Paul Fletcher](https://theyvoteforyou.org.au/people/representatives/bradfield/paul_fletcher) (Liberal), which means it failed. ### Motion text > *That all words after \"That\" be omitted with a view to substituting the following words:* > > *\"whilst not declining to give the bill a second reading, the House calls on the Government to urgently release the National Student Ombudsman Rules before passage of the bill through the House of Representatives\".* To give a second reading is to agree with the main idea of the bill.",
    "stage": "Report from Federation Chamber",
-   "ayes": 61,
+   "ayes": 60,
    "noes": 77,
    "outcome": "negative",
    "party_splits": {

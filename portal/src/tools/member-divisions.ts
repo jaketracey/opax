@@ -77,7 +77,11 @@ export const tool: ToolDefinition = {
         const members = records(d.members)
         const found = members.filter(m => {
           const sameName = names.has(keyName(m.name)), pid = pidOf(m.person_id)
-          return sameName && (!person.pid || !pid || pid === person.pid)
+          // The roster pid is a federal TVFY ID. A member who also served in a
+          // state parliament has that state's source ID there (e.g. Saffin's
+          // nsw_2085), which cannot be compared with her federal 10555.
+          const federal = String(d.key).startsWith('federal-')
+          return sameName && (!federal || !person.pid || !pid || pid === person.pid)
         })
         if (!found.length) { counts.member_unrecorded++; continue }
         if (found.length > 1) { counts.ambiguous_member++; continue }

@@ -50,6 +50,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from corrections.apply import apply as apply_corrections, load as load_corrections  # noqa: E402
 import division_rules as rules  # noqa: E402
 import vote_parties  # noqa: E402
+import division_tallies  # noqa: E402
+import vote_member_evidence  # noqa: E402
 
 CORRECTIONS = "divisions"
 DEFAULT_DB = os.environ.get("OPAX_DB") or str(Path.home() / ".cache/autoresearch/parli.db")
@@ -261,13 +263,19 @@ def reviewed_corrections():
 
 
 def reviewed_change(candidate, field, old, new):
-    """A changed source fact the guard accepts: only these two, both reviewed.
+    """A changed source fact the guard accepts only with reviewed evidence.
 
     1. A TVFY placeholder question withheld (it never recorded the question).
     2. A correction the record carries that is in scripts/corrections/divisions.json
-       with exactly this from and to."""
+       with exactly this from and to.
+    3. A primary-source question extraction or tally repair pinned to its
+       exact date, source, totals and complete reviewed named roll."""
     if field == "question" and isinstance(old, str) and old.strip() in rules.PLACEHOLDER_QUESTIONS \
             and rules.publishable_question(new) == new:
+        return True
+    if field == "question" and vote_member_evidence.authorize_question_change(candidate, old, new):
+        return True
+    if division_tallies.reviewed_change(candidate, field, old, new):
         return True
     entry = reviewed_corrections().get((candidate.get("key"), field))
     carried = any(c.get("field") == field and c.get("from") == old and c.get("to") == new
@@ -395,7 +403,8 @@ def projection_index(records):
     ]}
 
 
-def write_projection(records, output, carry=False, strict=False, party_evidence=None, party_refresh=False):
+def write_projection(records, output, carry=False, strict=False, party_evidence=None, party_refresh=False,
+                     member_refresh=False):
     """Guard both DB and bill-only runs, stage every byte, then index last.
 
     `carry` remains accepted for existing callers; the guard now always protects
@@ -410,15 +419,41 @@ def write_projection(records, output, carry=False, strict=False, party_evidence=
     """
     output = Path(output)
     previous = read_previous_projection(output)
+    if member_refresh and records != previous:
+        raise ValueError("A member-only refresh requires the published snapshot")
+    # A source can identify a voter only by an office in the TOC while its
+    # fragment names them. Recover only the exact held, dated member evidence
+    # before checking whether the candidate would lose the published names.
+    # Party-only mode must keep its equality check against the snapshot.
+    if not party_refresh:
+        for item in vote_member_evidence.recover_members(records):
+            record = records[item["division"]]
+            label_coverage({record["key"]: record})
+        vote_member_evidence.apply_questions(records)
+        tally_changes = division_tallies.apply(records)
+        for key in {item["key"] for item in tally_changes}:
+            label_coverage({key: records[key]})
     guarded = guard_projection(records, previous, strict=strict)
-    if party_refresh:
+    if party_refresh or member_refresh:
         # A party-only run is over the retained snapshot, not a new source
         # observation. Keep its publication guard's original retention reasons.
-        if records != previous:
+        if party_refresh and records != previous:
             raise ValueError("A party-only refresh requires the published snapshot")
         for key, record in guarded.items():
             for field in ("refresh_retained", "refresh_retained_reason"):
                 record["_meta"][field] = previous[key]["_meta"].get(field)
+    # A degraded candidate may retain the reviewed complete roll. Repair that
+    # held snapshot only with the same exact primary-source proof.
+    tally_changes = division_tallies.apply(guarded) if not party_refresh else []
+    for key in {item["key"] for item in tally_changes}:
+        label_coverage({key: guarded[key]})
+    recovered = vote_member_evidence.recover_members(guarded) if not party_refresh else []
+    for item in recovered:
+        record = guarded[item["division"]]
+        label_coverage({record["key"]: record})
+        record["_meta"].update(member_counts(record))
+    if not party_refresh:
+        vote_member_evidence.apply_questions(guarded)
     if party_evidence is not None and not getattr(party_evidence, "check_labels", True):
         # vote_parties.load_evidence has logged the missing release once.
         party_evidence = None
@@ -430,7 +465,7 @@ def write_projection(records, output, carry=False, strict=False, party_evidence=
     # fills and corrections where its source label is unchanged (retained
     # records already carry them).
     for key, record in guarded.items():
-        if not party_refresh and frozen(record) and key in previous and not record["_meta"]["refresh_retained"]:
+        if not party_refresh and not member_refresh and frozen(record) and key in previous and not record["_meta"]["refresh_retained"]:
             vote_parties.keep_published_parties(record, previous[key])
     if party_evidence is not None:
         # Before source parties are copied in: a party the source now publishes
@@ -502,10 +537,15 @@ def main():
     mode.add_argument("--from-bills", action="store_true")
     mode.add_argument("--refresh-parties", action="store_true",
                       help="Recheck the published snapshot using held dated evidence, without a DB or fetch")
+    mode.add_argument("--refresh-members", action="store_true",
+                      help="Apply reviewed member and tally evidence to the published snapshot, without a DB or fetch")
     parser.add_argument("--strict-refresh", action="store_true", help="Refuse evidence regression before publishing any files")
     args = parser.parse_args()
-    published = {} if args.refresh_parties else bill_projection(args.bills)
-    if args.refresh_parties:
+    published = {} if args.refresh_parties or args.refresh_members else bill_projection(args.bills)
+    if args.refresh_members:
+        records = read_previous_projection(args.out)
+        evidence = None
+    elif args.refresh_parties:
         records = read_previous_projection(args.out)
         evidence = vote_parties.load_evidence(ROOT)
     elif args.from_bills:
@@ -522,7 +562,8 @@ def main():
             evidence = vote_parties.load_evidence(ROOT, db)
         publication_rules(records)
     records = write_projection(records, args.out, carry=args.from_bills, strict=args.strict_refresh,
-                               party_evidence=evidence, party_refresh=args.refresh_parties)
+                               party_evidence=evidence, party_refresh=args.refresh_parties,
+                               member_refresh=args.refresh_members)
     coverage = projection_index(records)["coverage"]
     print(f"Exported {len(records)} divisions; {sum(bool(d['members']) for d in records.values())} with member records; "
           f"retained {coverage['retained_count']} previous records ({json.dumps(coverage['retained_by_reason'], sort_keys=True)}); "

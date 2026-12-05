@@ -219,7 +219,7 @@
    "house": "representatives",
    "question": "The majority voted against an [amendment](https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id:legislation/billhome/display.w3p;query=Id%3A%22legislation%2Famend%2Fr7219_amend_8545ea0c-51bf-457b-8b5c-15e48c6aeab4%22;rec=0) introduced by Hume MP [Angus Taylor](https://theyvoteforyou.org.au/people/representatives/hume/angus_taylor) (Liberal), which means it failed. The amendment would have amended the usual second reading motion, which is *\"that the bill be read a second time*\" (parliamentary jargon for agreeing with the main idea of the bill). ### Amendment text > *That all words after “That” be omitted with a view to substituting the following words:* > > *“the House declines to give the bill a second reading, and:* > > *(1) notes:* > >> *(a) the failure of billions of dollars of the Government’s Future Made in Australia spending to meet the standards and processes laid out in this Bill and the significant integrity concerns around these investments;* >> >> *(b) the Government’s Future Made in Australia policy has been criticised by many eminent economists including the Productivity Commission’s Danielle Wood; former Productivity Commissioner Gary Banks; Australian National University visiting fellow Steven Hamilton; and University of New South Wales’ Professor Richard Holden; and* >> >> *(c) this policy does not make up for the Government’s failures on economic management that are driving up the costs of manufacturing and have caused a tripling of manufacturing insolvencies since June 2022; and* > > *(2) calls on the Government to get Australia’s economy back on track and back to basics by fighting inflation and reducing wasteful spending, reducing complexity and red tape for business, supporting affordable, reliable energy, and delivering lower, simpler, fairer taxes”.*",
    "stage": "Second reading",
-   "ayes": 54,
+   "ayes": 53,
    "noes": 85,
    "outcome": "negative",
    "party_splits": {
@@ -266,7 +266,7 @@
    "question": "Future Made in Australia Bill 2024 - Second Reading - Agree with bill's main idea",
    "stage": "Second reading",
    "ayes": 83,
-   "noes": 53,
+   "noes": 52,
    "outcome": "affirmative",
    "party_splits": {
     "Centre Alliance": {
@@ -546,7 +546,7 @@
    "question": "The majority voted in favour of [amendments](https://www.openaustralia.org.au/debate/?id=2024-09-09.116.1) introduced by Rankin MP [Jim Chalmers](https://theyvoteforyou.org.au/people/representatives/rankin/jim_chalmers) (Labor), which means they will now be part of the bill. ### What do the amendments do? Mr Chalmers [explained that](https://www.openaustralia.org.au/debate/?id=2024-09-09.116.1): > *The five amendments from the government that are before the House are largely about three things. Firstly, they make projects supported by the Future Made in Australia even more transparent. The companies delivering the support will have to publish the value of that and list their beneficiaries each year. Secondly, the amendments will make the sector assessments more rigorous. They will put in legislation the recommendation for Treasury to consult expert bodies when making these assessments, and this will help Treasury consider what impact or benefit individual industries will have on our net zero transformation. Thirdly, they clarify the importance of First Nations Australians participating in and sharing the benefits of our transition to net zero, with an extra community benefit principle ensuring the benefits of projects on those communities are always properly considered. We're also proposing a minor amendment to the omnibus bill to ensure that the Australian Renewable Energy Agency is considered a public authority of the Commonwealth.* ### Amendment texts > *(1) Clause 3, page 4 (after line 28), after subparagraph (c)(iii), insert:* > >> *(iiia) supporting First Nations communities and traditional owners to participate in, and share in the benefits of, the transition to net zero; and* > > *(2) Clause 8, page 10 (after line 22), at the end of subclause (6), add:* > >> *Note: The Commonwealth entities the Secretary may consult with for the purposes of paragraph (a) include (without limitation) the following:* >> >> *(a) the Australian Competition and Consumer Commissio",
    "stage": "Consideration in detail",
    "ayes": 87,
-   "noes": 54,
+   "noes": 53,
    "outcome": "affirmative",
    "party_splits": {
     "Greens": {
@@ -588,7 +588,7 @@
    "question": "Future Made in Australia Bill 2024 - Consideration in Detail - Put the question",
    "stage": "Consideration in detail",
    "ayes": 74,
-   "noes": 64,
+   "noes": 63,
    "outcome": "affirmative",
    "party_splits": {
     "Independent": {
@@ -626,7 +626,7 @@
    "question": "Future Made in Australia Bill 2024 - Consideration in Detail - Agree to the bill",
    "stage": "Consideration in detail",
    "ayes": 82,
-   "noes": 55,
+   "noes": 54,
    "outcome": "affirmative",
    "party_splits": {
     "Independent": {
@@ -664,7 +664,7 @@
    "question": "The majority voted in favour of a [motion](https://www.openaustralia.org.au/debates/?id=2024-09-09.134.1) \"*That so much of the standing orders be suspended as would prevent the motion for the third reading being moved without delay.*\" In other words, they voted to end debate and instead vote on whether to pass the bill right away. Standing orders are the usual procedural rules of parliament. ### What does this bill do? The [bills digest](https://www.aph.gov.au/Parliamentary_Business/Bills_Legislation/bd/bd2425/25bd006) (which is a document prepared by the parliamentary library) explained that: > *The Future Made in Australia Bill 2024 establishes a new principal Act under the Government’s Future Made in Australia agenda, including:* > > * *creating the National Interest Framework as the means by which sectors will be identified as potential candidates for support under Future Made in Australia* > > * *setting out community benefit principles which aim to ensure investments deliver benefits to the Australian community and grow priority sectors.* > > *The Future Made in Australia (Omnibus Amendments No. 1) Bill 2024 amends:* > > * *the Export Finance and Insurance Corporation Act 1991 to enable Export Finance Australia (EFA) to perform national economy and net zero functions, and to fund domestic projects that align with these functions.* > > * *the Australian Renewable Energy Agency Act 2011 to expand the role and functions of the Australian Renewable Energy Agency so it can support industries under the Future Made in Australia Innovation Fund and other programs.* > > *The Bills give effect to key aspects of the Albanese Government’s Future Made in Australia industrial policy agenda: a plan for explicit public investment at scale to attract private finance in sectors that have a comparative advantage in a net zero global economy, or where domestic capability could deliver economic resilience and supply chain security.* > > *The plan aims to ensure that Australia can",
    "stage": "Third reading",
    "ayes": 85,
-   "noes": 55,
+   "noes": 54,
    "outcome": "affirmative",
    "party_splits": {
     "Centre Alliance": {

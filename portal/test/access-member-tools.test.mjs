@@ -100,6 +100,24 @@ test('member division history: real party dissent, row IDs and original citation
   assert.ok(out.counts.against_party_majority >= 1); assert.equal(row.follow_up.tool, 'division'); assert.equal(row.follow_up.arguments.division_id, row.division_id);
   assert.equal(out.citations.find(c => c.kind === 'record').url, (await asset('/divisions/division-federal-senate-3719.json')).source_url);
 });
+test('member history uses state source IDs independently of a dual-parliament member\'s federal ID', async () => {
+  const key = 'nsw-la-2026-09-17-3';
+  const division = await asset(`/divisions/division-${key}.json`);
+  const roster = await asset('/parliamentarians.json');
+  const person = roster.people.find(p => p.name === 'Janelle Saffin');
+  assert.equal(person.pid, '10555');
+  assert.deepEqual(division.members.filter(m => m.name === person.name).map(m => [m.person_id, m.vote]), [['nsw_2085', 'aye']]);
+  const out = await api.callTool(env, 'member_divisions', { person: person.name, chamber: 'nsw_la', since: division.date, until: division.date, limit: 8 }); cited(out);
+  assert.equal(out.rows.find(r => r.division_id === key)?.vote, 'aye');
+  assert.equal(out.counts.member_unrecorded, 0);
+  // A conflicting ID in the same federal namespace remains a contradiction.
+  const federal = structuredClone(await asset('/divisions/division-federal-senate-3719.json'));
+  federal.members.find(m => m.name === 'Christopher Back').person_id = 'tvfy_999999';
+  const fixture = { ...env, asset: async path => path === `/divisions/division-${federal.key}.json` ? federal : asset(path) };
+  const other = await api.callTool(fixture, 'member_divisions', { person: 'Christopher Back', chamber: 'senate', since: federal.date, until: federal.date, topic: 'Housing Affordability' });
+  assert.ok(!other.rows.some(r => r.division_id === federal.key));
+  assert.ok(other.counts.member_unrecorded > 0);
+});
 test('member division pagination has disjoint segments, complete counts only after the full scan, and no skipped rows', async () => {
   const args = { person: 'David Shoebridge', chamber: 'senate', since: '2026-10-15', until: '2026-10-15', limit: 2, scan_limit: 12 };
   let out = await api.callTool(env, 'member_divisions', args), previous = 0, count = 0, sum = { aye: 0, no: 0, absent: 0 }, seen = new Set();

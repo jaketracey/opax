@@ -73,6 +73,8 @@ new_sandbox() {
            scripts/bills_registry/bills_stages.py \
            scripts/export_division_pages.py scripts/export_recent_votes.py scripts/export_votes.py \
            scripts/division_rules.py scripts/corrections/__init__.py scripts/corrections/apply.py parli/ingest/federal_affiliations.py \
+           scripts/division_tallies.py scripts/evidence/division-tallies.json \
+           scripts/vote_member_evidence.py scripts/division_member_evidence.json \
            scripts/vote_parties.py scripts/general_elections.json scripts/roster_state_evidence.json scripts/roster_service.json \
            scripts/handbook_party_service.json scripts/roster_accept.json \
            parli/ingest/tvfy_refresh.py parli/ingest/honest_http.py parli/ingest/state_rosters.py \

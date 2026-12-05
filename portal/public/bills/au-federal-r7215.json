@@ -196,7 +196,7 @@
    "house": "representatives",
    "question": "The majority voted against an [amendment](https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id:legislation/billhome/display.w3p;query=Id%3A%22legislation%2Famend%2Fr7215_amend_b9d572fa-9f7e-4f9a-ae83-d1e44bfdc3e9%22;rec=0) to the usual second reading motion, which is \"*that the bill be read a second time*\" (parliamentary jargon for agreeing with the main idea of the bill). The amendment was introduced by Farrer MP [Sussan Ley](https://theyvoteforyou.org.au/people/representatives/farrer/sussan_ley) (Liberal). ### Amendment text > *That all words after “That” be omitted with a view to substituting the following words:* > > *“the House notes the Government must ensure that:* > > *(1) the reporting burden imposed on providers does not outweigh the necessary information being collected; and* > > *(2) all aged care providers are focused on delivering high quality care for our older Australians”*",
    "stage": "Second reading",
-   "ayes": 53,
+   "ayes": 52,
    "noes": 72,
    "outcome": "negative",
    "party_splits": {

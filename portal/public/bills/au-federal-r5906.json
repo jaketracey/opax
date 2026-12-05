@@ -210,7 +210,7 @@
    "question": "The majority voted against a motion that opposes the [bill](http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id:legislation/billhome/r5906) because, according to the motion, *\"it places the Government's political interests ahead of the interests of Australia’s farmers\"*. The motion was introduced by Labor MP [Joel Fitzgibbon](https://theyvoteforyou.org.au/people/representatives/hunter/joel_fitzgibbon). ### Motion text > *That all words after 'That' be omitted with a view to substituting the following words:* > *'the House declines to give this bill a second reading as it places the Government's political interests ahead of the interests of Australia’s farmers'*",
    "stage": "Second reading",
    "ayes": 66,
-   "noes": 77,
+   "noes": 75,
    "outcome": "negative",
    "party_splits": {
     "Centre Alliance": {
@@ -250,7 +250,7 @@
    "house": "representatives",
    "question": "The majority voted in favour of the [bill's](http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id:legislation/billhome/r5906) main idea. In parliamentary jargon, they voted to read the bill [for a second time](http://www.peo.gov.au/learning/fact-sheets/making-a-law.html). ### What was the bill's main idea? The bill will deliver on a [2016 election commitment](http://www.abc.net.au/news/rural/2016-06-23/barnaby-joyce-agriculture-election/7535450) by creating the Regional Investment Corporation. The Corporation will, among other things, *\"administer farm business loans and financial assistance granted to states and territories in relation to water infrastructure projects\"*. Read more in the [bills digest](http://www.aph.gov.au/Parliamentary_Business/Bills_Legislation/bd/bd1718a/18bd013).",
    "stage": "Second reading",
-   "ayes": 77,
+   "ayes": 75,
    "noes": 65,
    "outcome": "affirmative",
    "party_splits": {
