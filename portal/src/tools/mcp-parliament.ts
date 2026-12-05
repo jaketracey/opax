@@ -145,7 +145,7 @@ export const memberVotingRecord: ToolDefinition = {
   },
 }
 
-const STATUSES = ['before_parliament', 'passed', 'lapsed', 'negatived', 'exposure_draft']
+const STATUSES = ['before_parliament', 'passed', 'lapsed', 'exposure_draft']
 const stageName = (stage: unknown) => String(stage).replaceAll('_', ' ')
 export const billSearch: ToolDefinition = {
   name: 'bill_search', title: 'Search federal bills', mcpOnly: true,
@@ -153,7 +153,7 @@ export const billSearch: ToolDefinition = {
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     query: { type: 'string', minLength: 2, maxLength: 200, description: 'Words from the bill title, or a bill_id.' },
     sponsor: { type: 'string', minLength: 2, maxLength: 120, description: 'A member\'s name: bills that record them as sponsor.' },
-    status: { type: 'string', enum: STATUSES, description: 'passed means passed both houses; negatived means defeated on the final recorded question; lapsed excludes those.' },
+    status: { type: 'string', enum: STATUSES, description: 'passed means passed both houses; lapsed includes bills defeated or not proceeded with.' },
     chamber: { type: 'string', enum: ['representatives', 'senate'], description: 'Originating chamber.' },
     since: { ...since, description: 'Introduced on or after, YYYY-MM-DD.' }, until: { ...until, description: 'Introduced on or before, YYYY-MM-DD.' },
     detail: detailProp('the parliament number, portfolio and counts of linked divisions, speeches and Acts.'),
@@ -180,7 +180,7 @@ export const billSearch: ToolDefinition = {
       // Sponsorship has its own attribution rules (IDs and printed names must agree): that tool owns them.
       const state = readCursor('bill_search', args), offset = state ? Number(state.o) : 0
       if (!Number.isSafeInteger(offset) || offset < 0) throw badCursor('bill_search')
-      const data = await sponsoredBills.handler(env, { person: args.sponsor, ...Object.fromEntries(['query', 'since', 'until', 'chamber', 'status'].filter(key => args[key] !== undefined).map(key => [key, args[key]])), limit: Number(args.limit) || 10, offset })
+      const data = await sponsoredBills.handler(env, { person: args.sponsor, ...Object.fromEntries(['query', 'since', 'until', 'chamber', 'status'].filter(key => args[key] !== undefined).map(key => [key, args[key]])), _includeNegatived: args.status === 'lapsed', limit: Number(args.limit) || 10, offset })
       const rows = records(data.rows), total = Number(data.total) || 0, end = offset + rows.length
       return result({ items: rows.map(row => item(byKey.get(String(row.bill_id)) ?? { key: row.bill_id, title: row.title, introduced: row.introduced, originating_house: row.originating_house, status: row.status, status_as_of: row.status_as_of }, data.person)),
         total, next_cursor: rows.length && end < total ? writeCursor('bill_search', args, { o: end }) : null, as_at, url: siteUrl(env, '/bills'),
@@ -190,7 +190,7 @@ export const billSearch: ToolDefinition = {
     const matches = (exact ? [exact] : records(index.bills).filter(b => {
       if (typeof b.key !== 'string' || !/^au-federal-[a-z0-9-]+$/.test(b.key) || seen.has(b.key)) return false
       seen.add(b.key)
-      return (!query || wordsMatch(query, [b.title, b.short_title])) && (!args.status || b.status === args.status) && (!args.chamber || b.originating_house === args.chamber) && inWindow(b.introduced, args)
+      return (!query || wordsMatch(query, [b.title, b.short_title])) && (!args.status || b.status === args.status || (args.status === 'lapsed' && b.status === 'negatived')) && (!args.chamber || b.originating_house === args.chamber) && inWindow(b.introduced, args)
     })).sort((a, b) => Number(normalize(b.title) === normalize(query)) - Number(normalize(a.title) === normalize(query)) || String(b.introduced ?? '').localeCompare(String(a.introduced ?? '')) || String(a.key).localeCompare(String(b.key)))
     const paged = page('bill_search', args, matches, 10)
     return result({ ...paged, items: paged.items.map(b => item(b, b.sponsor)), as_at, url: siteUrl(env, '/bills'), notes: [

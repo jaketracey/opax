@@ -74,6 +74,9 @@ class BillMetadataAuditTests(unittest.TestCase):
             for field in ("sponsor", "portfolio", "status"):
                 self.assertEqual(after[field], item[field])
             self.assertTrue(all(f["source_url"] and f["location"] and f["sha256"] for f in report["fixes"]))
+            self.assertNotIn("cache_path", json.dumps(report))
+            self.assertNotIn(str(cache), json.dumps(report))
+            self.assertEqual(len((directory / "au-federal-rfixture.json").read_text().splitlines()), 1)
             self.assertFalse(audit.audit(root, cache)["fixes"])
 
     @patch.object(audit.export, "load_suppressed", return_value=[])
@@ -85,6 +88,35 @@ class BillMetadataAuditTests(unittest.TestCase):
             self.assertFalse(report["fixes"])
             self.assertEqual(report["counts"]["open_items"], 3)
             self.assertEqual(json.loads((directory / "au-federal-rfixture.json").read_text()), before)
+
+
+    def test_recovered_sponsor_ids_require_dated_service_and_a_full_name_profile(self):
+        root = Path(__file__).resolve().parents[1]
+        bundle = audit.reference(root)
+        public = root / "portal/public"
+        roster = json.loads((public / "parliamentarians.json").read_text())["people"]
+        index = {b["key"]: b for b in json.loads((public / "bills/index.json").read_text())["bills"]}
+        keys = json.loads((root / "portal/test/fixtures/portal-facts.json").read_text())["sponsor_party_null_keys"]
+        expected = {"KATTER": "10352", "BANDT": "10734", "WILKIE": "10727", "THOMSON": "10630",
+                    "HOCKEY": "10306", "MORRISON": "10468", "ABBOTT": "10001"}
+        checked = 0
+        for key in keys:
+            bill = json.loads((public / "bills" / (key + ".json")).read_text())
+            unlinked = dict(bill, sponsor_person_id=None)
+            if bill["sponsor"].startswith("OAKESHOTT"):
+                self.assertIsNone(bill["sponsor_person_id"])
+                self.assertIsNone(audit.sponsor_identity(unlinked, bundle, roster))
+                continue
+            pid = expected[bill["sponsor"].split(",")[0]]
+            self.assertEqual(bill["sponsor_person_id"], pid, key)
+            self.assertEqual(index[key]["sponsor_person_id"], pid, key)
+            resolved, evidence = audit.sponsor_identity(unlinked, bundle, roster)
+            self.assertEqual(resolved, pid)
+            self.assertTrue(evidence["source_url"] and evidence["sha256"] and evidence["location"])
+            self.assertIsNone(audit.sponsor_identity(unlinked, bundle, []))
+            self.assertIsNone(audit.sponsor_identity(dict(unlinked, introduced="1800-01-01"), bundle, roster))
+            checked += 1
+        self.assertEqual(checked, 19)
 
 
 if __name__ == "__main__":

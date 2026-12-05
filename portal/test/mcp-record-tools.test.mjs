@@ -385,16 +385,32 @@ test('bill_search matches title words and filters, newest first, with stable cur
   const none = await run('bill_search', { query: 'zzzqqq nonexistent' });
   assert.deepEqual([none.items.length, none.total], [0, 0]);
 });
-test('bill_search can filter defeated bills separately from lapsed bills', async () => {
+test('bill_search preserves the frozen lapsed scope including defeated bills', async () => {
   const index = await asset('/bills/index.json');
-  const expected = index.bills.filter(b => b.status === 'negatived');
-  assert.ok(expected.length > 0);
-  const out = await run('bill_search', { status: 'negatived', limit: 20 });
-  assert.equal(out.total, expected.length);
-  assert.ok(out.items.length && out.items.every(b => b.status === 'negatived'));
-  const lapsed = await run('bill_search', { status: 'lapsed', limit: 20 });
-  assert.equal(lapsed.total, index.bills.filter(b => b.status === 'lapsed').length);
-  assert.ok(lapsed.items.every(b => b.status === 'lapsed'));
+  const expected = index.bills.filter(b => ['lapsed', 'negatived'].includes(b.status));
+  const items = [];
+  let cursor;
+  do {
+    const out = await run('bill_search', { status: 'lapsed', limit: 20, ...(cursor ? {cursor} : {}) });
+    assert.equal(out.total, expected.length);
+    items.push(...out.items); cursor = out.next_cursor;
+  } while (cursor);
+  assert.deepEqual(items.map(b => b.bill_id).sort(), expected.map(b => b.key).sort());
+  assert.equal(items.filter(b => b.status === 'negatived').length, 84);
+  await invalid('bill_search', {status: 'negatived'});
+});
+test('bill_search preserves the lapsed scope with a sponsor filter and pagination', async () => {
+  const index = await asset('/bills/index.json');
+  const expected = index.bills.filter(b => b.sponsor_person_id === '10280' && ['lapsed', 'negatived'].includes(b.status));
+  assert.ok(expected.some(b => b.status === 'negatived'));
+  const items = [];
+  let cursor;
+  do {
+    const out = await run('bill_search', { sponsor: 'Pauline Hanson', status: 'lapsed', limit: 3, ...(cursor ? {cursor} : {}) });
+    assert.equal(out.total, expected.length);
+    items.push(...out.items); cursor = out.next_cursor;
+  } while (cursor);
+  assert.deepEqual(items.map(b => b.bill_id).sort(), expected.map(b => b.key).sort());
 });
 test('bill_search by sponsor uses the sponsorship rules and says the metadata is partial', async () => {
   const out = await run('bill_search', { sponsor: 'David Pocock', limit: 3 });

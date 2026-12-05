@@ -668,10 +668,9 @@
       "before_parliament",
       "passed",
       "lapsed",
-      "negatived",
       "exposure_draft"
      ],
-     "description": "passed means passed both houses; negatived means defeated on the final recorded question; lapsed excludes those."
+     "description": "passed means passed both houses; lapsed includes bills defeated or not proceeded with."
     },
     "chamber": {
      "type": "string",

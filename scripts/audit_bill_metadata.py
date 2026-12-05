@@ -17,6 +17,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 import export_bills as export
+from roster_source_profiles import reference
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "bills_registry"))
 import bills_fetch  # noqa: E402
@@ -24,6 +25,49 @@ import bills_fetch  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 ALRC = "https://www.alrc.gov.au/wp-content/uploads/2022/12/"
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+
+
+def sponsor_identity(bill, bundle, roster):
+    """Reuse the exporter's join, bounded by held service and an accepted profile."""
+    if not bundle or not bill.get("introduced"):
+        return None
+    people = {p["person_id"]: p for p in bundle["people"]}
+    seats = {s["electorate_id"]: s for s in bundle["electorates"]}
+    terms = [t for t in bundle["terms"] if seats[t["electorate_id"]]["chamber"] == bill.get("originating_house")
+             and t["start"] <= bill["introduced"] and (not t.get("end") or bill["introduced"] <= t["end"])]
+    members = {}
+    for term in terms:
+        person = people[term["person_id"]]
+        pid = person.get("legacy_person_id", "")
+        if person.get("jurisdiction") == "federal" and pid.isdigit():
+            members[pid] = export.roster_identity.member(pid, [person["name"], *person.get("aliases", [])],
+                bill["originating_house"], int(term["start"][:4]), int(term["end"][:4]) if term.get("end") else None)
+    candidate = {k: bill.get(k) for k in ("sponsor", "introduced", "originating_house", "sponsor_person_id")}
+    if not export.fill_sponsor_ids([candidate], members):
+        return None
+    pid = candidate["sponsor_person_id"]
+    # Recover exact full-name profiles only. Name variants such as Rob/Robert
+    # Oakeshott retain their existing unlinked state pending separate review.
+    profiles = [p for p in roster if p.get("pid") == pid and len(p.get("name", "").split()) > 1 and
+                any(export.roster_identity.parts(export.sponsor_print(bill)) == export.roster_identity.parts(n)
+                    for n in (p.get("name"), p.get("full")) if n)]
+    if len(profiles) != 1:
+        return None
+    term = next(t for t in terms if people[t["person_id"]].get("legacy_person_id") == pid)
+    person = people[term["person_id"]]
+    sources = {s["source_id"]: s for s in bundle["sources"]}
+    source = sources[term["sources"][0]]
+    identity_sources = [{k: sources[s][k] for k in ("url", "sha256")}
+                        for s in person["sources"] if s in sources and sources[s].get("sha256")]
+    return pid, {"source_url": source["url"], "sha256": source["sha256"],
+                 "location": f"{person['name']}; {term['representation_id']}; {term['start']} to {term.get('end') or 'ongoing'}",
+                 "identity_sources": identity_sources}
+
+
+def write_published(path, value):
+    compact = "\n" not in path.read_text().rstrip("\n")
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=None if compact else 1,
+                               separators=(",", ":") if compact else None) + "\n")
 
 
 def workbook_rows(path):
@@ -63,7 +107,7 @@ class Sources:
                 if not cells.get("H"):
                     continue
                 source = {"source_url": ALRC + url, "location": f"Data!{{column}}{row_number}",
-                          "sha256": digest, "cache_path": str(path)}
+                          "sha256": digest}
                 record = (cells, source)
                 self.rows[(export.norm(cells["H"]), excel_date(cells.get("B")),
                            export.house_code(cells.get("E")))].append(record)
@@ -89,7 +133,7 @@ class Sources:
             body = path.read_text()
             rec = bills_fetch.parse_billhome(body, code)
             return rec["events"], {"source_url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/" + code + "%22",
-                "location": "bills-progress table, final dated event", "cache_path": str(path),
+                "location": "bills-progress table, final dated event",
                 "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
         events = []
         for cells, provenance in self.matching(bill):
@@ -106,6 +150,9 @@ def audit(root=ROOT, cache=None, apply=False):
     directory = root / "portal/public/bills"
     index = json.loads((directory / "index.json").read_text())
     sources = Sources(cache or Path.home() / ".cache/autoresearch")
+    public = root / "portal/public"
+    bundle = reference(root) if (public / "electorates/manifest.json").exists() else None
+    roster = json.loads((public / "parliamentarians.json").read_text())["people"] if bundle else []
     fixes, open_items = [], []
     counts = Counter(published_bills=len(index["bills"]))
     docs = {}
@@ -147,6 +194,17 @@ def audit(root=ROOT, cache=None, apply=False):
                 if change(bill, "sponsor", bill.get("sponsor"), prints[0], evidence, "sponsor-in-portfolio-column"):
                     bill["sponsor"] = prints[0]
                     item["sponsor"] = prints[0]
+        if bill["key"].startswith("au-federal-alrc-") and bill.get("sponsor") and not bill.get("sponsor_person_id"):
+            # The ALRC source's explicit sponsor print must agree as well as
+            # the dated member and the accepted full-name profile.
+            printed = sources.cell(bill, "D", "(s) " + bill["sponsor"])
+            identity = sponsor_identity(bill, bundle, roster) if printed else None
+            if identity:
+                pid, evidence = identity
+                evidence["printed_sponsor_source"] = printed
+                if change(bill, "sponsor_person_id", bill.get("sponsor_person_id"), pid, evidence, "recovered-sponsor-identity"):
+                    bill["sponsor_person_id"] = pid
+                    item["sponsor_person_id"] = pid
         for position, event in enumerate(bill.get("key_dates", [])):
             if event.get("house") == "Assent":
                 evidence = sources.cell(bill, "I", "Assent", event.get("date"))
@@ -194,14 +252,14 @@ def audit(root=ROOT, cache=None, apply=False):
               "shape_changes": ["index.redirects: existing exporter contract; removed legacy bills redirect to their canonical records"] if removed else []}
     if apply:
         for key in {f["key"] for f in fixes} - removed.keys():
-            (directory / (key + ".json")).write_text(json.dumps(docs[key], ensure_ascii=False, indent=1) + "\n")
+            write_published(directory / (key + ".json"), docs[key])
         if removed:
             index["bills"] = [b for b in index["bills"] if b["key"] not in removed]
             index["count"] = len(index["bills"])
             index["redirects"] = {**index.get("redirects", {}), **removed}
             for key in removed:
                 (directory / (key + ".json")).unlink()
-        (directory / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n")
+        write_published(directory / "index.json", index)
     return report
 
 
