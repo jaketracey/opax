@@ -27,7 +27,7 @@ final class ScrollBarsView: ExpoView {
   private weak var tabs: UITabBarController?
   private let direction = OpaxScrollBarDirection()
   private var animator: UIViewPropertyAnimator?
-  private var hidden = false
+  private var barsAreHidden = false
   private var collapsed = false
   private var keyboard = false
   private var editing = false
@@ -210,7 +210,7 @@ final class ScrollBarsView: ExpoView {
       }
       editing = hasTextFocus(window)
       // A fade/backing mounted while hidden must not cover full-height content.
-      if hidden {
+      if barsAreHidden {
         chrome.filter { view in !previousChrome.contains { $0 === view } }
           .forEach { $0.alpha = 0; $0.isUserInteractionEnabled = false }
       }
@@ -265,8 +265,8 @@ final class ScrollBarsView: ExpoView {
         !direction.contentOverflows(scroll.contentSize.height, viewport: scroll.bounds.height)
     } ?? true
     let next = requested && !blocked && !atRest
-    guard Self.owner === self, next != hidden || (!animated && animator != nil) else { return }
-    hidden = next
+    guard Self.owner === self, next != barsAreHidden || (!animated && animator != nil) else { return }
+    barsAreHidden = next
     generation += 1
     let token = generation
     animator?.stopAnimation(true)
