@@ -1,0 +1,154 @@
+{
+ "date": "2026-12-06",
+ "run": "nightly",
+ "status": "failed",
+ "started": "2026-12-05T22:54:38Z",
+ "finished": "2026-12-05T22:54:43Z",
+ "commit": null,
+ "deploy": "not pushed",
+ "summary": "",
+ "failures": [
+  "nightly interrupted"
+ ],
+ "coverage_alerts": [],
+ "warnings": [
+  "Backfill growth guard: senate stage: KB counters unavailable or growth ledger invalid; repair held closed"
+ ],
+ "backfill": {
+  "byte_ceiling": 5500000000,
+  "max_bytes_per_resource": 59280,
+  "minimum_resources": 500,
+  "bytes_added": 0,
+  "resources_added": 0,
+  "cumulative_bytes_added": 0,
+  "cumulative_resources_added": 0,
+  "bytes_remaining": 5500000000,
+  "stopped": true,
+  "stages": {},
+  "warning": "senate stage: KB counters unavailable or growth ledger invalid; repair held closed",
+  "gb_ceiling": 5.5,
+  "gb_added": 0.0,
+  "cumulative_gb_added": 0.0,
+  "gb_remaining": 5.5,
+  "days_remaining": null,
+  "projected_finish_date": null
+ },
+ "backfill_failures": [
+  "growth guard: senate stage: KB counters unavailable or growth ledger invalid; repair held closed"
+ ],
+ "paused_sources": {
+  "committees": {
+   "status": "paused",
+   "reason": "HTTP 403 verified 2026-10-10; permission requested",
+   "host": "parlinfo.aph.gov.au",
+   "checked_at": "2026-12-05T16:19:26.604238+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "integrity_nsw_icac": {
+   "status": "paused",
+   "reason": "HTTP 403",
+   "host": "www.icac.nsw.gov.au",
+   "checked_at": "2026-12-05T16:54:48.165111+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "integrity_tas_ic": {
+   "status": "paused",
+   "reason": "HTTP 403",
+   "host": "www.integrity.tas.gov.au",
+   "checked_at": "2026-12-05T17:33:14.910064+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "integrity_nt_icac": {
+   "status": "paused",
+   "reason": "HTTP 403",
+   "host": "icac.nt.gov.au",
+   "checked_at": "2026-12-05T17:33:43.574156+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "qld": {
+   "status": "paused",
+   "reason": "HTTP 403 verified 2026-10-10; permission requested",
+   "host": "data.parliament.qld.gov.au",
+   "checked_at": "2026-12-05T16:19:22.896459+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "bills": {
+   "status": "paused",
+   "reason": "HTTP 403 verified 2026-10-10; permission requested",
+   "host": "parlinfo.aph.gov.au",
+   "checked_at": "2026-12-05T20:03:37.494063+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "sa": {
+   "status": "paused",
+   "reason": "HTTP 403 verified 2026-10-10; permission requested",
+   "host": "hansardsearch.parliament.sa.gov.au",
+   "checked_at": "2026-12-05T16:19:29.906194+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "qld_contracts": {
+   "status": "paused",
+   "reason": "redirect refused: destination robots policy is unavailable",
+   "host": "www.data.qld.gov.au",
+   "checked_at": "2026-12-05T19:16:53.947608+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "releases_treasury": {
+   "status": "paused",
+   "reason": "redirect refused: destination robots policy is unavailable",
+   "host": "ministers.treasury.gov.au",
+   "checked_at": "2026-12-05T16:30:32.330643+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "grants_fetch": {
+   "status": "paused",
+   "reason": "HTTP 403",
+   "host": "www.grants.gov.au",
+   "checked_at": "2026-12-05T16:31:32.883875+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "interests_federal": {
+   "status": "paused",
+   "reason": "HTTP 403 verified 2026-10-10; permission requested",
+   "host": "www.aph.gov.au",
+   "checked_at": "2026-12-05T16:44:01.967416+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  }
+ },
+ "periodic_state": {
+  "schema": 1,
+  "observed_through": "2026-12-06",
+  "groups": {
+   "frl": {
+    "pending_since": "2026-11-05",
+    "due": "2026-12-03",
+    "last_success": "2026-10-31",
+    "last_attempt": "2026-12-05",
+    "commit": "cd31ffc8b291e95d170d6be4bdc9909b73363b90"
+   },
+   "monthly": {
+    "pending_since": "2026-11-01",
+    "due": "2026-12-06",
+    "last_success": "2026-10-19",
+    "last_attempt": "2026-12-06",
+    "commit": "77401b801e5f3c05d66414cacc87eb04a70f406f"
+   },
+   "weekly": {
+    "pending_since": "2026-10-25",
+    "due": "2026-12-06",
+    "last_attempt": "2026-12-06"
+   }
+  }
+ }
+}
