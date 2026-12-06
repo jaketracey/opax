@@ -106,7 +106,10 @@ export function groundAnswerPayload(payload:Record<string,unknown>,question:stri
   // replace a person with the other body's name in a valid comparison.
   const paySources=(Array.isArray(out.sources)?out.sources:[]) as SelectedSource[]
   const parts=sentenceParts(String(out.answer??'')),payFailures=paySources.some(s=>s.remuneration)?recordFigureFailures(question,{answer:String(out.answer??''),sources:paySources,citations:(out.citations??{}) as QualitativeAnswer['citations']}):[]
-  const edits=moneySentenceEdits(out).filter(edit=>{
+  // A record row is never rewritten. A calculated answer no model wrote (the calculator's own lines, also the fallback
+  // for a rejected draft) is the record's text throughout: its table rows and sentences keep their owners and values.
+  const recordText=out.answer_status==='calculated'&&out.machine_written===false
+  const edits=(recordText?[]:moneySentenceEdits(out)).filter(edit=>{
     const index=parts.findIndex(part=>part.at===edit.at)
     if(payFailures.some(f=>f.sentence===index+1))return true
     const from=Array.from(String(out.answer).slice(0,edit.at)).length,to=from+Array.from(edit.text).length
