@@ -1,7 +1,7 @@
 {
   "audit_date": "2026-12-05",
   "corpus": "remuneration",
-  "baseline_commit": "072f6d21dcab4ff424e6184d28a886670fda6c9a",
+  "baseline_commit": "711fc5767a420bef1a22c87f420d80d8cdd2f58f",
   "baseline_branch": "main after the IBA/DPS repairs were merged",
   "original_base_before_followup": "e2b18e76713f7f8c2be6f853012cb837b655cdb0",
   "branch": "data/audit-remuneration-fixes",
@@ -62197,7 +62197,7 @@
     "quarantined_decoder_rows": 0,
     "result": "Passed exact released decoders independently and committed frozen equivalent decoder fixture. Decimals accepted; strings rejected. Requested mobile/tests/published-data.test.ts absent current checkout, so used actual released sources instead.",
     "surfaces": "Field-specific readable reasons and source locations travel in existing checks; web, Ask, MCP, public JSON and report/API preserve corrected values and original cells. Blank source cells are explicitly marked. No field name or type changes.",
-    "released_app_limit": "Apps 1.1.3 (57) and 1.1.4 (73) omit null figure lines: 415 unsupported average fields disappear, while readable per-cell correction checks remain. Web displays Unknown plus Portal cell. Orchestrator acceptance of this old-reader presentation limit is required before merge. No other numeric field is withdrawn versus main."
+    "released_app_limit": "Apps 1.1.3 (57) and 1.1.4 (73) omit null figure lines: 415 unsupported average fields disappear, while readable per-cell correction checks remain. Web displays Unknown plus Portal cell. Orchestrator acceptance of this old-reader presentation limit is required before merge. No other numeric field is withdrawn versus main. Existing machine check codes may still appear beside the readable notes in those shipped versions; web/Ask/MCP translate their flags."
   },
   "pr_overlap": {
     "566": {
@@ -62220,10 +62220,10 @@
   },
   "validation": {
     "python": "227 targeted Python tests passed: 220 remuneration/transparency tests and 7 state/territory audit tests.",
-    "portal": "Full portal suite running after review fixes; final counts recorded in review_followup.",
+    "portal": "Full portal suite after review fixes and main merge: 6,479 passed, 1 skipped, 0 failed (6,480 tests, 5 suites, concurrency two). Focused surface/tool/answer group: 36 passed.",
     "strict_apps": "Actualios1.1.3build57and1.1.4build73decoders eachpassed24248rows;0droppedrows, decimals/nullaverages accepted.",
     "legacy_ingestion": "Rebuilt legacy snapshot offline from all eight cached raw source assets. 84,272 cells reconciled with zero disagreements; all 8 supplier files byte-identical to main. Full export and replay share the legacy projection; tests assert byte equality including metadata ordering.",
-    "report_catalog": "Productionbuilder rebuilt2428reportrecords locally (ignored buildoutput); app/API/HTML checked.",
+    "report_catalog": "Production builder rebuilt 2,429 report records locally (ignored build output); app/API/HTML checked.",
     "manifest": "All 18 files byte-identical on replay and on repeat fresh-legacy export from main; actual manifest hashes and bytes verified.",
     "hold": "scripts/vm/gate_hold.txt untouched;no merge/deploy."
   },
@@ -97782,7 +97782,6 @@
       "Combined existing repair rendering/tests with audit correction/unknown handling and truthful caveats.",
       "Preserved all main changes outside the remuneration lane."
     ],
-    "remuneration_python_tests": 139,
     "portal_suite": {
       "tests": 6462,
       "suites": 5,
@@ -97800,6 +97799,12 @@
       "files": 29,
       "insertions": 110928,
       "deletions": 47
+    },
+    "scope": "Historical main integration and validation before the independent-review fixes; current results are in review_followup.",
+    "targeted_python_tests": {
+      "remuneration_transparency": 132,
+      "state_territory": 7,
+      "total": 139
     }
   },
   "review_followup": {
@@ -98452,8 +98457,9 @@
       "total": 227
     },
     "portal_targeted": {
-      "surface_tests": 13,
-      "passed": 13
+      "surface_tests": 16,
+      "passed": 16,
+      "with_annual_tool_and_answer_tests": 36
     },
     "reproducibility": {
       "files": 18,
@@ -98462,7 +98468,40 @@
       "supplier_files": 8,
       "supplier_differences": 0
     },
-    "merge_status": "origin/main remains 072f6d21d; already merged normally, no further conflicts or force-push."
+    "merge_status": "Merged origin/main 711fc5767 normally after it advanced with PR #567. No conflicts; remuneration source files and baseline annual-report data are unchanged by that main advance.",
+    "main_merge": {
+      "origin_main": "711fc5767a420bef1a22c87f420d80d8cdd2f58f",
+      "merge_commit": "fccaf8ca864f16acde1c864458c4c2952c288178",
+      "conflicts": 0,
+      "index_resolution": "Git automatically combined main’s people-audit shell changes with the remuneration correction disclosure. All unrelated main changes retained.",
+      "history_operation": "normal merge, no force-push"
+    },
+    "comparison_payload": {
+      "purpose": "top_by_year returns the displayed identity, role and total with their original cells and correction evidence; full components are available through existing follow_up. Published data shape and tools/list schema remain unchanged.",
+      "bodies_checked": 238,
+      "years_or_citations_lost": 0,
+      "max_bytes": 12513,
+      "payload_limit": 13700,
+      "regression_tests": 3,
+      "baseline_bodies_with_lost_years_or_citations": 63
+    },
+    "portal_suite": {
+      "tests": 6480,
+      "suites": 5,
+      "pass": 6479,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 1,
+      "todo": 0,
+      "duration_ms": 785296.865924
+    },
+    "portal_command": "nice -n 10 node --test --test-concurrency=2 --test-reporter=tap test/*.test.mjs",
+    "diff_stat": {
+      "files": 34,
+      "insertions": 112270,
+      "deletions": 90
+    },
+    "independent_sanity_review": "Read-only review found no further implementation blocker in B1/B2/B3, changed-source guards, shared fresh/replay projection or blank-cell disclosure. Report-only corrections were applied."
   },
   "lexical_representation": "Lexical totals count all source cells. Non-nil formatting and unresolved lexical candidates are listed in commonwealth.lexical_cells; changed syntax cells are also in commonwealth.changes and nil changes in nil_normalizations. Valid grouped thousands are counted without being classified as errors.",
   "nfsa_review_followup": {

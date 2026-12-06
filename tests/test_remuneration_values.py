@@ -204,6 +204,10 @@ def test_every_documented_source_repair_is_published_with_provenance():
         target = row if field in ("position", "band", "count") else row.get("averages", row)
         assert target[field] == entry["after"], entry
         assert entry["source_url"].startswith("https://") and entry["source_location"] and entry["reason"]
+        if entry["record_id"] == "tp-2018-19-66cb922b1e220cf2701e83cf0c10247f" and field == "bonuses":
+            assert entry["after"] == 0
+            assert "row then sums to the published total" in entry["reason"]
+            assert "paused agency PDF was not independently verified" in entry["reason"]
         notes = [c for c in row.get("checks", []) if c.startswith(f"Correction [{field}]: ")]
         assert any(entry["reason"] in note and entry["source_url"] in note and entry["source_location"] in note for note in notes), entry
         if entry["raw"] is None:
