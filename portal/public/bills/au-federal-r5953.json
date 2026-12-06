@@ -110,7 +110,7 @@
    "question": "The majority voted against an [amendment](https://www.openaustralia.org.au/debate/?id=2017-10-16.32.3) to the usual second reading motion, which is \"that the bill be read a second time\". To read a bill for a second time is to agree with its main idea. ### Amendment text > *That all the words after \"That\" be omitted with a view to substituting the following words:* > > *\"whilst not declining to give the bill a second reading, the House calls on the Government to:* > > *(1) abandon its support of the decision of the Fair Work Commission to cut penalty rates because it will mean nearly 700,000 Australians will have their take home pay cut by up to $77 a week; and* > > *(2) legislate to prevent the decision from taking effect to stop Australians from having their penalty rates cut\".*",
    "stage": "Second reading",
    "ayes": 68,
-   "noes": 75,
+   "noes": 73,
    "outcome": "negative",
    "party_splits": {
     "Centre Alliance": {
@@ -150,7 +150,7 @@
    "house": "representatives",
    "question": "The majority voted to agree with the main idea of the bill, which means the House of Representatives can now discuss it in more detail. In parliamentary jargon, they voted to read the bill [for a second time](https://www.peo.gov.au/learning/fact-sheets.html). ### What is the bill's main idea? The [bill was introduced to](http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id:legislation/billhome/r5953): * *include certain serious criminal offences as a new category of ‘prescribed offence’ for the purposes of the automatic disqualification regime in relation to registered organisations;* * *establish an offence for a disqualified person to continue to act as an official or in a way that influences the affairs of an organisation;* * *allow the Federal Court to prohibit officials from holding office in certain circumstances or if they are otherwise not a fit and proper person;* * *allow the Federal Court to cancel the registration of an organisation on a range of grounds; allow applications to be made to the Federal Court for a range of other orders;* * *expand the grounds on which the Federal Court may order remedial action to deal with governance issues in an organisation;* * *expressly provide that the Federal Court may appoint an administrator to an organisation or part of an organisation as part of a remedial scheme; and* * *introduce a public interest test for amalgamations of registered organisations.* Learn more in the [bills digest](https://www.aph.gov.au/Parliamentary_Business/Bills_Legislation/bd/bd1718a/18bd045).",
    "stage": "Second reading",
-   "ayes": 74,
+   "ayes": 72,
    "noes": 69,
    "outcome": "affirmative",
    "party_splits": {

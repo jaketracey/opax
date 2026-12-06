@@ -308,6 +308,30 @@ _NSW_NAME_CELL = re.compile(
 
 
 NSW_DIVIDED = re.compile(r"The (House|Council|Committee) divided\s*\.?")
+NSW_PRESIDING_QUESTION = re.compile(
+    r"^(?:The\s+)?(?:(?:ACTING|DEPUTY|TEMPORARY|ASSISTANT)\s+)?(?:CHAIR|PRESIDENT|SPEAKER)\b.*?"
+    r"\b(?:The\s+)?(?:immediate\s+)?question\s+(?:now\s+)?is\s*:?\s*(that\s+.+?)(?:\.\s|\.$|$)", re.I)
+
+
+def nsw_question_before_division(texts: list[str], classes: list[str], index: int) -> Optional[str]:
+    """Read the chair's question or a formatted motion, never speech prose.
+
+    Hansard often puts 'The question is that ...' at the end of the chair's
+    paragraph. A speech beginning 'That is true ...' is not the question. Do
+    not look beyond the previous division, where another question was put.
+    """
+    for b in range(index - 1, max(-1, index - 60), -1):
+        text = texts[b]
+        if NSW_DIVIDED.fullmatch(text):
+            break
+        explicit = NSW_PRESIDING_QUESTION.search(text)
+        if explicit:
+            question = explicit.group(1).rstrip(".")
+            return question[:1].upper() + question[1:] + "."
+        if text.startswith("That ") and (classes[b].startswith("Motion")
+                                         or (not classes[b] and re.match(r"^That (?:the|this)\b", text))):
+            return text
+    return None
 
 
 def nsw_block_matches(block: Optional[dict], ayes: Optional[int], noes: Optional[int]) -> bool:
@@ -324,7 +348,7 @@ def nsw_block_matches(block: Optional[dict], ayes: Optional[int], noes: Optional
 
 def nsw_fragment_blocks(frag: ET.Element) -> list[dict]:
     """One dict per 'The House divided.' block in a fragment, in document order:
-    the motion text put (nearest preceding 'That ...' paragraph), the outcome
+    the motion text put (the chair's question or a formatted motion), the outcome
     paragraph, and the surname+initial cells under the AYES/NOES/PAIRS headings."""
     ft = frag.find(".//fragment.text")
     if ft is None:
@@ -339,11 +363,7 @@ def nsw_fragment_blocks(frag: ET.Element) -> list[dict]:
         # TOC division in the topic with the block after its own.
         if not NSW_DIVIDED.fullmatch(t):
             continue
-        question = None
-        for b in range(k - 1, max(-1, k - 60), -1):
-            if texts[b].startswith("That "):
-                question = texts[b]
-                break
+        question = nsw_question_before_division(texts, classes, k)
         names: dict[str, list[str]] = {"aye": [], "no": [], "paired": []}
         side = None
         result_text = None

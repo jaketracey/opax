@@ -1774,7 +1774,11 @@ def write_retained_bills(directory: Path, docs: list[dict], previous: dict[str, 
     changed = 0
     for doc in docs:
         if doc != json.loads(previous[doc["key"]]):
-            content = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+            # Retained exports can be compact or indented. A values-only
+            # reconciliation should preserve that file's existing layout.
+            compact = len(previous[doc["key"]].strip().splitlines()) == 1
+            content = json.dumps(doc, ensure_ascii=False, indent=None if compact else 1,
+                                 separators=(",", ":") if compact else None) + "\n"
             (directory / f"{doc['key']}.json").write_text(content)
             changed += 1
     return changed

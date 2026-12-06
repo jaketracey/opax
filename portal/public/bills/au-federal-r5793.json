@@ -128,7 +128,7 @@
    "house": "representatives",
    "question": "",
    "stage": "Second reading",
-   "ayes": 79,
+   "ayes": 77,
    "noes": 67,
    "outcome": "affirmative",
    "party_splits": {
@@ -169,7 +169,7 @@
    "house": "representatives",
    "question": "Tony Smith The question is that this bill be now read a second time. Bill read a second time.",
    "stage": "Second reading",
-   "ayes": 80,
+   "ayes": 78,
    "noes": 67,
    "outcome": "affirmative",
    "party_splits": {
@@ -210,7 +210,7 @@
    "house": "representatives",
    "question": "Tony Smith Is leave granted for the third reading to be moved immediately? Chris Bowen Leave is not granted. Scott Morrison I move: That so much of the standing orders be suspended as would prevent the motion for the third reading being moved without delay. Chris Bowen This government does not want the— Tony Smith The member for McMahon will resume his seat. Christopher Pyne I move: That the member for McMahon be no longer heard. Tony Smith The question is that the member for McMahon be no longer heard.",
    "stage": "Third reading",
-   "ayes": 79,
+   "ayes": 77,
    "noes": 67,
    "outcome": "affirmative",
    "party_splits": {
@@ -251,7 +251,7 @@
    "house": "representatives",
    "question": "Tony Smith The question is that the motion moved by the Treasurer be agreed to. Christopher Pyne I move: That the question be now put. Tony Smith The question is that the motion be put.",
    "stage": "Third reading",
-   "ayes": 79,
+   "ayes": 77,
    "noes": 67,
    "outcome": "affirmative",
    "party_splits": {
@@ -292,7 +292,7 @@
    "house": "representatives",
    "question": "Tony Smith The question now is that the motion moved by the Treasurer be agreed to.",
    "stage": "Third reading",
-   "ayes": 80,
+   "ayes": 78,
    "noes": 66,
    "outcome": "affirmative",
    "party_splits": {
@@ -333,7 +333,7 @@
    "house": "representatives",
    "question": "Scott Morrison I move: That this bill be now read a third time. Chris Bowen Well, now that we have the bill and explanatory— Christopher Pyne I move: That the question be put. Scott Morrison I move: That this bill be now read a third time. Chris Bowen Now that we have the bill and explanatory memorandum— Christopher Pyne I move: That the question be now put. Tony Smith The question is that the motion be put.",
    "stage": "Third reading",
-   "ayes": 79,
+   "ayes": 77,
    "noes": 68,
    "outcome": "affirmative",
    "party_splits": {
@@ -374,7 +374,7 @@
    "house": "representatives",
    "question": "Tony Smith The question is that this bill be now read a third time. Bill read a third time.",
    "stage": "Third reading",
-   "ayes": 80,
+   "ayes": 78,
    "noes": 67,
    "outcome": "affirmative",
    "party_splits": {

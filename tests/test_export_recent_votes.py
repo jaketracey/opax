@@ -13,6 +13,11 @@ import export_recent_votes as R
 
 
 class RecentVotesTests(unittest.TestCase):
+    def correction(self):
+        return {'id': 'federal-senate-12', 'field': 'name', 'from': 'Procedural question 12',
+                'to': 'Complete bill title', 'finding': 'audit-title', 'reviewed': '2026-12-05',
+                'evidence_url': 'https://example.test/12', 'evidence': 'The published division heading.'}
+
     def fixture(self):
         db = sqlite3.connect(':memory:')
         self.addCleanup(db.close)
@@ -41,6 +46,34 @@ class RecentVotesTests(unittest.TestCase):
         self.assertEqual(rows[0]['division_slug'], 'division-federal-senate-12')
         self.assertEqual(rows[0]['source_url'], 'https://example.test/12')
         self.assertEqual(identities, self.identities())
+
+    def test_reviewed_division_names_reach_recent_rows_and_only_allow_that_guarded_change(self):
+        correction = self.correction()
+        db = self.fixture()
+        original = R.projection(db, self.identities(), corrections=[])
+        corrected = R.projection(db, self.identities(), corrections=[correction])
+        self.assertEqual(corrected['people']['123']['recent'][0]['title'], correction['to'])
+        self.assertEqual(R.correct_titles(corrected, [correction]), 0)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'recent.json'
+            R.write_projection(original, out, corrections=[])
+            R.write_projection(corrected, out, corrections=[correction])
+            held = out.read_bytes()
+            bad = json.loads(json.dumps(corrected))
+            bad['people']['123']['recent'][0]['vote'] = 'aye'
+            with self.assertRaisesRegex(ValueError, 'coverage regressed'):
+                R.write_projection(bad, out, corrections=[correction])
+            self.assertEqual(out.read_bytes(), held)
+        db.execute("UPDATE ext_divisions SET name='Unexpected source title' WHERE id='federal-senate-12'")
+        with self.assertRaisesRegex(ValueError, 'correction.*need review'):
+            R.projection(db, self.identities(), corrections=[correction])
+
+    def test_held_title_refresh_preserves_every_other_row_value(self):
+        original = R.projection(self.fixture(), self.identities(), corrections=[])
+        changed = json.loads(json.dumps(original))
+        self.assertEqual(R.correct_titles(changed, [self.correction()]), 1)
+        changed['people']['123']['recent'][0]['title'] = original['people']['123']['recent'][0]['title']
+        self.assertEqual(changed, original)
 
     def test_id_collision_does_not_attach_another_person(self):
         identities = self.identities(); identities['123']['name'] = 'Another Member'
@@ -176,10 +209,14 @@ class RecentVotesTests(unittest.TestCase):
             self.assertEqual((meta['schema'], meta['source'], meta['coverage']), (1, 'opax-parli-db', 'recorded'))
             self.assertEqual(meta['person_count'], len(data['people']))
             pages = {p.stem for p in (ROOT / 'portal/public/divisions').glob('division-*.json')}
+            corrections = R.title_corrections()
             for person in data['people'].values():
                 self.assertTrue(0 < len(person['recent']) <= meta['limit'])
                 for row in person['recent']:
                     self.assertIn(row['division_slug'], pages)
+                    correction = corrections.get(row['division_id'])
+                    if correction:
+                        self.assertEqual(row['title'], correction['to'])
         self.assertEqual(json.loads((ROOT / 'portal/public/votes.json').read_text())['_meta']['schema'], 1)
 
     def test_equal_count_same_day_regression_is_refused_but_new_window_can_advance(self):

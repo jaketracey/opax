@@ -15,10 +15,47 @@ import sqlite3
 from pathlib import Path
 
 from export_votes import slugify
+import vote_member_evidence
+from corrections.apply import apply as apply_corrections, load as load_corrections
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DB = os.environ.get("OPAX_DB") or str(Path.home() / ".cache/autoresearch/parli.db")
 LIMIT = 10
+
+
+def title_corrections(entries=None):
+    return {e['id']: e for e in (load_corrections('divisions') if entries is None else entries)
+            if e['field'] == 'name'}
+
+
+def correct_titles(data, entries=None):
+    """Project the same reviewed division names as the division pages.
+
+    Also works on a held recent-vote snapshot, without rebuilding its window
+    from an older database. An unexpected title requires another review.
+    """
+    corrections = title_corrections(entries)
+    changed = 0
+    for person in data.get('people', {}).values():
+        for row in person['recent']:
+            entry = corrections.get(row['division_id'])
+            if not entry or row['title'] == entry['to']:
+                continue
+            facts = {entry['id']: {'name': row['title']}}
+            apply_corrections('divisions', facts, entries=[entry])
+            row['title'] = facts[entry['id']]['name']
+            changed += 1
+    return changed
+
+
+def same_reviewed_row(current, previous, corrections):
+    """Only the exact reviewed name correction may change an existing row."""
+    if current == previous:
+        return True
+    entry = corrections.get(previous.get('division_id'))
+    return bool(entry and previous.get('title') == entry['from'] and current.get('title') == entry['to']
+                and {k: v for k, v in current.items() if k != 'title'} ==
+                    {k: v for k, v in previous.items() if k != 'title'})
 
 
 def vote_order(row):
@@ -33,7 +70,7 @@ def vic_hansard_asset(url):
     return match[1] if match else None
 
 
-def retain_source_urls(data, previous):
+def retain_source_urls(data, previous, corrections=None):
     """Keep published citations for otherwise identical Victorian vote rows.
 
     The Hansard site's asset prefix can move while the division facts stay the
@@ -54,8 +91,9 @@ def retain_source_urls(data, previous):
             old_asset = vic_hansard_asset(old.get("source_url"))
             if not old_asset or old_asset != vic_hansard_asset(row.get("source_url")):
                 continue
-            if {k: v for k, v in row.items() if k != "source_url"} != \
-                    {k: v for k, v in old.items() if k != "source_url"}:
+            if not same_reviewed_row(
+                    {k: v for k, v in row.items() if k != "source_url"},
+                    {k: v for k, v in old.items() if k != "source_url"}, corrections or {}):
                 continue
             row["source_url"] = old["source_url"]
             retained.add((key, row["division_id"]))
@@ -66,7 +104,7 @@ def retain_source_urls(data, previous):
     })
 
 
-def projection(db, identities):
+def projection(db, identities, corrections=None):
     division_columns = {r[1] for r in db.execute("PRAGMA table_info(ext_divisions)")}
     vote_columns = {r[1] for r in db.execute("PRAGMA table_info(ext_votes)")}
     if not {"id", "name", "question", "date", "source_url", "jurisdiction"} <= division_columns \
@@ -79,9 +117,12 @@ def projection(db, identities):
     divisions = {r[0]: r for r in db.execute(
         "SELECT id, name, question, date, source_url, jurisdiction FROM ext_divisions")}
     recent, conflicts = {}, set()
-    for jur, pid, pkey, name, did, vote in db.execute(
+    vote_rows = list(db.execute(
             "SELECT jurisdiction, person_id, person_key, person_name, division_id, vote FROM ext_votes "
-            "WHERE vote IN ('aye','no','paired','abstain','abstention')"):
+            "WHERE vote IN ('aye','no','paired','abstain','abstention')"))
+    vote_rows.extend((r["jurisdiction"], m.get("person_id"), m["name"].casefold(), m["name"], r["key"], m["vote"])
+                     for r, m in vote_member_evidence.database_recoveries(db))
+    for jur, pid, pkey, name, did, vote in vote_rows:
         division = divisions.get(did)
         if not division or not re.fullmatch(r"[a-zA-Z0-9_-]{1,180}", did or "") \
                 or jur != division[5] or not re.fullmatch(r"\d{4}-\d\d-\d\d", (division[3] or "")[:10]) \
@@ -108,14 +149,17 @@ def projection(db, identities):
         votes = sorted((r for did, r in rows.items() if (key, did) not in conflicts), key=vote_order, reverse=True)[:LIMIT]
         if votes:
             out[key] = {"name": people[key]["name"], "jurisdiction": people[key]["jurisdiction"], "recent": votes}
-    return {"_meta": {"schema": 1, "source": "opax-parli-db", "coverage": "recorded" if out else "unavailable",
+    data = {"_meta": {"schema": 1, "source": "opax-parli-db", "coverage": "recorded" if out else "unavailable",
                       "person_count": len(out), "limit": LIMIT}, "people": out}
+    correct_titles(data, corrections)
+    return data
 
 
-def write_projection(data, output):
+def write_projection(data, output, corrections=None):
     # Refuse a truncated DB or lost identities rather than wipe a previous export.
     previous = json.loads(output.read_text(encoding="utf-8")) if output.exists() else None
-    retain_source_urls(data, previous or {})
+    reviewed = title_corrections(corrections)
+    retain_source_urls(data, previous or {}, reviewed)
     if previous is not None:
         regressions = []
         for key, person in previous.get("people", {}).items():
@@ -131,7 +175,9 @@ def write_projection(data, output):
             elif max(map(vote_order, rows)) < max(map(vote_order, person["recent"])):
                 regressions.append(f"{key}: newest row is older")
             else:
-                lost = [row for row in person["recent"] if vote_order(row) >= cutoff and row not in rows]
+                by_division = {row['division_id']: row for row in rows}
+                lost = [row for row in person["recent"] if vote_order(row) >= cutoff
+                        and not same_reviewed_row(by_division.get(row['division_id'], {}), row, reviewed)]
                 if lost:
                     now = {r["division_id"]: r for r in rows}.get(lost[0]["division_id"])
                     changed = sorted(k for k in lost[0] if now and lost[0].get(k) != now.get(k))
@@ -141,6 +187,10 @@ def write_projection(data, output):
             # The reason travels in the message so the nightly status can carry it.
             raise ValueError(f"Recorded-vote coverage regressed for {len(regressions)} people "
                              f"(first: {regressions[0]}); prior SEO export kept")
+    save_projection(data, output)
+
+
+def save_projection(data, output):
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".json.tmp")
     temporary.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -152,7 +202,17 @@ def main():
     parser.add_argument("--db", default=DEFAULT_DB)
     parser.add_argument("--votes", type=Path, default=ROOT / "portal/public/votes.json")
     parser.add_argument("--out", type=Path, default=ROOT / "portal/public/seo/recent-votes.json")
+    parser.add_argument("--refresh-titles", action="store_true",
+                        help="Apply reviewed division names to the held export without reading the database")
     args = parser.parse_args()
+    if args.refresh_titles:
+        data = json.loads(args.out.read_text(encoding='utf-8'))
+        changed = correct_titles(data)
+        # correct_titles changes only the exact reviewed strings. Keep the
+        # held window and its citation-retention metadata byte-for-byte in value.
+        save_projection(data, args.out)
+        print(f'SEO recent votes: corrected {changed} titles from reviewed division names')
+        return
     identities = json.loads(args.votes.read_text(encoding="utf-8"))
     with closing(sqlite3.connect(f"file:{Path(args.db).resolve()}?mode=ro", uri=True)) as db:
         db.execute("PRAGMA query_only=ON")

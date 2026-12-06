@@ -460,9 +460,10 @@ test('the Ask loop answers a large real division from its facts without exceedin
   assert.equal(out.answered, true);
   assert.equal(out.research.mode, 'loop');
   assert.equal(out.research_failure, undefined);
-  assert.match(out.answer, /^[\s-]*Division passed, 80 ayes to 60 noes/);
+  // Primary Hansard divisioncount includes the two tellers on each side.
+  assert.match(out.answer, /^[\s-]*Division passed, 82 ayes to 62 noes/);
   assert.match(out.answer, /Alan Cadman \(Liberal\) voted no/);
-  assert.ok(out.answer.indexOf('80 ayes to 60 noes') < out.answer.indexOf('Alan Cadman'));
+  assert.ok(out.answer.indexOf('82 ayes to 62 noes') < out.answer.indexOf('Alan Cadman'));
   assert.equal(model.doGenerateCalls.length, 2);
   const feedback = model.doGenerateCalls[1].prompt.filter(message => message.role === 'tool').flatMap(message => message.content).find(content => content.toolName === 'division');
   const shown = feedback.output.value;

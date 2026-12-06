@@ -147,7 +147,7 @@
    "question": "The majority voted in favour of the following [motion](https://www.openaustralia.org.au/debates/?id=2022-12-15.5.2): > *That so much of the [standing and sessional orders](https://peo.gov.au/understand-our-parliament/how-parliament-works/parliament-at-work/standing-orders/) be suspended as would prevent the arrangement of business for this sitting being as follows:* > > *(1) a Minister presenting the Treasury Laws Amendment (Energy Price Relief Plan) Bill 2022;* > > *(2) following the Minister's second reading speech, debate continuing immediately;* > > *(3) the time limits for the second reading debate being 10 minutes for the Minister and first Opposition speaker, and five minutes each for all other Members;* > > *(4) the bill proceeding through all stages without interruption;* > > *(5) the second reading debate concluding no later than 11.15 am, and questions being immediately put on any amendments moved to the motion for the second reading and on the second reading of the bill and any message from the Governor-General under standing order 147 being announced;* > > *(6) if required, a consideration in detail stage of the bill, with all government amendments to be moved together, all opposition amendments to be moved together, and any crossbench Members' amendments to be moved as one set per Member, with:* > >> *(a) one question to be put on all government amendments;* >> >> *(b) one question to be put on all opposition amendments;* >> >> *(c) separate questions to be put on any sets of amendments moved by crossbench Members; and* >> >> *(d) one question to be put that the bill [as amended] be agreed to;* > > *(7) any question provided for under paragraph (6) being put after no more than 10 minutes of debate on each set of amendments, unless a Minister sets a further period of debate;* > > *(8) at 12 noon, any remaining questions required to conclude consideration in detail being put with no further debate;* > > *(9) when the bill has been agreed to, the question",
    "stage": "Business motion",
    "ayes": 81,
-   "noes": 46,
+   "noes": 45,
    "outcome": "affirmative",
    "party_splits": {
     "Greens": {
@@ -187,7 +187,7 @@
    "house": "representatives",
    "question": "The majority voted in favour of *disagreeing* with an [amendment](https://www.openaustralia.org.au/debate/?id=2022-12-15.18.1), which means it failed. It would have added the words below to the usual second reading motion, which is \"*That this bill be now [read a second time](https://peo.gov.au/understand-our-parliament/how-parliament-works/bills-and-laws/making-a-law-in-the-australian-parliament/)*\" (parliamentary jargon for agreeing with the main idea of the bill). It was introduced by Melbourne MP [Adam Bandt](https://theyvoteforyou.org.au/people/representatives/melbourne/adam_bandt) (Greens). ### Amendment text > *That all words after \"the House\" be omitted with a view to substituting the following words:* > > *\"agrees to give the bill a second reading and:* > > *(1) notes that this legislation gives the government the power to stop power bills rising at all and to freeze electricity bills at pre-crisis levels;* > > *(2) calls on the government to immediately use those powers and address the urgent cost of living crisis by freezing electricity bills;* > > *(3) does not consider it acceptable that electricity bills are set to rise by over 20% while coal and gas corporations keep getting subsidies and don't pay their fair share of tax; and* > > *(4) considers that any price rise from here on in is squarely the government’s responsibility\".*",
    "stage": "Second reading",
-   "ayes": 77,
+   "ayes": 76,
    "noes": 5,
    "outcome": "affirmative",
    "party_splits": {
@@ -229,7 +229,7 @@
    "question": "Treasury Laws Amendment (Energy Price Relief Plan) Bill 2022 - Second Reading - Don't disagree with the bill",
    "stage": "Second reading",
    "ayes": 84,
-   "noes": 41,
+   "noes": 40,
    "outcome": "affirmative",
    "party_splits": {
     "Greens": {
@@ -270,7 +270,7 @@
    "question": "Treasury Laws Amendment (Energy Price Relief Plan) Bill 2022 - Second Reading - Agree with bill's main idea",
    "stage": "Second reading",
    "ayes": 85,
-   "noes": 41,
+   "noes": 40,
    "outcome": "affirmative",
    "party_splits": {
     "Greens": {
@@ -311,7 +311,7 @@
    "question": "Treasury Laws Amendment (Energy Price Relief Plan) Bill 2022 - Consideration in Detail - Agree with the bill",
    "stage": "Consideration in detail",
    "ayes": 85,
-   "noes": 42,
+   "noes": 41,
    "outcome": "affirmative",
    "party_splits": {
     "Greens": {

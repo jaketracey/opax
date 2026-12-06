@@ -44,3 +44,23 @@ def test_a_block_whose_names_disagree_with_the_toc_is_not_attached():
     # No name table to compare: keep the positional pairing rather than drop evidence.
     assert votes_state.nsw_block_matches({"names": {"aye": [], "no": [], "paired": []}}, 5, 25)
     assert votes_state.nsw_block_matches(third, None, 8)
+
+
+def test_the_chairs_inline_question_wins_over_speech_starting_that():
+    # NSW LC 24 Sep 2026, HANSARD-1820781676-105617, first division:
+    # the old parser took a member's 'That is true of all criminal offences...'
+    # speech instead of the chair's explicit question on Greens amendment No1.
+    texts = ["That is true of all criminal offences committed by children and young people.",
+             "The CHAIR ( The Hon. Rod Roberts ): Ms Sue Higginson has moved The Greens amendment No. 1 "
+             "on sheet c2026-227E. The question is that the amendment be agreed to.",
+             "The Committee divided."]
+    assert votes_state.nsw_question_before_division(texts, ["Normal-P"] * 3, 2) == "That the amendment be agreed to."
+    texts[1] += " Is leave granted to ring the bells for one minute?"
+    assert votes_state.nsw_question_before_division(texts, ["Normal-P"] * 3, 2) == "That the amendment be agreed to."
+
+
+def test_a_speech_or_an_earlier_divisions_question_cannot_supply_the_motion():
+    texts = ["That the amendment be agreed to.", "The Committee divided.",
+             "That is us. That is every non-crossbench member.", "The House divided."]
+    assert votes_state.nsw_question_before_division(texts, ["Motion-P", "", "Normal-P", ""], 3) is None
+    assert votes_state.nsw_question_before_division(texts, ["Motion-P", "", "Normal-P", ""], 1) == texts[0]

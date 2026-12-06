@@ -185,7 +185,7 @@
    "house": "senate",
    "question": "National Security Legislation Amendment Bill (No. 1) 2014 - Second Reading - Independent oversight of Australia's intelligence services",
    "stage": "Second reading",
-   "ayes": 15,
+   "ayes": 14,
    "noes": 41,
    "outcome": "negative",
    "party_splits": {
@@ -386,7 +386,7 @@
    "house": "senate",
    "question": "National Security Legislation Amendment Bill (No. 1) 2014 - in Committee - Limit access to computers to extent necessary",
    "stage": "In committee",
-   "ayes": 13,
+   "ayes": 12,
    "noes": 44,
    "outcome": "negative",
    "party_splits": {
@@ -453,7 +453,7 @@
    "house": "senate",
    "question": "National Security Legislation Amendment Bill (No. 1) 2014 - in Committee - Remove secrecy provisions",
    "stage": "In committee",
-   "ayes": 13,
+   "ayes": 12,
    "noes": 36,
    "outcome": "negative",
    "party_splits": {
@@ -521,7 +521,7 @@
    "question": "National Security Legislation Amendment Bill (No. 1) 2014 - in Committee - Against increase in penalty for unauthorised disclosure",
    "stage": "In committee",
    "ayes": 10,
-   "noes": 45,
+   "noes": 44,
    "outcome": "negative",
    "party_splits": {
     "Australian Motoring Enthusiast Party": {
@@ -592,7 +592,7 @@
    "question": "National Security Legislation Amendment Bill (No. 1) 2014 - Third Reading - Pass the bill",
    "stage": "Third reading",
    "ayes": 44,
-   "noes": 13,
+   "noes": 12,
    "outcome": "affirmative",
    "party_splits": {
     "Australian Motoring Enthusiast Party": {

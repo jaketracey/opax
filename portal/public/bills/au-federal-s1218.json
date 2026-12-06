@@ -686,7 +686,7 @@
    "question": "The majority voted against an [amendment](https://www.openaustralia.org.au/debates/?id=2019-11-27.157.1) to the usual [second reading motion](https://www.peo.gov.au/understand-our-parliament/how-parliament-works/bills-and-laws/making-a-law-in-the-australian-parliament/), which is that the bill be read for a second time. Reading a bill for a second time is the same as agreeing with its main idea. ### Main idea of the bill According to the [bills digest](https://www.aph.gov.au/Parliamentary_Business/Bills_Legislation/bd/bd1920a/20bd026), this bill was introduced in order to: > * *introduce new requirements for appointments to the Board of the National Disability Insurance Agency (the Agency) and the Independent Advisory Council* > > * *establish a 28 day requirement for consultation with host jurisdictions for certain matters and* > > * *re-categorise some of the National Disability Insurance Scheme rules (NDIS rules) from Category A and Category C to Category D.* ### Motion text > *That all words after \"That\" be omitted with a view to substituting the following words:* > > *\"the House:* > > *(1) declines to give the bill a second reading; and* > > *(2) calls on the Government to introduce legislation to provide that, after a mandated period of time, decisions under the scheme are deemed to be approved, including but not limited to decisions concerned with:* > >> *(a) planning, plan reviews, amendments, and appeals of planning decisions;* >> >> *(b) provision of services under the scheme including assistive technology, home modifications, and care; and* >> >> *(c) settlement of invoices owed to service providers.\"*",
    "stage": "Second reading",
    "ayes": 63,
-   "noes": 74,
+   "noes": 73,
    "outcome": "negative",
    "party_splits": {
     "Centre Alliance": {
@@ -730,7 +730,7 @@
    "house": "representatives",
    "question": "The majority voted in favour of a [motion](https://www.openaustralia.org.au/debate/?id=2019-11-27.161.1) to agree with the main idea of the bill, as amended. In parliamentary jargon, they voted to read the bill [for a second time](https://www.peo.gov.au/understand-our-parliament/how-parliament-works/bills-and-laws/making-a-law-in-the-australian-parliament/). This means that they can now discuss the bill in greater detail. ### Main idea of the bill According to the [bills digest](https://www.aph.gov.au/Parliamentary_Business/Bills_Legislation/bd/bd1920a/20bd026): > *The purpose of the National Disability Insurance Scheme Amendment (Streamlined Governance) Bill 2019 (the Bill) is to amend the National Disability Insurance Scheme Act 2013 (NDIS Act) to:* > > * *introduce new requirements for appointments to the Board of the National Disability Insurance Agency (the Agency) and the Independent Advisory Council* > * *establish a 28 day requirement for consultation with host jurisdictions for certain matters and* > * *re-categorise some of the National Disability Insurance Scheme rules (NDIS rules) from Category A and Category C to Category D.*",
    "stage": "Second reading",
-   "ayes": 74,
+   "ayes": 73,
    "noes": 63,
    "outcome": "affirmative",
    "party_splits": {
