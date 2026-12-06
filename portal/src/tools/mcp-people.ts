@@ -24,7 +24,7 @@ const PROFILE_NOTES = [
 async function memberItem(env: ToolEnv, name: string, detailed: boolean) {
   const found = await findPeople(deps(env), { name }), data = object(found.data)
   const notes = [...new Set([...records(data.people), ...records(data.candidates)]
-    .filter(p => text(p.party_as_of)).map(p => `${p.name}: party is ${p.party}, parliamentary roster as at ${p.party_as_of}.`))]
+    .filter(p => text(p.party_as_of)).map(p => `${p.name}: party recorded as ${p.party}, parliamentary roster as at ${p.party_as_of}.`))]
   const person = records(data.people)[0]
   if (!person) return { item: null, candidates: records(data.candidates), status: String(data.match_status ?? 'no_match'), clarification: text(data.clarification), notes }
   const known = String(person.name), years = Array.isArray(person.years) ? person.years : [null, null]
