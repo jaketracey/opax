@@ -691,8 +691,8 @@ def revert(people, accept):
     return out
 
 
-def rebase_folds(accept, installed, folded, folds):
-    """{record name: new groups or None} for rows a review folded into one person (scripts/roster_fold.py fold_ids):
+def rebase_folds(accept, installed, folded, folds, *, twins=False):
+    """{record name: new groups or None} for rows a review folded into one person (fold_ids or fold_twins):
     `installed` is the roster before the fold, `folded` after it, `folds` {person: [names folded into them]}.
 
     Each group on the person or on a row they took moves to the person, one group per evidence, holding
@@ -709,7 +709,12 @@ def rebase_folds(accept, installed, folded, folds):
     changes = {}
     for person, others in folds.items():
         others = sorted(others)
-        base = roster_fold.merge_ids(copy.deepcopy(reverted[person]), [copy.deepcopy(reverted[n]) for n in others])
+        base = copy.deepcopy(reverted[person])
+        if twins:
+            for name in others:
+                roster_fold.merge(base, copy.deepcopy(reverted[name]))
+        else:
+            roster_fold.merge_ids(base, [copy.deepcopy(reverted[n]) for n in others])
         merged = now[person]
         by_evidence = {}
         for name in [person, *others]:

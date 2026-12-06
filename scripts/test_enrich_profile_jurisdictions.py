@@ -261,7 +261,14 @@ class GeneralGuardTests(unittest.TestCase):
 
     def test_apostrophe_variants_share_the_dated_nationals_affiliation(self):
         people={p['name']:p for p in json.loads((profiles.PUBLIC/'parliamentarians.json').read_text())['people']}
-        for name in ["D O'Brien",'D O’Brien']:self.assertEqual(people[name]['party'],'Nationals')
+        canonical=people['D O’Brien']
+        self.assertNotIn("D O'Brien",people)
+        self.assertIn("D O'Brien",canonical['prints'])
+        for name in ["D O'Brien",'D O’Brien']:
+            owners=[p for p in people.values() if p['name']==name or name in p.get('prints',[])]
+            self.assertEqual(len(owners),1,name)
+            self.assertIs(owners[0],canonical)
+            self.assertEqual(owners[0]['party'],'Nationals')
 
     def test_one_dated_candidate_keeps_identity_but_a_second_candidate_refuses_it(self):
         row=person('Smith',['vic','federal'],['vic_la','senate_committee'],2020,2022,

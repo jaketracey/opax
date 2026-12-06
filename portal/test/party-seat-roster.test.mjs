@@ -20,6 +20,15 @@ const member = (over = {}) => ({
   representation: [{jurisdiction: 'vic', chamber: 'vic_lc', electorate: 'Fixture Region'}], ...over,
 });
 
+test('a dated seat party lists a member whose speech-derived affiliation is stale', () => {
+  const people = [member({party: 'Labor'})];
+  const out = seatRosterMembers(people, [seat()], {vic: ['2026-11-28']});
+  assert.deepEqual(out['Animal Justice Party'].map(p => [p.name, p.as_of, p.next_election]),
+    [['Wren Talbot', '2026-09-09', '2026-11-28']]);
+  assert.equal(people[0].party, 'Labor', 'historical affiliation remains intact');
+  assert.deepEqual(seatRosterMembers([member({party: 'Labor', party_now: 'Labor'})], [seat()]), {});
+});
+
 test('a state member whose party comes only from the seat roster is a sitting member of that party', () => {
   const roster = {people: [member(), {name: 'Ida Marsh', party: 'Labor', party_now: 'Labor', current: true, states: ['vic'], first: 2018, last: 2026}]};
   const seat_rosters = seatRosterMembers(roster.people, [seat()]);
@@ -34,12 +43,12 @@ test('a state member whose party comes only from the seat roster is a sitting me
   assert.deepEqual(partyMembers('Labor', {roster, divisions: {seat_rosters}}).current.map(m => m.name), ['Ida Marsh']);
 });
 
-test('no verified roster, a surname print, an own party or a former member: nothing guessed', () => {
+test('no verified roster, a surname print, a current party or a former member: nothing guessed', () => {
   for (const status of ['partial', 'unknown', undefined]) {
     assert.deepEqual(seatRosterMembers([member()], [seat({representation_status: status})]), {}, String(status));
   }
   assert.deepEqual(seatRosterMembers([member({name: 'Talbot'})], [seat()]), {}, 'a surname print never matches');
-  assert.deepEqual(seatRosterMembers([member({party: 'Greens'})], [seat()]), {}, 'their own record decides');
+  assert.deepEqual(seatRosterMembers([member({party: 'Greens', party_now: 'Greens'})], [seat()]), {}, 'explicit current party decides');
   const roster = {people: [member({current: false})]};
   const members = partyMembers('Animal Justice Party', {roster, divisions: {seat_rosters: seatRosterMembers(roster.people, [seat()])}});
   assert.deepEqual([members.current.length, members.former.map(m => m.name)], [0, ['Wren Talbot']], 'a member who left is former');

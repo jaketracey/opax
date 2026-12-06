@@ -106,6 +106,18 @@ export function rosterListParty(person, observations) {
   };
 }
 
+/** A dated seat roster can supersede a speech-derived historical party.
+ * An explicit party_now remains authoritative. Chamber-list fallback only fills
+ * omissions: it does not establish that an undated historical label is stale.
+ * Matching/ambiguity checks remain those of rosterSeatParty/rosterListParty.
+ * This is presentation evidence, never a party on an earlier speech or vote.
+ */
+export function rosterProfileParty(person, electorates, observations) {
+  if (!person || person.party_now) return null;
+  const dated = rosterSeatParty(person, electorates) || (!person.party ? rosterListParty(person, observations) : null);
+  return dated && (!person.party || rosterFold(dated.party) !== rosterFold(person.party)) ? dated : null;
+}
+
 /**
  * People the electorates release lists as holding a seat now who have no row in the speech roster
  * (parliamentarians.json): a presiding officer Hansard prints only as "The SPEAKER" (Maree Edwards,

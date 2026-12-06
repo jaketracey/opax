@@ -15,6 +15,33 @@ const david = { name: 'David Shoebridge', speeches: 6418, party: 'Greens', state
   current: true, party_now: 'Greens', prints: ['Shoebridge'] };
 const roster = [david, { name: 'Tony Abbott', speeches: 5878, party: 'Liberal', states: ['federal'], chambers: ['representatives'] }];
 
+// The six evidence-reviewed state spelling folds (roster_fold.twin_target),
+// not semantic name aliases. Keep this finite: any other full-name print still
+// needs a verified id, and committee identity never takes this path.
+const reviewedStateTwins = new Map([
+  ["D O'Brien", {name: 'D O’Brien', state: 'vic', chamber: 'vic_la'}],
+  ["M O'Brien", {name: 'M O’Brien', state: 'vic', chamber: 'vic_la'}],
+  ['Hugh Mcdermott', {name: 'Hugh McDermott', state: 'nsw', chamber: 'nsw_la'}],
+  ['Jodi Mckay', {name: 'Jodi McKay', state: 'nsw', chamber: 'nsw_la'}],
+  ["D'Ambrosio", {name: 'D’Ambrosio', state: 'vic', chamber: 'vic_la', full: "Lily D'Ambrosio"}],
+  ['Scot Macdonald', {name: 'Scot MacDonald', state: 'nsw', chamber: 'nsw_lc'}],
+]);
+const spelling = name => name.replace(/[‘’]/g, "'").toLowerCase();
+function assertPrintIdentity(p, print) {
+  const twin = reviewedStateTwins.get(print);
+  if (twin) {
+    assert.equal(p.name, twin.name);
+    assert.equal(spelling(print), spelling(p.name));
+    assert.deepEqual(p.states, [twin.state]);
+    assert.deepEqual(p.chambers, [twin.chamber]);
+    if (twin.full) assert.equal(p.full, twin.full);
+  } else {
+    if (print.includes(' ')) assert.ok(p.pid, `${print} is a full-name print folded without a verified id`);
+    assert.ok(p.name.includes(' '), `${p.name} is a full name`);
+  }
+  if (p.chambers.includes('senate_committee')) assert.ok(p.pid, `${p.name} took committee speeches without an id`);
+}
+
 test('a folded print reads as its person: the old surname address resolves to the full name and its slug', () => {
   const { byName, byFold, bySlug, slugOf } = personIndex(roster);
   assert.equal(byFold.get('shoebridge')?.name, 'David Shoebridge');
@@ -61,12 +88,20 @@ test('the shipped roster: Shoebridge is David Shoebridge, and every print is one
     assert.equal(names.has(print), false, `${print} is folded and still a row`);
     assert.equal(seen.has(print), false, `${print} is folded into two people`);
     seen.add(print);
-    // A surname print, or another printed name of one verified person (fold_ids, docs/ROSTER-FOLDS.md).
-    if (print.includes(' ')) assert.ok(p.pid, `${print} is a full-name print folded without a verified id`);
-    assert.ok(p.name.includes(' '), `${p.name} is a full name`);
-    // The apps' identity guard: a full-name row with senate_committee needs a pid.
-    if (p.chambers.includes('senate_committee')) assert.ok(p.pid, `${p.name} took committee speeches without an id`);
+    assertPrintIdentity(p, print);
   }
+  assert.deepEqual([...reviewedStateTwins.keys()].filter(print => !seen.has(print)), [], 'every reviewed spelling fold is installed');
+});
+
+test('spelling-fold identity checks reject unreviewed names, foreign chambers and missing full-name evidence', () => {
+  const state = {name: 'Hugh McDermott', states: ['nsw'], chambers: ['nsw_la']};
+  assertPrintIdentity(state, 'Hugh Mcdermott');
+  assert.throws(() => assertPrintIdentity({...state, name: 'Someone Else'}, 'Hugh Mcdermott'));
+  assert.throws(() => assertPrintIdentity({...state, states: ['federal']}, 'Hugh Mcdermott'));
+  assert.throws(() => assertPrintIdentity({...state, chambers: ['senate_committee']}, 'Hugh Mcdermott'));
+  assert.throws(() => assertPrintIdentity(state, 'Unreviewed Fullname'));
+  assert.throws(() => assertPrintIdentity(state, 'Hugh MCDERMOTT'));
+  assert.throws(() => assertPrintIdentity({name: 'D’Ambrosio', states: ['vic'], chambers: ['vic_la']}, "D'Ambrosio"));
 });
 
 test('the shipped roster: one row per verified person id, the other printed names folded into it', () => {

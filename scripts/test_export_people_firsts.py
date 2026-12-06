@@ -213,6 +213,25 @@ class FirstsTests(unittest.TestCase):
         self.assertEqual(self.doc["by_pid"]["90001"]["first_speech"],
                          {"date": "2008-02-12", "chamber": "representatives", "slug": "speech-11", "first": True})
 
+    def test_spelling_folds_keep_the_earliest_fact_without_creating_a_second_claimant(self):
+        from scripts.roster_fold import fold_twins
+        for retained, print_name in [("Casey Specimen", "Casey specimen"),
+                                     ("Riley O’Example", "Riley O'Example")]:
+            with self.subTest(print_name=print_name):
+                rows = [dict(name=name, speeches=count, states=["nsw"], chambers=["nsw_la"], first=2019, last=2026)
+                        for name, count in [(retained, 20), (print_name, 5)]]
+                folded, changes = fold_twins(rows)
+                self.assertEqual(changes, [(print_name, retained)])
+                facts = {"earliest": [[retained, "nsw", "nsw_la", "2019-05-07", 30],
+                                      [print_name, "nsw", "nsw_la", "2019-05-06", 29]],
+                         "days": {"nsw_la": ["2019-05-06", "2019-05-07"]}}
+                with sqlite3.connect(":memory:") as db:
+                    doc = export.build(db, {"people": folded}, today="2026-12-06", facts=facts)
+                self.assertEqual(set(doc["by_name"]), {retained})
+                self.assertEqual(doc["by_name"][retained]["first_speech"],
+                                 {"date": "2019-05-06", "chamber": "nsw_la", "slug": "speech-29"})
+                self.assertEqual(doc["meta"]["first_speeches"], 1)
+
     def test_committee_turns_and_testimony_are_not_speeches(self):
         self.assertEqual(self.doc["by_pid"]["90002"]["first_speech"],
                          {"date": "2011-08-16", "chamber": "senate", "slug": "speech-21"})

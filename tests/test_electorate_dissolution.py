@@ -158,7 +158,9 @@ def test_the_reviewed_record_takes_its_election_day_from_the_election_file_and_m
                         "election_day": election["election_day"], "source_url": election["sources"]["caretaker"]}]
     # The hub's own caretaker date (the instant the Assembly is dissolved) is the same day.
     hub = (ROOT / "portal/src/vic-election.ts").read_text()
-    caretaker = re.search(r"id:'caretaker'[^}]*passes_at:'(\d{4}-\d{2}-\d{2})T", hub).group(1)
+    assert re.search(r"id:'caretaker'[^}]*passes_at:VIC_ASSEMBLY_EXPIRED_AT", hub)
+    shared = (ROOT / "portal/public/vic-election.js").read_text()
+    caretaker = re.search(r"export const VIC_ASSEMBLY_EXPIRED_AT = '(\d{4}-\d{2}-\d{2})T", shared).group(1)
     assert records[0]["dissolved_on"] == caretaker
     # No date is typed in the exporter or the rule.
     for path in ("parli/electorates.py", "scripts/export_electorates.py"):
