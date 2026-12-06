@@ -1,6 +1,6 @@
 # Divisions and votes: Speaker follow-ups, 6 December 2026
 
-Baseline: current main `541672555`, after merged #572. No source fetching, production writes or data-shape changes. Raw member votes and results are unchanged.
+Baseline: current main `541672555`, after merged #572; current main `cf75bfc8e` was subsequently merged normally. No source fetching, production writes or data-shape changes. Raw member votes and results are unchanged.
 
 ## Outcomes
 
@@ -29,7 +29,7 @@ Every row’s source URL, GID, office/person mapping, SHA-256, source excerpts, 
 
 `safety_reasons` rejects a sourced presiding member in a House roll, including Deputy/Acting/Temporary chairs, even when numerical totals match. It recognizes only explicit, locally adjacent division chair labels, mapped to dated House membership. It does not infer the chair from an ordinary speech ID or someone addressing the Speaker. Where no chair can be identified, House ties are held, and one-vote corrections require matching held printed totals. Empty-side and tie-transition gates remain. The producer applies the chair hold to every House division, not only tally corrections.
 
-The shared page renderer (Worker and browser), `/api/resource`, Ask/MCP division and member tools, index party tallies and bill party splits exclude dated Speakers and source-identified chairs from party comparisons. Raw source votes remain visible. Existing false dissenters Harry Jenkins (800) and Tony Smith (5708) no longer appear in the page/API dissent section, including partial lists. Three source-ordered Jenkins resignation exceptions prevent over-exclusion of 956/957/958. The browser module version is bumped; no extra header rule is needed.
+The shared page renderer (Worker and browser), `/api/resource`, Ask/MCP division and member tools, index party tallies and bill party splits exclude dated Speakers and source-identified chairs from party comparisons. Raw source votes remain visible. A final scan of all 3,676 published House divisions finds 36 presiding-member rows excluded and zero presiding members in the shared dissent output. Existing false dissenters Harry Jenkins (800) and Tony Smith (5708) no longer appear in the page/API dissent section, including partial lists. Three source-ordered Jenkins resignation exceptions prevent over-exclusion of 956/957/958. The browser module version is bumped; no extra header rule is needed.
 
 The tighter gate withdraws 33 accepted House tally corrections, restoring their previous headlines and partial coverage. These are conservative holds, not claims that the old values are correct: 4273, 4274, 4275, 4276, 4277, 4471, 4490, 4491, 4492, 4734, 4799, 4800, 4801, 5021, 5022, 5023, 5024, 5025, 5376, 5441, 5456, 5540, 5602, 5603, 6083, 6732, 6733, 6784, 7017, 7166, 7209, 7619, 806. Every restored value and source is listed in the JSON. The accepted manifest now has 3,576 corrections (5,252 fields); 85 federal manifest items remain open. There are 15 affected bill split divisions across 17 references; retained reconciliation also removes the chair from the dated coverage bucket and preserves every other existing dated party affiliation and each file’s compact layout.
 
@@ -49,7 +49,7 @@ OpenAustralia `divisioncount` remains described as the OA roll length including 
 
 ## Validation and open items
 
-Python division/export/audit tests: **214 passed and 1,444 subtests passed**. Pinned shipped decoder guards: **13 passed per version**, 1.1.3 (57) and 1.1.4 (73); unrelated tests skipped. Type generation and TypeScript checking pass. Final Node division and full portal counts will be recorded after completion. Regressions cover all 14 outcomes, former-Speaker chronology, Deputy-chair rejection, unknown-chair ties and one-vote margins, printed exceptions, cross-surface false dissent, exact ID migration and idempotent bill reconciliation.
+Python division/export/audit tests: **214 passed and 1,446 subtests passed**. Pinned shipped decoder guards: **13 passed per version**, 1.1.3 (57) and 1.1.4 (73); unrelated tests skipped. Type generation and TypeScript checking pass. Node division tests: **99 passed**. The release build and asset stamps pass. The generated search manifest is refreshed alongside its catalog directory; the search/GET guard passes all 15 tests. **Full portal suite: 6,470 passed, 1 skipped, zero failures**, with `node --test --test-concurrency=2 test/*.test.mjs` from `portal/` (project venv on PATH). Regressions cover all 14 outcomes, former-Speaker chronology, Deputy-chair rejection, unknown-chair ties and one-vote margins, printed exceptions, cross-surface false dissent, exact ID migration and idempotent bill reconciliation.
 
 The reusable audit examines 11,270 divisions and 886,126 member rows. It finds **zero recorded House rolls containing a known presiding member**, zero cross-surface index/bill/recent-vote mismatches and zero incorrectly complete rolls. Remaining candidates: 106 partial tally/roll mismatches, 16 member overcounts, 279 null questions, 52 generic state question labels and 38 possible question/speech mixtures. None is changed by guessing.
 

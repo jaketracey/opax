@@ -2616,8 +2616,16 @@
     "manifest_open_items": 85,
     "ordinary_former_speaker_votes_retained": 3,
     "renamed_correction_fields": 5252,
+    "reviewed_open_keys_total": 96,
     "reviewed_recorded_house_divisions": 14,
     "shape_changes": 0
+  },
+  "cross_surface_chair_scan": {
+    "affected_divisions": 36,
+    "excluded_presiding_rows": 36,
+    "house_divisions": 3676,
+    "method": "Every published federal House shard through the shared page/API dissent rule and the dated chair predicate",
+    "presiding_dissenters": []
   },
   "date": "2026-12-06",
   "finding_id_migration": {
@@ -4345,6 +4353,7 @@
       "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
     }
   ],
+  "merged_main": "cf75bfc8e190ae0d2fd87e03d1f7ff84288a8c43",
   "methods": [
     "Read-only held OpenAustralia XML/people/dated offices; no network fetching or database writes",
     "Review all 14 pre-existing recorded Speaker-containing House rolls, preserving raw names/votes/headlines/results",
@@ -4448,11 +4457,22 @@
   },
   "schema": 1,
   "tests": {
+    "ask_guard": "15 passed after catalog manifest rebuilt with its directory",
     "division_node": "99 passed",
+    "manifest_replay": "3576 accepted, 85 open; byte-identical",
     "pinned_1_1_3_57": "13 passed, 43 unrelated tests skipped",
     "pinned_1_1_4_73": "13 passed, 44 unrelated tests skipped",
-    "portal": "pending",
-    "python": "214 passed, 1444 subtests passed",
+    "portal": {
+      "cancelled": 0,
+      "command": "PATH=\"$PWD/../.venv/bin:$PATH\" nice -n 10 node --test --test-concurrency=2 test/*.test.mjs",
+      "cwd": "portal",
+      "duration_ms": 769154.212423,
+      "failed": 0,
+      "passed": 6470,
+      "skipped": 1
+    },
+    "python": "214 passed, 1446 subtests passed",
+    "release_build": "passed (OPAX_TABLE_METADATA_ONLY=1)",
     "types": "passed"
   }
 }

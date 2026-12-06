@@ -87,7 +87,7 @@ def source_chair(nodes, node, office_people, terms, day):
     if not marker:
         return None
     tail = text[marker[-1].start():]
-    match = re.search(r'\((?:The\s+)?((?:(?:Second\s+)?Deputy|Acting|Temporary)?\s*Speaker|Chairman)'
+    match = re.search(r'\((?:The\s+)?((?:(?:Acting|Temporary)\s+)?(?:(?:Second\s+)?Deputy\s+)?Speaker|Chairman)'
                       r'\s*[—–-]\s*([^\)]+)\)', tail, re.I)
     if not match:
         return None

@@ -321,7 +321,7 @@ class ReviewSafetyGatesTests(unittest.TestCase):
         record, doc = self.fixture(house='representatives')
         proof = doc['divisions'][record['key']]
         printed = {'key': record['key'], 'date': record['date'], 'totals': proof['after']}
-        for role in ('Deputy Speaker', 'Acting Speaker', 'Temporary Speaker'):
+        for role in ('Deputy Speaker', 'Acting Speaker', 'Temporary Speaker', 'Acting Deputy Speaker', 'Second Deputy Speaker'):
             with self.subTest(role=role):
                 proof['chair'] = {'person_ids': ['1'], 'role': role}
                 proof['printed_total'] = printed
@@ -350,6 +350,9 @@ class ReviewSafetyGatesTests(unittest.TestCase):
             '(The Deputy Speaker—Ms Example Member)</p></speech><division/></debates>'))
         terms = {'22': [{'house': 'representatives', 'firstname': 'Example', 'lastname': 'Member',
                          'fromdate': '2008-01-01', 'todate': '2010-01-01'}]}
+        for role in ('Deputy Speaker', 'Acting Speaker', 'Acting Deputy Speaker', 'Temporary Deputy Speaker', 'Second Deputy Speaker', 'Chairman'):
+            nodes[0].find('p').text = f'The House divided. (The {role}—Ms Example Member)'
+            self.assertEqual(T.source_chair(nodes, nodes[1], {}, terms, '2009-03-11')['person_ids'], ['22'])
         chair = T.source_chair(nodes, nodes[1], {}, terms, '2009-03-11')
         self.assertEqual(chair['person_ids'], ['22'])
         self.assertEqual(chair['source_gid'], 'chair-context')
