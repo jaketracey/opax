@@ -2625,7 +2625,9 @@
     "excluded_presiding_rows": 36,
     "house_divisions": 3676,
     "method": "Every published federal House shard through the shared page/API dissent rule and the dated chair predicate",
-    "presiding_dissenters": []
+    "presiding_dissenters": [],
+    "scope": "Historical renderer scan using then-listed dated SPK periods and 14 reviewed divisions only; not source-chair discovery; missed 2622.",
+    "superseded_by": "2026-12-06-data-audit-divisions-chair-review.json"
   },
   "date": "2026-12-06",
   "finding_id_migration": {
@@ -4353,6 +4355,66 @@
       "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
     }
   ],
+  "historical_head": "eb63ea74e345d9fe21d39c44061d25cea226cdd8",
+  "independent_review_followup": {
+    "chair_scan": {
+      "chair_identified": 2186,
+      "published_house_records": 3676,
+      "published_house_slots_checked": 3609,
+      "source_slot_unavailable": 67,
+      "sourced_chair_in_published_roll": 24
+    },
+    "new_partial": [
+      2622,
+      917,
+      3550,
+      2584,
+      2615,
+      2623,
+      2599,
+      2641,
+      2642,
+      2660
+    ],
+    "remaining_original_withdrawal": [
+      "federal-representatives-806"
+    ],
+    "report": "2026-12-06-data-audit-divisions-chair-review.md",
+    "restored": [
+      "federal-representatives-4273",
+      "federal-representatives-4274",
+      "federal-representatives-4275",
+      "federal-representatives-4276",
+      "federal-representatives-4277",
+      "federal-representatives-4471",
+      "federal-representatives-4490",
+      "federal-representatives-4491",
+      "federal-representatives-4492",
+      "federal-representatives-4734",
+      "federal-representatives-4799",
+      "federal-representatives-4800",
+      "federal-representatives-4801",
+      "federal-representatives-5021",
+      "federal-representatives-5022",
+      "federal-representatives-5023",
+      "federal-representatives-5024",
+      "federal-representatives-5025",
+      "federal-representatives-5376",
+      "federal-representatives-5441",
+      "federal-representatives-5456",
+      "federal-representatives-5540",
+      "federal-representatives-5602",
+      "federal-representatives-5603",
+      "federal-representatives-6083",
+      "federal-representatives-6732",
+      "federal-representatives-6733",
+      "federal-representatives-6784",
+      "federal-representatives-7017",
+      "federal-representatives-7166",
+      "federal-representatives-7209",
+      "federal-representatives-7619"
+    ]
+  },
   "merged_main": "cf75bfc8e190ae0d2fd87e03d1f7ff84288a8c43",
   "methods": [
     "Read-only held OpenAustralia XML/people/dated offices; no network fetching or database writes",

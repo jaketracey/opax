@@ -299,7 +299,7 @@ class ReviewSafetyGatesTests(unittest.TestCase):
     def test_all_fourteen_recorded_speaker_reviews_use_source_chronology(self):
         from scripts import export_division_pages as D
         review = T.chair_review()['divisions']
-        self.assertEqual(len(review), 14)
+        self.assertEqual(len(review), 24)
         former = {f'federal-representatives-{n}' for n in (956, 957, 958)}
         for key, evidence in review.items():
             with self.subTest(key=key):
@@ -316,6 +316,71 @@ class ReviewSafetyGatesTests(unittest.TestCase):
                     self.assertTrue(T.coverage_hold(record))
                     record['_meta']['member_coverage'] = 'recorded'
                     self.assertEqual(D.coverage_rank(record), 1)
+
+    def test_recorded_rolls_are_scanned_before_matching_counts_can_skip_chair_discovery(self):
+        import xml.etree.ElementTree as ET
+        record, doc = self.fixture(house='representatives', before=(4, 2), after=(4, 2))
+        record['_meta']['member_coverage'] = 'recorded'
+        path = self.cache / 'raw/representatives_debates/2009-03-11.xml'
+        root = ET.fromstring(path.read_text())
+        root.insert(0, ET.fromstring('<speech id="chair-context"><p>The House divided. '
+            '(The Deputy Speaker—Example Member 1)</p></speech>'))
+        path.write_text(ET.tostring(root, encoding='unicode'))
+        offices = self.cache / 'representatives.xml'
+        offices.write_text(offices.read_text().replace('id="office1"', 'id="office1" firstname="Example Member" lastname="1"'))
+        (self.records / ('division-' + record['key'] + '.json')).write_text(json.dumps(record))
+        built = T.build(self.records, self.cache, '2026-12-06')
+        self.assertEqual(built['chair_scan']['published_house_slots_checked'], 1)
+        self.assertEqual(built['chairs'][record['key']]['person_ids'], ['1'])
+        self.assertEqual(built['chairs'][record['key']]['basis'], 'explicit-division-chair-label')
+        self.assertIn('matching-house-roll-contains-presiding-member', built['open_items'][0]['reason'])
+        from scripts import export_division_pages as D
+        with patch.object(D.division_tallies, 'load', return_value=built):
+            D.label_coverage({record['key']: record})
+        self.assertEqual(record['_meta']['member_coverage'], 'partial')
+
+    def test_adjacent_dated_speaker_putting_question_restores_one_vote_correction(self):
+        import xml.etree.ElementTree as ET
+        record, doc = self.fixture(house='representatives', before=(3, 2), after=(4, 3))
+        path = self.cache / 'raw/representatives_debates/2009-03-11.xml'
+        root = ET.fromstring(path.read_text())
+        speech = ET.fromstring('<speech id="speaker-question" speakerid="speaker-office"><p>'
+                              'The question is that the motion be agreed to.</p></speech>')
+        root.insert(0, speech)
+        path.write_text(ET.tostring(root, encoding='unicode'))
+        built = T.build(self.records, self.cache, '2026-12-06')
+        proof = built['divisions'][record['key']]
+        self.assertEqual(proof['chair']['person_ids'], ['900'])
+        self.assertEqual(proof['chair']['basis'], 'dated-speaker-put-question')
+        self.assertNotIn('printed_total', proof)
+        self.assertTrue(T.apply({record['key']: record}, built))
+        self.assertEqual([record['ayes'], record['noes']], [4, 3])
+        for text, speaker in [('An ordinary speech about the question is important.', 'speaker-office'),
+                              ('The question is that the motion be agreed to.', 'office1')]:
+            with self.subTest(text=text, speaker=speaker):
+                speech.find('p').text = text
+                speech.set('speakerid', speaker)
+                path.write_text(ET.tostring(root, encoding='unicode'))
+                rejected = T.build(self.records, self.cache, '2026-12-06')
+                self.assertNotIn(record['key'], rejected['divisions'])
+        # Neither a preceding ordinary MP's motion nor an unidentified
+        # question-putter can establish a presiding Speaker absent from a roll.
+
+    def test_restored_source_proofs_name_a_dated_speaker_absent_from_each_roll(self):
+        restored = (4273,4274,4275,4276,4277,4471,4490,4491,4492,4734,4799,4800,4801,
+                    5021,5022,5023,5024,5025,5376,5441,5456,5540,5602,5603,6083,6732,
+                    6733,6784,7017,7166,7209,7619)
+        doc = T.load()
+        for n in restored:
+            with self.subTest(division=n):
+                key = f'federal-representatives-{n}'
+                proof = doc['divisions'][key]
+                record = json.loads((T.ROOT / f'portal/public/divisions/division-{key}.json').read_text())
+                self.assertEqual(proof['chair']['basis'], 'dated-speaker-put-question')
+                self.assertTrue(T.matches(record, proof, doc['speaker_periods']))
+                self.assertEqual(record['_meta']['member_coverage'], 'recorded')
+                self.assertFalse(set(proof['chair']['person_ids']) & {str(m.get('person_id') or '').removeprefix('tvfy_') for m in record['members']})
+        self.assertNotIn('federal-representatives-806', doc['divisions'])
 
     def test_deputy_or_acting_chair_in_roll_is_refused_even_with_printed_totals(self):
         record, doc = self.fixture(house='representatives')

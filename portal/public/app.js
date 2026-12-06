@@ -51,9 +51,9 @@ const voteTablesReady = lazyReady(() => import("/vote-tables.js?v=ebc7ce515a").t
 let divisionMarkdown;
 const divisionMarkdownReady = import('/division-markdown.js?v=9914870fea').then(module => { divisionMarkdown = module; });
 // Who voted differently from most of their party: the rule and words the Worker page, the app and Ask share.
-// Hand-stamped: bump ?v= when it changes (a content stamp would need a 101st _headers rule).
+// Shared chair modules revalidate on each use; keep browser and Worker imports identical.
 let divisionAgainst;
-const divisionAgainstReady = lazyReady(() => import("/division-against-party.js?v=3").then(module => { divisionAgainst = module; }));
+const divisionAgainstReady = lazyReady(() => import("/division-against-party.js").then(module => { divisionAgainst = module; }));
 // The labels and source lines (labels.js); the first render waits for them.
 let growthModules;
 const growthModulesReady = lazyReady(() => import("/growth-modules.js?v=59feb5d9ef").then(module => { growthModules = module; }));

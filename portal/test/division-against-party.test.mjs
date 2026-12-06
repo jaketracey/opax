@@ -106,11 +106,12 @@ test('Independents, presiding-officer labels, ties and parties under five votes 
 test('Ask\'s division tool reads the same rule: its crossed_floor names match the page', async () => {
   const built = await build({
     stdin: { contents: "export { callTool } from './src/tools/index';", resolveDir: new URL('../', import.meta.url).pathname },
-    bundle: true, write: false, platform: 'browser', format: 'esm', external: ['node:*'],
+    bundle: true, write: false, platform: 'browser', format: 'esm', metafile: true, external: ['node:*'],
     plugins: [{ name: 'no-tables', setup(b) { b.onResolve({ filter: /^\.\.\/table-api$/ }, () => ({ path: 't', namespace: 'stub' })); b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ loader: 'js', contents: 'export async function tableApi() { throw Error("no table reads here") }' })); } }],
   });
+  assert.equal(Object.keys(built.metafile.inputs).filter(k => /division-chairs\.js(?:\?|$)/.test(k)).length, 1, 'Worker holds one shared chair module');
   const api = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
-  for (const key of ['federal-senate-9535', 'federal-representatives-7714', 'federal-senate-9534', ...[1,858,902,918,956,957,958,991,1114,2697,3786,3821,3822,4199,800,5708].map(n => `federal-representatives-${n}`)]) {
+  for (const key of ['federal-senate-9535', 'federal-representatives-7714', 'federal-senate-9534', ...[1,858,902,918,956,957,958,991,1114,2697,3786,3821,3822,4199,800,5708,2622,917,3550,2584,2615,2623,2599,2641,2642,2660].map(n => `federal-representatives-${n}`)]) {
     const d = division(key);
     const summary = { key: d.key, slug: d.slug, date: d.date, house: d.house, member_coverage: d._meta.member_coverage, party_tallies: [] };
     const assets = { '/divisions/index.json': { divisions: [summary] }, [`/divisions/${d.slug}.json`]: d };
@@ -141,16 +142,16 @@ test('the /api/resource division response carries the section as voted_against_p
   assert.doesNotMatch(senate.text, /against|party/i);
   assert.equal(senate.metadata.voted_against_party, undefined);
   assert.equal((await read('federal-senate-9534')).voted_against_party, null);
-  for (const n of [800,5708]) {
+  for (const n of [800,5708,2622]) {
     const result = await read(`federal-representatives-${n}`);
-    assert.ok(!(result.voted_against_party?.members ?? []).some(m => ['Harry Jenkins','Tony Smith'].includes(m.name)));
+    assert.ok(!(result.voted_against_party?.members ?? []).some(m => ['Harry Jenkins','Tony Smith','Anna Burke'].includes(m.name)));
   }
 });
 
 
 test('dated Speakers and sourced Deputy chairs never become dissenters on any division surface', async () => {
   const { isHousePresidingMember } = await import('../public/division-chairs.js');
-  for (const number of [1,858,902,918,991,1114,2697,3786,3821,3822,4199,800,5708]) {
+  for (const number of [1,858,902,918,991,1114,2697,3786,3821,3822,4199,800,5708,2622,917,3550,2584,2615,2623,2599,2641,2642,2660]) {
     const d = division(`federal-representatives-${number}`);
     assert.equal(d._meta.member_coverage, 'partial');
     const names = d.members.filter(m => isHousePresidingMember(d,m)).map(m => m.name);
@@ -171,4 +172,15 @@ test('dated Speakers and sourced Deputy chairs never become dissenters on any di
   const chair = {person_id:'tvfy_10733', name:'Rob Mitchell', party:'Labor', vote:'aye'};
   assert.equal(isHousePresidingMember(d,chair), true, 'the source names a Deputy/panel chair, not the incumbent Speaker');
   assert.equal(isHousePresidingMember({...d,date:'2005-01-01'},chair), false, 'chair evidence is dated');
+});
+
+
+test('Burke 2622 is a held chair vote on page and browser, with raw vote retained', () => {
+  const d = division('federal-representatives-2622');
+  assert.equal(d._meta.member_coverage, 'partial');
+  assert.deepEqual([d.ayes,d.noes], [69,70]);
+  assert.equal(d.members.find(m => m.person_id === 'tvfy_10080').vote, 'no');
+  assert.ok(!(against.votedAgainstParty(d)?.members ?? []).some(m => m.name === 'Anna Burke'));
+  assert.ok(!serverSection(d).includes('Anna Burke'));
+  assert.ok(!text(browser(d)).includes('Anna Burke'));
 });

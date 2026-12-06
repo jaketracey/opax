@@ -251,6 +251,416 @@
    "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2013-06-06/3",
    "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
   },
+  "federal-representatives-2584": {
+   "actual_chair_evidence": {
+    "certainty": "procedural-question-by-reviewed-presiding-deputy",
+    "person_id": "10080",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2012-05-08.11.1",
+      "quote": "ut the behaviour of individuals were accepted as being absolutely correct and acted on, then it would be a pretty empty chamber, because there are a range of rumours about people on that side of the chamber that we understand should not be taken to be correct because they are made. The reason that standing orders should not be suspended is that, on budget day of all days, we should be having a debate about the economy. I know that there is a very fine matter of public importance today from the member for Fraser about the economy—about getting the budget back into surplus, about jobs, about education and about health. I know the member for Fraser will be advancing that matter before the parliament, and there will be an opportunity for the opposition to engage in that economic debate. But if this suspension is carried we will be throwing out the Constitution, House of Representatives Practice and standing orders as if 'it's just the vibe'—Dennis Denuto over here—and can just be dismissed and anyone can be replaced. We need proper process and we also need to be engaged in the economic debate. Those opposite run away from the economic debate because they have nothing to say about the economic future of this country and they are embarrassed by the fact that this government has delivered the strongest economy in the advanced world. Right throughout the world people are saying, 'There is no place we would rather be than Australia,' and tonight we will be delivering a budget surplus.",
+      "source_node_index": 27,
+      "source_people_person_id": "10007",
+      "speaker_office_id": "uk.org.publicwhip/member/6"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2012-05-08.11.11",
+      "quote": "Order! The time allocated for this debate has expired. The question is that the motion by the member for Sturt be agreed to.",
+      "source_node_index": 28,
+      "source_people_person_id": "10080",
+      "speaker_office_id": "uk.org.publicwhip/member/68"
+     }
+    ]
+   },
+   "chair_person_ids": [
+    "10080"
+   ],
+   "classification": "procedural-question-by-reviewed-presiding-deputy",
+   "date": "2012-05-08",
+   "division_number": 1,
+   "excluded_member": {
+    "name": "Anna Burke",
+    "party": "Labor",
+    "person_id": "tvfy_10080",
+    "person_slug": "anna-burke",
+    "vote": "no"
+   },
+   "key": "federal-representatives-2584",
+   "oa_gid": "uk.org.publicwhip/debate/2012-05-08.12.1",
+   "oa_source_sha256": "bfcbd1f9e9df34d07a2c07e9fdeb9d53c4a685d34d17e165bbf4c15f02deaaa6",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2012-05-08.xml",
+   "ordinary_after_resignation": [],
+   "published_counts": [
+    72,
+    73
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    72,
+    73
+   ],
+   "published_roll_sha256": "a0ee9ac876523c70f6d39b3854cbf0bc23817e4aec353d6e0c85c660bb98ccc5",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2012-05-08/1",
+   "review_basis": "Independent review of #598, verified against held XML; probable cases held conservatively, not asserted to be proved casting votes.",
+   "reviewed": "2026-12-06",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-2599": {
+   "actual_chair_evidence": {
+    "certainty": "probable-chair-unresolved-source-attribution",
+    "person_id": "10080",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2012-05-24.34.1",
+      "quote": "le my homework.' Here, it is the PC that are being blamed for not honouring the election commitment. Finally, let me reiterate that the motive behind this is about signalling, according to the Productivity Commission. The government's own actions undermine the value of that signalling by singing out to anyone who is interested: 'It is a government scheme. We determine who is eligible. It doesn't matter what you are paid, this is what you are going to get.' That is what the government is actually doing. So even the on-balance argument in the Productivity Commission report has hit the rocks because of the government's own behaviour. What does it leave you with? It leaves you with the question: what is the justification? This is where this secret ACTU memo bells the cat. The only reason the Gillard government is opposing these very sensible and constructive measures and amendments by the coalition to support small business is that the unions want them to oppose it. Why do the unions want to oppose it? As it says in this secret memo that was given to me, the amendments that we are proposing 'will also restrict the union's capacity to improve and enforce paid parental leave in the workplace'. This is an industrial campaign to impose additional top-up costs and burdens on small business, the very additional costs that the Productivity Commission warned against. Those are the facts behind this argument, and I urge the House to support the sensible coalition amendment. (Time expired)",
+      "source_node_index": 81,
+      "source_people_person_id": "10041",
+      "speaker_office_id": "uk.org.publicwhip/member/38"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2012-05-24.34.8",
+      "quote": "The question is that the amendments be agreed to. Bill agreed to.",
+      "source_node_index": 82,
+      "source_people_person_id": "10746",
+      "speaker_office_id": "uk.org.publicwhip/member/613"
+     }
+    ]
+   },
+   "chair_person_ids": [
+    "10080"
+   ],
+   "classification": "probable-chair-unresolved-source-attribution",
+   "date": "2012-05-24",
+   "division_number": 1,
+   "excluded_member": {
+    "name": "Anna Burke",
+    "party": "Labor",
+    "person_id": "tvfy_10080",
+    "person_slug": "anna-burke",
+    "vote": "no"
+   },
+   "key": "federal-representatives-2599",
+   "oa_gid": "uk.org.publicwhip/debate/2012-05-24.35.1",
+   "oa_source_sha256": "3107470c546c0b984f66bef7be5f0692ed263ea8e932c664b67b9e216962b4be",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2012-05-24.xml",
+   "ordinary_after_resignation": [],
+   "published_counts": [
+    70,
+    71
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    70,
+    71
+   ],
+   "published_roll_sha256": "6d6f7684b84b08547eb479af18e7bcea42aca5656585b063702412700417644c",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2012-05-24/1",
+   "review_basis": "Independent review of #598, verified against held XML; probable cases held conservatively, not asserted to be proved casting votes.",
+   "reviewed": "2026-12-06",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-2615": {
+   "actual_chair_evidence": {
+    "certainty": "procedural-question-by-reviewed-presiding-deputy",
+    "person_id": "10080",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2012-05-31.62.2",
+      "quote": "I present a statement of compatibility with human rights.",
+      "source_node_index": 136,
+      "source_people_person_id": "10720",
+      "speaker_office_id": "uk.org.publicwhip/member/585"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2012-05-31.63.1",
+      "quote": "The question is that the bill be now read a second time.",
+      "source_node_index": 137,
+      "source_people_person_id": "10080",
+      "speaker_office_id": "uk.org.publicwhip/member/68"
+     }
+    ]
+   },
+   "chair_person_ids": [
+    "10080"
+   ],
+   "classification": "procedural-question-by-reviewed-presiding-deputy",
+   "date": "2012-05-31",
+   "division_number": 6,
+   "excluded_member": {
+    "name": "Anna Burke",
+    "party": "Labor",
+    "person_id": "tvfy_10080",
+    "person_slug": "anna-burke",
+    "vote": "aye"
+   },
+   "key": "federal-representatives-2615",
+   "oa_gid": "uk.org.publicwhip/debate/2012-05-31.64.1",
+   "oa_source_sha256": "a2eac73fa656ba5870316af6cc78a5d6422502285b41b48dcc163fbbc7441b67",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2012-05-31.xml",
+   "ordinary_after_resignation": [],
+   "published_counts": [
+    71,
+    70
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    71,
+    70
+   ],
+   "published_roll_sha256": "1613f79a867a39a568fd5f15ba4d2be40475d5b12d7e600173ecbcec082b9ece",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2012-05-31/6",
+   "review_basis": "Independent review of #598, verified against held XML; probable cases held conservatively, not asserted to be proved casting votes.",
+   "reviewed": "2026-12-06",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-2622": {
+   "actual_chair_evidence": {
+    "certainty": "procedural-question-by-reviewed-presiding-deputy",
+    "person_id": "10080",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2012-06-20.123.1",
+      "quote": "I move: That the question be now put.",
+      "source_node_index": 378,
+      "source_people_person_id": "10007",
+      "speaker_office_id": "uk.org.publicwhip/member/6"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2012-06-20.123.4",
+      "quote": "The question is that the question be now put.",
+      "source_node_index": 379,
+      "source_people_person_id": "10080",
+      "speaker_office_id": "uk.org.publicwhip/member/68"
+     }
+    ]
+   },
+   "chair_person_ids": [
+    "10080"
+   ],
+   "classification": "procedural-question-by-reviewed-presiding-deputy",
+   "date": "2012-06-20",
+   "division_number": 3,
+   "excluded_member": {
+    "name": "Anna Burke",
+    "party": "Labor",
+    "person_id": "tvfy_10080",
+    "person_slug": "anna-burke",
+    "vote": "no"
+   },
+   "key": "federal-representatives-2622",
+   "oa_gid": "uk.org.publicwhip/debate/2012-06-20.124.1",
+   "oa_source_sha256": "e5fdee69b9b2fb72300106ad87f210a81053cec7fb583da840de904a6391a575",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2012-06-20.xml",
+   "ordinary_after_resignation": [],
+   "published_counts": [
+    69,
+    70
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    69,
+    70
+   ],
+   "published_roll_sha256": "99b15c1c58bc20540d1cd420cafd13a1b54b2d265c96c8dbe1c00155cd91221c",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2012-06-20/3",
+   "review_basis": "Independent review of #598, verified against held XML; probable cases held conservatively, not asserted to be proved casting votes.",
+   "reviewed": "2026-12-06",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-2623": {
+   "actual_chair_evidence": {
+    "certainty": "procedural-question-by-reviewed-presiding-deputy",
+    "person_id": "10080",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2012-06-21.39.1",
+      "quote": "I will speak very briefly, because I understand that it is in the interests of the House for us to vote on these amendments. As I have said, the government does not support these amendments. The reason the government does not support them is that retrospective legislation is not appropriate here. Those opposite have pretended that they do not want to politicise this; I do not think that has been evidenced in the debate, but I understand that people feel incredibly strongly about this issue. I remind the House—all those who are about to vote on the amendments—that the previous government ruled out taking this action in 2003 and 2006, and made other payments to do this. Our government is now taking action to ensure that the people whom the member for Paterson and others talked about in such a heartfelt way will never again be in the position that they were in before—they depended on the goodwill of the government of the day, who did not take the action that we are now taking. We support the introduction of this bill and are pleased that the opposition supports it, but we reject the politicised comments about retrospectivity and do not support the amendments moved by the member for Stirling.",
+      "source_node_index": 88,
+      "source_people_person_id": "10551",
+      "speaker_office_id": "uk.org.publicwhip/member/449"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2012-06-21.39.5",
+      "quote": "The question is that the amendments be agreed to.",
+      "source_node_index": 89,
+      "source_people_person_id": "10080",
+      "speaker_office_id": "uk.org.publicwhip/member/68"
+     }
+    ]
+   },
+   "chair_person_ids": [
+    "10080"
+   ],
+   "classification": "procedural-question-by-reviewed-presiding-deputy",
+   "date": "2012-06-21",
+   "division_number": 1,
+   "excluded_member": {
+    "name": "Anna Burke",
+    "party": "Labor",
+    "person_id": "tvfy_10080",
+    "person_slug": "anna-burke",
+    "vote": "no"
+   },
+   "key": "federal-representatives-2623",
+   "oa_gid": "uk.org.publicwhip/debate/2012-06-21.40.1",
+   "oa_source_sha256": "f9f6af33e5ef2ae7593c7493d324789a945e70a61ae84406b03c7a37cb630ae9",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2012-06-21.xml",
+   "ordinary_after_resignation": [],
+   "published_counts": [
+    68,
+    69
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    68,
+    69
+   ],
+   "published_roll_sha256": "c91f2995818c649eadbbe3f2cf4c52ad194bf43c5f9b93ed1286470d4d60bab2",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2012-06-21/1",
+   "review_basis": "Independent review of #598, verified against held XML; probable cases held conservatively, not asserted to be proved casting votes.",
+   "reviewed": "2026-12-06",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-2641": {
+   "actual_chair_evidence": {
+    "certainty": "probable-chair-unidentified-in-extract",
+    "person_id": "10080",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2012-08-16.11.1",
+      "quote": "has been extremely active in expressing Australia's concerns and in opposing the measures that have been imposed in the European ETS system as it would apply to aviation. The government's position has been very clear with regard to aviation and shipping. As a global industry, they need to take action to address emissions, but the appropriate forums through which to do that are the global bodies—the International Maritime Organisation with regard to shipping and ICAO with regard to aviation. I had a meeting with the European Commissioner for Transport in Leipzig in May, while I was attending the International Transport Forum, at which I reiterated Australia's position, which has been consistent in all forums, including transport forums, the UNFCCC and other bodies. Australia will continue to put our position extremely strongly. It has the support of the Australian aviation industry. I thank the shadow minister for amending his original proposition to recognise that it would have created issues which were not intended when the Leader of the Nationals moved that initial resolution. With the support of this amendment, the resolution will, I believe, now receive the unanimous support of the House. It is very important, as Australia participates in international affairs, that wherever possible we ensure there is bipartisanship, because that strengthens our negotiations at the international forums in which we participate. Question agreed to. Original question, as amended, agreed to.",
+      "source_node_index": 14,
+      "source_people_person_id": "10007",
+      "speaker_office_id": "uk.org.publicwhip/member/6"
+     }
+    ]
+   },
+   "chair_person_ids": [
+    "10080"
+   ],
+   "classification": "probable-chair-unidentified-in-extract",
+   "date": "2012-08-16",
+   "division_number": 1,
+   "excluded_member": {
+    "name": "Anna Burke",
+    "party": "Labor",
+    "person_id": "tvfy_10080",
+    "person_slug": "anna-burke",
+    "vote": "no"
+   },
+   "key": "federal-representatives-2641",
+   "oa_gid": "uk.org.publicwhip/debate/2012-08-16.12.2",
+   "oa_source_sha256": "c579cbf9bb973d66f78ee004420e2b645b4840d96d9160c012e9d8f686d0890e",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2012-08-16.xml",
+   "ordinary_after_resignation": [],
+   "published_counts": [
+    71,
+    72
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    71,
+    72
+   ],
+   "published_roll_sha256": "28945a403f6deb8f584305570b33dd5d924235e73ee9761229312c1d8a237818",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2012-08-16/1",
+   "review_basis": "Independent review of #598, verified against held XML; probable cases held conservatively, not asserted to be proved casting votes.",
+   "reviewed": "2026-12-06",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-2642": {
+   "actual_chair_evidence": {
+    "certainty": "probable-chair-unidentified-in-extract",
+    "person_id": "10080",
+    "proofs": []
+   },
+   "chair_person_ids": [
+    "10080"
+   ],
+   "classification": "probable-chair-unidentified-in-extract",
+   "date": "2012-08-16",
+   "division_number": 2,
+   "excluded_member": {
+    "name": "Anna Burke",
+    "party": "Labor",
+    "person_id": "tvfy_10080",
+    "person_slug": "anna-burke",
+    "vote": "no"
+   },
+   "key": "federal-representatives-2642",
+   "oa_gid": "uk.org.publicwhip/debate/2012-08-16.13.2",
+   "oa_source_sha256": "c579cbf9bb973d66f78ee004420e2b645b4840d96d9160c012e9d8f686d0890e",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2012-08-16.xml",
+   "ordinary_after_resignation": [],
+   "published_counts": [
+    71,
+    72
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    71,
+    72
+   ],
+   "published_roll_sha256": "1061519ea4f58225b1d738b113275da4d8a3d217a5ae29cb26bfef452e5ab8e8",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2012-08-16/2",
+   "review_basis": "Independent review of #598, verified against held XML; probable cases held conservatively, not asserted to be proved casting votes.",
+   "reviewed": "2026-12-06",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-2660": {
+   "actual_chair_evidence": {
+    "certainty": "probable-chair-unidentified-in-extract",
+    "person_id": "10080",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2012-09-17.98.4",
+      "quote": "ly take place in regional areas, so the impact is direct. I do not know where the government thinks Western Australia's wheat, gas and iron will come from if not a rural and regional area. Concerns have been highlighted, also, by the Australian Trucking Association, who did not support these reforms, for so many reasons. The most worrying impact would be as a result of location charging, where it would appear that rural and regional Australia will suffer the consequences. They get it. They operate in our part of the world. They are part of us. They understand the impacts that this will have on them, their businesses, their drivers. I really want to stand up for the smaller operators in this discussion today. As I said earlier, it is the staples of life that the transport industry delivers to every Australian. Those of us who live in regional areas have enormous respect for that. We see these men and women working day and night to deliver the staples of life that we need, that we cannot do without. We hear a lot of complaints about truck drivers, and we do know that a lot of those are totally inaccurate. I would say in this place that I have enormous respect for those who work in this industry in any form of the transport, freight, heavy haulage and earthmoving sector. I understand the job you do for us. Yes, my family has been and is part of it. That is quite possibly the reason why I have a far greater understanding than this government and many members on the opposite side.",
+      "source_node_index": 311,
+      "source_people_person_id": "10416",
+      "speaker_office_id": "uk.org.publicwhip/member/351"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2012-09-17.99.1",
+      "quote": "the member for New England and the member for Page queuing up to vote for a carbon tax on the heavy vehicle industry, to put further burden on the transport industry—to make it that much tougher. Not happy with a 10.4 per cent increase in the road-user charge today they will be backing up their cart again to put more burden on the transport industry and to have a carbon tax on heavy transport as of 2014. That is a further burden that this industry cannot afford to bear. So they should hang their heads in shame that they would propose a carbon tax that is going to ultimately be foisted on the road-transport industry. Again, as with the Pacific Highway, people have a clear choice. A vote for the coalition is a vote to get rid of the carbon tax. It is a vote to take pressure off the transport industry and a vote for a party, a coalition, that knows what the transport industry needs, that knows how small business works and that knows we need to have an efficient transport sector free from the cost burdens that this government seeks to impose. I look forward to this disallowance motion being voted on in the House. It is very important that the motion is successful, because we have a government that is out of touch—out of touch with the transport sector, out of touch with the needs of small business and out of touch with ordinary Australians. Through proposing a 10.4 per cent increase in the road-user charge they just make it even more clear how out of touch they are. Question put.",
+      "source_node_index": 312,
+      "source_people_person_id": "10285",
+      "speaker_office_id": "uk.org.publicwhip/member/237"
+     }
+    ]
+   },
+   "chair_person_ids": [
+    "10080"
+   ],
+   "classification": "probable-chair-unidentified-in-extract",
+   "date": "2012-09-17",
+   "division_number": 1,
+   "excluded_member": {
+    "name": "Anna Burke",
+    "party": "Labor",
+    "person_id": "tvfy_10080",
+    "person_slug": "anna-burke",
+    "vote": "no"
+   },
+   "key": "federal-representatives-2660",
+   "oa_gid": "uk.org.publicwhip/debate/2012-09-17.100.1",
+   "oa_source_sha256": "00b10f5bdac7cdc26eebbf123090d755286d68fae242e090c02ff820b8c6bc3f",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2012-09-17.xml",
+   "ordinary_after_resignation": [],
+   "published_counts": [
+    65,
+    66
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    65,
+    66
+   ],
+   "published_roll_sha256": "4e1a7515da9eea44f9a64d810f6b260876df82b9c2f03b6cec84602f6654c39c",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2012-09-17/1",
+   "review_basis": "Independent review of #598, verified against held XML; probable cases held conservatively, not asserted to be proved casting votes.",
+   "reviewed": "2026-12-06",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
   "federal-representatives-2697": {
    "actual_chair_evidence": {
     "certainty": "explicit presiding source speech or embedded division chair label",
@@ -370,6 +780,60 @@
    ],
    "published_roll_sha256": "8ae8e8e43eca6352add8b3cbbf43b446ff0f090471d5512b394c635e2933ee94",
    "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2012-11-01/1",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-3550": {
+   "actual_chair_evidence": {
+    "certainty": "explicit-chair-label",
+    "person_id": "10733",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2014-10-22.122.5",
+      "quote": "The question is that the question be put.",
+      "source_node_index": 364,
+      "source_people_person_id": "10750",
+      "speaker_office_id": "uk.org.publicwhip/member/617"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2014-10-22.122.6",
+      "quote": "The question now is that the motion moved by the member for Menzies be agreed to. The House divided. [17:48] (The Deputy Speaker—Mr Mitchell) Question agreed to.",
+      "source_node_index": 365,
+      "source_people_person_id": "10733",
+      "speaker_office_id": "uk.org.publicwhip/member/599"
+     }
+    ]
+   },
+   "chair_person_ids": [
+    "10733"
+   ],
+   "classification": "explicit-chair-label",
+   "date": "2014-10-22",
+   "division_number": 3,
+   "excluded_member": {
+    "name": "Rob Mitchell",
+    "party": "Labor",
+    "person_id": "tvfy_10733",
+    "person_slug": "rob-mitchell",
+    "vote": "no"
+   },
+   "key": "federal-representatives-3550",
+   "oa_gid": "uk.org.publicwhip/debate/2014-10-22.123.1",
+   "oa_source_sha256": "d519f06de39bea7b19b80a0b4d246d02d424ac25032ddaefc8ac10708a281f1b",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2014-10-22.xml",
+   "ordinary_after_resignation": [],
+   "published_counts": [
+    78,
+    52
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    78,
+    52
+   ],
+   "published_roll_sha256": "ed39a9d3fefa5f0942edf4930da85ac9189aec89141cdd98fbb01c66cb9bc8a6",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2014-10-22/3",
+   "review_basis": "Independent review of #598, verified against held XML; probable cases held conservatively, not asserted to be proved casting votes.",
+   "reviewed": "2026-12-06",
    "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
   },
   "federal-representatives-3786": {
@@ -1000,6 +1464,65 @@
    ],
    "published_roll_sha256": "98c64cfff3077ad84e7aab4b83b8ba17daf5aab9362c0bc91b8abc57b25d1f24",
    "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-08-25/1",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-917": {
+   "actual_chair_evidence": {
+    "certainty": "explicit-chair-label",
+    "person_id": "10590",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2011-09-20.120.9",
+      "quote": "present are wondering why there is no accountability or transparency. These amendments that have been put forward by the member for North Sydney seek to achieve that. The amendment seeks to remove one subsection and insert a new section, 64F, to provide greater powers of information and the ability to glean that information. The Independent member for Lyne, whom we have heard talk so often about letting the sunshine into this place, about the new paradigm and about openness in the budgetary process, is surely in favour of what the member for North Sydney is proposing. This amendment is important and it is in the national interest. It seeks to provide that accountability and transparency that is so desperately lacking in this government. I cannot understand why this government would refuse to allow these amendments given the fact that we need to get information from government departments to ensure that there is accountability and transparency in everything that this place seeks to achieve so that we avoid the blow-outs and the overruns—not the rorts but the blow-outs and overruns—that this government has been so guilty of in its four years. This government was left with a huge surplus which has been wasted because we have not had accountability and transparency. This amendment seeks to put in place that accountability and transparency that is so obviously lacking from this government. I urge that this amendment be put and passed so that we can get accountability and openness.",
+      "source_node_index": 421,
+      "source_people_person_id": "10743",
+      "speaker_office_id": "uk.org.publicwhip/member/609"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2011-09-20.121.1",
+      "quote": " up of the different positions which have been put to the House this evening. The position that I want to put this evening for consideration by the parliamentary secretary, by the government and by all fair-minded members of this House—joined as we are with a concern to ensure that the Parliamentary Budget Office will operate with maximum efficacy—is simply this: section 64F in the bill that has been put before the House this evening by the government, through the office of the parliamentary secretary, is inadequate. It is manifestly inadequate in order to allow the Parliamentary Budget Office to discharge the heavy responsibilities that we are all seeking in a fair-minded way and to allow it to discharge its obligations in an effective manner. I put this to the House: if the Parliamentary Budget Office is to operate with efficiency and efficacy, in a way which gives force to the great hopes that all of us share for it, it is essential that it is given the broader powers that are contained in section 64F as proposed in amendment (2) of the excellent set of amendments put before the House by the member for North Sydney. That is the proposition that I put to the House this evening. We have two alternative versions of 64F. One is manifestly superior. I am confident the parliamentary secretary will recognise that in due course. (Time expired) Question put: That the amendment (Mr Hockey's) be agreed to. The House divided. [22:36] (The Deputy Speaker—Mr Slipper) Question negatived.",
+      "source_node_index": 422,
+      "source_people_person_id": "10723",
+      "speaker_office_id": "uk.org.publicwhip/member/587"
+     }
+    ]
+   },
+   "chair_person_ids": [
+    "10590"
+   ],
+   "classification": "explicit-chair-label",
+   "date": "2011-09-20",
+   "division_number": 2,
+   "excluded_member": {
+    "name": "Peter Slipper",
+    "party": "Liberal",
+    "party_source": {
+     "basis": "release-term",
+     "source_party": "Independent",
+     "url": "/subject/electorate/federal-representatives-qld-fisher"
+    },
+    "person_id": "tvfy_10590",
+    "person_slug": "peter-slipper",
+    "vote": "aye"
+   },
+   "key": "federal-representatives-917",
+   "oa_gid": "uk.org.publicwhip/debate/2011-09-20.122.1",
+   "oa_source_sha256": "009df9fc0fb6308b4e158a3c1b8c0994240e43285351e6a07e57c12b96161d35",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2011-09-20.xml",
+   "ordinary_after_resignation": [],
+   "published_counts": [
+    67,
+    69
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    67,
+    69
+   ],
+   "published_roll_sha256": "f491bc3c548867fac2b0eba491e51169e37bb0ba0e8010c7ab3fa6cecb1d025b",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-09-20/2",
+   "review_basis": "Independent review of #598, verified against held XML; probable cases held conservatively, not asserted to be proved casting votes.",
+   "reviewed": "2026-12-06",
    "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
   },
   "federal-representatives-918": {
