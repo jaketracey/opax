@@ -91,9 +91,9 @@ test('an unverified, ambiguous or unmatched roster gives no party', async () => 
 
 test('a dated seat party supersedes a historical speech label but preserves an explicit current party', async () => {
   const roster = [seat({representatives: [{party: 'Other Party', person: {name: 'Alex Example'}}]})];
-  assert.equal(await descriptionOf(person({party: 'Example Party'}), roster), 'Alex Example. Other Party (parliamentary roster as at 9 Sep 2026). Fixtureton, Legislative Assembly (Victoria).');
-  assert.equal(await partyItemOf(person({party: 'Example Party'}), roster), '<a href="/subject/party/other-party">Other Party (parliamentary roster as at 9 Sep 2026)</a>');
-  assert.equal(partyLine(person({party: 'Example Party', current: false}), roster), 'Other Party (parliamentary roster as at 9 Sep 2026)');
+  assert.equal(await descriptionOf(person({party: 'Example Party'}), roster), 'Alex Example. Other Party (parliamentary roster as at 9 Sep 2026); formerly Example Party. Fixtureton, Legislative Assembly (Victoria).');
+  assert.equal(await partyItemOf(person({party: 'Example Party'}), roster), '<a href="/subject/party/other-party">Other Party (parliamentary roster as at 9 Sep 2026); formerly Example Party</a>');
+  assert.equal(partyLine(person({party: 'Example Party', current: false}), roster), 'Other Party (parliamentary roster as at 9 Sep 2026); formerly Example Party');
   assert.equal(partyLine(person({party: 'Example Party', party_now: 'Third Party', current: true}), roster), 'Third Party; formerly Example Party');
   assert.equal(rosterProfileParty(person({party: 'Example Party'}), [seat()]), null, 'an agreeing label keeps its presentation');
   assert.equal(partyLine(person({party: 'Example Party'}), [seat({representation_status: 'unknown'})]), 'Example Party (recorded affiliation)');
@@ -105,7 +105,8 @@ test('Darren Cheeseman retains historical Labor speeches and shows the dated Ind
   const index = JSON.parse(readFileSync(new URL('../public' + manifest.index_url, import.meta.url), 'utf8'));
   const member = roster.people.find(p => p.name === 'Darren Cheeseman');
   assert.equal(member.party, 'Labor');
-  assert.equal(partyLine(member, index.electorates), 'Independent (parliamentary roster as at 9 Sep 2026)');
+  assert.equal(member.party_now, undefined, 'the historical party must not become a current membership');
+  assert.equal(partyLine(member, index.electorates), 'Independent (parliamentary roster as at 9 Sep 2026); formerly Labor');
   assert.match(await partyItemOf(member, index.electorates), /href="\/subject\/party\/independent"/);
   assert.equal(datedAffiliationParty({kind: 'speech', state: 'vic', chamber: 'vic_la', date: '2020-01-01'}, member), null);
 });

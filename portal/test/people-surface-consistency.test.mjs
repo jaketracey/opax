@@ -53,6 +53,16 @@ test('MCP retains the dated party provenance Ask and the person page publish', a
   }
 });
 
+test('Maree Edwards MCP notes describe the dated party without implying a current membership', async () => {
+  for (const lookup of [{ name: 'Maree Edwards' }, { slug: 'maree-edwards' }]) {
+    const profile = await memberProfile.handler(deps, lookup);
+    assert.equal(profile.items[0].current, null);
+    assert.equal(profile.items[0].party, 'Labor');
+    assert.ok(profile.notes.includes('Maree Edwards: party recorded as Labor, parliamentary roster as at 2026-09-09.'));
+    assert.ok(!profile.notes.some(note => note.includes('Maree Edwards: party is')));
+  }
+});
+
 test('unavailable or invalid references preserve the original speech roster', async () => {
   const people = [{ name: 'Jane Fixture', speeches: 5 }];
   for (const asset of [async () => { throw Error('unavailable'); }, async () => null,
