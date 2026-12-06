@@ -13,6 +13,8 @@ def render():
     periods = [[p['person_id'], p['fromdate'], p['todate']] for p in manifest['speaker_periods']]
     exceptions = {k: [r['date'], r['chair_person_ids'], r['ordinary_after_resignation']]
                   for k, r in review['divisions'].items()}
+    for k, proof in manifest.get('chairs', {}).items():
+        exceptions.setdefault(k, [proof['date'], proof['person_ids'], []])
     for k, proof in manifest['divisions'].items():
         if proof.get('chair'):
             exceptions.setdefault(k, [proof['date'], proof['chair']['person_ids'], []])

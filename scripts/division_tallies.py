@@ -73,31 +73,37 @@ def printed_totals():
 
 
 def source_chair(nodes, node, office_people, terms, day):
-    """Only an explicit chair label in this division's immediate context.
+    """Local chair evidence: explicit label or dated Speaker putting a question.
 
-    Do not cross a preceding division or infer a chair from a current office,
-    a member addressing a Speaker, or an ordinary speech's speakerid.
+    A speech ID alone is insufficient. The fallback requires both a dated
+    SPK office and procedural question wording in the immediately prior speech.
+    Never cross another division; Deputy/Acting labels map to dated House MPs.
     """
     at = nodes.index(node)
     if not at or nodes[at - 1].tag != 'speech':
         return None
     previous = nodes[at - 1]
     text = ' '.join(' '.join(previous.itertext()).split())
-    marker = list(re.finditer(r'The House divided', text, re.I))
-    if not marker:
-        return None
-    tail = text[marker[-1].start():]
+    markers = list(re.finditer(r'The House divided', text, re.I))
+    label_text = text[markers[-1].end():] if markers else ''
     match = re.search(r'\((?:The\s+)?((?:(?:Acting|Temporary)\s+)?(?:(?:Second\s+)?Deputy\s+)?Speaker|Chairman)'
-                      r'\s*[—–-]\s*([^\)]+)\)', tail, re.I)
-    if not match:
-        return None
-    ids = {pid for pid, offices in terms.items() for office in offices
-           if office.get('house') == 'representatives' and office.get('fromdate', '') <= day <= office.get('todate', '')
-           and agrees(match[2], f"{office.get('firstname', '')} {office.get('lastname', '')}")}
-    if len(ids) != 1:
-        return None
-    return {'person_ids': sorted(ids), 'role': match[1].strip(), 'source_gid': previous.get('id'),
-            'source_excerpt': tail[:600]}
+                      r'\s*[—–,-]\s*([^\)]+)\)', label_text, re.I)
+    if match:
+        ids = {pid for pid, offices in terms.items() for office in offices
+               if office.get('house') == 'representatives' and office.get('fromdate', '') <= day <= office.get('todate', '')
+               and agrees(match[2], f"{office.get('firstname', '')} {office.get('lastname', '')}")}
+        if len(ids) == 1:
+            return {'person_ids': sorted(ids), 'role': match[1].strip(), 'basis': 'explicit-division-chair-label',
+                    'source_gid': previous.get('id'), 'source_excerpt': text[-1200:]}
+    pid = office_people.get(previous.get('speakerid'))
+    dated_speaker = any(t.get('house') == 'representatives' and t.get('party') == 'SPK'
+                        and t.get('fromdate', '') <= day <= t.get('todate', '') for t in terms.get(pid, []))
+    putting = re.search(r'\b(?:the (?:immediate |original )?question (?:now )?(?:is (?:that|this)|before the House)|'
+                        r'(?:original )?question (?:now )?put\b|I (?:shall now proceed to )?put the question)', text, re.I)
+    if dated_speaker and putting:
+        return {'person_ids': [pid], 'role': 'Speaker', 'basis': 'dated-speaker-put-question',
+                'source_gid': previous.get('id'), 'source_excerpt': text[-1600:]}
+    return None
 
 
 def presiding_ids(record, speaker_periods=None, review=None):
@@ -117,6 +123,9 @@ def presiding_ids(record, speaker_periods=None, review=None):
     if entry.get('date') == record.get('date'):
         active.difference_update(entry.get('ordinary_after_resignation', []))
         active.update(entry.get('chair_person_ids', []))
+    scan = load().get('chairs', {}).get(record.get('key'), {})
+    if scan.get('date') == record.get('date'):
+        active.update(scan.get('person_ids', []))
     proof = load()['divisions'].get(record.get('key'), {})
     if proof.get('date') == record.get('date'):
         active.update(proof.get('chair', {}).get('person_ids', []))
@@ -257,14 +266,19 @@ def build(directory, cache, reviewed):
                     if name == 'representatives.xml' and office.get('party') == 'SPK':
                         speaker_periods.append({**office.attrib, 'person_id': pid})
     grouped = defaultdict(list)
-    open_items, fixes = [], {}
+    open_items, fixes, chairs = [], {}, {}
+    scan = Counter()
     for path in sorted(directory.glob('division-federal-*.json')):
         record = json.loads(path.read_text())
+        if record.get('house') == 'representatives':
+            scan['published_house_records'] += 1
         counts = [sum(m.get('vote') == vote for m in record.get('members', [])) for vote in ('aye', 'no')]
-        if counts == [record.get(f) for f in FIELDS]:
+        if record.get('house') != 'representatives' and counts == [record.get(f) for f in FIELDS]:
             continue
         slot = SLOT.fullmatch(record.get('source_url') or '')
         if not slot or (record.get('house'), record.get('date')) != slot.groups()[:2]:
+            if record.get('house') == 'representatives':
+                scan['source_slot_unavailable'] += 1
             open_items.append({'key': record['key'], 'reason': 'source-slot-unavailable'})
             continue
         grouped[slot.groups()[:2]].append((record, int(slot[3])))
@@ -272,6 +286,8 @@ def build(directory, cache, reviewed):
         relative = f'raw/{house}_debates/{day}.xml'
         path = cache / relative
         if not path.is_file():
+            if house == 'representatives':
+                scan['cached_source_unavailable'] += len(records)
             open_items.extend({'key': r['key'], 'reason': 'cached-source-unavailable'} for r, _ in records)
             continue
         body = path.read_bytes()
@@ -286,9 +302,32 @@ def build(directory, cache, reviewed):
             key = record['key']
             source = divisions.get((day, number), [])
             if len(source) != 1:
+                if house == 'representatives':
+                    scan['source_slot_not_unique'] += 1
                 open_items.append({'key': key, 'reason': 'source-slot-not-unique'})
                 continue
             node = source[0]
+            chair = source_chair(list(root), node, office_people, terms, day) if house == 'representatives' else None
+            if house == 'representatives':
+                scan['published_house_slots_checked'] += 1
+                if chair:
+                    scan['chair_identified'] += 1
+                    in_roll = sorted({str(m.get('person_id') or '').removeprefix('tvfy_')
+                                      for m in record.get('members', [])} & set(chair['person_ids']))
+                    if in_roll:
+                        scan['sourced_chair_in_published_roll'] += 1
+                        chairs[key] = {**chair, 'date': day, 'source_file': relative,
+                                       'division_gid': node.get('id'), 'in_roll': in_roll}
+                # Check even already matching/recorded rolls. Matching counts
+                # establish roll length, not whether a casting vote was folded in.
+                before = [record[f] for f in FIELDS]
+                listed_counts = [sum(m.get('vote') == v for m in record.get('members', [])) for v in ('aye', 'no')]
+                if before == listed_counts:
+                    active = presiding_ids(record, speaker_periods) | set((chair or {}).get('person_ids', []))
+                    if any(str(m.get('person_id') or '').removeprefix('tvfy_') in active for m in record.get('members', [])):
+                        open_items.append({'key': key, 'reason': 'matching-house-roll-contains-presiding-member',
+                                           'before': before, 'source': listed_counts})
+                    continue
             counts = node.find('divisioncount')
             if counts is None:
                 open_items.append({'key': key, 'reason': 'source-counts-unavailable'})
@@ -312,7 +351,6 @@ def build(directory, cache, reviewed):
                         problems.append('source-dated-chamber-unavailable')
             listed = Counter(v for _, v in source_roll)
             before = [record[f] for f in FIELDS]
-            chair = source_chair(list(root), node, office_people, terms, day)
             printed = printed_totals().get('divisions', {}).get(key)
             if [listed['aye'], listed['no']] != after:
                 problems.append('source-count-and-list-differ')
@@ -334,7 +372,7 @@ def build(directory, cache, reviewed):
                 fixes[key]['printed_total'] = printed
     return {'schema': 1, 'reviewed': reviewed, 'finding': FINDING, 'source_sha256': source_hashes,
             'count_basis': COUNT_BASIS, 'speaker_periods': speaker_periods,
-            'divisions': fixes, 'open_items': open_items}
+            'divisions': fixes, 'open_items': open_items, 'chairs': chairs, 'chair_scan': dict(sorted(scan.items()))}
 
 
 if __name__ == '__main__':

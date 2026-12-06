@@ -4,7 +4,7 @@
  * votes and a strict majority on the other side. Independents, presiding-officer labels, unknown
  * parties, ties, paired and absent votes never count. Plain JS so the browser can load it too. */
 
-import { comparisonMembers } from './division-chairs.js?v=1';
+import { comparisonMembers } from './division-chairs.js';
 
 export const AGAINST_PARTY_TITLE = 'Voted differently from most of their party';
 export const AGAINST_PARTY_HELP = 'Each member\'s vote is compared with how most of their party voted. The record does not show whether a party allowed a free vote.';

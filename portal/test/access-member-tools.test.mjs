@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 // MCP adds two fields that Ask's copy of a result does not carry: the record-text notice and a former-name note.
 const mcpOnly = value => { if (!value || typeof value !== 'object' || Array.isArray(value)) return value; const { record_text_notice, deprecated, ...rest } = value; return rest; };
 
-const built = await build({ stdin: { contents: "export {callTool, askToolSpecs, listTools, ToolInputError} from './src/tools/index'; export {communityMcp} from './src/community-mcp';", resolveDir: new URL('../', import.meta.url).pathname }, bundle: true, write: false, platform: 'node', format: 'esm' });
+const built = await build({ stdin: { contents: "export {callTool, askToolSpecs, listTools, ToolInputError} from './src/tools/index'; export {communityMcp} from './src/community-mcp'; export {divisionVotes,memberVotingRecord} from './src/tools/mcp-parliament';", resolveDir: new URL('../', import.meta.url).pathname }, bundle: true, write: false, platform: 'node', format: 'esm' });
 const api = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const savedFetch = globalThis.fetch;
 globalThis.fetch = async () => { throw Error('Access/member unit tests must not make network requests'); };
@@ -101,7 +101,7 @@ test('member division history: real party dissent, row IDs and original citation
   assert.equal(out.citations.find(c => c.kind === 'record').url, (await asset('/divisions/division-federal-senate-3719.json')).source_url);
 });
 test('review-held Speaker rolls cannot establish a member voting against their party', async () => {
-  for (const [number, person] of [[800, 'Harry Jenkins'], [5708, 'Tony Smith']]) {
+  for (const [number, person] of [[800, 'Harry Jenkins'], [5708, 'Tony Smith'], [2622, 'Anna Burke']]) {
     const key = `federal-representatives-${number}`;
     const division = await asset(`/divisions/division-${key}.json`);
     assert.equal(division._meta.member_coverage, 'partial');
@@ -250,4 +250,35 @@ test('an inverted FITS interval keeps the register dates and is matched on its a
   assert.match(hit.citations.map(c => c.text).join(' '), /registered activities 15 September 2023 to 31 December 2023/);
   const miss = await api.callTool(fixture, 'access_registers', { register: 'fits', organisation: 'Richardson Coutts', since: '2024-06-01', until: '2024-06-30' });
   assert.equal(miss.rows.length, 0);
+});
+
+
+test('public MCP division and member tools exclude Burke as chair on 2622', async () => {
+  const key='federal-representatives-2622', division=await asset(`/divisions/division-${key}.json`);
+  const index=await asset('/divisions/index.json');
+  const fixture={...env,asset:async path=>path==='/divisions/index.json' ? {...index,divisions:index.divisions.filter(d=>d.key===key)} : asset(path)};
+  const d=await api.divisionVotes.handler(fixture,{division_id:key,detail:'full'});
+  assert.equal(d.items.length,1);
+  assert.equal(d.items[0].member_list_complete,false);
+  assert.ok(!d.items[0].against_party.some(m=>m.name==='Anna Burke'));
+  const m=await api.memberVotingRecord.handler(fixture,{person:'Anna Burke',chamber:'representatives',since:division.date,until:division.date,detail:'full'});
+  assert.equal(m.items.length,1);
+  assert.equal(m.items[0].division_id,key);
+  assert.equal(m.items[0].party_majority,null);
+  assert.equal(m.items[0].against_party_majority,null);
+  assert.equal(m.tally.party_comparisons,0);
+});
+
+
+test('restored Speaker-absent rolls retain Christensen and Archer dissent comparisons', async () => {
+  const index=await asset('/divisions/index.json');
+  for(const [n,person] of [[4734,'George Christensen'],[7619,'Bridget Archer']]){
+    const key=`federal-representatives-${n}`,d=await asset(`/divisions/division-${key}.json`);
+    assert.equal(d._meta.member_coverage,'recorded');
+    const fixture={...env,asset:async path=>path==='/divisions/index.json'?{...index,divisions:index.divisions.filter(x=>x.key===key)}:asset(path)};
+    const out=await api.callTool(fixture,'member_divisions',{person,chamber:'representatives',since:d.date,until:d.date});
+    assert.equal(out.rows.length,1);
+    assert.equal(out.rows[0].against_party_majority,true);
+    assert.equal(out.counts.party_comparisons,1);
+  }
 });
