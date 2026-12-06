@@ -265,6 +265,98 @@ class ReviewSafetyGatesTests(unittest.TestCase):
         record, doc = self.fixture(before=(3, 3), after=(4, 4))
         self.assertEqual(T.safety_reasons(record, [3, 3], [4, 4], []), [])
 
+    def test_finding_id_migration_preserves_exact_provenance_without_duplicates(self):
+        record, doc = self.fixture()
+        proof = doc['divisions'][record['key']]
+        entry = T.correction(proof, 'ayes', doc)
+        record['_meta']['corrections'] = [{**entry, 'finding': T.LEGACY_FINDING}]
+        T.apply({record['key']: record}, doc)
+        self.assertEqual(record['_meta']['corrections'], [entry])
+        T.apply({record['key']: record}, doc)
+        self.assertEqual(record['_meta']['corrections'], [entry])
+
+    def test_shared_chair_module_is_generated_from_reviewed_roles(self):
+        from scripts.build_division_chairs import render
+        self.assertEqual((T.ROOT / 'portal/public/division-chairs.js').read_text(), render())
+
+    def test_bill_snapshots_exclude_chairs_and_reconciliation_is_idempotent(self):
+        from scripts import export_bills as B
+        directory = T.ROOT / 'portal/public/bills'
+        docs, _ = B.retained_bills(directory)
+        before = deepcopy(docs)
+        B.reconcile_divisions(docs, T.ROOT / 'portal/public/divisions')
+        self.assertEqual(docs, before)
+        proofs = json.loads((T.ROOT / 'scripts/evidence/division-chair-bill-splits.json').read_text())['divisions']
+        seen = set()
+        for doc in docs:
+            for d in doc.get('divisions', []):
+                if d['key'] in proofs:
+                    seen.add(d['key'])
+                    self.assertEqual(d['party_splits'], proofs[d['key']]['after'])
+                    self.assertEqual(d['party_coverage'], proofs[d['key']]['coverage_after'])
+        self.assertEqual(seen, set(proofs))
+
+    def test_all_fourteen_recorded_speaker_reviews_use_source_chronology(self):
+        from scripts import export_division_pages as D
+        review = T.chair_review()['divisions']
+        self.assertEqual(len(review), 14)
+        former = {f'federal-representatives-{n}' for n in (956, 957, 958)}
+        for key, evidence in review.items():
+            with self.subTest(key=key):
+                record = json.loads((T.ROOT / f'portal/public/divisions/division-{key}.json').read_text())
+                self.assertEqual(T.roll_hash(record), evidence['published_roll_sha256'])
+                self.assertEqual([record[f] for f in T.FIELDS], evidence['published_counts'])
+                D.label_coverage({key: record})
+                self.assertEqual(record['_meta']['member_coverage'], 'recorded' if key in former else 'partial')
+                if key in former:
+                    self.assertNotIn('10335', T.presiding_ids(record))
+                    self.assertLess(evidence['former_speaker_exception']['resignation_node_index'],
+                                    evidence['former_speaker_exception']['division_node_index'])
+                else:
+                    self.assertTrue(T.coverage_hold(record))
+                    record['_meta']['member_coverage'] = 'recorded'
+                    self.assertEqual(D.coverage_rank(record), 1)
+
+    def test_deputy_or_acting_chair_in_roll_is_refused_even_with_printed_totals(self):
+        record, doc = self.fixture(house='representatives')
+        proof = doc['divisions'][record['key']]
+        printed = {'key': record['key'], 'date': record['date'], 'totals': proof['after']}
+        for role in ('Deputy Speaker', 'Acting Speaker', 'Temporary Speaker'):
+            with self.subTest(role=role):
+                proof['chair'] = {'person_ids': ['1'], 'role': role}
+                proof['printed_total'] = printed
+                self.assertIn('house-roll-contains-source-chair', T.safety_reasons(
+                    record, proof['before'], proof['after'], doc['speaker_periods'], proof['chair'], printed))
+                self.assertFalse(T.matches(record, proof, doc['speaker_periods']))
+                self.assertEqual(T.apply({record['key']: deepcopy(record)}, doc), [])
+
+    def test_unknown_house_chair_holds_ties_and_one_vote_margins(self):
+        for before, after, reason in [((3, 3), (4, 4), 'house-tie-chair-unidentified'),
+                                      ((3, 2), (4, 3), 'house-one-vote-margin-without-printed-total-or-chair')]:
+            with self.subTest(after=after):
+                record, doc = self.fixture(house='representatives', before=before, after=after)
+                proof = doc['divisions'][record['key']]
+                self.assertIn(reason, T.safety_reasons(record, list(before), list(after), doc['speaker_periods']))
+                self.assert_held(record, doc)
+                if after[0] != after[1]:
+                    proof['printed_total'] = {'key': record['key'], 'date': record['date'], 'totals': list(after)}
+                    self.assertTrue(T.matches(record, proof, doc['speaker_periods']))
+                    proof['printed_total']['date'] = '2009-03-12'
+                    self.assertFalse(T.matches(record, proof, doc['speaker_periods']))
+
+    def test_explicit_deputy_chair_label_is_local_and_dated(self):
+        import xml.etree.ElementTree as ET
+        nodes = list(ET.fromstring('<debates><speech id="chair-context"><p>The House divided. '
+            '(The Deputy Speaker—Ms Example Member)</p></speech><division/></debates>'))
+        terms = {'22': [{'house': 'representatives', 'firstname': 'Example', 'lastname': 'Member',
+                         'fromdate': '2008-01-01', 'todate': '2010-01-01'}]}
+        chair = T.source_chair(nodes, nodes[1], {}, terms, '2009-03-11')
+        self.assertEqual(chair['person_ids'], ['22'])
+        self.assertEqual(chair['source_gid'], 'chair-context')
+        self.assertIsNone(T.source_chair(nodes, nodes[1], {}, terms, '2011-03-11'))
+        nodes.insert(1, ET.Element('division'))
+        self.assertIsNone(T.source_chair(nodes, nodes[2], {}, terms, '2009-03-11'))
+
     def test_reviewed_blockers_are_not_published_as_complete_or_eligible_for_party_comparison(self):
         root = Path(__file__).resolve().parents[1]
         doc = T.load()

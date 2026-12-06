@@ -29,7 +29,10 @@ if str(ROOT) not in sys.path:
 from scripts.roster_identity import agrees
 
 MANIFEST = ROOT / 'scripts/evidence/division-tallies.json'
-FINDING = 'divisions-2026-12-05-primary-tallies'
+CHAIR_REVIEW = ROOT / 'scripts/evidence/division-chair-review.json'
+PRINTED_TOTALS = ROOT / 'scripts/evidence/division-printed-totals.json'
+FINDING = 'divisions-2026-12-05-roll-tallies'
+LEGACY_FINDING = 'divisions-2026-12-05-primary-tallies'
 FIELDS = ('ayes', 'noes')
 SLOT = re.compile(r'https://theyvoteforyou\.org\.au/divisions/(senate|representatives)/(\d{4}-\d\d-\d\d)/(\d+)')
 # The independent review reports a printed total that disagrees with the OA
@@ -59,7 +62,81 @@ def load():
     return doc
 
 
-def safety_reasons(record, before, after, speaker_periods):
+@lru_cache(maxsize=1)
+def chair_review():
+    return json.loads(CHAIR_REVIEW.read_text())
+
+
+@lru_cache(maxsize=1)
+def printed_totals():
+    return json.loads(PRINTED_TOTALS.read_text())
+
+
+def source_chair(nodes, node, office_people, terms, day):
+    """Only an explicit chair label in this division's immediate context.
+
+    Do not cross a preceding division or infer a chair from a current office,
+    a member addressing a Speaker, or an ordinary speech's speakerid.
+    """
+    at = nodes.index(node)
+    if not at or nodes[at - 1].tag != 'speech':
+        return None
+    previous = nodes[at - 1]
+    text = ' '.join(' '.join(previous.itertext()).split())
+    marker = list(re.finditer(r'The House divided', text, re.I))
+    if not marker:
+        return None
+    tail = text[marker[-1].start():]
+    match = re.search(r'\((?:The\s+)?((?:(?:Second\s+)?Deputy|Acting|Temporary)?\s*Speaker|Chairman)'
+                      r'\s*[—–-]\s*([^\)]+)\)', tail, re.I)
+    if not match:
+        return None
+    ids = {pid for pid, offices in terms.items() for office in offices
+           if office.get('house') == 'representatives' and office.get('fromdate', '') <= day <= office.get('todate', '')
+           and agrees(match[2], f"{office.get('firstname', '')} {office.get('lastname', '')}")}
+    if len(ids) != 1:
+        return None
+    return {'person_ids': sorted(ids), 'role': match[1].strip(), 'source_gid': previous.get('id'),
+            'source_excerpt': tail[:600]}
+
+
+def presiding_ids(record, speaker_periods=None, review=None):
+    """Dated House Speakers plus explicitly sourced chair occupants.
+
+    The three reviewed Jenkins votes follow his resignation on a handover
+    day. That source evidence overrides the date-only inclusive interval.
+    Never use a member's undated/current office label as chair evidence.
+    """
+    if record.get('house') != 'representatives' or not isinstance(record.get('date'), str):
+        return set()
+    speaker_periods = load()['speaker_periods'] if speaker_periods is None else speaker_periods
+    review = chair_review() if review is None else review
+    active = {str(p['person_id']).removeprefix('tvfy_') for p in speaker_periods
+              if p['fromdate'] <= record.get('date', '') <= p['todate']}
+    entry = review.get('divisions', {}).get(record.get('key'), {})
+    if entry.get('date') == record.get('date'):
+        active.difference_update(entry.get('ordinary_after_resignation', []))
+        active.update(entry.get('chair_person_ids', []))
+    proof = load()['divisions'].get(record.get('key'), {})
+    if proof.get('date') == record.get('date'):
+        active.update(proof.get('chair', {}).get('person_ids', []))
+    return active
+
+
+def comparison_members(record):
+    active = presiding_ids(record)
+    return [m for m in record.get('members', [])
+            if str(m.get('person_id') or '').removeprefix('tvfy_') not in active]
+
+
+def coverage_hold(record):
+    """Source roll/tally equality cannot establish an ordinary voting roll."""
+    active = presiding_ids(record)
+    return any(str(m.get('person_id') or '').removeprefix('tvfy_') in active
+               for m in record.get('members', []))
+
+
+def safety_reasons(record, before, after, speaker_periods, chair=None, printed=None):
     """The same conservative gate for discovery, application and guard review.
 
     Dates in OA's SPK office records are inclusive. On a transition day both
@@ -76,13 +153,25 @@ def safety_reasons(record, before, after, speaker_periods):
     elif (before[0] > before[1]) != (after[0] > after[1]):
         reasons.append('tally-majority-direction-changes')
     if record.get('house') == 'representatives':
-        active = {str(p['person_id']).removeprefix('tvfy_') for p in speaker_periods
-                  if p['fromdate'] <= record['date'] <= p['todate']}
+        active = presiding_ids(record, speaker_periods)
         if not active:
             reasons.append('dated-speaker-evidence-unavailable')
         if any(str(m.get('person_id') or '').removeprefix('tvfy_') in active
                for m in record.get('members', [])):
             reasons.append('house-roll-contains-dated-speaker')
+        chair_ids = set((chair or {}).get('person_ids', []))
+        if any(str(m.get('person_id') or '').removeprefix('tvfy_') in chair_ids
+               for m in record.get('members', [])):
+            reasons.append('house-roll-contains-source-chair')
+        if after[0] == after[1] and not chair_ids:
+            reasons.append('house-tie-chair-unidentified')
+        # A folded casting vote can look like an ordinary one-vote majority.
+        # Without a known chair absent from the roll, require independently
+        # held printed totals; OA divisioncount alone cannot settle it.
+        supported = printed and printed.get('key') == record.get('key') \
+            and printed.get('date') == record.get('date') and printed.get('totals') == after
+        if abs(after[0] - after[1]) == 1 and not chair_ids and not supported:
+            reasons.append('house-one-vote-margin-without-printed-total-or-chair')
     return reasons
 
 
@@ -90,7 +179,8 @@ def matches(record, proof, speaker_periods=()):
     return record.get('jurisdiction') == 'federal' and all(record.get(k) == proof[k] for k in ('key', 'house', 'date', 'source_url')) \
         and roll_hash(record) == proof['roll_sha256'] \
         and [sum(m.get('vote') == vote for m in record.get('members', [])) for vote in ('aye', 'no')] == proof['after'] \
-        and not safety_reasons(record, proof['before'], proof['after'], speaker_periods)
+        and not safety_reasons(record, proof['before'], proof['after'], speaker_periods,
+                               proof.get('chair'), proof.get('printed_total'))
 
 
 def correction(proof, field, doc):
@@ -119,6 +209,9 @@ def apply(records, doc=None):
                 continue
             entry = correction(proof, field, doc)
             carried = record.setdefault('_meta', {}).setdefault('corrections', [])
+            # A values-only id migration; do not duplicate old provenance.
+            legacy = {**entry, 'finding': LEGACY_FINDING}
+            carried[:] = [entry if c == legacy else c for c in carried]
             if entry not in carried:
                 carried.append(entry)
             if record[field] != proof['after'][i]:
@@ -219,11 +312,13 @@ def build(directory, cache, reviewed):
                         problems.append('source-dated-chamber-unavailable')
             listed = Counter(v for _, v in source_roll)
             before = [record[f] for f in FIELDS]
+            chair = source_chair(list(root), node, office_people, terms, day)
+            printed = printed_totals().get('divisions', {}).get(key)
             if [listed['aye'], listed['no']] != after:
                 problems.append('source-count-and-list-differ')
             if len({pid for pid, _ in source_roll}) != len(source_roll) or set(source_roll) != set(pub) or not roll_hash(record):
                 problems.append('source-and-published-roll-differ')
-            problems.extend(safety_reasons(record, before, after, speaker_periods))
+            problems.extend(safety_reasons(record, before, after, speaker_periods, chair, printed))
             if problems:
                 open_items.append({'key': key, 'reason': ','.join(sorted(set(problems))), 'before': before, 'source': after})
                 continue
@@ -233,6 +328,10 @@ def build(directory, cache, reviewed):
             fixes[key].update({'before': before, 'after': after, 'roll_sha256': roll_hash(record),
                               'evidence_url': f'https://data.openaustralia.org.au/scrapedxml/{house}_debates/{day}.xml',
                               'source_file': relative, 'source_gid': node.get('id')})
+            if chair:
+                fixes[key]['chair'] = chair
+            if printed:
+                fixes[key]['printed_total'] = printed
     return {'schema': 1, 'reviewed': reviewed, 'finding': FINDING, 'source_sha256': source_hashes,
             'count_basis': COUNT_BASIS, 'speaker_periods': speaker_periods,
             'divisions': fixes, 'open_items': open_items}

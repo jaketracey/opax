@@ -3,6 +3,7 @@ import { tokens, normalize } from '../catalog-query.mjs'
 import { clip, fold, siteUrl, tableRows } from './record-common'
 import { aggregateDivisions, resolveDivisionParty, type DivisionSummary } from './division-aggregates'
 import { againstPartyMembers, partyMajorities } from '../../public/division-against-party.js'
+import { comparisonMembers } from '../../public/division-chairs.js'
 import { readToolAsset, type ToolArgs, type ToolDefinition, type ToolEnv, type ToolCitation } from './types'
 import { policyVotes } from './division-policy'
 
@@ -36,12 +37,14 @@ export const DIVISION_NOTES = [
   'Crossing the floor means an aye or no against a strict party majority, for parties with at least five recorded aye/no votes. Independents, unknown parties, ties, paired and absent votes are excluded.',
   'Party affiliations are the published labels and may reflect a later affiliation rather than the affiliation on the division date. Calculated dissent is not independently verified historical floor crossing.',
   'crossed_floor lists members who voted differently from most of their party; the record does not show whether the party allowed a free vote, so do not call them floor crossers unless a source says so.',
+  'Dated House Speakers and source-identified occupants of the chair are excluded from party comparisons; their source vote may be a casting vote.',
 ]
 
 function detailRow(env: ToolEnv, division: DivisionFile, args: ToolArgs) {
   const members = (division.members ?? []).map(m => ({ name: m.name, party: m.party || null, vote: m.vote }))
-  const party_majorities = partyMajorities(members)
-  const crossed_floor = againstPartyMembers(members, party_majorities)
+  const comparable = comparisonMembers(division).map(m => ({ name: m.name, party: m.party || null, vote: m.vote }))
+  const party_majorities = partyMajorities(comparable)
+  const crossed_floor = againstPartyMembers(comparable, party_majorities)
   const ayes = count(division.ayes), noes = count(division.noes)
   const outcome = division.result === 'affirmative' ? 'passed' : division.result === 'negative' ? 'defeated' : ayes !== null && noes !== null ? ayes > noes ? 'passed' : 'defeated' : null
   const unknown_party_members = members.filter(m => !m.party).length

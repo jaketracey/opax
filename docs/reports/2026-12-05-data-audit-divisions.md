@@ -34,7 +34,7 @@ produce review candidates, not automatic corrections.
 Federal repairs were checked against held Hansard XML from OpenAustralia:
 `divisioncount` had to equal the full OpenAustralia member-list length,
 including tellers. These are parsed roll counts, not an independent check of
-the total printed in Hansard. This lane held no printed federal source for these checks.
+the total printed in Hansard. The independent review separately checked 675 House corrections against printed totals in the held [Katz/Alexander corpus](https://zenodo.org/records/17351233), House 2006 to October 2011, with no differences; see the [6 December follow-up](2026-12-06-data-audit-divisions-speaker-followups.md) for the reproducible source replay and its limits.
 Every source office had to map to the published stable person ID and a dated
 term in the correct chamber, every name had to agree, and the entire aye/no
 vote set had to match. Source slot/date/chamber must agree and the tally change
@@ -256,8 +256,7 @@ These use dated `SPK` offices in the already hash-pinned OpenAustralia
 representatives.xml, resolved through people.xml. Published later office
 labels are not treated as dated evidence. Date endpoints are inclusive: 7511
 on 23 November 2021 is held because the source dates cannot distinguish the
-incoming and outgoing Speaker. All 25 House rows stay partial. No independent
-printed federal source was held to verify the review's casting-vote counts.
+incoming and outgoing Speaker. All 25 House rows stay partial. The held Katz/Alexander corpus supports a separate printed-total check for House 2006 to October 2011; this does not settle every casting-vote case.
 The Jenkins (800) and Tony Smith (5708) member-tool regressions require unavailable
 party-majority comparisons, preventing a casting vote from establishing dissent.
 

@@ -207,7 +207,7 @@
     },
     "Labor": {
      "ayes": 0,
-     "noes": 64
+     "noes": 63
     },
     "Liberal": {
      "ayes": 54,
@@ -219,7 +219,7 @@
     }
    },
    "party_coverage": {
-    "dated": 134
+    "dated": 133
    },
    "paired": 0,
    "url": "https://theyvoteforyou.org.au/divisions/representatives/2013-06-06/3"

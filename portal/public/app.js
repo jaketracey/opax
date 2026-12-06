@@ -53,7 +53,7 @@ const divisionMarkdownReady = import('/division-markdown.js?v=9914870fea').then(
 // Who voted differently from most of their party: the rule and words the Worker page, the app and Ask share.
 // Hand-stamped: bump ?v= when it changes (a content stamp would need a 101st _headers rule).
 let divisionAgainst;
-const divisionAgainstReady = lazyReady(() => import("/division-against-party.js?v=2").then(module => { divisionAgainst = module; }));
+const divisionAgainstReady = lazyReady(() => import("/division-against-party.js?v=3").then(module => { divisionAgainst = module; }));
 // The labels and source lines (labels.js); the first render waits for them.
 let growthModules;
 const growthModulesReady = lazyReady(() => import("/growth-modules.js?v=59feb5d9ef").then(module => { growthModules = module; }));

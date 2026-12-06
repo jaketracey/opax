@@ -1,0 +1,1595 @@
+{
+ "divisions": {
+  "federal-representatives-1": {
+   "actual_chair_evidence": {
+    "certainty": "explicit presiding source speech or embedded division chair label",
+    "chair_role": "Speaker",
+    "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+    "person_id": "10080",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2013-03-14.3.3",
+      "quote": "I have received a message from the Senate transmitting the following resolution agreed to by the Senate:That the time for the presentation of the report of the Joint Select Committee on Gambling Reform on the Anti-Money Laundering Amendment (Gaming Machine Venues) Bill 2012 be extended to 28 June 2013.",
+      "relative": "before",
+      "source_node_index": 2,
+      "source_people_person_id": "10080",
+      "speaker_name": "Ms Anna Elizabeth Burke",
+      "speaker_office_id": "uk.org.publicwhip/member/631"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2013-03-14.24.5",
+      "quote": "The question is that the amendments moved by the member for Menzies be agreed to.",
+      "relative": "before",
+      "source_node_index": 49,
+      "source_people_person_id": "10080",
+      "speaker_name": "Ms Anna Elizabeth Burke",
+      "speaker_office_id": "uk.org.publicwhip/member/631"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2013-03-14.26.1",
+      "quote": "I exercised my casting vote with the noes on the principle that a casting vote on an amendment to a bill should leave the bill in its existing form.Bill, as amended, agreed to.",
+      "relative": "after",
+      "source_node_index": 51,
+      "source_people_person_id": "10080",
+      "speaker_name": "Ms Anna Elizabeth Burke",
+      "speaker_office_id": "uk.org.publicwhip/member/631"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2013-03-14.28.5",
+      "quote": "Does the honourable member claim to have been misrepresented?",
+      "relative": "after",
+      "source_node_index": 58,
+      "source_people_person_id": "10080",
+      "speaker_name": "Ms Anna Elizabeth Burke",
+      "speaker_office_id": "uk.org.publicwhip/member/631"
+     }
+    ],
+    "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+   },
+   "chair_person_ids": [
+    "10080"
+   ],
+   "classification": "explicit-casting-vote-context",
+   "context": [
+    {
+     "gid": "uk.org.publicwhip/debate/2013-03-14.22.1",
+     "quote": "ister; or (b) the President of the Senate; or (c) the Speaker of the House of Representatives.(4) A member ceases to hold office: (a) when the House of Representatives expires by effluxion of time or is dissolved; or (b) if he or she becomes the holder of an office specified in any of the paragraphs of su",
+     "relative": "before",
+     "speaker": "Kevin James Andrews"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2013-03-14.22.1",
+     "quote": " by writing signed by him or her and delivered to the Speaker of that House.(7) Subject to the requirements of subsection (2), either House of the Parliament may appoint one of its members to fill a vacancy amongst the members of the Committee appointed by that House.103B Powers and proceedings of the Com",
+     "relative": "before",
+     "speaker": "Kevin James Andrews"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2013-03-14.24.5",
+     "quote": "The question is that the amendments moved by the member for Menzies be agreed to.",
+     "relative": "before",
+     "speaker": "Ms Anna Elizabeth Burke"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2013-03-14.26.1",
+     "quote": "I exercised my casting vote with the noes on the principle that a casting vote on an amendment to a bill should leave the bill in its existing form.Bill, as amended, agreed to.",
+     "relative": "after",
+     "speaker": "Ms Anna Elizabeth Burke"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2013-03-14.26.1",
+     "quote": "asting vote with the noes on the principle that a casting vote on an amendment to a bill should leave the bill in its existing form.Bill, as amended, agreed to.",
+     "relative": "after",
+     "speaker": "Ms Anna Elizabeth Burke"
+    }
+   ],
+   "date": "2013-03-14",
+   "dated_speaker_members": [
+    {
+     "member": {
+      "name": "Anna Burke",
+      "party": "Labor",
+      "person_id": "tvfy_10080",
+      "person_slug": "anna-burke",
+      "vote": "no"
+     },
+     "period": {
+      "division": "Chisholm",
+      "firstname": "Anna",
+      "fromdate": "2012-10-09",
+      "fromwhy": "changed_party",
+      "house": "representatives",
+      "id": "uk.org.publicwhip/member/631",
+      "lastname": "Burke",
+      "party": "SPK",
+      "person_id": "10080",
+      "title": "Ms",
+      "todate": "2013-08-05",
+      "towhy": "changed_party"
+     }
+    }
+   ],
+   "division_number": 1,
+   "katz_table": null,
+   "key": "federal-representatives-1",
+   "oa_counts": {
+    "ayes": "68",
+    "noes": "69",
+    "pairs": "6",
+    "tellerayes": "0",
+    "tellernoes": "0"
+   },
+   "oa_gid": "uk.org.publicwhip/debate/2013-03-14.25.1",
+   "oa_source_sha256": "cf021cdc4d7ee460c60fc5ad8debdec514e567101a79fc63b9eb092d155eee5b",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2013-03-14.xml",
+   "ordinary_after_resignation": [],
+   "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A14%2F3%2F2013;rec=0;resCount=Default",
+   "published_counts": [
+    68,
+    69
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    68,
+    69
+   ],
+   "published_roll_sha256": "4c929fb1a7107ce1d5be528c6e193e64531de6e4341765ee56c156e8e2ebe117",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2013-03-14/1",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-1114": {
+   "actual_chair_evidence": {
+    "certainty": "explicit presiding source speech or embedded division chair label",
+    "chair_role": "Speaker",
+    "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+    "person_id": "10080",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2013-06-06.111.3",
+      "quote": "The member for Kooyong will get to the amendments or I will sit him down.",
+      "relative": "before",
+      "source_node_index": 323,
+      "source_people_person_id": "10080",
+      "speaker_name": "Ms Anna Elizabeth Burke",
+      "speaker_office_id": "uk.org.publicwhip/member/631"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2013-06-06.116.6",
+      "quote": "The question is that the amendments be agreed to.",
+      "relative": "before",
+      "source_node_index": 339,
+      "source_people_person_id": "10080",
+      "speaker_name": "Ms Anna Elizabeth Burke",
+      "speaker_office_id": "uk.org.publicwhip/member/631"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2013-06-06.118.27",
+      "quote": "The question is that the amendments be agreed to. A division having been called and the bells having been rung—As there are fewer than five members on the side for the ayes, in this division I declare the question negated in accordance with standing order 127. The names of those members who are in the minority will be recorded in the Votes and Proceedings.Question negatived, Mr Katter and Mr Wilkie voting aye.Bill, a",
+      "relative": "after",
+      "source_node_index": 342,
+      "source_people_person_id": "10080",
+      "speaker_name": "Ms Anna Elizabeth Burke",
+      "speaker_office_id": "uk.org.publicwhip/member/631"
+     }
+    ],
+    "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+   },
+   "chair_person_ids": [
+    "10080"
+   ],
+   "classification": "incumbent-speaker-also-presides-division-source",
+   "context": [
+    {
+     "gid": "uk.org.publicwhip/debate/2013-06-06.116.6",
+     "quote": "The question is that the amendments be agreed to.",
+     "relative": "before",
+     "speaker": "Ms Anna Elizabeth Burke"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2013-06-06.118.27",
+     "quote": "The question is that the amendments be agreed to. A division having been called and the bells having been rung—As there are fewer than five members on the side for the ayes, in this division I de",
+     "relative": "after",
+     "speaker": "Ms Anna Elizabeth Burke"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2013-06-06.120.3",
+     "quote": "until 2 p.m. if any member draws the attention of the Speaker to the state of the House, the Speaker shall announce that she will count the House at the conclusion of the discussion of a matter of public importance, if the Member then so desires; and(2) any variation to this arrangement to be made only by",
+     "relative": "after",
+     "speaker": "Anthony Norman Albanese"
+    }
+   ],
+   "date": "2013-06-06",
+   "dated_speaker_members": [
+    {
+     "member": {
+      "name": "Anna Burke",
+      "party": "Labor",
+      "person_id": "tvfy_10080",
+      "person_slug": "anna-burke",
+      "vote": "no"
+     },
+     "period": {
+      "division": "Chisholm",
+      "firstname": "Anna",
+      "fromdate": "2012-10-09",
+      "fromwhy": "changed_party",
+      "house": "representatives",
+      "id": "uk.org.publicwhip/member/631",
+      "lastname": "Burke",
+      "party": "SPK",
+      "person_id": "10080",
+      "title": "Ms",
+      "todate": "2013-08-05",
+      "towhy": "changed_party"
+     }
+    }
+   ],
+   "division_number": 3,
+   "katz_table": null,
+   "key": "federal-representatives-1114",
+   "oa_counts": {
+    "ayes": "67",
+    "noes": "68",
+    "pairs": "7",
+    "tellerayes": "0",
+    "tellernoes": "0"
+   },
+   "oa_gid": "uk.org.publicwhip/debate/2013-06-06.117.1",
+   "oa_source_sha256": "4209b69e1c886082780b6e69d4b3a8cc8ff36e76ae2313d7eae03ff9f261e8cb",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2013-06-06.xml",
+   "ordinary_after_resignation": [],
+   "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A6%2F6%2F2013;rec=0;resCount=Default",
+   "published_counts": [
+    67,
+    67
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    67,
+    67
+   ],
+   "published_roll_sha256": "da405d75802b6f8c1e10de5e5a3c13a1fc31730864e72f46b05076ebada67b46",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2013-06-06/3",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-2697": {
+   "actual_chair_evidence": {
+    "certainty": "explicit presiding source speech or embedded division chair label",
+    "chair_role": "Speaker",
+    "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+    "person_id": "10080",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2012-11-01.30.20",
+      "quote": "The question is that the bill be now read a second time.",
+      "relative": "before",
+      "source_node_index": 79,
+      "source_people_person_id": "10080",
+      "speaker_name": "Ms Anna Elizabeth Burke",
+      "speaker_office_id": "uk.org.publicwhip/member/631"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2012-11-01.33.1",
+      "quote": "Order! Leader of the House, I need to clarify: I gave my vote with the ayes to continue debate because we are on the second reading. So, if someone would like to move the motion, you do not need to recommit; you can have the vote after someone speaks further. It is like we are moving into consideration in detail of the bill. The question is that the bill be now read a second time.Bill read a second time.",
+      "relative": "after",
+      "source_node_index": 84,
+      "source_people_person_id": "10080",
+      "speaker_name": "Ms Anna Elizabeth Burke",
+      "speaker_office_id": "uk.org.publicwhip/member/631"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2012-11-01.35.1",
+      "quote": "The question is that the bill be agreed to.",
+      "relative": "after",
+      "source_node_index": 88,
+      "source_people_person_id": "10080",
+      "speaker_name": "Ms Anna Elizabeth Burke",
+      "speaker_office_id": "uk.org.publicwhip/member/631"
+     }
+    ],
+    "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+   },
+   "chair_person_ids": [
+    "10080"
+   ],
+   "classification": "speaker-explains-own-vote-to-continue-debate",
+   "context": [
+    {
+     "gid": "uk.org.publicwhip/debate/2012-11-01.30.20",
+     "quote": "The question is that the bill be now read a second time.",
+     "relative": "before",
+     "speaker": "Ms Anna Elizabeth Burke"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2012-11-01.33.1",
+     "quote": "Order! Leader of the House, I need to clarify: I gave my vote with the ayes to continue debate because we are on the second reading. So, if someone would like to move the motion, you do not need to recommit; you can have the vote after someo",
+     "relative": "after",
+     "speaker": "Ms Anna Elizabeth Burke"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2012-11-01.33.1",
+     "quote": " moving into consideration in detail of the bill. The question is that the bill be now read a second time.Bill read a second time.",
+     "relative": "after",
+     "speaker": "Ms Anna Elizabeth Burke"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2012-11-01.35.1",
+     "quote": "The question is that the bill be agreed to.",
+     "relative": "after",
+     "speaker": "Ms Anna Elizabeth Burke"
+    }
+   ],
+   "date": "2012-11-01",
+   "dated_speaker_members": [
+    {
+     "member": {
+      "name": "Anna Burke",
+      "party": "Labor",
+      "person_id": "tvfy_10080",
+      "person_slug": "anna-burke",
+      "vote": "aye"
+     },
+     "period": {
+      "division": "Chisholm",
+      "firstname": "Anna",
+      "fromdate": "2012-10-09",
+      "fromwhy": "changed_party",
+      "house": "representatives",
+      "id": "uk.org.publicwhip/member/631",
+      "lastname": "Burke",
+      "party": "SPK",
+      "person_id": "10080",
+      "title": "Ms",
+      "todate": "2013-08-05",
+      "towhy": "changed_party"
+     }
+    }
+   ],
+   "division_number": 1,
+   "katz_table": null,
+   "key": "federal-representatives-2697",
+   "oa_counts": {
+    "ayes": "65",
+    "noes": "64",
+    "pairs": "10",
+    "tellerayes": "0",
+    "tellernoes": "0"
+   },
+   "oa_gid": "uk.org.publicwhip/debate/2012-11-01.31.1",
+   "oa_source_sha256": "6215a097ee0e6db70ee2660da4568b2f5379364ab7c2412a15f3ac5631186b3c",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2012-11-01.xml",
+   "ordinary_after_resignation": [],
+   "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A1%2F11%2F2012;rec=0;resCount=Default",
+   "published_counts": [
+    65,
+    64
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    65,
+    64
+   ],
+   "published_roll_sha256": "8ae8e8e43eca6352add8b3cbbf43b446ff0f090471d5512b394c635e2933ee94",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2012-11-01/1",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-3786": {
+   "actual_chair_evidence": {
+    "certainty": "explicit presiding source speech or embedded division chair label",
+    "chair_role": "Deputy/panel chair",
+    "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+    "person_id": "10733",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2015-05-28.15.6",
+      "quote": "The question is that the bill be now read a second time.Bill read a second time.Message from the Governor-General recommending appropriation announced.",
+      "relative": "before",
+      "source_node_index": 33,
+      "source_people_person_id": "10733",
+      "speaker_name": "Rob Mitchell",
+      "speaker_office_id": "uk.org.publicwhip/member/599"
+     }
+    ],
+    "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+   },
+   "chair_person_ids": [
+    "10733"
+   ],
+   "classification": "incumbent-speaker-listed-under-different-presiding-chair",
+   "context": [
+    {
+     "gid": "uk.org.publicwhip/debate/2015-05-28.15.6",
+     "quote": "The question is that the bill be now read a second time.Bill read a second time.Message from the Governor-General recommending appropriation announced.",
+     "relative": "before",
+     "speaker": "Rob Mitchell"
+    }
+   ],
+   "date": "2015-05-28",
+   "dated_speaker_members": [
+    {
+     "member": {
+      "name": "Bronwyn Bishop",
+      "party": "Liberal",
+      "person_id": "tvfy_10046",
+      "person_slug": "bronwyn-bishop",
+      "vote": "aye"
+     },
+     "period": {
+      "division": "Mackellar",
+      "firstname": "Bronwyn",
+      "fromdate": "2013-11-12",
+      "fromwhy": "changed_party",
+      "house": "representatives",
+      "id": "uk.org.publicwhip/member/676",
+      "lastname": "Bishop",
+      "party": "SPK",
+      "person_id": "10046",
+      "title": "Mrs",
+      "todate": "2015-08-02",
+      "towhy": "changed_party"
+     }
+    }
+   ],
+   "division_number": 1,
+   "katz_table": null,
+   "key": "federal-representatives-3786",
+   "oa_counts": {
+    "ayes": "79",
+    "noes": "44",
+    "tellerayes": "0",
+    "tellernoes": "0"
+   },
+   "oa_gid": "uk.org.publicwhip/debate/2015-05-28.16.1",
+   "oa_source_sha256": "4109a45de3fb30c69d0cb9f1db6259abe2e4e2ed650247d49b017e163800bb3b",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2015-05-28.xml",
+   "ordinary_after_resignation": [],
+   "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A28%2F5%2F2015;rec=0;resCount=Default",
+   "published_counts": [
+    79,
+    44
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    79,
+    44
+   ],
+   "published_roll_sha256": "abc90c56696b597a92679be5a57bc73aaf302effc79693aa9a8e31276fdceed0",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2015-05-28/1",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-3821": {
+   "actual_chair_evidence": {
+    "certainty": "explicit presiding source speech or embedded division chair label",
+    "chair_role": "Deputy/panel chair",
+    "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+    "person_id": "10069",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2015-06-22.41.2",
+      "quote": "The question is that amendments (9) to (21) and (23), moved by the member for Ballarat, be agreed to.",
+      "relative": "before",
+      "source_node_index": 81,
+      "source_people_person_id": "10069",
+      "speaker_name": "Russell Evan Broadbent",
+      "speaker_office_id": "uk.org.publicwhip/member/57"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2015-06-22.44.4",
+      "quote": "The question is that the amendments be agreed to.",
+      "relative": "before",
+      "source_node_index": 85,
+      "source_people_person_id": "10069",
+      "speaker_name": "Russell Evan Broadbent",
+      "speaker_office_id": "uk.org.publicwhip/member/57"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2015-06-22.47.6",
+      "quote": "The question is that the amendments be agreed to.Question put.",
+      "relative": "after",
+      "source_node_index": 89,
+      "source_people_person_id": "10069",
+      "speaker_name": "Russell Evan Broadbent",
+      "speaker_office_id": "uk.org.publicwhip/member/57"
+     }
+    ],
+    "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+   },
+   "chair_person_ids": [
+    "10069"
+   ],
+   "classification": "incumbent-speaker-listed-under-different-presiding-chair",
+   "context": [
+    {
+     "gid": "uk.org.publicwhip/debate/2015-06-22.44.4",
+     "quote": "The question is that the amendments be agreed to.",
+     "relative": "before",
+     "speaker": "Russell Evan Broadbent"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2015-06-22.47.6",
+     "quote": "The question is that the amendments be agreed to.Question put.",
+     "relative": "after",
+     "speaker": "Russell Evan Broadbent"
+    }
+   ],
+   "date": "2015-06-22",
+   "dated_speaker_members": [
+    {
+     "member": {
+      "name": "Bronwyn Bishop",
+      "party": "Liberal",
+      "person_id": "tvfy_10046",
+      "person_slug": "bronwyn-bishop",
+      "vote": "no"
+     },
+     "period": {
+      "division": "Mackellar",
+      "firstname": "Bronwyn",
+      "fromdate": "2013-11-12",
+      "fromwhy": "changed_party",
+      "house": "representatives",
+      "id": "uk.org.publicwhip/member/676",
+      "lastname": "Bishop",
+      "party": "SPK",
+      "person_id": "10046",
+      "title": "Mrs",
+      "todate": "2015-08-02",
+      "towhy": "changed_party"
+     }
+    }
+   ],
+   "division_number": 2,
+   "katz_table": null,
+   "key": "federal-representatives-3821",
+   "oa_counts": {
+    "ayes": "52",
+    "noes": "84",
+    "tellerayes": "0",
+    "tellernoes": "0"
+   },
+   "oa_gid": "uk.org.publicwhip/debate/2015-06-22.45.1",
+   "oa_source_sha256": "3e1e014a10628271ca5c0a6dd42d100986ed702328bb56fa0c48a9403d8693d4",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2015-06-22.xml",
+   "ordinary_after_resignation": [],
+   "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A22%2F6%2F2015;rec=0;resCount=Default",
+   "published_counts": [
+    52,
+    84
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    52,
+    84
+   ],
+   "published_roll_sha256": "77182edb3991bff45759c08394441875f827d3ab9e3819f654dd18be42a1d24e",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2015-06-22/2",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-3822": {
+   "actual_chair_evidence": {
+    "certainty": "explicit presiding source speech or embedded division chair label",
+    "chair_role": "Deputy/panel chair",
+    "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+    "person_id": "10069",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2015-06-22.44.4",
+      "quote": "The question is that the amendments be agreed to.",
+      "relative": "before",
+      "source_node_index": 85,
+      "source_people_person_id": "10069",
+      "speaker_name": "Russell Evan Broadbent",
+      "speaker_office_id": "uk.org.publicwhip/member/57"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2015-06-22.47.6",
+      "quote": "The question is that the amendments be agreed to.Question put.",
+      "relative": "before",
+      "source_node_index": 89,
+      "source_people_person_id": "10069",
+      "speaker_name": "Russell Evan Broadbent",
+      "speaker_office_id": "uk.org.publicwhip/member/57"
+     }
+    ],
+    "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+   },
+   "chair_person_ids": [
+    "10069"
+   ],
+   "classification": "incumbent-speaker-listed-under-different-presiding-chair",
+   "context": [
+    {
+     "gid": "uk.org.publicwhip/debate/2015-06-22.47.6",
+     "quote": "The question is that the amendments be agreed to.Question put.",
+     "relative": "before",
+     "speaker": "Russell Evan Broadbent"
+    }
+   ],
+   "date": "2015-06-22",
+   "dated_speaker_members": [
+    {
+     "member": {
+      "name": "Bronwyn Bishop",
+      "party": "Liberal",
+      "person_id": "tvfy_10046",
+      "person_slug": "bronwyn-bishop",
+      "vote": "no"
+     },
+     "period": {
+      "division": "Mackellar",
+      "firstname": "Bronwyn",
+      "fromdate": "2013-11-12",
+      "fromwhy": "changed_party",
+      "house": "representatives",
+      "id": "uk.org.publicwhip/member/676",
+      "lastname": "Bishop",
+      "party": "SPK",
+      "person_id": "10046",
+      "title": "Mrs",
+      "todate": "2015-08-02",
+      "towhy": "changed_party"
+     }
+    }
+   ],
+   "division_number": 3,
+   "katz_table": null,
+   "key": "federal-representatives-3822",
+   "oa_counts": {
+    "ayes": "52",
+    "noes": "85",
+    "tellerayes": "0",
+    "tellernoes": "0"
+   },
+   "oa_gid": "uk.org.publicwhip/debate/2015-06-22.48.1",
+   "oa_source_sha256": "3e1e014a10628271ca5c0a6dd42d100986ed702328bb56fa0c48a9403d8693d4",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2015-06-22.xml",
+   "ordinary_after_resignation": [],
+   "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A22%2F6%2F2015;rec=0;resCount=Default",
+   "published_counts": [
+    52,
+    85
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    52,
+    85
+   ],
+   "published_roll_sha256": "e60d44e14dbe94723a4eb18456dfffbce90f84fe1d91bf222e3a06dacdd61590",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2015-06-22/3",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-4199": {
+   "actual_chair_evidence": {
+    "certainty": "explicit presiding source speech or embedded division chair label",
+    "chair_role": "Speaker",
+    "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+    "person_id": "10592",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2016-04-18.142.1",
+      "quote": "The question now is that the motion moved by the Leader of the House to suspend standing orders be agreed to.",
+      "relative": "before",
+      "source_node_index": 323,
+      "source_people_person_id": "10592",
+      "speaker_name": "Tony David Hawthorn Smith",
+      "speaker_office_id": "uk.org.publicwhip/member/680"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2016-04-18.144.5",
+      "quote": "I appoint the same tellers as per the previous division. Again, if members would remain in their seats during successive divisions, it would be helpful. If they did not vote in the previous division or are changing their vote, they should report to the tellers. Those who have changed their seats or come into the chamber: could they report to the tellers.",
+      "relative": "before",
+      "source_node_index": 326,
+      "source_people_person_id": "10592",
+      "speaker_name": "Tony David Hawthorn Smith",
+      "speaker_office_id": "uk.org.publicwhip/member/680"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2016-04-18.146.1",
+      "quote": "(In division) If members have changed sides or come into the chamber, they need to report to the tellers and indicate to the tellers—",
+      "relative": "after",
+      "source_node_index": 328,
+      "source_people_person_id": "10592",
+      "speaker_name": "Tony David Hawthorn Smith",
+      "speaker_office_id": "uk.org.publicwhip/member/680"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2016-04-18.146.4",
+      "quote": "and they have. Members cannot move now.Mr Burke interjecting—Mr Pyne interjecting—Mr Albanese interjecting—Members should not move around during—let's be very clear about this. This is a matter for the tellers to be satisfied that people have reported to them.Mr Burke interjecting—As I have said, this is a matter for the tellers to satisfy themselves. I am not going to take interjections on the subject.Mr Perrett int",
+      "relative": "after",
+      "source_node_index": 330,
+      "source_people_person_id": "10592",
+      "speaker_name": "Tony David Hawthorn Smith",
+      "speaker_office_id": "uk.org.publicwhip/member/680"
+     }
+    ],
+    "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+   },
+   "chair_person_ids": [
+    "10592"
+   ],
+   "classification": "incumbent-speaker-also-presides-division-source",
+   "context": [
+    {
+     "gid": "uk.org.publicwhip/debate/2016-04-18.144.5",
+     "quote": " been called and the bells being/having been rung—I appoint the same tellers as per the previous division. Again, if members would remain in their seats during successive divisions, it would be helpful. If they did not vote in the previous division or are ",
+     "relative": "before",
+     "speaker": "Tony David Hawthorn Smith"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2016-04-18.146.8",
+     "quote": "der 129 now says:(c) Upon the doors being locked, the Speaker shall: (i) state the question to the House; (ii) direct the Members voting ‘Aye’ to move to the right side of the Chair, and the Members voting ‘No’ to move to the left; and (iii) appoint tellers for each side.(d) No Member may move from his or",
+     "relative": "after",
+     "speaker": "Mr Tony Stephen Burke"
+    }
+   ],
+   "date": "2016-04-18",
+   "dated_speaker_members": [
+    {
+     "member": {
+      "name": "Tony Smith",
+      "party": "Liberal",
+      "person_id": "tvfy_10592",
+      "person_slug": "tony-smith",
+      "vote": "aye"
+     },
+     "period": {
+      "division": "Casey",
+      "firstname": "Tony",
+      "fromdate": "2015-08-10",
+      "fromwhy": "changed_party",
+      "house": "representatives",
+      "id": "uk.org.publicwhip/member/680",
+      "lastname": "Smith",
+      "party": "SPK",
+      "person_id": "10592",
+      "title": "",
+      "todate": "2021-11-23",
+      "towhy": "changed_party"
+     }
+    }
+   ],
+   "division_number": 15,
+   "katz_table": null,
+   "key": "federal-representatives-4199",
+   "oa_counts": {
+    "ayes": "85",
+    "noes": "55",
+    "tellerayes": "0",
+    "tellernoes": "0"
+   },
+   "oa_gid": "uk.org.publicwhip/debate/2016-04-18.145.1",
+   "oa_source_sha256": "02bb5aa1457d4423ccd1d7f2f0c80953fb87d039b9d118d8649a10c636561ec7",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2016-04-18.xml",
+   "ordinary_after_resignation": [],
+   "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A18%2F4%2F2016;rec=0;resCount=Default",
+   "published_counts": [
+    85,
+    55
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    85,
+    55
+   ],
+   "published_roll_sha256": "e884a003137f928a5f86796619eaccea0733b359a0d4102df581b5682d7da2fe",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2016-04-18/15",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-858": {
+   "actual_chair_evidence": {
+    "certainty": "explicit presiding source speech or embedded division chair label",
+    "chair_role": "Speaker",
+    "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+    "person_id": "10335",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2011-06-15.4.9",
+      "quote": "There being an equality of votes, I am required to exercise my casting vote. I take as my guidance, as I have indicated to the House in the past, House of Representatives Practice pages 182 to 183. I exercise my vote with the noes on the basis that there is not a majority for the proposition, and by casting my vote for the noes it does not stifle further discussion of the proposition.Question negatived.Is the motion ",
+      "relative": "before",
+      "source_node_index": 5,
+      "source_people_person_id": "10335",
+      "speaker_name": "Harry Alfred Jenkins",
+      "speaker_office_id": "uk.org.publicwhip/member/288"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2011-06-15.7.4",
+      "quote": "The time allotted for the debate has concluded.",
+      "relative": "after",
+      "source_node_index": 10,
+      "source_people_person_id": "10335",
+      "speaker_name": "Harry Alfred Jenkins",
+      "speaker_office_id": "uk.org.publicwhip/member/288"
+     }
+    ],
+    "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+   },
+   "chair_person_ids": [
+    "10335"
+   ],
+   "classification": "explicit-casting-vote-context",
+   "context": [
+    {
+     "gid": "uk.org.publicwhip/debate/2011-06-15.4.8",
+     "quote": "n of time.Question put.The House divided. [09:13](The Speaker—Mr Harry Jenkins)",
+     "relative": "before",
+     "speaker": "Christopher Maurice Pyne"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2011-06-15.4.9",
+     "quote": "There being an equality of votes, I am required to exercise my casting vote. I take as my guidance, as I have indicated to the House in the past, House of Representatives Practice pages 182 to 183. I exercise my ",
+     "relative": "before",
+     "speaker": "Harry Alfred Jenkins"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2011-06-15.4.9",
+     "quote": "n equality of votes, I am required to exercise my casting vote. I take as my guidance, as I have indicated to the House in the past, House of Representatives Practice pages 182 to 183. I exercise my vote with the noes on the basis that there ",
+     "relative": "before",
+     "speaker": "Harry Alfred Jenkins"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2011-06-15.4.9",
+     "quote": "ere is not a majority for the proposition, and by casting my vote for the noes it does not stifle further discussion of the proposition.Question negatived.Is the motion seconded?",
+     "relative": "before",
+     "speaker": "Harry Alfred Jenkins"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2011-06-15.7.3",
+     "quote": " heard.Question put.The House divided. [09:24 am](The Speaker—Mr Harry Jenkins)Question negatived.",
+     "relative": "after",
+     "speaker": "Anthony Norman Albanese"
+    }
+   ],
+   "date": "2011-06-15",
+   "dated_speaker_members": [
+    {
+     "member": {
+      "name": "Harry Jenkins",
+      "party": "Labor",
+      "person_id": "tvfy_10335",
+      "person_slug": "harry-jenkins",
+      "vote": "no"
+     },
+     "period": {
+      "division": "Scullin",
+      "firstname": "Harry",
+      "fromdate": "2008-02-12",
+      "fromwhy": "changed_party",
+      "house": "representatives",
+      "id": "uk.org.publicwhip/member/288",
+      "lastname": "Jenkins",
+      "party": "SPK",
+      "person_id": "10335",
+      "title": "",
+      "todate": "2011-11-24",
+      "towhy": "changed_party"
+     }
+    }
+   ],
+   "division_number": 2,
+   "katz_table": {
+    "body_sha256": "3f8daa5fe0bdb9ea545e9b3f0bd4753632e37db668bc147f118807fbf9cdbbd2",
+    "counts": null,
+    "page": 6049.0,
+    "parquet_row": 332328
+   },
+   "key": "federal-representatives-858",
+   "oa_counts": {
+    "ayes": "72",
+    "noes": "73",
+    "pairs": "2",
+    "tellerayes": "0",
+    "tellernoes": "0"
+   },
+   "oa_gid": "uk.org.publicwhip/debate/2011-06-15.6.1",
+   "oa_source_sha256": "920bfc0fea8bce8fc10856d433103710105fb2919953f2bb6e479eb97ce41e3b",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2011-06-15.xml",
+   "ordinary_after_resignation": [],
+   "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A15%2F6%2F2011;rec=0;resCount=Default",
+   "published_counts": [
+    72,
+    73
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    72,
+    73
+   ],
+   "published_roll_sha256": "6f26db7e7292db3ceec4bb8e6f5467c3e39fb7e6eec60aa118cff35810c53665",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-06-15/2",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-902": {
+   "actual_chair_evidence": {
+    "certainty": "explicit presiding source speech or embedded division chair label",
+    "chair_role": "Speaker",
+    "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+    "person_id": "10335",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2011-08-25.16.6",
+      "quote": "I ask the member for Berowra to take that into consideration wholeheartedly as he makes his contribution.",
+      "relative": "before",
+      "source_node_index": 113,
+      "source_people_person_id": "10335",
+      "speaker_name": "Harry Alfred Jenkins",
+      "speaker_office_id": "uk.org.publicwhip/member/288"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2011-08-25.16.8",
+      "quote": "Order! The original question was the motion moved by the Leader of the House for the suspension of standing and sessional orders. To this the member for Sturt has moved as an amendment that certain words be added to the motion. The immediate question is that the amendment by the member for Sturt be agreed to.Question put.The House divided [10:23](The Speaker—Hon. Harry Jenkins)The numbers for the ayes and the noes be",
+      "relative": "before",
+      "source_node_index": 115,
+      "source_people_person_id": "10335",
+      "speaker_name": "Harry Alfred Jenkins",
+      "speaker_office_id": "uk.org.publicwhip/member/288"
+     }
+    ],
+    "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+   },
+   "chair_person_ids": [
+    "10335"
+   ],
+   "classification": "explicit-casting-vote-context",
+   "context": [
+    {
+     "gid": "uk.org.publicwhip/debate/2011-08-25.16.8",
+     "quote": " agreed to.Question put.The House divided [10:23](The Speaker—Hon. Harry Jenkins)The numbers for the ayes and the noes being equal, Mr Speaker gave his casting vote with the noes.Question negatived.Original question agreed to.",
+     "relative": "before",
+     "speaker": "Harry Alfred Jenkins"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2011-08-25.16.8",
+     "quote": "yes and the noes being equal, Mr Speaker gave his casting vote with the noes.Question negatived.Original question agreed to.",
+     "relative": "before",
+     "speaker": "Harry Alfred Jenkins"
+    }
+   ],
+   "date": "2011-08-25",
+   "dated_speaker_members": [
+    {
+     "member": {
+      "name": "Harry Jenkins",
+      "party": "Labor",
+      "person_id": "tvfy_10335",
+      "person_slug": "harry-jenkins",
+      "vote": "no"
+     },
+     "period": {
+      "division": "Scullin",
+      "firstname": "Harry",
+      "fromdate": "2008-02-12",
+      "fromwhy": "changed_party",
+      "house": "representatives",
+      "id": "uk.org.publicwhip/member/288",
+      "lastname": "Jenkins",
+      "party": "SPK",
+      "person_id": "10335",
+      "title": "",
+      "todate": "2011-11-24",
+      "towhy": "changed_party"
+     }
+    }
+   ],
+   "division_number": 1,
+   "katz_table": {
+    "body_sha256": "65910ac962f967ea34bf1e6eadb0a5726073dc3894d9e53e44c3d1cd1948c450",
+    "counts": null,
+    "page": 9436.0,
+    "parquet_row": 338734
+   },
+   "key": "federal-representatives-902",
+   "oa_counts": {
+    "ayes": "71",
+    "noes": "72",
+    "pairs": "3",
+    "tellerayes": "0",
+    "tellernoes": "0"
+   },
+   "oa_gid": "uk.org.publicwhip/debate/2011-08-25.17.1",
+   "oa_source_sha256": "bacad2fa8039dfdec184bf6284476156cab3857498c937f24a78295e08803fdc",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2011-08-25.xml",
+   "ordinary_after_resignation": [],
+   "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A25%2F8%2F2011;rec=0;resCount=Default",
+   "published_counts": [
+    71,
+    72
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    71,
+    72
+   ],
+   "published_roll_sha256": "98c64cfff3077ad84e7aab4b83b8ba17daf5aab9362c0bc91b8abc57b25d1f24",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-08-25/1",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-918": {
+   "actual_chair_evidence": {
+    "certainty": "explicit presiding source speech or embedded division chair label",
+    "chair_role": "Speaker",
+    "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+    "person_id": "10335",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2011-09-20.114.7",
+      "quote": "This is the first opportunity that I have had to be in the chair on a debate on the consideration in detail of this piece of legislation. The consideration-in-detail debate is a very narrow—I emphasise 'very narrow'—debate. We have before us an amendment moved by the member for North Sydney that goes to a particular clause in the original bill and suggests words that replace it.That is the subject of the debate now. ",
+      "relative": "before",
+      "source_node_index": 377,
+      "source_people_person_id": "10335",
+      "speaker_name": "Harry Alfred Jenkins",
+      "speaker_office_id": "uk.org.publicwhip/member/288"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2011-09-20.114.9",
+      "quote": "Order! The member for Goldstein will relate that material to how it relates to amendment (2).",
+      "relative": "before",
+      "source_node_index": 379,
+      "source_people_person_id": "10335",
+      "speaker_name": "Harry Alfred Jenkins",
+      "speaker_office_id": "uk.org.publicwhip/member/288"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2011-09-20.125.7",
+      "quote": "Order! I do not wish to interrupt the member for North Sydney, but if members are remaining in the chamber they should do so silently. The member for North Sydney has the call and he should be heard in silence.",
+      "relative": "after",
+      "source_node_index": 427,
+      "source_people_person_id": "10335",
+      "speaker_name": "Harry Alfred Jenkins",
+      "speaker_office_id": "uk.org.publicwhip/member/288"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2011-09-20.126.6",
+      "quote": "Order! The member for Goldstein will address his remarks through the chair. He will ignore the interjections, and the parliamentary secretary will not interject.",
+      "relative": "after",
+      "source_node_index": 430,
+      "source_people_person_id": "10335",
+      "speaker_name": "Harry Alfred Jenkins",
+      "speaker_office_id": "uk.org.publicwhip/member/288"
+     }
+    ],
+    "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+   },
+   "chair_person_ids": [
+    "10335"
+   ],
+   "classification": "incumbent-speaker-also-presides-division-source",
+   "context": [
+    {
+     "gid": "uk.org.publicwhip/debate/2011-09-20.121.1",
+     "quote": "Hockey's) be agreed to.The House divided. [22:36](The Deputy Speaker—Mr Slipper)Question negatived.",
+     "relative": "before",
+     "speaker": "Paul William Fletcher"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2011-09-20.123.1",
+     "quote": " I will come to in a moment.From our perspective, the question is whether MPs can, in fact, make submissions which are automatically treated as confidential by the PBO. Under the current bill before the House, which the Independents are strongly",
+     "relative": "before",
+     "speaker": "Joe Benedict Hockey"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2011-09-20.123.1",
+     "quote": " the case.Question put.The House divided. [22:48](The Speaker—Mr Harry Jenkins)Question negatived.",
+     "relative": "before",
+     "speaker": "Joe Benedict Hockey"
+    }
+   ],
+   "date": "2011-09-20",
+   "dated_speaker_members": [
+    {
+     "member": {
+      "name": "Harry Jenkins",
+      "party": "Labor",
+      "person_id": "tvfy_10335",
+      "person_slug": "harry-jenkins",
+      "vote": "no"
+     },
+     "period": {
+      "division": "Scullin",
+      "firstname": "Harry",
+      "fromdate": "2008-02-12",
+      "fromwhy": "changed_party",
+      "house": "representatives",
+      "id": "uk.org.publicwhip/member/288",
+      "lastname": "Jenkins",
+      "party": "SPK",
+      "person_id": "10335",
+      "title": "",
+      "todate": "2011-11-24",
+      "towhy": "changed_party"
+     }
+    }
+   ],
+   "division_number": 3,
+   "katz_table": {
+    "body_sha256": "d6d0c737bd755171e5c1db4e90887c86ce4452df82a8f297b69b5b79a5fa5263",
+    "counts": null,
+    "page": 10924.0,
+    "parquet_row": 341774
+   },
+   "key": "federal-representatives-918",
+   "oa_counts": {
+    "ayes": "68",
+    "noes": "70",
+    "pairs": "6",
+    "tellerayes": "0",
+    "tellernoes": "0"
+   },
+   "oa_gid": "uk.org.publicwhip/debate/2011-09-20.124.1",
+   "oa_source_sha256": "009df9fc0fb6308b4e158a3c1b8c0994240e43285351e6a07e57c12b96161d35",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2011-09-20.xml",
+   "ordinary_after_resignation": [],
+   "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A20%2F9%2F2011;rec=0;resCount=Default",
+   "published_counts": [
+    68,
+    70
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    68,
+    70
+   ],
+   "published_roll_sha256": "fb340f3c1cc47d5052c441a84b4b770d7b5afcc9b5c4a76df29812ae31c8955d",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-09-20/3",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  },
+  "federal-representatives-956": {
+   "actual_chair_evidence": {
+    "certainty": "source-sequence chair evidence; no explicit chair label on GST division itself",
+    "chair_role": "Acting Speaker",
+    "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+    "person_id": "10590",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2011-11-24.22.7",
+      "quote": "Does the member for Lyne wish to move a motion in connection with the report to enable it to be debated on a future occasion?",
+      "relative": "before",
+      "source_node_index": 47,
+      "source_people_person_id": "10590",
+      "speaker_name": "Peter Neil Slipper",
+      "speaker_office_id": "uk.org.publicwhip/member/484"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2011-11-24.22.9",
+      "quote": "In accordance with standing order 39, the debate is adjourned. The resumption of the debate will be made an order of the day for the next sitting.",
+      "relative": "before",
+      "source_node_index": 49,
+      "source_people_person_id": "10590",
+      "speaker_name": "Peter Neil Slipper",
+      "speaker_office_id": "uk.org.publicwhip/member/484"
+     }
+    ],
+    "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+   },
+   "chair_person_ids": [
+    "10590"
+   ],
+   "classification": "outgoing-speaker-votes-after-same-day-resignation",
+   "context": [
+    {
+     "gid": "uk.org.publicwhip/debate/2011-11-24.28.3",
+     "quote": "the House.Question put.The House divided. [11:54](The Acting Speaker—Hon. Peter Slipper)Question agreed to.",
+     "relative": "after",
+     "speaker": "Anthony Norman Albanese"
+    }
+   ],
+   "date": "2011-11-24",
+   "dated_speaker_members": [
+    {
+     "member": {
+      "name": "Harry Jenkins",
+      "party": "Labor",
+      "person_id": "tvfy_10335",
+      "person_slug": "harry-jenkins",
+      "vote": "no"
+     },
+     "period": {
+      "division": "Scullin",
+      "firstname": "Harry",
+      "fromdate": "2008-02-12",
+      "fromwhy": "changed_party",
+      "house": "representatives",
+      "id": "uk.org.publicwhip/member/288",
+      "lastname": "Jenkins",
+      "party": "SPK",
+      "person_id": "10335",
+      "title": "",
+      "todate": "2011-11-24",
+      "towhy": "changed_party"
+     }
+    }
+   ],
+   "division_number": 1,
+   "former_speaker_exception": {
+    "chronology": "Jenkins resignation precedes this division; Slipper is acting chair before formal election",
+    "division_node_index": 61,
+    "person_id": "10335",
+    "recommendation": "Keep recorded coverage for ordinary former-Speaker vote; preserve every existing member name and vote.",
+    "resignation_gid": "uk.org.publicwhip/debate/2011-11-24.3.3",
+    "resignation_node_index": 2,
+    "slipper_election_gid": "uk.org.publicwhip/debate/2011-11-24.36.37",
+    "slipper_election_node_index": 115,
+    "source_name": "Harry Jenkins"
+   },
+   "katz_table": {
+    "body_sha256": "004f8763a885ab9211696656a8dc0156dbff7bc2d6996080561467d0e34c7800",
+    "counts": null,
+    "page": 13780.0,
+    "parquet_row": 346803
+   },
+   "key": "federal-representatives-956",
+   "oa_counts": {
+    "ayes": "40",
+    "noes": "74",
+    "pairs": "4",
+    "tellerayes": "0",
+    "tellernoes": "0"
+   },
+   "oa_gid": "uk.org.publicwhip/debate/2011-11-24.27.2",
+   "oa_source_sha256": "75409052a007f72e7f90d4cbf26cd848169e0d0ab044e22c6295456ed18a2763",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2011-11-24.xml",
+   "ordinary_after_resignation": [
+    "10335"
+   ],
+   "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A24%2F11%2F2011;rec=0;resCount=Default",
+   "published_counts": [
+    40,
+    74
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    40,
+    74
+   ],
+   "published_roll_sha256": "7b7053ed9914d67e44fdbd8047a72966ee0dca67504851caeb58992387ec858c",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-11-24/1",
+   "suggested_action": "do-not-infer-casting-or-downgrade-from-date-only-office"
+  },
+  "federal-representatives-957": {
+   "actual_chair_evidence": {
+    "certainty": "explicit presiding source speech or embedded division chair label",
+    "chair_role": "Acting Speaker",
+    "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+    "person_id": "10590",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2011-11-24.22.7",
+      "quote": "Does the member for Lyne wish to move a motion in connection with the report to enable it to be debated on a future occasion?",
+      "relative": "before",
+      "source_node_index": 47,
+      "source_people_person_id": "10590",
+      "speaker_name": "Peter Neil Slipper",
+      "speaker_office_id": "uk.org.publicwhip/member/484"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2011-11-24.22.9",
+      "quote": "In accordance with standing order 39, the debate is adjourned. The resumption of the debate will be made an order of the day for the next sitting.",
+      "relative": "before",
+      "source_node_index": 49,
+      "source_people_person_id": "10590",
+      "speaker_name": "Peter Neil Slipper",
+      "speaker_office_id": "uk.org.publicwhip/member/484"
+     }
+    ],
+    "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+   },
+   "chair_person_ids": [
+    "10590"
+   ],
+   "classification": "outgoing-speaker-votes-after-same-day-resignation",
+   "context": [
+    {
+     "gid": "uk.org.publicwhip/debate/2011-11-24.28.3",
+     "quote": "the House.Question put.The House divided. [11:54](The Acting Speaker—Hon. Peter Slipper)Question agreed to.",
+     "relative": "before",
+     "speaker": "Anthony Norman Albanese"
+    }
+   ],
+   "date": "2011-11-24",
+   "dated_speaker_members": [
+    {
+     "member": {
+      "name": "Harry Jenkins",
+      "party": "Labor",
+      "person_id": "tvfy_10335",
+      "person_slug": "harry-jenkins",
+      "vote": "aye"
+     },
+     "period": {
+      "division": "Scullin",
+      "firstname": "Harry",
+      "fromdate": "2008-02-12",
+      "fromwhy": "changed_party",
+      "house": "representatives",
+      "id": "uk.org.publicwhip/member/288",
+      "lastname": "Jenkins",
+      "party": "SPK",
+      "person_id": "10335",
+      "title": "",
+      "todate": "2011-11-24",
+      "towhy": "changed_party"
+     }
+    }
+   ],
+   "division_number": 2,
+   "former_speaker_exception": {
+    "chronology": "Jenkins resignation precedes this division; Slipper is acting chair before formal election",
+    "division_node_index": 66,
+    "person_id": "10335",
+    "recommendation": "Keep recorded coverage for ordinary former-Speaker vote; preserve every existing member name and vote.",
+    "resignation_gid": "uk.org.publicwhip/debate/2011-11-24.3.3",
+    "resignation_node_index": 2,
+    "slipper_election_gid": "uk.org.publicwhip/debate/2011-11-24.36.37",
+    "slipper_election_node_index": 115,
+    "source_name": "Harry Jenkins"
+   },
+   "katz_table": {
+    "body_sha256": "33175c027a558d809f703541879e94dcee19ec4a1e9dafc2ced7ffb072a20966",
+    "counts": null,
+    "page": 13803.0,
+    "parquet_row": 347008
+   },
+   "key": "federal-representatives-957",
+   "oa_counts": {
+    "ayes": "72",
+    "noes": "68",
+    "pairs": "4",
+    "tellerayes": "0",
+    "tellernoes": "0"
+   },
+   "oa_gid": "uk.org.publicwhip/debate/2011-11-24.29.1",
+   "oa_source_sha256": "75409052a007f72e7f90d4cbf26cd848169e0d0ab044e22c6295456ed18a2763",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2011-11-24.xml",
+   "ordinary_after_resignation": [
+    "10335"
+   ],
+   "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A24%2F11%2F2011;rec=0;resCount=Default",
+   "published_counts": [
+    72,
+    68
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    72,
+    68
+   ],
+   "published_roll_sha256": "32b1b78641085deb92d80698ada68152a0defc06f98c8abf7f8faf004e4fb235",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-11-24/2",
+   "suggested_action": "do-not-infer-casting-or-downgrade-from-date-only-office"
+  },
+  "federal-representatives-958": {
+   "actual_chair_evidence": {
+    "certainty": "explicit presiding source speech or embedded division chair label",
+    "chair_role": "Speaker",
+    "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+    "person_id": "10590",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2011-11-24.56.48",
+      "quote": "I did not hear what the honourable member for Hume allegedly said. If he made the statement as claimed by the minister he would assist the processes of the House if he were to withdraw.",
+      "relative": "before",
+      "source_node_index": 202,
+      "source_people_person_id": "10590",
+      "speaker_name": "Peter Neil Slipper",
+      "speaker_office_id": "uk.org.publicwhip/member/484"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2011-11-24.56.50",
+      "quote": "Order! The time allocated for this debate has expired.Question put:That so much of the standing and sessional orders be suspended as would prevent the Leader of the Opposition from moving the following motion forthwith:That this House censure the Prime Minister for presiding over a deceptive, dysfunctional and directionless government.The House divided. [14:48](The Speaker—Hon. Peter Slipper)Question negatived.",
+      "relative": "before",
+      "source_node_index": 204,
+      "source_people_person_id": "10590",
+      "speaker_name": "Peter Neil Slipper",
+      "speaker_office_id": "uk.org.publicwhip/member/484"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2011-11-24.58.4",
+      "quote": "Order! I am on my feet, the member for Sturt. You do not want to build a tally further!",
+      "relative": "after",
+      "source_node_index": 208,
+      "source_people_person_id": "10590",
+      "speaker_name": "Peter Neil Slipper",
+      "speaker_office_id": "uk.org.publicwhip/member/484"
+     }
+    ],
+    "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+   },
+   "chair_person_ids": [
+    "10590"
+   ],
+   "classification": "outgoing-speaker-votes-after-same-day-resignation",
+   "context": [
+    {
+     "gid": "uk.org.publicwhip/debate/2011-11-24.56.50",
+     "quote": "rectionless government.The House divided. [14:48](The Speaker—Hon. Peter Slipper)Question negatived.",
+     "relative": "before",
+     "speaker": "Peter Neil Slipper"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2011-11-24.58.4",
+     "quote": "Order! I am on my feet, the member for Sturt. You do not want to build a tally further!",
+     "relative": "after",
+     "speaker": "Peter Neil Slipper"
+    }
+   ],
+   "date": "2011-11-24",
+   "dated_speaker_members": [
+    {
+     "member": {
+      "name": "Harry Jenkins",
+      "party": "Labor",
+      "person_id": "tvfy_10335",
+      "person_slug": "harry-jenkins",
+      "vote": "no"
+     },
+     "period": {
+      "division": "Scullin",
+      "firstname": "Harry",
+      "fromdate": "2008-02-12",
+      "fromwhy": "changed_party",
+      "house": "representatives",
+      "id": "uk.org.publicwhip/member/288",
+      "lastname": "Jenkins",
+      "party": "SPK",
+      "person_id": "10335",
+      "title": "",
+      "todate": "2011-11-24",
+      "towhy": "changed_party"
+     }
+    }
+   ],
+   "division_number": 3,
+   "former_speaker_exception": {
+    "chronology": "Jenkins resignation and Slipper election both precede this division",
+    "division_node_index": 205,
+    "person_id": "10335",
+    "recommendation": "Keep recorded coverage for ordinary former-Speaker vote; preserve every existing member name and vote.",
+    "resignation_gid": "uk.org.publicwhip/debate/2011-11-24.3.3",
+    "resignation_node_index": 2,
+    "slipper_election_gid": "uk.org.publicwhip/debate/2011-11-24.36.37",
+    "slipper_election_node_index": 115,
+    "source_name": "Harry Jenkins"
+   },
+   "katz_table": null,
+   "key": "federal-representatives-958",
+   "oa_counts": {
+    "ayes": "65",
+    "noes": "73",
+    "pairs": "3",
+    "tellerayes": "0",
+    "tellernoes": "0"
+   },
+   "oa_gid": "uk.org.publicwhip/debate/2011-11-24.57.1",
+   "oa_source_sha256": "75409052a007f72e7f90d4cbf26cd848169e0d0ab044e22c6295456ed18a2763",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2011-11-24.xml",
+   "ordinary_after_resignation": [
+    "10335"
+   ],
+   "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A24%2F11%2F2011;rec=0;resCount=Default",
+   "published_counts": [
+    65,
+    73
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    65,
+    73
+   ],
+   "published_roll_sha256": "60abd429732c1e8c5b3292e4299d0b8ffd9fb2669a99f1eef32c19d9377507cb",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-11-24/3",
+   "suggested_action": "do-not-infer-casting-or-downgrade-from-date-only-office"
+  },
+  "federal-representatives-991": {
+   "actual_chair_evidence": {
+    "certainty": "explicit presiding source speech or embedded division chair label",
+    "chair_role": "Speaker",
+    "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+    "person_id": "10590",
+    "proofs": [
+     {
+      "gid": "uk.org.publicwhip/debate/2012-03-19.105.3",
+      "quote": "I have received advice from the Chief Government Whip nominating a member to be a participating member of the Joint Standing Committee on the National Broadband Network.",
+      "relative": "before",
+      "source_node_index": 311,
+      "source_people_person_id": "10590",
+      "speaker_name": "Peter Neil Slipper",
+      "speaker_office_id": "uk.org.publicwhip/member/629"
+     },
+     {
+      "gid": "uk.org.publicwhip/debate/2012-03-19.120.8",
+      "quote": "The question before the chair is that the motion be agreed to.In accordance with the principle that decisions should not be taken except by a majority and the principle that legislation should be left in its original form, my casting vote is for the noes.",
+      "relative": "before",
+      "source_node_index": 343,
+      "source_people_person_id": "10590",
+      "speaker_name": "Peter Neil Slipper",
+      "speaker_office_id": "uk.org.publicwhip/member/629"
+     }
+    ],
+    "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+   },
+   "chair_person_ids": [
+    "10590"
+   ],
+   "classification": "explicit-casting-vote-context",
+   "context": [
+    {
+     "gid": "uk.org.publicwhip/debate/2012-03-19.120.8",
+     "quote": "The question before the chair is that the motion be agreed to.In accordance with the principle that decisions should not be taken except by a majority and the principle that legislation should be lef",
+     "relative": "before",
+     "speaker": "Peter Neil Slipper"
+    },
+    {
+     "gid": "uk.org.publicwhip/debate/2012-03-19.120.8",
+     "quote": "gislation should be left in its original form, my casting vote is for the noes.",
+     "relative": "before",
+     "speaker": "Peter Neil Slipper"
+    }
+   ],
+   "date": "2012-03-19",
+   "dated_speaker_members": [
+    {
+     "member": {
+      "name": "Peter Slipper",
+      "party": "Independent",
+      "person_id": "tvfy_10590",
+      "person_slug": "peter-slipper",
+      "vote": "no"
+     },
+     "period": {
+      "division": "Fisher",
+      "firstname": "Peter",
+      "fromdate": "2011-11-24",
+      "fromwhy": "changed_party",
+      "house": "representatives",
+      "id": "uk.org.publicwhip/member/629",
+      "lastname": "Slipper",
+      "party": "SPK",
+      "person_id": "10590",
+      "title": "",
+      "todate": "2012-10-09",
+      "towhy": "changed_party"
+     }
+    }
+   ],
+   "division_number": 8,
+   "katz_table": null,
+   "key": "federal-representatives-991",
+   "oa_counts": {
+    "ayes": "72",
+    "noes": "73",
+    "pairs": "2",
+    "tellerayes": "0",
+    "tellernoes": "0"
+   },
+   "oa_gid": "uk.org.publicwhip/debate/2012-03-19.121.1",
+   "oa_source_sha256": "be0313f0450064d32c18dc9b63536b7ba927a8ef509a9ce329e236376b1d4469",
+   "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2012-03-19.xml",
+   "ordinary_after_resignation": [],
+   "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A19%2F3%2F2012;rec=0;resCount=Default",
+   "published_counts": [
+    72,
+    73
+   ],
+   "published_coverage": "recorded",
+   "published_member_counts": [
+    72,
+    73
+   ],
+   "published_roll_sha256": "c93b32631318990b75b2dc5f979e1aae1614852c0bb3600b6faaa4d0594f37db",
+   "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2012-03-19/8",
+   "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+  }
+ },
+ "resignation_source": [
+  {
+   "gid": "uk.org.publicwhip/debate/2011-11-24.3.3",
+   "quote": " this short statement, I will visit the Governor-General to tender my resignation as Speaker of the House of Representatives.I thank all members for their cooperation, which they have dispensed to varying degree",
+   "speaker": "Harry Alfred Jenkins"
+  },
+  {
+   "gid": "uk.org.publicwhip/debate/2011-11-24.36.37",
+   "quote": "has expired. I declare that the honourable member proposed, Mr Slipper, has been elected as Speaker.Honourable members: Hear, hear!",
+   "speaker": "Yvette Maree D'Ath"
+  }
+ ],
+ "reviewed": "2026-12-06",
+ "schema": 1
+}

@@ -58,6 +58,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import roster_identity  # noqa: E402
 import vote_parties  # noqa: E402
+import division_tallies  # noqa: E402
 from bills_registry.bills_stages import BILL_STAGE_ORDER  # noqa: E402,F401 -- shared export vocabulary
 from corrections.apply import apply as apply_corrections  # noqa: E402
 
@@ -1077,6 +1078,11 @@ def load_divisions(db: sqlite3.Connection, timeline: PartyTimeline) -> dict[str,
         if r["vote"] not in ("aye", "no"):
             continue
         party, how = timeline.at(r["person_id"], dates.get(did))
+        # Split coverage counts exactly the voters included in the split.
+        if str(r["person_id"] or '').removeprefix('tvfy_') in division_tallies.presiding_ids(
+                {'key': did, 'date': dates.get(did),
+                 'house': 'representatives' if did.startswith('federal-representatives-') else 'senate'}):
+            continue
         coverage[did][how] += 1
         splits[did][party]["ayes" if r["vote"] == "aye" else "noes"] += 1
 
@@ -1736,10 +1742,24 @@ def reconcile_divisions(docs: list[dict], directory: Path) -> None:
     older bill/DB copy. Keep bill-only annotations such as stage and title.
     Missing identities fail before anything is written.
     """
+    chair_splits = json.loads((Path(__file__).resolve().parent / 'evidence/division-chair-bill-splits.json').read_text())['divisions']
     for doc in docs:
         for division in doc.get("divisions", []):
             key = division["key"]
             record = division_record(directory, key)
+            # Retained snapshots predate the loader's chair exclusion. This
+            # reviewed, exact before/after repair preserves the other dated
+            # affiliations; reruns and fresh loader output are unchanged.
+            proof = chair_splits.get(key)
+            if proof and record.get('date') == proof['date'] \
+                    and division_tallies.roll_hash(record) == proof['roll_sha256'] \
+                    and division.get('party_splits') == proof['before']:
+                division['party_splits'] = proof['after']
+            if proof and record.get('date') == proof['date'] \
+                    and division_tallies.roll_hash(record) == proof['roll_sha256'] \
+                    and division.get('party_splits') == proof['after'] \
+                    and division.get('party_coverage') == proof['coverage_before']:
+                division['party_coverage'] = proof['coverage_after']
             for field in list(division):
                 if field in record:
                     division[field] = record[field]

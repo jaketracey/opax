@@ -1,0 +1,1066 @@
+{
+ "basis": "Remove only sourced presiding-member votes from the existing bill party labels; retain all other timeline affiliations. Dated roles: division-tallies.json and division-chair-review.json.",
+ "divisions": {
+  "federal-representatives-1114": {
+   "after": {
+    "Country Liberal Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 2,
+     "noes": 2
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 63
+    },
+    "Liberal": {
+     "ayes": 54,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 10,
+     "noes": 0
+    }
+   },
+   "before": {
+    "Country Liberal Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 2,
+     "noes": 2
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 64
+    },
+    "Liberal": {
+     "ayes": 54,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 10,
+     "noes": 0
+    }
+   },
+   "coverage_after": {
+    "dated": 133
+   },
+   "coverage_before": {
+    "dated": 134
+   },
+   "date": "2013-06-06",
+   "excluded": [
+    {
+     "party": "Labor",
+     "person_id": "tvfy_10080",
+     "vote": "no"
+    }
+   ],
+   "roll_sha256": "da405d75802b6f8c1e10de5e5a3c13a1fc31730864e72f46b05076ebada67b46"
+  },
+  "federal-representatives-3786": {
+   "after": {
+    "Country Liberal Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 42
+    },
+    "Liberal": {
+     "ayes": 64,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 13,
+     "noes": 0
+    }
+   },
+   "before": {
+    "Country Liberal Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 42
+    },
+    "Liberal": {
+     "ayes": 65,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 13,
+     "noes": 0
+    }
+   },
+   "coverage_after": {
+    "dated": 122
+   },
+   "coverage_before": {
+    "dated": 123
+   },
+   "date": "2015-05-28",
+   "excluded": [
+    {
+     "party": "Liberal",
+     "person_id": "tvfy_10046",
+     "vote": "aye"
+    }
+   ],
+   "roll_sha256": "abc90c56696b597a92679be5a57bc73aaf302effc79693aa9a8e31276fdceed0"
+  },
+  "federal-representatives-3821": {
+   "after": {
+    "Country Liberal Party": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 1
+    },
+    "Labor": {
+     "ayes": 51,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 66
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 15
+    }
+   },
+   "before": {
+    "Country Liberal Party": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 1
+    },
+    "Labor": {
+     "ayes": 51,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 67
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 15
+    }
+   },
+   "coverage_after": {
+    "dated": 135
+   },
+   "coverage_before": {
+    "dated": 136
+   },
+   "date": "2015-06-22",
+   "excluded": [
+    {
+     "party": "Liberal",
+     "person_id": "tvfy_10046",
+     "vote": "no"
+    }
+   ],
+   "roll_sha256": "77182edb3991bff45759c08394441875f827d3ab9e3819f654dd18be42a1d24e"
+  },
+  "federal-representatives-3822": {
+   "after": {
+    "Country Liberal Party": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 1
+    },
+    "Labor": {
+     "ayes": 51,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 67
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 15
+    }
+   },
+   "before": {
+    "Country Liberal Party": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 1
+    },
+    "Labor": {
+     "ayes": 51,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 68
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 15
+    }
+   },
+   "coverage_after": {
+    "dated": 136
+   },
+   "coverage_before": {
+    "dated": 137
+   },
+   "date": "2015-06-22",
+   "excluded": [
+    {
+     "party": "Liberal",
+     "person_id": "tvfy_10046",
+     "vote": "no"
+    }
+   ],
+   "roll_sha256": "e60d44e14dbe94723a4eb18456dfffbce90f84fe1d91bf222e3a06dacdd61590"
+  },
+  "federal-representatives-4199": {
+   "after": {
+    "Country Liberal Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 53
+    },
+    "Liberal": {
+     "ayes": 67,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 14,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "before": {
+    "Country Liberal Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 53
+    },
+    "Liberal": {
+     "ayes": 68,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 14,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "coverage_after": {
+    "dated": 139
+   },
+   "coverage_before": {
+    "dated": 140
+   },
+   "date": "2016-04-18",
+   "excluded": [
+    {
+     "party": "Liberal",
+     "person_id": "tvfy_10592",
+     "vote": "aye"
+    }
+   ],
+   "roll_sha256": "e884a003137f928a5f86796619eaccea0733b359a0d4102df581b5682d7da2fe"
+  },
+  "federal-representatives-4565": {
+   "after": {
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 65
+    },
+    "Liberal": {
+     "ayes": 55,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 16,
+     "noes": 0
+    }
+   },
+   "before": {
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 65
+    },
+    "Liberal": {
+     "ayes": 56,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 16,
+     "noes": 0
+    }
+   },
+   "coverage_after": {
+    "dated": 140
+   },
+   "coverage_before": {
+    "dated": 141
+   },
+   "date": "2017-02-16",
+   "excluded": [
+    {
+     "party": "Liberal",
+     "person_id": "tvfy_10592",
+     "vote": "aye"
+    }
+   ],
+   "roll_sha256": "669599758d29e3c6d0608adea16d8fe446db4414173ecdc5b400a0d427cc77fb"
+  },
+  "federal-representatives-4682": {
+   "after": {
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Labor": {
+     "ayes": 65,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 56
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 16
+    }
+   },
+   "before": {
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Labor": {
+     "ayes": 65,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 57
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 16
+    }
+   },
+   "coverage_after": {
+    "dated": 139
+   },
+   "coverage_before": {
+    "dated": 140
+   },
+   "date": "2017-05-11",
+   "excluded": [
+    {
+     "party": "Liberal",
+     "person_id": "tvfy_10592",
+     "vote": "no"
+    }
+   ],
+   "roll_sha256": "2997247394a5e7195943372f3442cfbc8fc753f984742fcf1d41303be3142283"
+  },
+  "federal-representatives-4707": {
+   "after": {
+    "Centre Alliance": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 3,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 65,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 55
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 15
+    }
+   },
+   "before": {
+    "Centre Alliance": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 3,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 65,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 56
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 15
+    }
+   },
+   "coverage_after": {
+    "dated": 140
+   },
+   "coverage_before": {
+    "dated": 141
+   },
+   "date": "2017-06-15",
+   "excluded": [
+    {
+     "party": "Liberal",
+     "person_id": "tvfy_10592",
+     "vote": "no"
+    }
+   ],
+   "roll_sha256": "5e1d27fb683394b366608db33e22611d8893a29c6beeeceba5720d66440f477d"
+  },
+  "federal-representatives-5101": {
+   "after": {
+    "Centre Alliance": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Katter's Australian Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 67,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 59
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 16
+    }
+   },
+   "before": {
+    "Centre Alliance": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Katter's Australian Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 67,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 60
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 16
+    }
+   },
+   "coverage_after": {
+    "dated": 146
+   },
+   "coverage_before": {
+    "dated": 147
+   },
+   "date": "2018-02-08",
+   "excluded": [
+    {
+     "party": "Liberal",
+     "person_id": "tvfy_10592",
+     "vote": "no"
+    }
+   ],
+   "roll_sha256": "f1d7dde40d2644b08d80a6b28b7cf547571383abeb2bc466a962ee3a8f5b04d5"
+  },
+  "federal-representatives-5107": {
+   "after": {
+    "Centre Alliance": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 1
+    },
+    "Katter's Australian Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 67,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 58
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 16
+    }
+   },
+   "before": {
+    "Centre Alliance": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 1
+    },
+    "Katter's Australian Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 67,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 59
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 16
+    }
+   },
+   "coverage_after": {
+    "dated": 146
+   },
+   "coverage_before": {
+    "dated": 147
+   },
+   "date": "2018-02-08",
+   "excluded": [
+    {
+     "party": "Liberal",
+     "person_id": "tvfy_10592",
+     "vote": "no"
+    }
+   ],
+   "roll_sha256": "6e1097a6e3421051de4399fdca9368188e73d8758eea98b6f15d35dac8137d96"
+  },
+  "federal-representatives-5267": {
+   "after": {
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 59
+    },
+    "Liberal": {
+     "ayes": 59,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 15,
+     "noes": 0
+    }
+   },
+   "before": {
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 59
+    },
+    "Liberal": {
+     "ayes": 60,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 15,
+     "noes": 0
+    }
+   },
+   "coverage_after": {
+    "dated": 136
+   },
+   "coverage_before": {
+    "dated": 137
+   },
+   "date": "2018-06-21",
+   "excluded": [
+    {
+     "party": "Liberal",
+     "person_id": "tvfy_10592",
+     "vote": "aye"
+    }
+   ],
+   "roll_sha256": "f2ef02ce9b11ecdea74ce34df9f872356dc1efdfb248c42f9c0274854301ed84"
+  },
+  "federal-representatives-5416": {
+   "after": {
+    "Centre Alliance": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "Katter's Australian Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 66,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 55
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 16
+    }
+   },
+   "before": {
+    "Centre Alliance": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "Katter's Australian Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 66,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 56
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 16
+    }
+   },
+   "coverage_after": {
+    "dated": 142
+   },
+   "coverage_before": {
+    "dated": 143
+   },
+   "date": "2018-09-17",
+   "excluded": [
+    {
+     "party": "Liberal",
+     "person_id": "tvfy_10592",
+     "vote": "no"
+    }
+   ],
+   "roll_sha256": "599d5d535d3277128480748d63b33d76586d1018d14160244490c14cd5e83c56"
+  },
+  "federal-representatives-5419": {
+   "after": {
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 1
+    },
+    "Labor": {
+     "ayes": 65,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 54
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 16
+    }
+   },
+   "before": {
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 1
+    },
+    "Labor": {
+     "ayes": 65,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 55
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 16
+    }
+   },
+   "coverage_after": {
+    "dated": 138
+   },
+   "coverage_before": {
+    "dated": 139
+   },
+   "date": "2018-09-17",
+   "excluded": [
+    {
+     "party": "Liberal",
+     "person_id": "tvfy_10592",
+     "vote": "no"
+    }
+   ],
+   "roll_sha256": "1e7c8f8fddea1c798eef6d1461824d33e5bf685ad5e4170a4ad3c785c3b930ab"
+  },
+  "federal-representatives-7511": {
+   "after": {
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 2
+    },
+    "Katter's Australian Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 15,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 56
+    },
+    "Liberal": {
+     "ayes": 37,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 10,
+     "noes": 0
+    }
+   },
+   "before": {
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 2
+    },
+    "Katter's Australian Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 15,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 56
+    },
+    "Liberal": {
+     "ayes": 38,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 10,
+     "noes": 0
+    }
+   },
+   "coverage_after": {
+    "dated": 123
+   },
+   "coverage_before": {
+    "dated": 124
+   },
+   "date": "2021-11-23",
+   "excluded": [
+    {
+     "party": "Liberal",
+     "person_id": "tvfy_10592",
+     "vote": "aye"
+    }
+   ],
+   "roll_sha256": "4708b6489eb922de3c46a9cbbd9c74a51fa51da0a6cb4bfa4a31a56f7c327ed2"
+  },
+  "federal-representatives-7618": {
+   "after": {
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 3
+    },
+    "Katter's Australian Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 18,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 55
+    },
+    "Liberal": {
+     "ayes": 34,
+     "noes": 2
+    },
+    "Nationals": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "before": {
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 3
+    },
+    "Katter's Australian Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 19,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 55
+    },
+    "Liberal": {
+     "ayes": 34,
+     "noes": 2
+    },
+    "Nationals": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "coverage_after": {
+    "dated": 124
+   },
+   "coverage_before": {
+    "dated": 125
+   },
+   "date": "2022-02-09",
+   "excluded": [
+    {
+     "party": "LNP",
+     "person_id": "tvfy_10896",
+     "vote": "aye"
+    }
+   ],
+   "roll_sha256": "70d3955ea794514a112189cf2c4bb385ec0a662fd997873400eb6f9a3d7132e8"
+  }
+ },
+ "reviewed": "2026-12-06",
+ "schema": 1
+}

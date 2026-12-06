@@ -144,7 +144,7 @@ def label_coverage(divisions):
         noes = sum(m["vote"] == "no" for m in division["members"])
         if not division["members"]:
             division["_meta"]["member_coverage"] = "unavailable"
-        elif ayes != division["ayes"] or noes != division["noes"]:
+        elif ayes != division["ayes"] or noes != division["noes"] or division_tallies.coverage_hold(division):
             division["_meta"]["member_coverage"] = "partial"
         else:
             division["_meta"]["member_coverage"] = "recorded"
@@ -219,6 +219,8 @@ def coverage_rank(record):
         return 0
     coverage = record.get("_meta", {}).get("member_coverage", "unavailable")
     if coverage == "recorded":
+        if division_tallies.coverage_hold(record):
+            return 1
         members = record.get("members", [])
         if any(not str(m.get("name") or "").strip() or not m.get("vote") for m in members):
             return 1
@@ -358,7 +360,7 @@ def guard_projection(records, previous, strict=False):
 def party_tallies(record):
     parties = {}
     members = record.get("members", [])
-    for member in members:
+    for member in division_tallies.comparison_members(record):
         if member.get("party"):
             votes = parties.setdefault(member["party"], Counter())
             votes[member["vote"]] += 1
@@ -454,6 +456,11 @@ def write_projection(records, output, carry=False, strict=False, party_evidence=
         record["_meta"].update(member_counts(record))
     if not party_refresh:
         vote_member_evidence.apply_questions(guarded)
+    # Retention cannot preserve an unsafe complete label from an old snapshot.
+    # Only downgrade known chair-containing rolls; do not promote other holds.
+    for record in guarded.values():
+        if division_tallies.coverage_hold(record):
+            record['_meta']['member_coverage'] = 'partial'
     if party_evidence is not None and not getattr(party_evidence, "check_labels", True):
         # vote_parties.load_evidence has logged the missing release once.
         party_evidence = None

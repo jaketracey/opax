@@ -1,5 +1,6 @@
 /** Member voting history from source division files, not the recent-vote sample. */
 import { isDivisionParty } from './division-aggregates'
+import { comparisonMembers, isHousePresidingMember } from '../../public/division-chairs.js'
 import { memberResolutionNotes, resolveMember } from './member-records'
 import { clip, fold, siteUrl } from './record-common'
 import { inWindow, object, publishedResult, records, sourceUrl, validWindow, wordsMatch, type RecordRow } from './published-records'
@@ -91,11 +92,11 @@ export const tool: ToolDefinition = {
         const member = found[0], vote = String(member.vote ?? 'unknown'), party = typeof member.party === 'string' ? member.party : null
         const countKey = ['aye', 'no', 'absent', 'paired'].includes(vote) ? vote as 'aye' | 'no' | 'absent' | 'paired' : 'other'
         counts[countKey]++
-        const partyMembers = party ? members.filter(m => m.party === party) : []
+        const partyMembers = party ? comparisonMembers(d).filter(m => m.party === party) : []
         const aye = partyMembers.filter(m => m.vote === 'aye').length, no = partyMembers.filter(m => m.vote === 'no').length
         const complete = object(d._meta).member_coverage === 'recorded' && members.filter(m => m.vote === 'aye').length === d.ayes && members.filter(m => m.vote === 'no').length === d.noes
-        const majority = party && isDivisionParty(party) && aye + no >= 5 && complete ? direction(aye, no) : null
-        const compared = !!majority && ['aye', 'no'].includes(vote), against = compared ? vote !== majority : null
+        const majority = party && isDivisionParty(party) && aye + no >= 5 && complete && !isHousePresidingMember(d, member) ? direction(aye, no) : null
+        const compared = !!majority && !isHousePresidingMember(d, member) && ['aye', 'no'].includes(vote), against = compared ? vote !== majority : null
         if (compared) { counts.party_comparisons++; if (against) counts.against_party_majority++ } else counts.party_comparison_unavailable++
         if (args.operation !== 'count') {
           const division_id = String(d.key), url = siteUrl(env, '/doc/division-' + division_id), source_url = sourceUrl(d.source_url)

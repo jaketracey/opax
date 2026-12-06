@@ -1,0 +1,4458 @@
+{
+  "additional_withdrawals": [
+    {
+      "after": [
+        75,
+        72
+      ],
+      "before": [
+        73,
+        72
+      ],
+      "coverage_after": "partial",
+      "date": "2016-09-01",
+      "key": "federal-representatives-4273",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2016-09-01.145.1",
+      "source_sha256": "7ba5afa7cd82efa2af0ba9ada6d9fba69030111f8e65623912d96a83b6eab0a6",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2016-09-01.xml"
+    },
+    {
+      "after": [
+        75,
+        72
+      ],
+      "before": [
+        73,
+        72
+      ],
+      "coverage_after": "partial",
+      "date": "2016-09-01",
+      "key": "federal-representatives-4274",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2016-09-01.147.1",
+      "source_sha256": "7ba5afa7cd82efa2af0ba9ada6d9fba69030111f8e65623912d96a83b6eab0a6",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2016-09-01.xml"
+    },
+    {
+      "after": [
+        75,
+        72
+      ],
+      "before": [
+        73,
+        72
+      ],
+      "coverage_after": "partial",
+      "date": "2016-09-01",
+      "key": "federal-representatives-4275",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2016-09-01.149.1",
+      "source_sha256": "7ba5afa7cd82efa2af0ba9ada6d9fba69030111f8e65623912d96a83b6eab0a6",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2016-09-01.xml"
+    },
+    {
+      "after": [
+        75,
+        72
+      ],
+      "before": [
+        73,
+        72
+      ],
+      "coverage_after": "partial",
+      "date": "2016-09-01",
+      "key": "federal-representatives-4276",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2016-09-01.151.1",
+      "source_sha256": "7ba5afa7cd82efa2af0ba9ada6d9fba69030111f8e65623912d96a83b6eab0a6",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2016-09-01.xml"
+    },
+    {
+      "after": [
+        75,
+        72
+      ],
+      "before": [
+        73,
+        72
+      ],
+      "coverage_after": "partial",
+      "date": "2016-09-01",
+      "key": "federal-representatives-4277",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2016-09-01.154.1",
+      "source_sha256": "7ba5afa7cd82efa2af0ba9ada6d9fba69030111f8e65623912d96a83b6eab0a6",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2016-09-01.xml"
+    },
+    {
+      "after": [
+        76,
+        73
+      ],
+      "before": [
+        74,
+        73
+      ],
+      "coverage_after": "partial",
+      "date": "2016-12-01",
+      "key": "federal-representatives-4471",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2016-12-01.34.1",
+      "source_sha256": "8771a658233267cd2011c83d0aac7b8fd55d78d2408981ed750c1ce2dcbc4593",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2016-12-01.xml"
+    },
+    {
+      "after": [
+        74,
+        77
+      ],
+      "before": [
+        74,
+        75
+      ],
+      "coverage_after": "partial",
+      "date": "2016-12-01",
+      "key": "federal-representatives-4490",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2016-12-01.192.1",
+      "source_sha256": "8771a658233267cd2011c83d0aac7b8fd55d78d2408981ed750c1ce2dcbc4593",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2016-12-01.xml"
+    },
+    {
+      "after": [
+        77,
+        74
+      ],
+      "before": [
+        75,
+        74
+      ],
+      "coverage_after": "partial",
+      "date": "2016-12-01",
+      "key": "federal-representatives-4491",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2016-12-01.194.1",
+      "source_sha256": "8771a658233267cd2011c83d0aac7b8fd55d78d2408981ed750c1ce2dcbc4593",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2016-12-01.xml"
+    },
+    {
+      "after": [
+        77,
+        74
+      ],
+      "before": [
+        75,
+        74
+      ],
+      "coverage_after": "partial",
+      "date": "2016-12-01",
+      "key": "federal-representatives-4492",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2016-12-01.196.1",
+      "source_sha256": "8771a658233267cd2011c83d0aac7b8fd55d78d2408981ed750c1ce2dcbc4593",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2016-12-01.xml"
+    },
+    {
+      "after": [
+        72,
+        75
+      ],
+      "before": [
+        72,
+        73
+      ],
+      "coverage_after": "partial",
+      "date": "2017-06-20",
+      "key": "federal-representatives-4734",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2017-06-20.119.1",
+      "source_sha256": "2f9ffd53e0131c656d65b2ced22b1bdb03d75abea4442885eb9e98618813e577",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2017-06-20.xml"
+    },
+    {
+      "after": [
+        76,
+        73
+      ],
+      "before": [
+        74,
+        73
+      ],
+      "coverage_after": "partial",
+      "date": "2017-09-04",
+      "key": "federal-representatives-4799",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2017-09-04.83.1",
+      "source_sha256": "3defc0abfa6d1de1c953f244f8f8fa394b714e324601537ef7db34c59c480a7d",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2017-09-04.xml"
+    },
+    {
+      "after": [
+        76,
+        73
+      ],
+      "before": [
+        74,
+        73
+      ],
+      "coverage_after": "partial",
+      "date": "2017-09-04",
+      "key": "federal-representatives-4800",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2017-09-04.87.1",
+      "source_sha256": "3defc0abfa6d1de1c953f244f8f8fa394b714e324601537ef7db34c59c480a7d",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2017-09-04.xml"
+    },
+    {
+      "after": [
+        73,
+        76
+      ],
+      "before": [
+        73,
+        74
+      ],
+      "coverage_after": "partial",
+      "date": "2017-09-04",
+      "key": "federal-representatives-4801",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2017-09-04.89.1",
+      "source_sha256": "3defc0abfa6d1de1c953f244f8f8fa394b714e324601537ef7db34c59c480a7d",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2017-09-04.xml"
+    },
+    {
+      "after": [
+        76,
+        73
+      ],
+      "before": [
+        74,
+        73
+      ],
+      "coverage_after": "partial",
+      "date": "2017-12-04",
+      "key": "federal-representatives-5021",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2017-12-04.110.1",
+      "source_sha256": "9aeddc2a6067f3216a57f019495180c4ae1cd346f9d8e9881c6e58b5d66f5251",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2017-12-04.xml"
+    },
+    {
+      "after": [
+        76,
+        73
+      ],
+      "before": [
+        74,
+        73
+      ],
+      "coverage_after": "partial",
+      "date": "2017-12-04",
+      "key": "federal-representatives-5022",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2017-12-04.114.1",
+      "source_sha256": "9aeddc2a6067f3216a57f019495180c4ae1cd346f9d8e9881c6e58b5d66f5251",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2017-12-04.xml"
+    },
+    {
+      "after": [
+        73,
+        76
+      ],
+      "before": [
+        73,
+        74
+      ],
+      "coverage_after": "partial",
+      "date": "2017-12-04",
+      "key": "federal-representatives-5023",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2017-12-04.116.1",
+      "source_sha256": "9aeddc2a6067f3216a57f019495180c4ae1cd346f9d8e9881c6e58b5d66f5251",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2017-12-04.xml"
+    },
+    {
+      "after": [
+        76,
+        73
+      ],
+      "before": [
+        74,
+        73
+      ],
+      "coverage_after": "partial",
+      "date": "2017-12-04",
+      "key": "federal-representatives-5024",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2017-12-04.118.1",
+      "source_sha256": "9aeddc2a6067f3216a57f019495180c4ae1cd346f9d8e9881c6e58b5d66f5251",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2017-12-04.xml"
+    },
+    {
+      "after": [
+        73,
+        76
+      ],
+      "before": [
+        73,
+        74
+      ],
+      "coverage_after": "partial",
+      "date": "2017-12-04",
+      "key": "federal-representatives-5025",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2017-12-04.122.1",
+      "source_sha256": "9aeddc2a6067f3216a57f019495180c4ae1cd346f9d8e9881c6e58b5d66f5251",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2017-12-04.xml"
+    },
+    {
+      "after": [
+        68,
+        70
+      ],
+      "before": [
+        68,
+        69
+      ],
+      "coverage_after": "partial",
+      "date": "2018-08-23",
+      "key": "federal-representatives-5376",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2018-08-23.7.1",
+      "source_sha256": "dfc9a145482eb7a6cb870129dc8ffc09dc043d54fbc20b2d32fa54c9a1dff1fa",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2018-08-23.xml"
+    },
+    {
+      "after": [
+        67,
+        69
+      ],
+      "before": [
+        67,
+        68
+      ],
+      "coverage_after": "partial",
+      "date": "2018-09-20",
+      "key": "federal-representatives-5441",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2018-09-20.28.1",
+      "source_sha256": "41539dfb538940de27ebad9741f1ae705def02094500ad79af29555f6427392b",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2018-09-20.xml"
+    },
+    {
+      "after": [
+        70,
+        72
+      ],
+      "before": [
+        70,
+        71
+      ],
+      "coverage_after": "partial",
+      "date": "2018-10-16",
+      "key": "federal-representatives-5456",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2018-10-16.95.1",
+      "source_sha256": "e1bf777a64639dc21a10d48df9100c1d004da1aa8e509a4a7068fba9c4e02fe8",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2018-10-16.xml"
+    },
+    {
+      "after": [
+        71,
+        73
+      ],
+      "before": [
+        71,
+        72
+      ],
+      "coverage_after": "partial",
+      "date": "2018-11-27",
+      "key": "federal-representatives-5540",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2018-11-27.113.1",
+      "source_sha256": "e8218763ecf9978dfb52224adb4b2854c8d0990fd84383bb0eb9dfba3a40690e",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2018-11-27.xml"
+    },
+    {
+      "after": [
+        71,
+        73
+      ],
+      "before": [
+        71,
+        72
+      ],
+      "coverage_after": "partial",
+      "date": "2018-12-05",
+      "key": "federal-representatives-5602",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2018-12-05.27.1",
+      "source_sha256": "8ba4bb12794425d139b93628b8cccfa64fc9f43564c42b4b59cd48cffdefdbdd",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2018-12-05.xml"
+    },
+    {
+      "after": [
+        73,
+        71
+      ],
+      "before": [
+        72,
+        71
+      ],
+      "coverage_after": "partial",
+      "date": "2018-12-05",
+      "key": "federal-representatives-5603",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2018-12-05.29.1",
+      "source_sha256": "8ba4bb12794425d139b93628b8cccfa64fc9f43564c42b4b59cd48cffdefdbdd",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2018-12-05.xml"
+    },
+    {
+      "after": [
+        70,
+        68
+      ],
+      "before": [
+        69,
+        68
+      ],
+      "coverage_after": "partial",
+      "date": "2019-12-02",
+      "key": "federal-representatives-6083",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2019-12-02.28.1",
+      "source_sha256": "df9f1f2334db47866cb846ca1b52c3457dc6724bf243dd210f2bf52f82379f0c",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2019-12-02.xml"
+    },
+    {
+      "after": [
+        62,
+        60
+      ],
+      "before": [
+        61,
+        60
+      ],
+      "coverage_after": "partial",
+      "date": "2020-12-01",
+      "key": "federal-representatives-6732",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2020-12-01.100.1",
+      "source_sha256": "e7880c889b04b1ac5a3487a72c62020050cbd5d0dd2752a84d829b48199c3ed1",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2020-12-01.xml"
+    },
+    {
+      "after": [
+        62,
+        60
+      ],
+      "before": [
+        61,
+        60
+      ],
+      "coverage_after": "partial",
+      "date": "2020-12-01",
+      "key": "federal-representatives-6733",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2020-12-01.102.1",
+      "source_sha256": "e7880c889b04b1ac5a3487a72c62020050cbd5d0dd2752a84d829b48199c3ed1",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2020-12-01.xml"
+    },
+    {
+      "after": [
+        63,
+        61
+      ],
+      "before": [
+        62,
+        61
+      ],
+      "coverage_after": "partial",
+      "date": "2020-12-07",
+      "key": "federal-representatives-6784",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2020-12-07.130.1",
+      "source_sha256": "b53f5174f04d692c0813d6c7fc01d2ca55ec638a3184bde3a434c1b95f65db6c",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2020-12-07.xml"
+    },
+    {
+      "after": [
+        62,
+        60
+      ],
+      "before": [
+        61,
+        60
+      ],
+      "coverage_after": "partial",
+      "date": "2021-03-15",
+      "key": "federal-representatives-7017",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2021-03-15.117.1",
+      "source_sha256": "928c093621b847467746d3c78ed4fa43d24243d393da070949846be8ccbeeb68",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2021-03-15.xml"
+    },
+    {
+      "after": [
+        75,
+        73
+      ],
+      "before": [
+        74,
+        73
+      ],
+      "coverage_after": "partial",
+      "date": "2021-05-27",
+      "key": "federal-representatives-7166",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2021-05-27.24.1",
+      "source_sha256": "5a3bc1727ec56c03d3d4d05d253bf20f61d739e21dd190d003b0e51204c9b07d",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2021-05-27.xml"
+    },
+    {
+      "after": [
+        71,
+        69
+      ],
+      "before": [
+        70,
+        69
+      ],
+      "coverage_after": "partial",
+      "date": "2021-06-15",
+      "key": "federal-representatives-7209",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2021-06-15.110.1",
+      "source_sha256": "fe13ed51ff8ca228e73955bf539b679c6b6b3c1b69b2d70066d3914f0bbde44d",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2021-06-15.xml"
+    },
+    {
+      "after": [
+        63,
+        61
+      ],
+      "before": [
+        62,
+        61
+      ],
+      "coverage_after": "partial",
+      "date": "2022-02-09",
+      "key": "federal-representatives-7619",
+      "reason": "house-one-vote-margin-without-printed-total-or-chair",
+      "source_gid": "uk.org.publicwhip/debate/2022-02-09.167.1",
+      "source_sha256": "a616facd8d9cfb7de84461e203afc07ab3c58bdaf1f8ea25d4a1d67b427fdd9d",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2022-02-09.xml"
+    },
+    {
+      "after": [
+        69,
+        69
+      ],
+      "before": [
+        71,
+        71
+      ],
+      "coverage_after": "partial",
+      "date": "2011-02-22",
+      "key": "federal-representatives-806",
+      "reason": "house-tie-chair-unidentified",
+      "source_gid": "uk.org.publicwhip/debate/2011-02-22.43.1",
+      "source_sha256": "782e17c291a0612135f0e4a08db6ec3115f01714c1c613feab988a84ea1c3807",
+      "source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2011-02-22.xml"
+    }
+  ],
+  "audit": {
+    "candidate_counts": {
+      "generic_question_labels": 52,
+      "member_overcounts": 16,
+      "null_questions": 279,
+      "possible_question_speech": 38,
+      "tally_member_mismatches": 106
+    },
+    "candidates": {
+      "generic_question_labels": [
+        {
+          "key": "vic-la-2026-08-25-1"
+        },
+        {
+          "key": "vic-la-2026-08-27-1"
+        },
+        {
+          "key": "vic-la-2026-08-27-2"
+        },
+        {
+          "key": "vic-la-2026-09-08-1"
+        },
+        {
+          "key": "vic-la-2026-09-10-1"
+        },
+        {
+          "key": "vic-la-2026-09-10-2"
+        },
+        {
+          "key": "vic-la-2026-09-10-5"
+        },
+        {
+          "key": "vic-la-2026-09-23-1"
+        },
+        {
+          "key": "vic-lc-2026-08-14-1"
+        },
+        {
+          "key": "vic-lc-2026-08-14-10"
+        },
+        {
+          "key": "vic-lc-2026-08-14-5"
+        },
+        {
+          "key": "vic-lc-2026-08-14-6"
+        },
+        {
+          "key": "vic-lc-2026-08-14-8"
+        },
+        {
+          "key": "vic-lc-2026-08-14-9"
+        },
+        {
+          "key": "vic-lc-2026-08-25-1"
+        },
+        {
+          "key": "vic-lc-2026-08-25-2"
+        },
+        {
+          "key": "vic-lc-2026-08-25-3"
+        },
+        {
+          "key": "vic-lc-2026-08-25-4"
+        },
+        {
+          "key": "vic-lc-2026-08-26-1"
+        },
+        {
+          "key": "vic-lc-2026-08-26-2"
+        },
+        {
+          "key": "vic-lc-2026-08-27-1"
+        },
+        {
+          "key": "vic-lc-2026-08-27-10"
+        },
+        {
+          "key": "vic-lc-2026-08-27-11"
+        },
+        {
+          "key": "vic-lc-2026-08-27-12"
+        },
+        {
+          "key": "vic-lc-2026-08-27-2"
+        },
+        {
+          "key": "vic-lc-2026-08-27-3"
+        },
+        {
+          "key": "vic-lc-2026-08-27-4"
+        },
+        {
+          "key": "vic-lc-2026-08-27-5"
+        },
+        {
+          "key": "vic-lc-2026-08-27-9"
+        },
+        {
+          "key": "vic-lc-2026-08-28-1"
+        },
+        {
+          "key": "vic-lc-2026-08-28-2"
+        },
+        {
+          "key": "vic-lc-2026-09-08-1"
+        },
+        {
+          "key": "vic-lc-2026-09-08-2"
+        },
+        {
+          "key": "vic-lc-2026-09-08-3"
+        },
+        {
+          "key": "vic-lc-2026-09-09-1"
+        },
+        {
+          "key": "vic-lc-2026-09-09-2"
+        },
+        {
+          "key": "vic-lc-2026-09-10-1"
+        },
+        {
+          "key": "vic-lc-2026-09-10-10"
+        },
+        {
+          "key": "vic-lc-2026-09-10-11"
+        },
+        {
+          "key": "vic-lc-2026-09-10-2"
+        },
+        {
+          "key": "vic-lc-2026-09-10-3"
+        },
+        {
+          "key": "vic-lc-2026-09-10-4"
+        },
+        {
+          "key": "vic-lc-2026-09-10-5"
+        },
+        {
+          "key": "vic-lc-2026-09-10-6"
+        },
+        {
+          "key": "vic-lc-2026-09-10-7"
+        },
+        {
+          "key": "vic-lc-2026-09-10-8"
+        },
+        {
+          "key": "vic-lc-2026-09-10-9"
+        },
+        {
+          "key": "vic-lc-2026-09-23-1"
+        },
+        {
+          "key": "vic-lc-2026-09-23-2"
+        },
+        {
+          "key": "vic-lc-2026-09-24-2"
+        },
+        {
+          "key": "vic-lc-2026-09-24-3"
+        },
+        {
+          "key": "vic-lc-2026-09-24-4"
+        }
+      ],
+      "member_overcounts": [
+        {
+          "key": "federal-representatives-2496"
+        },
+        {
+          "key": "federal-representatives-2549"
+        },
+        {
+          "key": "federal-representatives-396"
+        },
+        {
+          "key": "federal-representatives-502"
+        },
+        {
+          "key": "federal-representatives-536"
+        },
+        {
+          "key": "federal-representatives-675"
+        },
+        {
+          "key": "federal-representatives-676"
+        },
+        {
+          "key": "federal-representatives-784"
+        },
+        {
+          "key": "federal-representatives-800"
+        },
+        {
+          "key": "federal-representatives-806"
+        },
+        {
+          "key": "federal-senate-1656"
+        },
+        {
+          "key": "federal-senate-1672"
+        },
+        {
+          "key": "federal-senate-1678"
+        },
+        {
+          "key": "federal-senate-1882"
+        },
+        {
+          "key": "federal-senate-1894"
+        },
+        {
+          "key": "federal-senate-1911"
+        }
+      ],
+      "null_questions": [
+        {
+          "key": "federal-representatives-1"
+        },
+        {
+          "key": "federal-representatives-10009"
+        },
+        {
+          "key": "federal-representatives-1001"
+        },
+        {
+          "key": "federal-representatives-1006"
+        },
+        {
+          "key": "federal-representatives-1008"
+        },
+        {
+          "key": "federal-representatives-10322"
+        },
+        {
+          "key": "federal-representatives-10604"
+        },
+        {
+          "key": "federal-representatives-10618"
+        },
+        {
+          "key": "federal-representatives-1082"
+        },
+        {
+          "key": "federal-representatives-1092"
+        },
+        {
+          "key": "federal-representatives-1115"
+        },
+        {
+          "key": "federal-representatives-1119"
+        },
+        {
+          "key": "federal-representatives-1120"
+        },
+        {
+          "key": "federal-representatives-1125"
+        },
+        {
+          "key": "federal-representatives-2"
+        },
+        {
+          "key": "federal-representatives-2526"
+        },
+        {
+          "key": "federal-representatives-2527"
+        },
+        {
+          "key": "federal-representatives-2528"
+        },
+        {
+          "key": "federal-representatives-2529"
+        },
+        {
+          "key": "federal-representatives-2531"
+        },
+        {
+          "key": "federal-representatives-2532"
+        },
+        {
+          "key": "federal-representatives-2533"
+        },
+        {
+          "key": "federal-representatives-2538"
+        },
+        {
+          "key": "federal-representatives-2539"
+        },
+        {
+          "key": "federal-representatives-2541"
+        },
+        {
+          "key": "federal-representatives-2542"
+        },
+        {
+          "key": "federal-representatives-2543"
+        },
+        {
+          "key": "federal-representatives-2546"
+        },
+        {
+          "key": "federal-representatives-2547"
+        },
+        {
+          "key": "federal-representatives-2548"
+        },
+        {
+          "key": "federal-representatives-2549"
+        },
+        {
+          "key": "federal-representatives-2568"
+        },
+        {
+          "key": "federal-representatives-2569"
+        },
+        {
+          "key": "federal-representatives-2570"
+        },
+        {
+          "key": "federal-representatives-2571"
+        },
+        {
+          "key": "federal-representatives-2573"
+        },
+        {
+          "key": "federal-representatives-2574"
+        },
+        {
+          "key": "federal-representatives-2575"
+        },
+        {
+          "key": "federal-representatives-2576"
+        },
+        {
+          "key": "federal-representatives-2578"
+        },
+        {
+          "key": "federal-representatives-2579"
+        },
+        {
+          "key": "federal-representatives-2581"
+        },
+        {
+          "key": "federal-representatives-2583"
+        },
+        {
+          "key": "federal-representatives-2588"
+        },
+        {
+          "key": "federal-representatives-2613"
+        },
+        {
+          "key": "federal-representatives-2625"
+        },
+        {
+          "key": "federal-representatives-2630"
+        },
+        {
+          "key": "federal-representatives-2641"
+        },
+        {
+          "key": "federal-representatives-2642"
+        },
+        {
+          "key": "federal-representatives-2644"
+        },
+        {
+          "key": "federal-representatives-2672"
+        },
+        {
+          "key": "federal-representatives-2681"
+        },
+        {
+          "key": "federal-representatives-2683"
+        },
+        {
+          "key": "federal-representatives-2693"
+        },
+        {
+          "key": "federal-representatives-2701"
+        },
+        {
+          "key": "federal-representatives-271"
+        },
+        {
+          "key": "federal-representatives-272"
+        },
+        {
+          "key": "federal-representatives-275"
+        },
+        {
+          "key": "federal-representatives-276"
+        },
+        {
+          "key": "federal-representatives-277"
+        },
+        {
+          "key": "federal-representatives-281"
+        },
+        {
+          "key": "federal-representatives-282"
+        },
+        {
+          "key": "federal-representatives-283"
+        },
+        {
+          "key": "federal-representatives-287"
+        },
+        {
+          "key": "federal-representatives-288"
+        },
+        {
+          "key": "federal-representatives-289"
+        },
+        {
+          "key": "federal-representatives-290"
+        },
+        {
+          "key": "federal-representatives-2910"
+        },
+        {
+          "key": "federal-representatives-292"
+        },
+        {
+          "key": "federal-representatives-2996"
+        },
+        {
+          "key": "federal-representatives-301"
+        },
+        {
+          "key": "federal-representatives-305"
+        },
+        {
+          "key": "federal-representatives-306"
+        },
+        {
+          "key": "federal-representatives-308"
+        },
+        {
+          "key": "federal-representatives-3091"
+        },
+        {
+          "key": "federal-representatives-3097"
+        },
+        {
+          "key": "federal-representatives-3099"
+        },
+        {
+          "key": "federal-representatives-3102"
+        },
+        {
+          "key": "federal-representatives-3105"
+        },
+        {
+          "key": "federal-representatives-3107"
+        },
+        {
+          "key": "federal-representatives-3110"
+        },
+        {
+          "key": "federal-representatives-3112"
+        },
+        {
+          "key": "federal-representatives-3115"
+        },
+        {
+          "key": "federal-representatives-3118"
+        },
+        {
+          "key": "federal-representatives-3120"
+        },
+        {
+          "key": "federal-representatives-3122"
+        },
+        {
+          "key": "federal-representatives-3124"
+        },
+        {
+          "key": "federal-representatives-3136"
+        },
+        {
+          "key": "federal-representatives-3183"
+        },
+        {
+          "key": "federal-representatives-3207"
+        },
+        {
+          "key": "federal-representatives-3211"
+        },
+        {
+          "key": "federal-representatives-3267"
+        },
+        {
+          "key": "federal-representatives-336"
+        },
+        {
+          "key": "federal-representatives-3379"
+        },
+        {
+          "key": "federal-representatives-341"
+        },
+        {
+          "key": "federal-representatives-3448"
+        },
+        {
+          "key": "federal-representatives-3511"
+        },
+        {
+          "key": "federal-representatives-3513"
+        },
+        {
+          "key": "federal-representatives-3551"
+        },
+        {
+          "key": "federal-representatives-3713"
+        },
+        {
+          "key": "federal-representatives-3792"
+        },
+        {
+          "key": "federal-representatives-3795"
+        },
+        {
+          "key": "federal-representatives-3852"
+        },
+        {
+          "key": "federal-representatives-3904"
+        },
+        {
+          "key": "federal-representatives-3905"
+        },
+        {
+          "key": "federal-representatives-3953"
+        },
+        {
+          "key": "federal-representatives-3977"
+        },
+        {
+          "key": "federal-representatives-3997"
+        },
+        {
+          "key": "federal-representatives-40"
+        },
+        {
+          "key": "federal-representatives-4033"
+        },
+        {
+          "key": "federal-representatives-4037"
+        },
+        {
+          "key": "federal-representatives-4068"
+        },
+        {
+          "key": "federal-representatives-4076"
+        },
+        {
+          "key": "federal-representatives-4290"
+        },
+        {
+          "key": "federal-representatives-4294"
+        },
+        {
+          "key": "federal-representatives-4298"
+        },
+        {
+          "key": "federal-representatives-4364"
+        },
+        {
+          "key": "federal-representatives-4368"
+        },
+        {
+          "key": "federal-representatives-4388"
+        },
+        {
+          "key": "federal-representatives-4416"
+        },
+        {
+          "key": "federal-representatives-4445"
+        },
+        {
+          "key": "federal-representatives-4483"
+        },
+        {
+          "key": "federal-representatives-4533"
+        },
+        {
+          "key": "federal-representatives-4550"
+        },
+        {
+          "key": "federal-representatives-4589"
+        },
+        {
+          "key": "federal-representatives-4691"
+        },
+        {
+          "key": "federal-representatives-4713"
+        },
+        {
+          "key": "federal-representatives-4721"
+        },
+        {
+          "key": "federal-representatives-839"
+        },
+        {
+          "key": "federal-representatives-847"
+        },
+        {
+          "key": "federal-representatives-848"
+        },
+        {
+          "key": "federal-representatives-854"
+        },
+        {
+          "key": "federal-representatives-855"
+        },
+        {
+          "key": "federal-representatives-858"
+        },
+        {
+          "key": "federal-representatives-863"
+        },
+        {
+          "key": "federal-representatives-864"
+        },
+        {
+          "key": "federal-representatives-865"
+        },
+        {
+          "key": "federal-representatives-880"
+        },
+        {
+          "key": "federal-representatives-882"
+        },
+        {
+          "key": "federal-representatives-885"
+        },
+        {
+          "key": "federal-representatives-888"
+        },
+        {
+          "key": "federal-representatives-904"
+        },
+        {
+          "key": "federal-representatives-907"
+        },
+        {
+          "key": "federal-representatives-908"
+        },
+        {
+          "key": "federal-representatives-909"
+        },
+        {
+          "key": "federal-representatives-910"
+        },
+        {
+          "key": "federal-representatives-911"
+        },
+        {
+          "key": "federal-representatives-936"
+        },
+        {
+          "key": "federal-representatives-945"
+        },
+        {
+          "key": "federal-representatives-952"
+        },
+        {
+          "key": "federal-representatives-9632"
+        },
+        {
+          "key": "federal-senate-10368"
+        },
+        {
+          "key": "federal-senate-10436"
+        },
+        {
+          "key": "federal-senate-10473"
+        },
+        {
+          "key": "federal-senate-10478"
+        },
+        {
+          "key": "federal-senate-10484"
+        },
+        {
+          "key": "federal-senate-10585"
+        },
+        {
+          "key": "federal-senate-10637"
+        },
+        {
+          "key": "federal-senate-10691"
+        },
+        {
+          "key": "federal-senate-10707"
+        },
+        {
+          "key": "federal-senate-1132"
+        },
+        {
+          "key": "federal-senate-1143"
+        },
+        {
+          "key": "federal-senate-1149"
+        },
+        {
+          "key": "federal-senate-1167"
+        },
+        {
+          "key": "federal-senate-1192"
+        },
+        {
+          "key": "federal-senate-1200"
+        },
+        {
+          "key": "federal-senate-1204"
+        },
+        {
+          "key": "federal-senate-1205"
+        },
+        {
+          "key": "federal-senate-1206"
+        },
+        {
+          "key": "federal-senate-1208"
+        },
+        {
+          "key": "federal-senate-1210"
+        },
+        {
+          "key": "federal-senate-1212"
+        },
+        {
+          "key": "federal-senate-1225"
+        },
+        {
+          "key": "federal-senate-1239"
+        },
+        {
+          "key": "federal-senate-1245"
+        },
+        {
+          "key": "federal-senate-1246"
+        },
+        {
+          "key": "federal-senate-1247"
+        },
+        {
+          "key": "federal-senate-1248"
+        },
+        {
+          "key": "federal-senate-130"
+        },
+        {
+          "key": "federal-senate-152"
+        },
+        {
+          "key": "federal-senate-170"
+        },
+        {
+          "key": "federal-senate-177"
+        },
+        {
+          "key": "federal-senate-196"
+        },
+        {
+          "key": "federal-senate-1989"
+        },
+        {
+          "key": "federal-senate-199"
+        },
+        {
+          "key": "federal-senate-1994"
+        },
+        {
+          "key": "federal-senate-1995"
+        },
+        {
+          "key": "federal-senate-200"
+        },
+        {
+          "key": "federal-senate-2002"
+        },
+        {
+          "key": "federal-senate-202"
+        },
+        {
+          "key": "federal-senate-2020"
+        },
+        {
+          "key": "federal-senate-2053"
+        },
+        {
+          "key": "federal-senate-2062"
+        },
+        {
+          "key": "federal-senate-2082"
+        },
+        {
+          "key": "federal-senate-2096"
+        },
+        {
+          "key": "federal-senate-2109"
+        },
+        {
+          "key": "federal-senate-2112"
+        },
+        {
+          "key": "federal-senate-2116"
+        },
+        {
+          "key": "federal-senate-2117"
+        },
+        {
+          "key": "federal-senate-2120"
+        },
+        {
+          "key": "federal-senate-2128"
+        },
+        {
+          "key": "federal-senate-2133"
+        },
+        {
+          "key": "federal-senate-2134"
+        },
+        {
+          "key": "federal-senate-2138"
+        },
+        {
+          "key": "federal-senate-2140"
+        },
+        {
+          "key": "federal-senate-2141"
+        },
+        {
+          "key": "federal-senate-2151"
+        },
+        {
+          "key": "federal-senate-2172"
+        },
+        {
+          "key": "federal-senate-2173"
+        },
+        {
+          "key": "federal-senate-2175"
+        },
+        {
+          "key": "federal-senate-2176"
+        },
+        {
+          "key": "federal-senate-2177"
+        },
+        {
+          "key": "federal-senate-2188"
+        },
+        {
+          "key": "federal-senate-2198"
+        },
+        {
+          "key": "federal-senate-2200"
+        },
+        {
+          "key": "federal-senate-2233"
+        },
+        {
+          "key": "federal-senate-2240"
+        },
+        {
+          "key": "federal-senate-2303"
+        },
+        {
+          "key": "federal-senate-2308"
+        },
+        {
+          "key": "federal-senate-2337"
+        },
+        {
+          "key": "federal-senate-2348"
+        },
+        {
+          "key": "federal-senate-2351"
+        },
+        {
+          "key": "federal-senate-2403"
+        },
+        {
+          "key": "federal-senate-2404"
+        },
+        {
+          "key": "federal-senate-2412"
+        },
+        {
+          "key": "federal-senate-2427"
+        },
+        {
+          "key": "federal-senate-2432"
+        },
+        {
+          "key": "federal-senate-2433"
+        },
+        {
+          "key": "federal-senate-25"
+        },
+        {
+          "key": "federal-senate-264"
+        },
+        {
+          "key": "federal-senate-27"
+        },
+        {
+          "key": "federal-senate-2762"
+        },
+        {
+          "key": "federal-senate-2850"
+        },
+        {
+          "key": "federal-senate-2854"
+        },
+        {
+          "key": "federal-senate-2873"
+        },
+        {
+          "key": "federal-senate-29"
+        },
+        {
+          "key": "federal-senate-2959"
+        },
+        {
+          "key": "federal-senate-2963"
+        },
+        {
+          "key": "federal-senate-2967"
+        },
+        {
+          "key": "federal-senate-3007"
+        },
+        {
+          "key": "federal-senate-3165"
+        },
+        {
+          "key": "federal-senate-3167"
+        },
+        {
+          "key": "federal-senate-32"
+        },
+        {
+          "key": "federal-senate-3289"
+        },
+        {
+          "key": "federal-senate-3517"
+        },
+        {
+          "key": "federal-senate-3520"
+        },
+        {
+          "key": "federal-senate-3524"
+        },
+        {
+          "key": "federal-senate-3525"
+        },
+        {
+          "key": "federal-senate-3526"
+        },
+        {
+          "key": "federal-senate-3587"
+        },
+        {
+          "key": "federal-senate-3589"
+        },
+        {
+          "key": "federal-senate-3670"
+        },
+        {
+          "key": "federal-senate-3700"
+        },
+        {
+          "key": "federal-senate-3721"
+        },
+        {
+          "key": "federal-senate-3724"
+        },
+        {
+          "key": "federal-senate-3735"
+        },
+        {
+          "key": "federal-senate-3768"
+        },
+        {
+          "key": "federal-senate-3774"
+        },
+        {
+          "key": "federal-senate-3827"
+        },
+        {
+          "key": "federal-senate-3877"
+        },
+        {
+          "key": "federal-senate-3935"
+        },
+        {
+          "key": "federal-senate-3996"
+        },
+        {
+          "key": "federal-senate-4102"
+        },
+        {
+          "key": "federal-senate-4113"
+        },
+        {
+          "key": "federal-senate-4138"
+        },
+        {
+          "key": "federal-senate-4184"
+        },
+        {
+          "key": "federal-senate-4309"
+        },
+        {
+          "key": "federal-senate-4410"
+        },
+        {
+          "key": "federal-senate-4459"
+        },
+        {
+          "key": "federal-senate-4460"
+        },
+        {
+          "key": "federal-senate-4546"
+        },
+        {
+          "key": "federal-senate-4619"
+        },
+        {
+          "key": "federal-senate-4621"
+        },
+        {
+          "key": "federal-senate-4641"
+        },
+        {
+          "key": "federal-senate-4661"
+        },
+        {
+          "key": "federal-senate-4708"
+        },
+        {
+          "key": "federal-senate-5050"
+        },
+        {
+          "key": "federal-senate-9144"
+        },
+        {
+          "key": "federal-senate-9928"
+        }
+      ],
+      "possible_question_speech": [
+        {
+          "key": "nsw-la-2026-08-05-5"
+        },
+        {
+          "key": "nsw-la-2026-09-15-4"
+        },
+        {
+          "key": "nsw-la-2026-09-22-1"
+        },
+        {
+          "key": "nsw-la-2026-09-24-1"
+        },
+        {
+          "key": "nsw-la-2026-10-22-2"
+        },
+        {
+          "key": "nsw-la-2026-11-12-1"
+        },
+        {
+          "key": "nsw-la-2026-11-18-10"
+        },
+        {
+          "key": "nsw-lc-2025-11-27-11"
+        },
+        {
+          "key": "nsw-lc-2025-11-27-4"
+        },
+        {
+          "key": "nsw-lc-2025-11-27-5"
+        },
+        {
+          "key": "nsw-lc-2025-12-23-18"
+        },
+        {
+          "key": "nsw-lc-2025-12-23-2"
+        },
+        {
+          "key": "nsw-lc-2025-12-23-5"
+        },
+        {
+          "key": "nsw-lc-2026-08-06-1"
+        },
+        {
+          "key": "nsw-lc-2026-08-06-2"
+        },
+        {
+          "key": "nsw-lc-2026-09-16-1"
+        },
+        {
+          "key": "nsw-lc-2026-09-16-2"
+        },
+        {
+          "key": "nsw-lc-2026-09-16-4"
+        },
+        {
+          "key": "nsw-lc-2026-09-23-6"
+        },
+        {
+          "key": "nsw-lc-2026-09-24-16"
+        },
+        {
+          "key": "nsw-lc-2026-09-24-2"
+        },
+        {
+          "key": "nsw-lc-2026-10-20-1"
+        },
+        {
+          "key": "nsw-lc-2026-10-21-1"
+        },
+        {
+          "key": "nsw-lc-2026-10-22-12"
+        },
+        {
+          "key": "nsw-lc-2026-10-22-2"
+        },
+        {
+          "key": "nsw-lc-2026-10-22-6"
+        },
+        {
+          "key": "nsw-lc-2026-11-11-2"
+        },
+        {
+          "key": "nsw-lc-2026-11-11-3"
+        },
+        {
+          "key": "nsw-lc-2026-11-11-5"
+        },
+        {
+          "key": "nsw-lc-2026-11-17-1"
+        },
+        {
+          "key": "nsw-lc-2026-11-18-1"
+        },
+        {
+          "key": "nsw-lc-2026-11-18-5"
+        },
+        {
+          "key": "nsw-lc-2026-11-19-10"
+        },
+        {
+          "key": "nsw-lc-2026-11-19-11"
+        },
+        {
+          "key": "nsw-lc-2026-11-19-12"
+        },
+        {
+          "key": "nsw-lc-2026-11-19-3"
+        },
+        {
+          "key": "nsw-lc-2026-11-19-6"
+        },
+        {
+          "key": "vic-la-2026-08-26-1"
+        }
+      ],
+      "tally_member_mismatches": [
+        {
+          "ayes": 54,
+          "coverage": "partial",
+          "key": "federal-representatives-2496",
+          "noes": 73,
+          "recorded_ayes": 41,
+          "recorded_noes": 75
+        },
+        {
+          "ayes": 58,
+          "coverage": "partial",
+          "key": "federal-representatives-2549",
+          "noes": 78,
+          "recorded_ayes": 54,
+          "recorded_noes": 80
+        },
+        {
+          "ayes": 66,
+          "coverage": "partial",
+          "key": "federal-representatives-2694",
+          "noes": 70,
+          "recorded_ayes": 60,
+          "recorded_noes": 70
+        },
+        {
+          "ayes": 0,
+          "coverage": "partial",
+          "key": "federal-representatives-396",
+          "noes": 52,
+          "recorded_ayes": 0,
+          "recorded_noes": 54
+        },
+        {
+          "ayes": 69,
+          "coverage": "partial",
+          "key": "federal-representatives-4269",
+          "noes": 69,
+          "recorded_ayes": 67,
+          "recorded_noes": 69
+        },
+        {
+          "ayes": 71,
+          "coverage": "partial",
+          "key": "federal-representatives-4272",
+          "noes": 74,
+          "recorded_ayes": 71,
+          "recorded_noes": 72
+        },
+        {
+          "ayes": 75,
+          "coverage": "partial",
+          "key": "federal-representatives-4273",
+          "noes": 72,
+          "recorded_ayes": 73,
+          "recorded_noes": 72
+        },
+        {
+          "ayes": 75,
+          "coverage": "partial",
+          "key": "federal-representatives-4274",
+          "noes": 72,
+          "recorded_ayes": 73,
+          "recorded_noes": 72
+        },
+        {
+          "ayes": 75,
+          "coverage": "partial",
+          "key": "federal-representatives-4275",
+          "noes": 72,
+          "recorded_ayes": 73,
+          "recorded_noes": 72
+        },
+        {
+          "ayes": 75,
+          "coverage": "partial",
+          "key": "federal-representatives-4276",
+          "noes": 72,
+          "recorded_ayes": 73,
+          "recorded_noes": 72
+        },
+        {
+          "ayes": 75,
+          "coverage": "partial",
+          "key": "federal-representatives-4277",
+          "noes": 72,
+          "recorded_ayes": 73,
+          "recorded_noes": 72
+        },
+        {
+          "ayes": 76,
+          "coverage": "partial",
+          "key": "federal-representatives-4471",
+          "noes": 73,
+          "recorded_ayes": 74,
+          "recorded_noes": 73
+        },
+        {
+          "ayes": 74,
+          "coverage": "partial",
+          "key": "federal-representatives-4490",
+          "noes": 77,
+          "recorded_ayes": 74,
+          "recorded_noes": 75
+        },
+        {
+          "ayes": 77,
+          "coverage": "partial",
+          "key": "federal-representatives-4491",
+          "noes": 74,
+          "recorded_ayes": 75,
+          "recorded_noes": 74
+        },
+        {
+          "ayes": 77,
+          "coverage": "partial",
+          "key": "federal-representatives-4492",
+          "noes": 74,
+          "recorded_ayes": 75,
+          "recorded_noes": 74
+        },
+        {
+          "ayes": 74,
+          "coverage": "partial",
+          "key": "federal-representatives-4565",
+          "noes": 69,
+          "recorded_ayes": 72,
+          "recorded_noes": 69
+        },
+        {
+          "ayes": 66,
+          "coverage": "partial",
+          "key": "federal-representatives-4682",
+          "noes": 76,
+          "recorded_ayes": 66,
+          "recorded_noes": 74
+        },
+        {
+          "ayes": 75,
+          "coverage": "partial",
+          "key": "federal-representatives-4689",
+          "noes": 71,
+          "recorded_ayes": 73,
+          "recorded_noes": 71
+        },
+        {
+          "ayes": 70,
+          "coverage": "partial",
+          "key": "federal-representatives-4707",
+          "noes": 73,
+          "recorded_ayes": 70,
+          "recorded_noes": 71
+        },
+        {
+          "ayes": 72,
+          "coverage": "partial",
+          "key": "federal-representatives-4734",
+          "noes": 75,
+          "recorded_ayes": 72,
+          "recorded_noes": 73
+        },
+        {
+          "ayes": 76,
+          "coverage": "partial",
+          "key": "federal-representatives-4799",
+          "noes": 73,
+          "recorded_ayes": 74,
+          "recorded_noes": 73
+        },
+        {
+          "ayes": 76,
+          "coverage": "partial",
+          "key": "federal-representatives-4800",
+          "noes": 73,
+          "recorded_ayes": 74,
+          "recorded_noes": 73
+        },
+        {
+          "ayes": 73,
+          "coverage": "partial",
+          "key": "federal-representatives-4801",
+          "noes": 76,
+          "recorded_ayes": 73,
+          "recorded_noes": 74
+        },
+        {
+          "ayes": 56,
+          "coverage": "partial",
+          "key": "federal-representatives-502",
+          "noes": 0,
+          "recorded_ayes": 58,
+          "recorded_noes": 0
+        },
+        {
+          "ayes": 76,
+          "coverage": "partial",
+          "key": "federal-representatives-5021",
+          "noes": 73,
+          "recorded_ayes": 74,
+          "recorded_noes": 73
+        },
+        {
+          "ayes": 76,
+          "coverage": "partial",
+          "key": "federal-representatives-5022",
+          "noes": 73,
+          "recorded_ayes": 74,
+          "recorded_noes": 73
+        },
+        {
+          "ayes": 73,
+          "coverage": "partial",
+          "key": "federal-representatives-5023",
+          "noes": 76,
+          "recorded_ayes": 73,
+          "recorded_noes": 74
+        },
+        {
+          "ayes": 76,
+          "coverage": "partial",
+          "key": "federal-representatives-5024",
+          "noes": 73,
+          "recorded_ayes": 74,
+          "recorded_noes": 73
+        },
+        {
+          "ayes": 73,
+          "coverage": "partial",
+          "key": "federal-representatives-5025",
+          "noes": 76,
+          "recorded_ayes": 73,
+          "recorded_noes": 74
+        },
+        {
+          "ayes": 73,
+          "coverage": "partial",
+          "key": "federal-representatives-5064",
+          "noes": 75,
+          "recorded_ayes": 73,
+          "recorded_noes": 74
+        },
+        {
+          "ayes": 71,
+          "coverage": "partial",
+          "key": "federal-representatives-5101",
+          "noes": 77,
+          "recorded_ayes": 71,
+          "recorded_noes": 76
+        },
+        {
+          "ayes": 71,
+          "coverage": "partial",
+          "key": "federal-representatives-5107",
+          "noes": 77,
+          "recorded_ayes": 71,
+          "recorded_noes": 76
+        },
+        {
+          "ayes": 76,
+          "coverage": "partial",
+          "key": "federal-representatives-5267",
+          "noes": 62,
+          "recorded_ayes": 75,
+          "recorded_noes": 62
+        },
+        {
+          "ayes": 73,
+          "coverage": "partial",
+          "key": "federal-representatives-536",
+          "noes": 57,
+          "recorded_ayes": 75,
+          "recorded_noes": 59
+        },
+        {
+          "ayes": 68,
+          "coverage": "partial",
+          "key": "federal-representatives-5376",
+          "noes": 70,
+          "recorded_ayes": 68,
+          "recorded_noes": 69
+        },
+        {
+          "ayes": 71,
+          "coverage": "partial",
+          "key": "federal-representatives-5416",
+          "noes": 73,
+          "recorded_ayes": 71,
+          "recorded_noes": 72
+        },
+        {
+          "ayes": 67,
+          "coverage": "partial",
+          "key": "federal-representatives-5419",
+          "noes": 73,
+          "recorded_ayes": 67,
+          "recorded_noes": 72
+        },
+        {
+          "ayes": 67,
+          "coverage": "partial",
+          "key": "federal-representatives-5441",
+          "noes": 69,
+          "recorded_ayes": 67,
+          "recorded_noes": 68
+        },
+        {
+          "ayes": 70,
+          "coverage": "partial",
+          "key": "federal-representatives-5456",
+          "noes": 72,
+          "recorded_ayes": 70,
+          "recorded_noes": 71
+        },
+        {
+          "ayes": 71,
+          "coverage": "partial",
+          "key": "federal-representatives-5468",
+          "noes": 73,
+          "recorded_ayes": 71,
+          "recorded_noes": 72
+        },
+        {
+          "ayes": 71,
+          "coverage": "partial",
+          "key": "federal-representatives-5540",
+          "noes": 73,
+          "recorded_ayes": 71,
+          "recorded_noes": 72
+        },
+        {
+          "ayes": 71,
+          "coverage": "partial",
+          "key": "federal-representatives-5601",
+          "noes": 73,
+          "recorded_ayes": 71,
+          "recorded_noes": 72
+        },
+        {
+          "ayes": 71,
+          "coverage": "partial",
+          "key": "federal-representatives-5602",
+          "noes": 73,
+          "recorded_ayes": 71,
+          "recorded_noes": 72
+        },
+        {
+          "ayes": 73,
+          "coverage": "partial",
+          "key": "federal-representatives-5603",
+          "noes": 71,
+          "recorded_ayes": 72,
+          "recorded_noes": 71
+        },
+        {
+          "ayes": 71,
+          "coverage": "partial",
+          "key": "federal-representatives-5704",
+          "noes": 73,
+          "recorded_ayes": 71,
+          "recorded_noes": 72
+        },
+        {
+          "ayes": 69,
+          "coverage": "partial",
+          "key": "federal-representatives-5707",
+          "noes": 75,
+          "recorded_ayes": 69,
+          "recorded_noes": 74
+        },
+        {
+          "ayes": 73,
+          "coverage": "partial",
+          "key": "federal-representatives-5708",
+          "noes": 73,
+          "recorded_ayes": 72,
+          "recorded_noes": 73
+        },
+        {
+          "ayes": 65,
+          "coverage": "partial",
+          "key": "federal-representatives-5752",
+          "noes": 79,
+          "recorded_ayes": 65,
+          "recorded_noes": 78
+        },
+        {
+          "ayes": 65,
+          "coverage": "partial",
+          "key": "federal-representatives-5753",
+          "noes": 78,
+          "recorded_ayes": 65,
+          "recorded_noes": 77
+        },
+        {
+          "ayes": 67,
+          "coverage": "partial",
+          "key": "federal-representatives-5754",
+          "noes": 76,
+          "recorded_ayes": 67,
+          "recorded_noes": 75
+        },
+        {
+          "ayes": 64,
+          "coverage": "partial",
+          "key": "federal-representatives-5755",
+          "noes": 79,
+          "recorded_ayes": 64,
+          "recorded_noes": 78
+        },
+        {
+          "ayes": 81,
+          "coverage": "partial",
+          "key": "federal-representatives-5773",
+          "noes": 66,
+          "recorded_ayes": 80,
+          "recorded_noes": 66
+        },
+        {
+          "ayes": 70,
+          "coverage": "partial",
+          "key": "federal-representatives-6083",
+          "noes": 68,
+          "recorded_ayes": 69,
+          "recorded_noes": 68
+        },
+        {
+          "ayes": 62,
+          "coverage": "partial",
+          "key": "federal-representatives-6732",
+          "noes": 60,
+          "recorded_ayes": 61,
+          "recorded_noes": 60
+        },
+        {
+          "ayes": 62,
+          "coverage": "partial",
+          "key": "federal-representatives-6733",
+          "noes": 60,
+          "recorded_ayes": 61,
+          "recorded_noes": 60
+        },
+        {
+          "ayes": 47,
+          "coverage": "partial",
+          "key": "federal-representatives-675",
+          "noes": 74,
+          "recorded_ayes": 49,
+          "recorded_noes": 76
+        },
+        {
+          "ayes": 74,
+          "coverage": "partial",
+          "key": "federal-representatives-676",
+          "noes": 47,
+          "recorded_ayes": 76,
+          "recorded_noes": 49
+        },
+        {
+          "ayes": 63,
+          "coverage": "partial",
+          "key": "federal-representatives-6784",
+          "noes": 61,
+          "recorded_ayes": 62,
+          "recorded_noes": 61
+        },
+        {
+          "ayes": 62,
+          "coverage": "partial",
+          "key": "federal-representatives-7017",
+          "noes": 60,
+          "recorded_ayes": 61,
+          "recorded_noes": 60
+        },
+        {
+          "ayes": 75,
+          "coverage": "partial",
+          "key": "federal-representatives-7166",
+          "noes": 73,
+          "recorded_ayes": 74,
+          "recorded_noes": 73
+        },
+        {
+          "ayes": 71,
+          "coverage": "partial",
+          "key": "federal-representatives-7209",
+          "noes": 69,
+          "recorded_ayes": 70,
+          "recorded_noes": 69
+        },
+        {
+          "ayes": 74,
+          "coverage": "partial",
+          "key": "federal-representatives-7222",
+          "noes": 72,
+          "recorded_ayes": 73,
+          "recorded_noes": 72
+        },
+        {
+          "ayes": 66,
+          "coverage": "partial",
+          "key": "federal-representatives-7511",
+          "noes": 59,
+          "recorded_ayes": 65,
+          "recorded_noes": 59
+        },
+        {
+          "ayes": 64,
+          "coverage": "partial",
+          "key": "federal-representatives-7618",
+          "noes": 62,
+          "recorded_ayes": 63,
+          "recorded_noes": 62
+        },
+        {
+          "ayes": 63,
+          "coverage": "partial",
+          "key": "federal-representatives-7619",
+          "noes": 61,
+          "recorded_ayes": 62,
+          "recorded_noes": 61
+        },
+        {
+          "ayes": 70,
+          "coverage": "partial",
+          "key": "federal-representatives-784",
+          "noes": 71,
+          "recorded_ayes": 72,
+          "recorded_noes": 73
+        },
+        {
+          "ayes": 87,
+          "coverage": "partial",
+          "key": "federal-representatives-7968",
+          "noes": 53,
+          "recorded_ayes": 87,
+          "recorded_noes": 52
+        },
+        {
+          "ayes": 70,
+          "coverage": "partial",
+          "key": "federal-representatives-800",
+          "noes": 69,
+          "recorded_ayes": 72,
+          "recorded_noes": 71
+        },
+        {
+          "ayes": 69,
+          "coverage": "partial",
+          "key": "federal-representatives-806",
+          "noes": 69,
+          "recorded_ayes": 71,
+          "recorded_noes": 71
+        },
+        {
+          "ayes": 74,
+          "coverage": "partial",
+          "key": "federal-representatives-9007",
+          "noes": 64,
+          "recorded_ayes": 74,
+          "recorded_noes": 63
+        },
+        {
+          "ayes": 33,
+          "coverage": "partial",
+          "key": "federal-senate-1656",
+          "noes": 34,
+          "recorded_ayes": 34,
+          "recorded_noes": 34
+        },
+        {
+          "ayes": 33,
+          "coverage": "partial",
+          "key": "federal-senate-1672",
+          "noes": 34,
+          "recorded_ayes": 34,
+          "recorded_noes": 34
+        },
+        {
+          "ayes": 33,
+          "coverage": "partial",
+          "key": "federal-senate-1678",
+          "noes": 34,
+          "recorded_ayes": 34,
+          "recorded_noes": 34
+        },
+        {
+          "ayes": 32,
+          "coverage": "partial",
+          "key": "federal-senate-1882",
+          "noes": 33,
+          "recorded_ayes": 33,
+          "recorded_noes": 33
+        },
+        {
+          "ayes": 31,
+          "coverage": "partial",
+          "key": "federal-senate-1894",
+          "noes": 32,
+          "recorded_ayes": 32,
+          "recorded_noes": 32
+        },
+        {
+          "ayes": 31,
+          "coverage": "partial",
+          "key": "federal-senate-1911",
+          "noes": 32,
+          "recorded_ayes": 32,
+          "recorded_noes": 32
+        },
+        {
+          "ayes": 9,
+          "coverage": "partial",
+          "key": "federal-senate-3166",
+          "noes": 50,
+          "recorded_ayes": 0,
+          "recorded_noes": 44
+        },
+        {
+          "ayes": 36,
+          "coverage": "partial",
+          "key": "federal-senate-3301",
+          "noes": 37,
+          "recorded_ayes": 36,
+          "recorded_noes": 36
+        },
+        {
+          "ayes": 35,
+          "coverage": "partial",
+          "key": "federal-senate-3310",
+          "noes": 34,
+          "recorded_ayes": 28,
+          "recorded_noes": 33
+        },
+        {
+          "ayes": 30,
+          "coverage": "partial",
+          "key": "federal-senate-3332",
+          "noes": 31,
+          "recorded_ayes": 30,
+          "recorded_noes": 30
+        },
+        {
+          "ayes": 33,
+          "coverage": "partial",
+          "key": "federal-senate-3432",
+          "noes": 34,
+          "recorded_ayes": 33,
+          "recorded_noes": 33
+        },
+        {
+          "ayes": 33,
+          "coverage": "partial",
+          "key": "federal-senate-3440",
+          "noes": 33,
+          "recorded_ayes": 32,
+          "recorded_noes": 33
+        },
+        {
+          "ayes": 34,
+          "coverage": "partial",
+          "key": "federal-senate-5238",
+          "noes": 36,
+          "recorded_ayes": 34,
+          "recorded_noes": 34
+        },
+        {
+          "ayes": 32,
+          "coverage": "partial",
+          "key": "federal-senate-5302",
+          "noes": 34,
+          "recorded_ayes": 32,
+          "recorded_noes": 32
+        },
+        {
+          "ayes": 36,
+          "coverage": "partial",
+          "key": "federal-senate-5354",
+          "noes": 36,
+          "recorded_ayes": 34,
+          "recorded_noes": 36
+        },
+        {
+          "ayes": 15,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-10-13-2",
+          "noes": 19,
+          "recorded_ayes": 14,
+          "recorded_noes": 19
+        },
+        {
+          "ayes": 15,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-10-20-1",
+          "noes": 21,
+          "recorded_ayes": 14,
+          "recorded_noes": 21
+        },
+        {
+          "ayes": 15,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-10-20-2",
+          "noes": 21,
+          "recorded_ayes": 14,
+          "recorded_noes": 21
+        },
+        {
+          "ayes": 15,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-10-20-3",
+          "noes": 21,
+          "recorded_ayes": 14,
+          "recorded_noes": 21
+        },
+        {
+          "ayes": 5,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-10-20-4",
+          "noes": 31,
+          "recorded_ayes": 5,
+          "recorded_noes": 30
+        },
+        {
+          "ayes": 14,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-10-22-10",
+          "noes": 19,
+          "recorded_ayes": 13,
+          "recorded_noes": 19
+        },
+        {
+          "ayes": 13,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-10-22-11",
+          "noes": 18,
+          "recorded_ayes": 12,
+          "recorded_noes": 18
+        },
+        {
+          "ayes": 14,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-10-22-12",
+          "noes": 18,
+          "recorded_ayes": 13,
+          "recorded_noes": 18
+        },
+        {
+          "ayes": 14,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-10-22-13",
+          "noes": 18,
+          "recorded_ayes": 13,
+          "recorded_noes": 18
+        },
+        {
+          "ayes": 14,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-10-22-14",
+          "noes": 18,
+          "recorded_ayes": 13,
+          "recorded_noes": 18
+        },
+        {
+          "ayes": 8,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-10-22-3",
+          "noes": 29,
+          "recorded_ayes": 8,
+          "recorded_noes": 28
+        },
+        {
+          "ayes": 30,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-10-22-4",
+          "noes": 7,
+          "recorded_ayes": 29,
+          "recorded_noes": 7
+        },
+        {
+          "ayes": 6,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-10-22-9",
+          "noes": 27,
+          "recorded_ayes": 6,
+          "recorded_noes": 26
+        },
+        {
+          "ayes": 6,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-11-12-3",
+          "noes": 29,
+          "recorded_ayes": 6,
+          "recorded_noes": 28
+        },
+        {
+          "ayes": 5,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-11-12-4",
+          "noes": 30,
+          "recorded_ayes": 5,
+          "recorded_noes": 29
+        },
+        {
+          "ayes": 5,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-11-17-1",
+          "noes": 31,
+          "recorded_ayes": 5,
+          "recorded_noes": 30
+        },
+        {
+          "ayes": 5,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-11-19-10",
+          "noes": 16,
+          "recorded_ayes": 5,
+          "recorded_noes": 15
+        },
+        {
+          "ayes": 5,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-11-19-11",
+          "noes": 13,
+          "recorded_ayes": 5,
+          "recorded_noes": 12
+        },
+        {
+          "ayes": 5,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-11-19-12",
+          "noes": 20,
+          "recorded_ayes": 5,
+          "recorded_noes": 19
+        },
+        {
+          "ayes": 5,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-11-19-4",
+          "noes": 31,
+          "recorded_ayes": 5,
+          "recorded_noes": 30
+        },
+        {
+          "ayes": 5,
+          "coverage": "partial",
+          "key": "nsw-lc-2026-11-19-5",
+          "noes": 28,
+          "recorded_ayes": 5,
+          "recorded_noes": 27
+        }
+      ]
+    },
+    "counts": {
+      "aye_no_rows": 885368,
+      "bill_division_links": 4230,
+      "bills": 2986,
+      "divisions": 11270,
+      "flagged_duplicate_divisions": 28,
+      "member_rows": 886126,
+      "recent_vote_profiles": 971,
+      "recent_vote_rows": 8971,
+      "vote_profile_name_keys": 968,
+      "vote_profiles": 971
+    },
+    "jurisdictions": {
+      "federal": 10939,
+      "nsw": 255,
+      "qld": 2,
+      "vic": 74
+    }
+  },
+  "baseline": "541672555",
+  "corpus": "divisions-speaker-followups",
+  "counts": {
+    "accepted_tally_corrections": 3576,
+    "additional_tally_corrections_withdrawn": 33,
+    "bill_party_split_divisions": 15,
+    "bill_party_split_references": 17,
+    "downgraded_to_partial": 11,
+    "false_dissenters_removed": 2,
+    "manifest_open_items": 85,
+    "ordinary_former_speaker_votes_retained": 3,
+    "renamed_correction_fields": 5252,
+    "reviewed_recorded_house_divisions": 14,
+    "shape_changes": 0
+  },
+  "date": "2026-12-06",
+  "finding_id_migration": {
+    "fields": 5252,
+    "from": "divisions-2026-12-05-primary-tallies",
+    "safe_for_pinned_decoders": true,
+    "to": "divisions-2026-12-05-roll-tallies"
+  },
+  "fourteen_outcomes": [
+    {
+      "actual_chair_evidence": {
+        "certainty": "explicit presiding source speech or embedded division chair label",
+        "chair_role": "Speaker",
+        "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+        "person_id": "10080",
+        "proofs": [
+          {
+            "gid": "uk.org.publicwhip/debate/2013-03-14.3.3",
+            "quote": "I have received a message from the Senate transmitting the following resolution agreed to by the Senate:That the time for the presentation of the report of the Joint Select Committee on Gambling Reform on the Anti-Money Laundering Amendment (Gaming Machine Venues) Bill 2012 be extended to 28 June 2013.",
+            "relative": "before",
+            "source_node_index": 2,
+            "source_people_person_id": "10080",
+            "speaker_name": "Ms Anna Elizabeth Burke",
+            "speaker_office_id": "uk.org.publicwhip/member/631"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2013-03-14.24.5",
+            "quote": "The question is that the amendments moved by the member for Menzies be agreed to.",
+            "relative": "before",
+            "source_node_index": 49,
+            "source_people_person_id": "10080",
+            "speaker_name": "Ms Anna Elizabeth Burke",
+            "speaker_office_id": "uk.org.publicwhip/member/631"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2013-03-14.26.1",
+            "quote": "I exercised my casting vote with the noes on the principle that a casting vote on an amendment to a bill should leave the bill in its existing form.Bill, as amended, agreed to.",
+            "relative": "after",
+            "source_node_index": 51,
+            "source_people_person_id": "10080",
+            "speaker_name": "Ms Anna Elizabeth Burke",
+            "speaker_office_id": "uk.org.publicwhip/member/631"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2013-03-14.28.5",
+            "quote": "Does the honourable member claim to have been misrepresented?",
+            "relative": "after",
+            "source_node_index": 58,
+            "source_people_person_id": "10080",
+            "speaker_name": "Ms Anna Elizabeth Burke",
+            "speaker_office_id": "uk.org.publicwhip/member/631"
+          }
+        ],
+        "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+      },
+      "chair_person_ids": [
+        "10080"
+      ],
+      "classification": "explicit-casting-vote-context",
+      "context": [
+        {
+          "gid": "uk.org.publicwhip/debate/2013-03-14.22.1",
+          "quote": "ister; or (b) the President of the Senate; or (c) the Speaker of the House of Representatives.(4) A member ceases to hold office: (a) when the House of Representatives expires by effluxion of time or is dissolved; or (b) if he or she becomes the holder of an office specified in any of the paragraphs of su",
+          "relative": "before",
+          "speaker": "Kevin James Andrews"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2013-03-14.22.1",
+          "quote": " by writing signed by him or her and delivered to the Speaker of that House.(7) Subject to the requirements of subsection (2), either House of the Parliament may appoint one of its members to fill a vacancy amongst the members of the Committee appointed by that House.103B Powers and proceedings of the Com",
+          "relative": "before",
+          "speaker": "Kevin James Andrews"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2013-03-14.24.5",
+          "quote": "The question is that the amendments moved by the member for Menzies be agreed to.",
+          "relative": "before",
+          "speaker": "Ms Anna Elizabeth Burke"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2013-03-14.26.1",
+          "quote": "I exercised my casting vote with the noes on the principle that a casting vote on an amendment to a bill should leave the bill in its existing form.Bill, as amended, agreed to.",
+          "relative": "after",
+          "speaker": "Ms Anna Elizabeth Burke"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2013-03-14.26.1",
+          "quote": "asting vote with the noes on the principle that a casting vote on an amendment to a bill should leave the bill in its existing form.Bill, as amended, agreed to.",
+          "relative": "after",
+          "speaker": "Ms Anna Elizabeth Burke"
+        }
+      ],
+      "coverage_after": "partial",
+      "coverage_before": "recorded",
+      "date": "2013-03-14",
+      "dated_speaker_members": [
+        {
+          "member": {
+            "name": "Anna Burke",
+            "party": "Labor",
+            "person_id": "tvfy_10080",
+            "person_slug": "anna-burke",
+            "vote": "no"
+          },
+          "period": {
+            "division": "Chisholm",
+            "firstname": "Anna",
+            "fromdate": "2012-10-09",
+            "fromwhy": "changed_party",
+            "house": "representatives",
+            "id": "uk.org.publicwhip/member/631",
+            "lastname": "Burke",
+            "party": "SPK",
+            "person_id": "10080",
+            "title": "Ms",
+            "todate": "2013-08-05",
+            "towhy": "changed_party"
+          }
+        }
+      ],
+      "division_number": 1,
+      "headline_after": [
+        68,
+        69
+      ],
+      "headline_before": [
+        68,
+        69
+      ],
+      "katz_table": null,
+      "key": "federal-representatives-1",
+      "oa_counts": {
+        "ayes": "68",
+        "noes": "69",
+        "pairs": "6",
+        "tellerayes": "0",
+        "tellernoes": "0"
+      },
+      "oa_gid": "uk.org.publicwhip/debate/2013-03-14.25.1",
+      "oa_source_sha256": "cf021cdc4d7ee460c60fc5ad8debdec514e567101a79fc63b9eb092d155eee5b",
+      "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2013-03-14.xml",
+      "ordinary_after_resignation": [],
+      "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A14%2F3%2F2013;rec=0;resCount=Default",
+      "published_counts": [
+        68,
+        69
+      ],
+      "published_coverage": "recorded",
+      "published_member_counts": [
+        68,
+        69
+      ],
+      "published_roll_sha256": "4c929fb1a7107ce1d5be528c6e193e64531de6e4341765ee56c156e8e2ebe117",
+      "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2013-03-14/1",
+      "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+    },
+    {
+      "actual_chair_evidence": {
+        "certainty": "explicit presiding source speech or embedded division chair label",
+        "chair_role": "Speaker",
+        "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+        "person_id": "10335",
+        "proofs": [
+          {
+            "gid": "uk.org.publicwhip/debate/2011-06-15.4.9",
+            "quote": "There being an equality of votes, I am required to exercise my casting vote. I take as my guidance, as I have indicated to the House in the past, House of Representatives Practice pages 182 to 183. I exercise my vote with the noes on the basis that there is not a majority for the proposition, and by casting my vote for the noes it does not stifle further discussion of the proposition.Question negatived.Is the motion ",
+            "relative": "before",
+            "source_node_index": 5,
+            "source_people_person_id": "10335",
+            "speaker_name": "Harry Alfred Jenkins",
+            "speaker_office_id": "uk.org.publicwhip/member/288"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2011-06-15.7.4",
+            "quote": "The time allotted for the debate has concluded.",
+            "relative": "after",
+            "source_node_index": 10,
+            "source_people_person_id": "10335",
+            "speaker_name": "Harry Alfred Jenkins",
+            "speaker_office_id": "uk.org.publicwhip/member/288"
+          }
+        ],
+        "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+      },
+      "chair_person_ids": [
+        "10335"
+      ],
+      "classification": "explicit-casting-vote-context",
+      "context": [
+        {
+          "gid": "uk.org.publicwhip/debate/2011-06-15.4.8",
+          "quote": "n of time.Question put.The House divided. [09:13](The Speaker—Mr Harry Jenkins)",
+          "relative": "before",
+          "speaker": "Christopher Maurice Pyne"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2011-06-15.4.9",
+          "quote": "There being an equality of votes, I am required to exercise my casting vote. I take as my guidance, as I have indicated to the House in the past, House of Representatives Practice pages 182 to 183. I exercise my ",
+          "relative": "before",
+          "speaker": "Harry Alfred Jenkins"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2011-06-15.4.9",
+          "quote": "n equality of votes, I am required to exercise my casting vote. I take as my guidance, as I have indicated to the House in the past, House of Representatives Practice pages 182 to 183. I exercise my vote with the noes on the basis that there ",
+          "relative": "before",
+          "speaker": "Harry Alfred Jenkins"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2011-06-15.4.9",
+          "quote": "ere is not a majority for the proposition, and by casting my vote for the noes it does not stifle further discussion of the proposition.Question negatived.Is the motion seconded?",
+          "relative": "before",
+          "speaker": "Harry Alfred Jenkins"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2011-06-15.7.3",
+          "quote": " heard.Question put.The House divided. [09:24 am](The Speaker—Mr Harry Jenkins)Question negatived.",
+          "relative": "after",
+          "speaker": "Anthony Norman Albanese"
+        }
+      ],
+      "coverage_after": "partial",
+      "coverage_before": "recorded",
+      "date": "2011-06-15",
+      "dated_speaker_members": [
+        {
+          "member": {
+            "name": "Harry Jenkins",
+            "party": "Labor",
+            "person_id": "tvfy_10335",
+            "person_slug": "harry-jenkins",
+            "vote": "no"
+          },
+          "period": {
+            "division": "Scullin",
+            "firstname": "Harry",
+            "fromdate": "2008-02-12",
+            "fromwhy": "changed_party",
+            "house": "representatives",
+            "id": "uk.org.publicwhip/member/288",
+            "lastname": "Jenkins",
+            "party": "SPK",
+            "person_id": "10335",
+            "title": "",
+            "todate": "2011-11-24",
+            "towhy": "changed_party"
+          }
+        }
+      ],
+      "division_number": 2,
+      "headline_after": [
+        72,
+        73
+      ],
+      "headline_before": [
+        72,
+        73
+      ],
+      "katz_table": {
+        "body_sha256": "3f8daa5fe0bdb9ea545e9b3f0bd4753632e37db668bc147f118807fbf9cdbbd2",
+        "counts": null,
+        "page": 6049.0,
+        "parquet_row": 332328
+      },
+      "key": "federal-representatives-858",
+      "oa_counts": {
+        "ayes": "72",
+        "noes": "73",
+        "pairs": "2",
+        "tellerayes": "0",
+        "tellernoes": "0"
+      },
+      "oa_gid": "uk.org.publicwhip/debate/2011-06-15.6.1",
+      "oa_source_sha256": "920bfc0fea8bce8fc10856d433103710105fb2919953f2bb6e479eb97ce41e3b",
+      "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2011-06-15.xml",
+      "ordinary_after_resignation": [],
+      "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A15%2F6%2F2011;rec=0;resCount=Default",
+      "published_counts": [
+        72,
+        73
+      ],
+      "published_coverage": "recorded",
+      "published_member_counts": [
+        72,
+        73
+      ],
+      "published_roll_sha256": "6f26db7e7292db3ceec4bb8e6f5467c3e39fb7e6eec60aa118cff35810c53665",
+      "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-06-15/2",
+      "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+    },
+    {
+      "actual_chair_evidence": {
+        "certainty": "explicit presiding source speech or embedded division chair label",
+        "chair_role": "Speaker",
+        "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+        "person_id": "10335",
+        "proofs": [
+          {
+            "gid": "uk.org.publicwhip/debate/2011-08-25.16.6",
+            "quote": "I ask the member for Berowra to take that into consideration wholeheartedly as he makes his contribution.",
+            "relative": "before",
+            "source_node_index": 113,
+            "source_people_person_id": "10335",
+            "speaker_name": "Harry Alfred Jenkins",
+            "speaker_office_id": "uk.org.publicwhip/member/288"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2011-08-25.16.8",
+            "quote": "Order! The original question was the motion moved by the Leader of the House for the suspension of standing and sessional orders. To this the member for Sturt has moved as an amendment that certain words be added to the motion. The immediate question is that the amendment by the member for Sturt be agreed to.Question put.The House divided [10:23](The Speaker—Hon. Harry Jenkins)The numbers for the ayes and the noes be",
+            "relative": "before",
+            "source_node_index": 115,
+            "source_people_person_id": "10335",
+            "speaker_name": "Harry Alfred Jenkins",
+            "speaker_office_id": "uk.org.publicwhip/member/288"
+          }
+        ],
+        "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+      },
+      "chair_person_ids": [
+        "10335"
+      ],
+      "classification": "explicit-casting-vote-context",
+      "context": [
+        {
+          "gid": "uk.org.publicwhip/debate/2011-08-25.16.8",
+          "quote": " agreed to.Question put.The House divided [10:23](The Speaker—Hon. Harry Jenkins)The numbers for the ayes and the noes being equal, Mr Speaker gave his casting vote with the noes.Question negatived.Original question agreed to.",
+          "relative": "before",
+          "speaker": "Harry Alfred Jenkins"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2011-08-25.16.8",
+          "quote": "yes and the noes being equal, Mr Speaker gave his casting vote with the noes.Question negatived.Original question agreed to.",
+          "relative": "before",
+          "speaker": "Harry Alfred Jenkins"
+        }
+      ],
+      "coverage_after": "partial",
+      "coverage_before": "recorded",
+      "date": "2011-08-25",
+      "dated_speaker_members": [
+        {
+          "member": {
+            "name": "Harry Jenkins",
+            "party": "Labor",
+            "person_id": "tvfy_10335",
+            "person_slug": "harry-jenkins",
+            "vote": "no"
+          },
+          "period": {
+            "division": "Scullin",
+            "firstname": "Harry",
+            "fromdate": "2008-02-12",
+            "fromwhy": "changed_party",
+            "house": "representatives",
+            "id": "uk.org.publicwhip/member/288",
+            "lastname": "Jenkins",
+            "party": "SPK",
+            "person_id": "10335",
+            "title": "",
+            "todate": "2011-11-24",
+            "towhy": "changed_party"
+          }
+        }
+      ],
+      "division_number": 1,
+      "headline_after": [
+        71,
+        72
+      ],
+      "headline_before": [
+        71,
+        72
+      ],
+      "katz_table": {
+        "body_sha256": "65910ac962f967ea34bf1e6eadb0a5726073dc3894d9e53e44c3d1cd1948c450",
+        "counts": null,
+        "page": 9436.0,
+        "parquet_row": 338734
+      },
+      "key": "federal-representatives-902",
+      "oa_counts": {
+        "ayes": "71",
+        "noes": "72",
+        "pairs": "3",
+        "tellerayes": "0",
+        "tellernoes": "0"
+      },
+      "oa_gid": "uk.org.publicwhip/debate/2011-08-25.17.1",
+      "oa_source_sha256": "bacad2fa8039dfdec184bf6284476156cab3857498c937f24a78295e08803fdc",
+      "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2011-08-25.xml",
+      "ordinary_after_resignation": [],
+      "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A25%2F8%2F2011;rec=0;resCount=Default",
+      "published_counts": [
+        71,
+        72
+      ],
+      "published_coverage": "recorded",
+      "published_member_counts": [
+        71,
+        72
+      ],
+      "published_roll_sha256": "98c64cfff3077ad84e7aab4b83b8ba17daf5aab9362c0bc91b8abc57b25d1f24",
+      "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-08-25/1",
+      "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+    },
+    {
+      "actual_chair_evidence": {
+        "certainty": "explicit presiding source speech or embedded division chair label",
+        "chair_role": "Speaker",
+        "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+        "person_id": "10335",
+        "proofs": [
+          {
+            "gid": "uk.org.publicwhip/debate/2011-09-20.114.7",
+            "quote": "This is the first opportunity that I have had to be in the chair on a debate on the consideration in detail of this piece of legislation. The consideration-in-detail debate is a very narrow—I emphasise 'very narrow'—debate. We have before us an amendment moved by the member for North Sydney that goes to a particular clause in the original bill and suggests words that replace it.That is the subject of the debate now. ",
+            "relative": "before",
+            "source_node_index": 377,
+            "source_people_person_id": "10335",
+            "speaker_name": "Harry Alfred Jenkins",
+            "speaker_office_id": "uk.org.publicwhip/member/288"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2011-09-20.114.9",
+            "quote": "Order! The member for Goldstein will relate that material to how it relates to amendment (2).",
+            "relative": "before",
+            "source_node_index": 379,
+            "source_people_person_id": "10335",
+            "speaker_name": "Harry Alfred Jenkins",
+            "speaker_office_id": "uk.org.publicwhip/member/288"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2011-09-20.125.7",
+            "quote": "Order! I do not wish to interrupt the member for North Sydney, but if members are remaining in the chamber they should do so silently. The member for North Sydney has the call and he should be heard in silence.",
+            "relative": "after",
+            "source_node_index": 427,
+            "source_people_person_id": "10335",
+            "speaker_name": "Harry Alfred Jenkins",
+            "speaker_office_id": "uk.org.publicwhip/member/288"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2011-09-20.126.6",
+            "quote": "Order! The member for Goldstein will address his remarks through the chair. He will ignore the interjections, and the parliamentary secretary will not interject.",
+            "relative": "after",
+            "source_node_index": 430,
+            "source_people_person_id": "10335",
+            "speaker_name": "Harry Alfred Jenkins",
+            "speaker_office_id": "uk.org.publicwhip/member/288"
+          }
+        ],
+        "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+      },
+      "chair_person_ids": [
+        "10335"
+      ],
+      "classification": "incumbent-speaker-also-presides-division-source",
+      "context": [
+        {
+          "gid": "uk.org.publicwhip/debate/2011-09-20.121.1",
+          "quote": "Hockey's) be agreed to.The House divided. [22:36](The Deputy Speaker—Mr Slipper)Question negatived.",
+          "relative": "before",
+          "speaker": "Paul William Fletcher"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2011-09-20.123.1",
+          "quote": " I will come to in a moment.From our perspective, the question is whether MPs can, in fact, make submissions which are automatically treated as confidential by the PBO. Under the current bill before the House, which the Independents are strongly",
+          "relative": "before",
+          "speaker": "Joe Benedict Hockey"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2011-09-20.123.1",
+          "quote": " the case.Question put.The House divided. [22:48](The Speaker—Mr Harry Jenkins)Question negatived.",
+          "relative": "before",
+          "speaker": "Joe Benedict Hockey"
+        }
+      ],
+      "coverage_after": "partial",
+      "coverage_before": "recorded",
+      "date": "2011-09-20",
+      "dated_speaker_members": [
+        {
+          "member": {
+            "name": "Harry Jenkins",
+            "party": "Labor",
+            "person_id": "tvfy_10335",
+            "person_slug": "harry-jenkins",
+            "vote": "no"
+          },
+          "period": {
+            "division": "Scullin",
+            "firstname": "Harry",
+            "fromdate": "2008-02-12",
+            "fromwhy": "changed_party",
+            "house": "representatives",
+            "id": "uk.org.publicwhip/member/288",
+            "lastname": "Jenkins",
+            "party": "SPK",
+            "person_id": "10335",
+            "title": "",
+            "todate": "2011-11-24",
+            "towhy": "changed_party"
+          }
+        }
+      ],
+      "division_number": 3,
+      "headline_after": [
+        68,
+        70
+      ],
+      "headline_before": [
+        68,
+        70
+      ],
+      "katz_table": {
+        "body_sha256": "d6d0c737bd755171e5c1db4e90887c86ce4452df82a8f297b69b5b79a5fa5263",
+        "counts": null,
+        "page": 10924.0,
+        "parquet_row": 341774
+      },
+      "key": "federal-representatives-918",
+      "oa_counts": {
+        "ayes": "68",
+        "noes": "70",
+        "pairs": "6",
+        "tellerayes": "0",
+        "tellernoes": "0"
+      },
+      "oa_gid": "uk.org.publicwhip/debate/2011-09-20.124.1",
+      "oa_source_sha256": "009df9fc0fb6308b4e158a3c1b8c0994240e43285351e6a07e57c12b96161d35",
+      "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2011-09-20.xml",
+      "ordinary_after_resignation": [],
+      "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A20%2F9%2F2011;rec=0;resCount=Default",
+      "published_counts": [
+        68,
+        70
+      ],
+      "published_coverage": "recorded",
+      "published_member_counts": [
+        68,
+        70
+      ],
+      "published_roll_sha256": "fb340f3c1cc47d5052c441a84b4b770d7b5afcc9b5c4a76df29812ae31c8955d",
+      "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-09-20/3",
+      "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+    },
+    {
+      "actual_chair_evidence": {
+        "certainty": "source-sequence chair evidence; no explicit chair label on GST division itself",
+        "chair_role": "Acting Speaker",
+        "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+        "person_id": "10590",
+        "proofs": [
+          {
+            "gid": "uk.org.publicwhip/debate/2011-11-24.22.7",
+            "quote": "Does the member for Lyne wish to move a motion in connection with the report to enable it to be debated on a future occasion?",
+            "relative": "before",
+            "source_node_index": 47,
+            "source_people_person_id": "10590",
+            "speaker_name": "Peter Neil Slipper",
+            "speaker_office_id": "uk.org.publicwhip/member/484"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2011-11-24.22.9",
+            "quote": "In accordance with standing order 39, the debate is adjourned. The resumption of the debate will be made an order of the day for the next sitting.",
+            "relative": "before",
+            "source_node_index": 49,
+            "source_people_person_id": "10590",
+            "speaker_name": "Peter Neil Slipper",
+            "speaker_office_id": "uk.org.publicwhip/member/484"
+          }
+        ],
+        "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+      },
+      "chair_person_ids": [
+        "10590"
+      ],
+      "classification": "outgoing-speaker-votes-after-same-day-resignation",
+      "context": [
+        {
+          "gid": "uk.org.publicwhip/debate/2011-11-24.28.3",
+          "quote": "the House.Question put.The House divided. [11:54](The Acting Speaker—Hon. Peter Slipper)Question agreed to.",
+          "relative": "after",
+          "speaker": "Anthony Norman Albanese"
+        }
+      ],
+      "coverage_after": "recorded",
+      "coverage_before": "recorded",
+      "date": "2011-11-24",
+      "dated_speaker_members": [
+        {
+          "member": {
+            "name": "Harry Jenkins",
+            "party": "Labor",
+            "person_id": "tvfy_10335",
+            "person_slug": "harry-jenkins",
+            "vote": "no"
+          },
+          "period": {
+            "division": "Scullin",
+            "firstname": "Harry",
+            "fromdate": "2008-02-12",
+            "fromwhy": "changed_party",
+            "house": "representatives",
+            "id": "uk.org.publicwhip/member/288",
+            "lastname": "Jenkins",
+            "party": "SPK",
+            "person_id": "10335",
+            "title": "",
+            "todate": "2011-11-24",
+            "towhy": "changed_party"
+          }
+        }
+      ],
+      "division_number": 1,
+      "former_speaker_exception": {
+        "chronology": "Jenkins resignation precedes this division; Slipper is acting chair before formal election",
+        "division_node_index": 61,
+        "person_id": "10335",
+        "recommendation": "Keep recorded coverage for ordinary former-Speaker vote; preserve every existing member name and vote.",
+        "resignation_gid": "uk.org.publicwhip/debate/2011-11-24.3.3",
+        "resignation_node_index": 2,
+        "slipper_election_gid": "uk.org.publicwhip/debate/2011-11-24.36.37",
+        "slipper_election_node_index": 115,
+        "source_name": "Harry Jenkins"
+      },
+      "headline_after": [
+        40,
+        74
+      ],
+      "headline_before": [
+        40,
+        74
+      ],
+      "katz_table": {
+        "body_sha256": "004f8763a885ab9211696656a8dc0156dbff7bc2d6996080561467d0e34c7800",
+        "counts": null,
+        "page": 13780.0,
+        "parquet_row": 346803
+      },
+      "key": "federal-representatives-956",
+      "oa_counts": {
+        "ayes": "40",
+        "noes": "74",
+        "pairs": "4",
+        "tellerayes": "0",
+        "tellernoes": "0"
+      },
+      "oa_gid": "uk.org.publicwhip/debate/2011-11-24.27.2",
+      "oa_source_sha256": "75409052a007f72e7f90d4cbf26cd848169e0d0ab044e22c6295456ed18a2763",
+      "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2011-11-24.xml",
+      "ordinary_after_resignation": [
+        "10335"
+      ],
+      "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A24%2F11%2F2011;rec=0;resCount=Default",
+      "published_counts": [
+        40,
+        74
+      ],
+      "published_coverage": "recorded",
+      "published_member_counts": [
+        40,
+        74
+      ],
+      "published_roll_sha256": "7b7053ed9914d67e44fdbd8047a72966ee0dca67504851caeb58992387ec858c",
+      "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-11-24/1",
+      "suggested_action": "do-not-infer-casting-or-downgrade-from-date-only-office"
+    },
+    {
+      "actual_chair_evidence": {
+        "certainty": "explicit presiding source speech or embedded division chair label",
+        "chair_role": "Acting Speaker",
+        "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+        "person_id": "10590",
+        "proofs": [
+          {
+            "gid": "uk.org.publicwhip/debate/2011-11-24.22.7",
+            "quote": "Does the member for Lyne wish to move a motion in connection with the report to enable it to be debated on a future occasion?",
+            "relative": "before",
+            "source_node_index": 47,
+            "source_people_person_id": "10590",
+            "speaker_name": "Peter Neil Slipper",
+            "speaker_office_id": "uk.org.publicwhip/member/484"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2011-11-24.22.9",
+            "quote": "In accordance with standing order 39, the debate is adjourned. The resumption of the debate will be made an order of the day for the next sitting.",
+            "relative": "before",
+            "source_node_index": 49,
+            "source_people_person_id": "10590",
+            "speaker_name": "Peter Neil Slipper",
+            "speaker_office_id": "uk.org.publicwhip/member/484"
+          }
+        ],
+        "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+      },
+      "chair_person_ids": [
+        "10590"
+      ],
+      "classification": "outgoing-speaker-votes-after-same-day-resignation",
+      "context": [
+        {
+          "gid": "uk.org.publicwhip/debate/2011-11-24.28.3",
+          "quote": "the House.Question put.The House divided. [11:54](The Acting Speaker—Hon. Peter Slipper)Question agreed to.",
+          "relative": "before",
+          "speaker": "Anthony Norman Albanese"
+        }
+      ],
+      "coverage_after": "recorded",
+      "coverage_before": "recorded",
+      "date": "2011-11-24",
+      "dated_speaker_members": [
+        {
+          "member": {
+            "name": "Harry Jenkins",
+            "party": "Labor",
+            "person_id": "tvfy_10335",
+            "person_slug": "harry-jenkins",
+            "vote": "aye"
+          },
+          "period": {
+            "division": "Scullin",
+            "firstname": "Harry",
+            "fromdate": "2008-02-12",
+            "fromwhy": "changed_party",
+            "house": "representatives",
+            "id": "uk.org.publicwhip/member/288",
+            "lastname": "Jenkins",
+            "party": "SPK",
+            "person_id": "10335",
+            "title": "",
+            "todate": "2011-11-24",
+            "towhy": "changed_party"
+          }
+        }
+      ],
+      "division_number": 2,
+      "former_speaker_exception": {
+        "chronology": "Jenkins resignation precedes this division; Slipper is acting chair before formal election",
+        "division_node_index": 66,
+        "person_id": "10335",
+        "recommendation": "Keep recorded coverage for ordinary former-Speaker vote; preserve every existing member name and vote.",
+        "resignation_gid": "uk.org.publicwhip/debate/2011-11-24.3.3",
+        "resignation_node_index": 2,
+        "slipper_election_gid": "uk.org.publicwhip/debate/2011-11-24.36.37",
+        "slipper_election_node_index": 115,
+        "source_name": "Harry Jenkins"
+      },
+      "headline_after": [
+        72,
+        68
+      ],
+      "headline_before": [
+        72,
+        68
+      ],
+      "katz_table": {
+        "body_sha256": "33175c027a558d809f703541879e94dcee19ec4a1e9dafc2ced7ffb072a20966",
+        "counts": null,
+        "page": 13803.0,
+        "parquet_row": 347008
+      },
+      "key": "federal-representatives-957",
+      "oa_counts": {
+        "ayes": "72",
+        "noes": "68",
+        "pairs": "4",
+        "tellerayes": "0",
+        "tellernoes": "0"
+      },
+      "oa_gid": "uk.org.publicwhip/debate/2011-11-24.29.1",
+      "oa_source_sha256": "75409052a007f72e7f90d4cbf26cd848169e0d0ab044e22c6295456ed18a2763",
+      "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2011-11-24.xml",
+      "ordinary_after_resignation": [
+        "10335"
+      ],
+      "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A24%2F11%2F2011;rec=0;resCount=Default",
+      "published_counts": [
+        72,
+        68
+      ],
+      "published_coverage": "recorded",
+      "published_member_counts": [
+        72,
+        68
+      ],
+      "published_roll_sha256": "32b1b78641085deb92d80698ada68152a0defc06f98c8abf7f8faf004e4fb235",
+      "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-11-24/2",
+      "suggested_action": "do-not-infer-casting-or-downgrade-from-date-only-office"
+    },
+    {
+      "actual_chair_evidence": {
+        "certainty": "explicit presiding source speech or embedded division chair label",
+        "chair_role": "Speaker",
+        "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+        "person_id": "10590",
+        "proofs": [
+          {
+            "gid": "uk.org.publicwhip/debate/2011-11-24.56.48",
+            "quote": "I did not hear what the honourable member for Hume allegedly said. If he made the statement as claimed by the minister he would assist the processes of the House if he were to withdraw.",
+            "relative": "before",
+            "source_node_index": 202,
+            "source_people_person_id": "10590",
+            "speaker_name": "Peter Neil Slipper",
+            "speaker_office_id": "uk.org.publicwhip/member/484"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2011-11-24.56.50",
+            "quote": "Order! The time allocated for this debate has expired.Question put:That so much of the standing and sessional orders be suspended as would prevent the Leader of the Opposition from moving the following motion forthwith:That this House censure the Prime Minister for presiding over a deceptive, dysfunctional and directionless government.The House divided. [14:48](The Speaker—Hon. Peter Slipper)Question negatived.",
+            "relative": "before",
+            "source_node_index": 204,
+            "source_people_person_id": "10590",
+            "speaker_name": "Peter Neil Slipper",
+            "speaker_office_id": "uk.org.publicwhip/member/484"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2011-11-24.58.4",
+            "quote": "Order! I am on my feet, the member for Sturt. You do not want to build a tally further!",
+            "relative": "after",
+            "source_node_index": 208,
+            "source_people_person_id": "10590",
+            "speaker_name": "Peter Neil Slipper",
+            "speaker_office_id": "uk.org.publicwhip/member/484"
+          }
+        ],
+        "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+      },
+      "chair_person_ids": [
+        "10590"
+      ],
+      "classification": "outgoing-speaker-votes-after-same-day-resignation",
+      "context": [
+        {
+          "gid": "uk.org.publicwhip/debate/2011-11-24.56.50",
+          "quote": "rectionless government.The House divided. [14:48](The Speaker—Hon. Peter Slipper)Question negatived.",
+          "relative": "before",
+          "speaker": "Peter Neil Slipper"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2011-11-24.58.4",
+          "quote": "Order! I am on my feet, the member for Sturt. You do not want to build a tally further!",
+          "relative": "after",
+          "speaker": "Peter Neil Slipper"
+        }
+      ],
+      "coverage_after": "recorded",
+      "coverage_before": "recorded",
+      "date": "2011-11-24",
+      "dated_speaker_members": [
+        {
+          "member": {
+            "name": "Harry Jenkins",
+            "party": "Labor",
+            "person_id": "tvfy_10335",
+            "person_slug": "harry-jenkins",
+            "vote": "no"
+          },
+          "period": {
+            "division": "Scullin",
+            "firstname": "Harry",
+            "fromdate": "2008-02-12",
+            "fromwhy": "changed_party",
+            "house": "representatives",
+            "id": "uk.org.publicwhip/member/288",
+            "lastname": "Jenkins",
+            "party": "SPK",
+            "person_id": "10335",
+            "title": "",
+            "todate": "2011-11-24",
+            "towhy": "changed_party"
+          }
+        }
+      ],
+      "division_number": 3,
+      "former_speaker_exception": {
+        "chronology": "Jenkins resignation and Slipper election both precede this division",
+        "division_node_index": 205,
+        "person_id": "10335",
+        "recommendation": "Keep recorded coverage for ordinary former-Speaker vote; preserve every existing member name and vote.",
+        "resignation_gid": "uk.org.publicwhip/debate/2011-11-24.3.3",
+        "resignation_node_index": 2,
+        "slipper_election_gid": "uk.org.publicwhip/debate/2011-11-24.36.37",
+        "slipper_election_node_index": 115,
+        "source_name": "Harry Jenkins"
+      },
+      "headline_after": [
+        65,
+        73
+      ],
+      "headline_before": [
+        65,
+        73
+      ],
+      "katz_table": null,
+      "key": "federal-representatives-958",
+      "oa_counts": {
+        "ayes": "65",
+        "noes": "73",
+        "pairs": "3",
+        "tellerayes": "0",
+        "tellernoes": "0"
+      },
+      "oa_gid": "uk.org.publicwhip/debate/2011-11-24.57.1",
+      "oa_source_sha256": "75409052a007f72e7f90d4cbf26cd848169e0d0ab044e22c6295456ed18a2763",
+      "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2011-11-24.xml",
+      "ordinary_after_resignation": [
+        "10335"
+      ],
+      "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A24%2F11%2F2011;rec=0;resCount=Default",
+      "published_counts": [
+        65,
+        73
+      ],
+      "published_coverage": "recorded",
+      "published_member_counts": [
+        65,
+        73
+      ],
+      "published_roll_sha256": "60abd429732c1e8c5b3292e4299d0b8ffd9fb2669a99f1eef32c19d9377507cb",
+      "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-11-24/3",
+      "suggested_action": "do-not-infer-casting-or-downgrade-from-date-only-office"
+    },
+    {
+      "actual_chair_evidence": {
+        "certainty": "explicit presiding source speech or embedded division chair label",
+        "chair_role": "Speaker",
+        "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+        "person_id": "10590",
+        "proofs": [
+          {
+            "gid": "uk.org.publicwhip/debate/2012-03-19.105.3",
+            "quote": "I have received advice from the Chief Government Whip nominating a member to be a participating member of the Joint Standing Committee on the National Broadband Network.",
+            "relative": "before",
+            "source_node_index": 311,
+            "source_people_person_id": "10590",
+            "speaker_name": "Peter Neil Slipper",
+            "speaker_office_id": "uk.org.publicwhip/member/629"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2012-03-19.120.8",
+            "quote": "The question before the chair is that the motion be agreed to.In accordance with the principle that decisions should not be taken except by a majority and the principle that legislation should be left in its original form, my casting vote is for the noes.",
+            "relative": "before",
+            "source_node_index": 343,
+            "source_people_person_id": "10590",
+            "speaker_name": "Peter Neil Slipper",
+            "speaker_office_id": "uk.org.publicwhip/member/629"
+          }
+        ],
+        "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+      },
+      "chair_person_ids": [
+        "10590"
+      ],
+      "classification": "explicit-casting-vote-context",
+      "context": [
+        {
+          "gid": "uk.org.publicwhip/debate/2012-03-19.120.8",
+          "quote": "The question before the chair is that the motion be agreed to.In accordance with the principle that decisions should not be taken except by a majority and the principle that legislation should be lef",
+          "relative": "before",
+          "speaker": "Peter Neil Slipper"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2012-03-19.120.8",
+          "quote": "gislation should be left in its original form, my casting vote is for the noes.",
+          "relative": "before",
+          "speaker": "Peter Neil Slipper"
+        }
+      ],
+      "coverage_after": "partial",
+      "coverage_before": "recorded",
+      "date": "2012-03-19",
+      "dated_speaker_members": [
+        {
+          "member": {
+            "name": "Peter Slipper",
+            "party": "Independent",
+            "person_id": "tvfy_10590",
+            "person_slug": "peter-slipper",
+            "vote": "no"
+          },
+          "period": {
+            "division": "Fisher",
+            "firstname": "Peter",
+            "fromdate": "2011-11-24",
+            "fromwhy": "changed_party",
+            "house": "representatives",
+            "id": "uk.org.publicwhip/member/629",
+            "lastname": "Slipper",
+            "party": "SPK",
+            "person_id": "10590",
+            "title": "",
+            "todate": "2012-10-09",
+            "towhy": "changed_party"
+          }
+        }
+      ],
+      "division_number": 8,
+      "headline_after": [
+        72,
+        73
+      ],
+      "headline_before": [
+        72,
+        73
+      ],
+      "katz_table": null,
+      "key": "federal-representatives-991",
+      "oa_counts": {
+        "ayes": "72",
+        "noes": "73",
+        "pairs": "2",
+        "tellerayes": "0",
+        "tellernoes": "0"
+      },
+      "oa_gid": "uk.org.publicwhip/debate/2012-03-19.121.1",
+      "oa_source_sha256": "be0313f0450064d32c18dc9b63536b7ba927a8ef509a9ce329e236376b1d4469",
+      "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2012-03-19.xml",
+      "ordinary_after_resignation": [],
+      "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A19%2F3%2F2012;rec=0;resCount=Default",
+      "published_counts": [
+        72,
+        73
+      ],
+      "published_coverage": "recorded",
+      "published_member_counts": [
+        72,
+        73
+      ],
+      "published_roll_sha256": "c93b32631318990b75b2dc5f979e1aae1614852c0bb3600b6faaa4d0594f37db",
+      "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2012-03-19/8",
+      "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+    },
+    {
+      "actual_chair_evidence": {
+        "certainty": "explicit presiding source speech or embedded division chair label",
+        "chair_role": "Speaker",
+        "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+        "person_id": "10080",
+        "proofs": [
+          {
+            "gid": "uk.org.publicwhip/debate/2013-06-06.111.3",
+            "quote": "The member for Kooyong will get to the amendments or I will sit him down.",
+            "relative": "before",
+            "source_node_index": 323,
+            "source_people_person_id": "10080",
+            "speaker_name": "Ms Anna Elizabeth Burke",
+            "speaker_office_id": "uk.org.publicwhip/member/631"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2013-06-06.116.6",
+            "quote": "The question is that the amendments be agreed to.",
+            "relative": "before",
+            "source_node_index": 339,
+            "source_people_person_id": "10080",
+            "speaker_name": "Ms Anna Elizabeth Burke",
+            "speaker_office_id": "uk.org.publicwhip/member/631"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2013-06-06.118.27",
+            "quote": "The question is that the amendments be agreed to. A division having been called and the bells having been rung—As there are fewer than five members on the side for the ayes, in this division I declare the question negated in accordance with standing order 127. The names of those members who are in the minority will be recorded in the Votes and Proceedings.Question negatived, Mr Katter and Mr Wilkie voting aye.Bill, a",
+            "relative": "after",
+            "source_node_index": 342,
+            "source_people_person_id": "10080",
+            "speaker_name": "Ms Anna Elizabeth Burke",
+            "speaker_office_id": "uk.org.publicwhip/member/631"
+          }
+        ],
+        "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+      },
+      "chair_person_ids": [
+        "10080"
+      ],
+      "classification": "incumbent-speaker-also-presides-division-source",
+      "context": [
+        {
+          "gid": "uk.org.publicwhip/debate/2013-06-06.116.6",
+          "quote": "The question is that the amendments be agreed to.",
+          "relative": "before",
+          "speaker": "Ms Anna Elizabeth Burke"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2013-06-06.118.27",
+          "quote": "The question is that the amendments be agreed to. A division having been called and the bells having been rung—As there are fewer than five members on the side for the ayes, in this division I de",
+          "relative": "after",
+          "speaker": "Ms Anna Elizabeth Burke"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2013-06-06.120.3",
+          "quote": "until 2 p.m. if any member draws the attention of the Speaker to the state of the House, the Speaker shall announce that she will count the House at the conclusion of the discussion of a matter of public importance, if the Member then so desires; and(2) any variation to this arrangement to be made only by",
+          "relative": "after",
+          "speaker": "Anthony Norman Albanese"
+        }
+      ],
+      "coverage_after": "partial",
+      "coverage_before": "recorded",
+      "date": "2013-06-06",
+      "dated_speaker_members": [
+        {
+          "member": {
+            "name": "Anna Burke",
+            "party": "Labor",
+            "person_id": "tvfy_10080",
+            "person_slug": "anna-burke",
+            "vote": "no"
+          },
+          "period": {
+            "division": "Chisholm",
+            "firstname": "Anna",
+            "fromdate": "2012-10-09",
+            "fromwhy": "changed_party",
+            "house": "representatives",
+            "id": "uk.org.publicwhip/member/631",
+            "lastname": "Burke",
+            "party": "SPK",
+            "person_id": "10080",
+            "title": "Ms",
+            "todate": "2013-08-05",
+            "towhy": "changed_party"
+          }
+        }
+      ],
+      "division_number": 3,
+      "headline_after": [
+        67,
+        67
+      ],
+      "headline_before": [
+        67,
+        67
+      ],
+      "katz_table": null,
+      "key": "federal-representatives-1114",
+      "oa_counts": {
+        "ayes": "67",
+        "noes": "68",
+        "pairs": "7",
+        "tellerayes": "0",
+        "tellernoes": "0"
+      },
+      "oa_gid": "uk.org.publicwhip/debate/2013-06-06.117.1",
+      "oa_source_sha256": "4209b69e1c886082780b6e69d4b3a8cc8ff36e76ae2313d7eae03ff9f261e8cb",
+      "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2013-06-06.xml",
+      "ordinary_after_resignation": [],
+      "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A6%2F6%2F2013;rec=0;resCount=Default",
+      "published_counts": [
+        67,
+        67
+      ],
+      "published_coverage": "recorded",
+      "published_member_counts": [
+        67,
+        67
+      ],
+      "published_roll_sha256": "da405d75802b6f8c1e10de5e5a3c13a1fc31730864e72f46b05076ebada67b46",
+      "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2013-06-06/3",
+      "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+    },
+    {
+      "actual_chair_evidence": {
+        "certainty": "explicit presiding source speech or embedded division chair label",
+        "chair_role": "Speaker",
+        "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+        "person_id": "10080",
+        "proofs": [
+          {
+            "gid": "uk.org.publicwhip/debate/2012-11-01.30.20",
+            "quote": "The question is that the bill be now read a second time.",
+            "relative": "before",
+            "source_node_index": 79,
+            "source_people_person_id": "10080",
+            "speaker_name": "Ms Anna Elizabeth Burke",
+            "speaker_office_id": "uk.org.publicwhip/member/631"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2012-11-01.33.1",
+            "quote": "Order! Leader of the House, I need to clarify: I gave my vote with the ayes to continue debate because we are on the second reading. So, if someone would like to move the motion, you do not need to recommit; you can have the vote after someone speaks further. It is like we are moving into consideration in detail of the bill. The question is that the bill be now read a second time.Bill read a second time.",
+            "relative": "after",
+            "source_node_index": 84,
+            "source_people_person_id": "10080",
+            "speaker_name": "Ms Anna Elizabeth Burke",
+            "speaker_office_id": "uk.org.publicwhip/member/631"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2012-11-01.35.1",
+            "quote": "The question is that the bill be agreed to.",
+            "relative": "after",
+            "source_node_index": 88,
+            "source_people_person_id": "10080",
+            "speaker_name": "Ms Anna Elizabeth Burke",
+            "speaker_office_id": "uk.org.publicwhip/member/631"
+          }
+        ],
+        "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+      },
+      "chair_person_ids": [
+        "10080"
+      ],
+      "classification": "speaker-explains-own-vote-to-continue-debate",
+      "context": [
+        {
+          "gid": "uk.org.publicwhip/debate/2012-11-01.30.20",
+          "quote": "The question is that the bill be now read a second time.",
+          "relative": "before",
+          "speaker": "Ms Anna Elizabeth Burke"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2012-11-01.33.1",
+          "quote": "Order! Leader of the House, I need to clarify: I gave my vote with the ayes to continue debate because we are on the second reading. So, if someone would like to move the motion, you do not need to recommit; you can have the vote after someo",
+          "relative": "after",
+          "speaker": "Ms Anna Elizabeth Burke"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2012-11-01.33.1",
+          "quote": " moving into consideration in detail of the bill. The question is that the bill be now read a second time.Bill read a second time.",
+          "relative": "after",
+          "speaker": "Ms Anna Elizabeth Burke"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2012-11-01.35.1",
+          "quote": "The question is that the bill be agreed to.",
+          "relative": "after",
+          "speaker": "Ms Anna Elizabeth Burke"
+        }
+      ],
+      "coverage_after": "partial",
+      "coverage_before": "recorded",
+      "date": "2012-11-01",
+      "dated_speaker_members": [
+        {
+          "member": {
+            "name": "Anna Burke",
+            "party": "Labor",
+            "person_id": "tvfy_10080",
+            "person_slug": "anna-burke",
+            "vote": "aye"
+          },
+          "period": {
+            "division": "Chisholm",
+            "firstname": "Anna",
+            "fromdate": "2012-10-09",
+            "fromwhy": "changed_party",
+            "house": "representatives",
+            "id": "uk.org.publicwhip/member/631",
+            "lastname": "Burke",
+            "party": "SPK",
+            "person_id": "10080",
+            "title": "Ms",
+            "todate": "2013-08-05",
+            "towhy": "changed_party"
+          }
+        }
+      ],
+      "division_number": 1,
+      "headline_after": [
+        65,
+        64
+      ],
+      "headline_before": [
+        65,
+        64
+      ],
+      "katz_table": null,
+      "key": "federal-representatives-2697",
+      "oa_counts": {
+        "ayes": "65",
+        "noes": "64",
+        "pairs": "10",
+        "tellerayes": "0",
+        "tellernoes": "0"
+      },
+      "oa_gid": "uk.org.publicwhip/debate/2012-11-01.31.1",
+      "oa_source_sha256": "6215a097ee0e6db70ee2660da4568b2f5379364ab7c2412a15f3ac5631186b3c",
+      "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2012-11-01.xml",
+      "ordinary_after_resignation": [],
+      "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A1%2F11%2F2012;rec=0;resCount=Default",
+      "published_counts": [
+        65,
+        64
+      ],
+      "published_coverage": "recorded",
+      "published_member_counts": [
+        65,
+        64
+      ],
+      "published_roll_sha256": "8ae8e8e43eca6352add8b3cbbf43b446ff0f090471d5512b394c635e2933ee94",
+      "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2012-11-01/1",
+      "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+    },
+    {
+      "actual_chair_evidence": {
+        "certainty": "explicit presiding source speech or embedded division chair label",
+        "chair_role": "Deputy/panel chair",
+        "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+        "person_id": "10733",
+        "proofs": [
+          {
+            "gid": "uk.org.publicwhip/debate/2015-05-28.15.6",
+            "quote": "The question is that the bill be now read a second time.Bill read a second time.Message from the Governor-General recommending appropriation announced.",
+            "relative": "before",
+            "source_node_index": 33,
+            "source_people_person_id": "10733",
+            "speaker_name": "Rob Mitchell",
+            "speaker_office_id": "uk.org.publicwhip/member/599"
+          }
+        ],
+        "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+      },
+      "chair_person_ids": [
+        "10733"
+      ],
+      "classification": "incumbent-speaker-listed-under-different-presiding-chair",
+      "context": [
+        {
+          "gid": "uk.org.publicwhip/debate/2015-05-28.15.6",
+          "quote": "The question is that the bill be now read a second time.Bill read a second time.Message from the Governor-General recommending appropriation announced.",
+          "relative": "before",
+          "speaker": "Rob Mitchell"
+        }
+      ],
+      "coverage_after": "partial",
+      "coverage_before": "recorded",
+      "date": "2015-05-28",
+      "dated_speaker_members": [
+        {
+          "member": {
+            "name": "Bronwyn Bishop",
+            "party": "Liberal",
+            "person_id": "tvfy_10046",
+            "person_slug": "bronwyn-bishop",
+            "vote": "aye"
+          },
+          "period": {
+            "division": "Mackellar",
+            "firstname": "Bronwyn",
+            "fromdate": "2013-11-12",
+            "fromwhy": "changed_party",
+            "house": "representatives",
+            "id": "uk.org.publicwhip/member/676",
+            "lastname": "Bishop",
+            "party": "SPK",
+            "person_id": "10046",
+            "title": "Mrs",
+            "todate": "2015-08-02",
+            "towhy": "changed_party"
+          }
+        }
+      ],
+      "division_number": 1,
+      "headline_after": [
+        79,
+        44
+      ],
+      "headline_before": [
+        79,
+        44
+      ],
+      "katz_table": null,
+      "key": "federal-representatives-3786",
+      "oa_counts": {
+        "ayes": "79",
+        "noes": "44",
+        "tellerayes": "0",
+        "tellernoes": "0"
+      },
+      "oa_gid": "uk.org.publicwhip/debate/2015-05-28.16.1",
+      "oa_source_sha256": "4109a45de3fb30c69d0cb9f1db6259abe2e4e2ed650247d49b017e163800bb3b",
+      "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2015-05-28.xml",
+      "ordinary_after_resignation": [],
+      "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A28%2F5%2F2015;rec=0;resCount=Default",
+      "published_counts": [
+        79,
+        44
+      ],
+      "published_coverage": "recorded",
+      "published_member_counts": [
+        79,
+        44
+      ],
+      "published_roll_sha256": "abc90c56696b597a92679be5a57bc73aaf302effc79693aa9a8e31276fdceed0",
+      "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2015-05-28/1",
+      "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+    },
+    {
+      "actual_chair_evidence": {
+        "certainty": "explicit presiding source speech or embedded division chair label",
+        "chair_role": "Deputy/panel chair",
+        "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+        "person_id": "10069",
+        "proofs": [
+          {
+            "gid": "uk.org.publicwhip/debate/2015-06-22.41.2",
+            "quote": "The question is that amendments (9) to (21) and (23), moved by the member for Ballarat, be agreed to.",
+            "relative": "before",
+            "source_node_index": 81,
+            "source_people_person_id": "10069",
+            "speaker_name": "Russell Evan Broadbent",
+            "speaker_office_id": "uk.org.publicwhip/member/57"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2015-06-22.44.4",
+            "quote": "The question is that the amendments be agreed to.",
+            "relative": "before",
+            "source_node_index": 85,
+            "source_people_person_id": "10069",
+            "speaker_name": "Russell Evan Broadbent",
+            "speaker_office_id": "uk.org.publicwhip/member/57"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2015-06-22.47.6",
+            "quote": "The question is that the amendments be agreed to.Question put.",
+            "relative": "after",
+            "source_node_index": 89,
+            "source_people_person_id": "10069",
+            "speaker_name": "Russell Evan Broadbent",
+            "speaker_office_id": "uk.org.publicwhip/member/57"
+          }
+        ],
+        "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+      },
+      "chair_person_ids": [
+        "10069"
+      ],
+      "classification": "incumbent-speaker-listed-under-different-presiding-chair",
+      "context": [
+        {
+          "gid": "uk.org.publicwhip/debate/2015-06-22.44.4",
+          "quote": "The question is that the amendments be agreed to.",
+          "relative": "before",
+          "speaker": "Russell Evan Broadbent"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2015-06-22.47.6",
+          "quote": "The question is that the amendments be agreed to.Question put.",
+          "relative": "after",
+          "speaker": "Russell Evan Broadbent"
+        }
+      ],
+      "coverage_after": "partial",
+      "coverage_before": "recorded",
+      "date": "2015-06-22",
+      "dated_speaker_members": [
+        {
+          "member": {
+            "name": "Bronwyn Bishop",
+            "party": "Liberal",
+            "person_id": "tvfy_10046",
+            "person_slug": "bronwyn-bishop",
+            "vote": "no"
+          },
+          "period": {
+            "division": "Mackellar",
+            "firstname": "Bronwyn",
+            "fromdate": "2013-11-12",
+            "fromwhy": "changed_party",
+            "house": "representatives",
+            "id": "uk.org.publicwhip/member/676",
+            "lastname": "Bishop",
+            "party": "SPK",
+            "person_id": "10046",
+            "title": "Mrs",
+            "todate": "2015-08-02",
+            "towhy": "changed_party"
+          }
+        }
+      ],
+      "division_number": 2,
+      "headline_after": [
+        52,
+        84
+      ],
+      "headline_before": [
+        52,
+        84
+      ],
+      "katz_table": null,
+      "key": "federal-representatives-3821",
+      "oa_counts": {
+        "ayes": "52",
+        "noes": "84",
+        "tellerayes": "0",
+        "tellernoes": "0"
+      },
+      "oa_gid": "uk.org.publicwhip/debate/2015-06-22.45.1",
+      "oa_source_sha256": "3e1e014a10628271ca5c0a6dd42d100986ed702328bb56fa0c48a9403d8693d4",
+      "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2015-06-22.xml",
+      "ordinary_after_resignation": [],
+      "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A22%2F6%2F2015;rec=0;resCount=Default",
+      "published_counts": [
+        52,
+        84
+      ],
+      "published_coverage": "recorded",
+      "published_member_counts": [
+        52,
+        84
+      ],
+      "published_roll_sha256": "77182edb3991bff45759c08394441875f827d3ab9e3819f654dd18be42a1d24e",
+      "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2015-06-22/2",
+      "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+    },
+    {
+      "actual_chair_evidence": {
+        "certainty": "explicit presiding source speech or embedded division chair label",
+        "chair_role": "Deputy/panel chair",
+        "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+        "person_id": "10069",
+        "proofs": [
+          {
+            "gid": "uk.org.publicwhip/debate/2015-06-22.44.4",
+            "quote": "The question is that the amendments be agreed to.",
+            "relative": "before",
+            "source_node_index": 85,
+            "source_people_person_id": "10069",
+            "speaker_name": "Russell Evan Broadbent",
+            "speaker_office_id": "uk.org.publicwhip/member/57"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2015-06-22.47.6",
+            "quote": "The question is that the amendments be agreed to.Question put.",
+            "relative": "before",
+            "source_node_index": 89,
+            "source_people_person_id": "10069",
+            "speaker_name": "Russell Evan Broadbent",
+            "speaker_office_id": "uk.org.publicwhip/member/57"
+          }
+        ],
+        "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+      },
+      "chair_person_ids": [
+        "10069"
+      ],
+      "classification": "incumbent-speaker-listed-under-different-presiding-chair",
+      "context": [
+        {
+          "gid": "uk.org.publicwhip/debate/2015-06-22.47.6",
+          "quote": "The question is that the amendments be agreed to.Question put.",
+          "relative": "before",
+          "speaker": "Russell Evan Broadbent"
+        }
+      ],
+      "coverage_after": "partial",
+      "coverage_before": "recorded",
+      "date": "2015-06-22",
+      "dated_speaker_members": [
+        {
+          "member": {
+            "name": "Bronwyn Bishop",
+            "party": "Liberal",
+            "person_id": "tvfy_10046",
+            "person_slug": "bronwyn-bishop",
+            "vote": "no"
+          },
+          "period": {
+            "division": "Mackellar",
+            "firstname": "Bronwyn",
+            "fromdate": "2013-11-12",
+            "fromwhy": "changed_party",
+            "house": "representatives",
+            "id": "uk.org.publicwhip/member/676",
+            "lastname": "Bishop",
+            "party": "SPK",
+            "person_id": "10046",
+            "title": "Mrs",
+            "todate": "2015-08-02",
+            "towhy": "changed_party"
+          }
+        }
+      ],
+      "division_number": 3,
+      "headline_after": [
+        52,
+        85
+      ],
+      "headline_before": [
+        52,
+        85
+      ],
+      "katz_table": null,
+      "key": "federal-representatives-3822",
+      "oa_counts": {
+        "ayes": "52",
+        "noes": "85",
+        "tellerayes": "0",
+        "tellernoes": "0"
+      },
+      "oa_gid": "uk.org.publicwhip/debate/2015-06-22.48.1",
+      "oa_source_sha256": "3e1e014a10628271ca5c0a6dd42d100986ed702328bb56fa0c48a9403d8693d4",
+      "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2015-06-22.xml",
+      "ordinary_after_resignation": [],
+      "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A22%2F6%2F2015;rec=0;resCount=Default",
+      "published_counts": [
+        52,
+        85
+      ],
+      "published_coverage": "recorded",
+      "published_member_counts": [
+        52,
+        85
+      ],
+      "published_roll_sha256": "e60d44e14dbe94723a4eb18456dfffbce90f84fe1d91bf222e3a06dacdd61590",
+      "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2015-06-22/3",
+      "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+    },
+    {
+      "actual_chair_evidence": {
+        "certainty": "explicit presiding source speech or embedded division chair label",
+        "chair_role": "Speaker",
+        "mapping_sha256": "fadb7d426abaa75f1b1985283cd20ae924e8c6e21db332b286d7936bfc4d2b23",
+        "person_id": "10592",
+        "proofs": [
+          {
+            "gid": "uk.org.publicwhip/debate/2016-04-18.142.1",
+            "quote": "The question now is that the motion moved by the Leader of the House to suspend standing orders be agreed to.",
+            "relative": "before",
+            "source_node_index": 323,
+            "source_people_person_id": "10592",
+            "speaker_name": "Tony David Hawthorn Smith",
+            "speaker_office_id": "uk.org.publicwhip/member/680"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2016-04-18.144.5",
+            "quote": "I appoint the same tellers as per the previous division. Again, if members would remain in their seats during successive divisions, it would be helpful. If they did not vote in the previous division or are changing their vote, they should report to the tellers. Those who have changed their seats or come into the chamber: could they report to the tellers.",
+            "relative": "before",
+            "source_node_index": 326,
+            "source_people_person_id": "10592",
+            "speaker_name": "Tony David Hawthorn Smith",
+            "speaker_office_id": "uk.org.publicwhip/member/680"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2016-04-18.146.1",
+            "quote": "(In division) If members have changed sides or come into the chamber, they need to report to the tellers and indicate to the tellers—",
+            "relative": "after",
+            "source_node_index": 328,
+            "source_people_person_id": "10592",
+            "speaker_name": "Tony David Hawthorn Smith",
+            "speaker_office_id": "uk.org.publicwhip/member/680"
+          },
+          {
+            "gid": "uk.org.publicwhip/debate/2016-04-18.146.4",
+            "quote": "and they have. Members cannot move now.Mr Burke interjecting—Mr Pyne interjecting—Mr Albanese interjecting—Members should not move around during—let's be very clear about this. This is a matter for the tellers to be satisfied that people have reported to them.Mr Burke interjecting—As I have said, this is a matter for the tellers to satisfy themselves. I am not going to take interjections on the subject.Mr Perrett int",
+            "relative": "after",
+            "source_node_index": 330,
+            "source_people_person_id": "10592",
+            "speaker_name": "Tony David Hawthorn Smith",
+            "speaker_office_id": "uk.org.publicwhip/member/680"
+          }
+        ],
+        "source_office_to_person_mapping": "https://data.openaustralia.org.au/members/people.xml"
+      },
+      "chair_person_ids": [
+        "10592"
+      ],
+      "classification": "incumbent-speaker-also-presides-division-source",
+      "context": [
+        {
+          "gid": "uk.org.publicwhip/debate/2016-04-18.144.5",
+          "quote": " been called and the bells being/having been rung—I appoint the same tellers as per the previous division. Again, if members would remain in their seats during successive divisions, it would be helpful. If they did not vote in the previous division or are ",
+          "relative": "before",
+          "speaker": "Tony David Hawthorn Smith"
+        },
+        {
+          "gid": "uk.org.publicwhip/debate/2016-04-18.146.8",
+          "quote": "der 129 now says:(c) Upon the doors being locked, the Speaker shall: (i) state the question to the House; (ii) direct the Members voting ‘Aye’ to move to the right side of the Chair, and the Members voting ‘No’ to move to the left; and (iii) appoint tellers for each side.(d) No Member may move from his or",
+          "relative": "after",
+          "speaker": "Mr Tony Stephen Burke"
+        }
+      ],
+      "coverage_after": "partial",
+      "coverage_before": "recorded",
+      "date": "2016-04-18",
+      "dated_speaker_members": [
+        {
+          "member": {
+            "name": "Tony Smith",
+            "party": "Liberal",
+            "person_id": "tvfy_10592",
+            "person_slug": "tony-smith",
+            "vote": "aye"
+          },
+          "period": {
+            "division": "Casey",
+            "firstname": "Tony",
+            "fromdate": "2015-08-10",
+            "fromwhy": "changed_party",
+            "house": "representatives",
+            "id": "uk.org.publicwhip/member/680",
+            "lastname": "Smith",
+            "party": "SPK",
+            "person_id": "10592",
+            "title": "",
+            "todate": "2021-11-23",
+            "towhy": "changed_party"
+          }
+        }
+      ],
+      "division_number": 15,
+      "headline_after": [
+        85,
+        55
+      ],
+      "headline_before": [
+        85,
+        55
+      ],
+      "katz_table": null,
+      "key": "federal-representatives-4199",
+      "oa_counts": {
+        "ayes": "85",
+        "noes": "55",
+        "tellerayes": "0",
+        "tellernoes": "0"
+      },
+      "oa_gid": "uk.org.publicwhip/debate/2016-04-18.145.1",
+      "oa_source_sha256": "02bb5aa1457d4423ccd1d7f2f0c80953fb87d039b9d118d8649a10c636561ec7",
+      "oa_source_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2016-04-18.xml",
+      "ordinary_after_resignation": [],
+      "parlinfo_url": "http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A18%2F4%2F2016;rec=0;resCount=Default",
+      "published_counts": [
+        85,
+        55
+      ],
+      "published_coverage": "recorded",
+      "published_member_counts": [
+        85,
+        55
+      ],
+      "published_roll_sha256": "e884a003137f928a5f86796619eaccea0733b359a0d4102df581b5682d7da2fe",
+      "record_source_url": "https://theyvoteforyou.org.au/divisions/representatives/2016-04-18/15",
+      "suggested_action": "downgrade-coverage-to-partial-preserving-names-votes-headlines-and-result"
+    }
+  ],
+  "methods": [
+    "Read-only held OpenAustralia XML/people/dated offices; no network fetching or database writes",
+    "Review all 14 pre-existing recorded Speaker-containing House rolls, preserving raw names/votes/headlines/results",
+    "Local explicit division chair labels; otherwise withhold House ties and one-vote corrections without matching held printed totals",
+    "Shared dated-chair exclusion before party majority and dissent calculations; exact before/after retained bill split reconciliation",
+    "Pinned shipped decoders 1.1.3 (57) and 1.1.4 (73) with unchanged field names/types"
+  ],
+  "open_items": [
+    "11 reviewed Speaker-containing rolls remain partial; source ambiguity is preserved, including different-chair Bishop records 3786/3821/3822 and 1114 OA 67/68 versus published 67/67.",
+    "33 additional House corrections held conservatively, including printed 71/71 on 806 whose chair is unidentified.",
+    "13 printed source slots cannot independently verify totals; broader-margin OA-roll corrections do not claim printed verification.",
+    "Original unresolved question, roll, same-day 7511 handover, and state name-only identity matching limitations remain."
+  ],
+  "printed_check": {
+    "accepted_matches_after_tie_hold": 688,
+    "accepted_replay": {
+      "candidates": 701,
+      "matches": 688,
+      "unverified": 13
+    },
+    "actual_match_dates": [
+      "2006-02-07",
+      "2011-03-24"
+    ],
+    "evidence": "scripts/evidence/division-printed-totals.json",
+    "independent_review_matches": 675,
+    "independent_review_selection_held": false,
+    "new_replay_candidates": 702,
+    "new_replay_matches": 689,
+    "new_replay_unverified": 13,
+    "range": [
+      "2006-01-01",
+      "2011-10-31"
+    ],
+    "unmatched": [
+      {
+        "key": "federal-representatives-2445",
+        "reason": "day-division-slot-count-mismatch"
+      },
+      {
+        "key": "federal-representatives-2446",
+        "reason": "day-division-slot-count-mismatch"
+      },
+      {
+        "key": "federal-representatives-2454",
+        "reason": "day-division-slot-count-mismatch"
+      },
+      {
+        "key": "federal-representatives-2455",
+        "reason": "day-division-slot-count-mismatch"
+      },
+      {
+        "key": "federal-representatives-2456",
+        "reason": "day-division-slot-count-mismatch"
+      },
+      {
+        "key": "federal-representatives-374",
+        "reason": "printed-numerical-heading-unavailable"
+      },
+      {
+        "key": "federal-representatives-401",
+        "reason": "printed-numerical-heading-unavailable"
+      },
+      {
+        "key": "federal-representatives-429",
+        "reason": "day-division-slot-count-mismatch"
+      },
+      {
+        "key": "federal-representatives-430",
+        "reason": "day-division-slot-count-mismatch"
+      },
+      {
+        "key": "federal-representatives-431",
+        "reason": "day-division-slot-count-mismatch"
+      },
+      {
+        "key": "federal-representatives-449",
+        "reason": "printed-numerical-heading-unavailable"
+      },
+      {
+        "key": "federal-representatives-539",
+        "reason": "printed-numerical-heading-unavailable"
+      },
+      {
+        "key": "federal-representatives-552",
+        "reason": "printed-numerical-heading-unavailable"
+      }
+    ]
+  },
+  "printed_source": {
+    "bytes": 579610368,
+    "description": "Katz/Alexander parsed House Hansard transcript text, preserving numerical division headings and printed page numbers where present. Not scanned PDF verification. Held old1998to2022 file is incomplete and fails Parquet footer validation.",
+    "doi": "10.5281/zenodo.17351233",
+    "file_url": "https://zenodo.org/api/records/17351233/files/corpus_1998_to_2025.parquet/content",
+    "held_md5": "44ddfed59b3363ef3661f360bca5ac35",
+    "published_md5": "44ddfed59b3363ef3661f360bca5ac35",
+    "published_md5_matches_held": true,
+    "record_sha256": "ea1c582d0d4b9c02ffe579a0b43d84845008d4ea0b48154465f051116b6810a9",
+    "sha256": "e19ec503287cb837759810891edbc6ae38c2f3bced789925bd1fbe2b96e7690d",
+    "url": "https://zenodo.org/records/17351233"
+  },
+  "schema": 1,
+  "tests": {
+    "division_node": "99 passed",
+    "pinned_1_1_3_57": "13 passed, 43 unrelated tests skipped",
+    "pinned_1_1_4_73": "13 passed, 44 unrelated tests skipped",
+    "portal": "pending",
+    "python": "214 passed, 1444 subtests passed",
+    "types": "passed"
+  }
+}
