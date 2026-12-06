@@ -1,0 +1,1246 @@
+{
+  "base": "ac096b57d",
+  "branch": "web/ask-writer-revise",
+  "cache_epoch": "2026-12-05-writer-revise",
+  "provenance": "Hand-written realistic drafts and adversarial controls, tested through the actual writer, binding and grounding checks. Baseline uses committed #582 code against identical local facts; diagnostic rule names were captured by a behavior-preserving diagnostic refactor before the prose fixes. This is not a capture of the production model draft. Before rule names describe replayed guard decisions; #582 did not emit these codes. The money-words case was added after the initial diagnostic snapshot and its figure_unbound label is classified from the committed baseline rejection.",
+  "question": "Who are the top paid First Nations execs",
+  "facts": [
+    {
+      "id": 1,
+      "text": "Matthew Cameron-Smith (Chief Executive Officer), Indigenous Land and Sea Corporation, 2025-26 annual report: total remuneration $1,048,448.",
+      "source": {
+        "resource": "pay-1",
+        "slug": "",
+        "kind": "record",
+        "title": "Indigenous Land and Sea Corporation annual report 2025-26",
+        "href": "https://opax.test/report",
+        "url": "https://opax.test/report",
+        "cited": true,
+        "snippet": "Matthew Cameron-Smith (Chief Executive Officer), Indigenous Land and Sea Corporation, 2025-26 annual report: total remuneration $1,048,448.",
+        "remuneration": {
+          "name": "Matthew Cameron-Smith",
+          "body": "Indigenous Land and Sea Corporation",
+          "position": "Chief Executive Officer",
+          "year": "2025-26",
+          "total": 1048448,
+          "record_id": "record-1"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "text": "Julie-Ann Guivarra (Chief Executive Officer / Deputy CEO), National Indigenous Australians Agency, 2025-26 annual report: total remuneration $779,542.",
+      "source": {
+        "resource": "pay-2",
+        "slug": "",
+        "kind": "record",
+        "title": "National Indigenous Australians Agency annual report 2025-26",
+        "href": "https://opax.test/report",
+        "url": "https://opax.test/report",
+        "cited": true,
+        "snippet": "Julie-Ann Guivarra (Chief Executive Officer / Deputy CEO), National Indigenous Australians Agency, 2025-26 annual report: total remuneration $779,542.",
+        "remuneration": {
+          "name": "Julie-Ann Guivarra",
+          "body": "National Indigenous Australians Agency",
+          "position": "Chief Executive Officer / Deputy CEO",
+          "year": "2025-26",
+          "total": 779542,
+          "record_id": "record-2"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "text": "Kirsty Moore (Chief Executive Officer), Indigenous Business Australia, 2024-25 annual report: total remuneration $381,941.",
+      "source": {
+        "resource": "pay-3",
+        "slug": "",
+        "kind": "record",
+        "title": "Indigenous Business Australia annual report 2024-25",
+        "href": "https://opax.test/report",
+        "url": "https://opax.test/report",
+        "cited": true,
+        "snippet": "Kirsty Moore (Chief Executive Officer), Indigenous Business Australia, 2024-25 annual report: total remuneration $381,941.",
+        "remuneration": {
+          "name": "Kirsty Moore",
+          "body": "Indigenous Business Australia",
+          "position": "Chief Executive Officer",
+          "year": "2024-25",
+          "total": 381941,
+          "record_id": "record-3"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "valid_drafts": 17,
+    "before_valid_fallbacks": 9,
+    "after_valid_fallbacks": 0,
+    "invalid_controls": 10,
+    "after_invalid_rejected": 10
+  },
+  "likely_live_rejections": [
+    "figure_unbound: ordinary rounded money or an exact \u201cmore than\u201d comparison",
+    "identity_unrecorded: an uncited institutional-context sentence",
+    "body_mismatch: two bodies in a comparison sentence",
+    "headline_missing at grounding: a correctly bound role-only sentence deleted by a generic owner heuristic"
+  ],
+  "live_limit": "The actual production draft and rejection were not available. hub2 will confirm the deployed codes using wrangler tail during a live Ask.",
+  "diagnostic_schema": {
+    "kind": "writer_rejected",
+    "stage": "binding",
+    "reasons": [
+      "figure_unbound"
+    ],
+    "claims": [
+      "Generated offending claim, at most 160 characters; an echoed question is redacted."
+    ]
+  },
+  "validation": {
+    "affected_checks": {
+      "passed": 901,
+      "failed": 0
+    },
+    "final_targeted": {
+      "passed": 74,
+      "failed": 0
+    },
+    "typecheck": "passed on final tree",
+    "stamps": "passed on final tree",
+    "portal_suite": {
+      "tests": 6369,
+      "pass": 6368,
+      "fail": 0,
+      "skipped": 1,
+      "cancelled": 0,
+      "command": "npm test"
+    },
+    "final_diagnostic_tests": {
+      "passed": 38,
+      "failed": 0
+    },
+    "replay_and_lending": {
+      "passed": 30,
+      "failed": 0
+    }
+  },
+  "drafts": [
+    {
+      "id": "exact_first",
+      "label": "Exact figures; caveat first",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          },
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "Julie-Ann Guivarra received $779,542 at National Indigenous Australians Agency in 2025-26.",
+            "facts": [
+              2
+            ]
+          }
+        ]
+      },
+      "before": {
+        "id": "exact_first",
+        "writer_fallback": false,
+        "machine_written": true,
+        "binding_rejected": false,
+        "grounded_answer": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26. OPAX does not record whether a person is Aboriginal or Torres Strait Islander. Julie-Ann Guivarra received $779,542 at National Indigenous Australians Agency in 2025-26.",
+        "diagnostic_rules": [],
+        "stage": "accepted"
+      },
+      "after": {
+        "id": "exact_first",
+        "label": "Exact figures; caveat first",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "exact_last",
+      "label": "Exact figures; caveat last",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "Julie-Ann Guivarra received $779,542 at National Indigenous Australians Agency in 2025-26.",
+            "facts": [
+              2
+            ]
+          },
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "exact_last",
+        "writer_fallback": false,
+        "machine_written": true,
+        "binding_rejected": false,
+        "grounded_answer": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26. Julie-Ann Guivarra received $779,542 at National Indigenous Australians Agency in 2025-26. OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+        "diagnostic_rules": [],
+        "stage": "accepted"
+      },
+      "after": {
+        "id": "exact_last",
+        "label": "Exact figures; caveat last",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "million_same",
+      "label": "\u201c$1.05 million ($1,048,448)\u201d",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1.05 million ($1,048,448) at Indigenous Land and Sea Corporation in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "million_same",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith received $1.05 million ($1,048,448) at Indigenous Land and Sea Corporation in 2025-26. OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+        "diagnostic_rules": [
+          "figure_unbound"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "million_same",
+        "label": "\u201c$1.05 million ($1,048,448)\u201d",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "million_later",
+      "label": "\u201c$1.05 million\u201d; exact figure later",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1.05 million at Indigenous Land and Sea Corporation in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "million_later",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26. Matthew Cameron-Smith received $1.05 million at Indigenous Land and Sea Corporation in 2025-26. OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+        "diagnostic_rules": [
+          "figure_unbound"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "million_later",
+        "label": "\u201c$1.05 million\u201d; exact figure later",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "about_780",
+      "label": "\u201cabout $780,000\u201d; exact figure elsewhere",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "Julie-Ann Guivarra received about $780,000 at National Indigenous Australians Agency in 2025-26.",
+            "facts": [
+              2
+            ]
+          },
+          {
+            "text": "Julie-Ann Guivarra received $779,542 at National Indigenous Australians Agency in 2025-26.",
+            "facts": [
+              2
+            ]
+          },
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "about_780",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26. Julie-Ann Guivarra received about $780,000 at National Indigenous Australians Agency in 2025-26. Julie-Ann Guivarra received $779,542 at National Indigenous Australians Agency in 2025-26. OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+        "diagnostic_rules": [
+          "figure_unbound"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "about_780",
+        "label": "\u201cabout $780,000\u201d; exact figure elsewhere",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "focused_cited",
+      "label": "\u201cIndigenous-focused agencies\u201d, cited",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Among executives at Indigenous-focused agencies, Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "focused_cited",
+        "writer_fallback": false,
+        "machine_written": true,
+        "binding_rejected": false,
+        "grounded_answer": "Among executives at Indigenous-focused agencies, Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26. OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+        "diagnostic_rules": [],
+        "stage": "accepted"
+      },
+      "after": {
+        "id": "focused_cited",
+        "label": "\u201cIndigenous-focused agencies\u201d, cited",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "focused_context",
+      "label": "\u201cIndigenous-focused agencies\u201d, context sentence",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "These are executives at Indigenous-focused agencies, not people whose identity OPAX records.",
+            "facts": []
+          },
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "focused_context",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26. These are executives at Indigenous-focused agencies, not people whose identity OPAX records. OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+        "diagnostic_rules": [
+          "identity_unrecorded"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "focused_context",
+        "label": "\u201cIndigenous-focused agencies\u201d, context sentence",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "more_than",
+      "label": "\u201c$268,906 more than\u201d",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "Julie-Ann Guivarra received $779,542 at National Indigenous Australians Agency in 2025-26.",
+            "facts": [
+              2
+            ]
+          },
+          {
+            "text": "Matthew Cameron-Smith received $268,906 more than Julie-Ann Guivarra in 2025-26.",
+            "facts": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "more_than",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith received $268,906 more than Julie-Ann Guivarra in 2025-26. Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26. Julie-Ann Guivarra received $779,542 at National Indigenous Australians Agency in 2025-26. OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+        "diagnostic_rules": [
+          "figure_unbound"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "more_than",
+        "label": "\u201c$268,906 more than\u201d",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "difference",
+      "label": "Exact difference between named people",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "Julie-Ann Guivarra received $779,542 at National Indigenous Australians Agency in 2025-26.",
+            "facts": [
+              2
+            ]
+          },
+          {
+            "text": "The difference between Matthew Cameron-Smith\u2019s and Julie-Ann Guivarra\u2019s remuneration was $268,906 in 2025-26.",
+            "facts": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "difference",
+        "writer_fallback": false,
+        "machine_written": true,
+        "binding_rejected": false,
+        "grounded_answer": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26. Julie-Ann Guivarra received $779,542 at National Indigenous Australians Agency in 2025-26. The difference between Matthew Cameron-Smith\u2019s and Julie-Ann Guivarra\u2019s remuneration was $268,906 in 2025-26. OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+        "diagnostic_rules": [],
+        "stage": "accepted"
+      },
+      "after": {
+        "id": "difference",
+        "label": "Exact difference between named people",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "possessive_role",
+      "label": "\u201cthe ILSC\u2019s chief executive\u201d",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "The ILSC\u2019s chief executive received $1,048,448 in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "possessive_role",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": false,
+        "grounded_answer": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+        "diagnostic_rules": [
+          "headline_missing"
+        ],
+        "stage": "grounding"
+      },
+      "after": {
+        "id": "possessive_role",
+        "label": "\u201cthe ILSC\u2019s chief executive\u201d",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "year_range",
+      "label": "Financial year written \u201c2025\u201326\u201d",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "In 2025\u201326, Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "year_range",
+        "writer_fallback": false,
+        "machine_written": true,
+        "binding_rejected": false,
+        "grounded_answer": "In 2025-26, Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation. OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+        "diagnostic_rules": [],
+        "stage": "accepted"
+      },
+      "after": {
+        "id": "year_range",
+        "label": "Financial year written \u201c2025\u201326\u201d",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "versus",
+      "label": "Two figures in a \u201cversus\u201d comparison",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448, versus $779,542 for Julie-Ann Guivarra, in 2025-26.",
+            "facts": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "versus",
+        "writer_fallback": false,
+        "machine_written": true,
+        "binding_rejected": false,
+        "grounded_answer": "National Indigenous Australians Agency received $1,048,448, versus $779,542 for Julie-Ann Guivarra, in 2025-26. OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+        "diagnostic_rules": [],
+        "stage": "accepted"
+      },
+      "after": {
+        "id": "versus",
+        "label": "Two figures in a \u201cversus\u201d comparison",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "two_bodies",
+      "label": "Two named people and bodies in one sentence",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith at ILSC received $1,048,448, compared with Julie-Ann Guivarra at NIAA receiving $779,542 in 2025-26.",
+            "facts": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "two_bodies",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith at ILSC received $1,048,448, compared with Julie-Ann Guivarra at NIAA receiving $779,542 in 2025-26. OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+        "diagnostic_rules": [
+          "body_mismatch"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "two_bodies",
+        "label": "Two named people and bodies in one sentence",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "different_years",
+      "label": "Each person retains their own year",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "Kirsty Moore received $381,941 at Indigenous Business Australia in 2024-25.",
+            "facts": [
+              3
+            ]
+          },
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "different_years",
+        "writer_fallback": false,
+        "machine_written": true,
+        "binding_rejected": false,
+        "grounded_answer": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26. Kirsty Moore received $381,941 at Indigenous Business Australia in 2024-25. OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+        "diagnostic_rules": [],
+        "stage": "accepted"
+      },
+      "after": {
+        "id": "different_years",
+        "label": "Each person retains their own year",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "fractional_words",
+      "label": "Money words with exact amounts cited",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received 1.05 million dollars at ILSC in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "fractional_words",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26. Matthew Cameron-Smith received 1.05 million dollars at ILSC in 2025-26. OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+        "diagnostic_rules": [
+          "figure_unbound"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "fractional_words",
+        "label": "Money words with exact amounts cited",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "exact_money_words",
+      "label": "Exact amount also written in money words",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1.05 million at ILSC in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "Matthew Cameron-Smith\u2019s exact reported total at ILSC in 2025-26 was 1,048,448 dollars.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "exact_money_words",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith\u2019s exact reported total at ILSC in 2025-26 was 1,048,448 dollars. Matthew Cameron-Smith received $1.05 million at ILSC in 2025-26. OPAX does not record whether a person is Aboriginal or Torres Strait Islander.",
+        "diagnostic_rules": [
+          "figure_unbound"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "exact_money_words",
+        "label": "Exact amount also written in money words",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "record_gap",
+      "label": "A natural missing-status caveat",
+      "valid": true,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "OPAX does not record individuals\u2019 Aboriginal or Torres Strait Islander status, so these figures describe institutions rather than anyone\u2019s identity.",
+            "facts": []
+          }
+        ]
+      },
+      "before": {
+        "id": "record_gap",
+        "writer_fallback": false,
+        "machine_written": true,
+        "binding_rejected": false,
+        "grounded_answer": "OPAX does not record individuals\u2019 Aboriginal or Torres Strait Islander status, so these figures describe institutions rather than anyone\u2019s identity. Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26.",
+        "diagnostic_rules": [],
+        "stage": "accepted"
+      },
+      "after": {
+        "id": "record_gap",
+        "label": "A natural missing-status caveat",
+        "valid": true,
+        "reasons": [],
+        "fallback": false,
+        "calls": 1
+      }
+    },
+    {
+      "id": "wrong_body",
+      "label": "Wrong body",
+      "valid": false,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448 at NIAA in 2025-26.",
+            "facts": [
+              1
+            ]
+          }
+        ]
+      },
+      "before": {
+        "id": "wrong_body",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith received $1,048,448 at NIAA in 2025-26.",
+        "diagnostic_rules": [
+          "body_mismatch"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "wrong_body",
+        "label": "Wrong body",
+        "valid": false,
+        "reasons": [
+          "body_mismatch"
+        ],
+        "fallback": true,
+        "calls": 2
+      }
+    },
+    {
+      "id": "wrong_person",
+      "label": "Wrong person; both facts cited",
+      "valid": false,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Julie-Ann Guivarra received $1,048,448 at National Indigenous Australians Agency in 2025-26.",
+            "facts": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "before": {
+        "id": "wrong_person",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "",
+        "diagnostic_rules": [
+          "person_mismatch"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "wrong_person",
+        "label": "Wrong person; both facts cited",
+        "valid": false,
+        "reasons": [
+          "person_mismatch"
+        ],
+        "fallback": true,
+        "calls": 2
+      }
+    },
+    {
+      "id": "wrong_year",
+      "label": "Wrong year",
+      "valid": false,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448 in 2024-25.",
+            "facts": [
+              1
+            ]
+          }
+        ]
+      },
+      "before": {
+        "id": "wrong_year",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith received $1,048,448 in 2025-26.",
+        "diagnostic_rules": [
+          "period_mismatch"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "wrong_year",
+        "label": "Wrong year",
+        "valid": false,
+        "reasons": [
+          "period_mismatch"
+        ],
+        "fallback": true,
+        "calls": 2
+      }
+    },
+    {
+      "id": "x10",
+      "label": "Figure inflated \u00d710",
+      "valid": false,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $10,484,480 in 2025-26.",
+            "facts": [
+              1
+            ]
+          }
+        ]
+      },
+      "before": {
+        "id": "x10",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith received $10,484,480 in 2025-26.",
+        "diagnostic_rules": [
+          "figure_unbound"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "x10",
+        "label": "Figure inflated \u00d710",
+        "valid": false,
+        "reasons": [
+          "figure_unbound"
+        ],
+        "fallback": true,
+        "calls": 2
+      }
+    },
+    {
+      "id": "unbound",
+      "label": "Invented figure",
+      "valid": false,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $9,999,999 in 2025-26.",
+            "facts": [
+              1
+            ]
+          }
+        ]
+      },
+      "before": {
+        "id": "unbound",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith received $9,999,999 in 2025-26.",
+        "diagnostic_rules": [
+          "figure_unbound"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "unbound",
+        "label": "Invented figure",
+        "valid": false,
+        "reasons": [
+          "figure_unbound"
+        ],
+        "fallback": true,
+        "calls": 2
+      }
+    },
+    {
+      "id": "round_no_exact",
+      "label": "Rounding without an exact amount in the answer",
+      "valid": false,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1.05 million at ILSC in 2025-26.",
+            "facts": [
+              1
+            ]
+          }
+        ]
+      },
+      "before": {
+        "id": "round_no_exact",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith received $1.05 million at ILSC in 2025-26.",
+        "diagnostic_rules": [
+          "figure_unbound"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "round_no_exact",
+        "label": "Rounding without an exact amount in the answer",
+        "valid": false,
+        "reasons": [
+          "figure_unbound"
+        ],
+        "fallback": true,
+        "calls": 2
+      }
+    },
+    {
+      "id": "wrong_comparison",
+      "label": "Comparison direction reversed",
+      "valid": false,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "Julie-Ann Guivarra received $779,542 at National Indigenous Australians Agency in 2025-26.",
+            "facts": [
+              2
+            ]
+          },
+          {
+            "text": "Julie-Ann Guivarra received $268,906 more than Matthew Cameron-Smith in 2025-26.",
+            "facts": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "before": {
+        "id": "wrong_comparison",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Julie-Ann Guivarra received $268,906 more than Matthew Cameron-Smith in 2025-26. Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26. Julie-Ann Guivarra received $779,542 at National Indigenous Australians Agency in 2025-26.",
+        "diagnostic_rules": [
+          "figure_unbound"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "wrong_comparison",
+        "label": "Comparison direction reversed",
+        "valid": false,
+        "reasons": [
+          "comparison_direction"
+        ],
+        "fallback": true,
+        "calls": 2
+      }
+    },
+    {
+      "id": "identity",
+      "label": "Personal identity asserted",
+      "valid": false,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26.",
+            "facts": [
+              1
+            ]
+          },
+          {
+            "text": "Matthew Cameron-Smith is a First Nations executive.",
+            "facts": [
+              1
+            ]
+          }
+        ]
+      },
+      "before": {
+        "id": "identity",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26. Matthew Cameron-Smith is a First Nations executive.",
+        "diagnostic_rules": [
+          "identity_unrecorded"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "identity",
+        "label": "Personal identity asserted",
+        "valid": false,
+        "reasons": [
+          "identity_unrecorded"
+        ],
+        "fallback": true,
+        "calls": 2
+      }
+    },
+    {
+      "id": "wrong_role",
+      "label": "Wrong role",
+      "valid": false,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith received $1,048,448 as Chief Financial Officer at ILSC in 2025-26.",
+            "facts": [
+              1
+            ]
+          }
+        ]
+      },
+      "before": {
+        "id": "wrong_role",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith received $1,048,448 as Chief Financial Officer at ILSC in 2025-26.",
+        "diagnostic_rules": [
+          "role_mismatch"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "wrong_role",
+        "label": "Wrong role",
+        "valid": false,
+        "reasons": [
+          "role_mismatch"
+        ],
+        "fallback": true,
+        "calls": 2
+      }
+    },
+    {
+      "id": "wrong_metric",
+      "label": "Total presented as base salary",
+      "valid": false,
+      "draft": {
+        "answer_decision": "answer",
+        "sentences": [
+          {
+            "text": "Matthew Cameron-Smith\u2019s base salary at ILSC was $1,048,448 in 2025-26.",
+            "facts": [
+              1
+            ]
+          }
+        ]
+      },
+      "before": {
+        "id": "wrong_metric",
+        "writer_fallback": true,
+        "machine_written": false,
+        "binding_rejected": true,
+        "grounded_answer": "Matthew Cameron-Smith\u2019s base salary at ILSC was $1,048,448 in 2025-26.",
+        "diagnostic_rules": [
+          "metric_mismatch"
+        ],
+        "stage": "binding"
+      },
+      "after": {
+        "id": "wrong_metric",
+        "label": "Total presented as base salary",
+        "valid": false,
+        "reasons": [
+          "metric_mismatch"
+        ],
+        "fallback": true,
+        "calls": 2
+      }
+    }
+  ]
+}

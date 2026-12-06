@@ -1,5 +1,13 @@
 # Government advertising staging
 
+`python3 scripts/audit_gov_advertising.py` independently checks every public
+source amount and unit, financial year, unique source coordinate and row value
+against staging, without fetching or changing an asset. It reports conflicting
+annual totals whose printed-precision intervals do not overlap as open source
+questions. Those findings do not select a preferred report vintage or adjust
+published amounts. A nonzero exit status means a projection, duplicate, date or
+cross-surface error was found; source questions alone leave the exit status zero.
+
 ## Victorian extension (19 October 2026)
 
 The federal adapter below is retained from `coverage/gov-advertising`. Victoria

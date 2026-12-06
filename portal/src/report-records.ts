@@ -345,10 +345,12 @@ function transcriptsPart(r: ReportDetail): Part | null {
 const TABLE_KIND: Record<string, string> = { kmp: 'Key management personnel', senior_executive_band: 'Senior executives', highly_paid_band: 'Other highly paid staff', consultancy: 'Consultancy contracts', non_consultancy: 'Non-consultancy contracts' }
 const LICENCE: Record<string, string> = { 'cc-by-4.0': 'CC BY 4.0', 'cc-by-3.0-au': 'CC BY 3.0 AU' }
 const PAY = ['base_salary', 'bonuses', 'other_benefits', 'superannuation', 'long_service_leave', 'other_long_term', 'termination', 'total']
-const CHECKS: Record<string, string> = { components_do_not_sum_to_total: 'As published, the parts do not add up to the total.' }
+const CHECKS: Record<string, string> = { components_do_not_sum_to_total: 'As published, the parts do not add up to the total.', reference_mark_removed: 'The data file ran a footnote mark into a figure in this row. The mark is removed and the published cell is shown beside it.' }
 function cell(row: RecordRow, key: string, numeric = true): string {
   const shown = object(row.as_published)[key]
   const v = row[key]
+  // A figure with a footnote mark removed shows the corrected number, with the cell as published beside it.
+  if (Array.isArray(row.repaired) && row.repaired.includes(key) && finite(v)) return `<td class="ui-num">${figure(v)} <small>(published as ${esc(shown)})</small></td>`
   if (shown !== undefined && shown !== null) return `<td${numeric ? ' class="ui-num"' : ''}>${esc(shown)}</td>`
   if (v === null || v === undefined || v === '') return `<td class="ui-num rr-blank">Not stated</td>`
   return `<td${numeric ? ' class="ui-num"' : ''}>${finite(v) ? figure(v) : esc(v)}</td>`

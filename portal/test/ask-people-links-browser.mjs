@@ -55,6 +55,8 @@ try{
   return route.continue();
  });
  await page.goto(origin+'/ask?q='+encodeURIComponent('What has parliament said about health?'),{waitUntil:'networkidle'});
+ // A cold /ask?q= address waits for the reader: press Ask.
+ await page.locator('#ask-submit').click();
  await page.locator('#people-card.shown .people-row').first().waitFor({timeout:20000});
  // The row itself takes the click: nothing (the hidden quote card) sits on top of it.
  const row=page.locator('#people-card .people-row').first();

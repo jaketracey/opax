@@ -140,7 +140,9 @@ test('the 20 ALRC null sponsor parties remain null in detail, index and party se
   assert.equal(audit.sponsor_party_null_keys.length, 20);
   for (const key of audit.sponsor_party_null_keys) {
     const bill = await read(`/bills/${key}.json`);
-    assert.equal(bill.sponsor, null, key);
+    assert.ok(bill.sponsor, key);
+    assert.equal(bill.portfolio, null, key);
+    assert.equal(index.bills.find(b => b.key === key).sponsor, bill.sponsor, key);
     assert.equal(bill.sponsor_party, null, key);
     assert.equal(index.bills.find(b => b.key === key).sponsor_party, null, key);
     assert.doesNotMatch(renderBillAnswer(bill, [], new Map()).html, /Sponsor's recorded party/);

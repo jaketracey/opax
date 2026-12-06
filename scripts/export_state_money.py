@@ -66,9 +66,9 @@ export_money_graph.py and must be kept in step with it.
 
 
 try:
-    from scripts.donor_disclosure import attach_donor_disclosures, exact_alias_index, resolve_alias
+    from scripts.donor_disclosure import attach_donor_disclosures, exact_alias_index, resolve_alias, require_current_qld_party_mapping
 except ModuleNotFoundError:
-    from donor_disclosure import attach_donor_disclosures, exact_alias_index, resolve_alias
+    from donor_disclosure import attach_donor_disclosures, exact_alias_index, resolve_alias, require_current_qld_party_mapping
 
 import os
 import json
@@ -656,6 +656,8 @@ def main() -> None:
 
     db = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
     db.row_factory = sqlite3.Row
+    if jur == 'qld':
+        require_current_qld_party_mapping(db)
     alias_to_entity, entities = load_canonical(db)
     exact_index = exact_alias_index(alias_to_entity)
 

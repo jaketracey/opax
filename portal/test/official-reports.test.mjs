@@ -229,17 +229,23 @@ test('r1 server markup uses shared controls, linked cards, disclosure, sections 
     }
   }
 });
-test('r1 rows keep newest portfolio, compact metadata, escaped empty queries and filtered denominators', () => {
+test('r1 rows keep newest portfolio, compact metadata, escaped empty queries and filtered denominators', async () => {
   const index=structuredClone(indexes.annual_report);
   index.rows=[{id:'example',title:'Example body',aliases:[],body_type:'Commonwealth Company',years:[{year:'2025-26',slug:'new',portfolio:'New portfolio'},{year:'2024-25',slug:'old',portfolio:'Old portfolio'}]}];index.count=2;
   const s=state('annual_report');const result=queryReports(index,s);
   const d=new JSDOM(reportResultsHTML(result,'annual_report',s)).window.document;
   assert.equal(d.querySelector('.or-row-meta').textContent,'New portfolio · Commonwealth Company');
   assert.equal(d.querySelector('.or-pagination'),null);
+  // The denominator is every record the source published, counted from the source's own index (not a number fixed when
+  // the test was written: the nightly runs these tests against each refresh, and a new report must not fail them).
+  const inquiries=(await read('/royal-commissions/index.json')).commissions.length;
+  const published=(await read('/integrity-reports/index.json')).meta.counts.records;
+  assert.ok(inquiries>=23 && published>=738);
   const royal=state('royal_commission',{q:'robodebt'}),r=queryReports(indexes.royal_commission,royal);
-  assert.equal(reportCount(r,'royal_commission'),'1 of 23 inquiries');
+  assert.equal(reportCount(r,'royal_commission'),`1 of ${inquiries} inquiries`);
   const integrity=state('integrity_report',{q:'Gloucester'}),i=queryReports(indexes.integrity_report,integrity);
-  assert.equal(reportCount(i,'integrity_report'),`${i.total} of 738 reports`);
+  assert.ok(i.total>=1 && i.total<published);
+  assert.equal(reportCount(i,'integrity_report'),`${i.total} of ${published.toLocaleString('en-AU')} reports`);
   const rows=reportResultsHTML(queryReports(indexes.royal_commission,state('royal_commission')),'royal_commission',state('royal_commission'));
   assert.doesNotMatch(rows,/Jurisdiction:|Date:|Years:|Date not held/);assert.match(rows,/Commission of inquiry/);
   const none=state('royal_commission',{q:'<img src=x>"&'});

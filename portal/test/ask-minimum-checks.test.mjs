@@ -62,10 +62,10 @@ const choice=c=>c.toolChoice?.type==='tool'?c.toolChoice.toolName:c.toolChoice?.
 
 test('at the spend cap the last affordable turn writes the answer from what research gathered',async()=>{
   const question='Who speaks most about gambling in NSW across the whole record?',args={topic:'gambling',state:'nsw',group_by:'speaker'}
-  // Each turn reserves about $0.09 at these prices, so a third turn would pass the $0.25 cap: turn two must finish.
+  // Each turn reserves about $0.36 at these prices, so a third turn would pass the $1 cap: turn two must finish.
   const m=new MockLanguageModelV4({doGenerate:[reply([call('count_speeches',args,'a')]),reply([call('finish',{facts:[1]},'b')])]})
   const deps={asset:async()=>null,kb:async()=>({fulltext:{total:100,facets:{'/u/o':{'/u/o/Taylor Example':87,'/u/o/Pat Example':13}}}}),generate:async()=>{throw new Error('the old planner must not run')},
-    research:Object.assign(api.createResearch({inputPrice:2,outputPrice:6,model:m,modelBudgetSpent:async()=>false,dailyBudget:{reserve:async()=>({settle:async()=>{}})},creditCooldown:api.createResearchCreditCooldown()}),{write:undefined})}
+    research:Object.assign(api.createResearch({inputPrice:8,outputPrice:24,model:m,modelBudgetSpent:async()=>false,dailyBudget:{reserve:async()=>({settle:async()=>{}})},creditCooldown:api.createResearchCreditCooldown()}),{write:undefined})}
   const run=await api.runAgentic(question,deps,async()=>{},40_000,api.inferPeriod(question),{},scope)
   assert.equal(choice(m.doGenerateCalls[0]),'required')
   assert.equal(choice(m.doGenerateCalls[1]),'finish')
@@ -187,7 +187,7 @@ test('research that gathered nothing answers from general knowledge, and the not
 for(const [name,options,second] of [
   ['the wall clock',{wallMs:1500},()=>new Promise(()=>{})],
   // Prices at which the first turn's reserve (tool list included) fits under the per-question cap with room to spare, and a second cannot.
-  ['the spend cap',{inputPrice:4,outputPrice:12},reply([call('answer',{points:[{claim:'never reached'}]},'b')])],
+  ['the spend cap',{inputPrice:16,outputPrice:48},reply([call('answer',{points:[{claim:'never reached'}]},'b')])],
 ])test(`a stop at ${name} with passages held answers from them, cited`,async()=>{
   const q='Who was responsible for the Leppington Triangle land purchase?'
   const m=new MockLanguageModelV4({doGenerate:[reply([call('search',{query:'Leppington Triangle purchase'},'a')]),second]})

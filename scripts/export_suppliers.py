@@ -354,6 +354,21 @@ def write_export(result, output):
     temporary.replace(target)
 
 
+def replay_period_evidence(output, evidence=None):
+    """Keep verified source-date repairs when exporting a pre-fix database.
+
+    This replays original OCDS timestamps against exact CN/publication/value
+    matches. It is not a reviewed override of a source value. The source DB is
+    read-only, and historical ingester resume logs may still skip these days.
+    """
+    root = Path(__file__).resolve().parents[1]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from scripts.audit_contract_periods import audit
+    paths = sorted((root / 'data/staged/austender-date-audit').glob('*.json')) if evidence is None else evidence
+    return audit(output, paths, apply=True)
+
+
 def refresh_published_names(output):
     """Apply the naming policy to an existing export without fetching data.
 
@@ -425,6 +440,7 @@ def main():
         print(json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(',', ':')))
     else:
         write_export(result, args.output)
+        replay_period_evidence(args.output)
         from export_agencies import export_agencies
         export_agencies(args.output)
         print(json.dumps(result['index']['meta'], indent=2))

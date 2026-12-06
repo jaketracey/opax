@@ -21,7 +21,7 @@ function fixtures(m,options={}) {
 test('loop answer instructions require a direct first point, unique facts and separate coverage notes',async()=>{
  const f=fixtures(model([reply([call('decline',{reason:'out_of_scope'})])]));await f.run();
  const generation=f.model.doGenerateCalls[0],instructions=JSON.stringify(generation.prompt.filter(p=>['system','developer'].includes(p.role)));
- assert.match(instructions,/first point directly answers the question with the requested name, date or outcome/);
+ assert.match(instructions,/first point directly answers the question with the requested name, figure, date or outcome/);
  assert.match(instructions,/use a complete sentence about the finding/);
  assert.match(instructions,/For a who question, name the people and their roles first, then what the inquiry or record found about each/);assert.match(instructions,/never how OPAX loaded or stored them/);
  assert.match(instructions,/say who said it/);assert.match(instructions,/by the name on the record/);
@@ -53,13 +53,13 @@ test('identical scoped calls dedupe despite different property order',async()=>{
  const m=model([reply([call('count_speeches',args,'a')]),reply([call('count_speeches',{group_by:'speaker',state:'nsw',topic:'gambling'},'b')]),reply([call('finish',{facts:[1]},'c')])]),f=fixtures(m),run=await f.run();
  assert.equal(run.answered,true);assert.equal(f.plannerCalls,0);assert.equal(run.steps.filter(s=>s.tool==='count_speeches').length,1);assert.equal(f.lookups,2);assert.equal(choice(m.doGenerateCalls[2]),'finish');assert.deepEqual(names(m.doGenerateCalls[2]),names(m.doGenerateCalls[0]));
 });
-test('default eight turns, eight hard ceiling and bounded parallel call batches; surplus calls are refused, not fatal',async()=>{
- assert.equal(api.researchLimits({}).rounds,8);assert.equal(api.researchLimits({steps:99}).rounds,8);
+test('default twenty turns, twenty hard ceiling and bounded parallel call batches; surplus calls are refused, not fatal',async()=>{
+ assert.equal(api.researchLimits({}).rounds,20);assert.equal(api.researchLimits({steps:99}).rounds,20);assert.equal(api.researchLimits({steps:8}).rounds,8,'an operator may still lower it');
  // Searches that find nothing give no evidence, so no turn is forced to finish and the round cap ends the run.
- for(const [steps,wanted] of [[undefined,8],[99,8]]){const m=model(Array.from({length:9},(_,i)=>reply([call('search',{query:'gambling '+i},String(i))]))),f=fixtures(m,{steps,inputPrice:0.1,outputPrice:0.3}),run=await f.run();assert.equal(run.research.mode,'planner');assert.equal(f.failures[0].reason,'steps');assert.equal(m.doGenerateCalls.length,wanted+1,'the round cap is followed by one final answer call');assert.equal(f.plannerCalls,1);}
- const f=fixtures(model([reply(Array.from({length:18},(_,i)=>call('count_speeches',{...args,limit:i%15+1,venue:i>=15?'committee':'chamber'},String(i)))),reply([call('finish',{facts:[1]},'f')])])),run=await f.run();
+ for(const [steps,wanted] of [[undefined,20],[99,20]]){const m=model(Array.from({length:21},(_,i)=>reply([call('search',{query:'gambling '+i},String(i))]))),f=fixtures(m,{steps,inputPrice:0.1,outputPrice:0.3}),run=await f.run();assert.equal(run.research.mode,'planner');assert.equal(f.failures[0].reason,'steps');assert.equal(m.doGenerateCalls.length,wanted+1,'the round cap is followed by one final answer call');assert.equal(f.plannerCalls,1);}
+ const f=fixtures(model([reply(Array.from({length:45},(_,i)=>call('count_speeches',{...args,limit:i%15+1,venue:i>=30?'all':i>=15?'committee':'chamber'},String(i)))),reply([call('finish',{facts:[1]},'f')])])),run=await f.run();
  assert.equal(run.research.mode,'loop');assert.equal(f.failures.length,0);assert.equal(run.steps.filter(s=>s.tool==='count_speeches').length,api.RESEARCH_MAX_CALLS);assert.ok(f.lookups<=2*api.RESEARCH_MAX_CALLS);
- const surplus=f.model.doGenerateCalls[1].prompt.filter(m=>m.role==='tool').flatMap(m=>m.content).filter(c=>JSON.stringify(c).includes('call limit reached'));assert.equal(surplus.length,18-api.RESEARCH_MAX_CALLS);
+ const surplus=f.model.doGenerateCalls[1].prompt.filter(m=>m.role==='tool').flatMap(m=>m.content).filter(c=>JSON.stringify(c).includes('call limit reached'));assert.equal(api.RESEARCH_MAX_CALLS,40);assert.equal(surplus.length,45-api.RESEARCH_MAX_CALLS);
 });
 test('wall timeout skips the planner and returns to the route fallback',async()=>{
  const f=fixtures(model(()=>new Promise(()=>{})),{wallMs:15}),started=Date.now(),run=await f.run();assert.ok(Date.now()-started<1000);assert.equal(f.failures[0].reason,'timeout');assert.equal(run.research.mode,'planner');assert.equal(f.plannerCalls,0);assert.equal(run.answered,false);
@@ -165,7 +165,7 @@ test('realistic four-turn usage survives token admission; search notes stay out 
  const m=model([reply([call('search',{query:'gambling',limit:4})],6000,500),reply([call('count_speeches',args)],14000,1000),reply([call('finish',{facts:[1]})],16000,500)]),f=fixtures(m,{readRecord:async()=>({text:'Source passage about gambling. '.repeat(40)})}),oldKb=f.deps.kb;
  f.deps.kb=async(path,body)=>path==='/find'?{resources:{[p.resource]:{slug:p.slug,title:p.title,fields:{body:{paragraphs:Object.fromEntries(Array.from({length:4},(_,i)=>[p.resource+'/t/body/'+i+'-1200',{text:'Source passage about gambling. '.repeat(40)}]))}}}}}:oldKb(path,body);
  const run=await f.run();assert.equal(run.research.mode,'loop',JSON.stringify(f.failures));assert.equal(f.plannerCalls,0);assert.equal(m.doGenerateCalls.length,3);assert.deepEqual(run.tokens,{input:36000,output:2000});assert.doesNotMatch(run.answer,/Retrieved passages|ranked sample/);assert.deepEqual(run.research.trail.map(t=>t.round),[1,2,3]);assert.equal(choice(m.doGenerateCalls[2]),'required');
- assert.equal(api.researchLimits({}).tokens,256000);assert.equal(api.researchLimits({tokens:999999}).tokens,320000);
+ assert.equal(api.researchLimits({}).tokens,2000000);assert.equal(api.researchLimits({tokens:9999999}).tokens,2400000);
 });
 test('a numerical answer misroute keeps finish active and does not consume qualitative repair',async()=>{
  const m=model([reply([call('count_speeches',args)]),reply([call('answer',valid)]),reply([call('finish',{facts:[1]})])]),f=fixtures(m),run=await f.run();

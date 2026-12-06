@@ -178,12 +178,29 @@ def content(soup):
     return node
 
 
+SITE_NAMES = {"independent commission against corruption sa", "independent commission against corruption"}
+
+
+def page_title(soup, node):
+    """The page's own title: an h1 in the page content, else the page's og:title.
+
+    Every page carries the site banner as an h1 ("Independent Commission Against Corruption SA") ahead of the
+    content, so a page whose content has no h1 (Integrity State 2024-25 and 2025-26, some public statements)
+    must not fall back to the first h1 on the page. None leaves the listing title in place."""
+    h1 = node.find("h1") if node else None
+    og = soup.find("meta", attrs={"property": "og:title"})
+    for value in (h1.get_text(" ", strip=True) if h1 else None, og.get("content") if og else None):
+        title = common.clean(value or "")
+        if title and title.lower() not in SITE_NAMES:
+            return title
+    return None
+
+
 def page_facts(html, url):
     """Title, text, PDF links (in order) and response links from a report or statement page."""
     soup = BeautifulSoup(html, "html.parser")
     node = content(soup)
-    h1 = (node.find("h1") if node else None) or soup.find("h1")
-    title = common.clean(h1.get_text(" ", strip=True)) if h1 else None
+    title = page_title(soup, node)
     text = common.clean(node.get_text(" ", strip=True)) if node else ""
     links, section = [], None
     if node:

@@ -74,7 +74,7 @@ export function pointsDraft(points:AnswerPoint[]):AnswerDraft {
  for(const point of points){if(text)text+='\n';text+='- ';const start=Array.from(text).length;text+=point.claim;if(point.id)citations.push({id:point.id,quote:point.quote??'',start,end:Array.from(text).length})}
  return {text,citations}
 }
-const sourcesOf=(used:Passage[],cited=true):QualitativeAnswer['sources']=>[...new Map(used.map(p=>[p.resource,{resource:p.resource,slug:p.slug,title:p.title,href:p.url,url:p.url,snippet:p.text,cited,kind:p.kind,...(p.date?{date:p.date}:{}),...(p.speaker?{speaker:p.speaker}:{}),...(p.chamber?{chamber:p.chamber}:{})}])).values()]
+const sourcesOf=(used:Passage[],cited=true):QualitativeAnswer['sources']=>[...new Map(used.map(p=>[p.resource,{resource:p.resource,slug:p.slug,title:p.title,href:p.url,url:p.url,snippet:p.text,cited,kind:p.kind,...(p.remuneration?{remuneration:p.remuneration}:{}),...(p.date?{date:p.date}:{}),...(p.speaker?{speaker:p.speaker}:{}),...(p.chamber?{chamber:p.chamber}:{})}])).values()]
 /** The same character coverage check is used after a repeated sentence is removed. */
 export function answerCitationStatus(text:string,citations:QualitativeAnswer['citations']):QualitativeAnswer['answer_status'] {
  const covered=new Set<number>()

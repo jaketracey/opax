@@ -16,6 +16,7 @@ Usage:
 """
 
 from parli.ingest import http as source_http
+from parli.ingest.austender_full import period_date
 
 import argparse
 import time
@@ -84,8 +85,8 @@ def fetch_contracts_by_date_range(
                 continue
 
             period = contract.get("period", {})
-            start = period.get("startDate", "")[:10] if period.get("startDate") else None
-            end = period.get("endDate", "")[:10] if period.get("endDate") else None
+            start = period_date(period.get("startDate"))
+            end = period_date(period.get("endDate"))
 
             contracts.append({
                 "contract_id": contract.get("id", ""),

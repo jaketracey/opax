@@ -656,12 +656,14 @@ def main():
 
     # The source table retains some identical rows from successive document
     # snapshots. They are one printed alteration, so the public ledger lists
-    # each person/date/category/text/source combination once.
+    # each person/holder/date/category/text/source combination once. Identical
+    # text declared for self and spouse is two printed rows, not a snapshot
+    # duplicate (e.g. Chaney's HostPlus additions, 20 August 2025, p9).
     recent.sort(key=lambda r: (r["date"], r["id"]), reverse=True)
     recent_unique = []
     recent_seen = set()
     for item in recent:
-        marker = (item["person_id"], item["date"], item["kind"], item["bucket"],
+        marker = (item["person_id"], item["holder"], item["date"], item["kind"], item["bucket"],
                   item["description"], item.get("url"))
         if marker in recent_seen:
             continue

@@ -1,3 +1,5 @@
+import type { RemunerationRecord } from './research-types'
+
 /** Annual-report intent and display rules shared by retrieval and writing. */
 export function agencyHeadRanking(question: string): boolean {
   // Reader text: reject oversized input before regex work. No lazy captures or optional tails.
@@ -34,4 +36,41 @@ export function remunerationName(value: unknown): string {
     return [...given, ...caps.filter(word => !POST_NOMINALS.has(word)).map(titled), ...honours].join(' ')
   }
   return words.map(word => /^[\p{Lu}][\p{Lu}'’-]+$/u.test(word) ? titled(word) : word).join(' ')
+}
+
+const personKey = (name: string) => remunerationName(name).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+export const remunerationPersonKey = personKey
+export function governancePosition(position: string, body = ''): boolean {
+  if (/\b(?:chief executive|CEO|chief [\w -]+ officer|managing director)\b/i.test(position)) return false
+  if (/\bnon[- ]executive\b/i.test(position)) return true
+  if (/\bexecutive (?:director|chair)\b/i.test(position)) return false
+  if (/^chair(?:person|man|woman)?$/i.test(position.trim()) && /Australian (?:Prudential Regulation Authority|Securities and Investments Commission|Communications and Media Authority)/i.test(body)) return false
+  return /\b(?:board|committee|non[- ]executive|chair(?:person|man|woman)?)\b/i.test(position)
+}
+const failedCheck = (row: RemunerationRecord) => row.ranking_excluded || (Array.isArray(row.checks) && row.checks.some(check => /do not add up|components_do_not_sum_to_total/i.test(check)))
+
+/** Conservative extension of the older-row comparison: a million-dollar row over five times
+ * every other year for that person, or every executive peer (at least two people), needs review.
+ * Comparing maxima reduces sensitivity to partial-year pay and ordinary termination payments. */
+export function implausibleRemuneration(row: RemunerationRecord, rows: RemunerationRecord[]): boolean {
+  if (failedCheck(row)) return true
+  if (row.total == null || row.total < 1_000_000) return false
+  const peers = rows.filter(other => other.record_id !== row.record_id && other.total != null && other.total > 0 && !failedCheck(other))
+  const years = peers.filter(other => other.body === row.body && personKey(other.name) === personKey(row.name) && other.year !== row.year)
+  if (years.length && row.total > Math.max(...years.map(other => other.total!)) * 5) return true
+  const body = peers.filter(other => other.body === row.body && personKey(other.name) !== personKey(row.name) && !governancePosition(other.position,other.body))
+  return new Set(body.map(other => personKey(other.name))).size >= 2 && row.total > Math.max(...body.map(other => other.total!)) * 5
+}
+
+/** Keep the same eligible evidence in the follow-up prompt and its grounding filter. */
+export function remunerationFollowupPassages<T extends Record<string, unknown>>(passages: T[]): T[] {
+  const row = (passage: T): RemunerationRecord | undefined => {
+    const value = passage.remuneration as RemunerationRecord | undefined
+    return value && typeof value.record_id === 'string' && typeof value.name === 'string' && typeof value.body === 'string' && typeof value.position === 'string' && typeof value.year === 'string' && (value.total == null || (typeof value.total === 'number' && Number.isFinite(value.total))) ? value : undefined
+  }
+  const rows = passages.flatMap(passage => row(passage) ? [row(passage)!] : [])
+  return passages.filter(passage => {
+    const record = row(passage)
+    return record ? !implausibleRemuneration(record, rows) : !/published components do not add up|components_do_not_sum_to_total/i.test(String(passage.text ?? ''))
+  })
 }

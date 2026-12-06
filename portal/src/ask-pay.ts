@@ -26,7 +26,7 @@ interface PayPerson {
   peak: { post: string; pct: number; salary: number; year: number }
   total: number; spells: Spell[]; by_year: [number, number][]
 }
-interface PayRow { id: string; name: string; party: string | null; chamber: string | null; post: string; pct: number; salary: number; assumed?: boolean }
+interface PayRow { id: string; name: string; party: string | null; chamber: string | null; post: string; pct: number; salary: number; assumed?: boolean; roles?: string[] }
 export interface PayData {
   meta: {
     as_of: string; from: string; generated: string
@@ -283,9 +283,49 @@ function comparePeople(people: PayPerson[], data: PayData) {
   return finish(b, data, rows.slice(0, 2).map(p => ({ label: `${p.name}’s pay over time`, href: personHref(p.name) })))
 }
 
+/** Match recorded portfolio titles, including the ordinary reversed form ("Defence Minister").
+ * Longest titles win so Defence Industry and Assistant Ministers keep their own holder. */
+function namedMinister(question:string,data:PayData):{row:PayRow;title:string}|undefined {
+  const titleKey=(text:string)=>fold(text).replace(/'/g,'').replace(/\bthe\s+/g,'')
+  const q=' '+titleKey(question.replace(/['’]s\b/g,''))+' '
+  const hits:{row:PayRow;title:string;length:number}[]=[]
+  for(const row of data.current)for(const title of row.roles??[]) {
+    if(!/^(?:Assistant )?Minister (?:for|of) |^(?:Attorney-General|Special Minister of State|Assistant Treasurer)$/i.test(title))continue
+    const full=titleKey(title), parts=/^(assistant )?minister (?:for|of) (.+)$/.exec(full)
+    const aliases=[full,...(parts?[`${parts[1]??''}${parts[2]} minister`,`${parts[2]} ${parts[1]??''}minister`]:[])]
+    for(const alias of aliases) {
+      const at=q.indexOf(' '+alias+' ')
+      if(at<0||/\b(?:shadow|assistant|deputy)$/.test(q.slice(0,at).trimEnd()))continue
+      const after=q.slice(at+alias.length+2)
+      if(after&&!/^(?:is|are|was|be|paid|pay|salar(?:y|ies)|earn\w*|get\w*|make\w*|remuneration|a year|annually|now|today|currently|in|and|or|versus|vs|compared|compares|with)\b/.test(after))continue
+      hits.push({row,title,length:alias.length})
+    }
+  }
+  hits.sort((a,b)=>b.length-a.length)
+  const longest=hits.filter(h=>h.length===hits[0]?.length)
+  return new Set(longest.map(h=>h.row.id)).size===1?longest[0]:undefined
+}
+
+function ministerAnswer(named:{row:PayRow;title:string},data:PayData) {
+  const {row,title}=named,b=answerBuilder(data),step=base(data)
+  b.add(`**${plain(row.name)}, the ${plain(title)}, is paid ${aud(row.salary)} a year as ${plain(row.post)}**: the base salary of ${aud(step.amount)} plus a loading of ${loading(row.pct)}.`)
+  b.instrument('ministerial-report',`${row.post}: ${aud(row.salary)} a year in salary, calculated from base salary ${aud(step.amount)} plus ${loading(row.pct)}.`)
+  b.instrument('handbook',`${row.name} holds the following offices: ${(row.roles??[]).join('; ')}. The highest applicable ministerial rate is ${row.post}, ${loading(row.pct)} of base salary in addition to base salary.`)
+  b.add(`\n\n${context(data)}`)
+  return finish(b,data,[{label:`${row.name}’s pay over time`,href:personHref(row.name)}])
+}
+
 function postAnswer(question: string, data: PayData) {
+  const minister=namedMinister(question,data)
+  if(minister)return ministerAnswer(minister,data)
+  // A named portfolio without a recorded holder cannot be assigned the outer-ministry rate.
   const post = POSTS.find(p => p.pattern.test(question))
   if (!post) return null
+  if(/\bminister\s+(?:for|of)\s+\w/i.test(question))return null
+  if(['minister','parlsec','cabinet','shadow_minister','shadow_cabinet'].includes(post.office??'')) {
+    const ordinary=new Set('please how much what whats is are does do get gets paid pay salary salaries remuneration annual annually a an the of for as at in per year now currently today current federal commonwealth australian government minister ministers cabinet outside shadow assistant parliamentary secretary secretaries earn earns earning make makes their'.split(' '))
+    if(fold(question).split(' ').some(word=>!ordinary.has(word)))return null
+  }
   const b = answerBuilder(data)
   const step = base(data)
   if (post.office && data.offices[post.office]) {
@@ -294,7 +334,7 @@ function postAnswer(question: string, data: PayData) {
     const salary = ministerial ? Math.round(step.amount * (1 + office.pct / 100)) : step.amount + Math.ceil((step.amount * office.pct) / 1000) * 10
     const holders = data.current.filter(row => row.pct === office.pct && post.pattern.test(row.post))
     b.add(`**${/^[A-Z]/.test(post.label) ? `The ${post.label}` : `A ${post.label}`} is paid ${aud(salary)} a year**: the base salary of ${aud(step.amount)} plus a loading of ${loading(office.pct)}.`)
-    b.instrument(ministerial ? 'ministerial-report' : 'mp-determination', `${office.label}: ${loading(office.pct)} of the base salary.`)
+    b.instrument(ministerial ? 'ministerial-report' : 'mp-determination', `${post.label}: ${aud(salary)} a year in salary, calculated from base salary ${aud(step.amount)} plus ${loading(office.pct)}.`)
     if (holders.length === 1) b.add(` ${plain(holders[0].name)} holds the post.`)
   } else {
     const who = /\bbackbench/i.test(question) ? 'backbencher' : 'parliamentarian'
@@ -436,6 +476,8 @@ export function mentionsOfficePay(question: string | undefined): boolean {
 /** The parliamentary side of "compare the Prime Minister's pay with the Treasury Secretary's":
  *  a named person, or a post priced by its rule, read from what is left of the question. */
 function parliamentSide(rest: string, data: PayData): ParliamentSide | null {
+  const minister=namedMinister(rest,data)
+  if(minister){const source=data.meta.sources.find(s=>s.id==='ministerial-report');if(source)return {label:minister.title,phrase:minister.row.name,holder:minister.row.name,salary:minister.row.salary,source}}
   // "albaneses salary": the possessive is folded into the name, so try without it.
   const people = peopleNamed(rest, data).length ? peopleNamed(rest, data) : peopleNamed(rest.replace(/(\w{3,})s\b/g, '$1'), data)
   const step = base(data)

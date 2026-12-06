@@ -42,8 +42,8 @@ async function actInvoices(env: ToolEnv, args: Record<string, unknown>, limit: n
     ...(year ? { 'f.financial_year': JSON.stringify([year]) } : {}), sort: args.rank_by === 'date' ? 'payment_day:desc' : 'amount:desc', pageSize: String(limit) })
   const scope = [entities.length ? entities.slice(0, 3).join(', ') : 'all reporting entities', year, typeof args.query === 'string' ? `matching "${clip(args.query, 60)}"` : ''].filter(Boolean).join(', ')
   const citations: ToolCitation[] = [{ kind: 'count', url: listUrl, text: `The ACT Notifiable Invoices Register lists ${page.total.toLocaleString('en-AU')} paid invoices for ${scope}; the ${args.rank_by === 'date' ? 'latest' : 'largest'} ${page.rows.length} follow.` },
-    ...page.rows.map(r => ({ kind: 'record' as const, value: Number(r.amount), url: listUrl,
-      text: `${r.reporting_entity} paid ${r.supplier_name} ${aud(r.amount)} on ${r.payment_day ?? 'a date not published'} for "${clip(r.publish_description, 140)}" (ACT Notifiable Invoices Register, ${r.financial_year}${r.contract_number ? ', contract ' + r.contract_number : ''})` }))]
+    ...page.rows.map(r => ({ kind: 'record' as const, ...(typeof r.amount === 'number' ? { value: r.amount } : {}), url: listUrl,
+      text: `${r.reporting_entity} paid ${r.supplier_name} ${typeof r.amount === 'number' ? aud(r.amount) : 'an amount not published'} on ${r.payment_day ?? 'a date not published'} for "${clip(r.publish_description, 140)}" (ACT Notifiable Invoices Register${r.financial_year ? ', ' + r.financial_year : ''}${r.contract_number ? ', contract ' + r.contract_number : ''})` }))]
   const rows = page.rows.map(r => ({ supplier: r.supplier_name, amount_aud: r.amount, paid: r.payment_day ?? null, reporting_entity: r.reporting_entity, description: clip(r.publish_description, 140), financial_year: r.financial_year, contract_number: r.contract_number ?? null }))
   return { rows, total: page.total, citations, notes: [...(rows.length ? [] : ['No published ACT invoice matches.']), ACT_NOTE], list: listUrl }
 }

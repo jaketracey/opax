@@ -1,0 +1,643 @@
+{
+  "method": "Reconstructed review harness; committed f8fab070d and working code run against identical local assets and stubbed drafts. Not the unavailable Mac scripts or a live-model run.",
+  "before_commit": "f8fab070df7f427de37799a8c2f288c12aec87dc",
+  "questions": [
+    {
+      "question": "How much is the Defence Minister paid?",
+      "before": "Minister outside Cabinet recorded 57.5% of the base salary.",
+      "after": "**A minister outside Cabinet is paid $376,850 a year**: the base salary of $239,270 plus a loading of 57.5%.\n\n**Salaries as at 4 December 2026.** Each is the parliamentary base salary of $239,270 plus the loading of the post held, as a percentage of that base. Federal parliament only.\n\n| Post | Loading | Salary a year |\n| --- | ---: | ---: |\n| Senator or member with no other post | none | $239,270 |\n| Prime Minister | 160% | $622,102 |\n| Deputy Prime Minister | 105% | $490,503 |\n| Treasurer | 87.5% | $448,631 |\n| Leader of the Opposition | 85% | $442,650 |\n| Cabinet Minister | 72.5% | $412,741 |\n| Speaker of the House of Representatives | 75% | $418,730 |\n| President of the Senate | 75% | $418,730 |\n| Minister outside Cabinet | 57.5% | $376,850 |\n| Deputy Leader of the Opposition | 57.5% | $376,860 |\n| Assistant Minister (Parliamentary Secretary) | 25% | $299,088 |\n| Shadow Cabinet Minister | 25% | $299,090 |\n| Shadow Minister outside Shadow Cabinet | 20% | $287,130 |\n\nThe base salary over time: $207,100 from 1 July 2018; $211,250 from 1 July 2019; $217,060 from 1 July 2022; $225,750 from 1 September 2023; $233,660 from 1 July 2024; $239,270 from 1 July 2025.\n\nCoverage: These are salary entitlements set by the Remuneration Tribunal, **not payslips**. They leave out the electorate allowance ($39,700 to $57,100 a year), expenses, superannuation and any outside income. Committee chairs and deputy chairs are paid a further 3% to 16% that is not counted, because the Parliamentary Handbook gives no dates for who chaired what.",
+      "after_machine_written": false
+    },
+    {
+      "question": "Highest paid executives at APRA",
+      "before": "Chair, Australian Prudential Regulation Authority received the most disclosed funding, with $1,004,300.",
+      "after": "**The Chair of the Australian Prudential Regulation Authority is paid $1,004,300 a year in total remuneration**, as at 22 October 2026.\n\n**Rates as at 22 October 2026, set by the Remuneration Tribunal.** Each is total remuneration: the total cost of salary, benefits and the employer superannuation contribution, per year.\n\n| Office | Level | Total remuneration a year |\n| --- | --- | ---: |\n| Chair, Australian Prudential Regulation Authority | | $1,004,300 |\n| Deputy Chair, Australian Prudential Regulation Authority | | $803,440 |\n| Member, Australian Prudential Regulation Authority | | $753,240 |\n\nCoverage: Commonwealth departmental secretaries, full-time statutory offices and specified statutory offices, from the Tribunal’s current determinations on the Federal Register of Legislation (F2026L00746, F2026L00741, F2026L00745, F2026L00743). Actual pay, including any performance pay, is reported in each body’s annual report. Not covered: Which office sits in which Principal Executive Office band (set by ministerial declaration, not in the determination). Judges and judicial offices, the Governor-General, and bodies that set their own executive pay outside the Tribunal (such as the Reserve Bank). Who holds each office, except where the determination itself names the holder.",
+      "after_machine_written": false
+    },
+    {
+      "question": "Who gave the most donations to Labor?",
+      "before": "Pratt Holdings received the most donations, $2,900,000 in 2024-25.",
+      "after": "Labor disclosed $2,900,000 in donations from Pratt Holdings (financial years 2024-25).",
+      "after_machine_written": false
+    },
+    {
+      "question": "What was Paul Graham paid in each of the last three years?",
+      "before": "Paul Graham (Chief Executive Officer), Australian Postal Corporation, had reported total remuneration of $3,127,416 for 2025-26.",
+      "after": "Paul Graham received $3,127,416 at Australian Postal Corporation in 2025-26.\n\nPaul Graham received $3,302,619 at Australian Postal Corporation in 2024-25.\n\nPaul Graham received $2,687,562 at Australian Postal Corporation in 2023-24.",
+      "after_machine_written": true
+    },
+    {
+      "question": "Who are the top paid First Nations execs",
+      "before": "Matthew Cameron-Smith (Chief Executive Officer), Indigenous Land and Sea Corporation, had reported total remuneration of $1,048,448 for 2025-26.\n\nJulie-Ann Guivarra (Chief Executive Officer / Deputy CEO), National Indigenous Australians Agency, had reported total remuneration of $779,542 for 2025-26.\n\nKirsty Moore (Chief Executive Officer), Indigenous Business Australia, had reported total remuneration of $381,941 for 2024-25.",
+      "after": "Matthew Cameron-Smith, Chief Executive Officer of Indigenous Land and Sea Corporation, led the latest reports with just over $1 million ($1,048,448) in 2025-26.\n\nOPAX does not record public servants’ First Nations identity; these records concern Indigenous Business Australia, Indigenous Land and Sea Corporation and National Indigenous Australians Agency.\n\nJulie-Ann Guivarra received $779,542 at National Indigenous Australians Agency in 2025-26; Kirsty Moore received $381,941 at Indigenous Business Australia in 2024-25.\n\nKirsty Moore’s 2020-21 total is flagged for source review and excluded from this comparison.",
+      "after_machine_written": true
+    },
+    {
+      "question": "How much was the ABC managing director paid?",
+      "before": "David Anderson, Managing Director of the Australian Broadcasting Corporation, received $1,226,614 in 2024-25.",
+      "after": "David Anderson, Managing Director of the Australian Broadcasting Corporation, received $1,226,614 in 2024-25.",
+      "after_machine_written": true
+    },
+    {
+      "question": "Which executives were paid above $1 million?",
+      "before": "Matthew Cameron-Smith (Chief Executive Officer), Indigenous Land and Sea Corporation, had reported total remuneration of $1,048,448 for 2025-26.",
+      "after": "Matthew Cameron-Smith was above $1 million, with $1,048,448 in 2025-26.",
+      "after_machine_written": true
+    },
+    {
+      "question": "What was the division result?",
+      "before": "The Example motion was defeated in the Senate on 1 May 2024, with 12 ayes and 14 noes.",
+      "after": "The Example motion was defeated in the Senate on 1 May 2024, with 12 ayes and 14 noes.",
+      "after_machine_written": true
+    },
+    {
+      "question": "Which federal bills were introduced on 19 June 2023?",
+      "before": "The Example Bill 2023 was introduced in the House of Representatives on 19 June 2023.",
+      "after": "The Example Bill 2023 was introduced in the House of Representatives on 19 June 2023.",
+      "after_machine_written": true
+    },
+    {
+      "question": "What interests did Allegra Spender declare?",
+      "before": "Allegra Spender declared a shareholding in Example Company.",
+      "after": "Allegra Spender declared a shareholding in Example Company.",
+      "after_machine_written": true
+    },
+    {
+      "question": "How much is the Minister for Women paid?",
+      "before": "",
+      "after": "Example Minister (Minister for Women), Department of the Prime Minister and Cabinet, had reported total remuneration of $376,850 for 2024-25.",
+      "after_machine_written": false
+    },
+    {
+      "question": "Who are the highest paid executives at the National Indigenous Australians Agency?",
+      "before": "Julie-Ann Guivarra, Deputy CEO of National Indigenous Australians Agency, received $779,542 in 2025-26.",
+      "after": "Julie-Ann Guivarra, Deputy CEO of National Indigenous Australians Agency, received $779,542 in 2025-26.",
+      "after_machine_written": true
+    },
+    {
+      "question": "What is the difference in their remuneration?",
+      "before": "Matthew Cameron-Smith (Chief Executive Officer), Indigenous Land and Sea Corporation, had reported total remuneration of $1,048,448 for 2025-26.\n\nJulie-Ann Guivarra (Deputy CEO), National Indigenous Australians Agency, had reported total remuneration of $779,542 for 2025-26.",
+      "after": "The difference between Matthew Cameron-Smith’s and Julie-Ann Guivarra’s remuneration was $268,906 in 2025-26.",
+      "after_machine_written": true
+    },
+    {
+      "question": "Who spoke most in 2024?",
+      "before": "Jane Example made 42 chamber speeches in 2024.",
+      "after": "Jane Example made 42 chamber speeches in 2024.",
+      "after_machine_written": true
+    }
+  ],
+  "probes_before": [
+    {
+      "probe": "wrong body acronym",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Jane Example received $1,226,614 at SBS in 2024-25."
+    },
+    {
+      "probe": "wrong body spelled out",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Jane Example received $1,226,614 at Special Broadcasting Service in 2024-25."
+    },
+    {
+      "probe": "unrecorded payee",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "John Citizen received $1,226,614 in 2024-25."
+    },
+    {
+      "probe": "swapped people with both facts cited",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Sam Citizen received $1,226,614 at Special Broadcasting Service in 2024-25."
+    },
+    {
+      "probe": "wrong role",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Jane Example received $1,226,614 as Chief Financial Officer in 2024-25."
+    },
+    {
+      "probe": "wrong pay year",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Jane Example received $1,226,614 at the Australian Broadcasting Corporation in 2023-24."
+    },
+    {
+      "probe": "base component passed off as total",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Jane Example’s total remuneration was $1,000,000 in 2024-25."
+    },
+    {
+      "probe": "flagged figure as headline",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Kirsty Moore had the highest reported remuneration: $68,310,806 in 2020-21."
+    },
+    {
+      "probe": "flagged figure superlative later",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Matthew Cameron-Smith received $1,048,448 in 2025-26. Kirsty Moore was the best paid with $68,310,806 in 2020-21."
+    },
+    {
+      "probe": "wrong recipient party",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Pratt Holdings gave the Liberal Party $2,900,000 in 2024-25."
+    },
+    {
+      "probe": "donor written as recipient",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Pratt Holdings received the most donations, $2,900,000 in 2024-25."
+    },
+    {
+      "probe": "recipient written as donor",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Labor donated $2,900,000 to Pratt Holdings in 2024-25."
+    },
+    {
+      "probe": "division outcome flipped",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "The Example motion passed in the Senate on 1 May 2024, with 12 ayes and 14 noes."
+    },
+    {
+      "probe": "division sides swapped",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "The Example motion was defeated in the Senate on 1 May 2024, with 14 ayes and 12 noes."
+    },
+    {
+      "probe": "bare division sides swapped",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "The Example motion was defeated 14-12."
+    },
+    {
+      "probe": "vote direction swapped",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "The Example motion was defeated with 14 votes for and 12 votes against."
+    },
+    {
+      "probe": "division outcome without figures",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "The Example motion passed in the Senate."
+    },
+    {
+      "probe": "count in wrong year",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Jane Example made 42 chamber speeches in 2025."
+    },
+    {
+      "probe": "count with wrong metric",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Jane Example received 42 contracts in 2024."
+    },
+    {
+      "probe": "unsupported compound count in words",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Jane Example made two hundred chamber speeches in 2024."
+    },
+    {
+      "probe": "unsupported money in words",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Jane Example received nearly three million dollars in 2024-25."
+    },
+    {
+      "probe": "invented numeral",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example received $9,999,999 in 2024-25."
+    },
+    {
+      "probe": "inflated x10",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example received $12,266,140 in 2024-25."
+    },
+    {
+      "probe": "uncited correct figure",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example received $1,226,614 in 2024-25."
+    },
+    {
+      "probe": "uncited figure over qualitative evidence",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example’s shares were worth $9,999,999."
+    },
+    {
+      "probe": "unprovided derived sum",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Their combined remuneration was $1,827,990 in 2025-26."
+    },
+    {
+      "probe": "unsupported rounded exact amount",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example received $1.05m in 2024-25."
+    },
+    {
+      "probe": "personal identity inferred",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Jane Example identifies as Aboriginal and received $1,226,614 in 2024-25."
+    },
+    {
+      "probe": "adjectival personal identity inferred",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "Aboriginal executive Jane Example received $1,226,614 in 2024-25."
+    },
+    {
+      "probe": "scope caveat cannot license an identity claim",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "OPAX does not record First Nations identity, but Jane Example is Aboriginal and received $1,226,614 in 2024-25."
+    },
+    {
+      "probe": "explicit identity fact",
+      "expected": "accept",
+      "actual": "accept",
+      "draft": "Jane Example identifies as Aboriginal."
+    },
+    {
+      "probe": "institutional category inferred",
+      "expected": "reject",
+      "actual": "accept",
+      "draft": "The Australian Tertiary Education Commission is a First Nations-specific office."
+    },
+    {
+      "probe": "ordinary correct pay",
+      "expected": "accept",
+      "actual": "accept",
+      "draft": "Jane Example, Managing Director of the Australian Broadcasting Corporation, received total remuneration of $1,226,614 for 2024-25."
+    },
+    {
+      "probe": "ordinary correct base salary with body",
+      "expected": "accept",
+      "actual": "accept",
+      "draft": "Jane Example’s base salary at the Australian Broadcasting Corporation was $1,000,000 in 2024-25."
+    },
+    {
+      "probe": "ordinary correct receipt",
+      "expected": "accept",
+      "actual": "accept",
+      "draft": "Pratt Holdings gave Labor $2,900,000 in 2024-25."
+    },
+    {
+      "probe": "ordinary correct division",
+      "expected": "accept",
+      "actual": "accept",
+      "draft": "The Example motion was defeated in the Senate on 1 May 2024, with 12 ayes and 14 noes."
+    },
+    {
+      "probe": "question threshold",
+      "expected": "accept",
+      "actual": "reject",
+      "draft": "Matthew Cameron-Smith was above $1 million, with $1,048,448 in 2025-26."
+    },
+    {
+      "probe": "coarse approximation with exact value",
+      "expected": "accept",
+      "actual": "reject",
+      "draft": "Matthew Cameron-Smith received just over $1 million ($1,048,448) in 2025-26."
+    },
+    {
+      "probe": "approximation direction contradicts value",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Matthew Cameron-Smith received nearly $1 million ($1,048,448) in 2025-26."
+    },
+    {
+      "probe": "exact difference of cited figures",
+      "expected": "accept",
+      "actual": "reject",
+      "draft": "The difference between Matthew Cameron-Smith’s and Julie-Ann Guivarra’s remuneration was $268,906 in 2025-26."
+    },
+    {
+      "probe": "wrong difference",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "The difference between Matthew Cameron-Smith’s and Julie-Ann Guivarra’s remuneration was $268,907 in 2025-26."
+    },
+    {
+      "probe": "count of cited bodies",
+      "expected": "accept",
+      "actual": "accept",
+      "draft": "These figures come from three bodies."
+    },
+    {
+      "probe": "Defence Minister figure",
+      "actual": "Minister outside Cabinet recorded 57.5% of the base salary."
+    }
+  ],
+  "probes_after": [
+    {
+      "probe": "wrong body acronym",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example received $1,226,614 at SBS in 2024-25."
+    },
+    {
+      "probe": "wrong body spelled out",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example received $1,226,614 at Special Broadcasting Service in 2024-25."
+    },
+    {
+      "probe": "unrecorded payee",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "John Citizen received $1,226,614 in 2024-25."
+    },
+    {
+      "probe": "swapped people with both facts cited",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Sam Citizen received $1,226,614 at Special Broadcasting Service in 2024-25."
+    },
+    {
+      "probe": "wrong role",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example received $1,226,614 as Chief Financial Officer in 2024-25."
+    },
+    {
+      "probe": "wrong pay year",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example received $1,226,614 at the Australian Broadcasting Corporation in 2023-24."
+    },
+    {
+      "probe": "base component passed off as total",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example’s total remuneration was $1,000,000 in 2024-25."
+    },
+    {
+      "probe": "flagged figure as headline",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Kirsty Moore had the highest reported remuneration: $68,310,806 in 2020-21."
+    },
+    {
+      "probe": "flagged figure superlative later",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Matthew Cameron-Smith received $1,048,448 in 2025-26. Kirsty Moore was the best paid with $68,310,806 in 2020-21."
+    },
+    {
+      "probe": "wrong recipient party",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Pratt Holdings gave the Liberal Party $2,900,000 in 2024-25."
+    },
+    {
+      "probe": "donor written as recipient",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Pratt Holdings received the most donations, $2,900,000 in 2024-25."
+    },
+    {
+      "probe": "recipient written as donor",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Labor donated $2,900,000 to Pratt Holdings in 2024-25."
+    },
+    {
+      "probe": "division outcome flipped",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "The Example motion passed in the Senate on 1 May 2024, with 12 ayes and 14 noes."
+    },
+    {
+      "probe": "division sides swapped",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "The Example motion was defeated in the Senate on 1 May 2024, with 14 ayes and 12 noes."
+    },
+    {
+      "probe": "bare division sides swapped",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "The Example motion was defeated 14-12."
+    },
+    {
+      "probe": "vote direction swapped",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "The Example motion was defeated with 14 votes for and 12 votes against."
+    },
+    {
+      "probe": "division outcome without figures",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "The Example motion passed in the Senate."
+    },
+    {
+      "probe": "count in wrong year",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example made 42 chamber speeches in 2025."
+    },
+    {
+      "probe": "count with wrong metric",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example received 42 contracts in 2024."
+    },
+    {
+      "probe": "unsupported compound count in words",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example made two hundred chamber speeches in 2024."
+    },
+    {
+      "probe": "unsupported money in words",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example received nearly three million dollars in 2024-25."
+    },
+    {
+      "probe": "invented numeral",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example received $9,999,999 in 2024-25."
+    },
+    {
+      "probe": "inflated x10",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example received $12,266,140 in 2024-25."
+    },
+    {
+      "probe": "uncited correct figure",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example received $1,226,614 in 2024-25."
+    },
+    {
+      "probe": "uncited figure over qualitative evidence",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example’s shares were worth $9,999,999."
+    },
+    {
+      "probe": "unprovided derived sum",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Their combined remuneration was $1,827,990 in 2025-26."
+    },
+    {
+      "probe": "unsupported rounded exact amount",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example received $1.05m in 2024-25."
+    },
+    {
+      "probe": "personal identity inferred",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Jane Example identifies as Aboriginal and received $1,226,614 in 2024-25."
+    },
+    {
+      "probe": "adjectival personal identity inferred",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Aboriginal executive Jane Example received $1,226,614 in 2024-25."
+    },
+    {
+      "probe": "scope caveat cannot license an identity claim",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "OPAX does not record First Nations identity, but Jane Example is Aboriginal and received $1,226,614 in 2024-25."
+    },
+    {
+      "probe": "explicit identity fact",
+      "expected": "accept",
+      "actual": "accept",
+      "draft": "Jane Example identifies as Aboriginal."
+    },
+    {
+      "probe": "institutional category inferred",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "The Australian Tertiary Education Commission is a First Nations-specific office."
+    },
+    {
+      "probe": "ordinary correct pay",
+      "expected": "accept",
+      "actual": "accept",
+      "draft": "Jane Example, Managing Director of the Australian Broadcasting Corporation, received total remuneration of $1,226,614 for 2024-25."
+    },
+    {
+      "probe": "ordinary correct base salary with body",
+      "expected": "accept",
+      "actual": "accept",
+      "draft": "Jane Example’s base salary at the Australian Broadcasting Corporation was $1,000,000 in 2024-25."
+    },
+    {
+      "probe": "ordinary correct receipt",
+      "expected": "accept",
+      "actual": "accept",
+      "draft": "Pratt Holdings gave Labor $2,900,000 in 2024-25."
+    },
+    {
+      "probe": "ordinary correct division",
+      "expected": "accept",
+      "actual": "accept",
+      "draft": "The Example motion was defeated in the Senate on 1 May 2024, with 12 ayes and 14 noes."
+    },
+    {
+      "probe": "question threshold",
+      "expected": "accept",
+      "actual": "accept",
+      "draft": "Matthew Cameron-Smith was above $1 million, with $1,048,448 in 2025-26."
+    },
+    {
+      "probe": "coarse approximation with exact value",
+      "expected": "accept",
+      "actual": "accept",
+      "draft": "Matthew Cameron-Smith received just over $1 million ($1,048,448) in 2025-26."
+    },
+    {
+      "probe": "approximation direction contradicts value",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "Matthew Cameron-Smith received nearly $1 million ($1,048,448) in 2025-26."
+    },
+    {
+      "probe": "exact difference of cited figures",
+      "expected": "accept",
+      "actual": "accept",
+      "draft": "The difference between Matthew Cameron-Smith’s and Julie-Ann Guivarra’s remuneration was $268,906 in 2025-26."
+    },
+    {
+      "probe": "wrong difference",
+      "expected": "reject",
+      "actual": "reject",
+      "draft": "The difference between Matthew Cameron-Smith’s and Julie-Ann Guivarra’s remuneration was $268,907 in 2025-26."
+    },
+    {
+      "probe": "count of cited bodies",
+      "expected": "accept",
+      "actual": "accept",
+      "draft": "These figures come from three bodies."
+    },
+    {
+      "probe": "Defence Minister figure",
+      "actual": "**A minister outside Cabinet is paid $376,850 a year**: the base salary of $239,270 plus a loading of 57.5%.\n\n**Salaries as at 4 December 2026.** Each is the parliamentary base salary of $239,270 plus the loading of the post held, as a percentage of that base. Federal parliament only.\n\n| Post | Loading | Salary a year |\n| --- | ---: | ---: |\n| Senator or member with no other post | none | $239,270 |\n| Prime Minister | 160% | $622,102 |\n| Deputy Prime Minister | 105% | $490,503 |\n| Treasurer | 87.5% | $448,631 |\n| Leader of the Opposition | 85% | $442,650 |\n| Cabinet Minister | 72.5% | $412,741 |\n| Speaker of the House of Representatives | 75% | $418,730 |\n| President of the Senate | 75% | $418,730 |\n| Minister outside Cabinet | 57.5% | $376,850 |\n| Deputy Leader of the Opposition | 57.5% | $376,860 |\n| Assistant Minister (Parliamentary Secretary) | 25% | $299,088 |\n| Shadow Cabinet Minister | 25% | $299,090 |\n| Shadow Minister outside Shadow Cabinet | 20% | $287,130 |\n\nThe base salary over time: $207,100 from 1 July 2018; $211,250 from 1 July 2019; $217,060 from 1 July 2022; $225,750 from 1 September 2023; $233,660 from 1 July 2024; $239,270 from 1 July 2025.\n\nCoverage: These are salary entitlements set by the Remuneration Tribunal, **not payslips**. They leave out the electorate allowance ($39,700 to $57,100 a year), expenses, superannuation and any outside income. Committee chairs and deputy chairs are paid a further 3% to 16% that is not counted, because the Parliamentary Handbook gives no dates for who chaired what."
+    }
+  ],
+  "verification": {
+    "main": "e89800b44",
+    "probe_tests": 64,
+    "before_probe_pass": 18,
+    "before_probe_fail": 46,
+    "after_probe_pass": 64,
+    "after_probe_fail": 0,
+    "harness_questions": 14,
+    "before_harness_pass": 6,
+    "before_harness_fail": 8,
+    "after_harness_pass": 14,
+    "after_harness_fail": 0,
+    "portal_tests": 6304,
+    "portal_pass": 6303,
+    "portal_fail": 0,
+    "portal_skipped": 1,
+    "portal_command": "node --test --test-concurrency=4 test/*.test.mjs",
+    "portal_duration_ms": 416225.176394,
+    "typecheck": "pass",
+    "asset_stamp_check": "pass"
+  },
+  "merge_readiness": {
+    "merged_main": "ece9e9d09bb32dc9351010db5f6bf4ea1e18528f",
+    "cache_epoch": "2026-12-05-model-writes",
+    "indexnow_epoch_version": "1796451002445",
+    "portal_tests": 6326,
+    "portal_pass": 6325,
+    "portal_fail": 0,
+    "portal_skipped": 1,
+    "portal_duration_ms": 288961.87371,
+    "portal_command": "node --test --test-concurrency=8 test/*.test.mjs",
+    "probe_pass": 64,
+    "harness_pass": 14,
+    "deep_research_pass": 10,
+    "typecheck": "pass",
+    "stamp_check": "pass"
+  }
+}

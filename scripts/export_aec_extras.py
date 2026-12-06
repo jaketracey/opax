@@ -43,9 +43,9 @@ Rules
      trade creditors and tax owed sit beside bank loans; the register's
      Financial / Non-financial flag is carried as `type` and summed as
      `financial_total`.
-  3. Names are aggregated with the money map's norm_key (case, punctuation
-     and company suffixes) and no deeper; the display spelling is the most
-     recent year's.
+  3. Entity names are aggregated on case, punctuation and company suffixes,
+     retaining identity-bearing trust/holdings words; the display spelling
+     is the most recent year's.
 """
 
 import sys as _donor_sys
@@ -87,6 +87,18 @@ def norm_key(name: str) -> str:
     return " ".join(t for t in s.split() if t not in SUFFIX_TOKENS)
 
 
+def roster_key(name: str) -> str:
+    """Keep identity-bearing trust/holdings words in the entity register.
+
+    Company spelling variants can share a roster entry, but a company and a
+    separately lodged trust are not the same entity. The AEC's 1998-99 One
+    Nation Ltd and One Nation Trust returns demonstrate why these words matter.
+    """
+    s = re.sub(r"[^a-z0-9 ]+", " ", (name or "").lower())
+    suffixes = SUFFIX_TOKENS - {"trust", "holdings"}
+    return " ".join(t for t in s.split() if t not in suffixes)
+
+
 ACRONYMS = {"ATO", "NAB", "ANZ", "CBA", "NSW", "QLD", "VIC", "WA", "SA", "NT", "ACT", "TAS", "ALP", "LNP",
             "CFMEU", "CEPU", "CPSU", "AMWU", "AWU", "ANMF", "ASU", "ETU", "MUA", "TWU", "HSU", "NTEU", "SDA",
             "ACTU", "RSL", "GST", "ABN", "ACN", "MAPS"}
@@ -126,7 +138,7 @@ def open_db():
 
 def roster_entities(q) -> dict[str, dict]:
     """One entry per normalised name across the four non-donor return kinds, keyed
-    by norm_key: the register's return types, associated parties and a per-year
+    by roster_key: the register's return types, associated parties and a per-year
     series of the entity's own headline totals. Shared by both outputs so the
     entity object cannot drift between them; the floor and the caps are the
     caller's to apply."""
@@ -135,7 +147,7 @@ def roster_entities(q) -> dict[str, dict]:
                          total_receipts, total_payments, total_debts, electoral_expenditure, total_donations_received
                   FROM ext_aec_returns WHERE kind IN (%s)
                   ORDER BY financial_year""" % KIND_SLOTS, *ROSTER_KINDS):
-        k = norm_key(r["entity_name"])
+        k = roster_key(r["entity_name"])
         if not k:
             continue
         e = ents.setdefault(k, {"name": None, "kind": None, "return_types": [], "associated_parties": [],
@@ -215,12 +227,27 @@ def main() -> None:
         return parties.setdefault(p, {"latest_year": None, "returns": [], "debts": None, "benefits": None,
                                       "associated_entities": [], "associated_entities_total": 0})
 
-    for r in q("""SELECT entity_canonical AS p, financial_year AS fy, COUNT(*) AS branches,
-                         SUM(total_receipts) AS rec, SUM(total_payments) AS pay, SUM(total_debts) AS debt,
-                         SUM(itemised_donations) AS i_don, SUM(itemised_other_receipts) AS i_oth,
-                         SUM(itemised_public_funding) AS i_pub
-                  FROM ext_aec_returns WHERE kind='party' AND entity_canonical IS NOT NULL
-                  GROUP BY 1, 2 ORDER BY 1, 2"""):
+    # The bundle's itemised fields describe (year, kind, disclosed name),
+    # whereas historical headline returns can repeat that name for several
+    # branches. Keep every headline row, but count each itemised name once.
+    # MAX recovers the identical repeated aggregate without assigning it to
+    # an arbitrary branch; distinct disclosed branch names still add together.
+    for r in q("""WITH headlines AS (
+                    SELECT entity_canonical AS p, financial_year AS fy, COUNT(*) AS branches,
+                           SUM(total_receipts) AS rec, SUM(total_payments) AS pay, SUM(total_debts) AS debt
+                    FROM ext_aec_returns WHERE kind='party' AND entity_canonical IS NOT NULL
+                    GROUP BY 1, 2
+                  ), itemised_names AS (
+                    SELECT entity_canonical AS p, financial_year AS fy, entity_name,
+                           MAX(itemised_donations) AS i_don, MAX(itemised_other_receipts) AS i_oth,
+                           MAX(itemised_public_funding) AS i_pub
+                    FROM ext_aec_returns WHERE kind='party' AND entity_canonical IS NOT NULL
+                    GROUP BY 1, 2, lower(entity_name)
+                  ), itemised AS (
+                    SELECT p, fy, SUM(i_don) AS i_don, SUM(i_oth) AS i_oth, SUM(i_pub) AS i_pub
+                    FROM itemised_names GROUP BY 1, 2
+                  )
+                  SELECT * FROM headlines JOIN itemised USING (p, fy) ORDER BY p, fy"""):
         d = party(r["p"])
         d["returns"].append([r["fy"], R(r["rec"]), R(r["pay"]), R(r["debt"]), r["branches"],
                              R(r["i_don"]), R(r["i_oth"]), R(r["i_pub"])])
@@ -275,7 +302,7 @@ def main() -> None:
                   FROM ext_aec_returns WHERE kind='associated_entity' AND associated_party_canonical IS NOT NULL
                   ORDER BY financial_year"""):
         for p in r["apc"].split("; "):
-            k = norm_key(r["entity_name"])
+            k = roster_key(r["entity_name"])
             assoc[p][k] = {"name": display(r["entity_name"]), "year": r["fy"], "receipts": R(r["total_receipts"]),
                            "payments": R(r["total_payments"]), "debts": R(r["total_debts"])}
     for p, ents in assoc.items():

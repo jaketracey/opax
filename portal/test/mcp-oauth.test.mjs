@@ -23,6 +23,16 @@ const s256=value=>createHash('sha256').update(value).digest('base64url');
 const VERIFIER='v'.repeat(64),CHALLENGE=s256(VERIFIER);
 const CALLBACK='https://claude.ai/api/mcp/auth_callback';
 
+// The address and overall ceilings count in fixed one-minute windows (limit() in src/community-core.ts). A test whose
+// calls straddle the turn of a minute starts a fresh window, so its last call passes instead of being refused; that
+// failed a deploy on 5 Dec 2026. These tests run on a clock that starts one second into a minute and then moves at the
+// real rate, so they have 59 seconds before the window turns.
+function inFreshMinute(run){return async()=>{
+ const original=Date.now,start=original(),base=Math.floor(start/60000)*60000+1000;
+ Date.now=()=>base+(original()-start);
+ try{return await run()}finally{Date.now=original}
+}}
+
 function fixture(vars={}){
  const db=new DatabaseSync(':memory:');
  for(const file of ['0001_community.sql','0002_free_community.sql','0006_member_chats.sql','0009_community_social.sql','0010_reply_email_notifications.sql','0011_native_signin.sql','0019_mcp_oauth.sql'])db.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
@@ -120,7 +130,7 @@ test('a presented token is never downgraded to the no-account tier',async()=>{
 
 const call=(name='corpus_coverage')=>({rpc:{jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:{}}}});
 const seconds=response=>Number(response.headers.get('retry-after'));
-test('no-account limits: one client, then a ceiling for the address and for everyone, each with a clear 429',async()=>{
+test('no-account limits: one client, then a ceiling for the address and for everyone, each with a clear 429',inFreshMinute(async()=>{
  const f=fixture({MCP_ANON_PER_CLIENT_MINUTE:'3',MCP_ANON_PER_IP_MINUTE:'8',MCP_ANON_GLOBAL_MINUTE:'12'});
  // Three a minute with two at once: a burst of two passes, the third must wait for the bucket.
  for(let i=0;i<2;i++)assert.equal((await f.mcp({},call())).status,200);
@@ -153,9 +163,9 @@ test('no-account limits: one client, then a ceiling for the address and for ever
  assert.equal((await f.mcp({}, {method:'GET'})).status,405);
  assert.equal(f.db.prepare('SELECT sum(hits) n FROM community_limits').get().n,before);
  f.db.close();
-});
+}));
 
-test('an IPv6 caller is counted by its /64, so rotating addresses inside it is no escape',async()=>{
+test('an IPv6 caller is counted by its /64, so rotating addresses inside it is no escape',inFreshMinute(async()=>{
  assert.equal(networkKey('203.0.113.7'),'203.0.113.7');
  assert.equal(networkKey('2001:db8:1:2:aaaa:bbbb:cccc:dddd'),'2001:db8:1:2::/64');
  assert.equal(networkKey('2001:db8:1:2::1'),'2001:db8:1:2::/64');
@@ -167,15 +177,15 @@ test('an IPv6 caller is counted by its /64, so rotating addresses inside it is n
  assert.equal((await f.mcp({'cf-connecting-ip':'2001:db8:1:2:ffff::9'},call())).status,429);
  assert.equal((await f.mcp({'cf-connecting-ip':'2001:db8:1:3::1'},call())).status,200);
  f.db.close();
-});
+}));
 
-test('the shared addresses and everyone else have separate overall ceilings',async()=>{
+test('the shared addresses and everyone else have separate overall ceilings',inFreshMinute(async()=>{
  const f=fixture({MCP_ANON_PER_CLIENT_MINUTE:'50',MCP_ANON_PER_IP_MINUTE:'50',MCP_ANON_SHARED_IP_MINUTE:'50',MCP_ANON_GLOBAL_MINUTE:'2'});
  for(let i=0;i<2;i++)assert.equal((await f.mcp({},call())).status,200);
  assert.equal((await f.mcp({},call())).status,429); // ordinary callers are at their ceiling
  assert.equal((await f.mcp({'cf-connecting-ip':'160.79.104.10'},call())).status,200); // Claude's users are not shut out by it
  f.db.close();
-});
+}));
 
 test('limit rows a day past their window are cleared by the first no-account request of an hour',async()=>{
  const f=fixture();
@@ -224,7 +234,7 @@ test('a member session takes a burst of parallel tool calls; sessions, connectin
  f.db.close();
 });
 
-test('addresses that Claude and ChatGPT share are not treated as one person',async()=>{
+test('addresses that Claude and ChatGPT share are not treated as one person',inFreshMinute(async()=>{
  const f=fixture({MCP_ANON_PER_CLIENT_MINUTE:'2',MCP_ANON_PER_IP_MINUTE:'4',MCP_ANON_SHARED_IP_MINUTE:'9',MCP_ANON_GLOBAL_MINUTE:'100',MCP_ANON_SHARED_RANGES:'192.0.2.0/24, nonsense',
   MCP_ANON_LIMITER:{async limit({key}){assert.equal(key,'203.0.113.7');return {success:true}}}});
  assert.equal(sharedAddress(f.env,'160.79.104.10'),true);   // Anthropic
@@ -247,7 +257,7 @@ test('addresses that Claude and ChatGPT share are not treated as one person',asy
  // An ordinary address reaches the Workers limiter first; a shared one never does (asserted by the key above).
  assert.equal((await f.mcp({},call())).status,200);
  f.db.close();
-});
+}));
 
 test('a no-account client is given a session id at initialize, and nothing is stored for it',async()=>{
  const f=fixture();
@@ -282,7 +292,7 @@ test('the Workers limiter refuses a flood before any database write, and fails o
  for(const f of [refused,broken,member])f.db.close();
 });
 
-test('a member is limited on their own account, not with the no-account callers',async()=>{
+test('a member is limited on their own account, not with the no-account callers',inFreshMinute(async()=>{
  const f=fixture({MCP_ANON_PER_CLIENT_MINUTE:'1',MCP_ANON_PER_IP_MINUTE:'1',MCP_ANON_GLOBAL_MINUTE:'1'});
  const session=await f.login();
  const key=(await (await f.account('keys','POST',{name:'Laptop'},session.cookie)).json()).token;
@@ -290,7 +300,7 @@ test('a member is limited on their own account, not with the no-account callers'
  assert.equal((await f.mcp({},call())).status,429);
  for(let i=0;i<5;i++)assert.equal((await f.mcp(f.bearer(key),call())).status,200);
  f.db.close();
-});
+}));
 
 const search=(f,headers={})=>f.mcp(headers,{rpc:{jsonrpc:'2.0',id:7,method:'tools/call',params:{name:'search_records',arguments:{query:'housing'}}}});
 const hits=(f,like)=>f.db.prepare('SELECT coalesce(sum(hits),0) n FROM community_limits WHERE key LIKE ?').get(like).n;

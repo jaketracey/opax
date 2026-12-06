@@ -59,19 +59,29 @@ test('head roles exclude deputies, assistants and functional chiefs',()=>{
   assert.equal(api.remunerationName('The Hon Jane Citizen AM RFD SC'),'The Hon Jane Citizen AM RFD SC')
 })
 
-test('agency-head retrieval ranks a settled year before pagination and keeps a larger older row separate',async()=>{
+test('agency-head retrieval ranks a settled year before pagination; the 2020-21 misprint no longer outranks it',async()=>{
   const out=await api.callTool({asset,origin:'https://opax.test'},'annual_reports',{view:'agency_heads',limit:3})
   assert.equal(out.error,undefined,JSON.stringify(out).slice(0,400))
   const current=out.rows.filter(r=>!r.historical),historical=out.rows.filter(r=>r.historical)
   assert.equal(current.length,3);assert.ok(current.every(r=>r.year==='2024-25'&&api.isAgencyHead(r.position)))
   assert.equal(current[0].name,'Paul Graham');assert.equal(current[0].total,3302619)
   assert.ok(current.every((r,i)=>!i||current[i-1].total>=r.total))
-  assert.equal(historical.length,1);assert.ok(historical[0].year<'2024-25');assert.ok(historical[0].checks.length)
+  // The one older row that used to sit above the leader was the Parliamentary Services Secretary at "$4557653": a footnote
+  // mark run into $455,765. With the mark removed, no earlier agency head was reported above the 2024-25 leader.
+  assert.deepEqual(historical,[])
   const facts=out.citations.filter(c=>c.remuneration).map((c,i)=>({id:i+1,text:c.text,source:{...source(c.remuneration,i+1),snippet:c.text}}))
   const p=api.groundAnswerPayload(api.proseFallback({question:'what was the highest paid agency head',period:{kind:'all',label:''},facts}),'what was the highest paid agency head')
   assert.match(p.answer,/^Paul Graham.*highest.*2024-25.*\$3,302,619/s)
-  assert.match(p.answer,/Robert Stefanic.*separately.*2020-21.*termination.*\$0/s);assert.match(p.answer,/components do not add up/i)
-  assert.doesNotMatch(p.answer,/Deputy Secretary|GAETJENS|\b2025-26\b/);bounds(p)
+  assert.doesNotMatch(p.answer,/Stefanic|Deputy Secretary|GAETJENS|\b2025-26\b/);bounds(p)
+  // The repaired row itself: the corrected total, the published cells kept, and a plain note saying what was done.
+  const dps=await api.callTool({asset,origin:'https://opax.test'},'annual_reports',{view:'remuneration',body:'Department of Parliamentary Services',person:'Stefanic',year:'2020-21'})
+  const row=dps.rows[0]
+  assert.equal(row.total,455765);assert.equal(row.other_benefits,3304)
+  assert.equal(row.base_salary+row.bonuses+row.other_benefits+row.superannuation+row.long_service_leave+row.other_long_term+row.termination,row.total)
+  assert.equal(row.as_published.total,'$4557653');assert.equal(row.as_published.other_benefits,'$33042')
+  assert.deepEqual(row.checks,['The data file ran a footnote or reference mark into other benefits and total (published as "$33042" and "$4557653"); the mark is removed here, and the row then adds up.'])
+  assert.match(dps.citations.at(-1).text,/total remuneration \$455,765 .*other benefits \$3,304.*The data file ran a footnote or reference mark into other benefits and total/)
+  assert.doesNotMatch(JSON.stringify(dps),/reference_mark_removed|4,557,653/)
 })
 
 test('explicit-year head rankings and named histories retain their requested scope',async()=>{

@@ -224,6 +224,18 @@ def ministry_office(row, assistants_are_secretaries_from):
     return None, title
 
 
+def current_ministerial_roles(rows, as_of):
+    """Keep portfolio titles alongside the highest-paid post; never infer Cabinet rank from a title."""
+    roles = defaultdict(set)
+    for row in rows:
+        start = parse(row["RDateStart"])
+        end = parse(row["RDateEnd"]) or parse(row["MDateEnd"]) or OPEN
+        office, title = ministry_office(row, as_of)
+        if office and start and start <= as_of < end:
+            roles[row["PHID"].upper()].add(title)
+    return {phid: sorted(titles) for phid, titles in roles.items()}
+
+
 def shadow_office(row):
     role, prep, entity = clean(row["Role"]), clean(row["Prep"]), clean(row["Entity"])
     title = clean(" ".join(filter(None, [role, prep, entity])))
@@ -460,6 +472,10 @@ def build(args, raw=None, oa=None, roster=None):
             hold(row["PHID"], a, b, office_id, title)
 
     step_days = [day for day, _ in steps]
+    # `now.since` dates the displayed salary, not merely the appointment. A
+    # continuing office does not make today's rate retrospective to its start.
+    base_changes = [day for i, (day, step) in enumerate(steps)
+                    if day <= as_of and (i == 0 or step["amount"] != steps[i - 1][1]["amount"])]
     period_days = {edge for office in offices.values() for a, b, _ in office["periods"] for edge in (a, b) if edge != OPEN}
 
     def rate(day, office_ids):
@@ -586,7 +602,7 @@ def build(args, raw=None, oa=None, roster=None):
             "chamber": chamber.get(phid, (None, None))[1], "from": first.isoformat(),
             "to": None if sitting else (spans[-1][1] - timedelta(days=1)).isoformat(), "sitting": sitting,
             "now": {"post": last_spell["post"], "pct": last_spell["pct"], "salary": last_spell["salary"],
-                    "since": last_spell["from"].isoformat(), **({"assumed": True} if last_spell["assumed"] else {})} if sitting else None,
+                    "since": max(last_spell["from"], base_changes[-1]).isoformat(), **({"assumed": True} if last_spell["assumed"] else {})} if sitting else None,
             "peak": {"post": peak["post"], "pct": peak["pct"], "salary": peak["salary"], "year": fy_start(peak["to"] - timedelta(days=1))},
             "total": int(round(sum(by_year.values()))),
             "spells": [[s["from"].isoformat(), None if s["to"] > as_of else s["to"].isoformat(), s["post"], s["pct"], s["salary"], *([1] if s["assumed"] else [])]
@@ -600,6 +616,10 @@ def build(args, raw=None, oa=None, roster=None):
             current.append({"id": phid, "name": name, "party": party, "chamber": entry["chamber"], "post": last_spell["post"],
                             "pct": last_spell["pct"], "salary": last_spell["salary"], **({"assumed": True} if last_spell["assumed"] else {})})
 
+    roles = current_ministerial_roles(raw["ministryrecords"], as_of)
+    for row in current:
+        if row["id"] in roles:
+            row["roles"] = roles[row["id"]]
     current.sort(key=lambda row: (-row["salary"], row["name"]))
     office_view = {oid: {"label": office["label"], "kind": office["kind"], "pct": pct_on(office, as_of), "source": office.get("source")}
                    for oid, office in offices.items() if pct_on(office, as_of) is not None}
