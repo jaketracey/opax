@@ -17,9 +17,9 @@ Phases:
 `scripts/export_annual_reports.py` writes the public projection from the snapshot.
 
 Only items whose workflow step is `published` are used. Test and training bodies
-are excluded. Values are kept as published (text in the source); numbers are parsed
-only when the whole cell is a number, otherwise the cell stays text and the number is
-null. Nothing is summed across tables, bodies or years.
+are excluded. Values are kept as published (text in the source); numeric projections
+accept complete monetary syntax with explicit footnote symbols. Ambiguous digit
+groups stay text with a null number. Nothing is summed across tables, bodies or years.
 
 Exit 3 keeps the last good snapshot when a completeness or shrink guard fails;
 exit 4 (from parli.ingest.http) when the source refuses the agent.
@@ -29,7 +29,9 @@ from __future__ import annotations
 import argparse
 from datetime import date, datetime, timezone
 import hashlib
+from html import unescape
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -73,7 +75,9 @@ FAMILIES = {
 }
 TEST_BODY = re.compile(r"\b(test|testing|training)\b|portfolio of stephen", re.I)
 YEAR = re.compile(r"^(\d{4})-(\d{2})$")
-NUMBER = re.compile(r"^-?\$?\(?-?[\d,]+(?:\.\d+)?\)?$")
+# Separators are thousands groups, never arbitrary whitespace between digits.
+NUMBER = re.compile(r"(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,3}(?: [0-9]{3})+)(?:\.[0-9]+)?$")
+MONEY_FOOTNOTE = re.compile(r"\s*(?:[*^#†‡]+|[¹²³⁰⁴-⁹]+|\[[0-9]{1,3}\]|\((?:[0-9]{1,2}|[a-z])\))$")
 
 
 class Held(SystemExit):
@@ -224,16 +228,52 @@ def footnote_free_name(name):
 
 
 def number(value):
-    """A cell's number when the whole cell is a number as published; otherwise None."""
-    text = clean(value)
-    if text is None or not NUMBER.fullmatch(text.replace(" ", "")):
+    """Parse a complete monetary cell, preserving signs and valid thousands groups.
+
+    Explicit footnote symbols/brackets and HTML space entities are presentation.
+    Plain digits separated by irregular spaces (``68 310806``, ``268912 2``)
+    are ambiguous: only a source-verified correction may resolve them. Never
+    guess where an unmarked footnote begins in an otherwise valid integer.
+    """
+    text = clean(unescape(str(value))) if value is not None else None
+    if not text:
         return None
-    neg = text.startswith("-") or (text.startswith("(") and text.endswith(")")) or text.startswith("$-") or text.startswith("-$")
-    digits = re.sub(r"[^\d.]", "", text)
-    if not digits or digits == ".":
+    marker = MONEY_FOOTNOTE.search(text)
+    if marker and re.search(r"[0-9]", text[:marker.start()]):
+        text = text[:marker.start()].strip()
+    text = text.replace("−", "-").replace("–", "-")
+    if text in ("-", "—", "0-", "0 -"):
+        return 0  # Published dash means nil, including HTML-space variants.
+    # Currency and minus may be separated by whitespace, outside or inside one
+    # accounting pair: '- $1,234', '$ -1,234', '(-1,234)', '-(1,234)'. Both
+    # parentheses and a minus signal a negative amount; they do not cancel.
+    # A second explicit minus or dollar sign remains malformed.
+    prefixes = set()
+
+    def strip_prefix(cell):
+        while cell and cell[0] in "-$":
+            prefix = cell[0]
+            if prefix in prefixes:
+                return None
+            prefixes.add(prefix)
+            cell = cell[1:].strip()
+        return cell
+
+    text = strip_prefix(text)
+    if text is None:
         return None
-    n = float(digits)
-    n = -n if neg else n
+    accounting = text.startswith("(") and text.endswith(")")
+    if accounting:
+        text = strip_prefix(text[1:-1].strip())
+        if text is None:
+            return None
+    negative = accounting or "-" in prefixes
+    if not NUMBER.fullmatch(text):
+        return None
+    n = float(text.replace(",", "").replace(" ", ""))
+    if not math.isfinite(n):
+        return None
+    n = -n if negative else n
     return int(n) if n.is_integer() else n
 
 
