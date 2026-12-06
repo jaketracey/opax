@@ -1177,6 +1177,78 @@ class DivisionRecordRulesTests(unittest.TestCase):
                 self.assertIn(needle, errs[0])
 
 
+class DivisionTallyProvenanceTests(unittest.TestCase):
+    """The nightly must accept recount evidence without trusting a finding label."""
+
+    @classmethod
+    def setUpClass(cls):
+        from scripts import division_tallies
+        cls.tallies = division_tallies
+        cls.doc = division_tallies.load()
+        cls.proof = next(p for p in cls.doc['divisions'].values()
+                         if all(a != b for a, b in zip(p['before'], p['after'])))
+        cls.record = json.loads((division_tallies.ROOT /
+            f"portal/public/divisions/division-{cls.proof['key']}.json").read_text())
+        cls.carried = division_tallies.correction(cls.proof, 'ayes', cls.doc)
+
+    def setUp(self):
+        self.record = copy.deepcopy(type(self).record)
+        self.record['_meta']['corrections'] = [copy.deepcopy(self.carried)]
+
+    def errs(self, record=None):
+        record = self.record if record is None else record
+        keys = {record['key'], record.get('_meta', {}).get('duplicate_of')}
+        return vd.division_record_rules(record, keys, {}, DivisionRecordRulesTests.OFFICES,
+                                       DivisionRecordRulesTests.PLACEHOLDERS)
+
+    def test_exact_carried_recount_passes_without_legacy_registration(self):
+        self.assertEqual(self.errs(), [])
+
+    def test_a_known_finding_without_its_recount_proof_is_rejected(self):
+        doc = {**self.doc, 'divisions': {}}
+        with mock.patch.object(self.tallies, 'load', return_value=doc):
+            self.assertTrue(self.errs())
+        self.assertEqual(self.errs(), [])
+
+    def test_tampered_provenance_cannot_piggyback_on_a_valid_carried_correction(self):
+        for field, value in [('from', self.carried['from'] + 1), ('to', self.carried['to'] + 1),
+                             ('evidence_url', 'https://example.invalid/unproved'),
+                             ('finding', 'unproved'), ('reviewed', '1900-01-01')]:
+            with self.subTest(field=field):
+                bad = {**self.carried, field: value}
+                self.record['_meta']['corrections'] = [self.carried, bad]
+                self.assertEqual(len(self.errs()), 1)
+        self.record['_meta']['corrections'] = [{**self.carried, 'unreviewed': True}]
+        self.assertTrue(self.errs())
+
+    def test_published_values_identity_and_entire_roll_must_still_match(self):
+        cases = [('key', 'federal-senate-unproved'), ('date', '1900-01-01'),
+                 ('house', 'unproved'), ('source_url', 'https://example.invalid/unproved'),
+                 ('ayes', self.proof['after'][0] + 1), ('noes', self.proof['after'][1] + 1)]
+        for field, value in cases:
+            with self.subTest(field=field):
+                record = copy.deepcopy(self.record)
+                record[field] = value
+                self.assertTrue(self.errs(record))
+        for field, value in [('person_id', 'tvfy_unproved'), ('name', 'Unproved person'), ('vote', 'paired')]:
+            with self.subTest(member_field=field):
+                record = copy.deepcopy(self.record)
+                record['members'][0][field] = value
+                self.assertTrue(self.errs(record))
+
+    def test_noop_tally_is_not_a_reviewed_correction(self):
+        proof = next(p for p in self.doc['divisions'].values() if p['before'][0] == p['after'][0])
+        record = json.loads((self.tallies.ROOT / f"portal/public/divisions/division-{proof['key']}.json").read_text())
+        record['_meta']['corrections'] = [self.tallies.correction(proof, 'ayes', self.doc)]
+        self.assertTrue(self.errs(record))
+
+    def test_refresh_retention_does_not_bypass_unproved_corrections(self):
+        self.record['_meta']['refresh_retained'] = True
+        self.record['_meta']['corrections'] = [{**self.carried, 'finding': 'unproved'}]
+        self.assertTrue(self.errs())
+
+
+
 class BillDocShapeTests(unittest.TestCase):
     """validate_data.bill_doc_errors: the shape rules from data cleanup wave 1 (bills)."""
     GOOD = {"key": "au-federal-s1062", "status": "negatived", "sponsor": "WHISH-WILSON, Sen Peter",

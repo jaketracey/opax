@@ -348,7 +348,9 @@ def division_record_rules(record: dict, keys: set, reviewed: dict, office_codes,
     result that agrees with the tally where the tally settles it (a Senate tie
     is negative, Constitution s 23; House and state ties need the casting vote
     and are not checked), duplicate_of naming a published division, and every
-    carried correction matching scripts/corrections/divisions.json."""
+    carried correction matching scripts/corrections/divisions.json or an
+    exact recount proof in scripts/evidence/division-tallies.json."""
+    from scripts import division_tallies
     key, errs = record.get("key"), []
     if any(str(m.get("party") or "").strip().casefold() in office_codes for m in record.get("members", [])):
         errs.append(f"division {key} publishes an office code as a party")
@@ -368,8 +370,10 @@ def division_record_rules(record: dict, keys: set, reviewed: dict, office_codes,
         errs.append(f"division {key} duplicate_of does not name another published division")
     for c in meta.get("corrections", []):
         entry = reviewed.get((key, c.get("field")))
-        if not entry or any(entry.get(f) != c.get(f) for f in ("from", "to", "evidence_url", "finding", "reviewed")):
-            errs.append(f"division {key} carries a {c.get('field')} correction not in scripts/corrections/divisions.json")
+        legacy = entry and all(entry.get(f) == c.get(f) for f in ("from", "to", "evidence_url", "finding", "reviewed"))
+        if not legacy and not division_tallies.reviewed_correction(record, c):
+            errs.append(f"division {key} carries a {c.get('field')} correction not in scripts/corrections/divisions.json "
+                        "and not proved by scripts/evidence/division-tallies.json")
     return errs
 
 

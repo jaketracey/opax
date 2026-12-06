@@ -235,6 +235,10 @@ jobs:
         run: uv sync --frozen --python "$(cat .python-version)"
       - name: Ensure the sqlite3 CLI
         run: command -v sqlite3 || { sudo apt-get update -qq && sudo apt-get install -y -qq sqlite3; }
+      # Run the real publication gates over committed data, not only synthetic
+      # fixtures. Carried provenance must pass here exactly as on the nightly.
+      - name: Validate committed data with nightly publication gates
+        run: uv run --frozen python3 scripts/vm/validate_data.py
       - name: Test data scripts
         run: |
           git config --global user.name ci
