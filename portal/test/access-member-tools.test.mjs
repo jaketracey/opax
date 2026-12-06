@@ -100,6 +100,25 @@ test('member division history: real party dissent, row IDs and original citation
   assert.ok(out.counts.against_party_majority >= 1); assert.equal(row.follow_up.tool, 'division'); assert.equal(row.follow_up.arguments.division_id, row.division_id);
   assert.equal(out.citations.find(c => c.kind === 'record').url, (await asset('/divisions/division-federal-senate-3719.json')).source_url);
 });
+test('review-held Speaker rolls cannot establish a member voting against their party', async () => {
+  for (const [number, person] of [[800, 'Harry Jenkins'], [5708, 'Tony Smith']]) {
+    const key = `federal-representatives-${number}`;
+    const division = await asset(`/divisions/division-${key}.json`);
+    assert.equal(division._meta.member_coverage, 'partial');
+    const index = await asset('/divisions/index.json');
+    const fixture = { ...env, asset: async path => path === '/divisions/index.json'
+      ? { ...index, divisions: index.divisions.filter(d => d.key === key) } : asset(path) };
+    const out = await api.callTool(fixture, 'member_divisions', { person, chamber: 'representatives',
+      since: division.date, until: division.date }); cited(out);
+    assert.equal(out.rows.length, 1);
+    assert.equal(out.rows[0].division_id, key);
+    assert.equal(out.rows[0].member_list_complete, false);
+    assert.equal(out.rows[0].party_majority, null);
+    assert.equal(out.rows[0].against_party_majority, null);
+    assert.equal(out.counts.party_comparisons, 0);
+    assert.equal(out.counts.against_party_majority, 0);
+  }
+});
 test('member history uses state source IDs independently of a dual-parliament member\'s federal ID', async () => {
   const key = 'nsw-la-2026-09-17-3';
   const division = await asset(`/divisions/division-${key}.json`);

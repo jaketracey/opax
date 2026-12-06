@@ -183,7 +183,7 @@
    "question": "The majority voted against an amendment to the usual second reading motion, which is \"*that the bill be read for a second time*\" - parliamentary jargon for agreeing with the main idea of the bill. This means it failed. ### Amendment text > *That all words after \"That\" be omitted with a view to substituting the following words:* > > *\"whilst not declining to give the bill a second reading, the House notes the failure of the Government to protect local jobs by failing to legislate strict labour market testing\".*",
    "stage": "Second reading",
    "ayes": 71,
-   "noes": 76,
+   "noes": 77,
    "outcome": "negative",
    "party_splits": {
     "Centre Alliance": {

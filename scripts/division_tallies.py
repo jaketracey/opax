@@ -3,7 +3,9 @@
 The TVFY headline sometimes excludes tellers or retains a stale count. The
 reviewed manifest records primary XML hashes and exact, dated source rolls.
 It changes counts only while the full named roll and all source facts still
-match. It never reconstructs a count from an incomplete published roll.
+match. OpenAustralia's divisioncount is derived from its roll, not independent
+evidence of the total printed in Hansard. Speaker-containing House rolls,
+empty sides, tie transitions and disputed extracts stay partial for review.
 
 Regenerate for review (no network or database access):
   python3 scripts/division_tallies.py --cache /path/to/oa-feed --output /tmp/tallies.json
@@ -30,6 +32,11 @@ MANIFEST = ROOT / 'scripts/evidence/division-tallies.json'
 FINDING = 'divisions-2026-12-05-primary-tallies'
 FIELDS = ('ayes', 'noes')
 SLOT = re.compile(r'https://theyvoteforyou\.org\.au/divisions/(senate|representatives)/(\d{4}-\d\d-\d\d)/(\d+)')
+# The independent review reports a printed total that disagrees with the OA
+# roll. No printed source is held to settle it: withhold, never infer a total.
+REVIEW_HOLDS = {'federal-representatives-536': 'independent-review-printed-total-unverified'}
+COUNT_BASIS = ('OpenAustralia divisioncount and memberlist roll length, including tellers; '
+               'not an independently verified printed Hansard total')
 
 
 def encoded(value):
@@ -52,11 +59,38 @@ def load():
     return doc
 
 
-def matches(record, proof):
+def safety_reasons(record, before, after, speaker_periods):
+    """The same conservative gate for discovery, application and guard review.
+
+    Dates in OA's SPK office records are inclusive. On a transition day both
+    Speakers are held back. A later office label on a published member is not
+    dated evidence, so it cannot identify who presided on this division date.
+    """
+    reasons = []
+    if record.get('key') in REVIEW_HOLDS:
+        reasons.append(REVIEW_HOLDS[record['key']])
+    if min(*before, *after) <= 0:
+        reasons.append('empty-side')
+    if (before[0] == before[1]) != (after[0] == after[1]):
+        reasons.append('tie-status-changes')
+    elif (before[0] > before[1]) != (after[0] > after[1]):
+        reasons.append('tally-majority-direction-changes')
+    if record.get('house') == 'representatives':
+        active = {str(p['person_id']).removeprefix('tvfy_') for p in speaker_periods
+                  if p['fromdate'] <= record['date'] <= p['todate']}
+        if not active:
+            reasons.append('dated-speaker-evidence-unavailable')
+        if any(str(m.get('person_id') or '').removeprefix('tvfy_') in active
+               for m in record.get('members', [])):
+            reasons.append('house-roll-contains-dated-speaker')
+    return reasons
+
+
+def matches(record, proof, speaker_periods=()):
     return record.get('jurisdiction') == 'federal' and all(record.get(k) == proof[k] for k in ('key', 'house', 'date', 'source_url')) \
         and roll_hash(record) == proof['roll_sha256'] \
         and [sum(m.get('vote') == vote for m in record.get('members', [])) for vote in ('aye', 'no')] == proof['after'] \
-        and (proof['before'][0] > proof['before'][1]) == (proof['after'][0] > proof['after'][1])
+        and not safety_reasons(record, proof['before'], proof['after'], speaker_periods)
 
 
 def correction(proof, field, doc):
@@ -75,7 +109,7 @@ def apply(records, doc=None):
     changed = []
     for key, record in records.items():
         proof = doc['divisions'].get(key)
-        if not proof or not matches(record, proof):
+        if not proof or not matches(record, proof, doc.get('speaker_periods', [])):
             continue
         values = [record.get(f) for f in FIELDS]
         if values not in (proof['before'], proof['after']):
@@ -98,7 +132,7 @@ def reviewed_change(record, field, old, new, doc=None):
         return False
     doc = load() if doc is None else doc
     proof = doc['divisions'].get(record.get('key'))
-    if not proof or not matches(record, proof):
+    if not proof or not matches(record, proof, doc.get('speaker_periods', [])):
         return False
     entry = correction(proof, field, doc)
     return old == entry['from'] and new == entry['to'] and entry in record.get('_meta', {}).get('corrections', [])
@@ -108,6 +142,7 @@ def build(directory, cache, reviewed):
     """Discover repairs only where primary XML and the entire named roll agree."""
     cache, directory = Path(cache), Path(directory)
     source_hashes = {}
+    speaker_periods = []
     office_people = {}
     terms = defaultdict(list)
     for name in ('people.xml', 'representatives.xml', 'senators.xml'):
@@ -126,6 +161,8 @@ def build(directory, cache, reviewed):
                 pid = office_people.get(office.get('id'))
                 if pid:
                     terms[pid].append(dict(office.attrib))
+                    if name == 'representatives.xml' and office.get('party') == 'SPK':
+                        speaker_periods.append({**office.attrib, 'person_id': pid})
     grouped = defaultdict(list)
     open_items, fixes = [], {}
     for path in sorted(directory.glob('division-federal-*.json')):
@@ -186,8 +223,7 @@ def build(directory, cache, reviewed):
                 problems.append('source-count-and-list-differ')
             if len({pid for pid, _ in source_roll}) != len(source_roll) or set(source_roll) != set(pub) or not roll_hash(record):
                 problems.append('source-and-published-roll-differ')
-            if (before[0] > before[1]) != (after[0] > after[1]):
-                problems.append('outcome-direction-changes')
+            problems.extend(safety_reasons(record, before, after, speaker_periods))
             if problems:
                 open_items.append({'key': key, 'reason': ','.join(sorted(set(problems))), 'before': before, 'source': after})
                 continue
@@ -198,6 +234,7 @@ def build(directory, cache, reviewed):
                               'evidence_url': f'https://data.openaustralia.org.au/scrapedxml/{house}_debates/{day}.xml',
                               'source_file': relative, 'source_gid': node.get('id')})
     return {'schema': 1, 'reviewed': reviewed, 'finding': FINDING, 'source_sha256': source_hashes,
+            'count_basis': COUNT_BASIS, 'speaker_periods': speaker_periods,
             'divisions': fixes, 'open_items': open_items}
 
 

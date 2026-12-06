@@ -1,10 +1,12 @@
 # Divisions and votes data audit — 5 December 2026
 
 The audit checked all 11,270 published divisions and 886,094 original member
-rows. It repaired 3,651 federal division headlines (5,333 tally fields),
-recovered 32 NSW member votes, corrected one NSW question, restored 86 NSW
-votes to the member-history tool, and propagated two reviewed bill titles to
-86 recent-vote rows. Tally/list discrepancies fell from 3,714 to 31.
+rows. After the independent-review holds, the change repairs 3,609 federal
+division headlines (5,286 tally fields). It also recovers 32 NSW member votes,
+corrects one NSW question, restores 86 NSW votes to the member-history tool,
+and propagates two reviewed bill titles to
+86 recent-vote rows. Tally/list discrepancies fall from 3,714 to 73. The 42
+withdrawn corrections remain partial and open for source review.
 
 The adjacent [JSON report](2026-12-05-data-audit-divisions.json) contains the
 per-record before/after values, source URLs, source locations and hashes,
@@ -17,7 +19,8 @@ Read the federal/state ingest code, division and member-vote exporters,
 publication rules, existing correction files, recent-vote exporter, party
 majority rules, and the shared Ask/MCP member-history implementation. The
 published corpus contains 10,939 federal, 255 NSW, 74 Victorian and two Queensland
-divisions; 2,989 bill files contain 4,230 division links. Before repair there
+divisions; the original 2,989 bill files contain 4,230 division links. The
+6 December merged snapshot has 2,986 bill files and the same link count. Before repair there
 were 970 person voting profiles and 8,961 recent-vote rows.
 
 Added `scripts/audit_divisions.py`, a read-only, database-free audit. It checks
@@ -29,11 +32,15 @@ profile totals, and the strict mobile voting contract. Question heuristics
 produce review candidates, not automatic corrections.
 
 Federal repairs were checked against held Hansard XML from OpenAustralia:
-printed division counts, including tellers, had to equal the full source roll.
+`divisioncount` had to equal the full OpenAustralia member-list length,
+including tellers. These are parsed roll counts, not an independent check of
+the total printed in Hansard. This lane held no printed federal source for these checks.
 Every source office had to map to the published stable person ID and a dated
 term in the correct chamber, every name had to agree, and the entire aye/no
 vote set had to match. Source slot/date/chamber must agree and the tally change
-must preserve outcome direction. The reviewed evidence manifest contains
+must preserve the strict tally category (ayes majority, tie, noes majority).
+House rolls containing a dated Speaker and rolls with an empty side are refused.
+The reviewed evidence manifest contains
 hashes for 866 chamber-day XML files and three people/office documents.
 
 NSW member repairs were checked against held official fragment XML, matching
@@ -55,14 +62,14 @@ changed.
 
 | Error class | Measured before | Fixed | Still open |
 | --- | ---: | ---: | ---: |
-| Federal tally/list mismatch | 3,661 divisions | 3,651 divisions; 5,333 fields | 10 conflicting rolls |
+| Federal tally/list mismatch | 3,661 divisions | 3,609 divisions; 5,286 fields | 52 source/roll/safety holds |
 | NSW missing named vote | 53 divisions | 32 votes | 21 outside held dated identity coverage |
 | NSW question taken from speech | 39 prose candidates | One verified question; parser fixed | 38 candidates |
 | Member-history ID mismatch | 86 recorded Saffin votes missed | All 86 tool matches | 0 in measured alias set |
 | Recent-vote title mismatch | 86 rows, two divisions | All 86 titles | 0 |
 
-There were 1,721 member overcounts relative to headline tallies; two remain in
-the ten unresolved federal records. All original tally mismatches were
+There were 1,721 member overcounts relative to headline tallies; 15 remain
+after the review holds. All original tally mismatches were
 explicitly labelled partial. No new duplicate member IDs/names, duplicate
 source slots, date/chamber mismatches, unequal-tally result-direction errors,
 or wrong forward/reverse bill links were detected. All index party tallies
@@ -82,14 +89,16 @@ The generator and builder use `scripts/division_tallies.py` and
 headlines only for the exact reviewed source facts and complete named roll.
 Different or incomplete rolls are never coerced to match. The existing refresh
 guard accepts only these explicit source-proven changes; unrelated source
-changes still retain the previous record. No result, named federal vote or
-party affiliation was changed. Reviewed corrections now reconcile 3,651 formerly
+changes still retain the previous record. No stored `result`, named federal vote or
+party affiliation was changed. This does not by itself preserve tie status:
+the initial proposal contained 15 tie-status transitions, all now withdrawn.
+Reviewed corrections now reconcile 3,609 formerly
 partial federal roll calls, so those records can participate in complete-list
 party comparisons. Calculated dissent still does not establish whether a party
 allowed a free vote or someone historically crossed the floor.
 
-The 1,115 changed tally fields in 1,114 linked bill-division entries were
-propagated to 444 bill files using the existing division-facts reconciliation.
+The 1,101 retained tally-field changes in 1,100 linked bill-division entries are
+propagated to 439 bill files using the existing division-facts reconciliation.
 No bill identity or division linkage changed.
 
 **NSW missing votes.** The TOC prints `The PRESIDENT`; name normalization
@@ -97,7 +106,7 @@ withholds that office, while the fragment's division table names `Franklin`.
 The reviewed source evidence supplies Ben Franklin for 32 exact divisions:
 13 ayes and 19 noes. For example, [27 November 2025 fragment](https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-102504),
 block 1, names Franklin among the noes: `nsw-lc-2025-11-27-2` changes from
-3 named ayes/32 named noes to the printed 3/33. No party was inferred.
+3 named ayes/32 named noes to the source's 3/33. No party was inferred.
 
 `scripts/vote_member_evidence.py` and `scripts/division_member_evidence.json`
 share that exact source evidence across the division, voting-profile and
@@ -108,7 +117,7 @@ These are the verified available votes, not a claim of complete career coverage.
 **NSW question.** `nsw-lc-2026-09-24-6` contained a paragraph beginning
 “That is true of all criminal offences…”. [The official fragment](https://api.parliament.nsw.gov.au/api/hansard/search/daily/fragment/HANSARD-1820781676-105617),
 block 1, has the chair explicitly put “That the amendment be agreed to.”
-The complete named roll and printed 6–27 tally identify this block. The
+The complete named roll and source 6–27 tally identify this block. The
 published question now uses that text. The parser reads explicit presiding
 officer questions or formatted motions and stops at the preceding division,
 preventing an earlier question or an ordinary speech from supplying the motion.
@@ -122,12 +131,15 @@ the AYES table (`Saffin, J`) in [17 September 2026 fragment](https://api.parliam
 division `nsw-la-2026-09-17-3`, 50–22. Its held XML SHA-256 is
 `5bf7c1f6bb93a97fa5ed7e554c37e937553f14b8ff63d6804aa03860e27eb17c`.
 The fix is shared by Ask and MCP. SSR/table alias regressions also passed.
+State rows match by name within their scoped jurisdiction, rather than a
+verified state-ID alias. Multiple matching names remain ambiguous. This is safe
+for the measured records; future same-name people require source-ID review.
 
 **Recent titles.** `vic-la-2026-08-27-5` showed `Other Matters) Bill 2026`
 in 79 recent-vote rows; it now shows the full Education and Training Reform
 Amendment bill title. Seven rows for `vic-la-2026-08-27-3` showed the reading
 question instead of the Workplace Legislation Amendment bill title. Both now
-use the existing reviewed division names, with provenance to printed pages
+use the existing reviewed division names, with provenance to cited pages
 3639 and 3637 of the [27 August 2026 Hansard PDF](https://www.parliament.vic.gov.au/4a475c/globalassets/hansard-daily-pdfs/hansard-2145855009-37081/hansard-2145855009-37081.pdf).
 The recent exporter now applies these same reviewed names. Its loss guard
 permits only the exact reviewed title change; vote/date changes still fail.
@@ -174,8 +186,8 @@ before later evidence is combined with it.
 
 ## Open items requiring review
 
-- Ten federal divisions have source/published roll conflicts. They remain
-  partial; the JSON includes source slots, printed counts and current member
+- Fifty-two federal divisions have source/published roll conflicts or safety
+  holds. They remain partial; the JSON includes source slots, OA roll counts and current member
   counts. Four are consecutive House divisions on 22 July 2019 and need
   explicit source-slot/identity review. Do not replace counts from arithmetic.
 - Twenty-one NSW Council rows still lack a named voter after the held identity
@@ -225,3 +237,74 @@ for the shared desktop. Worker type generation and TypeScript checking also
 pass. Main added test files, changing shard membership from the original run;
 the failing page test was reproduced and checked separately. The JSON
 follow-up records these commands and results alongside the reproduction.
+
+## Independent-review resolution — 6 December 2026
+
+The 5 December review identified unsafe completeness claims in the first
+manifest. The corrections below are withdrawn, restoring their pre-audit
+headlines, removing their tally-correction metadata and retaining partial
+coverage. The same gates now run during discovery, application of a stale
+manifest and refresh-guard authorization. Accepted corrections number 3,609
+(5,286 fields); 52 federal divisions remain open, and total federal/state
+tally/list discrepancies are 73. Stored `result` values and federal named
+votes remain unchanged; no count-based outcome claim is made for held rows.
+
+**Speaker/casting-vote blocker.** The twelve review cases are House divisions
+800, 784, 5708, 7618, 7222, 5468, 4272, 4707, 5064, 5416, 5601 and 5704.
+The gate additionally holds 13 Speaker-containing rolls: 4565, 4682, 4689, 5101, 5107, 5267, 5419, 5707, 5773, 675, 676, 7511, 9007.
+These use dated `SPK` offices in the already hash-pinned OpenAustralia
+representatives.xml, resolved through people.xml. Published later office
+labels are not treated as dated evidence. Date endpoints are inclusive: 7511
+on 23 November 2021 is held because the source dates cannot distinguish the
+incoming and outgoing Speaker. All 25 House rows stay partial. No independent
+printed federal source was held to verify the review's casting-vote counts.
+The Jenkins (800) and Tony Smith (5708) member-tool regressions require unavailable
+party-majority comparisons, preventing a casting vote from establishing dissent.
+
+**Empty-side blocker.** House divisions 396 and 502 are removed. Any correction
+with an empty side, and any roll with an empty side, is refused in both chambers.
+The OA 396 extract is malformed according to the independent review; its
+internal roll length is not proof of the actual ayes/noes. No side is guessed.
+
+**Disputed total.** House division 536 is explicitly held. The independent
+review reports 76 ayes against 75 listed names; only the OA extract was held
+here. We withdraw the 75–59 correction rather than claiming a printed total
+was verified or supplying an inferred replacement.
+
+**Tie transitions.** All 15 initially proposed transitions below are held.
+Eleven Senate recounts would create ties; two Senate and two House recounts
+would remove ties. The old boolean `ayes > noes` check did not distinguish
+a tie from a noes majority. The new gate refuses both directions in both chambers.
+The table describes withdrawn proposals, not accepted new published tallies.
+
+| Division | Pre-audit headline | Withdrawn OA roll recount |
+| --- | --- | --- |
+| `federal-representatives-4269` | 69–69 | 67–69 |
+| `federal-representatives-5708` | 73–73 | 72–73 |
+| `federal-senate-1656` | 33–34 | 34–34 |
+| `federal-senate-1672` | 33–34 | 34–34 |
+| `federal-senate-1678` | 33–34 | 34–34 |
+| `federal-senate-1882` | 32–33 | 33–33 |
+| `federal-senate-1894` | 31–32 | 32–32 |
+| `federal-senate-1911` | 31–32 | 32–32 |
+| `federal-senate-3301` | 36–37 | 36–36 |
+| `federal-senate-3332` | 30–31 | 30–30 |
+| `federal-senate-3432` | 33–34 | 33–33 |
+| `federal-senate-3440` | 33–33 | 32–33 |
+| `federal-senate-5238` | 34–36 | 34–34 |
+| `federal-senate-5302` | 32–34 | 32–32 |
+| `federal-senate-5354` | 36–36 | 34–36 |
+
+**Evidence wording and nits.** The report, correction documentation and
+manifest now identify OA `divisioncount` as parsed roll length, including
+tellers, rather than an independently verified printed Hansard total.
+The seven bills r5196, r5684, r6181, r6459, r6651, r6752 and r7212 retain
+their compact one-line layout, and their writer preserves existing layout.
+The state-row name-only match is disclosed in the code and report.
+
+**Regression evidence.** The exact code from `899e976ed` fails both blocker
+regressions (both empty sides) and all four chamber/tie-transition cases (seven failures across
+three test methods). The tightened gates pass those tests, including stale
+manifest and guard bypass attempts. All 42 held rows and all 3,609 remaining
+proofs are checked against the published shards. Local validation results
+and the portal 2/4 command are recorded in the adjacent JSON review section.

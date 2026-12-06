@@ -1,4 +1,5 @@
 {
+ "count_basis": "OpenAustralia divisioncount and memberlist roll length, including tellers; not an independently verified printed Hansard total",
  "divisions": {
   "federal-representatives-2439": {
    "after": [
@@ -4932,24 +4933,6 @@
    "source_gid": "uk.org.publicwhip/debate/2007-06-20.14.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2007-06-20/3"
   },
-  "federal-representatives-396": {
-   "after": [
-    0,
-    54
-   ],
-   "before": [
-    0,
-    52
-   ],
-   "date": "2007-06-20",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2007-06-20.xml",
-   "house": "representatives",
-   "key": "federal-representatives-396",
-   "roll_sha256": "1f2d633a251b39ee45a23ca667079fdafd3b5dd3992d6bdc55f3e19f07344e96",
-   "source_file": "raw/representatives_debates/2007-06-20.xml",
-   "source_gid": "uk.org.publicwhip/debate/2007-06-20.16.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2007-06-20/4"
-  },
   "federal-representatives-397": {
    "after": [
     79,
@@ -5634,24 +5617,6 @@
    "source_gid": "uk.org.publicwhip/debate/2016-09-01.114.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2016-09-01/1"
   },
-  "federal-representatives-4269": {
-   "after": [
-    67,
-    69
-   ],
-   "before": [
-    69,
-    69
-   ],
-   "date": "2016-09-01",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2016-09-01.xml",
-   "house": "representatives",
-   "key": "federal-representatives-4269",
-   "roll_sha256": "813ee01853c253056f94af742b23c855238ec3a725e319543c5a13594efa698c",
-   "source_file": "raw/representatives_debates/2016-09-01.xml",
-   "source_gid": "uk.org.publicwhip/debate/2016-09-01.123.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2016-09-01/2"
-  },
   "federal-representatives-427": {
    "after": [
     79,
@@ -5669,24 +5634,6 @@
    "source_file": "raw/representatives_debates/2008-02-14.xml",
    "source_gid": "uk.org.publicwhip/debate/2008-02-14.9.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2008-02-14/2"
-  },
-  "federal-representatives-4272": {
-   "after": [
-    71,
-    72
-   ],
-   "before": [
-    71,
-    74
-   ],
-   "date": "2016-09-01",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2016-09-01.xml",
-   "house": "representatives",
-   "key": "federal-representatives-4272",
-   "roll_sha256": "b350f0251b4ffa3c047b8181efb842ff3ec41228a1c77e5fdbf1191ada269faa",
-   "source_file": "raw/representatives_debates/2016-09-01.xml",
-   "source_gid": "uk.org.publicwhip/debate/2016-09-01.135.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2016-09-01/5"
   },
   "federal-representatives-4273": {
    "after": [
@@ -8784,24 +8731,6 @@
    "source_gid": "uk.org.publicwhip/debate/2017-02-16.10.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2017-02-16/2"
   },
-  "federal-representatives-4565": {
-   "after": [
-    72,
-    69
-   ],
-   "before": [
-    74,
-    69
-   ],
-   "date": "2017-02-16",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2017-02-16.xml",
-   "house": "representatives",
-   "key": "federal-representatives-4565",
-   "roll_sha256": "669599758d29e3c6d0608adea16d8fe446db4414173ecdc5b400a0d427cc77fb",
-   "source_file": "raw/representatives_debates/2017-02-16.xml",
-   "source_gid": "uk.org.publicwhip/debate/2017-02-16.13.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2017-02-16/3"
-  },
   "federal-representatives-4566": {
    "after": [
     69,
@@ -9684,24 +9613,6 @@
    "source_gid": "uk.org.publicwhip/debate/2008-05-26.13.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2008-05-26/2"
   },
-  "federal-representatives-4682": {
-   "after": [
-    66,
-    74
-   ],
-   "before": [
-    66,
-    76
-   ],
-   "date": "2017-05-11",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2017-05-11.xml",
-   "house": "representatives",
-   "key": "federal-representatives-4682",
-   "roll_sha256": "2997247394a5e7195943372f3442cfbc8fc753f984742fcf1d41303be3142283",
-   "source_file": "raw/representatives_debates/2017-05-11.xml",
-   "source_gid": "uk.org.publicwhip/debate/2017-05-11.10.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2017-05-11/1"
-  },
   "federal-representatives-4683": {
    "after": [
     69,
@@ -9737,24 +9648,6 @@
    "source_file": "raw/representatives_debates/2017-05-24.xml",
    "source_gid": "uk.org.publicwhip/debate/2017-05-24.80.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2017-05-24/1"
-  },
-  "federal-representatives-4689": {
-   "after": [
-    73,
-    71
-   ],
-   "before": [
-    75,
-    71
-   ],
-   "date": "2017-05-24",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2017-05-24.xml",
-   "house": "representatives",
-   "key": "federal-representatives-4689",
-   "roll_sha256": "88031ee3e9d41e282e9b3ecf6ff75b64c6b89c59dd6b19a004196335465d4f33",
-   "source_file": "raw/representatives_debates/2017-05-24.xml",
-   "source_gid": "uk.org.publicwhip/debate/2017-05-24.84.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2017-05-24/2"
   },
   "federal-representatives-469": {
    "after": [
@@ -9989,24 +9882,6 @@
    "source_file": "raw/representatives_debates/2017-06-14.xml",
    "source_gid": "uk.org.publicwhip/debate/2017-06-14.36.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2017-06-14/2"
-  },
-  "federal-representatives-4707": {
-   "after": [
-    70,
-    71
-   ],
-   "before": [
-    70,
-    73
-   ],
-   "date": "2017-06-15",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2017-06-15.xml",
-   "house": "representatives",
-   "key": "federal-representatives-4707",
-   "roll_sha256": "5e1d27fb683394b366608db33e22611d8893a29c6beeeceba5720d66440f477d",
-   "source_file": "raw/representatives_debates/2017-06-15.xml",
-   "source_gid": "uk.org.publicwhip/debate/2017-06-15.115.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2017-06-15/1"
   },
   "federal-representatives-471": {
    "after": [
@@ -12402,24 +12277,6 @@
    "source_gid": "uk.org.publicwhip/debate/2017-12-04.96.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2017-12-04/1"
   },
-  "federal-representatives-502": {
-   "after": [
-    58,
-    0
-   ],
-   "before": [
-    56,
-    0
-   ],
-   "date": "2008-06-16",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2008-06-16.xml",
-   "house": "representatives",
-   "key": "federal-representatives-502",
-   "roll_sha256": "db4e08b67ff7da5ffa587b73f8861e4882098890538de0fcfb8bad378936a9a9",
-   "source_file": "raw/representatives_debates/2008-06-16.xml",
-   "source_gid": "uk.org.publicwhip/debate/2008-06-16.44.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2008-06-16/3"
-  },
   "federal-representatives-5021": {
    "after": [
     74,
@@ -12635,24 +12492,6 @@
    "source_file": "raw/representatives_debates/2008-06-17.xml",
    "source_gid": "uk.org.publicwhip/debate/2008-06-17.43.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2008-06-17/4"
-  },
-  "federal-representatives-5064": {
-   "after": [
-    73,
-    74
-   ],
-   "before": [
-    73,
-    75
-   ],
-   "date": "2017-12-06",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2017-12-06.xml",
-   "house": "representatives",
-   "key": "federal-representatives-5064",
-   "roll_sha256": "e2814acff457ad0e4f03f502ac811ff797606a0e78cbcddad862a024fd59d5e6",
-   "source_file": "raw/representatives_debates/2017-12-06.xml",
-   "source_gid": "uk.org.publicwhip/debate/2017-12-06.112.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2017-12-06/2"
   },
   "federal-representatives-507": {
    "after": [
@@ -12906,24 +12745,6 @@
    "source_gid": "uk.org.publicwhip/debate/2008-08-28.17.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2008-08-28/1"
   },
-  "federal-representatives-5101": {
-   "after": [
-    71,
-    76
-   ],
-   "before": [
-    71,
-    77
-   ],
-   "date": "2018-02-08",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2018-02-08.xml",
-   "house": "representatives",
-   "key": "federal-representatives-5101",
-   "roll_sha256": "f1d7dde40d2644b08d80a6b28b7cf547571383abeb2bc466a962ee3a8f5b04d5",
-   "source_file": "raw/representatives_debates/2018-02-08.xml",
-   "source_gid": "uk.org.publicwhip/debate/2018-02-08.13.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2018-02-08/1"
-  },
   "federal-representatives-5102": {
    "after": [
     75,
@@ -13013,24 +12834,6 @@
    "source_file": "raw/representatives_debates/2018-02-08.xml",
    "source_gid": "uk.org.publicwhip/debate/2018-02-08.30.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2018-02-08/6"
-  },
-  "federal-representatives-5107": {
-   "after": [
-    71,
-    76
-   ],
-   "before": [
-    71,
-    77
-   ],
-   "date": "2018-02-08",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2018-02-08.xml",
-   "house": "representatives",
-   "key": "federal-representatives-5107",
-   "roll_sha256": "6e1097a6e3421051de4399fdca9368188e73d8758eea98b6f15d35dac8137d96",
-   "source_file": "raw/representatives_debates/2018-02-08.xml",
-   "source_gid": "uk.org.publicwhip/debate/2018-02-08.42.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2018-02-08/7"
   },
   "federal-representatives-511": {
    "after": [
@@ -13734,24 +13537,6 @@
    "source_gid": "uk.org.publicwhip/debate/2018-06-21.25.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2018-06-21/7"
   },
-  "federal-representatives-5267": {
-   "after": [
-    75,
-    62
-   ],
-   "before": [
-    76,
-    62
-   ],
-   "date": "2018-06-21",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2018-06-21.xml",
-   "house": "representatives",
-   "key": "federal-representatives-5267",
-   "roll_sha256": "f2ef02ce9b11ecdea74ce34df9f872356dc1efdfb248c42f9c0274854301ed84",
-   "source_file": "raw/representatives_debates/2018-06-21.xml",
-   "source_gid": "uk.org.publicwhip/debate/2018-06-21.35.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2018-06-21/8"
-  },
   "federal-representatives-5268": {
    "after": [
     61,
@@ -14184,24 +13969,6 @@
    "source_gid": "uk.org.publicwhip/debate/2018-09-11.111.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2018-09-11/2"
   },
-  "federal-representatives-536": {
-   "after": [
-    75,
-    59
-   ],
-   "before": [
-    73,
-    57
-   ],
-   "date": "2008-10-20",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2008-10-20.xml",
-   "house": "representatives",
-   "key": "federal-representatives-536",
-   "roll_sha256": "ea79a498b3c439775baccaa8945a75d10aa650262b6770ab63cc6158602f2f41",
-   "source_file": "raw/representatives_debates/2008-10-20.xml",
-   "source_gid": "uk.org.publicwhip/debate/2008-10-20.18.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2008-10-20/1"
-  },
   "federal-representatives-5367": {
    "after": [
     69,
@@ -14508,24 +14275,6 @@
    "source_gid": "uk.org.publicwhip/debate/2008-10-22.14.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2008-10-22/2"
   },
-  "federal-representatives-5416": {
-   "after": [
-    71,
-    72
-   ],
-   "before": [
-    71,
-    73
-   ],
-   "date": "2018-09-17",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2018-09-17.xml",
-   "house": "representatives",
-   "key": "federal-representatives-5416",
-   "roll_sha256": "599d5d535d3277128480748d63b33d76586d1018d14160244490c14cd5e83c56",
-   "source_file": "raw/representatives_debates/2018-09-17.xml",
-   "source_gid": "uk.org.publicwhip/debate/2018-09-17.30.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2018-09-17/1"
-  },
   "federal-representatives-5417": {
    "after": [
     68,
@@ -14561,24 +14310,6 @@
    "source_file": "raw/representatives_debates/2018-09-17.xml",
    "source_gid": "uk.org.publicwhip/debate/2018-09-17.116.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2018-09-17/3"
-  },
-  "federal-representatives-5419": {
-   "after": [
-    67,
-    72
-   ],
-   "before": [
-    67,
-    73
-   ],
-   "date": "2018-09-17",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2018-09-17.xml",
-   "house": "representatives",
-   "key": "federal-representatives-5419",
-   "roll_sha256": "1e7c8f8fddea1c798eef6d1461824d33e5bf685ad5e4170a4ad3c785c3b930ab",
-   "source_file": "raw/representatives_debates/2018-09-17.xml",
-   "source_gid": "uk.org.publicwhip/debate/2018-09-17.119.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2018-09-17/4"
   },
   "federal-representatives-542": {
    "after": [
@@ -14813,24 +14544,6 @@
    "source_file": "raw/representatives_debates/2018-10-17.xml",
    "source_gid": "uk.org.publicwhip/debate/2018-10-17.118.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2018-10-17/2"
-  },
-  "federal-representatives-5468": {
-   "after": [
-    71,
-    72
-   ],
-   "before": [
-    71,
-    73
-   ],
-   "date": "2018-10-17",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2018-10-17.xml",
-   "house": "representatives",
-   "key": "federal-representatives-5468",
-   "roll_sha256": "ab615ec0bbd4353d071d57a568dcb77255d45db2ac28a3f808d27ac800d8d0c7",
-   "source_file": "raw/representatives_debates/2018-10-17.xml",
-   "source_gid": "uk.org.publicwhip/debate/2018-10-17.125.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2018-10-17/3"
   },
   "federal-representatives-547": {
    "after": [
@@ -15263,24 +14976,6 @@
    "source_file": "raw/representatives_debates/2008-11-12.xml",
    "source_gid": "uk.org.publicwhip/debate/2008-11-12.63.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2008-11-12/3"
-  },
-  "federal-representatives-5601": {
-   "after": [
-    71,
-    72
-   ],
-   "before": [
-    71,
-    73
-   ],
-   "date": "2018-12-05",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2018-12-05.xml",
-   "house": "representatives",
-   "key": "federal-representatives-5601",
-   "roll_sha256": "e7165919233c210a6d8c4dadf94561beddc9f769473fc370c519c0de5c311db9",
-   "source_file": "raw/representatives_debates/2018-12-05.xml",
-   "source_gid": "uk.org.publicwhip/debate/2018-12-05.21.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2018-12-05/1"
   },
   "federal-representatives-5602": {
    "after": [
@@ -15858,24 +15553,6 @@
    "source_gid": "uk.org.publicwhip/debate/2019-02-20.6.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2019-02-20/1"
   },
-  "federal-representatives-5704": {
-   "after": [
-    71,
-    72
-   ],
-   "before": [
-    71,
-    73
-   ],
-   "date": "2019-02-20",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2019-02-20.xml",
-   "house": "representatives",
-   "key": "federal-representatives-5704",
-   "roll_sha256": "ce4ebb3da8ebc5fabea1f9557932f451df90f72fd433b821231b47d259eef3e4",
-   "source_file": "raw/representatives_debates/2019-02-20.xml",
-   "source_gid": "uk.org.publicwhip/debate/2019-02-20.87.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2019-02-20/2"
-  },
   "federal-representatives-5705": {
    "after": [
     70,
@@ -15893,42 +15570,6 @@
    "source_file": "raw/representatives_debates/2019-04-03.xml",
    "source_gid": "uk.org.publicwhip/debate/2019-04-03.7.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2019-04-03/1"
-  },
-  "federal-representatives-5707": {
-   "after": [
-    69,
-    74
-   ],
-   "before": [
-    69,
-    75
-   ],
-   "date": "2019-04-04",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2019-04-04.xml",
-   "house": "representatives",
-   "key": "federal-representatives-5707",
-   "roll_sha256": "bc13d49790e29aa283b316da77fbd8a0f593c28ea823a678b0705e1baaf74757",
-   "source_file": "raw/representatives_debates/2019-04-04.xml",
-   "source_gid": "uk.org.publicwhip/debate/2019-04-04.140.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2019-04-04/2"
-  },
-  "federal-representatives-5708": {
-   "after": [
-    72,
-    73
-   ],
-   "before": [
-    73,
-    73
-   ],
-   "date": "2019-04-04",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2019-04-04.xml",
-   "house": "representatives",
-   "key": "federal-representatives-5708",
-   "roll_sha256": "1c6e25a2918f26bb0edb8528a1b5173f74edd12e5650fa971079af8a60218a0d",
-   "source_file": "raw/representatives_debates/2019-04-04.xml",
-   "source_gid": "uk.org.publicwhip/debate/2019-04-04.142.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2019-04-04/3"
   },
   "federal-representatives-571": {
    "after": [
@@ -16289,24 +15930,6 @@
    "source_file": "raw/representatives_debates/2019-07-24.xml",
    "source_gid": "uk.org.publicwhip/debate/2019-07-24.16.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2019-07-24/4"
-  },
-  "federal-representatives-5773": {
-   "after": [
-    80,
-    66
-   ],
-   "before": [
-    81,
-    66
-   ],
-   "date": "2019-07-24",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2019-07-24.xml",
-   "house": "representatives",
-   "key": "federal-representatives-5773",
-   "roll_sha256": "46c8eb9a8f7c6c519a3b40f08f16de421aff3413b8785c9c759fbc486079465e",
-   "source_file": "raw/representatives_debates/2019-07-24.xml",
-   "source_gid": "uk.org.publicwhip/debate/2019-07-24.95.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2019-07-24/5"
   },
   "federal-representatives-5774": {
    "after": [
@@ -26172,42 +25795,6 @@
    "source_gid": "uk.org.publicwhip/debate/2020-12-02.122.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2020-12-02/6"
   },
-  "federal-representatives-675": {
-   "after": [
-    49,
-    76
-   ],
-   "before": [
-    47,
-    74
-   ],
-   "date": "2009-09-17",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2009-09-17.xml",
-   "house": "representatives",
-   "key": "federal-representatives-675",
-   "roll_sha256": "b0b62fc0bb7b7c8ae4584a9135d10cf30eb73d2a21f2c4b7d3412e26e21794b6",
-   "source_file": "raw/representatives_debates/2009-09-17.xml",
-   "source_gid": "uk.org.publicwhip/debate/2009-09-17.36.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2009-09-17/2"
-  },
-  "federal-representatives-676": {
-   "after": [
-    76,
-    49
-   ],
-   "before": [
-    74,
-    47
-   ],
-   "date": "2009-09-17",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2009-09-17.xml",
-   "house": "representatives",
-   "key": "federal-representatives-676",
-   "roll_sha256": "a041b0def03b0225849d0f98c2d02ebdcaf21d24e98935f926b301f139e4ebfd",
-   "source_file": "raw/representatives_debates/2009-09-17.xml",
-   "source_gid": "uk.org.publicwhip/debate/2009-09-17.38.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2009-09-17/3"
-  },
   "federal-representatives-677": {
    "after": [
     79,
@@ -30024,24 +29611,6 @@
    "source_gid": "uk.org.publicwhip/debate/2021-06-16.17.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2021-06-16/4"
   },
-  "federal-representatives-7222": {
-   "after": [
-    73,
-    72
-   ],
-   "before": [
-    74,
-    72
-   ],
-   "date": "2021-06-16",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2021-06-16.xml",
-   "house": "representatives",
-   "key": "federal-representatives-7222",
-   "roll_sha256": "682f59df43ed47cd9cb323c4f5cb8c5ff1e36fd1750c51b70f85eb2ca2bbfbf9",
-   "source_file": "raw/representatives_debates/2021-06-16.xml",
-   "source_gid": "uk.org.publicwhip/debate/2021-06-16.50.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2021-06-16/5"
-  },
   "federal-representatives-7223": {
    "after": [
     74,
@@ -32040,24 +31609,6 @@
    "source_gid": "uk.org.publicwhip/debate/2010-06-03.76.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2010-06-03/7"
   },
-  "federal-representatives-7511": {
-   "after": [
-    65,
-    59
-   ],
-   "before": [
-    66,
-    59
-   ],
-   "date": "2021-11-23",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2021-11-23.xml",
-   "house": "representatives",
-   "key": "federal-representatives-7511",
-   "roll_sha256": "4708b6489eb922de3c46a9cbbd9c74a51fa51da0a6cb4bfa4a31a56f7c327ed2",
-   "source_file": "raw/representatives_debates/2021-11-23.xml",
-   "source_gid": "uk.org.publicwhip/debate/2021-11-23.101.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2021-11-23/1"
-  },
   "federal-representatives-7517": {
    "after": [
     65,
@@ -32633,24 +32184,6 @@
    "source_file": "raw/representatives_debates/2022-02-09.xml",
    "source_gid": "uk.org.publicwhip/debate/2022-02-09.145.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2022-02-09/3"
-  },
-  "federal-representatives-7618": {
-   "after": [
-    63,
-    62
-   ],
-   "before": [
-    64,
-    62
-   ],
-   "date": "2022-02-09",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2022-02-09.xml",
-   "house": "representatives",
-   "key": "federal-representatives-7618",
-   "roll_sha256": "70d3955ea794514a112189cf2c4bb385ec0a662fd997873400eb6f9a3d7132e8",
-   "source_file": "raw/representatives_debates/2022-02-09.xml",
-   "source_gid": "uk.org.publicwhip/debate/2022-02-09.155.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2022-02-09/4"
   },
   "federal-representatives-7619": {
    "after": [
@@ -34614,24 +34147,6 @@
    "source_gid": "uk.org.publicwhip/debate/2022-11-22.98.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2022-11-22/1"
   },
-  "federal-representatives-784": {
-   "after": [
-    72,
-    73
-   ],
-   "before": [
-    70,
-    71
-   ],
-   "date": "2010-11-18",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2010-11-18.xml",
-   "house": "representatives",
-   "key": "federal-representatives-784",
-   "roll_sha256": "46e18f03b1044daea5c2ce0184cfe4404957b4184ff9e5c3c0872417fce39457",
-   "source_file": "raw/representatives_debates/2010-11-18.xml",
-   "source_gid": "uk.org.publicwhip/debate/2010-11-18.11.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2010-11-18/1"
-  },
   "federal-representatives-785": {
    "after": [
     72,
@@ -35531,24 +35046,6 @@
    "source_file": "raw/representatives_debates/2011-02-10.xml",
    "source_gid": "uk.org.publicwhip/debate/2011-02-10.20.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-02-10/1"
-  },
-  "federal-representatives-800": {
-   "after": [
-    72,
-    71
-   ],
-   "before": [
-    70,
-    69
-   ],
-   "date": "2011-02-10",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2011-02-10.xml",
-   "house": "representatives",
-   "key": "federal-representatives-800",
-   "roll_sha256": "cf213c67e804bce079fe0288e73ef1e80fe893ecfbbb251285edfc7ba3d311ac",
-   "source_file": "raw/representatives_debates/2011-02-10.xml",
-   "source_gid": "uk.org.publicwhip/debate/2011-02-10.22.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2011-02-10/2"
   },
   "federal-representatives-8007": {
    "after": [
@@ -39221,24 +38718,6 @@
    "source_file": "raw/representatives_debates/2024-06-27.xml",
    "source_gid": "uk.org.publicwhip/debate/2024-06-27.28.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2024-06-27/5"
-  },
-  "federal-representatives-9007": {
-   "after": [
-    74,
-    63
-   ],
-   "before": [
-    74,
-    64
-   ],
-   "date": "2024-07-02",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2024-07-02.xml",
-   "house": "representatives",
-   "key": "federal-representatives-9007",
-   "roll_sha256": "230fc19cbf6d562c8f6e767f58987c445fb3be05ecee1f635f1e41c84fa0a4f9",
-   "source_file": "raw/representatives_debates/2024-07-02.xml",
-   "source_gid": "uk.org.publicwhip/debate/2024-07-02.95.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/representatives/2024-07-02/1"
   },
   "federal-representatives-9021": {
    "after": [
@@ -50022,24 +49501,6 @@
    "source_gid": "uk.org.publicwhip/lords/2009-05-14.47.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/senate/2009-05-14/3"
   },
-  "federal-senate-1656": {
-   "after": [
-    34,
-    34
-   ],
-   "before": [
-    33,
-    34
-   ],
-   "date": "2009-05-14",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2009-05-14.xml",
-   "house": "senate",
-   "key": "federal-senate-1656",
-   "roll_sha256": "c3bfb43476af289009218952aed463baf76a97c87bdd53cb3e86bbb2a0ba33ef",
-   "source_file": "raw/senate_debates/2009-05-14.xml",
-   "source_gid": "uk.org.publicwhip/lords/2009-05-14.56.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/senate/2009-05-14/4"
-  },
   "federal-senate-1657": {
    "after": [
     6,
@@ -50292,24 +49753,6 @@
    "source_gid": "uk.org.publicwhip/lords/2009-06-22.6.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/senate/2009-06-22/1"
   },
-  "federal-senate-1672": {
-   "after": [
-    34,
-    34
-   ],
-   "before": [
-    33,
-    34
-   ],
-   "date": "2009-06-22",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2009-06-22.xml",
-   "house": "senate",
-   "key": "federal-senate-1672",
-   "roll_sha256": "576b89308eb760ea5550de8dcb7ce7ed66177d83a990c95fdb3b4ebd91f3cf32",
-   "source_file": "raw/senate_debates/2009-06-22.xml",
-   "source_gid": "uk.org.publicwhip/lords/2009-06-22.67.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/senate/2009-06-22/2"
-  },
   "federal-senate-1673": {
    "after": [
     34,
@@ -50399,24 +49842,6 @@
    "source_file": "raw/senate_debates/2009-06-25.xml",
    "source_gid": "uk.org.publicwhip/lords/2009-06-25.33.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/senate/2009-06-25/2"
-  },
-  "federal-senate-1678": {
-   "after": [
-    34,
-    34
-   ],
-   "before": [
-    33,
-    34
-   ],
-   "date": "2009-06-25",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2009-06-25.xml",
-   "house": "senate",
-   "key": "federal-senate-1678",
-   "roll_sha256": "0fc92000a4a54500c72e2ef4fa4b31a3872e67e13bf22cc9a5ba6987316072fe",
-   "source_file": "raw/senate_debates/2009-06-25.xml",
-   "source_gid": "uk.org.publicwhip/lords/2009-06-25.65.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/senate/2009-06-25/3"
   },
   "federal-senate-1679": {
    "after": [
@@ -54018,24 +53443,6 @@
    "source_gid": "uk.org.publicwhip/lords/2010-09-29.75.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/senate/2010-09-29/2"
   },
-  "federal-senate-1882": {
-   "after": [
-    33,
-    33
-   ],
-   "before": [
-    32,
-    33
-   ],
-   "date": "2010-09-30",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2010-09-30.xml",
-   "house": "senate",
-   "key": "federal-senate-1882",
-   "roll_sha256": "7b0408b3f9e1448806a830b9343086cfcb31ee5a8511f976a8e1feeaa9eb59b0",
-   "source_file": "raw/senate_debates/2010-09-30.xml",
-   "source_gid": "uk.org.publicwhip/lords/2010-09-30.44.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/senate/2010-09-30/1"
-  },
   "federal-senate-1883": {
    "after": [
     6,
@@ -54215,24 +53622,6 @@
    "source_file": "raw/senate_debates/2010-11-16.xml",
    "source_gid": "uk.org.publicwhip/lords/2010-11-16.51.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/senate/2010-11-16/1"
-  },
-  "federal-senate-1894": {
-   "after": [
-    32,
-    32
-   ],
-   "before": [
-    31,
-    32
-   ],
-   "date": "2010-11-16",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2010-11-16.xml",
-   "house": "senate",
-   "key": "federal-senate-1894",
-   "roll_sha256": "653f71b50649921dede1b9f238469eb2b4ca9d28686633afab0e1c9aa886d9d4",
-   "source_file": "raw/senate_debates/2010-11-16.xml",
-   "source_gid": "uk.org.publicwhip/lords/2010-11-16.68.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/senate/2010-11-16/2"
   },
   "federal-senate-1896": {
    "after": [
@@ -54503,24 +53892,6 @@
    "source_file": "raw/senate_debates/2010-11-24.xml",
    "source_gid": "uk.org.publicwhip/lords/2010-11-24.55.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/senate/2010-11-24/2"
-  },
-  "federal-senate-1911": {
-   "after": [
-    32,
-    32
-   ],
-   "before": [
-    31,
-    32
-   ],
-   "date": "2010-11-24",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2010-11-24.xml",
-   "house": "senate",
-   "key": "federal-senate-1911",
-   "roll_sha256": "e9b0fd760e449ad6ec65d23bda31b0f25b1963f1bfbc309dc117d5e216602831",
-   "source_file": "raw/senate_debates/2010-11-24.xml",
-   "source_gid": "uk.org.publicwhip/lords/2010-11-24.66.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/senate/2010-11-24/3"
   },
   "federal-senate-1912": {
    "after": [
@@ -60120,24 +59491,6 @@
    "source_gid": "uk.org.publicwhip/lords/2014-07-07.160.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/senate/2014-07-07/4"
   },
-  "federal-senate-3301": {
-   "after": [
-    36,
-    36
-   ],
-   "before": [
-    36,
-    37
-   ],
-   "date": "2014-07-09",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2014-07-09.xml",
-   "house": "senate",
-   "key": "federal-senate-3301",
-   "roll_sha256": "041d9302e015de954b42e4fcd5681bcba8dc4a090b3d25627a99f1dd7e0e6105",
-   "source_file": "raw/senate_debates/2014-07-09.xml",
-   "source_gid": "uk.org.publicwhip/lords/2014-07-09.8.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/senate/2014-07-09/1"
-  },
   "federal-senate-3302": {
    "after": [
     34,
@@ -60479,24 +59832,6 @@
    "source_file": "raw/senate_debates/2014-07-14.xml",
    "source_gid": "uk.org.publicwhip/lords/2014-07-14.120.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/senate/2014-07-14/5"
-  },
-  "federal-senate-3332": {
-   "after": [
-    30,
-    30
-   ],
-   "before": [
-    30,
-    31
-   ],
-   "date": "2014-07-14",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2014-07-14.xml",
-   "house": "senate",
-   "key": "federal-senate-3332",
-   "roll_sha256": "e08696bff386ab8a062220b13e441a9cae2e6fba4bbc0bbbdcebabe66b6bbc84",
-   "source_file": "raw/senate_debates/2014-07-14.xml",
-   "source_gid": "uk.org.publicwhip/lords/2014-07-14.122.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/senate/2014-07-14/6"
   },
   "federal-senate-3333": {
    "after": [
@@ -61092,24 +60427,6 @@
    "source_gid": "uk.org.publicwhip/lords/2014-09-23.104.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/senate/2014-09-23/1"
   },
-  "federal-senate-3432": {
-   "after": [
-    33,
-    33
-   ],
-   "before": [
-    33,
-    34
-   ],
-   "date": "2014-09-23",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2014-09-23.xml",
-   "house": "senate",
-   "key": "federal-senate-3432",
-   "roll_sha256": "901efee307460833d4e8816918d352f183a563ebce7e0f309353a372e4a5e9cd",
-   "source_file": "raw/senate_debates/2014-09-23.xml",
-   "source_gid": "uk.org.publicwhip/lords/2014-09-23.112.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/senate/2014-09-23/2"
-  },
   "federal-senate-3433": {
    "after": [
     30,
@@ -61181,24 +60498,6 @@
    "source_file": "raw/senate_debates/2014-09-24.xml",
    "source_gid": "uk.org.publicwhip/lords/2014-09-24.10.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/senate/2014-09-24/1"
-  },
-  "federal-senate-3440": {
-   "after": [
-    32,
-    33
-   ],
-   "before": [
-    33,
-    33
-   ],
-   "date": "2014-09-24",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2014-09-24.xml",
-   "house": "senate",
-   "key": "federal-senate-3440",
-   "roll_sha256": "c0b81d1d53498ff1d0402f2e9a46894bf047ec33c8837e67f516431226cbb8b1",
-   "source_file": "raw/senate_debates/2014-09-24.xml",
-   "source_gid": "uk.org.publicwhip/lords/2014-09-24.252.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/senate/2014-09-24/3"
   },
   "federal-senate-3444": {
    "after": [
@@ -63522,24 +62821,6 @@
    "source_gid": "uk.org.publicwhip/lords/2018-06-20.18.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/senate/2018-06-20/2"
   },
-  "federal-senate-5238": {
-   "after": [
-    34,
-    34
-   ],
-   "before": [
-    34,
-    36
-   ],
-   "date": "2018-06-20",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2018-06-20.xml",
-   "house": "senate",
-   "key": "federal-senate-5238",
-   "roll_sha256": "62cfde118d490d2c1977f64785851bdeb9aa6b98481eb6a267e3794753203461",
-   "source_file": "raw/senate_debates/2018-06-20.xml",
-   "source_gid": "uk.org.publicwhip/lords/2018-06-20.26.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/senate/2018-06-20/3"
-  },
   "federal-senate-5239": {
    "after": [
     37,
@@ -64476,24 +63757,6 @@
    "source_gid": "uk.org.publicwhip/lords/2018-06-27.161.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/senate/2018-06-27/6"
   },
-  "federal-senate-5302": {
-   "after": [
-    32,
-    32
-   ],
-   "before": [
-    32,
-    34
-   ],
-   "date": "2018-06-27",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2018-06-27.xml",
-   "house": "senate",
-   "key": "federal-senate-5302",
-   "roll_sha256": "32ed128d58610a02863e0ec9f7ca3e93a6e2ad02d36417f0f1122bb5262d4461",
-   "source_file": "raw/senate_debates/2018-06-27.xml",
-   "source_gid": "uk.org.publicwhip/lords/2018-06-27.177.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/senate/2018-06-27/7"
-  },
   "federal-senate-5303": {
    "after": [
     15,
@@ -65196,24 +64459,6 @@
    "source_gid": "uk.org.publicwhip/lords/2018-08-15.171.1",
    "source_url": "https://theyvoteforyou.org.au/divisions/senate/2018-08-15/7"
   },
-  "federal-senate-5354": {
-   "after": [
-    34,
-    36
-   ],
-   "before": [
-    36,
-    36
-   ],
-   "date": "2018-08-15",
-   "evidence_url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2018-08-15.xml",
-   "house": "senate",
-   "key": "federal-senate-5354",
-   "roll_sha256": "7dda186716609d882ca4426e1f8eb3eb562d7f730d4736717f2ca50bdccb8147",
-   "source_file": "raw/senate_debates/2018-08-15.xml",
-   "source_gid": "uk.org.publicwhip/lords/2018-08-15.188.1",
-   "source_url": "https://theyvoteforyou.org.au/divisions/senate/2018-08-15/8"
-  },
   "federal-senate-5493": {
    "after": [
     32,
@@ -65747,6 +64992,90 @@
   },
   {
    "before": [
+    0,
+    52
+   ],
+   "key": "federal-representatives-396",
+   "reason": "empty-side",
+   "source": [
+    0,
+    54
+   ]
+  },
+  {
+   "before": [
+    56,
+    0
+   ],
+   "key": "federal-representatives-502",
+   "reason": "empty-side",
+   "source": [
+    58,
+    0
+   ]
+  },
+  {
+   "before": [
+    73,
+    57
+   ],
+   "key": "federal-representatives-536",
+   "reason": "independent-review-printed-total-unverified",
+   "source": [
+    75,
+    59
+   ]
+  },
+  {
+   "before": [
+    47,
+    74
+   ],
+   "key": "federal-representatives-675",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    49,
+    76
+   ]
+  },
+  {
+   "before": [
+    74,
+    47
+   ],
+   "key": "federal-representatives-676",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    76,
+    49
+   ]
+  },
+  {
+   "before": [
+    70,
+    71
+   ],
+   "key": "federal-representatives-784",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    72,
+    73
+   ]
+  },
+  {
+   "before": [
+    70,
+    69
+   ],
+   "key": "federal-representatives-800",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    72,
+    71
+   ]
+  },
+  {
+   "before": [
     66,
     70
    ],
@@ -65759,11 +65088,215 @@
   },
   {
    "before": [
+    69,
+    69
+   ],
+   "key": "federal-representatives-4269",
+   "reason": "tie-status-changes",
+   "source": [
+    67,
+    69
+   ]
+  },
+  {
+   "before": [
+    71,
+    74
+   ],
+   "key": "federal-representatives-4272",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    71,
+    72
+   ]
+  },
+  {
+   "before": [
+    74,
+    69
+   ],
+   "key": "federal-representatives-4565",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    72,
+    69
+   ]
+  },
+  {
+   "before": [
+    66,
+    76
+   ],
+   "key": "federal-representatives-4682",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    66,
+    74
+   ]
+  },
+  {
+   "before": [
+    75,
+    71
+   ],
+   "key": "federal-representatives-4689",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    73,
+    71
+   ]
+  },
+  {
+   "before": [
+    70,
+    73
+   ],
+   "key": "federal-representatives-4707",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    70,
+    71
+   ]
+  },
+  {
+   "before": [
+    73,
+    75
+   ],
+   "key": "federal-representatives-5064",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    73,
+    74
+   ]
+  },
+  {
+   "before": [
+    71,
+    77
+   ],
+   "key": "federal-representatives-5101",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    71,
+    76
+   ]
+  },
+  {
+   "before": [
+    71,
+    77
+   ],
+   "key": "federal-representatives-5107",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    71,
+    76
+   ]
+  },
+  {
+   "before": [
+    76,
+    62
+   ],
+   "key": "federal-representatives-5267",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    75,
+    62
+   ]
+  },
+  {
+   "before": [
+    71,
+    73
+   ],
+   "key": "federal-representatives-5416",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    71,
+    72
+   ]
+  },
+  {
+   "before": [
+    67,
+    73
+   ],
+   "key": "federal-representatives-5419",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    67,
+    72
+   ]
+  },
+  {
+   "before": [
+    71,
+    73
+   ],
+   "key": "federal-representatives-5468",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    71,
+    72
+   ]
+  },
+  {
+   "before": [
+    71,
+    73
+   ],
+   "key": "federal-representatives-5601",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    71,
+    72
+   ]
+  },
+  {
+   "before": [
+    71,
+    73
+   ],
+   "key": "federal-representatives-5704",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    71,
+    72
+   ]
+  },
+  {
+   "before": [
+    69,
+    75
+   ],
+   "key": "federal-representatives-5707",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    69,
+    74
+   ]
+  },
+  {
+   "before": [
+    73,
+    73
+   ],
+   "key": "federal-representatives-5708",
+   "reason": "house-roll-contains-dated-speaker,tie-status-changes",
+   "source": [
+    72,
+    73
+   ]
+  },
+  {
+   "before": [
     65,
     79
    ],
    "key": "federal-representatives-5752",
-   "reason": "outcome-direction-changes,source-and-published-roll-differ,source-identity-or-name-differs",
+   "reason": "source-and-published-roll-differ,source-identity-or-name-differs,tally-majority-direction-changes",
    "source": [
     76,
     70
@@ -65807,6 +65340,54 @@
   },
   {
    "before": [
+    81,
+    66
+   ],
+   "key": "federal-representatives-5773",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    80,
+    66
+   ]
+  },
+  {
+   "before": [
+    74,
+    72
+   ],
+   "key": "federal-representatives-7222",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    73,
+    72
+   ]
+  },
+  {
+   "before": [
+    66,
+    59
+   ],
+   "key": "federal-representatives-7511",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    65,
+    59
+   ]
+  },
+  {
+   "before": [
+    64,
+    62
+   ],
+   "key": "federal-representatives-7618",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    63,
+    62
+   ]
+  },
+  {
+   "before": [
     87,
     53
    ],
@@ -65815,6 +65396,90 @@
    "source": [
     88,
     52
+   ]
+  },
+  {
+   "before": [
+    74,
+    64
+   ],
+   "key": "federal-representatives-9007",
+   "reason": "house-roll-contains-dated-speaker",
+   "source": [
+    74,
+    63
+   ]
+  },
+  {
+   "before": [
+    33,
+    34
+   ],
+   "key": "federal-senate-1656",
+   "reason": "tie-status-changes",
+   "source": [
+    34,
+    34
+   ]
+  },
+  {
+   "before": [
+    33,
+    34
+   ],
+   "key": "federal-senate-1672",
+   "reason": "tie-status-changes",
+   "source": [
+    34,
+    34
+   ]
+  },
+  {
+   "before": [
+    33,
+    34
+   ],
+   "key": "federal-senate-1678",
+   "reason": "tie-status-changes",
+   "source": [
+    34,
+    34
+   ]
+  },
+  {
+   "before": [
+    32,
+    33
+   ],
+   "key": "federal-senate-1882",
+   "reason": "tie-status-changes",
+   "source": [
+    33,
+    33
+   ]
+  },
+  {
+   "before": [
+    31,
+    32
+   ],
+   "key": "federal-senate-1894",
+   "reason": "tie-status-changes",
+   "source": [
+    32,
+    32
+   ]
+  },
+  {
+   "before": [
+    31,
+    32
+   ],
+   "key": "federal-senate-1911",
+   "reason": "tie-status-changes",
+   "source": [
+    32,
+    32
    ]
   },
   {
@@ -65831,6 +65496,18 @@
   },
   {
    "before": [
+    36,
+    37
+   ],
+   "key": "federal-senate-3301",
+   "reason": "tie-status-changes",
+   "source": [
+    36,
+    36
+   ]
+  },
+  {
+   "before": [
     35,
     34
    ],
@@ -65839,6 +65516,78 @@
    "source": [
     35,
     33
+   ]
+  },
+  {
+   "before": [
+    30,
+    31
+   ],
+   "key": "federal-senate-3332",
+   "reason": "tie-status-changes",
+   "source": [
+    30,
+    30
+   ]
+  },
+  {
+   "before": [
+    33,
+    34
+   ],
+   "key": "federal-senate-3432",
+   "reason": "tie-status-changes",
+   "source": [
+    33,
+    33
+   ]
+  },
+  {
+   "before": [
+    33,
+    33
+   ],
+   "key": "federal-senate-3440",
+   "reason": "tie-status-changes",
+   "source": [
+    32,
+    33
+   ]
+  },
+  {
+   "before": [
+    34,
+    36
+   ],
+   "key": "federal-senate-5238",
+   "reason": "tie-status-changes",
+   "source": [
+    34,
+    34
+   ]
+  },
+  {
+   "before": [
+    32,
+    34
+   ],
+   "key": "federal-senate-5302",
+   "reason": "tie-status-changes",
+   "source": [
+    32,
+    32
+   ]
+  },
+  {
+   "before": [
+    36,
+    36
+   ],
+   "key": "federal-senate-5354",
+   "reason": "tie-status-changes",
+   "source": [
+    34,
+    36
    ]
   }
  ],
@@ -66714,5 +66463,245 @@
   "raw/senate_debates/2018-11-14.xml": "9e5183e5b94724d06c13a8ccd76abf244ecaf627745e17e45b6e60e443d4f457",
   "representatives.xml": "a2415948a28922fb9337c72ab42bc5c72e17b0adc78db76e87799d253ae0315d",
   "senators.xml": "4e45812d5c0f9006177ef412faaec18b4ff38d308d4d3fb37d5f032b0708ea8e"
- }
+ },
+ "speaker_periods": [
+  {
+   "division": "Wakefield",
+   "firstname": "John",
+   "fromdate": "1998-11-10",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/584",
+   "lastname": "Andrew",
+   "party": "SPK",
+   "person_id": "10013",
+   "title": "",
+   "todate": "2004-08-31",
+   "towhy": "retired"
+  },
+  {
+   "division": "Mackellar",
+   "firstname": "Bronwyn",
+   "fromdate": "2013-11-12",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/676",
+   "lastname": "Bishop",
+   "party": "SPK",
+   "person_id": "10046",
+   "title": "Mrs",
+   "todate": "2015-08-02",
+   "towhy": "changed_party"
+  },
+  {
+   "division": "Chisholm",
+   "firstname": "Anna",
+   "fromdate": "2012-10-09",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/631",
+   "lastname": "Burke",
+   "party": "SPK",
+   "person_id": "10080",
+   "title": "Ms",
+   "todate": "2013-08-05",
+   "towhy": "changed_party"
+  },
+  {
+   "division": "Henty",
+   "firstname": "Joan",
+   "fromdate": "1986-02-11",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/575",
+   "lastname": "Child",
+   "party": "SPK",
+   "person_id": "10697",
+   "title": "",
+   "todate": "1989-08-29",
+   "towhy": "changed_party"
+  },
+  {
+   "division": "Casey",
+   "firstname": "Robert",
+   "fromdate": "1996-04-30",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/581",
+   "lastname": "Halverson",
+   "party": "SPK",
+   "person_id": "10277",
+   "title": "",
+   "todate": "1998-03-04",
+   "towhy": "changed_party"
+  },
+  {
+   "division": "Wannon",
+   "firstname": "David",
+   "fromdate": "2004-11-16",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/245",
+   "lastname": "Hawker",
+   "party": "SPK",
+   "person_id": "10292",
+   "title": "",
+   "todate": "2007-10-17",
+   "towhy": "changed_party"
+  },
+  {
+   "division": "Scullin",
+   "firstname": "Henry",
+   "fromdate": "1983-04-21",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/574",
+   "lastname": "Jenkins",
+   "party": "SPK",
+   "person_id": "10334",
+   "title": "",
+   "todate": "1985-12-20",
+   "towhy": "resigned"
+  },
+  {
+   "division": "Scullin",
+   "firstname": "Harry",
+   "fromdate": "2008-02-12",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/288",
+   "lastname": "Jenkins",
+   "party": "SPK",
+   "person_id": "10335",
+   "title": "",
+   "todate": "2011-11-24",
+   "towhy": "changed_party"
+  },
+  {
+   "division": "Cunningham",
+   "firstname": "Stephen",
+   "fromdate": "1993-05-04",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/579",
+   "lastname": "Martin",
+   "party": "SPK",
+   "person_id": "10420",
+   "title": "",
+   "todate": "1996-04-30",
+   "towhy": "changed_party"
+  },
+  {
+   "division": "Watson",
+   "firstname": "Leo",
+   "fromdate": "1993-03-13",
+   "fromwhy": "general_election",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/372",
+   "lastname": "McLeay",
+   "party": "SPK",
+   "person_id": "10446",
+   "title": "",
+   "todate": "1993-05-04",
+   "towhy": "changed_party"
+  },
+  {
+   "division": "Grayndler",
+   "firstname": "Leo",
+   "fromdate": "1989-08-29",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/577",
+   "lastname": "McLeay",
+   "party": "SPK",
+   "person_id": "10446",
+   "title": "",
+   "todate": "1993-03-13",
+   "towhy": "unknown"
+  },
+  {
+   "division": "New England",
+   "firstname": "Ian",
+   "fromdate": "1998-03-04",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/583",
+   "lastname": "Sinclair",
+   "party": "SPK",
+   "person_id": "10589",
+   "title": "",
+   "todate": "1998-08-31",
+   "towhy": "retired"
+  },
+  {
+   "division": "Fisher",
+   "firstname": "Peter",
+   "fromdate": "2011-11-24",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/629",
+   "lastname": "Slipper",
+   "party": "SPK",
+   "person_id": "10590",
+   "title": "",
+   "todate": "2012-10-09",
+   "towhy": "changed_party"
+  },
+  {
+   "division": "Casey",
+   "firstname": "Tony",
+   "fromdate": "2015-08-10",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/680",
+   "lastname": "Smith",
+   "party": "SPK",
+   "person_id": "10592",
+   "title": "",
+   "todate": "2021-11-23",
+   "towhy": "changed_party"
+  },
+  {
+   "division": "Bruce",
+   "firstname": "Billy",
+   "fromdate": "1976-02-17",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/573",
+   "lastname": "Snedden",
+   "party": "SPK",
+   "person_id": "10597",
+   "title": "",
+   "todate": "1983-04-21",
+   "towhy": "resigned"
+  },
+  {
+   "division": "Oxley",
+   "firstname": "Milton",
+   "fromdate": "2022-07-26",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/815",
+   "lastname": "Dick",
+   "party": "SPK",
+   "person_id": "10880",
+   "title": "",
+   "todate": "9999-12-31",
+   "towhy": "still_in_office"
+  },
+  {
+   "division": "Fisher",
+   "firstname": "Andrew",
+   "fromdate": "2021-11-23",
+   "fromwhy": "changed_party",
+   "house": "representatives",
+   "id": "uk.org.publicwhip/member/777",
+   "lastname": "Wallace",
+   "party": "SPK",
+   "person_id": "10896",
+   "title": "",
+   "todate": "2022-07-26",
+   "towhy": "changed_party"
+  }
+ ]
 }

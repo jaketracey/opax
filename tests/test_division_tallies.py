@@ -21,20 +21,31 @@ class TallyEvidenceTests(unittest.TestCase):
         self.key = 'federal-senate-999999'
         self.record = {'key': self.key, 'slug': 'division-' + self.key, 'house': 'senate', 'date': '2009-03-11',
                        'jurisdiction': 'federal', 'source_url': 'https://theyvoteforyou.org.au/divisions/senate/2009-03-11/2',
-                       'ayes': 1, 'noes': 0, 'result': 'affirmative',
+                       'ayes': 1, 'noes': 3, 'result': 'negative',
                        'members': [{'person_id': 'tvfy_1', 'name': 'Alex Example', 'vote': 'aye'},
-                                   {'person_id': 'tvfy_2', 'name': 'Bo Sample', 'vote': 'aye'}],
+                                   {'person_id': 'tvfy_2', 'name': 'Bo Sample', 'vote': 'aye'},
+                                   *[{'person_id': f'tvfy_{i}', 'name': f'Example Member {i}', 'vote': 'no'}
+                                     for i in (3, 4, 5)]],
                        '_meta': {'member_coverage': 'partial'}}
         self.xml = '''<debates><division divdate="2009-03-11" divnumber="2" id="example-gid">
-          <divisioncount ayes="2" noes="0" tellerayes="1"/>
+          <divisioncount ayes="2" noes="3" tellerayes="1"/>
           <memberlist vote="aye"><member id="office1">Alex Example</member>
-          <member id="office2">Bo Sample</member></memberlist></division></debates>'''
+          <member id="office2">Bo Sample</member></memberlist>
+          <memberlist vote="no"><member id="office3">Example Member 3</member>
+          <member id="office4">Example Member 4</member><member id="office5">Example Member 5</member>
+          </memberlist></division></debates>'''
         (self.cache / 'people.xml').write_text('''<people>
           <person id="person/1"><office id="office1"/></person>
-          <person id="person/2"><office id="office2"/></person></people>''')
+          <person id="person/2"><office id="office2"/></person>
+          <person id="person/3"><office id="office3"/></person>
+          <person id="person/4"><office id="office4"/></person>
+          <person id="person/5"><office id="office5"/></person></people>''')
         (self.cache / 'senators.xml').write_text('''<members>
           <member id="office1" house="senate" fromdate="2008-01-01" todate="2010-01-01"/>
           <member id="office2" house="senate" fromdate="2008-01-01" todate="2010-01-01"/>
+          <member id="office3" house="senate" fromdate="2008-01-01" todate="2010-01-01"/>
+          <member id="office4" house="senate" fromdate="2008-01-01" todate="2010-01-01"/>
+          <member id="office5" house="senate" fromdate="2008-01-01" todate="2010-01-01"/>
           </members>''')
         (self.cache / 'representatives.xml').write_text('<members/>')
 
@@ -43,19 +54,19 @@ class TallyEvidenceTests(unittest.TestCase):
         (self.records / ('division-' + self.key + '.json')).write_text(json.dumps(self.record if record is None else record))
         return T.build(self.records, self.cache, '2026-12-05')
 
-    def test_primary_printed_tally_includes_teller_and_provenance_is_reproducible(self):
+    def test_openaustralia_roll_includes_teller_and_provenance_is_reproducible(self):
         doc = self.build()
         self.assertEqual(doc, self.build())
         self.assertEqual(len(doc['divisions']), 1)
         proof = doc['divisions'][self.key]
-        self.assertEqual(proof['before'], [1, 0])
-        self.assertEqual(proof['after'], [2, 0])
+        self.assertEqual(proof['before'], [1, 3])
+        self.assertEqual(proof['after'], [2, 3])
         self.assertEqual(proof['source_gid'], 'example-gid')
         self.assertEqual(len(doc['source_sha256'][proof['source_file']]), 64)
         record = deepcopy(self.record)
         changes = T.apply({self.key: record}, doc)
         self.assertEqual([(c['field'], c['from'], c['to']) for c in changes], [('ayes', 1, 2)])
-        self.assertEqual(record['result'], 'affirmative')
+        self.assertEqual(record['result'], 'negative')
         self.assertTrue(T.reviewed_change(record, 'ayes', 1, 2, doc))
         self.assertFalse(T.reviewed_change(record, 'ayes', 0, 2, doc))
         self.assertEqual(T.apply({self.key: record}, doc), [])
@@ -142,6 +153,138 @@ class TallyEvidenceTests(unittest.TestCase):
             once = {p.name: p.read_bytes() for p in target.glob('*.json')}
             D.write_projection(D.read_previous_projection(target), target, member_refresh=True)
             self.assertEqual(once, {p.name: p.read_bytes() for p in target.glob('*.json')})
+
+
+class ReviewSafetyGatesTests(unittest.TestCase):
+    """Independent review regressions: source roll equality is insufficient."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.cache = self.root / 'cache'
+        self.records = self.root / 'divisions'
+        self.records.mkdir()
+
+    def fixture(self, house='senate', before=(3, 2), after=(4, 2), speaker=False):
+        day = '2009-03-11'
+        key = f'federal-{house}-999998'
+        members, people, offices, lists = [], [], [], []
+        for vote, count in zip(('aye', 'no'), after):
+            cells = []
+            for _ in range(count):
+                pid = str(len(members) + 1)
+                name = f'Example Member {pid}'
+                members.append({'person_id': 'tvfy_' + pid, 'name': name, 'vote': vote})
+                people.append(f'<person id="person/{pid}"><office id="office{pid}"/></person>')
+                party = 'SPK' if speaker and pid == '1' else 'Labor'
+                offices.append(f'<member id="office{pid}" house="{house}" party="{party}" '
+                               'fromdate="2008-01-01" todate="2010-01-01"/>')
+                cells.append(f'<member id="office{pid}">{name}</member>')
+            lists.append(f'<memberlist vote="{vote}">{"".join(cells)}</memberlist>')
+        periods = ([{'person_id': '1', 'fromdate': '2008-01-01', 'todate': '2010-01-01'}]
+                   if speaker else [])
+        if house == 'representatives' and not speaker:
+            people.append('<person id="person/900"><office id="speaker-office"/></person>')
+            offices.append('<member id="speaker-office" house="representatives" party="SPK" '
+                           'fromdate="2008-01-01" todate="2010-01-01"/>')
+            periods = [{'person_id': '900', 'fromdate': '2008-01-01', 'todate': '2010-01-01'}]
+        xml = (f'<debates><division divdate="{day}" divnumber="1" id="review-gid">'
+               f'<divisioncount ayes="{after[0]}" noes="{after[1]}"/>{"".join(lists)}</division></debates>')
+        record = {'key': key, 'slug': 'division-' + key, 'house': house, 'date': day,
+                  'jurisdiction': 'federal', 'source_url': f'https://theyvoteforyou.org.au/divisions/{house}/{day}/1',
+                  'ayes': before[0], 'noes': before[1], 'result': 'affirmative', 'members': members,
+                  '_meta': {'member_coverage': 'partial'}}
+        (self.cache / f'raw/{house}_debates').mkdir(parents=True, exist_ok=True)
+        (self.cache / f'raw/{house}_debates/{day}.xml').write_text(xml)
+        (self.cache / 'people.xml').write_text('<people>' + ''.join(people) + '</people>')
+        for chamber, file in [('senate', 'senators.xml'), ('representatives', 'representatives.xml')]:
+            (self.cache / file).write_text('<members>' + (''.join(offices) if house == chamber else '') + '</members>')
+        (self.records / ('division-' + key + '.json')).write_text(json.dumps(record))
+        proof = {k: record[k] for k in ('key', 'house', 'date', 'source_url')}
+        proof.update(before=list(before), after=list(after), roll_sha256=T.roll_hash(record),
+                     evidence_url='https://example.test/source.xml', source_gid='review-gid')
+        doc = {'schema': 1, 'reviewed': '2026-12-06', 'divisions': {key: proof},
+               'speaker_periods': periods, 'open_items': []}
+        return record, doc
+
+    def assert_held(self, record, doc):
+        built = T.build(self.records, self.cache, '2026-12-06')
+        self.assertFalse(built['divisions'], 'unsafe source roll must not generate a correction')
+        self.assertTrue(built['open_items'])
+        old = deepcopy(record)
+        self.assertEqual(T.apply({record['key']: record}, doc), [])
+        self.assertEqual(record, old, 'a stale reviewed proof must not bypass the gate')
+        repaired = deepcopy(record)
+        repaired['ayes'], repaired['noes'] = doc['divisions'][record['key']]['after']
+        for field in ('ayes', 'noes'):
+            proof = doc['divisions'][record['key']]
+            if proof['before'][T.FIELDS.index(field)] != proof['after'][T.FIELDS.index(field)]:
+                repaired['_meta']['corrections'] = [T.correction(proof, field, doc)]
+                self.assertFalse(T.reviewed_change(repaired, field, record[field], repaired[field], doc))
+
+    def test_house_roll_with_dated_speaker_is_refused_even_without_a_tie_or_office_label(self):
+        self.assert_held(*self.fixture(house='representatives', speaker=True))
+
+    def test_empty_side_roll_is_refused_for_generation_and_stale_manifest_application(self):
+        for before, after in [((3, 0), (4, 0)), ((0, 3), (0, 4))]:
+            with self.subTest(before=before, after=after):
+                self.assert_held(*self.fixture(before=before, after=after))
+
+    def test_transitions_into_and_out_of_a_tie_are_refused_in_both_chambers(self):
+        for house in ('senate', 'representatives'):
+            for before, after in [((3, 4), (4, 4)), ((4, 4), (3, 4))]:
+                with self.subTest(house=house, before=before, after=after):
+                    self.assert_held(*self.fixture(house=house, before=before, after=after))
+
+    def test_speaker_transition_dates_are_inclusive_and_later_office_labels_are_not_evidence(self):
+        record, doc = self.fixture(house='representatives', speaker=True)
+        proof = doc['divisions'][record['key']]
+        for boundary in ('fromdate', 'todate'):
+            with self.subTest(boundary=boundary):
+                periods = deepcopy(doc['speaker_periods'])
+                periods[0][boundary] = record['date']
+                self.assertIn('house-roll-contains-dated-speaker',
+                              T.safety_reasons(record, proof['before'], proof['after'], periods))
+        record['members'][0]['vote'] = 'paired'
+        self.assertIn('house-roll-contains-dated-speaker',
+                      T.safety_reasons(record, proof['before'], proof['after'], doc['speaker_periods']))
+        # A historical ordinary vote by a person labelled SPK in a later
+        # source is not a vote by that day's Speaker.
+        record, doc = self.fixture(house='representatives')
+        record['members'][0]['office'] = 'SPK'
+        proof = doc['divisions'][record['key']]
+        self.assertTrue(T.matches(record, proof, doc['speaker_periods']))
+        self.assertFalse(T.matches(record, proof, []), 'House corrections require dated Speaker evidence')
+
+    def test_disputed_printed_total_stays_open_and_existing_ties_are_allowed(self):
+        record, doc = self.fixture()
+        record['key'] = 'federal-representatives-536'
+        self.assertIn(T.REVIEW_HOLDS[record['key']],
+                      T.safety_reasons(record, [73, 57], [75, 59], []))
+        record, doc = self.fixture(before=(3, 3), after=(4, 4))
+        self.assertEqual(T.safety_reasons(record, [3, 3], [4, 4], []), [])
+
+    def test_reviewed_blockers_are_not_published_as_complete_or_eligible_for_party_comparison(self):
+        root = Path(__file__).resolve().parents[1]
+        doc = T.load()
+        required = {f'federal-representatives-{n}' for n in (
+            800, 784, 5708, 7618, 7222, 5468, 4272, 4707, 5064, 5416, 5601, 5704,
+            4565, 5107, 9007, 7511, 675, 676, 4682, 4689, 5101, 5267, 5419, 5707, 5773,
+            4269, 396, 502, 536)}
+        required.update(f'federal-senate-{n}' for n in (
+            1656, 1672, 1678, 1882, 1894, 1911, 3301, 3332, 3432, 3440, 5238, 5302, 5354))
+        open_keys = {item['key'] for item in doc['open_items']}
+        self.assertTrue(required <= open_keys)
+        for key in required:
+            with self.subTest(key=key):
+                self.assertNotIn(key, doc['divisions'])
+                record = json.loads((root / f'portal/public/divisions/division-{key}.json').read_text())
+                self.assertEqual(record['_meta']['member_coverage'], 'partial')
+                self.assertFalse(any(c.get('finding') == T.FINDING for c in record['_meta'].get('corrections', [])))
+        for key, proof in doc['divisions'].items():
+            record = json.loads((root / f'portal/public/divisions/division-{key}.json').read_text())
+            self.assertTrue(T.matches(record, proof, doc['speaker_periods']), key)
 
 
 if __name__ == '__main__':

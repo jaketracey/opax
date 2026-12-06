@@ -80,6 +80,9 @@ export const tool: ToolDefinition = {
           // The roster pid is a federal TVFY ID. A member who also served in a
           // state parliament has that state's source ID there (e.g. Saffin's
           // nsw_2085), which cannot be compared with her federal 10555.
+          // State rows therefore match by name within the scoped jurisdiction,
+          // not by a verified state-ID alias. Multiple matches stay ambiguous;
+          // a future same-name identity needs its own source-ID review.
           const federal = String(d.key).startsWith('federal-')
           return sameName && (!federal || !person.pid || !pid || pid === person.pid)
         })
