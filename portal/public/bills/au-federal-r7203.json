@@ -153,7 +153,7 @@
    "house": "representatives",
    "question": "The majority voted against a [motion](https://www.openaustralia.org.au/debates/?id=2024-05-30.6.1): > *That the [Export Control Amendment (Ending Live Sheep Exports by Sea) Bill 2024](https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id:legislation/billhome/r7203) be referred to the Standing committee on Agriculture for consideration and an advisory report at 8 October 2024.* This means that it failed and the bill won't be referred to the committee. It was introduced by Maranoa MP [David Littleproud](https://theyvoteforyou.org.au/people/representatives/maranoa/david_littleproud) (Nationals).",
    "stage": "Reference to Committee",
-   "ayes": 56,
+   "ayes": 55,
    "noes": 82,
    "outcome": "negative",
    "party_splits": {
@@ -198,7 +198,7 @@
    "house": "representatives",
    "question": "Export Control Amendment (Ending Live Sheep Exports by Sea) Bill 2024 - Second Reading - Decline a second reading",
    "stage": "Second reading",
-   "ayes": 54,
+   "ayes": 53,
    "noes": 89,
    "outcome": "negative",
    "party_splits": {
@@ -249,7 +249,7 @@
    "question": "Export Control Amendment (Ending Live Sheep Exports by Sea) Bill 2024 - Second Reading - Agree with the bill's main idea",
    "stage": "Second reading",
    "ayes": 89,
-   "noes": 55,
+   "noes": 54,
    "outcome": "affirmative",
    "party_splits": {
     "Centre Alliance": {

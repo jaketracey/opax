@@ -94,6 +94,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from corrections.apply import apply as apply_corrections, load as load_corrections  # noqa: E402
 import division_rules as rules  # noqa: E402
+import vote_member_evidence  # noqa: E402
 
 DB = "file:" + os.path.expanduser("~/.cache/autoresearch/parli.db") + "?mode=ro"
 # The file this export replaces (daily_refresh.sh runs this script from the same checkout).
@@ -482,9 +483,12 @@ def export_state(db, out, names, newest, corrected=None):
         divisions[did] = {"name": bill_ref or name, "stage": stage or "Bill", "date": date[:10],
                           "jur": did.split("-", 1)[0], "polarity": pol}
     people = {}
-    for jur, house, pkey, pname, did, vote, date, party in db.execute(
+    vote_rows = list(db.execute(
             "SELECT jurisdiction, house, person_key, person_name, division_id, vote, date, party FROM ext_votes "
-            "WHERE jurisdiction != 'federal' AND person_key IS NOT NULL AND vote IN ('aye', 'no')"):
+            "WHERE jurisdiction != 'federal' AND person_key IS NOT NULL AND vote IN ('aye', 'no')"))
+    vote_rows.extend((r["jurisdiction"], r["house"], m["name"].casefold(), m["name"], r["key"], m["vote"],
+                      r["date"], None) for r, m in vote_member_evidence.database_recoveries(db))
+    for jur, house, pkey, pname, did, vote, date, party in vote_rows:
         p = people.setdefault((jur, pkey), {"names": Counter(), "houses": Counter(), "parties": Counter(),
                                             "rows": [], "dates": []})
         if pname:

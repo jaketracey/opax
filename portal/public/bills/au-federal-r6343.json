@@ -171,7 +171,7 @@
    "question": "The majority voted against a amendment to the original [second reading motion](https://www.peo.gov.au/learning/fact-sheets/making-a-law.html), which means it failed. The amendment would have changed the usual wording to the wording below. The usual wording is: *that this bill be now read a second time*, which is parliamentary jargon for agreeing with the main idea of the bill. The amendment was introduced by the MP for Scullin [Andrew Giles](https://theyvoteforyou.org.au/people/representatives/scullin/andrew_giles) (Labor). ### Amendment wording > *That all words after \"That\" be omitted with a view to substituting the following words:* > > *\"whilst not declining to give the bill a second reading, the House notes that the:* > > *(1) Minister for Home Affairs has:* > >> *(a) failed to accurately describe the processes providing for the medical transfer of people from Papua New Guinea and Nauru; and* >> >> *(b) consistently mischaracterised the effects of these processes; and* > > *(2) Minister for Home Affairs and the Minister for Immigration and Citizenship have failed to put forward any amendments which would address any genuine concerns they may have with the operation of the processes\".*",
    "stage": "Second reading",
    "ayes": 67,
-   "noes": 76,
+   "noes": 75,
    "outcome": "negative",
    "party_splits": {
     "Centre Alliance": {
@@ -220,7 +220,7 @@
    "house": "representatives",
    "question": "Migration Amendment (Repairing Medical Transfers) Bill 2019 - Second Reading - Agree with bill's main idea",
    "stage": "Second reading",
-   "ayes": 77,
+   "ayes": 76,
    "noes": 69,
    "outcome": "affirmative",
    "party_splits": {
@@ -270,7 +270,7 @@
    "house": "representatives",
    "question": "The majority voted against the following [motion](https://www.openaustralia.org.au/debate/?id=2019-07-25.14.1), which was introduced by the MP for Dickson [Peter Dutton](https://theyvoteforyou.org.au/people/representatives/dickson/peter_dutton). > *That so much of the [standing orders](https://www.peo.gov.au/learning/fact-sheets/standing-orders.html) be suspended as would prevent the motion for the [third reading](https://www.peo.gov.au/learning/fact-sheets/making-a-law.html) being moved without delay.* In other words, the majority voted against ending debate on this bill so the House could vote immediately on whether to pass it. Because this division was unsuccessful, the House could continue its discussion of the bill.",
    "stage": "Third reading",
-   "ayes": 75,
+   "ayes": 74,
    "noes": 67,
    "outcome": "affirmative",
    "party_splits": {
@@ -316,7 +316,7 @@
    "house": "representatives",
    "question": "Migration Amendment (Repairing Medical Transfers) Bill 2019 - Third Reading - Pass the bill",
    "stage": "Third reading",
-   "ayes": 78,
+   "ayes": 77,
    "noes": 69,
    "outcome": "affirmative",
    "party_splits": {

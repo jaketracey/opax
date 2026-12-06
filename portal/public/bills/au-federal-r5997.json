@@ -160,7 +160,7 @@
    "question": "The majority voted against an amendment to the usual second reading motion, which is \"*that the bill be read for a second time*\" - parliamentary jargon for agreeing with the main idea of the bill. This means it failed. ### Amendment text > *That all words after \"That\" be omitted with a view to substituting the following words: \"whilst not declining to give the bill a second reading, the House:* > >> *(1) is of the opinion that with Government debt soaring ever higher, it's time the Turnbull Government abandoned its plan to give big business a multi-billion tax cut;* >> >> *(2) notes that the Government is debating legislative fixes that are a result of its slapdash approach to policy making; and* >> >> *(3) calls on the Government to commit to a post-implementation review of this measure\".*",
    "stage": "Second reading",
    "ayes": 67,
-   "noes": 78,
+   "noes": 77,
    "outcome": "negative",
    "party_splits": {
     "Centre Alliance": {

@@ -123,7 +123,7 @@
    "house": "representatives",
    "question": "Plebiscite (Same-Sex Marriage) Bill 2016 - Second Reading - Speed things along",
    "stage": "Second reading",
-   "ayes": 75,
+   "ayes": 73,
    "noes": 68,
    "outcome": "affirmative",
    "party_splits": {
@@ -161,7 +161,7 @@
    "question": "Plebiscite (Same-Sex Marriage) Bill 2016 - Second Reading - Free vote in Parliament",
    "stage": "Second reading",
    "ayes": 68,
-   "noes": 77,
+   "noes": 75,
    "outcome": "negative",
    "party_splits": {
     "Centre Alliance": {
@@ -197,7 +197,7 @@
    "house": "representatives",
    "question": "Plebiscite (Same-Sex Marriage) Bill 2016 - Second Reading - Agree with bill's main idea",
    "stage": "Second reading",
-   "ayes": 78,
+   "ayes": 76,
    "noes": 67,
    "outcome": "affirmative",
    "party_splits": {
@@ -234,7 +234,7 @@
    "house": "representatives",
    "question": "The majority voted in favour of a [motion](http://www.openaustralia.org.au/debates/?id=2016-10-20.29.1): > *That so much of the [standing orders](http://www.peo.gov.au/learning/fact-sheets/standing-orders.html) be suspended as would prevent the motion for the [third reading](http://www.peo.gov.au/learning/fact-sheets/making-a-law.html) being moved without delay.* In other words, the majority didn't want to discuss the [bill](http://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id:legislation/billhome/r5728) anymore and wanted to [vote on whether to pass it](https://theyvoteforyou.org.au/divisions/representatives/2016-10-20/5) in the House of Representatives immediately.",
    "stage": "Third reading",
-   "ayes": 78,
+   "ayes": 76,
    "noes": 67,
    "outcome": "affirmative",
    "party_splits": {
@@ -271,7 +271,7 @@
    "house": "representatives",
    "question": "Plebiscite (Same-Sex Marriage) Bill 2016 - Third Reading - Pass the bill",
    "stage": "Third reading",
-   "ayes": 78,
+   "ayes": 76,
    "noes": 67,
    "outcome": "affirmative",
    "party_splits": {

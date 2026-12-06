@@ -136,7 +136,7 @@
    "question": "The majority voted against a [motion](https://www.openaustralia.org.au/debates/?id=2019-11-27.196.2) introduced by McMahon MP [Chris Bowen](https://theyvoteforyou.org.au/people/representatives/mcmahon/chris_bowen) (Labor), which means it failed. ### Motion text > *That all words after \"That\" be omitted with a view to substituting the following words:* > > *\"whilst not declining to give the bill a second reading, the House notes that the real risk to Medicare is the Government's cuts and neglect\".*",
    "stage": "Second reading",
    "ayes": 61,
-   "noes": 74,
+   "noes": 73,
    "outcome": "negative",
    "party_splits": {
     "Centre Alliance": {
@@ -180,7 +180,7 @@
    "house": "representatives",
    "question": "Health Legislation Amendment (Data-Matching and Other Matters) Bill 2019 - Third Reading - Vote without delay",
    "stage": "Third reading",
-   "ayes": 69,
+   "ayes": 68,
    "noes": 53,
    "outcome": "affirmative",
    "party_splits": {

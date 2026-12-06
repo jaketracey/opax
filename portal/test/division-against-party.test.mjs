@@ -51,13 +51,13 @@ test('Senate 9535: one Liberal senator voted no while the other 8 voted aye', ()
   assert.match(browser(d), new RegExp(`<a href="${personUrl('Alex Antic')}">Alex Antic</a>`));
 });
 
-test('House 7714: a split in four parties on a partial member list lists every member against their party majority, qualified', () => {
+test('House 7714: the repaired complete roll lists each party minority; a partial fixture remains qualified', () => {
   const d = division('federal-representatives-7714');
   assert.equal(d.name, 'Restoring Territory Rights Bill 2022 - Third Reading - Pass the bill');
-  assert.equal(d._meta.member_coverage, 'partial');
+  assert.equal(d._meta.member_coverage, 'recorded');
   const view = against.votedAgainstParty(d);
-  assert.equal(view.member_list_complete, false);
-  assert.equal(view.note, 'The member list for this division is partial, so other members may be missing here.');
+  assert.equal(view.member_list_complete, true);
+  assert.equal(view.note, null);
   const byParty = {};
   for (const m of view.members) byParty[m.party] = [...byParty[m.party] ?? [], m.vote];
   // Labor 69 aye/5 no; Liberal 13 aye/17 no; Nationals 5 aye/8 no; LNP 1 aye/6 no. Each party's
@@ -70,8 +70,15 @@ test('House 7714: a split in four parties on a partial member list lists every m
   assert.equal(line('Andrew Gee').party_note, 'The division record lists Independent; Nationals is the party dated records give for this date.');
   const section = serverSection(d);
   assert.match(section, /Andrew Gee \(Nationals\)\. Voted aye; 8 of the other 12 Nationals members voted no\. The division record lists Independent/);
-  assert.match(section, /other members may be missing here\.$/);
+  assert.doesNotMatch(section, /other members may be missing here/);
   assert.equal(text(browser(d)), section);
+  const partial = structuredClone(d);
+  partial._meta.member_coverage = 'partial';
+  const partialView = against.votedAgainstParty(partial);
+  assert.equal(partialView.member_list_complete, false);
+  assert.equal(partialView.note, 'The member list for this division is partial, so other members may be missing here.');
+  assert.match(serverSection(partial), /other members may be missing here\.$/);
+  assert.equal(text(browser(partial)), serverSection(partial));
 });
 
 test('a party-line division shows no section and no "nobody" line', () => {

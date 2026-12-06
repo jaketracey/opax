@@ -167,7 +167,7 @@
    "house": "representatives",
    "question": "The majority voted in favour of keeping the usual second reading motion - which is \"*that the bill be read a second time*\" - unchanged. Reading a bill [for a second time](https://peo.gov.au/understand-our-parliament/how-parliament-works/bills-and-laws/making-a-law-in-the-australian-parliament/) is parliamentary jargon for agreeing with the main idea of a bill. This vote was put after a motion (see below) was introduced to change the wording of the usual second reading motion. ### Motion text > *That all words after \"That\" be omitted with a view to substituting the following words:* > > *\"whilst not declining to give the bill a second reading, the House:* > > *(1) notes the Government's plans to cut coronavirus support for businesses and individuals; and* > > *(2) calls on the Government to permanently increase the base rate of the JobSeeker Payment\".*",
    "stage": "Second reading",
-   "ayes": 63,
+   "ayes": 62,
    "noes": 59,
    "outcome": "affirmative",
    "party_splits": {
@@ -212,7 +212,7 @@
    "house": "representatives",
    "question": "Social Services and Other Legislation Amendment (Extension of Coronavirus Support) Bill 2020 - Consideration in Detail - Discontinue support",
    "stage": "Consideration in detail",
-   "ayes": 62,
+   "ayes": 61,
    "noes": 59,
    "outcome": "affirmative",
    "party_splits": {
@@ -257,7 +257,7 @@
    "house": "representatives",
    "question": "The majority voted in favour of a motion to *disagree* with [amendment (2)](https://www.aph.gov.au/Parliamentary_Business/Hansard/Hansard_Display?bid=chamber/hansardr/32f9c2b2-1ee9-4d5f-b741-8e194c4befdc/&sid=0000), which means the amendment failed. According to Barton MP [Linda Burney](https://theyvoteforyou.org.au/people/representatives/barton/linda_burney) (Labor), the amendment \"*will remove the government's drop-dead date of 31 March 2021 for the rate of unemployment payments to return to the old Newstart rate.*\" ### Amendment text > *(2) Schedule 1, Division 2, page 3 (line 12) to page 5 (line 25), omit the Division.*",
    "stage": "Consideration in detail",
-   "ayes": 63,
+   "ayes": 62,
    "noes": 58,
    "outcome": "affirmative",
    "party_splits": {
@@ -302,7 +302,7 @@
    "house": "representatives",
    "question": "Social Services and Other Legislation Amendment (Extension of Coronavirus Support) Bill 2020 - Consideration in Detail - Liquid assets waiting period",
    "stage": "Consideration in detail",
-   "ayes": 63,
+   "ayes": 62,
    "noes": 58,
    "outcome": "affirmative",
    "party_splits": {
@@ -347,7 +347,7 @@
    "house": "representatives",
    "question": "Social Services and Other Legislation Amendment (Extension of Coronavirus Support) Bill 2020 - Consideration in Detail - Not extending beneficial changes",
    "stage": "Consideration in detail",
-   "ayes": 63,
+   "ayes": 62,
    "noes": 57,
    "outcome": "affirmative",
    "party_splits": {
