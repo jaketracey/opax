@@ -45,7 +45,7 @@ BAND_COLUMNS = [("base_salary", "average_base_salary"), ("bonuses", "average_bon
                 ("other_long_term", "average_other_long_term_benefits"), ("termination", "average_termination_benefits"),
                 ("total", "average_total_remuneration")]
 CAVEATS = [
-    "Figures are as each entity published them on the Transparency Portal under the PGPA Rule. OPAX does not audit or adjust them.",
+    "Figures are as each entity published them on the Transparency Portal under the PGPA Rule. OPAX does not audit them, and adjusts them in one case only: where the 2020-21 data file runs a footnote or reference mark into a number, the mark is removed, the row is flagged and the cell as published is kept. That is done only where the row's components then add up to its total, or, for one total with a reference number printed before it, where the figure matches the body's financial statements.",
     "Key management personnel remuneration is reported on an accrual basis for the period each person held the role, so part-year amounts are not annual salaries.",
     "Senior executive and other highly paid staff rows are bands with a count and averages, not individuals. Never multiply or add averages across bands, bodies or years.",
     "Contract spend is in thousands of dollars, GST inclusive, as published. Total expenses come from the departmental statement of comprehensive income extract; administered items are excluded.",
@@ -58,7 +58,9 @@ CAVEATS = [
 
 
 # Components may be rounded (often to the nearest thousand), so a gap within half a per cent is not flagged.
-TOTAL_ROW = re.compile(r"^\s*(?:sub-?\s*|grand\s+)?totals?(?![a-z])", re.I)
+# "Toal" and "Totla" are total lines as some entities typed them (Fair Work Commission 2024-25): only as the whole cell,
+# so a person named "Toal, Jane" stays a person.
+TOTAL_ROW = re.compile(r"^\s*(?:(?:sub-?\s*|grand\s+)?totals?(?![a-z])|(?:toal|totla)\s*$)", re.I)
 # A line in a key management personnel table that names no one: a bare number or a remuneration band label.
 NO_PERSON = re.compile(r"^\s*(?:\$|[\d\s,.]+$)")
 
@@ -344,9 +346,12 @@ def main(argv=None):
             cols = {k: r.get(k) for k, _ in KMP_COLUMNS}
             parts = [cols.get(k) for k, _ in KMP_COLUMNS[:-1]]
             checks = ["components_do_not_sum_to_total"] if cols.get("total") is not None and all(p is not None for p in parts) and abs(sum(parts) - cols["total"]) > max(2, 0.005 * abs(cols["total"])) else []
+            if r.get("repaired"):
+                checks.append("reference_mark_removed")
             remuneration[r["year"]].append({**legacy_table(r, "kmp"), "kind": kmp_kind(r.get("name_as_published") or r["name"]),
                 **({"checks": checks} if checks else {}), "record_id": f"tp-{r['year']}-{r['id']}", **kmp_name(r["name"], r.get("name_as_published")), "position": r["position"],
-                "order": r["source_row"], "source_row": r["source_row"], **cols, **({"as_published": r["as_published"]} if r.get("as_published") else {})})
+                "order": r["source_row"], "source_row": r["source_row"], **cols, **({"as_published": r["as_published"]} if r.get("as_published") else {}),
+                **({"repaired": r["repaired"]} if r.get("repaired") else {})})
         for r in legacy["bands"]:
             remuneration[r["year"]].append({**legacy_table(r, r["kind"]), "kind": r["kind"], "record_id": f"tp-{r['year']}-{r['id']}",
                 "band": r["band"], "order": r["source_row"], "source_row": r["source_row"], "source_column": r["source_column"],
@@ -385,7 +390,8 @@ def main(argv=None):
         "years": years, "reports": sum(len(b["reports"]) for b in bodies.values()),
         "kmp_rows": sum(1 for y in remuneration for r in remuneration[y] if r["kind"] == "kmp"),
         "kmp_total_rows": sum(1 for y in remuneration for r in remuneration[y] if r["kind"] == "kmp_total"),
-        "kmp_component_mismatches": sum(1 for y in remuneration for r in remuneration[y] if r.get("checks")),
+        "kmp_component_mismatches": sum(1 for y in remuneration for r in remuneration[y] if "components_do_not_sum_to_total" in (r.get("checks") or [])),
+        "kmp_reference_marks_removed": sum(1 for y in remuneration for r in remuneration[y] if r.get("repaired")),
         "kmp_other_rows": sum(1 for y in remuneration for r in remuneration[y] if r["kind"] == "kmp_other"),
         "kmp_footnote_names": sum(1 for y in remuneration for r in remuneration[y] if r.get("name_as_published")),
         "band_rows": sum(1 for y in remuneration for r in remuneration[y] if r["kind"].endswith("_band")),

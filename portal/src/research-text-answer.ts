@@ -30,6 +30,15 @@ export function unconfirmedLine(value: unknown): string {
   return /[.!?][)]*$/.test(line) ? line : line + '.'
 }
 
+/** The same missing personal-identity field may be worded differently by the loop and writer. */
+export function identityCaveat(text:string):boolean {
+  return /\b(?:OPAX|records?|data)\b/i.test(text)&&
+    /\b(?:do not|does not|cannot|doesn't|don't|not recorded|not identified)\b/i.test(text)&&
+    /\b(?:record|identify|confirm|establish|recorded|identified)\b/i.test(text)&&
+    /\b(?:First Nations|Aboriginal|Torres Strait Islander|Indigenous)\b/i.test(text)&&
+    /\b(?:identity|identities|status|whether|person|people|individuals?)\b/i.test(text)
+}
+
 /** The prose as an answer, or null when it is not one: tool markup, a plan, a refusal, a limitation alone, or too short
  * to say anything. Hidden reasoning tags are dropped; a very long reply is cut at a sentence end. */
 export function usableProse(raw: string): string | null {

@@ -1,0 +1,4818 @@
+{
+  "retrieved": "2026-12-05",
+  "pages": [
+    {
+      "url": "https://api.tenders.gov.au/ocds/findByDates/contractPublished/2026-03-23T00:00:00Z/2026-03-23T23:59:59Z",
+      "releases": [
+        {
+          "id": "prod-751d01ae54a44de7a531d9e1f443726b-97cc90744a1534b08c8673f75f4dc20b",
+          "date": "2026-03-23T23:45:20Z",
+          "contracts": [
+            {
+              "id": "CN4227452",
+              "period": {
+                "startDate": "2026-03-22T13:00:00Z",
+                "endDate": "2027-03-22T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "218224.50"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c994b44d01fe46579ea7531c8cc5a076-1e791dc398bf3febabb260a768af0a9a",
+          "date": "2026-03-23T23:45:19Z",
+          "contracts": [
+            {
+              "id": "CN4227448",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "28283.59"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c478ac278eb34c32b9110d314913018a-74203af7f1bc3bbc8651005cb78bc23d",
+          "date": "2026-03-23T23:45:19Z",
+          "contracts": [
+            {
+              "id": "CN4227449",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-05-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "27500.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-8faa5aa50d89406ea8b58bef04fa8652-3e45e0f9105436b78e1018a14228572e",
+          "date": "2026-03-23T23:45:19Z",
+          "contracts": [
+            {
+              "id": "CN4227450",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-08-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "38657.08"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b386f978d3ad44d880c273ccdbbca101-b8620acbdc46302d81622f46a9485cb7",
+          "date": "2026-03-23T23:45:19Z",
+          "contracts": [
+            {
+              "id": "CN4227451",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2031-03-17T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "200000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-0871f252296948dd9b2937641ac231c7-57ed6a1ca18c3b0aade2fa788236adb9",
+          "date": "2026-03-23T23:45:18Z",
+          "contracts": [
+            {
+              "id": "CN4227444",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "72438.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-cba770db683d437d9ccca84087ac0f42-c477d2f276553c4788fbf5a83c77437a",
+          "date": "2026-03-23T23:45:18Z",
+          "contracts": [
+            {
+              "id": "CN4227445",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-09-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "80508.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-cba770db683d437d9ccca84087ac0f42-a664823d58cf3d39a5f641bb4aec20a3",
+          "date": "2026-07-29T04:23:38Z",
+          "contracts": [
+            {
+              "id": "CN4227445",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-09-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "152952.20"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-1a418c1015e545debc8fcbefb24bd3c3-3ebb092595fc3a538a47a5bbe4593821",
+          "date": "2026-03-23T23:45:18Z",
+          "contracts": [
+            {
+              "id": "CN4227446",
+              "period": {
+                "startDate": "2026-03-11T13:00:00Z",
+                "endDate": "2029-03-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "56500.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b8224bb9a3e44df593d4393ee3e14e7a-416d9450c52535f186b1c2874dade541",
+          "date": "2026-03-23T23:45:18Z",
+          "contracts": [
+            {
+              "id": "CN4227447",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2029-03-14T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "17655.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-375d8822f7bf4e878fe3ccdf21cad956-43f674280b4b30138b951c2fc232dd64",
+          "date": "2026-03-23T23:45:17Z",
+          "contracts": [
+            {
+              "id": "CN4227442",
+              "period": {
+                "startDate": "2026-03-08T13:00:00Z",
+                "endDate": "2026-07-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "11999.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-57cb8d0dbf184ff386e2b6b0141f5e15-a476758e605e3f0aa94693df3f0cb9f0",
+          "date": "2026-03-23T23:45:17Z",
+          "contracts": [
+            {
+              "id": "CN4227443",
+              "period": {
+                "startDate": "2026-03-08T13:00:00Z",
+                "endDate": "2026-09-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "77388.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-57cb8d0dbf184ff386e2b6b0141f5e15-86a0460a5d1734ce967c9d64b92f562f",
+          "date": "2026-07-29T04:23:40Z",
+          "contracts": [
+            {
+              "id": "CN4227443",
+              "period": {
+                "startDate": "2026-03-08T13:00:00Z",
+                "endDate": "2026-09-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "145102.50"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-81065e9d3a244d1cb10d57ac5368b593-37628afcbc5e32f98db3e31315373172",
+          "date": "2026-03-23T23:45:16Z",
+          "contracts": [
+            {
+              "id": "CN4227440",
+              "period": {
+                "startDate": "2026-02-24T13:00:00Z",
+                "endDate": "2026-07-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "29246.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-d816936d82574b399cd234d94b18aa03-ef7571def5ae3e8ebdf89527923cf3f8",
+          "date": "2026-03-23T23:45:16Z",
+          "contracts": [
+            {
+              "id": "CN4227441",
+              "period": {
+                "startDate": "2026-02-28T13:00:00Z",
+                "endDate": "2026-03-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "13981.98"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-a7d063d9d9894dbc91754b15619e0008-a482138311663eb29d353f12fa12ae6c",
+          "date": "2026-03-23T23:12:50Z",
+          "contracts": [
+            {
+              "id": "CN4227282",
+              "period": {
+                "startDate": "2025-10-19T13:00:00Z",
+                "endDate": "2026-04-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "50000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-a0ee07e68813430cbd349cc65c6c399a-78ada485591738ffb356fc77a526c7f7",
+          "date": "2026-03-23T23:09:28Z",
+          "contracts": [
+            {
+              "id": "CN4225766",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2028-03-14T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "80000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-902ac8786ad149368e7b66d5c76545c4-88db1f7505f13d42b881af35da2338b9",
+          "date": "2026-03-23T23:05:49Z",
+          "contracts": [
+            {
+              "id": "CN4226531",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2027-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "1301753.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-744f82cdcfa6414db9fa51ac5fc972e1-1bfe643747b7340b80d48e1181f0571a",
+          "date": "2026-03-23T23:04:14Z",
+          "contracts": [
+            {
+              "id": "CN4227428",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "14415.65"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-744f82cdcfa6414db9fa51ac5fc972e1-a4191f0d0cae3c569568efa02d7c0e06",
+          "date": "2026-06-11T04:36:41Z",
+          "contracts": [
+            {
+              "id": "CN4227428",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "16222.50"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-643c92a1553543feb28f355aa8c029f9-51b86827a46e3a2a88b48394fb57ac82",
+          "date": "2026-03-23T22:48:57Z",
+          "contracts": [
+            {
+              "id": "CN4227427",
+              "period": {
+                "startDate": "2026-03-05T13:00:00Z",
+                "endDate": "2026-06-04T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "19399.99"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5220badb05574e9cbf9d3df0a73bce3a-fbaa8f64434632cca98e7aef6c8f4253",
+          "date": "2026-03-23T05:25:41Z",
+          "contracts": [
+            {
+              "id": "CN4227414",
+              "period": {
+                "startDate": "2026-03-29T13:00:00Z",
+                "endDate": "2027-03-25T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "246660.48"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-7bd7b36d440c4284acec482d40dabe71-accc64c6a23a364bb9f6ad84e8629cba",
+          "date": "2026-03-23T05:25:02Z",
+          "contracts": [
+            {
+              "id": "CN4227413",
+              "period": {
+                "startDate": "2026-03-01T13:00:00Z",
+                "endDate": "2027-02-28T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "141624.80"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-13ba925169fe4a1b9728e29d191b023b-e3b1c5c0471e3a3986ca4765507f65ca",
+          "date": "2026-03-23T05:10:33Z",
+          "contracts": [
+            {
+              "id": "CN4227411",
+              "period": {
+                "startDate": "2026-09-08T14:00:00Z",
+                "endDate": "2026-11-19T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "136572.74"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-f1495e06f2024fbbb1af7b1c0e18c6b0-d7dd947656f03e4ebfd292d8091be9ef",
+          "date": "2026-03-23T04:53:32Z",
+          "contracts": [
+            {
+              "id": "CN4227280",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2027-04-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "65477.50"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c71bacd627a645419b2d8dfcbef3d02f-0b80f9050a123252bf9cc4229888b8d7",
+          "date": "2026-03-23T04:42:23Z",
+          "contracts": [
+            {
+              "id": "CN4227408",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2031-03-14T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "7485236.19"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-84bceec387a74cc1b76b125905450b9e-c13714599920300cb054b44854a4d128",
+          "date": "2026-03-23T04:38:09Z",
+          "contracts": [
+            {
+              "id": "CN4227409",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-03-12T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "23960.20"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-ed2161a0b391462e9bab38c30cc9e0f4-27a99f3607d83e37a72a2a3ae1af143e",
+          "date": "2026-03-23T04:25:54Z",
+          "contracts": [
+            {
+              "id": "CN4227400",
+              "period": {
+                "startDate": "2026-03-18T13:00:00Z",
+                "endDate": "2027-03-22T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "1342498.52"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-ed2161a0b391462e9bab38c30cc9e0f4-127b2620807236879b33a09cf1b55f20",
+          "date": "2026-08-10T01:21:58Z",
+          "contracts": [
+            {
+              "id": "CN4227400",
+              "period": {
+                "startDate": "2026-03-18T13:00:00Z",
+                "endDate": "2027-03-22T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "1771285.54"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-6f166fd0f1084f09837ddc7e2eeaab2d-9557b06cf34237e4ae28c126ae635cc7",
+          "date": "2026-03-23T04:25:54Z",
+          "contracts": [
+            {
+              "id": "CN4227401",
+              "period": {
+                "startDate": "2026-03-22T13:00:00Z",
+                "endDate": "2026-05-14T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "65950.28"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-f3afd18a789549a2810844faebf53bd6-532cc59a11373369b57a577515e8cb30",
+          "date": "2026-03-23T04:25:54Z",
+          "contracts": [
+            {
+              "id": "CN4227402",
+              "period": {
+                "startDate": "2026-05-31T14:00:00Z",
+                "endDate": "2029-06-14T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "30000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-9194374bebfa4e1cbcf9910c7cfcfa9c-00e2f470fde43e3cbdf6094bd1ba4c8e",
+          "date": "2026-03-23T04:25:53Z",
+          "contracts": [
+            {
+              "id": "CN4227395",
+              "period": {
+                "startDate": "2026-02-12T13:00:00Z",
+                "endDate": "2026-05-26T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "14530.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-a2e11522589d467d9ee94c64d5c48cf0-31a8715a137d34e99bfcbcf3b68ad577",
+          "date": "2026-03-23T04:25:53Z",
+          "contracts": [
+            {
+              "id": "CN4227396",
+              "period": {
+                "startDate": "2026-02-23T13:00:00Z",
+                "endDate": "2026-11-29T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "11770.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5c733feb25154af19763d2005b2e0cf9-3accfad695933ba9a333ac6d0b95fdeb",
+          "date": "2026-03-23T04:25:53Z",
+          "contracts": [
+            {
+              "id": "CN4227397",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-04-09T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "138250.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-9b57babe505c4f07a443c1063934ab85-668a989377223164921e4c789cfa0645",
+          "date": "2026-03-23T04:25:53Z",
+          "contracts": [
+            {
+              "id": "CN4227398",
+              "period": {
+                "startDate": "2026-03-14T13:00:00Z",
+                "endDate": "2029-03-13T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "1273925.40"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-2d5a891226a748feba97a0de7e39b2cd-0ced0b158d54372baaf141141e627fab",
+          "date": "2026-03-23T04:25:53Z",
+          "contracts": [
+            {
+              "id": "CN4227399",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2027-03-14T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12261.33"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-07a07e3dbb3e4631a144a38209d8ed3c-7e34a29645163ab694f33d4876ba15f9",
+          "date": "2026-03-23T04:24:11Z",
+          "contracts": [
+            {
+              "id": "CN4227391",
+              "period": {
+                "startDate": "2026-01-28T13:00:00Z",
+                "endDate": "2026-02-27T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12120.40"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-ab1a04dca360477da7cc2fa175b7a8c5-c5726d3fb62c39c7930f9f04d667b2ad",
+          "date": "2026-03-23T04:24:11Z",
+          "contracts": [
+            {
+              "id": "CN4227392",
+              "period": {
+                "startDate": "2026-01-21T13:00:00Z",
+                "endDate": "2026-03-16T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12072.50"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5c03f673862041669cef8d7e0840d03b-e58c0b7579a63cab8e5d0798eefa36f5",
+          "date": "2026-03-23T04:24:09Z",
+          "contracts": [
+            {
+              "id": "CN4227388",
+              "period": {
+                "startDate": "2026-02-03T13:00:00Z",
+                "endDate": "2026-03-02T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10879.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-4901ce1b41944b9b9c41d1e4dccc4db6-c409f7aa57e633e6bfb557484b21adc8",
+          "date": "2026-03-23T04:24:09Z",
+          "contracts": [
+            {
+              "id": "CN4227389",
+              "period": {
+                "startDate": "2026-01-29T13:00:00Z",
+                "endDate": "2026-04-02T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "18011.22"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-faff76e0b56f4e0a9a46a1a69223fe9d-1f218578c4e73d3d9353b082e677350a",
+          "date": "2026-03-23T04:24:08Z",
+          "contracts": [
+            {
+              "id": "CN4227386",
+              "period": {
+                "startDate": "2026-02-03T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10644.60"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-2fa1368b1c804f9194f237d70a4d1aa5-7e0c4f7af3f432a382cab61e77b8473d",
+          "date": "2026-03-23T04:24:07Z",
+          "contracts": [
+            {
+              "id": "CN4227384",
+              "period": {
+                "startDate": "2026-02-04T13:00:00Z",
+                "endDate": "2026-02-04T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "26945.56"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-96eed550856a450a96bb895cc2832b67-bb7f5df851cc3be4b93ef4583a6715ba",
+          "date": "2026-03-23T04:24:06Z",
+          "contracts": [
+            {
+              "id": "CN4227382",
+              "period": {
+                "startDate": "2026-02-09T13:00:00Z",
+                "endDate": "2026-03-09T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10074.13"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-0eaac14400eb4148bd848f96b0efcaaa-f22a7e1a17be30f8916a61ab18c8ee9e",
+          "date": "2026-03-23T04:24:06Z",
+          "contracts": [
+            {
+              "id": "CN4227383",
+              "period": {
+                "startDate": "2026-02-09T13:00:00Z",
+                "endDate": "2026-02-09T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "30000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5b1f8443590d4cbda26a305b2ffd2936-1cce599d55c73757a3e7f0426cd01cb9",
+          "date": "2026-03-23T04:24:05Z",
+          "contracts": [
+            {
+              "id": "CN4227381",
+              "period": {
+                "startDate": "2026-02-15T13:00:00Z",
+                "endDate": "2026-03-15T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "23279.58"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-14d8dff362b2421a918674fea5cc9412-9480efd91a67361e82e535f28cc8ab0b",
+          "date": "2026-03-23T04:24:04Z",
+          "contracts": [
+            {
+              "id": "CN4227379",
+              "period": {
+                "startDate": "2026-02-17T13:00:00Z",
+                "endDate": "2026-02-28T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "15175.20"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5f6082ab25784e3ea89fcedafa6f31be-e4e3fad8aee3314cb50ea75edfc4d6dd",
+          "date": "2026-03-23T04:24:03Z",
+          "contracts": [
+            {
+              "id": "CN4227375",
+              "period": {
+                "startDate": "2026-02-16T13:00:00Z",
+                "endDate": "2027-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "194941.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-1eab53e249b64075a7ad6c42b3c73656-46695175b74234888c0eb3e7e77aae2b",
+          "date": "2026-03-23T04:24:03Z",
+          "contracts": [
+            {
+              "id": "CN4227376",
+              "period": {
+                "startDate": "2025-12-10T13:00:00Z",
+                "endDate": "2026-03-09T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "15656.96"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-0530f86b452740e9ac88474b933e5f32-cbf8852c367133158ea3ff7c9239bad2",
+          "date": "2026-03-23T04:24:03Z",
+          "contracts": [
+            {
+              "id": "CN4227377",
+              "period": {
+                "startDate": "2026-02-18T13:00:00Z",
+                "endDate": "2026-02-18T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "25300.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-6cd4ef34297740878f91a6d13ce6e730-76350b00e1cd3dd48efd887b87f83366",
+          "date": "2026-03-23T04:24:02Z",
+          "contracts": [
+            {
+              "id": "CN4227371",
+              "period": {
+                "startDate": "2026-03-01T13:00:00Z",
+                "endDate": "2030-02-28T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "2700000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5084576e6e3a43e69c8644da5fbaa34b-33b4b4e55b223aafa7927cc20c8f447f",
+          "date": "2026-03-23T04:24:02Z",
+          "contracts": [
+            {
+              "id": "CN4227372",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2027-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "36287.54"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5084576e6e3a43e69c8644da5fbaa34b-b4abbdbf4282383eb215244c2e9ff3b2",
+          "date": "2026-08-05T04:03:37Z",
+          "contracts": [
+            {
+              "id": "CN4227372",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2027-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "41595.54"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5084576e6e3a43e69c8644da5fbaa34b-f153affadb953d90ad05cf03e6dc85ab",
+          "date": "2026-08-05T04:03:37Z",
+          "contracts": [
+            {
+              "id": "CN4227372",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2027-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "51595.54"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5084576e6e3a43e69c8644da5fbaa34b-60cb7fb847de34a9a4edda5e35ac8867",
+          "date": "2026-08-05T04:03:37Z",
+          "contracts": [
+            {
+              "id": "CN4227372",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2027-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "60316.86"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-df134df2da8c43719350db5350a27670-ec388cbae1673b43b2d64e9d71625c34",
+          "date": "2026-03-23T04:24:02Z",
+          "contracts": [
+            {
+              "id": "CN4227373",
+              "period": {
+                "startDate": "2026-02-22T13:00:00Z",
+                "endDate": "2026-02-24T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "20556.55"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-535b05a5eb7f494fbcb2b624b01a7d43-789e470cbc6936b594b7f072f3bd1baa",
+          "date": "2026-03-23T04:24:02Z",
+          "contracts": [
+            {
+              "id": "CN4227374",
+              "period": {
+                "startDate": "2025-06-30T14:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "40000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-034c8820a00a4cae8641d40002c6ed15-ea7ea102c2e6352696023806ab6525cf",
+          "date": "2026-03-23T04:24:01Z",
+          "contracts": [
+            {
+              "id": "CN4227366",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-36f0be3ff4b44e13aeac0c7e41adf352-fbcee4e9eba1359c9b3fc4d6259901f7",
+          "date": "2026-03-23T04:24:01Z",
+          "contracts": [
+            {
+              "id": "CN4227367",
+              "period": {
+                "startDate": "2026-02-23T13:00:00Z",
+                "endDate": "2026-02-26T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-58ff3d9dd4db4e77bee3fdad920bb656-7e33e4cc4ce539a690389d9baaa202f2",
+          "date": "2026-03-23T04:24:01Z",
+          "contracts": [
+            {
+              "id": "CN4227368",
+              "period": {
+                "startDate": "2026-03-04T13:00:00Z",
+                "endDate": "2026-08-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "80000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-58ff3d9dd4db4e77bee3fdad920bb656-e952ed6111bf3059be1de88826b6c14f",
+          "date": "2026-10-13T04:47:15Z",
+          "contracts": [
+            {
+              "id": "CN4227368",
+              "period": {
+                "startDate": "2026-03-04T13:00:00Z",
+                "endDate": "2026-08-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "1127037.91"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-ff7c17817314498e847763c2c4d615ce-82fe8478a5ab3df2a0789f96bc40b682",
+          "date": "2026-03-23T04:24:01Z",
+          "contracts": [
+            {
+              "id": "CN4227369",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2029-03-14T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "75944.65"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-0093c764375a488194c6b6baf53e6550-5a52424e2abf3e1888456f1943352ffb",
+          "date": "2026-03-23T04:24:01Z",
+          "contracts": [
+            {
+              "id": "CN4227370",
+              "period": {
+                "startDate": "2026-02-22T13:00:00Z",
+                "endDate": "2026-02-24T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "20556.55"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-ab5fb17348b24193a74f6c7ab8d237ec-8818594655503d51884eee33e5051dd2",
+          "date": "2026-03-23T04:24:00Z",
+          "contracts": [
+            {
+              "id": "CN4227363",
+              "period": {
+                "startDate": "2026-02-24T13:00:00Z",
+                "endDate": "2026-02-24T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "20556.54"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c3de91d675bb4f7e9b0b2f36a3276c5a-ba0a67b67ac73f2681b669670c725f4f",
+          "date": "2026-03-23T04:24:00Z",
+          "contracts": [
+            {
+              "id": "CN4227364",
+              "period": {
+                "startDate": "2026-02-24T13:00:00Z",
+                "endDate": "2026-03-31T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "21255.30"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-cc900906abdd4e819fa63567ef8f9ef8-8ff8f5c9d61d3e2ca2a0a685fbac8980",
+          "date": "2026-03-23T04:24:00Z",
+          "contracts": [
+            {
+              "id": "CN4227365",
+              "period": {
+                "startDate": "2026-02-23T13:00:00Z",
+                "endDate": "2026-03-12T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "27400.91"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-7115312bf77c4d2fbdbb7b1ff4802beb-96c8b750c11f341ea70580a66c846676",
+          "date": "2026-03-23T04:23:59Z",
+          "contracts": [
+            {
+              "id": "CN4227360",
+              "period": {
+                "startDate": "2026-02-25T13:00:00Z",
+                "endDate": "2026-02-26T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "22391.41"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-f80e7df2cab247fea82b2886f9ef5e15-bee677b57fa83a28949c2f4358fa0268",
+          "date": "2026-03-23T04:23:59Z",
+          "contracts": [
+            {
+              "id": "CN4227361",
+              "period": {
+                "startDate": "2026-02-24T13:00:00Z",
+                "endDate": "2026-03-26T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "17413.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-d8f95f3c1eaa4f1293ace59d824254ae-1bcbd7071e8a3b8e96aa00846347c76d",
+          "date": "2026-03-23T04:23:59Z",
+          "contracts": [
+            {
+              "id": "CN4227362",
+              "period": {
+                "startDate": "2026-02-25T13:00:00Z",
+                "endDate": "2026-03-26T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "22391.41"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-9a1f9d59f8d0422db02cb6e9a2aa512d-6b90b2eb06c3361f93f1dbfb5422846f",
+          "date": "2026-03-23T04:23:58Z",
+          "contracts": [
+            {
+              "id": "CN4227358",
+              "period": {
+                "startDate": "2025-12-31T13:00:00Z",
+                "endDate": "2026-01-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10209.27"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-fcd9004ac2b940a2a6bf6fe9e64237e9-9639b9aa44dc3e4b80c2a838228b04c4",
+          "date": "2026-03-23T04:23:58Z",
+          "contracts": [
+            {
+              "id": "CN4227359",
+              "period": {
+                "startDate": "2026-02-24T13:00:00Z",
+                "endDate": "2026-02-24T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "15184.41"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-4071b78cf6b049698dde9c450ce6c376-226029af60ee3c57a06e0a210619b974",
+          "date": "2026-03-23T04:23:57Z",
+          "contracts": [
+            {
+              "id": "CN4227355",
+              "period": {
+                "startDate": "2026-03-03T13:00:00Z",
+                "endDate": "2026-03-03T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "22148.10"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-da13bbc20d3a491996cfff7500f5dace-c54a7022239e3a21ba59f9bfec27c9dc",
+          "date": "2026-03-23T04:23:57Z",
+          "contracts": [
+            {
+              "id": "CN4227356",
+              "period": {
+                "startDate": "2025-12-31T13:00:00Z",
+                "endDate": "2026-12-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "17765.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-0f453ff9ab7a486c949d3c66ac776095-96ae53f7eb7c3a539cbb11e8272f8f91",
+          "date": "2026-03-23T04:23:57Z",
+          "contracts": [
+            {
+              "id": "CN4227357",
+              "period": {
+                "startDate": "2026-02-26T13:00:00Z",
+                "endDate": "2026-02-26T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "20801.18"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-d0bf264a8e22440eaada8e8e8873010e-bdaf02767e58386ba2952fb790e87cde",
+          "date": "2026-03-23T04:23:56Z",
+          "contracts": [
+            {
+              "id": "CN4227352",
+              "period": {
+                "startDate": "2026-03-03T13:00:00Z",
+                "endDate": "2026-05-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "11542.50"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-36ae846d384b4715b6688622ebb711c4-17494d85ed9a345fa313a2d3f258fb77",
+          "date": "2026-03-23T04:23:56Z",
+          "contracts": [
+            {
+              "id": "CN4227353",
+              "period": {
+                "startDate": "2026-03-03T13:00:00Z",
+                "endDate": "2026-05-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "11542.50"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-3397fb091e4f4485841bc0937110659d-11ef5f40004431d0ae1869dd775cb6f2",
+          "date": "2026-03-23T04:23:56Z",
+          "contracts": [
+            {
+              "id": "CN4227354",
+              "period": {
+                "startDate": "2026-03-03T13:00:00Z",
+                "endDate": "2026-03-03T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "20699.23"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-a3ebb8014f2e4f34977870f6d3142a63-149533109f8537c2905880282d8f7911",
+          "date": "2026-03-23T04:23:55Z",
+          "contracts": [
+            {
+              "id": "CN4227349",
+              "period": {
+                "startDate": "2026-03-03T13:00:00Z",
+                "endDate": "2026-05-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10117.50"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-fb7ef9f932334115b5c77c31fce7ed84-0e00e71a0b3d3abfa1384ae46204c197",
+          "date": "2026-03-23T04:23:55Z",
+          "contracts": [
+            {
+              "id": "CN4227350",
+              "period": {
+                "startDate": "2026-03-03T13:00:00Z",
+                "endDate": "2026-05-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10117.50"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-cc17dbba9b294c969343501191665fe0-f52e7ccea18034519156805d7d829f1d",
+          "date": "2026-03-23T04:23:55Z",
+          "contracts": [
+            {
+              "id": "CN4227351",
+              "period": {
+                "startDate": "2026-03-03T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10117.50"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-e587f6f3f5094e99b871d599a6094f2b-5816fa033f943a38a4d1f9523cf2c29a",
+          "date": "2026-03-23T04:23:54Z",
+          "contracts": [
+            {
+              "id": "CN4227347",
+              "period": {
+                "startDate": "2026-03-03T13:00:00Z",
+                "endDate": "2026-03-17T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12210.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-45dd701af7504bbc84f62cc954632037-793e0eacdc163369b646529295427fb6",
+          "date": "2026-03-23T04:23:54Z",
+          "contracts": [
+            {
+              "id": "CN4227348",
+              "period": {
+                "startDate": "2026-03-03T13:00:00Z",
+                "endDate": "2026-03-17T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12506.95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-baa50ac94f13492088baaf016bf07e51-6ac9f25d71a039ec93a35cda4569178d",
+          "date": "2026-03-23T04:23:53Z",
+          "contracts": [
+            {
+              "id": "CN4227344",
+              "period": {
+                "startDate": "2026-03-04T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "28470.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-e02650f220c84322ad40b599acb64c28-0cab04fddbca3220910e31be03546a0e",
+          "date": "2026-03-23T04:23:53Z",
+          "contracts": [
+            {
+              "id": "CN4227345",
+              "period": {
+                "startDate": "2026-03-04T13:00:00Z",
+                "endDate": "2026-03-04T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "25529.50"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-f1b0c7d72d6d426292bea10cbba71e3e-55267e353cd43071818dbdcbe3cc8860",
+          "date": "2026-03-23T04:23:53Z",
+          "contracts": [
+            {
+              "id": "CN4227346",
+              "period": {
+                "startDate": "2026-03-05T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12803.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-650e708d7c624145985c1792f5e0f994-322e3591598837878a047503f7667730",
+          "date": "2026-03-23T04:23:52Z",
+          "contracts": [
+            {
+              "id": "CN4227342",
+              "period": {
+                "startDate": "2026-03-05T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12170.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-e17d9ccfb14f4d94b35316a74df7320d-5808b47b56c7394fa6a16fb96d68a04a",
+          "date": "2026-03-23T04:23:52Z",
+          "contracts": [
+            {
+              "id": "CN4227343",
+              "period": {
+                "startDate": "2026-03-04T13:00:00Z",
+                "endDate": "2026-03-05T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "50398.85"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-840cd353fbe3441c8711887b370db50c-9d34f13592763b36b12b4e93b6c8becb",
+          "date": "2026-03-23T04:23:51Z",
+          "contracts": [
+            {
+              "id": "CN4227339",
+              "period": {
+                "startDate": "2025-10-24T13:00:00Z",
+                "endDate": "2025-11-24T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "30399.97"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-e6a21eaf09b047eead27707ad89b21ac-7a9af07d310439029f248e9d7a6cca5b",
+          "date": "2026-03-23T04:23:51Z",
+          "contracts": [
+            {
+              "id": "CN4227340",
+              "period": {
+                "startDate": "2026-03-05T13:00:00Z",
+                "endDate": "2026-03-08T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10132.32"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-32436496f3734ba5b6f580316020c03d-123a4bb3f67c304cb8ed78ddc04bb9c9",
+          "date": "2026-03-23T04:23:51Z",
+          "contracts": [
+            {
+              "id": "CN4227341",
+              "period": {
+                "startDate": "2026-03-05T13:00:00Z",
+                "endDate": "2026-03-05T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10438.35"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b119df417807449aa61cc928309b09eb-07463bbe54dd3776b9f1224619fac684",
+          "date": "2026-03-23T04:23:50Z",
+          "contracts": [
+            {
+              "id": "CN4227335",
+              "period": {
+                "startDate": "2026-03-09T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "11012.99"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5084328ca784496eaa90cb9802d00d45-d4d0002270343d818c960b29f9e92b0e",
+          "date": "2026-03-23T04:23:50Z",
+          "contracts": [
+            {
+              "id": "CN4227336",
+              "period": {
+                "startDate": "2026-03-09T13:00:00Z",
+                "endDate": "2026-12-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "21589.60"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-41c1381c1dad42db85a9fadb489f6a99-aa102979841534b4ae354311244ac78c",
+          "date": "2026-03-23T04:23:50Z",
+          "contracts": [
+            {
+              "id": "CN4227337",
+              "period": {
+                "startDate": "2025-12-07T13:00:00Z",
+                "endDate": "2026-04-28T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "15158.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-e10e7c28a1ce41cb9229cb6157874796-91f1fea783053ec28bf20a2bf07bd698",
+          "date": "2026-03-23T04:23:50Z",
+          "contracts": [
+            {
+              "id": "CN4227338",
+              "period": {
+                "startDate": "2026-03-05T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "19304.29"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-40fae00d4595417981492e71d428dc26-a58080d87de43e3eb45548b7c3d3b8ee",
+          "date": "2026-03-23T04:23:49Z",
+          "contracts": [
+            {
+              "id": "CN4227333",
+              "period": {
+                "startDate": "2026-03-08T13:00:00Z",
+                "endDate": "2026-03-18T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "18630.84"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-6763d93b460d4e4d9cd3e1bf690f88c1-6551ceded5c23ca2bb7fbfd5a30f6b79",
+          "date": "2026-03-23T04:23:49Z",
+          "contracts": [
+            {
+              "id": "CN4227334",
+              "period": {
+                "startDate": "2026-03-03T13:00:00Z",
+                "endDate": "2026-03-03T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "16348.88"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-9707d117969244709436288a5756577c-64580d16d2e033c08419aa5034cef144",
+          "date": "2026-03-23T04:23:48Z",
+          "contracts": [
+            {
+              "id": "CN4227330",
+              "period": {
+                "startDate": "2026-04-22T14:00:00Z",
+                "endDate": "2026-04-26T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10590.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-ecf3c830c07248f2bf462ffbaa3860bb-2bdbe60a89ff3260b7d80e5c0dcd966d",
+          "date": "2026-03-23T04:23:48Z",
+          "contracts": [
+            {
+              "id": "CN4227331",
+              "period": {
+                "startDate": "2026-03-05T13:00:00Z",
+                "endDate": "2026-03-12T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12977.14"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-8175509b57cd40f1a1597f15e212b089-8fde4c8fcfa534bd847cf645d6b257cc",
+          "date": "2026-03-23T04:23:48Z",
+          "contracts": [
+            {
+              "id": "CN4227332",
+              "period": {
+                "startDate": "2026-03-09T13:00:00Z",
+                "endDate": "2026-03-19T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "18917.73"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-f7ee2bd075f24bd29b215be8eae03f0f-dff45772ba7a32179e752d7587cf7853",
+          "date": "2026-03-23T04:23:47Z",
+          "contracts": [
+            {
+              "id": "CN4227327",
+              "period": {
+                "startDate": "2026-02-05T13:00:00Z",
+                "endDate": "2026-02-08T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10631.12"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-cd73b528469e4c2f987e0b90d89d1933-ee3f86b0781b3266bc0c2ed80750103d",
+          "date": "2026-03-23T04:23:47Z",
+          "contracts": [
+            {
+              "id": "CN4227328",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-04-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "11551.64"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://api.tenders.gov.au/ocds/findByDates/contractPublished/2026-03-23T00:00:00Z/2026-03-23T23:59:59Z?cursor=VbxIKuEoQW9ONHcraTdqSjBES1VOT05ESXlOek15T0NsRFRqUXlNamN6TWpnPWQ&prevcursor=initial&lastcursor=initial",
+      "releases": [
+        {
+          "id": "prod-e3e526f73c184f249944c1169ba2a734-5519a96706283b328a19251490ac5aa5",
+          "date": "2026-03-23T04:23:47Z",
+          "contracts": [
+            {
+              "id": "CN4227329",
+              "period": {
+                "startDate": "2026-05-18T14:00:00Z",
+                "endDate": "2026-10-25T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "19998.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-765ff5d4615b42f39f8a3efbc142a9fa-578bf2adf3fe32229fd9fb83ef6a80bd",
+          "date": "2026-03-23T04:23:46Z",
+          "contracts": [
+            {
+              "id": "CN4227323",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12046.32"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-68c89781454e4ddc823fad624cb9bb99-5b317d981f2c35bb832341f6494675ed",
+          "date": "2026-03-23T04:23:46Z",
+          "contracts": [
+            {
+              "id": "CN4227324",
+              "period": {
+                "startDate": "2026-02-12T13:00:00Z",
+                "endDate": "2026-02-16T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "61796.62"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-8a72efe338804b239c56d1fa69bac79f-ec1269f9f3dd3e7fb583a877aa8adb55",
+          "date": "2026-03-23T04:23:46Z",
+          "contracts": [
+            {
+              "id": "CN4227325",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-04-09T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12473.89"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c4651dff285944b59c1607fc19d56e37-f9623c33cad83b208c956b6147b2fe48",
+          "date": "2026-03-23T04:23:46Z",
+          "contracts": [
+            {
+              "id": "CN4227326",
+              "period": {
+                "startDate": "2026-03-09T13:00:00Z",
+                "endDate": "2026-03-09T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "13038.03"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-22532b911ae94b8d911d50caabe54dd5-8fd2a80c470c3273ba9d6c8462062c15",
+          "date": "2026-03-23T04:23:45Z",
+          "contracts": [
+            {
+              "id": "CN4227319",
+              "period": {
+                "startDate": "2026-03-09T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "17685.15"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-cb001adcc0074902bd0ac166fb2b7d23-a18dc15600513e89ab41c783bbbfcf31",
+          "date": "2026-03-23T04:23:45Z",
+          "contracts": [
+            {
+              "id": "CN4227320",
+              "period": {
+                "startDate": "2026-03-11T13:00:00Z",
+                "endDate": "2026-03-16T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "20763.45"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-465ffaed55ca445fa3922402aa52d77e-ac26a371b46d3105b9cb09047f10a9a5",
+          "date": "2026-03-23T04:23:45Z",
+          "contracts": [
+            {
+              "id": "CN4227321",
+              "period": {
+                "startDate": "2026-02-18T13:00:00Z",
+                "endDate": "2027-02-18T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "24860.93"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-1c3e61797c0642a683278533bcda3674-39feed3215393876b93a3cf446aef795",
+          "date": "2026-03-23T04:23:45Z",
+          "contracts": [
+            {
+              "id": "CN4227322",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-03-19T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12496.74"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-d5897eff8a744ef7a239e9bee5b607bb-9847c693693833b6a0968acbc8adc66a",
+          "date": "2026-03-23T04:23:44Z",
+          "contracts": [
+            {
+              "id": "CN4227316",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-03-10T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "14927.59"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-ccf46f43f0934aafae787a1f412c020c-f4b5af266dda3106b226c6298beba153",
+          "date": "2026-03-23T04:23:44Z",
+          "contracts": [
+            {
+              "id": "CN4227317",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-03-10T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "15372.43"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-f86d481da4694266b4cefd0ef925905f-dc268f4cee1f3a0b9d6fbb84f6cb8952",
+          "date": "2026-03-23T04:23:44Z",
+          "contracts": [
+            {
+              "id": "CN4227318",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-03-24T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10256.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-67bd3609defc45d29acae766fb01deaf-5dc959a83fb7356cb156f4442c4b1886",
+          "date": "2026-03-23T04:23:43Z",
+          "contracts": [
+            {
+              "id": "CN4227312",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-03-12T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12132.39"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-95e849edfdea4808859e73ea9b87469e-5200fd6a640e3a9ea6538560e7addcf1",
+          "date": "2026-03-23T04:23:43Z",
+          "contracts": [
+            {
+              "id": "CN4227313",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-03-19T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "17142.40"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b6a72416c00e475380d616df767be1d5-e8973d086d2f3c309623253a77b180fc",
+          "date": "2026-03-23T04:23:43Z",
+          "contracts": [
+            {
+              "id": "CN4227314",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "25873.25"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-d8dc15e28b044c1596b240153cf3219c-afcbc559a5b836a799ea26ba76912ed2",
+          "date": "2026-03-23T04:23:43Z",
+          "contracts": [
+            {
+              "id": "CN4227315",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-05-14T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10697.50"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-3b5eb99427794b1cae7bb1925928d30c-2c07a098120633729597320c1033400a",
+          "date": "2026-03-23T04:23:42Z",
+          "contracts": [
+            {
+              "id": "CN4227308",
+              "period": {
+                "startDate": "2026-03-11T13:00:00Z",
+                "endDate": "2026-03-18T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "18799.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-f2756faaf40f4e0da02764da689b1f36-9019b3b3d91f3a29a09677f275cb22cf",
+          "date": "2026-03-23T04:23:42Z",
+          "contracts": [
+            {
+              "id": "CN4227309",
+              "period": {
+                "startDate": "2026-03-11T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10956.40"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5487402f2a3e4a5da540ed3919d23b08-48515a4ed6ae3fbab29cb63c0d26a997",
+          "date": "2026-03-23T04:23:42Z",
+          "contracts": [
+            {
+              "id": "CN4227310",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10844.76"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-1a8d8f93c9df4bc19518f84aff91430c-33d04d144b3c31908ffaba08e52f2495",
+          "date": "2026-03-23T04:23:42Z",
+          "contracts": [
+            {
+              "id": "CN4227311",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-03-17T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "24018.83"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b05d601f4a6e4dd3a590d7e8ca019338-6be5a1712246392f987efafd80a9a1de",
+          "date": "2026-03-23T04:23:41Z",
+          "contracts": [
+            {
+              "id": "CN4227305",
+              "period": {
+                "startDate": "2026-03-11T13:00:00Z",
+                "endDate": "2026-07-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "14612.40"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-0f52dfc9373e4f64b01da9c2148d6373-0161fbef15163cd8b1f9a0b4a49868c9",
+          "date": "2026-03-23T04:23:41Z",
+          "contracts": [
+            {
+              "id": "CN4227306",
+              "period": {
+                "startDate": "2026-03-11T13:00:00Z",
+                "endDate": "2026-04-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "17685.15"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b8f87e4f962440ab803a7bc1c8391438-408c44849ccc3431953ae8ee46a97026",
+          "date": "2026-03-23T04:23:41Z",
+          "contracts": [
+            {
+              "id": "CN4227307",
+              "period": {
+                "startDate": "2026-03-11T13:00:00Z",
+                "endDate": "2026-03-29T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "14039.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b49c002cfaab4b548a8ec6fb776cce4b-863ff52383bc3fcabc124b2fd7127f32",
+          "date": "2026-03-23T04:23:40Z",
+          "contracts": [
+            {
+              "id": "CN4227301",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-05-08T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10500.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-d71eff3715ed4478be840952a035fd52-5cf42ad5c81839029fd788ffcf86d9c2",
+          "date": "2026-03-23T04:23:40Z",
+          "contracts": [
+            {
+              "id": "CN4227302",
+              "period": {
+                "startDate": "2026-03-11T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "24401.97"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-7ab64a1fec9241348c4d1f54a76de4fb-edb348282c17324f830cb1902713a6b9",
+          "date": "2026-03-23T04:23:40Z",
+          "contracts": [
+            {
+              "id": "CN4227303",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "19881.64"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-f9e984edb49a43a6bf71d17e641ac822-bfe90145a276365c92ed18b1bebe2499",
+          "date": "2026-03-23T04:23:40Z",
+          "contracts": [
+            {
+              "id": "CN4227304",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "11727.97"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-ab2467d1f60f4ecda24e91fa1efebcd4-4212c353396c3fd3b52a48937a0072cd",
+          "date": "2026-03-23T04:23:39Z",
+          "contracts": [
+            {
+              "id": "CN4227295",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-04-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "19613.58"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c35a8c9669594c0687a62d127cacd1e6-703bea38c99832348d27b97aa4313575",
+          "date": "2026-03-23T04:23:39Z",
+          "contracts": [
+            {
+              "id": "CN4227296",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-03-15T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "15887.52"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-17936794fb814e8ea44b693472723b03-aea1d7d971f535a1874f51bc68e19b90",
+          "date": "2026-03-23T04:23:39Z",
+          "contracts": [
+            {
+              "id": "CN4227297",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "21443.45"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-158c47f5c4044ba5ae7d9315d3bd6dd0-5fe26b398c143e2f900980ea4b8419fd",
+          "date": "2026-03-23T04:23:39Z",
+          "contracts": [
+            {
+              "id": "CN4227298",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "21443.45"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c1a4e1b734104a8da26afbdd695b53da-1cca11208a6837ff8d5d1cdfa8064347",
+          "date": "2026-03-23T04:23:39Z",
+          "contracts": [
+            {
+              "id": "CN4227299",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-03-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "14809.49"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b42061a01ef1433d9a9157dc2f19db42-dd5d0a2a359b339f9fd1405f4b8de46c",
+          "date": "2026-03-23T04:23:39Z",
+          "contracts": [
+            {
+              "id": "CN4227300",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-04-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "16867.57"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-f41a2860a6fd4782ac1187557e1717e7-b1f2decae41e3235bd8ee511a9d7fd4a",
+          "date": "2026-03-23T04:23:38Z",
+          "contracts": [
+            {
+              "id": "CN4227290",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2027-02-24T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "22352.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-44adf55182a546f483eee3cb05cb8982-eac3c371262931a4acf172e1f264467a",
+          "date": "2026-03-23T04:23:38Z",
+          "contracts": [
+            {
+              "id": "CN4227291",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10118.40"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b63e45268bfe4c8eaac8272d68170f61-12c67c5185c330238a6e0e39e9452a9d",
+          "date": "2026-03-23T04:23:38Z",
+          "contracts": [
+            {
+              "id": "CN4227292",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-03-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "25824.40"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b7dec8eabfe740f8bfc887f418d50ac6-67adde3106a73855bc129024cf9ed740",
+          "date": "2026-03-23T04:23:38Z",
+          "contracts": [
+            {
+              "id": "CN4227293",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-03-16T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10670.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-07dff7fe710a4b1eaeecaafb5a86357d-c6de82fb1a5f327ab327974dc9dafe99",
+          "date": "2026-03-23T04:23:38Z",
+          "contracts": [
+            {
+              "id": "CN4227294",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-03-18T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "20163.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-cbb76719312d4acab5619721048f7b1d-601754bcb93b3275a28072d70d6d6bf4",
+          "date": "2026-03-23T04:23:37Z",
+          "contracts": [
+            {
+              "id": "CN4227288",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-03-15T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "13284.32"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-46d03c161bcb4aa483fab766ed7b79b2-b870c53351a3318cb6a98d4eced684d7",
+          "date": "2026-03-23T04:23:37Z",
+          "contracts": [
+            {
+              "id": "CN4227289",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10626.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-4394aa2e9765479f93f2494c1badcef0-2811670d5c1f3c2ca1e53ed9e6188ab0",
+          "date": "2026-03-23T04:11:25Z",
+          "contracts": [
+            {
+              "id": "CN4227283",
+              "period": {
+                "startDate": "2026-03-02T13:00:00Z",
+                "endDate": "2027-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "123903.23"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-4394aa2e9765479f93f2494c1badcef0-9bf5528be3203095a8c85c960e63b96b",
+          "date": "2026-11-23T04:58:26Z",
+          "contracts": [
+            {
+              "id": "CN4227283",
+              "period": {
+                "startDate": "2026-03-02T13:00:00Z",
+                "endDate": "2027-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "265936.26"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-4394aa2e9765479f93f2494c1badcef0-d617640826f33bc2a6a57ef7d426b428",
+          "date": "2026-11-23T04:58:26Z",
+          "contracts": [
+            {
+              "id": "CN4227283",
+              "period": {
+                "startDate": "2026-03-02T13:00:00Z",
+                "endDate": "2027-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "465708.79"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b93c8e2c4ea249f4bcc506abb3ed6f75-dd7d9e1bb4103d1ab682b2170f9cfba2",
+          "date": "2026-03-23T03:50:41Z",
+          "contracts": [
+            {
+              "id": "CN4227279",
+              "period": {
+                "startDate": "2026-03-02T13:00:00Z",
+                "endDate": "2026-11-20T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "181984.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b93c8e2c4ea249f4bcc506abb3ed6f75-01b17136d61b388da15ec040f6dd9161",
+          "date": "2026-10-19T01:38:14Z",
+          "contracts": [
+            {
+              "id": "CN4227279",
+              "period": {
+                "startDate": "2026-03-02T13:00:00Z",
+                "endDate": "2026-11-20T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "190784.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-f28226390347441182b22d806ed5f09a-d3cc5b64616c39c2b391ba0212e7ff61",
+          "date": "2026-03-23T03:46:21Z",
+          "contracts": [
+            {
+              "id": "CN4227277",
+              "period": {
+                "startDate": "2026-03-09T13:00:00Z",
+                "endDate": "2027-03-09T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-0e775bf7ef9a4fb9b63a1428cf475d9d-29d4b1a672f5312aa4f28927cf299415",
+          "date": "2026-03-23T03:46:20Z",
+          "contracts": [
+            {
+              "id": "CN4227275",
+              "period": {
+                "startDate": "2026-02-24T13:00:00Z",
+                "endDate": "2027-05-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "45000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-e4330a73260f478fa740a1b6e8f99357-871a823660dc34caa1989bc2da7fa8c9",
+          "date": "2026-03-23T03:46:20Z",
+          "contracts": [
+            {
+              "id": "CN4227276",
+              "period": {
+                "startDate": "2026-03-19T13:00:00Z",
+                "endDate": "2027-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "68306.37"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-6e1cc32284ba4fef86a7efd658d92c7e-564d1db822483ffa84dffeeb5fb58c7a",
+          "date": "2026-03-23T03:38:07Z",
+          "contracts": [
+            {
+              "id": "CN4227274",
+              "period": {
+                "startDate": "2026-03-18T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "25080.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b78aef601107441492def074056ada20-83585d31a87b31389b5a7ee0d0497ca2",
+          "date": "2026-03-23T03:24:53Z",
+          "contracts": [
+            {
+              "id": "CN4227126",
+              "period": {
+                "startDate": "2026-03-22T13:00:00Z",
+                "endDate": "2027-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "30000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-0d666379180d42068d09b3098e60dae3-50e4ed7857da3a48bf7f1305121eb5c2",
+          "date": "2026-03-23T03:20:01Z",
+          "contracts": [
+            {
+              "id": "CN4227233",
+              "period": {
+                "startDate": "2025-12-11T13:00:00Z",
+                "endDate": "2026-01-15T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "18359.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-e115abef930d417a8e7ebfa781b8e87a-7f441fb7306032e3aaac0f68d94e3d3f",
+          "date": "2026-03-23T03:20:01Z",
+          "contracts": [
+            {
+              "id": "CN4227234",
+              "period": {
+                "startDate": "2025-06-30T14:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "47810.99"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-2b9aa639949a45d8be12553b8512e047-0135bc31fb4137ec951917e6a3e4f016",
+          "date": "2026-03-23T03:20:00Z",
+          "contracts": [
+            {
+              "id": "CN4227231",
+              "period": {
+                "startDate": "1900-01-01T00:00:00Z",
+                "endDate": "1900-01-01T00:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "36240.12"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-2b9aa639949a45d8be12553b8512e047-b67fd2252097376b97285c0b0edb11dd",
+          "date": "2026-05-26T03:26:36Z",
+          "contracts": [
+            {
+              "id": "CN4227231",
+              "period": {
+                "startDate": "1900-01-01T00:00:00Z",
+                "endDate": "1900-01-01T00:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "0.10"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-37ff196211de49df98f83e1dd4291eab-41fe1fbd94b833f2ab7a62973d974528",
+          "date": "2026-03-23T03:20:00Z",
+          "contracts": [
+            {
+              "id": "CN4227232",
+              "period": {
+                "startDate": "2025-10-12T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "527714.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-d7623eb567674d789b23d90a4d3d6394-7b4d75d3ef9a3ba4b2edce59423fbd1a",
+          "date": "2026-03-23T03:19:59Z",
+          "contracts": [
+            {
+              "id": "CN4227229",
+              "period": {
+                "startDate": "2026-03-09T13:00:00Z",
+                "endDate": "2026-05-19T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "34531.20"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-7f88c4429ce447e199c7edd003c91e33-a6becee965ea3f91aa829e8972ed48b6",
+          "date": "2026-03-23T03:19:59Z",
+          "contracts": [
+            {
+              "id": "CN4227230",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "26047.82"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b6599f214cce4efb912dddc49d7ec0a5-216669a3b4d53656bee9f7cdd1080e14",
+          "date": "2026-03-23T03:19:58Z",
+          "contracts": [
+            {
+              "id": "CN4227227",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-05-31T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "1060909.97"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-fa833fc15d5845eb85c8a647352a0850-df7cd2224c64378cadee64d1bfb5f2a4",
+          "date": "2026-03-23T03:19:58Z",
+          "contracts": [
+            {
+              "id": "CN4227228",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-04-03T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "46395.89"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-6c5b4056543e4151927f010f45d8fdeb-349e141688863cb5a5ddbe0d1e8ee61e",
+          "date": "2026-03-23T03:19:57Z",
+          "contracts": [
+            {
+              "id": "CN4227225",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-04-19T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "15191.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-d9a75034255149f5baa485247209247e-f302286728e03d71951d95b1cd58307c",
+          "date": "2026-03-23T03:19:57Z",
+          "contracts": [
+            {
+              "id": "CN4227226",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-11-29T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "40462.90"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-6f65b3b8892c480bb5e257ed30fe0119-26ac907200dc3b139b9732cc6bc384e0",
+          "date": "2026-03-23T03:19:56Z",
+          "contracts": [
+            {
+              "id": "CN4227222",
+              "period": {
+                "startDate": "2026-03-11T13:00:00Z",
+                "endDate": "2026-03-13T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "43826.51"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-8199c1dab7644942b2ea74e59359001a-b566eba0c19f3815aee36dcf4ad15bfd",
+          "date": "2026-03-23T03:19:56Z",
+          "contracts": [
+            {
+              "id": "CN4227223",
+              "period": {
+                "startDate": "2026-03-05T13:00:00Z",
+                "endDate": "2026-04-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "62580.91"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b8830f33ace84068a69c3916230e57ca-d7b8dcb7fe8332ce806ae140970ff6a2",
+          "date": "2026-03-23T03:19:56Z",
+          "contracts": [
+            {
+              "id": "CN4227224",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-03-16T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "22316969.53"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-17151e8d79ad4e6ba26f253de2c8eab2-7dad877c1c6b3958b506b4bb7c38ca18",
+          "date": "2026-03-23T03:19:55Z",
+          "contracts": [
+            {
+              "id": "CN4227220",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-06-21T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "38702.40"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-6f7cbabe4952464e965a88f3305f186b-a120390b2983321c80e9f7d449849ee2",
+          "date": "2026-03-23T03:19:55Z",
+          "contracts": [
+            {
+              "id": "CN4227221",
+              "period": {
+                "startDate": "2026-03-11T13:00:00Z",
+                "endDate": "2028-02-29T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "396000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-cfcbb41c2ea04cae8bb57c5c841bc4a1-c781b6ca2ef0343098c4499e4f458181",
+          "date": "2026-03-23T03:19:54Z",
+          "contracts": [
+            {
+              "id": "CN4227218",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-08-31T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "122069.15"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-f95763d977b943e9a7d9d9392687535e-5895f54f383134cdae203c1fb6ec84d6",
+          "date": "2026-03-23T03:19:54Z",
+          "contracts": [
+            {
+              "id": "CN4227219",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "28778.92"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b0329bf35ee94703963cb835eac8d541-11f7375137983474bc34b0211a646178",
+          "date": "2026-03-23T03:19:53Z",
+          "contracts": [
+            {
+              "id": "CN4227215",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-08-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "333911.60"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b0329bf35ee94703963cb835eac8d541-8964ac6ad9703ddd9db64ab19fbe3382",
+          "date": "2026-06-04T02:20:47Z",
+          "contracts": [
+            {
+              "id": "CN4227215",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-08-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "323646.20"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b0329bf35ee94703963cb835eac8d541-58c7ca4074ca3b63bc234262196ee20e",
+          "date": "2026-06-04T02:20:47Z",
+          "contracts": [
+            {
+              "id": "CN4227215",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-08-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "334822.76"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-1384b788f16a407fb0882006de8dae58-055add91ac02368da422cdb3b220d120",
+          "date": "2026-03-23T03:19:53Z",
+          "contracts": [
+            {
+              "id": "CN4227216",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-04-19T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "88642.62"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-69621813cea241339b479c49f8ab8848-267bbef3c40c3bb2aff97544419794ba",
+          "date": "2026-03-23T03:19:53Z",
+          "contracts": [
+            {
+              "id": "CN4227217",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-06-16T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "116099.39"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-69621813cea241339b479c49f8ab8848-ef5ef7af0f663524b2f41cc4de9bf960",
+          "date": "2026-03-30T04:57:05Z",
+          "contracts": [
+            {
+              "id": "CN4227217",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-06-16T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "126940.55"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-869f7f74ff204e7b8c4711b5283146a0-8e3646b6953d38fb8d15f004fb7570ee",
+          "date": "2026-03-23T03:19:52Z",
+          "contracts": [
+            {
+              "id": "CN4227213",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-04-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "45363.45"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-19ea3dbc0641430f9757d86cca375af0-c237c0e67d273a50abfab41717d1f57f",
+          "date": "2026-03-23T03:19:52Z",
+          "contracts": [
+            {
+              "id": "CN4227214",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "33490.90"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-56ad059fae4c419eaed4f33222f5c019-9237f4b40d143a9c99f1cdc254a3edc6",
+          "date": "2026-03-23T03:19:51Z",
+          "contracts": [
+            {
+              "id": "CN4227210",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12820.71"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-ec637c9b3d404ae88cb18cc13edbe4c3-9c5b3f9001b83ebb838667d95d8f2768",
+          "date": "2026-03-23T03:19:51Z",
+          "contracts": [
+            {
+              "id": "CN4227211",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "39103.83"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-70e2e5dcc67d4d578b4db1a16cdc8587-38d2d400896e3e64958d69324a5cbb98",
+          "date": "2026-03-23T03:19:51Z",
+          "contracts": [
+            {
+              "id": "CN4227212",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "11263.40"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-0b4d5f464e99439699796afa836ae7ad-1df69322bd7e31eabaf0d8a39d71aaec",
+          "date": "2026-03-23T03:19:50Z",
+          "contracts": [
+            {
+              "id": "CN4227208",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "51006.74"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-6c3d0651351d421bb9fd4307b2328bc5-6180154628663bfeafddc9d0fbca5b71",
+          "date": "2026-03-23T03:19:50Z",
+          "contracts": [
+            {
+              "id": "CN4227209",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "31041.14"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-4965fd757b7940b7a4b35e6ed24f260e-d62a10cc9f353c71b75394eeed48ee9a",
+          "date": "2026-03-23T03:19:49Z",
+          "contracts": [
+            {
+              "id": "CN4227206",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-05-14T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "132124.47"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-19420e227ea548668e92208c92beaecf-2987905ad61033a5b6a759021ca83e88",
+          "date": "2026-03-23T03:19:49Z",
+          "contracts": [
+            {
+              "id": "CN4227207",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "45010.22"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-a190bd5cf25d45e4960f167bafacde70-937c314834573ceb83d5a0270ab725a7",
+          "date": "2026-03-23T03:19:48Z",
+          "contracts": [
+            {
+              "id": "CN4227203",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-06-07T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "47553.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-bcca252dafea4b67b7d4a5f61ae4472a-f636e07c67d13ec0896177b5002e3b79",
+          "date": "2026-03-23T03:19:48Z",
+          "contracts": [
+            {
+              "id": "CN4227204",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-08-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "29360.58"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-a757c2a47a2641ce981814b8bf9764cc-3c9bf48780d834d1ae8d8e86da3d27f8",
+          "date": "2026-03-23T03:19:48Z",
+          "contracts": [
+            {
+              "id": "CN4227205",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-10-19T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "1015902.98"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-4452634ec09b4cd7869dda703bef09c7-e4351a128f5f3fd1829aaa84ebaf67ae",
+          "date": "2026-03-23T03:19:47Z",
+          "contracts": [
+            {
+              "id": "CN4227201",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-05-14T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "52581.21"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-968984de291041d3804dacc4380b0e3f-8728f89b946e35b09b2233c878274fce",
+          "date": "2026-03-23T03:19:47Z",
+          "contracts": [
+            {
+              "id": "CN4227202",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-04-15T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "11055.34"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-467fa975ea7047079d9eea54d609ba6d-db786bd0f4f13160ac5481305de7ce57",
+          "date": "2026-03-23T03:19:46Z",
+          "contracts": [
+            {
+              "id": "CN4227198",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-06-15T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12022.56"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-84449f076a0b40fb96b147c5975728c6-366aec947c61366690377d8eeba7592b",
+          "date": "2026-03-23T03:19:46Z",
+          "contracts": [
+            {
+              "id": "CN4227199",
+              "period": {
+                "startDate": "2026-04-01T13:00:00Z",
+                "endDate": "2026-04-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "40000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-ae552ee011124818bc0c3aca2d419c6e-e1e73f352e6d37a982a18a93b5cb2eb6",
+          "date": "2026-03-23T03:19:46Z",
+          "contracts": [
+            {
+              "id": "CN4227200",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-05-14T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "102765.26"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-a5d131ebacba4959b893b4748a3013c5-172511b641603cba9f3baf4f319417de",
+          "date": "2026-03-23T03:19:45Z",
+          "contracts": [
+            {
+              "id": "CN4227195",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "585981.96"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-e94ed74261044b64951a417ab1ffbc40-20ccf8884a7c320090dcf1f7946a00cb",
+          "date": "2026-03-23T03:19:45Z",
+          "contracts": [
+            {
+              "id": "CN4227196",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-05-07T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "66709.04"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-a3f826bd06cf492e86f8211d489fbaae-740c94ed97d33b8db1943cdf100bf8d4",
+          "date": "2026-03-23T03:19:45Z",
+          "contracts": [
+            {
+              "id": "CN4227197",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-07-25T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "25196.82"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-836e97b833ed4e008a8a55a0ab92f8bf-ba7a09f135ec3bcd8e69a0c4c748f0a5",
+          "date": "2026-03-23T03:19:44Z",
+          "contracts": [
+            {
+              "id": "CN4227193",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-04-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "13992.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-099feec2242146dbb08614bfc2c380ee-98bf232915283bd082be956d003fc88c",
+          "date": "2026-03-23T03:19:44Z",
+          "contracts": [
+            {
+              "id": "CN4227194",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2026-03-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "23705.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-f7b5c99cafb240bcb57554519e8efaa9-4ac95a031a7e322dbae36f46bcdfac41",
+          "date": "2026-03-23T03:19:43Z",
+          "contracts": [
+            {
+              "id": "CN4227190",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-06-11T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "22632.50"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-735cb945cb1844ad93f38efc8c11509d-ed6ecbc46fbb31beb492ca4c8ced4507",
+          "date": "2026-03-23T03:19:43Z",
+          "contracts": [
+            {
+              "id": "CN4227191",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "323092.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-910c20400b074e0598e11bb8b5b38fb6-b2abab57c3693cfd8ab262093f52f775",
+          "date": "2026-03-23T03:19:43Z",
+          "contracts": [
+            {
+              "id": "CN4227192",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-06-16T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "15219.09"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-538784505523458cb708ad9ac9227eec-961d643db1303992af4214a328f99646",
+          "date": "2026-03-23T03:19:42Z",
+          "contracts": [
+            {
+              "id": "CN4227187",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-12-13T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "62062.11"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://api.tenders.gov.au/ocds/findByDates/contractPublished/2026-03-23T00:00:00Z/2026-03-23T23:59:59Z?cursor=VaLXJJ8oQW9Od2k1T3RqSjBES1VOT05ESXlOekU0TnlsRFRqUXlNamN4T0RjPcgB&prevcursor=VbxIKuEoQW9ONHcraTdqSjBES1VOT05ESXlOek15T0NsRFRqUXlNamN6TWpnPWQ&lastcursor=initial",
+      "releases": [
+        {
+          "id": "prod-538784505523458cb708ad9ac9227eec-cbf9f872a9a938eb86d30995b3e4361d",
+          "date": "2026-11-06T03:10:54Z",
+          "contracts": [
+            {
+              "id": "CN4227187",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-12-13T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "44924.15"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-0e221d50be7d44f090a61daad0b4a302-2cbcc710393532f094727b13431c6061",
+          "date": "2026-03-23T03:19:42Z",
+          "contracts": [
+            {
+              "id": "CN4227188",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-11-29T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "16045.77"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-2508d5a5590d490c8a4dd6aef2184ded-0474e856d7a232db8f3ee48f5e7abf64",
+          "date": "2026-03-23T03:19:42Z",
+          "contracts": [
+            {
+              "id": "CN4227189",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-07-21T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "93185.99"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-d6848f295da142de9684497258594553-2dd3aec074aa3142bcd01e46d372be31",
+          "date": "2026-03-23T03:19:41Z",
+          "contracts": [
+            {
+              "id": "CN4227184",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10164.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-98b5468ac2aa41b894054ec90792fc8e-2f06b9d7ab513771aa9baf3f754bc7a3",
+          "date": "2026-03-23T03:19:41Z",
+          "contracts": [
+            {
+              "id": "CN4227185",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-03-20T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "19551.40"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-698ecbcda34640c19be711d5139a68a8-41d46783da8c34ac97d2a321314b0fb0",
+          "date": "2026-03-23T03:19:41Z",
+          "contracts": [
+            {
+              "id": "CN4227186",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2026-05-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "53970.98"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c9eff8210c124d7b936febf2d69e22ca-84684876be6930568d4186c8537fa979",
+          "date": "2026-03-23T03:19:40Z",
+          "contracts": [
+            {
+              "id": "CN4227182",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2026-07-02T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "58110.80"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-023e3c915ccf461bb89b781c4acc4710-d50098fe00c935ac9b369066a1f915bd",
+          "date": "2026-03-23T03:19:40Z",
+          "contracts": [
+            {
+              "id": "CN4227183",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2026-05-10T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "57207.57"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-f71940a0705748f7a2bfa1ce519e8f4b-01e3225ba4223fbfba1e13e37659fd28",
+          "date": "2026-03-23T03:19:39Z",
+          "contracts": [
+            {
+              "id": "CN4227180",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2026-05-17T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "120486.48"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-f71940a0705748f7a2bfa1ce519e8f4b-f5e824d33868358399a0e224df6f7db5",
+          "date": "2026-03-26T04:08:40Z",
+          "contracts": [
+            {
+              "id": "CN4227180",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2026-05-17T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "83906.22"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-ba5c0665d7124ee28de081f6d68e0f5b-151feb02a0923959b8d3067d4e355510",
+          "date": "2026-03-23T03:19:39Z",
+          "contracts": [
+            {
+              "id": "CN4227181",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2026-07-22T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "68134.44"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-7d46c9b961b64f7a8b01a1e31762242c-4b7e168b5f03360e8d0976a6a5517776",
+          "date": "2026-03-23T03:19:38Z",
+          "contracts": [
+            {
+              "id": "CN4227177",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2026-05-03T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "59817.12"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-d1296f81c0b8451d81523050610ed2c4-443f07537aef3c10b17edcaea212570a",
+          "date": "2026-03-23T03:19:38Z",
+          "contracts": [
+            {
+              "id": "CN4227178",
+              "period": {
+                "startDate": "2026-03-18T13:00:00Z",
+                "endDate": "2026-12-16T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "515214.77"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-95a908bb33bd45babe35905c6213770d-adf049ab209432719b6ad463d60c760c",
+          "date": "2026-03-23T03:19:38Z",
+          "contracts": [
+            {
+              "id": "CN4227179",
+              "period": {
+                "startDate": "2026-03-02T13:00:00Z",
+                "endDate": "2026-03-29T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "118615.20"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-60612c6eda9147069c666d413330a5b6-6fb57c87df5e31cc9aea29bb13b758e5",
+          "date": "2026-03-23T03:19:37Z",
+          "contracts": [
+            {
+              "id": "CN4227174",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2026-03-17T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "29018.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-ab2a273c89f243c79a382b35f74696b9-f5afe8ec55b43a7a88de1478cf1f5025",
+          "date": "2026-03-23T03:19:37Z",
+          "contracts": [
+            {
+              "id": "CN4227175",
+              "period": {
+                "startDate": "2026-03-18T13:00:00Z",
+                "endDate": "2026-04-23T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "21458.97"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-3e8aa4d2303d49668e3a6c9a5e7cd573-519613e718353c88af7e0f090e512c11",
+          "date": "2026-03-23T03:19:37Z",
+          "contracts": [
+            {
+              "id": "CN4227176",
+              "period": {
+                "startDate": "2026-03-18T13:00:00Z",
+                "endDate": "2026-07-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10655.37"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-490da6b41cec46aaaafca6248bc2feb1-15716cf445df3e2abeb134923cf30124",
+          "date": "2026-03-23T03:19:36Z",
+          "contracts": [
+            {
+              "id": "CN4227170",
+              "period": {
+                "startDate": "2026-03-18T13:00:00Z",
+                "endDate": "2026-04-18T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "48136.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-8fc1dbef32f94c3997a9bc78fd735777-7a3cb27152253a21acee9ff8d4ffe405",
+          "date": "2026-03-23T03:19:36Z",
+          "contracts": [
+            {
+              "id": "CN4227171",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2026-03-17T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "68303.73"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-307a24839de04f8abdaa5b6225e4150b-56f5916f58393b4fb28c3736577a707e",
+          "date": "2026-03-23T03:19:36Z",
+          "contracts": [
+            {
+              "id": "CN4227172",
+              "period": {
+                "startDate": "2026-03-19T13:00:00Z",
+                "endDate": "2026-06-17T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "25371.78"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-307a24839de04f8abdaa5b6225e4150b-7c360f5e88553ce88dbc859296c674c1",
+          "date": "2026-06-16T03:21:27Z",
+          "contracts": [
+            {
+              "id": "CN4227172",
+              "period": {
+                "startDate": "2026-03-19T13:00:00Z",
+                "endDate": "2026-06-17T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "13110.30"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-307a24839de04f8abdaa5b6225e4150b-5790f47aacc33d5483b542e780fa30f1",
+          "date": "2026-06-16T03:21:27Z",
+          "contracts": [
+            {
+              "id": "CN4227172",
+              "period": {
+                "startDate": "2026-03-19T13:00:00Z",
+                "endDate": "2026-06-17T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "24928.26"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-a45edc5fd96a4399aa6f4e207ce1af3e-83eae3d2509338f6a6997678e6fa3d2d",
+          "date": "2026-03-23T03:19:36Z",
+          "contracts": [
+            {
+              "id": "CN4227173",
+              "period": {
+                "startDate": "2026-02-04T13:00:00Z",
+                "endDate": "2029-01-31T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "2473035.49"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-aafb4f4155f04d289ac469651e9bfffb-411ffd7f92083467ba42e53369b049cc",
+          "date": "2026-03-23T03:19:35Z",
+          "contracts": [
+            {
+              "id": "CN4227167",
+              "period": {
+                "startDate": "2026-03-18T13:00:00Z",
+                "endDate": "2026-04-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "12826.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-195290684eba4674b5b0f580b7612fdf-b5414c2c0d9237af9ca7abecffe49ecf",
+          "date": "2026-03-23T03:19:35Z",
+          "contracts": [
+            {
+              "id": "CN4227168",
+              "period": {
+                "startDate": "2026-02-28T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "161588.90"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5506d8d2e170492382a49cb7cbfe2805-5c9f85adfc163582b2a166dfed632175",
+          "date": "2026-03-23T03:19:35Z",
+          "contracts": [
+            {
+              "id": "CN4227169",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2026-03-17T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "20504.99"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-792f91669dc34db88f644d344ac6bc05-a5b4004ec75e3375be7a651992043501",
+          "date": "2026-03-23T03:19:34Z",
+          "contracts": [
+            {
+              "id": "CN4227164",
+              "period": {
+                "startDate": "2026-03-22T13:00:00Z",
+                "endDate": "2026-06-21T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "27935.38"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-806d4bf74870469c9748d9664dc69ddb-e1cc3fbe2c813bae86a763167c0d4e5e",
+          "date": "2026-03-23T03:19:34Z",
+          "contracts": [
+            {
+              "id": "CN4227165",
+              "period": {
+                "startDate": "2026-03-22T13:00:00Z",
+                "endDate": "2026-06-21T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "11925.10"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-d00b227fd80742759d39f88bc5d163e2-b419b6bbf97f367cb7d0821cf6634cb1",
+          "date": "2026-03-23T03:19:34Z",
+          "contracts": [
+            {
+              "id": "CN4227166",
+              "period": {
+                "startDate": "2025-07-06T14:00:00Z",
+                "endDate": "2026-07-06T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "32233.47"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-633ff2b8c1d7462da84865772f46803f-f8e701300cf236138164acd5376289e8",
+          "date": "2026-03-23T03:19:33Z",
+          "contracts": [
+            {
+              "id": "CN4227160",
+              "period": {
+                "startDate": "2026-03-22T13:00:00Z",
+                "endDate": "2026-06-21T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "29812.75"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-85631784a91748d2b786ee11ab92d6de-5f75b814ec3f31249821858f03b3080e",
+          "date": "2026-03-23T03:19:33Z",
+          "contracts": [
+            {
+              "id": "CN4227161",
+              "period": {
+                "startDate": "2026-03-22T13:00:00Z",
+                "endDate": "2026-06-21T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "11925.10"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-fa5f73a2ac6c424698b5f014abf9d8b0-0f44761df3df35749558d05ded87c100",
+          "date": "2026-03-23T03:19:33Z",
+          "contracts": [
+            {
+              "id": "CN4227162",
+              "period": {
+                "startDate": "2026-01-31T13:00:00Z",
+                "endDate": "2026-03-26T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "25037.95"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-50792c522a62496988dbe4c6782d8fb7-6f0bf3d42a8a3c7b9c6456a20b1152e8",
+          "date": "2026-03-23T03:19:33Z",
+          "contracts": [
+            {
+              "id": "CN4227163",
+              "period": {
+                "startDate": "2026-03-22T13:00:00Z",
+                "endDate": "2026-06-21T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "23850.20"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c0a1761045264c48a3364fbb1c220433-c617a64c1b553aa1bb45e12ac1604f58",
+          "date": "2026-03-23T03:19:32Z",
+          "contracts": [
+            {
+              "id": "CN4227156",
+              "period": {
+                "startDate": "2026-03-19T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "13915.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-b671eeb1274b4540a6bb7bc665000662-13fab21ef06131d2b8f294a2f937e845",
+          "date": "2026-03-23T03:19:32Z",
+          "contracts": [
+            {
+              "id": "CN4227157",
+              "period": {
+                "startDate": "2026-02-15T13:00:00Z",
+                "endDate": "2027-02-14T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "250056.91"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c4a654935dca42a0880bd2e7c89f807d-26b6eee7bc4d303486dc6498502d869d",
+          "date": "2026-03-23T03:19:32Z",
+          "contracts": [
+            {
+              "id": "CN4227158",
+              "period": {
+                "startDate": "2026-03-22T13:00:00Z",
+                "endDate": "2026-06-21T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "55696.08"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-0c41141a66364b3db374ce7b5d60a209-409afaca30f339bcaf6031cc5c27c987",
+          "date": "2026-03-23T03:19:32Z",
+          "contracts": [
+            {
+              "id": "CN4227159",
+              "period": {
+                "startDate": "2026-03-04T13:00:00Z",
+                "endDate": "2026-04-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "10998.90"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-8b58d39e1181484a93c79c7c9e6fef07-9f76ab3d065b3424b08f6b8f25c13ae2",
+          "date": "2026-03-23T03:19:31Z",
+          "contracts": [
+            {
+              "id": "CN4227152",
+              "period": {
+                "startDate": "2026-03-11T13:00:00Z",
+                "endDate": "2026-03-11T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "13577.15"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-272a2c637e1c44d3b2394fefd71e4e0d-aacc3182a7e93781a39d4dedd9b5fdb0",
+          "date": "2026-03-23T03:19:31Z",
+          "contracts": [
+            {
+              "id": "CN4227153",
+              "period": {
+                "startDate": "2026-03-19T13:00:00Z",
+                "endDate": "2026-05-19T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "165742.50"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-4d0834990f0d4709a350c30dac475264-b1e93168c62f34a684212d30a55f9482",
+          "date": "2026-03-23T03:19:31Z",
+          "contracts": [
+            {
+              "id": "CN4227154",
+              "period": {
+                "startDate": "2026-03-19T13:00:00Z",
+                "endDate": "2026-06-09T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "192720.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-4d0834990f0d4709a350c30dac475264-6cbf71eb2d8331aba7b1784548177d92",
+          "date": "2026-07-22T01:58:02Z",
+          "contracts": [
+            {
+              "id": "CN4227154",
+              "period": {
+                "startDate": "2026-03-19T13:00:00Z",
+                "endDate": "2026-06-09T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "90420.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-e2f9a78a00fc4133aa0c9f9e7483f3a3-06f510283593355a851601d61cb8f224",
+          "date": "2026-03-23T03:19:31Z",
+          "contracts": [
+            {
+              "id": "CN4227155",
+              "period": {
+                "startDate": "2026-03-22T13:00:00Z",
+                "endDate": "2026-06-21T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "29812.75"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-34cb33d3048e460895de2d25a2f95434-ec67aaaf6c8b3d57a651aa4d2ea0221f",
+          "date": "2026-03-23T03:19:30Z",
+          "contracts": [
+            {
+              "id": "CN4227148",
+              "period": {
+                "startDate": "2026-03-23T13:00:00Z",
+                "endDate": "2026-06-21T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "86082.35"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-34cb33d3048e460895de2d25a2f95434-e74dea9ee9a53213aed8835dbfc357a9",
+          "date": "2026-05-25T03:07:45Z",
+          "contracts": [
+            {
+              "id": "CN4227148",
+              "period": {
+                "startDate": "2026-03-23T13:00:00Z",
+                "endDate": "2026-06-21T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "25979.76"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-34cb33d3048e460895de2d25a2f95434-9fc65033036f349fbe6f0e796ca9c5d7",
+          "date": "2026-05-25T03:07:45Z",
+          "contracts": [
+            {
+              "id": "CN4227148",
+              "period": {
+                "startDate": "2026-03-23T13:00:00Z",
+                "endDate": "2026-06-21T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "11836.89"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-4ffcff9ef3e741b6bc45dd8fc08735da-d9c694a5b3a634cab809a88f21877dfb",
+          "date": "2026-03-23T03:19:30Z",
+          "contracts": [
+            {
+              "id": "CN4227149",
+              "period": {
+                "startDate": "2026-02-01T13:00:00Z",
+                "endDate": "2027-02-27T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "65604.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-4ffcff9ef3e741b6bc45dd8fc08735da-5b19ba95869d397787446b299d77c4f3",
+          "date": "2026-11-06T03:10:59Z",
+          "contracts": [
+            {
+              "id": "CN4227149",
+              "period": {
+                "startDate": "2026-02-01T13:00:00Z",
+                "endDate": "2027-02-27T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "49203.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-9b3422aa82f046989a52f36d03be11c3-2ee287e9118d376bbdec227475697c9e",
+          "date": "2026-03-23T03:19:30Z",
+          "contracts": [
+            {
+              "id": "CN4227150",
+              "period": {
+                "startDate": "2026-04-02T13:00:00Z",
+                "endDate": "2026-04-12T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "62742.24"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-81857959ce7846f0a704e4da3dd21e36-7a22b060aa6136beb88dadc98bf930d4",
+          "date": "2026-03-23T03:19:30Z",
+          "contracts": [
+            {
+              "id": "CN4227151",
+              "period": {
+                "startDate": "2026-03-05T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "19814.30"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-cab66ed204c94fcea47c285a8cff491b-2b8b82b760c03c9da2fd72a86f4195ea",
+          "date": "2026-03-23T03:19:29Z",
+          "contracts": [
+            {
+              "id": "CN4227144",
+              "period": {
+                "startDate": "2026-02-12T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "64527.58"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-e0b60162197b438e920c7b77d9701237-dca47d8e8cee3d468372c4675fe4e104",
+          "date": "2026-03-23T03:19:29Z",
+          "contracts": [
+            {
+              "id": "CN4227145",
+              "period": {
+                "startDate": "2026-03-22T13:00:00Z",
+                "endDate": "2026-04-23T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "20948.47"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-caa6d35e8b6c41bebf762bd7c920fb9b-2b929ed04cde31ed97deb7e43c53378a",
+          "date": "2026-03-23T03:19:29Z",
+          "contracts": [
+            {
+              "id": "CN4227146",
+              "period": {
+                "startDate": "2026-03-23T13:00:00Z",
+                "endDate": "2026-06-21T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "29393.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-708edf191d6b413fbab395535b90f698-21b00e5026873b39a7f03cb11891ad25",
+          "date": "2026-03-23T03:19:29Z",
+          "contracts": [
+            {
+              "id": "CN4227147",
+              "period": {
+                "startDate": "2026-03-23T13:00:00Z",
+                "endDate": "2026-06-21T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "62098.99"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-61caa2eed2094b218b5560068594c96d-178728e7a98d3d95a8dd5df2045277cd",
+          "date": "2026-03-23T03:19:28Z",
+          "contracts": [
+            {
+              "id": "CN4227141",
+              "period": {
+                "startDate": "2026-05-31T14:00:00Z",
+                "endDate": "2027-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "375331.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-f401ca9ed4f4413fbb9e0c5d8b83d8bd-cbd8ef6fa2cb30e29345df5ba3b13418",
+          "date": "2026-03-23T03:19:28Z",
+          "contracts": [
+            {
+              "id": "CN4227142",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2038-12-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "5231621478.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c36c5ded3a25451c952cc75f10efbab8-75bbfa2983de338d9a23948d8f0cf77b",
+          "date": "2026-03-23T03:19:28Z",
+          "contracts": [
+            {
+              "id": "CN4227143",
+              "period": {
+                "startDate": "2026-03-31T13:00:00Z",
+                "endDate": "2027-03-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "1693820.92"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-69bcc2f66a284d0296584c9be3acbc8e-d29f2d52f5dc390d90b7d91723b06599",
+          "date": "2026-03-23T03:19:27Z",
+          "contracts": [
+            {
+              "id": "CN4227139",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2027-03-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "28523.35"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-69bcc2f66a284d0296584c9be3acbc8e-38506dbcbb7430f19b0b2c9cc8d36c2c",
+          "date": "2026-05-14T01:54:55Z",
+          "contracts": [
+            {
+              "id": "CN4227139",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2027-03-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "63544.05"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-2951d6f808284594b9f30bfe5719a1ff-792e404cb06236c78f097ba93fe22ecd",
+          "date": "2026-03-23T03:19:27Z",
+          "contracts": [
+            {
+              "id": "CN4227140",
+              "period": {
+                "startDate": "2026-03-11T13:00:00Z",
+                "endDate": "2027-03-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "16105.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-1811fd48371f4476b9a9ec3b3faeecc6-9fb46705fc8b3dcebfd1180833ce076d",
+          "date": "2026-03-23T03:19:26Z",
+          "contracts": [
+            {
+              "id": "CN4227136",
+              "period": {
+                "startDate": "2026-01-04T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "127648.40"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-1811fd48371f4476b9a9ec3b3faeecc6-2591effac22c348ab572e403243f176a",
+          "date": "2026-11-27T05:36:32Z",
+          "contracts": [
+            {
+              "id": "CN4227136",
+              "period": {
+                "startDate": "2026-01-04T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "141830.08"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c52402b024e64a65a4e75f069f90f147-50445cb4910e31719b0bae3e69db6eb9",
+          "date": "2026-03-23T03:19:26Z",
+          "contracts": [
+            {
+              "id": "CN4227137",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-12-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "30267.82"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c52402b024e64a65a4e75f069f90f147-330da7a0da723b2db9d291a3903148fb",
+          "date": "2026-05-29T02:32:57Z",
+          "contracts": [
+            {
+              "id": "CN4227137",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-12-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "51996.67"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c52402b024e64a65a4e75f069f90f147-7dd25b34569733c78c5faab020c30334",
+          "date": "2026-05-29T02:32:57Z",
+          "contracts": [
+            {
+              "id": "CN4227137",
+              "period": {
+                "startDate": "2026-03-15T13:00:00Z",
+                "endDate": "2026-12-30T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "91582.59"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5ade3eca732e48e7b4deaeb532a5ebbc-d4ea6845d0313b1bb3a6c30aff781f19",
+          "date": "2026-03-23T03:19:26Z",
+          "contracts": [
+            {
+              "id": "CN4227138",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2027-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "89806.40"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5ade3eca732e48e7b4deaeb532a5ebbc-10a00d9ed8d33c2487b31a3f5413ff74",
+          "date": "2026-07-20T02:53:40Z",
+          "contracts": [
+            {
+              "id": "CN4227138",
+              "period": {
+                "startDate": "2026-03-16T13:00:00Z",
+                "endDate": "2027-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "147020.19"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-6b2241be3494427a8a4ed1a47df750c9-e32155238a423046bdf63cbd46e3b4c8",
+          "date": "2026-03-23T03:19:25Z",
+          "contracts": [
+            {
+              "id": "CN4227133",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2031-09-14T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "7330608.93"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-ec1bc511cf7c4abeb3487a1418687098-65b85205a3343dc2bde4dc0034ae978a",
+          "date": "2026-03-23T03:19:25Z",
+          "contracts": [
+            {
+              "id": "CN4227134",
+              "period": {
+                "startDate": "2026-01-04T13:00:00Z",
+                "endDate": "2026-04-30T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "217250.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c398182b7a6a492bbf9bf311b1227c9b-8faaaca9f3353f5fbe4a8150afa447fe",
+          "date": "2026-03-23T03:19:25Z",
+          "contracts": [
+            {
+              "id": "CN4227135",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2028-06-05T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "29446132.76"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-c398182b7a6a492bbf9bf311b1227c9b-2500265a00d33a02a4469da3aee4efdd",
+          "date": "2026-11-30T06:04:25Z",
+          "contracts": [
+            {
+              "id": "CN4227135",
+              "period": {
+                "startDate": "2026-03-17T13:00:00Z",
+                "endDate": "2028-06-05T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "30935381.89"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-1a2291d18fc64cae895f0d83c76e2416-79ef554b96863d748623f0e98291a8c8",
+          "date": "2026-03-23T03:18:56Z",
+          "contracts": [
+            {
+              "id": "CN4227132",
+              "period": {
+                "startDate": "2024-04-01T13:00:00Z",
+                "endDate": "2034-03-31T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "87000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-bafacda070e547fa94c1a8956e02773c-4fdb1149b8ff31b08d7609ea9b95c6ee",
+          "date": "2026-03-23T02:43:49Z",
+          "contracts": [
+            {
+              "id": "CN4227128",
+              "period": {
+                "startDate": "2026-03-18T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "1281314.10"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5e5423600b66445395c81f13d5025fab-9bc576056abf3e2581ef37b8a5776030",
+          "date": "2026-03-23T00:27:44Z",
+          "contracts": [
+            {
+              "id": "CN4227121",
+              "period": {
+                "startDate": "2026-03-10T13:00:00Z",
+                "endDate": "2027-05-27T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "992200.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-e98f04cd504c4411968be8959cb7dbe0-110cddb6e56034be8253a39c537caf8d",
+          "date": "2026-03-23T00:23:43Z",
+          "contracts": [
+            {
+              "id": "CN4227120",
+              "period": {
+                "startDate": "2026-03-19T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "161893.27"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-52c19d8edd034b6eacf280099d798418-ad11759a2e54301a9b967278e9785a99",
+          "date": "2026-03-23T00:23:30Z",
+          "contracts": [
+            {
+              "id": "CN4227119",
+              "period": {
+                "startDate": "2026-03-31T13:00:00Z",
+                "endDate": "2026-09-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "20900.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-83926fc05bb540cd828302da1f47ddca-d0b6e431b7b93853ac23125e440965b1",
+          "date": "2026-03-23T00:20:48Z",
+          "contracts": [
+            {
+              "id": "CN4227118",
+              "period": {
+                "startDate": "2026-03-01T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "57425.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-83926fc05bb540cd828302da1f47ddca-6257ab4028273a6299dfd49cf5aaa296",
+          "date": "2026-05-13T04:56:37Z",
+          "contracts": [
+            {
+              "id": "CN4227118",
+              "period": {
+                "startDate": "2026-03-01T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "465760.54"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-5b43a07b12884003b2de1cdeb748377e-98d48ea0642c360c842fe5537e650110",
+          "date": "2026-03-23T00:13:15Z",
+          "contracts": [
+            {
+              "id": "CN4226762",
+              "period": {
+                "startDate": "2026-02-17T13:00:00Z",
+                "endDate": "2026-04-23T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "35552.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-694cf6d2de2f4448989b6290e2371516-ae5fef9a0bed3001a4a03790ca7c96fa",
+          "date": "2026-03-23T00:04:47Z",
+          "contracts": [
+            {
+              "id": "CN4227115",
+              "period": {
+                "startDate": "2026-03-19T13:00:00Z",
+                "endDate": "2028-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "73376.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-76b103191e8a448690746a182135592a-be2a4f460b6939aea8a0965da04e95ff",
+          "date": "2026-03-23T00:04:47Z",
+          "contracts": [
+            {
+              "id": "CN4227116",
+              "period": {
+                "startDate": "2026-03-19T13:00:00Z",
+                "endDate": "2026-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "19600.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-624bbc8b6b4445a1a773cb8c50993a17-981fe6fa469937e098523f30042f8cf6",
+          "date": "2026-03-23T00:04:47Z",
+          "contracts": [
+            {
+              "id": "CN4227117",
+              "period": {
+                "startDate": "2026-02-22T13:00:00Z",
+                "endDate": "2026-05-22T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "124149.65"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-27ee25a3fe9346b79a182c1483659250-eb9d62e2b85a3213a85e30f732b0be0d",
+          "date": "2026-03-23T00:01:17Z",
+          "contracts": [
+            {
+              "id": "CN4227114",
+              "period": {
+                "startDate": "2026-03-12T13:00:00Z",
+                "endDate": "2026-03-29T13:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "18614.20"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://api.tenders.gov.au/ocds/findByDates/contractPublished/2026-03-23T00:00:00Z/2026-03-23T23:59:59Z?cursor=VXJDwusoQW9ONGpONy9pNTBES1VOT05ESXlOekV4TkNsRFRqUXlNamN4TVRRPZoC&prevcursor=VaLXJJ8oQW9Od2k1T3RqSjBES1VOT05ESXlOekU0TnlsRFRqUXlNamN4T0RjPcgB&lastcursor=VbxIKuEoQW9ONHcraTdqSjBES1VOT05ESXlOek15T0NsRFRqUXlNamN6TWpnPWQ",
+      "releases": []
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+name: iOS build / TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: App branch, tag or commit to check out
+        type: string
+        default: ad/b78-int
+        required: true
+      mode:
+        description: Unsigned compile or verified TestFlight upload
+        type: choice
+        options: [compile, testflight]
+        default: compile
+        required: true
+      expected_commit:
+        description: Full app SHA (required for TestFlight; checked whenever supplied)
+        type: string
+      voice_mode:
+        description: Production voice switch
+        type: choice
+        options: ['0', '1']
+        default: '1'
+        required: true
+      build_number:
+        description: Optional positive build number (TestFlight otherwise queries ASC)
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-release
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    if: github.repository == 'jaketracey/opax' && github.actor == 'jaketracey'
+    # Standard public-repository runner; NEVER use the paid -xlarge label.
+    # https://github.com/actions/runner-images#available-images
+    runs-on: xcode-27
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+        working-directory: opax-app/mobile
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_NO_DOTENV: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OPAX_VARIANT: production
+      OPAX_PRODUCTION_VOICE: ${{ inputs.voice_mode }}
+      OPAX_CI_MODE: ${{ inputs.mode }}
+      OPAX_CI_EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+      OPAX_CI_BUILD_NUMBER: ${{ inputs.build_number }}
+      # This installed stable build is already in release-ios.sh's allow-list.
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      # Workflow tooling stays at the workflow commit; the app has its own Git
+      # root so the release's clean-worktree / exact-commit guards remain intact.
+      - name: Check out workflow tooling
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: ci
+          persist-credentials: false
+      # Not plain 'app': mobile/tests/screen-a11y-inventory.cjs matches '/app/'
+      # anywhere in a path, so a checkout under app/ marks every file a route and
+      # the screen-accessibility gate fails (runs 47520264911, 47525786911: 100/102).
+      - name: Check out selected app ref
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: opax-app
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check inputs, exact HEAD and release capability
+        # Runs at app root so selecting main (which has no mobile tree) gives
+        # a useful failure before any installation or secret is accessed.
+        working-directory: opax-app
+        run: python3 ../ci/scripts/ci/ios-dispatch.py check
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.21.0
+      - name: Verify selected Xcode
+        run: xcodebuild -version
+      - name: Unsigned Release compile and mobile Jest suites
+        if: inputs.mode == 'compile'
+        run: bash "$GITHUB_WORKSPACE/ci/scripts/ci/ios-compile.sh"
+      - name: Install TestFlight tools
+        if: inputs.mode == 'testflight'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/opax-python"
+          "$RUNNER_TEMP/opax-python/bin/python3" -m pip install --disable-pip-version-check 'PyJWT[crypto]==2.10.1'
+          echo "$RUNNER_TEMP/opax-python/bin" >> "$GITHUB_PATH"
+      - name: Verified release and TestFlight upload
+        if: inputs.mode == 'testflight'
+        env:
+          OPAX_SIGNING: asc-api
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          POSTHOG_CLI_API_KEY: ${{ secrets.POSTHOG_CLI_API_KEY }}
+          POSTHOG_CLI_HOST: ${{ secrets.POSTHOG_CLI_HOST }}
+        run: |
+          set +x
+          umask 077
+          python3 "$GITHUB_WORKSPACE/ci/scripts/ci/ios-dispatch.py" credentials
+          unset ASC_KEY_P8
+          export ASC_KEY_PATH="$RUNNER_TEMP/opax-asc/AuthKey.p8"
+          if [ -z "$POSTHOG_CLI_HOST" ]; then unset POSTHOG_CLI_HOST; fi
+          # Do not hand signing/upload credentials to the CLI installer.
+          if [ -n "$POSTHOG_CLI_API_KEY" ]; then
+            env -u ASC_KEY_PATH -u ASC_KEY_ID -u ASC_ISSUER_ID -u APPLE_TEAM_ID \
+              -u POSTHOG_CLI_API_KEY -u POSTHOG_CLI_HOST \
+              npm install --global @posthog/cli@0.20.0
+          else
+            echo 'Crash symbols: no POSTHOG_CLI_API_KEY; upload-crash-symbols.sh will log a skip.'
+          fi
+          # Shared-Mac admission controls have no purpose on this isolated VM.
+          echo 'CI: skipping shared-Mac capacity/build/simulator gates; isolated GitHub runner.'
+          echo 'CI: full npm run qa and both signed-artifact verifiers remain required.'
+          echo 'CI: live fixture/Duo/Maestro device QA is not run by release-ios.sh; offline harness self-tests still run.'
+          unset OPAX_BUILD_GATE OPAX_SIM_GATE OPAX_CAPACITY_CMD OPAX_QA_PASS_RECORD_DIR OPAX_TF_LENIENT
+          args=(--upload --expected-commit "$OPAX_CI_EXPECTED_COMMIT" --expected-voice-mode "$OPAX_PRODUCTION_VOICE")
+          if [ -n "$OPAX_CI_BUILD_NUMBER" ]; then args+=(--build-number "$OPAX_CI_BUILD_NUMBER"); fi
+          bash scripts/release-ios.sh "${args[@]}"
+      - name: Remove CI credentials
+        if: always() && inputs.mode == 'testflight'
+        working-directory: opax-app
+        run: rm -rf "$RUNNER_TEMP/opax-asc"
+      # Deliberately no upload-artifact, cache, or export-log upload. Public
+      # artifacts would expose IPAs, archives, dSYMs or signing metadata.
+      - name: Text summary
+        if: always()
+        working-directory: opax-app
+        env:
+          RESULT: ${{ job.status }}
+        run: |
+          {
+            echo "iOS $OPAX_CI_MODE: $RESULT"
+            echo "App commit: $(git rev-parse HEAD)"
+            echo "Production voice mode: $OPAX_PRODUCTION_VOICE"
+            echo 'No build artifacts or export logs are published.'
+          } >> "$GITHUB_STEP_SUMMARY"

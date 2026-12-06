@@ -44,13 +44,13 @@ test('a figure given to the wrong donor is corrected from the one cited money re
  assert.equal(out.answer,'Westpac Banking Corporation gave One Nation $161,787.');assert.equal(auditPayload(question,out).findings.length,0)
 })
 // A draft for "who gives the most" that drops the requested dollar figure gives way to the facts-only version.
-for(const decision of ['clarification',undefined,'answer'])test(`writer figure-free text gives way to the headline figure, without a retry: ${decision??'legacy'}`,async()=>{
+for(const decision of ['clarification',undefined,'answer'])test(`writer figure-free text gives way to the headline figure, after one revision: ${decision??'legacy'}`,async()=>{
  const answer=variants[1],model=new MockLanguageModelV4({doGenerate:()=>({content:[{type:'text',text:JSON.stringify({answer_decision:decision,sentences:[{text:answer,facts:[1]}]})}],finishReason:{unified:'stop',raw:'stop'},usage:{inputTokens:{total:10},outputTokens:{total:10}},warnings:[]})})
  const facts=hanson.payload.sources.flatMap((source,i)=>source.snippet.split('\n').map((text,j)=>({id:i*100+j+1,text,source,coverage:source.resource==='coverage'})))
  const write=api.createAnswerWriter({model,modelBudgetSpent:async()=>false,dailyBudget:{reserve:async()=>({settle:async()=>{}})}}),stats={rounds:1,tokens:{input:0,output:0}}
  const out=await write({question,period:{kind:'all',label:''},facts},stats,undefined,3000)
  assert.match(out.answer,/^Westpac Banking Corporation\b[^\n]*\$161,787/);assert.doesNotMatch(out.answer,/Which financial year/)
- assert.equal(model.doGenerateCalls.length,1)
+ assert.equal(model.doGenerateCalls.length,2)
 })
 test('GOLD-M03 monetary sentences from speech passages are kept, cited or not',()=>{
  const f=JSON.parse(fs.readFileSync(new URL('./fixtures/research-coherence-m03.json',import.meta.url))),input=structuredClone(f.payload),snapshot=structuredClone(input),out=api.groundAnswerPayload(input,f.question)
@@ -69,5 +69,5 @@ for(const text of ['Avery Example received $999,999.','National Australia Bank p
  const model=new MockLanguageModelV4({doGenerate:()=>({content:[{type:'text',text:JSON.stringify({answer_decision:'answer',sentences:[{text,facts:[1,201]}]})}],finishReason:{unified:'stop',raw:'stop'},usage:{inputTokens:{total:10},outputTokens:{total:10}},warnings:[]})})
  const facts=hanson.payload.sources.flatMap((source,i)=>source.snippet.split('\n').map((text,j)=>({id:i*100+j+1,text,source,coverage:source.resource==='coverage'})))
  const write=api.createAnswerWriter({model,modelBudgetSpent:async()=>false,dailyBudget:{reserve:async()=>({settle:async()=>{}})}}),out=await write({question,period:{kind:'all',label:''},facts},{rounds:1,tokens:{input:0,output:0}},undefined,3000)
- assert.match(out.answer,/^Westpac Banking Corporation\b[^\n]*\$161,787/);assert.equal(out.answer_decision,'answer');assert.equal(model.doGenerateCalls.length,1)
+ assert.match(out.answer,/^Westpac Banking Corporation\b[^\n]*\$161,787/);assert.equal(out.answer_decision,'answer');assert.equal(model.doGenerateCalls.length,2)
 })

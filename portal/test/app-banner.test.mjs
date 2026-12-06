@@ -437,7 +437,7 @@ test('Ask never has the line while an answer is being written, however the quest
   assert.match(appJs, /const announceAsk = \(state\) => dispatchEvent\(new CustomEvent\("opax:ask", \{ detail: \{ state \} \}\)\);/);
   assert.match(runAsk.slice(0, runAsk.indexOf('\n}\n')), /finally \{[\s\S]*announceAsk\("end"\);/);
   const entries = {
-    'the question box': /\$\("ask-form"\)\.addEventListener\("submit", \(e\) => \{[\s\S]{0,400}?runAsk\(q\);/,
+    'the question box': /\$\("ask-form"\)\.addEventListener\("submit", \(e\) => \{[\s\S]{0,500}?runAsk\(q, askDirectWaiting !== null && q === askDirectWaiting\.trim\(\) \? "direct" : "submit"\);/,
     'the question builder': /\$\("ask-builder-form"\)\.addEventListener\("submit", \(e\) => \{[\s\S]{0,400}?runAsk\(q, "builder"\);/,
     'a suggested question': /function askSuggestion\(q\) \{[\s\S]{0,200}?runAsk\(q, "chip"\);/,
     'a question in the address': /else \{ runAsk\(q, askArrivalTrigger\(\)\); askedInPlace = onAskPage; \}/,

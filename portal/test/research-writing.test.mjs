@@ -50,7 +50,8 @@ test('same model and budget; failed, timed-out and unadmitted writing calls retu
   const settlements=[],m=new MockLanguageModelV4({doGenerate:()=>mode==='error'?Promise.reject(Error('fixture failure')):mode==='timeout'?new Promise(()=>{}):response(JSON.stringify(draft))})
   const stats={rounds:2,tokens:{input:20,output:10},turns:[]}
   const write=api.createAnswerWriter({model:m,modelBudgetSpent:async()=>false,dailyBudget:{reserve:async()=>mode==='denied'?null:{settle:async n=>settlements.push(n)}}})
-  check(await write(input,stats,undefined,mode==='timeout'?300:3000))
+  const out=await write(input,stats,undefined,mode==='timeout'?300:3000);check(out)
+  if(mode==='written'){assert.equal(out.machine_written,true);assert.equal(out.coherence.fallback,false)}
   assert.equal(m.doGenerateCalls.length,mode==='denied'?0:1);assert.equal(settlements.length,mode==='denied'?0:1)
   if(mode==='written')assert.equal(stats.tokens.input,30)
   if(mode==='timeout')assert.equal(stats.usageUnknown,true)
@@ -179,8 +180,8 @@ test('a selected-facts preamble is kept as written and the writer contract asks 
  const out=api.verifyWrittenAnswer({sentences:[{text,facts:[1]}]},query)
  assert.equal(out.answer,text)
  const contract=JSON.parse(api.writingPrompt(query)).contract
- assert.match(contract,/first sentence must answer.*name, figure, date or outcome/)
- assert.match(contract,/coverage:true.*coverage.note/)
+ assert.match(contract,/The first sentence must answer the question with the requested name, figure, date or outcome/)
+ assert.match(contract,/coverage.note.*coverage:true|coverage:true.*coverage.note/)
  assert.match(contract,/Each figure has one supporting fact id/)
 })
 

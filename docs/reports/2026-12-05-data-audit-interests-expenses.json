@@ -1,0 +1,4031 @@
+{
+  "date": "2026-12-05",
+  "corpus": "interests-expenses",
+  "branch": "data/audit-interests-expenses",
+  "scope": [
+    "registers of interests",
+    "IPEA expenses",
+    "parliamentary salary and offices"
+  ],
+  "counts": {
+    "confirmed_error_classes": 3,
+    "published_values_corrected": 152,
+    "pay_incorrect_current_salary_start_dates": 152,
+    "ipea_cached_rows_losing_ids_and_roles": 623587,
+    "ipea_cached_rows_losing_notes": 3507,
+    "ipea_lost_field_values": 1250681,
+    "ipea_live_2017q02_PrincipalOffice_alias_values": 34018,
+    "interests_older_db_cross_holder_rows_lost": 42,
+    "interests_older_db_affected_people": 28,
+    "interests_current_recent_missing_holder_entries_observed": 9,
+    "confirmed_amount_or_scale_errors": 0,
+    "confirmed_duplicate_expense_source_ids": 0,
+    "unconfirmed_duplicate_looking_interest_previews": 70,
+    "unconfirmed_percentage_fragments": 2
+  },
+  "pay": {
+    "checked": {
+      "parliamentarians": 701,
+      "current_parliamentarians": 226,
+      "offices": 216,
+      "base_steps": 23
+    },
+    "confirmed_errors": {
+      "salary_period": 152
+    },
+    "fixes": [
+      {
+        "id": "00AMR",
+        "name": "Catherine King",
+        "field": "now.since",
+        "before": "2022-06-01",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "00AOU",
+        "name": "Penny Wong",
+        "field": "now.since",
+        "before": "2022-05-31",
+        "after": "2025-07-01",
+        "salary": 448631,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "101351",
+        "name": "Peter Khalil",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 299088,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "102376",
+        "name": "Madeleine King",
+        "field": "now.since",
+        "before": "2022-06-01",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "112096",
+        "name": "Sue Lines",
+        "field": "now.since",
+        "before": "2022-07-26",
+        "after": "2025-07-01",
+        "salary": 418730,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "121628",
+        "name": "Jenny McAllister",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 376850,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "122087",
+        "name": "Malarndirri McCarthy",
+        "field": "now.since",
+        "before": "2024-07-29",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "124514",
+        "name": "Zoe McKenzie",
+        "field": "now.since",
+        "before": "2024-05-14",
+        "after": "2025-07-01",
+        "salary": 246450,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "13050",
+        "name": "Anne Aly",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "132880",
+        "name": "Daniel Mulino",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 376850,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "140590",
+        "name": "Clare O'Neil",
+        "field": "now.since",
+        "before": "2024-07-29",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "140651",
+        "name": "Deborah O'Neill",
+        "field": "now.since",
+        "before": "2020-09-01",
+        "after": "2025-07-01",
+        "salary": 246450,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "144732",
+        "name": "Alicia Payne",
+        "field": "now.since",
+        "before": "2022-12-01",
+        "after": "2025-07-01",
+        "salary": 246450,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "147140",
+        "name": "Fiona Phillips",
+        "field": "now.since",
+        "before": "2019-05-18",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "157125",
+        "name": "Tracey Roberts",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "159771",
+        "name": "Michelle Rowland",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "168275",
+        "name": "Tony Sheldon",
+        "field": "now.since",
+        "before": "2025-05-09",
+        "after": "2025-07-01",
+        "salary": 294310,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "169119",
+        "name": "David Shoebridge",
+        "field": "now.since",
+        "before": "2022-07-01",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "16913",
+        "name": "Tim Ayres",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "175696",
+        "name": "Zali Steggall",
+        "field": "now.since",
+        "before": "2019-05-18",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "181810",
+        "name": "Susan Templeman",
+        "field": "now.since",
+        "before": "2016-07-02",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "182468",
+        "name": "Matt Thistlethwaite",
+        "field": "now.since",
+        "before": "2024-07-29",
+        "after": "2025-07-01",
+        "salary": 299088,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "192970",
+        "name": "Larissa Waters",
+        "field": "now.since",
+        "before": "2018-09-06",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "193430",
+        "name": "Tim Watts",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "198084",
+        "name": "Rick Wilson",
+        "field": "now.since",
+        "before": "2022-04-11",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "224102",
+        "name": "Rebecca White",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 299088,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "231199",
+        "name": "Anne Urquhart",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "23497",
+        "name": "Carol Berry",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "241710",
+        "name": "Dean Smith",
+        "field": "now.since",
+        "before": "2024-02-06",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "243609",
+        "name": "Andrew Giles",
+        "field": "now.since",
+        "before": "2024-07-29",
+        "after": "2025-07-01",
+        "salary": 376850,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "245392",
+        "name": "Luke Gosling",
+        "field": "now.since",
+        "before": "2016-07-02",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "245759",
+        "name": "Murray Watt",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "248181",
+        "name": "Sharon Claydon",
+        "field": "now.since",
+        "before": "2022-07-26",
+        "after": "2025-07-01",
+        "salary": 287130,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "248353",
+        "name": "Emma McBride",
+        "field": "now.since",
+        "before": "2022-06-01",
+        "after": "2025-07-01",
+        "salary": 299088,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "248895",
+        "name": "Alison Penfold",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "249127",
+        "name": "Pat Conroy",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "249147",
+        "name": "Matt Keogh",
+        "field": "now.since",
+        "before": "2022-06-01",
+        "after": "2025-07-01",
+        "salary": 376850,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "249224",
+        "name": "Joanne Ryan",
+        "field": "now.since",
+        "before": "2022-05-31",
+        "after": "2025-07-01",
+        "salary": 301490,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "249710",
+        "name": "Lisa Chesters",
+        "field": "now.since",
+        "before": "2022-08-01",
+        "after": "2025-07-01",
+        "salary": 246450,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "249764",
+        "name": "Michelle Landry",
+        "field": "now.since",
+        "before": "2022-05-23",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "250026",
+        "name": "Jacqui Lambie",
+        "field": "now.since",
+        "before": "2019-07-01",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "250156",
+        "name": "Jordon Steele-John",
+        "field": "now.since",
+        "before": "2017-11-10",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "250362",
+        "name": "Mehreen Faruqi",
+        "field": "now.since",
+        "before": "2022-07-26",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "252157",
+        "name": "Jess Walsh",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 376850,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "256136",
+        "name": "David Pocock",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "259819",
+        "name": "Nita Green",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 299088,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "261393",
+        "name": "Andrew Gee",
+        "field": "now.since",
+        "before": "2022-12-23",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "263427",
+        "name": "Jo Briskey",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "263547",
+        "name": "Libby Coker",
+        "field": "now.since",
+        "before": "2019-05-18",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "264121",
+        "name": "Anika Wells",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "26417",
+        "name": "Nicolette Boele",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "265970",
+        "name": "Josh Wilson",
+        "field": "now.since",
+        "before": "2024-07-29",
+        "after": "2025-07-01",
+        "salary": 299088,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "265979",
+        "name": "Mike Freelander",
+        "field": "now.since",
+        "before": "2020-08-24",
+        "after": "2025-07-01",
+        "salary": 246450,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "265980",
+        "name": "Rebekha Sharkie",
+        "field": "now.since",
+        "before": "2022-07-27",
+        "after": "2025-07-01",
+        "salary": 246450,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "265990",
+        "name": "Anne Stanley",
+        "field": "now.since",
+        "before": "2022-05-31",
+        "after": "2025-07-01",
+        "salary": 270380,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "265991",
+        "name": "Llew O'Brien",
+        "field": "now.since",
+        "before": "2022-04-11",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "266524",
+        "name": "Malcolm Roberts",
+        "field": "now.since",
+        "before": "2019-07-01",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "267506",
+        "name": "Simon Kennedy",
+        "field": "now.since",
+        "before": "2024-04-13",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "269375",
+        "name": "Alex Antic",
+        "field": "now.since",
+        "before": "2019-07-01",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "270198",
+        "name": "Ali France",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "276714",
+        "name": "David Smith",
+        "field": "now.since",
+        "before": "2022-05-31",
+        "after": "2025-07-01",
+        "salary": 270380,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "278522",
+        "name": "Josh Burns",
+        "field": "now.since",
+        "before": "2019-05-18",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "280304",
+        "name": "Lidia Thorpe",
+        "field": "now.since",
+        "before": "2020-09-04",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "281988",
+        "name": "Kristy McBain",
+        "field": "now.since",
+        "before": "2022-06-01",
+        "after": "2025-07-01",
+        "salary": 376850,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "282212",
+        "name": "Kate Thwaites",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "286042",
+        "name": "Allegra Spender",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "286535",
+        "name": "Andrew Willcox",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "288713",
+        "name": "Sam Birrell",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "295676",
+        "name": "Dai Le",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "296215",
+        "name": "Dorinda Cox",
+        "field": "now.since",
+        "before": "2022-07-26",
+        "after": "2025-07-01",
+        "salary": 246450,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "296272",
+        "name": "Louise Miller-Frost",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "297660",
+        "name": "Monique Ryan",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "298121",
+        "name": "Sally Sitou",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "298574",
+        "name": "Madonna Jarrett",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "298618",
+        "name": "Zhi Soon",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "298839",
+        "name": "Penny Allman-Payne",
+        "field": "now.since",
+        "before": "2025-03-28",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "298840",
+        "name": "Dan Repacholi",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "299145",
+        "name": "Alison Byrnes",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "299174",
+        "name": "Jerome Laxale",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "299623",
+        "name": "Sophie Scamps",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "299962",
+        "name": "Mary Doyle",
+        "field": "now.since",
+        "before": "2023-04-01",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "300006",
+        "name": "Kate Chaney",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "300122",
+        "name": "Sam Rae",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 376850,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "300126",
+        "name": "Gordon Reid",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "300127",
+        "name": "Elizabeth Watson-Brown",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "300129",
+        "name": "Matt Burnell",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "300130",
+        "name": "Sam Lim",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "300639",
+        "name": "Tammy Tyrrell",
+        "field": "now.since",
+        "before": "2022-07-01",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "300706",
+        "name": "Ralph Babet",
+        "field": "now.since",
+        "before": "2022-07-01",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "300707",
+        "name": "Fatima Payman",
+        "field": "now.since",
+        "before": "2022-07-01",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "301128",
+        "name": "Lisa Darmanin",
+        "field": "now.since",
+        "before": "2025-05-09",
+        "after": "2025-07-01",
+        "salary": 251240,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "306489",
+        "name": "Cameron Caldwell",
+        "field": "now.since",
+        "before": "2025-05-28",
+        "after": "2025-07-01",
+        "salary": 246450,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "309484",
+        "name": "Jodie Belyea",
+        "field": "now.since",
+        "before": "2024-03-02",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "312323",
+        "name": "Renee Coffey",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "312393",
+        "name": "Matt Smith",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "312823",
+        "name": "Julie-Ann Campbell",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "312871",
+        "name": "Trish Cook",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "314526",
+        "name": "Jess Teesdale",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "315154",
+        "name": "Matt Gregg",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "315434",
+        "name": "Tom Venning",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "315478",
+        "name": "David Batt",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "315618",
+        "name": "Ash Ambihaipahar",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "316021",
+        "name": "Alice Jordan-Baird",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "316052",
+        "name": "Gabriel Ng",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "316101",
+        "name": "Claire Clutterham",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "316312",
+        "name": "Jamie Chaffey",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "316537",
+        "name": "Kara Cook",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "316540",
+        "name": "David Moncrieff",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "316547",
+        "name": "Leon Rebello",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "316550",
+        "name": "Tom French",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "316551",
+        "name": "Emma Comer",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "316660",
+        "name": "Sarah Witty",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "316915",
+        "name": "Basem Abdo",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "316935",
+        "name": "Josh Dolega",
+        "field": "now.since",
+        "before": "2025-05-27",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "37998",
+        "name": "Jim Chalmers",
+        "field": "now.since",
+        "before": "2022-05-23",
+        "after": "2025-07-01",
+        "salary": 448631,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "39801",
+        "name": "Anthony Chisholm",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 299088,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "53517",
+        "name": "Milton Dick",
+        "field": "now.since",
+        "before": "2022-07-26",
+        "after": "2025-07-01",
+        "salary": 418730,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "74519",
+        "name": "Patrick Gorman",
+        "field": "now.since",
+        "before": "2022-06-01",
+        "after": "2025-07-01",
+        "salary": 299088,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "83M",
+        "name": "Tanya Plibersek",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "86256",
+        "name": "Julian Hill",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 299088,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "88411",
+        "name": "Rowan Holzberger",
+        "field": "now.since",
+        "before": "2025-05-03",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "91219",
+        "name": "Ed Husic",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "BFQ",
+        "name": "Barbara Pocock",
+        "field": "now.since",
+        "before": "2022-07-01",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "BU8",
+        "name": "Andrew Leigh",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 299088,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "C2T",
+        "name": "Andrew Wilkie",
+        "field": "now.since",
+        "before": "2022-07-27",
+        "after": "2025-07-01",
+        "salary": 246450,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "DYW",
+        "name": "Tony Burke",
+        "field": "now.since",
+        "before": "2024-07-29",
+        "after": "2025-07-01",
+        "salary": 418722,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "DZS",
+        "name": "Chris Bowen",
+        "field": "now.since",
+        "before": "2022-06-01",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "DZW",
+        "name": "Justine Elliot",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "DZY",
+        "name": "Steve Georganas",
+        "field": "now.since",
+        "before": "2016-09-01",
+        "after": "2025-07-01",
+        "salary": 246450,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "E5D",
+        "name": "Barnaby Joyce",
+        "field": "now.since",
+        "before": "2025-05-28",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "E5X",
+        "name": "Helen Polley",
+        "field": "now.since",
+        "before": "2019-11-25",
+        "after": "2025-07-01",
+        "salary": 246450,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "E68",
+        "name": "Glenn Sterle",
+        "field": "now.since",
+        "before": "2019-07-02",
+        "after": "2025-07-01",
+        "salary": 246450,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "F2S",
+        "name": "Marion Scrymgour",
+        "field": "now.since",
+        "before": "2022-05-21",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "F49",
+        "name": "Carol Brown",
+        "field": "now.since",
+        "before": "2024-07-29",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "HVO",
+        "name": "Shayne Neumann",
+        "field": "now.since",
+        "before": "2022-05-23",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "HWA",
+        "name": "Amanda Rishworth",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "HWB",
+        "name": "Tony Zappia",
+        "field": "now.since",
+        "before": "2007-11-24",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "HWG",
+        "name": "Mark Dreyfus",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "HWK",
+        "name": "Mark Butler",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "HWL",
+        "name": "Jason Clare",
+        "field": "now.since",
+        "before": "2022-06-01",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "HWM",
+        "name": "Julie Collins",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "HWQ",
+        "name": "Richard Marles",
+        "field": "now.since",
+        "before": "2022-05-23",
+        "after": "2025-07-01",
+        "salary": 490503,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "HX4",
+        "name": "Bob Katter",
+        "field": "now.since",
+        "before": "1999-12-07",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "I0M",
+        "name": "Michaelia Cash",
+        "field": "now.since",
+        "before": "2025-01-25",
+        "after": "2025-07-01",
+        "salary": 376860,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "I0N",
+        "name": "Don Farrell",
+        "field": "now.since",
+        "before": "2022-06-01",
+        "after": "2025-07-01",
+        "salary": 412741,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "I0U",
+        "name": "Sarah Hanson-Young",
+        "field": "now.since",
+        "before": "2008-07-01",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "I8M",
+        "name": "Andrew Charlton",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 299088,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "ING",
+        "name": "Katy Gallagher",
+        "field": "now.since",
+        "before": "2022-06-01",
+        "after": "2025-07-01",
+        "salary": 418722,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "JKM",
+        "name": "Nick McKim",
+        "field": "now.since",
+        "before": "2015-08-19",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "LTU",
+        "name": "Ged Kearney",
+        "field": "now.since",
+        "before": "2025-05-13",
+        "after": "2025-07-01",
+        "salary": 299088,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "M3E",
+        "name": "Rob Mitchell",
+        "field": "now.since",
+        "before": "2022-04-11",
+        "after": "2025-07-01",
+        "salary": 239270,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      },
+      {
+        "id": "R36",
+        "name": "Anthony Albanese",
+        "field": "now.since",
+        "before": "2022-05-23",
+        "after": "2025-07-01",
+        "salary": 622102,
+        "source_url": "https://www.legislation.gov.au/F2025L00713/asmade/text",
+        "location": "Section 2 commencement table; Schedule 1 item 1 (Section 2.1)",
+        "source_before": 233660,
+        "source_after": 239270
+      }
+    ],
+    "primary_sources": [
+      {
+        "id": "secretaries",
+        "frl_id": "F2026L00746",
+        "compilation_id": "F2026C01104",
+        "compilation_no": 2,
+        "compilation_date": "2026-08-30",
+        "registered": "2026-10-27",
+        "title": "Remuneration Tribunal (Departmental Secretaries—Classification Structure and Terms and Conditions) Determination 2026",
+        "url": "https://www.legislation.gov.au/F2026L00746/latest/text",
+        "publisher": "Federal Register of Legislation"
+      },
+      {
+        "id": "full_time",
+        "frl_id": "F2026L00741",
+        "compilation_id": "F2026C01150",
+        "compilation_no": 3,
+        "compilation_date": "2026-10-22",
+        "registered": "2026-11-04",
+        "title": "Remuneration Tribunal (Remuneration and Allowances for Holders of Full-time Public Office) Determination 2026",
+        "url": "https://www.legislation.gov.au/F2026L00741/latest/text",
+        "publisher": "Federal Register of Legislation"
+      },
+      {
+        "id": "statutory",
+        "frl_id": "F2026L00745",
+        "compilation_id": "F2026C01087",
+        "compilation_no": 2,
+        "compilation_date": "2026-08-30",
+        "registered": "2026-10-26",
+        "title": "Remuneration Tribunal (Specified Statutory Offices—Remuneration and Allowances) Determination 2026",
+        "url": "https://www.legislation.gov.au/F2026L00745/latest/text",
+        "publisher": "Federal Register of Legislation"
+      },
+      {
+        "id": "peo",
+        "frl_id": "F2026L00743",
+        "compilation_id": "F2026C01095",
+        "compilation_no": 2,
+        "compilation_date": "2026-08-30",
+        "registered": "2026-10-27",
+        "title": "Remuneration Tribunal (Principal Executive Offices—Classification Structure and Terms and Conditions) Determination 2026",
+        "url": "https://www.legislation.gov.au/F2026L00743/latest/text",
+        "publisher": "Federal Register of Legislation"
+      }
+    ],
+    "open_items": [
+      {
+        "kind": "rounding",
+        "count": 272,
+        "description": "Career total rounds the sum of unrounded fiscal-year amounts, while each by_year amount is rounded separately; discrepancies up to a few dollars are expected and were not changed."
+      },
+      {
+        "kind": "coverage",
+        "count": 1,
+        "description": "Handbook raw cache not held locally, so service/office identity source comparison was limited to published projections and existing fixtures; no full Handbook refetch."
+      }
+    ]
+  },
+  "expenses": {
+    "published": {
+      "people": 429,
+      "rows": 1258872,
+      "quarters": 38,
+      "generated": "2026-12-03T19:49:06Z",
+      "consistency_errors": [],
+      "unlinked": {
+        "names": 18,
+        "amount": 6002447
+      }
+    },
+    "csv": {
+      "counts": {
+        "member_rows": 1229526,
+        "legacy_ReportDataID": 623587,
+        "legacy_RoleType": 623587,
+        "rows_with_source_id": 1229526,
+        "legacy_notes_rows": 3507,
+        "blank_amounts": 11543
+      },
+      "files": [
+        {
+          "file": "2017q02_dataextract.csv",
+          "quarter": "2017Q02",
+          "rows": 34331,
+          "sha256": "348b99a16c6827ad5c3acd26b41748bebdc844a0a054099899c80347e1577f32",
+          "legacy_fields": {
+            "ReportDataID": 34331,
+            "RoleType": 34331,
+            "notes": 272
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-april-to-30-june-2017"
+        },
+        {
+          "file": "2017q03_dataextract.csv",
+          "quarter": "2017Q03",
+          "rows": 34630,
+          "sha256": "950b5b416e29a8a5f1d8f2c3ca333d4e10f152d46cab322569f4aa4c24b6e484",
+          "legacy_fields": {
+            "ReportDataID": 34630,
+            "RoleType": 34630,
+            "notes": 199
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-july-to-30-september-2017"
+        },
+        {
+          "file": "2017q04_dataextract.csv",
+          "quarter": "2017Q04",
+          "rows": 33610,
+          "sha256": "85f0853febbdf836e7b8ac3841133ff5ccb354237c90847a4ccc625f0edf577e",
+          "legacy_fields": {
+            "ReportDataID": 33610,
+            "RoleType": 33610,
+            "notes": 215
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-october-to-31-december-2017"
+        },
+        {
+          "file": "2018q01_dataextract.csv",
+          "quarter": "2018Q01",
+          "rows": 26584,
+          "sha256": "813ee1ae2c727854eeadcfc61e3177dd7761e4524ca91d119b3bbfa405399ab3",
+          "legacy_fields": {
+            "ReportDataID": 26584,
+            "RoleType": 26584,
+            "notes": 153
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-january-to-31-march-2018"
+        },
+        {
+          "file": "2018q02_dataextract_transactional.csv",
+          "quarter": "2018Q02",
+          "rows": 38908,
+          "sha256": "878bb28a8a56250ba85631f0ce4a1b83de055dba6dd2ebe4a7c9c9814c011e4a",
+          "legacy_fields": {
+            "ReportDataID": 38908,
+            "RoleType": 38908,
+            "notes": 200
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-april-to-30-june-2018"
+        },
+        {
+          "file": "2018q03_dataextract_transactional.csv",
+          "quarter": "2018Q03",
+          "rows": 36579,
+          "sha256": "fa9145eac0da6bf69ba1c499bc64ea5691f5e96b6fa63509ce5eb8774c4748cf",
+          "legacy_fields": {
+            "ReportDataID": 36579,
+            "RoleType": 36579,
+            "notes": 191
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-july-to-30-september-2018"
+        },
+        {
+          "file": "2018q04_dataextract_transactional.csv",
+          "quarter": "2018Q04",
+          "rows": 34646,
+          "sha256": "a37b5add1b56981edea5cc144a2559a00fd8add42943a0b763cba2c94d6e2633",
+          "legacy_fields": {
+            "ReportDataID": 34646,
+            "RoleType": 34646,
+            "notes": 298
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure"
+        },
+        {
+          "file": "2019q01_dataextract.csv",
+          "quarter": "2019Q01",
+          "rows": 29883,
+          "sha256": "c8e15d9d841bdaf86a166261a7f74b4efff14e14165cc5aa4adb2bf6e2212375",
+          "legacy_fields": {
+            "ReportDataID": 29883,
+            "RoleType": 29883,
+            "notes": 231
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-jan-to-31-mar-2019"
+        },
+        {
+          "file": "2019q02_dataextract_transactional.csv",
+          "quarter": "2019Q02",
+          "rows": 32926,
+          "sha256": "f1c36fe33654a3615698e0f79014a100ba37f7c8de67fde929179c69da369eb4",
+          "legacy_fields": {
+            "ReportDataID": 32926,
+            "RoleType": 32926,
+            "notes": 173
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-april-to-30-june-2019"
+        },
+        {
+          "file": "2019q03_dataextract.csv",
+          "quarter": "2019Q03",
+          "rows": 31979,
+          "sha256": "00fc5ed79b9982e78017f5dd5fe06e021cfb4f1045ec4725e8a61468892de622",
+          "legacy_fields": {
+            "ReportDataID": 31979,
+            "RoleType": 31979,
+            "notes": 164
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-july-to-30-september-2019"
+        },
+        {
+          "file": "2019q04_dataextract_transactional.csv",
+          "quarter": "2019Q04",
+          "rows": 31074,
+          "sha256": "22e619d4051699c422fba52db45ad1b0d696a3a097ef8a1912bf85e1622d7f6f",
+          "legacy_fields": {
+            "ReportDataID": 31074,
+            "RoleType": 31074,
+            "notes": 133
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-october-to-31-december-2019"
+        },
+        {
+          "file": "2020q01_dataextract_transactional.csv",
+          "quarter": "2020Q01",
+          "rows": 29330,
+          "sha256": "16e6d9fa8ab0c0ec4cf8765ca1bc23e40886db8c31b50ec8a32382d26604521b",
+          "legacy_fields": {
+            "ReportDataID": 29330,
+            "RoleType": 29330,
+            "notes": 161
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-january-to-31-march-2020"
+        },
+        {
+          "file": "2020q02_dataextract_transactional.csv",
+          "quarter": "2020Q02",
+          "rows": 24886,
+          "sha256": "a8f16ef2a773707225cd8b0033a8d7c1167baf476f286b97ccdac3058e75c003",
+          "legacy_fields": {
+            "ReportDataID": 24886,
+            "RoleType": 24886,
+            "notes": 126
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-april-to-30-june-2020"
+        },
+        {
+          "file": "2020q03_dataextract_transactional.csv",
+          "quarter": "2020Q03",
+          "rows": 25220,
+          "sha256": "a323d36dfd64b07bdebaea5eb704d882f5a331e999f26aae0b08c92297964bbb",
+          "legacy_fields": {
+            "ReportDataID": 25220,
+            "RoleType": 25220,
+            "notes": 54
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-july-to-30-september-2020"
+        },
+        {
+          "file": "2020q04_dataextract_transactional.csv",
+          "quarter": "2020Q04",
+          "rows": 24229,
+          "sha256": "148bfe258cc1093bcfdfa60a14dd0099965233f6b2fa6d29a3eebf7e24b32edd",
+          "legacy_fields": {
+            "ReportDataID": 24229,
+            "RoleType": 24229,
+            "notes": 65
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-october-to-31-december-2020"
+        },
+        {
+          "file": "2021q01_dataextract_transactional.csv",
+          "quarter": "2021Q01",
+          "rows": 25752,
+          "sha256": "6266a485a52cc57a467628b97b9a0b98d74411ff9a9c5d1b7cc8ed318fa9d88b",
+          "legacy_fields": {
+            "ReportDataID": 25752,
+            "RoleType": 25752,
+            "notes": 166
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-january-to-31-march-2021"
+        },
+        {
+          "file": "2021q02_dataextract.csv",
+          "quarter": "2021Q02",
+          "rows": 29316,
+          "sha256": "49ab3f49083246c17929a0199e093174553526511fdb3f5391f298fc378a93b4",
+          "legacy_fields": {
+            "ReportDataID": 29316,
+            "RoleType": 29316,
+            "notes": 85
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-april-to-30-june-2021"
+        },
+        {
+          "file": "2021q03_dataextract.csv",
+          "quarter": "2021Q03",
+          "rows": 23233,
+          "sha256": "56eec2bbd14ba736db16d686ededf08b1f72d50a6247ac191cf4bc6d2953d03a",
+          "legacy_fields": {
+            "ReportDataID": 23233,
+            "RoleType": 23233,
+            "notes": 82
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-july-to-30-september-2021"
+        },
+        {
+          "file": "2021q04_dataextract.csv",
+          "quarter": "2021Q04",
+          "rows": 21795,
+          "sha256": "a3ba8bbe07d369115c7e4cf228ea2c4b27cad5fd44b886df9b15c4f857e6cf06",
+          "legacy_fields": {
+            "ReportDataID": 21795,
+            "RoleType": 21795,
+            "notes": 155
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-october-to-31-december-2021"
+        },
+        {
+          "file": "2022q01_dataextract_transactional.csv",
+          "quarter": "2022Q01",
+          "rows": 24045,
+          "sha256": "e783927ca7ce600fb317c1ec542a9f7b879c796c882f8f0e638e88790db0c314",
+          "legacy_fields": {
+            "ReportDataID": 24045,
+            "RoleType": 24045,
+            "notes": 211
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-january-to-31-march-2022"
+        },
+        {
+          "file": "2022q02_dataextract.csv",
+          "quarter": "2022Q02",
+          "rows": 30631,
+          "sha256": "cdb20719b9427df90e7b4eecb1bb0a06a01b3f3f56423f62f12d1594aec4d7ac",
+          "legacy_fields": {
+            "ReportDataID": 30631,
+            "RoleType": 30631,
+            "notes": 173
+          },
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-april-to-30-june-2022"
+        },
+        {
+          "file": "2022q03_dataextract.csv",
+          "quarter": "2022Q03",
+          "rows": 32556,
+          "sha256": "192cde7c5dd24a0af4c6de23e773653e761041d8217364ffebfb5204304b95f7",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-july-to-30-september-2022"
+        },
+        {
+          "file": "2022q04_dataextract.csv",
+          "quarter": "2022Q04",
+          "rows": 37230,
+          "sha256": "c530abec2806a5ce83da347fc38863585e6a43a5d7deebf3ab718eb331774423",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-october-to-31-december-2022"
+        },
+        {
+          "file": "2023q01_dataextract.csv",
+          "quarter": "2023Q01",
+          "rows": 34497,
+          "sha256": "d1129ea70cd1a4564cdae04bd3a29f1fb162362416bc9520ba956fdb5b06a38f",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-january-to-31-march-2023"
+        },
+        {
+          "file": "2023q02_dataextract.csv",
+          "quarter": "2023Q02",
+          "rows": 46136,
+          "sha256": "93ebe5878f78cc2b6e1db741e9e69c79b81664ea6572d2a0ed288e31f760ada5",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-april-to-30-june-2023"
+        },
+        {
+          "file": "2023q03_dataextract.csv",
+          "quarter": "2023Q03",
+          "rows": 41087,
+          "sha256": "e4a9ca5847a958460499cfbb4cbf557db0dc9fdf779ddb578a537a7de2807dbc",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-july-to-30-september-2023"
+        },
+        {
+          "file": "2023q04_dataextract.csv",
+          "quarter": "2023Q04",
+          "rows": 37797,
+          "sha256": "0e57d254a0c9d8bea60689aef296276af7f3f61bf70f1ba95b527de56443f6d1",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-october-to-31-december-2023"
+        },
+        {
+          "file": "2024q01_dataextract.csv",
+          "quarter": "2024Q01",
+          "rows": 33778,
+          "sha256": "321b31ea32fbfdc352b854b75339f19c8649ca91f2f6cebe1b4de2dad7e5f523",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-january-to-31-march-2024"
+        },
+        {
+          "file": "2024q02_dataextract.csv",
+          "quarter": "2024Q02",
+          "rows": 41113,
+          "sha256": "8fb802ce4251876e3e94eff81566317099fe7ff87fe16b9474e4c5f14d4a3a05",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-april-to-30-june-2024"
+        },
+        {
+          "file": "2024q03_dataextract.csv",
+          "quarter": "2024Q03",
+          "rows": 40755,
+          "sha256": "6f11f1e563de134edd99c8b1a54ba5c8c468f6ecac72c799439668c2b985427b",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-july-to-30-september-2024"
+        },
+        {
+          "file": "2024q04_dataextract.csv",
+          "quarter": "2024Q04",
+          "rows": 37653,
+          "sha256": "29ae5f85bd3b3d9751a7ec199b09270cdcece52299937022af874eabfde5c2db",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-october-to-31-december-2024"
+        },
+        {
+          "file": "2025q01_dataextract.csv",
+          "quarter": "2025Q01",
+          "rows": 30971,
+          "sha256": "3e299b6816a0def37dc65549f86671657fdcb7e765d4ac3e4b75b4f492c3f3b1",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-january-to-31-march-2025"
+        },
+        {
+          "file": "2025q02_dataextract.csv",
+          "quarter": "2025Q02",
+          "rows": 36367,
+          "sha256": "a2eb4962f6f72698644b3376bd3552d14dd14456e3d6a23728fa6b91c334f6d7",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-april-to-30-june-2025"
+        },
+        {
+          "file": "2025q03_dataextract.csv",
+          "quarter": "2025Q03",
+          "rows": 39513,
+          "sha256": "5c2f9049c4e80996ab4490959d54ef9cd6071f283668afd6dc7f4ea62ba83443",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-july-to-30-september-2025"
+        },
+        {
+          "file": "2025q04_dataextract.csv",
+          "quarter": "2025Q04",
+          "rows": 37374,
+          "sha256": "b282e86e8e43a9cdac0014d1be2c68db04418fa6e1630a8de03fa5dc19d96132",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-october-to-31-december-2025"
+        },
+        {
+          "file": "2026q01_dataextract.csv",
+          "quarter": "2026Q01",
+          "rows": 35091,
+          "sha256": "0da3684fd7816f6bd4c4f581dcbeed702c43117398df5d466489258950891970",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-january-to-31-march-2026"
+        },
+        {
+          "file": "2026q02_dataextract.csv",
+          "quarter": "2026Q02",
+          "rows": 44021,
+          "sha256": "2f97fdc64a7669dd272c738cb00209a7b6e0da800a5d10ed89ebf21b461db5ae",
+          "legacy_fields": {},
+          "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-april-to-30-june-2026"
+        }
+      ],
+      "candidates": [],
+      "candidate_counts": {},
+      "legacy_examples": {
+        "ReportDataID": {
+          "file": "2017q02_dataextract.csv",
+          "csv_row": 2,
+          "before": null,
+          "after": "77831"
+        },
+        "RoleType": {
+          "file": "2017q02_dataextract.csv",
+          "csv_row": 2,
+          "before": null,
+          "after": "Parliamentarian"
+        }
+      },
+      "category_pairs": [
+        {
+          "high": "Office Administration",
+          "major": "Office Consumables and Services",
+          "rows": 181266
+        },
+        {
+          "high": "Other Car Costs",
+          "major": "COMCAR",
+          "rows": 164851
+        },
+        {
+          "high": "Office Administrative Costs",
+          "major": "Printing and Communications",
+          "rows": 129590
+        },
+        {
+          "high": "Office Administration",
+          "major": "Printing and Communications",
+          "rows": 103793
+        },
+        {
+          "high": "Office Administrative Costs",
+          "major": "Office Consumables and Services",
+          "rows": 90593
+        },
+        {
+          "high": "Other Car Costs",
+          "major": "Private-Plated Vehicle",
+          "rows": 81718
+        },
+        {
+          "high": "Office Administrative Costs",
+          "major": "Publications",
+          "rows": 79647
+        },
+        {
+          "high": "Travel Allowance",
+          "major": "Travel Allowance",
+          "rows": 65160
+        },
+        {
+          "high": "Domestic Scheduled Fares",
+          "major": "Fares",
+          "rows": 64607
+        },
+        {
+          "high": "Scheduled Commercial Transport",
+          "major": "Fares",
+          "rows": 62730
+        },
+        {
+          "high": "Telecommunications",
+          "major": "Telecommunications - Usage",
+          "rows": 42928
+        },
+        {
+          "high": "Telecommunications",
+          "major": "Telecommunications - Residential - Official",
+          "rows": 25145
+        },
+        {
+          "high": "Car Costs",
+          "major": "COMCAR",
+          "rows": 22032
+        },
+        {
+          "high": "Office Administration",
+          "major": "Publications",
+          "rows": 18249
+        },
+        {
+          "high": "Unscheduled Transport",
+          "major": "Parliamentary Duties",
+          "rows": 10136
+        },
+        {
+          "high": "Office Facilities",
+          "major": "",
+          "rows": 9061
+        },
+        {
+          "high": "Unscheduled Commercial Transport",
+          "major": "Parliamentary Duties",
+          "rows": 8456
+        },
+        {
+          "high": "Family Travel",
+          "major": "Scheduled Commercial Transport",
+          "rows": 8047
+        },
+        {
+          "high": "Family Travel Costs",
+          "major": "Domestic Scheduled Fares",
+          "rows": 7659
+        },
+        {
+          "high": "Travelling Allowance",
+          "major": "Parliamentary Travelling Allowance",
+          "rows": 6791
+        },
+        {
+          "high": "Car Costs",
+          "major": "Private-Plated Vehicle",
+          "rows": 5078
+        },
+        {
+          "high": "Other Car Costs",
+          "major": "Parking",
+          "rows": 4780
+        },
+        {
+          "high": "Employee Costs",
+          "major": "Domestic Travel",
+          "rows": 4763
+        },
+        {
+          "high": "Employee Travel",
+          "major": "Domestic Travel",
+          "rows": 3840
+        },
+        {
+          "high": "Other Car Costs",
+          "major": "Private Vehicle Allowance",
+          "rows": 2526
+        },
+        {
+          "high": "International Travel",
+          "major": "Ministerial Visits",
+          "rows": 2223
+        },
+        {
+          "high": "Overseas Travel",
+          "major": "Ministerial Visits",
+          "rows": 2208
+        },
+        {
+          "high": "Unscheduled Transport",
+          "major": "Electorate Duties",
+          "rows": 2109
+        },
+        {
+          "high": "Family Travel Costs",
+          "major": "COMCAR",
+          "rows": 1972
+        },
+        {
+          "high": "Unscheduled Commercial Transport",
+          "major": "Electorate Duties",
+          "rows": 1813
+        },
+        {
+          "high": "Car Costs",
+          "major": "Cabcharge",
+          "rows": 1682
+        },
+        {
+          "high": "Family Travel",
+          "major": "COMCAR",
+          "rows": 1404
+        },
+        {
+          "high": "International Travel",
+          "major": "Parliamentary Delegations",
+          "rows": 1253
+        },
+        {
+          "high": "Employee Travel",
+          "major": "International Travel",
+          "rows": 1120
+        },
+        {
+          "high": "Overseas Travel",
+          "major": "Parliamentary Delegations",
+          "rows": 1108
+        },
+        {
+          "high": "Employee Costs",
+          "major": "Overseas Travel",
+          "rows": 946
+        },
+        {
+          "high": "Family or Nominee Travel",
+          "major": "Scheduled Commercial Transport",
+          "rows": 894
+        },
+        {
+          "high": "Unscheduled Commercial Transport",
+          "major": "Official Duties",
+          "rows": 848
+        },
+        {
+          "high": "Unscheduled Transport",
+          "major": "Official Duties",
+          "rows": 781
+        },
+        {
+          "high": "Office Administration",
+          "major": "Telephonic Services",
+          "rows": 602
+        },
+        {
+          "high": "Charter",
+          "major": "Electorate",
+          "rows": 483
+        },
+        {
+          "high": "Car Costs",
+          "major": "Other Car Costs",
+          "rows": 463
+        },
+        {
+          "high": "Office Administrative Costs",
+          "major": "Telephonic Services",
+          "rows": 457
+        },
+        {
+          "high": "Car Costs",
+          "major": "Parking",
+          "rows": 367
+        },
+        {
+          "high": "Office Administrative Costs",
+          "major": "Specified Public Resources",
+          "rows": 347
+        },
+        {
+          "high": "Office Administrative Costs",
+          "major": "Additional Printing and Communications",
+          "rows": 265
+        },
+        {
+          "high": "Overseas Travel",
+          "major": "Official Visits",
+          "rows": 258
+        },
+        {
+          "high": "International Travel",
+          "major": "Official Visits",
+          "rows": 257
+        },
+        {
+          "high": "Other Car Costs",
+          "major": "Other Car Costs",
+          "rows": 241
+        },
+        {
+          "high": "Car Costs",
+          "major": "Private Vehicle Allowance",
+          "rows": 176
+        },
+        {
+          "high": "International Travel",
+          "major": "Representing Australia",
+          "rows": 175
+        },
+        {
+          "high": "Overseas Travel",
+          "major": "Representing Australia",
+          "rows": 162
+        },
+        {
+          "high": "Office Administration",
+          "major": "Specified Public Resources",
+          "rows": 156
+        },
+        {
+          "high": "Family or Nominee Travel",
+          "major": "COMCAR",
+          "rows": 135
+        },
+        {
+          "high": "Unscheduled Commercial Transport",
+          "major": "Party Political Duties",
+          "rows": 120
+        },
+        {
+          "high": "Family Travel",
+          "major": "Cabcharge / Other Car Costs",
+          "rows": 112
+        },
+        {
+          "high": "Charter",
+          "major": "Office Holder",
+          "rows": 99
+        },
+        {
+          "high": "Charter",
+          "major": "Special Charter",
+          "rows": 98
+        },
+        {
+          "high": "Travel Allowance",
+          "major": "Cancelled Accommodation",
+          "rows": 98
+        },
+        {
+          "high": "Other Car Costs",
+          "major": "Cabcharge",
+          "rows": 97
+        },
+        {
+          "high": "Office Administration",
+          "major": "Additional Printing and Communications",
+          "rows": 84
+        },
+        {
+          "high": "Unscheduled Transport",
+          "major": "Electorate",
+          "rows": 81
+        },
+        {
+          "high": "Family Travel",
+          "major": "Private Vehicle Allowance",
+          "rows": 70
+        },
+        {
+          "high": "International Travel",
+          "major": "Representing a Minister",
+          "rows": 68
+        },
+        {
+          "high": "Family Travel Costs",
+          "major": "Other Car Costs",
+          "rows": 55
+        },
+        {
+          "high": "Family Travel Costs",
+          "major": "Private Vehicle Allowance",
+          "rows": 33
+        },
+        {
+          "high": "Unscheduled Transport",
+          "major": "Party Political Duties",
+          "rows": 27
+        },
+        {
+          "high": "Unscheduled Transport",
+          "major": "Special Charter",
+          "rows": 25
+        },
+        {
+          "high": "Unscheduled Transport",
+          "major": "Office Holder",
+          "rows": 22
+        },
+        {
+          "high": "Unscheduled Transport",
+          "major": "Cancelled Transport",
+          "rows": 18
+        },
+        {
+          "high": "Family or Nominee Travel",
+          "major": "Cabcharge / Other Car Costs",
+          "rows": 17
+        },
+        {
+          "high": "Travelling Allowance",
+          "major": "Daily Expense Allowance",
+          "rows": 13
+        },
+        {
+          "high": "Unscheduled Commercial Transport",
+          "major": "Cancelled Transport",
+          "rows": 10
+        },
+        {
+          "high": "Charter",
+          "major": "Leader of a Minority Party",
+          "rows": 9
+        },
+        {
+          "high": "Overseas Travel",
+          "major": "Representing a Minister",
+          "rows": 8
+        },
+        {
+          "high": "Family Travel Costs",
+          "major": "Cabcharge / Other Car Costs",
+          "rows": 3
+        },
+        {
+          "high": "Car Costs",
+          "major": "Cabcharge / Other Car Costs",
+          "rows": 2
+        },
+        {
+          "high": "Unscheduled Transport",
+          "major": "Representing a Minister",
+          "rows": 2
+        },
+        {
+          "high": "Travel Allowance",
+          "major": "Canberra Daily Allowance",
+          "rows": 2
+        },
+        {
+          "high": "Other Car Costs",
+          "major": "Cabcharge / Other Car Costs",
+          "rows": 1
+        },
+        {
+          "high": "",
+          "major": "",
+          "rows": 1
+        }
+      ],
+      "missing_published_quarters": [
+        "2026Q03"
+      ]
+    }
+  },
+  "interests": {
+    "coverage": {
+      "indexed_people": 320,
+      "declared_rows": 10381,
+      "preview_rows": 6871,
+      "recent_rows": 300,
+      "generated": "2026-10-18",
+      "sources": {
+        "house-48": 151,
+        "senate-48": 76,
+        "qld_la-58": 93
+      }
+    },
+    "counts": {
+      "consistency_errors": 0,
+      "recent_missing_holders": 9,
+      "duplicate_looking_preview_rows": 70,
+      "standalone_percentage_fragments": 2
+    },
+    "consistency_errors": [],
+    "recent_missing_holders": [
+      {
+        "person_id": "10973",
+        "name": "Alison Byrnes",
+        "category": "real_estate",
+        "missing_holder": "self",
+        "recent_ids": [
+          17630
+        ],
+        "source_url": "https://interests-register-api-public.aph.gov.au/api/members/299145/statement/48#page=20",
+        "item": {
+          "holder": "self",
+          "description": "Bulli NSW - Joint owner for administrative purposes (no income derived)",
+          "kind": "deletion",
+          "date": "2026-08-11",
+          "page": 20
+        }
+      },
+      {
+        "person_id": "10883",
+        "name": "Andrew Gee",
+        "category": "liabilities",
+        "missing_holder": "self",
+        "recent_ids": [
+          18814
+        ],
+        "source_url": "https://interests-register-api-public.aph.gov.au/api/members/261393/statement/48#page=16",
+        "item": {
+          "holder": "self",
+          "description": "Mortgage on home",
+          "kind": "deletion",
+          "date": "2026-09-19",
+          "page": 16
+        }
+      },
+      {
+        "person_id": "10975",
+        "name": "Andrew Willcox",
+        "category": "travel",
+        "missing_holder": "self",
+        "recent_ids": [
+          22472
+        ],
+        "source_url": "https://interests-register-api-public.aph.gov.au/api/members/286535/statement/48#page=18",
+        "item": {
+          "holder": "self",
+          "description": "Ticket & accommodation for Cowboys v Tigers game - 29 August 2026 - Bravus Mining & Resources",
+          "kind": "addition",
+          "date": "2026-09-11",
+          "page": 18
+        }
+      },
+      {
+        "person_id": "11026",
+        "name": "David Batt",
+        "category": "other",
+        "missing_holder": "self",
+        "recent_ids": [
+          29733
+        ],
+        "source_url": "https://interests-register-api-public.aph.gov.au/api/members/315478/statement/48#page=10",
+        "item": {
+          "holder": "self",
+          "description": "ING Bank Everyday Account closed",
+          "kind": "deletion",
+          "date": "2026-09-09",
+          "page": 10
+        }
+      },
+      {
+        "person_id": "11029",
+        "name": "Jo Briskey",
+        "category": "gifts",
+        "missing_holder": "self",
+        "recent_ids": [
+          17414
+        ],
+        "source_url": "https://interests-register-api-public.aph.gov.au/api/members/263427/statement/48#page=14",
+        "item": {
+          "holder": "self",
+          "description": "AFL Grand Final: Hospitality & ticket to match on 26/09/26 provided by Endeavour Group",
+          "kind": "addition",
+          "date": "2026-09-28",
+          "page": 14
+        }
+      },
+      {
+        "person_id": "10888",
+        "name": "Julian Leeser",
+        "category": "travel",
+        "missing_holder": "self",
+        "recent_ids": [
+          19880
+        ],
+        "source_url": "https://interests-register-api-public.aph.gov.au/api/members/109556/statement/48#page=23",
+        "item": {
+          "holder": "self",
+          "description": "July 31 - August 1,2026 - Garma Festival Ticket - Guest of Yothu Yindi Foundation",
+          "kind": "addition",
+          "date": "2026-07-29",
+          "page": 23
+        }
+      },
+      {
+        "person_id": "11053",
+        "name": "Sarah Witty",
+        "category": "gifts",
+        "missing_holder": "self",
+        "recent_ids": [
+          22660
+        ],
+        "source_url": "https://interests-register-api-public.aph.gov.au/api/members/316660/statement/48#page=15",
+        "item": {
+          "holder": "self",
+          "description": "Gift bag worth $1500 from 2026 Myer Precious Metal Gala",
+          "kind": "addition",
+          "date": "2026-08-26",
+          "page": 15
+        }
+      },
+      {
+        "person_id": "11053",
+        "name": "Sarah Witty",
+        "category": "travel",
+        "missing_holder": "self",
+        "recent_ids": [
+          22661
+        ],
+        "source_url": "https://interests-register-api-public.aph.gov.au/api/members/316660/statement/48#page=15",
+        "item": {
+          "holder": "self",
+          "description": "1x Ticket 2026 Myer Precious Metal Gala Friday 14th August",
+          "kind": "addition",
+          "date": "2026-08-26",
+          "page": 15
+        }
+      },
+      {
+        "person_id": "11039",
+        "name": "Thomas French",
+        "category": "gifts",
+        "missing_holder": "self",
+        "recent_ids": [
+          18760
+        ],
+        "source_url": "https://interests-register-api-public.aph.gov.au/api/members/316550/statement/48#page=18",
+        "item": {
+          "holder": "self",
+          "description": "1 x ticket to the Midwinter Charity Ball 2026, sponsored by Endeavour Group",
+          "kind": "addition",
+          "date": "2026-09-02",
+          "page": 18
+        }
+      }
+    ],
+    "duplicate_looking_preview_rows": [
+      {
+        "person_id": "10971",
+        "name": "Aaron Violi",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings · ING",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "n-adam-baillie",
+        "name": "Adam Baillie",
+        "category": "memberships",
+        "item": {
+          "holder": "unspecified",
+          "description": "LNP",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "11046",
+        "name": "Alison Penfold",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings · Westpac",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "11046",
+        "name": "Alison Penfold",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings · Westpac",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10993",
+        "name": "Andrew Charlton",
+        "category": "real_estate",
+        "item": {
+          "holder": "self",
+          "description": "Parramatta · Residential Investment",
+          "kind": "statement",
+          "page": 5
+        }
+      },
+      {
+        "person_id": "10895",
+        "name": "Anne Stanley",
+        "category": "liabilities",
+        "item": {
+          "holder": "self",
+          "description": "Mortgage · Commonwealth Bank",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10895",
+        "name": "Anne Stanley",
+        "category": "liabilities",
+        "item": {
+          "holder": "spouse",
+          "description": "Mortgage · Commonwealth Bank",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10849",
+        "name": "Anthony Chisholm",
+        "category": "other",
+        "item": {
+          "holder": "unspecified",
+          "description": "Savings account joint with spouse · Commonwealth Bank",
+          "kind": "statement",
+          "page": null
+        }
+      },
+      {
+        "person_id": "10962",
+        "name": "Ben Small",
+        "category": "real_estate",
+        "item": {
+          "holder": "spouse",
+          "description": "Scarborough, WA · Investment",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10962",
+        "name": "Ben Small",
+        "category": "liabilities",
+        "item": {
+          "holder": "spouse",
+          "description": "Mortgage on Investment Property · Commonwealth Bank",
+          "kind": "statement",
+          "page": 5
+        }
+      },
+      {
+        "person_id": "10962",
+        "name": "Ben Small",
+        "category": "liabilities",
+        "item": {
+          "holder": "spouse",
+          "description": "Mortgage on Investment Property · Commonwealth Bank",
+          "kind": "statement",
+          "page": 5
+        }
+      },
+      {
+        "person_id": "n-brent-mickelberg",
+        "name": "Brent Mickelberg",
+        "category": "shareholdings",
+        "item": {
+          "holder": "unspecified",
+          "description": "Kidaman Investment Holdings Pty Ltd",
+          "kind": "statement",
+          "page": 77
+        }
+      },
+      {
+        "person_id": "10758",
+        "name": "Bridget McKenzie",
+        "category": "other",
+        "item": {
+          "holder": "unspecified",
+          "description": "Member - Sporting Shooters Association of Australia",
+          "kind": "addition",
+          "date": "2025-08-13",
+          "page": null
+        }
+      },
+      {
+        "person_id": "10972",
+        "name": "Carina Garland",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings · St George",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10368",
+        "name": "Catherine King",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Joint Savings Account · Westpac",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "n-chris-whiting",
+        "name": "Chris Whiting",
+        "category": "memberships",
+        "item": {
+          "holder": "unspecified",
+          "description": "ALP",
+          "kind": "statement",
+          "page": 119
+        }
+      },
+      {
+        "person_id": "10977",
+        "name": "Colin Boyce",
+        "category": "real_estate",
+        "item": {
+          "holder": "self",
+          "description": "Taroom, QLD · Cattle grazing (joint tenants)",
+          "kind": "statement",
+          "page": 3
+        }
+      },
+      {
+        "person_id": "10977",
+        "name": "Colin Boyce",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings · Commonwealth Bank of Australia",
+          "kind": "statement",
+          "page": 5
+        }
+      },
+      {
+        "person_id": "10977",
+        "name": "Colin Boyce",
+        "category": "other",
+        "item": {
+          "holder": "spouse",
+          "description": "Savings · Commonwealth Bank of Australia",
+          "kind": "statement",
+          "page": 5
+        }
+      },
+      {
+        "person_id": "n-corrine-mcmillan",
+        "name": "Corrine McMillan",
+        "category": "real_estate",
+        "item": {
+          "holder": "unspecified",
+          "description": "100%",
+          "kind": "statement",
+          "page": 74
+        }
+      },
+      {
+        "person_id": "10942",
+        "name": "Dave Sharma",
+        "category": "trusts",
+        "item": {
+          "holder": "unspecified",
+          "description": "Sharma Family Trust · Investment · Joint beneficiary",
+          "kind": "statement",
+          "page": null
+        }
+      },
+      {
+        "person_id": "11063",
+        "name": "David Farley",
+        "category": "real_estate",
+        "item": {
+          "holder": "self",
+          "description": "Narrandera NSW · Industrial (Investment)",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10926",
+        "name": "Fiona Phillips",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings · St George",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10926",
+        "name": "Fiona Phillips",
+        "category": "other",
+        "item": {
+          "holder": "spouse",
+          "description": "Savings · St George",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "11045",
+        "name": "Gabriel Ng",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings · ANZ",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "11045",
+        "name": "Gabriel Ng",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings · ANZ",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "n-glenn-butcher",
+        "name": "Glenn Butcher",
+        "category": "memberships",
+        "item": {
+          "holder": "unspecified",
+          "description": "ALP",
+          "kind": "statement",
+          "page": 16
+        }
+      },
+      {
+        "person_id": "10996",
+        "name": "Gordon Reid",
+        "category": "liabilities",
+        "item": {
+          "holder": "self",
+          "description": "Mortgage on Investment Property - Westpac",
+          "kind": "addition",
+          "date": "2026-06-04",
+          "page": 9
+        }
+      },
+      {
+        "person_id": "10969",
+        "name": "Henry Pike",
+        "category": "liabilities",
+        "item": {
+          "holder": "self",
+          "description": "Car loan (joint) · Angle Finance",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10969",
+        "name": "Henry Pike",
+        "category": "liabilities",
+        "item": {
+          "holder": "spouse",
+          "description": "Car loan (joint) · Angle Finance",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10809",
+        "name": "Jim Chalmers",
+        "category": "other",
+        "item": {
+          "holder": "spouse",
+          "description": "Savings · Commonwealth Bank",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "n-jim-mcdonald",
+        "name": "Jim McDonald",
+        "category": "liabilities",
+        "item": {
+          "holder": "unspecified",
+          "description": "mortgage Mooloolaba – CBA",
+          "kind": "statement",
+          "page": 71
+        }
+      },
+      {
+        "person_id": "10799",
+        "name": "Joanne Ryan",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Transaction Account (Joint with Partner) · National Australia Bank",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10799",
+        "name": "Joanne Ryan",
+        "category": "other",
+        "item": {
+          "holder": "spouse",
+          "description": "Transaction Account (Joint with Partner) · National Australia Bank",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "n-john-paul-langbroek",
+        "name": "John-Paul Langbroek",
+        "category": "other",
+        "item": {
+          "holder": "unspecified",
+          "description": "Macquarie Bank account, units in Alpgrove Property Trust – Kingscliff unit 139m²",
+          "kind": "statement",
+          "page": 60
+        }
+      },
+      {
+        "person_id": "10888",
+        "name": "Julian Leeser",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings Account · ANZ",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10965",
+        "name": "Karen Grogan",
+        "category": "liabilities",
+        "item": {
+          "holder": "unspecified",
+          "description": "Mortgage on Investment property · Westpac",
+          "kind": "statement",
+          "page": null
+        }
+      },
+      {
+        "person_id": "10974",
+        "name": "Kate Chaney",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings · ING",
+          "kind": "statement",
+          "page": 5
+        }
+      },
+      {
+        "person_id": "10974",
+        "name": "Kate Chaney",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings · ING",
+          "kind": "statement",
+          "page": 5
+        }
+      },
+      {
+        "person_id": "11005",
+        "name": "Kerrynne Liddle",
+        "category": "other",
+        "item": {
+          "holder": "unspecified",
+          "description": "Savings · Westpac",
+          "kind": "statement",
+          "page": null
+        }
+      },
+      {
+        "person_id": "10960",
+        "name": "Kristy McBain",
+        "category": "liabilities",
+        "item": {
+          "holder": "self",
+          "description": "Mortgage on Investment property · Macquarie Bank",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "11022",
+        "name": "Leah Blyth",
+        "category": "trusts",
+        "item": {
+          "holder": "unspecified",
+          "description": "Liberal Party of Australia (SA Division) · Political Party · Trustee",
+          "kind": "statement",
+          "page": null
+        }
+      },
+      {
+        "person_id": "n-leanne-linard",
+        "name": "Leanne Linard",
+        "category": "memberships",
+        "item": {
+          "holder": "unspecified",
+          "description": "Australian Labor Party",
+          "kind": "statement",
+          "page": 65
+        }
+      },
+      {
+        "person_id": "10787",
+        "name": "Lisa Chesters",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings · Bendigo Bank",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10787",
+        "name": "Lisa Chesters",
+        "category": "other",
+        "item": {
+          "holder": "children",
+          "description": "Savings · Bendigo Bank",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10892",
+        "name": "Llewellyn O'Brien",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings · NAB",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10892",
+        "name": "Llewellyn O'Brien",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings · NAB",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "n-mark-ryan",
+        "name": "Mark Ryan",
+        "category": "memberships",
+        "item": {
+          "holder": "unspecified",
+          "description": "ALP (Qld)",
+          "kind": "statement",
+          "page": 107
+        }
+      },
+      {
+        "person_id": "10861",
+        "name": "Matt Keogh",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings · Commonwealth Bank",
+          "kind": "statement",
+          "page": 5
+        }
+      },
+      {
+        "person_id": "10707",
+        "name": "Michaelia Cash",
+        "category": "other",
+        "item": {
+          "holder": "unspecified",
+          "description": "Mortgage Saver Account · Bankwest",
+          "kind": "statement",
+          "page": null
+        }
+      },
+      {
+        "person_id": "n-mick-de-brenni",
+        "name": "Mick de Brenni",
+        "category": "memberships",
+        "item": {
+          "holder": "unspecified",
+          "description": "ALP",
+          "kind": "statement",
+          "page": 23
+        }
+      },
+      {
+        "person_id": "10880",
+        "name": "Milton Dick",
+        "category": "liabilities",
+        "item": {
+          "holder": "self",
+          "description": "Mortgage · Commonwealth Bank of Australia",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10880",
+        "name": "Milton Dick",
+        "category": "liabilities",
+        "item": {
+          "holder": "self",
+          "description": "Mortgage · Commonwealth Bank of Australia",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10880",
+        "name": "Milton Dick",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Savings Account · Commonwealth Bank of Australia",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "11028",
+        "name": "Nicolette Boele",
+        "category": "other",
+        "item": {
+          "holder": "spouse",
+          "description": "All spouse / partner details",
+          "kind": "deletion",
+          "date": "2026-05-14",
+          "page": 10
+        }
+      },
+      {
+        "person_id": "n-nikki-boyd",
+        "name": "Nikki Boyd",
+        "category": "memberships",
+        "item": {
+          "holder": "unspecified",
+          "description": "ALP",
+          "kind": "statement",
+          "page": 14
+        }
+      },
+      {
+        "person_id": "10927",
+        "name": "Phillip Thompson",
+        "category": "liabilities",
+        "item": {
+          "holder": "self",
+          "description": "Mortgage · NAB",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10915",
+        "name": "Raff Ciccone",
+        "category": "trusts",
+        "item": {
+          "holder": "unspecified",
+          "description": "CICC1 Pty Ltd ATF The Ciccone Trust · Property investment · Joint beneficiary",
+          "kind": "statement",
+          "page": null
+        }
+      },
+      {
+        "person_id": "10752",
+        "name": "Scott Buchholz",
+        "category": "liabilities",
+        "item": {
+          "holder": "self",
+          "description": "Mortgage on Property · QCB",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "11062",
+        "name": "Sean Bell",
+        "category": "liabilities",
+        "item": {
+          "holder": "unspecified",
+          "description": "Mortgage on Residential Property - ING",
+          "kind": "addition",
+          "date": "2026-03-02",
+          "page": null
+        }
+      },
+      {
+        "person_id": "11062",
+        "name": "Sean Bell",
+        "category": "other",
+        "item": {
+          "holder": "unspecified",
+          "description": "Savings · ING",
+          "kind": "statement",
+          "page": null
+        }
+      },
+      {
+        "person_id": "10873",
+        "name": "Susan Templeman",
+        "category": "trusts",
+        "item": {
+          "holder": "self",
+          "description": "The Nirvana Trust · Family Trust · Yes",
+          "kind": "statement",
+          "page": 2
+        }
+      },
+      {
+        "person_id": "10873",
+        "name": "Susan Templeman",
+        "category": "trusts",
+        "item": {
+          "holder": "spouse",
+          "description": "The Nirvana Trust · Family Trust · Yes",
+          "kind": "statement",
+          "page": 2
+        }
+      },
+      {
+        "person_id": "10387",
+        "name": "Sussan Ley",
+        "category": "real_estate",
+        "item": {
+          "holder": "self",
+          "description": "Albury, NSW · Investment",
+          "kind": "statement",
+          "page": 3
+        }
+      },
+      {
+        "person_id": "10387",
+        "name": "Sussan Ley",
+        "category": "liabilities",
+        "item": {
+          "holder": "self",
+          "description": "Mortgage on Investment Property · Westpac",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "10933",
+        "name": "Terry Young",
+        "category": "trusts",
+        "item": {
+          "holder": "children",
+          "description": "The Young Family Trust · Investment Trust · Children",
+          "kind": "statement",
+          "page": 2
+        }
+      },
+      {
+        "person_id": "11051",
+        "name": "Tom Venning",
+        "category": "other",
+        "item": {
+          "holder": "self",
+          "description": "Income from investments - Investment property",
+          "kind": "statement",
+          "page": 5
+        }
+      },
+      {
+        "person_id": "10784",
+        "name": "Tony Pasin",
+        "category": "other",
+        "item": {
+          "holder": "children",
+          "description": "Incentive Saver · Bank SA",
+          "kind": "statement",
+          "page": 4
+        }
+      },
+      {
+        "person_id": "11017",
+        "name": "Varun Ghosh",
+        "category": "liabilities",
+        "item": {
+          "holder": "unspecified",
+          "description": "Personal Credit Card · Commonwealth Bank of Australia",
+          "kind": "statement",
+          "page": null
+        }
+      },
+      {
+        "person_id": "11017",
+        "name": "Varun Ghosh",
+        "category": "other",
+        "item": {
+          "holder": "unspecified",
+          "description": "Everyday Offset Account · Commonwealth Bank of Australia",
+          "kind": "statement",
+          "page": null
+        }
+      }
+    ],
+    "standalone_percentage_fragments": [
+      {
+        "person_id": "n-corrine-mcmillan",
+        "name": "Corrine McMillan",
+        "category": "real_estate",
+        "source_url": "https://documents.parliament.qld.gov.au/Assembly/Procedures/MembersRegister.pdf",
+        "item": {
+          "holder": "unspecified",
+          "description": "100%",
+          "kind": "statement",
+          "page": 74
+        }
+      },
+      {
+        "person_id": "n-corrine-mcmillan",
+        "name": "Corrine McMillan",
+        "category": "real_estate",
+        "source_url": "https://documents.parliament.qld.gov.au/Assembly/Procedures/MembersRegister.pdf",
+        "item": {
+          "holder": "unspecified",
+          "description": "100%",
+          "kind": "statement",
+          "page": 74
+        }
+      }
+    ],
+    "limitations": [
+      "APH interests sources are paused; no network requests made.",
+      "Preview rows and the 300-row ledger cannot reconstruct the uncapped source or original row IDs.",
+      "Identical preview descriptions and percentage fragments require primary-source review before repair."
+    ],
+    "held_db": {
+      "documents": 317,
+      "rows": 10089,
+      "cross_holder_collision_groups": 42,
+      "rows_lost_by_old_dedup": 42,
+      "affected_people": 28
+    },
+    "fixes": [
+      {
+        "id": "interests-recent-holder-dedup",
+        "class": "cross_surface_mismatch",
+        "cause": "scripts/export_interests.py recent ledger deduplication omitted holder",
+        "primary_source_url": "https://static.aph.gov.au/-/media/03_Senators_and_Members/32_Members/Register/48p/CF/Chaney_48P.pdf?rev=f977fb7d2a524dbf85b7ba0bbf911a2c&hash=F48BD829F62C5881C44E385189B4A39E",
+        "primary_source_pages": [
+          9,
+          10
+        ],
+        "cached_pdf_sha256": "ff06b84cd38d906eb50946109b2f5a62fdccb94a7a7bef625b2f3da78468f969",
+        "confirmed_cells": "p9 ADDITION: Self, 8. Saving Or Investment Accounts, HostPlus superannuation account; Spouse/Partner, same account text. p10 Submitted Date: 20/08/2025.",
+        "before": "one recent row survives for identical self/spouse declarations",
+        "after": "both distinct holders survive; duplicate snapshots for the same holder remain collapsed",
+        "held_db_measurement": {
+          "documents": 317,
+          "rows": 10089,
+          "affected_people": 28,
+          "collision_groups": 42,
+          "rows_lost_before": 42,
+          "rows_lost_after": 0
+        },
+        "published_values_changed": 0,
+        "limitation": "The retained recent.json and person files are newer than local DB. Do not replace current exports from this stale DB. Need current held DB to regenerate recent ledger and available count with authentic IDs."
+      }
+    ],
+    "checks": [
+      "python3 -m pytest tests/test_interests_export.py tests/test_interests_cleanup.py -q: 21 passed",
+      "python3 scripts/audit_interests.py --db /home/jake/.cache/autoresearch/parli.db: completed"
+    ],
+    "safe_public_repair_investigation": {
+      "public_recent_ids_checked": 300,
+      "public_recent_ids_present_in_local_db": 0,
+      "local_max_row_id": 14463,
+      "all_nine_missing_holder_counterpart_ids_absent": [
+        17630,
+        18814,
+        22472,
+        29733,
+        17414,
+        19880,
+        22660,
+        22661,
+        18760
+      ],
+      "local_old_dedup_available": 1660,
+      "local_fixed_dedup_available": 1702,
+      "public_existing_available": 1842,
+      "local_max_parsed_at": "2026-09-04T02:27:05+00:00",
+      "local_max_declaration_date": "2026-09-02",
+      "public_recent_max_declaration_date": "2026-10-09",
+      "local_documents_by_chamber": {
+        "house": 151,
+        "senate": 73,
+        "qld_la": 93
+      },
+      "public_documents_by_chamber": {
+        "house": 151,
+        "senate": 76,
+        "qld_la": 93
+      },
+      "conclusion": "No public row can be authenticated by ID against this DB, even the current counterpart of any of the nine omissions. Uncapped source population differs by 182 old unique markers. Regeneration would drop newer records; additions with local IDs or available+=9 would invent correspondence and an unsupported available total."
+    }
+  },
+  "ipea_fix": {
+    "class": "source_column_alias_loss",
+    "file": "parli/ingest/money_ipea.py",
+    "status": "parser_fixed; persisted source database backfill pending",
+    "field_rules": [
+      {
+        "target": "unique_id",
+        "before": null,
+        "after": "UniqueId if nonblank, otherwise ReportDataID as published; no numeric coercion"
+      },
+      {
+        "target": "role",
+        "before": null,
+        "after": "Role if nonblank, otherwise RoleType"
+      },
+      {
+        "target": "notes",
+        "before": null,
+        "after": "distinct nonblank PublishableNotes, Notes and AnnotationText in source order, joined with semicolon-space"
+      },
+      {
+        "target": "homebase",
+        "before": null,
+        "after": "Homebase if nonblank, otherwise PrincipalOffice"
+      }
+    ],
+    "source_url": "https://data.gov.au/data/dataset/90f2c70d-3d3c-4efb-bc79-13d4616adbfd/resource/2b8310d9-a537-4663-bae6-8c2b04b63d81/download/2017q02_dataextract.csv",
+    "dataset_url": "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-april-to-30-june-2017",
+    "live_source_http_status": 200,
+    "live_source_sha256": "5dcd12401190a9d8024c9c407876d10f2e2b2795998f1a2817e54db47bbdbaf5",
+    "live_vs_cache": "All 34331 rows and all shared field values equal. Live PrincipalOffice is called Homebase in the held cache; its values equal on every row.",
+    "samples": [
+      {
+        "csv_row": 2,
+        "record_id": "77831",
+        "name": "Tony Abbott",
+        "before": {
+          "unique_id": null,
+          "role": null,
+          "homebase": null
+        },
+        "after": {
+          "unique_id": "77831",
+          "role": "Parliamentarian",
+          "homebase": "Sydney"
+        },
+        "unchanged_amount": 74.22
+      },
+      {
+        "csv_row": 20,
+        "record_id": "77848",
+        "name": "Tony Abbott",
+        "field": "notes",
+        "before": null,
+        "after": "Cancelled/No Show.",
+        "unchanged_amount": 40.0
+      },
+      {
+        "csv_row": 354,
+        "record_id": "77904",
+        "name": "Anthony Albanese",
+        "field": "notes",
+        "before": null,
+        "after": "Representing the Hon Bill Shorten MP.",
+        "unchanged_amount": 78.6
+      },
+      {
+        "csv_row": 2737,
+        "record_id": "21833",
+        "name": "George Brandis",
+        "field": "notes",
+        "before": null,
+        "after": "Refund",
+        "unchanged_amount": -334.35
+      }
+    ],
+    "whole_live_quarter_replay": {
+      "rows": 34331,
+      "source_ids_retained": 34331,
+      "roles_retained": 34331,
+      "notes_retained": 272,
+      "principal_offices_retained": 34018,
+      "amount_changes": 0
+    },
+    "provenance_manifest": "expenses.csv.files lists every held file SHA, quarterly dataset URL, and count for each affected source column. Field rules reproduce before/after for each source row; no source-value override."
+  },
+  "validation": [
+    {
+      "command": "python3 -m pytest -q tests/test_money_ipea_csv.py tests/test_interests_export.py tests/test_interests_cleanup.py scripts/test_export_expenses.py scripts/test_build_pay.py scripts/test_build_pay_offices.py",
+      "passed": 51
+    },
+    {
+      "command": "node --test --test-concurrency=2 portal/test/member-expenses.test.mjs portal/test/person-expenses.test.mjs",
+      "passed": 22
+    },
+    {
+      "command": "node --test --test-concurrency=2 portal/test/ask-pay.test.mjs portal/test/ask-pay-offices.test.mjs portal/test/ask-pay-route.test.mjs portal/test/record-service-interests-grants.test.mjs",
+      "passed": 48
+    },
+    {
+      "command": "node --test --test-concurrency=2 --test-name-pattern='^(released|the pinned|all four)' portal/test/interests-ios-1.1.3-compat.test.mjs",
+      "passed": 4
+    },
+    {
+      "command": "mobile/tests/published-data.test.ts --maxWorkers=2; OPAX_PUBLISHED_DIR points at this lane",
+      "build": "1.1.3 (57)",
+      "pin": "eb6fd2dce90364763fb59911205b8910f952fa20",
+      "passed": 53,
+      "skipped": 3
+    },
+    {
+      "command": "mobile/tests/published-data.test.ts --maxWorkers=2; OPAX_PUBLISHED_DIR points at this lane",
+      "build": "1.1.4 (73)",
+      "pin": "ade1bb3fb6e4d49db7ff6657df3f3f4c4f945b2d",
+      "passed": 55,
+      "skipped": 2
+    },
+    {
+      "command": "mobile/tests/published-data.test.ts --maxWorkers=2; OPAX_PUBLISHED_DIR points at this lane",
+      "build": "ad/b78-int",
+      "commit": "8403383e366ca06fd5ee6a4d9ae7647b4781af28",
+      "passed": 71,
+      "skipped": 0
+    }
+  ],
+  "open_items": [
+    {
+      "id": "interests-current-regeneration",
+      "kind": "operational_dependency",
+      "count": 9,
+      "action": "Regenerate interests from current held database using repaired exporter. Do not fetch paused APH interests or regenerate from older local DB. Authentic current IDs and uncapped available count unavailable locally.",
+      "vm_status": "stopped; read-only status check; not started"
+    },
+    {
+      "id": "ipea-backfill",
+      "kind": "operational_dependency",
+      "action": "Reprocess held 2017Q02 through 2022Q02 transaction CSVs with repaired loader, then refresh dependent projections. Quarter-replace loader does not automatically revisit old years during normal current-year refresh. Do not replace 38-quarter published asset from 37-quarter local DB."
+    },
+    {
+      "id": "interests-duplicates",
+      "kind": "primary_source_review",
+      "count": 70,
+      "action": "Review repeated account/property previews against held PDFs; no automatic deduplication."
+    },
+    {
+      "id": "interests-percentage-fragments",
+      "kind": "primary_source_review",
+      "count": 2,
+      "action": "Verify Corrine McMillan real-estate 100% fragments against held source before reparsing or rebuilding."
+    },
+    {
+      "id": "expenses-unlinked",
+      "kind": "coverage",
+      "names": 18,
+      "amount": 6002447,
+      "action": "Review held source identities; includes support units and former office holders. No guessed member attribution."
+    },
+    {
+      "id": "expenses-cache-drift",
+      "kind": "coverage",
+      "action": "Published includes 2026Q03; local source cache ends 2026Q02. Local DB also differs from cached row counts in 8 quarters. Treat sources as different snapshots, no inferred deletion."
+    },
+    {
+      "id": "handbook-cache",
+      "kind": "coverage",
+      "action": "Full Handbook source snapshot not held locally; identity comparisons limited to published projections/fixtures."
+    },
+    {
+      "id": "generated-search-catalog-test",
+      "kind": "test_environment",
+      "action": "Fifth interests compatibility test needs absent generated search-catalog shard. Four released-decoder tests pass; no unrelated generated files rebuilt."
+    }
+  ],
+  "shape_changes": [],
+  "source_overrides": [],
+  "fetching": {
+    "aph_interests_requests": 0,
+    "ipea_primary_requests": 2,
+    "frl_primary_sources": [
+      {
+        "id": "secretaries",
+        "frl_id": "F2026L00746",
+        "compilation_id": "F2026C01104",
+        "compilation_no": 2,
+        "compilation_date": "2026-08-30",
+        "registered": "2026-10-27",
+        "title": "Remuneration Tribunal (Departmental Secretaries—Classification Structure and Terms and Conditions) Determination 2026",
+        "url": "https://www.legislation.gov.au/F2026L00746/latest/text",
+        "publisher": "Federal Register of Legislation"
+      },
+      {
+        "id": "full_time",
+        "frl_id": "F2026L00741",
+        "compilation_id": "F2026C01150",
+        "compilation_no": 3,
+        "compilation_date": "2026-10-22",
+        "registered": "2026-11-04",
+        "title": "Remuneration Tribunal (Remuneration and Allowances for Holders of Full-time Public Office) Determination 2026",
+        "url": "https://www.legislation.gov.au/F2026L00741/latest/text",
+        "publisher": "Federal Register of Legislation"
+      },
+      {
+        "id": "statutory",
+        "frl_id": "F2026L00745",
+        "compilation_id": "F2026C01087",
+        "compilation_no": 2,
+        "compilation_date": "2026-08-30",
+        "registered": "2026-10-26",
+        "title": "Remuneration Tribunal (Specified Statutory Offices—Remuneration and Allowances) Determination 2026",
+        "url": "https://www.legislation.gov.au/F2026L00745/latest/text",
+        "publisher": "Federal Register of Legislation"
+      },
+      {
+        "id": "peo",
+        "frl_id": "F2026L00743",
+        "compilation_id": "F2026C01095",
+        "compilation_no": 2,
+        "compilation_date": "2026-08-30",
+        "registered": "2026-10-27",
+        "title": "Remuneration Tribunal (Principal Executive Offices—Classification Structure and Terms and Conditions) Determination 2026",
+        "url": "https://www.legislation.gov.au/F2026L00743/latest/text",
+        "publisher": "Federal Register of Legislation"
+      }
+    ],
+    "refusal_bypass": false
+  }
+}

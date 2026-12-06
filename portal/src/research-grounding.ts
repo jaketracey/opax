@@ -12,6 +12,9 @@ import {researchTrace} from './research-trace'
 import {repairQuotes} from './research-evidence'
 import {distinctSummary} from './research-writing'
 import {leadWithWho} from './research-who-lead'
+import {remunerationBodyRemit} from './body-remits'
+import {recordFigureFailures} from './research-record-figures'
+import {identityCaveat} from './research-text-answer'
 type SelectedSource=WritingInput['facts'][number]['source']
 const ORPHAN_LEAD=/^(?:(?:It|They)\s+(?:also\s+|further\s+)?(?=(?:found|formed|made|recommended|concluded|noted|reported|published|stated|determined|considered|identified)\b)|A further\s+(?:(finding|opinion|recommendation)s?\s+(?:was|is|were)\s+that\s+|(opinion|finding)\s+of\s+))/
 const BODY_WORDS=/\b(?:Commission|Commissioner|Ombudsman|Inspector|Office|Department|Authority|Tribunal|Court|Committee|Agency)\b/
@@ -98,7 +101,21 @@ export function groundAnswerPayload(payload:Record<string,unknown>,question:stri
   let out=plainAnswerPayload(payload)
   const audit=auditPayload(question,out)
   researchTrace('grounding.audit',{question,counts:audit.counts,findings:audit.findings})
-  const edits=moneySentenceEdits(out)
+  // Typed pay tuples have already established the person/body/role/year association.
+  // The older generic owner heuristic must not delete a valid role-only sentence or
+  // replace a person with the other body's name in a valid comparison.
+  const paySources=(Array.isArray(out.sources)?out.sources:[]) as SelectedSource[]
+  const parts=sentenceParts(String(out.answer??'')),payFailures=paySources.some(s=>s.remuneration)?recordFigureFailures(question,{answer:String(out.answer??''),sources:paySources,citations:(out.citations??{}) as QualitativeAnswer['citations']}):[]
+  // A record row is never rewritten. A calculated answer no model wrote (the calculator's own lines, also the fallback
+  // for a rejected draft) is the record's text throughout: its table rows and sentences keep their owners and values.
+  const recordText=out.answer_status==='calculated'&&out.machine_written===false
+  const edits=(recordText?[]:moneySentenceEdits(out)).filter(edit=>{
+    const index=parts.findIndex(part=>part.at===edit.at)
+    if(payFailures.some(f=>f.sentence===index+1))return true
+    const from=Array.from(String(out.answer).slice(0,edit.at)).length,to=from+Array.from(edit.text).length
+    const ids=Object.entries((out.citations??{}) as QualitativeAnswer['citations']).filter(([,ranges])=>ranges.some(([a,b])=>a<to&&b>from)).map(([id])=>id)
+    return !paySources.some(s=>s.remuneration&&ids.some(id=>id===s.resource||id.startsWith(s.resource+'/')))
+  })
   if(edits.length)researchTrace('grounding.money',{question,edits})
   out=rewriteAnswerPayload(out,replace=>{
     for(const edit of edits)replace(new RegExp(`(?<=^[\\s\\S]{${edit.at}})[\\s\\S]{${edit.text.length}}`,'g'),edit.replacement)
@@ -110,8 +127,8 @@ export function groundAnswerPayload(payload:Record<string,unknown>,question:stri
   // A body's finding cited only to one member's speech is that member's claim, and says so (ASK_ATTRIBUTION_RULE).
   out=attributeSpokenFindings(out)
   // The research loop's own point answer keeps the order the model wrote: its instructions put the direct answer first,
-  // and moving a later finding ahead of it would reorder model prose (and move text a stream had already shown). A
-  // written record answer (pre_writer_sources) keeps its lead shaping.
+  // and moving a later finding ahead of it would move text a stream had already shown.
+  // Record rewrites and their recovery answers retain headline promotion.
   const origin=payload.research as {mode?:string;pre_writer_sources?:unknown}|undefined
   const loopPoints=origin?.mode==='loop'&&!origin.pre_writer_sources
   out=distinctSummary(cleanAnswerShape(protectedDecision(out)||ACCOUNTABILITY_QUESTION.test(question)||loopPoints?out:leadWithFinding(leadWithFinding(out,undefined,fixedPrefix),question,fixedPrefix)))
@@ -126,6 +143,15 @@ export function groundAnswerPayload(payload:Record<string,unknown>,question:stri
     if(written){const lead=sentenceParts(String(out.answer??''))[0]?.text;out={...out,research:{...(out.research as object|undefined),who_lead_written:!!lead&&written.includes(lead)}}}
   }
   if(!partial)out=completePersonOverview(payload,out,question)
+  // Sentence-level citations survive the prose layout; do this after headline promotion,
+  // which otherwise turns every pay sentence back into its own paragraph.
+  if(remunerationBodyRemit(question)&&payload.machine_written!==false)out=rewriteAnswerPayload(out,replace=>replace(/\s*\n\s*\n\s*/g,' '))
+  let identitySeen=false
+  const repeated=sentenceParts(String(out.answer??'')).filter(part=>{if(!identityCaveat(part.text))return false;if(identitySeen&&!/\$|\b\d[\d,]*\b/.test(part.text))return true;identitySeen=true;return false})
+  if(repeated.length)out=rewriteAnswerPayload(out,replace=>{
+    for(const part of repeated.reverse())replace(new RegExp(`(?<=^[\\s\\S]{${part.at}})[\\s\\S]{${part.text.length}}`,'g'),'')
+    replace(/[ \t]{2,}/g,' ');replace(/\n{3,}/g,'\n\n');replace(/^\s+|\s+$/g,'')
+  })
   const research=out.research&&typeof out.research==='object'?out.research as Record<string,unknown>:undefined
   return {...out,...(research?{research:{...research,claim_audit:audit.counts}}:{})}
 }

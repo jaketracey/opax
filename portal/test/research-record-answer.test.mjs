@@ -19,7 +19,7 @@ test.after(() => { globalThis.fetch = originalFetch; });
 
 async function answer(id) {
   const input = inputFor(row(id));
-  const writer = api.createAnswerWriter({ modelBudgetSpent: async () => { throw Error('Exact record answers need no model call'); } });
+  const writer = api.createAnswerWriter({ modelBudgetSpent: async () => { throw Error('Fallback tests have no configured model'); } });
   const result = await writer(input, { rounds: 0, tokens: { input: 0, output: 0 } }, undefined, 3000);
   const checked = api.groundAnswerPayload(result, input.question);
   assert.ok(Object.keys(checked.citations).length);

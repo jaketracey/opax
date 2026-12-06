@@ -131,6 +131,32 @@ def iso_day(s):
     return s[:10]
 
 
+def grant_coverage(jur, grants, years):
+    """Label the dates actually retained in the export: s is the agreement start,
+    not the notice publication date. Future agreement starts are legitimate."""
+    if jur != "federal":
+        return f"financial years {years[0]} to {years[-1]}"
+    starts = [iso_day(g.get("s")) for g in grants]
+    starts = [day for day in starts if day]
+    return (f"award start dates {min(starts)} to {max(starts)}" if starts
+            else "award start dates not recorded")
+
+
+def grant_value_caveat(jur):
+    """Distinguish Commonwealth award values from Queensland annual expenditure."""
+    if jur == "qld":
+        return ("Queensland totals are annual expenditure lines for grants, service agreements and other assistance; "
+                "a multi-year agreement can appear once per financial year. Recipients recorded as Multiple "
+                "or withheld sit in the not-disclosed bucket.")
+    return ("Grant totals are awarded values as published; a varied award counts at its current value. "
+            "Aggregate awards and awards whose recipient was withheld sit in the not-disclosed bucket.")
+
+
+def money_total(values):
+    """Exact decimal aggregate, retaining the existing half-even dollar rounding."""
+    return sum((Decimal(str(value or 0)) for value in values), Decimal(0))
+
+
 def program_key(pid):
     """File key for a program id: lowercase, every run of non-alphanumerics -> '-',
     trimmed of leading/trailing '-', at most 80 chars. 'GO3141' -> 'go3141';
@@ -419,7 +445,7 @@ def build_program_file(pid, key, jur, gs, ctx):
     label = ctx["agency_label"]
 
     def pair():
-        return [0.0, 0]
+        return [Decimal(0), 0]
 
     def add(p, v):
         p[0] += v
@@ -440,16 +466,16 @@ def build_program_file(pid, key, jur, gs, ctx):
     approval_known = pair()
     ab = {k: pair() for k in APPROVAL_BUCKETS}
     mte = {k: pair() for k in ELECTION_BUCKETS}
-    el_rows = defaultdict(lambda: {"t": 0.0, "c": 0, "gov": 0.0, "opp": 0.0, "cross": 0.0, "vacant": 0.0,
+    el_rows = defaultdict(lambda: {"t": Decimal(0), "c": 0, "gov": Decimal(0), "opp": Decimal(0), "cross": Decimal(0), "vacant": Decimal(0),
                                    "st": Counter(), "holders": Counter()})
     recipients = {}
     donor_rids = set()
-    dt = 0.0
-    adhoc = 0.0
+    dt = Decimal(0)
+    adhoc = Decimal(0)
     fys = set()
     rows = []
     for g in gs:
-        v = g["v"] or 0.0
+        v = Decimal(str(g["v"] or 0))
         s = iso_day(g.get("s"))
         a = iso_day(g.get("a")) if federal else None
         day = s or a
@@ -458,7 +484,7 @@ def build_program_file(pid, key, jur, gs, ctx):
         r = recipients.get(rkey)
         if r is None:
             r = recipients[rkey] = [g.get("rid"), (rec["canonical_name"] if rec else g.get("raw")) or "Recipient not recorded",
-                                    (rec["kind"] if rec else None), 0.0, 0, bool(rec and rec.get("donor_entity_id"))]
+                                    (rec["kind"] if rec else None), Decimal(0), 0, bool(rec and rec.get("donor_entity_id"))]
         r[3] += v
         r[4] += 1
         if r[5]:
@@ -525,7 +551,7 @@ def build_program_file(pid, key, jur, gs, ctx):
         # same member's party differently (Nationals vs Liberal for an LNP seat)
         by_member = {}
         for (n, p), v in e["holders"].most_common():
-            m = by_member.setdefault(n, {"t": 0.0, "parties": Counter()})
+            m = by_member.setdefault(n, {"t": Decimal(0), "parties": Counter()})
             m["t"] += v
             m["parties"][p] += v
         row["holders"] = [[n, m["parties"].most_common(1)[0][0], round(m["t"])]
@@ -830,7 +856,7 @@ def split_aliases(aliases, names):
     return kept, differing
 
 
-SHARED_FUNCTIONS = (iso_day, program_key, government_at, bloc_for, holder_at, canonical_party, pretty_name, release_holder,
+SHARED_FUNCTIONS = (iso_day, grant_coverage, grant_value_caveat, money_total, program_key, government_at, bloc_for, holder_at, canonical_party, pretty_name, release_holder,
                     seat_vacant, seat_holder,
                     margin_type_for, months_to_election_bucket, approval_bucket, build_program_file, fy_key,
                     program_index_extras, program_name, build_seat_files, prepare_seat_index, resolve_programs,
@@ -1293,24 +1319,27 @@ for rid, rec, gs, t in listed:
 # that GO id (GA34203, Community Development Grants -> GO3141). Otherwise an
 # award without a GO id is its own "activity:<title>" program, as before.
 program_names = resolve_programs(grants, JUR)
-prog = defaultdict(lambda: {"t": 0.0, "c": 0, "r": set(), "dt": 0.0, "dr": set(), "adhoc": 0.0, "ag": Counter(), "names": Counter(), "fy": set(), "grants": []})
+prog = defaultdict(lambda: {"t": Decimal(0), "c": 0, "r": set(), "dt": Decimal(0), "dr": set(), "adhoc": Decimal(0), "ag": Counter(), "names": Counter(), "fy": set(), "grants": []})
 for g in grants:
     key = g["pid"]
     p = prog[key]
     p["names"] = program_names[key]
     p["grants"].append(g)
-    p["t"] += g["v"]; p["c"] += 1
+    value = Decimal(str(g["v"] or 0))
+    p["t"] += value; p["c"] += 1
     if g["rid"]:
         p["r"].add(g["rid"])
         rec = recips.get(g["rid"])
         if rec and rec.get("donor_entity_id"):
-            p["dt"] += g["v"]; p["dr"].add(g["rid"])
+            p["dt"] += value; p["dr"].add(g["rid"])
     if g["adhoc"]:
-        p["adhoc"] += g["v"]
-    p["ag"][agency_idx[agency_label(g["ag"])]] += g["v"]
+        p["adhoc"] += value
+    p["ag"][agency_idx[agency_label(g["ag"])]] += value
     if g["fy"]:
         p["fy"].add(g["fy"])
 programs = []
+for p in prog.values():
+    p["t"] = money_total(g["v"] for g in p["grants"])
 ranked_programs = sorted(prog.items(), key=lambda kv: -kv[1]["t"])
 # A re-rank must never drop a program the notes describe (portal/test/program-notes.test.mjs requires each of
 # them in programs[]): the top TOP_PROGRAMS, then any noted program that ranks below them.
@@ -1401,8 +1430,7 @@ for g in grants:
 meta = dict(src_meta)
 meta.update({
     "generated": generated,
-    "coverage": (f"awards published {min(g['s'] or '9999' for g in grants)[:10]} to {max((g['s'] or '') for g in grants)[:10]}"
-                 if JUR == "federal" else f"financial years {all_years[0]} to {all_years[-1]}"),
+    "coverage": grant_coverage(JUR, grants, all_years),
     "years": all_years,
     "chart_years": [fy for fy in all_years if years[fy]["t"] >= max(v["t"] for v in years.values()) * 0.01],
     "shards": SHARDS,
@@ -1422,7 +1450,7 @@ meta.update({
     },
     "selection_mix": {k: round(v) for k, v in sel_mix.most_common()},
     "caveats": [
-        "Grant totals are awarded values as published; a varied award counts at its current value. Aggregate awards and awards whose recipient was withheld sit in the not-disclosed bucket.",
+        grant_value_caveat(JUR),
         "A recipient counts as a donor when its ABN, or a unique organisation name, matches an entity in the donor register (AEC returns and the exposed state registers). People are never matched by name.",
         "AEC donations and state-register gifts are shown side by side and never summed: AEC returns already include state branch receipts.",
         "A donor receiving a grant is a fact about the public record, not a finding: most programs are open and competitive, and the selection process is shown wherever the source records it.",

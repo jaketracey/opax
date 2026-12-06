@@ -32,6 +32,7 @@ import time
 import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 SOURCE = "austender_ocds"
 UA = source_http.USER_AGENT
@@ -107,6 +108,28 @@ def abn_of(party: dict) -> str | None:
     return None
 
 
+def period_date(value: str | None) -> str | None:
+    """Recover AusTender's Canberra calendar dates from UTC midnight instants.
+
+    The feed encodes local midnight as 13:00/14:00Z on the previous day.
+    CN3353307 is independently confirmed by the NBA's published agreement,
+    page 3 §§2.1–2.2 (1 July 2016 to 30 June 2028). Keep date-only and
+    non-midnight inputs as supplied; do not assume every timestamp is this
+    source's date-only encoding. Publication timestamps remain UTC dates.
+    """
+    if not value:
+        return None
+    try:
+        instant = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if instant.tzinfo is not None:
+            local = instant.astimezone(ZoneInfo("Australia/Sydney"))
+            if (local.hour, local.minute, local.second, local.microsecond) == (0, 0, 0, 0):
+                return local.date().isoformat()
+    except (ValueError, OverflowError):
+        pass
+    return value[:10] or None
+
+
 def rows_of(release: dict, stamp: str) -> list[tuple]:
     parties = release.get("parties") or []
     supplier = next((p for p in parties if "supplier" in (p.get("roles") or [])), {})
@@ -135,7 +158,7 @@ def rows_of(release: dict, stamp: str) -> list[tuple]:
             supplier.get("name"), abn_of(supplier), addr.get("locality"), addr.get("region"),
             addr.get("postalCode"), addr.get("countryName"), buyer.get("name"), abn_of(buyer),
             c.get("title"), c.get("description"), unspsc, amount, value.get("currency"),
-            (period.get("startDate") or "")[:10] or None, (period.get("endDate") or "")[:10] or None,
+            period_date(period.get("startDate")), period_date(period.get("endDate")),
             (c.get("dateSigned") or "")[:10] or None, tender.get("procurementMethod"),
             tender.get("procurementMethodDetails"), c.get("awardID"), c.get("status"), tags, tender.get("id"),
             stamp,

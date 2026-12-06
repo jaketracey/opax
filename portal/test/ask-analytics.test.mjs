@@ -17,7 +17,7 @@ const CODE = [
   between('function trackOutcome(', '// --- shared state'),
   between('/* --- the Ask check', '/** How long a page waits for an aggregate count'),
   between('async function readAskStream(', '/**\n * The tail of a half-arrived answer'),
-  'globalThis.askRecord = askRecord; globalThis.ASK_CHECK_WAIT_MS = ASK_CHECK_WAIT_MS; globalThis.askArrivalTrigger = askArrivalTrigger; globalThis.askErrorSentence = askErrorSentence;',
+  'globalThis.askRecord = askRecord; globalThis.ASK_CHECK_WAIT_MS = ASK_CHECK_WAIT_MS; globalThis.askArrivalTrigger = askArrivalTrigger; globalThis.askArrival = askArrival; globalThis.askWaitsForTap = askWaitsForTap; globalThis.askErrorSentence = askErrorSentence;',
 ].join('\n');
 
 const headers = (map = {}) => ({ get: (name) => map[name.toLowerCase()] ?? null });
@@ -64,7 +64,7 @@ function page(responses, { session = null, referrer = '', navigation = 'navigate
   runInNewContext(CODE, context);
   return {
     events, requests, widgets, removed, timers, scripts, stored,
-    arrival: () => context.askArrivalTrigger(), sentence: (err) => context.askErrorSentence(err),
+    arrival: () => context.askArrivalTrigger(), landed: { ...context.askArrival }, waits: (state) => context.askWaitsForTap(state), sentence: (err) => context.askErrorSentence(err),
     loadTurnstile: () => { context.window.turnstile = widget; },
     ask: (trigger, signal) => context.askRecord('{"question":"private"}', signal, {}, trigger),
     touch: (type = 'pointerdown') => { for (const handler of listeners.get(type) || []) handler({ type }); },
@@ -189,6 +189,14 @@ test('a challenge left unsolved is drawn again once; the second time fails with 
   await assert.rejects(asking, /The check timed out/);
   const failed = one(p.events, 'opax_ask_failed');
   assert.deepEqual([failed.reason, failed.challenged], ['check', true]);
+  // Turnstile resets the widget itself straight after this callback, and throws
+  // if it has gone: it is removed a moment later, not inside the callback.
+  assert.deepEqual(p.removed, [], 'still there when the callback returns');
+  assert.equal(p.fireTimer(), 1000);
+  assert.deepEqual(p.removed, [1]);
+  p.widgets[0].callback('late');
+  await settle();
+  assert.equal(p.requests.length, 1, 'a token from the held widget asks nothing');
   // Solved on the second drawing, the question is asked.
   const q = page([challenge(), answer()]);
   const again = q.ask('submit');
@@ -382,13 +390,14 @@ test('a tab already touched on another page of the site starts interacted; a col
   }
 });
 
-test('the home page\'s note makes the question a home question once; without the tab\'s mark or a same-site arrival it is a link', () => {
+test('the home page\'s note makes the question a home question once, with or without a referrer; anything else is a link', () => {
   const home = page([], { session: { ...TOUCHED, 'opax:ask-from': 'home' }, referrer: 'https://opax.com.au/' });
   assert.equal(home.arrival(), 'home');
   assert.equal(home.stored.has('opax:ask-from'), false, 'the note is read once');
   assert.equal(home.arrival(), 'link', 'a later link on the page is a link');
-  assert.equal(page([], { session: { 'opax:ask-from': 'home' }, referrer: 'https://opax.com.au/' }).arrival(), 'link');
-  assert.equal(page([], { session: { ...TOUCHED, 'opax:ask-from': 'home' } }).arrival(), 'link');
+  const stripped = page([], { session: { ...TOUCHED, 'opax:ask-from': 'home' } });
+  assert.equal(stripped.arrival(), 'home', 'the note does not need a referrer');
+  assert.deepEqual([stripped.landed.interacted, stripped.landed.inSite], [true, true]);
   assert.equal(page([], { session: { ...TOUCHED, 'opax:ask-from': 'private words' }, referrer: 'https://opax.com.au/' }).arrival(), 'link');
   assert.equal(page([]).arrival(), 'link');
   assert.match(app, /else \{ runAsk\(q, askArrivalTrigger\(\)\); askedInPlace = onAskPage; \}/);
@@ -428,6 +437,11 @@ test('the home page\'s question box and sample questions leave the home note; it
   const box = eventsPage('/');
   box.fire('submit', form('/ask'));
   assert.deepEqual(Object.fromEntries(box.stored), { 'opax:touched': '1', 'opax:ask-from': 'home' });
+  const background = eventsPage('/');
+  background.fire('click', form('/ask'));
+  assert.equal(background.stored.has('opax:ask-from'), false, 'a click that lands on the form is not a question');
+  background.fire('submit', link('/ask?q=x'));
+  assert.equal(background.stored.has('opax:ask-from'), false);
   const sample = eventsPage('/');
   sample.fire('click', link('/ask?q=Who+funds+the+Labor+Party%3F'));
   assert.equal(sample.stored.get('opax:ask-from'), 'home');
@@ -444,4 +458,62 @@ test('the home page\'s question box and sample questions leave the home note; it
   const elsewhere = eventsPage('/search');
   elsewhere.fire('click', link('/ask?q=x'));
   assert.equal(elsewhere.stored.has('opax:ask-from'), false);
+});
+
+// --- a cold /ask?q= address waits for the reader --------------------------------
+
+test('the landing rule: a cold address waits; the home page, a marked tab from the site, a reload and back or forward do not', () => {
+  const cases = [
+    ['a cold address in a fresh browser', { session: {} }, false],
+    ['a cold address, storage blocked', {}, false],
+    ['a link from another site', { session: {}, referrer: 'https://www.google.com/' }, false],
+    ['a typed address in a tab used before', { session: TOUCHED }, false],
+    ['a same-site referrer in a tab nobody touched', { session: {}, referrer: 'https://opax.com.au/' }, false],
+    ['a reload nobody touched', { session: {}, navigation: 'reload' }, false],
+    ['the home page, referrer stripped', { session: { ...TOUCHED, 'opax:ask-from': 'home' } }, true],
+    ['the home page', { session: { ...TOUCHED, 'opax:ask-from': 'home' }, referrer: 'https://opax.com.au/' }, true],
+    ['a link on another page of the site', { session: TOUCHED, referrer: 'https://opax.com.au/subject/person/someone' }, true],
+    ['a reload of a question in a used tab', { session: TOUCHED, navigation: 'reload' }, true],
+    ['back or forward to a question in a used tab', { session: TOUCHED, navigation: 'back_forward' }, true],
+    ['from the site, storage blocked', { referrer: 'https://opax.com.au/' }, true],
+  ];
+  for (const [name, options, inSite] of cases) {
+    const p = page([], options);
+    assert.equal(p.landed.inSite, inSite, name);
+    assert.equal(p.waits({ first: true, navigated: false, arrivedInSite: p.landed.inSite, waiting: false }), !inSite, name);
+  }
+});
+
+test('the landing rule: only the first page of a visit waits, and navigation inside the app never does', () => {
+  const { waits } = page([]);
+  // In-app links, suggested questions and back or forward set the navigation flag.
+  assert.equal(waits({ first: false, navigated: true, arrivedInSite: false, waiting: false }), false);
+  assert.equal(waits({ first: false, navigated: true, arrivedInSite: false, waiting: true }), false, 'back to the waiting question asks it');
+  assert.equal(waits({ first: true, navigated: true, arrivedInSite: false, waiting: false }), false);
+  // A later draw of the page with no navigation: asks as it always has, unless that question is the one waiting.
+  assert.equal(waits({ first: false, navigated: false, arrivedInSite: false, waiting: false }), false);
+  assert.equal(waits({ first: false, navigated: false, arrivedInSite: false, waiting: true }), true);
+});
+
+test('route() holds a cold question, never a draft, and the box asks it as "direct"', () => {
+  // draft=1 is decided first and never asks; then the rule; then the ask.
+  assert.match(app, /if \(draft\) focusEntry\("ask-input"\);\n\s+else if \(askWaitsForTap\(\{ first: firstLoad, navigated, arrivedInSite: askArrival\.inSite, waiting: askDirectWaiting === q \}\)\) holdDirectAsk\(q\);\n\s+else \{ runAsk\(q, askArrivalTrigger\(\)\); askedInPlace = onAskPage; \}/);
+  // The flag is set by the app's own navigation and by back and forward, and read once per route.
+  assert.match(app, /history\.pushState\(null, "", to\);\n  routeNavigated = true;\n  route\(\);/);
+  assert.match(app, /addEventListener\("popstate", \(\) => \{ routeNavigated = true; route\(\); \}\);/);
+  assert.match(app, /const navigated = routeNavigated;\n  routeNavigated = false;/);
+  const hold = between('function holdDirectAsk(q) {', '\n}\n');
+  assert.doesNotMatch(hold, /runAsk|askRecord|askFetch|fetch\(|loadTurnstile/, 'holding asks nothing and starts no check');
+  assert.match(hold, /trackOutcome\("opax_ask_direct_shown", \{ from_section: "ask", interacted: pageInteracted \}\);/);
+  assert.match(hold, /classList\.add\("visually-hidden"\)/, 'the line is read out, not drawn: nothing moves');
+  assert.match(app, /runAsk\(q, askDirectWaiting !== null && q === askDirectWaiting\.trim\(\) \? "direct" : "submit"\);/);
+  assert.match(between('async function runAsk(', 'renderRegisterNote(question);'), /askDirectWaiting = null;/, 'any question asked ends the wait');
+});
+
+test('the waiting event and the direct trigger cross the boundary as fixed words; a tapped direct question is not a bot', () => {
+  assert.deepEqual(cleanEvent('opax_ask_direct_shown', { from_section: 'ask', interacted: false, question: 'private' }), { from_section: 'ask', interacted: false });
+  assert.equal(askLikelyBot('opax_ask_direct_shown', { from_section: 'ask', interacted: false }), false);
+  const started = cleanEvent('opax_ask_started', { trigger: 'direct', interacted: true });
+  assert.deepEqual(started, { trigger: 'direct', interacted: true });
+  assert.equal(askLikelyBot('opax_ask_started', started), false);
 });

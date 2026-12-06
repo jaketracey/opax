@@ -2,7 +2,9 @@
 import { clip, fold, siteUrl } from './record-common'
 import { fiscalYearValid, object, publishedResult, records, sourceUrl, wordsMatch, type RecordRow } from './published-records'
 import { readToolAsset, type ToolCitation, type ToolDefinition, type ToolEnv, type ToolInputSchema } from './types'
-import { isAgencyHead, remunerationName } from '../ask-remuneration'
+import { isAgencyHead, remunerationName, remunerationPersonKey, governancePosition, implausibleRemuneration } from '../ask-remuneration'
+import { bodyRemit } from '../body-remits'
+import type { RemunerationRecord } from '../research-types'
 import { tool as agencyReports } from './agency-reports'
 
 const VIEWS = ['remuneration', 'agency_heads', 'bands', 'profile', 'compare', 'suppliers', 'kmp_counts', 'top_by_year'] as const
@@ -22,7 +24,7 @@ const COMPONENTS = ['base_salary', 'bonuses', 'other_benefits', 'superannuation'
 const ROW_ID = /^tp-(\d{4}-\d{2})-[0-9a-f]{32}$/
 const HEADLINE_ID = /^tp-([a-z0-9_]{2,160})-(\d{4}-\d{2})$/
 const API = 'https://previewapi.transparency.gov.au/delivery/items'
-const NOTE = 'As published by each entity on the Transparency Portal (Department of Finance) under the PGPA Rule; OPAX does not audit or adjust them. Never add totals across tables, bands, bodies or years, and never multiply band averages by counts.'
+const NOTE = 'As published by each entity on the Transparency Portal (Department of Finance) under the PGPA Rule; OPAX does not audit them, and changes one thing only: a footnote or reference mark run into a 2020-21 figure is removed, with the published cell kept. Never add totals across tables, bands, bodies or years, and never multiply band averages by counts.'
 
 const norm = (v: unknown) => fold(v).replace(/&/g, ' and ').replace(/^the\s+/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 const num = (v: unknown): number | null => typeof v === 'number' && Number.isFinite(v) ? v : null
@@ -60,11 +62,12 @@ function rowOut(env: ToolEnv, ix: Index, file: RecordRow, r: RecordRow, detail: 
   const source = sourceUrl(t.source_url) ?? apiUrl(t.codename)
   const base: RecordRow = { record_id: r.record_id, kind: r.kind, body: t.body ?? body.name, body_type: t.body_type ?? body.type, year: file.year, table: t.title,
     report_url: reportUrl(body, file.year), source_url: source, licence: t.licence, follow_up: { view: r.kind === 'kmp' ? 'remuneration' : r.kind === 'consultancy' || r.kind === 'non_consultancy' ? 'suppliers' : 'bands', record_id: r.record_id } }
-  if (r.kind === 'kmp') Object.assign(base, { name: remunerationName(r.name), ...(r.name_as_published != null || remunerationName(r.name) !== r.name ? { name_as_published: r.name_as_published ?? r.name } : {}), position: r.position, ...Object.fromEntries(COMPONENTS.map(c => [c, r[c] ?? null])), unit: 'dollars' })
+  if (r.kind === 'kmp') Object.assign(base, { name: remunerationName(r.name), ...(r.name_as_published != null || remunerationName(r.name) !== r.name ? { name_as_published: r.name_as_published ?? r.name } : {}), position: r.position, ...(bodyRemit(String(base.body)) ? {body_remit:bodyRemit(String(base.body))} : {}), ...Object.fromEntries(COMPONENTS.map(c => [c, r[c] ?? null])), unit: 'dollars' })
   else if (r.kind === 'consultancy' || r.kind === 'non_consultancy') Object.assign(base, { organisation: r.organisation, abn: r.abn ?? null,
     ...('expenditure_dollars' in r ? { expenditure_dollars: r.expenditure_dollars ?? null, unit: 'dollars GST inclusive' } : { expenditure_thousands: r.expenditure_thousands ?? null, unit: "$'000 GST inclusive" }) })
   else Object.assign(base, { band: r.band, count: r.count ?? null, averages: detail ? r.averages : { total: object(r.averages).total ?? null, base_salary: object(r.averages).base_salary ?? null }, unit: 'dollars (averages per person in the band)' })
-  if (Array.isArray(r.checks) && r.checks.length) base.checks = r.checks.map(c => c === 'components_do_not_sum_to_total' ? 'The published components do not add up to the published total; both are shown as published.' : String(c))
+  if (Array.isArray(r.checks) && r.checks.length) base.checks = r.checks.map(c => c === 'components_do_not_sum_to_total' ? 'The published components do not add up to the published total; both are shown as published.'
+    : c === 'reference_mark_removed' ? `The data file ran a footnote or reference mark into ${Array.isArray(r.repaired) ? r.repaired.map(k => String(k).replace(/_/g, ' ')).join(' and ') : 'a figure'} (published as ${Array.isArray(r.repaired) ? r.repaired.map(k => `"${object(r.as_published)[String(k)]}"`).join(' and ') : 'shown'}); the mark is removed here${Array.isArray(r.repaired) && r.repaired.length === 1 && r.repaired[0] === 'total' ? ', and the total then matches the key management personnel total in the body\'s financial statements' : ', and the row then adds up'}.` : String(c))
   if (r.as_published || r.count_as_published || r.expenditure_as_published) base.as_published = r.as_published ?? r.count_as_published ?? r.expenditure_as_published
   if (t.source_file) Object.assign(base, { source_file: t.source_file, source_row: r.source_row ?? null, ...(r.source_column ? { source_column: r.source_column } : {}), ...(t.entity_as_published !== base.body ? { entity_as_published: t.entity_as_published } : {}) })
   if (detail) Object.assign(base, { ...(t.source_file ? { source_page: t.source_page } : { source_table_last_modified: t.last_modified }), row_order: r.order, caveats: Array.isArray(ix.meta.caveats) ? ix.meta.caveats : [] })
@@ -80,7 +83,7 @@ function citeRow(r: RecordRow): ToolCitation {
     const components = Object.fromEntries(COMPONENTS.filter(c => c !== 'total').map(c => [c, num(r[c])]))
     const checks = Array.isArray(r.checks) ? r.checks.map(String) : []
     const ranking = r.rank ? ` Ranked ${r.rank} among the published agency-head rows for ${r.year}.${r.latest_complete ? ' This is the latest largely tabled reporting year in this snapshot.' : ''}` : ''
-    return { kind: 'record', url, remuneration: {record_id:String(r.record_id),name:String(r.name ?? 'Unnamed'),body:String(r.body),position:String(r.position ?? 'position not published'),year:String(r.year),total:num(r.total),components,checks,...(r.ranking_year ? {ranking_year:String(r.ranking_year),historical:r.historical===true,latest_complete:r.latest_complete===true,...(r.rank ? {rank:Number(r.rank)} : {})} : {})}, value: num(r.total) ?? undefined,
+    return { kind: 'record', url, remuneration: {record_id:String(r.record_id),name:String(r.name ?? 'Unnamed'),body:String(r.body),position:String(r.position ?? 'position not published'),year:String(r.year),total:num(r.total),...(bodyRemit(String(r.body))?{body_remit:bodyRemit(String(r.body))}:{}),components,checks,...(r.ranking_year ? {ranking_year:String(r.ranking_year),historical:r.historical===true,latest_complete:r.latest_complete===true,...(r.rank ? {rank:Number(r.rank)} : {})} : {})}, value: num(r.total) ?? undefined,
       text: `${r.name ?? 'Unnamed'} (${r.position ?? 'position not published'}), ${where}: total remuneration ${money(r.total)} (base salary ${money(r.base_salary)}, bonuses ${money(r.bonuses)}, other benefits ${money(r.other_benefits)}, superannuation ${money(r.superannuation)}, long service leave ${money(r.long_service_leave)}, other long-term benefits ${money(r.other_long_term)}, termination ${money(r.termination)}). Reported for the period the person held the role.${ranking}${checks.length ? ' ' + checks.join(' ') : ''}` }
   }
   if (r.kind === 'consultancy' || r.kind === 'non_consultancy') return { kind: 'record', url, text: clip(`${r.organisation}${r.abn ? ' (ABN ' + r.abn + ')' : ''} received ${'expenditure_dollars' in r ? (num(r.expenditure_dollars) == null ? 'an amount not published as a number' : '$' + Number(r.expenditure_dollars).toLocaleString('en-AU')) : num(r.expenditure_thousands) == null ? 'an amount not published as a number' : '$' + Number(r.expenditure_thousands).toLocaleString('en-AU') + ",000"} (GST inclusive) of ${r.kind === 'consultancy' ? 'reportable consultancy' : 'reportable non-consultancy'} contract expenditure, ${where}.`, 600) }
@@ -120,6 +123,10 @@ async function stateReports(env: ToolEnv, args: Record<string, unknown>) {
 const PROPS: ToolInputSchema['properties'] = {
   view: { type: 'string', enum: [...VIEWS] },
   body: { type: 'string', minLength: 2, maxLength: 160, description: 'Entity or company name or acronym, e.g. "Department of Finance", "CSIRO", "NBN Co".' },
+  remit: { type:'string', enum:['first_nations'], description:'Commonwealth bodies with a documented remit in First Nations affairs; never identifies the ethnicity of their staff.' },
+  latest_per_person: { type:'boolean', description:'remuneration only: select the latest plausible year per person and body before ranking and pagination.' },
+  executives_only: { type:'boolean', description:'remuneration only: exclude board and committee fees, retaining subsidiary executives such as Voyages.' },
+  highest_per_body: { type:'boolean', description:'remuneration only: retain the highest eligible total at each body, after latest_per_person selection when requested.' },
   person: { type: 'string', minLength: 2, maxLength: 120, description: 'Words in a key management person\'s published name.' },
   position: { type: 'string', minLength: 2, maxLength: 120, description: 'Words in the published position title, e.g. "Secretary", "Chief Executive".' },
   year: { type: 'string', pattern: '^\\d{4}-\\d{2}$', description: 'Reporting year. agency_heads ranks heads in the latest settled year by default, compare and kmp_counts likewise; remuneration searches all years.' },
@@ -144,7 +151,7 @@ export const tool: ToolDefinition = {
     jurisdiction: { type: 'string', enum: ['federal', ...STATES], description: 'Default federal.' },
   }, required: ['view'], examples: [EXAMPLES[0], EXAMPLES[1], { view: 'profile', body: 'Bendigo Health' }] },
   identifierFields: ['body'],
-  validate: args => STATES.includes(String(args.jurisdiction)) ? fiscalYearValid(args.year) && !args.record_id : fiscalYearValid(args.year) && fiscalYearValid(args.first_year) && fiscalYearValid(args.last_year) &&
+  validate: args => (args.remit === undefined || args.remit === 'first_nations' && args.view === 'remuneration' && !args.record_id && !STATES.includes(String(args.jurisdiction))) && (!args.latest_per_person && !args.executives_only && !args.highest_per_body || args.view === 'remuneration') && (STATES.includes(String(args.jurisdiction)) ? fiscalYearValid(args.year) && !args.record_id : fiscalYearValid(args.year) && fiscalYearValid(args.first_year) && fiscalYearValid(args.last_year) &&
     (args.view === 'top_by_year' ? !!args.body && !args.year && !args.record_id && (!args.first_year || !args.last_year || String(args.first_year) <= String(args.last_year)) : !args.first_year && !args.last_year) &&
     (args.view !== 'kmp_counts' || !args.record_id && !args.person && !args.position) &&
     (args.view === 'compare' ? !!args.metric && !args.person && !args.position && !args.organisation && !args.abn : !args.metric) &&
@@ -152,7 +159,7 @@ export const tool: ToolDefinition = {
     (['remuneration', 'bands'].includes(String(args.view)) || !args.person && (!args.position || args.view === 'top_by_year') && args.min_total === undefined) &&
     (args.view !== 'agency_heads' || !args.record_id) &&
     (args.view === 'bands' || !args.band_kind) && (args.view === 'suppliers' || !args.organisation && !args.abn) &&
-    (!args.record_id || ['body', 'person', 'position', 'metric', 'organisation', 'abn', 'min_total', 'offset', 'band_kind'].every(k => args[k] === undefined)),
+    (!args.record_id || ['body', 'person', 'position', 'metric', 'organisation', 'abn', 'min_total', 'offset', 'band_kind'].every(k => args[k] === undefined))),
   stepLabel: args => ({ label: 'Checking annual reports', arg: clip(args.person ?? args.body ?? args.organisation ?? args.metric ?? args.view, 40) }),
   async handler(env, args) {
     const ix = await index(env)
@@ -169,9 +176,9 @@ export const tool: ToolDefinition = {
     if (args.year && !ix.years.includes(String(args.year))) {
       return { rows: [], citations: [{ kind: 'export', url: indexUrl, text: `The published annual report projection covers reporting years ${ix.years.join(', ')}.` }], notes: [`No ${args.year} reports are in this projection. Coverage is ${fromTo(ix.years)}; the Portal holds no annual report data before 2018-19.`], total: 0, snapshot }
     }
-    const bodies = matchBodies(ix, args.body), bodyIds = new Set(bodies.map(b => String(b.id)))
+    const bodies = matchBodies(ix, args.body).filter(b=>!args.remit||bodyRemit(String(b.name))?.id===args.remit), bodyIds = new Set(bodies.map(b => String(b.id)))
     // In Ask, a body that is not on the Commonwealth Portal is looked for among the state and territory reports. Other callers keep the Commonwealth answer.
-    if (args.body && !bodies.length && env.ask && !args.record_id) return stateReports(env, args)
+    if (args.body && !bodies.length && env.ask && !args.record_id && !args.remit) return stateReports(env, args)
     if (args.body && !bodies.length) return { rows: [], citations: [{ kind: 'export', url: indexUrl, text: `${ix.bodies.length} Commonwealth entities and companies are in the published Transparency Portal projection; none matches "${clip(args.body, 80)}".` }], notes: ['No Commonwealth entity or company on the Transparency Portal matches that name. State and territory agencies are not covered by this tool; some of their annual report figures are in the agency_reports dataset.'], total: 0, snapshot }
     const bodyNote = args.body && bodies.length > 1 ? [`"${clip(args.body, 60)}" matches ${bodies.length} bodies: ${bodies.slice(0, 6).map(b => b.name).join('; ')}${bodies.length > 6 ? '…' : ''}. Use the exact name to narrow.`] : []
     const settled = ix.years.length > 1 ? ix.years[ix.years.length - 2] : latest
@@ -301,9 +308,10 @@ export const tool: ToolDefinition = {
       for (const r of records(file.rows)) {
         if (args.record_id) { if (r.record_id === args.record_id) matches.push({ file, row: r }); continue }
         const t = object(tables[String(r.table_id)])
-        if (args.body && !bodyIds.has(String(t.body_id))) continue
+        if ((args.body || args.remit) && !bodyIds.has(String(t.body_id))) continue
         if (args.view === 'remuneration' || headRanking) {
           if (r.kind !== 'kmp') continue
+          if (args.executives_only && governancePosition(String(r.position),String(t.body))) continue
           if (headRanking && (!isAgencyHead(r.position) || num(r.total) == null)) continue
           if (args.person && !norm(args.person).split(' ').every(word => norm(remunerationName(r.name)).split(' ').includes(word))) continue
           if (args.position && !wordsMatch(args.position, [r.position])) continue
@@ -317,6 +325,18 @@ export const tool: ToolDefinition = {
         matches.push({ file, row: r })
       }
     }
+    if (args.latest_per_person && !args.record_id) {
+      const row = (m:typeof matches[number]):RemunerationRecord => ({record_id:String(m.row.record_id),name:remunerationName(m.row.name),body:String(object(object(m.file.tables)[String(m.row.table_id)]).body),position:String(m.row.position),year:String(m.file.year),total:num(m.row.total),checks:Array.isArray(m.row.checks)?m.row.checks.map(String):[]})
+      const all=matches.map(row), latest=new Map<string,string>()
+      const key=(r:RemunerationRecord)=>[remunerationPersonKey(r.name),norm(r.body)].join('|')
+      for(const r of all)if(r.total!=null&&!implausibleRemuneration(r,all)&&r.year>(latest.get(key(r))??''))latest.set(key(r),r.year)
+      for(let i=matches.length-1;i>=0;i--)if(all[i].year!==latest.get(key(all[i]))||implausibleRemuneration(all[i],all))matches.splice(i,1)
+    }
+    if(args.highest_per_body) {
+      matches.sort((a,b)=>(num(b.row.total)??-1)-(num(a.row.total)??-1))
+      const seen=new Set<string>()
+      for(let i=0;i<matches.length;){const m=matches[i],id=String(object(object(m.file.tables)[String(m.row.table_id)]).body_id);if(seen.has(id))matches.splice(i,1);else{seen.add(id);i++}}
+    }
     if ((args.view === 'remuneration' || headRanking) && !args.record_id) matches.sort((a, b) =>
       (args.person ? String(b.file.year).localeCompare(String(a.file.year)) : 0) || (num(b.row.total) ?? -1) - (num(a.row.total) ?? -1))
     // Ordering only: each row is still shown in its own published unit.
@@ -329,20 +349,24 @@ export const tool: ToolDefinition = {
       const older = matches.find(m => String(m.file.year) < headYear && Number(m.row.total) > Number(ranked[0].row.total) * 1.25)
       if (older) picked.push({...rowOut(env, ix, older.file, older.row, false),ranking_year:headYear,historical:true})
     }
-    const scope = ['body', 'person', 'position', 'year', 'organisation', 'abn', 'min_total', 'band_kind'].filter(k => args[k] !== undefined).map(k => `${k} ${args[k]}`).join(', ') || 'all bodies'
+    const scope = ['body', 'remit', 'person', 'position', 'year', 'organisation', 'abn', 'min_total', 'band_kind'].filter(k => args[k] !== undefined).map(k => `${k} ${args[k]}`).join(', ') || 'all bodies'
     const what = args.view === 'remuneration' ? 'key management personnel rows' : args.view === 'bands' ? 'remuneration band rows' : 'supplier rows'
     const count: ToolCitation = { kind: 'count', url: indexUrl, text: `${matches.length} ${what} match ${scope} in reporting years ${years.join(', ') || 'none'} of the published Transparency Portal projection (snapshot ${snapshot}).` }
     if (headRanking) {
       count.text = `${ranked.length} published agency-head remuneration rows for ${headYear}, ranked by total remuneration, highest first.${!args.year ? ` This is the latest reporting year whose reports have largely been tabled in this snapshot; ${latest} reports are still being tabled.` : ''}`
       notes.push('Agency heads only, excluding deputies, assistants and functional chiefs. Published total remuneration for the period in the role, not necessarily an annual salary. Any materially larger older row is labelled separately with its year and published component caveats.')
     }
+    if (args.remit) notes.push('These are executives at bodies whose remit is First Nations affairs, not a list of First Nations people. OPAX does not record whether a person is Aboriginal or Torres Strait Islander. Latest-per-person selection takes place before ranking and pagination. When highest_per_body is true, compare the best-paid executive at each body, rather than an exhaustive ranking of all individuals.');
     if (args.view === 'remuneration') notes.push(`One row per person per reporting year as the entity published it; a person who held a role for part of the year shows the part-year amount, and a person can appear for more than one body or year. Sorted ${args.person ? 'by reporting year, latest first, then total remuneration' : 'by total remuneration, highest first'}.`)
     if (args.view === 'bands') notes.push('Each band row is a count of people and their average remuneration components. The averages are per person in that band.')
     if (args.view === 'suppliers') notes.push('Organisations receiving a share of reportable contract expenditure, GST inclusive, in each row\'s stated unit (2020-21 rows are in dollars, later years in thousands of dollars), as each entity listed them (entities list their largest recipients, not all of them). A row does not show what the work was. Never add amounts across rows with different units.')
     const span = args.view === 'suppliers' ? ix.coverage.suppliers : args.view === 'bands' ? ix.coverage.bands : ix.coverage.remuneration
     if (args.year && !span.includes(String(args.year))) notes.push(`${args.view === 'suppliers' ? 'Organisations paid' : args.view === 'bands' ? 'Remuneration bands' : 'Key management personnel'} are covered for ${fromTo(span)}; the Portal published no such table for ${args.year}.`)
     if (!matches.length) notes.push(`No matching row in this projection. This does not establish that no such person, band or payment exists: coverage is ${fromTo(span)}, the latest year's reports are still being tabled, and an entity that did not publish a table is not listed.`)
-    return publishedResult(picked, [count, ...picked.map(citeRow)], { view: args.view, total: ranked.length, offset,
+    const remits=new Map<string,string[]>()
+    if(args.remit)for(const b of bodies){const remit=bodyRemit(String(b.name));if(remit)remits.set(remit.source,[...(remits.get(remit.source)??[]),String(b.name)])}
+    const remitCitations:ToolCitation[]=[...remits].map(([url,names])=>({kind:'record',url,text:`${names.join('; ')}: Commonwealth bodies whose remit is First Nations affairs. This describes the institutions, not the identity of any person.`}))
+    return publishedResult(picked, [count,...remitCitations,...picked.map(citeRow)], { view: args.view, total: ranked.length, offset,
       next_offset: offset + Math.min(limit,ranked.length-offset) < ranked.length ? offset + limit : null, years: headRanking ? [headYear] : years, snapshot, notes: [...bodyNote, ...notes] })
   },
 }

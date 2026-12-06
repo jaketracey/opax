@@ -109,7 +109,7 @@ test('an empty first result is followed by a refined lookup and detail beyond tw
 });
 
 test('round, token, wall and dollar budgets stop inference; spend exhaustion never starts a paid fallback', async () => {
-  assert.deepEqual(api.researchLimits({}), { rounds: 8, wallMs: 60_000, tokens: 256_000 });
+  assert.deepEqual(api.researchLimits({}), { rounds: 20, wallMs: 100_000, tokens: 2_000_000 });
   assert.equal(api.researchLimits({ steps: 99, wallMs: 999_999 }).wallMs, api.ASK_HARD_WALL_MS);
   const question = 'Find the public record for an unrecorded parliamentary motion';
   for (const [options, expected] of [[{ steps: 2, inputPrice: 0.1, outputPrice: 0.3 }, 'steps'], [{ tokens: 1 }, 'tokens'], [{ wallMs: 15 }, 'timeout'], [{ inputPrice: 100, outputPrice: 300 }, 'spend']]) {
@@ -149,7 +149,7 @@ test('TT-DIVC-012: loop selection retains the maximum even when the model choose
   assert.doesNotMatch(run.answer, /360 recorded divisions/);
 });
 
-test('the answer target stays soft with a missing detail after 35 seconds', async () => {
+test('time alone never forces an answer: 35 seconds in, with a detail missing, the model may still research', async () => {
   const question = saved['DV-OUTC-012'].question, now = Date.now;
   let advanced = 0, turn = 0;
   Date.now = () => now() + advanced;
@@ -166,7 +166,10 @@ test('the answer target stays soft with a missing detail after 35 seconds', asyn
     assert.equal(model.doGenerateCalls.length, 3);
     // Not forced to answer: with a record held the model may research again or answer in its reply text.
     assert.equal(model.doGenerateCalls[1].toolChoice.type, 'auto');
-    assert.match(JSON.stringify(model.doGenerateCalls[1].prompt), /"answer_target_reached":true/);
+    // The model is told what it has used and what is left, and decides; nothing says a target has passed.
+    const second = JSON.stringify(model.doGenerateCalls[1].prompt);
+    assert.match(second, /rounds_used\W+1\W+remaining_rounds\W+19\W+remaining_calls\W+39\W+remaining_ms\W+\d+/);
+    assert.doesNotMatch(second, /answer_target/);
   } finally { Date.now = now; }
 });
 
@@ -186,7 +189,8 @@ test('cumulative unknown billing exhausts the dollar cap before an additional lo
   let charged = 0;
   const ledger = { reserve: async amount => { charged += amount; return { settle: async () => {} }; } };
   const model = new MockLanguageModelV4({ doGenerate: Array.from({ length: 9 }, (_, i) => reply([call('search', { query: 'unrecorded parliamentary motion ' + i })], null)) });
-  const research = Object.assign(api.createResearch({ model, dailyBudget: ledger, modelBudgetSpent: async () => false, tokens: 160_000 }), { write: undefined });
+  // Priced so the US$1 cap is reached within a few unbilled turns.
+  const research = Object.assign(api.createResearch({ model, dailyBudget: ledger, modelBudgetSpent: async () => false, tokens: 160_000, inputPrice: 4, outputPrice: 12 }), { write: undefined });
   const run = await api.runAgentic(question, { asset: async () => null, kb: async () => ({}), research, generate: async () => { throw Error('An exhausted question cannot start a paid fallback'); } }, undefined, api.ASK_HARD_WALL_MS, api.inferPeriod(question), {}, emptyScope);
   assert.equal(run.research.failure, 'spend');
   assert.ok(model.doGenerateCalls.length > 1 && model.doGenerateCalls.length < api.ASK_MAX_ROUNDS);
