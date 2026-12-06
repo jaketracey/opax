@@ -1,7 +1,7 @@
 {
   "audit_date": "2026-12-05",
   "corpus": "remuneration",
-  "baseline_commit": "711fc5767a420bef1a22c87f420d80d8cdd2f58f",
+  "baseline_commit": "c4570b1d8033bcf11c2ff86273e4c68012dd9bba",
   "baseline_branch": "main after the IBA/DPS repairs were merged",
   "original_base_before_followup": "e2b18e76713f7f8c2be6f853012cb837b655cdb0",
   "branch": "data/audit-remuneration-fixes",
@@ -62219,8 +62219,8 @@
     }
   },
   "validation": {
-    "python": "229 targeted Python tests passed: 222 remuneration/transparency and seven state/territory audit tests.",
-    "portal": "Round 2 full portal suite: 6,484 passed, one skipped, zero failed (6,485 tests, five suites, concurrency two). Targeted portal group: 44 passed.",
+    "python": "After the latest main merge: 229 targeted Python tests passed (222 remuneration/transparency, seven state audits).",
+    "portal": "After merging main c4570b1d8: 6,487 passed, one skipped, zero failed (6,488 tests, five suites, concurrency two). Focused five-file portal group: 41 passed; all 512 payload calls retain main row counts.",
     "strict_apps": "Actualios1.1.3build57and1.1.4build73decoders eachpassed24248rows;0droppedrows, decimals/nullaverages accepted.",
     "legacy_ingestion": "Rebuilt legacy snapshot offline from all eight cached raw source assets. 84,272 cells reconciled with zero disagreements; all 8 supplier files byte-identical to main. Full export and replay share the legacy projection; tests assert byte equality including metadata ordering.",
     "report_catalog": "Production builder rebuilt 2,429 report records locally (ignored build output); app/API/HTML checked.",
@@ -98582,8 +98582,19 @@
       "python_passed": 229,
       "python_remuneration_transparency": 222,
       "python_state_territory": 7,
-      "targeted_portal_passed": 44,
+      "targeted_portal_passed": 41,
       "full_portal": {
+        "tests": 6488,
+        "suites": 5,
+        "pass": 6487,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 0,
+        "duration_ms": 825561.747324
+      },
+      "command": "nice -n 10 node --test --test-concurrency=2 --test-reporter=tap test/*.test.mjs",
+      "pre_main_advance_portal": {
         "tests": 6485,
         "suites": 5,
         "pass": 6484,
@@ -98593,17 +98604,30 @@
         "todo": 0,
         "duration_ms": 779703.952458
       },
-      "command": "nice -n 10 node --test --test-concurrency=2 --test-reporter=tap test/*.test.mjs"
+      "targeted_portal_files": [
+        "annual-remuneration-audit.test.mjs",
+        "annual-remuneration-payload.test.mjs",
+        "annual-report-repaired-cells.test.mjs",
+        "annual-reports-tool.test.mjs",
+        "annual-reports-answer.test.mjs"
+      ],
+      "validated_merge": "67379af6c"
     },
-    "merge": "Fetched origin/main; remains 711fc5767, already merged normally in fccaf8ca8. No additional merge or conflicts.",
+    "merge": {
+      "origin_main": "c4570b1d8033bcf11c2ff86273e4c68012dd9bba",
+      "merge_commit": "67379af6cb96525991e0c9f5626d0b5fe0f99186",
+      "conflicts": 0,
+      "operation": "normal merge; no force-push",
+      "upstream_change": "Votes audit PR #572. Main annual-report data and all frozen annual-tool baseline source paths are unchanged from 711fc5767.",
+      "validation": "229 Python, 41 focused portal and 6,487 full portal tests passed on the merged tree; one portal test skipped, zero failures."
+    },
     "reproducibility": "Replayed all 18 files byte-identically; source numeric/text/identity cells match c40a6c6a2 exactly.",
     "holds": "gate_hold.txt untouched; no PR merge, deployment or force-push.",
     "independent_sanity_review": "Read-only review found no substantive correctness, provenance, reader or budget issue; independently confirmed note counts, bytes, Ravier blank originals and all restored component fields.",
     "diff_stat": {
       "files": 38,
-      "insertions": 117546,
+      "insertions": 117573,
       "deletions": 98
-    },
-    "diff_stat_base": "711fc5767 before the newly fetched votes-audit merge"
+    }
   }
 }
