@@ -97,6 +97,27 @@ class DivisionDisplayTests(unittest.TestCase):
             with self.subTest(stage=raw):
                 self.assertEqual(export.division_title(raw), expected)
 
+    def test_loader_excludes_dated_speaker_and_sourced_deputy_from_splits_and_coverage(self):
+        with sqlite3.connect(':memory:') as db:
+            db.row_factory = sqlite3.Row
+            db.executescript('''
+                CREATE TABLE members(full_name TEXT);
+                CREATE TABLE ext_divisions(id, jurisdiction, date, house, name, question,
+                    ayes_count, noes_count, result, source_url);
+                CREATE TABLE ext_votes(jurisdiction, division_id, person_id, vote);
+            ''')
+            for key, day, chair in [('federal-representatives-999999', '2009-03-11', '10335'),
+                                    ('federal-representatives-3786', '2015-05-28', '10733')]:
+                db.execute('INSERT INTO ext_divisions VALUES (?,?,?,?,?,?,?,?,?,?)',
+                           (key, 'federal', day, 'representatives', 'Fixture', 'Question', 1, 1, 'negative', 'https://example.test'))
+                db.executemany('INSERT INTO ext_votes VALUES (?,?,?,?)',
+                               [('federal', key, chair, 'no'), ('federal', key, '2', 'aye')])
+            timeline = export.PartyTimeline({}, {'10335':'Labor', '10733':'Labor', '2':'Labor'})
+            rows = export.load_divisions(db, timeline)
+            for row in rows.values():
+                self.assertEqual(row['party_splits'], {'Labor': {'ayes':1, 'noes':0}})
+                self.assertEqual(row['party_coverage'], {'member':1})
+
     def test_export_adds_only_an_optional_title_and_cleans_question(self):
         with sqlite3.connect(":memory:") as db:
             db.row_factory = sqlite3.Row

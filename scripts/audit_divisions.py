@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 
 import division_rules as rules
+import division_tallies
 from export_division_pages import party_tallies, member_counts
 from vm.mobile_votes_contract import validate_votes
 
@@ -36,6 +37,8 @@ def audit(public: Path) -> dict:
         counts["divisions"] += 1
         jurisdictions[row["jurisdiction"]] += 1
         members = row.get("members", [])
+        if row.get('_meta', {}).get('member_coverage') == 'recorded' and division_tallies.coverage_hold(row):
+            finding('recorded_house_roll_contains_presiding_member', key)
         counts["member_rows"] += len(members)
         for member in members:
             party = member.get("party")

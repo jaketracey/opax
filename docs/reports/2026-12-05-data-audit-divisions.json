@@ -83186,5 +83186,12 @@
     "data_shape_changes": [],
     "main_merge_commit": "b3f76f31cc3531ab109379e7521cfac11100af78",
     "safety_fix_commit": "ebdbd35d83a0b471f589b61b908885d6db7b4aea"
+  },
+  "followup_2026_12_06": {
+    "report": "2026-12-06-data-audit-divisions-speaker-followups.md",
+    "independent_review_printed_matches": 675,
+    "source_url": "https://zenodo.org/records/17351233",
+    "range": "House 2006 to October 2011",
+    "note": "Historical counts below describe #572; the follow-up withdraws another 33 corrections and renames the tally finding."
   }
 }

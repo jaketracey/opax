@@ -4,6 +4,8 @@
  * votes and a strict majority on the other side. Independents, presiding-officer labels, unknown
  * parties, ties, paired and absent votes never count. Plain JS so the browser can load it too. */
 
+import { comparisonMembers } from './division-chairs.js?v=1';
+
 export const AGAINST_PARTY_TITLE = 'Voted differently from most of their party';
 export const AGAINST_PARTY_HELP = 'Each member\'s vote is compared with how most of their party voted. The record does not show whether a party allowed a free vote.';
 export const AGAINST_PARTY_MIN_VOTES = 5;
@@ -46,7 +48,7 @@ const noun = d => d?.house === 'senate' && (d.jurisdiction ?? 'federal') === 'fe
 /** The section's content for one division export, or null when nobody voted against their party.
  * Every sentence is built here so each renderer shows the same words. */
 export function votedAgainstParty(d) {
-  const members = (Array.isArray(d?.members) ? d.members : []).filter(m => m && m.name)
+  const members = comparisonMembers(d).filter(m => m && m.name)
     .map(m => ({ name: m.name, party: m.party || null, vote: m.vote, person_slug: m.person_slug || null, source_party: m.party && m.party_source?.source_party || null }));
   const majorities = partyMajorities(members);
   const found = againstPartyMembers(members, majorities);
