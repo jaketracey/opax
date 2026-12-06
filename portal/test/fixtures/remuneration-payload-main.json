@@ -1,0 +1,4703 @@
+{
+  "schema": 1,
+  "baseline": {
+    "commit": "711fc5767a420bef1a22c87f420d80d8cdd2f58f",
+    "source_files": {
+      "portal/src/tools/annual-reports.ts": {
+        "sha256": "e2a076b39314f862e162c20dc3868d509f3678d9556ea45ccab58098feb46b16",
+        "bytes": 46632
+      },
+      "portal/src/tools/index.ts": {
+        "sha256": "e852fb1338175f3680436808154679865e55977884aa1cbe24e3e36fd382e71c",
+        "bytes": 11294
+      },
+      "portal/src/tools/published-records.ts": {
+        "sha256": "35ce805df6ec6641d39890cd985ea5dbba251c2b5ead2aa5f8a6f9df08e8d873",
+        "bytes": 3438
+      },
+      "portal/src/tools/record-common.ts": {
+        "sha256": "717367b00209fa1fecc6db9480312d561570bc6912cf72295a9ea8f4035cdc78",
+        "bytes": 14861
+      },
+      "portal/src/tools/types.ts": {
+        "sha256": "6f5a34c13a9f4da54defca9a0fe267f55cf95c26372b20d097c3540bce05b081",
+        "bytes": 4168
+      },
+      "portal/src/tools/identifiers.ts": {
+        "sha256": "be934e2bbf5bbabfd5134a1abf1b53e9596d55fbc8f348cfc49b41751031cd91",
+        "bytes": 481
+      },
+      "portal/src/tools/agency-reports.ts": {
+        "sha256": "9128990ec60535e1af0f210c40b1b5769aa6f28b8294b9a203b4c5fadf4442ae",
+        "bytes": 28786
+      },
+      "portal/src/tools/mcp-listing.ts": {
+        "sha256": "7d7d312b8ed8efb033de36d911fa7613233e1ba93ef0a4b66e8b6de5a5fab638",
+        "bytes": 24975
+      },
+      "portal/src/ask-remuneration.ts": {
+        "sha256": "8feb6228c5416fef15c4fbb794644d7b4ae04d88051895a4b1806529246f7666",
+        "bytes": 6240
+      },
+      "portal/src/body-remits.ts": {
+        "sha256": "b6fd2fc67331f5e8bf0f30046e21afc727120d32deb1b174237c897e742a6863",
+        "bytes": 2322
+      }
+    },
+    "public_files": {
+      "portal/public/annual-reports/index.json": {
+        "sha256": "dda460d9934cf57ea1c6ca1ee1620bf53de01d2ad313a276af6cf5a5ca85c746",
+        "bytes": 1342339
+      },
+      "portal/public/annual-reports/remuneration-2018-19.json": {
+        "sha256": "bf7768306499ecff1ac6515eef63262d1a261089893992cfe6ab4c049c07be6c",
+        "bytes": 1176226
+      },
+      "portal/public/annual-reports/remuneration-2019-20.json": {
+        "sha256": "bcba337e26c084191ace516e50cac0f6ee013e870cea3eae1db3765d439062a8",
+        "bytes": 1291106
+      },
+      "portal/public/annual-reports/remuneration-2020-21.json": {
+        "sha256": "11f07c77bb35e21cd8cdccaaa0f40656a735d6423f56a64ef3d6aa8094f38fa7",
+        "bytes": 1349086
+      },
+      "portal/public/annual-reports/remuneration-2021-22.json": {
+        "sha256": "25489f45008bab19e7f9e55a3bd7ec83c0ddd7b7148b40a7c8b1f2e7e3c0e322",
+        "bytes": 1361921
+      },
+      "portal/public/annual-reports/remuneration-2022-23.json": {
+        "sha256": "800ffc6ac8d7a41609912e592b7779b0ce609478fa24803496343a7d1043ea2e",
+        "bytes": 1478013
+      },
+      "portal/public/annual-reports/remuneration-2023-24.json": {
+        "sha256": "317594cd3a048ee16116171b087d359b22a3a0f49c216fd3e4876830f6d74293",
+        "bytes": 1581985
+      },
+      "portal/public/annual-reports/remuneration-2024-25.json": {
+        "sha256": "903af2ce342cc69cbce27d99d61d2d57f60875e0edd96c7cfdb6c64b5196b9ad",
+        "bytes": 1433445
+      },
+      "portal/public/annual-reports/remuneration-2025-26.json": {
+        "sha256": "12d441d3fa3562c0fb414966b7a6353695760df3f5ab386a15bb2cd010a2d298",
+        "bytes": 1051756
+      }
+    },
+    "tool": "annual_reports",
+    "method": "Frozen git handler, callTool wrapper and direct helpers; cached public assets from the same commit. Other tool modules are unused by this fixed Commonwealth sample.",
+    "default_limit": 5,
+    "arguments": 256,
+    "calls": 512,
+    "data_cap_bytes": 16384,
+    "scope": "Canonical callTool data in Ask and MCP modes; excludes private research-loop and MCP transport envelopes."
+  },
+  "cases": [
+    {
+      "key": "NFSA:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13434
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13434
+        }
+      }
+    },
+    {
+      "key": "NFSA:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1186
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1186
+        }
+      }
+    },
+    {
+      "key": "NFSA:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12382
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12382
+        }
+      }
+    },
+    {
+      "key": "NFSA:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 2,
+          "bytes": 4214
+        },
+        "ask": {
+          "rows": 2,
+          "bytes": 4214
+        }
+      }
+    },
+    {
+      "key": "NFSA:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11740
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11740
+        }
+      }
+    },
+    {
+      "key": "NFSA:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 2,
+          "bytes": 4738
+        },
+        "ask": {
+          "rows": 2,
+          "bytes": 4738
+        }
+      }
+    },
+    {
+      "key": "NFSA:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11949
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11949
+        }
+      }
+    },
+    {
+      "key": "NFSA:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 8400
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 8400
+        }
+      }
+    },
+    {
+      "key": "NFSA:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 11742
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 11742
+        }
+      }
+    },
+    {
+      "key": "NFSA:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 2,
+          "bytes": 3981
+        },
+        "ask": {
+          "rows": 2,
+          "bytes": 3981
+        }
+      }
+    },
+    {
+      "key": "NFSA:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 11940
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 11940
+        }
+      }
+    },
+    {
+      "key": "NFSA:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 3,
+          "bytes": 5618
+        },
+        "ask": {
+          "rows": 3,
+          "bytes": 5618
+        }
+      }
+    },
+    {
+      "key": "NFSA:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12447
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12447
+        }
+      }
+    },
+    {
+      "key": "NFSA:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9114
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9114
+        }
+      }
+    },
+    {
+      "key": "NFSA:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1321
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1321
+        }
+      }
+    },
+    {
+      "key": "NFSA:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "National Film and Sound Archive of Australia",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1186
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1186
+        }
+      }
+    },
+    {
+      "key": "Defence:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Defence",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13171
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13171
+        }
+      }
+    },
+    {
+      "key": "Defence:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Defence",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8759
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8759
+        }
+      }
+    },
+    {
+      "key": "Defence:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Defence",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12459
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12459
+        }
+      }
+    },
+    {
+      "key": "Defence:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Defence",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8935
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8935
+        }
+      }
+    },
+    {
+      "key": "Defence:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Defence",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12466
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12466
+        }
+      }
+    },
+    {
+      "key": "Defence:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Defence",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8937
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8937
+        }
+      }
+    },
+    {
+      "key": "Defence:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Defence",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13535
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13535
+        }
+      }
+    },
+    {
+      "key": "Defence:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Defence",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9014
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9014
+        }
+      }
+    },
+    {
+      "key": "Defence:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Defence",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10430
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10430
+        }
+      }
+    },
+    {
+      "key": "Defence:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Defence",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 6690
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 6690
+        }
+      }
+    },
+    {
+      "key": "Defence:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Defence",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10556
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10556
+        }
+      }
+    },
+    {
+      "key": "Defence:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Defence",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 6638
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 6638
+        }
+      }
+    },
+    {
+      "key": "Defence:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Defence",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10554
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10554
+        }
+      }
+    },
+    {
+      "key": "Defence:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Defence",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 6636
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 6636
+        }
+      }
+    },
+    {
+      "key": "Defence:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Defence",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10503
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10503
+        }
+      }
+    },
+    {
+      "key": "Defence:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Defence",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 6669
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 6669
+        }
+      }
+    },
+    {
+      "key": "RBA:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Reserve Bank of Australia",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 11940
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 11940
+        }
+      }
+    },
+    {
+      "key": "RBA:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "Reserve Bank of Australia",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8564
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8564
+        }
+      }
+    },
+    {
+      "key": "RBA:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Reserve Bank of Australia",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12447
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12447
+        }
+      }
+    },
+    {
+      "key": "RBA:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "Reserve Bank of Australia",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8746
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8746
+        }
+      }
+    },
+    {
+      "key": "RBA:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Reserve Bank of Australia",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12790
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12790
+        }
+      }
+    },
+    {
+      "key": "RBA:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "Reserve Bank of Australia",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8744
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8744
+        }
+      }
+    },
+    {
+      "key": "RBA:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Reserve Bank of Australia",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12843
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12843
+        }
+      }
+    },
+    {
+      "key": "RBA:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "Reserve Bank of Australia",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9018
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9018
+        }
+      }
+    },
+    {
+      "key": "RBA:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Reserve Bank of Australia",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10702
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10702
+        }
+      }
+    },
+    {
+      "key": "RBA:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "Reserve Bank of Australia",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 7165
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 7165
+        }
+      }
+    },
+    {
+      "key": "RBA:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Reserve Bank of Australia",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10780
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10780
+        }
+      }
+    },
+    {
+      "key": "RBA:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "Reserve Bank of Australia",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 7296
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 7296
+        }
+      }
+    },
+    {
+      "key": "RBA:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Reserve Bank of Australia",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10689
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10689
+        }
+      }
+    },
+    {
+      "key": "RBA:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "Reserve Bank of Australia",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 7328
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 7328
+        }
+      }
+    },
+    {
+      "key": "RBA:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Reserve Bank of Australia",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10693
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10693
+        }
+      }
+    },
+    {
+      "key": "RBA:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "Reserve Bank of Australia",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 7328
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 7328
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11615
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11615
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10313
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10313
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11234
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11234
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9399
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9399
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11709
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11709
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10612
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10612
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11804
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11804
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10604
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10604
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12446
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12446
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8658
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8658
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12764
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12764
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9073
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9073
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12762
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12762
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9101
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9101
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12899
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12899
+        }
+      }
+    },
+    {
+      "key": "CSIRO:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Scientific and Industrial Research Organisation",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9103
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9103
+        }
+      }
+    },
+    {
+      "key": "ASPI:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13113
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13113
+        }
+      }
+    },
+    {
+      "key": "ASPI:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1183
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1183
+        }
+      }
+    },
+    {
+      "key": "ASPI:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13626
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13626
+        }
+      }
+    },
+    {
+      "key": "ASPI:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1183
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1183
+        }
+      }
+    },
+    {
+      "key": "ASPI:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11950
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11950
+        }
+      }
+    },
+    {
+      "key": "ASPI:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1183
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1183
+        }
+      }
+    },
+    {
+      "key": "ASPI:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11921
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11921
+        }
+      }
+    },
+    {
+      "key": "ASPI:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1183
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1183
+        }
+      }
+    },
+    {
+      "key": "ASPI:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12810
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12810
+        }
+      }
+    },
+    {
+      "key": "ASPI:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1183
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1183
+        }
+      }
+    },
+    {
+      "key": "ASPI:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 11290
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 11290
+        }
+      }
+    },
+    {
+      "key": "ASPI:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1183
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1183
+        }
+      }
+    },
+    {
+      "key": "ASPI:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 11340
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 11340
+        }
+      }
+    },
+    {
+      "key": "ASPI:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1183
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1183
+        }
+      }
+    },
+    {
+      "key": "ASPI:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1318
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1318
+        }
+      }
+    },
+    {
+      "key": "ASPI:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Strategic Policy Institute Ltd",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1183
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1183
+        }
+      }
+    },
+    {
+      "key": "IBA:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Business Australia",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 12456
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 12456
+        }
+      }
+    },
+    {
+      "key": "IBA:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Business Australia",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 3,
+          "bytes": 5724
+        },
+        "ask": {
+          "rows": 3,
+          "bytes": 5724
+        }
+      }
+    },
+    {
+      "key": "IBA:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Business Australia",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 12240
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 12240
+        }
+      }
+    },
+    {
+      "key": "IBA:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Business Australia",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 2,
+          "bytes": 4192
+        },
+        "ask": {
+          "rows": 2,
+          "bytes": 4192
+        }
+      }
+    },
+    {
+      "key": "IBA:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Business Australia",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 13399
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 13399
+        }
+      }
+    },
+    {
+      "key": "IBA:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Business Australia",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9100
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9100
+        }
+      }
+    },
+    {
+      "key": "IBA:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Business Australia",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 13073
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 13073
+        }
+      }
+    },
+    {
+      "key": "IBA:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Business Australia",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 7471
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 7471
+        }
+      }
+    },
+    {
+      "key": "IBA:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Business Australia",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12996
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12996
+        }
+      }
+    },
+    {
+      "key": "IBA:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Business Australia",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 3,
+          "bytes": 4689
+        },
+        "ask": {
+          "rows": 3,
+          "bytes": 4689
+        }
+      }
+    },
+    {
+      "key": "IBA:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Business Australia",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13449
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13449
+        }
+      }
+    },
+    {
+      "key": "IBA:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Business Australia",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 6319
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 6319
+        }
+      }
+    },
+    {
+      "key": "IBA:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Business Australia",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13620
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13620
+        }
+      }
+    },
+    {
+      "key": "IBA:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Business Australia",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 6331
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 6331
+        }
+      }
+    },
+    {
+      "key": "IBA:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Business Australia",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1306
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1306
+        }
+      }
+    },
+    {
+      "key": "IBA:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Business Australia",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1171
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1171
+        }
+      }
+    },
+    {
+      "key": "DPS:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Parliamentary Services",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11415
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11415
+        }
+      }
+    },
+    {
+      "key": "DPS:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Parliamentary Services",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9430
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9430
+        }
+      }
+    },
+    {
+      "key": "DPS:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Parliamentary Services",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 10946
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 10946
+        }
+      }
+    },
+    {
+      "key": "DPS:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Parliamentary Services",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9585
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9585
+        }
+      }
+    },
+    {
+      "key": "DPS:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Parliamentary Services",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 13421
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 13421
+        }
+      }
+    },
+    {
+      "key": "DPS:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Parliamentary Services",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9612
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9612
+        }
+      }
+    },
+    {
+      "key": "DPS:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Parliamentary Services",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11201
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11201
+        }
+      }
+    },
+    {
+      "key": "DPS:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Parliamentary Services",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9629
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9629
+        }
+      }
+    },
+    {
+      "key": "DPS:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Parliamentary Services",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12017
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12017
+        }
+      }
+    },
+    {
+      "key": "DPS:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Parliamentary Services",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8095
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8095
+        }
+      }
+    },
+    {
+      "key": "DPS:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Parliamentary Services",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12047
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12047
+        }
+      }
+    },
+    {
+      "key": "DPS:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Parliamentary Services",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8123
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8123
+        }
+      }
+    },
+    {
+      "key": "DPS:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Parliamentary Services",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 11675
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 11675
+        }
+      }
+    },
+    {
+      "key": "DPS:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Parliamentary Services",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8083
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8083
+        }
+      }
+    },
+    {
+      "key": "DPS:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Parliamentary Services",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 11609
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 11609
+        }
+      }
+    },
+    {
+      "key": "DPS:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Parliamentary Services",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8083
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8083
+        }
+      }
+    },
+    {
+      "key": "CSC:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11053
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11053
+        }
+      }
+    },
+    {
+      "key": "CSC:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9586
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9586
+        }
+      }
+    },
+    {
+      "key": "CSC:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11568
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11568
+        }
+      }
+    },
+    {
+      "key": "CSC:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9768
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9768
+        }
+      }
+    },
+    {
+      "key": "CSC:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 12885
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 12885
+        }
+      }
+    },
+    {
+      "key": "CSC:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9768
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9768
+        }
+      }
+    },
+    {
+      "key": "CSC:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11826
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11826
+        }
+      }
+    },
+    {
+      "key": "CSC:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9795
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9795
+        }
+      }
+    },
+    {
+      "key": "CSC:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 11507
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 11507
+        }
+      }
+    },
+    {
+      "key": "CSC:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8000
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8000
+        }
+      }
+    },
+    {
+      "key": "CSC:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 11551
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 11551
+        }
+      }
+    },
+    {
+      "key": "CSC:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8005
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8005
+        }
+      }
+    },
+    {
+      "key": "CSC:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 11561
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 11561
+        }
+      }
+    },
+    {
+      "key": "CSC:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8035
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8035
+        }
+      }
+    },
+    {
+      "key": "CSC:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1322
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1322
+        }
+      }
+    },
+    {
+      "key": "CSC:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "Commonwealth Superannuation Corporation (CSC)",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1187
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1187
+        }
+      }
+    },
+    {
+      "key": "AWM:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian War Memorial",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 10821
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 10821
+        }
+      }
+    },
+    {
+      "key": "AWM:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian War Memorial",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 2,
+          "bytes": 3951
+        },
+        "ask": {
+          "rows": 2,
+          "bytes": 3951
+        }
+      }
+    },
+    {
+      "key": "AWM:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian War Memorial",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12979
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12979
+        }
+      }
+    },
+    {
+      "key": "AWM:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian War Memorial",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1165
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1165
+        }
+      }
+    },
+    {
+      "key": "AWM:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian War Memorial",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13244
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13244
+        }
+      }
+    },
+    {
+      "key": "AWM:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian War Memorial",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1165
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1165
+        }
+      }
+    },
+    {
+      "key": "AWM:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian War Memorial",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13462
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13462
+        }
+      }
+    },
+    {
+      "key": "AWM:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian War Memorial",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1165
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1165
+        }
+      }
+    },
+    {
+      "key": "AWM:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian War Memorial",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10945
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10945
+        }
+      }
+    },
+    {
+      "key": "AWM:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian War Memorial",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1165
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1165
+        }
+      }
+    },
+    {
+      "key": "AWM:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian War Memorial",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10918
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10918
+        }
+      }
+    },
+    {
+      "key": "AWM:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian War Memorial",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1165
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1165
+        }
+      }
+    },
+    {
+      "key": "AWM:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian War Memorial",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10908
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10908
+        }
+      }
+    },
+    {
+      "key": "AWM:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian War Memorial",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1165
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1165
+        }
+      }
+    },
+    {
+      "key": "AWM:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian War Memorial",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10902
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10902
+        }
+      }
+    },
+    {
+      "key": "AWM:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian War Memorial",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1165
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1165
+        }
+      }
+    },
+    {
+      "key": "APVMA:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 12306
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 12306
+        }
+      }
+    },
+    {
+      "key": "APVMA:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 8417
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 8417
+        }
+      }
+    },
+    {
+      "key": "APVMA:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 12574
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 12574
+        }
+      }
+    },
+    {
+      "key": "APVMA:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1206
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1206
+        }
+      }
+    },
+    {
+      "key": "APVMA:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 3,
+          "bytes": 10643
+        },
+        "ask": {
+          "rows": 3,
+          "bytes": 10643
+        }
+      }
+    },
+    {
+      "key": "APVMA:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1206
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1206
+        }
+      }
+    },
+    {
+      "key": "APVMA:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 3,
+          "bytes": 10846
+        },
+        "ask": {
+          "rows": 3,
+          "bytes": 10846
+        }
+      }
+    },
+    {
+      "key": "APVMA:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1206
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1206
+        }
+      }
+    },
+    {
+      "key": "APVMA:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12685
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12685
+        }
+      }
+    },
+    {
+      "key": "APVMA:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1206
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1206
+        }
+      }
+    },
+    {
+      "key": "APVMA:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12356
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12356
+        }
+      }
+    },
+    {
+      "key": "APVMA:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 1,
+          "bytes": 2575
+        },
+        "ask": {
+          "rows": 1,
+          "bytes": 2575
+        }
+      }
+    },
+    {
+      "key": "APVMA:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11407
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11407
+        }
+      }
+    },
+    {
+      "key": "APVMA:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1206
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1206
+        }
+      }
+    },
+    {
+      "key": "APVMA:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11341
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11341
+        }
+      }
+    },
+    {
+      "key": "APVMA:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "Australian Pesticides and Veterinary Medicines Authority (APVMA)",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1206
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1206
+        }
+      }
+    },
+    {
+      "key": "DFAT:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12260
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12260
+        }
+      }
+    },
+    {
+      "key": "DFAT:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8953
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8953
+        }
+      }
+    },
+    {
+      "key": "DFAT:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12421
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12421
+        }
+      }
+    },
+    {
+      "key": "DFAT:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9137
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9137
+        }
+      }
+    },
+    {
+      "key": "DFAT:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12482
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12482
+        }
+      }
+    },
+    {
+      "key": "DFAT:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9137
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9137
+        }
+      }
+    },
+    {
+      "key": "DFAT:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12478
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12478
+        }
+      }
+    },
+    {
+      "key": "DFAT:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9212
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9212
+        }
+      }
+    },
+    {
+      "key": "DFAT:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10141
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10141
+        }
+      }
+    },
+    {
+      "key": "DFAT:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 6813
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 6813
+        }
+      }
+    },
+    {
+      "key": "DFAT:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10174
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10174
+        }
+      }
+    },
+    {
+      "key": "DFAT:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 6829
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 6829
+        }
+      }
+    },
+    {
+      "key": "DFAT:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10150
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10150
+        }
+      }
+    },
+    {
+      "key": "DFAT:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 6809
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 6809
+        }
+      }
+    },
+    {
+      "key": "DFAT:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10176
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10176
+        }
+      }
+    },
+    {
+      "key": "DFAT:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "Department of Foreign Affairs and Trade",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 6811
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 6811
+        }
+      }
+    },
+    {
+      "key": "ILSC:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 13268
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 13268
+        }
+      }
+    },
+    {
+      "key": "ILSC:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 2,
+          "bytes": 4202
+        },
+        "ask": {
+          "rows": 2,
+          "bytes": 4202
+        }
+      }
+    },
+    {
+      "key": "ILSC:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 13485
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 13485
+        }
+      }
+    },
+    {
+      "key": "ILSC:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 3,
+          "bytes": 5953
+        },
+        "ask": {
+          "rows": 3,
+          "bytes": 5953
+        }
+      }
+    },
+    {
+      "key": "ILSC:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 13383
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 13383
+        }
+      }
+    },
+    {
+      "key": "ILSC:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 3,
+          "bytes": 5952
+        },
+        "ask": {
+          "rows": 3,
+          "bytes": 5952
+        }
+      }
+    },
+    {
+      "key": "ILSC:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 13490
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 13490
+        }
+      }
+    },
+    {
+      "key": "ILSC:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 3,
+          "bytes": 5935
+        },
+        "ask": {
+          "rows": 3,
+          "bytes": 5935
+        }
+      }
+    },
+    {
+      "key": "ILSC:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11528
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11528
+        }
+      }
+    },
+    {
+      "key": "ILSC:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 6490
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 6490
+        }
+      }
+    },
+    {
+      "key": "ILSC:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11533
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11533
+        }
+      }
+    },
+    {
+      "key": "ILSC:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 6486
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 6486
+        }
+      }
+    },
+    {
+      "key": "ILSC:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11491
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11491
+        }
+      }
+    },
+    {
+      "key": "ILSC:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 7858
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 7858
+        }
+      }
+    },
+    {
+      "key": "ILSC:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11469
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11469
+        }
+      }
+    },
+    {
+      "key": "ILSC:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "Indigenous Land and Sea Corporation",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 7921
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 7921
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1329
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1329
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1194
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1194
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1329
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1329
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1194
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1194
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1329
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1329
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1194
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1194
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1329
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1329
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1194
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1194
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13194
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13194
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1194
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1194
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13597
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13597
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1194
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1194
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12945
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12945
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8196
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8196
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13123
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13123
+        }
+      }
+    },
+    {
+      "key": "NTAIC:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Territory Aboriginal Investment Corporation",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 6779
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 6779
+        }
+      }
+    },
+    {
+      "key": "FWO:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1310
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1310
+        }
+      }
+    },
+    {
+      "key": "FWO:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1175
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1175
+        }
+      }
+    },
+    {
+      "key": "FWO:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1310
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1310
+        }
+      }
+    },
+    {
+      "key": "FWO:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1175
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1175
+        }
+      }
+    },
+    {
+      "key": "FWO:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1310
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1310
+        }
+      }
+    },
+    {
+      "key": "FWO:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1175
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1175
+        }
+      }
+    },
+    {
+      "key": "FWO:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1310
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1310
+        }
+      }
+    },
+    {
+      "key": "FWO:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1175
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1175
+        }
+      }
+    },
+    {
+      "key": "FWO:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10283
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10283
+        }
+      }
+    },
+    {
+      "key": "FWO:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1175
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1175
+        }
+      }
+    },
+    {
+      "key": "FWO:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10235
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10235
+        }
+      }
+    },
+    {
+      "key": "FWO:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 6692
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 6692
+        }
+      }
+    },
+    {
+      "key": "FWO:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 11404
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 11404
+        }
+      }
+    },
+    {
+      "key": "FWO:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8107
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8107
+        }
+      }
+    },
+    {
+      "key": "FWO:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 11395
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 11395
+        }
+      }
+    },
+    {
+      "key": "FWO:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "Office of the Fair Work Ombudsman",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8114
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8114
+        }
+      }
+    },
+    {
+      "key": "CASA:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13454
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13454
+        }
+      }
+    },
+    {
+      "key": "CASA:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9493
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9493
+        }
+      }
+    },
+    {
+      "key": "CASA:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13060
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13060
+        }
+      }
+    },
+    {
+      "key": "CASA:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9080
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9080
+        }
+      }
+    },
+    {
+      "key": "CASA:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11779
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11779
+        }
+      }
+    },
+    {
+      "key": "CASA:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9825
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9825
+        }
+      }
+    },
+    {
+      "key": "CASA:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11809
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11809
+        }
+      }
+    },
+    {
+      "key": "CASA:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9848
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9848
+        }
+      }
+    },
+    {
+      "key": "CASA:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12126
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12126
+        }
+      }
+    },
+    {
+      "key": "CASA:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8513
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8513
+        }
+      }
+    },
+    {
+      "key": "CASA:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12286
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12286
+        }
+      }
+    },
+    {
+      "key": "CASA:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8560
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8560
+        }
+      }
+    },
+    {
+      "key": "CASA:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12374
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12374
+        }
+      }
+    },
+    {
+      "key": "CASA:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8645
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8645
+        }
+      }
+    },
+    {
+      "key": "CASA:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12386
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12386
+        }
+      }
+    },
+    {
+      "key": "CASA:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "Civil Aviation Safety Authority",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 8643
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 8643
+        }
+      }
+    },
+    {
+      "key": "NAIF:2018-19:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 0,
+          "bytes": 1319
+        },
+        "ask": {
+          "rows": 0,
+          "bytes": 1319
+        }
+      }
+    },
+    {
+      "key": "NAIF:2018-19:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2018-19"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9567
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9567
+        }
+      }
+    },
+    {
+      "key": "NAIF:2019-20:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13191
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13191
+        }
+      }
+    },
+    {
+      "key": "NAIF:2019-20:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2019-20"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9179
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9179
+        }
+      }
+    },
+    {
+      "key": "NAIF:2020-21:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 11248
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 11248
+        }
+      }
+    },
+    {
+      "key": "NAIF:2020-21:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2020-21"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 10054
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 10054
+        }
+      }
+    },
+    {
+      "key": "NAIF:2021-22:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 13271
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 13271
+        }
+      }
+    },
+    {
+      "key": "NAIF:2021-22:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2021-22"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9830
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9830
+        }
+      }
+    },
+    {
+      "key": "NAIF:2022-23:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12536
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12536
+        }
+      }
+    },
+    {
+      "key": "NAIF:2022-23:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2022-23"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 4,
+          "bytes": 7388
+        },
+        "ask": {
+          "rows": 4,
+          "bytes": 7388
+        }
+      }
+    },
+    {
+      "key": "NAIF:2023-24:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12476
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12476
+        }
+      }
+    },
+    {
+      "key": "NAIF:2023-24:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2023-24"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 3,
+          "bytes": 5769
+        },
+        "ask": {
+          "rows": 3,
+          "bytes": 5769
+        }
+      }
+    },
+    {
+      "key": "NAIF:2024-25:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12578
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12578
+        }
+      }
+    },
+    {
+      "key": "NAIF:2024-25:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2024-25"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9088
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9088
+        }
+      }
+    },
+    {
+      "key": "NAIF:2025-26:remuneration",
+      "args": {
+        "view": "remuneration",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 12470
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 12470
+        }
+      }
+    },
+    {
+      "key": "NAIF:2025-26:bands",
+      "args": {
+        "view": "bands",
+        "body": "Northern Australia Infrastructure Facility",
+        "year": "2025-26"
+      },
+      "expected": {
+        "mcp": {
+          "rows": 5,
+          "bytes": 9088
+        },
+        "ask": {
+          "rows": 5,
+          "bytes": 9088
+        }
+      }
+    }
+  ]
+}

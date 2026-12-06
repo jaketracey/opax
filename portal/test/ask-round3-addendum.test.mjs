@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises'
 import {performance} from 'node:perf_hooks'
 import {build} from 'esbuild'
 import {MockLanguageModelV4} from 'ai/test'
-const built=await build({stdin:{contents:"export * from './src/ask-followup';export * from './src/ask-remuneration';export * from './src/ask-constraints';export * from './src/research-writing';export * from './src/research-grounding';export * from './src/research-loop';export * from './src/agentic-ask';export {callTool} from './src/tools/index';",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,write:false,platform:'browser',format:'esm',external:['node:*']})
+const built=await build({stdin:{contents:"export * from './src/ask-followup';export * from './src/ask-remuneration';export * from './src/ask-constraints';export * from './src/research-writing';export * from './src/research-grounding';export * from './src/research-loop';export * from './src/agentic-ask';export {callTool} from './src/tools/index'; export * from './src/remuneration-notes';",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,write:false,platform:'browser',format:'esm',external:['node:*']})
 const api=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'))
 const row={record_id:'tp-2025-26-d24f6c0f21f948d1bed236f4cd45c0ed',name:'Paul Graham',body:'Australian Postal Corporation',position:'Group CEO & MD',year:'2025-26',total:3127416}
 const source=(r,i=1)=>({resource:'fact-'+i,slug:'',title:'Annual report',kind:'record',url:'https://www.transparency.gov.au/report',href:'https://www.transparency.gov.au/report',snippet:`${r.name} (${r.position}), ${r.body}, ${r.year} annual report: total remuneration $${r.total.toLocaleString('en-AU')}.`,cited:true,remuneration:r})
@@ -79,8 +79,8 @@ test('agency-head retrieval ranks a settled year before pagination; the 2020-21 
   assert.equal(row.total,455765);assert.equal(row.other_benefits,3304)
   assert.equal(row.base_salary+row.bonuses+row.other_benefits+row.superannuation+row.long_service_leave+row.other_long_term+row.termination,row.total)
   assert.equal(row.as_published.total,'$4557653');assert.equal(row.as_published.other_benefits,'$33042')
-  assert.deepEqual(row.checks.filter(c=>!c.startsWith('Correction [')),['The data file ran a footnote or reference mark into other benefits and total (Portal cell: "$33042" and "$4557653"); the mark is removed here, and the row then adds up.'])
-  for(const field of ['other_benefits','total'])assert.ok(row.checks.some(c=>c.startsWith(`Correction [${field}]: `)&&c.includes('Source: https://')))
+  assert.deepEqual(row.checks.filter(c=>!api.parseRemunerationNote(c)),['The data file ran a footnote or reference mark into other benefits and total (Portal cell: "$33042" and "$4557653"); the mark is removed here, and the row then adds up.'])
+  for(const field of ['other_benefits','total'])assert.ok(api.remunerationNotes(row.checks).some(n=>n.fields.includes(field)&&n.sourceUrl.startsWith('https://')))
   assert.match(dps.citations.at(-1).text,/total remuneration \$455,765 .*other benefits \$3,304.*The data file ran a footnote or reference mark into other benefits and total/)
   assert.doesNotMatch(JSON.stringify(dps),/reference_mark_removed|4,557,653/)
 })

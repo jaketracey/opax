@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { projectReports } from '../../scripts/build_report_catalog.mjs';
 
-const compiled = await build({ stdin: { contents: "export {renderReport} from './src/report-records'; export {callTool} from './src/tools/index'; export {communityMcp} from './src/community-mcp';", resolveDir: new URL('../', import.meta.url).pathname }, bundle: true, write: false, platform: 'node', format: 'esm' });
+const compiled = await build({ stdin: { contents: "export {renderReport} from './src/report-records'; export {callTool} from './src/tools/index'; export {communityMcp} from './src/community-mcp'; export * from './src/remuneration-notes';", resolveDir: new URL('../', import.meta.url).pathname }, bundle: true, write: false, platform: 'node', format: 'esm' });
 const api = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const readAsset = async path => JSON.parse(await readFile(new URL('../public' + path, import.meta.url), 'utf8'));
 let reports;
@@ -19,10 +19,10 @@ test('the report page shows the corrected figure and the published cell', async 
   const dps = html(await read('/report-records/annual-report-department-of-parliamentary-services-2020-21.json'));
   assert.match(dps, /455,765 <small>\(Portal cell: \$4557653\)<\/small>/); assert.match(dps, /3,304 <small>\(Portal cell: \$33042\)<\/small>/);
   assert.doesNotMatch(dps, />\$4557653</, 'the fused cell is not shown as the figure');
-  assert.match(dps, /The data file ran a footnote mark into a figure in this row/);
+  assert.match(dps, /Other benefits \/ Total: /);
   const iba = html(await read('/report-records/annual-report-indigenous-business-australia-2020-21.json'));
   assert.match(iba, /310,806 <small>\(Portal cell: 68 310806\)<\/small>/); assert.doesNotMatch(iba, />68 310806</);
-  assert.match(iba, /Correction \[total\]: /);
+  assert.match(iba, /Total: /);
   assert.match(iba, /financial statements/);
   // A cell that was only printed differently (a dollar sign, a stray dash) still shows as published.
   assert.match(dps, />\$420040</); assert.match(iba, />244217-</);
@@ -33,7 +33,7 @@ test('the tool identifies the repaired field, Portal cell, supporting evidence a
   const out = await api.callTool({ asset, origin: 'https://opax.test' }, 'annual_reports', { view: 'remuneration', body: 'Indigenous Business Australia', person: 'Moore', year: '2020-21' });
   assert.equal(out.rows[0].total, 310806); assert.equal(out.rows[0].as_published.total, '68 310806');
   assert.ok(out.rows[0].checks.some(c => c.includes('total (Portal cell: "68 310806")') && c.includes('financial statements') && c.includes('does not establish that all components reconcile')));
-  assert.ok(out.rows[0].checks.some(c => c.startsWith('Correction [total]: ') && /Source: https:\/\//.test(c)));
+  assert.ok(api.remunerationNotes(out.rows[0].checks).some(n => n.fields.includes('total') && n.sourceUrl.startsWith('https://')));
   assert.ok(!out.rows[0].checks.some(c => /row then adds up/.test(c)), 'IBA base salary is still unknown');
   assert.doesNotMatch(JSON.stringify(out), /reference_mark_removed|68,310,806/);
   const row = out.rows[0], parts = ['base_salary', 'bonuses', 'other_benefits', 'superannuation', 'long_service_leave', 'other_long_term', 'termination'].reduce((n, k) => n + (row[k] ?? 0), 0);

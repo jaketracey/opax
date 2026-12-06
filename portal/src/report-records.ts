@@ -1,5 +1,6 @@
 import type { RecordRow } from './tools/published-records'
 import { machineNoticeHTML } from '../public/party-page.js'
+import { REMUNERATION_FIELD_LABELS, isNilRemunerationCell, parseRemunerationNote, remunerationNotes } from './remuneration-notes.ts'
 
 const object = (value: unknown): RecordRow => value && typeof value === 'object' && !Array.isArray(value) ? value as RecordRow : {}
 const records = (value: unknown): RecordRow[] => Array.isArray(value) ? value.filter(v => v && typeof v === 'object' && !Array.isArray(v)) : []
@@ -361,24 +362,32 @@ Object.assign(CHECKS, {
 function cellContent(row: RecordRow, key: string, numeric = true): string {
   const shown = object(row.as_published)[key]
   const v = row[key]
-  const corrections = (Array.isArray(row.checks) ? row.checks : []).filter(c => typeof c === 'string' && (c.startsWith(`Correction [${key}]: `) || c.startsWith(`Correction held [${key}]: `))) as string[]
-  const detailed = Array.isArray(row.checks) && row.checks.some(c => /^Correction(?: held)? \[/.test(String(c)))
+  const notes = remunerationNotes(row.checks)
+  const corrected = notes.some(note => note.fields.some(field => field === key))
   const repaired = Array.isArray(row.repaired) && row.repaired.includes(key)
-  const formatted = !detailed && numeric && Array.isArray(row.checks) && row.checks.includes('numeric_cell_normalized') && shown != null
-  const corrected = !detailed && numeric && Array.isArray(row.checks) && row.checks.includes('source_value_corrected') && shown != null
-  if (corrections.length || repaired || formatted || corrected) {
-    const original = shown != null && shown !== '' ? esc(shown) : corrections.some(c => c.includes('Source cell was blank.')) ? 'blank' : 'not retained'
-    const notes = corrections.map(c => {
-      const match = /^(.*?) Source: (https:\/\/\S+) \((.*)\)\.$/.exec(c)
-      return `<span class="rr-cell-note">${match ? `${esc(match[1])} Source: ${link(match[2], match[3] || 'Source')}.` : esc(c)}</span>`
-    }).join('')
-    return `${finite(v) ? figure(v) : v == null || v === '' ? 'Unknown' : esc(v)} <small>(Portal cell: ${original})</small>${notes}`
+  const nil = numeric && v === 0 && isNilRemunerationCell(shown)
+  if (corrected || repaired || nil) {
+    const blank = notes.some(note => note.blankFields.some(field => field === key))
+    const original = shown != null && shown !== '' ? esc(shown) : blank ? 'blank' : 'not retained'
+    return `${finite(v) ? figure(v) : v == null || v === '' ? 'Unknown' : esc(v)} <small>(Portal cell: ${original})</small>`
   }
   if (shown !== undefined && shown !== null) return esc(shown)
   return v === null || v === undefined || v === '' ? 'Not stated' : finite(v) ? figure(v) : esc(v)
 }
 function cell(row: RecordRow, key: string, numeric = true): string {
   return `<td${numeric ? ' class="ui-num"' : ''}>${cellContent(row, key, numeric)}</td>`
+}
+function rowNotes(row: RecordRow): string {
+  const notes = remunerationNotes(row.checks)
+  const redundant = new Set(['source_value_corrected', 'numeric_cell_normalized', 'reference_mark_removed'])
+  const checks = (Array.isArray(row.checks) ? row.checks : [])
+    .filter(c => !parseRemunerationNote(c) && (!notes.length || !redundant.has(String(c))))
+    .map(c => `<span class="rr-cell-note">${esc(CHECKS[c] || human(c))}</span>`)
+  return checks.join('') + notes.map(note => {
+    const fields = note.fields.map(field => REMUNERATION_FIELD_LABELS[field]).join(' / ')
+    const blanks = note.blankFields.length ? ` Blank source cells: ${note.blankFields.map(field => REMUNERATION_FIELD_LABELS[field]).join(' / ')}.` : ''
+    return `<span class="rr-cell-note">${esc(`${fields}: ${note.reason}${blanks}`)} Source: ${link(note.sourceUrl, note.sourceLocation || 'Source')}.</span>`
+  }).join('')
 }
 function annualTable(t: RecordRow): string {
   const rows = records(t.rows)
@@ -391,17 +400,15 @@ function annualTable(t: RecordRow): string {
   if (kinds.has('kmp') || kinds.has('kmp_total') || kinds.has('kmp_other')) {
     head = `<tr><th scope="col">Name</th><th scope="col">Position</th>${PAY.map(k => `<th scope="col" class="ui-num">${human(k)}</th>`).join('')}${refHead}</tr>`
     body = rows.map(x => {
-      const checks = Array.isArray(x.checks) ? x.checks.filter(k => !/^Correction(?: held)? \[/.test(String(k))).map(k => CHECKS[k] || human(k)) : []
       const name = esc(object(x.as_published).name ?? x.name) + (x.name_as_published && x.name_as_published !== x.name ? `<span class="rr-cell-note">As published: ${esc(x.name_as_published)}</span>` : '')
-      return `<tr${x.kind !== 'kmp' ? ' class="rr-row-total"' : ''}><th scope="row">${name}${checks.map(c => `<span class="rr-cell-note">${esc(c)}</span>`).join('')}</th>${cell(x, 'position', false)}${PAY.map(k => cell(x, k)).join('')}${ref(x)}</tr>`
+      return `<tr${x.kind !== 'kmp' ? ' class="rr-row-total"' : ''}><th scope="row">${name}${rowNotes(x)}</th>${cell(x, 'position', false)}${PAY.map(k => cell(x, k)).join('')}${ref(x)}</tr>`
     }).join('')
   } else if (kinds.has('senior_executive_band') || kinds.has('highly_paid_band')) {
     head = `<tr><th scope="col">Pay band</th><th scope="col" class="ui-num">People</th>${PAY.map(k => `<th scope="col" class="ui-num">Average ${human(k).toLowerCase()}</th>`).join('')}${refHead}</tr>`
     body = rows.map(x => {
       const averages = object(x.averages)
       const raw = object(averages.as_published ?? object(x.as_published).averages ?? x.as_published)
-      const checks = Array.isArray(x.checks) ? x.checks.filter(k => !/^Correction(?: held)? \[/.test(String(k))).map(k => CHECKS[k] || human(k)) : []
-      return `<tr><th scope="row">${cellContent(x, 'band', false)}${checks.map(c => `<span class="rr-cell-note">${esc(c)}</span>`).join('')}</th>${cell(x, 'count')}${PAY.map(k => cell({ ...averages, as_published: raw, checks: x.checks }, k)).join('')}${ref(x)}</tr>`
+      return `<tr><th scope="row">${cellContent(x, 'band', false)}${rowNotes(x)}</th>${cell(x, 'count')}${PAY.map(k => cell({ ...averages, as_published: raw, checks: x.checks }, k)).join('')}${ref(x)}</tr>`
     }).join('')
   } else {
     const amount = rows.some(x => x.expenditure_thousands != null) ? 'expenditure_thousands' : 'expenditure_dollars'

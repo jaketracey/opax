@@ -10,6 +10,7 @@ import re
 import warnings
 from html import unescape
 from pathlib import Path
+from os.path import commonprefix
 
 from parli.ingest.transparency_portal import number
 
@@ -56,8 +57,40 @@ def add_check(row, text):
         row["checks"].append(text)
 
 
-def correction_note(row, field, reason, url, location, blank=False):
-    add_check(row, f"Correction [{field}]: {reason}{' Source cell was blank.' if blank else ''} Source: {url} ({location}).")
+FIELD_LABELS = dict(zip(MONEY_FIELDS, ("Base salary", "Bonuses", "Other benefits", "Superannuation",
+    "Long service leave", "Other long-term benefits", "Termination", "Total")))
+FIELD_LABELS.update(band="Pay band", count="People", position="Position")
+
+
+def note_fields(note):
+    """Identify readable field labels without exposing internal field names."""
+    if " Source: https://" not in str(note):
+        return []
+    labels = str(note).split(": ", 1)[0].split(" / ")
+    reverse = {label: field for field, label in FIELD_LABELS.items()}
+    return [reverse[label] for label in labels] if labels and all(label in reverse for label in labels) else []
+
+
+def correction_note(notes, field, reason, url, location, blank=False):
+    group = notes.setdefault((reason, url), {"fields": [], "locations": [], "blank": []})
+    for key, value in (("fields", field), ("locations", location)):
+        if value not in group[key]:
+            group[key].append(value)
+    if blank and field not in group["blank"]:
+        group["blank"].append(field)
+
+
+def publish_notes(row, notes):
+    for (reason, url), group in notes.items():
+        locations = sorted(group["locations"])
+        prefix = commonprefix(locations).rsplit(", ", 1)[0] if len(locations) > 1 else ""
+        if prefix and all(location.startswith(prefix + ", ") for location in locations):
+            location = prefix + ", " + " / ".join(location[len(prefix) + 2:] for location in locations)
+        else:
+            location = " / ".join(locations)
+        fields = " / ".join(label for field, label in FIELD_LABELS.items() if field in group["fields"])
+        blank = " Blank source cells: " + " / ".join(label for field, label in FIELD_LABELS.items() if field in group["blank"]) + "." if group["blank"] else ""
+        add_check(row, f"{fields}: {reason}{blank} Source: {url} ({location}).")
 
 
 def canonical_row(row):
@@ -80,11 +113,12 @@ def normalize_values(row, record_id=None, table=None):
     managed = {"source_value_corrected", "numeric_cell_normalized", "source_correction_held",
                "total_dash_not_stated", "combined_population_average_not_published",
                "band_average_is_named_sum", "source_population_count_corrected"}
-    remaining = [c for c in row.get("checks", []) if c not in managed and not c.startswith(("Correction [", "Correction held ["))]
+    remaining = [c for c in row.get("checks", []) if c not in managed and not c.startswith(("Correction [", "Correction held [")) and not note_fields(c)]
     if remaining:
         row["checks"] = remaining
     else:
         row.pop("checks", None)
+    notes = {}
     values = row.get("averages", row)
     raw = values.get("as_published", row.get("as_published", {}))
     rid = record_id or row.get("record_id")
@@ -94,7 +128,7 @@ def normalize_values(row, record_id=None, table=None):
             values[field] = number(text)
             if values[field] is not None and not nil_cell(text) and re.search(r"&(?:nbsp|#\w+);|[*†‡¹²³⁴⁵⁶⁷⁸⁹]|[−–]|\(\$|\$\(", text):
                 add_check(row, "numeric_cell_normalized")
-                correction_note(row, field, "Normalised published number spacing, sign or explicit footnote syntax; original text is retained.", source_url, source_location)
+                correction_note(notes, field, "Normalised published number spacing, sign or explicit footnote syntax; original text is retained.", source_url, source_location)
         elif field == "count" and "averages" in row:
             row["count"] = number(text)
     if "count_as_published" in row:
@@ -114,7 +148,7 @@ def normalize_values(row, record_id=None, table=None):
             message = f"Source changed for {rid}.{field}; this correction is held, and the current source value is retained. Review reference: {entry['source_url']} ({entry['source_location']})."
             warnings.warn(message, RuntimeWarning, stacklevel=2)
             add_check(row, "source_correction_held")
-            add_check(row, f"Correction held [{field}]: The Portal cell changed after review; this correction was not applied. The current source value is retained pending review. Source: {source_url} ({source_location}).")
+            correction_note(notes, field, "The Portal cell changed after review. Its correction is held; the current source value is retained pending review.", source_url, source_location)
             continue
         # This optional, existing schema field retains the original source cell.
         if field in ("band", "count", "position"):
@@ -131,14 +165,14 @@ def normalize_values(row, record_id=None, table=None):
         add_check(row, "source_value_corrected")
         for check in entry.get("checks", []):
             add_check(row, check)
-        correction_note(row, field, entry["reason"], entry["source_url"], entry["source_location"], entry["raw"] is None)
+        correction_note(notes, field, entry["reason"], entry["source_url"], entry["source_location"], entry["raw"] is None)
     if row.get("repaired"):
         add_check(row, "reference_mark_removed")
     for field in row.get("repaired", []):
         reason = ("Removed a fused reference prefix; the corrected total matches the key management personnel total in the body's financial statements. Other components remain incomplete."
                   if rid == "tp-2020-21-96177e4ed16aa634bedd1a89e7d3d1a2" else
                   "Removed a fused footnote digit using the inherited row reconciliation; the corrected components sum to the stated total.")
-        correction_note(row, field, reason, source_url, source_location)
+        correction_note(notes, field, reason, source_url, source_location)
     # A total dash is not a zero declaration when other monetary cells contain
     # amounts. In the affected source tables, the real total is column-shifted.
     total_raw = values.get("as_published", {}).get("total", row.get("as_published", {}).get("total"))
@@ -148,10 +182,8 @@ def normalize_values(row, record_id=None, table=None):
     if "total" not in applied and nil_cell(total_raw) and other_money:
         values["total"] = None
         add_check(row, "total_dash_not_stated")
-        correction_note(row, "total", "The source total is a dash while other monetary columns contain amounts. A column shift may be present; the total remains unknown rather than being stated as zero.", source_url, source_location)
-    for field, text in raw.items():
-        if field in MONEY_FIELDS and nil_cell(text) and values.get(field) == 0 and field not in applied:
-            correction_note(row, field, "Normalised a published nil marker to zero; a blank source cell remains unknown.", source_url, source_location)
+        correction_note(notes, "total", "The source total is a dash while other monetary columns contain amounts. A column shift may be present; the total remains unknown rather than being stated as zero.", source_url, source_location)
+    publish_notes(row, notes)
     return canonical_row(row)
 
 

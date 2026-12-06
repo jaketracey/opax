@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from parli.ingest.remuneration_values import MONEY_FIELDS, normalize_values
+from parli.ingest.remuneration_values import MONEY_FIELDS, normalize_values, note_fields
 from parli.ingest.transparency_legacy import parse_orgs
 from scripts.export_annual_reports import replay_export
 
@@ -21,7 +21,7 @@ def test_b1_penny_mckay_total_dash_is_unknown_not_a_false_zero():
     assert row["total"] is None
     assert row["termination"] == 498517  # Do not guess a full column repair.
     assert "total_dash_not_stated" in row["checks"]
-    assert any(c.startswith("Correction [total]:") and "column shift" in c.lower() for c in row["checks"])
+    assert any("total" in note_fields(c) and "column shift" in c.lower() for c in row["checks"])
 
 
 @pytest.mark.parametrize("band", [False, True])
@@ -32,7 +32,7 @@ def test_b1_nil_total_requires_all_other_money_to_be_nil(band, dash):
     row = {"kind": "senior_executive_band", "averages": values} if band else values
     normalize_values(row)
     assert values["total"] == 0
-    assert any(c.startswith("Correction [total]: Normalised a published nil marker") for c in row["checks"])
+    assert not any(note_fields(c) for c in row.get("checks", []))
     values["other_long_term"] = 400474.51
     normalize_values(row)
     assert values["total"] is None
@@ -78,7 +78,9 @@ def test_changed_registry_cell_holds_only_itself_and_replay_stays_successful(tmp
     assert row["base_salary"] == 270000
     assert row["long_service_leave"] == -4384
     assert "source_correction_held" in row["checks"]
-    assert not any(c.startswith("Correction [base_salary]:") for c in row["checks"])
+    held = [c for c in row["checks"] if "base_salary" in note_fields(c)]
+    assert len(held) == 1 and "correction is held" in held[0]
+    assert "270000" == row["as_published"]["base_salary"]
 
 
 def test_supplier_dash_placeholders_do_not_acquire_stated_zero_spend():
@@ -93,8 +95,9 @@ def test_raw_csv_metadata_and_held_projection_have_identical_canonical_output():
     # Ingestion may attach checks before monetary columns; full/replay export
     # must converge to the same bytes and hash, not just equal dictionaries.
     first = dict(kind="kmp", checks=["components_do_not_sum_to_total"], base_salary=None,
-                 total=10, as_published={"base_salary": "10&nbsp;"})
+                 total=10, as_published={"base_salary": "10&nbsp;", "superannuation": "1†"})
     second = {k: copy.deepcopy(v) for k, v in reversed(list(first.items()))}
+    second["as_published"] = dict(reversed(list(second["as_published"].items())))
     normalize_values(first)
     normalize_values(second)
     assert list(first)[-1] == list(second)[-1] == "checks"
@@ -131,3 +134,25 @@ def test_full_export_and_fresh_csv_replay_produce_identical_bytes(tmp_path, monk
     assert sorted(p.name for p in full.iterdir()) == sorted(p.name for p in replay.iterdir())
     for file in full.iterdir():
         assert file.read_bytes() == (replay / file.name).read_bytes(), file.name
+
+
+def test_plain_nil_cells_add_no_checks_or_repeated_source_text():
+    row = dict.fromkeys(MONEY_FIELDS, 0)
+    row["as_published"] = dict.fromkeys(MONEY_FIELDS, "-")
+    normalize_values(row)
+    assert "checks" not in row
+    assert all(row[field] == 0 for field in MONEY_FIELDS)
+    assert row["as_published"] == dict.fromkeys(MONEY_FIELDS, "-")
+
+
+def test_ravier_shared_reason_is_written_once_with_all_fields_and_blank_provenance():
+    doc = json.loads((ROOT / "portal/public/annual-reports/remuneration-2020-21.json").read_text())
+    row = next(row for row in doc["rows"] if row["record_id"] == "tp-2020-21-f6747b9639ba6a8b40ae4cfe5e55e014")
+    normalize_values(row)
+    notes = [note for note in row["checks"] if note_fields(note)]
+    assert len(notes) == 1
+    assert set(note_fields(notes[0])) == {"base_salary", "other_benefits", "superannuation", "long_service_leave", "other_long_term", "termination", "total"}
+    assert notes[0].count("Table 9 publishes base salary") == 1
+    assert "Blank source cells:" in notes[0]
+    assert "Correction [" not in notes[0]
+    assert "retain the published figures" not in notes[0]

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from parli.ingest.remuneration_values import REGISTRY, component_checks, normalize_values
+from parli.ingest.remuneration_values import REGISTRY, component_checks, normalize_values, note_fields
 from parli.ingest.remuneration_values import table_relationship_checks
 from parli.ingest.transparency_legacy import parse_kmp, KMP_HEADER
 from parli.ingest.transparency_portal import number
@@ -208,10 +208,13 @@ def test_every_documented_source_repair_is_published_with_provenance():
             assert entry["after"] == 0
             assert "row then sums to the published total" in entry["reason"]
             assert "paused agency PDF was not independently verified" in entry["reason"]
-        notes = [c for c in row.get("checks", []) if c.startswith(f"Correction [{field}]: ")]
-        assert any(entry["reason"] in note and entry["source_url"] in note and entry["source_location"] in note for note in notes), entry
+        notes = [c for c in row.get("checks", []) if field in note_fields(c)]
+        location = entry["source_location"]
+        assert any(entry["reason"] in note and entry["source_url"] in note and (
+            location in note or (", " in location and all(part in note for part in location.rsplit(", ", 1)))
+        ) for note in notes), entry
         if entry["raw"] is None:
-            assert any("Source cell was blank." in note for note in notes), entry
+            assert any("Blank source cells:" in note for note in notes), entry
         if entry["field"] != "position" and entry["raw"] is not None:
             raw = row.get("as_published", {}) if field in ("band", "count") else target.get("as_published", row.get("as_published", {}))
             assert raw[field] == entry["raw"]
