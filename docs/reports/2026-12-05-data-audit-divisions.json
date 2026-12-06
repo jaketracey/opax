@@ -81274,7 +81274,7 @@
   "independent_review_resolution_2026_12_06": {
     "reviewed_head": "7ab810dda",
     "prior_ci_fix_head": "899e976ed",
-    "origin_main": "072f6d21dcab4ff424e6184d28a886670fda6c9a",
+    "origin_main": "711fc5767a420bef1a22c87f420d80d8cdd2f58f",
     "main_already_merged": true,
     "scope": "Withdraw unsafe automated recounts; preserve stored result and named federal votes; retain pre-audit headlines and partial coverage for source review.",
     "counts": {
@@ -82607,6 +82607,8 @@
         "federal-representatives-7618"
       ],
       "additional_speaker_rolls": [
+        "federal-representatives-675",
+        "federal-representatives-676",
         "federal-representatives-4565",
         "federal-representatives-4682",
         "federal-representatives-4689",
@@ -82616,8 +82618,6 @@
         "federal-representatives-5419",
         "federal-representatives-5707",
         "federal-representatives-5773",
-        "federal-representatives-675",
-        "federal-representatives-676",
         "federal-representatives-7511",
         "federal-representatives-9007"
       ],
@@ -83164,11 +83164,27 @@
         "failed": 0,
         "skipped": 0,
         "command": "nice -n 10 node --test --test-concurrency=2 --test-shard=2/4 test/*.test.mjs"
+      },
+      "checked_after_main_merge": {
+        "python_passed": 175,
+        "python_subtests_passed": 252,
+        "portal_division_passed": 90,
+        "pinned_app_tests_passed_per_build": 13,
+        "release_build": "pass",
+        "typecheck": "pass",
+        "portal_2_of_4": {
+          "passed": 1557,
+          "failed": 0,
+          "skipped": 0,
+          "command": "nice -n 10 node --test --test-concurrency=2 --test-shard=2/4 test/*.test.mjs"
+        }
       }
     },
     "printed_total_review_holds": [
       "federal-representatives-536"
     ],
-    "data_shape_changes": []
+    "data_shape_changes": [],
+    "main_merge_commit": "b3f76f31cc3531ab109379e7521cfac11100af78",
+    "safety_fix_commit": "ebdbd35d83a0b471f589b61b908885d6db7b4aea"
   }
 }

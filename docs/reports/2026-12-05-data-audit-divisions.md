@@ -251,7 +251,7 @@ votes remain unchanged; no count-based outcome claim is made for held rows.
 
 **Speaker/casting-vote blocker.** The twelve review cases are House divisions
 800, 784, 5708, 7618, 7222, 5468, 4272, 4707, 5064, 5416, 5601 and 5704.
-The gate additionally holds 13 Speaker-containing rolls: 4565, 4682, 4689, 5101, 5107, 5267, 5419, 5707, 5773, 675, 676, 7511, 9007.
+The gate additionally holds 13 Speaker-containing rolls: 675, 676, 4565, 4682, 4689, 5101, 5107, 5267, 5419, 5707, 5773, 7511, 9007.
 These use dated `SPK` offices in the already hash-pinned OpenAustralia
 representatives.xml, resolved through people.xml. Published later office
 labels are not treated as dated evidence. Date endpoints are inclusive: 7511
@@ -308,3 +308,10 @@ three test methods). The tightened gates pass those tests, including stale
 manifest and guard bypass attempts. All 42 held rows and all 3,609 remaining
 proofs are checked against the published shards. Local validation results
 and the portal 2/4 command are recorded in the adjacent JSON review section.
+
+After the final normal merge of main's people audit (`711fc5767`, merge commit
+`b3f76f31c`), validation passes: **175 Python tests plus 252 subtests**,
+**90 division portal tests**, and **1,557 portal 2/4 tests with zero failures
+or skips**. Both shipped app decoder pins pass 13 relevant tests each; the
+release build and TypeScript check pass. All source gates, held metadata and
+seven compact bill files were checked again. No force-push or deployment.
