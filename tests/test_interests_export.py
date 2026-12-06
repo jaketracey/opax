@@ -78,3 +78,42 @@ def test_replay_real_registers_repairs_nullable_wire_values_without_changing_oth
     exporter.replay_export(retained, tmp_path / "out")
     for file in source.glob("*.json"):
         assert json.loads((tmp_path / "out" / file.name).read_text()) == expected(json.loads(file.read_text()))
+
+
+def test_recent_dedup_preserves_separate_holders(tmp_path, monkeypatch):
+    """Chaney's PDF p9 prints HostPlus for self AND spouse (date p10).
+
+    Primary source held at ~/.cache/autoresearch/mp_interests/representatives/
+    Chaney_48P.pdf; 20/08/2025. Repeated snapshots of one holder still collapse.
+    """
+    db_path = tmp_path / "interests.sqlite"
+    db = sqlite3.connect(db_path)
+    db.executescript("""
+        CREATE TABLE ext_interests_documents (doc_id, jurisdiction, chamber, parliament,
+            person_id, member_name, member_name_raw, source_url, last_updated, statement_date, warnings);
+        CREATE TABLE ext_interests (id, doc_id, holder, category, kind, fields_json,
+            description, date_declared, page, ocr);
+    """)
+    db.execute("INSERT INTO ext_interests_documents VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+               ("chaney", "federal", "house", 48, "10974", "Kate Chaney", "Kate Chaney",
+                "https://example.test/Chaney_48P.pdf", "2025-08-20", None, "[]"))
+    for n, holder in enumerate(["self", "spouse", "self", None, "unspecified"], 1):
+        db.execute("INSERT INTO ext_interests VALUES (?,?,?,?,?,?,?,?,?,?)",
+                   (n, "chaney", holder, "savings", "addition",
+                    '{"details":"HostPlus superannuation account"}',
+                    "HostPlus superannuation account", "2025-08-20", 9, 0))
+    db.commit()
+    db.close()
+    money, access, fits = (tmp_path / f"{name}.json" for name in ["money", "access", "fits"])
+    for path in (money, access, fits):
+        path.write_text("{}")
+    out = tmp_path / "out"
+    monkeypatch.setattr(exporter, "DB", f"file:{db_path}?mode=ro")
+    monkeypatch.setattr(sys, "argv", ["export_interests.py", "--out", str(out), "--money", str(money),
+                                    "--access", str(access), "--fits", str(fits)])
+    exporter.main()
+    recent = json.loads((out / "recent.json").read_text())
+    assert recent["meta"]["available"] == 3
+    assert {(r["holder"], r["id"]) for r in recent["items"]} == {
+        ("self", 3), ("spouse", 2), ("unspecified", 5)}
+    assert {r["url"] for r in recent["items"]} == {"https://example.test/Chaney_48P.pdf#page=9"}

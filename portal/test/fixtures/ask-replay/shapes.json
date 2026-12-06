@@ -114,6 +114,9 @@
     ]
    ]
   },
+  "coherence": {
+   "fallback": "boolean"
+  },
   "coverage": {
    "note": "string"
   },
@@ -203,6 +206,12 @@
     ]
    ]
   },
+  "coherence": {
+   "fallback": "boolean",
+   "reasons": [
+    "string"
+   ]
+  },
   "followups": [],
   "machine_written": "boolean",
   "money_context": "string",
@@ -215,6 +224,7 @@
   ],
   "research": {
    "mode": "string",
+   "pre_writer_sources": "array",
    "rounds": "number",
    "sources": "array",
    "trail": "array"
@@ -371,6 +381,9 @@
      "number"
     ]
    ]
+  },
+  "coherence": {
+   "fallback": "boolean"
   },
   "followups": [],
   "machine_notice": "string",
@@ -696,6 +709,9 @@
     ]
    ]
   },
+  "coherence": {
+   "fallback": "boolean"
+  },
   "followups": [],
   "machine_notice": "string",
   "machine_written": "boolean",
@@ -813,6 +829,9 @@
     ]
    ]
   },
+  "coherence": {
+   "fallback": "boolean"
+  },
   "followups": [],
   "machine_notice": "string",
   "machine_written": "boolean",
@@ -828,7 +847,17 @@
   "sources": [
    {
     "cited": "boolean",
-    "claim_atoms": [],
+    "claim_atoms": [
+     {
+      "chamber": "string",
+      "entity": "string",
+      "evidenceId": "string",
+      "metric": "string",
+      "period": {},
+      "unit": "string",
+      "value": "string"
+     }
+    ],
     "href": "string",
     "kind": "string",
     "resource": "string",

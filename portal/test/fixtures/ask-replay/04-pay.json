@@ -4,7 +4,11 @@
  "input": {
   "kind": "all"
  },
- "model": [],
+ "model": [
+  {
+   "error": "Writer unavailable: replay recovers the exact calculated salary and table."
+  }
+ ],
  "services": [],
  "assets": {
   "/pay.json": {

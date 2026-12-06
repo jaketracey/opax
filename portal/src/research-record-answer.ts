@@ -6,6 +6,7 @@ import { speechRankingGrain, partyPolicyTopic } from './ask-answer-grain'
 import type { QualitativeAnswer } from './research-types'
 import { identityPerson, sourceAboutPerson } from './ask-followup'
 import { agencyHeadRanking, isAgencyHead, remunerationName } from './ask-remuneration'
+import { remunerationBodyRemit } from './body-remits'
 
 /** A selected representative vote carries its complete source title, including procedural clauses. */
 export function divisionVoteSource(payload: Pick<QualitativeAnswer, 'sources' | 'citations'>, line: string, from: number, until: number) {
@@ -71,7 +72,7 @@ export function recordEvidenceText(text: string, url: string): string {
   return [decoded, ...projected.filter(text => !decoded.split('\n').includes(text))].join('\n')
 }
 
-/** Render only facts that directly answer a record question. Counts and dates remain support for names. */
+/** Fallback record prose; selection may reuse its fact ids while the model writes the answer. */
 const PAY_SUBJECT = /\b(?:paid|pay|salar(?:y|ies)|remuneration|compensation|income|earn(?:s|ed|ing)?|wages?|bonus(?:es)?|termination payments?|pay packets?|take[- ]home|package)\b|\bhow much (?:does|did|do)\b.{1,80}\b(?:make|get)\b/i
 const OTHER_SUBJECT = /\b(?:spend(?:s|ing)?|spent|budgets?|expenses|staff(?:ing)?|employees|headcount|suppliers?|contracts?|grants?(?! commission)|consultan\w*|redundanc\w*|rundown|overview|summary|profile|everything)\b/i
 /** The question asks what someone was paid, and nothing else about the body. */
@@ -119,7 +120,19 @@ export function recordAnswerLines(input: WritingInput): WrittenSentence[] | null
     const personal = new Set(remuneration.map(f=>f.source.remuneration!.name.toLowerCase())).size===1
     const ranked = /\b(?:highest|largest|biggest|top|most paid|paid most)\b/i.test(input.question)
     const selected = personal ? [...remuneration].sort(byYear) : ranked ? [...remuneration].sort((a,b)=>(b.source.remuneration!.total??-1)-(a.source.remuneration!.total??-1)) : remuneration
-    return selected.map(f => {
+    if(remunerationBodyRemit(input.question)) {
+      const eligible=selected.filter(f=>!f.source.remuneration!.ranking_excluded&&f.source.remuneration!.total!=null)
+      if(!eligible.length)return []
+      const first=eligible[0],r=first.source.remuneration!
+      const out=[line(`Among executives at Commonwealth bodies whose remit is First Nations affairs, ${remunerationName(r.name)}, ${r.position} at ${r.body}, had the highest total in the latest available records: $${r.total!.toLocaleString('en-AU')} in ${r.year}`,[first])]
+      for(let i=1;i<eligible.length;i+=3){
+        const group=eligible.slice(i,i+3)
+        out.push(line(group.map(f=>{const p=f.source.remuneration!,body=p.body.split(/[^\p{L}]+/u).filter(w=>w&&!/^(?:the|and|of|for)$/i.test(w)).map(w=>w[0]).join('');return `${remunerationName(p.name)} at ${body} received $${p.total!.toLocaleString('en-AU')} in ${p.year}`}).join('. '),group))
+      }
+      out.push(line('OPAX does not record whether a person is Aboriginal or Torres Strait Islander',[]))
+      return out
+    }
+    return selected.filter(f => !f.source.remuneration!.ranking_excluded).map(f => {
       const r=f.source.remuneration!
       return line(`${remunerationName(r.name)} (${r.position}), ${r.body}, had reported total remuneration of ${r.total==null?'an unpublished amount':'$'+r.total.toLocaleString('en-AU')} for ${r.year}`,[f])
     })

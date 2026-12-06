@@ -118,31 +118,52 @@ function trackOutcome(event, properties = {}) {
 // page yet. Scroll is left out: the page scrolls itself. An Ask that a link
 // ran on a page nobody has touched is measured as such (analytics/privacy.mjs).
 // events.js marks the tab (sessionStorage) on the first press, key, touch or
-// wheel on any page of the site. A page reached from another page of the
-// site, or reloaded, in a tab so marked starts out interacted: the home page's
-// question box and its sample questions are full page loads of /ask?q=.
+// wheel on any page of the site, and leaves a note when the home page's
+// question box or a sample question is used: both are full page loads of
+// /ask?q=. From those, read once as this page loads:
+//   inSite      the reader came here from the site: the home page's note, or
+//               a marked tab reached from a page of the site, reloaded or
+//               returned to. The note does not depend on the referrer, which
+//               is often stripped; without storage the referrer is all there is.
+//   interacted  the page starts out touched, for the same reasons.
+//   trigger     "home" for the note, otherwise "link".
 const ASK_TOUCHED_KEY = "opax:touched";
 const ASK_FROM_KEY = "opax:ask-from";
-const arrivedInTouchedTab = (() => {
+const askArrival = (() => {
+  let kind = "", sameSite = false, touched = false, from = null, storage = true;
+  try { kind = performance.getEntriesByType?.("navigation")?.[0]?.type || ""; } catch { /* optional */ }
+  try { sameSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch { /* no referrer */ }
   try {
-    if (sessionStorage.getItem(ASK_TOUCHED_KEY) !== "1") return false;
-    const kind = performance.getEntriesByType?.("navigation")?.[0]?.type;
-    if (kind === "reload" || kind === "back_forward") return true;
-    return !!document.referrer && new URL(document.referrer).origin === location.origin;
-  } catch { return false; }
+    touched = sessionStorage.getItem(ASK_TOUCHED_KEY) === "1";
+    from = sessionStorage.getItem(ASK_FROM_KEY);
+    if (from !== null) sessionStorage.removeItem(ASK_FROM_KEY);
+  } catch { storage = false; }
+  const home = from === "home";
+  const touchedTab = touched && (sameSite || kind === "reload" || kind === "back_forward");
+  return { trigger: home ? "home" : "link", interacted: home || touchedTab, inSite: home || touchedTab || (!storage && sameSite) };
 })();
-/** How a question in the address came to be asked: "home" when the home
- *  page's box or a sample question sent the reader here (events.js leaves a
- *  note, read once), otherwise "link". */
+/** How a question in the address came to be asked: the arrival's trigger for
+ *  the first one this page runs, "link" for any after it. */
+let askArrivalUsed = false;
 function askArrivalTrigger() {
-  try {
-    const from = sessionStorage.getItem(ASK_FROM_KEY);
-    if (from === null) return "link";
-    sessionStorage.removeItem(ASK_FROM_KEY);
-    return from === "home" && arrivedInTouchedTab ? "home" : "link";
-  } catch { return "link"; }
+  if (askArrivalUsed) return "link";
+  askArrivalUsed = true;
+  return askArrival.trigger;
 }
-let pageInteracted = arrivedInTouchedTab;
+/**
+ * Whether a question in the address waits for the reader to press Ask.
+ * It waits on the first page of a visit that did not come from the site: an
+ * /ask?q= address opened cold. Scripted browsers open thousands of those a
+ * day, and each one ran a paid answer nobody read. Everything inside the site
+ * (a link, a suggested question, back and forward) asks at once, as does the
+ * home page. A question already waiting keeps waiting if the page is merely
+ * drawn again.
+ */
+function askWaitsForTap({ first, navigated, arrivedInSite, waiting }) {
+  if (navigated) return false;
+  return first ? !arrivedInSite : waiting;
+}
+let pageInteracted = askArrival.interacted;
 try {
   for (const type of ["pointerdown", "keydown", "touchstart", "wheel"]) {
     addEventListener(type, () => { pageInteracted = true; }, { capture: true, passive: true, once: true });
@@ -680,6 +701,8 @@ function loadTurnstile() {
  *  stops while a challenge is on screen for the reader to solve: Turnstile
  *  times that itself. */
 const ASK_CHECK_WAIT_MS = 30000;
+/** How long a widget whose challenge timed out is kept, hidden, so Turnstile's own reset still finds it. */
+const ASK_CHECK_DROP_MS = 1000;
 /** A token the Worker refuses gets one fresh check: its verification can fail on its own. */
 const ASK_CHECK_ATTEMPTS = 2;
 /** The fixed corner the check's widgets are drawn in; each check has its own slot there. */
@@ -716,16 +739,30 @@ function askCheckToken(sitekey, signal) {
       slot?.remove?.();
       slot = null;
     };
+    // Turnstile resets a widget itself straight after telling the page its
+    // challenge timed out, and throws if the widget has gone by then. From
+    // that callback the widget is hidden at once and removed a moment later.
+    const dropSoon = () => {
+      const heldWidget = widget, heldSlot = slot;
+      if (heldSlot) heldSlot.hidden = true;
+      widget = null;
+      slot = null;
+      setTimeout(() => {
+        if (heldWidget !== null) { try { window.turnstile?.remove(heldWidget); } catch { /* already gone */ } }
+        heldSlot?.remove?.();
+      }, ASK_CHECK_DROP_MS);
+    };
     const stop = () => { clearTimeout(timer); timer = null; };
-    const settle = (finish) => (value) => {
+    const settle = (finish, remove = drop) => (value) => {
       if (settled) return;
       settled = true;
       stop();
-      drop(); // a finished or abandoned widget must not hand over a token later
+      remove(); // a finished or abandoned widget must not hand over a token later
       finish(value);
     };
     const pass = settle((token) => resolve({ token, challenged }));
-    const fail = (message) => settle(() => reject(Object.assign(new Error(message), { reason: "check", challenged })));
+    const failing = (message) => () => reject(Object.assign(new Error(message), { reason: "check", challenged }));
+    const fail = (message) => settle(failing(message));
     const wait = () => {
       stop();
       if (!settled) timer = setTimeout(fail("The check did not finish. Please try again."), ASK_CHECK_WAIT_MS);
@@ -750,7 +787,7 @@ function askCheckToken(sitekey, signal) {
         "error-callback": () => { if (timer === null && !settled) wait(); return true; },
         "expired-callback": fail("The check expired. Please try again."),
         // A challenge left unsolved is drawn again once; the second time ends the check.
-        "timeout-callback": () => { if (++timeouts >= 2) fail("The check timed out. Please try again.")(); else wait(); },
+        "timeout-callback": () => { if (++timeouts >= 2) settle(failing("The check timed out. Please try again."), dropSoon)(); else wait(); },
       });
     }, (err) => fail(err?.message || "The check could not load. Please try again.")());
   });
@@ -939,7 +976,8 @@ async function readAskStream(body, signal, on) {
  * path retries inside the Worker, so its payload is taken as it comes.
  *
  * `trigger` is how the question came to be asked, for analytics only: submit
- * (the box), link (an /ask?q= address or in-page link), home (the home page's
+ * (the box), link (an /ask?q= address or in-page link), direct (a cold /ask?q=
+ * address the reader then pressed Ask on), home (the home page's
  * box or sample questions), chip (a suggested start), builder, followup, page (a prompt on a record page), retry or filter.
  * Every Ask event carries it with `interacted`, whether the reader had touched
  * the page when the question started; the outcome events add `engaged`,
@@ -2150,6 +2188,10 @@ function crumbsFor(address, ...records) {
 }
 
 let firstRoute = true;
+// Set by a navigation inside the app (a link, back or forward) for the route() it causes.
+let routeNavigated = false;
+// The question a cold /ask?q= address put in the box, while it waits for the reader to press Ask.
+let askDirectWaiting = null;
 let supplierPage = null;
 let supplierPageGeneration = 0;
 function destroySupplierPage() {
@@ -2311,6 +2353,7 @@ function goRoute(target) {
   const to = pathFor(target);
   if (to.split(/[?#]/)[0] === '/') { location.assign(to); return; }
   if (rawFragment() || to !== `${location.pathname}${location.search}`) history.pushState(null, "", to);
+  routeNavigated = true;
   route();
 }
 
@@ -2360,6 +2403,8 @@ async function route() {
   if (frag && !frag.startsWith("/") && !firstRoute) return; // native anchors still need their page rendered on first load
   const { segs, params } = parseHash();
   const requested = ++routeRequest;
+  const navigated = routeNavigated;
+  routeNavigated = false;
   warmRouteHelpers(segs);
   await Promise.allSettled(routePrerequisites(segs));
   if (requested !== routeRequest) return;
@@ -2372,6 +2417,7 @@ async function route() {
   if (segs[0] === 'search') { replaceRoute(pathFor(hereRoute())); params.set('view', 'search'); }
   const view = segs[0] === 'search' || (segs[0] === 'ask' && params.get('view') === 'search') ? 'search' : segs[0];
   const manageFocus = !firstRoute;
+  const firstLoad = firstRoute;
   let askedInPlace = false;
   firstRoute = false;
   if (view !== "chat") chatAskOnArrival = null; // a follow-up is asked only where it was headed
@@ -2584,6 +2630,7 @@ async function route() {
       if (askTopic && $("a-topic")) $("a-topic").value = TOPICS[askTopic] ? askTopic : "";
       renderAskFilterChips(); // preserve an explicitly shared speech-only scope
       if (draft) focusEntry("ask-input");
+      else if (askWaitsForTap({ first: firstLoad, navigated, arrivedInSite: askArrival.inSite, waiting: askDirectWaiting === q })) holdDirectAsk(q);
       else { runAsk(q, askArrivalTrigger()); askedInPlace = onAskPage; }
     } else if (!q && $("ask-result").hidden) {
       if (!takeEarlyAsk()) focusEntry("ask-input");
@@ -2817,7 +2864,7 @@ let pendingAnchor = "";
 // hashchange stays for anything still assigning location.hash (older code, and
 // code arriving from another branch); it folds that assignment to the path
 // form before rendering, so the hash never survives a navigation.
-window.addEventListener("popstate", route);
+window.addEventListener("popstate", () => { routeNavigated = true; route(); });
 window.addEventListener("hashchange", () => {
   const frag = rawFragment();
   if (frag.startsWith("/")) replaceRoute(frag);
@@ -11034,8 +11081,23 @@ function bringAskIntoView() {
  * complete, has failed or was cancelled. The app banner leaves on "start". */
 const announceAsk = (state) => dispatchEvent(new CustomEvent("opax:ask", { detail: { state } }));
 
+/**
+ * A question from a cold /ask?q= address: it is in the box, and nothing is
+ * asked (no request, no check) until the reader presses Ask. Said once to a
+ * screen reader; nothing is drawn, so nothing on the page moves.
+ */
+function holdDirectAsk(q) {
+  if (askDirectWaiting === q) return;
+  askDirectWaiting = q;
+  trackOutcome("opax_ask_direct_shown", { from_section: "ask", interacted: pageInteracted });
+  setStatus($("ask-status"), "Your question is ready. Press Ask the record to run it.");
+  $("ask-status").classList.add("visually-hidden");
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) $("ask-submit").focus({ preventScroll: true });
+}
+
 async function runAsk(question, trigger = "submit") {
   announceAsk("start");
+  askDirectWaiting = null;
   renderRegisterNote(question);
   setAskQuestion(question);
   if (askAbort) askAbort.abort();
@@ -11068,15 +11130,15 @@ async function runAsk(question, trigger = "submit") {
   setQuoteRail([]);
   resetPeopleRail();
   const started = Date.now();
-  setStatus($("ask-status"), "Checking the record. This can take up to a minute.");
+  setStatus($("ask-status"), "Checking the record. Long questions can take up to two minutes.");
   $("ask-status").classList.add("visually-hidden");
-  showWombat("Checking the record. This can take up to a minute.");
+  showWombat("Checking the record. Long questions can take up to two minutes.");
   clearInterval(askTimer);
   askTimer = setInterval(() => {
     const s = Math.round((Date.now() - started) / 1000);
     if (s >= 10) {
-      $("ask-status").textContent = `Checking the record (${s}s). This can take up to a minute.`;
-      if (wombat && !$("ask-wombat").hidden) wombat.setLabel(`Still digging (${s}s). Long questions can take a minute.`);
+      $("ask-status").textContent = `Checking the record (${s}s). Long questions can take up to two minutes.`;
+      if (wombat && !$("ask-wombat").hidden) wombat.setLabel(`Still digging (${s}s). Long questions can take up to two minutes.`);
     }
   }, 5000);
   try {
@@ -11304,7 +11366,8 @@ $("ask-form").addEventListener("submit", (e) => {
   if (!q) return;
   replaceRoute(askHash(q, askKind()));
   setCrumbs(crumbsFor("/ask")); // replaceState fires no hashchange, so the router will not
-  runAsk(q);
+  // The question a cold address left waiting, asked as it stood, is "direct".
+  runAsk(q, askDirectWaiting !== null && q === askDirectWaiting.trim() ? "direct" : "submit");
 });
 
 // --- the question builder ---------------------------------------------------
@@ -11714,7 +11777,7 @@ function followupPassages(sources) {
   return (sources || [])
     .map((s) => ({ title: s.title || s.slug || "", text: (s.snippet || "").trim(),
       date: s.date, cited: s.cited === true,
-      ...Object.fromEntries(['slug','kind','source','state','chamber','source_url'].filter(key => s[key]).map(key => [key,s[key]])) }))
+      ...Object.fromEntries(['slug','kind','source','state','chamber','source_url','remuneration'].filter(key => s[key]).map(key => [key,s[key]])) }))
     .filter((p) => p.text)
     .slice(0, 8);
 }
@@ -12745,7 +12808,7 @@ async function sendChat(question, carry, trigger = "submit") {
   clearInterval(chatTimer);
   chatTimer = setInterval(() => {
     const s = Math.round((Date.now() - started) / 1000);
-    if (s >= 10 && alive()) setNote(`Still digging (${s}s). Long questions can take a minute.`);
+    if (s >= 10 && alive()) setNote(`Still digging (${s}s). Long questions can take up to two minutes.`);
   }, 5000);
   let live = null;
   try {

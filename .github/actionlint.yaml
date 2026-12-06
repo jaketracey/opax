@@ -1,0 +1,5 @@
+# Additional verified hosted-runner label until actionlint's built-in list
+# includes it: https://github.com/actions/runner-images#available-images
+self-hosted-runner:
+  labels:
+    - xcode-27

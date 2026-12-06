@@ -25,11 +25,13 @@ test('the published donor index carries source names, return references and matc
 
 // A donor that leaves a money map keeps its index entry, its page and its search result
 // (export_donor_disclosures.indexed_off_map carries it into donor-disclosures.json).
-test('every donor on main\'s published index is still reachable by its name', () => {
+test('main donors stay reachable except the reviewed third-party-only records', () => {
   const pinned = JSON.parse(readFileSync(new URL('./fixtures/donor-index-main.json', import.meta.url))).donors;
   const index = donorLookup(JSON.parse(readFileSync(new URL('../public/graph/donor-index.json', import.meta.url))).donors);
   const lost = pinned.filter(row => !index.has(foldDonorName(row.split('\t')[1])));
-  assert.deepEqual(lost, []);
+  // Source-confirmed retirements, not departures under the drawing cap:
+  // docs/reports/2026-12-05-data-audit-donations.md, Green Shirts correction.
+  assert.deepEqual(lost.sort(), ['qld\tGrand Hotel Clermont', 'qld\tQueensland Seafood Industry Association']);
   assert.ok(pinned.includes('federal\tLinc Energy'), 'Linc Energy, rank 251 since the Libertarian Party\'s donors were counted');
   const linc = index.get(foldDonorName('Linc Energy'));
   assert.deepEqual([linc.jurisdiction, linc.total, linc.count], ['federal', 357799, 9], 'uncapped selected party receipts; donor declarations are never added');

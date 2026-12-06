@@ -1,0 +1,44 @@
+{
+  "retrieved": "2026-12-05",
+  "pages": [
+    {
+      "url": "https://api.tenders.gov.au/ocds/findById/CN3353307",
+      "releases": [
+        {
+          "id": "prod-98470fb3bb42f2a86db2b125073dbd55-7b2ee0a4584a34708030cef236568997",
+          "date": "2016-06-22T01:02:07Z",
+          "contracts": [
+            {
+              "id": "CN3353307",
+              "period": {
+                "startDate": "2016-06-30T14:00:00Z",
+                "endDate": "2028-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "8851700000.00"
+              }
+            }
+          ]
+        },
+        {
+          "id": "prod-98470fb3bb42f2a86db2b125073dbd55-71c0f0efb7063486abd2bfc8b074234f",
+          "date": "2026-06-09T03:22:17Z",
+          "contracts": [
+            {
+              "id": "CN3353307",
+              "period": {
+                "startDate": "2016-06-30T14:00:00Z",
+                "endDate": "2028-06-29T14:00:00Z"
+              },
+              "value": {
+                "currency": "AUD",
+                "amount": "11251700000.00"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

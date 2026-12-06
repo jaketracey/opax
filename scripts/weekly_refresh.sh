@@ -176,7 +176,10 @@ if [ "$want_weekly" = 1 ]; then
   run_step frl_acts "SELECT COUNT(*) FROM ext_frl_acts" \
     "$PY" -m parli.ingest.words_parlinfo --db "$DB" frl-acts
 
-  # State political donations QLD / VIC / TAS: staged, reconciled, then labelled
+  # State political donations QLD / VIC / TAS: staged, reconciled, then labelled.
+  # _row recomputes recipient_party; ext_apply preserves industry labels, not
+  # the old party mapping. The QLD map and donor-catalogue exporters also refuse
+  # stale Green Shirts mappings, so a held/failed fetch cannot revert the audit.
   mkdir -p "$STAGE/donations"
   run_step donations_qld "" "$PY" -m parli.ingest.money_state_donations --source qld --db "$STAGE/donations/qld.sqlite"
   run_step donations_vic "" "$PY" -m parli.ingest.money_state_donations --source vic --db "$STAGE/donations/vic.sqlite"

@@ -10,7 +10,7 @@ const donorTotal = (f: WritingFact) => /^(.+?): (\$[\d,.]+) in federal disclosed
 const measureWord = (f: WritingFact) => /^.+?: \$[\d,.]+ in federal disclosed donations to /.test(f.text) ? 'donations' : 'receipts'
 const donorName = (f: WritingFact) => f.source.receipt?.source ?? donorTotal(f)?.[1]
 
-/** Answer the requested field of a selected receipt aggregate, never the previous turn's metric. */
+/** Fallback prose for the requested field of a selected receipt aggregate. */
 export function receiptWritingLines(input: WritingInput, available = input.facts): WrittenSentence[] | null {
   if (/\b(?:why|votes?|voted|positions?|policy|policies)\b/i.test(input.question)) return null
   const rows = available.flatMap(f => { const m = donorTotal(f); return m ? [{ f, m }] : [] })
@@ -87,7 +87,7 @@ export function moneyWritingInput(input: WritingInput): WritingInput {
   }) }
 }
 
-/** These formats are published tool citations, never question-specific answers or inferred sums. */
+/** Fallback prose from published tool citations, with exact fields and recorded sums. */
 export function moneyWritingLines(input: WritingInput, available: WritingFact[]): WrittenSentence[] | null {
   const facts = moneyWritingInput({ ...input, facts: available }).facts
   const line = (text: string, fact: WritingFact): WrittenSentence => ({ text, facts: [fact.id] })
@@ -169,12 +169,4 @@ export function moneyWritingLines(input: WritingInput, available: WritingFact[])
   })
   if (catalogCampaigns.length) return catalogCampaigns.map(({ f, m }, i) => line(`${i ? '- ' : ''}${m[1]} for ${m[2]} recorded ${m[3]} for campaign advertising in financial year ${m[4]} (${m[5]}).`, f))
   return null
-}
-
-/** These typed selections already form complete sentences; another writing turn can lose a comparison arm or ranking. */
-export function completeMoneySelection(input: WritingInput): boolean {
-  return !!moneyWritingLines(input, input.facts.filter(f => !f.coverage && !f.metadata)) &&
-    (/\bcompar\w*\b/i.test(input.question) && input.facts.filter(f => /in federal disclosed receipts across/.test(f.text)).length > 1 ||
-      /\b(?:which|what) (?:department|agency)\b/i.test(input.question) ||
-      input.facts.some(f => /declared (?:shareholdings|directorships|trusts):|register of interests.* records|recorded \$[\d,.]+ for .+ in financial year/.test(f.text)))
 }

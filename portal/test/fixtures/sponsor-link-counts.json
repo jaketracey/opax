@@ -1,24 +1,24 @@
 {
-  "description": "Published bill snapshot before sponsor summaries retained the detail-record pid. Sponsors are MPs in their public role; no donor identities are stored.",
-  "totalBills": 2989,
-  "recordedSponsors": 699,
-  "withoutRecordedSponsor": 2290,
+  "description": "Published bill snapshot after the December metadata audit: three duplicate bills removed, 20 ALRC sponsors recovered, and 19 linked to sourced full-name profiles. Before/after compare the retained historical summary paths with detail-pid summaries.",
+  "totalBills": 2986,
+  "recordedSponsors": 719,
+  "withoutRecordedSponsor": 2267,
   "before": {
     "linked": 13,
-    "unlinked": 686,
+    "unlinked": 706,
     "reasons": {
-      "missing-summary": 678,
+      "missing-summary": 697,
       "missing-full-name-profile": 7,
-      "missing-pid-for-name-variant": 1
+      "missing-pid-for-name-variant": 2
     }
   },
   "after": {
-    "linked": 691,
-    "unlinked": 8,
+    "linked": 710,
+    "unlinked": 9,
     "reasons": {
       "missing-summary": 0,
       "missing-full-name-profile": 7,
-      "missing-pid-for-name-variant": 1
+      "missing-pid-for-name-variant": 2
     }
   },
   "beforeSummaryPaths": [

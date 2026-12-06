@@ -1,0 +1,74 @@
+{
+  "base": "81c32efcb",
+  "branch": "web/ask-firstnations-live",
+  "cache_epoch": "2026-12-05-firstnations-live",
+  "first_nations": {
+    "question": "Who are the top paid First Nations execs",
+    "cause": [
+      "The writer exists on this route. S5 unsupportedRecordFigures/unsupportedIdentity treats a negative missing-identity caveat as a positive identity assertion; replaying the exact live caveat against the deployed commit returns rejection.",
+      "There was no institutional-remit retrieval scope for First Nations. Unfiltered remuneration recovery could therefore rank unrelated Commonwealth bodies.",
+      "The sentence formatting step also rendered pay sentences as separate paragraphs."
+    ],
+    "production_trace_limit": "No production trace was accessible, so the exact production draft and which fallback branch fired cannot be recovered. The rejection is reproduced against the deployed code, not inferred from a claimed real-model trace.",
+    "fix": "A sourced institutional-remit registry seeds scoped remuneration retrieval. Select latest plausible year per person/body before taking each body’s highest eligible executive total and paginating. Preserve subsidiary executives. Filter unrelated remuneration evidence; allow negative identity caveats and documented institutional remit, while retaining personal identity rejection. Publish connected prose with remapped citations.",
+    "before": "Paul Graham (Group CEO & MD), Australian Postal Corporation, had reported total remuneration of $3,302,619 for 2024-25.1\n\nDennis Barnes (Managing Director and Chief Executive Officer), Snowy Hydro Limited, had reported total remuneration of $2,060,925 for 2024-25.2\n\nE Sweeney (Chief Executive Officer), NBN Co Limited, had reported total remuneration of $1,922,819 for 2024-25.3\n\nRaphael Arndt (Chief Executive Officer), Future Fund Management Agency, had reported total remuneration of $1,745,738 for 2024-25.4\n\nDamian Hill (Chief Executive Officer), Commonwealth Superannuation Corporation (CSC), had reported total remuneration of $1,373,803 for 2024-25.5\n\nThe records do not identify any individual as a First Nations executive or record any individual's First Nations status, so no ranked list of top-paid First Nations executives can be confirmed.\n\nViewed 5 Dec 2026 · corpus v2026-12-05",
+    "before_provenance": "Production answer supplied by hub2 in the task, 5 December 2026.",
+    "after": "Among executives at Commonwealth bodies whose remit is First Nations affairs, Matthew Cameron-Smith, Chief Executive Officer at Indigenous Land and Sea Corporation, received $1,048,448 in 2025-26. OPAX does not record whether a person is Aboriginal or Torres Strait Islander. Julie-Ann Guivarra, Chief Executive Officer / Deputy CEO at National Indigenous Australians Agency, received $779,542 in 2025-26. Lisa Strelein, Executive Director Research (EDR) at Australian Institute of Aboriginal and Torres Strait Islander Studies, received $490,312 in 2021-22. Nigel Browne, Chief Executive Officer at Northern Territory Aboriginal Investment Corporation, received $467,982 in 2025-26. Anthony Usher, CEO at Aboriginal Hostels Limited, received $408,182 in 2019-20. Kirsty Moore, Chief Executive Officer at Indigenous Business Australia, received $381,941 in 2024-25. Charlie Kaddy, Chief Executive Officer at Torres Strait Regional Authority, received $308,903 in 2025-26. Tamara Mitchell, CEO at Wreck Bay Aboriginal Community Council, received $232,573 in 2024-25.",
+    "after_provenance": "Local runAgentic + createResearch + createAnswerWriter + grounding against the committed annual-report corpus, with a scripted model draft. Not a real-model or deployed answer.",
+    "gate_proof": {
+      "before_identity_gate_rejects_negative_caveat": true,
+      "after_identity_gate_rejects_negative_caveat": false
+    }
+  },
+  "defence": {
+    "question": "How much is the Defence Minister paid?",
+    "cause": "The calculator matched the generic Minister pattern and selected minister outside Cabinet (57.5%). pay.json retained only each person’s highest-paid post, losing the other portfolio titles needed to resolve a named office to its holder.",
+    "fix": "Project active ministerial titles from dated Parliamentary Handbook records. Resolve recorded titles and reversed forms to their holder, and use that holder’s already-calculated highest-paid post. Unknown portfolio titles go to research. All pre-existing salary values are unchanged.",
+    "before": "The Defence Minister is a minister outside Cabinet and is paid $376,850 a year, calculated from a base salary of $239,270 plus a 57.5% loading.",
+    "after": "**Richard Marles, the Minister for Defence, is paid $490,503 a year as Deputy Prime Minister**: the base salary of $239,270 plus a loading of 105%.\n\n**Salaries as at 4 December 2026.** Each is the parliamentary base salary of $239,270 plus the loading of the post held, as a percentage of that base. Federal parliament only.\n\nCoverage: These are salary entitlements set by the Remuneration Tribunal, **not payslips**. They leave out the electorate allowance ($39,700 to $57,100 a year), expenses, superannuation and any outside income. Committee chairs and deputy chairs are paid a further 3% to 16% that is not counted, because the Parliamentary Handbook gives no dates for who chaired what.",
+    "after_provenance": "Actual local routedPayAnswer calculator output using pay.json; the model is not needed for this reproduction.",
+    "verified_sources": [
+      "https://www.pmc.gov.au/resources/ministerial-offices-departments-state-and-guide-responsibilities-6-november-2026",
+      "https://handbookapi.aph.gov.au/api/ministryrecords?%24filter=PHID%20eq%20%27HWQ%27",
+      "https://www.remtribunal.gov.au/sites/default/files/2026-08/2026%20Report%20on%20Ministerial%20Salaries_0.pdf"
+    ],
+    "projection_update": "101 open ministry records fetched from the Parliamentary Handbook API; 42 existing current holders gain their recorded active titles. Rates, salaries, people, historical spells and other metadata are unchanged."
+  },
+  "real_model_access": "No local OpenRouter credentials; SSH to the configured desktop timed out. A public /api/ask request returned HTTP 403. hub2 must re-test the deployed model.",
+  "validation": {
+    "focused_route_and_integrity": {
+      "passed": 99,
+      "failed": 0
+    },
+    "pay_regressions": {
+      "passed": 107,
+      "failed": 0
+    },
+    "pay_projection_python": {
+      "passed": 13,
+      "failed": 0
+    },
+    "portal_suite": {
+      "tests": 6331,
+      "pass": 6330,
+      "fail": 0,
+      "skipped": 1,
+      "cancelled": 0,
+      "command": "npm test",
+      "sources": "final reviewed sources"
+    },
+    "typecheck": "passed on final sources",
+    "stamps": "passed on final sources",
+    "regression_at_deployed_base": {
+      "base": "81c32efcb",
+      "passed": 0,
+      "failed": 4,
+      "command": "OPAX_REVIEW_BASE=81c32efcb node --test test/ask-firstnations-live.test.mjs"
+    },
+    "final_affected_paths": {
+      "passed": 125,
+      "failed": 0,
+      "command": "node --test test/ask-firstnations-live.test.mjs test/ask-record-integrity*.test.mjs test/ask-pay*.test.mjs test/ask-review-harness.test.mjs"
+    }
+  }
+}

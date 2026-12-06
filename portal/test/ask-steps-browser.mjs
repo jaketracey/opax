@@ -251,7 +251,7 @@ try {
           }
         },
       });
-      assert.match(label, /^Checking the record\. This can take up to a minute\./); // the emu's own words, its dots after
+      assert.match(label, /^Checking the record\. Long questions can take up to two minutes\./); // the emu's own words, its dots after
       assert.equal(await page.locator('.as-list, .as-done').count(), 0);
       assert.ok(await page.evaluate(() => document.getElementById('ask-steps').hidden && document.getElementById('ask-steps-live').hidden));
       assert.deepEqual(errors, []);

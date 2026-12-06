@@ -36,13 +36,13 @@ test('state controls and unrelated turns cannot inherit the federal route',async
 test('incompatible controls cannot send a family question to a model',async()=>{
  for(const extra of [{topic:'housing'},{speaker:'Avery Example'},{chamber:'senate'},{kind:'grant'}]){const p=await api.federalPartyMoneyAnswer({question:fixture.questions[0],...extra},assets);assert.equal(p.money_route,'federal-party-ranking-v1');assert.equal(p.answer_status,'needs_scope');assert.match(p.answer,/Clear the/)}
 })
-test('actual JSON/SSE payload bypasses caches and every model mode after money_facts is stripped',async()=>{
+test('legacy calculator JSON/SSE bypasses caches and strips money_facts; research mode is covered in research-route',async()=>{
  const restore=offline(),pending=[],ctx={waitUntil:p=>pending.push(p),passThroughOnException(){}}
  const h=await loadWorker(root+'src/index.ts',root+'public',ctx),saved=caches.default
  const realAssets=h.env.ASSETS;h.env.ASSETS={fetch:async req=>new URL(req.url).pathname==='/graph/money-receipts.json'?assets.fetch(req):realAssets.fetch(req)}
  let cacheReads=0;globalThis.caches.default={match:async()=>{cacheReads++;return Response.json({answer:'Poisoned old model answer'})},put:async()=>{}}
  const initial=outbound.length
- try{for(const mode of ['off','route','shadow'])for(const stream of [false,true]){
+ try{for(const mode of ['off','shadow'])for(const stream of [false,true]){
   h.env.RESEARCH_LOOP=mode;h.env.AGENTIC_ASK_MODE='route';h.env.ASK_MODEL='openai-compatible'
   for(const input of [...fixture.questions.map(question=>({question})),...fixture.followups,{question:fixture.questions[26],kind:'speech'}]){
    const response=await h.fetch('/api/ask'+(stream?'?stream=1':''),{method:'POST',headers:{'content-type':'application/json',...(stream?{accept:'text/event-stream'}:{})},body:JSON.stringify(input)})
@@ -55,9 +55,9 @@ test('actual JSON/SSE payload bypasses caches and every model mode after money_f
  assert.equal(cacheReads,0);assert.equal(outbound.length,initial)
  }finally{globalThis.caches.default=saved;await Promise.all(pending);restore()}
 })
-test('direct agentic and research-loop entry points never call the planner or writer for family questions',async()=>{
- const forbidden=()=>{throw Error('A family question reached a model')},deps={asset,kb:forbidden,generate:forbidden,research:Object.assign(forbidden,{write:forbidden})}
- const run=await api.runAgentic(fixture.questions[13],deps);complete(api.agenticAskPayload(run,fixture.questions[13]));assert.equal(run.cost_usd,0)
+test('direct family calculations attempt one rewrite and recover the calculation; the research calculator uses no planner',async()=>{
+ let writes=0;const forbidden=()=>{throw Error('A family question reached retrieval or planning')},deps={asset,kb:forbidden,generate:forbidden,research:Object.assign(forbidden,{write:async()=>{writes++;throw Error('Writer unavailable')}})}
+ const run=await api.runAgentic(fixture.questions[13],deps);complete(api.agenticAskPayload(run,fixture.questions[13]));assert.equal(run.cost_usd,0);assert.equal(writes,1)
  const research=api.createResearch({input:{question:fixture.questions[26]},modelBudgetSpent:forbidden,dailyBudget:{reserve:forbidden}})
  const out=await research(fixture.questions[26],{deps,period:api.inferPeriod(fixture.questions[26]),named:{people:[],parties:[],bills:[],ambiguous:false,unresolved:false},signal:new AbortController().signal,progress:forbidden,scope:x=>x,execute:forbidden})
  complete(out.qualitative);assert.equal(out.rounds,0);assert.equal(out.costUsd,0)
@@ -106,7 +106,7 @@ test('Greens tense reproductions bypass a stale gift-framed cache in JSON and SS
  let cacheReads=0;globalThis.caches.default={match:async()=>{cacheReads++;return Response.json({answer:'Example Bank gives the most money to the Greens: $90 million.'})},put:async()=>{}}
  const initial=outbound.length
  try{
-  h.env.RESEARCH_LOOP='route';h.env.AGENTIC_ASK_MODE='route';h.env.ASK_MODEL='openai-compatible'
+  h.env.RESEARCH_LOOP='off';h.env.AGENTIC_ASK_MODE='route';h.env.ASK_MODEL='openai-compatible'
   for(const question of ['Who has donated the most money to the Greens?','Who is giving the most money to the Greens?'])for(const stream of [false,true]){
    const response=await h.fetch('/api/ask'+(stream?'?stream=1':''),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question})})
    assert.equal(response.headers.get('x-opax-money-route'),'federal-party-ranking-v1')
@@ -190,7 +190,7 @@ test('R7 exact reproductions and uncertain requests bypass poisoned caches in JS
  let reads=0;globalThis.caches.default={match:async()=>{reads++;return Response.json({answer:'Old gift claim'})},put:async()=>{}}
  const before=outbound.length
  try{
-  h.env.RESEARCH_LOOP='route';h.env.AGENTIC_ASK_MODE='route'
+  h.env.RESEARCH_LOOP='off';h.env.AGENTIC_ASK_MODE='route'
   for(const question of [...reproductions,...uncertain.map(u=>u.question)])for(const stream of [false,true]){
    const response=await h.fetch('/api/ask'+(stream?'?stream=1':''),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question})})
    assert.equal(response.status,200);assert.equal(response.headers.get('x-opax-money-route'),'federal-party-ranking-v1',question)
@@ -203,9 +203,8 @@ test('R7 exact reproductions and uncertain requests bypass poisoned caches in JS
  }finally{globalThis.caches.default=saved;await Promise.all(pending);restore()}
 })
 
-test('informal family intent is calculated without a model through direct agentic, research and follow-ups',async()=>{
- // An informal family question is calculated for its natural reading: the
- // published graph is read, and no model or paid call is made on any path.
+test('informal family intent retains its calculation through writer failure, research and follow-ups',async()=>{
+ // The graph calculates the natural reading; an unavailable writer recovers that same answer.
  const question='Who Labor top donors?',forbidden=()=>{throw Error('Informal family intent reached a model')}
  const asset=async path=>JSON.parse(fs.readFileSync(new URL('../public'+path,import.meta.url),'utf8'))
  const deps={asset,kb:forbidden,generate:forbidden,research:Object.assign(forbidden,{write:forbidden})}
