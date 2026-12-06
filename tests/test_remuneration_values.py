@@ -31,7 +31,7 @@ def test_complete_monetary_cells(raw, expected):
 
 @pytest.mark.parametrize("raw", [
     "68 310806", "268912 2", "-8394 1", "198 609 1", "$38179 6", "0 3",
-    "12 34", "1,23", "244217-", "(3635", "3635)", "(-42)",
+    "12 34", "1,23", "244217-", "(3635", "3635)",
     "340213.41 a", "1 Jul - 20 Dec", "12 million", "9" * 400, "", None,
 ])
 def test_ambiguous_or_incomplete_cells_are_not_invented_numbers(raw):
@@ -48,8 +48,11 @@ def test_source_row_repair_keeps_raw_text_and_guard_rejects_source_changes():
     normalize_values(row)
     assert row["base_salary"] == 268912
     row["as_published"]["base_salary"] = "268912 9"
-    with pytest.raises(ValueError, match="Source changed"):
+    with pytest.warns(RuntimeWarning, match="Source changed"):
         normalize_values(row)
+    assert row["base_salary"] is None
+    assert row["long_service_leave"] == -4384
+    assert "source_correction_held" in row["checks"]
 
 
 def test_generic_footnote_parser_cannot_resolve_sbs_extra_digit_without_provenance():
@@ -85,7 +88,7 @@ def test_nfsa_term_dates_are_not_salary_and_blank_source_cells_stay_text_free():
     normalize_values(row)
     assert (row["base_salary"], row["bonuses"], row["superannuation"], row["long_service_leave"]) == (149327, 0, 12514, 6186)
     assert row["as_published"]["base_salary"] == "20 Dec - 30 Jun"
-    assert "superannuation" not in row["as_published"]  # source cell was blank
+    assert row["as_published"]["superannuation"] == ""  # exact empty source cell is retained
     normalize_values(row)
     assert row["total"] == 168027
 
@@ -201,6 +204,10 @@ def test_every_documented_source_repair_is_published_with_provenance():
         target = row if field in ("position", "band", "count") else row.get("averages", row)
         assert target[field] == entry["after"], entry
         assert entry["source_url"].startswith("https://") and entry["source_location"] and entry["reason"]
+        notes = [c for c in row.get("checks", []) if c.startswith(f"Correction [{field}]: ")]
+        assert any(entry["reason"] in note and entry["source_url"] in note and entry["source_location"] in note for note in notes), entry
+        if entry["raw"] is None:
+            assert any("Source cell was blank." in note for note in notes), entry
         if entry["field"] != "position" and entry["raw"] is not None:
             raw = row.get("as_published", {}) if field in ("band", "count") else target.get("as_published", row.get("as_published", {}))
             assert raw[field] == entry["raw"]

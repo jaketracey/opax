@@ -56,7 +56,7 @@ the `annual_reports` tool.
 
 ## Figures shown as published
 
-OPAX retains original monetary cells and applies documented parsing and source corrections. The 2026-12-05 remuneration audit and its JSON provenance are in [the audit report](reports/2026-12-05-data-audit-remuneration.md); guarded source-cell overrides are in `data/annual-report-value-corrections.json`. Published nil dashes project as zero; blanks and unresolved cells remain null.
+OPAX retains original monetary cells and applies documented parsing and source corrections. The 2026-12-05 remuneration audit and its JSON provenance are in [the audit report](reports/2026-12-05-data-audit-remuneration.md); guarded source-cell overrides are in `data/annual-report-value-corrections.json`. Published nil dashes in components project as zero. A total dash remains null if other monetary columns contain amounts; wholly nil rows may state zero. Blanks and unresolved cells remain null. Supplier placeholders remain null.
 The projection records these checks:
 
 * Names: a footnote reference that an entity attached to a person's name
@@ -69,7 +69,7 @@ The projection records these checks:
   placeholder such as "Name Withheld 5".
 
 * `reference_mark_removed`: the inherited 2020–21 reference-mark repair. The 2020-21 data file runs a footnote or
-  reference mark into some numbers. The bounded patterns inherited from PR #566 use numerical
+  reference mark into some numbers. The bounded patterns use numerical
   gates (`defuse` in `parli/ingest/transparency_legacy.py`); arithmetic alone is not independent
   source verification, and newly parseable nil rows do not expand their scope. A total printed as a
   short number, a space and an ungrouped number is the second number, where the cell read
@@ -117,8 +117,12 @@ and `tests/test_transparency_names.py` (name footnotes).
 
 ### Remuneration audit integration (5 December 2026)
 
-PR #566 owns the IBA/DPS cell repairs and `Toal` classification; the audit is stacked on that branch and does not repeat those overrides. The stricter number parser preserves `repaired` fields. Its new nil handling does not broaden arithmetic digit removal: the source-verified Sammy Wilson case has a missing salary digit, while its superannuation and total are correct. An arithmetic-only repair would corrupt those correct cells.
+The inherited IBA/DPS reference-mark repairs and `Toal` classification are preserved without duplicate overrides. The stricter number parser preserves `repaired` fields. Its new nil handling does not broaden arithmetic digit removal: the source-verified Sammy Wilson case has a missing salary digit, while its superannuation and total are correct. An arithmetic-only repair would corrupt those correct cells.
 
 Band source corrections use the same guarded registry. Separate APS/ADF averages are never added or silently weighted; when no combined average is published, affected cells are null with an explanatory check. Two combined counts are exact sums of separately published population counts and are explicitly documented as derived. Source aggregates and exact singleton/named-total coincidences are flagged in the existing `checks` array; neither people nor rows are deduplicated. A numeric equality alone does not change a person's row kind.
 
-Both web rendering and the report API preserve corrected numbers; original Portal cells remain adjacent provenance. The report renderer must not substitute an old `as_published` cell for a source-corrected numeric value. Strict released app decoders accept the existing fields and nullable numeric values.
+Each corrected cell has a readable field-specific explanation and primary source location in the existing `checks` array. Blank originals are retained as empty strings in `as_published` and explicitly labelled as blank. Both web rendering and the report API preserve corrected numbers; original Portal cells remain adjacent provenance. The report renderer must not substitute an old `as_published` cell for a source-corrected numeric value. Strict released app decoders accept the existing fields and nullable numeric values.
+
+Source-cell guards hold only the affected correction when a reviewed Portal cell changes, emit a warning and retain the newly parsed source value. Other corrections and the weekly export continue. Rebuild cached legacy CSVs with `python3 -m parli.ingest.transparency_legacy build`; when the structured acquisition snapshot is unavailable locally, `export_annual_reports.py --from-export SOURCE --rebuild-legacy --out OUTPUT` combines freshly rebuilt legacy rows with retained structured inputs. Full export and replay share the same legacy projection and canonical metadata ordering.
+
+Released apps 1.1.3 (57) and 1.1.4 (73) accept the data shape but omit individual fields whose value is null. The 415 withdrawn unsupported averages therefore disappear as figure lines in those releases; readable correction checks retain the reason and source. Web pages show Unknown with the original Portal cell. This presentation limit requires explicit acceptance during merge review; it does not justify republishing unsupported averages.

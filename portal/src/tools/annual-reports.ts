@@ -26,14 +26,16 @@ const HEADLINE_ID = /^tp-([a-z0-9_]{2,160})-(\d{4}-\d{2})$/
 const API = 'https://previewapi.transparency.gov.au/delivery/items'
 const NOTE = 'Figures originate in Transparency Portal disclosures under the PGPA Rule. Documented source corrections and reference-mark repairs retain the original monetary cell. Never add totals across tables, bands, bodies or years, and never multiply band averages by counts.'
 const CHECK_TEXT: Record<string, string> = {
-  source_value_corrected: 'A documented source correction has been applied; the original Portal cell is retained.',
-  numeric_cell_normalized: 'Published number formatting, signs or footnote symbols have been normalized; the original cell is retained.',
+  source_value_corrected: 'Documented source corrections identify each affected field, reason and supporting source.',
+  numeric_cell_normalized: 'Published number formatting, signs or footnote symbols have been normalised; the original cell is retained.',
   band_aggregate_row: 'The source labels this as an aggregate across bands; it is not an additional band or head count.',
   band_matches_named_kmp_total: 'This one-person band matches a named KMP total in the same report and may overlap it. Check the population before adding counts.',
   total_matches_other_table_rows: 'This total equals the sum of the other rows in its table. It may be an aggregate; the published identity has been retained for review.',
   combined_population_average_not_published: 'The source publishes separate APS and ADF populations. Their averages were added in the Portal; no combined average is published, so the affected averages are unknown here.',
   band_average_is_named_sum: 'The Portal average is a sum of named KMP remuneration, rather than a published average for an additional population. The affected averages are unknown here.',
   source_population_count_corrected: 'The count is the sum of the separately published APS and ADF counts; the Portal count disagreed with those components.',
+  total_dash_not_stated: 'The source total is a dash while other columns contain amounts. The total remains unknown; a column shift may be present.',
+  source_correction_held: 'A source cell changed after review. Its correction is held, and the current source value is retained pending review.',
 }
 
 const norm = (v: unknown) => fold(v).replace(/&/g, ' and ').replace(/^the\s+/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
@@ -68,6 +70,24 @@ function reportUrl(body: RecordRow, year: unknown): string | null {
   return sourceUrl(object(object(body.reports)[String(year)]).url)
 }
 
+/** A yearly comparison shows identity, role and total. Component amounts and
+ * their correction notes remain available through the unchanged detail call. */
+function comparisonRow(row: RecordRow): RecordRow {
+  const fields = new Set(['name', 'position', 'total'])
+  const result = Object.fromEntries(['record_id', 'body', 'year', 'name', 'name_as_published', 'position', 'total', 'unit', 'report_url', 'source_url', 'source_file', 'source_row', 'follow_up']
+    .filter(k => row[k] !== undefined).map(k => [k, row[k]]))
+  if (row.as_published) {
+    const raw = Object.fromEntries(Object.entries(object(row.as_published)).filter(([k]) => fields.has(k)))
+    if (Object.keys(raw).length) result.as_published = raw
+  }
+  const checks = (Array.isArray(row.checks) ? row.checks.map(String) : []).filter(c => {
+    const correction = /^Correction(?: held)? \[([a-z_]+)\]: /.exec(c)
+    return correction ? fields.has(correction[1]) : c !== CHECK_TEXT.numeric_cell_normalized
+  })
+  if (checks.length) result.checks = checks
+  return result
+}
+
 function rowOut(env: ToolEnv, ix: Index, file: RecordRow, r: RecordRow, detail: boolean): RecordRow {
   const t = object(object(file.tables)[String(r.table_id)]), body = ix.byId.get(String(t.body_id)) ?? {}
   const source = sourceUrl(t.source_url) ?? apiUrl(t.codename)
@@ -79,8 +99,10 @@ function rowOut(env: ToolEnv, ix: Index, file: RecordRow, r: RecordRow, detail: 
   else Object.assign(base, { band: r.band, count: r.count ?? null, averages: detail ? r.averages : { total: object(r.averages).total ?? null, base_salary: object(r.averages).base_salary ?? null }, unit: aggregateBand(r) ? 'source aggregate across bands; not a per-person average' : 'dollars (averages per person in the band)' })
   const completeParts = COMPONENTS.every(k => num(r[k]) != null)
   const reconciles = completeParts && Math.abs(COMPONENTS.filter(k => k !== 'total').reduce((sum, k) => sum + Number(r[k]), 0) - Number(r.total)) < 0.01
-  if (Array.isArray(r.checks) && r.checks.length) base.checks = r.checks.map(c => c === 'components_do_not_sum_to_total' ? 'The published components do not add up to the published total; both are shown as published.'
-    : c === 'reference_mark_removed' ? `The data file ran a footnote or reference mark into ${Array.isArray(r.repaired) ? r.repaired.map(k => String(k).replace(/_/g, ' ')).join(' and ') : 'a figure'} (published as ${Array.isArray(r.repaired) ? r.repaired.map(k => `"${object(r.as_published)[String(k)]}"`).join(' and ') : 'shown'}); the mark is removed here${reconciles ? ', and the row then adds up.' : '. This correction does not establish that all components reconcile.'}` : CHECK_TEXT[String(c)] || String(c))
+  const ibaTotal = r.record_id === 'tp-2020-21-96177e4ed16aa634bedd1a89e7d3d1a2'
+  const detailedCorrections = Array.isArray(r.checks) && r.checks.some(c => /^Correction \[/.test(String(c)))
+  if (Array.isArray(r.checks) && r.checks.length) base.checks = r.checks.filter(c => !detailedCorrections || c !== 'source_value_corrected').map(c => c === 'components_do_not_sum_to_total' ? 'The available components do not add up to the total; check each cell’s source and correction notes.'
+    : c === 'reference_mark_removed' ? `The data file ran a footnote or reference mark into ${Array.isArray(r.repaired) ? r.repaired.map(k => String(k).replace(/_/g, ' ')).join(' and ') : 'a figure'} (Portal cell: ${Array.isArray(r.repaired) ? r.repaired.map(k => `"${object(r.as_published)[String(k)]}"`).join(' and ') : 'shown'}); the mark is removed here${ibaTotal ? ', and the total then matches the key management personnel total in the body\'s financial statements. This does not establish that all components reconcile.' : reconciles ? ', and the row then adds up.' : '. This correction does not establish that all components reconcile.'}` : CHECK_TEXT[String(c)] || String(c))
   if (r.as_published || r.count_as_published || r.expenditure_as_published) base.as_published = r.as_published ?? r.count_as_published ?? r.expenditure_as_published
   if (t.source_file) Object.assign(base, { source_file: t.source_file, source_row: r.source_row ?? null, ...(r.source_column ? { source_column: r.source_column } : {}), ...(t.entity_as_published !== base.body ? { entity_as_published: t.entity_as_published } : {}) })
   if (detail) Object.assign(base, { ...(t.source_file ? { source_page: t.source_page } : { source_table_last_modified: t.last_modified }), row_order: r.order, caveats: Array.isArray(ix.meta.caveats) ? ix.meta.caveats : [] })
@@ -95,9 +117,15 @@ function citeRow(r: RecordRow): ToolCitation {
   if (r.kind === 'kmp') {
     const components = Object.fromEntries(COMPONENTS.filter(c => c !== 'total').map(c => [c, num(r[c])]))
     const checks = Array.isArray(r.checks) ? r.checks.map(String) : []
+    // Full field-level provenance stays in both the row and this citation's
+    // structured checks. Repeating it a third time in prose can exceed the
+    // payload limit and hide a heavily corrected record altogether.
+    const fields = checks.flatMap(c => /^Correction(?: held)? \[([a-z_]+)\]: /.exec(c)?.[1] ?? [])
+    const proseChecks = checks.filter(c => !/^Correction(?: held)? \[/.test(c))
+    if (fields.length) proseChecks.push(`Correction notes cover ${list([...new Set(fields)].map(f => f.replace(/_/g, ' ')))}; each gives its reason and source.`)
     const ranking = r.rank ? ` Ranked ${r.rank} among the published agency-head rows for ${r.year}.${r.latest_complete ? ' This is the latest largely tabled reporting year in this snapshot.' : ''}` : ''
     return { kind: 'record', url, remuneration: {record_id:String(r.record_id),name:String(r.name ?? 'Unnamed'),body:String(r.body),position:String(r.position ?? 'position not published'),year:String(r.year),total:num(r.total),...(bodyRemit(String(r.body))?{body_remit:bodyRemit(String(r.body))}:{}),components,checks,...(r.ranking_year ? {ranking_year:String(r.ranking_year),historical:r.historical===true,latest_complete:r.latest_complete===true,...(r.rank ? {rank:Number(r.rank)} : {})} : {})}, value: num(r.total) ?? undefined,
-      text: `${r.name ?? 'Unnamed'} (${r.position ?? 'position not published'}), ${where}: total remuneration ${money(r.total)} (base salary ${money(r.base_salary)}, bonuses ${money(r.bonuses)}, other benefits ${money(r.other_benefits)}, superannuation ${money(r.superannuation)}, long service leave ${money(r.long_service_leave)}, other long-term benefits ${money(r.other_long_term)}, termination ${money(r.termination)}). Reported for the period the person held the role.${ranking}${checks.length ? ' ' + checks.join(' ') : ''}` }
+      text: `${r.name ?? 'Unnamed'} (${r.position ?? 'position not published'}), ${where}: total remuneration ${money(r.total)} (base salary ${money(r.base_salary)}, bonuses ${money(r.bonuses)}, other benefits ${money(r.other_benefits)}, superannuation ${money(r.superannuation)}, long service leave ${money(r.long_service_leave)}, other long-term benefits ${money(r.other_long_term)}, termination ${money(r.termination)}). Reported for the period the person held the role.${ranking}${proseChecks.length ? ' ' + proseChecks.join(' ') : ''}` }
   }
   if (r.kind === 'consultancy' || r.kind === 'non_consultancy') return { kind: 'record', url, text: clip(`${r.organisation}${r.abn ? ' (ABN ' + r.abn + ')' : ''} received ${'expenditure_dollars' in r ? (num(r.expenditure_dollars) == null ? 'an amount not published as a number' : '$' + Number(r.expenditure_dollars).toLocaleString('en-AU')) : num(r.expenditure_thousands) == null ? 'an amount not published as a number' : '$' + Number(r.expenditure_thousands).toLocaleString('en-AU') + ",000"} (GST inclusive) of ${r.kind === 'consultancy' ? 'reportable consultancy' : 'reportable non-consultancy'} contract expenditure, ${where}.`, 600) }
   if (aggregateBand(r)) return { kind: 'record', url, text: clip(`Source aggregate row labelled ${r.band}, ${where}: count ${r.count ?? 'not stated'}, reported total field ${money(object(r.averages).total)}. This overlaps its component bands; it is not an additional head count or per-person average.`, 600) }
@@ -251,7 +279,7 @@ export const tool: ToolDefinition = {
         if (ys.length && ys.every(y => !held.has(y))) { included.push(b); ys.forEach(y => held.add(y)) }
       }
       const picks = span.flatMap(year => included.flatMap(b => { const hit = top.get(String(b.id))?.get(year); return hit ? [hit] : [] }))
-      const rows = picks.map(m => rowOut(env, ix, m.file, m.row, false))
+      const rows = picks.map(m => comparisonRow(rowOut(env, ix, m.file, m.row, false)))
       const yearsOf = (b: RecordRow) => span.filter(y => top.get(String(b.id))?.has(y))
       const label = included.length === 1 ? String(base.name) : list(included.map(b => `${b.name} (${fromTo(yearsOf(b))})`))
       const role = args.position ? ` for positions matching "${clip(args.position, 40)}"` : ''
@@ -262,12 +290,21 @@ export const tool: ToolDefinition = {
       const links = rows.flatMap(r => { const url = r.report_url ?? r.source_url; return url ? [{ label: `${r.body}, ${r.year} annual report`, url: String(url) }] : [] })
       if (included.length > 1) notes.push(`${list(included.slice(1).map(b => String(b.name)))} ${included.length > 2 ? 'are' : 'is a'} separate Portal ${included.length > 2 ? 'entities' : 'entity'} whose name extends "${base.name}" and whose rows fill years "${base.name}" has none for. The Portal lists them separately; this comparison does not establish that one body succeeded the other.`)
       notes.push('One row per year: the largest published total remuneration among the body\'s key management personnel rows. Table total lines are excluded. Compare years side by side; never add them.')
+      notes.push('The comparison shows identity, role and total remuneration. Each row’s follow_up opens all components and their cell-level correction notes.')
       if (span.includes(latest)) notes.push(`${latest} reports are still being tabled.`)
       const missing = span.filter(y => !rows.some(r => r.year === y))
       if (missing.length && rows.length) notes.push(`No key management personnel row with a numeric total for ${missing.join(', ')} in this projection. This does not establish that the body published none.`)
       if (!rows.length) notes.push('No matching key management personnel row in this projection. This does not establish that none was published.')
       const citations: ToolCitation[] = summary ? [{ kind: 'record', url: links[links.length - 1]?.url ?? indexUrl, text: clip(summary, 2400), related: links }] : [{ kind: 'export', url: indexUrl, text: `No key management personnel row with a numeric total matches ${base.name}${role} in ${fromTo(span)}.` }]
-      return publishedResult(rows, citations, { view: args.view, total: rows.length, offset: 0, next_offset: null, years: span, snapshot, notes: [...bodyNote, ...notes] })
+      const result = { rows, citations, view: args.view, total: rows.length, offset: 0, next_offset: null, years: span, snapshot, notes: [...bodyNote, ...notes] }
+      // The single citation describes every year. Generic row pagination would
+      // remove it with the first dropped row, so never silently trim this view.
+      if (new TextEncoder().encode(JSON.stringify(result)).length > 13_700) return {
+        ...result, rows: [], truncated: true,
+        citations: [{ kind: 'export', url: indexUrl, text: `The ${rows.length}-year comparison for ${base.name} exceeds the response limit with its correction evidence. Narrow first_year and last_year to read the complete cited figures.` }],
+        notes: [...result.notes, 'No comparison rows were omitted silently: narrow the reporting-year range to fit all figures and correction notes in one response.'],
+      }
+      return publishedResult(rows, citations, { view: args.view, total: rows.length, offset: 0, next_offset: null, years: span, snapshot, notes: result.notes })
     }
 
     // Headline rows (profile / compare)

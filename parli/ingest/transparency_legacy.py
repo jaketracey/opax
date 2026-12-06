@@ -36,7 +36,7 @@ from datetime import datetime, timezone
 
 from parli.ingest import http as source_http
 from parli.ingest.transparency_portal import CACHE, INTERVAL, Held, atomic_json, clean, footnote_free_name, number
-from parli.ingest.remuneration_values import normalize_values
+from parli.ingest.remuneration_values import normalize_values, supplier_number
 
 BASE = "https://previewapi.transparency.gov.au/delivery/assets/80a82ed1-3e33-027b-b7e0-6493f97f18f8/"
 DATASETS_PAGE = "https://www.transparency.gov.au/data-sets"
@@ -234,6 +234,8 @@ def parse_bands(year, family, file, url, rows):
             out.append({"year": year, "entity": entity, "band": band, "count": vals.pop("count"), "averages": vals,
                         **({"as_published": raw} if raw else {}), "source_url": url, "source_file": file, "source_row": line,
                         "source_column": start + 1, "id": row_id(year, family, file, line, entity, band)})
+    for row in out:
+        normalize_values(row, f"tp-{year}-{row['id']}")
     return out, skipped
 
 
@@ -254,7 +256,7 @@ def parse_orgs(year, family, file, url, rows):
         m = ABN.search(org_raw)
         digits = re.sub(r"\D", "", m.group(1)) if m else ""
         org = clean(org_raw[:m.start()]) if m else org_raw
-        value = number(spend_raw)
+        value = supplier_number(spend_raw)
         row = {"year": year, "entity": entity, "kind": "consultancy" if family == "consultancy_orgs" else "non_consultancy",
                "organisation": org, "abn": digits if len(digits) == 11 else None,
                **({"organisation_as_published": org_raw} if org != org_raw else {}),

@@ -348,25 +348,37 @@ const PAY = ['base_salary', 'bonuses', 'other_benefits', 'superannuation', 'long
 const CHECKS: Record<string, string> = { components_do_not_sum_to_total: 'As published, the parts do not add up to the total.', reference_mark_removed: 'The data file ran a footnote mark into a figure in this row. The mark is removed and the published cell is shown beside it.' }
 Object.assign(CHECKS, {
   source_value_corrected: 'A documented source correction has been applied. The original Portal cell is shown beside the corrected figure.',
-  numeric_cell_normalized: 'Number formatting, signs or footnote symbols have been normalized; original cells are retained.',
+  numeric_cell_normalized: 'Number formatting, signs or footnote symbols have been normalised; original cells are retained.',
   band_aggregate_row: 'This is an aggregate across bands, not an additional band or head count.',
   band_matches_named_kmp_total: 'This one-person band matches a named KMP total and may overlap it. Check the population before adding counts.',
   total_matches_other_table_rows: 'This total equals the sum of the other table rows; it may be an aggregate. The published identity is retained for review.',
   combined_population_average_not_published: 'APS and ADF averages are published separately. Their sum is not a combined average, so the affected averages are unknown here.',
   band_average_is_named_sum: 'The Portal averages are sums of named KMP remuneration. The source does not publish a further population average; affected averages are unknown here.',
   source_population_count_corrected: 'The count is the sum of the separately published APS and ADF counts.',
+  total_dash_not_stated: 'The source total is a dash while other columns contain amounts. The total remains unknown; a column shift may be present.',
+  source_correction_held: 'A source cell changed after review. Its correction is held, and the current source value is retained pending review.',
 })
-function cell(row: RecordRow, key: string, numeric = true): string {
+function cellContent(row: RecordRow, key: string, numeric = true): string {
   const shown = object(row.as_published)[key]
   const v = row[key]
-  // A figure with a footnote mark removed shows the corrected number, with the cell as published beside it.
-  if (Array.isArray(row.repaired) && row.repaired.includes(key) && finite(v)) return `<td class="ui-num">${figure(v)} <small>(published as ${esc(shown)})</small></td>`
-  if (numeric && Array.isArray(row.checks) && row.checks.some(c => c === 'source_value_corrected' || c === 'numeric_cell_normalized') && shown != null) {
-    return `<td class="ui-num">${finite(v) ? figure(v) : 'Unknown'} <small>(Portal cell: ${esc(shown)})</small></td>`
+  const corrections = (Array.isArray(row.checks) ? row.checks : []).filter(c => typeof c === 'string' && (c.startsWith(`Correction [${key}]: `) || c.startsWith(`Correction held [${key}]: `))) as string[]
+  const detailed = Array.isArray(row.checks) && row.checks.some(c => /^Correction(?: held)? \[/.test(String(c)))
+  const repaired = Array.isArray(row.repaired) && row.repaired.includes(key)
+  const formatted = !detailed && numeric && Array.isArray(row.checks) && row.checks.includes('numeric_cell_normalized') && shown != null
+  const corrected = !detailed && numeric && Array.isArray(row.checks) && row.checks.includes('source_value_corrected') && shown != null
+  if (corrections.length || repaired || formatted || corrected) {
+    const original = shown != null && shown !== '' ? esc(shown) : corrections.some(c => c.includes('Source cell was blank.')) ? 'blank' : 'not retained'
+    const notes = corrections.map(c => {
+      const match = /^(.*?) Source: (https:\/\/\S+) \((.*)\)\.$/.exec(c)
+      return `<span class="rr-cell-note">${match ? `${esc(match[1])} Source: ${link(match[2], match[3] || 'Source')}.` : esc(c)}</span>`
+    }).join('')
+    return `${finite(v) ? figure(v) : v == null || v === '' ? 'Unknown' : esc(v)} <small>(Portal cell: ${original})</small>${notes}`
   }
-  if (shown !== undefined && shown !== null) return `<td${numeric ? ' class="ui-num"' : ''}>${esc(shown)}</td>`
-  if (v === null || v === undefined || v === '') return `<td class="ui-num rr-blank">Not stated</td>`
-  return `<td${numeric ? ' class="ui-num"' : ''}>${finite(v) ? figure(v) : esc(v)}</td>`
+  if (shown !== undefined && shown !== null) return esc(shown)
+  return v === null || v === undefined || v === '' ? 'Not stated' : finite(v) ? figure(v) : esc(v)
+}
+function cell(row: RecordRow, key: string, numeric = true): string {
+  return `<td${numeric ? ' class="ui-num"' : ''}>${cellContent(row, key, numeric)}</td>`
 }
 function annualTable(t: RecordRow): string {
   const rows = records(t.rows)
@@ -379,7 +391,7 @@ function annualTable(t: RecordRow): string {
   if (kinds.has('kmp') || kinds.has('kmp_total') || kinds.has('kmp_other')) {
     head = `<tr><th scope="col">Name</th><th scope="col">Position</th>${PAY.map(k => `<th scope="col" class="ui-num">${human(k)}</th>`).join('')}${refHead}</tr>`
     body = rows.map(x => {
-      const checks = Array.isArray(x.checks) ? x.checks.map(k => CHECKS[k] || human(k)) : []
+      const checks = Array.isArray(x.checks) ? x.checks.filter(k => !/^Correction(?: held)? \[/.test(String(k))).map(k => CHECKS[k] || human(k)) : []
       const name = esc(object(x.as_published).name ?? x.name) + (x.name_as_published && x.name_as_published !== x.name ? `<span class="rr-cell-note">As published: ${esc(x.name_as_published)}</span>` : '')
       return `<tr${x.kind !== 'kmp' ? ' class="rr-row-total"' : ''}><th scope="row">${name}${checks.map(c => `<span class="rr-cell-note">${esc(c)}</span>`).join('')}</th>${cell(x, 'position', false)}${PAY.map(k => cell(x, k)).join('')}${ref(x)}</tr>`
     }).join('')
@@ -388,9 +400,8 @@ function annualTable(t: RecordRow): string {
     body = rows.map(x => {
       const averages = object(x.averages)
       const raw = object(averages.as_published ?? object(x.as_published).averages ?? x.as_published)
-      const checks = Array.isArray(x.checks) ? x.checks.map(k => CHECKS[k] || human(k)) : []
-      const originalBand = object(x.as_published).band
-      return `<tr><th scope="row">${esc(x.band)}${originalBand != null ? `<span class="rr-cell-note">Portal band: ${esc(originalBand)}</span>` : ''}${checks.map(c => `<span class="rr-cell-note">${esc(c)}</span>`).join('')}</th>${cell(x, 'count')}${PAY.map(k => cell({ ...averages, as_published: raw, checks: x.checks }, k)).join('')}${ref(x)}</tr>`
+      const checks = Array.isArray(x.checks) ? x.checks.filter(k => !/^Correction(?: held)? \[/.test(String(k))).map(k => CHECKS[k] || human(k)) : []
+      return `<tr><th scope="row">${cellContent(x, 'band', false)}${checks.map(c => `<span class="rr-cell-note">${esc(c)}</span>`).join('')}</th>${cell(x, 'count')}${PAY.map(k => cell({ ...averages, as_published: raw, checks: x.checks }, k)).join('')}${ref(x)}</tr>`
     }).join('')
   } else {
     const amount = rows.some(x => x.expenditure_thousands != null) ? 'expenditure_thousands' : 'expenditure_dollars'

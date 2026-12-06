@@ -1,12 +1,14 @@
 """Source-backed remuneration corrections shared by ingestion and public export.
 
 Only the documented cells in the registry may override a source value. Exact raw
-cell guards stop a subsequent source revision from silently inheriting a repair.
+cell guards hold only a changed correction for review; other rows still export.
 The registry is reviewed with the PR; it is not a heuristic for other people.
 """
 from functools import lru_cache
 import json
 import re
+import warnings
+from html import unescape
 from pathlib import Path
 
 from parli.ingest.transparency_portal import number
@@ -30,53 +32,127 @@ def corrections():
     return by_record
 
 
-def normalize_values(row, record_id=None):
+def nil_cell(value):
+    return re.sub(r"\s+", " ", unescape(str(value or ""))).strip() in ("-", "–", "—", "−", "0-", "0 -")
+
+
+def supplier_number(value):
+    """A supplier placeholder/withheld dash does not state expenditure of zero."""
+    return None if nil_cell(value) else number(value)
+
+
+def source_reference(row, table=None, record_id=None):
+    table = table or row
+    url = table.get("source_url") or (
+        "https://previewapi.transparency.gov.au/delivery/items?system.codename=" + table["codename"] + "&depth=1"
+        if table.get("codename") else "https://www.transparency.gov.au/data-sets")
+    location = (f"{table['source_file']}, row {row.get('source_row', row.get('order'))}"
+                if table.get("source_file") else f"record {record_id or row.get('record_id', row.get('id'))}")
+    return url, location
+
+
+def add_check(row, text):
+    if text not in row.setdefault("checks", []):
+        row["checks"].append(text)
+
+
+def correction_note(row, field, reason, url, location, blank=False):
+    add_check(row, f"Correction [{field}]: {reason}{' Source cell was blank.' if blank else ''} Source: {url} ({location}).")
+
+
+def canonical_row(row):
+    """Use identical metadata ordering for raw ingestion, full export and replay."""
+    for holder in (row, row.get("averages", {})):
+        if "as_published" in holder:
+            holder["as_published"] = dict(sorted(holder["as_published"].items()))
+    checks = row.pop("checks", [])
+    if checks:
+        row["checks"] = sorted(set(checks))
+    return row
+
+
+def normalize_values(row, record_id=None, table=None):
     """Reparse retained source cells, then apply guarded source corrections in place.
 
     Legacy band rows keep their raw cells on the row, modern rows in averages.
     Both layouts remain unchanged. Published raw text is never rewritten.
     """
+    managed = {"source_value_corrected", "numeric_cell_normalized", "source_correction_held",
+               "total_dash_not_stated", "combined_population_average_not_published",
+               "band_average_is_named_sum", "source_population_count_corrected"}
+    remaining = [c for c in row.get("checks", []) if c not in managed and not c.startswith(("Correction [", "Correction held ["))]
+    if remaining:
+        row["checks"] = remaining
+    else:
+        row.pop("checks", None)
     values = row.get("averages", row)
     raw = values.get("as_published", row.get("as_published", {}))
+    rid = record_id or row.get("record_id")
+    source_url, source_location = source_reference(row, table, rid)
     for field, text in raw.items():
         if field in MONEY_FIELDS and field not in row.get("repaired", []):
             values[field] = number(text)
-            if values[field] is not None and re.search(r"&(?:nbsp|#\w+);|[*†‡¹²³⁴⁵⁶⁷⁸⁹]|[−–]|\(\$|\$\(", text):
-                if "numeric_cell_normalized" not in row.setdefault("checks", []):
-                    row["checks"].append("numeric_cell_normalized")
+            if values[field] is not None and not nil_cell(text) and re.search(r"&(?:nbsp|#\w+);|[*†‡¹²³⁴⁵⁶⁷⁸⁹]|[−–]|\(\$|\$\(", text):
+                add_check(row, "numeric_cell_normalized")
+                correction_note(row, field, "Normalised published number spacing, sign or explicit footnote syntax; original text is retained.", source_url, source_location)
         elif field == "count" and "averages" in row:
             row["count"] = number(text)
     if "count_as_published" in row:
         row["count"] = number(row["count_as_published"])
-    rid = record_id or row.get("record_id")
+    applied = set()
     for entry in corrections().get(rid, []):
-        if "source_value_corrected" not in row.setdefault("checks", []):
-            row["checks"].append("source_value_corrected")
         field, after = entry["field"], entry["after"]
         target = row if field in ("position", "band", "count") else values
         value = target.get(field)
-        field_raw = row.get("as_published", {}) if field in ("band", "count") else raw
-        actual = field_raw.get(field, str(value) if value is not None else None) if field != "position" else value
-        for check in entry.get("checks", []):
-            if check not in row.setdefault("checks", []):
-                row["checks"].append(check)
+        field_raw = row.get("as_published", {}) if field in ("band", "count", "position") else raw
+        actual = field_raw.get(field, str(value) if value is not None else None)
+        if actual == "":
+            actual = None  # Exact empty text retains a formerly blank source cell.
         if actual != entry["raw"]:
             if target.get(field) == after and field not in field_raw:
-                continue  # replay of an already corrected label
-            raise ValueError(f"Source changed for {rid}.{field}: expected {entry['raw']!r}, got {actual!r}; review correction")
-        if field != "position" and entry["raw"] is not None:
-            # This optional, existing schema field retains the original source cell.
-            if field in ("band", "count"):
-                holder = row
-            elif "as_published" in values:
-                holder = values
-            elif "averages" in row and any(k in row.get("as_published", {}) for k in MONEY_FIELDS):
-                holder = row  # retain the legacy monetary raw-cell layout
-            else:
-                holder = values
-            holder.setdefault("as_published", {})[field] = entry["raw"]
+                continue  # The source itself now supplies the reviewed value.
+            message = f"Source changed for {rid}.{field}; this correction is held, and the current source value is retained. Review reference: {entry['source_url']} ({entry['source_location']})."
+            warnings.warn(message, RuntimeWarning, stacklevel=2)
+            add_check(row, "source_correction_held")
+            add_check(row, f"Correction held [{field}]: The Portal cell changed after review; this correction was not applied. The current source value is retained pending review. Source: {source_url} ({source_location}).")
+            continue
+        # This optional, existing schema field retains the original source cell.
+        if field in ("band", "count", "position"):
+            holder = row
+        elif "as_published" in values:
+            holder = values
+        elif "averages" in row and any(k in row.get("as_published", {}) for k in MONEY_FIELDS):
+            holder = row  # retain the legacy monetary raw-cell layout
+        else:
+            holder = values
+        holder.setdefault("as_published", {})[field] = entry["raw"] if entry["raw"] is not None else ""
         target[field] = after
-    return row
+        applied.add(field)
+        add_check(row, "source_value_corrected")
+        for check in entry.get("checks", []):
+            add_check(row, check)
+        correction_note(row, field, entry["reason"], entry["source_url"], entry["source_location"], entry["raw"] is None)
+    if row.get("repaired"):
+        add_check(row, "reference_mark_removed")
+    for field in row.get("repaired", []):
+        reason = ("Removed a fused reference prefix; the corrected total matches the key management personnel total in the body's financial statements. Other components remain incomplete."
+                  if rid == "tp-2020-21-96177e4ed16aa634bedd1a89e7d3d1a2" else
+                  "Removed a fused footnote digit using the inherited row reconciliation; the corrected components sum to the stated total.")
+        correction_note(row, field, reason, source_url, source_location)
+    # A total dash is not a zero declaration when other monetary cells contain
+    # amounts. In the affected source tables, the real total is column-shifted.
+    total_raw = values.get("as_published", {}).get("total", row.get("as_published", {}).get("total"))
+    other_money = any(values.get(k) not in (None, 0) or (
+        values.get(k) is None and raw.get(k) and not nil_cell(raw[k]) and re.search(r"[0-9]", raw[k])
+    ) for k in MONEY_FIELDS[:-1])
+    if "total" not in applied and nil_cell(total_raw) and other_money:
+        values["total"] = None
+        add_check(row, "total_dash_not_stated")
+        correction_note(row, "total", "The source total is a dash while other monetary columns contain amounts. A column shift may be present; the total remains unknown rather than being stated as zero.", source_url, source_location)
+    for field, text in raw.items():
+        if field in MONEY_FIELDS and nil_cell(text) and values.get(field) == 0 and field not in applied:
+            correction_note(row, field, "Normalised a published nil marker to zero; a blank source cell remains unknown.", source_url, source_location)
+    return canonical_row(row)
 
 
 def table_relationship_checks(rows, tables):

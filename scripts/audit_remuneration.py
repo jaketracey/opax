@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline Commonwealth remuneration audit; optionally reconcile retained CSVs.
 
-python3 scripts/audit_remuneration.py --baseline /tmp/before --verify-legacy-source --out /tmp/audit.json
+python3 scripts/audit_remuneration.py --baseline retained-source-directory --verify-legacy-source --out audit.json
 Flags are review candidates, not proof of an error. Never annualise partial-year
 pay or combine withheld identities. Does not fetch or mutate published data.
 """

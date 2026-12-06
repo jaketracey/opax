@@ -244,17 +244,30 @@ def number(value):
     text = text.replace("−", "-").replace("–", "-")
     if text in ("-", "—", "0-", "0 -"):
         return 0  # Published dash means nil, including HTML-space variants.
-    if text.startswith("$") and text[1:].strip().startswith("("):
-        text = text[1:].strip()
-    negative = text.startswith("(") and text.endswith(")")
-    if negative:
-        text = text[1:-1].strip()
-    sign = re.match(r"(?:-\$?|\$-?)", text)
-    if sign:
-        if negative and "-" in sign.group():
+    # Currency and minus may be separated by whitespace, outside or inside one
+    # accounting pair: '- $1,234', '$ -1,234', '(-1,234)', '-(1,234)'. Both
+    # parentheses and a minus signal a negative amount; they do not cancel.
+    # A second explicit minus or dollar sign remains malformed.
+    prefixes = set()
+
+    def strip_prefix(cell):
+        while cell and cell[0] in "-$":
+            prefix = cell[0]
+            if prefix in prefixes:
+                return None
+            prefixes.add(prefix)
+            cell = cell[1:].strip()
+        return cell
+
+    text = strip_prefix(text)
+    if text is None:
+        return None
+    accounting = text.startswith("(") and text.endswith(")")
+    if accounting:
+        text = strip_prefix(text[1:-1].strip())
+        if text is None:
             return None
-        negative = negative or "-" in sign.group()
-        text = text[sign.end():].strip()
+    negative = accounting or "-" in prefixes
     if not NUMBER.fullmatch(text):
         return None
     n = float(text.replace(",", "").replace(" ", ""))
