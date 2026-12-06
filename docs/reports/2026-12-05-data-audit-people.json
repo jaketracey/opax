@@ -343,7 +343,7 @@
             ]
           },
           "source_url": "https://opax.com.au/parliamentarians.json",
-          "cell": "Paired people[name] cells; matching name, NSW Assembly, contained years and Newcastle seat; reviewed twin rule; no fresh NSW fetch",
+          "cell": "Paired people[name] cells; matching name, NSW Assembly, contained years and Strathfield seat; reviewed twin rule; no fresh NSW fetch",
           "rule": "scripts/roster_fold.py twin_target/fold_twins",
           "before_records": [
             {
@@ -3139,9 +3139,14 @@
         "failed": 0
       },
       "total_portal_shard_passes": 3031,
-      "total_python_tests": 136,
-      "total_python_subtests": 904,
-      "asset_stamps": "pass"
+      "total_python_tests": 176,
+      "total_python_subtests": 925,
+      "asset_stamps": "pass",
+      "additional_affiliation_tests": 36,
+      "additional_affiliation_subtests": 16,
+      "roster_export_wrapper_tests": 4,
+      "roster_export_wrapper_subtests": 5,
+      "roster_fold_browser_tests": 7
     },
     "generated_assets": {
       "person_paths": "Removed six duplicate exact-name routes; folded aliases retain canonical routes.",
@@ -3149,6 +3154,12 @@
       "search_catalog_people_after": 1553,
       "cache_stamps": "Regenerated dependent asset hashes."
     },
-    "additional_regression": "The dissolution/hub check now follows the shared VIC_ASSEMBLY_EXPIRED_AT constant instead of a removed inline literal; exact reviewed date equality is retained."
+    "additional_regression": "The dissolution/hub check now follows the shared VIC_ASSEMBLY_EXPIRED_AT constant instead of a removed inline literal; exact reviewed date equality is retained.",
+    "additional_ci_regressions": {
+      "run": 47608900910,
+      "portal_fold_guard": "Old guard required an id for every full-name print. Now it validates precisely the six reviewed spelling-only state pairs with exact target and state/chamber/full-name constraints; all other full-name aliases and all committee identities still require an id. New mutation cases reject unreviewed names, foreign chambers and missing full-name evidence.",
+      "nationals_affiliation": "The old test expected both apostrophe spellings as physical rows. It now requires both names to resolve uniquely to the same shipped Nationals row via its print, retaining the exact party expectation.",
+      "raw_export_replay": "Frozen compressed A/B snapshots lack the full name carried onto D’Ambrosio by the reviewed merge. Each raw replay differs only in full: Lily D'Ambrosio -> absent. The regression asserts that exact field delta and five exact identity-change names; the normal publication path continues to require byte-identical shipped data."
+    }
   }
 }
