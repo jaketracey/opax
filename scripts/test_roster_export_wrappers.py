@@ -211,7 +211,7 @@ class ShippedIdentityReplayTests(unittest.TestCase):
                 box = self.sandbox((ROOT/ROSTER).read_bytes())
                 self.populate_replay(box, scenario)
                 # What the weekly installs: the export laid onto the shipped roster (scripts/roster_overlay.py), so
-                # the replay's four identity differences and two lost scopes never reach the site.
+                # the replay's identity differences and two lost scopes never reach the site.
                 code, err, output = self.export(box)
                 self.assertEqual(code, 0, err)
                 self.assertNotIn('ROSTER HELD', err)
@@ -269,17 +269,26 @@ class ShippedIdentityReplayTests(unittest.TestCase):
                 # spellings, so the reviewed Tollner identity remains supported.
                 # 'R.A. Simms' (SA Council from 2021) is Robert Simms, senator 2015-2016, pid 10842: listed in
                 # scripts/person_identity.json by #308. The export gives the id; it is a difference only until
-                # a weekly export ships it into parliamentarians.json, after which the four remain.
+                # a weekly export ships it into parliamentarians.json.
                 self.assertEqual(by['R.A. Simms'].get('pid'), '10842')
                 simms = next(p for p in shipped if p['name'] == 'R.A. Simms')
                 pending = {'R.A. Simms'} if simms.get('pid') != '10842' else set()
-                self.assertEqual(set(changes),{'Blandthorn','McDermott','Robinson','Crawford'} | pending)
+                # The reviewed spelling merge also carried Lily's full name from
+                # the straight-apostrophe row onto D’Ambrosio. This older compressed
+                # members snapshot cannot reproduce it. The normal publication
+                # above must preserve the entire shipped file byte for byte; the
+                # raw review path may differ in this one exact field only.
+                ambrosio = next(p for p in shipped if p['name'] == 'D’Ambrosio')
+                self.assertEqual({field: (ambrosio.get(field), by['D’Ambrosio'].get(field))
+                                  for field in IDENTITY_FIELDS if ambrosio.get(field) != by['D’Ambrosio'].get(field)},
+                                 {'full': ("Lily D'Ambrosio", None)})
+                self.assertEqual(set(changes),{'Blandthorn','McDermott','Robinson','Crawford','D’Ambrosio'} | pending)
                 # 'Tollner' now ships as a print of the person holding its verified id (fold_ids), on both sides.
                 holder = next(p for p in shipped if 'Tollner' in (p.get('prints') or []))
                 self.assertIs(by['Tollner'], by[holder['name']])
                 for field in ('pid', 'full', 'party'):
                     self.assertEqual(by['Tollner'].get(field), holder.get(field))
-                print(f'Reviewer replay {scenario}: SHIPPED {len(actual)} records, {len(scoped)}/16 scoped; 4 identity differences / cap25; zero unscoped split identities; Robinson/Crawford below own-service floor',file=sys.stderr)
+                print(f'Reviewer replay {scenario}: SHIPPED {len(actual)} records, {len(scoped)}/16 scoped; 5 identity differences / cap25; zero unscoped split identities; Robinson/Crawford below own-service floor',file=sys.stderr)
 
 
 if __name__ == "__main__":

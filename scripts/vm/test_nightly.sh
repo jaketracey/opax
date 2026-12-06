@@ -68,7 +68,8 @@ new_sandbox() {
            scripts/vm/bills_refresh.sh scripts/vm/bills_guard.py scripts/vm/keep_if_unchanged.py \
            scripts/vm/divisions_refresh.sh scripts/vm/divisions_guard.py scripts/vm/mobile_votes_contract.py \
            scripts/hubs/sitting-2026.json \
-           scripts/export_electorates.py parli/electorates.py scripts/hubs/electorate-dissolutions.json scripts/hubs/vic-election-2026.json \
+           scripts/export_electorates.py scripts/member_ids.py scripts/corrections/member-ids.json \
+           parli/electorates.py scripts/hubs/electorate-dissolutions.json scripts/hubs/vic-election-2026.json \
            scripts/vm/evidence_refresh.sh scripts/vm/evidence_guard.py scripts/vm/evidence_inputs.py scripts/vm/evidence_bundle_state.py \
            scripts/bills_registry/bills_stages.py \
            scripts/export_division_pages.py scripts/export_recent_votes.py scripts/export_votes.py \

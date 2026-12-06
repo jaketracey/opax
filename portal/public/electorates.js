@@ -1,5 +1,5 @@
 import { VIC_ELECTION_POLLS_CLOSE, vicAssemblyEnded, vicAssemblyExpiredPhrase, vicCouncilEnded, vicCouncilExpiredPhrase } from './vic-election.js?v=7e7ebc4ef3';
-import { personUrl, partyUrl } from './canonical-urls.js?v=b6f9c02a98';
+import { personUrl, partyUrl } from './canonical-urls.js?v=e041a2e548';
 /* Electorate reference pages. Independently loadable; no funding-data dependency. */
 import { shortDate } from './format.js';
 import { renderNotFound } from './not-found.js';
@@ -9,7 +9,7 @@ export const nextStepsReady = import('./next-steps.js').then((module) => { nextS
 import { partyLabelHTML, statusLabelHTML, sourceLineHTML } from './labels.js?v=3d4c26573f';
 import { pageMenuHTML as moreMenuHTML } from './page-actions-menu.js?v=8640c3d1ca';
 // The person page reads its verified-roster and dated official-list party fallbacks through this module (roster-party.js).
-export { rosterSeatParty, rosterListParty } from './roster-party.js';
+export { rosterSeatParty, rosterListParty, rosterProfileParty } from './roster-party.js';
 import { vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicExpiredPhrase } from './vic-term.js?v=3f01e33797';
 // A vacancy recorded in the release itself, and its last member, are read and worded in one module.
 import { seatVacancy, vacatedSeat, lastMemberText, servedText } from './seat-vacancy.js';

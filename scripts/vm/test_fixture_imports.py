@@ -51,7 +51,7 @@ class FixtureImportTests(unittest.TestCase):
         self.assertIn("parli.ingest.speaker_names", result.stderr)
 
     def test_real_bills_and_people_import_with_their_dependencies(self):
-        self.copy("scripts/export_bills.py", "scripts/export_parliamentarians.py",
+        self.copy("scripts/export_bills.py", "scripts/export_parliamentarians.py", "scripts/export_people_firsts.py",
                   "scripts/roster_identity.py", "scripts/enrich_profile_jurisdictions.py",
                   "scripts/roster_accept.py",
                   "scripts/bills_registry/bills_stages.py", "parli/__init__.py", "parli/arag.py",
@@ -60,12 +60,24 @@ class FixtureImportTests(unittest.TestCase):
                   "parli/ingest/federal_affiliations.py", "parli/ingest/tvfy_refresh.py",
                   "parli/ingest/honest_http.py",
                   "parli/ingest/__init__.py", "parli/ingest/arag_sync.py",
+                  "parli/ingest/nsw_publication.py", "parli/ingest/backfill_guard.py", "parli/ingest/senate_backfill_policy.py",
                   "parli/ingest/http.py", "parli/ingest/user-agent.json",
                   "parli/ingest/speech_hygiene.py", "parli/ingest/speaker_names.py",
+                  "parli/ingest/speaker_identity.py", "parli/ingest/federal_speaker_identities.json",
                   "parli/ingest/speaker_roles.py")
         result = self.check("scripts/export_bills.py", "scripts/export_parliamentarians.py")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "")
+
+    def test_electorate_export_imports_with_its_reviewed_member_id_dependency(self):
+        self.copy("scripts/export_electorates.py", "parli/electorates.py",
+                  "scripts/corrections/__init__.py", "scripts/corrections/apply.py")
+        missing = self.check("scripts/export_electorates.py")
+        self.assertEqual(missing.returncode, 1)
+        self.assertIn("scripts.member_ids", missing.stderr)
+        self.copy("scripts/member_ids.py", "scripts/corrections/member-ids.json")
+        complete = self.check("scripts/export_electorates.py")
+        self.assertEqual(complete.returncode, 0, complete.stderr)
 
     def test_incompatible_identity_stub_is_reported(self):
         self.write("scripts/export_people.py", "from scripts.roster_identity import federal_members\n")

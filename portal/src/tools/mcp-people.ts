@@ -4,7 +4,7 @@ import { personUrl } from '../../public/party-page.js'
 import { VIC_ELECTION_ASSET, VIC_ELECTION_PLACES } from '../../public/vic-election.js'
 import { findSeats, type VicPlaces } from '../vic-election'
 import { validateVicElection, validateVicPlaces } from '../vic-election-data'
-import { findPeople } from './speech-data'
+import { findPeople, peopleWithReference } from './speech-data'
 import { tool as declaredInterests } from './interests'
 import { clip, fold, siteUrl } from './record-common'
 import { object, records, sourceUrl, validWindow, type RecordRow } from './published-records'
@@ -23,8 +23,10 @@ const PROFILE_NOTES = [
 ]
 async function memberItem(env: ToolEnv, name: string, detailed: boolean) {
   const found = await findPeople(deps(env), { name }), data = object(found.data)
+  const notes = [...new Set([...records(data.people), ...records(data.candidates)]
+    .filter(p => text(p.party_as_of)).map(p => `${p.name}: party is ${p.party}, parliamentary roster as at ${p.party_as_of}.`))]
   const person = records(data.people)[0]
-  if (!person) return { item: null, candidates: records(data.candidates), status: String(data.match_status ?? 'no_match'), clarification: text(data.clarification) }
+  if (!person) return { item: null, candidates: records(data.candidates), status: String(data.match_status ?? 'no_match'), clarification: text(data.clarification), notes }
   const known = String(person.name), years = Array.isArray(person.years) ? person.years : [null, null]
   const item = { type: 'member', name: known, slug: slugOf(known), url: personLink(env, known), party: person.party ?? null, current: person.current === true ? true : null,
     jurisdictions: person.states ?? [], chambers: person.chambers ?? [],
@@ -32,7 +34,7 @@ async function memberItem(env: ToolEnv, name: string, detailed: boolean) {
     speech_years: { first: years[0] ?? null, last: years[1] ?? null }, speeches_indexed: person.speeches_indexed ?? null,
     ...(detailed ? { service: records(person.service).map(s => ({ jurisdiction: s.jurisdiction, chamber: s.chamber, electorate: s.electorate ?? null, start: s.start, end: s.end ?? null, ongoing: s.ongoing ?? null, as_of: s.as_of ?? null, source: s.source, url: s.url })),
       next: { voting_record: { tool: 'member_voting_record', arguments: { person: known } }, interests: { tool: 'member_interests', arguments: { person: known } }, hansard: { tool: 'hansard_search', arguments: { speaker: known } }, sponsored_bills: { tool: 'bill_search', arguments: { sponsor: known } } } } : {}) }
-  return { item, candidates: [], status: 'matched', clarification: null }
+  return { item, candidates: [], status: 'matched', clarification: null, notes }
 }
 
 interface SeatRow extends RecordRow { name: string; slug: string; jurisdiction: string; chamber: string; url: string; status?: string }
@@ -123,13 +125,18 @@ export const memberProfile: ToolDefinition = {
       const roster = object(await readToolAsset(env, '/parliamentarians.json'))
       if (!Array.isArray(roster.people)) throw new Error('Member roster unavailable')
       name = records(roster.people).map(p => text(p.name)).find(known => known && slugOf(known) === args.slug) ?? null
+      if (!name) {
+        const people = await peopleWithReference(deps(env), roster.people as Parameters<typeof peopleWithReference>[1])
+        // A catalogue's full name can be an alias of a speech row (Chris Gatenby -> Gatenby).
+        name = people.flatMap(p => [p.name, ...(p.aliases ?? [])]).find(known => slugOf(known) === args.slug) ?? null
+      }
       if (!name) return result({ items: [], total: 0, match: 'no_match', url: siteUrl(env, '/subject/person'), notes: [`No profile has the slug "${args.slug}". Look the member up by name.`] })
     }
     const found = await memberItem(env, name!, full(args))
-    if (found.item) return result({ items: [found.item], total: 1, match: 'matched', url: found.item.url, notes: PROFILE_NOTES })
+    if (found.item) return result({ items: [found.item], total: 1, match: 'matched', url: found.item.url, notes: [...PROFILE_NOTES, ...found.notes] })
     const candidates = found.candidates.slice(0, Number(args.limit) || 5).map(c => ({ type: 'candidate', name: String(c.name), slug: slugOf(String(c.name)), url: personLink(env, String(c.name)), party: c.party ?? null,
       current: c.current === true ? true : null, jurisdictions: c.states ?? [], chambers: c.chambers ?? [] }))
-    return result({ items: candidates, total: candidates.length, match: candidates.length ? 'ambiguous' : 'no_match', url: siteUrl(env, '/subject/person'), notes: [
+    return result({ items: candidates, total: candidates.length, match: candidates.length ? 'ambiguous' : 'no_match', url: siteUrl(env, '/subject/person'), notes: [...found.notes,
       found.clarification ?? (candidates.length ? 'No single person matches. These are the closest roster names: confirm one before using it in another tool.' : `OPAX has no parliamentarian named "${clip(name, 80)}" in its roster. Do not substitute someone who matches only part of the name.`)] })
   },
 }

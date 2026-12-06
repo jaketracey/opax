@@ -470,8 +470,10 @@ def main(argv=None):
     ap.add_argument("--ids-only", action="store_true",
                     help="fold only the rows that share a verified id (fold_ids): how a review applies them to the "
                          "committed roster, which the other folds were already judged on")
+    ap.add_argument("--twins-only", action="store_true",
+                    help="fold only state case/apostrophe twins, preserving all other reviewed rows")
     ap.add_argument("--rebase-accept", type=Path, metavar="ACCEPT",
-                    help="with --ids-only: move the reviewed accept-list groups of the folded rows onto their person "
+                    help="with --ids-only or --twins-only: move the reviewed accept-list groups onto their person "
                          "(scripts/roster_accept.py rebase_folds), rewriting ACCEPT in place")
     a = ap.parse_args(argv)
     doc = json.loads(a.directory.read_text())
@@ -479,13 +481,19 @@ def main(argv=None):
     if a.members:
         registry += registry_from_members(json.loads(a.members.read_text() or "[]"))
     before = doc["people"]
-    if a.ids_only:
+    if a.ids_only and a.twins_only:
+        ap.error("--ids-only and --twins-only are mutually exclusive")
+    if a.ids_only or a.twins_only:
         import copy
-        doc["people"], folded, skipped = fold_ids(copy.deepcopy(before), registry)
+        if a.twins_only:
+            doc["people"], folded = fold_twins(copy.deepcopy(before))
+            skipped = []
+        else:
+            doc["people"], folded, skipped = fold_ids(copy.deepcopy(before), registry)
         # The shipped order is a stable sort by speeches (roster_accept.ordered): only moved rows move.
         doc["people"].sort(key=lambda r: -(r.get("speeches") or 0))
     elif a.rebase_accept:
-        ap.error("--rebase-accept needs --ids-only")
+        ap.error("--rebase-accept needs --ids-only or --twins-only")
     else:
         doc["people"], folded, skipped = fold(before, registry)
     if a.rebase_accept:
@@ -494,7 +502,7 @@ def main(argv=None):
         folds = {}
         for stub, person in folded:
             folds.setdefault(person, []).append(stub)
-        changes = roster_accept.rebase_folds(json.loads(text), before, doc["people"], folds)
+        changes = roster_accept.rebase_folds(json.loads(text), before, doc["people"], folds, twins=a.twins_only)
         a.rebase_accept.write_text(roster_accept.edit_records(text, changes), encoding="utf-8")
     doc["meta"]["people"] = len(doc["people"])
     doc["meta"]["prints_folded"] = sum(len(p.get("prints") or []) for p in doc["people"])

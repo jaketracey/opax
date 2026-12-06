@@ -2,7 +2,7 @@ import {donationGraph} from './money-receipts.js';
 import {industryName} from './money-scope.js';
 import {donorDisclosure,donorLookup,donorDisplayText,donorLabelHTML,receiptGraph,receiptGraphScope} from './donor-disclosure.js?v=d28448a137';
 import {loadDonorViewIndex} from './donor-views.js?v=75f497c532';
-import {subjectUrl} from './canonical-urls.js?v=b6f9c02a98';
+import {subjectUrl} from './canonical-urls.js?v=e041a2e548';
 /*
  * The record quiz — a MindMaze-spirited quiz over OPAX's real data.
  *
