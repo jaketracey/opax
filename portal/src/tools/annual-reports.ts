@@ -58,6 +58,8 @@ async function index(env: ToolEnv) {
   return { meta, bodies, headline, years, coverage, byId: new Map(bodies.map(b => [String(b.id), b])) }
 }
 type Index = Awaited<ReturnType<typeof index>>
+// Preserve published fields when adding the existing typed ranking metadata.
+type AnnualReportResultRow = RecordRow & Pick<RemunerationRecord, 'rank' | 'ranking_year' | 'historical' | 'latest_complete'>
 
 /** Bodies matching the words: an exact name or acronym wins over a words match. */
 function matchBodies(ix: Index, query: unknown): RecordRow[] {
@@ -389,7 +391,7 @@ export const tool: ToolDefinition = {
     const dollars = (r: RecordRow) => num(r.expenditure_dollars) ?? (num(r.expenditure_thousands) == null ? -1 : Number(r.expenditure_thousands) * 1000)
     if (args.view === 'suppliers' && !args.record_id && !args.body) matches.sort((a, b) => dollars(b.row) - dollars(a.row))
     const ranked = headRanking ? matches.filter(m => m.file.year === headYear) : matches
-    const picked = ranked.slice(offset, offset + limit).map((m,i) => ({...rowOut(env, ix, m.file, m.row, !!args.record_id), ...(headRanking ? {rank:offset+i+1,ranking_year:headYear,historical:false,latest_complete:!args.year} : {})}))
+    const picked = ranked.slice(offset, offset + limit).map((m,i): AnnualReportResultRow => ({...rowOut(env, ix, m.file, m.row, !!args.record_id), ...(headRanking ? {rank:offset+i+1,ranking_year:headYear,historical:false,latest_complete:!args.year} : {})}))
     if (headRanking && !args.year && offset === 0 && ranked.length) {
       // A historical outlier is context, never a competitor in the current-year ranking.
       const older = matches.find(m => String(m.file.year) < headYear && Number(m.row.total) > Number(ranked[0].row.total) * 1.25)
