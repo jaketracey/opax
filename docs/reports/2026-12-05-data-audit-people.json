@@ -2979,6 +2979,20 @@
     {
       "id": "people-open-008",
       "item": "Broader MCP record suite has one absent postcode fixture (null.postcode before tool call); 36 other cases passed. Targeted changed-code suites pass."
+    },
+    {
+      "id": "people-open-009",
+      "item": "Vanessa Bleyer's published interests remain under provisional aph_25813, while her reviewed roster/electorate ID is 11065. Reconcile in the next authorised interests export and verify canonical-ID lookup; no interests artifacts changed in this follow-up.",
+      "provenance": {
+        "index": "portal/public/interests/index.json",
+        "cell": "people.aph_25813",
+        "records": 16,
+        "details": "portal/public/interests/aph_25813.json",
+        "missing_canonical_index_cell": "people.11065",
+        "missing_canonical_details": "portal/public/interests/11065.json",
+        "reviewed_mapping": "scripts/corrections/member-ids.json"
+      },
+      "status": "open"
     }
   ],
   "validation": {
@@ -3161,5 +3175,40 @@
       "nationals_affiliation": "The old test expected both apostrophe spellings as physical rows. It now requires both names to resolve uniquely to the same shipped Nationals row via its print, retaining the exact party expectation.",
       "raw_export_replay": "Frozen compressed A/B snapshots lack the full name carried onto D’Ambrosio by the reviewed merge. Each raw replay differs only in full: Lily D'Ambrosio -> absent. The regression asserts that exact field delta and five exact identity-change names; the normal publication path continues to require byte-identical shipped data."
     }
+  },
+  "review_followup": {
+    "date": "2026-12-06",
+    "base": "711fc5767",
+    "fixes": [
+      {
+        "person": "Darren Cheeseman",
+        "surface": "Person page, crawlable answer and directory party wording",
+        "before": "Independent (parliamentary roster as at 9 Sep 2026)",
+        "after": "Independent (parliamentary roster as at 9 Sep 2026); formerly Labor",
+        "source_url": "https://www.parliament.vic.gov.au/members/darren-cheeseman/",
+        "source_cell": "portal/public/electorates/releases/00647ffdd2ff4621/index.json: South Barwon.representatives; portal/public/parliamentarians.json: Darren Cheeseman.party",
+        "raw_party": "Labor (historical speech record, unchanged)"
+      },
+      {
+        "person": "Maree Edwards",
+        "surface": "MCP member_profile notes, by name and slug",
+        "before": "Maree Edwards: party is Labor, parliamentary roster as at 2026-09-09.",
+        "after": "Maree Edwards: party recorded as Labor, parliamentary roster as at 2026-09-09.",
+        "source_url": "https://www.parliament.vic.gov.au/members/maree-edwards/",
+        "source_cell": "portal/public/electorates/releases/00647ffdd2ff4621/index.json: Bendigo West.representatives",
+        "current": "MCP null (unchanged)"
+      }
+    ],
+    "interests_open_item": "people-open-009",
+    "validation": {
+      "portal_tests_passed": 111,
+      "python_tests_passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "portal_typecheck": "pass",
+      "asset_stamps": "pass"
+    },
+    "firsts_changed": false,
+    "schema_changes": false
   }
 }

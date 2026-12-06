@@ -6974,7 +6974,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
   // Else a full-name profile may take the latest dated official chamber list's party
   // (public/data/roster-list-parties.json); never a single-name print.
   const listFallback = !partyNow && !roster?.party && /\S\s+\S/.test(String(roster?.name || ""));
-  const formerly = partyNow && spokeAs && !samePartyLabel(partyNow, spokeAs) ? spokeAs : null;
+  let formerly = partyNow && spokeAs && !samePartyLabel(partyNow, spokeAs) ? spokeAs : null;
   const dates = speeches.map((r) => r.date).filter(Boolean).sort();
   const chambers = [...new Set(speeches.map((r) => STATE_NAMES[r.state] || r.state).filter(Boolean))];
   const head = body.querySelector(".subject-head");
@@ -7048,6 +7048,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
   const seatParty = (rosterFallback || listFallback) && electorateReference
     ? electorateReference.module.rosterProfileParty?.(roster, electorateReference.data.electorates, rosterLists?.observations) || null : null;
   if (seatParty) party = seatParty.party;
+  if (seatParty && roster?.party && !samePartyLabel(seatParty.party, roster.party)) formerly = roster.party;
   const partyOnMap = Boolean(party && findMoneyNode("party", party));
   // The house a sitting member sits in now, from their verified current seats or, without
   // one, an open dated service record (profileHouses). Any other house in the record reads

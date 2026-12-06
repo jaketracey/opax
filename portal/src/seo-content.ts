@@ -196,7 +196,7 @@ export function personParty(p: Person, seats?: readonly Seat[] | null, lists?: R
 }
 export function partyLine(p: Person, seats?: readonly Seat[] | null, lists?: RosterLists): string {
   const dated = rosterParty(p, seats, lists)
-  if (dated) return `${dated.party} (parliamentary roster as at ${shortDate(dated.as_of)})`
+  if (dated) return `${dated.party} (parliamentary roster as at ${shortDate(dated.as_of)})${p.party ? `; formerly ${p.party}` : ''}`
   // Preserve the roster's tri-state: false is former; missing is not evidence of retirement.
   const party = p.party_now || p.party
   if (!party) return 'Party not recorded'

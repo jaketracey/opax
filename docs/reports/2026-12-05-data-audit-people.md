@@ -109,9 +109,16 @@ The two publication replay commands are idempotent on the fixed data. Preserve t
 - **Identity consolidation:** the reusable inventory finds 56 same-jurisdiction normalized-name catalogue groups, each with at most one referenced record. Unused seeds and separate federal/state namespaces are not automatically errors. Consolidation needs a separate evidence review; no speculative merges were made. Published linking has 561 service people, 124 without legacy IDs, 513 linked candidacies and zero elected candidacies unlinked.
 - **Held dated parties:** Franklin's 32 recovered votes remain unlabelled because held evidence cannot date a party. Of 689 eligible sponsor records among 2,989 bills, 390 agree, 19 are aliases, 6 are convention/rename cases and 274 lack held dated evidence; zero class-a corrections were found. Fraser Anning periods remain held for primary Senate evidence. The interval audit's 165 late starts include later affiliations and are candidates, not 165 confirmed errors.
 - **Research publication:** the next authorised KB reconciliation should retire three duplicate roster-profile resources (`D'Ambrosio`, `Hugh Mcdermott`, `Jodi Mckay`) and update D’Ambrosio's reviewed identity name. This lane changes the data and reproducible projection only; it does not publish to the KB.
+- **Interests identity (`aph_25813`):** Vanessa Bleyer's published interests index still files 16 records under `people.aph_25813` (`portal/public/interests/index.json`), with details in `portal/public/interests/aph_25813.json`. Her reviewed canonical roster/electorate ID is `11065`, but neither `people.11065` nor `interests/11065.json` is published. Reconcile these artifacts in the next authorised interests export and verify canonical-ID lookup. This remains open; no interests data is changed here.
 - **Broader checks:** the general MCP record suite has a missing postcode fixture (`null.postcode` before the tool call): 36 other cases passed. The changed-code suites pass. A fresh private DB gap audit and exhaustive visual photo review remain outside the evidence available here.
 
 One PR into `main`, left open for orchestrator review and deployment.
+
+### Review wording follow-up — 6 December 2026
+
+Darren Cheeseman's person page and directory now retain the dated Independent observation and explicitly label the historical affiliation **formerly Labor**. The underlying Labor speech record remains historical; no current Labor membership is added. The evidence is the [official Victorian profile](https://www.parliament.vic.gov.au/members/darren-cheeseman/) and the committed South Barwon roster dated 9 September 2026. Maree Edwards' MCP note changes “party is Labor” to “party recorded as Labor”, retaining that same roster date and the existing unknown/current-null MCP value after her term ended. These are presentation corrections, with regressions for both. The firsts export and published firsts data are untouched.
+
+Follow-up validation: **111 portal tests passed** across the roster-party, people-surface-consistency, agentic-people, party-seat-roster and seo-render suites; **37 Python tests passed** across member IDs, dated state parties and electorate member IDs. No failures or skips. Portal typecheck, asset-stamp check and diff checks pass; public field names and types are unchanged.
 
 ## CI follow-up — 6 December 2026
 
