@@ -118,6 +118,8 @@ const keep=[
   rv('Coalition as a description of the Nationals','How much did Example Donor give?',nationals,'Example Donor gave $500 to the Nationals, the junior Coalition party, in 2024-25.'),
   rv('Coalition in a donor’s name','How much did Coalition for Conservation give?',[receiptFact('Coalition for Conservation','Liberal')],'Coalition for Conservation gave the Liberal Party $500 in 2024-25.'),
   rv('a state branch of the National Party','How much did Example Donor give?',[receiptFact('Example Donor','National Party of Australia - N.S.W.')],'The National Party’s NSW branch received $500 from Example Donor in 2024-25.'),
+  rv('Coalition in a contrast: received nothing','How much did Example Donor give?',[receiptFact('Example Donor','Labor')],'Labor received $500 from Example Donor in 2024-25, and the Coalition received nothing from it in these records.'),
+  rv('Coalition in a contrast: rather than to the Coalition','How much did Example Donor give?',[receiptFact('Example Donor','Labor')],'Example Donor gave $500 to Labor rather than to the Coalition in 2024-25.'),
   rv('division: succeeded in blocking','What was the division result?',[rvDefeated],'The Coalition succeeded in blocking the Example motion, 14 votes to 12.'),
   rv('division: succeeded in defeating','What was the division result?',[rvDefeated],'Opponents succeeded in defeating the Example motion by 14 votes to 12.'),
   rv('division: passed after an amendment was negatived','What was the division result?',[rvPassed],'The Example motion passed 30-20 after an opposition amendment was negatived.'),

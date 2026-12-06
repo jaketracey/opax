@@ -144,7 +144,10 @@ function associationProblem(text:string,q:Quantity,b:Bound,all:Bound[]):string|u
   const r=b.receipt,knownParties=[...text.matchAll(/\b(?:Australian Labor Party|Australian Labour Party|Labor|ALP|Liberal Party(?: of Australia)?|Liberal|Greens|Nationals|LNP|One Nation)\b/gi)].map(m=>m[0])
   if(knownParties.some(p=>party(p)!==party(r.party)))return 'recipient_mismatch'
   // The Coalition named as the recipient fits a Liberal, Nationals, LNP or Country Liberal record, and no other.
-  if(COALITION_RECIPIENT.test(text)&&!COALITION_PARTY.test(party(r.party)))return 'recipient_mismatch'
+  // Where the sentence also names the record's own party as the recipient, the Coalition is a contrast ("and the
+  // Coalition received nothing", "rather than to the Coalition"), not the owner of this amount.
+  const ownRecipient=knownParties.filter(p=>party(p)===party(r.party)).some(p=>new RegExp(`\\b${escape(p)} (?:(?:has|had|have|also) )*(?:received|receives|collected|accepted|banked|got|took)\\b|\\b(?:gave|gives|donated|handed|paid|provided|contributed)(?: \\$[\\d,.]+(?: (?:million|billion|thousand))?)? (?:to )?(?:the )?${escape(p)}\\b|\\bto (?:the )?${escape(p)}\\b`,'i').test(text))
+  if(COALITION_RECIPIENT.test(text)&&!ownRecipient&&!COALITION_PARTY.test(party(r.party)))return 'recipient_mismatch'
   const recipient=/\bto (?:the )?([A-Z][\p{L}'’-]*(?:\s+(?:[A-Z][\p{L}'’-]*|of|the|and)){0,6})/u.exec(text)?.[1]
   if(recipient&&party(recipient)!==party(r.party))return 'recipient_mismatch'
   if(/\b(?:did not|never)\s+(?:give|donate|receive|provide|contribute)\b/i.test(text))return 'receipt_direction'
