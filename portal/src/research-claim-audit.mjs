@@ -330,7 +330,9 @@ export function moneySentenceEdits(payload){
   const cited=rows.filter(r=>ids.some(id=>id===r.id||id.startsWith(r.id+'/')))
   let text=part.text,cut=false
   for(const claim of own){
-   const holders=cited.flatMap(r=>r.figures.filter(f=>f.value===claim.value&&String(f.unit).startsWith('AUD')).map(f=>({r,f,owners:(f.owners?.length?f.owners:[f.owner??r.entity]).filter(Boolean),period:f.period?.length?f.period:r.period})))
+   // An owner is a name. A record line read as a label ("X has $n recorded in donations") is that line, not a party
+   // to substitute into another row.
+   const holders=cited.flatMap(r=>r.figures.filter(f=>f.value===claim.value&&String(f.unit).startsWith('AUD')).map(f=>({r,f,owners:(f.owners?.length?f.owners:[f.owner??r.entity]).filter(n=>n&&!/\$\s*\d/.test(n)),period:f.period?.length?f.period:r.period})))
    if(!holders.length)continue
    const at=claim.offset-part.at
    const donor=(DONOR_FROM.exec(part.text.slice(at))?.[1]??DONOR_GAVE.exec(part.text.slice(0,at))?.[1])?.replace(/^the\s+/,'').replace(/[.,;:]+$/,'').trim()

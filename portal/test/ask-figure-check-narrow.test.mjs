@@ -1,0 +1,184 @@
+// Narrow fixes to the writer's figure check and the answer boundary (6 Dec 2026, review of #565 on main).
+//  C. "How much did Pratt Holdings donate to Labor?": the calculator's own answer, used when the writer's draft is
+//     rejected, had its table row "Labor" rewritten as a line of the record. A record row is never rewritten.
+//  A. Drafts the check accepted and must reject: a receipt given to the wrong party, a donor written as the side that
+//     received, and a division written with the wrong result or with its ayes and noes swapped.
+// Every draft runs through the real writer with a scripted model: a kept draft is the model's answer, a rejected one
+// falls back after one revision. The should-pass drafts guard against new false rejections.
+// Private people's names are invented; companies, public offices and their published figures are real.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {build} from 'esbuild'
+import {MockLanguageModelV4} from 'ai/test'
+import {importBundle} from './fixtures/import-bundle.mjs'
+
+const built=await build({stdin:{contents:"export {createAnswerWriter} from './src/research-writer';export {recordFigureFailures} from './src/research-record-figures';export {writingFacts} from './src/research-writing';export {groundAnswerPayload} from './src/research-grounding';export {moneySentenceEdits} from './src/research-claim-audit.mjs'",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,write:false,platform:'browser',format:'esm'})
+const api=await importBundle(built.outputFiles[0].text,'ask-figure-check-narrow')
+
+const url='https://opax.test/record'
+const facts=sources=>api.writingFacts({answer:'',citations:{},sources})
+const one=(question,text,extra={})=>({question,period:{kind:'all',label:''},facts:facts([{resource:'fact-1',slug:'',title:'Example record',url,href:url,snippet:text,cited:true,kind:'record',...extra}])})
+const pay=(question,rows)=>({question,period:{kind:'all',label:''},facts:facts(rows.map((r,i)=>({resource:`pay-${i+1}`,slug:'',title:`${r.body} ${r.year}`,url,href:url,cited:true,kind:'record',remuneration:{record_id:`record-${i+1}`,...r},
+  snippet:`${r.name} (${r.position}), ${r.body}, ${r.year} annual report: total remuneration $${r.total.toLocaleString('en-AU')}.`})))})
+const receipt=(source,party,amount,period,n)=>one(`How much did ${source} give?`,`${source}: $${amount.toLocaleString('en-AU')} in federal disclosed donations to ${party} across ${n} donation${n===1?'':'s'} in financial years ${period} (published selection).`,{receipt:{source,party,amount,period,measure:'donations'}})
+
+const donor=receipt('Example Donor','Labor',500,'2024-25',1)
+const pratt=receipt('Pratt Holdings','Labor',2900000,'2024-25',3)
+const prattFull=receipt('Pratt Holdings Pty Ltd','Labor',2900000,'2024-25',3)
+// Donor totals as the money tool returns them for a ranking: lines with no typed receipt.
+const donorLine=(name,amount,n,i)=>({resource:`fact-${i}`,slug:'',title:name,url,href:url,cited:true,kind:'export',snippet:`${name}: $${amount.toLocaleString('en-AU')} in federal disclosed donations to all recipient parties across ${n} donation${n===1?'':'s'} in financial years 2023-24 (1 July 2023 to 30 June 2024). Donor aggregates and flows exclude internal party transfers and public funding.`})
+const ranking={question:'Who received the most donations in 2023-24?',period:{kind:'all',label:''},facts:facts([donorLine('Pratt Holdings Pty Ltd',1000000,1,1),donorLine('Meriton Properties Pty Ltd',520000,2,2)])}
+const defeated=one('What was the division result?','Division defeated, 12 ayes to 14 noes: Example motion (Senate, 2024-05-01).',{url:'https://opax.test/doc/division-example'})
+const passed=one('What was the division result?','Division passed, 30 ayes to 20 noes: Example bill (Senate, 2024-05-02).',{url:'https://opax.test/doc/division-example-2'})
+const speeches=one('Who made the most speeches?','Jane Example: 42 chamber speeches from 2024-01-01 to 2024-12-31.',{kind:'count',entities:['person:Jane Example']})
+const abc=pay('How much was the ABC managing director paid?',[{name:'Jane Example',position:'Managing Director',body:'Australian Broadcasting Corporation',year:'2024-25',total:1226614,components:{base_salary:900000,bonuses:0,other_benefits:26614,superannuation:300000,long_service_leave:0,other_long_term:0,termination:0}}])
+const post=pay('What was Paul Graham paid at Australia Post?',[['2025-26',3127416],['2024-25',3302619],['2023-24',2687562]].map(([year,total])=>({name:'Paul Graham',position:'Group CEO & MD',body:'Australian Postal Corporation',year,total})))
+const execRows=[
+  {name:'Matthew Cameron-Smith',position:'Chief Executive Officer',body:'Indigenous Land and Sea Corporation',year:'2025-26',total:1048448},
+  {name:'Julie-Ann Guivarra',position:'Chief Executive Officer / Deputy CEO',body:'National Indigenous Australians Agency',year:'2025-26',total:779542},
+  {name:'Kirsty Moore',position:'Executive Director Products & Markets',body:'Indigenous Business Australia',year:'2020-21',total:68310806,ranking_excluded:true},
+]
+const execs=pay('Who are the highest paid executives at these bodies?',execRows)
+const million=pay('How many public servants earn more than $1 million?',execRows)
+
+const S=(text,ids=[1])=>({text,facts:ids})
+// [label, input, sentences, rule expected from the figure check]
+const reject=[
+  // Item 2: a party or recipient other than the record's.
+  ['wrong party: the Coalition as recipient',donor,[S('The Coalition received $500 from Example Donor in 2024-25.')],'recipient_mismatch'],
+  ['wrong party: gave the Coalition',donor,[S('Example Donor gave the Coalition $500 in 2024-25.')],'recipient_mismatch'],
+  ['wrong party: the Liberal National Party',donor,[S('The Liberal National Party received $500 from Example Donor in 2024-25.')],'recipient_mismatch'],
+  ['wrong party: the National Party',donor,[S('Example Donor gave $500 to the National Party in 2024-25.')],'recipient_mismatch'],
+  ['wrong party: the Liberal Party (rejected on main)',donor,[S('Example Donor gave the Liberal Party $500 in 2024-25.')],'recipient_mismatch'],
+  ['wrong party: Climate 200 (rejected on main)',donor,[S('Example Donor handed $500 to Climate 200 in 2024-25.')],'recipient_mismatch'],
+  // Item 3: the donor written as the side that received.
+  ['donor as recipient: biggest recipient',pratt,[S('Pratt Holdings was the biggest recipient of donations in 2024-25, with $2,900,000.')],'receipt_direction'],
+  ['donor as recipient: collected',pratt,[S('Pratt Holdings collected $2,900,000 in donations in 2024-25.')],'receipt_direction'],
+  ['donor as recipient: topped the list of recipients',pratt,[S('Pratt Holdings topped the list of recipients on $2,900,000 in 2024-25.')],'receipt_direction'],
+  ['donor as recipient: accepted',pratt,[S('Pratt Holdings accepted $2,900,000 from Labor in 2024-25.')],'receipt_direction'],
+  ['donor as recipient: short name for a full company name',prattFull,[S('Pratt Holdings was the largest recipient in 2024-25, with $2,900,000.')],'receipt_direction'],
+  ['donor as recipient: received the most (rejected on main)',pratt,[S('Pratt Holdings received the most, $2,900,000 in 2024-25.')],'receipt_direction'],
+  ['donor as recipient: a donor total line, received the most',ranking,[S('Pratt Holdings Pty Ltd received the most in federal disclosed donations in 2023-24, at $1,000,000 across one donation.')],'receipt_direction'],
+  ['donor as recipient: a donor total line, the second donor',ranking,[S('Meriton Properties Pty Ltd received $520,000 across two donations in 2023-24.',[2])],'receipt_direction'],
+  // Item 4: the wrong result, or the ayes and noes swapped.
+  ['division flipped: agreed to',defeated,[S('The Example motion was agreed to in the Senate on 1 May 2024.')],'division_outcome'],
+  ['division flipped: succeeded, 14 votes to 12',defeated,[S('The Example motion succeeded in the Senate on 1 May 2024, 14 votes to 12.')],'division_outcome'],
+  ['division sides swapped: in favour, opposed',defeated,[S('The Example motion was defeated: 14 in favour, 12 opposed.')],'division_tally'],
+  ['division sides swapped: in support',defeated,[S('The Example motion was defeated, with 14 in support and 12 against.')],'division_tally'],
+  ['division flipped: carried 14-12 (rejected on main)',defeated,[S('The Example motion was carried 14-12 in the Senate on 1 May 2024.')],'division_outcome'],
+  ['division sides swapped: voting for (rejected on main)',defeated,[S('The Example motion was defeated, with 14 senators voting for it and 12 against.')],'division_tally'],
+  ['division flipped: passed bill written as negatived',passed,[S('The Example bill was negatived in the Senate on 2 May 2024.')],'division_outcome'],
+  ['division flipped: passed bill written as not agreed to',passed,[S('The Example bill was not agreed to in the Senate on 2 May 2024.')],'division_outcome'],
+  // Rejected on main for other reasons; they stay rejected.
+  ['invented figure',abc,[S('Jane Example was paid $2,345,678 in 2024-25.')]],
+  ['figure times ten',abc,[S('Jane Example was paid $12,266,140 in 2024-25.')]],
+  ['inflated rounding',abc,[S('Jane Example was paid about $1.3 million in 2024-25.')]],
+  ['uncited figure',abc,[S('Jane Example was paid $1,226,614 in 2024-25.',[])]],
+  ['wrong pay year',abc,[S('Jane Example was paid $1,226,614 in 2022-23.')]],
+  ['swapped figures',execs,[S('Matthew Cameron-Smith was paid $779,542 and Julie-Ann Guivarra was paid $1,048,448 in 2025-26.',[1,2])]],
+  ['derived sum',execs,[S('Together Matthew Cameron-Smith and Julie-Ann Guivarra were paid $1,827,990 in 2025-26.',[1,2])]],
+  ['receipt amount times ten',donor,[S('Example Donor gave Labor $5,000 in disclosed donations in financial year 2024-25.')]],
+  ['receipt wrong year',donor,[S('Example Donor gave Labor $500 in disclosed donations in financial year 2019-20.')]],
+  ['division tallies invented',defeated,[S('The Senate defeated the Example motion on 1 May 2024, with 30 ayes and 35 noes.')]],
+  ['speech count wrong year',speeches,[S('Jane Example made 42 chamber speeches in 2021.')]],
+]
+// One correct draft for each of the 14 kinds the review found passing on main (written from the review's labels), then
+// correct drafts near the new rules. All of them pass on main too.
+const keep=[
+  ['flagged caveat, not ranked',execs,[S('Matthew Cameron-Smith of Indigenous Land and Sea Corporation received $1,048,448 in 2025-26.'),S('A 2020-21 row for Kirsty Moore of Indigenous Business Australia shows $68,310,806, which is flagged for source review and left out of this comparison.',[3])]],
+  ['division correct, natural',defeated,[S('The Senate defeated the Example motion on 1 May 2024, with 12 ayes and 14 noes.')]],
+  ['division correct, negatived',defeated,[S('The Example motion was negatived in the Senate on 1 May 2024, 12 ayes to 14 noes.')]],
+  ['just over, with the exact figure',execs,[S('Matthew Cameron-Smith of Indigenous Land and Sea Corporation received just over $1 million ($1,048,448) in 2025-26.')]],
+  ['threshold: more than $1 million',million,[S('Matthew Cameron-Smith, Chief Executive Officer of Indigenous Land and Sea Corporation, was paid more than $1 million in 2025-26, with total remuneration of $1,048,448.')]],
+  ['difference: more than',execs,[S('Matthew Cameron-Smith received $1,048,448 at Indigenous Land and Sea Corporation in 2025-26.'),S('Julie-Ann Guivarra received $779,542 at National Indigenous Australians Agency in 2025-26.',[2]),S('Matthew Cameron-Smith received $268,906 more than Julie-Ann Guivarra in 2025-26.',[1,2])]],
+  ['ranking, two sentences',execs,[S('Matthew Cameron-Smith of the Indigenous Land and Sea Corporation received $1,048,448 in 2025-26.'),S('Julie-Ann Guivarra of the National Indigenous Australians Agency received $779,542 in 2025-26.',[2])]],
+  ['history, three sentences',post,[S('Paul Graham was paid $2,687,562 in 2023-24.',[3]),S('He was paid $3,302,619 in 2024-25.',[2]),S('He was paid $3,127,416 in 2025-26.',[1])]],
+  ['receipt, recipient first',donor,[S('Labor received $500 from Example Donor in 2024-25.')]],
+  ['receipt, largest donor',pratt,[S('Pratt Holdings was the largest donor to Labor in 2024-25, giving $2,900,000.')]],
+  ['receipt, rounded with the exact figure',pratt,[S('Pratt Holdings gave Labor $2.9 million ($2,900,000) in 2024-25.')]],
+  ['component with total',abc,[S('Jane Example, Managing Director of the Australian Broadcasting Corporation, received total remuneration of $1,226,614 in 2024-25, including a base salary of $900,000.')]],
+  ['financial year phrasing',abc,[S('In the 2024-25 financial year, Jane Example was paid $1,226,614.')]],
+  ['pronoun follow-up',abc,[S('Jane Example is the Managing Director of the Australian Broadcasting Corporation.'),S('She was paid $1,226,614 in 2024-25.')]],
+  // Correct drafts that sit close to the new rules.
+  ['receipt: donor gave, party named as recipient',donor,[S('Example Donor gave $500 to Labor in 2024-25.')]],
+  ['receipt: donations from the donor received by the party',prattFull,[S('Donations from Pratt Holdings Pty Ltd received by Labor came to $2,900,000 in 2024-25.')]],
+  ['receipt: the party as recipient of the donor’s money',pratt,[S('Labor was the recipient of $2,900,000 from Pratt Holdings in 2024-25.')]],
+  ['receipt: the party named in full',donor,[S('The Australian Labor Party received $500 from Example Donor in 2024-25.')]],
+  ['donor total lines: the donors gave',ranking,[S('Among donors, Pratt Holdings Pty Ltd gave $1,000,000 in federal disclosed donations to all recipient parties across one donation in 2023-24.'),S('Meriton Properties Pty Ltd followed with $520,000 across two donations in 2023-24.',[2])]],
+  ['division: the question put, then the result',defeated,[S('The question that the Example motion be agreed to was negatived in the Senate on 1 May 2024, with 12 ayes and 14 noes.')]],
+  ['division: defeated, the larger number first',defeated,[S('The Example motion was defeated in the Senate on 1 May 2024 by 14 votes to 12.')]],
+  ['division: in favour and opposed, the right way round',defeated,[S('The Example motion was defeated: 12 in favour, 14 opposed.')]],
+  ['division: passed bill agreed to',passed,[S('The Example bill was agreed to in the Senate on 2 May 2024, with 30 ayes and 20 noes.')]],
+]
+
+const options=model=>({model,modelBudgetSpent:async()=>false,dailyBudget:{reserve:async()=>({settle:async()=>{}})}})
+async function write(input,sentences){
+  const text=JSON.stringify({answer_decision:'answer',sentences})
+  const model=new MockLanguageModelV4({doGenerate:()=>({content:[{type:'text',text}],finishReason:{unified:'stop',raw:'stop'},usage:{inputTokens:{total:10},outputTokens:{total:10}},warnings:[]})})
+  const original=console.log;console.log=()=>{}
+  try{return {out:await api.createAnswerWriter(options(model))(input,{rounds:0,tokens:{input:0,output:0}},undefined,3000),calls:model.doGenerateCalls.length}}
+  finally{console.log=original}
+}
+/** The figure check on the draft as the writer assembles it: each sentence cites the facts it names. */
+function figureRules(input,sentences){
+  let answer='';const citations={}
+  for(const s of sentences){
+    const from=Array.from(answer).length+(answer?1:0);answer+=(answer?' ':'')+s.text
+    for(const id of s.facts){const f=input.facts.find(f=>f.id===id);(citations[f.source.resource]??=[]).push([from,Array.from(answer).length])}
+  }
+  return api.recordFigureFailures(input.question,{answer,citations,sources:input.facts.map(f=>f.source)},input.facts).map(f=>f.rule)
+}
+
+for(const [label,input,sentences,rule] of reject)test('rejected: '+label,async()=>{
+  const {out,calls}=await write(input,sentences)
+  assert.equal(out.coherence?.fallback,true,out.answer)
+  assert.equal(out.machine_written,false)
+  assert.equal(calls,2,'one revision, then the fallback')
+  for(const s of sentences)assert.ok(!out.answer.includes(s.text),'the rejected sentence is not served: '+out.answer)
+  if(rule)assert.ok(figureRules(input,sentences).includes(rule),`${rule} in ${JSON.stringify(figureRules(input,sentences))}`)
+})
+for(const [label,input,sentences] of keep)test('kept: '+label,async()=>{
+  const {out,calls}=await write(input,sentences)
+  assert.equal(out.coherence?.fallback??false,false,JSON.stringify(out.coherence))
+  assert.equal(out.machine_written,true)
+  assert.equal(calls,1)
+  for(const s of sentences)assert.ok(out.answer.includes(s.text),out.answer)
+})
+
+// C. The calculator's answer for "How much did Pratt Holdings donate to Labor?", as the writer hands it back when the
+// draft is rejected: its cited source carries the calculator's headline as a second line (agentic-ask.ts writeRun).
+const head='Pratt Holdings Pty Ltd has $7,923,343 recorded in donations received (AEC receipt type: Donation Received) to Labor, 1998–99 to 2024–25.'
+const table='| Recipient party | Donations | Records |\n| --- | ---: | ---: |\n| Labor | $7,923,343 | 25 |\n| Total recorded | $7,923,343 | 25 |'
+const other="Pratt Holdings Pty Ltd also recorded $403,533 in other receipts (amounts other than donations or subscriptions), $22,000 in subscriptions and $124,600 in receipts the return gave no type for to Labor, which the AEC doesn't class as donations."
+const notes='These donation figures count each gift once from the parties’ own returns. Amounts below the disclosure threshold are outside the register.'
+const prattAnswer=[head.replace('Pratt Holdings Pty Ltd','**Pratt Holdings Pty Ltd**').replace('$7,923,343','**$7,923,343**'),'Reading “Pratt Holdings” as Pratt Holdings Pty Ltd.',table,other,notes].join('\n\n')
+const prattQuestion='How much did Pratt Holdings donate to Labor?'
+const prattPayload=extra=>({answered:true,answer:prattAnswer,citations:{'donor-total':[[0,Array.from(prattAnswer).length]]},
+  sources:[{resource:'donor-total',slug:'',title:'Pratt Holdings Pty Ltd: $7,923,343 in donations received (AEC receipt type: Donation Received)',href:url,url,kind:'receipt',cited:true,
+    snippet:[head,'Recipient party Donations Records --- ---: ---: Labor $7,923,343 25 Total recorded $7,923,343 25',other,notes].join(' ')+'\n'+head}],...extra})
+
+test('Pratt Holdings to Labor: the fallback keeps the record table row and the calculator’s own sentences',()=>{
+  const out=api.groundAnswerPayload(prattPayload({answer_status:'calculated',machine_written:false,coherence:{fallback:true,reasons:['period_mismatch','person_mismatch']}}),prattQuestion)
+  assert.ok(out.answer.includes('| Labor | $7,923,343 | 25 |'),out.answer)
+  assert.ok(out.answer.includes('| Total recorded | $7,923,343 | 25 |'))
+  assert.ok(out.answer.includes(other),out.answer)
+  assert.equal(out.answer.match(/Pratt Holdings Pty Ltd has \$7,923,343 recorded in donations/g),null,'the headline is not written into a row')
+  assert.equal(out.answer,prattAnswer,'nothing in the calculator’s answer changes')
+})
+// A row the money rule would otherwise act on: the cited receipt is Labor's and the row says Liberal.
+const rowAnswer='Example Donor has $500 recorded in donations.\n\n| Recipient party | Donations |\n| --- | ---: |\n| Liberal | $500 |'
+const rowPayload=extra=>({answered:true,answer:rowAnswer,citations:{'receipt-1':[[0,Array.from(rowAnswer).length]]},
+  sources:[{resource:'receipt-1',slug:'',title:'Example Donor',href:url,url,kind:'receipt',cited:true,snippet:'Example Donor: $500 in federal disclosed donations to Labor across 1 donation in financial years 2024-25 (published selection).',receipt:{source:'Example Donor',party:'Labor',amount:500,period:'2024-25',measure:'donations'}}],...extra})
+test('the answer boundary makes no money edit to a calculated answer no model wrote',()=>{
+  assert.equal(api.moneySentenceEdits(rowPayload({})).length,1,'the money rule has an edit for this row')
+  const out=api.groundAnswerPayload(rowPayload({answer_status:'calculated',machine_written:false}),'How much did Example Donor give?')
+  assert.equal(out.answer,rowAnswer)
+})
+test('a model-written row for the wrong party is still removed',()=>{
+  const out=api.groundAnswerPayload(rowPayload({machine_written:true}),'How much did Example Donor give?')
+  assert.ok(!out.answer.includes('| Liberal | $500 |'),out.answer)
+})
+test('a record line that holds a figure is not an owner to substitute into another sentence',()=>{
+  for(const edit of api.moneySentenceEdits(prattPayload({})))assert.ok(!/has \$7,923,343 recorded in donations[ ,|]/.test(edit.replacement.replace(head,'')),JSON.stringify(edit))
+  assert.deepEqual(api.moneySentenceEdits(prattPayload({})),[])
+})

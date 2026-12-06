@@ -12,7 +12,27 @@ const escape=(value:string)=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
 const has=(text:string,name:string)=>!!name&&(' '+fold(text)+' ').includes(' '+fold(name)+' ')
 const acronym=(name:string)=>name.split(/[^\p{L}]+/u).filter(w=>w&&!/^(?:the|and|of|for)$/i.test(w)).map(w=>w[0]).join('')
 const equivalent=(a:string,b:string)=>fold(a)===fold(b)||a.length>=3&&a===acronym(b)||b.length>=3&&b===acronym(a)
-const party=(name:string)=>fold(name).replace(/australian labor party|australian labour party|alp/g,'labor').replace(/liberal party of australia|liberal party|lpa/g,'liberal').replace(/^the /,'')
+const party=(name:string)=>fold(name).replace(/australian labor party|australian labour party|alp/g,'labor').replace(/liberal national party(?: of queensland)?/g,'lnp').replace(/liberal party of australia|liberal party|lpa/g,'liberal').replace(/national party(?: of australia)?/g,'nationals').replace(/australian greens/g,'greens').replace(/^the /,'')
+// Receiving and giving words for a disclosed receipt. "Donations" and "donor" are nouns: they name the money, and do not
+// say which side gave it.
+const RECEIVING=/\b(?:received|receives|receiving|recipients?|collected|collects|collecting|accepted|accepts|pocketed|banked)\b/i
+const GIVING=/\b(?:gave|gives|giving|donated|donates|donating|donors?|donations?|provided|contributed|handed|paid)\b/i
+/** The receipt's source written as the side that received the money: "X was the biggest recipient", "X collected $n",
+ * "X topped the list of recipients". Reads only the words that directly follow the source's name, up to the next comma,
+ * amount or giving word, so "X gave Labor, which received" and "donations received from X" are left alone. */
+function sourceWrittenAsRecipient(text:string,source:string,recipient:string):boolean{
+ const names=[source,source.replace(/\s+(?:Pty\.?\s+Ltd\.?|Pty\.?\s+Limited|Limited|Ltd\.?|Inc\.?)$/i,'')].filter((n,i,a)=>n&&a.indexOf(n)===i)
+ for(const name of names)for(const m of text.matchAll(new RegExp(`(?<![\\p{L}])${escape(name).replace(/ /g,'\\s+')}(?![\\p{L}])`,'giu'))){
+  const tail=text.slice(m.index!+m[0].length).split(/[,;:(]|\$|\bAUD\b/)[0],hit=RECEIVING.exec(tail)
+  if(!hit)continue
+  const between=tail.slice(0,hit.index)
+  // A possessive ("X's gift was received"), a passive ("money from X was accepted", "received by Labor"), a relative
+  // clause or the recipient's own name between the two means the source is not the one receiving.
+  if(/^[’']/.test(tail)||GIVING.test(between)||/\b(?:from|by|which|that|who|was|were|been|being)\s*$/i.test(between)&&/ed$/i.test(hit[0])||/\b(?:from|by|which|that|who)\b/i.test(between)||has(between,recipient)||(' '+fold(between)+' ').includes(' '+party(recipient)+' ')||/ed$/i.test(hit[0])&&/^\s+by\b/i.test(tail.slice(hit.index+hit[0].length)))continue
+  return true
+ }
+ return false
+}
 const WORDS:Record<string,number>={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90}
 const numberWords=Object.keys(WORDS).join('|')
 const wordNumber=(raw:string)=>{
@@ -121,7 +141,7 @@ function associationProblem(text:string,q:Quantity,b:Bound,all:Bound[]):string|u
   if(b.pay.ranking_excluded&&(/highest|largest|most|best paid|top paid/i.test(text)||!/flagged|source review|looks wrong|implausible|left out|excluded/i.test(text)))return 'flagged_ranking'
   if(/\b(?:funding|donat\w*|receipts?)\b/i.test(text))return 'metric_mismatch'
  }else if(b.receipt){
-  const r=b.receipt,knownParties=[...text.matchAll(/\b(?:Australian Labor Party|Australian Labour Party|Labor|ALP|Liberal Party(?: of Australia)?|Liberal|Greens|Nationals|LNP|One Nation)\b/gi)].map(m=>m[0])
+  const r=b.receipt,knownParties=[...text.matchAll(/\b(?:Australian Labor Party|Australian Labour Party|Labor|ALP|Liberal National Party(?: of Queensland)?|Liberal Party(?: of Australia)?|Liberal|Australian Greens|Greens|National Party(?: of Australia)?|Nationals|LNP|One Nation|Coalition)\b/gi)].map(m=>m[0])
   if(knownParties.some(p=>party(p)!==party(r.party)))return 'recipient_mismatch'
   const recipient=/\bto (?:the )?([A-Z][\p{L}'’-]*(?:\s+(?:[A-Z][\p{L}'’-]*|of|the|and)){0,6})/u.exec(text)?.[1]
   if(recipient&&party(recipient)!==party(r.party))return 'recipient_mismatch'
@@ -130,17 +150,24 @@ function associationProblem(text:string,q:Quantity,b:Bound,all:Bound[]):string|u
   const subject=relation?subjectFor(text.slice(0,relation.index),{...q,at:relation.index,end:relation.index},[r.source,r.party]):subjectFor(text,q,[r.source,r.party]),before=relation?.[0]??text.slice(0,q.at)
   const receiving=/\b(?:received|receives|recipient|took|takes|got|gets)\b/i.test(before),giving=/\b(?:gave|gives|donat\w*|provided|contributed)\b/i.test(before)
   if(!r.aggregate&&subject&&fold(subject)===fold(r.source)&&receiving||subject&&party(subject)===party(r.party)&&giving)return 'receipt_direction'
+  // A donor stays a donor: the source named as the side that received is the record's direction reversed.
+  if(!r.aggregate&&sourceWrittenAsRecipient(text,r.source,r.party))return 'receipt_direction'
   if(/\b(?:gave|donat\w*)\b/i.test(text)&&r.measure&&r.measure!=='donations')return 'metric_mismatch'
  }else if(b.division){
-  const result=/\b(?:not defeated|not rejected)\b/i.test(text)?'passed':/\b(?:did not pass|not passed|not carried|defeated|rejected|failed|lost)\b/i.test(text)?'defeated':/\b(?:passed|carried|adopted|approved)\b/i.test(text)?'passed':undefined
+  // "That the bill be agreed to" is the question put, so only a stated result counts: "was agreed to", "succeeded".
+  const result=/\b(?:not defeated|not rejected)\b/i.test(text)?'passed':/\b(?:did not pass|not passed|not carried|not agreed(?: to)?|disagreed to|did not succeed|negatived|voted down|defeated|rejected|failed|lost)\b/i.test(text)?'defeated':/\b(?:passed|carried|adopted|approved|(?:was|were|is|been|and|then|being) agreed(?: to)?|agreed to by|succeeded(?! by\b))\b/i.test(text)?'passed':undefined
   if(result&&result!==b.division.result)return 'division_outcome'
   const after=text.slice(q.end),before=text.slice(0,q.at)
-  const side=/^\s*(?:votes?\s+)?(ayes?|noes?|nos?|for|against)\b/i.exec(after)?.[1]??/\b(ayes?|noes?|nos?)\s*$/i.exec(before)?.[1]
+  const side=/^\s*(?:votes?\s+)?(ayes?|noes?|nos?|for|against|in favou?r|in support|opposed|opposing)\b/i.exec(after)?.[1]??/\b(ayes?|noes?|nos?)\s*$/i.exec(before)?.[1]
   const tally=[...text.matchAll(/\b(\d+)\s*[-–]\s*(\d+)\b/g)].find(m=>m.index!<=q.at&&m.index!+m[0].length>=q.end)
-  const claimedSide=side?(/aye|for/i.test(side)?'ayes':'noes'):tally?(q.at===tally.index?'ayes':'noes'):undefined
+  const claimedSide=side?(/aye|^for$|favou?r|support/i.test(side)?'ayes':'noes'):tally?(q.at===tally.index?'ayes':'noes'):undefined
   if(claimedSide&&claimedSide!==b.side)return 'division_tally'
  }else{
   if(b.fact.source.kind==='pay'&&q.unit==='AUD'&&/\b(?:funding|donat\w*|receipts?)\b/i.test(text))return 'metric_mismatch'
+  // A donor total line ("X: $n in federal disclosed donations to Labor across 3 donations") has the same direction as
+  // a typed receipt: X gave.
+  const given=/^(.+?)(?: \([^()]*\))?: \$[\d,.]+ in [^.$]*?\b(?:donations|receipts) to (.+?) across \d/.exec(b.fact.text)
+  if(given&&sourceWrittenAsRecipient(text,given[1],given[2]))return 'receipt_direction'
   const metric=metricOf(text,q.unit)
   if(q.unit==='count'&&metric!=='count'&&metric!==b.metric)return 'metric_mismatch'
   const names=[...new Set(all.filter(a=>!a.pay&&!a.receipt&&!a.division).map(a=>a.entity).filter(Boolean))],owner=subjectFor(text,q,names)
