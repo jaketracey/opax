@@ -1,5 +1,5 @@
 import { VIC_ELECTION_POLLS_CLOSE, vicAssemblyEnded, vicAssemblyExpiredPhrase, vicCouncilEnded, vicCouncilExpiredPhrase } from './vic-election.js?v=7e7ebc4ef3';
-import { personUrl, partyUrl } from './canonical-urls.js?v=b6f9c02a98';
+import { personUrl, partyUrl } from './canonical-urls.js?v=e041a2e548';
 /* Electorate reference pages. Independently loadable; no funding-data dependency. */
 import { shortDate } from './format.js';
 import { renderNotFound } from './not-found.js';

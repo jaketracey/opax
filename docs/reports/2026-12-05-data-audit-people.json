@@ -3012,5 +3012,143 @@
     "after": "00647ffdd2ff4621"
   },
   "review_hold_changed": false,
-  "new_override_files": false
+  "new_override_files": false,
+  "ci_followup": {
+    "date": "2026-12-06",
+    "original_head": "a1153710df247fdc454f80f6854790c3d1e2e2a5",
+    "failed_run": 47452088788,
+    "merge_commit": "0ba1d13ce",
+    "merged_main": "072f6d21d",
+    "rebased": false,
+    "force_pushed": false,
+    "fixes": [
+      {
+        "job": "portal (1/4), portal (2/4)",
+        "cause": "Firsts sidecar still contained three idless print keys removed from the shipped roster by spelling folds. Exporter also counted one row twice when its name and print differed only in case.",
+        "changes": [
+          {
+            "removed_print": "D O'Brien",
+            "retained_name": "D O’Brien",
+            "removed_later_fact": {
+              "first_speech": {
+                "date": "2019-02-05",
+                "chamber": "vic_la",
+                "slug": "speech-1119678"
+              }
+            },
+            "retained_earliest_fact": {
+              "first_speech": {
+                "date": "2018-02-06",
+                "chamber": "vic_la",
+                "slug": "speech-1125453"
+              }
+            }
+          },
+          {
+            "removed_print": "M O'Brien",
+            "retained_name": "M O’Brien",
+            "removed_later_fact": {
+              "first_speech": {
+                "date": "2018-12-19",
+                "chamber": "vic_la",
+                "slug": "speech-1120276"
+              }
+            },
+            "retained_earliest_fact": {
+              "first_speech": {
+                "date": "2018-09-06",
+                "chamber": "vic_la",
+                "slug": "speech-1122614"
+              }
+            }
+          },
+          {
+            "removed_print": "D'Ambrosio",
+            "retained_name": "D’Ambrosio",
+            "removed_later_fact": {
+              "first_speech": {
+                "date": "2018-12-19",
+                "chamber": "vic_la",
+                "slug": "speech-1120300"
+              }
+            },
+            "retained_earliest_fact": {
+              "first_speech": {
+                "date": "2018-02-07",
+                "chamber": "vic_la",
+                "slug": "speech-1124882"
+              }
+            }
+          }
+        ],
+        "before": {
+          "people": 1499,
+          "first_speeches": 1487,
+          "first_divisions": 937
+        },
+        "after": {
+          "people": 1496,
+          "first_speeches": 1484,
+          "first_divisions": 937
+        },
+        "provenance": "Published firsts.json by_name cells; each retained fact is earlier than its removed twin in the same chamber. Source facts, coverage and first flags remain unchanged.",
+        "exporter_fix": "Deduplicate folded names per roster row before constructing claimant index. Distinct roster rows still remain ambiguous."
+      },
+      {
+        "job": "scripts-python",
+        "cause": "Vacancy regression compared against release449ad8b79adf8b91 and assumed Brunswick was the only non-list change; Vanessa Bleyer correction also changes Tasmania representatives. No electorate IDs moved.",
+        "old_expectation": [
+          "Brunswick"
+        ],
+        "correct_expectation": [
+          "Tasmania",
+          "Brunswick"
+        ],
+        "electorate_ids_before": 625,
+        "electorate_ids_after": 625,
+        "proof": "Existing reviewed mapping member-ids.json: OpenAustralia people.csv1065,25813,Vanessa Bleyer. Regression now asserts complete Tasmania row equality after exactly the person_id/legacy_person_id substitution; no blanket exclusion added. Full Vanessa people record also checked against only that substitution."
+      },
+      {
+        "job": "senate-refresh",
+        "cause": "Nightly sandbox omitted scripts/member_ids.py newly imported by export_electorates.py.",
+        "fix": "Copy module and reviewed corrections/member-ids.json into sandbox; keep isolated import check. Add omission/presence regression; refresh stale transitive dependency list for existing bills/people import unit test."
+      }
+    ],
+    "local_validation": {
+      "targeted_node_tests": 83,
+      "firsts_contract_tests": 5,
+      "targeted_python_tests": 47,
+      "nightly_checks": {
+        "passed": 481,
+        "failed": 0
+      },
+      "python_subtests": 2,
+      "fixture_import_unit_tests": 7,
+      "release_build": "pass (independent builders run sequentially)",
+      "portal_typecheck": "pass",
+      "additional_python_tests": 89,
+      "additional_python_subtests": 902,
+      "portal_shard_1": {
+        "passed": 1474,
+        "skipped": 1,
+        "failed": 0
+      },
+      "portal_shard_2": {
+        "passed": 1557,
+        "skipped": 0,
+        "failed": 0
+      },
+      "total_portal_shard_passes": 3031,
+      "total_python_tests": 136,
+      "total_python_subtests": 904,
+      "asset_stamps": "pass"
+    },
+    "generated_assets": {
+      "person_paths": "Removed six duplicate exact-name routes; folded aliases retain canonical routes.",
+      "search_catalog_people_before": 1559,
+      "search_catalog_people_after": 1553,
+      "cache_stamps": "Regenerated dependent asset hashes."
+    },
+    "additional_regression": "The dissolution/hub check now follows the shared VIC_ASSEMBLY_EXPIRED_AT constant instead of a removed inline literal; exact reviewed date equality is retained."
+  }
 }
