@@ -232,12 +232,12 @@ test('the seats and lists of a release are read once, however many party-less pr
   assert.equal(reads.filter(p => p === '/data/roster-list-parties.json').length, 1);
   // A profile with its own party reads neither.
   const own = [];
-  await findPeople(seatDeps([stateMember({ party: 'Greens' })], { seats: [exampleBay()] }, own), { name: 'Jane Citizen' });
+  await findPeople(seatDeps([stateMember({ party: 'Greens', party_now: 'Greens' })], { seats: [exampleBay()] }, own), { name: 'Jane Citizen' });
   assert.deepEqual(own.filter(p => p.endsWith('/index.json') || p === '/data/roster-list-parties.json'), []);
 });
 
-test('the profile’s own party stands, and a seat that is unverified or held by another name gives none', async () => {
-  const own = await findPeople(seatDeps([stateMember({ party: 'Greens' })], { seats: [exampleBay()] }), { name: 'Jane Citizen' });
+test('the profile’s explicit current party stands, and a seat that is unverified or held by another name gives none', async () => {
+  const own = await findPeople(seatDeps([stateMember({ party: 'Greens', party_now: 'Greens' })], { seats: [exampleBay()] }), { name: 'Jane Citizen' });
   assert.equal(own.data.people[0].party, 'Greens');
   assert.equal('party_as_of' in own.data.people[0], false);
   for (const seat of [exampleBay({ representation_status: 'partial' }), exampleBay({ representatives: [{ party: 'Labor', person: { name: 'Jan Citizen', aliases: [] } }] })]) {

@@ -136,14 +136,28 @@ def test_the_published_release_carries_the_reviewed_records_and_changes_no_other
         assert row["representation_status"] == "verified"
         assert len(row["representatives"]) == (0 if key in vacant else row["capacity"]), row["name"]
     assert sum(len(r["representatives"]) for r in assembly) == 87 and sum(len(r["representatives"]) for r in council) == 40
-    # Against the release before the record: every row is unchanged except the vacant seat's, and the seats of the
-    # houses whose official lists were published as rosters since (scripts/state_list_rosters.py), which gained
-    # their members and nothing else.
+    # Against the release before the record: only the vacant seat, later official-list
+    # rosters and Vanessa Bleyer's reviewed provisional-id correction may differ.
     before = PUBLIC / "releases" / "449ad8b79adf8b91"
     old = {r["electorate_id"]: r for r in json.loads((before / "index.json").read_text().replace("449ad8b79adf8b91", manifest["release_id"]))["electorates"]}
     listed = set(json.loads((PUBLIC.parents[2] / "scripts/roster_state_evidence.json").read_text())["current_lists"])
     changed = [index[eid]["name"] for eid in index if index[eid] != old.get(eid) and index[eid]["chamber"] not in listed]
-    assert set(old) == set(index) and changed == ["Brunswick"]
+    assert set(old) == set(index)  # Person rekeying must never move an electorate id.
+    assert changed == ["Tasmania", "Brunswick"]
+    # OpenAustralia people.csv row 1065,25813,Vanessa Bleyer proves pid 11065
+    # (scripts/corrections/member-ids.json, members-electorates-012). This is an
+    # identity correction, not another membership/party/seat change. Check every
+    # field of the complete Tasmania row against that single explicit rekey.
+    provisional = "person_f4a03aa73a9657ef860b75a1"
+    canonical_person = "person_d13d4da75e29571dabe3693f"
+    tasmania = next(eid for eid, row in index.items() if row["jurisdiction"] == "federal" and row["chamber"] == "senate" and row["name"] == "Tasmania")
+    expected = copy.deepcopy(old[tasmania])
+    [bleyer] = [rep for rep in expected["representatives"] if rep["person"]["name"] == "Vanessa Bleyer"]
+    assert bleyer["person_id"] == bleyer["person"]["person_id"] == provisional
+    assert bleyer["person"]["legacy_person_id"] == "aph_25813"
+    bleyer["person_id"] = canonical_person
+    bleyer["person"].update(person_id=canonical_person, legacy_person_id="11065")
+    assert index[tasmania] == expected
     for eid, now in index.items():
         if now["chamber"] in listed:
             assert {k for k in now if now[k] != old[eid][k]} <= {"representatives", "representation_as_of", "representation_status"}, now["name"]
@@ -156,7 +170,10 @@ def test_the_published_release_carries_the_reviewed_records_and_changes_no_other
     assert holders == [("Tim Read", False, [{"start": "2018-11-24", "end": "2026-09-19"}])]
     old_people = {p["person_id"]: p for p in json.loads((before / "people.json").read_text().replace("449ad8b79adf8b91", manifest["release_id"]))["people"]}
     states = {c.split("_")[0] for c in listed}
-    assert [p["name"] for p in people if p != old_people.get(p["person_id"]) and p.get("jurisdiction") not in states] == ["Tim Read"]
+    assert [p["name"] for p in people if p != old_people.get(p["person_id"]) and p.get("jurisdiction") not in states] == ["Vanessa Bleyer", "Tim Read"]
+    expected_person = dict(old_people[provisional], person_id=canonical_person, legacy_person_id="11065")
+    assert next(p for p in people if p["person_id"] == canonical_person) == expected_person
+    assert all(p["person_id"] != provisional for p in people)
     # Plain facts only: no cause and no tribute wording in the record or the release rows it writes.
     text = VACANCIES.read_text() + json.dumps(read(row["electorate_id"] + ".json")["terms"])
     assert not re.search(r"died|death|deceased|the late|passed away|tribute|end_reason", text, re.I)

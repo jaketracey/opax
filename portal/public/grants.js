@@ -1,7 +1,7 @@
 import {hydrateRecordCore} from './record-core.js';
 import {donorDisclosure,donorLookup,donorDisplayText,donorLabelHTML} from './donor-disclosure.js?v=d28448a137';
 import {loadDonorViewIndex} from './donor-views.js?v=75f497c532';
-import {subjectUrl} from './canonical-urls.js?v=b6f9c02a98';
+import {subjectUrl} from './canonical-urls.js?v=e041a2e548';
 import {programKey, resolveProgram, resolveProgramId} from './facts/grant-programs.js?v=5b8dddc342';
 import { kindLabel } from './record-core-content.js'
 export {programKey, resolveProgram, resolveProgramId};

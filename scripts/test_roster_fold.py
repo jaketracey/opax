@@ -202,12 +202,44 @@ class TwinTests(unittest.TestCase):
         self.assertEqual(fold(fed)[1], [("Kim O’Dell", "Kim O'Dell")])
 
     def test_the_published_roster_folds_only_the_six_reviewed_state_twins(self):
-        # 10 Nov 2026 roster: exactly these six; once installed, none remain to fold.
+        # The 5 Dec review installed all six; the nightly overlay must keep that baseline.
         doc = json.loads((ROOT / "portal/public/parliamentarians.json").read_text())
         _, twins = roster_fold.fold_twins(copy.deepcopy(doc["people"]))
-        self.assertLessEqual(set(twins), set([("D O'Brien", "D O’Brien"), ("M O'Brien", "M O’Brien"),
-            ("Hugh Mcdermott", "Hugh McDermott"), ("Jodi Mckay", "Jodi McKay"), ("D'Ambrosio", "D’Ambrosio"),
-            ("Scot Macdonald", "Scot MacDonald")]))
+        self.assertEqual(twins, [])
+        people = {p['name']: p for p in doc['people']}
+        for stub, person in [("D O'Brien", "D O’Brien"), ("M O'Brien", "M O’Brien"),
+                ("Hugh Mcdermott", "Hugh McDermott"), ("Jodi Mckay", "Jodi McKay"),
+                ("D'Ambrosio", "D’Ambrosio"), ("Scot Macdonald", "Scot MacDonald")]:
+            self.assertNotIn(stub, people)
+            self.assertIn(stub, people[person]['prints'])
+
+    def test_twins_only_review_rebases_counts_and_leaves_other_folds_for_review(self):
+        from scripts import roster_accept, roster_overlay
+        target = row('Ann Example', None, ['nsw'], ['nsw_la'], 2010, 2020, 55)
+        twin = row('Ann EXAMPLE', None, ['nsw'], ['nsw_la'], 2012, 2014, 9)
+        baseline = {'meta': {'people': 4}, 'people': [target, twin, SHOEBRIDGE, DAVID]}
+        accept_text = ('{\n  "records": {\n'
+            '    "Ann Example": [{"evidence": "growth", "fields": {"speeches": [50, 55]}}]\n'
+            '  },\n  "new": {}, "drop": {}\n}\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            directory, accepted = Path(tmp) / 'roster.json', Path(tmp) / 'accept.json'
+            directory.write_text(json.dumps(baseline))
+            accepted.write_text(accept_text)
+            subprocess.run([sys.executable, str(ROOT / 'scripts/roster_fold.py'), '--twins-only',
+                '--directory', str(directory), '--rebase-accept', str(accepted)], check=True, capture_output=True)
+            installed = json.loads(directory.read_text())
+            rebased = json.loads(accepted.read_text())
+        people = {p['name']: p for p in installed['people']}
+        self.assertEqual(people['Ann Example']['speeches'], 64)
+        self.assertEqual(people['Ann Example']['prints'], ['Ann EXAMPLE'])
+        self.assertEqual(people['Shoebridge'], SHOEBRIDGE)
+        self.assertEqual(people['David Shoebridge'], DAVID)
+        self.assertEqual(rebased['records']['Ann Example'][0]['fields']['speeches'], [59, 64])
+        reverted = {p['name']: p for p in roster_accept.revert(installed['people'], rebased)}
+        self.assertEqual(reverted['Ann Example']['speeches'], 59)
+        # A subsequent unreviewed export cannot resurrect the old spelling.
+        replay, _ = roster_overlay.overlay(installed, baseline)
+        self.assertEqual(replay['people'], installed['people'])
 
 
 class SafetyNetTests(unittest.TestCase):

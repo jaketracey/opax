@@ -27,7 +27,7 @@
 import {readFileSync,readdirSync,writeFileSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {referenceOnlyPeople,rosterFold,rosterSeatParty} from '../portal/public/roster-party.js';
+import {referenceOnlyPeople,rosterFold,rosterProfileParty} from '../portal/public/roster-party.js';
 const SCRIPTS=dirname(fileURLToPath(import.meta.url));
 const PUBLIC=join(SCRIPTS,'..','portal','public');
 export const PARTY_INDEX='/graph/party-members.json';
@@ -57,8 +57,7 @@ export function seatRosterMembers(people,electorates,elections={},reference=[],w
       chamber:seat.chamber || null,electorate:seat.name,as_of:seat.as_of,next_election:nextElection(seat.jurisdiction,seat.as_of,seat.chamber),reference:true});
   }
   for(const p of people || []){
-    if(p.party_now || p.party)continue;
-    const r=rosterSeatParty(p,electorates);
+    const r=rosterProfileParty(p,electorates);
     if(!r)continue;
     const seat=(p.representation || []).find(x=>rosterFold(x.electorate)===rosterFold(r.electorate)) || {};
     const next=nextElection(seat.jurisdiction,r.as_of,seat.chamber);

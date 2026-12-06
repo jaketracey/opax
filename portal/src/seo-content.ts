@@ -13,7 +13,7 @@ import { receiptHeadline } from '../public/money-explain.js'
 import { personUrl, partyUrl } from '../public/party-page.js'
 import {sponsorPerson} from '../public/sponsor-person.js'
 import sponsorParties from '../public/facts/sponsor-parties.json' with {type:'json'}
-import {rosterSeatParty, rosterListParty, type RosterSeatParty, type RosterListObservation} from '../public/roster-party.js'
+import {rosterProfileParty, type RosterSeatParty, type RosterListObservation} from '../public/roster-party.js'
 import {currentSittingPath, sydneyDay} from '../public/hubs-data.js'
 import {renderDivisionMarkdown, divisionPlain, billNoteRepair, billStripTitle, billStripStage} from '../public/division-markdown.js'
 import {votedAgainstParty, votedAgainstPartyHTML} from '../public/division-against-party.js'
@@ -184,23 +184,22 @@ export const ROSTER_LIST_PARTIES_PATH = '/data/roster-list-parties.json'
 export type RosterLists = readonly RosterListObservation[] | null | undefined
 /** A verified seat roster's party, else the latest dated official list's (public/roster-party.js). */
 const rosterParty = (p: Person, seats?: readonly Seat[] | null, lists?: RosterLists): RosterSeatParty | null =>
-  rosterSeatParty(p, seats) || rosterListParty(p, lists)
-/** The party a person's own record carries, else the one a verified seat roster
- *  or a dated official chamber list records for them (public/roster-party.js), else nothing. */
+  rosterProfileParty(p, seats, lists)
+/** Explicit current party, then dated seat evidence, then the historical record;
+ *  a dated chamber list fills an omission only (public/roster-party.js). */
 export function personParty(p: Person, seats?: readonly Seat[] | null, lists?: RosterLists): {party: string; roster: RosterSeatParty | null} | null {
+  const roster = rosterParty(p, seats, lists)
+  if (roster) return {party: roster.party, roster}
   const own = p.party_now || p.party
   if (own) return {party: own, roster: null}
-  const roster = rosterParty(p, seats, lists)
-  return roster ? {party: roster.party, roster} : null
+  return null
 }
 export function partyLine(p: Person, seats?: readonly Seat[] | null, lists?: RosterLists): string {
+  const dated = rosterParty(p, seats, lists)
+  if (dated) return `${dated.party} (parliamentary roster as at ${shortDate(dated.as_of)})`
   // Preserve the roster's tri-state: false is former; missing is not evidence of retirement.
   const party = p.party_now || p.party
-  if (!party) {
-    // Said of the roster on its date, not of the person's career.
-    const roster = rosterParty(p, seats, lists)
-    return roster ? `${roster.party} (parliamentary roster as at ${shortDate(roster.as_of)})` : 'Party not recorded'
-  }
+  if (!party) return 'Party not recorded'
   if (p.current === false) return `Formerly ${party}`
   const former = p.party_now && p.party && fold(p.party_now) !== fold(p.party) ? `; formerly ${p.party}` : ''
   return `${party}${former}${p.current === undefined ? ' (recorded affiliation)' : ''}`

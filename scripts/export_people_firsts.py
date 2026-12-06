@@ -164,9 +164,10 @@ def claims(roster):
     """folded name -> the roster rows that answer to it (name, aliases, prints), for the one-claimant rule."""
     index = {}
     for i, row in enumerate(roster):
-        for name in {row.get("name"), *(row.get("aliases") or ()), *(row.get("prints") or ())}:
-            if isinstance(name, str) and name:
-                index.setdefault(fold(name), []).append(i)
+        names = {fold(name) for name in (row.get("name"), *(row.get("aliases") or ()), *(row.get("prints") or ()))
+                 if isinstance(name, str) and name}
+        for name in names:
+            index.setdefault(name, []).append(i)
     return index
 
 

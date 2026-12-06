@@ -24,7 +24,8 @@ import { receiptYearWindow } from '../receipt-period'
 import { lendingLines } from './declared-debts'
 import { industryModifier } from '../receipt-copy'
 import { resolvePersonName } from '../person-name-matching'
-import { rosterSeatParty, rosterListParty, type RosterListObservation } from '../../public/roster-party.js'
+import { referenceOnlyPeople, rosterProfileParty, type ReferencePerson, type RosterListObservation } from '../../public/roster-party.js'
+import { vicTermEnd, type VicTermRow } from '../../public/vic-term.js'
 import { tool as memberDivisionTool } from './member-divisions'
 import { tool as divisionTool } from './division'
 import { tool as corpusTool } from './corpus-records'
@@ -320,7 +321,43 @@ async function datedParties(deps: ToolDeps): Promise<DatedParties | null> {
     return null
   }
 }
-interface Person { name: string; speeches: number | null; roster_only?: boolean; party?: string; party_now?: string; states?: string[]; chambers?: string[]; first?: number; last?: number; pid?: string; person_id?: string; current?: boolean; representation?: { electorate: string; jurisdiction: string; chamber: string; state?: string | null }[] }
+interface Person { name: string; aliases?: string[]; speeches: number | null; roster_only?: boolean; party?: string; party_now?: string; states?: string[]; chambers?: string[]; first?: number; last?: number; pid?: string; person_id?: string; current?: boolean; representation?: { electorate: string; jurisdiction: string; chamber: string; state?: string | null }[] }
+/** The seat catalogue also identifies members with no full-name speech row. Reuse the page's exact
+ * reference-only rule, joining an existing verified ID before adding a service-only profile. */
+export async function peopleWithReference(deps: ToolDeps, people: Person[]): Promise<Person[]> {
+  try {
+    const manifest = await deps.asset('/electorates/manifest.json') as { release_id?: string; people_url?: string; index_url?: string } | null
+    const release = manifest?.release_id
+    if (!release || !/^[a-f0-9]+$/.test(release) || manifest.people_url !== `/electorates/releases/${release}/people.json`) return people
+    const reference = await deps.asset(manifest.people_url) as { people?: ReferencePerson[] } | null
+    if (!Array.isArray(reference?.people)) return people
+    const additions = referenceOnlyPeople(people, reference.people)
+    // A Victorian roster observed before expiry cannot establish membership in the next parliament.
+    const index = additions.some(({ seats }) => seats.some(s => s.jurisdiction === 'vic')) && manifest.index_url === `/electorates/releases/${release}/index.json`
+      ? await deps.asset(manifest.index_url).catch(() => null) as { electorates?: VicTermRow[] } | null : null
+    const out = [...people]
+    for (const { person, seats } of additions) {
+      const existing = out.filter(p => person.legacy_person_id && p.pid === person.legacy_person_id || person.person_id && p.person_id === person.person_id)
+      if (existing.length) {
+        if (existing.length !== 1) continue
+        const p = existing[0]
+        out[out.indexOf(p)] = { ...p, aliases: [...new Set([...(p.aliases ?? []), person.name, ...(person.aliases ?? [])])],
+          chambers: [...new Set([...(p.chambers ?? []), ...seats.map(s => s.chamber)])] }
+        continue
+      }
+      const p: Person = { name: person.name, aliases: person.aliases, pid: person.legacy_person_id, person_id: person.person_id,
+        speeches: null, roster_only: true, states: [...new Set(seats.map(s => s.jurisdiction))], chambers: [...new Set(seats.map(s => s.chamber))],
+        representation: seats.map(s => ({ electorate: s.name, jurisdiction: s.jurisdiction, chamber: s.chamber })) }
+      const victorian = seats.some(s => s.jurisdiction === 'vic')
+      if (!victorian || Array.isArray(index?.electorates)) p.current = !victorian || !vicTermEnd(p, index!.electorates)
+      out.push(p)
+    }
+    return out
+  } catch {
+    deps.signal?.throwIfAborted()
+    return people
+  }
+}
 const fold = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[‘’ʼ`]/g, "'").toLowerCase().replace(/\s+/g, ' ').trim()
 export async function findPeople(deps: ToolDeps, input: { name: string; limit?: number }): Promise<ToolResult> {
   const origin = deps.origin ?? 'https://opax.com.au'
@@ -328,22 +365,28 @@ export async function findPeople(deps: ToolDeps, input: { name: string; limit?: 
   if (name.length < 2) return { tool: 'find_people', ok: false, error: 'name is required', cite: [], notes: [] }
   const data = await deps.asset('/parliamentarians.json') as { people?: Person[] } | null
   if (!Array.isArray(data?.people)) return { tool: 'find_people', ok: false, error: 'The parliamentary roster is unavailable.', cite: [], notes: [] }
-  const resolution = resolvePersonName(name, data.people)
+  // Exact full-name roster identities stay on the fast path; otherwise include the same catalogue-only
+  // people the person pages publish. A surname row also needs its verified full-name alias/chamber.
+  // A reference failure leaves the speech roster available.
+  const initial = resolvePersonName(name, data.people)
+  const people = initial.status === 'matched' && initial.candidates[0].person.name.includes(' ')
+    ? data.people : await peopleWithReference(deps, data.people)
+  const resolution = people === data.people ? initial : resolvePersonName(name, people)
   const limit = Math.max(resolution.status === 'ambiguous' ? 2 : 1, Math.min(Math.floor(Number(input.limit)) || 5, 10))
   // State Hansards rarely print a party, so most state profiles record none. The dated roster of the person's
   // own seat does, or failing that the latest dated official list of their house (public/roster-party.js, the
   // rule the person page uses): that party is given with its date, never as an undated fact.
   const shown = resolution.candidates.slice(0, limit)
-  const dated = shown.some(({ person: p }) => !(p.party_now ?? p.party)) ? await datedParties(deps) : null
-  const datedParty = (p: Person) => p.party_now ?? p.party ? null : dated && (rosterSeatParty(p, dated.seats) || rosterListParty(p, dated.lists))
-  const candidates = shown.map(({ person: p, confidence }) => ({ p, confidence, roster: datedParty(p) })).map(({ p, confidence, roster }) => ({ name: p.name, confidence, party: p.party_now ?? p.party ?? roster?.party ?? null,
+  const dated = shown.some(({ person: p }) => !p.party_now) ? await datedParties(deps) : null
+  const datedParty = (p: Person) => dated && rosterProfileParty(p, dated.seats, dated.lists)
+  const candidates = shown.map(({ person: p, confidence }) => ({ p, confidence, roster: datedParty(p) })).map(({ p, confidence, roster }) => ({ name: p.name, confidence, party: p.party_now ?? roster?.party ?? p.party ?? null,
     ...(roster ? { party_as_of: roster.as_of, party_basis: 'parliamentary roster on that date' } : {}), states: p.states ?? [], chambers: p.chambers ?? [], years: [p.first ?? null, p.last ?? null], current: p.current ?? null, speeches_indexed: p.roster_only ? null : p.speeches, representation: p.representation ?? [] }))
   // Existing callers use people[0] in subsequent filters. Only put a resolved
   // identity there, so an ambiguous lookup cannot silently select a stranger.
   const hits = resolution.status === 'matched' ? candidates.slice(0, 1) : []
   const resolved = resolution.status === 'matched' ? resolution.candidates[0].person : undefined
   // Keep the source ID for service joins and every chamber recorded by aliases of that identity.
-  const service = await personService(deps, resolved ? [{ ...resolved, chambers: [...new Set(data.people
+  const service = await personService(deps, resolved ? [{ ...resolved, chambers: [...new Set(people
     .filter(p => p === resolved || resolved.pid && p.pid === resolved.pid).flatMap(p => p.chambers ?? []))] }] : [])
   const enriched = hits.map((person, i) => ({ ...person, service: service[i] }))
   const tied = candidates.filter(candidate => candidate.confidence === candidates[0]?.confidence)
