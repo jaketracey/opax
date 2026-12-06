@@ -40,12 +40,13 @@
     "state_errors_confirmed": 0
   },
   "upstream_566": {
-    "state": "OPEN",
+    "state": "MERGED",
     "source_commit": "e3e55c58099afce591879c795eaa1b354a4d49bc",
     "owned_fixes": "IBA2020-21total310806;fiveDPSrows;Toalclassification. Retained checks/repaired metadata, no duplicate overrides. Upstream cells remain excluded from lane delta counts.",
     "integration": "Strict parser respects repaired fields; prefix guard evaluates narrow raw prefix despite numericprojectionnull. Newly recognized nil cells do not broaden arithmetic digit stripping. SammyWilsonPDF proves such expansion can corrupt correct cells.",
     "independent_PDF_limit": "DPS sourcePDF remains paused; this lane preserves upstream decision without claiming independent PDF confirmation. IBA total primary-table reading was supplied by Jake.",
-    "latest_provenance_review": "Integrated latest566e3e55c580provenance/captionreview; no monetaryfilechanges. IBAincompletecomponentsassertionretainedwithoutclaimingfulllineadds up."
+    "latest_provenance_review": "Integrated latest566e3e55c580provenance/captionreview; no monetaryfilechanges. IBAincompletecomponentsassertionretainedwithoutclaimingfulllineadds up.",
+    "merge_commit": "d02896a4e67be4237342af604f805324c0b98d77"
   },
   "method": {
     "commonwealth": "Audited24248rows/193984monetaryslots over8financialyears;84272legacyCSVcells reconciled with0disagreements. Complete KMP sum tolerance max($2,0.5%). High annualoutlier screen >$2m and5xownmedian with>=3positiveyears. Whole-labelbandparser classifies ranges/floors/ceilings/totals/ambiguoussingleamounts; >5%averageendpointconflicts are reviewcandidates, not automaticerrors.",
@@ -61916,10 +61917,6 @@
     {
       "class": "combined_population_representation",
       "detail": "415 unsupported average fields withdrawn asnull (410Defence across65mixedAPS/ADFrows;5NTAICaggregatefields). Future weighted averages would be derived values, and splitting populations would require distinct record identities; neither silently introduced. Two verified combinedcounts are explicit sums71and87."
-    },
-    {
-      "class": "dependency_PR566",
-      "detail": "StillOPEN at final update;rebased onto30126945e,integratedlatest566e3e55c580andcurrentmainancestry. Merge566first; no duplicateIBA/DPS/Toaloverrides."
     }
   ],
   "compatibility": {
@@ -61936,9 +61933,9 @@
   },
   "pr_overlap": {
     "566": {
-      "state": "OPEN",
+      "state": "MERGED",
       "base_commit": "e3e55c58099afce591879c795eaa1b354a4d49bc",
-      "action": "Rebased onto branch; retained upstream repairs; own IBAoverride removed; merge dependency first. Latest e3e55c580provenance review integrated; source/value warning text is generalized for the audit and IBA remains explicitly unreconciled."
+      "action": "Squashmerged to main; merged current origin/main normally on6Dec. Retained inherited fixes and audit-only parser/guard/rendering deltas. No forcepush."
     },
     "561": {
       "state": "MERGED",
@@ -97721,5 +97718,38 @@
     ]
   },
   "change_representation": "6030cells:833nonnilchanges in commonwealth.changes plus5197null-to-zero cells grouped in nil_normalizations with explicit shared before/after and source references.",
-  "rebased_onto_commit": "30126945e0a421d52b0bca0be640e9c0e80a26f4"
+  "rebased_onto_commit": "30126945e0a421d52b0bca0be640e9c0e80a26f4",
+  "main_integration_2026_12_06": {
+    "origin_main": "072f6d21dcab4ff424e6184d28a886670fda6c9a",
+    "merge_commit": "2abb72ce3188fe512c16e07ce2075423c8729253",
+    "upstream_566_squash_commit": "d02896a4e67be4237342af604f805324c0b98d77",
+    "history_operation": "normal merge; no force-push",
+    "conflicted_files": 12,
+    "resolutions": [
+      "Retained main public index.html and spa-shell.js exactly.",
+      "Replayed audit values over main annual-report inputs and regenerated metadata/hashes.",
+      "Kept one shared566defuse implementation with audit guard/strict parser integration.",
+      "Combined existing repair rendering/tests with audit correction/unknown handling and truthful caveats.",
+      "Preserved all main changes outside the remuneration lane."
+    ],
+    "remuneration_python_tests": 139,
+    "portal_suite": {
+      "tests": 6462,
+      "suites": 5,
+      "pass": 6461,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 1,
+      "todo": 0,
+      "duration_ms": 796864.038795
+    },
+    "portal_command": "nice -n10 node --test --test-concurrency=2 --test-reporter=tap test/*.test.mjs",
+    "build_preparation": "npm ci; metadata-only build:search; social/grants-map/analytics/voice builders serially; stamp_assets. Build-only tracked churn restored before commit.",
+    "inherited_repairs_verified_unchanged": 6,
+    "diff_stat": {
+      "files": 29,
+      "insertions": 110928,
+      "deletions": 47
+    }
+  }
 }
