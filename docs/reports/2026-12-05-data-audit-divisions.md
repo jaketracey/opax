@@ -194,3 +194,34 @@ before later evidence is combined with it.
 
 The orchestrator should review these evidence gates and unresolved cases,
 then decide whether to merge and deploy. This lane does not merge or deploy.
+
+## CI follow-up — 6 December 2026
+
+Merged `origin/main` at `072f6d21d` with a normal merge commit (`2f7c5cefa`),
+without a rebase. Reproduced the failure from run `47452865108`, job
+`portal (2/4)`, in `division-page.test.mjs`: six tests passed and one failed
+with `6 !== 5`.
+
+The mismatch-disclosure regression read the mutable published Senate division
+1158 and required its old erroneous tally. The audit had correctly repaired
+that record from 5–53 to 6–54, including one teller on each side. The held
+[7 November 2006 Hansard XML](https://data.openaustralia.org.au/scrapedxml/senate_debates/2006-11-07.xml),
+division `uk.org.publicwhip/lords/2006-11-07.73.1`, confirms 6–54. Its SHA-256 is
+`b6bb47338d78dd72e2f9a57cd0ef2c245f500a29e07e65f04d932ffa9a0960e3`.
+
+Archived the exact pre-repair published record from commit `790c23bac` as
+`portal/test/fixtures/division-teller-mismatch.json`. Every existing mismatch
+assertion remains: both renderers must distinguish six named ayes from tally
+five, and retain all six names. Added the corresponding noes mismatch assertion
+(54 named, tally 53). Added a separate regression requiring the
+current published record and both renderers to use the reviewed 6–54 counts,
+preserve every named vote, report complete coverage, and avoid fallback reads.
+No production tally or renderer was changed to satisfy the old expectation.
+
+The eight page tests and all 39 focused division tests pass. After the release
+build with CI's metadata-only table setting, the merged branch's portal shard
+2/4 passes all 1,500 tests, with zero failures or skips, using concurrency two
+for the shared desktop. Worker type generation and TypeScript checking also
+pass. Main added test files, changing shard membership from the original run;
+the failing page test was reproduced and checked separately. The JSON
+follow-up records these commands and results alongside the reproduction.

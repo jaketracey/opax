@@ -53,8 +53,10 @@ const slug = 'division-federal-representatives-1080';
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
-test('the real 2006 Senate teller mismatch distinguishes names from the source tally in both renderers', async () => {
-  const d = JSON.parse(readFileSync(new URL('../public/divisions/division-federal-senate-1158.json', import.meta.url)));
+test('the historical 2006 Senate teller mismatch distinguishes names from the source tally in both renderers', async () => {
+  // The audit repaired the published headline. Keep its original mismatch as
+  // a frozen input so this disclosure regression still exercises both counts.
+  const { record: d } = JSON.parse(readFileSync(new URL('./fixtures/division-teller-mismatch.json', import.meta.url)));
   assert.equal(d.date, '2006-11-07');
   assert.equal(d.ayes, 5);
   assert.equal(d.members.filter(m => m.vote === 'aye').length, 6);
@@ -64,6 +66,34 @@ test('the real 2006 Senate teller mismatch distinguishes names from the source t
   const names = await ctx.loadDivisionNames(d.slug, d);
   for (const html of [ctx.divisionMembersHTML(names, d), renderDivisionAnswer(d, [], new Map()).html]) {
     assert.match(text(html), /Ayes 6 named \(tally 5\)/);
+    assert.match(text(html), /Noes 54 named \(tally 53\)/);
+    for (const name of ['Andrew Bartlett', 'Bob Brown', 'Kerry Nettle', 'Lyn Allison', 'Natasha Stott Despoja', 'Rachel Siewert']) {
+      assert.ok(html.includes(name), name);
+    }
+  }
+});
+
+test('the published 2006 Senate division uses the reviewed primary counts including tellers in both renderers', async () => {
+  const d = JSON.parse(readFileSync(new URL('../public/divisions/division-federal-senate-1158.json', import.meta.url)));
+  const { record: before } = JSON.parse(readFileSync(new URL('./fixtures/division-teller-mismatch.json', import.meta.url)));
+  const review = JSON.parse(readFileSync(new URL('../../scripts/evidence/division-tallies.json', import.meta.url)));
+  const proof = review.divisions[d.key];
+  assert.equal(proof.evidence_url, 'https://data.openaustralia.org.au/scrapedxml/senate_debates/2006-11-07.xml');
+  assert.equal(proof.source_gid, 'uk.org.publicwhip/lords/2006-11-07.73.1');
+  assert.deepEqual([before.ayes, before.noes], [5, 53]);
+  assert.deepEqual(proof.before, [before.ayes, before.noes]);
+  assert.deepEqual(proof.after, [6, 54]);
+  assert.deepEqual([d.ayes, d.noes], [6, 54]);
+  assert.deepEqual(d.members, before.members, 'the source count repair keeps every named vote');
+  assert.equal(d._meta.member_coverage, 'recorded');
+  const ctx = page({});
+  ctx.partyChipHTML = party => party;
+  const names = await ctx.loadDivisionNames(d.slug, d);
+  assert.deepEqual(plain(ctx.calls), []);
+  for (const html of [ctx.divisionMembersHTML(names, d), renderDivisionAnswer(d, [], new Map()).html]) {
+    assert.match(text(html), /Ayes 6/);
+    assert.match(text(html), /Noes 54/);
+    assert.doesNotMatch(text(html), /named \(tally/);
     for (const name of ['Andrew Bartlett', 'Bob Brown', 'Kerry Nettle', 'Lyn Allison', 'Natasha Stott Despoja', 'Rachel Siewert']) {
       assert.ok(html.includes(name), name);
     }

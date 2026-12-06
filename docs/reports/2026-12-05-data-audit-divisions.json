@@ -80754,5 +80754,70 @@
   ],
   "review_hold_touched": false,
   "deployed": false,
-  "merged": false
+  "merged": false,
+  "ci_follow_up_2026_12_06": {
+    "pr": 572,
+    "failed_run": 47452865108,
+    "failed_job": "portal (2/4)",
+    "failed_job_id": 145458839723,
+    "merged_main": "072f6d21dcab4ff424e6184d28a886670fda6c9a",
+    "merge_commit": "2f7c5cefa3f188cf27f08bfb4ee91e3ad81121c7",
+    "history": "Normal merge; no rebase or force-push.",
+    "cause": "division-page.test.mjs used the mutable published federal-senate-1158 record as a fixture for a historical teller mismatch. The reviewed data repair changed its ayes from 5 to 6, so assert.equal(d.ayes, 5) failed with 6 !== 5.",
+    "local_reproduction": {
+      "command": "node --test --test-concurrency=2 test/division-page.test.mjs",
+      "before": {
+        "passed": 6,
+        "failed": 1,
+        "assertion": "6 !== 5"
+      }
+    },
+    "fix": {
+      "historical_fixture": "portal/test/fixtures/division-teller-mismatch.json",
+      "source_commit": "790c23bac",
+      "fixture_sha256": "299169c9b5c2f5ab2fce73fc5da52eaa8f44bc741f68a623ab9e0007a17b78b0",
+      "original_mismatch_assertions": "All retained, including six named ayes versus source tally five in both renderers and all six names.",
+      "new_regression": "Current published 6–54 counts must match the primary-source review and both renderers; every named vote must match the archived record; complete coverage and zero fallback reads required.",
+      "production_data_changed": false,
+      "production_renderer_changed": false,
+      "tests_weakened": false,
+      "additional_mismatch_assertion": "Both renderers must also disclose 54 named noes against historical tally 53."
+    },
+    "primary_source": {
+      "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2006-11-07.xml",
+      "gid": "uk.org.publicwhip/lords/2006-11-07.73.1",
+      "sha256": "b6bb47338d78dd72e2f9a57cd0ef2c245f500a29e07e65f04d932ffa9a0960e3",
+      "source_cell": "divisioncount/@ayes,@noes; tellerayes=1,tellernoes=1",
+      "historical_published": [
+        5,
+        53
+      ],
+      "verified_published": [
+        6,
+        54
+      ],
+      "verification": "Read the already-held primary XML; no new source fetch."
+    },
+    "local_validation": {
+      "page_tests": {
+        "passed": 8,
+        "failed": 0
+      },
+      "focused_division_tests": {
+        "passed": 39,
+        "failed": 0,
+        "command": "node --test --test-concurrency=2 test/division-page.test.mjs test/division-tool.test.mjs test/division-against-party.test.mjs"
+      },
+      "release_build": "pass; OPAX_TABLE_METADATA_ONLY=1 npm run build:release",
+      "typecheck": "pass; npm run types && npm run typecheck",
+      "portal_shard_2_of_4": {
+        "passed": 1500,
+        "failed": 0,
+        "skipped": 0,
+        "command": "nice -n 10 node --test --test-concurrency=2 --test-shard=2/4 test/*.test.mjs",
+        "setup": "Merged current origin/main; installed locked Python dependencies; completed release build with OPAX_TABLE_METADATA_ONLY=1; project .venv/bin prepended to PATH.",
+        "note": "The merged main adds test files, changing shard membership from the original failed run; division-page.test.mjs was reproduced and verified separately."
+      }
+    }
+  }
 }
