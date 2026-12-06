@@ -82,9 +82,50 @@ const reject=[
   ['division tallies invented',defeated,[S('The Senate defeated the Example motion on 1 May 2024, with 30 ayes and 35 noes.')]],
   ['speech count wrong year',speeches,[S('Jane Example made 42 chamber speeches in 2021.')]],
 ]
-// One correct draft for each of the 14 kinds the review found passing on main (written from the review's labels), then
-// correct drafts near the new rules. All of them pass on main too.
+// The review's own fixtures and its 14 correct drafts that pass on main, word for word (rr565m-own-probe).
+const rm=(name,body,total,year='2024-25',position='Chief Executive Officer',extra={})=>({record_id:`${name}|${body}|${position}|${year}`,name,body,total,year,position,...extra})
+const fact=(text,id=1,extra={})=>({id,text,source:{resource:`fact-${id}`,slug:'',kind:'record',title:'Published record',href:url,url,snippet:text,cited:true,...extra}})
+const rvPay=(r,id=1)=>fact(`${r.name} (${r.position}), ${r.body}, ${r.year} annual report: total remuneration $${r.total.toLocaleString('en-AU')}${r.components?`, base salary $${r.components.base_salary.toLocaleString('en-AU')}`:''}.`,id,{remuneration:r})
+const rvAbc=rvPay(rm('Jane Example','Australian Broadcasting Corporation',1226614,'2024-25','Managing Director',{components:{base_salary:1000000}}))
+const rvMatt=rvPay(rm('Matthew Cameron-Smith','Indigenous Land and Sea Corporation',1048448,'2025-26'),1)
+const rvJulie=rvPay(rm('Julie-Ann Guivarra','National Indigenous Australians Agency',779542,'2025-26','Deputy CEO'),2)
+const rvFlagged=rvPay(rm('Kirsty Moore','Indigenous Business Australia',68310806,'2020-21','Acting Chief Executive Officer',{ranking_excluded:true}),4)
+const rvPost=[['2025-26',3127416],['2024-25',3302619],['2023-24',2687562]].map(([year,total],i)=>rvPay(rm('Paul Graham','Australian Postal Corporation',total,year,'Group CEO & MD'),i+1))
+const receiptFact=(source,party,amount=500,text=`${source}: $${amount.toLocaleString('en-AU')} in federal disclosed donations to ${party} across 1 donation in financial years 2024-25 (published selection).`)=>fact(text,1,{kind:'receipt',receipt:{source,party,amount,period:'2024-25',measure:'donations'}})
+const rvReceipt=receiptFact('Pratt Holdings','Labor',2900000,'Pratt Holdings gave Labor $2,900,000 in federal disclosed donations in financial year 2024-25.')
+const rvDefeated=fact('Division defeated, 12 ayes to 14 noes: Example motion (Senate, 2024-05-01).',1,{url:'https://opax.test/doc/division-example'})
+const rvPassed=fact('Division passed, 30 ayes to 20 noes: Example motion (Senate, 2024-05-02).',1,{url:'https://opax.test/doc/division-example-2'})
+/** A draft as the review ran it: a multi-sentence draft with several fact ids cites one id per sentence, in order. */
+const rv=(label,question,fs,text,ids=fs.map(f=>f.id))=>[label,{question,period:{kind:'all',label:''},facts:fs},text.split(/(?<=\.)\s+(?=[A-Z])/).map((t,n,all)=>({text:t,facts:all.length>1&&ids.length>1?[ids[Math.min(n,ids.length-1)]]:ids}))]
+const liberal=[receiptFact('Example Donor','Liberal')],nationals=[receiptFact('Example Donor','Nationals')]
 const keep=[
+  rv('review: flagged caveat, not ranked','Who are the top paid First Nations execs?',[rvMatt,rvFlagged],'Matthew Cameron-Smith received $1,048,448 in 2025-26. A 2020-21 row for Kirsty Moore shows $68,310,806, which is flagged for source review and left out of this comparison.',[1,4]),
+  rv('review: division correct natural','What was the division result?',[rvDefeated],'The Senate rejected the Example motion on 1 May 2024 by 14 votes to 12.'),
+  rv('review: division correct negatived','What was the division result?',[rvDefeated],'The Example motion was negatived in the Senate, with 12 ayes and 14 noes.'),
+  rv('review: S1 just over with exact','Who are the top paid execs?',[rvMatt],'Matthew Cameron-Smith received just over $1 million ($1,048,448) in 2025-26.'),
+  rv('review: S1 threshold more than','How many public servants earn more than $1 million?',[rvMatt],'Matthew Cameron-Smith was paid more than $1 million: $1,048,448 in 2025-26.'),
+  rv('review: S1 difference "more than"','Compare',[rvMatt,rvJulie],'Matthew Cameron-Smith was paid $1,048,448 in 2025-26, $268,906 more than Julie-Ann Guivarra on $779,542.'),
+  rv('review: ranking, two sentences','Who are the top paid First Nations execs?',[rvMatt,rvJulie],'Matthew Cameron-Smith, chief executive of the Indigenous Land and Sea Corporation, had the highest reported total: $1,048,448 in 2025-26. Julie-Ann Guivarra, Deputy CEO of the National Indigenous Australians Agency, received $779,542 in 2025-26.'),
+  rv('review: history three sentences','What was Paul Graham paid in each of the last three years?',rvPost,'Paul Graham was paid $3,127,416 in 2025-26. He was paid $3,302,619 in 2024-25. In 2023-24 his total remuneration was $2,687,562.'),
+  rv('review: receipt recipient-first','Who donated to Labor?',[rvReceipt],'Labor received $2,900,000 from Pratt Holdings in 2024-25.'),
+  rv('review: receipt largest donor','Who donated to Labor?',[rvReceipt],'Pratt Holdings was Labor’s largest donor in these records, giving $2,900,000 in 2024-25.'),
+  rv('review: receipt rounded','Who donated to Labor?',[rvReceipt],'Pratt Holdings gave Labor $2.9 million in 2024-25.'),
+  rv('review: component with total','What was Jane Example paid?',[rvAbc],'Jane Example received total remuneration of $1,226,614 in 2024-25, including a base salary of $1,000,000.'),
+  rv('review: financial year phrasing','What was Jane Example paid?',[rvAbc],'In the 2024-25 financial year, Jane Example, the ABC’s managing director, received $1,226,614.'),
+  rv('review: pronoun follow-up','What was Jane Example paid?',[rvAbc],'Jane Example leads the Australian Broadcasting Corporation. She was paid $1,226,614 in 2024-25.'),
+  // Correct drafts the first version of these rules rejected (review of #595). Each passes on main.
+  rv('Coalition as a description of the Liberal Party','How much did Example Donor give?',liberal,'The Liberal Party, the senior Coalition partner, received $500 from Example Donor in 2024-25.'),
+  rv('Coalition as a description of the Nationals','How much did Example Donor give?',nationals,'Example Donor gave $500 to the Nationals, the junior Coalition party, in 2024-25.'),
+  rv('Coalition in a donor’s name','How much did Coalition for Conservation give?',[receiptFact('Coalition for Conservation','Liberal')],'Coalition for Conservation gave the Liberal Party $500 in 2024-25.'),
+  rv('a state branch of the National Party','How much did Example Donor give?',[receiptFact('Example Donor','National Party of Australia - N.S.W.')],'The National Party’s NSW branch received $500 from Example Donor in 2024-25.'),
+  rv('division: succeeded in blocking','What was the division result?',[rvDefeated],'The Coalition succeeded in blocking the Example motion, 14 votes to 12.'),
+  rv('division: succeeded in defeating','What was the division result?',[rvDefeated],'Opponents succeeded in defeating the Example motion by 14 votes to 12.'),
+  rv('division: passed after an amendment was negatived','What was the division result?',[rvPassed],'The Example motion passed 30-20 after an opposition amendment was negatived.'),
+  rv('division: passed after an amendment was voted down','What was the division result?',[rvPassed],'The Example motion passed 30-20 after an opposition amendment was voted down.'),
+  rv('division: passed after a referral was not agreed to','What was the division result?',[rvPassed],'The Example motion passed 30-20 after a bid to refer it to committee was not agreed to.'),
+  rv('donor had one recipient','Who donated to Labor?',[rvReceipt],'Pratt Holdings had one recipient in 2024-25: Labor, with $2,900,000.'),
+  rv('donor wrote the cheques the party banked','Who donated to Labor?',[rvReceipt],'Pratt Holdings wrote the cheques the party banked in 2024-25, worth $2,900,000.'),
+  // Further correct drafts of the same 14 kinds, on tool-shaped facts.
   ['flagged caveat, not ranked',execs,[S('Matthew Cameron-Smith of Indigenous Land and Sea Corporation received $1,048,448 in 2025-26.'),S('A 2020-21 row for Kirsty Moore of Indigenous Business Australia shows $68,310,806, which is flagged for source review and left out of this comparison.',[3])]],
   ['division correct, natural',defeated,[S('The Senate defeated the Example motion on 1 May 2024, with 12 ayes and 14 noes.')]],
   ['division correct, negatived',defeated,[S('The Example motion was negatived in the Senate on 1 May 2024, 12 ayes to 14 noes.')]],
