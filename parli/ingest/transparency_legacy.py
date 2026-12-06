@@ -13,7 +13,8 @@ reads three table families from them:
                              2020-21 states dollars, 2021-22 states thousands of dollars)
 
 Every row keeps the asset URL, the CSV file name and its 1-based line number. Values stay
-as published; `number()` is applied only where the whole cell is a number.
+as published; `number()` accepts complete monetary syntax, with guarded source-backed
+corrections documented in data/annual-report-value-corrections.json.
 
   python -m parli.ingest.transparency_legacy fetch    # download any asset not yet cached
   python -m parli.ingest.transparency_legacy build    # parse the cache into legacy-snapshot.json
@@ -35,6 +36,7 @@ from datetime import datetime, timezone
 
 from parli.ingest import http as source_http
 from parli.ingest.transparency_portal import CACHE, INTERVAL, Held, atomic_json, clean, footnote_free_name, number
+from parli.ingest.remuneration_values import normalize_values, supplier_number
 
 BASE = "https://previewapi.transparency.gov.au/delivery/assets/80a82ed1-3e33-027b-b7e0-6493f97f18f8/"
 DATASETS_PAGE = "https://www.transparency.gov.au/data-sets"
@@ -135,8 +137,10 @@ FUSED_PREFIX = re.compile(r"^\$?\s*\d{1,3}\s+(\d{4,})$")
 
 
 def defuse(cols, cells):
-    """Reference marks that the data file fused onto a number, undone only where the row itself proves it.
+    """Bounded reference-mark repair inherited from PR #566, using its numerical gates.
 
+    Arithmetic gates are not independent source confirmation (see the Sammy Wilson
+    regression). The shared parser must not expand these gates to newly parseable cells.
     Two patterns, both from the 2020-21 file. A total printed as a short number, a space and an ungrouped number
     (Indigenous Business Australia, "68 310806") is the second number, but only where the cell read whole is more than
     five times the row's components (that row is 240 times). And a footnote digit run onto the end of a value
@@ -149,11 +153,14 @@ def defuse(cols, cells):
     for key, cell in zip(KMP_FIELDS, cells):
         m = FUSED_PREFIX.match(clean(cell) or "")
         known = [cols[k] for k in KMP_FIELDS[:-1] if isinstance(cols.get(k), int)]
-        if m and key == "total" and isinstance(cols.get("total"), int) and 0 < 5 * sum(known) < cols["total"]:
+        if m and key == "total" and 0 < 5 * sum(known) < int(re.sub(r"[^0-9]", "", clean(cell))):
             fixed[key] = int(m.group(1))
     now = {**cols, **fixed}
     parts = KMP_FIELDS[:-1]
-    if all(isinstance(now.get(k), int) for k in KMP_FIELDS) and now["total"] >= 100000 and 0 < 5 * sum(now[k] for k in parts) < now["total"]:
+    # Preserve #566's inference scope when the shared parser learns new syntax
+    # (notably nil dashes). Newly parseable rows need independent source review.
+    plain_cells = all(re.fullmatch(r"-?\$?\(?-?[0-9,]+(?:\.[0-9]+)?\)?", (clean(c) or "").replace(" ", "")) for c in cells)
+    if plain_cells and all(isinstance(now.get(k), int) for k in KMP_FIELDS) and now["total"] >= 100000 and 0 < 5 * sum(now[k] for k in parts) < now["total"]:
         target = now["total"] // 10
         movable = [k for k in parts if abs(now[k]) >= 1000]
         ways = []
@@ -197,6 +204,8 @@ def parse_kmp(year, file, url, rows):
                     **({"as_published": raw} if raw else {}), **({"repaired": sorted(repaired)} if repaired else {}),
                     "source_url": url, "source_file": file, "source_row": line,
                     "id": row_id(year, "kmp", file, line, entity, name, position)})
+    for row in out:
+        normalize_values(row, f"tp-{year}-{row['id']}")
     return out, skipped, no_data
 
 
@@ -225,6 +234,8 @@ def parse_bands(year, family, file, url, rows):
             out.append({"year": year, "entity": entity, "band": band, "count": vals.pop("count"), "averages": vals,
                         **({"as_published": raw} if raw else {}), "source_url": url, "source_file": file, "source_row": line,
                         "source_column": start + 1, "id": row_id(year, family, file, line, entity, band)})
+    for row in out:
+        normalize_values(row, f"tp-{year}-{row['id']}")
     return out, skipped
 
 
@@ -245,7 +256,7 @@ def parse_orgs(year, family, file, url, rows):
         m = ABN.search(org_raw)
         digits = re.sub(r"\D", "", m.group(1)) if m else ""
         org = clean(org_raw[:m.start()]) if m else org_raw
-        value = number(spend_raw)
+        value = supplier_number(spend_raw)
         row = {"year": year, "entity": entity, "kind": "consultancy" if family == "consultancy_orgs" else "non_consultancy",
                "organisation": org, "abn": digits if len(digits) == 11 else None,
                **({"organisation_as_published": org_raw} if org != org_raw else {}),

@@ -14,8 +14,8 @@ and writes portal/public/annual-reports/:
   manifest.json             counts, snapshot dates, source, licences and caveats
 
 Every row keeps the Portal's item id (stable GUID), its last-modified time, the API
-URL that returns it and the report page it belongs to. Values stay as published;
-`*_value` numbers are set only where the whole cell is a number.
+URL that returns it and the report page it belongs to. Original monetary text is
+retained; guarded source corrections are documented in the remuneration registry.
 """
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from parli.ingest.transparency_portal import CACHE, LICENCE_NCE, LICENCE_OWN, SITE, number, clean, footnote_free_name, projected_publication_date  # noqa: E402
 from parli.ingest.transparency_legacy import DATASETS_PAGE, SNAPSHOT as LEGACY_SNAPSHOT  # noqa: E402
+from parli.ingest.remuneration_values import normalize_values, component_checks, table_relationship_checks, canonical_row, supplier_number  # noqa: E402
 
 OUT = ROOT / "portal" / "public" / "annual-reports"
 SCHEMA = 1
@@ -45,7 +46,7 @@ BAND_COLUMNS = [("base_salary", "average_base_salary"), ("bonuses", "average_bon
                 ("other_long_term", "average_other_long_term_benefits"), ("termination", "average_termination_benefits"),
                 ("total", "average_total_remuneration")]
 CAVEATS = [
-    "Figures are as each entity published them on the Transparency Portal under the PGPA Rule. OPAX does not audit them, and adjusts them in one case only: where the 2020-21 data file runs a footnote or reference mark into a number, the mark is removed, the row is flagged and the cell as published is kept. That is done only where the row's components then add up to its total, or, for one total with a reference number printed before it, where the figure matches the body's financial statements.",
+    "Figures originate in each entity's Transparency Portal disclosures under the PGPA Rule. Documented source corrections and inherited reference-mark repairs retain original monetary text in as_published; see OPAX's remuneration audit for provenance and verification limits.",
     "Key management personnel remuneration is reported on an accrual basis for the period each person held the role, so part-year amounts are not annual salaries.",
     "Senior executive and other highly paid staff rows are bands with a count and averages, not individuals. Never multiply or add averages across bands, bodies or years.",
     "Contract spend is in thousands of dollars, GST inclusive, as published. Total expenses come from the departmental statement of comprehensive income extract; administered items are excluded.",
@@ -131,7 +132,7 @@ def cell(cells, key):
 
 
 def money_cols(cells, columns):
-    """Numbers where the whole cell is a number; the published text is kept in `as_published`
+    """Numbers parsed from complete monetary cells; published text is kept in `as_published`
     whenever it is not exactly that number's plain digits (or is not a number at all)."""
     out, raw_cells = {}, {}
     for name, key in columns:
@@ -159,8 +160,34 @@ def unit_for(table):
     return "$'000", "stated in the table"
 
 
-def replay_export(source, out):
-    """Replay retained public inputs through the source date parser, offline.
+def refreshed_legacy_row(previous, raw, supplier=False):
+    """Project a freshly rebuilt CSV row using the normal export's field order."""
+    base = {"table_id": previous["table_id"]}
+    rid = f"tp-{raw['year']}-{raw['id']}"
+    if supplier:
+        return {**base, "kind": raw["kind"], "record_id": rid,
+                "organisation": raw["organisation"], "abn": raw["abn"], "source_row": raw["source_row"],
+                **{k: raw[k] for k in ("expenditure_thousands", "expenditure_dollars") if k in raw},
+                **({"organisation_as_published": raw["organisation_as_published"]} if raw.get("organisation_as_published") else {}),
+                **({"expenditure_as_published": raw["expenditure_as_published"]} if raw.get("expenditure_as_published") else {}),
+                "unit_as_published": raw["unit_as_published"]}
+    if "averages" in raw:
+        result = {**base, "kind": raw["kind"], "record_id": rid, "band": raw["band"],
+                  "order": raw["source_row"], "source_row": raw["source_row"], "source_column": raw["source_column"],
+                  "count": raw["count"], "averages": raw["averages"]}
+    else:
+        result = {**base, "kind": kmp_kind(raw.get("name_as_published") or raw["name"]), "record_id": rid,
+                  **kmp_name(raw["name"], raw.get("name_as_published")), "position": raw["position"],
+                  "order": raw["source_row"], "source_row": raw["source_row"],
+                  **{key: raw.get(key) for key, _ in KMP_COLUMNS}}
+    for key in ("as_published", "repaired", "checks"):
+        if raw.get(key):
+            result[key] = raw[key]
+    return result
+
+
+def replay_export(source, out, legacy=None):
+    """Replay retained public inputs through date and monetary parsers, offline.
 
     Preserve the complete published coverage and observation timestamps when
     the acquisition snapshot is unavailable locally. Other files stay byte exact.
@@ -168,7 +195,36 @@ def replay_export(source, out):
     source, out = Path(source), Path(out)
     index = json.loads((source / "index.json").read_text())
     manifest = json.loads((source / "manifest.json").read_text())
+    index["meta"]["caveats"][0] = CAVEATS[0]
     files = {name: (source / name).read_bytes() for name in manifest["files"] if name != "index.json"}
+    fresh = {}
+    if legacy is not None:
+        fresh = {f"tp-{r['year']}-{r['id']}": r for family in ("kmp", "bands", "suppliers") for r in legacy[family]}
+        index["meta"]["legacy_files"]["built_at"] = legacy["built_at"]
+        index["meta"]["legacy_files"]["files"] = legacy["files"]
+    mismatch_count = 0
+    for name, data in list(files.items()):
+        if fresh and name.startswith(("remuneration-", "suppliers-")):
+            doc = json.loads(data)
+            doc["rows"] = [refreshed_legacy_row(row, fresh[row["record_id"]], name.startswith("suppliers-"))
+                           if row["record_id"] in fresh else row for row in doc["rows"]]
+            data = (json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+            files[name] = data
+        if not name.startswith("remuneration-"):
+            continue
+        doc = json.loads(data)
+        for row in doc["rows"]:
+            normalize_values(row, table=doc["tables"][row["table_id"]])
+            component_checks(row)
+            mismatch_count += "components_do_not_sum_to_total" in (row.get("checks") or [])
+        table_relationship_checks(doc["rows"], doc["tables"])
+        for row in doc["rows"]:
+            canonical_row(row)
+        # Leave unrelated files byte exact, including their hashes.
+        if doc != json.loads(data):
+            files[name] = (json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+    for counts in (index["meta"]["counts"], manifest["counts"]):
+        counts["kmp_component_mismatches"] = mismatch_count
     for body in index["bodies"]:
         for report in body["reports"].values():
             report["published_on"] = projected_publication_date(report.get("published_on"))
@@ -177,6 +233,9 @@ def replay_export(source, out):
     out.mkdir(parents=True, exist_ok=True)
     for name, data in files.items():
         (out / name).write_bytes(data)
+        # A newer manifest may be replayed over already corrected year files
+        # during a refresh conflict resolution. Hash the actual output bytes.
+        manifest["files"][name] = {**manifest["files"][name], "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
     atomic(out / "index.json", index)
     atomic(out / "manifest.json", manifest)
     return index["meta"]["counts"]
@@ -189,9 +248,11 @@ def main(argv=None):
     ap.add_argument("--legacy", default=str(LEGACY_SNAPSHOT), help="2018-19 to 2021-22 file snapshot (parli.ingest.transparency_legacy)")
     ap.add_argument("--no-legacy", action="store_true", help="publish without the 2018-19 to 2021-22 rows")
     ap.add_argument("--from-export", help="replay a retained annual-reports directory without changing coverage or source dates")
+    ap.add_argument("--rebuild-legacy", action="store_true", help="with --from-export, project freshly rebuilt --legacy CSV rows rather than held projections")
     args = ap.parse_args(argv)
     if args.from_export:
-        print(json.dumps(replay_export(args.from_export, args.out)))
+        legacy = json.loads(Path(args.legacy).read_text()) if args.rebuild_legacy else None
+        print(json.dumps(replay_export(args.from_export, args.out, legacy=legacy)))
         return
     snap = json.loads(Path(args.snapshot).read_text())
     out = Path(args.out)
@@ -265,7 +326,7 @@ def main(argv=None):
                 suppliers[t["year"]].append({**base(t, r), "kind": "consultancy" if fam == "consultancy_orgs" else "non_consultancy",
                     "record_id": f"tp-{t['year']}-" + r["id"].replace("-", ""), "organisation": cell(c, "name_of_organisation"),
                     "abn": abn if abn and len(abn) == 11 else None,
-                    "expenditure_thousands": number(spend), **({"expenditure_as_published": spend} if spend is not None and str(number(spend)) != spend else {})})
+                    "expenditure_thousands": supplier_number(spend), **({"expenditure_as_published": spend} if spend is not None and str(supplier_number(spend)) != spend else {})})
         else:
             h = headline[key]
             dup[(key, fam)] += 1
@@ -343,26 +404,11 @@ def main(argv=None):
             return {"table_id": tid}
 
         for r in legacy["kmp"]:
-            cols = {k: r.get(k) for k, _ in KMP_COLUMNS}
-            parts = [cols.get(k) for k, _ in KMP_COLUMNS[:-1]]
-            checks = ["components_do_not_sum_to_total"] if cols.get("total") is not None and all(p is not None for p in parts) and abs(sum(parts) - cols["total"]) > max(2, 0.005 * abs(cols["total"])) else []
-            if r.get("repaired"):
-                checks.append("reference_mark_removed")
-            remuneration[r["year"]].append({**legacy_table(r, "kmp"), "kind": kmp_kind(r.get("name_as_published") or r["name"]),
-                **({"checks": checks} if checks else {}), "record_id": f"tp-{r['year']}-{r['id']}", **kmp_name(r["name"], r.get("name_as_published")), "position": r["position"],
-                "order": r["source_row"], "source_row": r["source_row"], **cols, **({"as_published": r["as_published"]} if r.get("as_published") else {}),
-                **({"repaired": r["repaired"]} if r.get("repaired") else {})})
+            remuneration[r["year"]].append(refreshed_legacy_row(legacy_table(r, "kmp"), r))
         for r in legacy["bands"]:
-            remuneration[r["year"]].append({**legacy_table(r, r["kind"]), "kind": r["kind"], "record_id": f"tp-{r['year']}-{r['id']}",
-                "band": r["band"], "order": r["source_row"], "source_row": r["source_row"], "source_column": r["source_column"],
-                "count": r["count"], "averages": r["averages"], **({"as_published": r["as_published"]} if r.get("as_published") else {})})
+            remuneration[r["year"]].append(refreshed_legacy_row(legacy_table(r, r["kind"]), r))
         for r in legacy["suppliers"]:
-            money = {k: r[k] for k in ("expenditure_thousands", "expenditure_dollars") if k in r}
-            suppliers[r["year"]].append({**legacy_table(r, r["kind"]), "kind": r["kind"], "record_id": f"tp-{r['year']}-{r['id']}",
-                "organisation": r["organisation"], "abn": r["abn"], "source_row": r["source_row"], **money,
-                **({"organisation_as_published": r["organisation_as_published"]} if r.get("organisation_as_published") else {}),
-                **({"expenditure_as_published": r["expenditure_as_published"]} if r.get("expenditure_as_published") else {}),
-                "unit_as_published": r["unit_as_published"]})
+            suppliers[r["year"]].append(refreshed_legacy_row(legacy_table(r, r["kind"]), r, supplier=True))
         for k, b in legacy_bodies.items():
             bodies[b["id"]] = b
 
@@ -375,6 +421,12 @@ def main(argv=None):
     years = sorted(set(remuneration) | set(suppliers) | {r["year"] for r in headline_rows})
     files = {}
     for y in years:
+        for row in remuneration.get(y, []):
+            normalize_values(row, table=tables_by_year[y][row["table_id"]])
+            component_checks(row)
+        table_relationship_checks(remuneration.get(y, []), tables_by_year[y])
+        for row in remuneration.get(y, []):
+            canonical_row(row)
         rows = sorted(remuneration.get(y, []), key=lambda r: (tables_by_year[y][r["table_id"]]["body"].lower(), r["kind"], r["order"]))
         used = {r["table_id"] for r in rows}
         files[f"remuneration-{y}.json"] = atomic(out / f"remuneration-{y}.json", {"year": y,
