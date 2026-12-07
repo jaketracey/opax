@@ -229,15 +229,38 @@ def apply(records, doc=None):
     return changed
 
 
-def reviewed_change(record, field, old, new, doc=None):
-    if field not in FIELDS:
+def reviewed_correction(record, carried, doc=None):
+    """Authenticate one carried entry, not just its finding or field name.
+
+    Publication and nightly validation share the canonical metadata and the
+    exact dated recount/roll/chair checks. The published headlines must hold
+    the complete reviewed recount, and an unchanged field is not a repair.
+    """
+    if not isinstance(carried, dict) or carried.get('field') not in FIELDS:
         return False
     doc = load() if doc is None else doc
     proof = doc['divisions'].get(record.get('key'))
     if not proof or not matches(record, proof, doc.get('speaker_periods', [])):
         return False
+    field = carried['field']
+    at = FIELDS.index(field)
+    return proof['before'][at] != proof['after'][at] \
+        and all(type(record.get(f)) is int and record[f] == proof['after'][i] for i, f in enumerate(FIELDS)) \
+        and type(carried.get('from')) is int and type(carried.get('to')) is int \
+        and carried == correction(proof, field, doc)
+
+
+def reviewed_change(record, field, old, new, doc=None):
+    if field not in FIELDS:
+        return False
+    doc = load() if doc is None else doc
+    proof = doc['divisions'].get(record.get('key'))
+    if not proof:
+        return False
     entry = correction(proof, field, doc)
-    return old == entry['from'] and new == entry['to'] and entry in record.get('_meta', {}).get('corrections', [])
+    return old == entry['from'] and new == entry['to'] \
+        and entry in record.get('_meta', {}).get('corrections', []) \
+        and reviewed_correction(record, entry, doc)
 
 
 def build(directory, cache, reviewed):

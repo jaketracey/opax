@@ -1,0 +1,113 @@
+{
+  "baseline_commit": "06b471f2c8c75c372feef4bb7a31494759bd8d22",
+  "cause": "The exporter already accepted the tally evidence, but division_record_rules accepted carried metadata only from scripts/corrections/divisions.json. Synthetic CI tests never ran the validator over the committed snapshot.",
+  "ci": {
+    "command": "uv run --frozen python3 scripts/vm/validate_data.py",
+    "job": "scripts-python",
+    "scope": "All 31 default publication groups, over committed data, on ordinary PR gates; no path-based bypass.",
+    "step": "Validate committed data with nightly publication gates",
+    "workflow": ".github/workflows/gates.yml"
+  },
+  "corpus": "divisions-validator",
+  "counts_after": {
+    "carried_corrections": 5323,
+    "legacy_entries": 39,
+    "record_rule_errors": 0,
+    "records": 11270
+  },
+  "counts_before": {
+    "carried_corrections": 5323,
+    "legacy_entries": 39,
+    "record_rule_errors": 5284,
+    "records": 11270
+  },
+  "date": "2026-12-07",
+  "implementation": {
+    "consumers": [
+      "scripts/vm/validate_data.py:division_record_rules",
+      "scripts/division_tallies.py:reviewed_change (exporter guard)"
+    ],
+    "legacy_entries_unchanged": 39,
+    "proof_manifest_changed": false,
+    "published_data_files_changed": 0,
+    "requirements": [
+      "exact record key, federal jurisdiction, chamber, date and source URL",
+      "exact canonical person/name/vote roll hash, no duplicate identities, recount equal to named aye/no roll",
+      "existing Speaker/chair, empty-side, tie-transition and narrow-margin safety gates",
+      "both published integer headlines equal the complete reviewed after counts",
+      "changed integer from/to values and exact field/finding/source/review-date metadata; no extra carried keys",
+      "one valid entry cannot authorize a different tampered entry"
+    ],
+    "shared_authenticator": "scripts/division_tallies.py:reviewed_correction"
+  },
+  "nightly_divisions_after": {
+    "error_lines": 0,
+    "exit_code": 0,
+    "failed_groups": 0
+  },
+  "nightly_divisions_before": {
+    "error_lines": 10,
+    "exit_code": 1,
+    "failed_groups": 1,
+    "note": "The stage stops after its error cap; the exhaustive record-rule scan counts all 5284 failures."
+  },
+  "open_items": [
+    "No data or registry expansion is needed for this failure. The PR must be reviewed/merged by the orchestrator; it does not deploy or rerun the live nightly."
+  ],
+  "option": "a: shared recount-proof authentication",
+  "provenance": {
+    "legacy_registry": "scripts/corrections/divisions.json",
+    "new_facts_or_data_overrides": 0,
+    "nightly_command": ".venv/bin/python scripts/vm/validate_data.py divisions",
+    "published_snapshot": "portal/public/divisions",
+    "source_of_truth": "scripts/evidence/division-tallies.json",
+    "whole_validator_command": ".venv/bin/python scripts/vm/validate_data.py"
+  },
+  "schema": 1,
+  "tamper": {
+    "error_lines": 1,
+    "exit_code": 1,
+    "groups_failed": 1,
+    "published_data_modified": false,
+    "tamper": "Known tally finding and field with an unproved from value, appended alongside its valid correction"
+  },
+  "tests": {
+    "exact_ci_validator_command": {
+      "groups_failed": 0,
+      "groups_passed": 31
+    },
+    "full_portal": {
+      "cancelled": 0,
+      "command": "PATH=\"$PWD/../.venv/bin:$PATH\" nice -n 10 node --test --test-concurrency=2 test/*.test.mjs",
+      "duration_ms": 830431.801026,
+      "failed": 0,
+      "passed": 6492,
+      "skip": "Existing opt-in real-rasteriser CPU test (OPAX_SOCIAL_CPU=1)",
+      "skipped": 1
+    },
+    "new_regressions_before_fix": "Fail on the real tally correction and on piggyback attempts because the old validator rejects even the valid canonical entry.",
+    "node_divisions": {
+      "passed": 102
+    },
+    "python": {
+      "passed": 344,
+      "skipped": 0,
+      "subtests_passed": 1667
+    },
+    "release_build": "passed",
+    "tsc_no_emit": "passed"
+  },
+  "whole_validator_after": {
+    "error_lines": 0,
+    "failed": 0,
+    "passed": 31,
+    "unhandled_errors": 0
+  },
+  "whole_validator_before": {
+    "error_lines": 10,
+    "failed": 1,
+    "passed": 30,
+    "unhandled_errors": 0
+  },
+  "why": "Keep scripts/evidence/division-tallies.json as the one recount source of truth; do not flatten its identity, named roll and chair safeguards into 5284 duplicate one-off registry entries."
+}
