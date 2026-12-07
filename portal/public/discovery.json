@@ -406,11 +406,11 @@
       "category": "procurement_concentration",
       "entity": "API Services Australia Pty Ltd",
       "title": "Department of Health, Disability and Ageing: 29% awarded to one supplier",
-      "summary": "API Services Australia Pty Ltd accounts for 28.7% of the positive recorded contract value for Department of Health, Disability and Ageing.",
+      "summary": "API Services Australia Pty Ltd accounts for 28.5% of the positive recorded contract value for Department of Health, Disability and Ageing.",
       "metrics": [
         {
           "label": "Largest supplier share",
-          "value": 28.65,
+          "value": 28.5,
           "format": "percent"
         },
         {
@@ -420,7 +420,7 @@
         },
         {
           "label": "Total recorded value",
-          "value": 4160735099.34,
+          "value": 4182531909.34,
           "format": "currency"
         },
         {
@@ -430,7 +430,7 @@
         },
         {
           "label": "Records in comparison",
-          "value": 335.0,
+          "value": 337.0,
           "format": "number"
         }
       ],
@@ -450,45 +450,45 @@
       "chart": {
         "type": "concentration",
         "group_label": "Department of Health, Disability and Ageing",
-        "group_total": 4160735099.34,
+        "group_total": 4182531909.34,
         "leading_name": "API Services Australia Pty Ltd",
         "participant_label": "supplier",
         "participant_count": 212,
-        "record_count": 335,
+        "record_count": 337,
         "participants": [
           {
             "name": "API Services Australia Pty Ltd",
             "value": 1192129400.0,
-            "share": 28.65,
+            "share": 28.5,
             "record_count": 2
           },
           {
             "name": "GlaxoSmithKline Australia Pty Ltd",
             "value": 718600000.0,
-            "share": 17.27,
+            "share": 17.18,
             "record_count": 2
           },
           {
             "name": "SYMBION PTY LTD",
             "value": 596460700.0,
-            "share": 14.34,
+            "share": 14.26,
             "record_count": 1
           },
           {
             "name": "Accenture Australia Pty Ltd",
             "value": 291811469.99,
-            "share": 7.01,
+            "share": 6.98,
             "record_count": 4
           },
           {
             "name": "SANOFI-AVENTIS AUSTRALIA PTY LTD",
             "value": 137100000.0,
-            "share": 3.3,
+            "share": 3.28,
             "record_count": 2
           }
         ],
-        "other_total": 1224633529.35,
-        "other_share": 29.43,
+        "other_total": 1246430339.35,
+        "other_share": 29.8,
         "other_count": 207,
         "period": {
           "kind": "contract_start_date",
@@ -806,11 +806,11 @@
       "category": "procurement_concentration",
       "entity": "Wise Employment Ltd",
       "title": "Department of Social Services: 28% awarded to one supplier",
-      "summary": "Wise Employment Ltd accounts for 27.6% of the positive recorded contract value for Department of Social Services.",
+      "summary": "Wise Employment Ltd accounts for 27.5% of the positive recorded contract value for Department of Social Services.",
       "metrics": [
         {
           "label": "Largest supplier share",
-          "value": 27.56,
+          "value": 27.53,
           "format": "percent"
         },
         {
@@ -820,17 +820,17 @@
         },
         {
           "label": "Total recorded value",
-          "value": 1364042747.66,
+          "value": 1365184632.66,
           "format": "currency"
         },
         {
           "label": "Distinct suppliers",
-          "value": 223.0,
+          "value": 224.0,
           "format": "number"
         },
         {
           "label": "Records in comparison",
-          "value": 376.0,
+          "value": 377.0,
           "format": "number"
         }
       ],
@@ -850,28 +850,28 @@
       "chart": {
         "type": "concentration",
         "group_label": "Department of Social Services",
-        "group_total": 1364042747.66,
+        "group_total": 1365184632.66,
         "leading_name": "Wise Employment Ltd",
         "participant_label": "supplier",
-        "participant_count": 223,
-        "record_count": 376,
+        "participant_count": 224,
+        "record_count": 377,
         "participants": [
           {
             "name": "Wise Employment Ltd",
             "value": 375903562.05,
-            "share": 27.56,
+            "share": 27.53,
             "record_count": 1
           },
           {
             "name": "The Trustee for the Salvation Army (Victoria) Property Trust",
             "value": 134300238.54,
-            "share": 9.85,
+            "share": 9.84,
             "record_count": 1
           },
           {
             "name": "AMES Australia",
             "value": 105045402.61,
-            "share": 7.7,
+            "share": 7.69,
             "record_count": 1
           },
           {
@@ -883,17 +883,17 @@
           {
             "name": "VERTO LTD",
             "value": 92736083.55,
-            "share": 6.8,
+            "share": 6.79,
             "record_count": 1
           }
         ],
-        "other_total": 562847305.96,
-        "other_share": 41.26,
-        "other_count": 218,
+        "other_total": 563989190.96,
+        "other_share": 41.31,
+        "other_count": 219,
         "period": {
           "kind": "contract_start_date",
           "from": "2010-08-31",
-          "to": "2026-10-22",
+          "to": "2026-11-26",
           "undated_records": 0,
           "invalid_date_records": 0
         }
@@ -2305,12 +2305,12 @@
       "id": "procurement_concentration:5ac4c992747ca5b0",
       "category": "procurement_concentration",
       "entity": "DATA#3 LIMITED",
-      "title": "Australian Securities and Investments Commission: 28% awarded to one supplier",
-      "summary": "DATA#3 LIMITED accounts for 27.9% of the positive recorded contract value for Australian Securities and Investments Commission.",
+      "title": "Australian Securities and Investments Commission: 26% awarded to one supplier",
+      "summary": "DATA#3 LIMITED accounts for 26.1% of the positive recorded contract value for Australian Securities and Investments Commission.",
       "metrics": [
         {
           "label": "Largest supplier share",
-          "value": 27.89,
+          "value": 26.06,
           "format": "percent"
         },
         {
@@ -2320,17 +2320,17 @@
         },
         {
           "label": "Total recorded value",
-          "value": 219448744.06,
+          "value": 234864131.96,
           "format": "currency"
         },
         {
           "label": "Distinct suppliers",
-          "value": 168.0,
+          "value": 170.0,
           "format": "number"
         },
         {
           "label": "Records in comparison",
-          "value": 260.0,
+          "value": 262.0,
           "format": "number"
         }
       ],
@@ -2350,50 +2350,50 @@
       "chart": {
         "type": "concentration",
         "group_label": "Australian Securities and Investments Commission",
-        "group_total": 219448744.06,
+        "group_total": 234864131.96,
         "leading_name": "DATA#3 LIMITED",
         "participant_label": "supplier",
-        "participant_count": 168,
-        "record_count": 260,
+        "participant_count": 170,
+        "record_count": 262,
         "participants": [
           {
             "name": "DATA#3 LIMITED",
             "value": 61197835.5,
-            "share": 27.89,
+            "share": 26.06,
             "record_count": 12
+          },
+          {
+            "name": "SYNERGY GROUP OPCO PTY LTD",
+            "value": 13450787.9,
+            "share": 5.73,
+            "record_count": 1
           },
           {
             "name": "HWL EBSWORTH LAWYERS",
             "value": 5582803.62,
-            "share": 2.54,
+            "share": 2.38,
             "record_count": 4
           },
           {
             "name": "LANDER & ROGERS",
             "value": 5458225.9,
-            "share": 2.49,
+            "share": 2.32,
             "record_count": 3
           },
           {
             "name": "ADACTIN GROUP PTY LTD",
             "value": 5422639.2,
-            "share": 2.47,
+            "share": 2.31,
             "record_count": 2
-          },
-          {
-            "name": "AUSTRALIA POST",
-            "value": 4954020.0,
-            "share": 2.26,
-            "record_count": 1
           }
         ],
-        "other_total": 136833219.84,
-        "other_share": 62.35,
-        "other_count": 163,
+        "other_total": 143751839.84,
+        "other_share": 61.21,
+        "other_count": 165,
         "period": {
           "kind": "contract_start_date",
           "from": "2013-02-28",
-          "to": "2026-08-20",
+          "to": "2026-11-25",
           "undated_records": 0,
           "invalid_date_records": 0
         }
@@ -4554,7 +4554,7 @@
   ],
   "coverage": {
     "donations": 92642,
-    "contracts": 19852,
+    "contracts": 19869,
     "available_categories": [
       "donor_contract_overlap",
       "recipient_concentration",
@@ -4562,7 +4562,7 @@
     ],
     "unavailable_categories": [],
     "source_donation_rows": 199233,
-    "source_contract_rows": 19852,
+    "source_contract_rows": 19869,
     "eligible_annual_party_receipt_rows": 100482,
     "excluded_before_name_checks": 98751,
     "excluded_receipt_rows": {
@@ -4574,7 +4574,7 @@
     "financial_year_from": "1998-99",
     "financial_year_to": "2024-25",
     "receipt_scope": "AEC annual returns to canonical parties, direct classification only",
-    "snapshot_at": "2026-12-03T19:51:55.369431+00:00"
+    "snapshot_at": "2026-12-07T19:47:03.466500+00:00"
   },
   "methodology": [
     "This snapshot uses annual AEC party-receipt records with a canonical party recipient and ingestion classification direct. These are disclosed receipts, not a verified gifts-only dataset.",
@@ -4588,6 +4588,6 @@
     "Source links open the official source register, not an individual receipt or notice. Evidence labels carry original reported names and row amounts, and contract labels the AusTender CN ID; each is one example behind the aggregate.",
     "Reporting thresholds, incomplete coverage and duplicated/amended disclosures can affect totals. Absence of a signal is not evidence of absence."
   ],
-  "generated_at": "2026-12-03T19:51:55.369431+00:00",
-  "export_seconds": 3.9
+  "generated_at": "2026-12-07T19:47:03.466500+00:00",
+  "export_seconds": 3.633
 }
