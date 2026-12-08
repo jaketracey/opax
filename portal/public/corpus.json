@@ -1,9 +1,9 @@
 {
-  "version": "2026-12-08",
-  "expected_resources": 1007530,
+  "version": "2026-12-09",
+  "expected_resources": 1007547,
   "expected_resources_breakdown": {
-    "live_index_before_refresh": 1007516,
-    "new_press_release_resources": 14
+    "live_index_before_refresh": 1007530,
+    "new_press_release_resources": 17
   },
   "collected_speeches": 968216,
   "sources": [
@@ -69,7 +69,7 @@
     },
     {
       "name": "NSW Government ministerial releases",
-      "docs": 5733,
+      "docs": 5741,
       "coverage": "2024–2026"
     },
     {
@@ -104,12 +104,12 @@
     },
     {
       "name": "Queensland Government ministerial statements",
-      "docs": 394,
+      "docs": 402,
       "coverage": "7–21 Sep 2026"
     },
     {
       "name": "Victorian Premier releases",
-      "docs": 267,
+      "docs": 268,
       "coverage": "7–21 Sep 2026"
     },
     {
@@ -152,12 +152,12 @@
     "SA Hansard stops at November 2024: hansardsearch.parliament.sa.gov.au now sits behind a WAF that challenges every non-browser request, so the source cannot be fetched."
   ],
   "refresh": {
-    "checked_at": "2026-12-07T20:54:29+00:00",
+    "checked_at": "2026-12-08T18:23:32+00:00",
     "news_resources": 0,
     "bills_registry": 2985,
     "current_parliament_bills": 295,
     "latest_bill_introduced": "2026-09-17",
-    "latest_nsw_release": "2026-12-07",
+    "latest_nsw_release": "2026-12-08",
     "source_limitations": [
       "SA Hansard refresh blocked by source HTTP 403; stored coverage ends 2024-11-12.",
       "Federal Hansard is current to 2026-11-26 (no sittings since); NSW Parliament to 2026-11-19; Victoria to 2026-09-24; QLD to 2026-09-16; ACT to 2026-10-29. Federal committee hearings (Senate, House and Joint) are current to 2026-10-29.",
@@ -197,7 +197,7 @@
       "grant_award": 8354,
       "grant_invitation": 227,
       "parliamentary_profile": 995,
-      "press_release": 7377,
+      "press_release": 7394,
       "research_report": 35,
       "speech": 968216
     },
@@ -206,12 +206,12 @@
       "nsw_speeches": 0,
       "vic_speeches": 0,
       "act_speeches": 0,
-      "nsw_releases": 4,
-      "austender_contracts": 7
+      "nsw_releases": 8,
+      "austender_contracts": 2
     },
     "structured_sources": {
       "grantconnect_awards": 369742,
-      "austender_latest_contracts": 879368,
+      "austender_latest_contracts": 879450,
       "published_supplier_contracts": 108821,
       "lobbyist_firms": 1982,
       "lobbyist_client_links": 15226,
@@ -241,19 +241,19 @@
       "bills": {
         "status": "paused",
         "host": "parlinfo.aph.gov.au",
-        "checked_at": "2026-12-07T19:50:32.085177+00:00",
+        "checked_at": "2026-12-08T18:12:25.751768+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "committees": {
         "status": "paused",
         "host": "parlinfo.aph.gov.au",
-        "checked_at": "2026-12-07T16:19:21.462018+00:00",
+        "checked_at": "2026-12-08T16:19:27.009885+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "grants_fetch": {
         "status": "paused",
         "host": "www.grants.gov.au",
-        "checked_at": "2026-12-07T16:31:36.228263+00:00",
+        "checked_at": "2026-12-08T16:31:49.040884+00:00",
         "reason": "HTTP 403"
       },
       "integrity_nsw_icac": {
@@ -277,13 +277,13 @@
       "interests_federal": {
         "status": "paused",
         "host": "www.aph.gov.au",
-        "checked_at": "2026-12-07T16:44:06.281795+00:00",
+        "checked_at": "2026-12-08T16:44:22.704615+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "qld": {
         "status": "paused",
         "host": "data.parliament.qld.gov.au",
-        "checked_at": "2026-12-07T16:19:17.808995+00:00",
+        "checked_at": "2026-12-08T16:19:23.330167+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "qld_contracts": {
@@ -295,13 +295,13 @@
       "releases_treasury": {
         "status": "paused",
         "host": "ministers.treasury.gov.au",
-        "checked_at": "2026-12-07T16:30:30.784081+00:00",
+        "checked_at": "2026-12-08T16:30:55.153968+00:00",
         "reason": "redirect refused: destination robots policy is unavailable"
       },
       "sa": {
         "status": "paused",
         "host": "hansardsearch.parliament.sa.gov.au",
-        "checked_at": "2026-12-07T16:19:24.695262+00:00",
+        "checked_at": "2026-12-08T16:19:30.302242+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       }
     },
@@ -318,7 +318,7 @@
       "wragge_xml": "2005-12-08",
       "zenodo": "2022-09-08"
     },
-    "senate_backfill_enabled": false,
+    "senate_backfill_enabled": true,
     "federal_hansard_coverage": {
       "expected_years": [
         1993,
@@ -475,7 +475,7 @@
         2017,
         2018
       ],
-      "checked_at": "2026-12-07T16:44:07.956657+00:00"
+      "checked_at": "2026-12-08T16:44:24.362516+00:00"
     }
   },
   "enrichment": {
