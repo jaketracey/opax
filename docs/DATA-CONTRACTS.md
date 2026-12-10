@@ -113,18 +113,23 @@ Queensland map exactly as the federal exporter draws the Commonwealth one.
 ## State and territory contract records
 
 The [state and territory contracts register](https://opax.com.au/money/state-contracts)
-publishes a first snapshot of 74,941 records.
+publishes 93,865 records from all eight states and territories as of 10 December 2026.
 
 | Jurisdiction | Publisher coverage | Published records |
 | --- | --- | ---: |
 | Queensland | Award dates in 2025–26 from the 7 September 2026 OPAX snapshot, across 165 disclosure files | 72,542 |
 | ACT | Historical Open Data Contracts Register extract, including contracts and panels. Recorded execution dates span 2003 to 2017. | 2,374 |
 | Tasmania | All 25 notices in the 30-day list retrieved on 10 December 2026, with award dates from 11 November to 4 December 2026 | 25 |
+| New South Wales | NSW Treasury eTendering award notices through February 2025, archived by Open Contracting Partnership. Three newer Homes NSW Class 3 contracts have published commencement dates. | 15,686 |
+| South Australia | Infrastructure and Transport external contractor award disclosures for 2017–18 and 2019–20 through 2025–26 | 3,216 |
+| Victoria | Selected contracts from Auditor-General and Ombudsman reports on transport, health and hotel quarantine procurement | 10 |
+| Western Australia | Selected Western Australian Government announcements on transport, ports and health procurement | 9 |
+| Northern Territory | Selected Territory Generation tender awards and purchase announcements | 3 |
 
 The register supports full-text search, jurisdiction and financial-year filters,
 publisher links and filtered CSV exports. The MCP `contracts` register accepts
-`jurisdiction: qld` or `jurisdiction: tas` through `query_register`. The
-`register_guide` shows those arguments. The website also exposes the historical
+`qld`, `tas`, `nsw`, `sa`, `vic`, `wa` or `nt` as the jurisdiction through
+`query_register`. The `register_guide` shows those arguments. The website also exposes the historical
 ACT awards. Ask accepts `jurisdiction: act, record_type: award` for those
 historical contract records.
 
@@ -132,18 +137,28 @@ Queensland uses the existing version-selection rule documented above and retains
 disclosed adjustments with negative values. Tasmanian notices carry the total
 contract value, the published awardees, and any estimate or extension exclusion.
 The ACT extract uses its Contract Amount column. Blank amounts stay blank.
+NSW retains distinct award notice IDs and omits notices flagged as revenue contracts.
+The SA 2018–19 contractor file reports actual payments and is excluded. SA reporting
+years come from the annual disclosures. The record date column can reflect an
+execution date, a notice or announcement date, or a contract start, as described
+in the source coverage. Project budgets remain outside the disclosed value column.
 
 The data receipt is `portal/public/state-contracts/manifest.json`. It pins the
 compressed projection in `data/promoted/state-contracts`, with original source
-links and acquisition hashes. `scripts/export_state_contracts.py` takes verified
-local inputs and constructs the projection. The production table loader verifies
+links and acquisition hashes. `scripts/prepare_state_contracts.py` normalises
+the acquired NSW and SA files and attaches acquisition hashes to the reviewed
+contracts in `data/promoted/state-contracts/curated-awards.json`.
+`scripts/export_state_contracts.py --extend-from .` can apply these reviewed local
+inputs to an existing verified snapshot. The production table loader verifies
 the receipt and loads the rows using the usual deployment preflight. The public
 Commonwealth award register and the ACT Notifiable Invoices register retain
 their own source and coverage definitions.
 
-New South Wales, Victoria, South Australia, Western Australia and the Northern
-Territory remain coverage gaps in this register. During discovery, Victoria
-and South Australia returned HTTP 403 to the identifying agent. Western
-Australia disallowed the requested path in robots.txt and the Northern
-Territory's robots policy was unresolved. The NSW central register was already
-paused. The ACT current register had a certificate validation error during intake.
+Current central registers remain a coverage gap. The Victorian and SA central
+registers previously returned HTTP 403 to the identifying agent. Tenders WA
+disallowed the central route in robots.txt, and the three bulk CSV downloads in
+the WA open-data catalogue returned HTTP 202 without a usable file. The NT central
+register's robots policy could not be resolved. The NSW central register was
+already paused, and the ACT current register had a certificate validation error
+during intake. The NSW archive is a separately published, licensed snapshot of
+official notices. Other new coverage comes from official agency or oversight publications.

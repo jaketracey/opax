@@ -79,13 +79,15 @@ async function stateAwards(env: ToolEnv, args: Record<string, unknown>, limit: n
   return { rows, total: page.total, citations, notes, list }
 }
 
+const AWARD_JURISDICTIONS = ['qld', 'tas', 'nsw', 'vic', 'sa', 'wa', 'nt']
+
 const PROPS: ToolInputSchema['properties'] = {
   agency: { type: 'string', minLength: 2, maxLength: 160, description: 'Buying agency, e.g. "Department of Defence" or "Defence".' },
   supplier: { type: 'string', minLength: 2, maxLength: 160, description: 'Supplier name, e.g. "Thales Australia".' },
   query: { type: 'string', minLength: 2, maxLength: 160, description: 'Words in the contract title, description, supplier or agency.' },
   group_by: { type: 'string', enum: ['agency', 'contract'], description: 'For a supplier, agency returns the complete published buying-agency aggregates.' },
   rank_by: { type: 'string', enum: ['value', 'count'], description: 'Value (default), or count for Commonwealth agency ranking.' },
-  jurisdiction: { type: 'string', enum: ['federal', 'qld', 'tas'], description: 'Federal (default), Queensland or Tasmania awards.' },
+  jurisdiction: { type: 'string', enum: ['federal', ...AWARD_JURISDICTIONS], description: 'Federal (default), or select a state or territory for its published award coverage.' },
   financial_year: { type: 'string', pattern: '^\\d{4}-\\d{2}$', description: 'State or territory reporting year, e.g. 2025-26.' },
   limit: { type: 'integer', minimum: 1, maximum: 10, description: 'Rows (default 5).' },
 }
@@ -93,11 +95,11 @@ const EXAMPLES = [{ agency: 'Defence' }, { supplier: 'Thales Australia' }, { que
 
 export const tool: ToolDefinition = {
   name: 'contracts',
-  description: 'Government contracts and paid invoices. Commonwealth AusTender (default): agency totals and largest suppliers, supplier totals and buying agencies, or matching contracts. group_by: agency ranks buying agencies by value or count with ties. Pass jurisdiction: qld or tas for published awards, or jurisdiction: act and record_type: award for historical ACT contracts. ACT Government paid invoices of $25,000 or more are the ACT default. State and territory searches support financial_year.',
-  inputSchema: { type: 'object', additionalProperties: false, properties: PROPS, examples: [...EXAMPLES, { jurisdiction: 'qld', financial_year: '2025-26', query: 'construction' }] },
+  description: 'Government contracts and paid invoices. Commonwealth AusTender (default): agency totals and largest suppliers, supplier totals and buying agencies, or matching contracts. group_by: agency ranks buying agencies by value or count with ties. Select a state or territory for its published awards and source coverage. Pass jurisdiction: act and record_type: award for historical ACT contracts. ACT Government paid invoices of $25,000 or more are the ACT default. State and territory searches support financial_year.',
+  inputSchema: { type: 'object', additionalProperties: false, properties: PROPS, examples: [...EXAMPLES.slice(0, 2), { jurisdiction: 'nsw', financial_year: '2023-24', query: 'construction' }, ...EXAMPLES.slice(2)] },
   askInputSchema: { type: 'object', additionalProperties: false, properties: {...PROPS,
     rank_by: { type: 'string', enum: ['value', 'count', 'date'], description: 'Value, Commonwealth agency count, or date for state records.' },
-    jurisdiction: { type: 'string', enum: ['federal', 'qld', 'tas', 'act'], description: 'Federal (default), Queensland or Tasmania awards, or ACT invoices unless record_type is award.' },
+    jurisdiction: { type: 'string', enum: ['federal', ...AWARD_JURISDICTIONS, 'act'], description: 'Federal (default), a state or territory for published awards, or ACT invoices unless record_type is award.' },
     record_type: { type: 'string', enum: ['award', 'invoice'], description: 'Use award for ACT contract records. ACT defaults to paid invoices.' },
   }, examples: [EXAMPLES[0], EXAMPLES[1], { jurisdiction: 'qld', financial_year: '2025-26', query: 'construction' }, { jurisdiction: 'act', agency: 'Health', financial_year: '2024-25' }] },
   validate: args => {

@@ -1,0 +1,341 @@
+{
+  "sources": {
+    "NSW": {
+      "coverage": "Three newer Homes NSW Class 3 disclosures use their published contract commencement dates and leave values blank.",
+      "inputs": [
+        "nsw-homes"
+      ]
+    },
+    "VIC": {
+      "name": "Victorian Auditor-General's Office and Victorian Ombudsman",
+      "url": "https://www.audit.vic.gov.au/report/modernising-myki",
+      "coverage": "Victoria covers selected contracts disclosed in public audit and oversight reports. Only complete published dates appear in the date column.",
+      "inputs": [
+        "vic-audit-myki",
+        "vic-ombudsman",
+        "vic-audit-srl",
+        "vic-audit-metro",
+        "vic-audit-proc"
+      ]
+    },
+    "WA": {
+      "name": "Western Australian Government contract award announcements",
+      "url": "https://www.wa.gov.au/government/media-statements",
+      "coverage": "Western Australia covers selected official award announcements and uses announcement dates. Contract values are included where explicitly disclosed.",
+      "inputs": [
+        "wa-bunbury",
+        "wa-ferry",
+        "wa-hospitals",
+        "wa-metro",
+        "wa-pilbara",
+        "wa-road",
+        "wa-ship",
+        "wa-tonkin"
+      ]
+    },
+    "NT": {
+      "name": "Territory Generation procurement announcements",
+      "url": "https://territorygeneration.com.au/category/news/",
+      "coverage": "The Northern Territory covers selected Territory Generation awards and a purchase, dated by announcement. Direct contract values are unavailable in these announcements.",
+      "inputs": [
+        "nt-hitachi",
+        "nt-batteries",
+        "nt-fleet"
+      ]
+    }
+  },
+  "awards": [
+    {
+      "jurisdiction": "NSW",
+      "key": "homes:coffs-harbour",
+      "title": "Social housing project in Coffs Harbour",
+      "supplier": "Mission Australia Housing Harbour Drive Limited",
+      "agency": "Homes NSW",
+      "basis": "Class 3 contract, value withheld",
+      "award_date": "2025-11-05",
+      "amount": null,
+      "url": "https://www.nsw.gov.au/departments-and-agencies/homes-nsw/class-3-contracts-for-social-housing-projects"
+    },
+    {
+      "jurisdiction": "NSW",
+      "key": "homes:padstow",
+      "title": "Social housing project in Padstow",
+      "supplier": "Padstow Parade Pty Ltd as trustee for the Padstow Parade Unit Trust and Nicolas Daoud and Co Pty Limited",
+      "agency": "Homes NSW",
+      "basis": "Class 3 contract, value withheld",
+      "award_date": "2026-04-24",
+      "amount": null,
+      "url": "https://www.nsw.gov.au/departments-and-agencies/homes-nsw/class-3-contracts-for-social-housing-projects"
+    },
+    {
+      "jurisdiction": "NSW",
+      "key": "homes:villawood",
+      "title": "Social housing project in Villawood",
+      "supplier": "Villawood Quarter Pty Ltd as trustee for the Villawood Quarter Unit Trust and Nicolas Daoud and Co Pty Limited",
+      "agency": "Homes NSW",
+      "basis": "Class 3 contract, value withheld",
+      "award_date": "2025-05-30",
+      "amount": null,
+      "url": "https://www.nsw.gov.au/departments-and-agencies/homes-nsw/class-3-contracts-for-social-housing-projects"
+    },
+    {
+      "jurisdiction": "VIC",
+      "key": "vago:myki-ticketing",
+      "title": "Modernising myki main ticketing contract",
+      "supplier": "Conduent Victoria Ticketing System",
+      "agency": "Department of Transport and Planning",
+      "basis": "15-year contract value reported by VAGO",
+      "award_date": null,
+      "amount": 1960000000,
+      "url": "https://www.audit.vic.gov.au/report/modernising-myki",
+      "financial_year": "2022-23",
+      "description": "The audit records contract signature in May 2023."
+    },
+    {
+      "jurisdiction": "VIC",
+      "key": "vago:myki-concession",
+      "title": "Modernising myki concession platform",
+      "supplier": "HCLTech",
+      "agency": "Department of Transport and Planning",
+      "basis": "10-year contract value reported by VAGO",
+      "award_date": null,
+      "amount": 34000000,
+      "url": "https://www.audit.vic.gov.au/report/modernising-myki"
+    },
+    {
+      "jurisdiction": "VIC",
+      "key": "vo:health-worker-training",
+      "title": "Workplace violence and aggression training for health workers",
+      "supplier": "Health Education Federation",
+      "agency": "Department of Health and Human Services",
+      "basis": "Contract value",
+      "award_date": "2018-10-30",
+      "amount": 1200000,
+      "url": "https://www.ombudsman.vic.gov.au/our-impact/investigation-reports/alleged-politicisation-of-the-public-sector/",
+      "procurement_method": "Single-source procurement"
+    },
+    {
+      "jurisdiction": "VIC",
+      "key": "vago:srl-east-early-works",
+      "title": "Suburban Rail Loop East initial and early works",
+      "supplier": "Supplier not identified in the audit",
+      "agency": "Suburban Rail Loop Authority",
+      "basis": "Contract price at award reported by VAGO",
+      "award_date": null,
+      "amount": 535000000,
+      "url": "https://www.audit.vic.gov.au/report/delivering-suburban-rail-loop",
+      "financial_year": "2021-22",
+      "reference": "WPA",
+      "description": "The audit records contract signature in November 2021."
+    },
+    {
+      "jurisdiction": "VIC",
+      "key": "vago:srl-east-linewide-operations",
+      "title": "Suburban Rail Loop East linewide operations and maintenance franchise",
+      "supplier": "Supplier not identified in the audit",
+      "agency": "Suburban Rail Loop Authority",
+      "basis": "Expected 15-year contract value reported by VAGO",
+      "award_date": null,
+      "amount": 3874000000,
+      "url": "https://www.audit.vic.gov.au/report/delivering-suburban-rail-loop",
+      "financial_year": "2025-26",
+      "reference": "WPG",
+      "description": "The audit records contract signature in December 2025."
+    },
+    {
+      "jurisdiction": "VIC",
+      "key": "vago:metro-tunnels-and-stations",
+      "title": "Melbourne Metro Tunnel tunnels and stations",
+      "supplier": "Cross Yarra Partnership",
+      "agency": "Rail Projects Victoria",
+      "basis": "Original PPP contract price reported by VAGO",
+      "award_date": null,
+      "amount": 5080000000,
+      "url": "https://www.audit.vic.gov.au/report/melbourne-metro-tunnel-phase-2-main-works",
+      "financial_year": "2017-18",
+      "description": "The audit records contract signature in December 2017 and a later amendment."
+    },
+    {
+      "jurisdiction": "VIC",
+      "key": "vago:hotel-quarantine-medical",
+      "title": "Medical services for hotel quarantine and COVID-19 response",
+      "supplier": "Onsite Doctor",
+      "agency": "Department of Health and Human Services",
+      "basis": "Extended contract value reported by VAGO",
+      "award_date": null,
+      "amount": 86400000,
+      "url": "https://www.audit.vic.gov.au/report/managing-conflicts-interest-procurement",
+      "financial_year": "2019-20",
+      "procurement_method": "Direct engagement",
+      "description": "The audit reports $48.7 million for the initial engagement and $86.4 million after variation."
+    },
+    {
+      "jurisdiction": "VIC",
+      "key": "vago:hotel-quarantine-unified",
+      "title": "Hotel quarantine security services",
+      "supplier": "Unified Security Group",
+      "agency": "Department of Jobs, Precincts and Regions",
+      "basis": "Contract value undisclosed",
+      "award_date": null,
+      "amount": null,
+      "url": "https://www.audit.vic.gov.au/report/managing-conflicts-interest-procurement",
+      "financial_year": "2019-20"
+    },
+    {
+      "jurisdiction": "VIC",
+      "key": "vago:hotel-quarantine-mss",
+      "title": "Hotel quarantine security services",
+      "supplier": "MSS Security",
+      "agency": "Department of Jobs, Precincts and Regions",
+      "basis": "Contract value undisclosed",
+      "award_date": null,
+      "amount": null,
+      "url": "https://www.audit.vic.gov.au/report/managing-conflicts-interest-procurement",
+      "financial_year": "2019-20"
+    },
+    {
+      "jurisdiction": "VIC",
+      "key": "vago:hotel-quarantine-wilson",
+      "title": "Hotel quarantine security services",
+      "supplier": "Wilson Security",
+      "agency": "Department of Jobs, Precincts and Regions",
+      "basis": "Contract value undisclosed",
+      "award_date": null,
+      "amount": null,
+      "url": "https://www.audit.vic.gov.au/report/managing-conflicts-interest-procurement",
+      "financial_year": "2019-20"
+    },
+    {
+      "jurisdiction": "WA",
+      "key": "announcement:swan-ferry-terminals",
+      "title": "Swan River ferry terminals at Applecross and Matilda Bay",
+      "supplier": "SRG Global Infrastructure Pty Ltd",
+      "agency": "Public Transport Authority",
+      "basis": "Announced contract value",
+      "award_date": "2026-11-26",
+      "amount": 41000000,
+      "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Contract-awarded-for-new-Swan-River-ferry-terminals-20261126"
+    },
+    {
+      "jurisdiction": "WA",
+      "key": "announcement:matilda-bay-landside",
+      "title": "Matilda Bay ferry terminal landside infrastructure",
+      "supplier": "Ertech Pty Ltd",
+      "agency": "Public Transport Authority",
+      "basis": "Announced contract value",
+      "award_date": "2026-11-26",
+      "amount": 39900000,
+      "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Contract-awarded-for-new-Swan-River-ferry-terminals-20261126"
+    },
+    {
+      "jurisdiction": "WA",
+      "key": "announcement:swan-electric-ferries",
+      "title": "Design and construction of five electric ferries",
+      "supplier": "Echo Marine Group",
+      "agency": "Public Transport Authority",
+      "basis": "Announced contract value",
+      "award_date": "2025-12-19",
+      "amount": 66000000,
+      "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Contract-awarded-to-manufacture-WA%27s-first-electric-ferry-fleet-20251219"
+    },
+    {
+      "jurisdiction": "WA",
+      "key": "announcement:morley-ellenbrook",
+      "title": "METRONET Morley–Ellenbrook Line main construction",
+      "supplier": "MELconnx Consortium (Laing O'Rourke Australia Construction)",
+      "agency": "WA Government transport portfolio",
+      "basis": "Announced contract value",
+      "award_date": "2020-10-18",
+      "amount": 700000000,
+      "url": "https://www.wa.gov.au/government/media-statements/McGowan-Labor-Government/Joint-media-statement---Main-construction-contract-awarded-for-highly-anticipated-METRONET-Morley-Ellenbrook-Line-20201018"
+    },
+    {
+      "jurisdiction": "WA",
+      "key": "announcement:bunbury-towage",
+      "title": "Port of Bunbury towage services",
+      "supplier": "Boluda Towage",
+      "agency": "Southern Ports",
+      "basis": "10-year contract, value undisclosed",
+      "award_date": "2026-11-12",
+      "amount": null,
+      "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Port-of-Bunbury-towage-contract-awarded-to-new-operator-20261112"
+    },
+    {
+      "jurisdiction": "WA",
+      "key": "announcement:utah-ring-road",
+      "title": "Utah Ring Road reconstruction at the Port of Port Hedland",
+      "supplier": "Melchor Contracting Pty Ltd",
+      "agency": "Pilbara Ports",
+      "basis": "Contract value undisclosed",
+      "award_date": "2026-07-27",
+      "amount": null,
+      "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Contract-awarded-for-Pilbara-Ports-Utah-Ring-Road-reconstruction-20260727"
+    },
+    {
+      "jurisdiction": "WA",
+      "key": "announcement:tonkin-roe-welshpool",
+      "title": "Tonkin Highway upgrade from Roe Highway to south of Welshpool Road",
+      "supplier": "NRW",
+      "agency": "Main Roads Western Australia",
+      "basis": "Contract value undisclosed",
+      "award_date": "2026-05-21",
+      "amount": null,
+      "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Joint-media-statement---Contract-awarded-for-next-stage-of-Tonkin-Highway-upgrades-20260521"
+    },
+    {
+      "jurisdiction": "WA",
+      "key": "announcement:kwinana-freeway",
+      "title": "Kwinana Freeway upgrade construction",
+      "supplier": "CPB Contractors, McConnell Dowell Constructors, Arup Australia Projects and Jacobs Group consortium",
+      "agency": "Main Roads Western Australia",
+      "basis": "Contract value undisclosed",
+      "award_date": "2026-08-28",
+      "amount": null,
+      "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Joint-media-statement---Construction-contract-awarded-for-Kwinana-Freeway-upgrade-20260828"
+    },
+    {
+      "jurisdiction": "WA",
+      "key": "announcement:albany-meekatharra",
+      "title": "Design and construction for Albany Health Campus and Meekatharra Hospital",
+      "supplier": "Hutchinson Builders",
+      "agency": "WA Government health portfolio",
+      "basis": "Contract value undisclosed",
+      "award_date": "2026-08-18",
+      "amount": null,
+      "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Design-and-construct-contract-awarded-for-Meekatharra-Hospital-and-Albany-Health-Campus-20260818"
+    },
+    {
+      "jurisdiction": "NT",
+      "key": "tgen:channel-island-battery",
+      "title": "Darwin–Katherine Battery Energy Storage System at Channel Island",
+      "supplier": "Hitachi Energy",
+      "agency": "Territory Generation",
+      "basis": "Contract value undisclosed",
+      "award_date": "2021-12-13",
+      "amount": null,
+      "url": "https://territorygeneration.com.au/news/hitachi-energy-darwin-katherine-battery-energy-storage-system/"
+    },
+    {
+      "jurisdiction": "NT",
+      "key": "tgen:owen-springs-katherine-batteries",
+      "title": "Battery energy storage systems at Owen Springs and Katherine",
+      "supplier": "Pacific Energy",
+      "agency": "Territory Generation",
+      "basis": "Contract value undisclosed",
+      "award_date": "2026-04-20",
+      "amount": null,
+      "url": "https://territorygeneration.com.au/news/battery-projects-alice-springs-darwin-katherine/"
+    },
+    {
+      "jurisdiction": "NT",
+      "key": "tgen:tm2500",
+      "title": "TM2500 gas turbine purchase for Channel Island Power Station",
+      "supplier": "General Electric",
+      "agency": "Territory Generation",
+      "basis": "Purchase value undisclosed",
+      "award_date": "2021-10-11",
+      "amount": null,
+      "url": "https://territorygeneration.com.au/news/fleet-transition-tm2500-purchase/"
+    }
+  ]
+}
