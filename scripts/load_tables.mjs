@@ -1,4 +1,5 @@
 import {actInvoicesSnapshot} from './act_invoices/table-snapshot.mjs';
+import {stateContractSnapshot} from './state_contract_snapshot.mjs';
 import {readFile, readdir, mkdir, writeFile, rm} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {join, resolve, dirname} from 'node:path';
@@ -81,6 +82,7 @@ export async function tableRows(root = defaultRoot, {moneyOnly = false, graphs: 
   }
   const actInvoices=await actInvoicesSnapshot(root);
   rows['act-invoices']=actInvoices.rows;
+  if (root === defaultRoot) rows['state-contracts'] = await stateContractSnapshot();
   const metadata={...(actInvoices.metadata ? {'act-invoices':actInvoices.metadata} : {}),'party-money':{scopes:partyScopes}};
   if (moneyOnly) return {rows,metadata};
   const bills = (await read('bills/index.json')).bills, billScopes = new Map(), stages = new Map();
@@ -126,7 +128,11 @@ export async function buildTableSQL({root=defaultRoot,output=fileURLToPath(new U
   if (!datasets) {const loaded=await tableRows(root);datasets=loaded.rows;metadata=loaded.metadata;}
   const includeAct=Boolean(metadata['act-invoices']);
   if (Boolean(datasets['act-invoices']?.length)!==includeAct) throw Error('ACT invoice rows and reviewed source receipt must be supplied together');
-  const active=Object.keys(TABLE_DATASETS).filter(name=>name!=='act-invoices'||includeAct);
+  const retainedDatasets = [
+    ...(!includeAct ? ['act-invoices'] : []),
+    ...(!datasets['state-contracts']?.length ? ['state-contracts'] : []),
+  ];
+  const active=Object.keys(TABLE_DATASETS).filter(name=>!retainedDatasets.includes(name));
   await mkdir(output,{recursive:true});
   for (const file of await readdir(output)) if (/^\d+-.*\.sql$|^manifest\.json$/.test(file)) await rm(join(output,file));
   const files=[],counts={},groups={};let bytes=0,part=0,group=null;
@@ -174,7 +180,7 @@ export async function buildTableSQL({root=defaultRoot,output=fileURLToPath(new U
   const version=createHash('sha256');for(const file of files)version.update(await readFile(join(output,file)));
   // Publish the data version after all projections and their indexes are loaded.
   await put('version',`INSERT INTO table_meta VALUES ('version','${version.digest('hex').slice(0,24)}');\nANALYZE;\n`);
-  const manifest={files,bytes,counts,datasets:groups,publicAssets:0,retainedDatasets:includeAct?[]:['act-invoices']};
+  const manifest={files,bytes,counts,datasets:groups,publicAssets:0,retainedDatasets};
   await writeFile(join(output,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
   return manifest;
 }

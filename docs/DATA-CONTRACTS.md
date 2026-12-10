@@ -110,10 +110,40 @@ totals `federal_*` and `qld_*`; keys carry a `source`), and
 `scripts/export_state_money.py` draws a "Queensland contracts" hub on the
 Queensland map exactly as the federal exporter draws the Commonwealth one.
 
-## Not yet
+## State and territory contract records
 
-NSW (buy.nsw.gov.au refuses plain fetches; needs a browser or Firecrawl),
-Victoria (Buying for Victoria disclosures) and SA (Tenders and Contracts) would
-give those maps a contracts hub the same way. The discovery page's "companies
-in both" still matches by name against the old `contracts` table; it can move
-to `ext_contract_suppliers` and match by ABN.
+The [state and territory contracts register](https://opax.com.au/money/state-contracts)
+publishes a first snapshot of 74,941 records.
+
+| Jurisdiction | Publisher coverage | Published records |
+| --- | --- | ---: |
+| Queensland | Award dates in 2025–26 from the 7 September 2026 OPAX snapshot, across 165 disclosure files | 72,542 |
+| ACT | Historical Open Data Contracts Register extract, including contracts and panels. Recorded execution dates span 2003 to 2017. | 2,374 |
+| Tasmania | All 25 notices in the 30-day list retrieved on 10 December 2026, with award dates from 11 November to 4 December 2026 | 25 |
+
+The register supports full-text search, jurisdiction and financial-year filters,
+publisher links and filtered CSV exports. The MCP `contracts` register accepts
+`jurisdiction: qld` or `jurisdiction: tas` through `query_register`. The
+`register_guide` shows those arguments. The website also exposes the historical
+ACT awards. Ask accepts `jurisdiction: act, record_type: award` for those
+historical contract records.
+
+Queensland uses the existing version-selection rule documented above and retains
+disclosed adjustments with negative values. Tasmanian notices carry the total
+contract value, the published awardees, and any estimate or extension exclusion.
+The ACT extract uses its Contract Amount column. Blank amounts stay blank.
+
+The data receipt is `portal/public/state-contracts/manifest.json`. It pins the
+compressed projection in `data/promoted/state-contracts`, with original source
+links and acquisition hashes. `scripts/export_state_contracts.py` takes verified
+local inputs and constructs the projection. The production table loader verifies
+the receipt and loads the rows using the usual deployment preflight. The public
+Commonwealth award register and the ACT Notifiable Invoices register retain
+their own source and coverage definitions.
+
+New South Wales, Victoria, South Australia, Western Australia and the Northern
+Territory remain coverage gaps in this register. During discovery, Victoria
+and South Australia returned HTTP 403 to the identifying agent. Western
+Australia disallowed the requested path in robots.txt and the Northern
+Territory's robots policy was unresolved. The NSW central register was already
+paused. The ACT current register had a certificate validation error during intake.

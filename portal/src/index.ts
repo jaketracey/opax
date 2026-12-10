@@ -55,6 +55,8 @@ import {partyMoneyData,partyTableScope,partyMoneyTableConfig,partyReturnFigures,
 import {grantsHTML} from './grants-table'
 import {saGrantsPage,saGrantsReader} from './sa-grants'
 import {actInvoicesPage} from './act-invoices'
+import {stateContractsPage} from './state-contracts'
+import {STATE_CONTRACTS_PATH} from '../public/state-contracts-table.js'
 import {GRANTS_COVERAGE} from '../public/grants-table.js'
 import {resolveProgram, programKey, type GrantProgram} from '../public/facts/grant-programs.js'
 import {grantCoreBody, recipientMetaLine, agencyCoreBody, firstAgencySuppliers, topicCoreBody, topicSummary, type GrantDetail, type AgencyDetail, type TopicCounts, type TopicSpeech} from './seo-record-content'
@@ -4043,6 +4045,7 @@ type SeoRoute =
   | { kind: 'gov-advertising' }
   | { kind: 'sa-grants' }
   | { kind: 'act-invoices' }
+  | { kind: 'state-contracts' }
   | { kind: 'audit'; id: string | null }
   | { kind: 'source-report'; slug: string }
   | { kind: 'official-reports'; type: ReportType | null }
@@ -4116,6 +4119,7 @@ function matchSeoRoute(url: URL): SeoRoute | null {
   if (path === '/register/state-bills') return { kind: 'state-bills' }
   if (path === '/register/government-finance') return { kind: 'government-finance' }
   if (path === '/register/act-invoices') return { kind: 'act-invoices' }
+  if (path === STATE_CONTRACTS_PATH) return { kind: 'state-contracts' }
   if (path === '/register/sa-grants') return { kind: 'sa-grants' }
   if (path === '/register/gov-advertising') return { kind: 'gov-advertising' }
   if (path === '/register/tax-expenditures') return { kind: 'tax-expenditures' }
@@ -4732,6 +4736,7 @@ async function buildRouteMeta(route: SeoRoute, url: URL, request: Request, env: 
     case 'state-bills': return base(await stateBillsPage(url, stateBillsReader(env.ASSETS), prerenderBlock))
     case 'government-finance': return base(await governmentFinancePage(url, governmentFinanceReader(env.ASSETS), prerenderBlock))
     case 'act-invoices': return base(await actInvoicesPage(url,env,prerenderBlock))
+    case 'state-contracts': return base(await stateContractsPage(url,env,prerenderBlock))
     case 'sa-grants': return base(await saGrantsPage(url,saGrantsReader(env.ASSETS),prerenderBlock))
     case 'gov-advertising': return base(await govAdvertisingPage(url, govAdvertisingReader(env.ASSETS), prerenderBlock, (await loadAgencies(env).catch(()=>null))?.agencies || []))
     case 'tax-expenditures': return base(await taxExpendituresPage(url, taxExpendituresReader(env.ASSETS), prerenderBlock))
@@ -5026,7 +5031,7 @@ async function buildMeta(route: SeoRoute, url: URL, request: Request, env: Env, 
       meta.prerender=answerBlock('Government suppliers','Recorded Commonwealth contract awards. Values are commitments, not verified payments.',suppliersTableHTML(page,params))
     } else if(route.kind==='static' && route.page==='money/contracts') {
       // The page's own head (its title and CONTRACTS_COVERAGE), then the table, as /money/grants.
-      meta.prerender=answerBlock('Government contracts',CONTRACTS_COVERAGE,await contractsHubHTML(async query=>{
+      meta.prerender=answerBlock('Government contracts',CONTRACTS_COVERAGE,'<p><a href="/money/state-contracts">Browse state and territory contracts</a></p>'+await contractsHubHTML(async query=>{
         const response=await timed('table-query',()=>tableApi(new Request('https://local.invalid/api/table/contracts?'+serializeQuery(query)),env))
         if(!response.ok) return {rows:[],total:0,page:1,pageSize:50,facets:{}}
         return response.json()
@@ -6357,6 +6362,9 @@ async function renderSeoPage(route: SeoRoute, url: URL, request: Request, env: E
   if (route.kind === 'act-invoices') rewriter.on('script[src]', { element(el) {
     if (/\/(app|spa-entry|spa-shell)\.js(?:\?|$)/.test(el.getAttribute('src') || '')) el.remove()
   } }).on('head', { element(el) { el.append('<link rel="stylesheet" href="/datatable.css"><link rel="stylesheet" href="/act-invoices.css">',{html:true}) } })
+  if (route.kind === 'state-contracts') rewriter.on('script[src]', { element(el) {
+    if (/\/(app|spa-entry|spa-shell)\.js(?:\?|$)/.test(el.getAttribute('src') || '')) el.remove()
+  } }).on('head', { element(el) { el.append('<link rel="stylesheet" href="/datatable.css">',{html:true}) } })
   if (route.kind === 'sa-grants') rewriter.on('script[src]', { element(el) {
     if (/\/(app|spa-entry|spa-shell)\.js(?:\?|$)/.test(el.getAttribute('src') || '')) el.remove()
   } }).on('head', { element(el) { el.append('<link rel="stylesheet" href="/datatable.css"><link rel="stylesheet" href="/sa-grants.css">',{html:true}) } })

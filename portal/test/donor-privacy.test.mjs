@@ -99,7 +99,7 @@ test('ordinary reload without an ACT artifact preserves last approved rows and r
  const output=await mkdtemp(join(tmpdir(),'opax-act-retention-'));
  try{
   const manifest=await buildTableSQL({output,datasets:{}});
-  assert.equal(manifest.counts['act-invoices'],undefined);assert.deepEqual(manifest.retainedDatasets,['act-invoices']);
+  assert.equal(manifest.counts['act-invoices'],undefined);assert.ok(manifest.retainedDatasets.includes('act-invoices'));
   for(const file of manifest.files)await retained.db.exec(await readFile(join(output,file),'utf8'));
   assert.equal(await retained.db.prepare('SELECT COUNT(*) AS n FROM table_act_invoices').first('n'),1);
   assert.equal(await retained.db.prepare("SELECT value FROM table_meta WHERE key='act-invoices'").first('value'),JSON.stringify(actMetadata));

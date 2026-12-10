@@ -51,7 +51,7 @@ test('P1: bad hash, wrong size and missing asset fail closed; a subsequent reloa
   await writeFile(join(f.root,'data/promoted/act-invoices/release.json'),JSON.stringify(m));await writeFile(join(f.root,'data/promoted/act-invoices/table.json'),JSON.stringify(f.bundle));
   const result=await prepareRelease({root:f.root,reload:'on',download:async()=>{if(mode==='missing')throw Error('missing asset');return f.bytes;}});assert.equal(result.status,'held',mode);
   const loaded=await actInvoicesSnapshot(join(f.root,'portal/public'));assert.equal(loaded.rows.length,0,mode);
-  const output=join(f.root,'sql');const manifest=await buildTableSQL({output,datasets:{},metadata:{}});assert.deepEqual(manifest.retainedDatasets,['act-invoices']);
+  const output=join(f.root,'sql');const manifest=await buildTableSQL({output,datasets:{},metadata:{}});assert.ok(manifest.retainedDatasets.includes('act-invoices'));
   for(const file of manifest.files)await local.db.exec(await readFile(join(output,file),'utf8'));
   assert.equal(await local.db.prepare('SELECT COUNT(*) AS n FROM table_act_invoices').first('n'),1,mode);
   assert.equal(await local.db.prepare("SELECT value FROM table_meta WHERE key='act-invoices'").first('value'),JSON.stringify(actMetadata),mode);
