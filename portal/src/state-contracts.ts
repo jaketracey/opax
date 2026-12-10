@@ -5,7 +5,7 @@ import { escapeHtml } from './seo-content'
 
 type Env = { ASSETS: Fetcher; TABLE_DB: D1Database; CACHE_EPOCH?: string }
 type Block = (title: string, text: string, links?: string) => string
-type Source = { name: string; url: string; coverage: string }
+type Source = { name: string; url: string; coverage: string; licence?: string }
 type Manifest = { sources: Record<string, Source> }
 
 export async function stateContractsPage(url: URL, env: Env, block: Block) {
@@ -24,8 +24,10 @@ export async function stateContractsPage(url: URL, env: Env, block: Block) {
   }
   const manifest = await receipt.json<Manifest>()
   const page = await response.json<Page>()
-  const sources = Object.values(manifest.sources).map(source =>
-    `<li>${escapeHtml(source.coverage)} <a href="${escapeHtml(source.url)}">${escapeHtml(source.name)}</a></li>`).join('')
+  const sources = Object.values(manifest.sources).map(source => {
+    const licence = source.licence ? ` · <a href="${escapeHtml(source.licence)}">Licence</a>` : ''
+    return `<li>${escapeHtml(source.coverage)} <a href="${escapeHtml(source.url)}">${escapeHtml(source.name)}</a>${licence}</li>`
+  }).join('')
   return { ...head, status: 200, noindex: rejected || Boolean(url.search),
     prerender: block(title, description, links) + `<section class="wrap" aria-label="State and territory contract disclosures"><p>Contract values describe published awards and arrangements. The registers cover different reporting periods and disclosure rules.</p><ul>${sources}</ul><div data-state-contracts-table>${dataTableHTML(config, page, url)}</div></section><script type="module" src="/state-contracts-table.js"></script>` }
 }

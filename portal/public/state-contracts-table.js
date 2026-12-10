@@ -11,7 +11,7 @@ export const stateContractColumns = [
   facet('agency', 'Agency'),
   facet('jurisdiction', 'Jurisdiction'),
   { key: 'amount', label: 'Disclosed value', type: 'money', facet: 'range' },
-  { key: 'award_date', label: 'Award or execution date', type: 'date' },
+  { key: 'award_date', label: 'Record date', type: 'date' },
   facet('financial_year', 'Financial year'),
   text('contract_number', 'Contract number'),
   text('value_basis', 'Value basis'),

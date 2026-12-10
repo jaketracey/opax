@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "as_of": "2026-12-10",
-  "count": 74941,
-  "bytes": 6637874,
-  "sha256": "af27cfe08ed0a45cc69707b5c5dbe718960922faf12c6c836301ab37eb795c68",
+  "count": 93865,
+  "bytes": 8077197,
+  "sha256": "f29476bd9088c15a63c12210c17ff98fabc8810d46172c4eeceb77e828305619",
   "sources": {
     "QLD": {
       "name": "Queensland Open Data Portal",
@@ -64,6 +64,171 @@
       "earliest": "2026-11-11",
       "latest": "2026-12-04",
       "amounts_missing": 0
+    },
+    "NSW": {
+      "name": "NSW Treasury eTendering, archived by Open Contracting Partnership (CC BY 3.0 AU)",
+      "url": "https://data.open-contracting.org/en/publication/11",
+      "licence": "https://creativecommons.org/licenses/by/3.0/au/",
+      "coverage": "NSW covers historical eTendering award notices archived by Open Contracting Partnership through February 2025. OPAX uses the notice date and omits notices marked as revenue contracts. Three newer Homes NSW Class 3 disclosures use their published contract commencement dates and leave values blank.",
+      "inputs": [
+        {
+          "url": "https://data.open-contracting.org/en/publication/11/download?name=full.jsonl.gz",
+          "sha256": "aeaa367f39f88b1680cb89f27b5d2f7b6a42e71c437a93373b8a275615337955"
+        },
+        {
+          "url": "https://www.nsw.gov.au/departments-and-agencies/homes-nsw/class-3-contracts-for-social-housing-projects",
+          "sha256": "b4353ac483979521de8c49cfb9f30f24d9f5a7e7e217287941f599771d8b77dd"
+        }
+      ],
+      "count": 15686,
+      "earliest": "2006-01-16",
+      "latest": "2026-04-24",
+      "amounts_missing": 996
+    },
+    "SA": {
+      "name": "SA Infrastructure and Transport annual report disclosures (CC BY 4.0)",
+      "url": "https://data.sa.gov.au/data/dataset/external-contractors-engaged-by-the-department-of-planning-transport-and-infrastructure",
+      "licence": "https://creativecommons.org/licenses/by/4.0/",
+      "coverage": "South Australia covers Infrastructure and Transport contractor awards in 2017–18 and 2019–20 to 2025–26. Individual award dates are unavailable in this projection. The 2018–19 file reports actual payments.",
+      "inputs": [
+        {
+          "url": "https://data.sa.gov.au/data/dataset/f2e55230-b882-4d4e-9f35-bc6cb1bc0453/resource/27e1c6cc-f85c-4a5e-9380-edcac66242d6/download/external-contractors-engaged-by-dpti-metadata.pdf",
+          "sha256": "c970320f155d068a0a7e3c7f4c16624a47adf623e6f492f68bf8fb242748839c"
+        },
+        {
+          "url": "https://data.sa.gov.au/data/dataset/f2e55230-b882-4d4e-9f35-bc6cb1bc0453/resource/1992a1c6-6bc4-4b78-9004-0e5733f9b48b/download/dpti-contractors-2017-18.csv",
+          "sha256": "e6f4eee142087e90664b6490ebd215a4b46dd9b7536a5a9d0350b7c04447be60"
+        },
+        {
+          "url": "https://data.sa.gov.au/data/dataset/f2e55230-b882-4d4e-9f35-bc6cb1bc0453/resource/1a71cf86-d890-4665-ad1a-fa31b4999da5/download/dpti-annual-report-2019-20-csv-external-contractors.xlsx",
+          "sha256": "511f106699996c2cb73a04914f6bf21e70b5d12943fd155a10dfa74681582e78"
+        },
+        {
+          "url": "https://data.sa.gov.au/data/dataset/f2e55230-b882-4d4e-9f35-bc6cb1bc0453/resource/85f0d4f9-7a00-4f2f-af03-9c636be7d2bf/download/contractors-v3-annual_report_fy2021_v1.xlsx",
+          "sha256": "c5189586530bdfb1c8b8c23afd24abd809ff239dad4bdb0b7667533f226e6040"
+        },
+        {
+          "url": "https://data.sa.gov.au/data/dataset/f2e55230-b882-4d4e-9f35-bc6cb1bc0453/resource/19c96562-5314-413a-9e93-dac0c08bfcd5/download/contractors_engaged_in_2021-22.xlsx",
+          "sha256": "fe4da6c3d7e01c141177b421c267f03db93ec57c93d742469e84ec10af72c92f"
+        },
+        {
+          "url": "https://data.sa.gov.au/data/dataset/f2e55230-b882-4d4e-9f35-bc6cb1bc0453/resource/c1003aea-44f3-4010-b6f4-dd4ec2dd55d3/download/docs_and_files-20245371-v5-2022-2023_annual_report_-_csv_-_contractors.xlsx",
+          "sha256": "81e2b5825d0c547cb6f2e41d55ef1126a43f00298d5776a9417138e486349597"
+        },
+        {
+          "url": "https://data.sa.gov.au/data/dataset/f2e55230-b882-4d4e-9f35-bc6cb1bc0453/resource/1c723ee7-ca70-4fe5-bf50-0e36a8533925/download/2023-2024_annual_report_-_csv_-_external-_contractors.csv",
+          "sha256": "ff3ad91797445c2ad086197c5097033db42674704f6472c0cfea9ec64985776e"
+        },
+        {
+          "url": "https://data.sa.gov.au/data/dataset/f2e55230-b882-4d4e-9f35-bc6cb1bc0453/resource/647330a6-4d74-4c3a-91b0-7c4f3caf2abf/download/docs_and_files-23254650-v2a-12b__2024-2025_annual_report_-_contractors_-_csv_file.csv",
+          "sha256": "3570f013e1378837a7f6644aa9d97e17fabd5da82a77098054e91e26edc889ec"
+        },
+        {
+          "url": "https://data.sa.gov.au/data/dataset/f2e55230-b882-4d4e-9f35-bc6cb1bc0453/resource/ac3ea95b-73e1-4bb0-8317-2316a454bd36/download/12b_-2025-2026-annual-report-contractors-csv.xlsx",
+          "sha256": "7b408e9936c2999282b5a7634df95761b96b5088b80813c4db1ab0d1969cd120"
+        }
+      ],
+      "count": 3216,
+      "earliest": null,
+      "latest": null,
+      "amounts_missing": 0
+    },
+    "VIC": {
+      "name": "Victorian Auditor-General's Office and Victorian Ombudsman",
+      "url": "https://www.audit.vic.gov.au/report/modernising-myki",
+      "coverage": "Victoria covers selected contracts disclosed in public audit and oversight reports. Only complete published dates appear in the date column.",
+      "inputs": [
+        {
+          "url": "https://www.audit.vic.gov.au/report/modernising-myki",
+          "sha256": "6c3b9e81cf688bbdca6c0fb300a16237cbbe5b00af1676840ac67eb087f41ba8"
+        },
+        {
+          "url": "https://www.ombudsman.vic.gov.au/our-impact/investigation-reports/alleged-politicisation-of-the-public-sector/",
+          "sha256": "45573cb95d94577fffd4e129247fc012d460d6e3e02336307294fa5b3fdeaabf"
+        },
+        {
+          "url": "https://www.audit.vic.gov.au/report/delivering-suburban-rail-loop",
+          "sha256": "7f0ce35443111ba5085d7958e0024cf8a30c1192ecf4322627c92fadb0fd61aa"
+        },
+        {
+          "url": "https://www.audit.vic.gov.au/report/melbourne-metro-tunnel-phase-2-main-works",
+          "sha256": "7f8ac57731087edb576b1ab560966cf404db8f644aa8f42f09a13e0425f47c9b"
+        },
+        {
+          "url": "https://www.audit.vic.gov.au/report/managing-conflicts-interest-procurement",
+          "sha256": "39f05c21badd7181852e1ce9caf82d20e37d63a2739541e0ab3daf7efa03edfb"
+        }
+      ],
+      "count": 10,
+      "earliest": "2018-10-30",
+      "latest": "2018-10-30",
+      "amounts_missing": 3
+    },
+    "WA": {
+      "name": "Western Australian Government contract award announcements",
+      "url": "https://www.wa.gov.au/government/media-statements",
+      "coverage": "Western Australia covers selected official award announcements and uses announcement dates. Contract values are included where explicitly disclosed.",
+      "inputs": [
+        {
+          "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Port-of-Bunbury-towage-contract-awarded-to-new-operator-20261112",
+          "sha256": "f79dc47812f3cd51ee2ebec913ace46bd1042445fef2d3a5f1f9ec17f556cf4a"
+        },
+        {
+          "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Contract-awarded-to-manufacture-WA%27s-first-electric-ferry-fleet-20251219",
+          "sha256": "daa1ff9a830f99741df58e0250036ca3ed1e7c9d4e3bffeca528ebf1aca294b5"
+        },
+        {
+          "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Design-and-construct-contract-awarded-for-Meekatharra-Hospital-and-Albany-Health-Campus-20260818",
+          "sha256": "020f0a7fe2a1aaf0580a3435806331beafd2affa80ae61e46b0507cdadd4acee"
+        },
+        {
+          "url": "https://www.wa.gov.au/government/media-statements/McGowan-Labor-Government/Joint-media-statement---Main-construction-contract-awarded-for-highly-anticipated-METRONET-Morley-Ellenbrook-Line-20201018",
+          "sha256": "643f341538ff6568138dbd9e1661e01ab3038a005fd4bdd4895719837bc04ada"
+        },
+        {
+          "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Contract-awarded-for-Pilbara-Ports-Utah-Ring-Road-reconstruction-20260727",
+          "sha256": "dddd4d8961ccbc985753c83fcebae19832367d9df7981b4c260e416610a20652"
+        },
+        {
+          "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Joint-media-statement---Construction-contract-awarded-for-Kwinana-Freeway-upgrade-20260828",
+          "sha256": "1537fe751ee5935543275551afa3abb46fb4017206bfc3df34478bc25393b825"
+        },
+        {
+          "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Contract-awarded-for-new-Swan-River-ferry-terminals-20261126",
+          "sha256": "96bf6475f74ddc96f794c4a76d81accbb519ef2b72a3d64da7e79d04de51d47f"
+        },
+        {
+          "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Joint-media-statement---Contract-awarded-for-next-stage-of-Tonkin-Highway-upgrades-20260521",
+          "sha256": "8e46c262d4e2c1c908fd7076244cbdb1ac0070ca61790c20fc6bac6276f781c9"
+        }
+      ],
+      "count": 9,
+      "earliest": "2020-10-18",
+      "latest": "2026-11-26",
+      "amounts_missing": 5
+    },
+    "NT": {
+      "name": "Territory Generation procurement announcements",
+      "url": "https://territorygeneration.com.au/category/news/",
+      "coverage": "The Northern Territory covers selected Territory Generation awards and a purchase, dated by announcement. Direct contract values are unavailable in these announcements.",
+      "inputs": [
+        {
+          "url": "https://territorygeneration.com.au/news/hitachi-energy-darwin-katherine-battery-energy-storage-system/",
+          "sha256": "1ffebd842d34d4b74b039a131c0cbb50226ee8ea55924a7fed1303676eab7e77"
+        },
+        {
+          "url": "https://territorygeneration.com.au/news/battery-projects-alice-springs-darwin-katherine/",
+          "sha256": "c39a2199f5457c5c9c5bbb5fa3b45ab1579fe3bdc2fd61961e3e1818aaea883b"
+        },
+        {
+          "url": "https://territorygeneration.com.au/news/fleet-transition-tm2500-purchase/",
+          "sha256": "d1f2783168934e917b3ee1e7c4a452c2017f98574a36e65ded849a6a3ed25d99"
+        }
+      ],
+      "count": 3,
+      "earliest": "2021-10-11",
+      "latest": "2026-04-20",
+      "amounts_missing": 3
     }
   }
 }

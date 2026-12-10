@@ -46,3 +46,29 @@ test('the state table, website and contracts tool find a cited award without mix
     assert.match(html.prerender, /Estimated total excluding the extension option/);
   } finally { await local.close(); }
 });
+
+test('each additional jurisdiction is queryable and keeps its publisher and published value basis', async () => {
+  const examples = [
+    ['NSW', 'nsw:etendering:43902628-a10f-07da-1b0f26a184832ed9', 5700000000, 'data.open-contracting.org'],
+    ['SA', 'sa:dit:2023-24:7', 404591459, 'data.sa.gov.au'],
+    ['VIC', 'vic:vago:myki-ticketing', 1960000000, 'www.audit.vic.gov.au'],
+    ['WA', 'wa:announcement:swan-ferry-terminals', 41000000, 'www.wa.gov.au'],
+    ['NT', 'nt:tgen:owen-springs-katherine-batteries', null, 'territorygeneration.com.au'],
+  ];
+  const ids = new Set(examples.map(example => example[1]));
+  const selected = awards.filter(({row}) => ids.has(row.id));
+  const local = await tableDatabase({ memorySQL: true, datasets: { 'state-contracts': selected } });
+  try {
+    const env = {TABLE_DB: local.db, ASSETS: {fetch: async () => Response.json(receipt)}};
+    for (const [jurisdiction, id, value, publisher] of examples) {
+      assert.ok(contracts.inputSchema.properties.jurisdiction.enum.includes(jurisdiction.toLowerCase()));
+      assert.ok(contracts.askInputSchema.properties.jurisdiction.enum.includes(jurisdiction.toLowerCase()));
+      const output = await contracts.handler(env, {jurisdiction: jurisdiction.toLowerCase()});
+      assert.equal(output.total, 1);
+      assert.equal(output.rows[0].jurisdiction, jurisdiction);
+      assert.equal(output.rows[0].amount_aud, value, id);
+      assert.equal(new URL(output.citations[1].url).hostname, publisher);
+      assert.ok(output.notes.includes(receipt.sources[jurisdiction].coverage));
+    }
+  } finally { await local.close(); }
+});
