@@ -1,6 +1,7 @@
 /** Commonwealth contracts (AusTender) by agency, supplier or subject: published agency profiles and the contracts table. */
 import { aud, clip, fold, readableRange, siteUrl, tableRows } from './record-common'
 import { readToolAsset, type ToolCitation, type ToolDefinition, type ToolEnv, type ToolInputSchema } from './types'
+import { STATE_CONTRACTS_PATH } from '../../public/state-contracts-table.js'
 
 interface Agency { id: string; name: string; total: number; count: number; first_year?: number; last_year?: number }
 interface AgencyProfile extends Agency { suppliers?: { id: string; name: string; total: number; count: number }[]; withheld?: { id: string; amount: number; agency?: string; status?: string; caveat?: string }[] }
@@ -48,31 +49,68 @@ async function actInvoices(env: ToolEnv, args: Record<string, unknown>, limit: n
   return { rows, total: page.total, citations, notes: [...(rows.length ? [] : ['No published ACT invoice matches.']), ACT_NOTE], list: listUrl }
 }
 
+async function stateAwards(env: ToolEnv, args: Record<string, unknown>, limit: number) {
+  const jurisdiction = String(args.jurisdiction).toUpperCase()
+  const list = siteUrl(env, STATE_CONTRACTS_PATH)
+  const filters = { 'f.jurisdiction': JSON.stringify([jurisdiction]),
+    'f.financial_year': args.financial_year ? JSON.stringify([args.financial_year]) : undefined }
+  const [page, receipt] = await Promise.all([
+    tableRows(env, 'state-contracts', {
+      ...filters, q: [args.query, args.agency, args.supplier].filter(Boolean).join(' ') || undefined,
+      sort: args.rank_by === 'date' ? 'award_date:desc' : 'amount:desc', pageSize: String(limit),
+    }),
+    readToolAsset(env, '/state-contracts/manifest.json') as Promise<{ sources?: Record<string, { coverage?: string }> } | null>,
+  ])
+  const notes = ['Agency and supplier arguments search for words in the record. Values describe the published award or contract arrangement.']
+  const coverage = receipt?.sources?.[jurisdiction]?.coverage
+  if (coverage) notes.push(coverage)
+  const citations: ToolCitation[] = [{ kind: 'count', url: list,
+    text: `The OPAX state contracts register holds ${page.total.toLocaleString('en-AU')} matching ${jurisdiction} records${args.financial_year ? ` for ${args.financial_year}` : ''}.` }]
+  const rows = page.rows.map(row => {
+    const supplier = String(row.supplier || 'Supplier not disclosed')
+    const amount = typeof row.amount === 'number' ? row.amount : null
+    const qualifiers = [row.value_basis, row.reference ? `reference ${row.reference}` : null].filter(Boolean).join(', ')
+    citations.push({ kind: 'record', url: typeof row.url === 'string' ? row.url : list,
+      ...(amount === null ? {} : { value: amount }),
+      text: `${row.agency} disclosed ${amount === null ? 'an amount not published' : aud(amount)} for "${clip(row.title, 120)}" with ${supplier}${qualifiers ? ` (${qualifiers})` : ''}.` })
+    return { jurisdiction, agency: row.agency, supplier, amount_aud: amount, value_basis: row.value_basis, title: clip(row.title, 120),
+      award_date: row.award_date, reference: row.reference, source_url: row.url }
+  })
+  return { rows, total: page.total, citations, notes, list }
+}
+
 const PROPS: ToolInputSchema['properties'] = {
   agency: { type: 'string', minLength: 2, maxLength: 160, description: 'Buying agency, e.g. "Department of Defence" or "Defence".' },
   supplier: { type: 'string', minLength: 2, maxLength: 160, description: 'Supplier name, e.g. "Thales Australia".' },
   query: { type: 'string', minLength: 2, maxLength: 160, description: 'Words in the contract title, description, supplier or agency.' },
   group_by: { type: 'string', enum: ['agency', 'contract'], description: 'For a supplier, agency returns the complete published buying-agency aggregates.' },
-  rank_by: { type: 'string', enum: ['value', 'count'], description: 'Agency ranking basis, default value. Use count for the number of contracts.' },
+  rank_by: { type: 'string', enum: ['value', 'count'], description: 'Value (default), or count for Commonwealth agency ranking.' },
+  jurisdiction: { type: 'string', enum: ['federal', 'qld', 'tas'], description: 'Federal (default), Queensland or Tasmania awards.' },
+  financial_year: { type: 'string', pattern: '^\\d{4}-\\d{2}$', description: 'State or territory reporting year, e.g. 2025-26.' },
   limit: { type: 'integer', minimum: 1, maximum: 10, description: 'Rows (default 5).' },
 }
 const EXAMPLES = [{ agency: 'Defence' }, { supplier: 'Thales Australia' }, { query: 'submarine maintenance' }, { agency: 'Department of Health', query: 'vaccine' }]
 
 export const tool: ToolDefinition = {
   name: 'contracts',
-  description: 'Government contracts and paid invoices. Commonwealth contracts (AusTender): with agency, its contract total and largest suppliers; with supplier, its totals, buying agencies and largest contracts (group_by: agency ranks the departments that buy from it, by value or count, with ties); with query, the largest contracts matching the words. ACT Government paid invoices of $25,000 or more (Notifiable Invoices Register): pass jurisdiction: act, with agency for the directorate, query for words in the description and financial_year. Contract values are as published, not payments; ACT rows are payments.',
-  inputSchema: { type: 'object', additionalProperties: false, properties: PROPS, examples: EXAMPLES },
-  // Ask also reads the ACT paid invoices register; the public schema is unchanged.
-  askInputSchema: { type: 'object', additionalProperties: false, properties: { ...PROPS,
-    rank_by: { type: 'string', enum: ['value', 'count', 'date'], description: 'Ranking basis, default value. count ranks agencies by number of contracts; date lists the latest ACT invoices.' },
-    jurisdiction: { type: 'string', enum: ['federal', 'act'], description: 'federal (default) is AusTender; act is the ACT paid invoices register.' },
-    financial_year: { type: 'string', pattern: '^\\d{4}-\\d{2}$', description: 'ACT invoices only, e.g. 2024-25.' },
-  }, examples: [EXAMPLES[0], EXAMPLES[1], { jurisdiction: 'act', agency: 'Health', financial_year: '2024-25' }] },
-  validate: args => args.jurisdiction === 'act' ? !args.supplier && !args.group_by && args.rank_by !== 'count' : !args.financial_year && args.rank_by !== 'date',
+  description: 'Government contracts and paid invoices. Commonwealth AusTender (default): agency totals and largest suppliers, supplier totals and buying agencies, or matching contracts. group_by: agency ranks buying agencies by value or count with ties. Pass jurisdiction: qld or tas for published awards, or jurisdiction: act and record_type: award for historical ACT contracts. ACT Government paid invoices of $25,000 or more are the ACT default. State and territory searches support financial_year.',
+  inputSchema: { type: 'object', additionalProperties: false, properties: PROPS, examples: [...EXAMPLES, { jurisdiction: 'qld', financial_year: '2025-26', query: 'construction' }] },
+  askInputSchema: { type: 'object', additionalProperties: false, properties: {...PROPS,
+    rank_by: { type: 'string', enum: ['value', 'count', 'date'], description: 'Value, Commonwealth agency count, or date for state records.' },
+    jurisdiction: { type: 'string', enum: ['federal', 'qld', 'tas', 'act'], description: 'Federal (default), Queensland or Tasmania awards, or ACT invoices unless record_type is award.' },
+    record_type: { type: 'string', enum: ['award', 'invoice'], description: 'Use award for ACT contract records. ACT defaults to paid invoices.' },
+  }, examples: [EXAMPLES[0], EXAMPLES[1], { jurisdiction: 'qld', financial_year: '2025-26', query: 'construction' }, { jurisdiction: 'act', agency: 'Health', financial_year: '2024-25' }] },
+  validate: args => {
+    if (!args.jurisdiction || args.jurisdiction === 'federal') return args.record_type !== 'invoice' && !args.financial_year && args.rank_by !== 'date'
+    if (args.group_by || args.rank_by === 'count') return false
+    if (args.jurisdiction === 'act' && args.record_type !== 'award') return !args.supplier
+    return args.record_type !== 'invoice'
+  },
   stepLabel: args => ({ label: 'Checking contracts', arg: clip(args.agency ?? args.supplier ?? args.query ?? '', 40) }),
   async handler(env, args) {
     const limit = Number(args.limit) || 5, citations: ToolCitation[] = [], rows: unknown[] = [], notes = [NOTE]
-    if (args.jurisdiction === 'act') return actInvoices(env, args, limit)
+    if (args.jurisdiction === 'act' && args.record_type !== 'award') return actInvoices(env, args, limit)
+    if (args.jurisdiction && args.jurisdiction !== 'federal') return stateAwards(env, args, limit)
     const agencyName = typeof args.agency === 'string' ? args.agency : '', supplier = typeof args.supplier === 'string' ? args.supplier : '', query = typeof args.query === 'string' ? args.query : ''
     const agency = agencyName ? await findAgency(env, agencyName) : null
     if (agencyName && !agency) return { rows: [], citations: [], notes: [`No Commonwealth agency in the contract record matches "${clip(agencyName, 60)}".`, NOTE] }

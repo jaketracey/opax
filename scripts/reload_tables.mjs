@@ -173,7 +173,7 @@ export async function reloadTables({dir, d1, base, fetch, sleep = ms => new Prom
     result = {action:'reloaded',version:manifest.version,drift,files:files.length,datasets:load};
   }
   if (base) {
-    const datasets=manifest.counts?.['act-invoices']>0 ? [...SMOKE_DATASETS,'act-invoices'] : SMOKE_DATASETS;
+    const datasets=[...SMOKE_DATASETS, ...['act-invoices','state-contracts'].filter(name=>manifest.counts?.[name]>0)];
     const bad = await smoke({base,fetch,sleep,log,datasets});
     if (bad.length) throw new ReloadError(`table smoke failed for ${bad.join(', ')}`);
     log('TABLE SMOKE OK');

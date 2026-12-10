@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "as_of": "2026-12-10",
+  "count": 74941,
+  "bytes": 6637874,
+  "sha256": "af27cfe08ed0a45cc69707b5c5dbe718960922faf12c6c836301ab37eb795c68",
+  "sources": {
+    "QLD": {
+      "name": "Queensland Open Data Portal",
+      "url": "https://www.data.qld.gov.au/dataset/?q=contract+disclosure",
+      "count": 72542,
+      "coverage": "Queensland covers award dates in 2025–26 from the files OPAX collected on 7 September 2026. The retained version uses the largest disclosed value across matched variations. Some disclosures are negative.",
+      "input_sha256": "d2eee0f3010b889278c7ecf1b5037090ca8ac619b2a9e707c201e9b19325e4ab",
+      "resources": 165,
+      "source_snapshot": "2026-09-07",
+      "earliest": "2025-07-01",
+      "latest": "2026-06-30",
+      "amounts_missing": 0
+    },
+    "ACT": {
+      "name": "ACT Government Contracts Register (CC BY 4.0)",
+      "url": "https://www.data.act.gov.au/Government-and-Transparency/Contracts-Register/pfs5-8d64",
+      "count": 2374,
+      "coverage": "The historical ACT Open Data snapshot has execution dates from 2003 to 2017 and includes contracts and panel records.",
+      "input_sha256": "d58c3fde59162b3accd6fad224570c6c79fbeddb3cadacba7a90408fce525fda",
+      "licence": "https://creativecommons.org/licenses/by/4.0/",
+      "earliest": "2003-10-01",
+      "latest": "2017-10-30",
+      "amounts_missing": 86
+    },
+    "TAS": {
+      "name": "Tasmanian Government Tenders",
+      "url": "https://www.tenders.tas.gov.au/ContractAwarded/List/DateAwarded",
+      "count": 25,
+      "coverage": "Tasmania covers the recent award notices listed by the official 30-day register at intake. Estimated amounts retain that label.",
+      "input_sha256": "e688bdbdeb65e739e0983ba75e6b4819946568f20eaa0a4ae3552e6ece08fbfb",
+      "notices_sha256": {
+        "tas:14918": "992ed7a865db144b0768a034c6a2bbd103227cf682a67f89f5143059dd6240e8",
+        "tas:14915": "ffc7370c22f7c057073da9e9dde6d73bf78d796c7219beb96c5389ac59444ced",
+        "tas:14912": "cf551d9672b70aa3da0a9894e6b2091ac9a078350ea2fd7522283f1bd5dc12d6",
+        "tas:14914": "d6c0056edc411d0c1a567cb3d9b5ed562846ff10d1036b9352e318d0ff4c4956",
+        "tas:14916": "7cb82fd527df9af7945c81cf93e90227f475523cc45ad4c51fc1fa0e69059ac5",
+        "tas:14910": "a624b82e7ad8e1deb871f7cd4c1a9521b37a653fe1149fce15cf02ceb373e94e",
+        "tas:14917": "dfe00b39aa6e0b85909bc2f94c1c0063f8748c2b8c2fff0ddf3e8b2ab55f89eb",
+        "tas:14909": "2eb35f6d4405a4ac0ea982d0825c99ba48a5d5a735c265b39fd2e110c0b52d77",
+        "tas:14911": "4c175ae16de5905dfca86e22e197b252c5bc91ec80de1737523b6c0b0882c448",
+        "tas:14893": "df962ac3aa518795bca57299580a0106a6fbd4475079358851c1c8e70026b01c",
+        "tas:14873": "4ce952d654b989e2d07e15b18f43d5ebf897c02d25f807cc9fe81105f82ce33f",
+        "tas:14880": "307dcfaee0a54bf5350d038f6435f6ad2ceff43b762127c8c628668765c3f7cc",
+        "tas:14871": "66a7ff0b8f056d71d061cdf32681be11eb0969e24bf59eb59169a42cf2840370",
+        "tas:14886": "9e22c04b73181ff9cbfe8e005c216f942a63edfae4ecbee704b04e109745a9d9",
+        "tas:14902": "9b43b8bf8e1a0a0d442d4fcf9f65ce2fcf63f36ed6d670bcd47ebd8259dfc207",
+        "tas:14903": "ab17559dc4cf23c7ddc2bc2fe4125bc3809f26383ecc84aa0586010194a961dc",
+        "tas:14901": "aef9ded775f67d92d6cabdae276a97dd72c361e066c21853595216a919a32f87",
+        "tas:14906": "3d6be1b228cbd5e95f71493f543d9a39e1fb6b2a4a4f8d8e057d8423d5de5628",
+        "tas:14874": "703c00e540b610753467b4c34f42252ea9c49999b2049096b83048631edfa661",
+        "tas:14900": "b17be380b504c7386f411617e10ebe92c8caa1870829185ddf72f51e9458fadc",
+        "tas:14907": "00c0e2dbd5dc2834232801a7b2b8f3616e7d8324b1b8de339b09d1f47f196d7b",
+        "tas:14866": "99bc115cb7a001b0ab6321053e2f5f84680f1767cfc8c47957df7c0e5f206733",
+        "tas:14870": "23e74850a0c87633d9cb9ab906c15c8897fce26c2a1683edc7182953afa261f2",
+        "tas:14872": "966bf3ec8ee31ae62a7289754e5d76d0ad8767618ba523693c6f727ac0aa17c6",
+        "tas:14869": "2f99e0abee594a5c27117da0503125774b940a21287af5a45e11ee89473dc654"
+      },
+      "earliest": "2026-11-11",
+      "latest": "2026-12-04",
+      "amounts_missing": 0
+    }
+  }
+}
