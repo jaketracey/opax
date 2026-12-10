@@ -33,6 +33,7 @@ const SAMPLES = {
   'gov-advertising': ['/register/gov-advertising'],
   'sa-grants': ['/register/sa-grants'],
   'act-invoices': ['/register/act-invoices'],
+  'state-contracts': ['/money/state-contracts'],
   audit: ['/audit', '/audit/some-report'],
   'source-report': ['/report/some-report'],
   'official-reports': ['/official-reports', ...Object.values(REPORT_COLLECTIONS).map((c) => `/official-reports/${c.path}`)],

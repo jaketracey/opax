@@ -56,7 +56,6 @@ import {grantsHTML} from './grants-table'
 import {saGrantsPage,saGrantsReader} from './sa-grants'
 import {actInvoicesPage} from './act-invoices'
 import {stateContractsPage} from './state-contracts'
-import {STATE_CONTRACTS_PATH} from '../public/state-contracts-table.js'
 import {GRANTS_COVERAGE} from '../public/grants-table.js'
 import {resolveProgram, programKey, type GrantProgram} from '../public/facts/grant-programs.js'
 import {grantCoreBody, recipientMetaLine, agencyCoreBody, firstAgencySuppliers, topicCoreBody, topicSummary, type GrantDetail, type AgencyDetail, type TopicCounts, type TopicSpeech} from './seo-record-content'
@@ -4119,7 +4118,7 @@ function matchSeoRoute(url: URL): SeoRoute | null {
   if (path === '/register/state-bills') return { kind: 'state-bills' }
   if (path === '/register/government-finance') return { kind: 'government-finance' }
   if (path === '/register/act-invoices') return { kind: 'act-invoices' }
-  if (path === STATE_CONTRACTS_PATH) return { kind: 'state-contracts' }
+  if (path === '/money/state-contracts') return { kind: 'state-contracts' }
   if (path === '/register/sa-grants') return { kind: 'sa-grants' }
   if (path === '/register/gov-advertising') return { kind: 'gov-advertising' }
   if (path === '/register/tax-expenditures') return { kind: 'tax-expenditures' }
