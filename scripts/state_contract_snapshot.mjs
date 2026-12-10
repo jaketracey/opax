@@ -17,14 +17,14 @@ export async function stateContractSnapshot() {
   const counts = new Map();
   const ids = new Set();
   const rows = gunzipSync(compressed).toString('utf8').trim().split('\n').map(line => {
-    const row = JSON.parse(line);
+    const { reference, ...row } = JSON.parse(line);
     if (!receipt.sources[row.jurisdiction] || typeof row.id !== 'string' || ids.has(row.id) ||
         (row.amount !== null && !Number.isFinite(row.amount)) || !/^https:\/\//.test(row.url)) {
       throw new Error('Invalid state contract record');
     }
     ids.add(row.id);
     counts.set(row.jurisdiction, (counts.get(row.jurisdiction) ?? 0) + 1);
-    return { row };
+    return { row: { ...row, contract_number: reference } };
   });
   if (!rows.length || rows.length !== receipt.count ||
       Object.entries(receipt.sources).some(([jurisdiction, info]) => counts.get(jurisdiction) !== info.count)) {

@@ -81,7 +81,7 @@ export function safePath(value) {
 const SUBJECT_KINDS = new Set(['person', 'party', 'donor', 'supplier', 'agency', 'campaigner', 'electorate', 'topic', 'recipient']);
 // The money section's own views (the Worker's /money/<view> pages and the app's money router). Any other
 // second segment is a typed address: it was sent as written ("/money/<word>"), so it is /other now.
-const MONEY_VIEWS = new Set(['receipts', 'grants', 'contracts', 'explain']);
+const MONEY_VIEWS = new Set(['receipts', 'grants', 'contracts', 'state-contracts', 'explain']);
 function recordTemplate(path) {
   const [first, second, third, fourth] = path.split('/').filter(Boolean);
   if (first === 'subject') {

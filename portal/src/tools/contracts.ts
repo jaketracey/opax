@@ -69,12 +69,12 @@ async function stateAwards(env: ToolEnv, args: Record<string, unknown>, limit: n
   const rows = page.rows.map(row => {
     const supplier = String(row.supplier || 'Supplier not disclosed')
     const amount = typeof row.amount === 'number' ? row.amount : null
-    const qualifiers = [row.value_basis, row.reference ? `reference ${row.reference}` : null].filter(Boolean).join(', ')
+    const qualifiers = [row.value_basis, row.contract_number ? `reference ${row.contract_number}` : null].filter(Boolean).join(', ')
     citations.push({ kind: 'record', url: typeof row.url === 'string' ? row.url : list,
       ...(amount === null ? {} : { value: amount }),
       text: `${row.agency} disclosed ${amount === null ? 'an amount not published' : aud(amount)} for "${clip(row.title, 120)}" with ${supplier}${qualifiers ? ` (${qualifiers})` : ''}.` })
     return { jurisdiction, agency: row.agency, supplier, amount_aud: amount, value_basis: row.value_basis, title: clip(row.title, 120),
-      award_date: row.award_date, reference: row.reference, source_url: row.url }
+      award_date: row.award_date, reference: row.contract_number, source_url: row.url }
   })
   return { rows, total: page.total, citations, notes, list }
 }
