@@ -160,7 +160,7 @@
       "metrics": [
         {
           "label": "Largest supplier share",
-          "value": 37.08,
+          "value": 37.07,
           "format": "percent"
         },
         {
@@ -170,7 +170,7 @@
         },
         {
           "label": "Total recorded value",
-          "value": 6319019830.41,
+          "value": 6321000887.07,
           "format": "currency"
         },
         {
@@ -180,7 +180,7 @@
         },
         {
           "label": "Records in comparison",
-          "value": 951.0,
+          "value": 952.0,
           "format": "number"
         }
       ],
@@ -200,22 +200,22 @@
       "chart": {
         "type": "concentration",
         "group_label": "Department of Home Affairs",
-        "group_total": 6319019830.41,
+        "group_total": 6321000887.07,
         "leading_name": "SECURE JOURNEYS PTY LTD",
         "participant_label": "supplier",
         "participant_count": 543,
-        "record_count": 951,
+        "record_count": 952,
         "participants": [
           {
             "name": "SECURE JOURNEYS PTY LTD",
             "value": 2343038544.0,
-            "share": 37.08,
+            "share": 37.07,
             "record_count": 1
           },
           {
             "name": "CUSHMAN & WAKEFIELD PTY LTD",
             "value": 1019223563.3,
-            "share": 16.13,
+            "share": 16.12,
             "record_count": 3
           },
           {
@@ -237,13 +237,13 @@
             "record_count": 1
           }
         ],
-        "other_total": 2354163652.57,
-        "other_share": 37.26,
+        "other_total": 2356144709.23,
+        "other_share": 37.27,
         "other_count": 538,
         "period": {
           "kind": "contract_start_date",
           "from": "2009-12-23",
-          "to": "2026-11-30",
+          "to": "2026-12-07",
           "undated_records": 0,
           "invalid_date_records": 0
         }
@@ -4364,7 +4364,7 @@
         },
         {
           "label": "Recorded contract value",
-          "value": 431157760.53,
+          "value": 434795600.53,
           "format": "currency"
         },
         {
@@ -4374,7 +4374,7 @@
         },
         {
           "label": "Contract records",
-          "value": 21.0,
+          "value": 22.0,
           "format": "number"
         }
       ],
@@ -4554,7 +4554,7 @@
   ],
   "coverage": {
     "donations": 92642,
-    "contracts": 19869,
+    "contracts": 19888,
     "available_categories": [
       "donor_contract_overlap",
       "recipient_concentration",
@@ -4562,7 +4562,7 @@
     ],
     "unavailable_categories": [],
     "source_donation_rows": 199233,
-    "source_contract_rows": 19869,
+    "source_contract_rows": 19888,
     "eligible_annual_party_receipt_rows": 100482,
     "excluded_before_name_checks": 98751,
     "excluded_receipt_rows": {
@@ -4574,7 +4574,7 @@
     "financial_year_from": "1998-99",
     "financial_year_to": "2024-25",
     "receipt_scope": "AEC annual returns to canonical parties, direct classification only",
-    "snapshot_at": "2026-12-07T19:47:03.466500+00:00"
+    "snapshot_at": "2026-12-10T19:28:23.265776+00:00"
   },
   "methodology": [
     "This snapshot uses annual AEC party-receipt records with a canonical party recipient and ingestion classification direct. These are disclosed receipts, not a verified gifts-only dataset.",
@@ -4588,6 +4588,6 @@
     "Source links open the official source register, not an individual receipt or notice. Evidence labels carry original reported names and row amounts, and contract labels the AusTender CN ID; each is one example behind the aggregate.",
     "Reporting thresholds, incomplete coverage and duplicated/amended disclosures can affect totals. Absence of a signal is not evidence of absence."
   ],
-  "generated_at": "2026-12-07T19:47:03.466500+00:00",
-  "export_seconds": 3.633
+  "generated_at": "2026-12-10T19:28:23.265776+00:00",
+  "export_seconds": 3.734
 }
