@@ -3206,11 +3206,11 @@
       "category": "procurement_concentration",
       "entity": "Vopak Terminal Darwin Pty Ltd",
       "title": "National Indigenous Australians Agency: 37% awarded to one supplier",
-      "summary": "Vopak Terminal Darwin Pty Ltd accounts for 37.4% of the positive recorded contract value for National Indigenous Australians Agency.",
+      "summary": "Vopak Terminal Darwin Pty Ltd accounts for 37.1% of the positive recorded contract value for National Indigenous Australians Agency.",
       "metrics": [
         {
           "label": "Largest supplier share",
-          "value": 37.39,
+          "value": 37.07,
           "format": "percent"
         },
         {
@@ -3220,17 +3220,17 @@
         },
         {
           "label": "Total recorded value",
-          "value": 122046763.1,
+          "value": 123099423.1,
           "format": "currency"
         },
         {
           "label": "Distinct suppliers",
-          "value": 70.0,
+          "value": 71.0,
           "format": "number"
         },
         {
           "label": "Records in comparison",
-          "value": 87.0,
+          "value": 88.0,
           "format": "number"
         }
       ],
@@ -3250,46 +3250,46 @@
       "chart": {
         "type": "concentration",
         "group_label": "National Indigenous Australians Agency",
-        "group_total": 122046763.1,
+        "group_total": 123099423.1,
         "leading_name": "Vopak Terminal Darwin Pty Ltd",
         "participant_label": "supplier",
-        "participant_count": 70,
-        "record_count": 87,
+        "participant_count": 71,
+        "record_count": 88,
         "participants": [
           {
             "name": "Vopak Terminal Darwin Pty Ltd",
             "value": 45635451.28,
-            "share": 37.39,
+            "share": 37.07,
             "record_count": 1
           },
           {
             "name": "INDIGENOUS DEFENCE AND INFRASTRUCTURE CONSORTIUM PTY LTD",
             "value": 11594250.0,
-            "share": 9.5,
+            "share": 9.42,
             "record_count": 2
           },
           {
             "name": "Power Back Pty Ltd",
             "value": 10927498.36,
-            "share": 8.95,
+            "share": 8.88,
             "record_count": 1
           },
           {
             "name": "Ninti One Limited",
             "value": 5803382.33,
-            "share": 4.76,
+            "share": 4.71,
             "record_count": 3
           },
           {
             "name": "Technology One Limited",
             "value": 5134233.55,
-            "share": 4.21,
+            "share": 4.17,
             "record_count": 1
           }
         ],
-        "other_total": 42951947.58,
-        "other_share": 35.19,
-        "other_count": 65,
+        "other_total": 44004607.58,
+        "other_share": 35.75,
+        "other_count": 66,
         "period": {
           "kind": "contract_start_date",
           "from": "2008-12-03",
@@ -4554,7 +4554,7 @@
   ],
   "coverage": {
     "donations": 92642,
-    "contracts": 19888,
+    "contracts": 19896,
     "available_categories": [
       "donor_contract_overlap",
       "recipient_concentration",
@@ -4562,7 +4562,7 @@
     ],
     "unavailable_categories": [],
     "source_donation_rows": 199233,
-    "source_contract_rows": 19888,
+    "source_contract_rows": 19896,
     "eligible_annual_party_receipt_rows": 100482,
     "excluded_before_name_checks": 98751,
     "excluded_receipt_rows": {
@@ -4574,7 +4574,7 @@
     "financial_year_from": "1998-99",
     "financial_year_to": "2024-25",
     "receipt_scope": "AEC annual returns to canonical parties, direct classification only",
-    "snapshot_at": "2026-12-10T19:28:23.265776+00:00"
+    "snapshot_at": "2026-12-12T19:15:49.110349+00:00"
   },
   "methodology": [
     "This snapshot uses annual AEC party-receipt records with a canonical party recipient and ingestion classification direct. These are disclosed receipts, not a verified gifts-only dataset.",
@@ -4588,6 +4588,6 @@
     "Source links open the official source register, not an individual receipt or notice. Evidence labels carry original reported names and row amounts, and contract labels the AusTender CN ID; each is one example behind the aggregate.",
     "Reporting thresholds, incomplete coverage and duplicated/amended disclosures can affect totals. Absence of a signal is not evidence of absence."
   ],
-  "generated_at": "2026-12-10T19:28:23.265776+00:00",
-  "export_seconds": 3.734
+  "generated_at": "2026-12-12T19:15:49.110349+00:00",
+  "export_seconds": 3.928
 }
