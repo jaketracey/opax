@@ -1255,12 +1255,12 @@
       "id": "procurement_concentration:55a3487fd5c825dd",
       "category": "procurement_concentration",
       "entity": "Besix Watpac",
-      "title": "CSIRO: 31% awarded to one supplier",
-      "summary": "Besix Watpac accounts for 30.7% of the positive recorded contract value for CSIRO.",
+      "title": "CSIRO: 30% awarded to one supplier",
+      "summary": "Besix Watpac accounts for 30.4% of the positive recorded contract value for CSIRO.",
       "metrics": [
         {
           "label": "Largest supplier share",
-          "value": 30.66,
+          "value": 30.45,
           "format": "percent"
         },
         {
@@ -1270,17 +1270,17 @@
         },
         {
           "label": "Total recorded value",
-          "value": 926602138.7,
+          "value": 933056131.7,
           "format": "currency"
         },
         {
           "label": "Distinct suppliers",
-          "value": 180.0,
+          "value": 181.0,
           "format": "number"
         },
         {
           "label": "Records in comparison",
-          "value": 228.0,
+          "value": 230.0,
           "format": "number"
         }
       ],
@@ -1300,50 +1300,50 @@
       "chart": {
         "type": "concentration",
         "group_label": "CSIRO",
-        "group_total": 926602138.7,
+        "group_total": 933056131.7,
         "leading_name": "Besix Watpac",
         "participant_label": "supplier",
-        "participant_count": 180,
-        "record_count": 228,
+        "participant_count": 181,
+        "record_count": 230,
         "participants": [
           {
             "name": "Besix Watpac",
             "value": 284106451.2,
-            "share": 30.66,
+            "share": 30.45,
             "record_count": 2
           },
           {
             "name": "SIMEC ZEN Energy Retail Pty Ltd",
             "value": 127211000.0,
-            "share": 13.73,
+            "share": 13.63,
             "record_count": 1
           },
           {
             "name": "Data#3 Limited",
             "value": 37263043.4,
-            "share": 4.02,
+            "share": 3.99,
             "record_count": 1
           },
           {
             "name": "Duratec Limited",
             "value": 27206083.9,
-            "share": 2.94,
+            "share": 2.92,
             "record_count": 2
           },
           {
             "name": "Aurecon Australasia Pty Ltd",
             "value": 26965105.95,
-            "share": 2.91,
+            "share": 2.89,
             "record_count": 1
           }
         ],
-        "other_total": 423850454.25,
-        "other_share": 45.74,
-        "other_count": 175,
+        "other_total": 430304447.25,
+        "other_share": 46.12,
+        "other_count": 176,
         "period": {
           "kind": "contract_start_date",
           "from": "2012-12-31",
-          "to": "2026-11-02",
+          "to": "2027-07-01",
           "undated_records": 0,
           "invalid_date_records": 0
         }
@@ -1364,7 +1364,7 @@
         },
         {
           "label": "Recorded contract value",
-          "value": 147043883.37,
+          "value": 148317963.11,
           "format": "currency"
         },
         {
@@ -1374,7 +1374,7 @@
         },
         {
           "label": "Contract records",
-          "value": 100.0,
+          "value": 101.0,
           "format": "number"
         }
       ],
@@ -4554,7 +4554,7 @@
   ],
   "coverage": {
     "donations": 92642,
-    "contracts": 19896,
+    "contracts": 19914,
     "available_categories": [
       "donor_contract_overlap",
       "recipient_concentration",
@@ -4562,7 +4562,7 @@
     ],
     "unavailable_categories": [],
     "source_donation_rows": 199233,
-    "source_contract_rows": 19896,
+    "source_contract_rows": 19914,
     "eligible_annual_party_receipt_rows": 100482,
     "excluded_before_name_checks": 98751,
     "excluded_receipt_rows": {
@@ -4574,7 +4574,7 @@
     "financial_year_from": "1998-99",
     "financial_year_to": "2024-25",
     "receipt_scope": "AEC annual returns to canonical parties, direct classification only",
-    "snapshot_at": "2026-12-12T19:15:49.110349+00:00"
+    "snapshot_at": "2026-12-14T20:32:55.239496+00:00"
   },
   "methodology": [
     "This snapshot uses annual AEC party-receipt records with a canonical party recipient and ingestion classification direct. These are disclosed receipts, not a verified gifts-only dataset.",
@@ -4588,6 +4588,6 @@
     "Source links open the official source register, not an individual receipt or notice. Evidence labels carry original reported names and row amounts, and contract labels the AusTender CN ID; each is one example behind the aggregate.",
     "Reporting thresholds, incomplete coverage and duplicated/amended disclosures can affect totals. Absence of a signal is not evidence of absence."
   ],
-  "generated_at": "2026-12-12T19:15:49.110349+00:00",
-  "export_seconds": 3.928
+  "generated_at": "2026-12-14T20:32:55.239496+00:00",
+  "export_seconds": 3.658
 }
