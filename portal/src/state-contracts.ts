@@ -44,11 +44,18 @@ async function contractRecord(url: URL, env: Env, block: Block, origin: string) 
   if (!manifest || !source || !/^https:\/\//.test(row.url)) return error(503)
   const value = row.amount == null ? 'Not recorded' : row.amount.toLocaleString('en-AU', {style:'currency',currency:'AUD'})
   const intro = [row.jurisdiction, row.agency, row.award_date && shortDate(row.award_date)].filter(Boolean).join(' · ')
+  // Some disclosures contain incomplete numbers. Preserve the source value
+  // in those cases without suggesting a link to a particular supplier.
+  const abn = row.supplier_abn?.match(/^(\d{2})(\d{3})(\d{3})(\d{3})$/)?.slice(1).join(' ')
+  const byAbn = abn && STATE_CONTRACTS_PATH + '?' + serializeQuery({q:'ABN ' + abn}, 't')
   const facts = [
-    ['Supplier', row.supplier || 'Not recorded'], ['Published ABN', row.supplier_abn],
+    ['Supplier', row.supplier || 'Not recorded'], ['Published ABN', abn || row.supplier_abn, byAbn],
     ['Contract number', row.contract_number], ['Financial year', row.financial_year],
     ['Procurement method', row.procurement_method],
-  ].filter(([,v]) => v).map(([label,v]) => `<div><dt>${label}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')
+  ].filter(([,v]) => v).map(([label,v,href]) => {
+    const link = href ? ` · <a href="${escapeHtml(href)}">Search this ABN</a>` : ''
+    return `<div><dt>${label}</dt><dd>${escapeHtml(v)}${link}</dd></div>`
+  }).join('')
   const browse = STATE_CONTRACTS_PATH + '?' + serializeQuery({filters:{jurisdiction:[row.jurisdiction]}}, 't')
   const notes = sourceLineHTML({ updated:manifest.as_of, dateLabel:'Snapshot', source:source.name,
     originals:[{href:source.url,label:'Publisher register'}, ...(source.licence ? [{href:source.licence,label:'Licence'}] : [])],
@@ -66,7 +73,7 @@ export async function stateContractsPage(url: URL, env: Env, block: Block, origi
   if (url.searchParams.has('record')) return contractRecord(url, env, block, origin)
 
   const title = register
-  const description = 'Search by supplier, agency, contract number or subject. Coverage varies by jurisdiction.'
+  const description = 'Search by supplier, ABN, agency, contract number or subject. Coverage varies by jurisdiction.'
   const { query, rejected } = guardTableURL(stateContractsTableConfig(), url)
   const [receipt, response] = await Promise.all([
     readReceipt(env),

@@ -1,5 +1,6 @@
 import { normalize, tokens, bucket, questionSubject } from './catalog-query.mjs'
 import { canonicalChamber } from './ask-chamber.ts'
+import { ABN_DIGITS, compactAbns } from './abn-query.ts'
 export const CATALOG_KINDS = new Set(['person','party','donor','agency','supplier','receipt','contract','grant','bill','interest','expense','access','campaigner','report','pay','audit report','electorate','topic','instrument','division','sitting','estimates','video','page','register'])
 export interface CatalogRecord {
   kind: string; title: string; href: string; snippet: string; slug: string; resource: string
@@ -71,7 +72,7 @@ async function rankCatalog(url: URL, assets: Fetcher, options: { anyTerms?: bool
   return found.total ? { ...found, matched_query: subject } : exact
 }
 async function rankCatalogTerms(url: URL, assets: Fetcher, options: { anyTerms?: boolean; perKind?: number }): Promise<RankedCatalog> {
-  const terms=tokens(url.searchParams.get('q'))
+  const terms=tokens(compactAbns(url.searchParams.get('q') || ''))
   if(terms.length>16)throw new Error('Use up to 16 search words')
   const manifest=await asset<Manifest>(assets,'/search-catalog/manifest.json',true)
   if(!/^[a-f0-9]{16}$/.test(manifest.version))throw new Error('Invalid search index')
@@ -100,7 +101,8 @@ async function rankCatalogTerms(url: URL, assets: Fetcher, options: { anyTerms?:
   let scores: Float32Array | null = null
   for(let i=0;i<terms.length;i++){
     const term=terms[i], partition=partitions[i] as Record<string,number[]>
-    const keys=i===terms.length-1 && term.length>=3?Object.keys(partition).filter(t=>t.startsWith(term)):Object.hasOwn(partition,term)?[term]:[]
+    const prefix=i===terms.length-1 && term.length>=3 && !ABN_DIGITS.test(term)
+    const keys=prefix?Object.keys(partition).filter(t=>t.startsWith(term)):Object.hasOwn(partition,term)?[term]:[]
     const hits=new Float32Array(meta.length)
     let count=0
     for(const key of keys) {

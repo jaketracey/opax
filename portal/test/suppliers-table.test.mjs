@@ -21,6 +21,18 @@ const assets={fetch:async()=>Response.json(directory)};
 const env={TABLE_DB:local.db,ASSETS:assets};
 const request=(id,extra={})=>tableApi(new Request('https://local.invalid/api/table/suppliers?'+new URLSearchParams({donor:id,...extra})),env);
 
+test('supplier searches accept a pasted ABN and exclude similar longer numbers',async t=>{
+  const supplier = directory.suppliers.find(s=>s.abn==='86689561797');
+  const near = {...supplier, id:'other', abn:supplier.abn+'8', name:'Different supplier'};
+  const db = await tableDatabase({memorySQL:true,datasets:{suppliers:[supplier,near].map(row=>({row:{...row,jurisdiction:'federal'}}))}});
+  t.after(()=>db.close());
+  for(const q of ['ABN: 86 689 561 797','86-689-561-797','Austal 86 689 561 797']) {
+    const url='https://local.invalid/api/table/suppliers?'+new URLSearchParams({q});
+    const result=await (await tableApi(new Request(url),{TABLE_DB:db.db})).json();
+    assert.deepEqual(result.rows.map(row=>row.id),[supplier.id],q);
+  }
+});
+
 test('funding-profile supplier scope covers D1 rows, facets, sorting and CSV',async()=>{
   const response=await request(donor.id,{sort:'total:asc',pageSize:'1'});
   assert.equal(response.status,200);

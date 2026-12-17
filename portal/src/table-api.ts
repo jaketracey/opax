@@ -10,6 +10,7 @@ async function tableQueryHash(text: string): Promise<string> {
 import type {Column, Page, Query, Row} from '../public/datatable.js'
 import {TABLE_DATASETS, tableText, tableTerms} from './table-datasets.mjs'
 import {repeatedTableKeys} from '../public/datatable-query.js'
+import {ABN_DIGITS, compactAbns} from './abn-query.ts'
 
 
 type TableEnv = {TABLE_DB: D1Database; CACHE_EPOCH?: string; ASSETS?: Fetcher; CF_VERSION_METADATA?: {id?: string}}
@@ -99,9 +100,20 @@ function where(table: string, query: Query, except?: string, supplierIds?: strin
   const clauses: string[]=[], values: (string|number)[]=[]
   if (supplierIds) {clauses.push('t.id IN (SELECT value FROM json_each(?))');values.push(JSON.stringify(supplierIds))}
   if (query.q) {
-    const terms=[...new Set(tableTerms(query.q))]
+    const abnKey = table === 'table_state_contracts' ? 'supplier_abn' : table === 'table_suppliers' ? 'abn' : null
+    const search = abnKey ? compactAbns(query.q) : query.q
+    const terms=[...new Set(tableTerms(search))]
     if (!terms.length) clauses.push('0')
-    else {clauses.push(`t.rowid IN (SELECT rowid FROM ${table}_fts WHERE ${table}_fts MATCH ?)`);values.push(terms.map(t=>'"'+t+'"*').join(' AND '))}
+    else {
+      clauses.push(`t.rowid IN (SELECT rowid FROM ${table}_fts WHERE ${table}_fts MATCH ?)`)
+      values.push(terms.map(t => abnKey && ABN_DIGITS.test(t) ? `"${t}"` : `"${t}"*`).join(' AND '))
+    }
+    // An explicit ABN lookup must match the supplier field, even when the
+    // same digits also appear in another notice's title or reference.
+    if (abnKey && query.q.startsWith('abn') && ABN_DIGITS.test(search)) {
+      clauses.push('t.' + quote(abnKey) + ' = ?')
+      values.push(search)
+    }
   }
   for (const [key,filter] of Object.entries(query.filters || {})) {
     if (key===except) continue

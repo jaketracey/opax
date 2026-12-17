@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {searchCatalog,matchesCatalogFilters} from '../src/catalog-search.ts';
 import {tokens,normalize,bucket} from '../src/catalog-query.mjs';
+import {compactAbns} from '../src/abn-query.ts';
 import {programRecord,programKey,compactCatalogMeta} from '../../scripts/build_search_catalog.mjs';
 import {reportsPublished} from '../../scripts/reports_flag.mjs';
 const assets={fetch:async request=>{
@@ -46,6 +47,26 @@ test('contract identifiers and ABNs find real source records rather than speeche
  assert.equal(result.total,1);assert.equal(result.results[0].record_id,'CN4169870');
  assert.match(result.results[0].href,/^\/subject\/supplier\//);
  const abn=await find('86689561797',{kind:'supplier'});assert.ok(abn.total>0);assert.match(abn.results[0].title,/Austal/i);
+});
+test('pasted ABNs find the same suppliers and awards, retaining other words and filters',async()=>{
+ const params={kind:'contract',state:'act'};
+ const compact=await find('98121216662',params);
+ assert.ok(compact.results.some(r=>r.href.endsWith('record=act%3Apfs5-8d64%3A1')));
+ for(const q of ['98 121 216 662','ABN: 98\u00a0121\u00a0216\u00a0662','abn 98121216662','98-121-216-662']){
+  assert.deepEqual(await find(q,params),compact,q);
+ }
+ assert.ok((await find('Axiom ABN 98 121 216 662',params)).total>0);
+ assert.equal((await find('Woodside ABN 98 121 216 662',params)).total,0);
+ assert.deepEqual(await find('ABN 86 689 561 797',{kind:'supplier'}),await find('86689561797',{kind:'supplier'}));
+ // This disclosure publishes 12 digits. An 11-digit lookup is not its prefix.
+ assert.equal((await find('ABN 30 000 059 317',params)).total,0);
+ assert.ok((await find('300000593171',params)).results.some(r=>r.record_id==='act:pfs5-8d64:333'));
+});
+test('ABN grouping keeps leading zeroes and leaves dates and other identifiers intact',()=>{
+ assert.equal(compactAbns('award ABN: 01 002 003 004 2024-25'),'award 01002003004 2024-25');
+ for(const raw of ['2024-11-21','CN98-121-216-662','ABN 98 121 216 6623','ABN 98 121 216','98 121 216 662A']){
+  assert.equal(compactAbns(raw),raw);
+ }
 });
 test('map-only public awards remain searchable under the exact recipient name',async()=>{
  const result=await find('Woodside Energy',{kind:'contract'});

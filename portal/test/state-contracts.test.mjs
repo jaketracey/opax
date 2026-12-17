@@ -55,6 +55,39 @@ test('the state table, website and contracts tool find a cited award without mix
   } finally { await local.close(); }
 });
 
+test('following a published ABN finds the same number across jurisdictions, excluding incidental mentions', async t => {
+  const abn = '31010545267';
+  const matches = awards.filter(({row}) => row.supplier_abn === abn);
+  const sample = matches.find(({row}) => row.id === 'act:pfs5-8d64:1332').row;
+  const other = {...sample, id:'act:other', title:'Reference ' + abn, supplier_abn:abn + '1'};
+  const local = await tableDatabase({memorySQL:true, datasets:{'state-contracts':[...matches, {row:other}]}});
+  t.after(() => local.close());
+  const env = {TABLE_DB:local.db, ASSETS:{fetch:async () => Response.json(receipt)}};
+  const record = async id => {
+    const url = new URL(STATE_CONTRACTS_PATH, 'https://opax.com.au');
+    url.searchParams.set('record', id);
+    const page = await stateContractsPage(url, env, (_title,_desc,body) => body);
+    return new JSDOM(page.prerender, {url}).window.document;
+  };
+  const link = (await record(sample.id)).querySelector('.state-contract-record dd a');
+  assert.ok(link);
+  const url = new URL(link.href);
+  assert.equal(url.pathname, STATE_CONTRACTS_PATH);
+  assert.deepEqual(Object.fromEntries(url.searchParams), {'t.q':'ABN 31 010 545 267'});
+  const list = await stateContractsPage(url, env, () => '');
+  const doc = new JSDOM(list.prerender).window.document;
+  const page = JSON.parse(doc.querySelector('[data-dt-page]').textContent);
+  assert.equal(page.total, matches.length);
+  assert.deepEqual(page.facets.jurisdiction.map(f=>f.value).sort(), ['ACT','NSW','QLD']);
+  assert.ok(page.rows.every(row => row.supplier_abn === abn));
+  assert.equal((await record(other.id)).querySelector('.state-contract-record dd a'), null);
+  const tool = await contracts.handler(env, {jurisdiction:'act',record_type:'award',supplier:'ABN: 31-010-545-267'});
+  assert.equal(tool.total, matches.filter(({row})=>row.jurisdiction==='ACT').length);
+  const csv = await tableApi(new Request('https://opax.com.au/api/table/state-contracts?format=csv&q=ABN+31010545267'), env);
+  assert.equal(Number(csv.headers.get('x-table-total')), matches.length);
+  assert.doesNotMatch(await csv.text(), /act:other/);
+});
+
 test('each additional jurisdiction is queryable and keeps its publisher and published value basis', async () => {
   const examples = [
     ['NSW', 'nsw:etendering:43902628-a10f-07da-1b0f26a184832ed9', 5700000000, 'data.open-contracting.org'],
