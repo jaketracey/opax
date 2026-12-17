@@ -67,7 +67,7 @@ describe('Maestro startup budgets', () => {
   );
 });
 
-test('screens 4.26.0 patch applies cleanly to menus and the native search placeholder', () => {
+test('screens 4.26.0 patch applies cleanly to menus, search and navigation', () => {
   expect(
     JSON.parse(
       readFileSync('node_modules/react-native-screens/package.json', 'utf8'),
@@ -95,9 +95,15 @@ test('screens 4.26.0 patch applies cleanly to menus and the native search placeh
         '24e5319a0c5bf94b9ef45c96f561c2cfe239655b6495fa69ac9a34f710f6b50c',
       after: '464ae20aa8042e15813414a0808873b06ad413cf15f8bf640b36b15628d74218',
     },
+    {
+      name: 'RNSScreenStackHeaderConfig.mm',
+      before:
+        '2dedf6da1837a142eec45c51a118c282d818b595007669a546f685c24bb7a8a0',
+      after: '7325b9482a48d319b89b5809fe8ce70ea5d5320af02745fa418545496e602766',
+    },
   ];
   expect(digest(readFileSync(patch, 'utf8'))).toBe(
-    'b1be1be8d59326ea055d8eac51f4dd963f297032299ef49ba87f014adb1f8a33',
+    'dde8fc6803e3907d2f88d7ea6a020fe71178d9c27a71e52532afb0a7e6888880',
   );
   const root = mkdtempSync(join(tmpdir(), 'screens-patch-'));
   const directory = join(root, 'node_modules/react-native-screens/ios');
@@ -125,6 +131,10 @@ test('screens 4.26.0 patch applies cleanly to menus and the native search placeh
         .replace('  return menu;\n', '\n')
         .replace(
           /\n *\/\/ OPAX menu accessibility:[^]*?\/\/ OPAX menu accessibility end\.\n/g,
+          '',
+        )
+        .replace(
+          /#if TARGET_OS_IOS && __IPHONE_OS_VERSION_MAX_ALLOWED >= 270000\n  \/\/ Keep the Duo rail [^]*?navitem\.navigationBarMinimization = policy;\n    }\n  }\n#endif\n/,
           '',
         )
         .replace(
