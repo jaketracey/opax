@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-10-06",
+  "reviewed": "2026-12-17",
   "accepted": [
     {
       "package": "braces",
@@ -14,12 +14,6 @@
       "reason": "Expo Router deep-link parsing uses query-string 7 and decode-uri-component 0.2.2. No compatible upstream patch exists; forced npm remediation downgrades the fixed SDK. Accepted moderate denial-of-service risk from a crafted deep link; review on SDK patch updates."
     },
     {
-      "package": "node-forge",
-      "advisory": "GHSA-86w9-cpqp-85rv",
-      "exposure": "tooling",
-      "reason": "Expo CLI signing tooling; no app import or signing in this lane."
-    },
-    {
       "package": "sprintf-js",
       "advisory": "GHSA-hp3w-g68c-fv3c",
       "exposure": "tooling",
@@ -30,102 +24,6 @@
       "advisory": "GHSA-w5hq-g745-h8pq",
       "exposure": "tooling",
       "reason": "Prebuild xcode tooling; not executed by the app."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-4642-5mcj-2rqw",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-6wvx-3r32-xmcg",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-525v-9gp9-w22h",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-7wch-p9px-956x",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-h6cr-wjv9-3cpp",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-4487-j8r4-4g2f",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-5cwg-6vw7-rj6p",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-jc66-7q78-782g",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-8hrf-8g6f-7xwp",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-hqq3-7jhf-c5jx",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-5x38-2vff-x55p",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-9wg5-mj3p-v49q",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-2vgq-wchc-25w7",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-h46v-rmh6-fq4f",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-rhr8-3pm8-cq29",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
-    },
-    {
-      "package": "node-forge",
-      "advisory": "GHSA-6qrw-m8cv-hcxf",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli > @expo/code-signing-certificates: the Expo CLI's local code-signing helper, run on the developer machine only, never bundled by Metro. Reviewed 9 Nov 2026; take the fix with the next Expo SDK patch."
     },
     {
       "package": "zod",
@@ -158,28 +56,40 @@
       "reason": "Same path and risk class as GHSA-vcc3-ghjq-m6fr: Expo Router deep-link parsing uses query-string 7, which pins decode-uri-component ^0.2.2. The 0.5.1 fix is a different module line that query-string 7 does not accept. Accepted denial-of-service risk from a crafted deep link, confined to the user's own app session; review on SDK patch updates. Reviewed 9 Nov 2026."
     },
     {
-      "package": "node-forge",
-      "advisory": "GHSA-6889-vf6x-f3g5",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli (and @expo/code-signing-certificates): Expo CLI code-signing and dev-server tooling on the developer machine only, never bundled by Metro. Published 10 Nov 2026 (low/medium, fixed in 1.4.3). Reviewed 11 Nov 2026; take the fix with the next Expo SDK patch."
+      "package": "css-what",
+      "advisory": "GHSA-4x64-245j-54h4",
+      "exposure": "unbundled",
+      "reason": "react-native-svg 15.15.4 brings in css-select 5 and css-what 6 through its optional CSS entry. OPAX draws native shapes and gradients. Both mobile production source maps omit css-select and css-what. Metro blocks css-what in releases. Recheck with the next SVG upgrade."
     },
     {
-      "package": "node-forge",
-      "advisory": "GHSA-w4xr-hqv8-ch44",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli (and @expo/code-signing-certificates): Expo CLI code-signing and dev-server tooling on the developer machine only, never bundled by Metro. Published 10 Nov 2026 (low/medium, fixed in 1.4.3). Reviewed 11 Nov 2026; take the fix with the next Expo SDK patch."
+      "package": "css-what",
+      "advisory": "GHSA-2xp8-p559-r942",
+      "exposure": "unbundled",
+      "reason": "react-native-svg 15.15.4 brings in css-select 5 and css-what 6 through its optional CSS entry. OPAX draws native shapes and gradients. Both mobile production source maps omit css-select and css-what. Metro blocks css-what in releases. Recheck with the next SVG upgrade."
     },
     {
-      "package": "node-forge",
-      "advisory": "GHSA-6cv4-p8m7-4r25",
-      "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli (and @expo/code-signing-certificates): Expo CLI code-signing and dev-server tooling on the developer machine only, never bundled by Metro. Published 10 Nov 2026 (low/medium, fixed in 1.4.3). Reviewed 11 Nov 2026; take the fix with the next Expo SDK patch."
+      "package": "css-what",
+      "advisory": "GHSA-9j36-46c5-8qff",
+      "exposure": "unbundled",
+      "reason": "react-native-svg 15.15.4 brings in css-select 5 and css-what 6 through its optional CSS entry. OPAX draws native shapes and gradients. Both mobile production source maps omit css-select and css-what. Metro blocks css-what in releases. Recheck with the next SVG upgrade."
     },
     {
-      "package": "node-forge",
-      "advisory": "GHSA-j8rw-jp99-435v",
+      "package": "glob",
+      "advisory": "GHSA-qxr8-q827-836c",
       "exposure": "tooling",
-      "reason": "node-forge 1.4.0 via expo > @expo/cli (and @expo/code-signing-certificates): Expo CLI code-signing and dev-server tooling on the developer machine only, never bundled by Metro. Published 10 Nov 2026 (low/medium, fixed in 1.4.3). Reviewed 11 Nov 2026; take the fix with the next Expo SDK patch."
+      "reason": "Expo config and prebuild use glob 13 and Jest uses glob 7 over project files. Ignore patterns come from the tools and project configuration. Absent from both mobile production graphs and blocked by Metro. Upgrade through Expo and Jest when their supported ranges include a fix."
+    },
+    {
+      "package": "glob",
+      "advisory": "GHSA-c6wh-w8c3-cv3g",
+      "exposure": "tooling",
+      "reason": "Expo config and prebuild use glob 13 and Jest uses glob 7 over project files. Ignore patterns come from the tools and project configuration. Absent from both mobile production graphs and blocked by Metro. Upgrade through Expo and Jest when their supported ranges include a fix."
+    },
+    {
+      "package": "minimatch",
+      "advisory": "GHSA-c859-jr93-m5j4",
+      "exposure": "tooling",
+      "reason": "Expo fingerprinting, glob 13 and the TypeScript ESLint parser use minimatch 10 for project paths. No app input enters those tools. Both mobile production graphs omit it and Metro blocks it. Recheck on Expo and lint upgrades."
     }
   ]
 }
