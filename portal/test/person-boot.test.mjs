@@ -182,7 +182,7 @@ test('the person page fills the kept blocks in place, and its record stays out o
   assert.match(style, /\.subject-grid\.is-settling \{ display: none; \}/);
   assert.doesNotMatch(style, /\.subject-grid\.is-settling \{ visibility: hidden; \}/, 'Chrome counts a hidden box that moves');
   assert.match(style, /#subject-body:has\(> \.subject-grid\.is-settling\) \{ min-height: 100vh; \}/);
-  assert.match(style, /\.spa-booting\.spa-boot-compact:not\(\.spa-boot-search\):not\(\.spa-routed\) #prerender\.subject-person > :is\(\.growth-ask, \.next-steps\) \{ display: block; \}/);
+  assert.match(style, /\.spa-booting\.spa-boot-compact:not\(\.spa-boot-search\):not\(\.spa-routed\) #prerender\.subject-person > :is\(\.profile-lead, \.growth-ask, \.next-steps\) \{ display: block; \}/);
   assert.match(style, /\.growth-question-held \{ visibility: hidden; \}/);
   assert.match(app, /head\.querySelector\(":scope > \.ui-source"\)\?\.remove\(\);\n {2}head\.insertAdjacentHTML\("beforeend", sourceLineHTML\(/);
   assert.match(app, /if \(!body\.querySelector\(":scope > \.growth-ask"\)\) head\.insertAdjacentHTML\("afterend", growthModules\.askBlockHTML\(\{name: promptName, pageType: "person", seed: `What has \$\{promptName\} said in parliament\?`, held: 1\}\)\);/);
@@ -190,6 +190,6 @@ test('the person page fills the kept blocks in place, and its record stays out o
   assert.match(app, /if \(!form \|\| form\.dataset\.wired\) return;/);
   // Wired before growth-modules.js loads: until then the form submits as the Worker drew it (GET /ask).
   assert.match(app, /form\?\.addEventListener\("submit", event => \{\n(?:\s*\/\/[^\n]*\n)*\s*if \(!growthModules\) return;\n\s*event\.preventDefault\(\);/);
-  // Both person skeletons settle the grid and seat the kept nodes.
-  assert.equal((app.match(/settleGrid\(body\);\n\s+seatBootPerson\(body, /g) || []).length, 2);
+  // Both skeletons keep the blocks off unattributed evidence pages.
+  assert.equal((app.match(/settleGrid\(body\);\n\s+if \(params\.get\('attribution'\) !== 'unattributed'\) seatBootPerson\(body, /g) || []).length, 2);
 });

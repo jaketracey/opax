@@ -6527,7 +6527,7 @@ function takeBootPerson(segment) {
     try { landed = decodeURIComponent(location.pathname.split("/")[3] || ""); } catch {}
     // Out of the hidden crawler block either way: their ids (person-next, growth-ask-input)
     // must name the app's blocks, not copies left in #prerender.
-    const blocks = pre ? [...pre.querySelectorAll(":scope > .growth-ask, :scope > .next-steps")] : [];
+    const blocks = pre ? [...pre.querySelectorAll(":scope > .profile-lead, :scope > .growth-ask, :scope > .next-steps")] : [];
     for (const block of blocks) block.remove();
     if (pre && location.pathname.startsWith("/subject/person/") && landed === segment) {
       const head = pre.querySelector(":scope > .subject-head");
@@ -6595,7 +6595,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
       $("subject-title").innerHTML = `<span class="visually-hidden">Loading parliamentarian</span><span class="answer-skeleton subject-skel title-skel" aria-hidden="true"><i></i></span>`;
       $("subject-infobox")?.classList.add("entry-rail");
       settleGrid(body);
-      seatBootPerson(body, segment, { title: true });
+      if (params.get('attribution') !== 'unattributed') seatBootPerson(body, segment, { title: true });
     }
     // Never wait long on the map: a name opens without it.
     // Load the portrait lookup alongside the slug map so a known portrait
@@ -6668,7 +6668,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
   if (kind === "person") {
     $("subject-infobox")?.classList.add("entry-rail");
     settleGrid(body);
-    seatBootPerson(body, subjectSegment, { typing });
+    if (params.get('attribution') !== 'unattributed') seatBootPerson(body, subjectSegment, { typing });
   }
   // An electorate's address is a reference slug ("vic-vic-la-vic-berwick"), not
   // its name, so the title is a bar until the index says what the place is.
@@ -6821,6 +6821,11 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
       (own?.firstYear ?? node.firstYear) ? `<span class="entry-active">${esc(returnsSpan(own?.firstYear ?? node.firstYear, own?.lastYear ?? node.lastYear))}</span>` : "",
     ].filter(Boolean));
     const head = body.querySelector(".subject-head");
+    const guide = !isParty && annual?.matchedGiftGuide?.(node);
+    if (guide) {
+      document.title = guide.question + ' · OPAX';
+      head.insertAdjacentHTML('beforeend', `<section class="ui-section" aria-label="2024–25 donations"><h2 class="ui-section-title">${esc(guide.question)}</h2><p>${esc(guide.answer)}</p>${guide.evidence}</section>`);
+    }
     const aliasRow = !isParty && (node.aliases || []).length > 0 && ["Also disclosed as", (() => {
       // The registers spell one donor many ways; the totals cover them all.
       // A merged donor can carry dozens of spellings: three, then the rest.
@@ -7003,7 +7008,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
   // party they spoke for, so a defector reads "One Nation · formerly Nationals".
   if (currentSubjectKey !== key) return;
   const partyNow = roster?.party_now || null;
-  const { profileJurisdictions, profileAffiliations, profileHouses } = await import('/profile-jurisdictions.js?v=253a7152bb');
+  const { profileJurisdictions, profileAffiliations, profileHouses, profileLead, profileLeadHTML } = await import('/profile-jurisdictions.js?v=253a7152bb');
   if (currentSubjectKey !== key) return;
   const representation = profileJurisdictions(roster);
   let party = partyNow || roster?.party || spokeAs;
@@ -7132,6 +7137,8 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
   // Who they are, dated: the identity block's one source line. Its sheet holds
   // what Quick facts held beyond the meta line, so every fact stays one tap away.
   const rosterChecked = verified || rosterData?.meta?.representation?.updated || rosterData?.meta?.generated || "";
+  const lead = profileLead(roster);
+  if (lead?.title) document.title = lead.title;
   // The Worker's source line (kept by seatBootPerson) gives way to this one: the same line, with its facts.
   head.querySelector(":scope > .ui-source")?.remove();
   head.insertAdjacentHTML("beforeend", sourceLineHTML({
@@ -7139,7 +7146,8 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
     dateLabel: "As at",
     source: "Parliamentary roster",
     originals: [
-      roster?.states?.includes('federal') && { label: "Parliamentary profile", href: `https://www.aph.gov.au/Senators_and_Members/Parliamentarian_Search_Results?q=${q}` },
+      lead?.description ? { label: lead.label, href: lead.href }
+        : roster?.states?.includes('federal') && { label: "Parliamentary profile", href: `https://www.aph.gov.au/Senators_and_Members/Parliamentarian_Search_Results?q=${q}` },
       ...profileAffiliations(roster).map((r) => r.source_url && { label: `${r.jurisdictionLabel} service record`, href: r.source_url }),
     ].filter(Boolean),
     facts: [
@@ -7165,6 +7173,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
   // One question pill's room is held: the record's questions arrive with the record. The page
   // the reader landed on already has this block and the next one (seatBootPerson).
   if (!body.querySelector(":scope > .growth-ask")) head.insertAdjacentHTML("afterend", growthModules.askBlockHTML({name: promptName, pageType: "person", seed: `What has ${promptName} said in parliament?`, held: 1}));
+  if (lead && !body.querySelector(":scope > .profile-lead")) head.insertAdjacentHTML("afterend", profileLeadHTML(lead, esc));
   // Where this member's record leads: the seat and the party are known now; two rows are held
   // for their newest recorded votes, which renderPersonVotes fills (the block's height is set here).
   const seatSteps = electorateReference?.module.memberSeats(electorateReference.person) || [];
@@ -14746,13 +14755,15 @@ async function openDocPage(slug, manageFocus) {
       // A state house's label already names its parliament; only the bare "assembly"/"council" need it.
       ? (state && state !== "federal" && ["assembly", "council"].includes(chamberCode) ? `${chamber}, ${stateName}` : chamber)
       : (state ? (state === "federal" ? "Federal Parliament" : `Parliament of ${stateName}`) : null);
-    const origin = safeUrl(doc.url);
+    const comparison = nextSteps?.speechComparison?.(slug, doc);
+    const origin = safeUrl(doc.url) || comparison?.sitting;
+    const sourceLabel = comparison?.source || (state === 'federal' && (doc.labels?.kind || doc.kind) === 'speech' ? 'View original Hansard' : 'View original');
     $("doc-meta").innerHTML = [
       doc.labels?.party ? partyChipHTML(doc.labels.party) : "",
       doc.metadata?.electorate ? `${doc.labels?.chamber === "representatives" || doc.labels?.chamber === "nsw_la" ? "Member for " : ""}${esc(doc.metadata.electorate)}` : "",
       house ? esc(house) : "",
       doc.metadata?.date ? esc(fmtDate(doc.metadata.date)).replace(/ /g, "&nbsp;") : "",
-      origin ? `<a href="${esc(origin)}" rel="noopener" target="_blank">View original ↗︎</a>` : "",
+      origin ? `<a href="${esc(origin)}" rel="noopener" target="_blank">${esc(sourceLabel)} ↗︎</a>` : "",
     ].filter(Boolean).join("&nbsp;· "); // a line never starts on a dot, nor splits a date
     // Machine topic labels (field-level enrichment; a speech can carry
     // several). Chips only for slugs the taxonomy knows — an unknown label
@@ -14791,7 +14802,7 @@ async function openDocPage(slug, manageFocus) {
       speakerLinks.hidden = false;
     }
     // Drawn in the same pass as the headline and byline, from the document just read.
-    const nextHTML = (doc.labels?.kind || doc.kind) === "division" ? "" : nextSteps?.nextStepsHTML(nextSteps.docNextSteps(doc, {
+    const nextHTML = (doc.labels?.kind || doc.kind) === "division" ? "" : nextSteps?.nextStepsHTML(nextSteps.docNextSteps({ ...doc, slug }, {
       personHref: (speaker) => subjectHash("person", speaker) || "",
       searchHref: (q, filters, sort) => searchHash(q, filters, 1, sort),
       subject: doc.metadata?.topic || doc.metadata?.debate || titleSubject(doc),

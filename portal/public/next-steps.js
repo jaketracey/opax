@@ -99,8 +99,21 @@ export function fillNextSteps(root, items = [], empty = '') {
 // helpers, and returns rows. No builder reads anything else.
 
 /** A document: its speaker's page, their other speeches, the same debate on the same day, its bill. */
+export function speechComparison(slug, doc) {
+  const date = slug === 'speech-1571703' ? '2024-02-12' : slug === 'speech-1635640' ? '2026-11-26' : null;
+  if (!date || doc?.speaker !== 'Henry Pike' || doc?.metadata?.date !== date || doc?.labels?.kind !== 'speech'
+      || doc.labels.state !== 'federal' || doc.speaker_attribution === 'unattributed') return null;
+  const [year, month, day] = date.split('-');
+  const sitting = 'https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A'
+    + encodeURIComponent(`${Number(day)}/${Number(month)}/${year}`) + ';rec=0;resCount=Default';
+  return { sitting, source: year === '2026' ? 'House sitting · Proof Hansard' : 'House sitting · Hansard',
+    kind: 'Compare speeches', href: '/explainers/henry-pike-negative-gearing',
+    text: 'What Henry Pike said about negative gearing in 2024 and 2026', meta: 'Two House contributions, with Hansard sources' };
+}
 export function docNextSteps(doc, { personHref = () => '', searchHref = () => '', subject = '', attributed = undefined } = {}) {
   const rows = [];
+  const comparison = speechComparison(doc?.slug, doc);
+  if (comparison) rows.push(comparison);
   const kind = doc?.labels?.kind || doc?.kind;
   const date = String(doc?.metadata?.date || '').slice(0, 10);
   const billKey = String(doc?.metadata?.bill_key || '');
@@ -121,6 +134,19 @@ export function docNextSteps(doc, { personHref = () => '', searchHref = () => ''
 
 /** A supplier: the agency holding the greatest recorded value with it (the figure is stated), its most
  *  recently started contract at each of two other agencies, and suppliers under the same ABN. */
+// Surface the largest positive award from the supplier's own listed notices.
+// A keyword search is a fallback for a register entry, never a direct notice.
+export function supplierEvidence(contracts = []) {
+  const award = contracts.reduce((best, row) =>
+    Number.isFinite(row?.amount) && row.amount > (best?.amount || 0) ? row : best, null);
+  if (!award?.id) return '';
+  const search = award.link_scope === 'source_register';
+  const url = search ? `https://www.tenders.gov.au/Search/KeywordSearch?keyword=${encodeURIComponent(award.id)}` : award.url;
+  if (!/^https:\/\/(?:www\.)?tenders\.gov\.au\//i.test(url || '')) return '';
+  const amount = award.amount.toLocaleString('en-AU', {style: 'currency', currency: 'AUD', minimumFractionDigits: 0});
+  return `<p class="ui-section-note">Largest listed contract${award.agency ? ' with ' + esc(award.agency) : ''} was valued at ${amount}. This is the award value, not a payment. <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${search ? 'Find' : 'Read notice'} ${esc(award.id)} on AusTender</a></p>`;
+}
+
 export function supplierNextSteps(profile, { agencyHref = () => '', suppliers = [], contractTitle = (c) => c?.title } = {}) {
   const rows = [];
   const agencies = [...(profile?.agencies || [])].sort((a, b) => Number(b.total) - Number(a.total));

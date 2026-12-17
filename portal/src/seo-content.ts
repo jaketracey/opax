@@ -4,9 +4,9 @@ import {supplierContractsHTML} from '../public/contracts-table.js'
 import {decodeHTMLStrict} from 'entities'
 import {donorDisclosure,donorLabelHTML,receiptGraph,type DonorDisclosureRecord} from '../public/donor-disclosure.js'
 import { shortDate, shortMoney } from '../public/format.js'
-import { profileHouses, profileAffiliations } from '../public/profile-jurisdictions.js'
+import { profileHouses, profileAffiliations, profileLeadHTML, type ProfileLead } from '../public/profile-jurisdictions.js'
 import { askBlockHTML } from '../public/growth-modules.js'
-import { nextStepsHTML, memberNextSteps, memberVoteSteps } from '../public/next-steps.js'
+import { nextStepsHTML, supplierEvidence, memberNextSteps, memberVoteSteps } from '../public/next-steps.js'
 import { sourceLineHTML } from '../public/party-page.js' // labels.js, through its stamped re-export: one copy in the bundle
 import { memberSeats, type ElectoratePersonSeat } from '../public/member-seats.js'
 import { receiptHeadline } from '../public/money-explain.js'
@@ -339,10 +339,10 @@ export async function renderPersonAnswer(p: Person, read: ReadAsset, slugs: Map<
  * and the person tag line): the 112 px portrait circle, the name, and one meta
  * line with the party dot, the seat, the house and the parliament. The app's
  * header then fills this in place instead of replacing a bare title, so the
- * name does not drop down the page when the portrait arrives. The answer's
- * summary sentence stays as the paragraph after the head.
+ * name does not drop down the page when the portrait arrives. A reviewed
+ * introduction can stand in for the summary immediately after the head.
  */
-export function personHeadPrerender(html: string, p: Pick<Person,'name'|'full'|'current'|'states'|'chambers'|'representation'|'speech_scope'>, opts: {party?: string; portraitId?: string | null; ended?: EndedSeat; source?: string; blocks?: string; seatsNow?: readonly {chamber?: string; jurisdiction?: string}[]}): string {
+export function personHeadPrerender(html: string, p: Pick<Person,'name'|'full'|'current'|'states'|'chambers'|'representation'|'speech_scope'>, opts: {party?: string; portraitId?: string | null; ended?: EndedSeat; source?: string; blocks?: string; lead?: ProfileLead | null; seatsNow?: readonly {chamber?: string; jurisdiction?: string}[]}): string {
   const display = p.full && p.speech_scope ? p.full : p.name
   const portrait = opts.portraitId
     ? `<img class="subject-portrait" src="/photos/${encodeURIComponent(opts.portraitId)}.webp" alt="${/^\d+$/.test(opts.portraitId) ? 'Official portrait' : 'Portrait'} of ${escapeHtml(display)}" width="112" height="112">`
@@ -370,9 +370,10 @@ export function personHeadPrerender(html: string, p: Pick<Person,'name'|'full'|'
   ].filter(Boolean)
   const tag = parts.map((part, i) => i ? `<span class="subject-tag-next">${part}</span>` : part).join('') || '<span>From the parliamentary record</span>'
   const head = `<div class="subject-head">${portrait}<h1>${escapeHtml(display)}</h1><p class="subject-tag">${tag}</p>${opts.source || ''}</div>`
-  // The answer's summary sentence stays the paragraph after the head (unseen while the app boots);
-  // the blocks the app keeps (personBootBlocks) follow it.
-  return html.replace(/<section id="prerender" class="wrap"><h1>[\s\S]*?<\/h1>(<p>[\s\S]*?<\/p>)?/, (_, summary = '') => `<section id="prerender" class="wrap subject-person">${head}${summary}${opts.blocks || ''}`)
+  // Only a full introduction replaces the old summary. A related link
+  // leaves the existing summary and metadata intact.
+  const lead = profileLeadHTML(opts.lead || null, escapeHtml)
+  return html.replace(/<section id="prerender" class="wrap"><h1>[\s\S]*?<\/h1>(<p>[\s\S]*?<\/p>)?/, (_, summary = '') => `<section id="prerender" class="wrap subject-person">${head}${opts.lead?.description ? '' : summary}${lead}${opts.blocks || ''}`)
 }
 
 /**
@@ -385,14 +386,15 @@ export function personHeadPrerender(html: string, p: Pick<Person,'name'|'full'|'
  * holds only the originals; the app redraws it in place, on the same one line, with its facts.
  * A scoped speaker's votes are not read here: their two rows are held for the app to fill.
  */
-export function personBootBlocks(p: Pick<Person,'name'|'full'|'states'>, opts: {party?: string; voteRows?: readonly object[]; seatPerson?: {electorates?: readonly ElectoratePersonSeat[]} | null; rosterUpdated?: string}): {source: string; blocks: string} {
+export function personBootBlocks(p: Pick<Person,'name'|'full'|'states'>, opts: {party?: string; voteRows?: readonly object[]; seatPerson?: {electorates?: readonly ElectoratePersonSeat[]} | null; rosterUpdated?: string; lead?: ProfileLead | null}): {source: string; blocks: string; lead?: ProfileLead | null} {
   const {seatPerson} = opts
   const source = sourceLineHTML({
     updated: seatPerson?.electorates?.find(e => e.current)?.as_of || opts.rosterUpdated || '',
     dateLabel: 'As at',
     source: 'Parliamentary roster',
     originals: [
-      p.states?.includes('federal') ? {label: 'Parliamentary profile', href: `https://www.aph.gov.au/Senators_and_Members/Parliamentarian_Search_Results?q=${encodeURIComponent(p.name)}`} : null,
+      opts.lead?.description ? {label: opts.lead.label, href: opts.lead.href}
+      : p.states?.includes('federal') ? {label: 'Parliamentary profile', href: `https://www.aph.gov.au/Senators_and_Members/Parliamentarian_Search_Results?q=${encodeURIComponent(p.name)}`} : null,
       ...profileAffiliations(p).map((r: {source_url?: string; jurisdictionLabel?: string}) => r.source_url ? {label: `${r.jurisdictionLabel} service record`, href: r.source_url} : null),
     ].filter((o): o is {label: string; href: string} => Boolean(o)),
   })
@@ -402,7 +404,7 @@ export function personBootBlocks(p: Pick<Person,'name'|'full'|'states'>, opts: {
     pageType: 'person', id: 'person-next', reserve: 2,
     fill: opts.voteRows ? memberVoteSteps(opts.voteRows) : null, empty: 'No votes on bills in the record for this member.',
   })
-  return {source, blocks: ask + next}
+  return {source, blocks: ask + next, lead: opts.lead}
 }
 
 /**
@@ -654,7 +656,7 @@ export async function renderSupplierAnswer(id: string, read: ReadAsset, params =
   const profile=(await read<{profiles:Record<string,SupplierProfile>}>(row.profile_path)).profiles[id]
   if(!profile) return null
   const description=`${profile.name}: ${currency(profile.total)} in recorded Commonwealth contract awards across ${count(profile.count)} contracts and ${profile.agencies.length} agencies.`
-  let body=`<p>Updated ${escapeHtml(indexMeta.generated_at.slice(0,10))}. Source: ${escapeHtml(indexMeta.source)}. Award values are not expenditure. One contract is counted at its latest recorded notice value; amendments are not added together. Coverage is limited to the available notices.</p><h2>Agencies contracted</h2><ul>`
+  let body=`${supplierEvidence(profile.contracts)}<p>Updated ${escapeHtml(indexMeta.generated_at.slice(0,10))}. Source: ${escapeHtml(indexMeta.source)}. Award values are not expenditure. One contract is counted at its latest recorded notice value; amendments are not added together. Coverage is limited to the available notices.</p><h2>Agencies contracted</h2><ul>`
   const matches=profile.agencies.map(a=>({a,record:agencies.agencies.find(r=>r.name===a.name)}))
   body+=matches.map(({a,record})=>`<li>${record ? link(`/subject/agency/${record.id}`,a.name) : escapeHtml(a.name)} — ${count(a.count)} contracts, ${currency(a.total)}</li>`).join('')+'</ul>'
   body+=supplierContractsHTML(profile.contracts as unknown as Record<string, unknown>[],id,params)+'<details><summary>Notice details for the largest awards</summary><ol>'

@@ -45,3 +45,47 @@ export function profileAffiliations(person) {
     .map(r => ({...r, jurisdictionLabel: parliaments[r.jurisdiction] || r.jurisdiction,
       chamberLabel: houses[r.chamber] || r.chamber}));
 }
+
+// Editorial pilot, identical for readers and crawlers. Only the reviewed full
+// roster identities qualify. In particular, “Higginson” is another record.
+// The links below are the parliamentary biographies behind the service dates.
+export function profileLead(person) {
+  if (!person || person.speech_scope || person.roster_only || person.speech_count_basis || !(person.speeches > 0)) return null;
+  if (person.name === 'Sue Higginson' && !person.pid &&
+      person.states?.length === 1 && person.states[0] === 'nsw' &&
+      person.chambers?.length === 1 && person.chambers[0] === 'nsw_lc') {
+    return {
+      title: 'Sue Higginson · NSW Legislative Council speeches · OPAX',
+      description: 'Sue Higginson joined the NSW Legislative Council in May 2022. Read her speeches in Hansard and follow the debates.',
+      href: 'https://www.parliament.nsw.gov.au/members-and-electorates/members-and-ministers/members-details?memberId=2268',
+      label: 'NSW Parliament profile',
+    };
+  }
+  if (!person.current || !person.states?.includes('federal')) return null;
+  const holds = (chamber, seat) => person.chambers?.includes(chamber) && person.representation?.some(r =>
+    r.jurisdiction === 'federal' && r.chamber === chamber && r.electorate === seat);
+  const profile = (id, title, description) => ({
+    title, description, label: 'Australian Parliament profile',
+    href: 'https://www.aph.gov.au/Senators_and_Members/Parliamentarian?MPID=' + id,
+  });
+  if (person.pid === '10887' && person.name === 'Peter Khalil' && holds('representatives', 'Wills'))
+    return profile('101351', 'Peter Khalil MP for Wills · Speeches and votes · OPAX',
+      'Peter Khalil entered the House of Representatives for Wills in 2016. Read his speeches and see how he voted on federal bills.');
+  if (person.pid === '11007' && person.name === 'Fatima Payman' && holds('senate', 'Western Australia'))
+    return profile('300707', 'Fatima Payman, Senator for WA · Speeches and votes · OPAX',
+      'Western Australia elected Fatima Payman to the Senate in 2022. Read her speeches and check her votes on federal bills.');
+  if (person.pid === '10912' && person.name === 'Mehreen Faruqi' && holds('senate', 'New South Wales') &&
+      person.states.includes('nsw') && person.chambers.includes('nsw_lc'))
+    return profile('250362', 'Mehreen Faruqi, Senator for NSW · Speeches and votes · OPAX',
+      'Mehreen Faruqi served in the NSW Legislative Council before joining the Senate in 2018. Compare her speeches with her votes on federal bills.');
+  // A related read only. This member keeps his usual search title and summary.
+  if (person.pid === '10969' && person.name === 'Henry Pike' && holds('representatives', 'Bowman'))
+    return {href: '/explainers/henry-pike-negative-gearing', label: 'What did Henry Pike say about negative gearing in 2024 and 2026?'};
+  return null;
+}
+
+export function profileLeadHTML(lead, esc) {
+  if (!lead) return '';
+  const text = lead.description ? esc(lead.description) + ' ' : '';
+  return `<p class="profile-lead">${text}<a href="${esc(lead.href)}">${esc(lead.label)}</a></p>`;
+}

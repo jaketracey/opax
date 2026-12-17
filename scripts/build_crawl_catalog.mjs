@@ -10,7 +10,11 @@ import { TOPIC_NAMES } from '../portal/src/topic-names.mjs';
 import { fileKey } from '../portal/public/grants.js';
 import {resolveProgram, programKey} from '../portal/public/facts/grant-programs.js';
 import {foldDonorName} from '../portal/public/donor-entity.js';
+import { explainerPages } from '../portal/src/explainers.ts';
 import { renderPersonAnswer } from '../portal/src/seo-content.ts';
+import { profileLead } from '../portal/public/profile-jurisdictions.js';
+import { declarationFor } from '../portal/public/vic-term.js';
+import { projectDeclarations, vicDeclarationInputs } from './build_vic_election.mjs';
 
 import { catalogueComplete, unpack } from '../portal/public/instruments.js';
 import { auditComplete } from '../portal/public/audit.js';
@@ -114,6 +118,7 @@ ${auditComplete(audit) ? '- [Queensland audit reports](' + ORIGIN + '/audit): \`
 - [Suppliers](${ORIGIN}/subject/supplier): \`/subject/supplier/{supplier-id}\`; named AusTender profiles, award values rather than expenditure.
 - [Agencies](${ORIGIN}/subject/agency): \`/subject/agency/{agency-id}\`.
 - [Campaigners](${ORIGIN}/subject/campaigner): \`/subject/campaigner/{encoded-name}\`.
+- [Public records explained](${ORIGIN}/explainers): Comparisons with links to the original reports, contracts and parliamentary transcripts.
 - [Official reports](${ORIGIN}/official-reports): Royal commissions, integrity reports, Commonwealth annual reports and agency reports. Individual records use \`/report/{slug}\`.
 - [Topics](${ORIGIN}/subject/topic): \`/subject/topic/{topic-slug}\`.
 ${reports ? '- [Reports](' + ORIGIN + '/reports): \`/reports/{report-slug}\`; source-backed investigations.\n' : ''}- [Sitemap index](${ORIGIN}/sitemap.xml): Canonical discovery URLs, grouped by type with record dates, or the snapshot date where a record has none.
@@ -209,11 +214,15 @@ export async function buildCrawl(root, {read: sourceRead, reports: published = r
   const groups = Object.fromEntries(['people','parties','electorates','bills','divisions','grant-programs','grant-recipients','official-reports','topics-reports','static','suppliers','donors','campaigners','agencies'].map(t=>[t,[]]));
   const fallbacks=Object.fromEntries(Object.keys(groups).map(type=>[type,0]));
   const fallbackPaths=new Set();
-  const add = (type,path,date,priority,fallback) => {
+  // Substantive changes to the public pages can postdate their source exports.
+  // Keep the review day fixed and let later record updates take precedence.
+  const revised = '2026-12-18';
+  const add = (type,path,date,priority,fallback,revision) => {
     if (!path || path.split('/').some(s => /^(null|undefined)$/i.test(decodeURIComponent(s)))) return;
     let lastmod = exportDate(date);
     if(!lastmod) { lastmod=exportDate(fallback); if(!fallbackPaths.has(path)) { fallbacks[type]=(fallbacks[type] || 0)+1; fallbackPaths.add(path); } }
     if (!lastmod) throw new Error(`Missing record/export date: ${type} ${path}`);
+    if (revision) lastmod = latestDate([lastmod,revision]);
     groups[type].push({path,lastmod,...(priority != null ? {priority} : {})});
   };
   const snapshot = new Map();
@@ -266,7 +275,8 @@ export async function buildCrawl(root, {read: sourceRead, reports: published = r
     const path = `/subject/person/${slugs.get(p.name) || personSlug(p.name)}`;
     const interest = p.pid ? await optional(`interests/${p.pid}.json`) : null;
     const record=votes[p.pid];
-    add('people',path,latestDate([p.last_changed_at,p.updated_at,p.last_speech_date,interest?.as_at,...Object.values(interest?.buckets || {}).flatMap(b=>b.items?.map(i=>i.date) || []),...(record?.for || []).map(v=>v.date),...(record?.against || []).map(v=>v.date),...(recent?.people?.[p.pid]?.recent || []).map(v=>v.date),p.rosterOnly?.asOf],peopleDate),undefined,peopleDate);
+    const date = latestDate([p.last_changed_at,p.updated_at,p.last_speech_date,interest?.as_at,...Object.values(interest?.buckets || {}).flatMap(b=>b.items?.map(i=>i.date) || []),...(record?.for || []).map(v=>v.date),...(record?.against || []).map(v=>v.date),...(recent?.people?.[p.pid]?.recent || []).map(v=>v.date),p.rosterOnly?.asOf],peopleDate);
+    add('people',path,date,undefined,peopleDate,profileLead(p) ? revised : null);
     const base = {person:p,votes:votes[p.pid] || null,interest};
     const html = (p.party_now || p.party || interest) ? (await renderPersonAnswer(p,cachedRead,slugs)).html : '';
     const named = namedDonors(html);
@@ -282,8 +292,21 @@ export async function buildCrawl(root, {read: sourceRead, reports: published = r
     }
   }
   for (const p of await readPartyPages(read)) add('parties',p.href,null,undefined,p.lastmod || peopleDate);
-  for (const p of donors.values()) if (p.label.length <= 120) add('donors',`/subject/donor/${encodeURIComponent(p.label)}`,null,undefined,p.date);
-  for (const s of seats.electorates) add('electorates',s.url,latestDate([s.updated_at,s.representation_as_of,s.latest_election,s.abolished,s.established],seatManifest.generated),undefined,seatManifest.generated);
+  // The Worker resolves the reviewed explainer's organisation from the uncapped
+  // federal graph. Don't admit other off-map names without a canonical check.
+  const featured = 'Fox Group Holdings Pty Ltd';
+  const receipts = await optional('graph/money-receipts.json');
+  if (receipts?.nodes.some(n=>n.kind==='donor' && n.label===featured) && !donors.has(fold(featured)))
+    donors.set(fold(featured),{label:featured,date:receipts.meta.generated});
+  for (const p of donors.values()) if (p.label.length <= 120)
+    add('donors',`/subject/donor/${encodeURIComponent(p.label)}`,null,undefined,p.date,p.label===featured ? revised : null);
+  const {config,nominated,currentSource} = await vicDeclarationInputs();
+  const declarations = projectDeclarations(currentSource,[...config.districts,...config.regions],nominated);
+  for (const s of seats.electorates) {
+    const date = latestDate([s.updated_at,s.representation_as_of,s.latest_election,s.abolished,s.established],seatManifest.generated);
+    const revision = declarationFor(s,declarations) ? latestDate([revised,declarations.fetched]) : null;
+    add('electorates',s.url,date,undefined,seatManifest.generated,revision);
+  }
   const divisions = new Map();
   for (const row of bills.bills) {
     if (!validId(row.key)) continue;
@@ -348,6 +371,7 @@ export async function buildCrawl(root, {read: sourceRead, reports: published = r
   }
   for (const c of campaignerNames.values()) add('campaigners',`/subject/campaigner/${encodeURIComponent(c.name)}`,latestDate([c.updated_at,c.filed_at],campaigners.meta.generated),undefined,campaigners.meta.generated);
   for (const r of await officialReportCrawlEntries(optional)) add('official-reports',r.path,latestDate([r.updated,r.date],r.snapshot),undefined,r.snapshot);
+  for (const {path,lastmod} of explainerPages) add('topics-reports',path,lastmod);
   // The separate investigations are in the sitemap only while they are published.
   for (const r of published ? reports.reports : []) add('topics-reports',`/reports/${r.slug}`,r.updated,undefined,r.generated_at || corpus.version);
   for (const slug of Object.keys(TOPIC_NAMES)) add('topics-reports',`/subject/topic/${slug}`,null,undefined,corpus.version);

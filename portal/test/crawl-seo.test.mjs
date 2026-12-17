@@ -159,6 +159,25 @@ test('sitemap index and every type file have export lastmod, unique canonical UR
   assert.match(robots,/Sitemap: https:\/\/opax.com.au\/sitemap.xml/);
 });
 
+test('the sitemap dates the revised profiles, final results and reviewed receipt source',async()=>{
+  const dated = (type,path) => {
+    const xml = read('crawl/sitemaps/'+type+'-1.xml');
+    const matches = xml.split('<loc>https://opax.com.au'+path+'</loc><lastmod>');
+    assert.equal(matches.length,2,path);
+    assert.ok(matches[1].slice(0,10) >= '2026-12-18',path);
+  };
+  for (const slug of ['sue-higginson','peter-khalil','fatima-payman','mehreen-faruqi','henry-pike'])
+    dated('people','/subject/person/'+slug);
+  const seats = json(json('electorates/manifest.json').index_url.slice(1)).electorates;
+  for (const seat of seats.filter(s=>s.jurisdiction==='vic' && s.status==='current')) dated('electorates',seat.url);
+  const path = '/subject/donor/Fox%20Group%20Holdings%20Pty%20Ltd';
+  dated('donors',path);
+  const meta = await moneySubjectMeta('donor',decodeURIComponent(path.split('/').at(-1)),new URL('https://opax.com.au'+path),env);
+  assert.equal(meta.status,200);
+  assert.equal(meta.canonical,'https://opax.com.au'+path);
+  assert.ok(!meta.noindex);
+});
+
 test('sitemaps split before 50,000 and XML-escape program queries; invalid dates are rejected',()=>{
   const rows = Array.from({length:50_001},(_,i)=>({path:`/bill/au-federal-r${i}`,lastmod:'2026-10-04'}));
   const {files,index} = sitemapFiles({bills:rows});

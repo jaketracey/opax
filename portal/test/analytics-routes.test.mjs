@@ -23,7 +23,8 @@ const kindOf = (path) => matchSeoRoute(new URL(path, 'https://opax.com.au'))?.ki
 
 // One example address for each kind in the Worker's SeoRoute union.
 const SAMPLES = {
-  hub: ['/sitting', '/sitting/2026-10-14', '/estimates', '/estimates/round-1', '/vic-election-2026', '/vic-election-2026/seat', '/video/senate'],
+  explainer: ['/explainers', '/explainers/henry-pike-negative-gearing'],
+  hub: ['/editions', '/editions/2026-12', '/editions/2026-12-17', '/sitting', '/sitting/2026-10-14', '/estimates', '/estimates/round-1', '/vic-election-2026', '/vic-election-2026/seat', '/video/senate'],
   instruments: ['/instruments', '/instrument', '/instrument/f2026l00001'],
   budget: ['/budget'],
   'vic-gifts': ['/register/vic-gifts'],

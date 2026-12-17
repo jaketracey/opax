@@ -259,12 +259,15 @@ test('server-rendered record page: a paragraph that is the stored brief has the 
   const src = await read('../src/index.ts')
   // Both record kinds that take their paragraph from the brief (a release, a speech or committee turn) go through one helper.
   assert.equal(src.split('...briefPrerender(').length - 1, 2)
-  assert.ok(src.includes("return typeof summary === 'string' && summary.trim() ? { prerender: answerBlock(heading, description, machineNoticeHTML()) } : {}"))
+  assert.ok(src.includes("const notice = typeof summary === 'string' && summary.trim() ? machineNoticeHTML() : ''"))
+  assert.ok(src.includes('answerBlock(heading, description, notice + links)'))
   // The brief is used in three places: the two page paragraphs above, and the share image's second line (an image, no line).
   assert.equal(src.split('r.summary?.trim() ||').length - 1, 3)
   // What that prints: the heading, the brief, then the line, as real text inside the prerendered section.
   const html = answerBlock('Alex Example, 3 March 2026 · From the record', 'Alex Example backs the bill & asks for a review.', machineNoticeHTML())
   assert.ok(html.includes('<p>Alex Example backs the bill &amp; asks for a review.</p>' + LINE + '</section>'), html)
+  const source = '<p><a href="/explainers">View source</a></p>'
+  assert.ok(answerBlock('Alex Example', 'Stored summary', machineNoticeHTML() + source).includes('<p>Stored summary</p>' + LINE + source))
   assert.ok(!answerBlock('Alex Example', 'Speech by Alex Example: 412 words from the official federal parliamentary record.').includes('answer-notice'))
 })
 

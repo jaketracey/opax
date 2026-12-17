@@ -48,7 +48,7 @@ test('declarations survive the retired hub redirect and stay separate from repre
     const declared = profile.querySelector('#el-declaration');
     assert.equal(declared.querySelectorAll('li').length,row.members.length);
     assert.equal(declared.querySelector('a').href,row.url);
-    assert.match(profile.querySelector('#el-held').textContent,/expired/);
+    assert.match(profile.querySelector('#el-held').textContent,/expired on 3 November 2026/);
     if (seat === district) assert.match(declared.textContent,/52.08%.*47.92%.*The Greens/);
     assert.doesNotMatch(profileHTML(detail,'2026-04-01',{declaration:row}),/el-declaration/);
     const response = await workerFetch(seat.url,env);
@@ -58,7 +58,7 @@ test('declarations survive the retired hub redirect and stay separate from repre
     assert.ok(first.querySelector('a[href="'+row.url+'"]'));
     assert.doesNotMatch(first.textContent,/0 election contests/);
     const dated = await workerFetch(seat.url+'?asof=2026-04-01',env);
-    assert.doesNotMatch(await dated.text(), /elected on 28 November 2026/i);
+    assert.doesNotMatch(await dated.text(), /elected on 28 November 2026|<title>[^<]*2026 Victorian election/i);
   }
   const app = await (await workerFetch('/api/app/v1/vic-election',env)).json();
   assert.equal(app.state,'results_final');
@@ -74,4 +74,40 @@ test('party, name and result filters use declared winners during the roster gap'
   assert.match(spec.text(seat), /Andrew COOK/);
   assert.match(spec.row(seat),/Elected 28 November 2026/);
   assert.doesNotMatch(spec.row(seat),/No election results yet/);
+});
+
+test('legacy seat addresses lead directly to the matching, source-linked permanent result', async () => {
+  const env = {VIC_ELECTION_HUB_ENABLED:'false'};
+  for (const seat of seats) {
+    const row = declarationFor(seat, data);
+    const slug = seat.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const redirect = await workerFetch('/vic-election-2026/' + slug, env);
+    const location = redirect.headers.get('location');
+    assert.equal(redirect.status, 301, seat.name);
+    assert.equal(location, seat.url, seat.name);
+    const page = await workerFetch(location, env);
+    assert.equal(page.status, 200, seat.name);
+    const html = await page.text();
+    const title = /<title>([^<]+)<\/title>/.exec(html)[1];
+    assert.ok(title.length <= 65 && title.includes(seat.name) && title.includes('2026 Victorian election'), title);
+    const canonical = /<link rel="canonical" href="([^"]+)"/.exec(html)[1];
+    assert.equal(canonical, 'https://opax.com.au' + seat.url);
+    const block = html.match(/<section id="prerender"[^>]*>(.*?)<\/section>/s)[1];
+    const text = JSDOM.fragment(block);
+    const links = new Set([...text.querySelectorAll('a[href]')].map(link => link.href));
+    assert.ok(links.has(row.url), seat.name);
+    assert.ok(text.textContent.includes('28 November 2026'), seat.name);
+    assert.ok(links.has('https://www.parliament.vic.gov.au/members/member-search/'), seat.name);
+    const winners = [...text.querySelectorAll('li strong')].map(el => el.textContent);
+    assert.deepEqual(winners, row.members.map(m => m.name), seat.name);
+    if (seat.chamber === 'vic_la') {
+      assert.equal(text.querySelector('li strong a').href, row.url);
+      const share = row.share.toFixed(2) + '%';
+      assert.ok(text.textContent.includes(share), seat.name);
+      assert.ok(html.match(/<meta name="description" content="([^"]+)"/)[1].includes(share + ' after preferences'), seat.name);
+    } else {
+      assert.equal(winners.length, 5);
+      assert.doesNotMatch(text.textContent, /after preferences/i);
+    }
+  }
 });

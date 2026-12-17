@@ -1,4 +1,4 @@
-import { cleanEvent, safePath, automationReason, whenMeasurable } from './privacy.mjs';
+import { cleanEvent, safePath, landingCampaign, automationReason, whenMeasurable } from './privacy.mjs';
 import { askPageType } from '../public/growth-modules.js';
 /* --- OPAX events -------------------------------------------------------------
    The site is a single page app on real paths, so Tag Manager sees one page
@@ -39,6 +39,7 @@ import { askPageType } from '../public/growth-modules.js';
   const optedOut = () => navigator.doNotTrack === '1' || window.doNotTrack === '1' || !!automationReason(navigator, window, document);
   // One privacy boundary for every producer, including async application outcomes.
   // Buffer early events so the GTM-delivered GA adapter can replay the first view.
+  if (!optedOut()) window.opaxLandingCampaign = Object.freeze(landingCampaign(location.href));
   window.opaxAnalyticsPending = [];
   // PostHog (analytics.js) runs after the app's own scripts, so it replays from
   // its own log: GA's adapter empties opaxAnalyticsPending when it arrives.
@@ -92,12 +93,29 @@ import { askPageType } from '../public/growth-modules.js';
     if (seg[0] === "reports") return seg[1] ? "report" : "reports";
     return seg[0];
   };
+  // Classify at entry while the route is still available. Send the family
+  // only. A change of filters alone still doesn't produce another view.
+  const family = (path) => {
+    if (path === '/') return 'home';
+    if (path === '/ask') return new URL(here(), location.href).searchParams.get('view') === 'search' ? 'search' : 'ask';
+    if (path.startsWith('/subject/electorate/vic-vic-')) return 'vic_seat';
+    if (/^\/money\/grants\/[^/]+\/recipient\//.test(path)) return 'grant_recipient';
+    const [, first, second] = path.split('/');
+    if (first === 'subject') return new Map([
+      ['person', 'member'], ['donor', 'donor'], ['electorate', 'electorate'], ['supplier', 'supplier'],
+    ]).get(second) || 'other';
+    if (first === 'money' && second === 'state-contracts') return 'state_contract';
+    return new Map([
+      ['vic-election-2026', 'election_2026'], ['search', 'search'], ['doc', 'document'],
+      ['report', 'report'], ['explainers', 'explainer'], ['editions', 'edition'],
+    ]).get(first) || 'other';
+  };
   let last = null;
   const view = () => {
     const p = here().split("?")[0];
     if (p === last) return;
     last = p;
-    push("opax_view", { page_path: p.split("?")[0], page_section: sectionOf(p) });
+    push("opax_view", { page_path: p, page_section: sectionOf(p), page_family: family(p) });
   };
   // In-app navigation is a pushState, which fires no event of its own: app.js
   // announces each render on "opax:route". popstate covers back and forward,
@@ -134,6 +152,42 @@ import { askPageType } from '../public/growth-modules.js';
     const module = t?.closest("a[href]")?.closest("[data-module]");
     if (module) push("opax_module_click", {module: module.dataset.module, page_type: module.dataset.pageType, position: Number(module.dataset.modulePosition)});
   };
+  // Record link intent, not a confirmed read. Preserve the outbound event for
+  // external-link reporting. Only a reviewed source destination also counts
+  // towards evidence use. A jump to the footnote itself is a separate step.
+  const official = new Set([
+    'www.aph.gov.au', 'parlinfo.aph.gov.au', 'www.aec.gov.au', 'transparency.aec.gov.au',
+    'www.vec.vic.gov.au', 'www.tenders.gov.au', 'www.tenders.tas.gov.au',
+    'www.data.qld.gov.au', 'previewapi.transparency.gov.au', 'www.grants.gov.au', 'www.legislation.gov.au', 'www.transparency.gov.au',
+    'www.parliament.vic.gov.au', 'www.parliament.nsw.gov.au', 'www.parliament.qld.gov.au',
+    'www.parliament.wa.gov.au', 'www.parliament.sa.gov.au', 'www.parliament.tas.gov.au',
+    'www.parliament.act.gov.au', 'parliament.nt.gov.au',
+  ]);
+  const sourceOpening = (e) => {
+    if (e.type === 'auxclick' ? e.button !== 1 : e.button > 0) return;
+    const t = e.target instanceof Element ? e.target : null;
+    if (!t) return;
+    if (e.type === 'click' && t.closest('button.ask-citation')) return push('opax_citation_jump', { placement: 'inline' });
+    const a = t.closest('a[href]');
+    if (!a || a.closest('footer, nav, [data-press-asset]') || a.hasAttribute('download')) return;
+    let url;
+    try { url = new URL(a.getAttribute('href'), location.href); } catch { return; }
+    if (url.protocol !== 'https:' || url.port || url.username || url.password) return;
+    let kind;
+    if (['opax.com.au', 'www.opax.com.au'].includes(url.hostname)) {
+      const path = url.hash.startsWith('#/') ? url.hash.slice(1).split('?')[0] : url.pathname;
+      if (path === here().split('?')[0]) return;
+      if (/^\/doc\/[^/]+\/?$/.test(path)) kind = 'document';
+      if (/^\/report\/[^/]+\/?$/.test(path)) kind = 'report';
+    } else if (official.has(url.hostname)
+      || (url.hostname === 'www.screenwest.com.au' && url.pathname.startsWith('/wp-content/uploads/') && url.pathname.endsWith('.pdf'))
+      || (url.hostname === 'cdn.sanity.io' && url.pathname.startsWith('/files/cabqvweh/lw-corp-production/') && url.pathname.endsWith('.pdf'))) {
+      kind = 'official';
+    }
+    if (kind) push('opax_source_open', { from_section: sectionOf(safePath(location.href)), placement: sourcePlacement(a), source_kind: kind });
+  };
+  addEventListener('click', sourceOpening, true);
+  addEventListener('auxclick', sourceOpening, true);
   addEventListener("auxclick", moduleOpening, true);
   // The things a reader clicks that say what the site is for.
   addEventListener("click", (e) => {
@@ -163,13 +217,12 @@ import { askPageType } from '../public/growth-modules.js';
     }
     if (url.pathname.startsWith('/community')) return push('opax_community_open', { placement: a.closest('footer') ? 'footer' : 'navigation' });
     if (a.closest('[data-money-navigation]')) return push('opax_money_view', { view: url.pathname === '/money' ? 'connections' : url.pathname === '/money/contracts' ? 'contracts' : url.pathname.endsWith('/grants') ? 'grants' : 'receipts' });
-    if (/^\/?#?\/doc\//.test(href)) return push("opax_source_open", { from_section: sectionOf(here()), placement: sourcePlacement(a) });
   }, true);
   // Where a source link sat: in an answer's text, in its sources list, or in
   // the voice panel's sources. Elsewhere (search results, lists) is "other".
   const sourcePlacement = (a) =>
     a.closest(".opax-voice-sources") ? "talk_sources"
-      : a.closest(".chat-sources") ? "sources_pane"
+      : a.closest(".chat-sources, #ask-sources, #ask-result li[data-resource]") ? "sources_pane"
       : a.closest(".answer, .opax-voice-transcript") ? "inline"
       : "other";
   // A copy from the press kit's boilerplate (/press). Only where the selection

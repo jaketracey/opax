@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
-import {annualReceipts, mountDonorAnnual} from '../public/donor-annual.js';
+import {annualReceipts, matchedGiftGuide, mountDonorAnnual} from '../public/donor-annual.js';
 import {receiptSplit} from '../public/donor-disclosure.js';
 
 const render = flows => {
@@ -65,4 +65,17 @@ test('annual rows reconcile to the independently aggregated federal source total
     assert.equal(years.reduce((sum, y) => sum + y.total, 0), split.all[0], node.id);
     assert.equal(years.reduce((sum, y) => sum + y.donations, 0), split.donations[0], node.id);
   }
+});
+
+test('the named federal gift guide is conditional on the reviewed totals, period and issuer', () => {
+  const record = data.nodes.find(x => x.id === 'donor:fox group');
+  const guide = matchedGiftGuide(record);
+  assert.match(guide.answer, /\$500,000 each.*15 May 2025.*\$37,500 in other receipts/);
+  const source = JSDOM.fragment(guide.evidence).querySelector('details a');
+  assert.equal(source.href, 'https://transparency.aec.gov.au/Download/AllAnnualData');
+  const flows = annualReceipts(bySource.get(record.id)).find(x => x.period === '2024-25');
+  assert.deepEqual(flows.rows.map(r => r.split.donations[0]).sort(), [500000,500000]);
+  for (const change of [{id:'donor:private'}, {jurisdiction:'vic'}, {label:'Other'}, {by_type_year:{}},
+    {by_type_year:{'2024-25':{donation_received:[1037500,4]}}}])
+    assert.equal(matchedGiftGuide({...record, ...change}), null);
 });

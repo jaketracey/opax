@@ -1,4 +1,4 @@
-import { cleanEvent, safePath, automationReason, whenMeasurable } from './privacy.mjs';
+import { cleanEvent, safePath, checkedCampaign, landingCampaign, landingReferrer, automationReason, whenMeasurable } from './privacy.mjs';
 
 // Delivered by GTM-PNDM87LW. Keep the audited mapping in source control rather
 // than copying reader-data handling into an untested Custom JavaScript tag.
@@ -14,14 +14,18 @@ if (['opax.com.au', 'www.opax.com.au'].includes(location.hostname)
   // name from the l= parameter of its URL.
   const queue = window[LAYER] = window[LAYER] || [];
   function gtag() { queue.push(arguments); }
-  const initialPath = safePath(location.href);
+  // The adapter can arrive after the SPA has changed location.
+  const initialPath = safePath(window.opaxAnalyticsPending?.find(e => e.event === 'opax_view')?.properties.page_path || location.href);
+  const initialReferrer = landingReferrer(document.referrer);
+  const initial = window.opaxLandingCampaign;
+  const campaign = initial ? checkedCampaign(initial) : landingCampaign(location.href);
   gtag('set', {
     send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
-    page_location: `https://opax.com.au${initialPath}`, page_referrer: '', page_title: 'Opax',
+    page_location: `https://opax.com.au${initialPath}`, page_referrer: initialReferrer, page_title: 'Opax', ...campaign,
   });
   gtag('js', new Date());
   gtag('config', ID, { send_page_view: false });
-  let previous = '';
+  let previous = initialReferrer;
   const send = ({ event, properties }) => {
     if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || automationReason(navigator, window, document)) return;
     const clean = cleanEvent(event, properties);

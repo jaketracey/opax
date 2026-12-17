@@ -1,4 +1,4 @@
-import { VIC_ELECTION_POLLS_CLOSE, vicAssemblyEnded, vicAssemblyExpiredPhrase, vicCouncilEnded, vicCouncilExpiredPhrase } from './vic-election.js?v=7e7ebc4ef3';
+import { VIC_ELECTION_POLLS_CLOSE, vicAssemblyEnded, vicCouncilEnded } from './vic-election.js?v=7e7ebc4ef3';
 import { personUrl, partyUrl } from './canonical-urls.js?v=e041a2e548';
 /* Electorate reference pages. Independently loadable; no funding-data dependency. */
 import { shortDate } from './format.js';
@@ -10,7 +10,7 @@ import { partyLabelHTML, statusLabelHTML, sourceLineHTML } from './labels.js?v=3
 import { pageMenuHTML as moreMenuHTML } from './page-actions-menu.js?v=8640c3d1ca';
 // The person page reads its verified-roster and dated official-list party fallbacks through this module (roster-party.js).
 export { rosterSeatParty, rosterListParty, rosterProfileParty } from './roster-party.js';
-import { VIC_DECLARATIONS, declarationFor, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicExpiredPhrase } from './vic-term.js?v=eae5d3a63e';
+import { VIC_DECLARATIONS, declarationFor, declarationBody, electorateTitle, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicExpiredPhrase } from './vic-term.js?v=eae5d3a63e';
 // A vacancy recorded in the release itself, and its last member, are read and worded in one module.
 import { seatVacancy, vacatedSeat, lastMemberText, servedText } from './seat-vacancy.js';
 export { seatVacancy, vacatedSeat };
@@ -245,16 +245,6 @@ export function nextStepsMembers(detail, on = '', members = []) {
    side by side; the date control lives in Representation history, a list of
    bylines; the census is one figure and a key/value list; the downloads and
    reference ID sit under ⋯ and in the representation sheet. */
-function declarationHTML(row) {
-  const elected = row.members.map(m => `<li><strong>${esc(m.name)}</strong> · ${esc(m.party)}</li>`).join('');
-  const count = row.chamber === 'vic_la'
-    ? `<p>After preferences, ${esc(row.members[0].name)} won ${number(row.votes)} votes (${row.share.toFixed(2)}%) to ${number(row.against_votes)} (${row.against_share.toFixed(2)}%) for ${esc(row.against)}.</p>`
-    : '<p>All five members are listed in the order they were elected.</p>';
-  return `<section id="el-declaration" class="ui-section el-section">
-    <h2 class="ui-section-title">Elected on 28 November 2026</h2>
-    <ul class="ui-list" data-rule="none">${elected}</ul>${count}
-    <p class="ui-page-meta"><a href="${esc(row.url)}">Final results</a> · © Victorian Electoral Commission · CC BY 4.0</p></section>`;
-}
 export function profileHTML(detail, on = '', { photoUrlFor = () => null, councilEnded = false, declaration = null } = {}) {
   const selected = on ? representationAt(detail, on) : { status: detail.representation_status, members: detail.representatives, as_of: detail.representation_as_of };
   const plural = Math.max(detail.capacity || 1, selected.members.length) > 1;
@@ -262,7 +252,7 @@ export function profileHTML(detail, on = '', { photoUrlFor = () => null, council
   // the member until then. dissolved_for clears when the new parliament's roster is exported.
   // A Council region has no record of its own: its caller says whether the index still holds the Assembly ended.
   const ended = !on && vicAssemblyEnded(detail), regionEnded = !on && detail.chamber === 'vic_lc' && councilEnded;
-  const title = on ? `Representation on ${date(on)}` : ended && vicSeatVacantAtExpiry(detail) ? 'Member' : ended ? `Member ${vicAssemblyExpiredPhrase()}` : regionEnded ? `Members ${vicCouncilExpiredPhrase()}` : `${detail.status === 'historical' ? 'Last recorded member' : 'Current member'}${plural ? 's' : ''}`;
+  const title = on ? `Representation on ${date(on)}` : ended && vicSeatVacantAtExpiry(detail) ? 'Member' : ended || regionEnded ? `${regionEnded ? 'Members' : 'Member'} ${vicExpiredPhrase(detail, !!declaration)}` : `${detail.status === 'historical' ? 'Last recorded member' : 'Current member'}${plural ? 's' : ''}`;
   // The upper house a seat sits within represents its people too; any other relation is named as such.
   const upperOnly = detail.relations.every((r) => r.kind === 'within_upper_house');
   const boundary = [...detail.boundaries].filter((b) => b.geometry).sort((a, b) => Number(b.geometry_kind === 'official') - Number(a.geometry_kind === 'official') || String(b.applicable_election_date || b.effective_from || b.vintage || '').localeCompare(String(a.applicable_election_date || a.effective_from || a.vintage || '')))[0];
@@ -288,8 +278,8 @@ export function profileHTML(detail, on = '', { photoUrlFor = () => null, council
       ...(!on && declaration ? [{ href: VIC_DECLARATIONS, label: 'Download Victorian election results', detail: 'JSON, all 2026 districts and regions' }] : []),
       { href: '/subject/electorate', label: 'All electorates' },
     ], 'More about this electorate')}</div></div>
-    ${!on && declaration ? declarationHTML(declaration) : ''}
-    <div class="el-intro"><section id="el-held" class="ui-section"><h2 class="ui-section-title">${esc(title)}</h2>${ended && vicSeatVacantAtExpiry(detail) ? `<p class="ui-empty">${esc(vicVacantSentence(detail))}${lastMember ? ` ${lastMemberText(`<a href="${esc(personURL(lastMember))}">${esc(displayName(lastMember.name))}</a>`, lastMember.end)}` : ''}</p>` : selected.status === 'conflicting' ? '<p class="ui-empty">The service records for this date conflict.</p>' : selected.members.length ? `<ul class="ui-list el-members" data-rule="none">${selected.members.map((m) => memberHTML(m, people, photoUrlFor)).join('')}</ul>` : `<p class="ui-empty">${selected.status === 'verified' ? 'Vacant at this observation.' : 'No confirmed representative for this date.'}</p>`}${on ? `<p class="el-latest"><a href="${esc(detail.url)}">Latest check</a></p>` : ''}
+    ${!on && declaration ? `<section id="el-declaration" class="ui-section el-section">${declarationBody(declaration, esc)}</section>` : ''}
+    <div class="el-intro"><section id="el-held" class="ui-section"><h2 class="ui-section-title">${esc(title)}</h2>${ended && vicSeatVacantAtExpiry(detail) ? `<p class="ui-empty">${esc(vicVacantSentence(detail, !!declaration))}${lastMember ? ` ${lastMemberText(`<a href="${esc(personURL(lastMember))}">${esc(displayName(lastMember.name))}</a>`, lastMember.end)}` : ''}</p>` : selected.status === 'conflicting' ? '<p class="ui-empty">The service records for this date conflict.</p>' : selected.members.length ? `<ul class="ui-list el-members" data-rule="none">${selected.members.map((m) => memberHTML(m, people, photoUrlFor)).join('')}</ul>` : `<p class="ui-empty">${selected.status === 'verified' ? 'Vacant at this observation.' : 'No confirmed representative for this date.'}</p>`}${on ? `<p class="el-latest"><a href="${esc(detail.url)}">Latest check</a></p>` : ''}
       ${sourceLineHTML({ updated: selected.as_of || '', dateLabel: 'As at', source: 'Electoral and parliamentary records',
         state: selected.status === 'partial' ? 'partial' : '',
         originals: originalsOf(held), licence: licences(held),
@@ -327,9 +317,10 @@ export async function renderProfile({ body, slug, on, isActive, setCrumbs, goRou
       !on && entry.jurisdiction === 'vic' ? json(VIC_DECLARATIONS).catch(() => null) : null, nextStepsReady]);
     if (!isActive()) return;
     if (on && !validDate(on)) { body.innerHTML = `<h1 id="subject-title" tabindex="-1">Invalid date</h1><p><a href="${esc(entry.url)}">Return to ${esc(entry.name)}</a></p>`; return; }
-    document.title = `${entry.name} · Electorate · OPAX`;
+    const declaration = declarationFor(entry, results);
+    document.title = electorateTitle(entry.name, declaration);
     setCrumbs([{ label: 'Electorates', href: '/subject/electorate' }, { label: entry.name }]);
-    body.innerHTML = profileHTML(detail, on, { ...(photoUrlFor ? { photoUrlFor } : {}), councilEnded: vicCouncilEnded(data.electorates), declaration: declarationFor(entry, results) });
+    body.innerHTML = profileHTML(detail, on, { ...(photoUrlFor ? { photoUrlFor } : {}), councilEnded: vicCouncilEnded(data.electorates), declaration });
     body.querySelector('#el-asof-form').addEventListener('submit', (event) => { event.preventDefault(); const value = body.querySelector('#el-asof').value; if (validDate(value)) goRoute(`${entry.url}?asof=${value}`); });
     if (manageFocus) body.querySelector('#subject-title')?.focus();
   } catch {

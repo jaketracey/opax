@@ -7,6 +7,7 @@ import { sourceLineHTML } from '../public/party-page.js'
 
 type Env = { ASSETS: Fetcher; TABLE_DB: D1Database; CACHE_EPOCH?: string }
 type Block = (title: string, text: string, links?: string, crumbs?: Crumb[]) => string
+const hospitalGuide = '<a href="/explainers/launceston-hospital-mental-health-contract">Compare the two Launceston hospital contracts</a>'
 type Source = { name: string; url: string; coverage: string; licence?: string }
 type Manifest = { as_of: string; sources: Record<string, Source> }
 
@@ -64,7 +65,8 @@ async function contractRecord(url: URL, env: Env, block: Block, origin: string) 
     <dl><div><dt>Disclosed value</dt><dd><strong>${escapeHtml(value)}</strong> ${escapeHtml(row.value_basis)}</dd></div>${facts}</dl>
     ${row.description ? `<p>${escapeHtml(row.description)}</p>` : ''}
     <p class="record-core-pages"><a class="ui-button" data-variant="primary" href="${escapeHtml(row.url)}">Open publisher source</a>
-    <a href="${escapeHtml(browse)}">Browse ${escapeHtml(row.jurisdiction)} contracts</a></p>${notes}</div>`
+    <a href="${escapeHtml(browse)}">Browse ${escapeHtml(row.jurisdiction)} contracts</a></p>
+    ${['tas:14893', 'tas:14909'].includes(row.id) ? `<p>${hospitalGuide}</p>` : ''}${notes}</div>`
   // Record dates include announcement and execution dates in some registers.
   const period = row.award_date ? shortDate(row.award_date) : row.financial_year
   const card = {
@@ -117,6 +119,7 @@ export async function stateContractsPage(url: URL, env: Env, block: Block, origi
       <details class="ui-disclosure"><summary>Sources · ${escapeHtml(shortDate(manifest.as_of))}</summary>
         <div class="ui-disclosure-body"><p>Search by supplier, ABN, agency, contract number or subject. Reporting periods and disclosure rules vary. Each publisher defines the contract value. A blank value means no amount was recorded.</p><ul>${sources}</ul>${links}</div>
       </details>
+      ${url.search ? '' : `<p>${hospitalGuide}</p>`}
       <div data-state-contracts-table>${dataTableHTML(config, page, url)}</div>
     </section><script type="module" src="/state-contracts-table.js"></script>` }
 }

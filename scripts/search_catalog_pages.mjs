@@ -1,6 +1,7 @@
 // Search uses the same metadata and publication checks as the pages themselves.
 // No held document body, inferred person, or external-only profile is indexed.
 import '../portal/public/navigation.js';
+import { explainerPages } from '../portal/src/explainers.ts';
 import { readFileSync } from 'node:fs';
 import ts from '../portal/node_modules/typescript/lib/typescript.js';
 import { TOPIC_NAMES } from '../portal/src/topic-names.mjs';
@@ -98,6 +99,7 @@ export async function* pageSearchRecords(read, readConfig, {reports = reportsPub
   {href:'/budget',label:'Federal budget papers',blurb:'Budget Papers, MYEFO, estimates, projections and reported actuals.'},
   {href:'/register/vic-gifts',label:'Victorian ministerial gifts',blurb:'Ministerial gifts, benefits and hospitality registers.'},
   {href:'/register/sa-grants',label:'South Australian grants',blurb:'Published grant disclosures from South Australian agencies.'},
+  ...explainerPages.map(({path,title,description})=>({href:path,label:title,blurb:description})),
   ...Object.entries(nav.tools).map(([game,label])=>({href:'/explore?game='+game,label,blurb:'Interactive tool using the published OPAX record.'}))];
  for(const p of pages) {
   if(seen.has(p.href) || p.record || p.gate && !gates[p.gate]) continue;

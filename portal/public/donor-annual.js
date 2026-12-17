@@ -11,6 +11,23 @@ const categories = [
   ['returned', 'Returned or refunded'],
 ];
 
+// Matched against both sides of the 2024–25 AEC export. Fail closed on a
+// changed donor, year or published total. These figures never enter the sums.
+export function matchedGiftGuide(record) {
+  if (record?.id !== 'donor:fox group' || record.label !== 'Fox Group Holdings Pty Ltd'
+      || (record.jurisdiction && record.jurisdiction !== 'federal')) return null;
+  const year = record.by_type_year?.['2024-25'];
+  if (year?.donation_received?.[0] !== 1000000 || year.donation_received[1] !== 2
+      || year.other_receipt?.[0] !== 37500 || year.other_receipt[1] !== 2) return null;
+  const question = 'How much did Fox Group donate to Labor and the Liberals in 2024–25?';
+  const answer = 'Fox Group Holdings donated $500,000 each to Labor and the Liberal Party on 15 May 2025. Labor also reported $37,500 in other receipts.';
+  const evidence = `<p>Labor’s $537,500 includes two other receipts of $10,000 and $27,500. The two parties reported $1 million in donations between them. The company reported the same gifts, so each counts once.</p>
+    <details class="ui-disclosure"><summary>Check the AEC returns</summary><div class="ui-disclosure-body">
+    <p>In the 2024–25 returns, compare rows 1,350–1,351 of Donations Made with rows 1,993 and 4,813 of Detailed Receipts. The Liberal return uses the shorter name “Fox Group Holdings”. Labor’s other receipts are on rows 1,991–1,992. Row numbers start after the header in the reviewed export.</p>
+    <p><a href="https://transparency.aec.gov.au/Download/AllAnnualData" rel="noopener">Download AEC annual data (ZIP)</a> · <a href="/money/receipts">Compare political receipts</a></p></div></details>`;
+  return { question, answer, evidence };
+}
+
 export function annualReceipts(flows) {
   const years = new Map();
   for (const edge of flows) {
