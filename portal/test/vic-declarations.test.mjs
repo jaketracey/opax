@@ -93,10 +93,11 @@ test('legacy seat addresses lead directly to the matching, source-linked permane
     const canonical = /<link rel="canonical" href="([^"]+)"/.exec(html)[1];
     assert.equal(canonical, 'https://opax.com.au' + seat.url);
     const block = html.match(/<section id="prerender"[^>]*>(.*?)<\/section>/s)[1];
-    assert.ok(block.includes(row.url), seat.name);
-    assert.ok(block.includes('28 November 2026'), seat.name);
-    assert.ok(block.includes('https://www.parliament.vic.gov.au/members/member-search/'), seat.name);
     const text = JSDOM.fragment(block);
+    const links = new Set([...text.querySelectorAll('a[href]')].map(link => link.href));
+    assert.ok(links.has(row.url), seat.name);
+    assert.ok(text.textContent.includes('28 November 2026'), seat.name);
+    assert.ok(links.has('https://www.parliament.vic.gov.au/members/member-search/'), seat.name);
     const winners = [...text.querySelectorAll('li strong')].map(el => el.textContent);
     assert.deepEqual(winners, row.members.map(m => m.name), seat.name);
     if (seat.chamber === 'vic_la') {

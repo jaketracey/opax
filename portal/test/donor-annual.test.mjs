@@ -71,7 +71,8 @@ test('the named federal gift guide is conditional on the reviewed totals, period
   const record = data.nodes.find(x => x.id === 'donor:fox group');
   const guide = matchedGiftGuide(record);
   assert.match(guide.answer, /\$500,000 each.*15 May 2025.*\$37,500 in other receipts/);
-  assert.match(guide.evidence, /transparency.aec.gov.au\/Download\/AllAnnualData/);
+  const source = JSDOM.fragment(guide.evidence).querySelector('details a');
+  assert.equal(source.href, 'https://transparency.aec.gov.au/Download/AllAnnualData');
   const flows = annualReceipts(bySource.get(record.id)).find(x => x.period === '2024-25');
   assert.deepEqual(flows.rows.map(r => r.split.donations[0]).sort(), [500000,500000]);
   for (const change of [{id:'donor:private'}, {jurisdiction:'vic'}, {label:'Other'}, {by_type_year:{}},
