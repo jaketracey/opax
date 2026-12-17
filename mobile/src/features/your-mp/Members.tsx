@@ -154,6 +154,7 @@ export default function Members() {
   const victoria = seat.jurisdiction === 'vic';
   return (
     <Screen
+      titleInContent
       testID="members-screen"
       onScroll={title.onScroll}
       offline={

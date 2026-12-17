@@ -634,7 +634,7 @@ export function useTitleOnScroll(
   // A plain string title there sat above the page's own heading at rest (the
   // double title), so the rail takes the iPhone path: hidden while the
   // heading is on screen, faded in once it has gone under the bar. The band
-  // stays as the page scrolls (`TitlePin`, build 92; UIKit folded it away
+  // stays as the page scrolls (native minimization disabled; UIKit folded it away
   // before), so the title shows there as on iPhone. The band keeps no room
   // for items, which are on the rail.
   const verticalBar = useVerticalBarEdge() !== 'unspecified';

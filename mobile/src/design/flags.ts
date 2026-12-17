@@ -14,5 +14,6 @@ export const designFlags = Object.freeze({
   searchTab: flag('searchTab'),
   talkInAsk: flag('talkInAsk'),
   groupedSurfaces: flag('groupedSurfaces'),
-  fadeBarsOnScroll: flag('fadeBarsOnScroll'),
+  // Build 97's hide-on-scroll experiment is opt-in for local comparisons only.
+  fadeBarsOnScroll: overrides?.fadeBarsOnScroll === true,
 });

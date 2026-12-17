@@ -85,6 +85,7 @@ export default function FundingBySeatType() {
         }}
       />
       <Screen
+        titleInContent
         onScroll={barTitle.onScroll}
         grouped
         testID="funding-by-seat-type"

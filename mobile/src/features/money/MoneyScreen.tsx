@@ -1707,6 +1707,7 @@ function ListMode({
     <GestureHandlerRootView style={styles.root}>
       <RouteOptions options={options} />
       <Screen
+        titleInContent
         column="wide"
         testID="money-screen"
         onScroll={barTitle.onScroll}

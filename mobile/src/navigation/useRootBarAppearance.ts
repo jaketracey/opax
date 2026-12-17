@@ -253,9 +253,9 @@ export function useRootBarAppearance(
   // Beside a vertical bar a search field is stacked below the title band,
   // and UIKit's scroll edge (soft or hard) covers the band alone: the field
   // had no ground, and rows ran through it under a covered title (Bills,
-  // b73). The band does not fold away while it holds a field, so such a bar
-  // is solid on the page's ground, like the legibility bar: the title and
-  // the field are one surface, and the list ends at the field.
+  // b73). Give the Bills root a native material spanning title and field.
+  // Search with pinned controls, and legibility settings, still use a solid
+  // bar. Clear the material when the rail moves back to the bottom.
   // The solid sibling sits under the bar and over the page, and UIKit draws
   // an expanded large title in the page's layer: at rest the sibling
   // covered the title (Today, Ask and Bills with Reduce Transparency or
@@ -267,7 +267,8 @@ export function useRootBarAppearance(
   const backed = solid && contentUnderBar !== false;
   const ownFade = clearBars && !!rootOptions.ownFade;
   const railSearch = verticalBar && !!rootOptions.search;
-  const railSolid = solid || railSearch;
+  const glassSearch = railSearch && name === 'bills' && !solid;
+  const railSolid = solid || (railSearch && !glassSearch);
   const hardEdge =
     !!contentUnderBar &&
     Platform.OS === 'ios' &&
@@ -281,7 +282,7 @@ export function useRootBarAppearance(
       largeTitleEnabled !== currentLargeTitle(navigation)
     )
       return;
-    setOptions(
+    const appearance =
       largeTitleEnabled && !verticalBar
         ? {
             ...largeTitleBar(colour, solid, hardEdge),
@@ -294,9 +295,14 @@ export function useRootBarAppearance(
               colour,
               verticalBar ? railSolid : solid,
               barEdge,
-              contentUnderBar === undefined ? undefined : hardEdge,
+              glassSearch
+                ? false
+                : contentUnderBar === undefined
+                  ? undefined
+                  : hardEdge,
               ownFade,
             ),
+            ...(glassSearch ? { headerLargeTitleEnabled: false } : {}),
             // Beside a vertical bar UIKit's bar background stops short of
             // the top edge, so a solid bar there gets the page's ground.
             ...(verticalBar
@@ -304,9 +310,17 @@ export function useRootBarAppearance(
                 ? barBacking(colour)
                 : { headerBackground: undefined }
               : {}),
-          },
+          };
+    setOptions(
+      name === 'bills'
+        ? {
+            ...appearance,
+            headerBlurEffect: glassSearch ? 'systemThinMaterial' : undefined,
+          }
+        : appearance,
     );
   }, [
+    name,
     rootKey,
     ownsBar,
     navigation,
@@ -320,6 +334,7 @@ export function useRootBarAppearance(
     hardEdge,
     contentUnderBar,
     railSolid,
+    glassSearch,
     ownFade,
   ]);
   // A coloured UIKit appearance hides large titles on iOS 26. The legibility

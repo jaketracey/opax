@@ -192,7 +192,7 @@ test.each(variants)(
       expect(inventory.filter((name) => name === module)).toHaveLength(1);
       inventory.splice(inventory.indexOf(module), 1);
     }
-    expect(inspected.extra.designFlags.fadeBarsOnScroll).toBe(true);
+    expect(inspected.extra.designFlags.fadeBarsOnScroll).toBe(false);
     delete inspected.extra.designFlags.fadeBarsOnScroll;
     const normalised = JSON.stringify(inspected);
     expect(createHash('sha256').update(normalised).digest('hex')).toBe(

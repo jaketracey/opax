@@ -96,6 +96,9 @@ export function scrollBarsLayout({
   options: NativeStackNavigationOptions;
   children: ReactElement;
 }) {
+  // The production layout has no scroll observer, focus subscription or
+  // wrapper. UIKit sees the page's real scroll view directly.
+  if (!designFlags.fadeBarsOnScroll || !scrollBarsAvailable) return children;
   return (
     <ScrollBars enabled={options.headerShown !== false}>{children}</ScrollBars>
   );

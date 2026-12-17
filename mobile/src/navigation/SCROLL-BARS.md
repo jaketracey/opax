@@ -1,15 +1,25 @@
-# iOS scroll bars
+# iOS navigation on scroll
 
-`designFlags.fadeBarsOnScroll` is on by default. Change that one property to
-`false` in `src/design/flags.ts` to disable it in every build. Development/e2e
-also accepts `OPAX_DESIGN_FLAGS='{"fadeBarsOnScroll":false}'`. An older binary
-without `supportsScrollFade` keeps the previous shell until it is rebuilt.
-Android retains its existing shell.
+Production keeps native navigation available on every stack. NativeTabs
+uses `never`, and the pinned react-native-screens patch sets the iOS 27
+navigation item policy to `UIBarMinimizationBehaviorNever`. Both protections
+are needed on Duo. Neither changes the system's choice of bar edge.
+A clear header uses UIKit blur and a light tint. Pages with pinned controls,
+a custom cover or legibility settings retain their own protection.
 
-## Mechanism
+Test a profile at rest, during a long scroll, and on return to the top.
+Check that the portrait stays sharp at rest, Back and Share remain available,
+and no empty band or delayed reflow appears. Check all tabs, a pushed bill,
+Bills reselect, and the scope picker after returning to the top. Repeat with
+horizontal tabs and a legibility setting. See [Duo](./DUO.md).
 
-Every native stack supplies `scrollBarsLayout`, directly or through the tab
-stacks' existing `titlePinLayout`. `ScrollBars` keeps a stable native wrapper
+## Build 97 experiment (off in production)
+
+Development and e2e builds can opt in with
+`OPAX_DESIGN_FLAGS='{"fadeBarsOnScroll":true}'` for comparison only.
+The remainder describes this older experiment and its test matrix.
+Every native stack uses `scrollBarsLayout`. With the experiment enabled,
+`ScrollBars` keeps a stable native wrapper
 around the screen; changing `headerShown` activates/deactivates the observer
 without remounting the page. Navigator shells deactivate their observer and
 their leaf screen owns it. Focus and tab reselect restore visible bars.
@@ -122,8 +132,7 @@ Native APIs evaluated:
   cannot synchronize the tab group with these thresholds and crossfades.
 - [`tabBarMinimizeBehavior`](https://developer.apple.com/documentation/uikit/uitabbarcontroller/tabbarminimizebehavior)
   and Expo Router 57.0.24's `NativeTabs.minimizeBehavior` minimize the tab bar
-  independently. The flag selects `never` so minimization cannot compete with
-  the shared fade. Turning the flag off restores `onScrollDown`.
+  independently. The app always selects `never`.
 - [`setTabBarHidden`](https://developer.apple.com/documentation/uikit/uitabbarcontroller/settabbarhidden(_:animated:))
   is available below the app's iOS 18.4 floor and releases native layout space.
 - iOS 27's `navigationItem.navigationBarMinimization.minimizationBehavior`

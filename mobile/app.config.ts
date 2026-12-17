@@ -94,7 +94,7 @@ const defaultDesignFlags = {
   searchTab: true,
   talkInAsk: true,
   groupedSurfaces: true,
-  fadeBarsOnScroll: true,
+  fadeBarsOnScroll: false,
 };
 // Optional JSON becomes extra.designFlags, allowing captures without edits.
 const flagOverrides: unknown =

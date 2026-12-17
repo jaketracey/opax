@@ -80,11 +80,11 @@ test('the fade is clear at rest, comes up as content goes under the bar, and end
     expect(shown(renderer).opacity).toBe(0);
     // Half the ramp under the bar, then all of it and beyond.
     act(() => y.setValue(-100 + BAR_FADE_RAMP / 2));
-    expect(shown(renderer).opacity).toBeCloseTo(0.5);
+    expect(shown(renderer).opacity).toBeCloseTo(0.21);
     act(() => y.setValue(-100 + BAR_FADE_RAMP));
-    expect(shown(renderer).opacity).toBe(1);
+    expect(shown(renderer).opacity).toBeCloseTo(0.42);
     act(() => y.setValue(900));
-    expect(shown(renderer).opacity).toBe(1);
+    expect(shown(renderer).opacity).toBeCloseTo(0.42);
     // Opaque down to just above the foot, clear at the end: the page's
     // ground, held for all but the last 28 pt of the layer.
     const fade = view.find(
@@ -125,7 +125,10 @@ test("the fade's foot follows the bar's own height through a large-title collaps
       y.setValue(-96 + BAR_FADE_RAMP);
       header.setValue(96);
     });
-    expect(shown(renderer)).toEqual({ opacity: 1, foot: 96 + BAR_FADE_TAIL });
+    expect(shown(renderer)).toEqual({
+      opacity: 0.42,
+      foot: 96 + BAR_FADE_TAIL,
+    });
   } finally {
     act(() => renderer.unmount());
   }
@@ -204,12 +207,15 @@ test('an open Ask thread: the fade ends at the bar on screen, not at the hidden 
   act(() => {
     renderer = TestRenderer.create(
       <AnimatedHeaderHeightContext.Provider value={header as never}>
-        <BarFade y={y} bottom={106} hidden={66} />
+        <BarFade y={y} bottom={106} hidden={66} cover={12} />
       </AnimatedHeaderHeightContext.Provider>,
     );
   });
   try {
-    expect(shown(renderer)).toEqual({ opacity: 0, foot: 106 + BAR_FADE_TAIL });
+    expect(shown(renderer)).toEqual({
+      opacity: 0,
+      foot: 106 + 12 + BAR_FADE_TAIL,
+    });
     act(() => y.setValue(-106 + BAR_FADE_RAMP));
     expect(shown(renderer).opacity).toBe(1);
   } finally {

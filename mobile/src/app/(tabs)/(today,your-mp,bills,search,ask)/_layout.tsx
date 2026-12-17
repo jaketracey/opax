@@ -5,7 +5,7 @@ import {
   tabRootName,
   tabSettings,
 } from '../../../navigation/stack';
-import { titlePinLayout } from '../../../navigation/title-pin';
+import { scrollBarsLayout } from '../../../navigation/scroll-bars';
 import { useAccount } from '../../../features/account/store';
 
 export const unstable_settings = tabSettings;
@@ -19,7 +19,7 @@ export default function TabStack({ segment }: { segment: string }) {
     <Stack
       initialRouteName={tabRootName(segment)}
       screenOptions={chrome}
-      screenLayout={titlePinLayout}
+      screenLayout={scrollBarsLayout}
     >
       {[...sharedScreens(segment, !!account.status?.signedIn, underBar)]}
     </Stack>

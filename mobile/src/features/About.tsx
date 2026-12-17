@@ -46,6 +46,7 @@ export default function About() {
       : null;
   return (
     <Screen
+      titleInContent
       grouped
       testID="about-screen"
       onScroll={bar.onScroll}

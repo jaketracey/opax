@@ -58,6 +58,7 @@ export default function Hub() {
         })}
       />
       <Screen
+        titleInContent
         grouped
         onScroll={barTitle.onScroll}
         column={regular ? 'wide' : 'readable'}

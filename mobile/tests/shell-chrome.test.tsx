@@ -19,7 +19,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import TestRenderer from 'react-test-renderer';
 import TalkStack from '../src/app/talk/_layout';
 import TabStack from '../src/app/(tabs)/(today,your-mp,bills,search,ask)/_layout';
-import { titlePinLayout } from '../src/navigation/title-pin';
+import { scrollBarsLayout } from '../src/navigation/scroll-bars';
 import AskRoute from '../src/app/(tabs)/(today,your-mp,bills,search,ask)/ask';
 import { designFlags } from '../src/design/flags';
 import { Screen } from '../src/design/layout';
@@ -388,8 +388,8 @@ test.each([
         underBar ? 'soft' : 'hard',
       );
       // Every page of a tab's stack, the root and the pushed ones, is
-      // wrapped by the title pin (tests/title-pin.test.tsx).
-      expect(tabs.screenLayout).toBe(titlePinLayout);
+      // in the shared layout, with the scroll view visible to UIKit.
+      expect(tabs.screenLayout).toBe(scrollBarsLayout);
       const tabEdition = (
         tabs.children as React.ReactElement<{
           name: string;
@@ -1222,9 +1222,7 @@ test.each([
   expect(search.findByType(NativeTabs.Trigger.Label).props.children).toBe(
     'Search',
   );
-  expect(view.root.findByType(NativeTabs).props.minimizeBehavior).toBe(
-    'onScrollDown',
-  );
+  expect(view.root.findByType(NativeTabs).props.minimizeBehavior).toBe('never');
   expect(view.root.findByType(NativeTabs).props).not.toHaveProperty(
     'iconColor',
   );
@@ -2818,7 +2816,7 @@ describe('scroll edges on every bar shape', () => {
     ['bills', '(bills)', 'leading'],
     ['search', '(search)', 'trailing'],
   ] as const)(
-    '%s in %s with a search field beside a %s rail has one solid ground for title and field',
+    '%s in %s with a search field beside a %s rail protects both the title and field',
     (name, segment, edge) =>
       withGlass(() => {
         mockBarEdge = edge;
@@ -2835,6 +2833,16 @@ describe('scroll edges on every bar shape', () => {
             {},
             ...navigation.setOptions.mock.calls.map(([options]) => options),
           );
+          if (name === 'bills') {
+            expect(resolved).toMatchObject({
+              headerTransparent: true,
+              headerBlurEffect: 'systemThinMaterial',
+              headerLargeTitleEnabled: false,
+              scrollEdgeEffects: { top: 'soft', bottom: 'hidden' },
+            });
+            expect(resolved.headerBackground).toBeUndefined();
+            return;
+          }
           expect(resolved).toMatchObject({
             ...opaqueBar(ground),
             headerTransparent: false,

@@ -33,6 +33,7 @@ import {
 } from 'react-native';
 import {
   barBacking,
+  barScrollEdges,
   clearBars,
   clearBarStyle,
   glassBar,
@@ -40,6 +41,7 @@ import {
   useClearRailBar,
   useRailBar,
 } from '../navigation/chrome';
+import { useVerticalBarEdge } from '../../modules/opax-root-bar';
 import { useAndroidRootScroll } from '../navigation/useAndroidRootScroll';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useSafeSetOptions } from '../navigation/preview';
@@ -49,14 +51,8 @@ import {
   useRootBarAppearance,
   useRailSolidRoot,
 } from '../navigation/useRootBarAppearance';
-import { useRailRootReselect } from '../navigation/title-pin';
 import { useTitleOnScroll } from '../navigation/useTitleOnScroll';
-import {
-  animatedScroll,
-  useAccessibilitySize,
-  useReduceMotion,
-} from './accessibility';
-import { scrollToTop } from './scroll-to-top';
+import { useAccessibilitySize, useReduceMotion } from './accessibility';
 import { ClearBarFade, useBarFadeScroll } from './bar-fade';
 import type { GroundFadeGround } from './ground-fade';
 import {
@@ -289,17 +285,6 @@ export function useClearBarTop(): number {
   return useClearRailBar() ? bottom : 0;
 }
 
-/**
- * Beside a vertical bar the title is pinned (`TitlePin`), and the fade under
- * it keeps its ground whole down to the bar's foot (pt): the fade otherwise
- * starts to clear 12 pt above the foot, and UIKit's own edge there, which
- * react-native-screens can no longer style, showed in that strip as a faint
- * band cut off at the foot.
- */
-const RAIL_FADE_COVER = 12;
-/** How long a rail root's scroll to the top may run past its content (ms). */
-const RAIL_TOP_SCROLL_MS = 700;
-
 /** When a late scroll view is looked at after mount (ms). */
 const restChecks = [400, 900, 1500];
 /** After this long from mount the page has settled, and is the reader's. */
@@ -319,8 +304,9 @@ const restWindow = 2500;
  * sets the native offset unclamped, where `scrollTo` needs overflow enabled.
  * Spread `props` on the scroll view; inert under an opaque bar.
  */
-export function useClearBarRest() {
-  const top = useClearBarTop();
+export function useClearBarRest(restTop?: number) {
+  const barTop = useClearBarTop();
+  const top = restTop ?? barTop;
   const navigation = useContext(NavigationContext);
   const y = useRef<number | null>(null);
   // The check is over once the reader drags or the settling time has passed.
@@ -427,9 +413,8 @@ export function ClearBarRest({
   // page's ground behind the bar, as a Screen page does: a clear bar with no
   // fade let rows run through the title. The fade follows the list's scroll
   // on the UI thread. A detail pane has no bar of its own. Beside a vertical
-  // bar the title is pinned (`TitlePin`) and this fade is the only edge.
+  // bar the native title stays pinned above the same soft edge.
   const headerBottom = useHeaderBottom();
-  const onRail = useRailBar() !== null;
   const inPane = useSplitPane() !== null;
   const fades =
     !!list && !inPane && clearBars && Platform.OS === 'ios' && glassBar();
@@ -459,12 +444,7 @@ export function ClearBarRest({
     <>
       {props ? cloneElement(children, props) : children}
       {fades ? (
-        <ClearBarFade
-          y={fadeScroll.y}
-          bottom={headerBottom}
-          ground={ground}
-          cover={onRail ? RAIL_FADE_COVER : 0}
-        />
+        <ClearBarFade y={fadeScroll.y} bottom={headerBottom} ground={ground} />
       ) : null}
     </>
   );
@@ -507,6 +487,7 @@ export function Screen({
   grouped = false,
   centred = false,
   barTitle,
+  titleInContent = false,
   offline,
   onLayout: onPageLayout,
   onContentLayout,
@@ -551,6 +532,8 @@ export function Screen({
   /** Centre a whole-screen state while allowing AX content to scroll. */
   centred?: boolean;
   barTitle?: string;
+  /** An external useTitleOnScroll owns the inline title for this heading. */
+  titleInContent?: boolean;
   offline?: { savedAt: DateInput | null } | null;
   scrollRef?: Ref<ScrollView>;
   onScroll?: (y: number) => void;
@@ -608,6 +591,7 @@ export function Screen({
   const headerBottom = useHeaderBottom();
   const scrollY = useRef<number | null>(null);
   const [underBar, setUnderBar] = useState(false);
+  const [pastTop, setPastTop] = useState(false);
   const checkUnderBar = useCallback(() => {
     if (Platform.OS !== 'ios' || scrollY.current === null) return;
     setUnderBar(scrollY.current + headerBottom > underBarSlack);
@@ -623,6 +607,24 @@ export function Screen({
   const backed = useSolidRailBacking();
   const clearRail = useClearRailBar();
   const onRail = useRailBar() !== null;
+  const safeTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
+  // A pushed screen with its own heading has an empty inline title until
+  // the heading scrolls away. The controls are on the side, so reclaim the
+  // title band at rest and leave UIKit's top safe area and side insets intact.
+  const compactRail =
+    onRail &&
+    clearRail &&
+    !nativeRoot &&
+    !inPane &&
+    (!!barTitle || titleInContent) &&
+    !pinned &&
+    !clipAboveSafeTop &&
+    contentInsetAdjustmentBehavior === 'automatic';
+  const restTop = compactRail ? safeTop : undefined;
+  const rest = useClearBarRest(restTop);
+  const edge = useVerticalBarEdge();
+  const clearHeading = compactRail && !pastTop;
+  const wasClearHeading = useRef(false);
   const wasBacked = useRef(false);
   const wasOnRail = useRef(false);
   useLayoutEffect(() => {
@@ -647,6 +649,14 @@ export function Screen({
         : wasBacked.current
           ? { headerBackground: undefined }
           : {}),
+      ...(clearHeading || wasClearHeading.current
+        ? {
+            scrollEdgeEffects: {
+              ...barScrollEdges(edge, 'soft'),
+              top: clearHeading ? 'hidden' : 'soft',
+            },
+          }
+        : {}),
       // Beside a vertical bar UIKit's bar background stops short of the top
       // edge, and what shows above it is the screen's container. A sheet's
       // stack paints that in its own ground (Account: the darker grouped
@@ -660,6 +670,7 @@ export function Screen({
           ? { contentStyle: undefined }
           : {}),
     });
+    wasClearHeading.current = clearHeading;
     wasBacked.current = backed;
     wasOnRail.current = onRail;
   }, [
@@ -670,12 +681,12 @@ export function Screen({
     backed,
     clearRail,
     onRail,
+    edge,
+    clearHeading,
     clearExpandedBar,
     colors,
     androidOwnsBar,
   ]);
-  const rest = useClearBarRest();
-  const safeTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const pinnedHere = Platform.OS === 'ios' && !!pinned;
   const railSolidRoot = useRailSolidRoot();
   // Under a clear root bar the page fades into its own ground behind the
@@ -683,8 +694,7 @@ export function Screen({
   // legibility settings, read by the fade itself; a rail root's search
   // field) covers its own content.
   // A pushed page under the stack's clear bar fades the same way, beside a
-  // vertical bar too: the title is pinned there (`TitlePin`), and this fade
-  // is the edge under it. A detail pane has no bar of its own.
+  // vertical bar too, with a light tint over the native blur. A detail pane has no bar of its own.
   const barFade =
     clearBars &&
     Platform.OS === 'ios' &&
@@ -823,29 +833,6 @@ export function Screen({
     : Platform.OS === 'android'
       ? androidScroll
       : (scrollRef ?? ownScroll);
-  // Beside a vertical bar a tab root scrolls itself to the top when its tab
-  // is pressed again (`useRailRootReselect`): the title pin hides the scroll
-  // view from the native effect. Under the clear bar the top is above 0, by
-  // the bar's height, and React Native stops a scroll at 0 unless overflow
-  // is allowed, so it is allowed for the length of that one scroll.
-  const [toTop, setToTop] = useState(0);
-  useRailRootReselect(
-    useCallback(() => setToTop((count) => count + 1), []),
-    nativeRoot,
-  );
-  const liveHeaderBottom = useRef(headerBottom);
-  useEffect(() => {
-    liveHeaderBottom.current = headerBottom;
-  }, [headerBottom]);
-  useEffect(() => {
-    if (!toTop) return;
-    // A caller's callback ref keeps the view to itself: no root passes one.
-    const view =
-      targetRef && typeof targetRef === 'object' ? targetRef.current : null;
-    scrollToTop(view, liveHeaderBottom.current, animatedScroll());
-    const done = setTimeout(() => setToTop(0), RAIL_TOP_SCROLL_MS);
-    return () => clearTimeout(done);
-  }, [toTop, targetRef]);
   return (
     <StatePageProvider refreshing={!!refreshControl?.props.refreshing}>
       <SidebarSafe style={[styles.screen, { backgroundColor: colors[ground] }]}>
@@ -864,8 +851,17 @@ export function Screen({
                 clipTop ? { marginTop: clipTop } : null,
               ]}
               contentInsetAdjustmentBehavior={contentInsetAdjustmentBehavior}
-              contentInset={endRoom ? { bottom: endRoom } : undefined}
-              scrollToOverflowEnabled={scrollToOverflowEnabled || toTop > 0}
+              contentInset={
+                compactRail
+                  ? {
+                      top: Math.min(0, safeTop - headerBottom),
+                      bottom: endRoom || 0,
+                    }
+                  : endRoom
+                    ? { bottom: endRoom }
+                    : undefined
+              }
+              scrollToOverflowEnabled={scrollToOverflowEnabled}
               contentOffset={nativeRoot ? undefined : rest.contentOffset}
               alwaysBounceVertical={Platform.OS === 'ios'}
               keyboardShouldPersistTaps="handled"
@@ -915,6 +911,7 @@ export function Screen({
                     settleLater();
                   }
                 }
+                if (compactRail) setPastTop(y + safeTop > underBarSlack);
                 rest.track(y);
                 checkUnderBar();
                 if (Platform.OS === 'android') androidRoot.onScroll(y);
@@ -1058,8 +1055,8 @@ export function Screen({
                 y={fadeScroll.y}
                 bottom={headerBottom}
                 ground={ground}
+                restTop={restTop}
                 tail={pinnedHere ? 0 : undefined}
-                cover={onRail ? RAIL_FADE_COVER : 0}
               />
             ) : null}
           </PinnedAtTopContext.Provider>

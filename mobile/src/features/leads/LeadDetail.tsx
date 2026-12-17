@@ -263,6 +263,7 @@ export default function LeadDetail() {
         }}
       />
       <Screen
+        titleInContent
         onScroll={barTitle.onScroll}
         testID={lead ? 'lead-screen' : 'lead-pending-screen'}
         refreshControl={

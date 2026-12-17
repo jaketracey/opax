@@ -202,6 +202,7 @@ function Page({
         )}
       />
       <Screen
+        titleInContent
         onScroll={scrollTitle.onScroll}
         testID={testID}
         centred={centred}

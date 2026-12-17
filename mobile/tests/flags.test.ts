@@ -18,7 +18,7 @@ const defaults = {
   searchTab: true,
   talkInAsk: true,
   groupedSurfaces: true,
-  fadeBarsOnScroll: true,
+  fadeBarsOnScroll: false,
 };
 afterEach(() => jest.dontMock('expo-constants'));
 
@@ -30,10 +30,10 @@ test('one frozen object with all recommended defaults', () => {
 test.each(['development', 'e2e'])(
   '%s can override each flag independently',
   (variant) => {
-    for (const key of Object.keys(defaults))
-      expect(load({ variant, designFlags: { [key]: false } })).toEqual({
+    for (const [key, value] of Object.entries(defaults))
+      expect(load({ variant, designFlags: { [key]: !value } })).toEqual({
         ...defaults,
-        [key]: false,
+        [key]: !value,
       });
   },
 );
@@ -44,7 +44,7 @@ test.each(['production', 'unknown', undefined])(
       load({
         variant,
         designFlags: Object.fromEntries(
-          Object.keys(defaults).map((key) => [key, false]),
+          Object.entries(defaults).map(([key, value]) => [key, !value]),
         ),
       }),
     ).toEqual(defaults);
