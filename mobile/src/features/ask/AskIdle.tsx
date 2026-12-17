@@ -32,6 +32,7 @@ import {
   useSavedChoice,
   useSeat,
 } from '../your-mp/useSeat';
+import { TalkRow } from './TalkRow';
 import { AskSuggestionRow } from './AskRows';
 import { conversationWhen } from './conversation-dates';
 import { defaultOptions } from './model';
@@ -275,6 +276,7 @@ export function AskIdle({
         <View style={sectionStyle}>
           <SectionHeader title={idleCopy.tryAsking} />
           <InsetGroup testID={`${testPrefix}-starters`}>
+            <TalkRow rowID={`${testPrefix}-voice`} />
             {held ? (
               // The seat was still being read when Try asking was first
               // drawn. One row holds the chosen starter and, unseen beside

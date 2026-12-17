@@ -122,13 +122,13 @@ export function todayOrder({
   const slots: TodaySlot[] = [
     ...top,
     'following',
+    'ask',
     'bills',
     ...(place === 'after-bills' ? (['invitation'] as const) : []),
     'votes',
     'declarations',
     ...(kase === 'A' ? [] : (['edition-late'] as const)),
     'more',
-    'ask',
     'foot',
   ];
   slots.splice(1, 0, 'vic-election');
@@ -160,7 +160,7 @@ export function editionInSlot(
  * iPad regular width (today.md 5.16): the same slots in two columns, 3:2.
  * Leading: the edition, Bills, How parliament voted, Just declared and a
  * recent edition at the foot. Trailing: Your MP or the invitation, Following,
- * the daily pair, More to explore and Ask; in cases B and C the pair sits
+ * the daily pair, Ask and More to explore; in cases B and C the pair sits
  * at the top of the trailing column under the lead block.
  */
 export function todayColumns(order: TodayOrder): {

@@ -148,7 +148,7 @@ export function mapEvent(value: unknown): VoiceEvent | null {
             // The native allow-list (Evidence.swift, Evidence.kt): a path native
             // keeps but this refused would drop every source in the call.
             if (
-              !/^\/(?:doc\/[^/?#]+|bill\/[^/?#]+|subject\/(?:person|party|supplier|donor|recipient|topic|campaigner|agency)\/[^/?#]+|money(?:\/(?:contracts|grants|donations|receipts|expenses|interests))?|declared|search|connections|topics|parties|reports(?:\/[^/?#]+)?|journey\/[^/?#]+|ask)\/?(?:[?#].*)?$/.test(
+              !/^\/(?:doc\/[^/?#]+|bill\/[^/?#]+|subject\/(?:person|party|supplier|donor|recipient|topic|campaigner|agency|electorate)\/[^/?#]+|money(?:\/(?:contracts|grants|donations|receipts|expenses|interests))?|bill-text\/au-federal-[a-z0-9-]+|bills|expenses|budget|sitting|subject\/(?:person|agency|electorate)|official-reports\/(?:annual-reports|agency-reports|integrity|royal-commissions)|register\/(?:gov-advertising|state-bills)|money\/grants\/(?:federal|qld)\/recipient\/[^\/?#]+|declared|search|connections|topics|parties|reports(?:\/[^/?#]+)?|journey\/[^/?#]+|ask)\/?(?:[?#].*)?$/.test(
                 path,
               ) ||
               /%[01][0-9a-f]|%7f/i.test(path) ||

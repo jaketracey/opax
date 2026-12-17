@@ -162,26 +162,27 @@ test.each([
   { signedIn: null, checking: true, signup: false },
   { signedIn: false, checking: true, signup: false },
 ])(
-  'third Ask row routes like the composer ($signedIn, $checking)',
+  'first Ask row routes like the composer ($signedIn, $checking)',
   async ({ signedIn, checking, signup }) => {
     accountState(signedIn, checking);
     const { root } = await render();
     const rows = root.findAllByType(LinkRow);
     expect(rows).toHaveLength(3);
-    expect(rows[2]!.props).toMatchObject({
-      title: 'Talk it through',
+    expect(rows[0]!.props).toMatchObject({
+      title: 'Talk to OPAX',
+      detail: expect.stringContaining(signup ? 'Sign in' : 'Check the sources'),
       symbol: 'waveform',
       symbolInk: 'navy',
       testID: 'today-voice',
     });
-    expect(rows[2]!.props.secondary).toBeUndefined();
+    expect(rows[0]!.props.secondary).toBeUndefined();
     expect(root.findAllByType(Button)).toHaveLength(0);
     expect(
       root.findAllByType(Icon).filter((n) => n.props.name === 'waveform')[0]!
         .props,
     ).toMatchObject({ tone: 'navy', type: 'hierarchical' });
     expect(router.push).not.toHaveBeenCalled();
-    act(() => rows[2]!.props.onPress());
+    act(() => rows[0]!.props.onPress());
     expect(router.push).toHaveBeenCalledWith(
       signup ? { pathname: '/talk/sign-in' } : '/talk',
     );
@@ -242,7 +243,11 @@ test.each(['A', 'B', 'C'] as const)(
       launchCase,
       today,
     });
-    expect(order.slots.slice(-2)).toEqual(['ask', 'foot']);
-    expect(todayColumns(order).trailing.at(-1)).toBe('ask');
+    expect(order.slots.indexOf('ask')).toBeLessThan(
+      order.slots.indexOf('bills'),
+    );
+    const { trailing } = todayColumns(order);
+    expect(trailing.indexOf('ask')).toBeGreaterThan(-1);
+    expect(trailing.indexOf('ask')).toBeLessThan(trailing.indexOf('more'));
   },
 );

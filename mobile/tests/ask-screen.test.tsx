@@ -1671,6 +1671,13 @@ test.each([
     );
     expect(byId('ask-submit')).toEqual([]);
     expect(router.push).not.toHaveBeenCalled();
+    expect(byId('ask-voice')).not.toEqual([]);
+    await press('ask-voice');
+    expect(router.push).toHaveBeenCalledTimes(1);
+    expect(router.push).toHaveBeenCalledWith(
+      signup ? { pathname: '/talk/sign-in' } : '/talk',
+    );
+    jest.mocked(router.push).mockClear();
     await press('ask-talk');
     expect(router.push).toHaveBeenCalledTimes(1);
     expect(router.push).toHaveBeenCalledWith(

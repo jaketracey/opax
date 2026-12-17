@@ -486,11 +486,11 @@ describe('the launch order', () => {
       'today-your-mp',
       'today-edition-card',
       'today-following',
+      'today-ask',
       'today-bills',
       'today-declarations',
       'today-explore',
       'today-pair',
-      'today-ask',
       'today-foot',
     ]);
   });
@@ -509,10 +509,10 @@ describe('the launch order', () => {
       'today-invitation',
       'today-pair',
       'today-following',
+      'today-ask',
       'today-bills',
       'today-declarations',
       'today-explore',
-      'today-ask',
       'today-foot',
     ]);
   });
@@ -523,11 +523,11 @@ describe('the launch order', () => {
       'today-invitation',
       'today-pair',
       'today-following',
+      'today-ask',
       'today-bills',
       'today-declarations',
       'today-edition-card',
       'today-explore',
-      'today-ask',
       'today-foot',
     ]);
   });
@@ -956,10 +956,11 @@ describe('the first frame has the loaded page’s layout', () => {
     const r = await render(<Today />);
     // No stand-in of another shape: the page's own slots, in order.
     expect(hosts(r, 'today-launching')).toHaveLength(0);
-    expect(blocks(r.root).slice(0, 4)).toEqual([
+    expect(blocks(r.root).slice(0, 5)).toEqual([
       'today-your-mp-pending',
       'today-edition-card',
       'today-following',
+      'today-ask',
       'today-bills',
     ]);
     expect(hosts(r, 'today-your-mp-loading')).toHaveLength(1);
