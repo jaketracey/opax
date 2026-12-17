@@ -140,7 +140,13 @@ export function mountGrantRecipient(container, { jurisdiction, id, onTitle = () 
       featured.append(node('p', awardMoney(award.v), 'grant-recipient-award-value'), node('p', award.desc || award.n));
       featured.append(definitionList([['Recipient', data.n], ['Agency', award.ag], ['Agreement starts', award.s], ['Program', award.pr]]));
       featured.append(node('p', 'Published award value, not evidence of payments received.', 'grant-recipient-note'));
-      const original = link(recipientSourceUrl(jurisdiction, award), 'Read the original GrantConnect award', 'grant-recipient-source-link'); original.target = '_blank'; original.rel = 'noopener'; featured.append(original);
+      const original = link(recipientSourceUrl(jurisdiction, award), award.guid ? 'Read the original GrantConnect award' : 'Find this award on GrantConnect', 'grant-recipient-source-link'); original.target = '_blank'; original.rel = 'noopener'; featured.append(original);
+      const matches = award.pr && recipientProgramMatches(index.programs, award.pr);
+      if (matches?.length === 1) {
+        const compare = node('p', null, 'grant-recipient-note');
+        compare.append(link(`/money/grants?${new URLSearchParams({ jur: jurisdiction, program: matches[0].id })}`, 'Compare awards in this program'));
+        featured.append(compare);
+      }
       root.append(featured);
     }
     const metrics = node('dl', null, 'grant-recipient-metrics');
@@ -175,7 +181,7 @@ export function mountGrantRecipient(container, { jurisdiction, id, onTitle = () 
         if (grant.desc) item.append(node('p', grant.desc, 'grant-recipient-description'));
         const metadata = [grant.ag, grant.cat].filter(Boolean);
         if (metadata.length) item.append(node('p', metadata.join(' · '), 'grant-recipient-note'));
-        if (grant.pr && grant.pr !== grant.n) { const p = node('p', null, 'grant-recipient-note'); p.append(programReference(index.programs, grant.pr)); item.append(p); }
+        if (grant.pr && (grant.pr !== grant.n || recipientProgramMatches(index.programs, grant.pr).length)) { const p = node('p', null, 'grant-recipient-note'); p.append(programReference(index.programs, grant.pr)); item.append(p); }
         item.append(definitionList([['Record', grant.id], ['Financial year', grant.fy], ['Start date', grant.s], ['Approval date', grant.a], ['Selection process', grant.sel], ['Electorate', grant.el], ['Ad hoc / one-off', grant.adhoc ? 'Yes' : null]]));
         const source = link(recipientSourceUrl(jurisdiction, grant), qld ? 'View source dataset' : grant.guid ? 'View original award' : `Find ${grant.id} on GrantConnect`, 'grant-recipient-source-link');
         source.target = '_blank'; source.rel = 'noopener'; item.append(source);

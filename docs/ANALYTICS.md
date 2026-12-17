@@ -38,8 +38,17 @@ if its adapter arrives late, then subscribes once. Initial visits and SPA path
 changes produce one view; query-only focus/filter/step changes do not inflate
 page views. Search activity is represented by its explicit lifecycle events.
 GA uses `page_view`; PostHog uses `$pageview`. Both receive page context and the
-same explicit custom event names. GA page title is fixed and referrers are
-query-free internal paths. Google signals and advertising personalization are off.
+same explicit custom event names. GA uses a fixed page title. On arrival, the only allowed external referrer
+is an HTTPS origin from the reviewed search and social list in
+`analytics/privacy.mjs`. It receives no external path, search words or fragment.
+Later virtual views use the previous templated OPAX path. The first view carries
+only an approved combination of campaign source, medium and name, even when GTM
+loads after navigation. Google signals and advertising personalization are off.
+
+`page_family` on a view distinguishes an Ask entry from a search and separates
+Victorian seats from other electorates without naming a seat. Query-only
+changes do not create another pageview. Compare eligible sessions using
+[weekly growth metrics](GROWTH-METRICS.md).
 
 | Event | Meaning |
 | --- | --- |
@@ -49,7 +58,8 @@ query-free internal paths. Google signals and advertising personalization are of
 | `opax_ask_followup_click` | Select an answer-derived follow-up: `{position, kind}` only; one-based position 1–4 and kind `speech`, `vote`, `recent`, `compare` or `detail`. No question text or subject name. |
 | `opax_module_click` | Landing-module link or question submission: `{module, page_type, position}`; categories and placement only |
 | `opax_search_started`, `opax_search_completed`, `opax_search_failed` | Search lifecycle; duration, page, filter count and result counts |
-| `opax_source_open` | Open an original record |
+| `opax_source_open` | Activate a link to a document, report or reviewed official destination. Only its category and placement are recorded here. |
+| `opax_citation_jump` | Jump to a citation within the answer. Excluded from source opens. |
 | `opax_chip` | Select a suggested question/search |
 | `opax_game_open` | Open an exploration tool |
 | `opax_outbound` | External hostname, placement, and fixed partner identifier for footer links |
@@ -66,9 +76,9 @@ URLs have query strings and fragments removed, including legacy hash routes.
 Only explicitly allowed categories and counts are accepted. SDK referrer, initial
 URL, search and person-property enrichment is removed before send. Of the
 campaign parameters, only `utm_source`, `utm_medium` and `utm_campaign` are kept,
-and only when each is a plain slug (letters, digits, `_ . -`, up to 40
-characters), so the tags on Opax's own social links show which channel a visit
-came from (Instagram and Facebook often send no referrer). `utm_content`,
+and only when in the short lists used by OPAX. These include the platform and
+story labels, the medium `social`, and `daily_record` or `bio_link`.
+Instagram and Facebook often send no referrer. `utm_content`,
 `utm_term`, click ids and any free-form value are dropped (since 2026-09-26).
 PostHog's `$session_entry_*` copies follow the same rule (entry pathname through
 the same path allowlist), every ad click id posthog-js collects (`igshid`,

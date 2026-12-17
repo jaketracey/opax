@@ -44,6 +44,9 @@ const ROUTES = [
   { route: '/chat', way: 'context', entry: 'an answer\'s "Keep asking"', from: '/ask' },
   { route: '/doc/division-x', way: 'context', entry: 'search results, bill pages and cited sources', from: '/ask?view=search' },
   { route: '/map', way: 'context', entry: 'the money map\'s full-screen control', from: '/money' },
+  { route: '/editions', way: 'context', entry: 'Daily editions in the site footer', from: '/' },
+  { route: '/editions/2026-12', way: 'context', entry: 'the monthly archive links', from: '/editions' },
+  { route: '/editions/2026-12-17', way: 'context', entry: 'the dated headline and RSS feed', from: '/editions' },
   { route: '/today', way: 'context', entry: 'the daily edition\'s social posts (a redirect)', from: '/' },
   { route: '/money/explain', way: 'context', entry: 'the Explain action on money pages and the money map', from: '/money' },
 ];

@@ -4,7 +4,7 @@
 // VEC results (fetch_vec_results.py) and ABS place splits (build_vic_places.py)
 // are committed source files beside the VEC config.
 import {readFile, writeFile, mkdir, rm} from 'node:fs/promises';
-import {join} from 'node:path';
+import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {personIndex, personSlug} from '../portal/src/person-slug.ts';
 import {personNameKey} from '../portal/public/canonical-urls.js';
@@ -75,19 +75,29 @@ export function assertOutgoingRoster(index, config) {
     throw new Error(`Pinned roster release ${config.roster_release} is not the outgoing roster for ${config.term_end}`);
 }
 
-export async function buildVicElection(root, configPath = fileURLToPath(new URL('./hubs/vic-election-2026.json',import.meta.url))) {
+const defaultConfig = fileURLToPath(new URL('./hubs/vic-election-2026.json',import.meta.url));
+const sibling = (configPath, name) => join(dirname(configPath),name);
+
+// Crawl runs before the hub build. Both must project the same reviewed inputs,
+// including builds with no results yet, without reading a previous release.
+export async function vicDeclarationInputs(configPath = defaultConfig) {
+  const config = JSON.parse(await readFile(configPath,'utf8'));
+  const optional = (name, missing) => readFile(sibling(configPath,name),'utf8').then(JSON.parse,e=>{if(e.code==='ENOENT')return missing;throw e;});
+  // Candidates are optional until the VEC publishes them after nominations close.
+  const nominated = await optional('vic-candidates-2026.json',null);
+  const currentSource = await optional('vic-results-2026.json',undefined);
+  return {config, nominated, currentSource};
+}
+
+export async function buildVicElection(root, configPath = defaultConfig) {
   const read = async path => JSON.parse(await readFile(join(root,path.replace(/^\//,'')),'utf8'));
-  const sibling = name => fileURLToPath(new URL(name,new URL('.',`file://${configPath}`)));
-  const [config, results, places, roster, votes, divisions, interests, corpus] = await Promise.all([
-    JSON.parse(await readFile(configPath,'utf8')),JSON.parse(await readFile(sibling('vic-results-2022.json'),'utf8')),
-    JSON.parse(await readFile(sibling('vic-places-2025.json'),'utf8')),read('parliamentarians.json'),
+  const [{config,nominated,currentSource}, results, places, roster, votes, divisions, interests, corpus] = await Promise.all([
+    vicDeclarationInputs(configPath),JSON.parse(await readFile(sibling(configPath,'vic-results-2022.json'),'utf8')),
+    JSON.parse(await readFile(sibling(configPath,'vic-places-2025.json'),'utf8')),read('parliamentarians.json'),
     read('votes.json'),read('divisions/index.json'),read('interests/index.json'),read('corpus.json'),
   ]);
   const index = await read(pinnedRosterIndex(config));
   assertOutgoingRoster(index,config);
-  // Candidates exist only once the VEC publishes them after nominations close (noon 9 November).
-  const nominated = await readFile(sibling('vic-candidates-2026.json'),'utf8').then(JSON.parse,e=>{if(e.code==='ENOENT')return null;throw e;});
-  const currentSource = await readFile(sibling('vic-results-2026.json'),'utf8').then(JSON.parse,e=>{if(e.code==='ENOENT')return undefined;throw e;});
   for (const name of Object.keys({...nominated?.districts,...nominated?.regions})) if (!config.districts.concat(config.regions).some(c=>c.name === name)) throw new Error(`Candidates for an unknown constituency: ${name}`);
   // Canonical people are exactly the already-published roster. The few roster-only
   // members use the existing person paths built by build:crawl, never a new join.

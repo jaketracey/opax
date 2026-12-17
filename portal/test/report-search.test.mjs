@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { projectReports } from '../../scripts/build_report_catalog.mjs';
 import { searchCatalog, searchCatalogPaged } from '../src/catalog-search.ts';
-import { renderReport, readReport } from '../src/report-records.ts';
+import { renderReport, readReport, reportPreview } from '../src/report-records.ts';
 import { escapeHtml } from '../src/seo-content.ts';
 
 const read = async path => JSON.parse(await readFile(new URL('../public' + path, import.meta.url), 'utf8'));
@@ -268,4 +268,20 @@ test('SA DFSV: the final report and its 136 recommendations, cited to the report
   assert.ok(c.recommendations.every(r => r.cite.page >= 31 && r.cite.page <= 62 && /royalcommissiondfsv\.sa\.gov\.au/.test(r.cite.url)));
   assert.match(c.reports[0].rights, /Creative Commons Attribution 4\.0 Australia/);
   assert.equal(c.commissioners[0].name, 'Natasha Stott Despoja AO');
+});
+
+test('financial previews supply the scale of a printed cell and retain the quotation and qualification', () => {
+  const reports = projected.map(x => x.detail).filter(x => x.report_type === 'agency_report');
+  assert.ok(reports.length >= 277);
+  for (const r of reports) {
+    const f = r.facts[0], preview = reportPreview(r);
+    if (f?.unit === 'thousands_of_dollars' && typeof f.value === 'number' && f.label)
+      assert.ok(preview.includes('reported in thousands') && preview.includes('page ' + f.page), r.slug);
+    assert.doesNotMatch(preview, /undefined|\[object Object\]|NaN/);
+  }
+  const lottery = reports.find(x => x.slug === 'agency-report-wa-lotteries-commission-lotterywest-2025-26-annual-report');
+  assert.equal(lottery.snippet, 'Total income 1,367,410');
+  assert.match(reportPreview(lottery), /\$1,367,410,000.*2025–26.*page 45.*before the separately/);
+  for (const r of [lottery, reports.find(x => x.slug === 'agency-report-wa-screenwest-australia-limited-2025-26-annual-report')])
+    assert.match(renderReport(r), /href="\/explainers\/screenwest-lotterywest-grant"/);
 });

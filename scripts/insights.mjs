@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 import { honestFetch, runSource } from './lib/http.mjs'
+import { growthQueries, growthRows } from './growth_metrics.mjs'
 /**
  * OPAX insights: one command for "how is traffic, and is anyone responding".
  *
  *   cd portal && npm run insights            # the last 14 days
  *   npm run insights -- --days 7             # a shorter window
  *   npm run insights -- --only social        # cloudflare | posthog | community | social
+ *   npm run insights -- --only growth        # aggregate web reports only, docs/GROWTH-METRICS.md
+ *   npm run insights -- --only growth --sql weekly  # print SQL offline (weekly | returns)
  *   npm run insights -- --whois              # name the networks behind Ask callers
  *   npm run insights -- --fresh              # bypass the Worker's 10-minute engagement cache
  *   npm run insights -- --json               # everything as JSON
@@ -39,7 +42,17 @@ const days = Math.min(Math.max(parseInt(flag('--days', '14'), 10) || 14, 2), 30)
 const only = flag('--only', null)
 const asJson = has('--json')
 const sections = ['cloudflare', 'posthog', 'community', 'social'].filter(s => !only || s === only)
-if (only && !sections.length) { console.error(`--only must be one of cloudflare, posthog, community, social`); process.exit(2) }
+// Growth stays opt-in. SQL mode never reads credentials or runs a source.
+if (has('--sql')) {
+  const name = flag('--sql', null)
+  if (only !== 'growth' || !Object.hasOwn(growthQueries, name)) {
+    console.error('Use --only growth --sql weekly or --only growth --sql returns')
+    process.exitCode = 2
+    return
+  }
+  return console.log(growthQueries[name])
+}
+if (only && only !== 'growth' && !sections.length) { console.error('--only must be one of cloudflare, posthog, growth, community, social'); process.exit(2) }
 
 function loadEnv() {
   const out = {}
@@ -174,6 +187,38 @@ function printPosthog(ph) {
     console.log(`\n  Last 7 days by ${label}:`)
     console.log(ph[key].error ? '  ' + ph[key].error : table(ph[key], [col(label), n('readers'), n('views')]))
   }
+}
+
+// The aggregate-only path cannot fall through to the legacy path, IP,
+// referrer or social reports, even if a key or a query is unavailable.
+if (only === 'growth') {
+  if (has('--days')) {
+    console.error('Growth uses fixed complete Melbourne weeks. Omit --days.')
+    process.exitCode = 2
+    return
+  }
+  const key = env.POSTHOG_PERSONAL_API_KEY
+  if (!key) {
+    console.error('Missing PostHog query:read key. Use --only growth --sql weekly or --only growth --sql returns offline.')
+    process.exitCode = 2
+    return
+  }
+  const reports = {}
+  for (const [name, query] of Object.entries(growthQueries)) {
+    try {
+      reports[name] = growthRows(name, await hogql(key, query))
+    } catch {
+      console.error(`Unable to verify the ${name} aggregate. No growth results printed.`)
+      process.exitCode ||= 1
+      return
+    }
+  }
+  if (asJson) return console.log(JSON.stringify(reports, null, 2))
+  for (const [name, rows] of Object.entries(reports)) {
+    console.log(`\n== Growth · ${name} · complete Melbourne days`)
+    console.log(table(rows, Object.keys(rows[0] ?? {}).map(k => col(k, k, typeof rows[0][k] === 'number'))))
+  }
+  return
 }
 
 // ---------------------------------------------------------------- community (D1)

@@ -352,18 +352,24 @@ test('Bluesky hashtags become tag facets at UTF-8 byte offsets',()=>{
 });
 test('the bio link opens the latest edition with bio UTMs, home without one',async()=>{
  const h=harness();
+ const markPosted=(date)=>h.sqlite.prepare("INSERT INTO social_deliveries(edition_date,channel,status,post_id,updated_at) VALUES(?,'instagram','posted','verified',?)").run(date,new Date(Date.now()-1_000).toISOString());
  let r=await todayRedirect(h.env,new URL('https://opax.com.au/today'),'2026-08-13');
  assert.equal(r.status,302);let to=new URL(r.headers.get('location'));assert.equal(to.pathname,'/');assert.equal(to.searchParams.get('utm_campaign'),'bio_link');
  h.sqlite.prepare('INSERT INTO social_editions(date,subject,post_json,created_at) VALUES(?,?,?,?)').run('2026-08-12',post.subject,JSON.stringify({...post,date:'2026-08-12',url:'https://opax.com.au/money/grants/federal/recipient/abn%3A97694995462?award=GA34203'}),'x');
  h.sqlite.prepare('INSERT INTO social_editions(date,subject,post_json,created_at) VALUES(?,?,?,?)').run('2026-08-14',post.subject,JSON.stringify(post),'x');
+ r=await todayRedirect(h.env,new URL('https://opax.com.au/today'),'2026-08-13');
+ assert.equal(new URL(r.headers.get('location')).pathname,'/','a frozen preview is not public');
+ markPosted('2026-08-12');markPosted('2026-08-14');
  r=await todayRedirect(h.env,new URL('https://opax.com.au/today?via=bluesky'),'2026-08-13');to=new URL(r.headers.get('location'));
  assert.equal(to.pathname,'/money/grants/federal/recipient/abn%3A97694995462');assert.equal(to.searchParams.get('award'),'GA34203');
  assert.deepEqual([to.searchParams.get('utm_source'),to.searchParams.get('utm_medium'),to.searchParams.get('utm_content')],['bluesky','social','2026-08-12']);
  r=await todayRedirect(h.env,new URL('https://opax.com.au/today?via=Evil%20Thing'),'2026-08-13');assert.equal(new URL(r.headers.get('location')).searchParams.get('utm_source'),'instagram');
  h.sqlite.prepare('INSERT INTO social_editions(date,subject,post_json,created_at) VALUES(?,?,?,?)').run('2026-08-13',post.subject,JSON.stringify({...post,url:'https://evil.example/x'}),'x');
+ markPosted('2026-08-13');
  r=await todayRedirect(h.env,new URL('https://opax.com.au/today'),'2026-08-13');assert.equal(new URL(r.headers.get('location')).origin,'https://opax.com.au');
  // A topic edition's report while the reports are withdrawn (REPORTS_ENABLED): home instead; published, the report.
  h.sqlite.prepare('INSERT INTO social_editions(date,subject,post_json,created_at) VALUES(?,?,?,?)').run('2026-08-15','topic:housing',JSON.stringify({...post,date:'2026-08-15',subject:'topic:housing',url:'https://opax.com.au/reports/housing'}),'x');
+ markPosted('2026-08-15');
  r=await todayRedirect(h.env,new URL('https://opax.com.au/today'),'2026-08-15');to=new URL(r.headers.get('location'));
  assert.equal(to.pathname,'/');assert.equal(to.searchParams.get('utm_content'),'home');
  r=await todayRedirect({...h.env,REPORTS_ENABLED:'true'},new URL('https://opax.com.au/today'),'2026-08-15');

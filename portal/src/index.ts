@@ -41,10 +41,13 @@ import { normalizePassage, passageWindow } from './passage-text'
 import { instrumentPage, instrumentReader } from './instruments'
 import { budgetPage, budgetReader } from './budget'
 import { auditPage, auditReader } from './audit'
+import { explainerPage, explainerPages } from './explainers'
 import { officialReportsPage } from './official-reports'
 import { REPORT_COLLECTIONS, reportRoot } from '../public/official-reports-model.js'
 import type { ReportType } from './report-records'
-import { readReport, renderReport, reportApiBody, reportTranscriptPage } from './report-records'
+import { matchedGiftGuide } from '../public/donor-annual.js'
+import { speechComparison } from '../public/next-steps.js'
+import { readReport, reportPreview, renderReport, reportApiBody, reportTranscriptPage } from './report-records'
 import { vicGiftsPage, vicGiftsReader, vicGiftsPersonBlock, vicGiftsResponse } from './vic-gifts'
 import { stateBillsPage, stateBillsReader } from './state-bills'
 import { governmentFinancePage, governmentFinanceReader } from './government-finance'
@@ -64,7 +67,7 @@ import { hubPage } from './hubs'
 import { estimatesPage, readEstimatesRecord, type EstimatesCommittee, type EstimatesRecord, type EstimatesRound, type EstimatesRounds } from './estimates'
 import { sydneyDay } from '../public/hubs-data.js'
 import { senateVideoPage } from './video-archive'
-import { VIC_DECLARATIONS, declarationFor, declarationText, vicExpiredPhrase, vicMembersAtExpiry, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence } from '../public/vic-term.js'
+import { VIC_DECLARATIONS, declarationFor, declarationText, declarationBody, electorateTitle, vicExpiredPhrase, vicMembersAtExpiry, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence } from '../public/vic-term.js'
 import { vicEndedSeat } from './vic-term-role'
 import { vicElectionPage, readVicElection, vicElectionState, type VicElection, type VicElectionState } from './vic-election'
 import { vicElectionEnabled, vicElectionPublicationPath, vicElectionDiscovery, vicElectionLlms, VIC_ELECTION_ASSET, VIC_ELECTION_PATH, VIC_ELECTION_SITEMAP, VIC_ELECTION_CACHE } from '../public/vic-election.js'
@@ -98,6 +101,7 @@ import { deliverReplyEmails, REPLY_EMAIL_CRON } from './community-notifications'
 import { partyUrl, personUrl, personNameKey } from '../public/party-page.js'
 import { referenceOnlyPeople, rosterSeatParty, rosterListParty, type RosterListObservation } from '../public/roster-party.js'
 import { findPerson } from '../public/member-seats.js'
+import { profileLead } from '../public/profile-jurisdictions.js'
 import { NO_HANSARD_HELD } from '../public/held-back-transcripts.js'
 import {foldDonorName} from '../public/donor-entity.js'
 import { canonicalPageRedirect } from './canonical-origin'
@@ -115,6 +119,7 @@ import { voiceAsk } from './voice-ask'
 import { ASK_HARD_WALL_MS, ASK_MAX_MODEL_USD } from './ask-budgets'
 import { ASK_FALLBACK_FLOOR_MS, fallbackAllowanceMs, requestEndMs, gatheredPayload, shortenedCaller, trustedCaller, type AskCaller } from './ask-caller-budget'
 import { appEdition } from './app-edition'
+import { editionArchive, editionFeed, EDITION_FEED } from './edition-archive'
 import { appWidgetToday } from './app-widget'
 import { appVicElection } from './app-vic-election'
 import { appManifest } from './app-manifest'
@@ -3054,10 +3059,11 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
 }
 
 /** A record page whose server-rendered paragraph is the record's stored brief (a model wrote it) prints the error
- * notice directly under that paragraph, for crawlers and readers without scripts. Otherwise nothing: the page
- * keeps the paragraph every record gets (meta.prerender, filled where the page is assembled). */
-function briefPrerender(heading: string, description: string, summary: unknown): { prerender?: string } {
-  return typeof summary === 'string' && summary.trim() ? { prerender: answerBlock(heading, description, machineNoticeHTML()) } : {}
+ * notice directly under that paragraph, for crawlers and readers without scripts. Source links follow the notice.
+ * Without a brief or source links, keep the default record paragraph. */
+function briefPrerender(heading: string, description: string, summary: unknown, links = ''): { prerender?: string } {
+  const notice = typeof summary === 'string' && summary.trim() ? machineNoticeHTML() : ''
+  return notice || links ? { prerender: answerBlock(heading, description, notice + links) } : {}
 }
 
 /** KB counters for the front-page meter, cached 5 minutes. */
@@ -4034,7 +4040,7 @@ const STATIC_PAGES: Record<string, { title: string; description: string; query?:
 }
 
 type SeoRoute =
-  | { kind: 'hub'; hub: 'sitting' | 'estimates' | 'vic-election' | 'video'; id: string | null }
+  | { kind: 'hub'; hub: 'sitting' | 'estimates' | 'vic-election' | 'video' | 'editions'; id: string | null }
   | { kind: 'instruments'; id: string | null }
   | { kind: 'budget' }
   | { kind: 'vic-gifts' }
@@ -4047,6 +4053,7 @@ type SeoRoute =
   | { kind: 'state-contracts' }
   | { kind: 'audit'; id: string | null }
   | { kind: 'source-report'; slug: string }
+  | { kind: 'explainer'; path: string }
   | { kind: 'official-reports'; type: ReportType | null }
   | { kind: 'static'; page: keyof typeof STATIC_PAGES }
   | { kind: 'report'; slug: string }
@@ -4097,6 +4104,10 @@ const GRANT_RECIPIENT_ID_RE = /^(?:abn:\d{11}|name:[a-z0-9 .&'()-]{2,120}|person
 /** Route table for real paths. Trailing slashes tolerated, never canonical. */
 function matchSeoRoute(url: URL): SeoRoute | null {
   const path = url.pathname.replace(/\/+$/, '') || '/'
+  if (path === '/explainers' || path.startsWith('/explainers/'))
+    return explainerPages.some(page => page.path === path) ? { kind: 'explainer', path } : { kind: 'notfound' }
+  const editions = /^\/editions(?:\/(\d{4}-\d{2}(?:-\d{2})?))?$/.exec(path)
+  if (editions) return {kind:'hub', hub:'editions', id:editions[1] ?? null}
   if (path === '/official-reports') return { kind: 'official-reports', type: null }
   if (path.startsWith('/official-reports/')) for (const [type, collection] of Object.entries(REPORT_COLLECTIONS))
     if (path === '/official-reports/' + collection.path) return { kind: 'official-reports', type: type as ReportType }
@@ -4688,6 +4699,7 @@ async function buildRouteMeta(route: SeoRoute, url: URL, request: Request, env: 
   if ((route.kind === 'report' || route.kind === 'static' && route.page === 'reports') && !reportsEnabled(env.REPORTS_ENABLED)) route = { kind: 'notfound' }
 
   switch (route.kind) {
+    case 'explainer': return base(explainerPage(route.path)!)
     case 'official-reports': {
       try { return base(await officialReportsPage(route.type, url, env.ASSETS)) }
       catch { return base({ title: 'Official reports temporarily unavailable · OPAX', description: 'The report catalogue is temporarily unavailable.', status: 503,
@@ -4698,7 +4710,7 @@ async function buildRouteMeta(route: SeoRoute, url: URL, request: Request, env: 
         const record = await readReport(env.ASSETS, route.slug)
         if (!record) return base({ title: 'Report not found · OPAX', description: 'No report record is available at this address.', status: 404,
           prerender: prerenderBlock('Report not found', 'No report record is available at this address.', '') })
-        return base({ title: record.title + ' · OPAX', description: record.snippet, ogType: 'article',
+        return base({ title: record.title + ' · OPAX', description: reportPreview(record), ogType: 'article',
           canonical: `${SITE_ORIGIN}/report/${record.slug}`, trail: [{ label: REPORT_COLLECTIONS[record.report_type].title, href: reportRoot(record.report_type) }, { label: record.title }],
           prerender: renderReport(record) })
       } catch {
@@ -4707,6 +4719,7 @@ async function buildRouteMeta(route: SeoRoute, url: URL, request: Request, env: 
       }
     }
     case 'hub': {
+      if (route.hub === 'editions') return base(await editionArchive(env, route.id))
       if (route.hub === 'vic-election') {
         // ?place= is the seat finder: a search result, never indexed; its canonical is the hub.
         const page = await vicElectionPage(route.id,<T>(path: string) => assetJson<T>(env,path),env,url.searchParams.get('place'))
@@ -4995,11 +5008,14 @@ async function buildMeta(route: SeoRoute, url: URL, request: Request, env: Env, 
         // The member in the electorate file, as app.js finds them: their seats, and which are current now.
         const seatPerson=electorates ? findPerson(electorates.people,p.name) : null
         // The source line, ask block and "Next in the record" the app keeps when it takes the page over.
-        const boot=personBootBlocks(p,{party:content.party,voteRows:content.voteRows,seatPerson,rosterUpdated:people.rosterUpdated})
+        const lead=profileLead(p)
+        const boot=personBootBlocks(p,{party:content.party,voteRows:content.voteRows,seatPerson,rosterUpdated:people.rosterUpdated,lead})
         const head=personHeadPrerender(content.html,p,{party:content.party,portraitId:photoIdFor(photos,p.name),ended:vicEndedSeat(p,vicData?.electorates ?? null,vicData?.people ?? null),
           seatsNow:p.current ? (seatPerson?.electorates || []).filter(e=>e.current) : [],...boot})
         meta.prerender = head + (p.representation?.some(r=>r.jurisdiction==='vic') ? `<div class="wrap">${await vicGiftsPersonBlock(new URL(meta.canonical).pathname,vicGiftsReader(env.ASSETS),url)}</div>` : '')
-        if(content.description) meta.description=clip(content.description)
+        if (lead?.title) meta.title=lead.title
+        const description = lead?.description || content.description
+        if (description) meta.description=clip(description)
         personIdentity={...identity,portraitId:photoIdFor(photos,p.name)}
         if(meta.jsonLd?.['@type']==='Person') {
           // The person's own party, else the one a verified seat roster records for them (seo-content personParty).
@@ -5253,21 +5269,25 @@ async function electorateMeta(name: string, url: URL, env: Env): Promise<PageMet
   const result = e.jurisdiction === 'vic' && !url.searchParams.has('asof')
     ? declarationFor(e, await sharedAssetJson<unknown>(env, VIC_DECLARATIONS).catch(() => null)) : null
   const representation = vicSeatEnded(e, data!.electorates)
-    ? vicSeatVacantAtExpiry(e) ? vicVacantSentence(e)
-      : `${e.chamber === 'vic_lc' ? 'Members' : 'Member'} ${vicExpiredPhrase(e)}: ${named(vicMembersAtExpiry(e, data!.electorates))}.`
+    ? vicSeatVacantAtExpiry(e) ? vicVacantSentence(e, !!result)
+      : `${e.chamber === 'vic_lc' ? 'Members' : 'Member'} ${vicExpiredPhrase(e, !!result)}: ${named(vicMembersAtExpiry(e, data!.electorates))}.`
     : e.representatives.length
     ? `${named(e.representatives)}. Verified ${e.representation_as_of}.`
     : 'No verified representative for this electorate yet.'
   const house = chamberLabel(e.chamber)
   const elected = result ? declarationText(result) : ''
   const count = `${e.election_count} election ${e.election_count === 1 ? 'contest' : 'contests'}`
-  const facts = `${e.name}, ${e.jurisdiction === 'federal' ? `Federal ${house || 'Parliament'}` : house || `${STATE_NAMES[e.jurisdiction] ?? 'State parliament'}`}. ${result ? `${elected} ${representation}` : `${representation} ${count} on record.`}`
+  const place = `${e.name}, ${e.jurisdiction === 'federal' ? `Federal ${house || 'Parliament'}` : house || `${STATE_NAMES[e.jurisdiction] ?? 'State parliament'}`}.`
+  const facts = result?.chamber === 'vic_lc'
+    ? `See the five members elected to the Victorian Legislative Council for ${e.name} on 28 November 2026, in election order, and the official result.`
+    : `${place} ${result ? elected : `${representation} ${count} on record.`}`
   const canonical = `${SITE_ORIGIN}${e.url}`
   return {
-    title: `${e.name} · Electorate · OPAX`, description: clip(facts), canonical, ogType: 'website', status: 200,
+    title: electorateTitle(e.name, result), description: clip(facts), canonical, ogType: 'website', status: 200,
     jsonLd: { '@context': 'https://schema.org', '@type': 'Place', name: e.name, identifier: e.electorate_id, url: canonical, description: facts },
-    prerender: prerenderBlock(e.name, facts, result
-      ? `<p><a href="${escHtml(result.url)}">Final results</a> · © Victorian Electoral Commission · CC BY 4.0</p>` : indexLinks()),
+    prerender: result
+      ? prerenderBlock(e.name, place, `${declarationBody(result, escHtml)}<p>${escHtml(representation)}</p>`)
+      : prerenderBlock(e.name, facts),
     card: { kicker: 'Electorate', title: e.name, lines: [elected || representation, result ? 'Victorian election 2026' : `${count} · ${e.state_code.toUpperCase()}`] },
   }
 }
@@ -5373,6 +5393,7 @@ async function canonicalRoutePath(url: URL, env: Env): Promise<string> {
   const candidate=new URL(url); candidate.pathname=path
   const route=matchSeoRoute(candidate)
   if(route?.kind==='hub') {
+    if (route.hub === 'editions') return path
     if(route.hub === 'vic-election') {
       if (!vicElectionEnabled(env.VIC_ELECTION_HUB_ENABLED)) return url.pathname
       const election = await assetJson<VicElection>(env,VIC_ELECTION_ASSET).catch(()=>null)
@@ -5381,7 +5402,7 @@ async function canonicalRoutePath(url: URL, env: Env): Promise<string> {
     const hubs=await assetJson<{pages:{path:string}[]}>(env,'/hubs/index.json').catch(()=>null)
     if(hubs?.pages.some(page=>page.path===path)) return path
   }
-  if(route?.kind==='static' || route?.kind==='index' || route?.kind==='topics') return path
+  if(route?.kind==='static' || route?.kind==='index' || route?.kind==='topics' || route?.kind==='explainer') return path
   if(route?.kind==='topic' && TOPIC_NAMES[route.slug]) return path
   if(route?.kind==='report' && reportsEnabled(env.REPORTS_ENABLED) && (await loadReports(env).catch(()=>null))?.bySlug.has(route.slug)) return path
   if(route?.kind==='instruments') {
@@ -5408,7 +5429,7 @@ async function pageAliasRedirect(request: Request, url: URL, env: Env): Promise<
   if(missingEntitySlug(url.pathname)) return null
   if(!['GET','HEAD'].includes(request.method) || url.pathname.startsWith('/api/') || url.pathname.startsWith('/ingest/') || url.pathname==='/mcp/member' || (url.pathname==='/mcp' && (request.headers.has('authorization') || (request.headers.get('accept') ?? '').includes('text/event-stream'))) || url.pathname.startsWith('/oauth/') || url.pathname.startsWith('/.well-known/oauth-') || url.pathname.startsWith('/og/')) return null
   const discoveryPath=url.pathname.replace(/\/+$/,'')
-  if(['/sitemap.xml','/robots.txt','/llms.txt'].includes(discoveryPath) || /^\/sitemaps\/[^/]+\.xml$/.test(discoveryPath)) {
+  if(['/sitemap.xml','/robots.txt','/llms.txt',EDITION_FEED].includes(discoveryPath) || /^\/sitemaps\/[^/]+\.xml$/.test(discoveryPath)) {
     if(canonicalPageRedirect(request,env.COMMUNITY_ORIGIN) || discoveryPath!==url.pathname)
       return new Response(null,{status:301,headers:{location:`${SITE_ORIGIN}${discoveryPath}${url.search}`,'cache-control':'public, max-age=86400'}})
     return null
@@ -5833,7 +5854,8 @@ async function moneySubjectMeta(dir: 'party' | 'donor', name: string, url: URL, 
   const canonical = dir==='party' ? `${SITE_ORIGIN}${partyUrl(display)}` : node && donorDisclosure(node).href ? new URL(donorDisclosure(node).href!,SITE_ORIGIN).href : `${SITE_ORIGIN}/subject/${dir}/${encodeURIComponent(display)}`
   const independent = dir === 'party' && isIndependent(display)
   const heading = dir === 'party' ? partyDisplayName(display) : display
-  const title = `${heading} · OPAX`
+  const guide = dir === 'donor' ? matchedGiftGuide(node) : null
+  const title = `${guide?.question || heading} · OPAX`
   let facts: string
   // A party's money figure says what it counts and leaves out (partyReturnScopeLabel).
   let scopeNote = ''
@@ -5920,8 +5942,8 @@ async function moneySubjectMeta(dir: 'party' | 'donor', name: string, url: URL, 
   const history = dir === 'party' ? partyHistory(display) : null
   if (history) facts = `${facts} ${history.line}`
   const historyHTML = history ? `<p class="party-history">${escHtml(history.line)} Sources: ${history.sources.map(s => `<a href="${escHtml(s.href)}" rel="noopener">${escHtml(s.label)}</a>`).join('; ')}.</p>` : ''
-  const sentence = tail ? `${facts} ${tail}` : facts
-  const description = withTail(facts, tail)
+  const sentence = guide?.answer || (tail ? `${facts} ${tail}` : facts)
+  const description = guide?.answer || withTail(facts, tail)
   let table = ''
   if (dir === 'party') {
     const read = <T>(path:string)=>assetJson<T>(env,path)
@@ -5941,7 +5963,7 @@ async function moneySubjectMeta(dir: 'party' | 'donor', name: string, url: URL, 
     ogType: 'profile',
     status: 200,
     jsonLd: { '@context': 'https://schema.org', '@type': ldType, name: heading, url: canonical, description },
-    prerender: prerenderBlock(heading,sentence,dir==='donor' && disclosureRecord ? `<p>${donorLabelHTML(disclosureRecord)}</p>${node && receiptTypeLine(node) ? `<p class="entry-scope">${escHtml(receiptTypeLine(node))}.</p>` : ''}${donorRecordsHTML(offMapRecords)}${indexLinks()}`
+    prerender: prerenderBlock(heading,sentence,dir==='donor' && disclosureRecord ? `${guide ? guide.evidence + '<h2>All years in the record</h2><p>' + escHtml(facts) + '</p>' : ''}<p>${donorLabelHTML(disclosureRecord)}</p>${node && receiptTypeLine(node) ? `<p class="entry-scope">${escHtml(receiptTypeLine(node))}.</p>` : ''}${donorRecordsHTML(offMapRecords)}${indexLinks()}`
       : historyHTML + (memberRows.length ? `<h2>${independent ? 'Parliamentarians' : 'Members'}</h2><ul>${memberRows.slice(0,24).map(({name: n, labels})=>{const href=personPath(people,n),as=recordedAsText(display,labels);return `<li>${href==='/subject/person' ? escHtml(n) : `<a href="${escHtml(href)}">${escHtml(n)}</a>`}${as ? ` (${escHtml(as.charAt(0).toLowerCase()+as.slice(1))})` : ''}</li>`}).join('')}</ul><p>${escHtml(PARTY_MEMBER_SCOPE)}</p>` : dir === 'party' ? `<h2>Members</h2><p>${escHtml(PARTY_NO_MEMBERS)}</p>` : '')
         + (sponsored.length ? `<h2>Bills sponsored</h2><ul>${sponsored.slice(0,24).map(b=>{const as=recordedAsText(display,[b.party ?? ''],'sponsor recorded as');return `<li><a href="/bill/${encodeURIComponent(b.key)}">${escHtml(b.title)}</a>${b.introduced ? `, introduced ${escHtml(dayMonthYear(b.introduced))}` : ''}${as ? `, ${escHtml(as)}` : ''}</li>`}).join('')}</ul>` : '')
         + indexLinks()) + table,
@@ -6166,6 +6188,7 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
     person_id: typeof r.metadata.person_id === 'string' || typeof r.metadata.person_id === 'number' ? r.metadata.person_id : null })
   const portraitId = r.speaker && !isUnattributed(r) && !witness ? photoIdFor(photos, r.speaker) : null
   const saRestricted = isSaHansard(r) && !saFullText(env.SA_HANSARD_FULL_TEXT)
+  const comparison = speechComparison(slug, r)
   const recordOf = `the official ${r.labels.state === 'federal' ? 'federal' : (r.labels.state ?? '').toUpperCase()} parliamentary record`
   const words = typeof r.metadata.word_count === 'number' ? `${num(r.metadata.word_count)} words` : 'a speech'
   const description = clip(
@@ -6176,7 +6199,8 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
     ...generic,
     title: `${speaker}${date ? `, ${longDate(date)}` : ''} · From the record · OPAX`,
     description,
-    ...briefPrerender(`${speaker}${date ? `, ${longDate(date)}` : ''} · From the record`, description, r.summary),
+    ...briefPrerender(`${speaker}${date ? `, ${longDate(date)}` : ''} · From the record`, description, r.summary,
+      comparison ? `<p><a href="${escHtml(comparison.sitting)}">${escHtml(comparison.source)}</a> · <a href="${comparison.href}">${escHtml(comparison.text)}</a></p>` : ''),
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'Article',
@@ -6277,7 +6301,7 @@ async function renderSeoPage(route: SeoRoute, url: URL, request: Request, env: E
   if (!shell.ok) return shell
   const tableKey = route.kind === 'bill' || route.kind === 'hub' && route.hub === 'sitting' ? 'dv' : route.kind === 'subject' && route.dir === 'person' ? 'vr' : null
   const tableState = [...url.searchParams.keys()].some(key=>/^(?:instruments|audit|interests|partyMoney(?:AEC|ECQ|VEC)?)\./.test(key)) || Boolean(tableKey && [...url.searchParams].some(([key,value])=>key.startsWith(tableKey+'.') && value !== ''))
-  const noindex = meta.noindex || meta.status >= 400 || originalTableState || tableState || moneyTableState || (['/ask', '/search'].includes(url.pathname.replace(/\/+$/, '')) && Boolean(url.search))
+  const noindex = meta.noindex || (route.kind === 'hub' && route.hub === 'editions' && Boolean(url.search)) || meta.status >= 400 || originalTableState || tableState || moneyTableState || (['/ask', '/search'].includes(url.pathname.replace(/\/+$/, '')) && Boolean(url.search))
   // Election coverage names unavailable grants, but renders no financial records.
   // Its renderer owns any future caveat alongside an actual political money pairing.
   // The policy pages (privacy, support, terms, security) name no association between records.
@@ -6339,6 +6363,9 @@ async function renderSeoPage(route: SeoRoute, url: URL, request: Request, env: E
   if (route.kind === 'notfound' || meta.notFound) rewriter.on('script[src]', { element(el) {
     if (/\/(app|spa-entry|spa-shell)\.js(?:\?|$)/.test(el.getAttribute('src') || '')) el.remove()
   } }).on('head', { element(el) { el.append('<link rel="stylesheet" href="/not-found.css" data-not-found-style><script type="module" src="/not-found.js"></script>', { html: true }) } })
+  if (route.kind === 'explainer') rewriter.on('script[src]', { element(el) {
+    if (/\/(app|spa-entry|spa-shell)\.js(?:\?|$)/.test(el.getAttribute('src') || '')) el.remove()
+  } }).on('head', { element(el) { el.append('<link rel="stylesheet" href="/explainers.css">', { html: true }) } })
   if (route.kind === 'official-reports') rewriter.on('script[src]', { element(el) {
     if (/\/(app|spa-entry|spa-shell)\.js(?:\?|$)/.test(el.getAttribute('src') || '')) el.remove()
   } }).on('head', { element(el) { el.append('<link rel="stylesheet" href="/official-reports.css">' + (route.type ? '<script type="module" src="/official-reports.js"></script>' : ''), { html: true }) } })
@@ -6382,6 +6409,10 @@ async function renderSeoPage(route: SeoRoute, url: URL, request: Request, env: E
   headers.delete('content-length')
   headers.set('content-type', 'text/html; charset=utf-8')
   headers.set('x-robots-tag', noindex ? 'noindex' : 'all')
+  if (route.kind === 'hub' && route.hub === 'editions') {
+    headers.set('cache-control', meta.status === 200 ? 'public, max-age=300, must-revalidate' : 'no-store')
+    if (meta.status === 503) headers.set('retry-after','60')
+  }
   if (route.kind === 'hub' && route.hub === 'vic-election') {
     headers.set('cache-control',meta.status === 200 ? VIC_ELECTION_CACHE : 'no-store')
     if (meta.status === 503) headers.set('retry-after','60')
@@ -7696,7 +7727,11 @@ export default {
       } catch { return communityResponse(json({ error: 'Report record is temporarily unavailable' }, 503)) }
     }
     const reportRoute = matchSeoRoute(url)
-    if ((reportRoute?.kind === 'source-report' || reportRoute?.kind === 'official-reports') && ['GET', 'HEAD'].includes(request.method))
+    if (url.pathname === EDITION_FEED || (reportRoute?.kind === 'hub' && reportRoute.hub === 'editions')) {
+      if (!['GET','HEAD'].includes(request.method)) return communityResponse(new Response(null,{status:405,headers:{allow:'GET, HEAD'}}))
+      return communityResponse(reportRoute ? await serveSeoPage(reportRoute, url, request, env, ctx) : await editionFeed(request, env))
+    }
+    if ((reportRoute?.kind === 'source-report' || reportRoute?.kind === 'official-reports' || reportRoute?.kind === 'explainer') && ['GET', 'HEAD'].includes(request.method))
       return communityResponse(await serveSeoPage(reportRoute, url, request, env, ctx))
     // Public app adapters use this Worker's journal/assets, before any staging
     // proxy or general retrieval dispatch. No composition callback is supplied.

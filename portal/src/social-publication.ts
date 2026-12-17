@@ -125,11 +125,15 @@ export async function todayRedirect(env: Pick<Env, 'COMMUNITY_DB' | 'REPORTS_ENA
   let target = new URL('https://opax.com.au/')
   let content = 'home'
   try {
-    const row = await env.COMMUNITY_DB.prepare('SELECT date, post_json FROM social_editions WHERE date<=? ORDER BY date DESC LIMIT 1').bind(date).first<{ date: string; post_json: string }>()
+    // A frozen preview is not a public edition. Follow the same receipt gate as the archive.
+    const row = await env.COMMUNITY_DB.prepare(`SELECT e.date, e.post_json FROM social_editions e
+      WHERE e.date<=? AND EXISTS (SELECT 1 FROM social_deliveries d
+        WHERE d.edition_date=e.date AND d.status='posted' AND TRIM(d.post_id)!='' AND d.updated_at<=?)
+      ORDER BY e.date DESC LIMIT 1`).bind(date,new Date().toISOString()).first<{ date: string; post_json: string }>()
     const post = row ? (JSON.parse(row.post_json)) as Partial<DailyPost> : null
     const page = post?.url ? new URL(post.url) : null
     // A topic edition from before the reports were withdrawn opens home, not a missing page.
-    if (page && page.origin === 'https://opax.com.au' && (reportsEnabled(env.REPORTS_ENABLED) || !reportsPath(page.pathname))) { target = page; content = row!.date }
+    if (page && page.origin === 'https://opax.com.au' && !page.username && !page.password && (reportsEnabled(env.REPORTS_ENABLED) || !reportsPath(page.pathname))) { target = page; content = row!.date }
   } catch { /* the journal is optional here: fall back to home */ }
   const via = url.searchParams.get('via') ?? ''
   target.searchParams.set('utm_source', /^[a-z_]{1,20}$/.test(via) ? via : 'instagram')

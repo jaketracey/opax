@@ -15,6 +15,7 @@
      the Worker rewrites these per route; app.js keeps canonical and og:url in
      step as the hash changes. -->
 <link rel="canonical" href="https://opax.com.au/">
+<link rel="alternate" type="application/rss+xml" title="OPAX daily editions" href="/editions/rss.xml">
 <meta property="og:site_name" content="OPAX">
 <meta property="og:locale" content="en_AU">
 <meta property="og:type" content="website">
@@ -1638,9 +1639,8 @@
       search terms and fragments removed, and a fixed list of events: a question or search
       started, finished or failed, with its duration and result counts; a source opened; a
       download; a link followed to another site; and similar actions. They never receive
-      question text, search words, answers, page titles or postcodes. Campaign
-      tags in a link are kept only as a plain source, medium and campaign name; other tags and
-      advertising click identifiers are dropped.</p>
+      question text, search words, answers, page titles or postcodes. For links from OPAX’s social posts, we keep only recognised
+      platform, medium and campaign labels. We drop other tags and advertising click identifiers.</p>
       <p>PostHog also receives anonymous error reports when something on a page goes wrong in your
       browser. A report gives the kind of error, a shortened error message and the place in
       OPAX's own code where it happened. Before a report is sent, any quoted text is removed from
@@ -1649,8 +1649,9 @@
       reports.</p>
       <p>With each event, both services also receive details your browser shares, such as your
       browser and its version, operating system, device type, screen and window size, language
-      and time zone. PostHog also receives the domain of the site that linked you to OPAX, but
-      not the rest of its address.</p>
+      and time zone. PostHog receives the domain of the site that linked you to OPAX.
+      Google Analytics receives the referring site’s origin for a short list of recognised
+      search and social sites. Neither receives the rest of the referring address.</p>
       <p>Each service stores an anonymous identifier in your browser so that a returning browser
       and a visit can be counted. Google Analytics sets cookies whose names begin with
       <code>_ga</code>, which Google documents as lasting two years. PostHog keeps its identifier
@@ -2359,6 +2360,8 @@
     government agency or political party.</p>
     <p id="stats"></p>
     <p><a href="https://github.com/jaketracey/opax" rel="noopener">Source code on GitHub</a> ·
+       <a href="/explainers">Public records explained</a> ·
+       <a href="/editions">Daily editions</a> ·
        <a href="/methods">Methods &amp; how to cite</a> ·
        <a href="/privacy">Privacy</a> ·
        <a href="/terms">Terms</a> ·

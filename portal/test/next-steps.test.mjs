@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { build } from 'esbuild';
 import {
-  NEXT_STEPS_TITLE, NEXT_STEPS_MAX, nextStepRows, nextStepsHTML, fillNextSteps, docNextSteps, supplierNextSteps,
+  NEXT_STEPS_TITLE, NEXT_STEPS_MAX, nextStepRows, nextStepsHTML, fillNextSteps, docNextSteps, supplierNextSteps, supplierEvidence, speechComparison,
   recipientNextSteps, billNextSteps, memberNextSteps, memberVoteSteps, electorateNextSteps, vicDistrictNextSteps, seriesNextSteps,
 } from '../public/next-steps.js';
 import { profileHTML, nextStepsReady, nextStepsMembers } from '../public/electorates.js';
@@ -369,4 +369,26 @@ test('money pages are counted by the four money views only; a typed second segme
   assert.equal(safePath('/money/receipts/private-receipt'), '/money/receipts/[id]');
   assert.equal(safePath('/money/grants/federal/recipient/abn:1'), '/money/grants/[jurisdiction]/recipient/[id]');
   for (const path of ['/money/some-donor-name', '/money/jane-citizen', '/money/x/y']) assert.equal(safePath(path), '/other', path);
+});
+
+test('largest supplier notice separates official searches from direct notices and award values from payments', () => {
+  const award = {id: 'CN1', amount: 8200.42, agency: 'A & B', url:'https://www.tenders.gov.au/Cn/Show/1234'};
+  const html = supplierEvidence([{id:'other', amount:500}, award]);
+  assert.match(html, /A &amp; B.*\$8,200\.42.*not a payment/);
+  assert.match(html, /Show\/1234.*Read notice CN1/);
+  assert.match(supplierEvidence([{...award, link_scope:'source_register'}]), /KeywordSearch\?keyword=CN1.*Find CN1/);
+  for (const entry of [{...award, amount:0}, {...award, url:'https://www.tenders.gov.au.example.org/'}, null])
+    assert.equal(supplierEvidence([entry]), '');
+});
+
+test('only the two reviewed Hansard contributions point to the comparison', () => {
+  for (const [slug, date] of [['speech-1571703','2024-02-12'], ['speech-1635640','2026-11-26']]) {
+    const doc = { speaker:'Henry Pike', metadata:{date}, labels:{kind:'speech', state:'federal'} };
+    const item = speechComparison(slug, doc);
+    assert.equal(item.href, '/explainers/henry-pike-negative-gearing');
+    assert.equal(new URL(item.sitting).hostname, 'parlinfo.aph.gov.au');
+    assert.equal(item.source.includes('Proof'), date.startsWith('2026'));
+    assert.equal(speechComparison(slug, {...doc, speaker:'Other'}), null);
+    assert.equal(speechComparison('speech-1635641', doc), null);
+  }
 });

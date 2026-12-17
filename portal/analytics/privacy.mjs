@@ -1,6 +1,6 @@
 // Only fixed categories and counts cross the analytics boundary.
 const fields = {
-  opax_view: ['page_path', 'page_section'],
+  opax_view: ['page_path', 'page_section', 'page_family'],
   opax_ask: ['question_length', 'from_section'],
   opax_search: ['query_length', 'search_kind', 'search_mode'],
   opax_chip: ['chip_kind'],
@@ -12,7 +12,8 @@ const fields = {
   opax_money_view: ['view'],
   opax_map_action: ['action', 'filter', 'format', 'row_count'],
   opax_journey: ['action', 'lens', 'step', 'step_count'],
-  opax_source_open: ['from_section', 'placement'],
+  opax_source_open: ['from_section', 'placement', 'source_kind'],
+  opax_citation_jump: ['placement'],
   opax_share: ['kind', 'record_type'],
   opax_press: ['action'],
   opax_app_prompt_view: ['page_type'],
@@ -43,12 +44,14 @@ const APP_PROMPT_PAGES = ['document', 'supplier', 'grant_recipient', 'ask', 'vic
 // Properties that take one of a fixed set of words; anything else is dropped.
 // A shared link says what sort of record it was (record_type), never which.
 const CHOICES = {
+  opax_view: { page_family: ['home', 'election_2026', 'vic_seat', 'ask', 'search', 'document', 'report', 'supplier', 'grant_recipient', 'donor', 'member', 'electorate', 'state_contract', 'explainer', 'edition', 'other'] },
   opax_ask_started: { trigger: ASK_TRIGGERS },
   opax_ask_completed: { trigger: ASK_TRIGGERS },
   opax_ask_failed: { trigger: ASK_TRIGGERS, reason: ASK_FAILURES },
   opax_ask_check_shown: { trigger: ASK_TRIGGERS },
   opax_ask_check_passed: { trigger: ASK_TRIGGERS },
-  opax_source_open: { placement: ['inline', 'sources_pane', 'talk_sources', 'other'] },
+  opax_source_open: { placement: ['inline', 'sources_pane', 'talk_sources', 'other'], source_kind: ['document', 'report', 'official'] },
+  opax_citation_jump: { placement: ['inline'] },
   opax_share: { kind: ['record', 'question', 'answer', 'copy_link'], record_type: ['person', 'party', 'bill', 'electorate', 'doc', 'money', 'other'] },
   opax_press: { action: ['asset_download', 'boilerplate_copy'] },
   // The app prompt (public/app-banner.js): which kind of page it was on, never which record.
@@ -60,7 +63,7 @@ const CHOICES = {
 // not a page, so it is "/other".
 const STATIC_PAGES = 'ask|chat|search|map|discover|explore|declared|about|methods|stats|expenses|press|today|budget|privacy|support|instruments|terms|security|community|home|connections|mcp';
 // Pages with a record or section in the address; recordTemplate names them.
-const RECORD_PAGES = 'money|subject|doc|bills?|reports?|sitting|estimates|audit|instrument|official-reports|vic-election-2026|video|register';
+const RECORD_PAGES = 'money|subject|doc|bills?|reports?|sitting|estimates|audit|instrument|official-reports|vic-election-2026|video|register|explainers|editions';
 const KNOWN_PATH = new RegExp(String.raw`^\/(?:$|connections\.html$|(?:${STATIC_PAGES})\/?$|(?:${RECORD_PAGES})(?:\/|$))`);
 // Registers and the one video page have fixed addresses, so they are named.
 const COLLECTIONS = new Set(['royal-commissions', 'integrity', 'annual-reports', 'agency-reports']);
@@ -90,6 +93,13 @@ function recordTemplate(path) {
     return third === undefined ? `/subject/${second}` : `/subject/${second}/[slug]`;
   }
   if (first === 'bill' || first === 'bills') return second === undefined ? `/${first}` : `/${first}/[id]`;
+  if (first === 'explainers') return !second ? '/explainers' : third ? '/other' : '/explainers/[slug]';
+  if (first === 'editions') {
+    if (!second) return '/editions';
+    if (third) return '/other';
+    if (/^\d{4}-\d{2}$/.test(second) || second === '[month]') return '/editions/[month]';
+    return /^\d{4}-\d{2}-\d{2}$/.test(second) || second === '[date]' ? '/editions/[date]' : '/other';
+  }
   if (first === 'doc') return second === undefined ? '/doc' : '/doc/[slug]';
   if (first === 'money') {
     if (second === undefined) return '/money';
@@ -140,7 +150,44 @@ export function cleanEvent(event, props = {}) {
   }
   return clean;
 }
-const CAMPAIGN_TAGS = new Set(['utm_source', 'utm_medium', 'utm_campaign']);
+// Only labels used on OPAX's own public links. Even a well-formed slug can
+// be a name, postcode or search. Keep GA and PostHog on the same vocabulary.
+const CAMPAIGN_TAGS = new Map([
+  ['utm_source', ['instagram', 'instagram_story', 'facebook', 'facebook_story', 'x', 'bluesky']],
+  ['utm_medium', ['social']],
+  ['utm_campaign', ['daily_record', 'bio_link']],
+]);
+// GA can arrive after the first navigation. Treat the buffered object as
+// untrusted and project only the same three approved campaign fields.
+export function checkedCampaign({campaign_source, campaign_medium, campaign_name} = {}) {
+  if (!CAMPAIGN_TAGS.get('utm_source').includes(campaign_source)
+      || !CAMPAIGN_TAGS.get('utm_medium').includes(campaign_medium)
+      || !CAMPAIGN_TAGS.get('utm_campaign').includes(campaign_name)) return {};
+  return { campaign_source, campaign_medium, campaign_name };
+}
+export function landingCampaign(href) {
+  const params = new URL(href).searchParams;
+  for (const [key, allowed] of CAMPAIGN_TAGS) {
+    if (params.getAll(key).length !== 1 || !allowed.includes(params.get(key))) return {};
+  }
+  return { campaign_source: params.get('utm_source'), campaign_medium: params.get('utm_medium'), campaign_name: params.get('utm_campaign') };
+}
+// Send only a recognised origin on the first view. Never forward external
+// paths, user-controlled subdomains, credentials or a query string to GA.
+const REFERRERS = new Set([
+  'google.com', 'www.google.com', 'google.com.au', 'www.google.com.au', 'bing.com', 'www.bing.com',
+  'duckduckgo.com', 'search.yahoo.com', 'au.search.yahoo.com', 'search.brave.com', 'www.ecosia.org',
+  't.co', 'x.com', 'bsky.app', 'www.facebook.com', 'm.facebook.com', 'l.facebook.com', 'lm.facebook.com',
+  'www.instagram.com', 'l.instagram.com', 'www.reddit.com', 'www.linkedin.com', 'chatgpt.com',
+]);
+export function landingReferrer(referrer) {
+  try {
+    const url = new URL(referrer);
+    if (url.protocol === 'https:' && !url.port && !url.username && !url.password && REFERRERS.has(url.hostname)) return url.origin + '/';
+  } catch { /* direct visit */ }
+  return '';
+}
+
 export function beforeSend(event) {
   if (!event) return null;
   const p = event.properties;
@@ -150,7 +197,7 @@ export function beforeSend(event) {
   // parameters even when the application captures no free text. The referring
   // domain alone (no path, no query) is kept so traffic sources are visible,
   // and so are the three campaign tags Opax puts on its own links (which
-  // platform, social or referral, which campaign) when they are plain slugs:
+  // platform, social, which campaign) from the fixed lists above.
   // Instagram and Facebook often send no referrer, so the tag is the only
   // way to see which channel a visit came from. Anything free-form is dropped.
   // PostHog also copies the landing page's tags into $session_entry_* and
@@ -159,7 +206,7 @@ export function beforeSend(event) {
   for (const key of Object.keys(p)) {
     if (key === '$current_url' || key === '$pathname' || key === '$referring_domain') continue;
     const tag = key.replace(/^\$session_entry_/, '');
-    if (CAMPAIGN_TAGS.has(tag) && typeof p[key] === 'string' && /^[A-Za-z0-9_.-]{1,40}$/.test(p[key])) continue;
+    if (CAMPAIGN_TAGS.get(tag)?.includes(p[key])) continue;
     if (key === '$session_entry_host') continue;
     if (/pathname$/.test(key)) { if (key !== '$pathname') p[key] = safePath(p[key] || '/'); continue; }
     if (/^\$session_entry_|^\$.*(?:url|referr|initial|search|keyword)|title|^(?:utm_|gclid|gclsrc|gad_|gbraid|wbraid|dclid|fbclid|msclkid|twclid|li_fat_id|igshid|ttclid|rdt_cid|epik|qclid|sccid|irclid|_kx|mc_)/i.test(key)) delete p[key];

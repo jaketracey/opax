@@ -5,7 +5,9 @@ export function nextStepRows(items?: readonly Partial<NextStep>[]): Required<Nex
 export function nextStepRowHTML(row: NextStep, held?: boolean): string;
 export function nextStepsHTML(items?: readonly Partial<NextStep>[], options?: { pageType?: string; id?: string; reserve?: number; level?: number; fill?: readonly Partial<NextStep>[] | null; empty?: string }): string;
 export function fillNextSteps(root: Element | null | undefined, items?: readonly Partial<NextStep>[], empty?: string): void;
+export function speechComparison(slug: string, doc: unknown): NextStep & {sitting: string; source: string} | null;
 export function docNextSteps(doc: unknown, helpers?: { personHref?: (name: string) => string; searchHref?: (q: string, filters: Record<string, string>, sort?: string) => string; subject?: string; attributed?: boolean }): NextStep[];
+export function supplierEvidence(contracts?: readonly {id: string; agency?: string; amount: number; link_scope?: string; url?: string}[]): string;
 export function supplierNextSteps(profile: unknown, helpers?: { agencyHref?: (name: string) => string; suppliers?: readonly unknown[]; contractTitle?: (contract: any) => string }): NextStep[];
 export function recipientNextSteps(data: unknown, helpers?: { jurisdiction?: string; programs?: readonly unknown[]; money?: (value: number) => string; otherHref?: (jurisdiction: string) => string; jurisdictionName?: (jurisdiction: string) => string }): NextStep[];
 export function billNextSteps(bill: unknown, helpers?: { divisions?: readonly unknown[]; sponsor?: { name: string; href: string; party?: string | null } | null }): NextStep[];

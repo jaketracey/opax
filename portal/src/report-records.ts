@@ -487,6 +487,24 @@ const UNIT: Record<string, (v: string) => string> = {
   dollars: v => /^\$/.test(v) || /\$/.test(v) ? v : '$' + v, percent: v => /%$/.test(v) ? v : v + '%', fte: v => `${v} FTE`, people: v => `${v} people`, days: v => `${v} days`, count: v => v,
 }
 const factValue = (f: RecordRow) => { const v = String(f.value_as_published ?? (finite(f.value) ? figure(f.value) : '')); return (UNIT[String(f.unit)] || (x => `${x} ${human(f.unit).toLowerCase()}`))(v) }
+// The API and catalogue keep the verbatim quotation. A bare table cell
+// makes a misleading search/social description when a PDF prints its unit
+// above the table, sometimes on another page.
+export function reportPreview(r: ReportDetail): string {
+  if (r.report_type !== 'agency_report') return r.snippet
+  const first = r.facts[0]
+  if (!first?.label || !first.unit || !finite(first.value)) return r.snippet
+  const period = first.period || r.year
+  // Preserve the printed scale and qualifications rather than implying
+  // additional precision from a rounded financial statement.
+  if (first.unit !== 'thousands_of_dollars' && first.unit !== 'millions_of_dollars') return r.snippet
+  const scale = first.unit === 'thousands_of_dollars' ? 1000 : 1000000
+  const name = String(first.label).trim()
+  const label = name.charAt(0).toUpperCase() + name.slice(1) + (first.counterparty ? ` (${first.counterparty})` : '')
+  const value = scale === 1000 ? `${first.value < 0 ? '-' : ''}$${figure(Math.round(Math.abs(first.value) * scale))} (reported in thousands)` : factValue(first)
+  return `${label} was ${value}${period ? ' in ' + String(period).replace(/(\d{4})-(\d{2})$/, '$1–$2') : ''}.${first.page ? ' See page ' + first.page + '.' : ''}${first.note ? ' ' + first.note : ''}`
+}
+
 function factRow(f: RecordRow, doc: string): string {
   const title = f.counterparty || f.name || f.label
   const meta = [f.position, f.purpose, f.column && f.column !== f.period ? `Column: ${f.column}` : '', f.period, f.band && f.band !== f.label ? `Band: ${f.band}` : ''].filter(Boolean).map(esc)
@@ -625,7 +643,9 @@ export function renderReport(r: ReportDetail) {
     (Array.isArray(r.publisher.gaps) && r.publisher.gaps.length ? `<h3 class="ui-subsection-title">This publisher</h3>${notes(r.publisher.gaps)}` : '') +
     (refs.length ? `<h3 class="ui-subsection-title">Official reference pages</h3><ul class="rr-notes" role="list">${refs.map(x => `<li>${link(x.url, x.title)}</li>`).join('')}</ul>` : '') })
 
-  const head = `<section id="prerender" class="wrap rr-head"><div class="ui-page-head"><h1>${esc(r.title)}</h1><p class="ui-page-meta">${metaBits.join(' · ')}</p></div></section>`
+  const fundingGuide = ['agency-report-wa-screenwest-australia-limited-2025-26-annual-report', 'agency-report-wa-lotteries-commission-lotterywest-2025-26-annual-report'].includes(r.slug)
+    ? '<p><a href="/explainers/screenwest-lotterywest-grant">How two reports describe one $10.8 million grant</a></p>' : ''
+  const head = `<section id="prerender" class="wrap rr-head"><div class="ui-page-head"><h1>${esc(r.title)}</h1><p class="ui-page-meta">${metaBits.join(' · ')}</p>${fundingGuide}</div></section>`
   const toc = parts.length > 1 ? `<nav class="rr-toc" aria-labelledby="rr-toc-title"><p class="ui-toc-head" id="rr-toc-title">On this page</p><ul class="ui-toc-list" role="list">${parts.map(p => `<li><a href="#${p.id}"><span>${esc(p.title)}</span>${p.count != null ? `<span class="rr-toc-count">${figure(p.count)}</span>` : ''}</a></li>`).join('')}</ul></nav>` : ''
   const footer = `<p class="rr-footer">Record snapshot: ${time(r.snapshot_at)} · <a href="/api/report/${esc(r.slug)}">This record as JSON</a></p>`
   const courtNote = court.length ? `<section class="rr-court" aria-labelledby="rr-court-title"><h2 id="rr-court-title" class="rr-court-title">A court has ruled on parts of this report</h2>${court.map(x => `${text(x.text)}${citeLine(x.cite)}`).join('')}</section>` : ''

@@ -35,11 +35,14 @@ export const vicSeatVacantAtExpiry = (row) => victorian(row) &&
 /** The members a seat's row names for the day its term ended: none for a seat that was vacant. */
 export const vicMembersAtExpiry = (row, rows) => vicSeatEnded(row, rows) && !vicSeatVacantAtExpiry(row) ? row.representatives || [] : [];
 /** "until the Assembly expired on 3 November", or the Council's form for a region. */
-export const vicExpiredPhrase = (row) => row?.chamber === 'vic_lc' ? vicCouncilExpiredPhrase() : vicAssemblyExpiredPhrase();
+export const vicExpiredPhrase = (row, withYear = false) => {
+  const phrase = row?.chamber === 'vic_lc' ? vicCouncilExpiredPhrase() : vicAssemblyExpiredPhrase();
+  return withYear ? `${phrase} ${VIC_ASSEMBLY_EXPIRED_AT.slice(0, 4)}` : phrase;
+};
 /** "Member for Richmond", "Member for Northern Victoria Region". */
 export const vicMemberRole = (row) => `Member for ${row.name}${row.chamber === 'vic_lc' ? ' Region' : ''}`;
 /** "Vacant when the Assembly expired on 3 November." */
-export const vicVacantSentence = (row) => `Vacant when the ${row?.chamber === 'vic_lc' ? 'Council' : 'Assembly'} expired on ${vicAssemblyExpiredPhrase().split(' on ')[1]}.`;
+export const vicVacantSentence = (row, withYear = false) => `Vacant ${vicExpiredPhrase(row, withYear).replace(/^until /, 'when ')}.`;
 
 /**
  * How a person stands to the ended Victorian houses.
@@ -100,7 +103,37 @@ export function declarationFor(seat, data, now = Date.now()) {
   return row;
 }
 
+// The permanent seat is still the address. Keep election day separate from
+// both the date the count was declared and the dates of parliamentary service.
+export function electorateTitle(name, row) {
+  if (!row) return `${name} · Electorate · OPAX`;
+  return row.chamber === 'vic_la'
+    ? `Who won ${name} in the 2026 Victorian election? · OPAX`
+    : `${name} · 2026 Victorian election · OPAX`;
+}
+
 export function declarationText(row) {
   const names = row.members.map(m => `${m.name} (${m.party})`).join(', ');
-  return `${names} ${row.members.length === 1 ? 'was' : 'were'} elected on 28 November 2026.`;
+  return row.chamber === 'vic_la'
+    ? `${names} won with ${row.share.toFixed(2)}% after preferences at the 28 November 2026 election.`
+    : `${names} were elected on 28 November 2026.`;
+}
+
+// Both the Worker and the hydrated page use the final distribution. The
+// elected name links to the VEC record, never to a guessed person by name.
+export function declarationBody(row, esc) {
+  const district = row.chamber === 'vic_la';
+  const url = esc(row.url);
+  const elected = row.members.map(m => {
+    const name = esc(m.name);
+    const member = district ? `<a href="${url}" aria-label="${name}, Victorian Electoral Commission result">${name}</a>` : name;
+    return `<li><strong>${member}</strong> · ${esc(m.party)}</li>`;
+  }).join('');
+  const count = district
+    ? `<p>After preferences, ${esc(row.members[0].name)} won ${row.votes.toLocaleString('en-AU')} votes (${row.share.toFixed(2)}%) to ${row.against_votes.toLocaleString('en-AU')} (${row.against_share.toFixed(2)}%) for ${esc(row.against)}.</p>`
+    : '<p>All five members are listed in the order they were elected.</p>';
+  return `<h2 class="ui-section-title">Elected on 28 November 2026</h2>
+    <ul class="ui-list" data-rule="none">${elected}</ul>${count}
+    <p class="ui-page-meta"><a href="${url}">Final results</a> · © Victorian Electoral Commission · CC BY 4.0</p>
+    <p><a href="https://www.parliament.vic.gov.au/members/member-search/">Find your current representatives in the Victorian Parliament</a></p>`;
 }

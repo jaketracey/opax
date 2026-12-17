@@ -1,0 +1,32 @@
+/* Two pieces of evidence share a baseline on wide screens and keep their
+   sources directly below the relevant passage at every width. */
+.ex-page { padding-block: var(--space-group) var(--space-section); overflow-wrap: anywhere; }
+.ex-page .ui-page-head { max-width: 75ch; margin-bottom: var(--space-group); }
+.ex-page h1 { text-wrap: balance; }
+.ex-page p { max-width: var(--size-readable); margin: 0; }
+.ex-page .ui-lede { margin-block: var(--space-heading) var(--space-row); }
+.ex-page a { text-underline-offset: var(--space-line); color: var(--bronze-ink); }
+.ex-page :is(a,summary):focus-visible { outline: var(--border-focus) solid var(--bronze-ink); outline-offset: var(--space-line); }
+.ex-page .ui-section { margin-top: var(--space-group); }
+.ex-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-group); }
+.ex-evidence {
+  min-width: 0; display: grid; grid-template-rows: auto auto auto 1fr auto; align-content: start;
+  border-top: var(--border-hairline) solid var(--bronze-rule); padding-top: var(--space-heading);
+}
+.ex-evidence h2, .ex-index h2 { margin: 0 0 var(--space-line); font: var(--type-heading); }
+.ex-evidence .ex-figure, .ex-evidence blockquote {
+  margin: var(--space-heading) 0; color: var(--ink); font: var(--type-record); text-wrap: pretty;
+}
+.ex-evidence .ex-figure { font: var(--type-record-title); font-variant-numeric: tabular-nums; }
+.ex-links { display: flex; flex-direction: column; align-items: flex-start; margin-top: var(--space-row); }
+.ex-links a, .ex-index a { display: inline-flex; align-items: center; min-height: var(--size-target); }
+.ex-links a { font: var(--type-strong); }
+.ex-page details { max-width: var(--size-readable); margin-top: var(--space-block); }
+.ex-page ol { margin: 0; padding-left: var(--space-block); }
+.ex-page li + li { margin-top: var(--space-row); }
+.ex-index { max-width: var(--size-readable); }
+.ex-index h2 { margin-block: var(--space-tight); }
+@media (max-width: 46rem) {
+  .ex-pair { grid-template-columns: 1fr; gap: var(--space-block); }
+  .ex-page .ui-page-head { margin-bottom: var(--space-block); }
+}

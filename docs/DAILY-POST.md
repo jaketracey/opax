@@ -288,6 +288,24 @@ permissions and a live test are verified. Each defaults to false. X uses
 DAILY_POST_ENABLED. Staging always refuses publication. Configure brand account IDs
 and names in wrangler.jsonc; never connect a personal account as a substitute.
 
+## Read the published editions
+
+The [weekly editorial review](GROWTH-METRICS.md#weekly-editorial-review) covers how to connect selected editions to fuller explanations and check aggregate engagement.
+
+[Daily editions](https://opax.com.au/editions) lists the latest stories, with
+a monthly archive at `/editions/YYYY-MM` and stable pages at
+`/editions/YYYY-MM-DD`. The [RSS feed](https://opax.com.au/editions/rss.xml)
+uses the dated page as its permanent identifier. It lists up to 31 editions
+with the headline, date, source and a direct link to the record. It omits
+captions, delivery details and campaign parameters.
+
+These pages read the publication journal. A frozen edition needs a confirmed
+`posted` receipt with a post ID, and its Melbourne date must have arrived.
+Each edition appears once across all channels. The web page shows the longer
+public copy only after a Facebook or Instagram feed post. It omits withdrawn
+reports and personal donor profiles. The `/today` bio link continues to open
+the latest confirmed record with campaign tags.
+
 ## Delivery records and operation
 
 Apply migrations before deploying: `npx wrangler d1 migrations apply COMMUNITY_DB

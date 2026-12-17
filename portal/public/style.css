@@ -311,10 +311,10 @@
    app lays them out, so the app fills the head in place. */
 .spa-booting.spa-boot-compact:not(.spa-boot-search):not(.spa-routed) #prerender > .subject-head { display: block; }
 @media (min-width: 701px) { .spa-booting.spa-boot-compact:not(.spa-boot-search):not(.spa-routed) #prerender > .subject-head:has(.subject-portrait) { display: grid; } }
-/* Under it, the ask block and "Next in the record" (seo-content.ts personBootBlocks): the app
+/* Under it, the optional lead, ask block and "Next in the record" (seo-content.ts): the app
    keeps these nodes, so the first paint already has the page's top at its final height. The
    field takes its text's height, as fitQueryField sets it once the app runs. */
-.spa-booting.spa-boot-compact:not(.spa-boot-search):not(.spa-routed) #prerender.subject-person > :is(.growth-ask, .next-steps) { display: block; }
+.spa-booting.spa-boot-compact:not(.spa-boot-search):not(.spa-routed) #prerender.subject-person > :is(.profile-lead, .growth-ask, .next-steps) { display: block; }
 #prerender .growth-ask-form textarea { field-sizing: content; }
 /* On a phone the routed page sits under its crumb line (nav.css): no top
    padding, and a small margin over the portrait. The boot head does the same. */
@@ -3211,6 +3211,7 @@ a.ask-research-source-title:hover { color: var(--bronze-ink); text-decoration: u
 .person-caveat { margin: var(--space-tight) 0 0; max-width: 68ch; font: var(--type-fine); color: var(--ink-soft); }
 .person-fits { margin: var(--space-tight) 0 0; max-width: 68ch; font: var(--type-metadata); color: var(--ink-soft); }
 .person-fits b { color: var(--ink); font-weight: var(--weight-strong); }
+.subject-person > .profile-lead { max-width: 68ch; margin: var(--space-tight) 0 0; }
 .subject-person #subject-ask-form[hidden] { display: none; }
 .subject-person #subject-ask-form { margin: var(--space-block) 0 0; max-width: 40rem; }
 

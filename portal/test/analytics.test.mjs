@@ -501,3 +501,77 @@ test('a record page view reaches GA and PostHog as its template only', async () 
   assert.equal(ga[1].page_referrer, 'https://opax.com.au/subject/person/[slug]');
   assert.ok(!/private/.test(JSON.stringify([captured, sdk, context.window.dataLayer, ga])));
 });
+
+test('citation navigation stays distinct from evidence, including modified clicks and reports', async () => {
+  const h = await clickHarness(`
+    <button class="ask-citation"><span>1</span></button>
+    <div id="ask-sources"><a id="notice" href="https://www.tenders.tas.gov.au/ContractAwarded/Details/private?q=secret">Notice</a></div>
+    <a id="report" href="/report/private#p1">Accounts</a>
+    <a id="same" href="#p1">Contents</a>
+    <a id="legacy" href="#/doc/private">Speech</a>
+    <a id="another" href="https://www.aec.gov.au.example.com/">Outside</a>
+    <a id="download" download href="/report/private">Download</a>
+    <a id="pdf" href="https://cdn.sanity.io/files/another/public.pdf">Other</a>
+    <footer><a id="partner" href="https://www.aph.gov.au/">Footer</a></footer>`);
+  for (const selector of ['button span', '#notice', '#same', '#legacy', '#another', '#download', '#pdf', '#partner']) h.click(selector);
+  for (const button of [1, 2]) h.context.dispatchEvent({ type: 'auxclick', button, target: h.dom.window.document.querySelector('#report') });
+  assert.deepEqual(h.after().filter(m => m.event.startsWith('opax_source')).map(m => [m.properties.source_kind, m.properties.placement]),
+    [['official', 'sources_pane'], ['document', 'other'], ['report', 'other']]);
+  assert.equal(h.after().filter(m => m.event === 'opax_citation_jump').length, 1);
+  assert.equal(h.after().filter(m => m.event === 'opax_outbound').length, 4);
+  assert.equal(cleanEvent('opax_source_open', {source_kind:'private'}).source_kind, undefined);
+  assert.ok(!/private|secret/.test(JSON.stringify([h.after(), h.captured])));
+});
+
+test('GA attributes the first view after late load without ever passing a referring path or a free campaign tag', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const load = name => readFileSync(new URL(`../public/${name}.js`, import.meta.url), 'utf8');
+  for (const [referrer, campaign, origin, accepted] of [
+    ['https://www.google.com.au/search?q=private', '', 'https://www.google.com.au/', false],
+    ['https://l.instagram.com/private', 'utm_source=instagram&utm_medium=social&utm_campaign=bio_link', 'https://l.instagram.com/', true],
+    ['', 'utm_source=bluesky&utm_medium=social&utm_campaign=daily_record', '', true],
+    ['https://www.google.com.private.test/', 'utm_source=3000&utm_medium=social&utm_campaign=daily_record', '', false],
+    ['https://private@www.google.com/', 'utm_source=x&utm_medium=social&utm_campaign=private', '', false],
+    ['https://opax.com.au/doc/private', 'utm_source=x&utm_medium=social&utm_campaign=daily_record&utm_source=private', '', false],
+  ]) {
+    const {context, location, emit} = browserHarness('0', {}, {}, {referrer});
+    location.href += '&' + campaign + '&utm_term=private&click_id=private';
+    runInNewContext(load('events'), context);
+    Object.assign(location, { href: 'https://opax.com.au/doc/private', pathname: '/doc/private', search: '' });
+    emit('opax:route');
+    runInNewContext(load('ga'), context);
+    const commands = context.window.opaxGaLayer;
+    const props = commands.filter(c => c[1] === 'page_view').map(c => c[2]);
+    assert.equal(props.length, 2);
+    assert.equal(props[0].page_referrer, origin);
+    assert.equal(props[1].page_referrer, 'https://opax.com.au/search');
+    assert.equal(commands[0][1].page_location, 'https://opax.com.au/search');
+    assert.equal(commands[0][1].campaign_medium, accepted ? 'social' : undefined);
+    if (accepted) assert.equal(commands[0][1].campaign_name, new URL('https://opax.com.au/?' + campaign).searchParams.get('utm_campaign'));
+    assert.doesNotMatch(JSON.stringify(commands), /private|3000/);
+  }
+  const { properties } = beforeSend({ properties: {utm_source:'private',utm_campaign:'3000', $session_entry_utm_medium:'private'} });
+  assert.ok(!/private|3000/.test(JSON.stringify(properties)));
+});
+
+test('editorial traffic is grouped without the names of articles or publication dates', () => {
+  for (const [path, wanted] of [['/editions','/editions'],['/editions/2026-12','/editions/[month]'],
+    ['/editions/2026-12-18','/editions/[date]'],['/editions/private','/other'],['/explainers/private','/explainers/[slug]']]) {
+    assert.equal(safePath(path), wanted);
+    assert.equal(safePath(wanted), wanted);
+  }
+});
+
+test('landing groups keep search, Ask and Victorian seats distinct and exclude in-page report navigation', async () => {
+  const h = await clickHarness('<a id="p" href="#p3">Page</a><a id="jump" href="/report/private#p6">Jump</a>');
+  for (const [route, family] of [['/ask?view=search&q=private','search'], ['/subject/electorate/vic-vic-private','vic_seat'], ['/ask?q=private','ask'], ['/report/private','report']]) {
+    const url = new URL(route,'https://opax.com.au');
+    Object.assign(h.context.location,{href:url.href,pathname:url.pathname,search:url.search});
+    h.context.dispatchEvent({type:'opax:route'});
+    assert.equal(h.measured.at(-1).properties.page_family, family);
+  }
+  h.click('#p'); h.click('#jump');
+  assert.ok(!h.measured.some(m=>m.event==='opax_source_open'));
+  assert.ok(!JSON.stringify(h.measured).includes('private'));
+  assert.equal(cleanEvent('opax_view',{page_family:'private'}).page_family, undefined);
+});
