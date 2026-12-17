@@ -15,5 +15,5 @@ export interface VicDeclaration {
   votes?: number; against_votes?: number; share?: number; against?: string; against_share?: number; margin?: number;
 }
 export const VIC_DECLARATIONS: string;
-export function declarationFor(seat: {jurisdiction:string; chamber:string; name:string; status:string}, data: unknown): VicDeclaration | null;
+export function declarationFor(seat: {jurisdiction:string; chamber:string; name:string; status:string}, data: unknown, now?: number): VicDeclaration | null;
 export function declarationText(row: VicDeclaration): string;

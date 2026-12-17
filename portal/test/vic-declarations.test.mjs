@@ -27,6 +27,9 @@ test('every Victorian seat has a declared result that agrees with the source and
   assert.equal(rows.flatMap(r => r.members).length,128);
   assert.equal(rows.filter(r => r.votes && r.margin === +(r.share-50).toFixed(2)).length,88);
   assert.equal(declarationFor({...district, status:'historical'},data),null);
+  const available = Date.parse(data.fetched+'T00:00:00+11:00');
+  assert.equal(declarationFor(district,data,available-1),null);
+  assert.ok(declarationFor(district,data,available));
   const invalid = structuredClone(source);
   invalid.districts[district.name].general.elected = 'Unknown';
   assert.throws(() => projectDeclarations(invalid,[...config.districts,...config.regions],ballot), /Invalid VEC elected/);

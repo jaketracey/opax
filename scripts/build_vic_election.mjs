@@ -46,7 +46,8 @@ export function projectDeclarations(source, constituencies, ballot) {
     });
     const {url,share,against,against_share,margin,votes,against_votes} = result;
     data.seats[name] = {chamber,url,members,...lower ? {share,against,against_share,margin,votes,against_votes} : {}};
-    if (!declarationFor({name,chamber,jurisdiction:'vic',status:'current'},data)) throw new Error('Invalid VEC declaration for '+name);
+    // Validate the snapshot at its Victorian publication date, independently of the build clock.
+    if (!declarationFor({name,chamber,jurisdiction:'vic',status:'current'},data,Date.parse(data.fetched+'T00:00:00+11:00'))) throw new Error('Invalid VEC declaration for '+name);
   }
   return data;
 }

@@ -78,8 +78,11 @@ export function vicTermEndDay() {
 // A declaration is evidence of election. It supplies no service dates, party
 // membership changes, person links or replacements for the outgoing roster.
 export const VIC_DECLARATIONS = '/vic-declarations-2026.json';
-export function declarationFor(seat, data) {
+export function declarationFor(seat, data, now = Date.now()) {
   if (seat?.jurisdiction !== 'vic' || seat.status !== 'current' || data?.election_day !== '2026-11-28') return null;
+  // Do not show an election result in a replay from before its snapshot.
+  const available = Date.parse(data.fetched + 'T00:00:00+11:00');
+  if (!Number.isFinite(available) || data.fetched < data.election_day || now < available) return null;
   const row = data.seats?.[seat.name];
   const district = seat.chamber === 'vic_la';
   if (!row || (!district && seat.chamber !== 'vic_lc') || row.chamber !== seat.chamber ||
