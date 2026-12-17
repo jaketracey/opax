@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {searchCatalog,matchesCatalogFilters} from '../src/catalog-search.ts';
 import {tokens,normalize,bucket} from '../src/catalog-query.mjs';
 import {compactAbns} from '../src/abn-query.ts';
-import {programRecord,programKey,compactCatalogMeta} from '../../scripts/build_search_catalog.mjs';
+import {programRecord,programKey,compactCatalogMeta,grantSearchLinks} from '../../scripts/build_search_catalog.mjs';
 import {reportsPublished} from '../../scripts/reports_flag.mjs';
 const assets={fetch:async request=>{
  const path=new URL(request.url).pathname;
@@ -151,12 +151,38 @@ test('grant program rows follow the program contract: key, title, deep link, sni
  for(const r of [federal,qld])assert.match(r.extra.slug,/^grant-program-(federal|qld)-[a-z0-9-]{1,80}$/);
 });
 
-test('grant recipient and award search hits open the standalone recipient profile',async()=>{
+test('only federal awards supported by the recipient page get an award link',()=>{
+ const profile='/money/grants/federal/recipient/name%3Aexample%20club', dataset='https://www.grants.gov.au/Ga/List';
+ const amendment=grantSearchLinks('federal',profile,{id:'GA12-A1',v:0},dataset);
+ assert.equal(amendment.href,profile+'?award=GA12-A1');
+ assert.equal(new URL(amendment.url).searchParams.get('GaId'),'GA12-A1');
+ for(const grant of [{id:'GA12',v:null},{id:'GA12',v:'0'},{id:'GA12',v:Infinity},{id:'GA12-A',v:3},{id:'GO12',v:3}]) {
+  assert.deepEqual(grantSearchLinks('federal',profile,grant,dataset),{href:profile,url:dataset});
+ }
+ const qld='/money/grants/qld/recipient/abn%3A96010643909';
+ assert.deepEqual(grantSearchLinks('qld',qld,{id:'GA12',v:1},'data'),{href:qld,url:'data'});
+});
+test('a recipient keeps its profile while each federal award opens its own record',async()=>{
  const result=await find('64062160614',{kind:'grant'});
  const profile=result.results.find(row=>row.source==='Grant recipient profile');
  assert.ok(profile);assert.match(profile.title,/Serendipity/i);
  assert.equal(profile.href,'/money/grants/federal/recipient/abn%3A64062160614');
- assert.ok(result.results.filter(row=>row.record_id?.startsWith('GA')).every(row=>row.href===profile.href));
+ const awards=result.results.filter(row=>row.record_id?.startsWith('GA'));
+ assert.ok(awards.length);
+ for(const row of awards) assert.equal(row.href,profile.href+'?award='+row.record_id);
+});
+test('an exact award hit carries the same GrantConnect notice or ID lookup as its recipient page',async()=>{
+ const award=async id=>(await find(id,{kind:'grant'})).results.find(row=>row.record_id===id);
+ const windsor=await award('GA578174');
+ assert.equal(windsor.href,'/money/grants/federal/recipient/abn%3A18374210672?award=GA578174');
+ assert.equal(windsor.url,'https://www.grants.gov.au/Ga/Show/119f23ff-8203-4db3-988e-479fc25305a5');
+ const zero=await award('GA14347');
+ assert.match(zero.snippet,/^\$0 \(as published\)/);
+ assert.match(zero.href,/\?award=GA14347$/);
+ assert.equal(new URL(zero.url).searchParams.get('GaId'),'GA14347');
+ const expenditure=await award('qld-204718');
+ assert.equal(expenditure.href,'/money/grants/qld/recipient/abn%3A96010643909');
+ assert.equal(new URL(expenditure.url).hostname,'www.data.qld.gov.au');
 });
 test('the 226 active invited projects resolve to the GO7867 program view, invited and not awarded, whatever REPORTS_ENABLED says',async()=>{
  const {readdir}=await import('node:fs/promises');
