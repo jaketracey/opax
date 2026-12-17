@@ -3896,13 +3896,13 @@ function ogImageFor(canonical: string, electionState?: VicElectionState): string
   const u = new URL(canonical)
   const out = new URL(`${SITE_ORIGIN}/og${u.pathname}.png`)
   // The same list as CARD_QUERY, spelled out so this function stands alone (test/grant-social-card.test.mjs runs it in isolation).
-  for (const k of ['award', 'jur', 'program', 'largest']) { const v = u.searchParams.get(k); if (v) out.searchParams.set(k, v) }
+  for (const k of ['award', 'jur', 'program', 'largest', 'record']) { const v = u.searchParams.get(k); if (v) out.searchParams.set(k, v) }
   out.searchParams.set('v', OG_VERSION)
   if (electionState) out.searchParams.set('state', electionState)
   return out.toString()
 }
-/** Query parameters that name a page's subject, and so its card: an award, and on the grants page a program or a month. */
-const CARD_QUERY = ['award', 'jur', 'program', 'largest'] as const
+/** Query parameters that identify a particular grant, program, month or contract on a share card. */
+const CARD_QUERY = ['award', 'jur', 'program', 'largest', 'record'] as const
 const SITE_TITLE = 'OPAX: ask what Australian politicians actually said'
 const SITE_DESCRIPTION =
   'Ask questions of Australian parliamentary speeches and see who funds the people doing the talking. Every answer cited to the official record.'
@@ -6551,7 +6551,8 @@ async function serveOgImage(url: URL, request: Request, env: Env, ctx: Execution
   // `q` is never read: a question or search is never drawn on a card.
   const award = url.searchParams.get('award') ?? ''
   const cardQuery = CARD_QUERY.filter(k => url.searchParams.get(k)).map(k => [k, url.searchParams.get(k) as string] as [string, string])
-  const cardSubject = url.searchParams.get('program') ?? url.searchParams.get('largest') ?? ''
+  const record = url.searchParams.get('record')
+  const cardSubject = record ?? url.searchParams.get('program') ?? url.searchParams.get('largest') ?? ''
   const format = ogFormat(url.searchParams.get('format'))
   const portrait = format === 'portrait'
   const variants = new URLSearchParams()
@@ -6562,6 +6563,18 @@ async function serveOgImage(url: URL, request: Request, env: Env, ctx: Execution
   for (const [k, v] of cardQuery) pageUrl.searchParams.set(k, v)
   let route: SeoRoute | null = null
   try { route = pagePath === '/home' ? null : matchSeoRoute(pageUrl) } catch { route = null }
+  // The contract register has no generic card. Require the exact published
+  // record before cache lookup and refresh its image if the disclosure changes.
+  let spec: CardSpec | null = null
+  if (record !== null) {
+    if (!record || route?.kind !== 'state-contracts' || url.searchParams.getAll('record').length !== 1 ||
+        CARD_QUERY.some(k => k !== 'record' && url.searchParams.has(k))) return new Response('No card available', {status:404})
+    const meta = await buildRouteMeta(route, pageUrl, request, env, ctx).catch(() => null)
+    if (!meta || meta.status >= 500) return new Response('Card unavailable', {status:503})
+    if (meta.status !== 200 || !meta.card || meta.canonical !== pageUrl.href) return new Response('No card available', {status:404})
+    spec = meta.card
+    variants.set('disclosure', shortHash(JSON.stringify(spec)))
+  }
   // Before the cache: a subject the page would not show gets no card, drawn or replayed.
   if (await cardRefused(route, pageUrl, request, env, ctx)) return jpeg ? new Response('No card available', { status: 404 }) : ogFallback(env, request)
   if (route?.kind === 'hub' && route.hub === 'vic-election') {
@@ -6581,15 +6594,12 @@ async function serveOgImage(url: URL, request: Request, env: Env, ctx: Execution
   const limited = await rateLimited(env.OG_LIMITER, request)
   if (limited) return limited
 
-  let spec: CardSpec | null = null
   try {
     if (pagePath === '/home') {
       spec = homeCard()
-    } else {
-      if (route) {
-        const meta = await buildMeta(route, pageUrl, request, env, ctx)
-        if (meta.status !== 404) spec = meta.card ?? null
-      }
+    } else if (!spec && route) {
+      const meta = await buildMeta(route, pageUrl, request, env, ctx)
+      if (meta.status !== 404) spec = meta.card ?? null
     }
     if (!spec) return jpeg ? new Response('No card available', { status: 404 }) : ogFallback(env, request)
     const [card, fonts] = await Promise.all([resolveCard(spec, env), loadOgFonts(env)])

@@ -249,7 +249,7 @@ test('a bill\'s slides are what main draws from: the stored cover, list and sour
     line: `${S1} Introduced 7 Sep 2026; before parliament.`, photo: 'house',
     // The cover's alt says who wrote the sentence (this branch's third commit); everything else is as main stores it.
     alt: `Example Reporting Amendment Bill 2026. Machine-written summary: ${S1} Introduced 7 Sep 2026; before parliament.` });
-  assert.deepEqual(list, { type: 'list', kicker: 'What it does', title: 'In three sentences', items: [S1, S2, S3], note: 'Written by a model from the explanatory memorandum; not the record.', alt: `What it does: ${S1} ${S2} ${S3}` });
+  assert.deepEqual(list, { theme: 'photo', type: 'list', kicker: 'What it does', title: 'In three sentences', items: [S1, S2, S3], note: 'Written by a model from the explanatory memorandum; not the record.', alt: `What it does: ${S1} ${S2} ${S3}` });
   // The slides do not depend on the channel copies: the same with them taken off.
   assert.deepEqual(without(post).slides, post.slides);
   // A passed bill. On this branch the status sentence itself is corrected, so the stored cover says the day the bill

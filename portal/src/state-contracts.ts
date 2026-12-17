@@ -1,5 +1,5 @@
 import { dataTableHTML, guardTableURL, serializeQuery, type Page } from '../public/datatable.js'
-import { shortDate } from '../public/format.js'
+import { shortDate, shortMoney } from '../public/format.js'
 import { STATE_CONTRACTS_ENDPOINT, STATE_CONTRACTS_PATH, stateContractHref, stateContractLinks, stateContractsTableConfig } from '../public/state-contracts-table.js'
 import { tableApi } from './table-api'
 import { escapeHtml, type Crumb } from './seo-content'
@@ -39,7 +39,7 @@ async function contractRecord(url: URL, env: Env, block: Block, origin: string) 
   ]).catch(() => null)
   if (!result) return error(503)
   const [row, manifest] = result
-  if (!row) return error(404)
+  if (!row || row.id !== ids[0]) return error(404)
   const source = manifest?.sources[row.jurisdiction]
   if (!manifest || !source || !/^https:\/\//.test(row.url)) return error(503)
   const value = row.amount == null ? 'Not recorded' : row.amount.toLocaleString('en-AU', {style:'currency',currency:'AUD'})
@@ -65,7 +65,14 @@ async function contractRecord(url: URL, env: Env, block: Block, origin: string) 
     ${row.description ? `<p>${escapeHtml(row.description)}</p>` : ''}
     <p class="record-core-pages"><a class="ui-button" data-variant="primary" href="${escapeHtml(row.url)}">Open publisher source</a>
     <a href="${escapeHtml(browse)}">Browse ${escapeHtml(row.jurisdiction)} contracts</a></p>${notes}</div>`
-  return {status:200, noindex:true, canonical:origin + stateContractHref(row.id), title:row.title + ' · OPAX',
+  // Record dates include announcement and execution dates in some registers.
+  const period = row.award_date ? shortDate(row.award_date) : row.financial_year
+  const card = {
+    kicker: [row.jurisdiction + ' contract', period].filter(Boolean).join(' · '),
+    title: row.title, lines: [row.supplier || 'Supplier not recorded', row.agency],
+    stat: { value: row.amount == null ? 'Not recorded' : shortMoney(row.amount), label: row.value_basis },
+  }
+  return {status:200, noindex:true, canonical:origin + stateContractHref(row.id), title:row.title + ' · OPAX', card,
     description:intro, prerender:block(row.title, intro, body, [{label:register,href:STATE_CONTRACTS_PATH},{label:'Contract record'}])}
 }
 

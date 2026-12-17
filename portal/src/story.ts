@@ -16,7 +16,7 @@ interface SlideBase { theme?: StoryTheme; kicker: string; title: string; alt: st
 export type StorySlide =
   /** The opening photograph, headline over its lower edge. `photo` is a catalogue id; `inset` a portrait id from /photos/jpg. */
   // `note`: one small line under the cover line, for a cover whose line is a model's summary sentence.
-  | (SlideBase & { type: 'cover'; line: string; dateline?: string; quotation?: string; feature?: { amount: string; recipient: string }; note?: string | null; photo: string | null; inset?: string | null; insetCredit?: string | null })
+  | (SlideBase & { type: 'cover'; line: string; dateline?: string; quotation?: string; feature?: { amount: string; recipient: string; preposition?: 'from' | 'to' }; note?: string | null; photo: string | null; inset?: string | null; insetCredit?: string | null })
   /** The one figure the edition leads with. */
   | (SlideBase & { type: 'number'; lines: string[]; value: string; label: string })
   /** A framed photograph with a fact, or a quotation, beneath it. */

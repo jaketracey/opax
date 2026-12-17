@@ -729,7 +729,7 @@ function storyRenderer(paper: boolean) {
           storyKicker(slide.kicker),
           h('div', {style: {fontFamily: SANS, fontSize: Math.min(220, Math.floor(1490 / amount.length)),
             fontWeight: 700, lineHeight: 1.06, letterSpacing: '-0.055em', color: accent, marginBottom: 16}}, amount),
-          storyHeadline('for ' + recipient, 92, 3),
+          storyHeadline((slide.feature.preposition ?? 'for') + ' ' + recipient, 92, 3),
           ...storyLines([slide.line], false, 4, 44),
         ]),
         storyFooter(null, g.padTop === 0, slide.authorisation),

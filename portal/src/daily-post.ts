@@ -17,7 +17,7 @@ import { coverTitleFits } from './og'
 import { PROCEDURAL_TITLES_PATH } from '../public/vote-tables.js'
 import { decidingDivision, type BillReading, type DivisionOutcomeWord } from '../public/bill-division.js'
 
-export const DAILY_POST_KINDS = ['politician', 'bill', 'grant', 'topic', 'program', 'largest'] as const
+export const DAILY_POST_KINDS = ['politician', 'bill', 'grant', 'topic', 'program', 'largest', 'contract', 'donation'] as const
 export type DailyPostKind = typeof DAILY_POST_KINDS[number]
 
 /**
@@ -32,9 +32,11 @@ const FALLBACK: Record<DailyPostKind, DailyPostKind[]> = {
   politician: ['bill', 'topic', 'grant', 'program', 'largest'],
   bill: ['politician', 'topic', 'grant', 'program', 'largest'],
   grant: ['program', 'topic', 'bill', 'politician', 'largest'],
-  topic: ['politician', 'bill', 'grant', 'program', 'largest'],
+  topic: ['donation', 'politician', 'bill', 'grant', 'program', 'largest'],
   program: ['grant', 'topic', 'bill', 'politician', 'largest'],
-  largest: ['grant', 'topic', 'bill', 'politician', 'program'],
+  contract: ['grant', 'program', 'bill'],
+  donation: ['politician', 'bill', 'grant'],
+  largest: ['contract', 'grant', 'topic', 'bill', 'politician', 'program'],
 }
 
 export interface DailyPost {
@@ -513,14 +515,14 @@ async function speechFor(date: string, sources: DailyPostSources, people: Person
   return seededPick(candidates.filter(c => c.recent.date === candidates[0].recent.date), `compare:${date}`, s => s.speaker)
 }
 
-function memberUrl(people: Person[], name: string): string {
-  const {slugOf} = slugIndex(people.map(p => ({ ...p, speeches: p.speeches ?? null })))
-  return `${ORIGIN}/subject/person/${slugOf.get(name)}`
+function memberEdition(date: string, roster: { people: Person[] }, person: Pick<Person,'name'>): Pick<DailyPost, 'date'|'kind'|'subject'|'title'|'url'> {
+  const url = `${ORIGIN}/subject/person/${slugIndex(roster.people.map(p => ({ ...p, speeches: p.speeches ?? null }))).slugOf.get(person.name)}`
+  return { date, kind: 'politician', subject: `person:${person.name}`, title: person.name, url }
 }
 
-async function speechPost(date: string, sources: DailyPostSources, pair: SpeechPair, url: string): Promise<DailyPost> {
+async function speechPost(sources: DailyPostSources, pair: SpeechPair, member: ReturnType<typeof memberEdition>): Promise<DailyPost> {
   const {speaker, topic, chamber, earlier, recent} = pair
-  const subject = `person:${speaker}`
+  const {subject, url} = member
   const where = chamber === 'senate' ? 'Senate' : 'House of Representatives'
   const gap = formatNumber(daysBetween(earlier.date, recent.date))
   const headline = `${speaker} on ${topic}`
@@ -541,7 +543,7 @@ async function speechPost(date: string, sources: DailyPostSources, pair: SpeechP
   ].map(parts => parts.join('\n\n')).find(t => xLength(t) <= X_LIMIT && [...t.replace(url, '')].length <= 286)!
   const attribution = 'Australian Parliament, Hansard · Commonwealth of Australia · CC BY-NC-ND'
   const post: DailyPost = {
-    date, kind: 'politician', subject, title: speaker, url, text: short,
+    ...member, text: short,
     caption: [opener, linked(recent), 'Earlier · ' + linked(earlier), `Read both ${where} speeches in full for context.`, attribution, url].join('\n\n'),
   }
   const photos: StoryPhotos = {catalogue: await photoCatalogue(sources), used: []}
@@ -568,7 +570,7 @@ async function politicianPost(date: string, sources: DailyPostSources, exclude: 
   const roster = await sources.asset('/parliamentarians.json') as { people?: Person[] } | null
   const all = roster?.people ?? []
   const pair = await speechFor(date, sources, all, exclude)
-  if (pair) return speechPost(date, sources, pair, memberUrl(all, pair.speaker))
+  if (pair) return speechPost(sources, pair, memberEdition(date, {people: all}, {name: pair.speaker}))
   const federal = (p: Person) => p.representation?.find(r => r.jurisdiction === 'federal' && ['senate', 'representatives'].includes(r.chamber ?? ''))
   const people = all.filter(p => p.current && (p.speeches ?? 0) >= 200 && federal(p))
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -584,7 +586,8 @@ async function politicianPost(date: string, sources: DailyPostSources, exclude: 
     .filter(t => Number.isFinite(t.share) && t.share > 0 && t.share <= 1)
     .sort((a, b) => b.share - a.share).slice(0, 3)
   const topicText = topics.map(t => `${TOPIC_NAMES[t.slug] ?? t.slug} ${Math.round(t.share * 100)}%`)
-  const url = memberUrl(all, person.name)
+  const member = memberEdition(date, {people: all}, person)
+  const {url} = member
   const head = [
     `${person.name}: ${formatNumber(person.speeches ?? 0)} speeches in the OPAX record.`,
     topics.length ? `Top topic labels: ${topicText.slice(0, 2).join('; ')}.` : [who, person.first ? `Records from ${person.first}${person.last ? ` to ${person.last}` : ''}.` : ''].filter(Boolean).join('\n'),
@@ -594,7 +597,7 @@ async function politicianPost(date: string, sources: DailyPostSources, exclude: 
     topics.length && person.first ? `Records: ${person.first}${person.last ? `–${person.last}` : ' onwards'}.` : '',
   ]
   const post: DailyPost = {
-    date, kind: 'politician', subject: `person:${person.name}`, title: person.name, url,
+    ...member,
     text: fit(head, optional, url),
     caption: [head[0], who, `Collected parliamentary records${person.first ? `, ${person.first}${person.last ? `–${person.last}` : ' onwards'}` : ''}.`, topics.length ? `Most common topic labels:\n${topicText.map(t => `• ${t}`).join('\n')}` : '', 'What do those speeches actually say? Explore the record and its sources.', topics.length ? 'Topic shares cover labelled speeches, not all activity; a speech can have several labels.' : 'Speech counts describe Opax’s collected records, not all parliamentary activity.', url].filter(Boolean).join('\n\n'),
   }
@@ -1300,8 +1303,99 @@ async function topicPost(date: string, sources: DailyPostSources, exclude: strin
   return null
 }
 
+interface ContractAward {
+  id: string; jurisdiction: string; supplier: string; agency: string; award_date: string; amount: number
+  reference: string; procurement_method: string; value_basis: string; url: string
+  project: string; scope: string; bids: number
+}
+
+/** Reviewed single-supplier award notices. A reported value is a commitment, never a payment. */
+async function contractPost(date: string, sources: DailyPostSources, exclude: string[]): Promise<DailyPost | null> {
+  const data = await sources.asset('/social/contracts.json').catch(() => null) as {asOf: string; awards: ContractAward[]} | null
+  if (!data || !calendarDay(data.asOf) || data.asOf > date || !Array.isArray(data.awards)) return null
+  const award = data.awards.filter(a => a && a.jurisdiction === 'TAS' && /^tas:\d+$/.test(a.id)
+    && a.url === 'https://www.tenders.tas.gov.au/ContractAwarded/Details/' + a.id.slice(4)
+    && calendarDay(a.award_date) && a.award_date <= data.asOf && daysBetween(a.award_date, date) < 30
+    && a.value_basis === 'Total contract value' && Number.isFinite(a.amount) && a.amount >= 10_000_000
+    && a.project && a.scope && a.reference && a.procurement_method && a.agency && a.supplier
+    && Number.isSafeInteger(a.bids) && a.bids > 0 && !exclude.includes('contract:' + a.id))
+    .sort((a,b) => b.amount - a.amount || a.id.localeCompare(b.id))[0]
+  if (!award) return null
+  const url = `${ORIGIN}/money/state-contracts?record=${encodeURIComponent(award.id)}`
+  const agency = award.agency === 'Department of Health' ? 'Tasmania’s Department of Health' : award.agency
+  const when = formatDate(award.award_date)
+  const amount = Number.isInteger(award.amount) ? formatMoney(award.amount)
+    : new Intl.NumberFormat('en-AU', {style:'currency', currency:'AUD'}).format(award.amount)
+  const bids = `${award.bids} ${award.bids === 1 ? 'bid' : 'bids'} received`
+  const hook = `${agency} awarded ${award.supplier} a ${amount} contract for ${award.project.startsWith('Northern ') ? 'the ' : ''}${award.project}.`
+  const detail = `Awarded ${when} · ${award.procurement_method} · ${bids}.`
+  const value = 'The total contract value includes GST. Payments may differ.'
+  const post: DailyPost = {
+    date, kind: 'contract', subject: 'contract:' + award.id, title: award.project, url,
+    text: fit([hook, `${when} · Contract value incl. GST.`], [bids + '.'], url),
+    caption: [hook, award.scope, detail, value, `Tasmanian Government tenders · ${award.reference}\n${award.url}`, url].join('\n\n'),
+  }
+  const cover: StorySlide = { type:'cover', kicker:'Contract award · TAS', dateline:when, title:award.project,
+    feature:{amount:shortMoney(award.amount), recipient:award.supplier, preposition:'to'},
+    line:award.project + ' · Contract value incl. GST', photo:null, alt:`${hook} ${when}. ${value}` }
+  const project: StorySlide = {type:'number', kicker:award.agency, title:award.project,
+    lines:[award.scope], value:String(award.bids), label:`${award.bids === 1 ? 'bid' : 'bids'} received · ${award.procurement_method}`,
+    alt: `${agency}. ${award.scope} ${detail}` }
+  const source = sourceSlide('Tasmanian tenders', award.reference, [`${amount} including GST · ${when}`, value, 'The original notice lists the supplier, dates and tender process.'],
+    url, `${hook} ${value} Read the notice at ${url}.`)
+  return told(post, [cover,project,source], {catalogue:null,used:[]})
+}
+
+interface Gift {recipient: string; amount: number; date: string; receiptRow: number; donorRow: number}
+interface Donation {donor: string; url: string; gifts: Gift[]}
+
+/** Each gift is one Donation Received row. The donor's return corroborates it and supplies the date. */
+async function donationPost(date: string, sources: DailyPostSources, exclude: string[]): Promise<DailyPost | null> {
+  const data = await sources.asset('/social/donations.json').catch(() => null) as
+    {period: string; published: string; sourceUrl: string; donations: Donation[]} | null
+  if (!data || !Array.isArray(data.donations) || !calendarDay(data.published) || data.published > date ||
+      daysBetween(data.published,date) >= 365 || data.sourceUrl !== 'https://transparency.aec.gov.au/Download/AllAnnualData') return null
+  const year = Number(data.period?.slice(0,4))
+  if (!Number.isInteger(year) || data.period !== `${year}-${String(year+1).slice(-2)}` || data.published <= `${year+1}-06-30`) return null
+  const total = (d: Donation) => d.gifts.reduce((n,g) => n + g.amount, 0)
+  const key = (d: Donation) => `donation:${data.period}:${d.donor}`
+  const donation = data.donations.filter(d => d?.donor && !exclude.includes(key(d))
+    && d.url === ORIGIN + '/subject/donor/' + encodeURIComponent(d.donor)
+    && Array.isArray(d.gifts) && d.gifts.length > 0 && d.gifts.length <= 3
+    && d.gifts.every(g => g?.recipient && calendarDay(g.date) && g.date >= `${year}-07-01` && g.date <= `${year+1}-06-30`
+      && Number.isFinite(g.amount) && g.amount > 0 && Number.isSafeInteger(g.receiptRow) && Number.isSafeInteger(g.donorRow))
+    && new Set(d.gifts.map(g=>g.receiptRow)).size === d.gifts.length && new Set(d.gifts.map(g=>g.donorRow)).size === d.gifts.length)
+    .sort((a,b) => total(b) - total(a) || a.donor.localeCompare(b.donor))[0]
+  if (!donation) return null
+  const url = donation.url
+  const {donor, gifts} = donation
+  const sum = formatMoney(total(donation))
+  const recipients = [...new Set(gifts.map(g => g.recipient))]
+  const amounts = recipients.map(r => formatMoney(gifts.filter(g => g.recipient === r).reduce((v,g) => v+g.amount,0)) + ' to ' + r)
+  const period = data.period.replace('-', '–')
+  const headline = `${donor} donated ${joinList(amounts)} in ${period}.`
+  const summary = recipients.length === 1 ? `To ${recipients[0]}` : joinList(amounts)
+  const rows = gifts.map(g => `${formatDate(g.date)} · ${formatMoney(g.amount)} to ${g.recipient}`)
+  const note = 'The party reported the donation. The donor return gives the date. Each gift is counted once.'
+  const post: DailyPost = {
+    date, kind:'donation', subject:key(donation), title:donor, url,
+    text:fit([headline, 'Source · AEC annual returns.'],[],url),
+    caption:[headline, rows.join('\n'), note, `AEC annual returns published ${formatDate(data.published)}.\n${data.sourceUrl}`, url].join('\n\n'),
+  }
+  const cover: StorySlide = {type:'cover', kicker: gifts.length === 1 ? 'Political donation' : 'Political donations',
+    title:donor, dateline:`AEC · ${period}`, feature:{amount:sum, recipient:donor, preposition:'from'},
+    line:summary, photo:null, alt:headline }
+  const breakdown: StorySlide = {type:'timeline', kicker:period, title:'Who received it?', lines:['Gifts reported in the AEC annual returns.'],
+    events:gifts.map(g=>({date:formatDate(g.date),text:`${formatMoney(g.amount)} · ${g.recipient}`})), alt:rows.join('. ')}
+  const source = sourceSlide('AEC annual returns', 'Check the disclosure', [
+    `${period} · Published ${formatDate(data.published)}`, note, 'The full profile also covers other years and types of receipts.'],
+    url, `${headline} ${note} ${url}`)
+  return told(post,[cover,breakdown,source],{catalogue:null,used:[]})
+}
+
 const COMPOSERS: Record<DailyPostKind, (date: string, sources: DailyPostSources, exclude: string[]) => Promise<DailyPost | null>> = {
   politician: politicianPost, bill: billPost, grant: grantPost, topic: topicPost, program: programPost, largest: largestPost,
+  contract: contractPost, donation: donationPost,
 }
 
 /** Composes the post for a date; falls back through the other kinds if one has nothing to say. */

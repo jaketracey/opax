@@ -49,6 +49,7 @@ const isDate = (v: unknown): v is string => nonempty(v) && /^\d{4}-\d{2}-\d{2}(?
 // The composer's own words for each kind, as the plate prints them (editionFor kindShort).
 const KIND_SHORT: Record<DailyPost['kind'], string> = {
   politician:'Parliamentarian', bill:'Bill', grant:'Grant', topic:'Topic', program:'Grant program', largest:'Largest grants',
+  donation:'Political donation', contract:'Contract award',
 }
 const SLIDE_TYPES = ['cover','number','picture','bars','ledger','timeline','division','list','source']
 // The app's link rule (decodeEdition editionLink): reports are retired there, so an edition linking one is not drawn.
@@ -335,6 +336,7 @@ export async function composeWidgetToday(env: WidgetEnv, at: number): Promise<Wi
   const row = await env.COMMUNITY_DB.prepare(`SELECT e.date,e.subject,e.post_json,e.created_at FROM social_editions e
       WHERE e.date<=? AND EXISTS (SELECT 1 FROM social_deliveries d
         WHERE d.edition_date=e.date AND d.status='posted' AND d.post_id IS NOT NULL AND d.post_id!='')
+      AND e.subject NOT LIKE 'donation:%' AND e.subject NOT LIKE 'contract:%'
       ORDER BY e.date DESC LIMIT 1`).bind(melbourneDay(at)).first<EditionRow>()
   let post: DailyPost | null = null
   try { post = row ? storedEdition(row) : null } catch { post = null }

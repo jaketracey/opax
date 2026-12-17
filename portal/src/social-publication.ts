@@ -89,7 +89,7 @@ export function publicationCopy(post: DailyPost, channel: Channel): { text: stri
 }
 
 /** The query parameters that pick a page's share card: an award on a recipient page, a program or a month on the grants page. */
-export const CARD_PARAMS = ['award', 'jur', 'program', 'largest'] as const
+export const CARD_PARAMS = ['award', 'jur', 'program', 'largest', 'record'] as const
 export function cardParams(pageUrl: string): [string, string][] {
   const params = new URL(pageUrl).searchParams
   return CARD_PARAMS.filter(k => params.get(k)).map(k => [k, params.get(k) as string])
@@ -109,6 +109,8 @@ const KIND_TAGS: Record<DailyPostKind, string[]> = {
   grant: ['#grants', '#publicmoney'],
   program: ['#grants', '#publicmoney'],
   largest: ['#grants', '#publicmoney'],
+  contract: ['#procurement', '#publicmoney'],
+  donation: ['#politicaldonations'],
 }
 export function instagramTags(post: Pick<DailyPost, 'kind'>): string[] {
   return [AUSPOL, '#australianpolitics', ...(KIND_TAGS[post.kind] ?? []), '#opax']
@@ -356,8 +358,8 @@ export async function runSocialPublication(env: SocialEnv, options: {
           const award = new URL(post.url).searchParams.get('award')
           if (target === copy.image && award && res.headers.get('x-opax-award') !== award) throw new Error('Grant award image mismatch')
           // A program or month card must be that program's or month's, never the grants page's generic card.
-          const subject = new URL(post.url).searchParams.get('program') ?? new URL(post.url).searchParams.get('largest')
-          if (target === copy.image && subject && res.headers.get('x-opax-card') !== subject) throw new Error('Grant card image mismatch')
+          const subject = new URL(post.url).searchParams.get('program') ?? new URL(post.url).searchParams.get('largest') ?? new URL(post.url).searchParams.get('record')
+          if (target === copy.image && subject && res.headers.get('x-opax-card') !== subject) throw new Error(post.kind === 'contract' ? 'Contract card image mismatch' : 'Grant card image mismatch')
           // A portrait request answered with a landscape card (an older Worker, a fallback) must not reach Instagram.
           if (target === copy.image && new URL(copy.image).searchParams.get('format') === 'portrait' && res.headers.get('x-opax-format') !== 'portrait') throw new Error('Portrait image unavailable')
         }

@@ -40,8 +40,27 @@ days of seven are public money and no kind runs two days running:
 |---|---|---|---|---|---|---|
 | bill | program | politician | grant | bill | largest | topic |
 
-A kind with nothing to say hands over through its own `FALLBACK` list: `program` to an
-award, `largest` (which posts once a month) to an award, then topics, bills and members.
+Friday keeps the monthly largest-grants edition. Once it has run, the composer
+looks for a major contract and then a grant. Saturday looks for a company
+donation when topic reports are unavailable. The regular fallbacks still apply
+when no eligible records remain. Both formats support `--kind` in local previews.
+The released v1 app cannot open these two new link types. Its latest edition and
+widget keep the most recent compatible edition. The website and social accounts
+can open both records through the usual links.
+
+- **Contract awards** use reviewed single-supplier notices in `social/contracts.json`.
+  Select the highest unfeatured amount of at least $10 million with an award
+  date in the 30 calendar days ending on the edition date. Verify GST, total
+  value, supplier, project scope, procurement method, bid count and date against
+  the original Tasmanian notice. Exclude variations, panels, announcements and
+  estimates. The matching OPAX record and share image use the same disclosure ID.
+- **Donations** use selected company gifts from `social/donations.json`. Identify
+  the reporting year and party branch. Match each AEC party return marked
+  Donation Received to a unique entry in Donations Made for the date and count it
+  once. Keep gifts to different parties together. Check the AEC download with
+  `python scripts/verify_social_donations.py /path/to/AllAnnualData.zip` before
+  refreshing. Catalogues expire 365 days after publication. The full OPAX profile
+  may include other types of receipts.
 
 - **`program`: "Where did the money go?"** One place-based grant program: its total, how
   the awards were chosen, and its dollars by the party holding the seat on each grant's

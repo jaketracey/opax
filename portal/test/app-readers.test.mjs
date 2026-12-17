@@ -281,3 +281,17 @@ test('manifest hashes and source dates match this worktree static exports',async
   const votes=JSON.parse(readFileSync(new URL('../public/votes.json',import.meta.url),'utf8'));
   if(!votes._meta)assert.equal(body.catalogs.votes.as_of,null,'never substitute the corpus refresh for missing vote metadata');
 });
+
+test('social-only award and gift records leave the last compatible edition available on v1',async()=>{
+  for(const kind of ['contract','donation']){
+    const f=journal();
+    try{
+      f.store({...post,date:'2026-10-02'});
+      f.store({...post,kind,subject:kind+':record-1'});
+      assert.equal((await f.call('edition/today')).status,404);
+      const response=await f.call('edition/latest');
+      assert.equal(response.status,200);
+      assert.equal((await response.json()).date,'2026-10-02');
+    }finally{f.db.close()}
+  }
+});
