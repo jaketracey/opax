@@ -28,6 +28,7 @@ function canvas(frame: Frame | null) {
   };
   return {
     image,
+    getNativeId: () => 73,
     makeImageSnapshot: jest.fn(() => image),
     measureInWindow: jest.fn(
       (callback: (...frame: Frame) => void) => frame && callback(...frame),
@@ -75,7 +76,15 @@ function probe(
   };
 }
 
-beforeEach(() => jest.useFakeTimers());
+const size = jest.fn(() => ({ width: 370, height: 200 }));
+const originalApi = globalThis.SkiaViewApi;
+beforeEach(() => {
+  jest.useFakeTimers();
+  globalThis.SkiaViewApi = { ...originalApi, size };
+});
+afterAll(() => {
+  globalThis.SkiaViewApi = originalApi;
+});
 afterEach(() => {
   jest.useRealTimers();
   jest.restoreAllMocks();
@@ -196,4 +205,20 @@ test('readableFrame wants a real size, on screen', () => {
   expect(
     readableFrame({ x: 500, y: 300, width: 370, height: 200 }, window),
   ).toBe(false);
+});
+
+test('waits for a native surface even when UIKit already reports a visible map', () => {
+  const view = canvas([16, 40, 370, 200]);
+  size
+    .mockReturnValueOnce({ width: -0.5, height: -0.5 })
+    .mockReturnValueOnce({ width: 370, height: 0 })
+    .mockReturnValueOnce({ width: NaN, height: 200 });
+  const p = probe(view);
+  p.run(750);
+  expect(size).toHaveBeenCalledWith(73);
+  expect(view.makeImageSnapshot).not.toHaveBeenCalled();
+  p.run(250);
+  expect(view.makeImageSnapshot).toHaveBeenCalledTimes(1);
+  expect(p.id()).toBe('electorate-outline-drawn-pixels-64');
+  p.unmount();
 });

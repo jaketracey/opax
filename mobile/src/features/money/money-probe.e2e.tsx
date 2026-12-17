@@ -6,6 +6,7 @@ import {
   useSharedValue,
   type SharedValue,
 } from 'react-native-reanimated';
+import { mapSnapshot } from '../map-snapshot.e2e';
 import { isE2E } from '../../design/environment';
 import { formatDisclosureYear } from '../../design/format';
 import { useMapTheme } from './ported/palette';
@@ -89,7 +90,7 @@ export const useMoneyMapProbe: MoneyMapProbe = (
     let active = true,
       tries = 0;
     const timer = setInterval(() => {
-      const image = ref.current?.makeImageSnapshot();
+      const image = mapSnapshot(ref.current);
       const bytes = image?.readPixels(0, 0, {
         width: image.width(),
         height: image.height(),
