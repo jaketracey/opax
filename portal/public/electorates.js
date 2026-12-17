@@ -10,7 +10,7 @@ import { partyLabelHTML, statusLabelHTML, sourceLineHTML } from './labels.js?v=3
 import { pageMenuHTML as moreMenuHTML } from './page-actions-menu.js?v=8640c3d1ca';
 // The person page reads its verified-roster and dated official-list party fallbacks through this module (roster-party.js).
 export { rosterSeatParty, rosterListParty, rosterProfileParty } from './roster-party.js';
-import { VIC_DECLARATIONS, declarationFor, declarationBody, electorateTitle, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicExpiredPhrase } from './vic-term.js?v=eae5d3a63e';
+import { VIC_DECLARATIONS, declarationFor, declarationBody, electorateTitle, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicExpiredPhrase } from './vic-term.js?v=3ad71ca73a';
 // A vacancy recorded in the release itself, and its last member, are read and worded in one module.
 import { seatVacancy, vacatedSeat, lastMemberText, servedText } from './seat-vacancy.js';
 export { seatVacancy, vacatedSeat };

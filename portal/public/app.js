@@ -1951,7 +1951,7 @@ async function openGrantRecipient(jurisdiction, id, manageFocus) {
   const body = $('money-records-body');
   body.innerHTML = '<div class="grant-recipient-page" aria-busy="true"><p class="visually-hidden" role="status">Loading recipient records</p><div class="answer-skeleton grant-recipient-skeleton" aria-hidden="true"><i style="width:62%;height:2.75rem"></i><i style="width:38%"></i><i style="width:100%;height:6rem"></i><i style="width:84%"></i><i style="width:96%"></i><i style="width:74%"></i></div></div>';
   try {
-    const mod = await import('/grant-recipient.js?v=1067566fbc');
+    const mod = await import('/grant-recipient.js?v=b200b32221');
     if (generation !== moneyRecordsGeneration) return;
     moneyRecordsHandle = mod.mountGrantRecipient(body, { jurisdiction, id, manageFocus,
       onTitle(name) {
@@ -2208,7 +2208,7 @@ async function openSupplierPage(name, params, manageFocus) {
   body.classList.remove("subject-person", "subject-party");
   body.innerHTML = '<p role="status">Loading suppliers…</p>';
   try {
-    const module = await import("/suppliers.js?v=4ae32085eb");
+    const module = await import("/suppliers.js?v=a4093d4f5a");
     if (generation !== supplierPageGeneration) return;
     const helpers = {
       params,
@@ -6696,7 +6696,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
 
   if (kind === "donor" || kind === "party") {
     const [, fits, annual] = await Promise.all([
-      loadMoneyData(), loadFits(), kind === "donor" ? import("/donor-annual.js?v=7d50bbd620").catch(() => null) : null,
+      loadMoneyData(), loadFits(), kind === "donor" ? import("/donor-annual.js?v=4cecd59c5e").catch(() => null) : null,
     ]);
     if (currentSubjectKey !== key) return;
     const node = findMoneyNode(kind, name);
@@ -7008,7 +7008,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
   // party they spoke for, so a defector reads "One Nation · formerly Nationals".
   if (currentSubjectKey !== key) return;
   const partyNow = roster?.party_now || null;
-  const { profileJurisdictions, profileAffiliations, profileHouses, profileLead, profileLeadHTML } = await import('/profile-jurisdictions.js?v=253a7152bb');
+  const { profileJurisdictions, profileAffiliations, profileHouses, profileLead, profileLeadHTML } = await import('/profile-jurisdictions.js?v=0a2cb19fb7');
   if (currentSubjectKey !== key) return;
   const representation = profileJurisdictions(roster);
   let party = partyNow || roster?.party || spokeAs;
@@ -8239,7 +8239,7 @@ const DIRECTORY_KINDS = {
 };
 let electorateModulePromise;
 function loadElectorateModule() {
-  return electorateModulePromise ??= import("./electorates.js?v=b071bcd4c6").catch((e) => { electorateModulePromise = null; throw e; });
+  return electorateModulePromise ??= import("./electorates.js?v=357a60c5c3").catch((e) => { electorateModulePromise = null; throw e; });
 }
 const DIR_CHUNK = 60;
 
