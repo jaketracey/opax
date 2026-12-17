@@ -1,0 +1,110 @@
+{
+ "report_id": "vic-mental-health-victoria-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-17",
+ "pages_read": "Searched the text layer across 33 physical PDF pages. Figures checked on pages 11, 31, 32.",
+ "not_found": [
+  "head_remuneration",
+  "named_remuneration",
+  "executive_band",
+  "executive_count",
+  "executive_remuneration_total",
+  "executive_average_remuneration",
+  "staff_fte",
+  "staff_headcount",
+  "consultancy_total",
+  "consultancy"
+ ],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "service provider organisations",
+   "value": 57,
+   "value_as_published": "57",
+   "unit": "count",
+   "period": "November 2025",
+   "page": 11,
+   "quote": "the research brought together the perspectives of more than 1,100 mental health and wellbeing workers, 57 service provider organisations, and close to 500 members of the Victorian community.",
+   "note": "Organisations represented in the State of the Sector research."
+  },
+  {
+   "metric": "funding_received",
+   "label_as_published": "Grant Funding",
+   "value": 1748947,
+   "value_as_published": "1,748,947",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 31,
+   "quote": "Grant Funding 1,748,947",
+   "column_as_published": "2026",
+   "note": "Grant income in the statement of profit or loss. The statement gives one amount across funders."
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Total Income",
+   "value": 2178146,
+   "value_as_published": "2,178,146",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 31,
+   "quote": "Total Income 2,178,146",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Salaries & Related Costs",
+   "value": 891566,
+   "value_as_published": "891,566",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 31,
+   "quote": "Salaries & Related Costs 891,566",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Training & Workforce Development",
+   "value": 883881,
+   "value_as_published": "883,881",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 31,
+   "quote": "Training & Workforce Development 883,881",
+   "column_as_published": "2026",
+   "note": "Training and workforce development expense for the year."
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total Expenses",
+   "value": 2195375,
+   "value_as_published": "2,195,375",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 31,
+   "quote": "Total Expenses 2,195,375",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Operating (Loss) / Surplus From Continuing Operations",
+   "value": -17229,
+   "value_as_published": "(17,229)",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 31,
+   "quote": "Operating (Loss) / Surplus From Continuing Operations (17,229)",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Grants in Advance",
+   "value": 1597134,
+   "value_as_published": "1,597,134",
+   "unit": "dollars",
+   "period": "As at 30 June 2026",
+   "page": 32,
+   "quote": "Grants in Advance 1,597,134",
+   "column_as_published": "2026",
+   "note": "Current liability on the statement of financial position."
+  }
+ ]
+}

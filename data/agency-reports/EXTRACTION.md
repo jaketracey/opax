@@ -76,6 +76,14 @@ Read the whole document. Record the figures the metrics name, as the report stat
 * Money: total expenses, total income or revenue, employee expenses, net result, total
   consultancy spend, and each consultancy row of a "consultancies valued at $10,000 or
   greater" style table (Victorian reports).
+* Funding received (`funding_received`) covers reported funding income or receipts.
+  Grant expenses (`grant_expenditure`) cover recognised grant costs. For both,
+  explain the accounting basis in `note`. If you name a funder or recipient as
+  `counterparty`, quote that name and the value together. Keep cash, income and
+  expense rows distinct. Use `funding_approved_total` for approval totals and
+  `funding_approved` only for a published approval
+  to a named recipient with the recipient in the quote and an explicit basis in
+  `note`. Never classify an approval as a payment.
 * Funding distributed: the published total of payments (`funding_distributed_total`)
   and payments to individual recipients (`funding_distributed`). For a recipient row,
   put the published name in `counterparty` and include it next to the amount in the

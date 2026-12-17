@@ -15,8 +15,8 @@ site. Production sets `VIC_ELECTION_HUB_ENABLED` to `"false"` in `portal/wrangle
 - The menus, shortcuts, the About and press sections, the app banner route, the sitemap and llms.txt
   no longer name the election pages, and the old addresses are excluded from the universal-link table
   (`docs/universal-links.json`), so they open on the web and redirect.
-- No ordinary page, share card or new social post carries the electoral authorisation. Victorian
-  electorate and member pages are unchanged otherwise. An edition stored with the line keeps it.
+- No ordinary page, share card or new social post carries the electoral authorisation.
+  An edition stored with the line keeps it.
 - The app routes `/api/app/v1/vic-election`, `/seat/<slug>` and `/find` are unchanged and still answer
   200 in production, on their own flag: the installed app builds read them, and their payload keeps its
   `authorisation` field. Nothing they read (hub data, places, candidates, results) was removed. Only with
@@ -110,8 +110,9 @@ first to refresh canonical person paths. There is no new identity
 join, cron or donor read. The projection reads the optional, separately fetched
 VEC candidate report using an explicit name/party field allowlist.
 
-Three committed source files sit beside the VEC config in `scripts/hubs/`:
+Four committed source files sit beside the VEC config in `scripts/hubs/`:
 
+- `vic-results-2026.json` contains final declarations and source hashes for each seat and both indexes.
 - `vic-results-2022.json`, from `python3 -I scripts/fetch_vec_results.py`: each
   district's 2022 result and any by-election or supplementary election since
   (Narracan 2023 supplementary; Warrandyte, Mulgrave, Prahran, Werribee and Nepean
@@ -230,17 +231,18 @@ Three committed source files sit beside the VEC config in `scripts/hubs/`:
   on a second line of `name`, because app builds to 1.1.5 turn any `party` into a
   link to their own party screen (`docs/IOS-API-CONTRACT.md`).
 
-The optional **`scripts/hubs/vic-results-2026.json`** is the after-poll results
-input. It is absent before acquisition, so no results section is rendered.
-Use the [2026 results runbook](reports/2026-11-14-vic-after-poll.md#results-data-path-and-rehearsal)
-for the exact fetch/build commands, fresh-cache requirement, held-2022 dry run
-and parser traps. `fetch_vec_results.py --year 2026 --election-day 2026-11-28`
-loads completed district counts only, with no historical by-elections. The
-builder validates the election year, VEC URLs, district names, shares and
-margins before publishing. A nonempty `partial` bundle enables `results` after
-polls close; `final` needs all 88 districts to enable `results_final`. Invalid
-results are omitted from HTML after validating the remaining core data; the
-app API rejects the invalid asset with 503. Upper house results link to VEC.
+**Results checked 17 December 2026.** The [VEC districts](https://www.vec.vic.gov.au/results/2026-results/district-election-page)
+and [regions](https://www.vec.vic.gov.au/results/2026-results/region-election-page) indexes showed all seats declared.
+Run `uv run python -I scripts/fetch_vec_results.py --year 2026 --cache <fresh-directory>`
+to refresh, then `npm run build:vic-election` in `portal`. Add `--offline` to replay cached HTML.
+Each seat must agree with its index and ballot. Use the last two candidates in the final
+preference distribution. The indicative pair can differ, as in Albert Park.
+
+The app keeps its party-only district results and pinned pre-election members. The public
+`/vic-declarations-2026.json` download supplies the elected names for all 96 electorate pages.
+Declarations do not establish service dates. Historical lookups omit them. Update the
+roster, identity links and service records from Parliament once the 61st Parliament
+directory replaces the 60th. Keep the election hub retired.
 
 The build writes the places into a separate `/hubs/vic-election-2026-places.json`,
 read only by the hub's "Which seat am I in?" finder. The finder is a plain GET form

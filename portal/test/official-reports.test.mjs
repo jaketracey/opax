@@ -400,3 +400,32 @@ test('r1 catalogue CSS uses shared controls and tokens with no local dark theme 
   assert.doesNotMatch(css,/(?:padding|margin|gap)(?:-[\w-]+)?\s*:[^;}]*\d(?:px|rem)/);
   for(const file of ['tokens.css','style.css']) assert.doesNotMatch(await readFile(new URL(file,publicRoot),'utf8'),/data-colour-scheme="system"/);
 });
+
+test('funding searches find both sides, then narrow to the named party within the selected type', async () => {
+  const index = indexes.agency_report, q = 'Screenwest';
+  const both = queryReports(index, { q }).rows;
+  assert.ok(both.some(r => r.body.includes('Screenwest')));
+  const payer = both.find(r => r.body.includes('Lotterywest'));
+  assert.deepEqual(payer.funding.map(f => f.type), ['Grant expenses']);
+  assert.equal(queryReports(index, { q, funding: 'Funding received' }).rows.some(r => r.body.includes('Lotterywest')), false);
+  const page = await officialReportsPage('agency_report', new URL('https://opax.com.au/official-reports/agency-reports?q=Screenwest'), assets);
+  const dom = JSDOM.fragment(page.prerender);
+  assert.ok(dom.querySelector('a[href="/agency-reports/funding.json"]'));
+  assert.equal(dom.querySelector('a[href="/report/' + payer.slug + '#grant-expenditure"]').textContent, 'Grant expenses · Screenwest');
+  const search = queryReports(index, { q: 'Cancer Council Victoria', funding: 'Funding approved' });
+  assert.ok(search.rows.some(r => r.body.includes('Healthway')));
+  assert.equal(queryReports(index, { q: 'Cancer Council Deakin', funding: 'Funding approved' }).total, 0);
+});
+
+test('leaving the search box to follow a result preserves the pressed link', async () => {
+  const {dom,w,input}=await browserPage({type:'agency_report'});
+  input.value='Deakin University';
+  input.dispatchEvent(new w.Event('input',{bubbles:true}));
+  await tick(230);
+  const link=w.document.querySelector('a[href$="#funding-approved"]');
+  assert.ok(link);
+  input.dispatchEvent(new w.Event('change',{bubbles:true}));
+  await tick(20);
+  assert.ok(link.isConnected);
+  dom.window.close();
+});

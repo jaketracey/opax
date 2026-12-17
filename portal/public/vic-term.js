@@ -74,3 +74,30 @@ export function vicTermEndDay() {
   const [year, month, day] = VIC_ASSEMBLY_EXPIRED_AT.slice(0, 10).split('-').map(Number);
   return { long: `${day} ${MONTHS[month - 1]} ${year}`, short: `${day} ${MONTHS[month - 1].slice(0, 3)} ${year}` };
 }
+
+// A declaration is evidence of election. It supplies no service dates, party
+// membership changes, person links or replacements for the outgoing roster.
+export const VIC_DECLARATIONS = '/vic-declarations-2026.json';
+export function declarationFor(seat, data) {
+  if (seat?.jurisdiction !== 'vic' || seat.status !== 'current' || data?.election_day !== '2026-11-28') return null;
+  const row = data.seats?.[seat.name];
+  const district = seat.chamber === 'vic_la';
+  if (!row || (!district && seat.chamber !== 'vic_lc') || row.chamber !== seat.chamber ||
+      !Array.isArray(row.members) || row.members.length !== (district ? 1 : 5) ||
+      !row.members.every(m => typeof m?.name === 'string' && m.name && typeof m.party === 'string' && m.party)) return null;
+  const area = seat.name.replaceAll(' ', '-');
+  const path = district ? `district-election-page/results-by-district/${area}-District-results`
+    : `region-election-page/region-summary-page/${area}-Region-results`;
+  if (district && (!Number.isSafeInteger(row.votes) || !Number.isSafeInteger(row.against_votes) ||
+      row.votes <= row.against_votes || row.against_votes < 0 || !row.against ||
+      !Number.isFinite(row.share) || !Number.isFinite(row.against_share) ||
+      Math.abs(row.share - 100 * row.votes / (row.votes + row.against_votes)) > 0.00501 ||
+      Math.abs(row.against_share + row.share - 100) > 0.01)) return null;
+  if (row.url !== 'https://www.vec.vic.gov.au/results/2026-results/' + path) return null;
+  return row;
+}
+
+export function declarationText(row) {
+  const names = row.members.map(m => `${m.name} (${m.party})`).join(', ');
+  return `${names} ${row.members.length === 1 ? 'was' : 'were'} elected on 28 November 2026.`;
+}

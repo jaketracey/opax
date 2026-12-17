@@ -1,0 +1,1632 @@
+{
+ "source": "Victorian Electoral Commission",
+ "index": "https://www.vec.vic.gov.au/results/2026-results",
+ "election_day": "2026-11-28",
+ "licence": "CC BY 4.0 (https://vec.vic.gov.au/legal)",
+ "status": "final",
+ "fetched": "2026-12-17",
+ "sha256": {
+  "districts": "3a24933f329362570cd720525cff5be0c9c48fdc3c89209c1f039f12e3596a8a",
+  "Albert Park District": "691f95bbfd8715212b0b9058bd3b739f86fe0d1aff0b25156f8e0b17b941b873",
+  "Ashwood District": "a291c4685d6fc1cdd48c950467c6c8fabfbd6a4c12e27f4b9d353c5adec785fb",
+  "Bass District": "dfb6906a076394043b4ab6ed44cee2ccc7966e33f93569c4ff4b4be5eb5bfb5d",
+  "Bayswater District": "fa92844081ed2a88d0edf998e8ae9f9d1a9234fa24eb21b5492e24c8c059dacf",
+  "Bellarine District": "7783c3acdbe24fae04c322945a3f9b1e925e1c3474905536cd11fbb855f0e78e",
+  "Benambra District": "548765462f2467542c61594f0a013cca7569ac6d14888536206e069c8a73c418",
+  "Bendigo East District": "7f83b238b026d287d86a5f1ada62efea4d730aa2d2b8b36ef38271fa43ca8f90",
+  "Bendigo West District": "c334a456ec4d73eecf96fee986260c4aa4bbffefe78dae055a539f5c1b40c4ae",
+  "Bentleigh District": "5f4c98e44497d40760f6b5b58b7020831e4f37390e98528859a35ba2b18c6c82",
+  "Berwick District": "42ee90683b4bf1d58cb779e74bccb1ba804ae697e021aa1d96b0680f4cbb067b",
+  "Box Hill District": "f0fda52e242c439e11cd11bf5dd0f641f977c4a18f2d8f172be2d8385983db77",
+  "Brighton District": "fc6052275a6c7196f3acc7abb0b908528b87449c9ae31e08f770d689b1119108",
+  "Broadmeadows District": "7eb15fcab3409a66081ef53cecb0553e4114e260b9d9f91355b120dec68a201c",
+  "Brunswick District": "2c082a2cbcf57c6e5d8411562c0586f6b8fa880bccff04f8bd86d1e9c7e4b356",
+  "Bulleen District": "38ea63f9c5fe1d32e66cd128c2313f29393b493274df2ef879b7a9e8edc2eaf4",
+  "Bundoora District": "22cd1b21301e0bae8ee3498aebc181483299026c640046cf6df85f801028000c",
+  "Carrum District": "98050fdb52a33806633d0226037ccff18ae7a9359d9ca0e0cc9514b655c5afbc",
+  "Caulfield District": "145fa2997e253e6962fb0fd8589c53a3b98b0b385d33154b3fc3cf186cccea96",
+  "Clarinda District": "ae50eb699c9e45399c867d6c095ee5e79bac12659f841ec5cd3d2df69f8de198",
+  "Cranbourne District": "4fcb5648ededaac89dd52867ac3de40310b470e9917ee8e33d8b6ac2e8482154",
+  "Croydon District": "17bf82d11d81c0a997f13c76e0bd563eb93021a6876c16d49068cb8c476ac5bd",
+  "Dandenong District": "0ecfcd9be000f5e883a3c11b58137df6c7749833b56357dc362c86407c75fa35",
+  "Eildon District": "fa2f3c18109256a60d184c36bdd643a52ffc2e706812fe150e9ebb69921c11ec",
+  "Eltham District": "a800cb31bb8d2ec7b260124fd4502973a06d82dd585ac245577eb70666b201b3",
+  "Essendon District": "c36d5c3241788ad791a1cd078393ff944944acb28c42cd2d31cf0ca707e59e63",
+  "Eureka District": "13c2c4b5712495f7d2c4bd78cf769c2871cac10a896cb7263958092d04cfd72e",
+  "Euroa District": "1b011b8f374016bb8786da3cf7ffebed47d7a5063ae8e179daf46d9532ad4615",
+  "Evelyn District": "cee6d2c9b9a0a02f6bdc08cd4aa3805c410c5fa820be700b8f08648e408167b0",
+  "Footscray District": "8253efd068178d89f27ed526df961aa2be02c854019072d04a8557f2cfe8ed9f",
+  "Frankston District": "e5e76bb2898fada94c41ddd428d8b68197bfd6235c440fad93d7bb70f296d807",
+  "Geelong District": "a21f20a6411af4ec4abab44a25663e47f66c913eca2556ee595c96506cd8eeac",
+  "Gippsland East District": "04da15693407ba6d16db6e73f407a126edcd16f75b477b3abcc56bf515f0743a",
+  "Gippsland South District": "a6ff0f3dba55717562b8ff66a650950e6c9dce1989d8a58e92c5e98f9759a44a",
+  "Glen Waverley District": "1b704a6fda8960aeb17da5add9e811c528aaf12fd557379fb294bfff923c1211",
+  "Greenvale District": "56b134275b284f75a5568ea39968daeb4b1917ae4db2218c2b77e83e8290952e",
+  "Hastings District": "3a892fd6f929892fee7ef68b5748eceb1384cb824a817d1f57d5f38653737060",
+  "Hawthorn District": "826007f808e23229317bc57120c230ec4d6aad7cd0d6fdde509faaa8830ad3bd",
+  "Ivanhoe District": "8e38d1ef7c796ae8c0611cf1198fd5994fc51cb2edb188776b5c8da04f73113c",
+  "Kalkallo District": "bbccf7c1dddb426c77df750037efcd969d13892707a4a38246aaa21c45f5528c",
+  "Kew District": "ab6ee6acf7843111f8b349c10b5213f036e2abe967d98b3d56d1c260bc93a4dc",
+  "Kororoit District": "21ef7059edf71e51b2f9e979e499dea523d77de76325b549c6f37f01d0a2a24f",
+  "Lara District": "77baeffcec47df9dae9b08ad08455e056c6d4dd25dbaa8e3216ced143db14b71",
+  "Laverton District": "3c6273a42ba0fc0ab34854c6d870c2d8790249233ed4994613f2cff082b75c13",
+  "Lowan District": "1f5f85ef45290f331a047fcd96a3f688f87dc07e05b3ec9b4db3ae28171bc4b2",
+  "Macedon District": "8db4cd34d869d864f3d3f9e0aa587baf0316044ff94c5fbb986577d72a01ba21",
+  "Malvern District": "ada9228d6348e2f535a8c85fdf2e1e8da8b2764f0ab1a33462e0254ceac64af2",
+  "Melbourne District": "17b50fbe4af592a12634dc209c200cb711a91620e3ca41c220691a28dd887bed",
+  "Melton District": "93300a683da04b603f11b7b5db91e8eea0cba2539711a96dfdb14c02844fec9e",
+  "Mildura District": "87a9b80d5de0815959169bd47866ee1766f01103ebbd9225c6079acf015ed8c1",
+  "Mill Park District": "8064ab9344fbefa9e02abd6260d577460901c9345c8cb8288d937c3e9305f211",
+  "Monbulk District": "79d1d58a401696ed1bf4abaf75327d1ee335a0db1412fd762173f6be184abbc6",
+  "Mordialloc District": "2e68fa69da15de49fa7088dfe7ed37acee4d92afe2fb236aa66c69770ac3bb3a",
+  "Mornington District": "c441727f6a77057722b0f289732602e5ef4feb5cb71d7b073664b0093f5a4320",
+  "Morwell District": "daa90f9c948753ebd6adf8d3de47cdbf6498373f8cc8437a06ecae4798a10f7e",
+  "Mulgrave District": "d62ec980e1d525bb91670bb64584577e3b2485d064d3d0ab1afa4ecc61e1f971",
+  "Murray Plains District": "6e3b1c090d5887193add03a2b9e38b64e9f41600dcf58636377fbd4b244f62ea",
+  "Narracan District": "b41f8bba1a7a712c09f2f1454ac7fc164b50085306f0208b181d29e766031864",
+  "Narre Warren North District": "06dbf88dd6c111485950701e1e3030f28ebe33fef06d5d809c8084dce88d4332",
+  "Narre Warren South District": "77b9b069df1263ff127dfaee9a0d5787da834f0b06f7bde53eebe90c12407dac",
+  "Nepean District": "dfbc7c56e7eeaaf33357bfdcb49461bb5c2ff9351dd03c862ad06f422065689f",
+  "Niddrie District": "cc4577a1fd457cea9ad15a57138349adc73fb1272afd715a933bf19321f5d260",
+  "Northcote District": "cdb19a1d07dd4d193b84740d9c48772a2eed8c7a62cdfa35b78405e5db7eae26",
+  "Oakleigh District": "693f303139795dc3c22b4e3f1c6c42aef7ff43d5e53ee8b0234c9513d01dbea3",
+  "Ovens Valley District": "b984c3b992074e88619c71e57c91683701aec738919729749c479e0b8e6e0c75",
+  "Pakenham District": "27f9b095d1ec8a46ea2944bc2d918de1012b1fcaa7c2f9f060eec766bc3c31ea",
+  "Pascoe Vale District": "587f8faa29238b8772e57c23a3c7970314f30d9cd5deecea8b269371d9d5a675",
+  "Point Cook District": "c0eb14309324289a09b8c4d971892659020f472773ae33b871e61307de3af813",
+  "Polwarth District": "c79f5e3b7b1f236e0755f363c08348dabe877319da6a3e9885ba51bc4bbc376c",
+  "Prahran District": "379103655635f16f6a0337f02977ae0ab4d891bed76fdf693d53a122b6933738",
+  "Preston District": "f6e93325c1b9d60c9cd28c2b9e676c1e7ddb103d50240024b1e46f3b5c2fe00d",
+  "Richmond District": "cfbf82d88b61be9b61b76be61842eebd3fe4d90116da28bf9db324cef7b038e5",
+  "Ringwood District": "e4dca4947ddf4815c85dfa143e721c3cc3f3ab8dd7f17da06e5625aeb830e73c",
+  "Ripon District": "66c044f6c8637fd5cf9fdab49384ad67b32cc331d83c4fd15c8d6f0e3661e793",
+  "Rowville District": "7bad0732aa3b5be6839e3a9b09f54d6663b66e923273ee035337269e665cd9ee",
+  "Sandringham District": "316a66270c267fd6472039e90fd0dd52126e6dbfef7a4e79113b1c611ab8afa9",
+  "Shepparton District": "b4ce8881a1aa8240e90ecbd8e049677af010fa23a695228c685cb24b1290022d",
+  "South Barwon District": "032c5424c9b754a746c918fc6b1ab4d336878a3d9f9821e13717b99417ccc9b0",
+  "South-West Coast District": "e16b5bb90bed8c286c1218faf25a6210e3c9e0d89b6f67ef2496040366f2d4e2",
+  "St Albans District": "17ce050b355acf9c2a2ddc1a5742c5086da7d09b31d7326debbc8238c1a0c781",
+  "Sunbury District": "423ed57eb838457a0d2e23918b2791cf86a99ba02ea6cac70f8024277da6e813",
+  "Sydenham District": "4da89f807749bbbb67f0227be846931a762805ada157733d67667c47a3527c57",
+  "Tarneit District": "f7d348a018842b30caaee3c894e32b926b4534bfc71ef9641245225649b5d23a",
+  "Thomastown District": "1a391292029ef2a6179ad546fd225489163870a3fdd8b2de904a0ee8800fa953",
+  "Warrandyte District": "59529e80fde6658594111c9deefee68edc6c3222a861e3f4d8692381c0c26c53",
+  "Wendouree District": "4b06cd44c25d6646394c05545d89c71ecf3e4bbc4cf6d272265d4f6f3e654eca",
+  "Werribee District": "fa0d0b6bec468896c3b63a360f3924cd0a5e595267db1755a12b5b6929758897",
+  "Williamstown District": "23c6986d7819085ba7cd03a29b4cd3dd8e86234a4d4c8bb73f83747bd82455cc",
+  "Yan Yean District": "abc5b71a37def9a3936ca13c0fe5c2680feb9c07ec7316056dc879a9c5fb6510",
+  "regions": "0a8f3675e905a8b8939c35d76a989488174824d09d752da07b761517234b0337",
+  "Eastern Victoria Region": "e9b6625eceae73699bd2d2b41c4bbd3d1bf6d17c515299746f986aad0d802e81",
+  "North-Eastern Metropolitan Region": "95a55ad18db589d8bb89a5da364fe6868ad0f70989360645fac760f13a4bd1f0",
+  "Northern Metropolitan Region": "b3511bce796518e7f6e403a79dffdb1f8c2bbb5f622c4f7d9257daeab1c46a75",
+  "Northern Victoria Region": "9ac6b36ed347ac44bcf46dd87682d8b2d9579a3402272e3c70eb9afcbfc64141",
+  "South-Eastern Metropolitan Region": "49895cd9fb1132413c7b9ee85bbda80beec4556abcf4d260f45c2b7709eeb062",
+  "Southern Metropolitan Region": "1cafe3d26871352509b0f55367271f2041cd2db3256758524e23096cadb8ad9d",
+  "Western Metropolitan Region": "a930cbd890fbc71d3c8c1606065e6d5908c2f0d4493b662960a63a15935f07b1",
+  "Western Victoria Region": "94f11bf5bdf1544b464f6444547263e3dc38da89c04d0744264f209ff39902aa"
+ },
+ "districts": {
+  "Albert Park": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Albert-Park-District-results",
+    "elected": "COOK, Andrew",
+    "party": "Liberal",
+    "share": 52.08,
+    "against": "The Greens",
+    "against_share": 47.92,
+    "margin": 2.08,
+    "basis": "distribution",
+    "votes": 22190,
+    "against_votes": 20417
+   }
+  },
+  "Ashwood": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Ashwood-District-results",
+    "elected": "ZOGRAPHOS, Theo",
+    "party": "Liberal",
+    "share": 60.62,
+    "against": "The Greens",
+    "against_share": 39.38,
+    "margin": 10.62,
+    "basis": "distribution",
+    "votes": 28644,
+    "against_votes": 18604
+   }
+  },
+  "Bass": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Bass-District-results",
+    "elected": "HALSTEAD, Rochelle",
+    "party": "Liberal",
+    "share": 62.52,
+    "against": "One Nation Victoria",
+    "against_share": 37.48,
+    "margin": 12.52,
+    "basis": "distribution",
+    "votes": 32513,
+    "against_votes": 19489
+   }
+  },
+  "Bayswater": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Bayswater-District-results",
+    "elected": "KITCHEN, David",
+    "party": "Liberal",
+    "share": 62.71,
+    "against": "Australian Labor Party",
+    "against_share": 37.29,
+    "margin": 12.71,
+    "basis": "distribution",
+    "votes": 28184,
+    "against_votes": 16760
+   }
+  },
+  "Bellarine": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Bellarine-District-results",
+    "elected": "WHITEHEAD, Callum",
+    "party": "Liberal",
+    "share": 59.2,
+    "against": "Australian Labor Party",
+    "against_share": 40.8,
+    "margin": 9.2,
+    "basis": "distribution",
+    "votes": 31399,
+    "against_votes": 21636
+   }
+  },
+  "Benambra": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Benambra-District-results",
+    "elected": "MARTIN, Steve",
+    "party": "Liberal",
+    "share": 50.13,
+    "against": "Independent",
+    "against_share": 49.87,
+    "margin": 0.13,
+    "basis": "distribution",
+    "votes": 22082,
+    "against_votes": 21966
+   }
+  },
+  "Bendigo East": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Bendigo-East-District-results",
+    "elected": "LETHLEAN, Andrew",
+    "party": "The Nationals",
+    "share": 66.66,
+    "against": "Australian Labor Party",
+    "against_share": 33.34,
+    "margin": 16.66,
+    "basis": "distribution",
+    "votes": 32514,
+    "against_votes": 16259
+   }
+  },
+  "Bendigo West": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Bendigo-West-District-results",
+    "elected": "HUTCHINGS, David",
+    "party": "The Nationals",
+    "share": 54.53,
+    "against": "The Greens",
+    "against_share": 45.47,
+    "margin": 4.53,
+    "basis": "distribution",
+    "votes": 23602,
+    "against_votes": 19680
+   }
+  },
+  "Bentleigh": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Bentleigh-District-results",
+    "elected": "PUTT, Tynan",
+    "party": "Liberal",
+    "share": 61.86,
+    "against": "Australian Labor Party",
+    "against_share": 38.14,
+    "margin": 11.86,
+    "basis": "distribution",
+    "votes": 30870,
+    "against_votes": 19035
+   }
+  },
+  "Berwick": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Berwick-District-results",
+    "elected": "BATTIN, Brad",
+    "party": "Liberal",
+    "share": 71.47,
+    "against": "Australian Labor Party",
+    "against_share": 28.53,
+    "margin": 21.47,
+    "basis": "distribution",
+    "votes": 41741,
+    "against_votes": 16664
+   }
+  },
+  "Box Hill": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Box-Hill-District-results",
+    "elected": "HOUGUET, Sally",
+    "party": "Liberal",
+    "share": 57.5,
+    "against": "The Greens",
+    "against_share": 42.5,
+    "margin": 7.5,
+    "basis": "distribution",
+    "votes": 27042,
+    "against_votes": 19989
+   }
+  },
+  "Brighton": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Brighton-District-results",
+    "elected": "NEWBURY, James",
+    "party": "Liberal",
+    "share": 68.29,
+    "against": "The Greens",
+    "against_share": 31.71,
+    "margin": 18.29,
+    "basis": "distribution",
+    "votes": 30698,
+    "against_votes": 14252
+   }
+  },
+  "Broadmeadows": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Broadmeadows-District-results",
+    "elected": "NASIM, Maryam",
+    "party": "The Greens",
+    "share": 55.51,
+    "against": "Liberal",
+    "against_share": 44.49,
+    "margin": 5.51,
+    "basis": "distribution",
+    "votes": 21929,
+    "against_votes": 17576
+   }
+  },
+  "Brunswick": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Brunswick-District-results",
+    "elected": "PULFORD, Adam",
+    "party": "The Greens",
+    "share": 65.61,
+    "against": "Victorian Socialists",
+    "against_share": 34.39,
+    "margin": 15.61,
+    "basis": "distribution",
+    "votes": 31620,
+    "against_votes": 16572
+   }
+  },
+  "Bulleen": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Bulleen-District-results",
+    "elected": "GUY, Matthew",
+    "party": "Liberal",
+    "share": 70.38,
+    "against": "The Greens",
+    "against_share": 29.62,
+    "margin": 20.38,
+    "basis": "distribution",
+    "votes": 31320,
+    "against_votes": 13179
+   }
+  },
+  "Bundoora": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Bundoora-District-results",
+    "elected": "PARR, Chris",
+    "party": "Liberal",
+    "share": 55.51,
+    "against": "Australian Labor Party",
+    "against_share": 44.49,
+    "margin": 5.51,
+    "basis": "distribution",
+    "votes": 23693,
+    "against_votes": 18987
+   }
+  },
+  "Carrum": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Carrum-District-results",
+    "elected": "SHELLEY, Jeff",
+    "party": "Liberal",
+    "share": 60.57,
+    "against": "Australian Labor Party",
+    "against_share": 39.43,
+    "margin": 10.57,
+    "basis": "distribution",
+    "votes": 28644,
+    "against_votes": 18645
+   }
+  },
+  "Caulfield": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Caulfield-District-results",
+    "elected": "SOUTHWICK, David",
+    "party": "Liberal",
+    "share": 64.65,
+    "against": "The Greens",
+    "against_share": 35.35,
+    "margin": 14.65,
+    "basis": "distribution",
+    "votes": 28529,
+    "against_votes": 15601
+   }
+  },
+  "Clarinda": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Clarinda-District-results",
+    "elected": "PAGANIS, John",
+    "party": "Liberal",
+    "share": 53.39,
+    "against": "Australian Labor Party",
+    "against_share": 46.61,
+    "margin": 3.39,
+    "basis": "distribution",
+    "votes": 22599,
+    "against_votes": 19728
+   }
+  },
+  "Cranbourne": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Cranbourne-District-results",
+    "elected": "TRIPODI, Gino",
+    "party": "Liberal",
+    "share": 59.62,
+    "against": "Australian Labor Party",
+    "against_share": 40.38,
+    "margin": 9.62,
+    "basis": "distribution",
+    "votes": 29699,
+    "against_votes": 20114
+   }
+  },
+  "Croydon": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Croydon-District-results",
+    "elected": "WOOLDRIDGE, Toby",
+    "party": "Liberal",
+    "share": 64.37,
+    "against": "The Greens",
+    "against_share": 35.63,
+    "margin": 14.37,
+    "basis": "distribution",
+    "votes": 31640,
+    "against_votes": 17511
+   }
+  },
+  "Dandenong": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Dandenong-District-results",
+    "elected": "WILLIAMS, Gabrielle",
+    "party": "Australian Labor Party",
+    "share": 53.22,
+    "against": "Liberal",
+    "against_share": 46.78,
+    "margin": 3.22,
+    "basis": "distribution",
+    "votes": 22672,
+    "against_votes": 19931
+   }
+  },
+  "Eildon": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Eildon-District-results",
+    "elected": "MCLEISH, Cindy",
+    "party": "Liberal",
+    "share": 63.53,
+    "against": "One Nation Victoria",
+    "against_share": 36.47,
+    "margin": 13.53,
+    "basis": "distribution",
+    "votes": 28873,
+    "against_votes": 16574
+   }
+  },
+  "Eltham": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Eltham-District-results",
+    "elected": "BYRNES, Paul",
+    "party": "Liberal",
+    "share": 58.09,
+    "against": "The Greens",
+    "against_share": 41.91,
+    "margin": 8.09,
+    "basis": "distribution",
+    "votes": 26796,
+    "against_votes": 19335
+   }
+  },
+  "Essendon": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Essendon-District-results",
+    "elected": "LE DEUX, Tommy",
+    "party": "Liberal",
+    "share": 51.75,
+    "against": "The Greens",
+    "against_share": 48.25,
+    "margin": 1.75,
+    "basis": "distribution",
+    "votes": 24057,
+    "against_votes": 22429
+   }
+  },
+  "Eureka": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Eureka-District-results",
+    "elected": "BALLINGER, Paul",
+    "party": "One Nation Victoria",
+    "share": 57.19,
+    "against": "The Greens",
+    "against_share": 42.81,
+    "margin": 7.19,
+    "basis": "distribution",
+    "votes": 28733,
+    "against_votes": 21509
+   }
+  },
+  "Euroa": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Euroa-District-results",
+    "elected": "CLEELAND, Annabelle",
+    "party": "The Nationals",
+    "share": 62.63,
+    "against": "One Nation Victoria",
+    "against_share": 37.37,
+    "margin": 12.63,
+    "basis": "distribution",
+    "votes": 28998,
+    "against_votes": 17306
+   }
+  },
+  "Evelyn": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Evelyn-District-results",
+    "elected": "VALLENCE, Bridget",
+    "party": "Liberal",
+    "share": 69.71,
+    "against": "One Nation Victoria",
+    "against_share": 30.29,
+    "margin": 19.71,
+    "basis": "distribution",
+    "votes": 33260,
+    "against_votes": 14451
+   }
+  },
+  "Footscray": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Footscray-District-results",
+    "elected": "PEREYRA, Elena",
+    "party": "The Greens",
+    "share": 65.57,
+    "against": "Liberal",
+    "against_share": 34.43,
+    "margin": 15.57,
+    "basis": "distribution",
+    "votes": 27608,
+    "against_votes": 14495
+   }
+  },
+  "Frankston": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Frankston-District-results",
+    "elected": "AMBRY, Bree",
+    "party": "Liberal",
+    "share": 55.59,
+    "against": "The Greens",
+    "against_share": 44.41,
+    "margin": 5.59,
+    "basis": "distribution",
+    "votes": 23722,
+    "against_votes": 18954
+   }
+  },
+  "Geelong": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Geelong-District-results",
+    "elected": "POBJOY, Andy",
+    "party": "Liberal",
+    "share": 54.57,
+    "against": "The Greens",
+    "against_share": 45.43,
+    "margin": 4.57,
+    "basis": "distribution",
+    "votes": 25606,
+    "against_votes": 21320
+   }
+  },
+  "Gippsland East": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Gippsland-East-District-results",
+    "elected": "RENDELL, Gemma",
+    "party": "The Nationals",
+    "share": 59.01,
+    "against": "One Nation Victoria",
+    "against_share": 40.99,
+    "margin": 9.01,
+    "basis": "distribution",
+    "votes": 26361,
+    "against_votes": 18310
+   }
+  },
+  "Gippsland South": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Gippsland-South-District-results",
+    "elected": "O'BRIEN, Danny",
+    "party": "The Nationals",
+    "share": 61.68,
+    "against": "One Nation Victoria",
+    "against_share": 38.32,
+    "margin": 11.68,
+    "basis": "distribution",
+    "votes": 27414,
+    "against_votes": 17028
+   }
+  },
+  "Glen Waverley": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Glen-Waverley-District-results",
+    "elected": "SUN, Jacky",
+    "party": "Liberal",
+    "share": 63.51,
+    "against": "Australian Labor Party",
+    "against_share": 36.49,
+    "margin": 13.51,
+    "basis": "distribution",
+    "votes": 28554,
+    "against_votes": 16405
+   }
+  },
+  "Greenvale": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Greenvale-District-results",
+    "elected": "OVEREND, Jim",
+    "party": "Liberal",
+    "share": 56.22,
+    "against": "Australian Labor Party",
+    "against_share": 43.78,
+    "margin": 6.22,
+    "basis": "distribution",
+    "votes": 24218,
+    "against_votes": 18863
+   }
+  },
+  "Hastings": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Hastings-District-results",
+    "elected": "SCHIEFLER, Frank",
+    "party": "Liberal",
+    "share": 64.93,
+    "against": "One Nation Victoria",
+    "against_share": 35.07,
+    "margin": 14.93,
+    "basis": "distribution",
+    "votes": 29052,
+    "against_votes": 15695
+   }
+  },
+  "Hawthorn": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Hawthorn-District-results",
+    "elected": "PESUTTO, John",
+    "party": "Liberal",
+    "share": 57.25,
+    "against": "Independent",
+    "against_share": 42.75,
+    "margin": 7.25,
+    "basis": "distribution",
+    "votes": 26849,
+    "against_votes": 20046
+   }
+  },
+  "Ivanhoe": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Ivanhoe-District-results",
+    "elected": "LOPEZ RIOS, Oscar",
+    "party": "Liberal",
+    "share": 51.21,
+    "against": "The Greens",
+    "against_share": 48.79,
+    "margin": 1.21,
+    "basis": "distribution",
+    "votes": 22345,
+    "against_votes": 21287
+   }
+  },
+  "Kalkallo": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Kalkallo-District-results",
+    "elected": "DADISHO, Eddie",
+    "party": "Liberal",
+    "share": 61.47,
+    "against": "Australian Labor Party",
+    "against_share": 38.53,
+    "margin": 11.47,
+    "basis": "distribution",
+    "votes": 35215,
+    "against_votes": 22071
+   }
+  },
+  "Kew": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Kew-District-results",
+    "elected": "WILSON, Jess",
+    "party": "Liberal",
+    "share": 63.65,
+    "against": "Independent",
+    "against_share": 36.35,
+    "margin": 13.65,
+    "basis": "distribution",
+    "votes": 28736,
+    "against_votes": 16409
+   }
+  },
+  "Kororoit": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Kororoit-District-results",
+    "elected": "CHAKOMA, Jack",
+    "party": "Liberal",
+    "share": 55.92,
+    "against": "Australian Labor Party",
+    "against_share": 44.08,
+    "margin": 5.92,
+    "basis": "distribution",
+    "votes": 28340,
+    "against_votes": 22344
+   }
+  },
+  "Lara": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Lara-District-results",
+    "elected": "SPYROS, Steven",
+    "party": "One Nation Victoria",
+    "share": 53.01,
+    "against": "Australian Labor Party",
+    "against_share": 46.99,
+    "margin": 3.01,
+    "basis": "distribution",
+    "votes": 23026,
+    "against_votes": 20414
+   }
+  },
+  "Laverton": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Laverton-District-results",
+    "elected": "CONNOLLY, Sarah",
+    "party": "Australian Labor Party",
+    "share": 53.3,
+    "against": "Liberal",
+    "against_share": 46.7,
+    "margin": 3.3,
+    "basis": "distribution",
+    "votes": 24205,
+    "against_votes": 21210
+   }
+  },
+  "Lowan": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Lowan-District-results",
+    "elected": "KEALY, Emma",
+    "party": "The Nationals",
+    "share": 61.49,
+    "against": "One Nation Victoria",
+    "against_share": 38.51,
+    "margin": 11.49,
+    "basis": "distribution",
+    "votes": 27175,
+    "against_votes": 17019
+   }
+  },
+  "Macedon": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Macedon-District-results",
+    "elected": "KENDALL, Kate",
+    "party": "Liberal",
+    "share": 58.65,
+    "against": "The Greens",
+    "against_share": 41.35,
+    "margin": 8.65,
+    "basis": "distribution",
+    "votes": 26884,
+    "against_votes": 18955
+   }
+  },
+  "Malvern": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Malvern-District-results",
+    "elected": "HAMER, Amelia",
+    "party": "Liberal",
+    "share": 69.52,
+    "against": "The Greens",
+    "against_share": 30.48,
+    "margin": 19.52,
+    "basis": "distribution",
+    "votes": 30479,
+    "against_votes": 13366
+   }
+  },
+  "Melbourne": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Melbourne-District-results",
+    "elected": "SANDELL, Ellen",
+    "party": "The Greens",
+    "share": 67.63,
+    "against": "Liberal",
+    "against_share": 32.37,
+    "margin": 17.63,
+    "basis": "distribution",
+    "votes": 31907,
+    "against_votes": 15269
+   }
+  },
+  "Melton": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Melton-District-results",
+    "elected": "BINGHAM, Jarrod",
+    "party": "Liberal",
+    "share": 60.67,
+    "against": "One Nation Victoria",
+    "against_share": 39.33,
+    "margin": 10.67,
+    "basis": "distribution",
+    "votes": 28806,
+    "against_votes": 18677
+   }
+  },
+  "Mildura": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Mildura-District-results",
+    "elected": "BENHAM, Jade",
+    "party": "The Nationals",
+    "share": 57.0,
+    "against": "One Nation Victoria",
+    "against_share": 43.0,
+    "margin": 7.0,
+    "basis": "distribution",
+    "votes": 22918,
+    "against_votes": 17290
+   }
+  },
+  "Mill Park": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Mill-Park-District-results",
+    "elected": "DRYSDALE, Joel",
+    "party": "Liberal",
+    "share": 60.43,
+    "against": "Australian Labor Party",
+    "against_share": 39.57,
+    "margin": 10.43,
+    "basis": "distribution",
+    "votes": 24406,
+    "against_votes": 15980
+   }
+  },
+  "Monbulk": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Monbulk-District-results",
+    "elected": "FITZMAURICE, Clare",
+    "party": "Liberal",
+    "share": 53.91,
+    "against": "The Greens",
+    "against_share": 46.09,
+    "margin": 3.91,
+    "basis": "distribution",
+    "votes": 24104,
+    "against_votes": 20607
+   }
+  },
+  "Mordialloc": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Mordialloc-District-results",
+    "elected": "O'HALLORAN, Paul",
+    "party": "Liberal",
+    "share": 61.74,
+    "against": "Australian Labor Party",
+    "against_share": 38.26,
+    "margin": 11.74,
+    "basis": "distribution",
+    "votes": 29894,
+    "against_votes": 18523
+   }
+  },
+  "Mornington": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Mornington-District-results",
+    "elected": "CREWTHER, Chris",
+    "party": "Liberal",
+    "share": 71.43,
+    "against": "The Greens",
+    "against_share": 28.57,
+    "margin": 21.43,
+    "basis": "distribution",
+    "votes": 31391,
+    "against_votes": 12557
+   }
+  },
+  "Morwell": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Morwell-District-results",
+    "elected": "CAMERON, Martin",
+    "party": "The Nationals",
+    "share": 55.12,
+    "against": "One Nation Victoria",
+    "against_share": 44.88,
+    "margin": 5.12,
+    "basis": "distribution",
+    "votes": 25979,
+    "against_votes": 21152
+   }
+  },
+  "Mulgrave": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Mulgrave-District-results",
+    "elected": "TRAN, Charles",
+    "party": "Liberal",
+    "share": 56.74,
+    "against": "Australian Labor Party",
+    "against_share": 43.26,
+    "margin": 6.74,
+    "basis": "distribution",
+    "votes": 23025,
+    "against_votes": 17555
+   }
+  },
+  "Murray Plains": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Murray-Plains-District-results",
+    "elected": "HOSKING, Brett",
+    "party": "The Nationals",
+    "share": 52.55,
+    "against": "One Nation Victoria",
+    "against_share": 47.45,
+    "margin": 2.55,
+    "basis": "distribution",
+    "votes": 21983,
+    "against_votes": 19850
+   }
+  },
+  "Narracan": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Narracan-District-results",
+    "elected": "FARNHAM, Wayne",
+    "party": "Liberal",
+    "share": 55.82,
+    "against": "One Nation Victoria",
+    "against_share": 44.18,
+    "margin": 5.82,
+    "basis": "distribution",
+    "votes": 28051,
+    "against_votes": 22200
+   }
+  },
+  "Narre Warren North": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Narre-Warren-North-District-results",
+    "elected": "NATHANIELSZ, Shemane",
+    "party": "Liberal",
+    "share": 57.95,
+    "against": "Australian Labor Party",
+    "against_share": 42.05,
+    "margin": 7.95,
+    "basis": "distribution",
+    "votes": 26174,
+    "against_votes": 18991
+   }
+  },
+  "Narre Warren South": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Narre-Warren-South-District-results",
+    "elected": "PETERSON, Norliah",
+    "party": "Liberal",
+    "share": 52.36,
+    "against": "Australian Labor Party",
+    "against_share": 47.64,
+    "margin": 2.36,
+    "basis": "distribution",
+    "votes": 25298,
+    "against_votes": 23021
+   }
+  },
+  "Nepean": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Nepean-District-results",
+    "elected": "MARSH, Anthony",
+    "party": "Liberal",
+    "share": 67.25,
+    "against": "The Greens",
+    "against_share": 32.75,
+    "margin": 17.25,
+    "basis": "distribution",
+    "votes": 29937,
+    "against_votes": 14581
+   }
+  },
+  "Niddrie": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Niddrie-District-results",
+    "elected": "BYRNE, Samantha",
+    "party": "Liberal",
+    "share": 63.71,
+    "against": "Australian Labor Party",
+    "against_share": 36.29,
+    "margin": 13.71,
+    "basis": "distribution",
+    "votes": 28473,
+    "against_votes": 16216
+   }
+  },
+  "Northcote": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Northcote-District-results",
+    "elected": "GOME, Campbell",
+    "party": "The Greens",
+    "share": 60.37,
+    "against": "Australian Labor Party",
+    "against_share": 39.63,
+    "margin": 10.37,
+    "basis": "distribution",
+    "votes": 28510,
+    "against_votes": 18718
+   }
+  },
+  "Oakleigh": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Oakleigh-District-results",
+    "elected": "JUNG, Martin",
+    "party": "Liberal",
+    "share": 52.25,
+    "against": "Australian Labor Party",
+    "against_share": 47.75,
+    "margin": 2.25,
+    "basis": "distribution",
+    "votes": 25246,
+    "against_votes": 23075
+   }
+  },
+  "Ovens Valley": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Ovens-Valley-District-results",
+    "elected": "McCURDY, Tim",
+    "party": "The Nationals",
+    "share": 63.68,
+    "against": "One Nation Victoria",
+    "against_share": 36.32,
+    "margin": 13.68,
+    "basis": "distribution",
+    "votes": 26798,
+    "against_votes": 15284
+   }
+  },
+  "Pakenham": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Pakenham-District-results",
+    "elected": "DYSON, Radmila",
+    "party": "Liberal",
+    "share": 61.87,
+    "against": "One Nation Victoria",
+    "against_share": 38.13,
+    "margin": 11.87,
+    "basis": "distribution",
+    "votes": 29485,
+    "against_votes": 18174
+   }
+  },
+  "Pascoe Vale": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Pascoe-Vale-District-results",
+    "elected": "PANOPOULOS, Angelica",
+    "party": "The Greens",
+    "share": 65.08,
+    "against": "Liberal",
+    "against_share": 34.92,
+    "margin": 15.08,
+    "basis": "distribution",
+    "votes": 29177,
+    "against_votes": 15654
+   }
+  },
+  "Point Cook": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Point-Cook-District-results",
+    "elected": "REDDY, Raja",
+    "party": "Liberal",
+    "share": 55.48,
+    "against": "Australian Labor Party",
+    "against_share": 44.52,
+    "margin": 5.48,
+    "basis": "distribution",
+    "votes": 26479,
+    "against_votes": 21247
+   }
+  },
+  "Polwarth": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Polwarth-District-results",
+    "elected": "RIORDAN, Richard",
+    "party": "Liberal",
+    "share": 63.37,
+    "against": "The Greens",
+    "against_share": 36.63,
+    "margin": 13.37,
+    "basis": "distribution",
+    "votes": 31035,
+    "against_votes": 17940
+   }
+  },
+  "Prahran": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Prahran-District-results",
+    "elected": "WESTAWAY, Rachel",
+    "party": "Liberal",
+    "share": 50.88,
+    "against": "The Greens",
+    "against_share": 49.12,
+    "margin": 0.88,
+    "basis": "distribution",
+    "votes": 20736,
+    "against_votes": 20020
+   }
+  },
+  "Preston": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Preston-District-results",
+    "elected": "SANGARYA, Loki",
+    "party": "The Greens",
+    "share": 61.34,
+    "against": "Liberal",
+    "against_share": 38.66,
+    "margin": 11.34,
+    "basis": "distribution",
+    "votes": 26893,
+    "against_votes": 16953
+   }
+  },
+  "Richmond": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Richmond-District-results",
+    "elected": "de VIETRI, Gabrielle",
+    "party": "The Greens",
+    "share": 66.55,
+    "against": "Liberal",
+    "against_share": 33.45,
+    "margin": 16.55,
+    "basis": "distribution",
+    "votes": 27870,
+    "against_votes": 14006
+   }
+  },
+  "Ringwood": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Ringwood-District-results",
+    "elected": "McGOWAN, Nick",
+    "party": "Liberal",
+    "share": 58.99,
+    "against": "The Greens",
+    "against_share": 41.01,
+    "margin": 8.99,
+    "basis": "distribution",
+    "votes": 28897,
+    "against_votes": 20087
+   }
+  },
+  "Ripon": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Ripon-District-results",
+    "elected": "READ, Megan",
+    "party": "Liberal",
+    "share": 57.61,
+    "against": "One Nation Victoria",
+    "against_share": 42.39,
+    "margin": 7.61,
+    "basis": "distribution",
+    "votes": 26391,
+    "against_votes": 19422
+   }
+  },
+  "Rowville": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Rowville-District-results",
+    "elected": "WILLIAMS, Max",
+    "party": "Liberal",
+    "share": 72.31,
+    "against": "Australian Labor Party",
+    "against_share": 27.69,
+    "margin": 22.31,
+    "basis": "distribution",
+    "votes": 32587,
+    "against_votes": 12480
+   }
+  },
+  "Sandringham": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Sandringham-District-results",
+    "elected": "ROWSWELL, Brad",
+    "party": "Liberal",
+    "share": 66.63,
+    "against": "The Greens",
+    "against_share": 33.37,
+    "margin": 16.63,
+    "basis": "distribution",
+    "votes": 30460,
+    "against_votes": 15258
+   }
+  },
+  "Shepparton": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Shepparton-District-results",
+    "elected": "SALI, Shane",
+    "party": "The Nationals",
+    "share": 64.38,
+    "against": "One Nation Victoria",
+    "against_share": 35.62,
+    "margin": 14.38,
+    "basis": "distribution",
+    "votes": 28034,
+    "against_votes": 15512
+   }
+  },
+  "South Barwon": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/South-Barwon-District-results",
+    "elected": "PETTIT, Libby",
+    "party": "Liberal",
+    "share": 57.86,
+    "against": "The Greens",
+    "against_share": 42.14,
+    "margin": 7.86,
+    "basis": "distribution",
+    "votes": 31429,
+    "against_votes": 22889
+   }
+  },
+  "South-West Coast": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/South-West-Coast-District-results",
+    "elected": "BRITNELL, Roma",
+    "party": "Liberal",
+    "share": 66.36,
+    "against": "One Nation Victoria",
+    "against_share": 33.64,
+    "margin": 16.36,
+    "basis": "distribution",
+    "votes": 32537,
+    "against_votes": 16495
+   }
+  },
+  "St Albans": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/St-Albans-District-results",
+    "elected": "SULEYMAN, Natalie",
+    "party": "Australian Labor Party",
+    "share": 51.0,
+    "against": "Liberal",
+    "against_share": 49.0,
+    "margin": 1.0,
+    "basis": "distribution",
+    "votes": 19419,
+    "against_votes": 18654
+   }
+  },
+  "Sunbury": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Sunbury-District-results",
+    "elected": "COTTOM, Simmone",
+    "party": "Liberal",
+    "share": 61.37,
+    "against": "One Nation Victoria",
+    "against_share": 38.63,
+    "margin": 11.37,
+    "basis": "distribution",
+    "votes": 27028,
+    "against_votes": 17015
+   }
+  },
+  "Sydenham": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Sydenham-District-results",
+    "elected": "MOUSSI, Nathalie",
+    "party": "Liberal",
+    "share": 62.39,
+    "against": "Australian Labor Party",
+    "against_share": 37.61,
+    "margin": 12.39,
+    "basis": "distribution",
+    "votes": 32996,
+    "against_votes": 19887
+   }
+  },
+  "Tarneit": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Tarneit-District-results",
+    "elected": "UPPARLAPALLE, Venkat Ram",
+    "party": "Liberal",
+    "share": 54.62,
+    "against": "Australian Labor Party",
+    "against_share": 45.38,
+    "margin": 4.62,
+    "basis": "distribution",
+    "votes": 26905,
+    "against_votes": 22353
+   }
+  },
+  "Thomastown": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Thomastown-District-results",
+    "elected": "STOJCEVSKI, Belinda",
+    "party": "Liberal",
+    "share": 54.1,
+    "against": "Australian Labor Party",
+    "against_share": 45.9,
+    "margin": 4.1,
+    "basis": "distribution",
+    "votes": 25627,
+    "against_votes": 21739
+   }
+  },
+  "Warrandyte": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Warrandyte-District-results",
+    "elected": "WERNER, Nicole",
+    "party": "Liberal",
+    "share": 71.09,
+    "against": "The Greens",
+    "against_share": 28.91,
+    "margin": 21.09,
+    "basis": "distribution",
+    "votes": 33705,
+    "against_votes": 13708
+   }
+  },
+  "Wendouree": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Wendouree-District-results",
+    "elected": "RONAN, Gav",
+    "party": "Liberal",
+    "share": 55.04,
+    "against": "Australian Labor Party",
+    "against_share": 44.96,
+    "margin": 5.04,
+    "basis": "distribution",
+    "votes": 25506,
+    "against_votes": 20833
+   }
+  },
+  "Werribee": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Werribee-District-results",
+    "elected": "CLARK, Reece",
+    "party": "Liberal",
+    "share": 57.48,
+    "against": "Australian Labor Party",
+    "against_share": 42.52,
+    "margin": 7.48,
+    "basis": "distribution",
+    "votes": 30004,
+    "against_votes": 22197
+   }
+  },
+  "Williamstown": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Williamstown-District-results",
+    "elected": "HOCKING, Ben",
+    "party": "The Greens",
+    "share": 57.03,
+    "against": "Liberal",
+    "against_share": 42.97,
+    "margin": 7.03,
+    "basis": "distribution",
+    "votes": 24660,
+    "against_votes": 18583
+   }
+  },
+  "Yan Yean": {
+   "general": {
+    "date": "2026-11-28",
+    "url": "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/Yan-Yean-District-results",
+    "elected": "DOW, Amanda",
+    "party": "Liberal",
+    "share": 63.64,
+    "against": "One Nation Victoria",
+    "against_share": 36.36,
+    "margin": 13.64,
+    "basis": "distribution",
+    "votes": 31796,
+    "against_votes": 18169
+   }
+  }
+ },
+ "regions": {
+  "Eastern Victoria": {
+   "url": "https://www.vec.vic.gov.au/results/2026-results/region-election-page/region-summary-page/Eastern-Victoria-Region-results",
+   "members": [
+    {
+     "name": "HEATH, Renee",
+     "party": "Liberal"
+    },
+    {
+     "name": "ESLER, Clay",
+     "party": "One Nation Victoria"
+    },
+    {
+     "name": "BATH, Melina",
+     "party": "The Nationals"
+    },
+    {
+     "name": "DAVISON, Neil",
+     "party": "One Nation Victoria"
+    },
+    {
+     "name": "MORGAN, Mat",
+     "party": "The Greens"
+    }
+   ]
+  },
+  "North-Eastern Metropolitan": {
+   "url": "https://www.vec.vic.gov.au/results/2026-results/region-election-page/region-summary-page/North-Eastern-Metropolitan-Region-results",
+   "members": [
+    {
+     "name": "WELCH, Richard",
+     "party": "Liberal"
+    },
+    {
+     "name": "BATCHELOR, Ryan",
+     "party": "Australian Labor Party"
+    },
+    {
+     "name": "DIAMANTE, Deirdre",
+     "party": "Liberal"
+    },
+    {
+     "name": "PUGLIELLI, Aiv",
+     "party": "The Greens"
+    },
+    {
+     "name": "ADAMS, Natalie",
+     "party": "One Nation Victoria"
+    }
+   ]
+  },
+  "Northern Metropolitan": {
+   "url": "https://www.vec.vic.gov.au/results/2026-results/region-election-page/region-summary-page/Northern-Metropolitan-Region-results",
+   "members": [
+    {
+     "name": "MULHOLLAND, Evan",
+     "party": "Liberal"
+    },
+    {
+     "name": "GRAY-BARBERIO, Anasina",
+     "party": "The Greens"
+    },
+    {
+     "name": "WATT, Sheena",
+     "party": "Australian Labor Party"
+    },
+    {
+     "name": "NICHOLSON, Mark",
+     "party": "One Nation Victoria"
+    },
+    {
+     "name": "DRUMMOND, Sam",
+     "party": "The Greens"
+    }
+   ]
+  },
+  "Northern Victoria": {
+   "url": "https://www.vec.vic.gov.au/results/2026-results/region-election-page/region-summary-page/Northern-Victoria-Region-results",
+   "members": [
+    {
+     "name": "BROOKS, Steve",
+     "party": "Liberal"
+    },
+    {
+     "name": "TYRRELL, Rikkie-Lee",
+     "party": "One Nation Victoria"
+    },
+    {
+     "name": "BROAD, Gaelle",
+     "party": "The Nationals"
+    },
+    {
+     "name": "THOMAS, Athol",
+     "party": "One Nation Victoria"
+    },
+    {
+     "name": "SINCLAIR, Cate",
+     "party": "The Greens"
+    }
+   ]
+  },
+  "South-Eastern Metropolitan": {
+   "url": "https://www.vec.vic.gov.au/results/2026-results/region-election-page/region-summary-page/South-Eastern-Metropolitan-Region-results",
+   "members": [
+    {
+     "name": "PEASE, Phillip",
+     "party": "Liberal"
+    },
+    {
+     "name": "TARLAMIS, Lee",
+     "party": "Australian Labor Party"
+    },
+    {
+     "name": "HARKIN, Colleen",
+     "party": "One Nation Victoria"
+    },
+    {
+     "name": "HERMANS, Ann-Marie",
+     "party": "Liberal"
+    },
+    {
+     "name": "KIRWAN, Matthew",
+     "party": "The Greens"
+    }
+   ]
+  },
+  "Southern Metropolitan": {
+   "url": "https://www.vec.vic.gov.au/results/2026-results/region-election-page/region-summary-page/Southern-Metropolitan-Region-results",
+   "members": [
+    {
+     "name": "DAVIS, David",
+     "party": "Liberal"
+    },
+    {
+     "name": "COPSEY, Katherine",
+     "party": "The Greens"
+    },
+    {
+     "name": "CROZIER, Georgie",
+     "party": "Liberal"
+    },
+    {
+     "name": "BERGER, John",
+     "party": "Australian Labor Party"
+    },
+    {
+     "name": "BOFFA, Xavier",
+     "party": "Liberal"
+    }
+   ]
+  },
+  "Western Metropolitan": {
+   "url": "https://www.vec.vic.gov.au/results/2026-results/region-election-page/region-summary-page/Western-Metropolitan-Region-results",
+   "members": [
+    {
+     "name": "CAMPBELL, Roshena",
+     "party": "Liberal"
+    },
+    {
+     "name": "BLANDTHORN, Lizzie",
+     "party": "Australian Labor Party"
+    },
+    {
+     "name": "LOPEZ, Fiona",
+     "party": "One Nation Victoria"
+    },
+    {
+     "name": "LUU, Trung",
+     "party": "Liberal"
+    },
+    {
+     "name": "HENDERSON, Brittney",
+     "party": "The Greens"
+    }
+   ]
+  },
+  "Western Victoria": {
+   "url": "https://www.vec.vic.gov.au/results/2026-results/region-election-page/region-summary-page/Western-Victoria-Region-results",
+   "members": [
+    {
+     "name": "MCARTHUR, Bev",
+     "party": "Liberal"
+    },
+    {
+     "name": "BURSON, Chris",
+     "party": "One Nation Victoria"
+    },
+    {
+     "name": "MAXFIELD, Kate",
+     "party": "Australian Labor Party"
+    },
+    {
+     "name": "MANSFIELD, Sarah",
+     "party": "The Greens"
+    },
+    {
+     "name": "WATT, Graham",
+     "party": "Liberal"
+    }
+   ]
+  }
+ }
+}

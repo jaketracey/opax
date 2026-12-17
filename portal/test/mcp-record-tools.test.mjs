@@ -263,6 +263,14 @@ test('member_profile postcode lookup covers Victorian districts only, keeps spli
   const places = await asset('/hubs/vic-election-2026-places.json');
   const whole = places.postcode.find(([, parts]) => parts.length === 1), split = places.postcode.find(([, parts]) => parts.length > 1);
   const one = await run('member_profile', { postcode: whole[0] });
+  const declaration = one.items[0].election_2026;
+  assert.equal(declaration.date, '2026-11-28');
+  assert.equal(declaration.elected.length, 1);
+  assert.ok(declaration.source_url.startsWith('https://www.vec.vic.gov.au/results/2026-results/'));
+  const district = await run('member_profile', { electorate: one.items[0].name, jurisdiction: 'vic' });
+  assert.deepEqual(district.items[0].election_2026, declaration);
+  const region = await run('member_profile', { electorate: 'Southern Metropolitan', jurisdiction: 'vic' });
+  assert.equal(region.items[0].election_2026.elected.length, 5);
   assert.equal(one.items.length, 1);
   assert.deepEqual([one.items[0].jurisdiction, one.items[0].chamber, one.items[0].name], ['vic', 'vic_la', places.districts[whole[1][0][0]]]);
   assert.ok(one.items[0].representatives.length >= 1);

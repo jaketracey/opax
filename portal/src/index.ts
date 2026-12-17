@@ -64,7 +64,7 @@ import { hubPage } from './hubs'
 import { estimatesPage, readEstimatesRecord, type EstimatesCommittee, type EstimatesRecord, type EstimatesRound, type EstimatesRounds } from './estimates'
 import { sydneyDay } from '../public/hubs-data.js'
 import { senateVideoPage } from './video-archive'
-import { vicExpiredPhrase, vicMembersAtExpiry, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence } from '../public/vic-term.js'
+import { VIC_DECLARATIONS, declarationFor, declarationText, vicExpiredPhrase, vicMembersAtExpiry, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence } from '../public/vic-term.js'
 import { vicEndedSeat } from './vic-term-role'
 import { vicElectionPage, readVicElection, vicElectionState, type VicElection, type VicElectionState } from './vic-election'
 import { vicElectionEnabled, vicElectionPublicationPath, vicElectionDiscovery, vicElectionLlms, VIC_ELECTION_ASSET, VIC_ELECTION_PATH, VIC_ELECTION_SITEMAP, VIC_ELECTION_CACHE } from '../public/vic-election.js'
@@ -5250,6 +5250,8 @@ async function electorateMeta(name: string, url: URL, env: Env): Promise<PageMet
   // A Victorian seat whose house has expired names its members until then, with no roster date and no
   // claim that anyone holds it now; a seat that was vacant says so and names nobody (public/vic-term.js).
   const named = (members: ElectorateSummary['representatives']) => members.map((m) => `${m.person.name}${m.party ? ` (${m.party})` : ''}`).join(', ')
+  const result = e.jurisdiction === 'vic' && !url.searchParams.has('asof')
+    ? declarationFor(e, await sharedAssetJson<unknown>(env, VIC_DECLARATIONS).catch(() => null)) : null
   const representation = vicSeatEnded(e, data!.electorates)
     ? vicSeatVacantAtExpiry(e) ? vicVacantSentence(e)
       : `${e.chamber === 'vic_lc' ? 'Members' : 'Member'} ${vicExpiredPhrase(e)}: ${named(vicMembersAtExpiry(e, data!.electorates))}.`
@@ -5257,13 +5259,16 @@ async function electorateMeta(name: string, url: URL, env: Env): Promise<PageMet
     ? `${named(e.representatives)}. Verified ${e.representation_as_of}.`
     : 'No verified representative for this electorate yet.'
   const house = chamberLabel(e.chamber)
-  const facts = `${e.name}, ${e.jurisdiction === 'federal' ? `Federal ${house || 'Parliament'}` : house || `${STATE_NAMES[e.jurisdiction] ?? 'State parliament'}`}. ${representation} ${e.election_count} election ${e.election_count === 1 ? 'contest' : 'contests'} on record.`
+  const elected = result ? declarationText(result) : ''
+  const count = `${e.election_count} election ${e.election_count === 1 ? 'contest' : 'contests'}`
+  const facts = `${e.name}, ${e.jurisdiction === 'federal' ? `Federal ${house || 'Parliament'}` : house || `${STATE_NAMES[e.jurisdiction] ?? 'State parliament'}`}. ${result ? `${elected} ${representation}` : `${representation} ${count} on record.`}`
   const canonical = `${SITE_ORIGIN}${e.url}`
   return {
     title: `${e.name} · Electorate · OPAX`, description: clip(facts), canonical, ogType: 'website', status: 200,
     jsonLd: { '@context': 'https://schema.org', '@type': 'Place', name: e.name, identifier: e.electorate_id, url: canonical, description: facts },
-    prerender: prerenderBlock(e.name, facts, indexLinks()),
-    card: { kicker: 'Electorate', title: e.name, lines: [representation, `${e.election_count} election ${e.election_count === 1 ? 'contest' : 'contests'} · ${e.state_code.toUpperCase()}`] },
+    prerender: prerenderBlock(e.name, facts, result
+      ? `<p><a href="${escHtml(result.url)}">Final results</a> · © Victorian Electoral Commission · CC BY 4.0</p>` : indexLinks()),
+    card: { kicker: 'Electorate', title: e.name, lines: [elected || representation, result ? 'Victorian election 2026' : `${count} · ${e.state_code.toUpperCase()}`] },
   }
 }
 

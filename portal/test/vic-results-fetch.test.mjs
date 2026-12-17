@@ -42,23 +42,19 @@ with tempfile.TemporaryDirectory(prefix='opax-vec-parser-') as scratch:
         raise AssertionError('Incomplete distribution accepted')
     except ValueError:
         pass
-    index = vec.VEC + '/results/state-election-results/2026-state-election-results'
-    paths = ['/results/state-election-results/2026-state-election-results/results-by-district/test-' + chr(97 + i // 26) + chr(97 + i % 26) + '-district-results' for i in range(88)]
-    (cache / cache_name(index)).write_text(''.join('<a href="' + p + '">Result</a>' for p in paths))
-    for i, path in enumerate(paths):
-        (cache / cache_name(vec.VEC + path)).write_text('<h1>Seat ' + str(i) + ' District results</h1>' + completed)
+    # Test the CLI wrapper without requiring BeautifulSoup in the Node-only job.
+    # tests/test_vec_results.py exercises all 96 cached pages with the Python dependencies.
     output = cache / 'results.json'
-    with patch.object(sys, 'argv', ['fetch_vec_results.py', '--year', '2026', '--election-day', '2026-11-28', '--cache', str(cache), '--out', str(output), '--offline']):
+    declared = json.loads(vec.OUT.with_name('vic-results-2026.json').read_text())
+    with patch.object(sys, 'argv', ['fetch_vec_results.py', '--year', '2026', '--cache', str(cache), '--out', str(output), '--offline']), patch.object(vec, 'declarations_2026', return_value=declared) as parse:
         vec.main()
-        source = json.loads(output.read_text())
-        assert source['election_day'] == '2026-11-28' and source['status'] == 'final'
-        assert len(source['districts']) == 88
-        assert all('since' not in r for r in source['districts'].values())
+        parse.assert_called_once_with(cache, '2026-11-28')
+        assert json.loads(output.read_text()) == declared
         before = output.read_bytes()
-        (cache / cache_name(vec.VEC + paths[-1])).unlink()
+        parse.side_effect = ValueError('Declaration mismatch')
         try:
             vec.main()
-            raise AssertionError('Offline cache miss accepted')
+            raise AssertionError('Incomplete results accepted')
         except ValueError:
             pass
         assert output.read_bytes() == before
@@ -70,11 +66,11 @@ with tempfile.TemporaryDirectory(prefix='opax-vec-parser-') as scratch:
             raise urllib.error.HTTPError(req.full_url, 403, 'Refused', {}, None)
     with patch.object(vec.urllib.request, 'build_opener', return_value=Refusing()):
         try:
-            vec.fetch(vec.VEC + paths[-1], cache)
+            vec.fetch(vec.RESULTS + '/district-election-page', cache)
             raise AssertionError('Refusal accepted')
         except urllib.error.HTTPError:
             pass
-    assert len(calls) == 1 and calls[0].get_header('User-agent') == 'opax-improve-audit'
+    assert len(calls) == 1 and calls[0].get_header('User-agent') == vec.source_http.USER_AGENT
     assert output.read_bytes() == before
 print('Offline parser, 88-district 2026 command and refusal preservation passed')
 `});

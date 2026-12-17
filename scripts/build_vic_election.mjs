@@ -3,7 +3,7 @@
 // No donor, grant or Hansard text ingestion.
 // VEC results (fetch_vec_results.py) and ABS place splits (build_vic_places.py)
 // are committed source files beside the VEC config.
-import {readFile, writeFile, mkdir} from 'node:fs/promises';
+import {readFile, writeFile, mkdir, rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {personIndex, personSlug} from '../portal/src/person-slug.ts';
@@ -11,6 +11,7 @@ import {personNameKey} from '../portal/public/canonical-urls.js';
 import {day, latest} from '../portal/public/hubs-data.js';
 import {divisionPlain} from '../portal/public/division-markdown.js';
 import {validateVicElection, validateVicPlaces, validateVicResults} from '../portal/src/vic-election-data.ts';
+import {declarationFor, VIC_DECLARATIONS} from '../portal/public/vic-term.js';
 import {seatVacancy} from '../portal/public/seat-vacancy.js';
 import {VIC_ELECTION_PATH, VIC_ELECTION_PLACES, VIC_ELECTION_AUTHORISATION_LINE, VIC_ELECTION_CORRECTIONS_EMAIL, VIC_ELECTION_CORRECTIONS_RESPONSE} from '../portal/public/vic-election.js';
 
@@ -22,6 +23,32 @@ const contest = r => r && {date:r.date,kind:r.kind || 'general',party:r.party,sh
 export function projectVicResults(source, electionDay, districtNames) {
   return validateVicResults({election_day:source.election_day,fetched:source.fetched,status:source.status,url:source.index,
     districts:Object.entries(source.districts ?? {}).map(([name,row])=>({name,result:contest(row.general)}))},electionDay,districtNames);
+}
+
+// A compact public download for electorate pages, separate from both the
+// outgoing parliamentary roster and the older app's party-only results.
+export function projectDeclarations(source, constituencies, ballot) {
+  if (!source?.regions) return null;
+  if (source.status !== 'final' || Object.keys(source.regions).length !== 8 || Object.keys(source.districts).length !== 88)
+    throw new Error('Incomplete VEC declarations');
+  const data = {election_day:source.election_day, fetched:source.fetched, source:source.source,
+    licence:source.licence, index:source.index, seats:{}};
+  for (const {name,kind} of constituencies) {
+    const lower = kind === 'district', chamber = lower ? 'vic_la' : 'vic_lc';
+    const result = lower ? source.districts[name]?.general : source.regions[name];
+    const elected = lower ? [{name:result?.elected,party:result?.party}] : result?.members;
+    const candidates = ballot?.[lower ? 'districts' : 'regions']?.[name] || [];
+    if (!elected || new Set(elected.map(m=>m.name)).size !== elected.length ||
+        elected.some(m=>candidates.filter(c=>c.name===m.name).length !== 1)) throw new Error('Invalid VEC elected list for '+name);
+    const members = elected.map(m=>{
+      const [family,given] = m.name.split(', ');
+      return {name:given ? given+' '+family : family,party:m.party};
+    });
+    const {url,share,against,against_share,margin,votes,against_votes} = result;
+    data.seats[name] = {chamber,url,members,...lower ? {share,against,against_share,margin,votes,against_votes} : {}};
+    if (!declarationFor({name,chamber,jurisdiction:'vic',status:'current'},data)) throw new Error('Invalid VEC declaration for '+name);
+  }
+  return data;
 }
 
 // The hub is the record of the Parliament whose term ended for this election, so its members are
@@ -147,7 +174,11 @@ export async function buildVicElection(root, configPath = fileURLToPath(new URL(
   // Reject incompatible optional data before either deployable asset is written.
   validateVicElection(data);
   validateVicPlaces(placeData,data);
+  const declarations = projectDeclarations(currentSource, constituencies, nominated);
   await mkdir(join(root,'hubs'),{recursive:true});
+  const declarationsPath = join(root,VIC_DECLARATIONS);
+  if (declarations) await writeFile(declarationsPath,JSON.stringify(declarations)+'\n');
+  else await rm(declarationsPath,{force:true});
   await writeFile(join(root,'hubs/vic-election-2026.json'),JSON.stringify(data)+'\n');
   await writeFile(join(root,VIC_ELECTION_PLACES.replace(/^\//,'')),JSON.stringify(placeData)+'\n');
   return {districts:config.districts.length,regions:config.regions.length,members:seats.reduce((n,s)=>n+s.members.length,0),pages:pages.length};

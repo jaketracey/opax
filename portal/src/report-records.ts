@@ -1,3 +1,4 @@
+import { FUNDING_SECTIONS } from '../public/official-reports-model.js'
 import type { RecordRow } from './tools/published-records'
 import { machineNoticeHTML } from '../public/party-page.js'
 import { REMUNERATION_FIELD_LABELS, isNilRemunerationCell, parseRemunerationNote, remunerationNotes } from './remuneration-notes.ts'
@@ -477,7 +478,7 @@ const FAMILIES: [string, string, string[]][] = [
   ['staff', 'Staff', ['staff_headcount', 'staff_fte']],
   ['executives', 'Executives and remuneration', ['head_remuneration', 'named_remuneration', 'executive_count', 'executive_band', 'executive_remuneration_total', 'executive_average_remuneration']],
   ['consultancies', 'Consultancies', ['consultancy_total', 'consultancy']],
-  ['funding', 'Funding distributed', ['funding_distributed_total', 'funding_distributed']],
+  ...FUNDING_SECTIONS,
   ['activity', 'Complaints and investigations', ['matters_received', 'investigations_commenced', 'investigations_finalised', 'referrals_to_prosecution', 'recommendations_made', 'public_hearings']],
 ]
 const UNIT: Record<string, (v: string) => string> = {

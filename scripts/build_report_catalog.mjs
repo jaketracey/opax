@@ -1,6 +1,7 @@
 // Offline projection of the four published datasets. Never fetches source sites.
 import { readFile, readdir, mkdir, writeFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { FUNDING_SECTIONS } from '../portal/public/official-reports-model.js';
 import { resolve, join } from 'node:path';
 
 const publicRoot = fileURLToPath(new URL('../portal/public/', import.meta.url));
@@ -238,6 +239,14 @@ export function projectReportIndexes(reports) {
         if (type === 'integrity_report') {
           item.operation = c.transcripts?.case || c.operation || c.case || '';
           item.transcripts = c.transcripts?.count || 0;
+        }
+        if (type === 'agency_report') {
+          const funding = FUNDING_SECTIONS.flatMap(([, label, metrics]) => {
+            const figures = d.facts.filter(f => metrics.includes(f.metric));
+            const names = [...new Set(figures.map(f => f.counterparty).filter(Boolean))];
+            return figures.length ? [{ type: label, names }] : [];
+          });
+          if (funding.length) item.funding = funding;
         }
         list.push(item);
       }

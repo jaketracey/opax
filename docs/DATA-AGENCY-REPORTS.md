@@ -68,6 +68,18 @@ finance figure. A figure that cannot be quoted cleanly is dropped and its metric
 `not_found`. Scanned documents without a text layer are read only through the OCR path
 below.
 
+Use `funding_received` for a recipient’s reported funding income or receipts and
+`grant_expenditure` for recognised expenses. State whether the measure is cash or
+an accounting entry in `note`. If a counterparty is named, the same quote must
+include that name and amount. Do not add the same funding across accounting bases
+or count a grant again when its recipient reports it. Keep published approvals
+in `funding_approved`, which requires a named recipient and a note. Use
+`funding_approved_total` for the separately stated total. The public
+`/agency-reports/funding.json` groups these disclosures with the income,
+grant expense and distribution rows across publishers. Totals, recipient
+rows, funder and recipient accounts may cover the same money. An approval
+alone does not establish that any money changed hands.
+
 The `funding_distributed_total` and `funding_distributed` metrics record published
 payments. A recipient-level record needs the published recipient and amount together
 in its quote. Keep the publisher's payment basis and reporting period, and use the

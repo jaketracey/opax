@@ -9,3 +9,11 @@ export function vicVacantSentence(row?: {chamber?: string} | null): string;
 export function vicTermEnd<T extends VicTermRow>(person: {name: string; pid?: string | null; representation?: {electorate: string; jurisdiction: string; chamber: string}[] | null} | null | undefined, rows: T[] | null | undefined): {row: T | null} | null;
 export function vicTermEndDay(): {long: string; short: string};
 export function vicIsMember(rep: NonNullable<VicTermRow['representatives']>[number], person: {name: string; pid?: string | null}): boolean;
+
+export interface VicDeclaration {
+  chamber: 'vic_la' | 'vic_lc'; url: string; members: {name: string; party: string}[];
+  votes?: number; against_votes?: number; share?: number; against?: string; against_share?: number; margin?: number;
+}
+export const VIC_DECLARATIONS: string;
+export function declarationFor(seat: {jurisdiction:string; chamber:string; name:string; status:string}, data: unknown): VicDeclaration | null;
+export function declarationText(row: VicDeclaration): string;

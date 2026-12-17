@@ -85,3 +85,17 @@ def test_ocr_fills_only_pages_without_a_text_layer(tmp_path, monkeypatch):
     ok = dict(fact, extraction={"method": "ocr", "engine": "Apple Vision (on device)", "check": "page_image_checked"})
     assert ar.check_fact(ok, pages, row) == []
     assert ar.ocr_pages({"sha256": "abc", "report_id": "other"}) == set()
+
+
+def test_funding_requires_a_monetary_basis_and_published_counterparty():
+    row = {"sha256": "fixture"}
+    pages = ["Grant Example Organisation 125,000"]
+    base = {"unit": "dollars", "label_as_published": "Grant", "value_as_published": "125,000", "value": 125000,
+            "page": 1, "quote": pages[0], "note": "Reporting year", "counterparty": "Example Organisation"}
+    for metric in ["grant_expenditure", "funding_approved", "funding_approved_total", "funding_received"]:
+        f = dict(base, metric=metric)
+        assert ar.check_fact(f, pages, row) == []
+        for bad in ({"unit": "people"}, {"note": ""}, {"counterparty": "Someone else"}):
+            assert ar.check_fact(f | bad, pages, row)
+        assert ar.check_fact(f, pages, row | {"portal_body_id": "cth"})
+    assert ar.check_fact(dict(base, metric="funding_approved", counterparty=""), pages, row)

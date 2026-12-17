@@ -4969,6 +4969,7 @@ html[data-panel="chat"] footer { display: none; }
 .el-head > .page-actions { grid-column: 2; grid-row: 1; align-self: center; }
 .el-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-section) var(--space-section); align-items: start; }
 .el-intro > .ui-section { margin-top: 0; }
+#el-declaration + .el-intro { margin-top: var(--space-group); }
 @media (min-width: 701px) { .el-intro { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
 .el-section { scroll-margin-top: calc(var(--header-h) + var(--sp-16)); }
 .el-members { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); column-gap: var(--space-block); }

@@ -1,0 +1,139 @@
+{
+ "report_id": "vic-victorian-aboriginal-child-and-community-agency-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-17",
+ "pages_read": "Searched the text layer across 68 physical PDF pages. Figures checked on pages 12, 14, 15, 63.",
+ "not_found": [
+  "head_remuneration",
+  "named_remuneration",
+  "executive_band",
+  "executive_count",
+  "executive_remuneration_total",
+  "executive_average_remuneration",
+  "staff_fte",
+  "employee_expenses",
+  "consultancy_total",
+  "consultancy",
+  "funding_received"
+ ],
+ "facts": [
+  {
+   "metric": "staff_headcount",
+   "label_as_published": "staff",
+   "value": 1311,
+   "value_as_published": "1,311",
+   "unit": "people",
+   "period": "as at 30 June 2026",
+   "page": 12,
+   "quote": "VACCA grew to 1,311 staff as at 30 June 2026"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Aboriginal and Torres Strait Islander staff",
+   "value": 441,
+   "value_as_published": "441",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 12,
+   "quote": "Our 441 Aboriginal and Torres Strait Islander staff make up over one-third of our workforce",
+   "note": "Included in VACCA’s staff headcount."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Link-Up reunions",
+   "value": 13,
+   "value_as_published": "13",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 14,
+   "quote": "Link-Up Victoria held 13 Link-Up reunions, just above the target of 12."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Stolen Generations survivors returned to Country",
+   "value": 18,
+   "value_as_published": "18",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 14,
+   "quote": "18 Stolen Generations survivors returned to Country through 2 pilot Welcome Back to Country group reunions"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "referrals",
+   "value": 216,
+   "value_as_published": "216",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 14,
+   "quote": "Aboriginal Kinship Family Finding received 216 referrals and completed 197 reports.",
+   "note": "Referrals received by Aboriginal Kinship Family Finding."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "reports",
+   "value": 197,
+   "value_as_published": "197",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 14,
+   "quote": "Aboriginal Kinship Family Finding received 216 referrals and completed 197 reports.",
+   "note": "Reports completed by Aboriginal Kinship Family Finding."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Nugel’s Community Protecting Boorais",
+   "value": 366,
+   "value_as_published": "366",
+   "unit": "people",
+   "period": "since the program’s commencement in 2023",
+   "page": 14,
+   "quote": "Nugel’s Community Protecting Boorais has worked with 366 children since the program’s commencement in 2023",
+   "note": "Cumulative number of children the program worked with."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "client debt waived",
+   "value": 153784,
+   "value_as_published": "$153,784",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 15,
+   "quote": "The Mangen Batjelan financial program succeeded in getting $153,784 of client debt waived.",
+   "note": "Client debt waived through the Mangen Batjelan financial program."
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Total Income",
+   "value": 179849764,
+   "value_as_published": "179,849,764",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 63,
+   "quote": "Total Income 179,849,764",
+   "column_as_published": "2026",
+   "note": "All VACCA income in the summarised statement of income and expenditure."
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total Expenses",
+   "value": 178685322,
+   "value_as_published": "178,685,322",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 63,
+   "quote": "Total Expenses 178,685,322",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Total Comprehensive income for the year attributable to members of VACCA",
+   "value": 1164442,
+   "value_as_published": "1,164,442",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 63,
+   "quote": "Total Comprehensive income for the year attributable to members of VACCA 1,164,442",
+   "column_as_published": "2026"
+  }
+ ]
+}

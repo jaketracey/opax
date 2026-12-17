@@ -1,10 +1,17 @@
 import { shortDate } from './format.js';
 // The server and browser use this same catalogue query and row renderer.
+// Shared by the catalogue builder, collection filters and the section anchors on the report page.
+export const FUNDING_SECTIONS = [
+  ['funding-received', 'Funding received', ['funding_received']],
+  ['funding-approved', 'Funding approved', ['funding_approved', 'funding_approved_total']],
+  ['grant-expenditure', 'Grant expenses', ['grant_expenditure']],
+  ['funding', 'Funding distributed', ['funding_distributed_total', 'funding_distributed']],
+];
 export const REPORT_COLLECTIONS = {
   royal_commission: { path: 'royal-commissions', title: 'Royal commissions', description: 'Reports, recommendations and hearing transcripts from royal commissions and other public inquiries.', source: 'Commission publishers and parliamentary report records', filters: [['jurisdiction', 'Jurisdiction'], ['status', 'Report status']] },
   integrity_report: { path: 'integrity', title: 'Integrity reports', description: 'Published reports from Australian integrity bodies, with case and operation names and hearing transcripts where held.', source: 'Integrity body publishers and parliamentary report records', filters: [['jurisdiction', 'Jurisdiction'], ['body', 'Integrity body']] },
   annual_report: { path: 'annual-reports', title: 'Annual reports', description: 'Commonwealth annual reports, arranged by body with each reporting year linked to its record.', source: 'Commonwealth Transparency Portal', filters: [['portfolio', 'Portfolio'], ['body_type', 'Body type'], ['year', 'Reporting year']] },
-  agency_report: { path: 'agency-reports', title: 'Agency reports', description: 'Agency report records from Commonwealth, state and territory publishers, with reporting years and source documents.', source: 'Agency publishers and parliamentary report records', filters: [['jurisdiction', 'Jurisdiction'], ['year', 'Reporting year']] },
+  agency_report: { path: 'agency-reports', title: 'Agency reports', description: 'Search public agencies and funded organisations by name, or find a funder or recipient mentioned in a report.', source: 'Agency publishers and parliamentary report records', filters: [['jurisdiction', 'Jurisdiction'], ['year', 'Reporting year'], ['funding', 'Funding figures']] },
 };
 export const reportRoot = type => '/official-reports/' + REPORT_COLLECTIONS[type].path;
 export const REPORT_QUERY_LIMIT = 240;
@@ -31,7 +38,7 @@ export function reportFilterLabel(state, type) {
   return `Filters and sort${count ? ` (${count})` : ''}`;
 }
 export function reportOptions(index, key) {
-  const values = index.rows.flatMap(r => key === 'year' && index.type === 'annual_report' ? r.years.map(y => y.year) : key === 'portfolio' ? r.years.map(y => y.portfolio) : [r[key]]).filter(Boolean);
+  const values = index.rows.flatMap(r => key === 'funding' ? (r.funding || []).map(f => f.type) : key === 'year' && index.type === 'annual_report' ? r.years.map(y => y.year) : key === 'portfolio' ? r.years.map(y => y.portfolio) : [r[key]]).filter(Boolean);
   return [...new Set(values)].sort((a, b) => key === 'year' ? b.localeCompare(a) : a.localeCompare(b));
 }
 const dateKey = row => row.years && Array.isArray(row.years) ? row.years.map(y => y.year + (y.date || '')).sort().at(-1) || '' : row.date || row.year || '';
@@ -74,9 +81,21 @@ export function queryReports(index, state) {
       }
       r = { ...row, years };
     } else {
-      if (REPORT_COLLECTIONS[index.type].filters.some(([key]) => state[key] && row[key] !== state[key])) return [];
+      if (REPORT_COLLECTIONS[index.type].filters.some(([key]) => key !== 'funding' && state[key] && row[key] !== state[key])) return [];
       const haystack = fold([row.title, row.body, ...row.aliases, row.year, row.years, row.date, jurisdictionName(row.jurisdiction), row.operation].join(' '));
-      if (!needles.every(w => haystack.includes(w))) return [];
+      const extra = needles.filter(w => !haystack.includes(w));
+      if (index.type === 'agency_report' && (extra.length || state.funding)) {
+        // Keep a recipient and the selected accounting basis together. Words from
+        // different counterparties must not combine into a fictitious match.
+        const funding = (row.funding || []).flatMap(f => {
+          if (state.funding && f.type !== state.funding) return [];
+          const terms = extra.filter(w => !fold(f.type).includes(w));
+          const matches = terms.length ? f.names.filter(name => terms.every(w => fold(name).includes(w))) : [];
+          return terms.length && !matches.length ? [] : [{ ...f, matches }];
+        });
+        if (!funding.length) return [];
+        r = { ...row, funding };
+      } else if (extra.length) return [];
     }
     return [r];
   });
@@ -108,7 +127,13 @@ function rowHTML(r, type) {
   } else {
     meta = [type === 'integrity_report' ? r.body : '', jurisdictionName(r.jurisdiction), r.year?.replace('-', '–'), r.date ? day(r.date) : '', r.operation ? `Case / operation: ${r.operation}` : ''];
   }
-  return `<li class="or-row"><h3><a href="/report/${esc(r.slug)}">${esc(r.title)}</a></h3><p class="or-row-meta">${metaHTML(meta)}</p>${r.transcripts ? `<p class="or-transcripts">${r.transcripts.toLocaleString('en-AU')} hearing ${r.transcripts === 1 ? 'transcript' : 'transcripts'} held</p>` : ''}</li>`;
+  const disclosures = type === 'agency_report' ? (r.funding || []).map(f => {
+    const section = FUNDING_SECTIONS.find(([, label]) => label === f.type);
+    if (!section) return '';
+    const names = f.matches?.length ? ` · ${esc(f.matches.slice(0, 3).join(', '))}` : '';
+    return `<a href="/report/${esc(r.slug)}#${section[0]}">${esc(f.type)}${names}</a>`;
+  }).join(' · ') : '';
+  return `<li class="or-row"><h3><a href="/report/${esc(r.slug)}">${esc(r.title)}</a></h3><p class="or-row-meta">${metaHTML(meta)}</p>${disclosures ? `<p class="or-row-meta">${disclosures}</p>` : ''}${r.transcripts ? `<p class="or-transcripts">${r.transcripts.toLocaleString('en-AU')} hearing ${r.transcripts === 1 ? 'transcript' : 'transcripts'} held</p>` : ''}</li>`;
 }
 export function reportPageHref(type, state, page) {
   const params = new URLSearchParams();

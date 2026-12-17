@@ -10,7 +10,7 @@ import { partyLabelHTML, statusLabelHTML, sourceLineHTML } from './labels.js?v=3
 import { pageMenuHTML as moreMenuHTML } from './page-actions-menu.js?v=8640c3d1ca';
 // The person page reads its verified-roster and dated official-list party fallbacks through this module (roster-party.js).
 export { rosterSeatParty, rosterListParty, rosterProfileParty } from './roster-party.js';
-import { vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicExpiredPhrase } from './vic-term.js?v=3f01e33797';
+import { VIC_DECLARATIONS, declarationFor, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicExpiredPhrase } from './vic-term.js?v=7b2c41e89b';
 // A vacancy recorded in the release itself, and its last member, are read and worded in one module.
 import { seatVacancy, vacatedSeat, lastMemberText, servedText } from './seat-vacancy.js';
 export { seatVacancy, vacatedSeat };
@@ -101,27 +101,32 @@ export function personRepresentationRows(person, representations = [], electorat
   ].filter(Boolean);
 }
 export async function directorySpec({ photoUrlFor = () => null, partyChipHTML = (party) => esc(party) } = {}) {
-  const data = await loadIndex();
-  const items = data.electorates.map((e) => ({ ...e, _sortName: e.name.toLowerCase() }));
+  const [data, declarations] = await Promise.all([loadIndex(), json(VIC_DECLARATIONS).catch(() => null)]);
+  const items = data.electorates.map(e => {
+    const result = declarationFor(e, declarations);
+    const elected = result && vicSeatEnded(e, data.electorates) ? result.members : null;
+    return { ...e, _sortName: e.name.toLowerCase(), elected, election_count: result ? Math.max(1, e.election_count) : e.election_count };
+  });
+  const parties = e => (e.elected || e.representatives).map(m => m.party);
   const choices = (field, labels = {}) => [...new Set(items.map((e) => e[field]).filter(Boolean))].sort().map((v) => [v, labels[v] || v]);
   return {
     title: 'Electorates', items, lede: 'Places, representatives and the elections that shaped them.',
-    text: (e) => [e.name, e.jurisdiction, e.state_code, CHAMBERS[e.chamber], ...(e.aliases || []), ...e.representatives.flatMap((m) => [m.person.name, m.party])].join(' '),
+    text: (e) => [e.name, e.jurisdiction, e.state_code, CHAMBERS[e.chamber], ...(e.aliases || []), ...(e.elected || e.representatives).flatMap(m => [m.person?.name || m.name, m.party])].join(' '),
     name: (e) => e.name, href: (e) => e.url, hint: (e) => `${JURISDICTIONS[e.jurisdiction]} · ${CHAMBERS[e.chamber] || e.chamber}`,
     filters: [
       { key: 'jur', label: 'Parliament', options: choices('jurisdiction', JURISDICTIONS), test: (e, v) => e.jurisdiction === v },
       { key: 'chamber', label: 'Chamber', options: choices('chamber', CHAMBERS), test: (e, v) => e.chamber === v },
       { key: 'state', label: 'State', options: choices('state_code', JURISDICTIONS), test: (e, v) => e.state_code === v },
       { key: 'status', label: 'Status', options: [['current', 'Current'], ['historical', 'Historical']], test: (e, v) => e.status === v },
-      { key: 'party', label: 'Party at latest check', options: [...new Set(items.flatMap((e) => e.representatives.map((m) => m.party)).filter(Boolean))].sort().map((v) => [v, v]), test: (e, v) => e.representatives.some((m) => m.party === v) },
+      { key: 'party', label: 'Party at latest check', options: [...new Set(items.flatMap(parties).filter(Boolean))].sort().map((v) => [v, v]), test: (e, v) => parties(e).includes(v) },
       { key: 'results', label: 'With election results', check: true, test: (e) => e.election_count > 0 },
     ],
     sorts: [['name', 'Name A–Z', (a, b) => a.name.localeCompare(b.name)], ['elections', 'Most elections', (a, b) => b.election_count - a.election_count || a.name.localeCompare(b.name)]],
     row: (e) => {
-      const holders = e.representatives || [];
+      const holders = e.elected ? [] : e.representatives || [];
       const src = holders[0]?.person?.name ? photoUrlFor(holders[0].person.name) : null;
       const face = src ? `<span class="el-face"><img src="${esc(src)}" alt="" loading="lazy" width="36" height="36"></span>` : '<span class="el-face el-face-blank" aria-hidden="true"></span>';
-      return `<li class="el-directory-row">${face}<div class="el-seat"><a class="el-name" href="${esc(e.url)}">${esc(e.name)}</a><span class="el-meta">${esc(JURISDICTIONS[e.jurisdiction])} · ${esc(CHAMBERS[e.chamber] || e.chamber)}${e.jurisdiction === 'federal' ? ` · ${esc(e.state_code.toUpperCase())}` : ''}${e.status === 'historical' ? ' · Historical' : ''}</span></div><div class="el-holders">${holders.length ? holders.map((m) => `<a href="${esc(personURL(m.person))}">${esc(m.person.name)}</a>${m.party ? ` · <a class="el-party" href="${partyUrl(m.party)}">${partyChipHTML(m.party)}</a>` : ''}`).join('<br>') : e.representation_status === 'verified' ? 'Vacant' : 'Representation not yet verified'}${e.representation_as_of && !(e.representation_status === 'verified' && !holders.length) ? `<small>Verified ${esc(date(e.representation_as_of))}</small>` : ''}</div><span class="el-meta">${e.election_count ? `${e.election_count} election${e.election_count === 1 ? '' : 's'} recorded` : 'No election results yet'}</span></li>`;
+      return `<li class="el-directory-row">${face}<div class="el-seat"><a class="el-name" href="${esc(e.url)}">${esc(e.name)}</a><span class="el-meta">${esc(JURISDICTIONS[e.jurisdiction])} · ${esc(CHAMBERS[e.chamber] || e.chamber)}${e.jurisdiction === 'federal' ? ` · ${esc(e.state_code.toUpperCase())}` : ''}${e.status === 'historical' ? ' · Historical' : ''}</span></div><div class="el-holders">${e.elected ? e.elected.map(m => `${esc(m.name)} · ${esc(m.party)}`).join('<br>') + '<small>Elected 28 November 2026</small>' : holders.length ? holders.map((m) => `<a href="${esc(personURL(m.person))}">${esc(m.person.name)}</a>${m.party ? ` · <a class="el-party" href="${partyUrl(m.party)}">${partyChipHTML(m.party)}</a>` : ''}`).join('<br>') : e.representation_status === 'verified' ? 'Vacant' : 'Representation not yet verified'}${!e.elected && e.representation_as_of && !(e.representation_status === 'verified' && !holders.length) ? `<small>Verified ${esc(date(e.representation_as_of))}</small>` : ''}</div><span class="el-meta">${e.election_count ? `${e.election_count} election${e.election_count === 1 ? '' : 's'} recorded` : 'No election results yet'}</span></li>`;
     },
     fineprint: `Coverage varies by parliament. A missing representative or result means the records do not confirm one yet. ABS state outlines use 2025 statistical geography. <a href="/electorates/manifest.json">Sources and reference downloads</a>.`,
   };
@@ -240,7 +245,17 @@ export function nextStepsMembers(detail, on = '', members = []) {
    side by side; the date control lives in Representation history, a list of
    bylines; the census is one figure and a key/value list; the downloads and
    reference ID sit under ⋯ and in the representation sheet. */
-export function profileHTML(detail, on = '', { photoUrlFor = () => null, councilEnded = false } = {}) {
+function declarationHTML(row) {
+  const elected = row.members.map(m => `<li><strong>${esc(m.name)}</strong> · ${esc(m.party)}</li>`).join('');
+  const count = row.chamber === 'vic_la'
+    ? `<p>After preferences, ${esc(row.members[0].name)} won ${number(row.votes)} votes (${row.share.toFixed(2)}%) to ${number(row.against_votes)} (${row.against_share.toFixed(2)}%) for ${esc(row.against)}.</p>`
+    : '<p>All five members are listed in the order they were elected.</p>';
+  return `<section id="el-declaration" class="ui-section el-section">
+    <h2 class="ui-section-title">Elected on 28 November 2026</h2>
+    <ul class="ui-list" data-rule="none">${elected}</ul>${count}
+    <p class="ui-page-meta"><a href="${esc(row.url)}">Final results</a> · © Victorian Electoral Commission · CC BY 4.0</p></section>`;
+}
+export function profileHTML(detail, on = '', { photoUrlFor = () => null, councilEnded = false, declaration = null } = {}) {
   const selected = on ? representationAt(detail, on) : { status: detail.representation_status, members: detail.representatives, as_of: detail.representation_as_of };
   const plural = Math.max(detail.capacity || 1, selected.members.length) > 1;
   // A Victorian Assembly seat whose house has expired has no current member: the roster names who was
@@ -269,9 +284,11 @@ export function profileHTML(detail, on = '', { photoUrlFor = () => null, council
   const sitting = named.length > 0 || (!on && !detail.dissolved_for && detail.jurisdiction !== 'vic');
   return `<div class="ui-page-head el-head"><h1 id="subject-title" tabindex="-1">${esc(detail.name)}</h1>${heldSince ? `<p class="ui-page-meta el-held-since">${esc(heldSince.text)}</p>` : ''}<p class="ui-page-meta">${esc(CHAMBERS[detail.chamber] || detail.chamber)} · ${esc(detail.state_code.toUpperCase())}${detail.capacity > 1 ? ` · ${detail.capacity} seats` : ''}${detail.status === 'historical' ? ' · Historical electorate' : ''}</p>
     <div class="page-actions">${moreMenuHTML([
-      { href: detail.detail_url, label: 'Download this electorate', detail: 'JSON, every record on this page with its sources' },
+      { href: detail.detail_url, label: 'Download this electorate', detail: 'JSON, electorate records with their sources' },
+      ...(!on && declaration ? [{ href: VIC_DECLARATIONS, label: 'Download Victorian election results', detail: 'JSON, all 2026 districts and regions' }] : []),
       { href: '/subject/electorate', label: 'All electorates' },
     ], 'More about this electorate')}</div></div>
+    ${!on && declaration ? declarationHTML(declaration) : ''}
     <div class="el-intro"><section id="el-held" class="ui-section"><h2 class="ui-section-title">${esc(title)}</h2>${ended && vicSeatVacantAtExpiry(detail) ? `<p class="ui-empty">${esc(vicVacantSentence(detail))}${lastMember ? ` ${lastMemberText(`<a href="${esc(personURL(lastMember))}">${esc(displayName(lastMember.name))}</a>`, lastMember.end)}` : ''}</p>` : selected.status === 'conflicting' ? '<p class="ui-empty">The service records for this date conflict.</p>' : selected.members.length ? `<ul class="ui-list el-members" data-rule="none">${selected.members.map((m) => memberHTML(m, people, photoUrlFor)).join('')}</ul>` : `<p class="ui-empty">${selected.status === 'verified' ? 'Vacant at this observation.' : 'No confirmed representative for this date.'}</p>`}${on ? `<p class="el-latest"><a href="${esc(detail.url)}">Latest check</a></p>` : ''}
       ${sourceLineHTML({ updated: selected.as_of || '', dateLabel: 'As at', source: 'Electoral and parliamentary records',
         state: selected.status === 'partial' ? 'partial' : '',
@@ -306,12 +323,13 @@ export async function renderProfile({ body, slug, on, isActive, setCrumbs, goRou
       return;
     }
     // Portraits for the bylines: the photo map in parallel, never blocking the page on it.
-    const [detail, photoUrlFor] = await Promise.all([json(entry.detail_url), loadPhotos ? loadPhotos().catch(() => null) : null, nextStepsReady]);
+    const [detail, photoUrlFor, results] = await Promise.all([json(entry.detail_url), loadPhotos ? loadPhotos().catch(() => null) : null,
+      !on && entry.jurisdiction === 'vic' ? json(VIC_DECLARATIONS).catch(() => null) : null, nextStepsReady]);
     if (!isActive()) return;
     if (on && !validDate(on)) { body.innerHTML = `<h1 id="subject-title" tabindex="-1">Invalid date</h1><p><a href="${esc(entry.url)}">Return to ${esc(entry.name)}</a></p>`; return; }
     document.title = `${entry.name} · Electorate · OPAX`;
     setCrumbs([{ label: 'Electorates', href: '/subject/electorate' }, { label: entry.name }]);
-    body.innerHTML = profileHTML(detail, on, { ...(photoUrlFor ? { photoUrlFor } : {}), councilEnded: vicCouncilEnded(data.electorates) });
+    body.innerHTML = profileHTML(detail, on, { ...(photoUrlFor ? { photoUrlFor } : {}), councilEnded: vicCouncilEnded(data.electorates), declaration: declarationFor(entry, results) });
     body.querySelector('#el-asof-form').addEventListener('submit', (event) => { event.preventDefault(); const value = body.querySelector('#el-asof').value; if (validDate(value)) goRoute(`${entry.url}?asof=${value}`); });
     if (manageFocus) body.querySelector('#subject-title')?.focus();
   } catch {

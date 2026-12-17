@@ -12,6 +12,7 @@ verbatim quote), re-checks every figure against the page text in the local cache
                       the number of figures read and the metrics the reader did not find
   facts-<jur>.json    every figure for one jurisdiction, with its label, column, unit, period,
                       page, quote and a page-anchored link to the publisher's PDF
+  funding.json        funding disclosures across reporting bodies with the original basis and page
   manifest.json       counts and file hashes
 
 A figure that fails its check stops the export (exit 1). ``--skip-verify`` exports without
@@ -38,6 +39,8 @@ SCHEMA = 1
 JUR = {"Cth": "Cth", "NSW": "NSW", "VIC": "Vic", "QLD": "Qld", "WA": "WA", "SA": "SA", "TAS": "Tas", "ACT": "ACT", "NT": "NT"}
 ORDER = list(JUR.values())
 EXTRA = ("name", "position", "band", "counterparty", "purpose", "note", "extraction")
+FUNDING = {"funding_received", "funding_approved", "funding_approved_total", "grant_expenditure",
+           "funding_distributed_total", "funding_distributed"}
 CAVEATS = [
     "Each figure is as the report prints it: no adding, scaling, rounding or conversion. value is null when the report prints a band, a range or a word.",
     "Units differ by report (dollars, $'000, $ million); the unit field says which, and figures in different units must not be compared without it.",
@@ -152,6 +155,14 @@ def main(argv=None) -> int:
     for stale in out.glob("facts-*.json"):
         if stale.name not in files:
             stale.unlink()
+    funding = [dict(f, jurisdiction=jur) for jur in ORDER for f in facts_by_jur.get(jur, []) if f["metric"] in FUNDING]
+    sha, size = atomic(out / "funding.json", {
+        "schema": SCHEMA, "snapshot_at": snapshot,
+        "scope": "Selected published figures. Approvals, grant expenses, distributions and receipts can refer to the same money. "
+                 "Totals may include listed recipients. Read the label, unit and note before comparing figures.",
+        "metrics": {k: ar.METRICS[k] for k in sorted(FUNDING)}, "facts": funding,
+    })
+    files["funding.json"] = {"sha256": sha, "bytes": size, "facts": len(funding)}
     sha, size = atomic(out / "index.json", {"schema": SCHEMA, "meta": meta, "documents": docs})
     files["index.json"] = {"sha256": sha, "bytes": size}
     atomic(out / "manifest.json", {"schema": SCHEMA, "built_at": meta["built_at"], "snapshot_at": snapshot, "counts": meta["counts"], "files": files})
