@@ -14,7 +14,7 @@ import {
 } from '../src/design/adaptive';
 import { Screen } from '../src/design/layout';
 import { Heading } from '../src/design/text';
-import { BarTitle } from '../src/navigation/useTitleOnScroll';
+import { BarTitle, useTitleOnScroll } from '../src/navigation/useTitleOnScroll';
 
 /**
  * b67, Jake on the iPhone Duo: "can we not show the double title on all
@@ -251,6 +251,58 @@ function page() {
     <View key="rest" style={{ height: 1600 }} />,
   ];
 }
+
+test('a late list measurement cannot restore the small title after returning to the top', () => {
+  let title!: ReturnType<typeof useTitleOnScroll>;
+  let reply!: Parameters<View['measure']>[0];
+  const ref = {
+    current: { measure: (cb: typeof reply) => (reply = cb) } as View,
+  };
+  function ListHeading() {
+    title = useTitleOnScroll(ref, 'Largest grants');
+    return null;
+  }
+  stage(duo, <ListHeading />);
+  // The list owns its inset independently of the window safe area.
+  function scroll(y: number) {
+    act(() =>
+      title.onScroll({
+        nativeEvent: { contentOffset: { y }, contentInset: { top: 0 } },
+      } as Parameters<typeof title.onScroll>[0]),
+    );
+  }
+  scroll(340);
+  act(() => reply(0, 0, 350, 34, 16, -324));
+  expect(drawn()).toMatchObject({ props: { shown: true } });
+  scroll(240);
+  const stale = reply;
+  scroll(0);
+  expect(drawn()).toMatchObject({ props: { shown: false } });
+  act(() => stale(0, 0, 350, 34, 16, -224));
+  expect(drawn()).toMatchObject({ props: { shown: false } });
+});
+
+test.each([0, 24])(
+  'the compact heading returns without the inline title at rest (top %i)',
+  (top) => {
+    // Largest grants on the Duo: the whole heading is inside the old
+    // 82 pt bar even at rest. Its midpoint alone cannot decide visibility.
+    const device = { ...duo, insets: { ...duo.insets, top } };
+    heading = { pageY: top + 16, height: 34 };
+    const view = stage(device, page(), subject);
+    const scroll = (distance: number) => {
+      heading.pageY = top + 16 - distance;
+      view.scrollTo(distance - top);
+      return drawn();
+    };
+    expect(scroll(340)).toMatchObject({ props: { shown: true } });
+    expect(scroll(0)).toMatchObject({ props: { shown: false } });
+    expect(scroll(-12)).toMatchObject({ props: { shown: false } });
+    expect(scroll(3)).toMatchObject({ props: { shown: false } });
+    expect(scroll(160)).toMatchObject({ props: { shown: true } });
+    expect(scroll(0)).toMatchObject({ props: { shown: false } });
+  },
+);
 
 describe.each([duo, iPhone])('$name', (device) => {
   test('shows only the large title at the top, and the bar title once it has scrolled off', () => {

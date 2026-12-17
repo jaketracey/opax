@@ -25,6 +25,7 @@ import {
 import { NavigationRouteContext } from 'expo-router/react-navigation';
 import { useSafeSetOptions } from './preview';
 import { useNamedBackTitle } from './useNamedBackOptions';
+import { BAR_FADE_RAMP } from '../design/bar-fade';
 import { useHeaderBottom } from '../design/useHeaderBottom';
 import { useReduceMotionSetting } from '../design/accessibility';
 import { isAccessibilityCategory, motion, textStyles } from '../design/tokens';
@@ -639,6 +640,7 @@ export function useTitleOnScroll(
   // for items, which are on the rail.
   const verticalBar = useVerticalBarEdge() !== 'unspecified';
   const barTrailingWidth = verticalBar ? 0 : trailingWidth;
+  const safeTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const [anchor, setAnchor] = useState<number | null>(null);
   const shown = useRef(false);
   const offset = useRef(0);
@@ -676,8 +678,24 @@ export function useTitleOnScroll(
     },
     [title, setOptions, trailing, barTrailingWidth, backTitle, person],
   );
+  // On Duo the heading can start at 16 pt, entirely inside the 82 pt
+  // title band. Hand back to the large heading as the top blur clears.
+  // A list reports its own inset. Screen supplies just the offset.
+  const topInset = useRef<number | undefined>(undefined);
+  const returningToTop = useCallback(
+    () =>
+      verticalBar &&
+      offset.current + (topInset.current ?? safeTop) < BAR_FADE_RAMP,
+    [verticalBar, safeTop],
+  );
   const measureHeading = useCallback(() => {
     const request = ++measurementRequest.current;
+    // Invalidate the last measurement even when the virtualised heading
+    // has not yet remounted. A late reply must not bring the title back.
+    if (returningToTop()) {
+      updateShown(false);
+      return;
+    }
     const node = ref?.current;
     // A virtualised heading can unmount above the viewport. Keep its
     // revealed title, and invalidate any response from the previous node.
@@ -696,11 +714,14 @@ export function useTitleOnScroll(
       // window coordinates only, with 1 pt slack.
       updateShown(pageY + height / 2 <= headerHeight + 1);
     });
-  }, [ref, headerHeight, updateShown]);
+  }, [ref, headerHeight, updateShown, returningToTop]);
   useLayoutEffect(() => {
     if (!title) return;
     if (!windowRef)
-      shown.current = anchor !== null && offset.current + headerHeight > anchor;
+      shown.current =
+        !returningToTop() &&
+        anchor !== null &&
+        offset.current + headerHeight > anchor;
     const visible = shown.current;
     setOptions({
       title: routeTitle,
@@ -734,21 +755,34 @@ export function useTitleOnScroll(
     person,
     windowRef,
     measureHeading,
+    returningToTop,
     invalidateMeasurements,
   ]);
   const onScroll = useCallback(
     (event: number | NativeSyntheticEvent<NativeScrollEvent>) => {
+      offset.current =
+        typeof event === 'number' ? event : event.nativeEvent.contentOffset.y;
+      topInset.current =
+        typeof event === 'number'
+          ? undefined
+          : event.nativeEvent.contentInset?.top;
       if (windowRef) {
         hasScrolled.current = true;
         measureHeading();
         return;
       }
-      offset.current =
-        typeof event === 'number' ? event : event.nativeEvent.contentOffset.y;
       if (!installed.current || anchor === null || !title) return;
-      updateShown(offset.current + headerHeight > anchor);
+      updateShown(!returningToTop() && offset.current + headerHeight > anchor);
     },
-    [anchor, title, headerHeight, measureHeading, windowRef, updateShown],
+    [
+      anchor,
+      title,
+      headerHeight,
+      measureHeading,
+      windowRef,
+      updateShown,
+      returningToTop,
+    ],
   );
   // Relayout rechecks the same window boundary, without revealing at rest.
   const onTitleLayout = useCallback(
