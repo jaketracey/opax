@@ -2349,6 +2349,27 @@ article.mx-page .mx-section { margin-top: var(--space-section); }
   font: 600 1em/1 var(--sans); color: var(--bronze-ink);
 }
 .fig-src:hover, .fig-src:focus-visible { color: var(--bronze-ink); }
+#donor-annual { max-width: 920px; }
+.donor-annual-head, .donor-annual-head label {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-8) var(--sp-12);
+}
+.donor-annual-head { justify-content: space-between; }
+#subject-sections #donor-annual .subject-section-title { margin: 0; }
+.donor-annual-head label { font: var(--type-label); color: var(--ink-soft); }
+#donor-annual select { width: auto; min-height: 44px; }
+.donor-annual-summary { margin: var(--sp-12) 0; }
+.donor-annual-data table { width: 100%; border-collapse: collapse; font-size: var(--text-15); }
+.donor-annual-data :is(th, td) {
+  padding: var(--sp-8) var(--sp-8) var(--sp-8) 0;
+  text-align: left; vertical-align: top; overflow-wrap: anywhere;
+}
+.donor-annual-data thead th { color: var(--ink-soft); font: var(--type-label); }
+.donor-annual-data tbody { border-top: var(--border-hairline) solid var(--divider-subtle); }
+.donor-annual-data tbody th { font-weight: normal; }
+.donor-annual-data :is(td, thead th:last-child) {
+  padding-right: 0; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+#donor-annual .entry-scope { margin: var(--sp-8) 0 0; }
 .donor-balance { margin-top: var(--sp-24); max-width: 920px; position: relative; overflow: hidden; }
 .donor-balance .subject-section-title { margin: 0 0 var(--sp-8); }
 .balance-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(var(--sp-12), 2vw, var(--sp-32)); margin-top: var(--sp-8); }

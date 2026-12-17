@@ -611,15 +611,18 @@ test('donor page (real app): a donor only its own return declares shows the labe
   const text = doc.body.textContent;
   assert.ok(text.includes(DONOR_DECLARED_ONLY), 'the labelled line');
   assert.doesNotMatch(text, /\$0(?![\d,.])|\b0 receipts\b|Receipts counted|Rank/);
+  assert.equal(doc.querySelector('#donor-annual'), null);
   assert.equal(doc.querySelectorAll('.donor-flow-bars .bar, .donor-flow-bars rect').length, 0, 'no bars');
   assert.equal(doc.querySelector('[data-explain-link]'), null, 'no Explain button: nothing a party listed to explain');
   // A donor the parties' returns list still gets its counted figure and the scope line.
   const pratt = published.nodes.find(n => n.id === PRATT);
   const counted = await renderEntry(`/subject/donor/${encodeURIComponent(pratt.label)}`, '.donor-flow-bars');
   assert.deepEqual(pageErrors(counted), []);
-  const prattText = new JSDOM(counted.html).window.document.body.textContent;
+  const prattPage = new JSDOM(counted.html).window.document;
+  assert.ok(prattPage.querySelector('#donor-annual select'), 'annual breakdown on the real donor page');
+  const prattText = prattPage.body.textContent;
   assert.ok(prattText.includes('Receipts counted') && !prattText.includes(DONOR_DECLARED_ONLY));
-  assert.ok(new JSDOM(counted.html).window.document.querySelector('[data-explain-link]'), 'Explain this money stays for a donor the parties list');
+  assert.ok(prattPage.querySelector('[data-explain-link]'), 'Explain this money stays for a donor the parties list');
 });
 
 // ---- One pair, every surface -------------------------------------------------
