@@ -307,6 +307,7 @@ export function PartyPage({
       <Screen
         column="wide"
         testID="party-screen"
+        titleInContent
         barTitle={loading ? undefined : label}
         scrollRef={scroll}
         // A missing party sits at the same centre as every other missing

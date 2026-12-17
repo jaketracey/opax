@@ -388,6 +388,7 @@ export default function ReportScreen({
       onScroll={(y) => {
         offset.current = y;
       }}
+      titleInContent={!embedded}
       barTitle={embedded ? undefined : record?.data.title}
     >
       {!isReportSlug(slug) ? (

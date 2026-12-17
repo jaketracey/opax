@@ -13,6 +13,10 @@ import {
   decodeSearch,
   decodeSlugs,
 } from '../src/api/catalogs';
+import {
+  decodePeopleFirsts,
+  PEOPLE_FIRSTS_PATH,
+} from '../src/api/people-firsts';
 import { editionPath } from '../src/api/policy';
 import { decodeDocument, decodeSimilar } from '../src/features/records/model';
 import { decodeRecords } from '../src/features/search/decoders';
@@ -91,6 +95,16 @@ beforeAll(async () => {
   port = primaryFixture.port();
 }, fixtureHookTimeout);
 afterAll(() => primaryFixture?.stop());
+test('profile journeys can read the offline first speeches and divisions', async () => {
+  const result = await request(PEOPLE_FIRSTS_PATH);
+  expect(result.status).toBe(200);
+  const sample = readFileSync(
+    resolve(__dirname, 'fixtures/people-firsts.sample.json'),
+  );
+  expect(decodePeopleFirsts(JSON.parse(result.body.toString()))).toEqual(
+    decodePeopleFirsts(JSON.parse(sample.toString())),
+  );
+});
 test.each([
   ['overview', ''],
   ['albert-park', '/seat/albert-park'],

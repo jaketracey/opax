@@ -544,7 +544,7 @@ export function Screen({
   /** Centre a whole-screen state while allowing AX content to scroll. */
   centred?: boolean;
   barTitle?: string;
-  /** An external useTitleOnScroll owns the inline title for this heading. */
+  /** The page owns its heading, including while its title is still loading. */
   titleInContent?: boolean;
   offline?: { savedAt: DateInput | null } | null;
   scrollRef?: Ref<ScrollView>;

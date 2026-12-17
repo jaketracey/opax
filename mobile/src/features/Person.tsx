@@ -437,6 +437,7 @@ export function ProfileScreen({
         fill
         skeleton={
           <Screen
+            titleInContent
             column="wide"
             testID="person-pending-screen"
             refreshControl={

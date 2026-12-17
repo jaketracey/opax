@@ -84,7 +84,7 @@ export function DatasetPage({
     return (
       <>
         <RouteOptions options={{ title: '' }} />
-        <Screen grouped testID="sources-dataset-screen">
+        <Screen grouped titleInContent testID="sources-dataset-screen">
           {!settled ? (
             <Skeleton
               shape="text"

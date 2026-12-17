@@ -301,6 +301,7 @@ function ElectorateContent({
         column="readable"
         testID="electorate-screen"
         // The seat's name joins the bar once its heading has scrolled away.
+        titleInContent
         barTitle={loaded?.seat.name}
         scrollRef={scroll}
         offline={loaded?.stale ? { savedAt: loaded.savedAt } : null}

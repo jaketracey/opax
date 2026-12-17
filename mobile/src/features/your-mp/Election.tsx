@@ -75,6 +75,7 @@ export function ElectionScreen({
   return (
     <Screen
       testID="election-screen"
+      titleInContent
       barTitle={title}
       offline={block?.stale ? { savedAt: block.savedAt } : null}
     >

@@ -3,6 +3,7 @@ import { vicElectionFixture } from './vic-election-fixture';
 // Offline, data-only server. No Worker import, proxy, fetch, email or model path.
 import { createVoiceFixture } from './voice-fixture';
 import { divisionsFixture, divisionsPath } from './divisions-fixture';
+import { PEOPLE_FIRSTS_PATH } from '../src/api/people-firsts';
 import { sittingDaysPath } from '../src/features/today/sitting';
 import { reportsFixture } from './reports-fixture';
 import { exploreFixture } from './explore-fixture';
@@ -108,6 +109,13 @@ for (const path of Object.keys(snapshot.files)) {
 // from the pinned roster. Without it every run logged OUTSIDE_ALLOW_LIST.
 assertAllowedPath(divisionsPath);
 files.set(divisionsPath, divisionsFixture(pinnedBytes, [...files.keys()]));
+// Profile journeys read first speeches and divisions. The original snapshot
+// predates that file. Use the same offline sample as the decoder tests.
+assertAllowedPath(PEOPLE_FIRSTS_PATH);
+files.set(
+  PEOPLE_FIRSTS_PATH,
+  readFileSync(join(__dirname, '../tests/fixtures/people-firsts.sample.json')),
+);
 // Today's sitting line reads the Parliament's sitting calendar, which the
 // pinned snapshot predates. OPAX_FIXTURE_SITTING picks it:
 // - absent (default): a quiet 404, as before the portal published it, so
