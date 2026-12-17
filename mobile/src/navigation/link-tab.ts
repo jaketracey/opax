@@ -23,8 +23,11 @@ const tabPages: readonly (readonly [RegExp, TabSegment])[] = [
   [/^\/(ask|conversations|ask-report|consent)(?:\/|$)/, '(ask)'],
   [/^\/(your-mp|members|election)(?:\/|$)/, '(your-mp)'],
 ];
+// Match the resolved screen names as well as older incoming aliases. A
+// missing name can send a warm link back through a different tab's stack
+// and leave that tab's title over the reopened record on Duo.
 const moneyMap =
-  /^\/(money|money-record|money-node|money-item|public-money|grants|grant-program|programs|agencies|agency|allocation|connections|largest|leads|lead)(?:\/|$)/;
+  /^\/(money|money-record|money-node|money-item|money-donors|public-money|grants|grants-allocation|grant-program|programs|agencies|agency|agency-list|allocation|connection|connections|funding-by-seat-type|largest|largest-grants|leads|lead)(?:\/|$)/;
 // Root-stack routes: never inside a tab.
 const outsideTabs =
   /^\/(account|community|talk|licence|licences|citation|machine-note|rule|seat|source|source-destination|term|term-tip|welcome)(?:\/|$)/;
