@@ -6661,7 +6661,9 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
   if (kind === "campaigner") { await renderCampaignerEntry(name, key); return; }
 
   if (kind === "donor" || kind === "party") {
-    const [, fits] = await Promise.all([loadMoneyData(), loadFits()]);
+    const [, fits, annual] = await Promise.all([
+      loadMoneyData(), loadFits(), kind === "donor" ? import("/donor-annual.js?v=7d50bbd620").catch(() => null) : null,
+    ]);
     if (currentSubjectKey !== key) return;
     const node = findMoneyNode(kind, name);
     // The breadcrumb uses the disclosure spelling, as the server does.
@@ -6845,6 +6847,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
     box.classList.add("entry-rail");
     box.innerHTML = entryRailHTML();
     const rail = isParty ? PARTY_RAIL : DONOR_RAIL;
+    if (!isParty && reported) annual?.mountDonorAnnual(sections, flows);
     sections.insertAdjacentHTML("beforeend", `<section id="entry-flows" data-accent="money" data-rail-figure="${reported ? esc(fmtMoney((own ? own.total : node.total) || 0)) : ""}">
       ${isParty ? `<h2 class="subject-section-title">Where it came from</h2>${partyMoney?.scope ? `<p class="entry-scope">${esc(registerTables.partyTableScope(partyMoney.scope, moneyData?.meta))}</p>` : ""}${partyTable}`
         : !reported ? `<figure class="chart donor-flow-bars"><figcaption>Where the money went</figcaption><p class="entry-scope">${esc(declaredOnlyLine)}.</p></figure>` : barList(flowRows, {
@@ -7316,6 +7319,7 @@ const PARTY_RAIL = [
   ["entry-news", "In the news"],
 ];
 const DONOR_RAIL = [
+  ["donor-annual", "Donations and other receipts"],
   ["entry-flows", "Where the money went"], ["donor-record", "Disclosed receipts"], ["donor-balance", "The balance, year by year"], ["entry-evidence", "Across the record"],
   ["donor-interests", "Named in members' registers"], ["state-money", "State commissions"], ["donor-tax", "Charity and tax"],
   ["subject-access", "Meetings and lobbying"], ["entry-mentions", "In parliament"], ["entry-news", "In the news"],
