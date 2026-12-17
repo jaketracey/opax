@@ -62,6 +62,7 @@ export default function Seat() {
       <RouteOptions options={pageOptions(title, s?.web_url)} />
       <Screen
         testID="vic-seat-screen"
+        titleInContent
         barTitle={title}
         offline={
           offline && read.record ? { savedAt: read.record.savedAt } : null

@@ -860,6 +860,9 @@ describe('profile', () => {
     await act(async () => {
       r = TestRenderer.create(<Person />);
     });
+    // The placeholder and the loaded portrait must start at the same
+    // height on Duo, even when a slow connection keeps the loader up.
+    expect(r.root.findByType(Screen).props.titleInContent).toBe(true);
     const loading = host(r, 'person-loading');
     expect(loading.props.accessibilityLabel).toBe('Loading the profile');
     expect(
@@ -2314,6 +2317,7 @@ describe('party', () => {
         (n) => n.type === ScrollView && n.props.testID === 'party-screen',
       );
     expect(has(r, 'party-loading')).toBe(true);
+    expect(r.root.findByType(Screen).props.titleInContent).toBe(true);
     const loading = scrollView().instance;
     await act(async () => resolve(views.Labor!));
     expect(has(r, 'party-loading')).toBe(false);

@@ -142,7 +142,7 @@ export default function Members() {
     );
   if (!loaded)
     return (
-      <Screen testID="members-screen">
+      <Screen titleInContent testID="members-screen">
         <Skeleton shape="people" count={6} label="Loading members" />
       </Screen>
     );
