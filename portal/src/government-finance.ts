@@ -1,3 +1,4 @@
+import {moneyLabel} from './money-guide.ts'
 import {formatCell, guardTableURL, type Row} from '../public/datatable.js'
 import {governmentFinanceTableConfig, registerTableHTML} from '../public/register-tables.js'
 import {clearedGovernmentFunctions, spendingByFunction, type GFSFunctionRow} from './government-finance-functions.ts'
@@ -63,7 +64,7 @@ const cellLink=(r:GFSRow)=>`<a href="${esc(r.source_url)}" title="${esc(r.workbo
 const fy=(y:string)=>y.replace('-','–')
 const yearEnd=(y:string)=>`30 June ${Number(y.slice(0,4))+1}`
 const stock=new Set(['net_worth','net_debt_l2'])
-const notes:Record<string,string>={revenue:'Taxes, grants and other income',expenses:'Cost of services; new assets are not expenses',net_operating_balance:'Revenue less expenses',
+const notes:Record<string,string>={revenue:'Taxes, grants and other income',expenses:'Cost of providing services',net_operating_balance:'Revenue less expenses',
   net_lending_borrowing:'Also counts net spending on new assets',net_worth:'What it owns less what it owes',net_debt_l2:'Debt less cash and financial assets'}
 
 /** The group in a sentence: "total state governments", "the New South Wales government". */
@@ -200,6 +201,25 @@ const related:[string,string,string][]=[
   ['/register/gov-advertising','Government advertising','Published campaign and non-campaign media expenditure.']]
 export const relatedHTML=(id:string,links:[string,string,string][])=>`<ul class="ui-card-grid gfs-related" aria-labelledby="${id}">${links.map(([href,title,text])=>`<li class="ui-card"><h3 class="ui-card-title"><a href="${href}">${esc(title)}</a></h3><p class="ui-card-text">${esc(text)}</p></li>`).join('')}</ul>`
 
+// Describe the published operating balance. Some ABS releases only provide
+// a debt figure, so never infer a balance from the other headline measures.
+function financeAnswer(rows:GFSRow[],level:string,lead:string,sector:string){
+  const year=rows[0]?.reference_year
+  if(!year)return '<p>No headline figures are available for this selection. Try another level or sector.</p>'
+  const name=lead==='Australia' && level==='State'?'State and territory governments'
+    :lead!=='Australia' && level==='Local'?'Local governments in '+lead
+    :lead!=='Australia' && level==='State and local'?'State and local governments in '+lead
+    :governmentFinanceGroupHeading(level,lead)
+  const balance=rows.find(r=>r.measure==='net_operating_balance')?.value
+  const caption=`<h2>${esc(name)}, <span>${esc(fy(year))}</span></h2>`
+  const context=`<p class="money-context">${esc(sector)} · <a href="#gfs-source">Australian Bureau of Statistics</a></p>`
+  if(balance==null)return caption+`<p>${esc(governmentFinanceSummary(rows,level,lead,sector)||'No amounts published for this selection.')}</p>`+context
+  const result=balance<0?'Operating deficit':balance>0?'Operating surplus':'Balanced operating result'
+  const explanation=balance<0?'Expenses were higher than revenue.':balance>0?'Revenue was higher than expenses.':'Revenue covered expenses exactly.'
+  return caption+`<p class="money-amount">${moneyLabel(Math.abs(balance)*1e6)}</p><p><strong>${result}.</strong> ${explanation} This comparison leaves out purchases of new assets such as roads and buildings.</p>${context}`
+}
+
+
 export async function governmentFinancePage(url:URL,read:Read,block:Block){
   const error=(status:number,text:string)=>({status,title:'Government finance · OPAX',description:text,noindex:true,
     prerender:block('Government finance',text,`<a href="${SOURCE}">Read the original ABS release</a>`)+`<div class="wrap gfs-content"><p>Source: Australian Bureau of Statistics. Release: 2024–25. Snapshot: unavailable. Workbook reuse has not been cleared for this view. <a href="https://www.abs.gov.au/website-privacy-copyright-and-disclaimer">Publisher terms</a>.</p></div>`})
@@ -237,9 +257,18 @@ export async function governmentFinancePage(url:URL,read:Read,block:Block){
     originals:[{href:h.release_url,label:'ABS release'},{href:'https://www.abs.gov.au/how-cite-abs-sources',label:'ABS citation guidance'}],
     facts:[['Publisher','Australian Bureau of Statistics'],['Released',esc(shortDate(releaseDate))+` <span class="dt-sr">(${esc(releaseDate)})</span>`],['Snapshot',`${esc(h.generated_at.slice(0,10))} UTC`],['Units','AUD, current prices, original series']],
     notes:extra.map(esc),licence:`<a href="${CC}">CC BY 4.0</a>`})
-  const options=(values:string[],selectedValue:string)=>values.map(v=>`<option${v===selectedValue?' selected':''}>${esc(v)}</option>`).join('')
-  const field=(label:string,name:string,body:string)=>`<label class="ui-filter-field"><span class="ui-filter-key">${label}</span><select class="ui-input" name="${name}">${body}</select></label>`
-  const filters=`<form class="gfs-filters ui-filter-bar" action="/register/government-finance" method="get">${field('Release','release',options(releases,release))}${field('Level of government','level',options(levels,level))}${field('Sector','sector',options(sectors,sector))}${field('Jurisdiction','jurisdiction',`<option value="">All published jurisdictions</option>${options(jurisdictions,jurisdiction)}`)}<button class="ui-button" data-variant="primary" type="submit">Show figures</button></form>`
+  const options=(values:string[],selectedValue:string)=>values.map(v=>{
+    const label=v==='Control n.f.d.'?'Level unspecified (Control n.f.d.)':v==='State'?'State and territory':v
+    return `<option value="${esc(v)}"${v===selectedValue?' selected':''}>${esc(label)}</option>`
+  }).join('')
+  const field=(label:string,name:string,body:string)=>`<label class="ui-field"><span>${label}</span><select class="ui-input" name="${name}">${body}</select></label>`
+  const filters=`<form class="gfs-filters" action="/register/government-finance" method="get" aria-label="Choose a government">
+    ${field('Level of government','level',options(levels,level))}
+    ${field('Area','jurisdiction',`<option value="">${jurisdictions.length>1?'Compare all areas':'All published areas'}</option>${options(jurisdictions,jurisdiction)}`)}
+    ${field('Sector','sector',options(sectors,sector))}
+    ${releases.length>1?field('Release','release',options(releases,release)):`<input type="hidden" name="release" value="${esc(release)}">`}
+    <button class="ui-button" data-variant="primary" type="submit">Show figures</button>
+  </form>`
   const groups=[...new Set(latestRows.map(r=>r.jurisdiction))].sort()
   const lead=jurisdiction||(groups.includes('Australia')?'Australia':groups[0])
   const leadRows=latestRows.filter(r=>r.jurisdiction===lead),leadName=lead?governmentFinanceGroupHeading(level,lead):''
@@ -249,21 +278,24 @@ export async function governmentFinancePage(url:URL,read:Read,block:Block){
   const compare=jurisdiction?'':compareHTML(latestRows,level)
   const rows=governmentFinanceRows({...h,rows:selected}),config=governmentFinanceTableConfig(rows),guarded=guardTableURL(config,url)
   if(guarded.rejected)return error(400,'Choose one value for each table filter.')
-  const description='Revenue, expenses, balances and debt from ABS annual public-sector accounts, with published consolidation levels and original source cells.'
+  const description='Compare what governments collect in taxes and other income with what it costs to provide public services.'
   const table=registerTableHTML(config,guarded.query,url)
   const functions=spendingByFunction(h,url,{release,level,sector,jurisdiction},source,lead)
   if(functions.rejected)return error(400,'Choose one value for each function table filter.')
   const scope=`${fy(latest||release)} · ${level} · ${sector}${jurisdiction?' · '+jurisdiction:''}`
-  const jump=[['gfs-headlines','Overview'],...compare?[['gfs-compare','Compare']]:[],['gfs-functions','Spending by function'],['gfs-series','Year by year'],['gfs-terms','Terms'],['gfs-source','Source']]
+  const jump=[['gfs-headlines','Income and costs'],...compare?[['gfs-compare','Compare areas']]:[],['gfs-functions','Where the money goes'],['gfs-series','Year by year'],['gfs-terms','Glossary'],['gfs-source','Source']]
   const overview=`<section class="ui-section gfs-section gfs-overview" data-accent="money" aria-labelledby="gfs-headlines"${leadRows.length?` data-gfs-group="${esc(lead)}"`:''}><p class="gfs-kicker">${esc(scope)}</p><h2 id="gfs-headlines" class="ui-section-title gfs-group-name">${esc(leadName||scope)}</h2>`
-    +(leadRows.length?`<p class="gfs-summary">${esc(governmentFinanceSummary(leadRows,level,lead,sector))}</p>${figures}${trend}`:'<p class="ui-empty">This release does not publish figures for this combination. Choose another level or sector.</p>')
+    +(leadRows.length?`${figures}<details class="ui-disclosure gfs-context"><summary>Full financial summary</summary><div class="ui-disclosure-body"><p class="gfs-summary">${esc(governmentFinanceSummary(leadRows,level,lead,sector))}</p></div></details>${trend}`:'<p class="ui-empty">This release does not publish figures for this combination. Choose another level or sector.</p>')
     +(compare?'':leadRows.length?cellsHTML(leadRows,level):'')
     +source(['Australian dollars, current prices, original series. Each figure links to its original workbook cell.'])+'</section>'
-  const compareSection=compare?`<section class="ui-section gfs-section" data-accent="money" aria-labelledby="gfs-compare"><h2 id="gfs-compare" class="ui-section-title">Compare jurisdictions</h2><p class="ui-section-note">${esc(fy(latest!))}, ${esc(level.toLowerCase())} ${esc(sectorName(sector))}, the ABS total first, then each jurisdiction alphabetically. ABS consolidates each group separately, so the rows cannot be added up; the total row is the ABS’s own figure. The bars put every jurisdiction’s revenue and expenses on one scale.</p>${compare}${cellsHTML(latestRows,level)}${source(['Negative net lending / borrowing means net borrowing.'])}</section>`:''
-  const html=block('Government finance',description,'',[{label:'Government finance'}])+`<section class="wrap gfs-content" aria-label="Government finance figures"><p class="gfs-lede">Each year the Australian Bureau of Statistics publishes the accounts of every Australian government on one standard, so the Commonwealth, the states and territories, and local government can be read the same way. Choose a level and sector below; every figure links to its cell in the ABS workbook.</p>`
-    +filters+`<nav class="gfs-jump" aria-label="On this page">${jump.map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')}</nav>`
+  const compareSection=compare?`<section class="ui-section gfs-section" data-accent="money" aria-labelledby="gfs-compare"><h2 id="gfs-compare" class="ui-section-title">Compare jurisdictions</h2><p class="ui-section-note">${esc(fy(latest!))}, ${esc(level.toLowerCase())} ${esc(sectorName(sector))}, with revenue and expenses on the same scale. The ABS removes transfers within each group. Use its published total instead of adding the rows.</p>${compare}${cellsHTML(latestRows,level)}${source(['Negative net lending / borrowing means net borrowing.'])}</section>`:''
+  const html=block('Government finance',description,'',[{label:'Government finance'}])+`<section class="wrap gfs-content" aria-label="Government finance figures"><div class="money-guide gfs-lede">
+      <div>${financeAnswer(leadRows,level,lead,sector)}</div>
+      ${filters}
+    </div>
+    <nav class="money-paths" aria-label="On this page">${jump.map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')}</nav>`
     +overview+compareSection+functions.html
-    +`<section class="ui-section gfs-section" data-accent="money" aria-labelledby="gfs-series"><h2 id="gfs-series" class="ui-section-title">Year-by-year series</h2><p class="ui-section-note">Every published headline figure for ${esc(level.toLowerCase())} ${esc(sectorName(sector))}${jurisdiction?' in '+esc(jurisdiction):''}. Each row keeps the release it came from, including revised earlier years. Display amounts use lowercase m/bn; the CSV also keeps the original AUD million value, source cell, snapshot and SHA-256.</p>${table}${source()}</section>`
+    +`<section class="ui-section gfs-section" data-accent="money" aria-labelledby="gfs-series"><h2 id="gfs-series" class="ui-section-title">Year-by-year series</h2><p class="ui-section-note">Every published headline figure for ${esc(level.toLowerCase())} ${esc(sectorName(sector))}${jurisdiction?' in '+esc(jurisdiction):''}. Each row keeps the release it came from, including revised earlier years. Amounts use m for millions and bn for billions. Download the CSV for the original values and workbook references.</p>${table}${source()}</section>`
     +`<section class="ui-section gfs-section" aria-labelledby="gfs-terms"><h2 id="gfs-terms" class="ui-section-title">What the terms mean</h2><dl class="gfs-terms">${terms.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></section>`
     +`<section class="ui-section gfs-section" aria-labelledby="gfs-related"><h2 id="gfs-related" class="ui-section-title">Related on OPAX</h2>${relatedHTML('gfs-related',related)}</section>`
     +`<section class="ui-section gfs-section" aria-labelledby="gfs-source"><h2 id="gfs-source" class="ui-section-title">Source and reuse</h2><p><a href="${esc(h.release_url)}">${esc(h.licence.attribution)}</a> Released ${esc(shortDate(releaseDate))}.</p><p>${esc(h.licence.changes)}</p><p><a href="${esc(h.licence.terms_url)}">ABS copyright terms</a> apply to the numerical tables under <a href="${CC}">CC BY 4.0</a>. Workbook notices were reviewed individually. The Commonwealth Coat of Arms, ABS logo, trade marks and third-party material are excluded. <a href="https://www.abs.gov.au/how-cite-abs-sources">ABS citation guidance</a>.</p>${source()}</section></section>`

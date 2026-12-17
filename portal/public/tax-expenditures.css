@@ -10,24 +10,12 @@
 .tax-lede{margin:0;font:var(--type-body);color:var(--ink);text-wrap:pretty}
 .tax-content a{text-decoration-color:var(--bronze-rule);text-underline-offset:.18em;text-decoration-thickness:1px}
 .tax-content :focus-visible{outline:var(--border-focus) solid var(--bronze-ink);outline-offset:3px}
-.tax-jump{display:flex;flex-wrap:wrap;gap:0 var(--space-block);margin:var(--space-block) 0 0;font:var(--type-label)}
-.tax-jump a{display:inline-flex;align-items:center;min-height:var(--size-target);color:var(--ink-soft)}
-.tax-jump a:hover{color:var(--bronze-ink)}
 .tax-section{scroll-margin-top:var(--space-block)}
 .tax-section .ui-section-note{max-width:var(--size-readable)}
 
-/* At a glance: a sentence, then four counts and the largest estimate. */
-.tax-kicker{margin:0 0 var(--space-line);font:var(--type-label);color:var(--money-ink)}
-.tax-summary{margin:0 0 var(--space-block);font:var(--type-body);text-wrap:pretty}
-.tax-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-block) var(--space-group);margin:0 0 var(--space-block)}
-@media(min-width:900px){.tax-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.tax-stat{display:flex;flex-direction:column;gap:var(--space-line);min-width:0;padding-top:var(--space-row);border-top:var(--border-hairline) solid var(--divider-subtle)}
-.tax-stat dt{font:var(--type-label);color:var(--ink-soft)}
-.tax-stat dd{margin:0}
-.tax-stat-value{font:var(--type-tile-figure);font-variant-numeric:tabular-nums;color:var(--ink)}
-.tax-stat-value a{color:inherit}
-.tax-stat-note{font:var(--type-fine);color:var(--ink-soft);overflow-wrap:anywhere}
-
+.tax-content .tax-section:first-of-type{margin-top:var(--space-block)}
+.tax-counts{max-width:var(--size-readable);margin-top:var(--space-row)}
+.tax-counts .tax-summary{margin:0 0 var(--space-block)}
 /* Largest: name, bar, figure, small line; details under the row. */
 .tax-bars{margin:var(--space-heading) 0 0;padding:0;list-style:none;counter-reset:tax}
 .tax-bar-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name figure" "bar spark";gap:var(--space-tight) var(--space-block);align-items:center;padding-block:var(--space-row);border-top:var(--border-hairline) solid var(--divider-subtle)}

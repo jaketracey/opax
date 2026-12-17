@@ -181,3 +181,22 @@ test('comparison lists each published group once, ABS total first, with no built
  assert.ok(doc.querySelector('.gfs-compare tr.is-total small').textContent.includes('not a sum'));
  for(const link of doc.querySelectorAll('.gfs-compare a[title]'))assert.ok(clearedGovernmentFinance(hub).some(r=>`${r.workbook} · ${r.sheet}!${r.cell}`===link.title));
 });
+
+test('the opening explanation uses only the selected published operating balance',async()=>{
+ for(const [balance,expected] of [[20000,'Operating surplus'],[-10700,'Operating deficit'],[0,'Balanced operating result'],[null,null]]){
+  const data=fixture();
+  data.rows.find(r=>r.reference_year==='2024-25' && r.measure==='net_operating_balance').value=balance;
+  const doc=new JSDOM((await page(data)).prerender).window.document;
+  const guide=doc.querySelector('.gfs-lede');
+  assert.match(guide.querySelector('h2').textContent,/New South Wales, 2024–25/);
+  if(expected) {
+   assert.ok(guide.querySelector('strong').textContent.includes(expected));
+   assert.equal(guide.querySelector('.money-amount').textContent, balance===0?'$0':balance>0?'$20 billion':'$10.7 billion');
+  } else {
+   assert.equal(guide.querySelector('.money-amount'),null);
+   assert.doesNotMatch(guide.textContent,/deficit|surplus/i);
+  }
+  assert.ok(doc.querySelector('.gfs-filters [name=jurisdiction]'));
+  for(const link of doc.querySelectorAll('.money-paths a'))assert.ok(doc.querySelector(link.hash),link.hash);
+ }
+});

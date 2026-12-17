@@ -1,3 +1,4 @@
+import {moneyLabel, registerSearch} from './money-guide.ts'
 import {applyQuery,guardTableURL,formatCell,type Row} from '../public/datatable.js'
 import {shortDate} from '../public/format.js'
 import {govAdvertisingTableConfig,registerTableHTML} from '../public/register-tables.js'
@@ -146,8 +147,60 @@ const heldReceipt=()=>`<p class="gov-advertising-receipt">Source: <a href="${sou
 
 const vicReceipt=(r:Campaign)=>`<p class="gov-advertising-receipt">Source: <a href="${esc(r.source_url)}">Victorian Government</a> · Report year ${esc(r.report_year||'historical series (not one annual report)')} · Financial year ${esc(r.financial_year)} · ${esc(r.source_locator)} · Snapshot ${esc(sourceDate(r.snapshot))} · <a href="${esc(r.licence.url)}">${esc(r.licence.name)}</a> · ${esc(r.licence.attribution)}</p>`
 const vicMoney=(cents:number)=>formatCell(cents/100,{key:'amount',label:'Amount',type:'money'})
+const advertisingYear=(year:string)=>year.replace('-','–')
+const bySpend=(a:Campaign,b:Campaign)=>(b.total_cents??0)-(a.total_cents??0)
+const publishedAmount=(r:Campaign)=>r.total_cents===null?'Amount unavailable':moneyLabel(r.total_cents/100)
+const originalFigure=(r:Campaign)=>`<p>Published ${esc(r.source_value)} · ${esc(r.unit)}. ${esc(r.basis)}</p>${vicReceipt(r)}
+  <details><summary>Source hashes</summary><p>Document SHA-256 ${esc(r.sha256)}<br>Table SHA-256 ${esc(r.table_sha256)}</p></details>`
+
+function advertisingBars(rows:Campaign[],label:(r:Campaign)=>string){
+  const max=Math.max(1,...rows.map(r=>r.total_cents??0))
+  return `<ul class="ad-bars" role="list">${rows.map(r=>`<li>
+    <span>${esc(label(r))}</span><a href="${esc(r.source_url)}" title="${esc(r.source_locator)}" aria-label="${esc(label(r))}, ${esc(vicMoney(r.total_cents!))} (Victorian Government source)">${esc(vicMoney(r.total_cents!))}</a>
+    <span aria-hidden="true" class="ui-bar"><i style="width:${(100*r.total_cents!/max).toFixed(2)}%"></i></span>
+  </li>`).join('')}</ul>`
+}
+
+function advertisingOverview(rows:Campaign[],current:Campaign[],latest:string){
+  // The annual series and the breakdown by medium cover the same spending,
+  // at different precision. Never derive a total by combining tables.
+  const annual=current.find(r=>r.record_kind==='published total' && r.category==='Annual total ($m)' && r.unit==='AUD million')
+  if(!annual)return ''
+  const series=rows.filter(r=>r.table_id===annual.table_id && r.record_kind==='published total'
+    && r.category===annual.category && r.basis===annual.basis && r.unit===annual.unit).sort((a,b)=>b.financial_year.localeCompare(a.financial_year))
+  const prior=series.find(r=>r.financial_year<latest)
+  const purposes=current.filter(r=>r.table_id===annual.table_id && r.record_kind==='category').sort(bySpend)
+  const purposeLabels=new Map([
+    ['Campaign advertising ($m)','Campaigns'],
+    ['Recruitment advertising ($m)','Job ads'],
+    ['Functional advertising ($m)','Functional ads, such as public notices'],
+  ])
+  return `<section class="money-guide ad-overview" aria-labelledby="advertising-totals">
+    <div>
+      <h2 id="advertising-totals">Advertising in <span>${advertisingYear(latest)}</span></h2>
+      <p class="money-amount">${esc(publishedAmount(annual))}</p>
+      ${prior?`<p>In ${advertisingYear(prior.financial_year)}, Victoria spent ${esc(publishedAmount(prior))}.</p>`:''}
+      <p class="money-context">${/excluding GST/i.test(annual.basis)?'Excludes GST. ':''}<a href="${esc(annual.source_url)}">Victorian Government figures</a></p>
+      ${series.length>1?`<details class="ui-disclosure ad-history"><summary>Compare ${series.length} years of spending</summary>
+        <div class="ui-disclosure-body">${advertisingBars(series,r=>advertisingYear(r.financial_year))}<p>Amounts are in the dollars of each year, without adjusting for inflation.</p></div></details>`:''}
+    </div>
+    ${purposes.length?`<div><h2>What were the ads for?</h2>
+      ${advertisingBars(purposes,r=>purposeLabels.get(r.category||'')||r.campaign)}
+      <p class="money-context"><a href="https://www.audit.vic.gov.au/report/government-advertising-and-communications">How Victoria defines these categories</a></p>
+    </div>`:''}
+  </section>`
+}
+
+function advertiserRow(r:Campaign){
+  return `<article class="gov-advertising-card"><details class="ui-disclosure">
+    <summary><span>${esc(r.entity)}</span><strong>${esc(vicMoney(r.total_cents!))}</strong></summary>
+    <div class="ui-disclosure-body"><p class="gov-advertising-description">${esc(r.campaign)}</p>${originalFigure(r)}</div>
+  </details></article>`
+}
+
+
 function victorianAdvertisingPage(url:URL,hub:AdvertisingHub,campaigns:Campaign[],block:(title:string,text:string,links?:string,crumbs?:{label:string;href?:string}[])=>string,agencies:Agency[]){
-  const title='Government advertising',description='Published Victorian campaign and non-campaign media advertising expenditure.'
+  const title='Government advertising',description='See what the Victorian Government spent on advertising, from public notices to road safety campaigns.'
   const error=(status:number,text:string)=>({status,title:title+' · OPAX',description:text,noindex:true,prerender:block(title,text)})
   const config=govAdvertisingTableConfig(advertisingTableRows(campaigns,agencies))
   const allowed=new Set(['q','sort','page','pageSize','f.financial_year','f.entity','f.record_kind','f.media_type','f.jurisdiction','f.report_year'].map(k=>'advertising.'+k))
@@ -159,19 +212,52 @@ function victorianAdvertisingPage(url:URL,hub:AdvertisingHub,campaigns:Campaign[
   const latest=[...new Set(campaigns.map(r=>r.financial_year))].sort().at(-1)!
   const current=campaigns.filter(r=>r.financial_year===latest)
   const totals=current.filter(r=>r.record_kind==='published total')
-  const advertisers=current.filter(r=>r.record_kind==='advertiser')
+  const advertisers=current.filter(r=>r.record_kind==='advertiser').sort(bySpend)
   const sources=(rows:Campaign[])=>[...new Map(rows.map(r=>[r.source_url,r])).values()].map(vicReceipt).join('')
-  const cards=(rows:Campaign[])=>rows.map(r=>`<article class="gov-advertising-card"><h3>${esc(r.record_kind==='advertiser'?r.entity:[r.table_heading,r.campaign].filter(Boolean).join(' · '))}</h3><p class="gov-advertising-amount">${esc(vicMoney(r.total_cents!))}</p><p>Published ${esc(r.source_value)} · ${esc(r.unit)}</p><p>${esc(r.record_kind==='advertiser'?'Advertiser campaign media expenditure':r.measure)} · ${esc(r.basis)}</p>${r.record_kind==='advertiser'?`<p class="gov-advertising-description">${esc(r.campaign)}</p>`:''}${vicReceipt(r)}<details><summary>Published amount and source hashes</summary><p>${esc(r.source_value)} · ${esc(r.unit)}<br>Document SHA-256 ${esc(r.sha256)}<br>Table SHA-256 ${esc(r.table_sha256)}</p></details></article>`).join('')
+  const mediaTotal=totals.find(r=>r.table_heading==='Advertising expenditure by media channel')
+  const channels=current.filter(r=>r.record_kind==='media' && r.table_id===mediaTotal?.table_id).sort(bySpend)
+  const year=advertisingYear(latest)
+  const totalsDetail=totals.map(r=>`<article class="gov-advertising-card"><h3>${esc(r.table_heading)} · ${esc(r.campaign)}</h3>${originalFigure(r)}</article>`).join('')
   const checks=hub.reconciliation as unknown as VictorianCheck[]
   const totalsChecks=checks.filter(c=>c.check==='Published table total')
   const discrepancies=totalsChecks.filter(c=>c.status!=='pass')
-  return {status:200,title:title+' · OPAX',description,noindex:Boolean(url.search),prerender:block(title,description,undefined,[{label:title}])+`<div class="wrap gov-advertising-content">
-    <p class="gov-advertising-lede">These reports describe Victorian Government media advertising, including campaign, functional and recruitment advertising. They report expenditure through the Master Agency Media Services (MAMS) arrangement. Advertiser totals can cover several example campaigns; a separate cost is not published for each example. Procurement commitments, production costs and individual departments’ annual-report disclosures have different scopes.</p>
-    <section aria-labelledby="advertising-totals"><h2 id="advertising-totals">Published totals · ${esc(latest)}</h2><p>Each figure is a published total, shown in abbreviated form alongside its original amount and unit. Tables overlap and must not be added together.</p><div class="gov-advertising-cards">${cards(totals)}</div></section>
-    <section aria-labelledby="advertising-departments"><h2 id="advertising-departments">Departments and agencies · ${esc(latest)}</h2><p>The report’s ten campaign advertisers. Each amount belongs to the advertiser. Example campaigns follow the source record. This is a reported amount, with the source’s coverage and GST basis.</p><div class="gov-advertising-cards">${cards(advertisers)}</div></section>
-    <section aria-labelledby="advertising-records"><h2 id="advertising-records">Full expenditure table</h2><p>${campaigns.length} published cells across ${new Set(campaigns.map(r=>r.financial_year)).size} financial years. Category totals, media channels and advertiser summaries are separate views of expenditure. Filter by type before reading the results; no total is calculated from the selection. Source units and GST wording are retained. Missing and included-cost markers are shown as published, with no amount inferred. Campaign periods can differ from the report year. Descriptions, campaign titles and notes follow the authorised source record. They do not create person profiles, name facets or identity links.</p>${registerTableHTML(config,guarded.query,url)}</section>
-    <section><h2>Published-total reconciliation</h2><p>${totalsChecks.length} comparisons of table components with the publisher’s own total: ${totalsChecks.filter(c=>c.difference_cents===0).length} exact and ${totalsChecks.filter(c=>c.difference_cents!==0 && c.status==='pass').length} within printed precision; ${discrepancies.length} outside that bound. ${checks.filter(c=>c.check==='Published total source cell').length} published totals also match their source cells. OPAX calculates a half-unit bound from each printed cell’s precision; this is not a publisher rounding statement. No published amount is adjusted. Tables without a published total are not summed.</p><details><summary>Reconciliation by table and year</summary><ul>${totalsChecks.map(c=>`<li>${esc(c.financial_year)} · ${esc(c.table_id)} · ${esc(c.source_locator)} · ${esc(c.comparison||c.status)} · difference ${esc(money(c.difference_cents!))} · printed-precision allowance ${esc(money(c.tolerance_cents!))}</li>`).join('')}</ul></details><p><a href="#advertising-sources">Original sources and licence</a></p></section>
-    <section id="advertising-sources"><h2>Source, coverage and reuse</h2><p>© Copyright State Government of Victoria. Numerical HTML tables and their source-record text are used under <a href="https://www.vic.gov.au/copyright">the website’s CC BY 4.0 grant</a>. Tables are transcribed and formatted; published labels and figures are retained. Images, logos, the Coat of Arms, third-party material and campaign creative are excluded.</p><p>The inventory follows the publisher’s <a href="https://www.vic.gov.au/advertising-plans-and-spend">advertising reports and plans index</a>. Document downloads are held under the current robots policy. Plans describe intended activity and are not reported expenditure. Percentage tables and chart images are not converted into money. Names inside source-record text remain in that record; no private-person entities, name-search nodes or identity joins are created.</p>${sources(campaigns)}</section></div>`}
+  return {status:200,title:title+' · OPAX',description,noindex:Boolean(url.search),prerender:block(title,description,'',[{label:title}])+`<div class="wrap gov-advertising-content">
+    ${advertisingOverview(campaigns,current,latest)}
+    <div class="ad-tools">
+      ${registerSearch('advertising')}
+      <nav class="money-paths" aria-label="On this page">
+        ${channels.length?'<a href="#advertising-channels">Media channels</a>':''}
+        ${advertisers.length?'<a href="#advertising-departments">Advertisers</a>':''}
+        <a href="#advertising-records">All records</a><a href="#advertising-sources">Sources</a>
+      </nav>
+    </div>
+    <div class="money-guide ad-breakdown">
+      ${channels.length?`<section aria-labelledby="advertising-channels"><h2 id="advertising-channels">Where did the ads appear?</h2>
+        <p>Spending by media channel in ${year}. These figures show the same spending grouped a different way.</p>
+        ${advertisingBars(channels,r=>r.media_type||r.campaign)}
+        ${mediaTotal?`<p class="money-context">The channel table reports ${esc(mediaTotal.source_value)}. The annual table shows this amount in millions.</p>`:''}
+      </section>`:''}
+      ${advertisers.length?`<section aria-labelledby="advertising-departments"><h2 id="advertising-departments">Who spent the most on campaigns?</h2>
+        <p>Victoria’s top ${advertisers.length} campaign advertisers in ${year}. Choose an advertiser to see examples. Each amount covers the advertiser’s campaigns as a group.</p>
+        <div class="gov-advertising-cards">${advertisers.map(advertiserRow).join('')}</div>
+      </section>`:''}
+    </div>
+    <section aria-labelledby="advertising-records"><h2 id="advertising-records">All advertising records</h2>
+      <p>Search ${campaigns.length.toLocaleString('en-AU')} records across ${new Set(campaigns.map(r=>r.financial_year)).size} financial years. Filter by year or type to compare similar figures. The tables overlap, so adding their totals would count some spending twice.</p>
+      ${registerTableHTML(config,guarded.query,url)}
+    </section>
+    <section id="advertising-sources"><h2>Sources and coverage</h2>
+      <p>These reports cover media bookings through Victoria’s Master Agency Media Services (MAMS) arrangement. Production costs, contract commitments and spending in agency annual reports can cover different things.</p>
+      <p>Campaign dates can differ from the reporting year. The table keeps the original units, GST treatment and any notes about missing or included costs.</p>
+      ${totalsDetail?`<details class="ui-disclosure"><summary>Published totals and sources for ${year}</summary><div class="ui-disclosure-body">${totalsDetail}</div></details>`:''}
+      <details class="ui-disclosure"><summary>How the figures were checked${discrepancies.length?' · '+discrepancies.length+' differences outside rounding limits':''}</summary><div class="ui-disclosure-body">
+        <p>Of ${totalsChecks.length} comparisons with published totals, ${totalsChecks.filter(c=>c.difference_cents===0).length} matched exactly and ${totalsChecks.filter(c=>c.difference_cents!==0 && c.status==='pass').length} were within the precision of the printed figures. OPAX allows half a unit for each printed figure. The publisher does not specify this rule. No published amount is adjusted. Tables without a published total are not summed.</p>
+        <ul>${totalsChecks.map(c=>`<li>${esc(c.financial_year)} · ${esc(c.table_id)} · ${esc(c.source_locator)} · ${esc(c.comparison||c.status)} · difference ${esc(money(c.difference_cents!))} · printed-precision allowance ${esc(money(c.tolerance_cents!))}</li>`).join('')}</ul></div>
+      </details>
+      <p>© Copyright State Government of Victoria. OPAX uses the published tables and accompanying text under <a href="https://www.vic.gov.au/copyright">CC BY 4.0</a>. OPAX has reformatted the tables. Images, logos, the Coat of Arms, third-party material and campaign creative are excluded.</p>
+      <p><a href="https://www.vic.gov.au/advertising-plans-and-spend">Victorian Government advertising reports and plans</a></p>
+      <details class="ui-disclosure"><summary>All reports and licences</summary><div class="ui-disclosure-body">${sources(campaigns)}</div></details>
+    </section></div>`}
 }
 
 export async function govAdvertisingPage(url:URL,read:AdvertisingRead,block:(title:string,text:string,links?:string,crumbs?:{label:string;href?:string}[])=>string,agencies:Agency[]=[]){
