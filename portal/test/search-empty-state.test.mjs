@@ -13,6 +13,20 @@ function execute(path,probe='search-empty',suggestions){
   worker.once('exit',code=>{if(code)reject(Error('Shell exited '+code))});
  });
 }
+for (const mode of ['semantic', 'keyword']) {
+  test('search drafts and Back preserve the selected speech mode: ' + mode, async () => {
+    const result = await execute('/ask?view=search&q=housing&kind=speech&mode=' + mode, 'search-filters');
+    const speech = ['speech', mode, false];
+    const contract = ['contract', 'keyword', true];
+    const defaults = ['all', 'hybrid', false];
+    assert.deepEqual(result, {
+      draft: speech, cancelled: speech, reset: defaults, contract,
+      chips: ['Remove the type filter, Government contract'],
+      back: speech, closed: contract, cleared: defaults,
+      searches: [mode, 'keyword', mode, 'keyword', 'hybrid'],
+    });
+  });
+}
 for(const supplied of [undefined,[{kind:'did_you_mean',label:'Morgan Example',href:'/subject/person/morgan-example'}]])test('empty search focuses named suggestions and opens a draft before explicit Ask submission: '+Boolean(supplied),async()=>{
  const result=await execute('/ask?view=search&q=Morgn+Example','search-empty',supplied);
  assert.equal(result.focus,'search-suggestions-heading');

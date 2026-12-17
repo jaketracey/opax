@@ -13270,14 +13270,17 @@ const searchSortPicker = mountSearchSort($("search-sort-picker"), () => {
 });
 
 const DOCUMENT_SEARCH_KINDS = new Set(["all", "speech", "division", "press_release", "legal", "news", "grant_invitation", "grant_award", "election_baseline", "parliamentary_profile", "research_report"]);
-function syncSearchDatasetControls() {
+// Catalogue searches always match words. That constraint isn't a choice the
+// reader made for their next document search (or one restored from history).
+function syncSearchDatasetControls(documentMode = $("search-mode").value) {
   const mode = $("search-mode");
-  const documents = DOCUMENT_SEARCH_KINDS.has($("search-kind").value);
-  if (!documents) mode.value = "keyword";
-  else if (mode.disabled) mode.value = "hybrid";
-  mode.disabled = !documents;
+  mode.disabled = !DOCUMENT_SEARCH_KINDS.has($("search-kind").value);
+  mode.value = mode.disabled ? "keyword" : documentMode;
 }
-$("search-kind").addEventListener("change", syncSearchDatasetControls);
+function selectedDocumentMode() {
+  const mode = $("search-mode");
+  return mode.disabled ? "hybrid" : mode.value;
+}
 
 // Exact citation scope travels through the existing search view, pagination
 // and copy-link path. Year controls retain their normal behaviour.
@@ -13357,10 +13360,14 @@ function searchQueryParams(q, f, page, sort) {
     select.value = String(id === "f-from" ? RECORD_FIRST_YEAR : RECORD_LAST_YEAR);
   }
   let draftBefore = null, draftCitationScope = null;
+  let draftDocumentMode;
+  $("search-mode").addEventListener("change", () => { draftDocumentMode = $("search-mode").value; });
+  $("search-kind").addEventListener("change", () => syncSearchDatasetControls(draftDocumentMode));
   const close = (apply = false) => {
     if (!pop?.open) return;
     if (!apply && draftBefore) {
       for (const id of ids) $(id).value = draftBefore[id];
+      syncSearchDatasetControls();
       searchCitationScope = draftCitationScope || {};
     }
     if (apply && Number($("f-from").value) > Number($("f-to").value)) {
@@ -13380,6 +13387,7 @@ function searchQueryParams(q, f, page, sort) {
   };
   btn?.addEventListener("click", () => {
     draftBefore = Object.fromEntries(ids.map((id) => [id, $(id).value]));
+    draftDocumentMode = selectedDocumentMode();
     draftCitationScope = { ...searchCitationScope };
     pop.hidden = false;
     pop.showModal();
@@ -13390,6 +13398,8 @@ function searchQueryParams(q, f, page, sort) {
   $("search-options-apply")?.addEventListener("click", () => close(true));
   $("search-options-reset")?.addEventListener("click", () => {
     for (const reset of Object.values(SEARCH_FILTER_RESETS)) reset();
+    draftDocumentMode = "hybrid";
+    syncSearchDatasetControls(draftDocumentMode);
   });
   pop?.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
   pop?.addEventListener("click", (e) => {
@@ -13474,7 +13484,8 @@ function filterChipSpecs(f) {
   if (f.kind && f.kind !== (f.scope === "all" ? "all" : "speech")) {
     out.push({ id: "kind", k: "Type", v: FILTER_KIND_LABELS[f.kind] || f.kind });
   }
-  if (f.mode && f.mode !== "hybrid") {
+  // Only offer a remove button when the search actually allows another mode.
+  if (f.mode && f.mode !== "hybrid" && DOCUMENT_SEARCH_KINDS.has(f.kind || "all")) {
     out.push({ id: "mode", k: "Mode", v: FILTER_MODE_LABELS[f.mode] || f.mode });
   }
   return out;
@@ -13529,7 +13540,7 @@ const SEARCH_FILTER_RESETS = {
 function clearSearchFilter(id) {
   if (id === "all") for (const reset of Object.values(SEARCH_FILTER_RESETS)) reset();
   else SEARCH_FILTER_RESETS[id]?.();
-  syncSearchDatasetControls();
+  syncSearchDatasetControls(selectedDocumentMode());
   searchFiltersChanged();
 }
 

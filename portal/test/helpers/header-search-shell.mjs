@@ -23,7 +23,7 @@ async function run() {
   const outcomes = [];
   window.addEventListener('opax:analytics', e => outcomes.push(e.detail));
   window.fetch = (url, init) => { requests.push(`${init?.method || 'GET'} ${url}`);
-    if (workerData.probe === 'search-empty' && String(url).startsWith('/api/search-all?')) return Promise.resolve({ok:true,json:async()=>({
+    if (['search-empty', 'search-filters'].includes(workerData.probe) && String(url).startsWith('/api/search-all?')) return Promise.resolve({ok:true,json:async()=>({
       results:[],count:0,total:0,years:{},suggestions:workerData.suggestions,
     })});
     if (workerData.probe === 'suggestions' && String(url).startsWith('/api/suggest?')) return Promise.resolve({ ok: true, json: async () => ({ results: [
@@ -150,6 +150,53 @@ async function run() {
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const key = (window, target, k, more = {}) => target.dispatchEvent(new window.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...more }));
 const probes = {
+  async 'search-filters'(window, requests) {
+    const el = id => window.document.getElementById(id);
+    const options = action => el('search-options-' + action).click();
+    const kind = el('search-kind'), mode = el('search-mode');
+    const state = () => [kind.value, mode.value, mode.disabled];
+    const select = value => {
+      kind.value = value;
+      kind.dispatchEvent(new window.Event('change', { bubbles: true }));
+    };
+    const searches = () => requests.filter(r => r.startsWith('GET /api/search-all?')).map(r => new URLSearchParams(r.split('?')[1]).get('mode'));
+    const settle = async count => {
+      for (let i = 0; i < 200; i++) {
+        if (searches().length >= count && el('search-results').getAttribute('aria-busy') === 'false') return;
+        await wait(10);
+      }
+      throw Error('Search did not finish on ' + window.location.search);
+    };
+    await settle(1);
+    options('btn');
+    select('contract');
+    select('speech');
+    const draft = state();
+    select('contract');
+    el('search-options-pop').dispatchEvent(new window.Event('cancel', { cancelable: true }));
+    const cancelled = state();
+    options('btn');
+    select('contract');
+    options('reset');
+    const reset = state();
+    select('contract');
+    options('apply');
+    await settle(2);
+    const contract = state();
+    const chips = [...el('search-filter-chips').querySelectorAll('button')].map(button => button.getAttribute('aria-label'));
+    window.history.back();
+    await settle(3);
+    const back = state();
+    window.history.forward();
+    await settle(4);
+    options('btn');
+    select('speech');
+    options('close');
+    const closed = state();
+    el('search-filter-chips').querySelector('button').click();
+    await settle(5);
+    return { draft, cancelled, reset, contract, chips, back, closed, cleared: state(), searches: searches() };
+  },
   async 'search-empty'(window, requests, outcomes) {
     const doc=window.document;
     for(let i=0;i<200 && !doc.getElementById('search-suggestions-heading');i++)await wait(10);
