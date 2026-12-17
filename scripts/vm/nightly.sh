@@ -735,6 +735,16 @@ if [ "${OPAX_NIGHTLY_SKIP_REFRESH:-0}" != 1 ] && [ "${OPAX_SENATE_VIDEO:-1}" != 
   fi
 fi
 
+# Published federal speeches only. This reads the last committed corpus cutoff, before tonight's
+# stamp. A new sitting therefore enters the rotation after its records have had time to go live.
+if [ "${OPAX_NIGHTLY_SKIP_REFRESH:-0}" != 1 ] && [ "${OPAX_SOCIAL_SPEECHES:-1}" != 0 ] && [ -f portal/public/social/speeches.json ]; then
+  log "checking for new federal Hansard speeches for the daily edition"
+  if ! run timeout -k 10s 3m "${OPAX_NODE:-node}" scripts/build_social_speeches.mjs --refresh --if-newer; then
+    revert_group social-speeches
+    warn "Hansard comparison refresh failed; kept the previous sample subject to its age limit"
+  fi
+fi
+
 # ---- 3e. electorate release: dissolved_for from the reviewed dissolution records -------------------------------
 # No fetch and no database: the release is republished from the bundle it already carries, and only when a house
 # has been dissolved (the field appears on its seats) or its post-result roster reload is in the bundle (the field

@@ -564,6 +564,15 @@ export function tagFacets(text: string): Array<{ index: { byteStart: number; byt
   return out
 }
 
+// Preserve the link card for the speaker and make the exact transcript links clickable too.
+export function speechFacets(text: string) {
+  const encoder = new TextEncoder()
+  return Array.from(text.matchAll(/(?:^|\s)(https:\/\/opax\.com\.au\/doc\/speech-[1-9]\d*)(?=\s|$)/g), m => {
+    const byteEnd = encoder.encode(text.slice(0, m.index! + m[0].length)).length
+    return {index: {byteStart: byteEnd - m[1].length, byteEnd}, features: [{$type: 'app.bsky.richtext.facet#link', uri: m[1]}]}
+  })
+}
+
 /** One post: text plus an external link card, with the share image uploaded as its thumb when it fits Bluesky's blob limit. */
 export async function postToBluesky(env: SocialEnv, session: BskySession, post: { text: string; link: string; title: string; description: string; image: ArrayBuffer | null }, fetchImpl: typeof fetch, now = Date.now()): Promise<string> {
   const service = bskyService(env)
@@ -574,9 +583,10 @@ export async function postToBluesky(env: SocialEnv, session: BskySession, post: 
     if (!up.ok) throw new Error(`Bluesky API HTTP ${up.status}`)
     thumb = (await up.json() as { blob?: unknown }).blob
   }
+  const facets = [...speechFacets(post.text), ...tagFacets(post.text)].sort((a,b) => a.index.byteStart - b.index.byteStart)
   const record = {
     $type: 'app.bsky.feed.post', text: post.text, createdAt: new Date(now).toISOString(), langs: ['en'],
-    ...(tagFacets(post.text).length ? { facets: tagFacets(post.text) } : {}),
+    ...(facets.length ? {facets} : {}),
     embed: { $type: 'app.bsky.embed.external', external: { uri: post.link, title: post.title, description: post.description, ...(thumb ? { thumb } : {}) } },
   }
   const res = await fetchImpl(`${service}/xrpc/com.atproto.repo.createRecord`, { method: 'POST', headers: { authorization, 'content-type': 'application/json' }, body: JSON.stringify({ repo: session.did, collection: 'app.bsky.feed.post', record }), signal: AbortSignal.timeout(20000), redirect: 'manual' })
