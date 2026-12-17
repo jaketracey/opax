@@ -92,7 +92,7 @@ async function postcodeItems(env: ToolEnv, postcode: string) {
 const seat = { type: 'object', properties: { jurisdiction: { type: ['string', 'null'] }, chamber: { type: ['string', 'null'] }, electorate: { type: ['string', 'null'] }, state: { type: ['string', 'null'] } } }
 export const memberProfile: ToolDefinition = {
   name: 'member_profile', title: 'Member profile and electorate lookup', mcpOnly: true,
-  description: 'Who a parliamentarian is, or who represents a place. Give exactly one of name, slug, electorate (seat name, federal or state) or postcode (Victorian state districts only). Returns party, chamber, seat and the OPAX profile link; an electorate or postcode returns the seat with its current representatives. An ambiguous name returns candidates rather than a guess. Use it first to get the exact name other member tools expect.',
+  description: 'Who a parliamentarian is, or who represents a place. Give exactly one of name, slug, electorate (seat name, federal or state) or postcode (Victorian state districts only). Returns party, chamber, seat and profile link. Place lookups show a dated roster. Victorian seats list the 2026 election winners separately in election_2026. Ambiguous names return candidates.',
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     name: { type: 'string', minLength: 2, maxLength: 120, description: 'A parliamentarian\'s name, e.g. "Penny Wong" or "Senator Wong".' },
     slug: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]{1,119}$', description: 'Profile slug, e.g. "penny-wong".' },

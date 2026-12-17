@@ -9,11 +9,12 @@ import {projectDeclarations} from '../../scripts/build_vic_election.mjs';
 
 const read = async path => JSON.parse(await readFile(new URL('../public' + path, import.meta.url), 'utf8'));
 const data = await read(VIC_DECLARATIONS);
-const manifest = await read('/electorates/manifest.json');
+const config = await read('/../../scripts/hubs/vic-election-2026.json');
+// Simulate the transition with the outgoing roster even after the new roster arrives.
+const manifest = { index_url: `/electorates/releases/${config.roster_release}/index.json` };
 const seats = (await read(manifest.index_url)).electorates.filter(s => s.jurisdiction === 'vic' && s.status === 'current');
 const district = seats.find(s => s.name === 'Albert Park');
 const region = seats.find(s => s.name === 'Southern Metropolitan');
-const config = await read('/../../scripts/hubs/vic-election-2026.json');
 const source = await read('/../../scripts/hubs/vic-results-2026.json');
 const ballot = await read('/../../scripts/hubs/vic-candidates-2026.json');
 
@@ -62,7 +63,7 @@ test('declarations survive the retired hub redirect and stay separate from repre
 });
 
 test('party, name and result filters use declared winners during the roster gap', async t => {
-  t.mock.method(globalThis,'fetch',async path => Response.json(await read(path)));
+  t.mock.method(globalThis,'fetch',async path => Response.json(path === '/electorates/manifest.json' ? manifest : await read(path)));
   const spec = await directorySpec();
   const seat = spec.items.find(e => e.url === district.url);
   assert.ok(spec.filters.find(f => f.key === 'results').test(seat));
