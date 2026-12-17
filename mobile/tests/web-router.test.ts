@@ -499,6 +499,15 @@ describe('incoming links open in the tab the shell spec gives them', () => {
       for (const [path, target] of [
         ['opax://public-money', '/(tabs)/(today)/public-money'],
         ['opax://grants', '/(tabs)/(today)/grants'],
+        [
+          'opax://largest-grants?month=2026-08',
+          '/(tabs)/(today)/largest-grants?month=2026-08',
+        ],
+        ['opax://grants-allocation', '/(tabs)/(today)/grants-allocation'],
+        ['opax://connection', '/(tabs)/(today)/connection'],
+        ['opax://funding-by-seat-type', '/(tabs)/(today)/funding-by-seat-type'],
+        ['opax://money-donors', '/(tabs)/(today)/money-donors'],
+        ['opax://agency-list', '/(tabs)/(today)/agency-list'],
         ['opax://agencies', '/(tabs)/(today)/agencies'],
         ['opax://edition', '/(tabs)/(today)/edition'],
       ])
