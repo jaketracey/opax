@@ -41,6 +41,7 @@ import {
   useClearRailBar,
   useRailBar,
 } from '../navigation/chrome';
+import { ScrollViewMarker } from 'react-native-screens/experimental';
 import { useVerticalBarEdge } from '../../modules/opax-root-bar';
 import { useAndroidRootScroll } from '../navigation/useAndroidRootScroll';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -392,6 +393,39 @@ export function useClearBarRest(restTop?: number) {
   };
 }
 
+// Keep the same native parent when the Duo unfolds and the rail moves.
+// Removing the marker would remount the list and lose the reading position.
+function useHeadingMarker(ownsHeading: boolean) {
+  const adaptive = useAdaptiveDevice();
+  return ownsHeading && adaptive && Platform.OS === 'ios' && !Platform.isPad;
+}
+
+// The stack sets its edge on the first scroll view it can find. During
+// a push or a skeleton handoff that can be the outgoing view. Apply the
+// same edges to the incoming scroll view when it mounts, so its heading
+// is sharp at rest, even when the last page was scrolled.
+function railScroll(
+  page: ReactElement,
+  edges?: React.ComponentProps<typeof ScrollViewMarker>['scrollEdgeEffects'],
+) {
+  return edges ? (
+    <ScrollViewMarker style={{ flex: 1 }} scrollEdgeEffects={edges}>
+      {page}
+    </ScrollViewMarker>
+  ) : (
+    page
+  );
+}
+
+function PageScroll({
+  edges,
+  ...props
+}: React.ComponentPropsWithRef<typeof ScrollView> & {
+  edges?: React.ComponentProps<typeof ScrollViewMarker>['scrollEdgeEffects'];
+}) {
+  return railScroll(<ScrollView {...props} />, edges);
+}
+
 /**
  * `useClearBarRest` for a page's own list, which it wraps. The hook reads the
  * stack's descriptors, which change on every `setOptions`; a page that sets
@@ -410,8 +444,11 @@ export function ClearBarRest({
   children,
   ground,
   rest = true,
+  titleInContent = false,
 }: {
   children: ReactElement<ListScroll>;
+  /** A full-page reader leads with its own heading. */
+  titleInContent?: boolean;
   /** The page's ground, which the fade under the bar takes. */
   ground?: GroundFadeGround;
   /**
@@ -430,6 +467,27 @@ export function ClearBarRest({
   const inPane = useSplitPane() !== null;
   const fades =
     !!list && !inPane && clearBars && Platform.OS === 'ios' && glassBar();
+  const edge = useVerticalBarEdge();
+  const safe = useContext(SafeAreaInsetsContext);
+  const keepMarker = useHeadingMarker(titleInContent && !inPane);
+  const setOptions = useSafeSetOptions();
+  const compactRail = titleInContent && fades && edge !== 'unspecified';
+  const restTop = compactRail ? (safe?.top ?? 0) : undefined;
+  const bottom = safe?.bottom ?? 0;
+  const [pastTop, setPastTop] = useState(false);
+  const wasClear = useRef(false);
+  const clearHeading = compactRail && !pastTop;
+  useLayoutEffect(() => {
+    if (!inPane && (clearHeading || wasClear.current)) {
+      setOptions({
+        scrollEdgeEffects: {
+          ...barScrollEdges(edge, 'soft'),
+          top: clearHeading ? 'hidden' : 'soft',
+        },
+      });
+    }
+    wasClear.current = clearHeading;
+  }, [setOptions, inPane, edge, clearHeading]);
   const fadeScroll = useBarFadeScroll(fades);
   const { onScroll: fadeOnScroll } = fadeScroll;
   const own = children.props.onScroll;
@@ -441,7 +499,18 @@ export function ClearBarRest({
       : { scrollEventThrottle: list.scrollEventThrottle };
     return {
       ...held,
+      ...(restTop === undefined
+        ? {}
+        : {
+            contentInsetAdjustmentBehavior: 'never' as const,
+            contentInset: { top: restTop, bottom },
+            contentOffset: { x: 0, y: -restTop },
+          }),
       onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        if (restTop !== undefined)
+          setPastTop(
+            event.nativeEvent.contentOffset.y + restTop > underBarSlack,
+          );
         if (fades) fadeOnScroll(event);
         if (rest) list.onScroll(event);
         own?.(event);
@@ -451,12 +520,27 @@ export function ClearBarRest({
         ownDrag?.(event);
       },
     };
-  }, [list, rest, fades, fadeOnScroll, own, ownDrag]);
+  }, [list, rest, fades, fadeOnScroll, own, ownDrag, restTop, bottom]);
   return (
     <>
-      {props ? cloneElement(children, props) : children}
+      {railScroll(
+        props ? cloneElement(children, props) : children,
+        compactRail
+          ? {
+              ...barScrollEdges(edge, 'soft'),
+              top: pastTop ? 'soft' : 'hidden',
+            }
+          : keepMarker
+            ? {}
+            : undefined,
+      )}
       {fades ? (
-        <ClearBarFade y={fadeScroll.y} bottom={headerBottom} ground={ground} />
+        <ClearBarFade
+          y={fadeScroll.y}
+          bottom={headerBottom}
+          ground={ground}
+          restTop={restTop}
+        />
       ) : null}
     </>
   );
@@ -626,12 +710,12 @@ export function Screen({
   // before the stack reports the new header height (44 to 82 pt on Duo).
   // Subtracting that height can move or clip the portrait mid-push.
   // SidebarSafe already keeps both sides clear of the rail.
+  const ownsHeading = !nativeRoot && !inPane && (!!barTitle || titleInContent);
+  const keepMarker = useHeadingMarker(ownsHeading);
   const compactRail =
     onRail &&
     clearRail &&
-    !nativeRoot &&
-    !inPane &&
-    (!!barTitle || titleInContent) &&
+    ownsHeading &&
     !pinned &&
     !clipAboveSafeTop &&
     contentInsetAdjustmentBehavior === 'automatic';
@@ -639,6 +723,13 @@ export function Screen({
   const rest = useClearBarRest(restTop);
   const edge = useVerticalBarEdge();
   const clearHeading = compactRail && !pastTop;
+  const headingEdges = useMemo(
+    () => ({
+      ...barScrollEdges(edge, 'soft'),
+      top: clearHeading ? ('hidden' as const) : ('soft' as const),
+    }),
+    [edge, clearHeading],
+  );
   const wasClearHeading = useRef(false);
   const wasBacked = useRef(false);
   const wasOnRail = useRef(false);
@@ -665,12 +756,7 @@ export function Screen({
           ? { headerBackground: undefined }
           : {}),
       ...(clearHeading || wasClearHeading.current
-        ? {
-            scrollEdgeEffects: {
-              ...barScrollEdges(edge, 'soft'),
-              top: clearHeading ? 'hidden' : 'soft',
-            },
-          }
+        ? { scrollEdgeEffects: headingEdges }
         : {}),
       // Beside a vertical bar UIKit's bar background stops short of the top
       // edge, and what shows above it is the screen's container. A sheet's
@@ -696,7 +782,7 @@ export function Screen({
     backed,
     clearRail,
     onRail,
-    edge,
+    headingEdges,
     clearHeading,
     clearExpandedBar,
     colors,
@@ -853,7 +939,8 @@ export function Screen({
       <SidebarSafe style={[styles.screen, { backgroundColor: colors[ground] }]}>
         <PinnedRestContext.Provider value={pinnedRest}>
           <PinnedAtTopContext.Provider value={clipTop > 0}>
-            <ScrollView
+            <PageScroll
+              edges={compactRail ? headingEdges : keepMarker ? {} : undefined}
               ref={targetRef}
               testID={testID}
               style={[
@@ -1063,7 +1150,7 @@ export function Screen({
                   </TitleAnchorContext.Provider>
                 </SurfaceContext.Provider>
               </RegionProvider>
-            </ScrollView>
+            </PageScroll>
             {barFade ? (
               <ClearBarFade
                 y={fadeScroll.y}

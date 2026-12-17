@@ -1,3 +1,4 @@
+import { isSeatGrantDetail } from '../../navigation/routes/public-money';
 import { throwIfAborted } from '../../api/abort';
 import { RouteOptions } from '../../navigation/preview';
 import { useLocalSearchParams } from 'expo-router';
@@ -61,7 +62,7 @@ export default function Grants() {
   const jur: Jurisdiction = params.jur === 'qld' ? 'qld' : 'federal';
   // A seat is always a federal division; Queensland has no seat view, so a
   // seat with jur=qld opens the Commonwealth seat view (specs/money.md 2.2).
-  if (params.seat && params.view !== 'electorates')
+  if (isSeatGrantDetail(params))
     return (
       <SeatView
         key={`seat-${params.seat}-${params.state ?? ''}`}
@@ -432,6 +433,7 @@ function SeatView({ seat, state }: { seat: string; state?: string }) {
       />
       <MoneyList
         onScroll={barTitle.onScroll}
+        titleInContent
         id="grants-seat"
         loaded={!!data}
         rows={grants.grants}

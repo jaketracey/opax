@@ -36,6 +36,13 @@ export const connectionRoute = (id: string, name?: string) => ({
   pathname: '/connection' as const,
   params: { id, ...(name ? { name } : {}) },
 });
+// The seat detail shares /grants with the searchable grants directory.
+export function isSeatGrantDetail<T extends { seat?: string; view?: string }>(
+  params?: T,
+): params is T & { seat: string } {
+  return !!params?.seat && params.view !== 'electorates';
+}
+
 export const grantsRoute = (params: Record<string, string> = {}) => ({
   pathname: '/grants' as const,
   params,

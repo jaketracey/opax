@@ -337,6 +337,7 @@ function AgencyRecord({ params }: { params: AgencyParams }) {
       />
       <MoneyList
         loaded={!!profile}
+        titleInContent={view === 'years'}
         id="agency-list"
         rows={rows}
         rowKey={(r) => `${r.kind}-${r.id}`}

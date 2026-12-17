@@ -8,6 +8,7 @@ import { recordsScreens } from './records';
 import { searchScreens } from './search';
 import { askScreens } from './ask';
 import { moneyMapScreens } from './money-map';
+import { isSeatGrantDetail } from '../routes/public-money';
 import { publicMoneyScreens } from './public-money';
 import { exploreScreens } from './explore';
 import { learnScreens } from './learn';
@@ -89,14 +90,10 @@ export function sharedScreens(
  * (1 of 2 opens on the simulator). Their routes carry the solid bar from the
  * stack's first layout, as the directory and Just declared already do.
  *
- * Two money lists with no field are here too (Largest grants, and a seat's
- * grants on the Grants route). Beside a vertical bar the title is pinned
- * by UIKit and the page supplies a tint under it. These lists draw
- * none there, so their rows ran through the title. Under the solid bar
- * the rows end at the title's foot.
+ * Largest grants and a seat's grants both supply a heading in the list,
+ * with a soft edge for the pinned title and no search field.
  */
 const railSearchRoutes = new Set([
-  'largest-grants',
   'bill-list',
   'person/[slug]/votes',
   'division-history',
@@ -129,10 +126,15 @@ type StackScreen = ReactElement<{
 function withSolidRailBar(screen: StackScreen, underBar: UnderBar) {
   const { options } = screen.props;
   return cloneElement(screen, {
-    options: (props: object) => ({
-      ...options(props),
-      ...solidRailBar(underBar),
-    }),
+    options: (props: object) => {
+      const base = options(props);
+      const { route } = props as {
+        route?: { params?: { seat?: string; view?: string } };
+      };
+      if (screen.props.name === 'grants' && isSeatGrantDetail(route?.params))
+        return base;
+      return { ...base, ...solidRailBar(underBar) };
+    },
   });
 }
 

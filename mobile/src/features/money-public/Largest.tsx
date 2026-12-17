@@ -83,6 +83,7 @@ export default function Largest() {
       />
       <MoneyList
         loaded={!!data}
+        titleInContent
         id="largest-list"
         listRef={listRef}
         rows={rows}

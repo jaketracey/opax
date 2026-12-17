@@ -203,8 +203,8 @@ export function ReaderList({
   return (
     <SidebarSafe style={styles.screen}>
       <StatePageProvider refreshing={false}>
-        {/* The reader restores its own place: the bar's fade alone. */}
-        <ClearBarRest rest={false} ground="paper">
+        {/* The reader restores its own place. Only a full page owns the title. */}
+        <ClearBarRest rest={false} ground="paper" titleInContent={!!onScroll}>
           <FlatList
             ref={list}
             testID={testID}
