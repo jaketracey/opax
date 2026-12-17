@@ -140,3 +140,30 @@ test('VIC invalid and duplicate filters are rejected',async()=>{
  assert.equal((await render(hub,'?unknown=1')).status,400);
  assert.equal((await render(hub,'?advertising.page=999')).status,404);
 });
+
+test('the advertising guide compares like-for-like annual totals and separates overlapping breakdowns',async()=>{
+ const result=await render();
+ const doc=new JSDOM(result.prerender,{url:'https://opax.test/register/gov-advertising'}).window.document;
+ assert.equal(doc.querySelector('.money-amount').textContent,'$97 million');
+ assert.match(doc.querySelector('.ad-overview').textContent,/2023–24, Victoria spent \$103\.3 million/);
+ assert.match(doc.querySelector('.ad-overview').textContent,/Excludes GST/);
+ const history=doc.querySelector('.ad-history');
+ assert.equal(history.open,false);
+ assert.equal(history.querySelectorAll('li').length,12);
+ const purposes=doc.querySelectorAll('.ad-overview > div:last-child li');
+ assert.deepEqual([...purposes].map(li=>li.querySelector('a').textContent),['$76.3m','$12.3m','$8.4m']);
+ assert.ok([...purposes].every(li=>li.querySelector('a').hostname==='www.vic.gov.au'));
+ const channels=doc.querySelector('[aria-labelledby=advertising-channels]');
+ assert.equal(channels.querySelectorAll('li').length,8);
+ assert.match(channels.textContent,/Digital\/Social/);
+ assert.equal(doc.querySelector('.gov-advertising-description').closest('details').open,false);
+ const form=doc.querySelector('.money-lookup');
+ const target=new URL(form.action);
+ assert.equal(target.hash,'#advertising-records');
+ target.searchParams.set(form.querySelector('input').name,'Visit Victoria');
+ const filtered=new JSDOM((await render(hub,target.search)).prerender).window.document;
+ const selected=JSON.parse(filtered.querySelector('[data-dt-page]').textContent);
+ assert.ok(selected.total>0 && selected.total<hub.rows.length);
+ assert.ok(selected.rows.some(row=>row.entity==='Visit Victoria'));
+ assert.equal(filtered.querySelector('.money-amount').textContent,'$97 million');
+});

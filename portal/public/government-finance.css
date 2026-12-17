@@ -13,12 +13,18 @@
 .gfs-content a{text-decoration-color:var(--bronze-rule);text-underline-offset:.18em;text-decoration-thickness:1px}
 .gfs-content :focus-visible{outline:var(--border-focus) solid var(--bronze-ink);outline-offset:3px}
 
-/* Selectors: the filter bar's keyed pills, then the one action. */
-.gfs-filters{margin-top:var(--space-block)}
-.gfs-filters .ui-button{min-height:var(--size-control-compact)}
-.gfs-jump{display:flex;flex-wrap:wrap;gap:0 var(--space-block);margin:var(--space-block) 0 0;font:var(--type-label)}
-.gfs-jump a{display:inline-flex;align-items:center;min-height:var(--size-target);color:var(--ink-soft)}
-.gfs-jump a:hover{color:var(--bronze-ink)}
+/* The most recent result and the controls for changing its scope. */
+.gfs-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-block);align-items:end}
+.gfs-filters .ui-field{min-width:0;gap:var(--space-tight);font:var(--type-label)}
+.gfs-filters .ui-input,.gfs-filters .ui-button{width:100%;min-width:0;text-overflow:ellipsis}
+.gfs-filters .ui-input{font:var(--type-body)}
+@media(width < 540px){
+  .gfs-filters{grid-template-columns:1fr;gap:var(--space-row)}
+}
+.gfs-content .gfs-overview{margin-top:var(--space-block)}
+.gfs-context{margin-bottom:var(--space-block);max-width:var(--size-readable)}
+.gfs-context > summary{font:var(--type-label)}
+
 .gfs-section{scroll-margin-top:var(--space-block)}
 .gfs-section .ui-section-note{max-width:var(--size-readable)}
 
@@ -61,7 +67,11 @@
 .gfs-axis{display:grid;margin:var(--space-line) 0 0 4.25rem;font:var(--type-fine);color:var(--ink-soft);font-variant-numeric:tabular-nums;text-align:center}
 .gfs-axis span{min-width:0;white-space:nowrap}
 .gfs-axis .is-minor{visibility:hidden}
-@media(width < 600px){.gfs-axis span:not(:first-child,:last-child){visibility:hidden}.gfs-axis span:first-child{visibility:visible;text-align:start}.gfs-axis span:last-child{text-align:end}}
+@media(width < 600px){
+  .gfs-axis{display:flex;justify-content:space-between}
+  .gfs-axis span:not(:first-child,:last-child){display:none}
+  .gfs-axis span:first-child{visibility:visible}
+}
 .gfs-chart-text{margin:var(--space-row) 0 0;font:var(--type-metadata);color:var(--ink-soft)}
 .gfs-trend-data,.gfs-cells{margin-top:var(--space-block);border-top:var(--border-hairline) solid var(--divider-subtle)}
 .gfs-cells .ui-disclosure-body p{margin:0 0 var(--space-row);font:var(--type-fine);color:var(--ink-soft);overflow-wrap:anywhere}
@@ -87,7 +97,7 @@
   .gfs-compare tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-row) var(--space-block);padding:var(--space-row) 0;border-bottom:var(--border-hairline) solid var(--divider-subtle)}
   .gfs-compare tr.is-total{padding-inline:var(--space-row);background:var(--paper-sunken)}
   .gfs-compare tr > *,.gfs-compare tbody td.ui-num{display:block;padding:0;border:0!important;background:none!important;text-align:start}
-  .gfs-compare th[scope="row"]{grid-column:1/-1}
+  .gfs-compare th[scope="row"]{grid-column:1/-1;white-space:normal}
   .gfs-compare td::before{content:attr(data-label);display:block;margin-bottom:var(--space-line);font:var(--type-fine);color:var(--ink-soft)}
   .gfs-compare td:not(:has(a))::before{display:none}
   .gfs-bar-track{margin-left:0;direction:ltr}
