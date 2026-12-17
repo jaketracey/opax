@@ -222,6 +222,17 @@ class PatchReplayTests(unittest.TestCase):
         text = re.sub(r'\n *// OPAX menu accessibility:[\s\S]*?// OPAX menu accessibility end\.\n', '', text)
         text = re.sub(r'\n  if \(dict\[@"testID"\]\) \{\n    (self|menu|actionElement)'
                       r'\.accessibilityIdentifier = dict\[@"testID"\];\n  }\n', '', text)
+        # RNSScreenStackHeaderConfig.mm: remove just the scoped iOS 27
+        # block. Both the reconstructed file and replay must match the pins.
+        text = re.sub(r'#if TARGET_OS_IOS && __IPHONE_OS_VERSION_MAX_ALLOWED >= 270000\n'
+                      r'  // Keep the Duo rail and the title band [^\n]*\n'
+                      r'  // content scroll view [^\n]*\n'
+                      r'  if \(@available\(iOS 27\.0, \*\)\) \{\n'
+                      r'    UIBarMinimization \*policy = navitem\.navigationBarMinimization;\n'
+                      r'    if \(policy\.minimizationBehavior != UIBarMinimizationBehaviorNever\) \{\n'
+                      r'      policy\.minimizationBehavior = UIBarMinimizationBehaviorNever;\n'
+                      r'      navitem\.navigationBarMinimization = policy;\n'
+                      r'    \}\n  \}\n#endif\n', '', text)
         # RNSSearchBar.mm: the marked placeholder sizer class, then exactly its
         # ivar, its creation in init and its relayout in setPlaceholder.
         text = re.sub(r'// OPAX placeholder fitting:[\s\S]*?// OPAX placeholder fitting end\.\n\n', '', text)
@@ -246,7 +257,8 @@ class PatchReplayTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(reviewed_patch.read_bytes()).hexdigest(), entry['sha256'],
                          'Follow-up: patches/privacy-patches.json must pin the reviewed menu-view patch')
         self.assertEqual({row['path'] for row in entry['files']},
-                         {'ios/RNSBarButtonItem.mm', 'ios/RNSScreen.mm', 'ios/RNSSearchBar.mm'})
+                         {'ios/RNSBarButtonItem.mm', 'ios/RNSScreen.mm', 'ios/RNSSearchBar.mm',
+                          'ios/RNSScreenStackHeaderConfig.mm'})
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for row in entry['files']:
@@ -273,6 +285,9 @@ class PatchReplayTests(unittest.TestCase):
             self.assertIn('view.accessibilityIdentifier = item.accessibilityIdentifier;', screen)
             self.assertIn('navigationController.topViewController == self', screen)
             self.assertNotRegex(screen, r'valueForKey:|NSSelectorFromString|method_exchangeImplementations')
+            header = (root / 'node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm').read_text()
+            self.assertEqual(header.count('navitem.navigationBarMinimization = policy;'), 1)
+            self.assertIn('policy.minimizationBehavior = UIBarMinimizationBehaviorNever;', header)
             search = (root / 'node_modules/react-native-screens/ios/RNSSearchBar.mm').read_text()
             self.assertEqual(search.count('@implementation RNSSearchPlaceholderSizer'), 1)
             self.assertIn('[field addSubview:_placeholderSizer];', search)
