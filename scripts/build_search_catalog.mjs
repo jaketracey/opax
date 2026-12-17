@@ -18,6 +18,7 @@ import { stateContractHref } from '../portal/public/state-contracts-table.js';
 import { stateContractSnapshot } from './state_contract_snapshot.mjs';
 import { buildReportCatalog } from './build_report_catalog.mjs';
 import {programKey, resolveProgram} from '../portal/public/facts/grant-programs.js';
+import {recipientSourceUrl} from '../portal/public/grant-recipient.js';
 export {programKey};
 import { interestHolder } from '../portal/public/interest-holder.js';
 // Most records share the same filters (kind, dates, jurisdiction, etc.).
@@ -41,6 +42,16 @@ const docs = [], ids = new Set(), counts = {};
 const cash = n => Number(n).toLocaleString('en-AU',{style:'currency',currency:'AUD',maximumFractionDigits:2});
 // A grant worth $0.00 at source is published as 0 (search-hubs-008): say so, and never print $NaN for a missing value.
 export const grantValue = v => v === 0 ? '$0 (as published)' : v == null || v === '' || !Number.isFinite(Number(v)) ? 'Value not recorded' : cash(v);
+
+// Match grantRecipientMeta's award route. Queensland expenditure and records
+// without a selectable award stay on the unfiltered recipient page.
+export function grantSearchLinks(jur, recipientHref, grant, datasetUrl) {
+ const award = jur === 'federal' && /^GA\d+(?:-A\d+)?$/.test(grant.id) && Number.isFinite(grant.v);
+ return {
+  href: award ? recipientHref+'?award='+encodeURIComponent(grant.id) : recipientHref,
+  url: jur === 'federal' && (award || grant.guid) ? recipientSourceUrl(jur,grant) : datasetUrl,
+ };
+}
 let canonicalPeople=new Map(), canonicalAliases=new Map(), peopleIndex={fullNames:new Map()};
 const personHref = n => { const slug=canonicalPeople.get(n) || canonicalAliases.get(personNameKey(n)); return slug ? '/subject/person/'+slug : personUrl(n); };
 // A minister's diary reaches a full-name alias only in the minister's own parliament.
@@ -203,7 +214,12 @@ async function main() {
    if (typeof r.id !== 'string' || !r.id.trim() || /^(null|undefined)$/i.test(r.id)) continue;
    const href='/money/grants/'+jur+'/recipient/'+encodeURIComponent(r.id);
    add(`${jur}:grant-recipient:${r.id}`,'grant',r.n,href,`${cash(r.t)} across ${r.c} grant records. ${(r.programs||[]).map(p=>p[0]).join('; ')}. ${(r.agencies||[]).map(a=>a[0]).join('; ')}.`,{aliases:[r.abn||'',...(r.aliases||[])].join(' '),from:year(r.y0),to:year(r.y1),state:jur,source:'Grant recipient profile',dateLabel:period(r.y0,r.y1)});
-   for(const g of r.grants||[]) add(`${jur}:grant:${r.id}:${g.id}:${g.fy}`,'grant',`${g.n||g.pr||g.id} — ${r.n}`,href,`${grantValue(g.v)}. ${g.ag||''}. ${g.pr||''}. ${g.cat||''}. ${g.desc||''} ${g.el||''}.`,{aliases:`${r.n} ${r.abn||''} ${g.id}`,date:g.s||null,from:year(g.fy)||year(g.s),to:year(g.fy)||year(g.s),state:jur,source:index.meta.sourceShort,record_id:g.id,dateLabel:g.s?undefined:g.fy,url:g.guid?`https://www.grants.gov.au/Ga/Show/${g.guid}`:index.meta.source_url});
+   for(const g of r.grants||[]) {
+    const links=grantSearchLinks(jur,href,g,index.meta.source_url);
+    add(`${jur}:grant:${r.id}:${g.id}:${g.fy}`,'grant',`${g.n||g.pr||g.id} — ${r.n}`,links.href,
+     `${grantValue(g.v)}. ${g.ag||''}. ${g.pr||''}. ${g.cat||''}. ${g.desc||''} ${g.el||''}.`,
+     {aliases:`${r.n} ${r.abn||''} ${g.id}`,date:g.s||null,from:year(g.fy)||year(g.s),to:year(g.fy)||year(g.s),state:jur,source:index.meta.sourceShort,record_id:g.id,dateLabel:g.s?undefined:g.fy,url:links.url});
+   }
   }
  }
  for(const file of await files('bills')) {

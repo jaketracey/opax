@@ -12,7 +12,9 @@ Catalog search intersects normalized query terms, including a prefix match on th
 
 Both sources return at most 200 candidates. Reciprocal rank combines their independently ranked results; their native scores are not comparable. The response provides a maximum 200-result relevance window, paginated or exported with `per=200`. Relevance, newest, oldest, title A–Z, title Z–A and record-type sorting reorder that same window before pagination; changing sort never replaces the matches. Undated records sort last in both date directions. `truncated` and visible warnings disclose retrieval limits or an unavailable source. Results can still display if one source fails. A total source failure returns 503.
 
-## Contract and report discovery
+## Grants, contracts and reports
+
+Federal grant search results and suggestions open the matching award above the recipient’s totals. For example, [GA578174](https://opax.com.au/money/grants/federal/recipient/abn%3A18374210672?award=GA578174) opens the Windsor Park project. The published award value does not establish how much was paid. Exports include the OPAX award link and either the original GrantConnect notice or a GrantConnect lookup by award ID. Recipient totals and Queensland expenditure rows still link to the recipient overview.
 
 The contracts filter includes the selected disclosures in the [state and territory register](https://opax.com.au/money/state-contracts) alongside Commonwealth notices and map aggregates. Each disclosure links to its OPAX record by the register's unique row ID, even when a contract number is missing or reused. The record links to the publisher and shows the value basis, including estimates and withheld amounts. Jurisdiction and year filters use the published record date or, when only a financial year is available, its two calendar years. Exact date filters require a record date. Coverage varies by jurisdiction. See [Data contracts](DATA-CONTRACTS.md#state-and-territory-contract-records).
 
