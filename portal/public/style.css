@@ -357,6 +357,28 @@
   .ui-filter-bar.state-contract-scopes { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); margin-top: var(--space-tight); }
   .state-contract-scopes a.ui-chip { justify-content: center; padding-inline: var(--space-tight); gap: var(--space-line); }
 }
+/* Public money guides. The first comparison and a route into the register
+   share a row on wide screens. Keep source units in the tables themselves. */
+.money-guide { display: grid; gap: var(--space-group); align-items: start; }
+.money-guide > * { min-width: 0; }
+.money-guide h2 { margin: 0 0 var(--space-tight); font: var(--type-subheading); }
+.money-guide p { margin: var(--space-row) 0 0; max-width: 58ch; text-wrap: pretty; }
+.money-guide .money-amount { display: block; font: var(--type-display); color: var(--money-ink); font-variant-numeric: tabular-nums; margin: 0; }
+.money-guide .money-context { font: var(--type-metadata); color: var(--ink-soft); }
+.money-guide .money-context:first-child { margin: 0 0 var(--space-tight); }
+.money-lookup label { display: block; font: var(--type-subheading); margin-bottom: var(--space-row); }
+.money-lookup > div { display: flex; flex-wrap: wrap; gap: var(--space-tight); }
+.money-lookup .ui-input { flex: 1 1 12rem; min-width: 0; }
+.money-lookup .ui-button { flex: 0 0 auto; }
+@media (max-width: 380px) { .money-lookup .ui-button { width: 100%; } }
+.money-guide h2 span { white-space: nowrap; }
+#prerender:has(+ :is(.gov-advertising-content, .gfs-content, .tax-content)) > p { max-width: var(--size-readable); text-wrap: pretty; }
+.money-paths { display: flex; flex-wrap: wrap; gap: 0 var(--space-block); align-items: center; margin: var(--space-row) 0 0; }
+.money-paths a { display: inline-flex; align-items: center; min-height: var(--size-target); font: var(--type-label); text-underline-offset: .2em; }
+@media (min-width: 850px) {
+  .money-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-section); }
+}
+
 /* An individual state disclosure keeps the publisher's value basis beside the figure. */
 #prerender:has(.state-contract-record) { overflow-wrap: anywhere; }
 #prerender:has(.state-contract-record) h1 { font: var(--type-record-title); max-width: 48ch; }

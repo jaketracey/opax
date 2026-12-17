@@ -129,3 +129,24 @@ test('headline counts, largest items, series and categories come from published 
  assert.ok(categories.every(c=>Object.keys(c).every(k=>['name','items','quantified','unquantifiable','top'].includes(k))));
  assert.deepEqual(categories.find(c=>c.name==='Capital gains tax').top.map(r=>r.item_id),['E8','E7','E15']);
 });
+
+test('the opening example uses one statement-year item and the shortcuts filter the actual register',async()=>{
+ const doc=new JSDOM((await page(staged)).prerender,{url:'https://opax.test/register/tax-expenditures'}).window.document;
+ const guide=doc.querySelector('.tax-lede');
+ assert.equal(guide.querySelector('.money-amount').textContent,'$32 billion');
+ assert.match(guide.textContent,/main home/);
+ assert.match(guide.textContent,/overlap/);
+ const links=guide.querySelectorAll('.money-paths a');
+ assert.equal(links.length,3);
+ for(const link of links){
+  const target=new URL(link.href);
+  assert.equal(target.hash,'#tax-table-heading');
+  const selected=new JSDOM((await page(staged,target.search)).prerender).window.document;
+  const data=JSON.parse(selected.querySelector('[data-dt-page]').textContent);
+  assert.ok(data.total>0,link.textContent);
+  assert.ok(data.rows.every(r=>r.measure_year===staged.statement && r.category===JSON.parse(target.searchParams.get('tax.f.category'))[0]));
+ }
+ const form=guide.querySelector('.money-lookup');
+ assert.equal(new URL(form.action).hash,'#tax-table-heading');
+ assert.equal(form.querySelector('input').name,'tax.q');
+});

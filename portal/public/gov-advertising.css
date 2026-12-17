@@ -1,6 +1,4 @@
-.gov-advertising-content{padding-block:var(--space-group);color:var(--ink)}
-.gov-advertising-content section{padding-block:var(--space-group);border-bottom:1px solid var(--divider-default)}
-.gov-advertising-content h2{font:var(--type-heading);margin-block:var(--space-row)}
+.gov-advertising-content{color:var(--ink)}
 .gov-advertising-content p{margin-block:var(--space-row)}
 .gov-advertising-receipt{font:var(--type-fine);color:var(--ink-soft);overflow-wrap:anywhere}
 .gov-advertising-hold{padding:var(--space-row);background:var(--paper-sunken);border:1px solid var(--divider-default)}
@@ -12,14 +10,32 @@
 .gov-advertising-totals dd{font:var(--type-heading);margin:var(--space-tight) 0}
 
 #prerender:has(+ .gov-advertising-content){padding-bottom:var(--space-row)}
-.gov-advertising-lede{font:var(--type-body);max-width:76ch}
-.gov-advertising-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:var(--space-group)}
-.gov-advertising-card{min-width:0;border-top:var(--border-hairline) solid var(--money-ink);padding-top:var(--space-row)}
-.gov-advertising-card h3{font:var(--type-strong);overflow-wrap:anywhere}
-.gov-advertising-amount{font:var(--type-heading);font-variant-numeric:tabular-nums}
-.gov-advertising-content details{font:var(--type-fine);overflow-wrap:anywhere}
-.gov-advertising-content summary{cursor:pointer;min-height:var(--size-target);display:flex;align-items:center;text-decoration:underline}
-.gov-advertising-content :focus-visible{outline:var(--border-hairline) solid var(--bronze-ink);outline-offset:var(--space-tight)}
+#prerender:has(+ .gov-advertising-content)>p:last-child{margin-bottom:0}
+.gov-advertising-content{padding-block:var(--space-row) var(--space-section)}
+.gov-advertising-content section{border:0;padding:0;scroll-margin-top:var(--space-group)}
+.gov-advertising-content h2{margin:0 0 var(--space-row);font:var(--type-heading)}
+.gov-advertising-content p{max-width:var(--size-readable);text-wrap:pretty}
+.gov-advertising-content .money-context{font:var(--type-metadata);color:var(--ink-soft)}
+.gov-advertising-content :focus-visible{outline:var(--border-focus) solid var(--bronze-ink);outline-offset:var(--space-line)}
+.gov-advertising-content details{overflow-wrap:anywhere}
+.gov-advertising-content details:not(.ui-disclosure) summary{cursor:pointer;min-height:var(--size-target);display:flex;align-items:center;text-decoration:underline}
+.ad-history{margin-top:var(--space-row)}
+.ad-history summary{color:var(--money-ink)}
+.ad-tools,.ad-breakdown,.gov-advertising-content>section:not(.ad-overview){border-top:var(--border-hairline) solid var(--divider-default);margin-top:var(--space-group);padding-top:var(--space-group)}
+.ad-tools{display:flex;flex-wrap:wrap;gap:var(--space-tight) var(--space-section);align-items:end;justify-content:space-between}
+.ad-tools .money-lookup{flex:1 1 24rem;max-width:38rem;min-width:0}
+.ad-bars{padding:0;margin:var(--space-block) 0 0;list-style:none}
+.ad-bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-tight) var(--space-block);align-items:baseline;margin-block:var(--space-block)}
+.ad-bars a,.gov-advertising-card strong{font:var(--type-strong);font-variant-numeric:tabular-nums}
+.ad-bars .ui-bar{grid-column:1/-1;height:var(--space-tight);background:var(--money-wash)}
+.ad-bars .ui-bar i{background:var(--money-ink)}
+.gov-advertising-cards{margin-top:var(--space-block)}
+.gov-advertising-card{min-width:0;border-top:var(--border-hairline) solid var(--divider-subtle)}
+.gov-advertising-card h3{font:var(--type-strong)}
+.gov-advertising-card summary{gap:var(--space-row);font:var(--type-body)}
+.gov-advertising-card summary strong{margin-left:auto;white-space:nowrap}
+.gov-advertising-card .ui-disclosure-body{padding-bottom:var(--space-block)}
+
 @media(width < 600px){
  [data-register-table="gov-advertising-table"] .dt-scroll{overflow-x:visible}
  #gov-advertising-table{display:block;width:100%;min-width:0}
@@ -32,9 +48,5 @@
  #gov-advertising-table td[data-label="Campaign examples / category"],#gov-advertising-table td[data-label="Campaign"]{font:var(--type-strong)}
  #gov-advertising-table td[data-label="Reported expenditure (AUD)"],#gov-advertising-table td[data-label="Reported total (AUD)"]{font:var(--type-strong);white-space:nowrap}
 }
-
-#prerender:has(+ .gov-advertising-content)>p:last-child{margin-bottom:0}
-.gov-advertising-content{padding-block:var(--space-row)}
-.gov-advertising-content>.gov-advertising-lede{margin-top:0}
 
 #gov-advertising-table td[data-label="Financial year"]{white-space:nowrap}
