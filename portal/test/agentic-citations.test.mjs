@@ -25,7 +25,7 @@ test('P2 citations retain exact midyear dates, speaker, chamber and venue',async
 test('P2 citation scope survives search hydration, pagination, requests and copied links',()=>{
  const source=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
  const ast=ts.createSourceFile('app.js',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
- const names=['applySearchParams','currentFilters','searchHash','searchQueryParams'];
+ const names=['applySearchParams','currentFilters','searchHash','searchQueryParams','selectedDocumentMode'];
  const functions=ast.statements.filter(n=>ts.isFunctionDeclaration(n)&&names.includes(n.name?.text)).map(n=>n.getText(ast)).join('\n');
  const handlers=new Map();
  const elements=Object.fromEntries(['search-input','f-speaker','f-party','f-state','f-topic','f-from','f-to','search-kind','search-mode','search-options-btn','search-options-pop','search-options-close','search-options-apply','search-options-reset'].map(id=>[id,{
