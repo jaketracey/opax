@@ -299,8 +299,8 @@ const restWindow = 2500;
  * then the band) are a race with the push: it has been left 24 pt past rest,
  * its heading under the band's edge (party page, b71 review).
  * This watches the offset and, while it settles (the first seconds from
- * mount) and until the reader drags, puts a view found between rest and 0
- * back at rest. `contentOffset` is the command: the prop
+ * mount) and until the reader drags, corrects up to one header height
+ * of drift from rest. `contentOffset` is the command: the prop
  * sets the native offset unclamped, where `scrollTo` needs overflow enabled.
  * Spread `props` on the scroll view; inert under an opaque bar.
  */
@@ -316,14 +316,20 @@ export function useClearBarRest(restTop?: number) {
   const done = useRef(false);
   const [offset, setOffset] = useState<{ x: number; y: number } | undefined>();
   const check = useCallback(() => {
-    if (!top || done.current || y.current === null) return;
-    if (y.current > -top + underBarSlack && y.current <= 0)
+    if (!barTop || done.current || y.current === null) return;
+    // A compact heading reclaims part or all of the inset. UIKit can
+    // still carry it forward by a bar height during the push (44 pt on
+    // Duo). Bound the correction to the same one-bar range, even at top 0.
+    if (y.current > -top + underBarSlack && y.current <= barTop - top)
       // The prop only acts when it changes, and UIKit can carry the view off
       // again after a correction: a hundredth of a point makes each one new.
-      setOffset((now) => ({ x: 0, y: now?.y === -top ? -top - 0.01 : -top }));
-  }, [top]);
+      setOffset((now) => ({
+        x: 0,
+        y: (now?.y ?? 0) === -top ? -top - 0.01 : -top,
+      }));
+  }, [barTop, top]);
   useEffect(() => {
-    if (!top) return;
+    if (!barTop) return;
     const timers = restChecks.map((ms) => setTimeout(check, ms));
     timers.push(
       setTimeout(() => {
@@ -348,19 +354,25 @@ export function useClearBarRest(restTop?: number) {
       timers.forEach(clearTimeout);
       end?.();
     };
-  }, [top, check, navigation]);
-  const track = useCallback((offsetY: number) => {
-    // Being seen at rest ends nothing: in the race the view is at rest
-    // first and is carried 24 pt past it afterwards (6 of 10 opens were
-    // left there when rest ended the check).
-    if (!done.current) y.current = offsetY;
-  }, []);
+  }, [barTop, check, navigation]);
+  const track = useCallback(
+    (offsetY: number) => {
+      // Being seen at rest ends nothing: in the race the view is at rest
+      // first and is carried 24 pt past it afterwards (6 of 10 opens were
+      // left there when rest ended the check).
+      if (done.current) return;
+      y.current = offsetY;
+      // Correct the first displaced frame without waiting for a timer.
+      if (restTop !== undefined) check();
+    },
+    [restTop, check],
+  );
   const drag = useCallback(() => {
     done.current = true;
   }, []);
   const list = useMemo(
     () =>
-      top
+      barTop
         ? {
             contentOffset: offset,
             scrollEventThrottle: 16,
@@ -369,12 +381,12 @@ export function useClearBarRest(restTop?: number) {
             onScrollBeginDrag: drag,
           }
         : null,
-    [top, offset, track, drag],
+    [barTop, offset, track, drag],
   );
   return {
     track,
     drag,
-    contentOffset: top ? offset : undefined,
+    contentOffset: barTop ? offset : undefined,
     /** For a list with no scroll handlers of its own. */
     list,
   };
