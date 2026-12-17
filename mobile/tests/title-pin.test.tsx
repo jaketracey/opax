@@ -282,6 +282,48 @@ function pose(p: Pose) {
 const fades = (tree: TestRenderer.ReactTestRenderer) =>
   tree.root.findAllByType(BarFade);
 
+describe('the first offset on a pushed Duo page', () => {
+  function open(top: number) {
+    pose(poses[0]!);
+    const tree = render(
+      <Stack pushed>
+        <SafeAreaInsetsContext.Provider
+          value={{ top, right: 0, bottom: 0, left: 0 }}
+        >
+          <Screen testID="page" barTitle="Member">
+            <Heading level={1}>Member</Heading>
+          </Screen>
+        </SafeAreaInsetsContext.Provider>
+      </Stack>,
+    );
+    const scroll = () => tree.root.findByType(ScrollView).props;
+    const at = (y: number) =>
+      act(() => scroll().onScroll({ nativeEvent: { contentOffset: { y } } }));
+    return { scroll, at };
+  }
+
+  test.each([0, 24])(
+    'a late 44 pt shift leaves the portrait at the safe top (%i)',
+    (top) => {
+      const { scroll, at } = open(top);
+      at(-top);
+      at(44 - top);
+      expect(scroll().contentOffset?.y).toBeCloseTo(-top, 1);
+    },
+  );
+  test('a small drag under the same header remains a reader scroll', () => {
+    const { scroll, at } = open(0);
+    act(() => scroll().onScrollBeginDrag());
+    at(44);
+    expect(scroll().contentOffset).toBeUndefined();
+  });
+  test('a jump to a section stays put', () => {
+    const { scroll, at } = open(0);
+    at(350);
+    expect(scroll().contentOffset).toBeUndefined();
+  });
+});
+
 describe.each(poses.map((p) => [p.name, p] as const))('%s', (_name, p) => {
   test.each([
     ['built in', { barTitle: 'Member' }],
