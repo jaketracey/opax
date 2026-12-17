@@ -21,6 +21,7 @@ import type { SearchBarProps } from 'react-native-screens';
 import { ApiError } from '../../api/errors';
 import { copy } from '../../design/copy';
 import { formatDate, sourceName } from '../../design/format';
+import { ClearBarRest } from '../../design/layout';
 import { useRefreshCommand } from '../../design/keyboard';
 import {
   EmptyState,
@@ -491,6 +492,7 @@ export function MoneyList<T>({
   onScroll,
   listRef,
   largeTitle = false,
+  titleInContent = false,
 }: {
   rows: T[];
   rowKey: (row: T) => string;
@@ -516,6 +518,8 @@ export function MoneyList<T>({
    * (every other money list) needs neither.
    */
   largeTitle?: boolean;
+  /** The heading scrolls with the rows and there is no pinned search field. */
+  titleInContent?: boolean;
 }) {
   const styles = useStyles();
   const refreshColours = useRefreshDiscColours();
@@ -531,6 +535,7 @@ export function MoneyList<T>({
   // A pushed money list under the stack's clear bar fades the same way.
   const clearPushed = usePushedClearFade();
   const fades =
+    !titleInContent &&
     (largeTitle || clearPushed) &&
     clearBars &&
     Platform.OS === 'ios' &&
@@ -553,66 +558,75 @@ export function MoneyList<T>({
   );
   const hears = fades || underBar.reports || !!onScroll;
   useRefreshCommand(refresh, refreshing);
+  const list = (
+    <FlatList
+      ref={listRef}
+      data={rows}
+      keyExtractor={rowKey}
+      testID={id}
+      style={styles.screen}
+      contentContainerStyle={[styles.content, column.content, foot]}
+      onLayout={column.onLayout}
+      onScroll={hears ? onListScroll : undefined}
+      scrollEventThrottle={16}
+      contentInsetAdjustmentBehavior="automatic"
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      initialNumToRender={10}
+      maxToRenderPerBatch={10}
+      windowSize={7}
+      removeClippedSubviews={false}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={refresh}
+          {...refreshColours}
+        />
+      }
+      ListHeaderComponent={
+        <RegionProvider value={column.inner}>
+          {column.bar}
+          <Group style={styles.header}>{header}</Group>
+        </RegionProvider>
+      }
+      ItemSeparatorComponent={Separator}
+      ListFooterComponent={
+        loaded ? (
+          <Group style={styles.footer}>
+            {rows.length ? <View style={styles.rule} /> : null}
+            {sourceLine ? (
+              <View testID={`${id}-source-foot`}>{sourceLine}</View>
+            ) : null}
+            {footer}
+            <View testID={`${id}-end`} style={styles.end} />
+          </Group>
+        ) : null
+      }
+      ListEmptyComponent={
+        loaded ? (
+          <>
+            {empty === undefined ? (
+              <EmptyState message="No matching records." />
+            ) : (
+              empty
+            )}
+          </>
+        ) : null
+      }
+      renderItem={({ item, index }) => <View>{render(item, index)}</View>}
+    />
+  );
   return (
     <SidebarSafe style={styles.screen}>
       <StatePageProvider refreshing={refreshing}>
-        <FlatList
-          ref={listRef}
-          data={rows}
-          keyExtractor={rowKey}
-          testID={id}
-          style={styles.screen}
-          contentContainerStyle={[styles.content, column.content, foot]}
-          onLayout={column.onLayout}
-          onScroll={hears ? onListScroll : undefined}
-          scrollEventThrottle={16}
-          contentInsetAdjustmentBehavior="automatic"
-          automaticallyAdjustKeyboardInsets
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          initialNumToRender={10}
-          maxToRenderPerBatch={10}
-          windowSize={7}
-          removeClippedSubviews={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={refresh}
-              {...refreshColours}
-            />
-          }
-          ListHeaderComponent={
-            <RegionProvider value={column.inner}>
-              {column.bar}
-              <Group style={styles.header}>{header}</Group>
-            </RegionProvider>
-          }
-          ItemSeparatorComponent={Separator}
-          ListFooterComponent={
-            loaded ? (
-              <Group style={styles.footer}>
-                {rows.length ? <View style={styles.rule} /> : null}
-                {sourceLine ? (
-                  <View testID={`${id}-source-foot`}>{sourceLine}</View>
-                ) : null}
-                {footer}
-                <View testID={`${id}-end`} style={styles.end} />
-              </Group>
-            ) : null
-          }
-          ListEmptyComponent={
-            loaded ? (
-              <>
-                {empty === undefined ? (
-                  <EmptyState message="No matching records." />
-                ) : (
-                  empty
-                )}
-              </>
-            ) : null
-          }
-          renderItem={({ item, index }) => <View>{render(item, index)}</View>}
-        />
+        {titleInContent ? (
+          <ClearBarRest rest={false} titleInContent>
+            {list}
+          </ClearBarRest>
+        ) : (
+          list
+        )}
         {fades ? <ClearBarFade y={fadeScroll.y} bottom={headerBottom} /> : null}
       </StatePageProvider>
     </SidebarSafe>

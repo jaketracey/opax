@@ -7,6 +7,7 @@ import {
   NavigationRouteContext,
 } from 'expo-router/react-navigation';
 import { DescriptorsContext } from 'expo-router/build/fork/native-stack/descriptors-context';
+import { ScrollViewMarker } from 'react-native-screens/experimental';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import {
   resetAdaptiveDeviceForTests,
@@ -302,6 +303,73 @@ describe('the first offset on a pushed Duo page', () => {
     return { scroll, at };
   }
 
+  test.each(['profile', 'reader'])(
+    'a new %s owns a clear top edge until the reader scrolls',
+    (kind) => {
+      pose(poses[0]!);
+      const onScroll = jest.fn();
+      const tree = render(
+        <Stack pushed>
+          <SafeAreaInsetsContext.Provider
+            value={{ top: 24, right: 84, bottom: 34, left: 0 }}
+          >
+            {kind === 'profile' ? (
+              <Screen testID="page" barTitle="Member">
+                <Heading level={1}>Member</Heading>
+              </Screen>
+            ) : (
+              <ClearBarRest rest={false} titleInContent>
+                <ScrollView onScroll={onScroll}>
+                  <Text>Speech</Text>
+                </ScrollView>
+              </ClearBarRest>
+            )}
+          </SafeAreaInsetsContext.Provider>
+        </Stack>,
+      );
+      const marker = () => tree.root.findByType(ScrollViewMarker);
+      const scroll = marker().findByType(ScrollView);
+      const at = (y: number) =>
+        act(() =>
+          scroll.props.onScroll({ nativeEvent: { contentOffset: { y } } }),
+        );
+      expect(scroll.props.contentInset).toEqual({ top: 24, bottom: 34 });
+      expect(marker().props.scrollEdgeEffects.top).toBe('hidden');
+      at(70);
+      expect(marker().props.scrollEdgeEffects).toMatchObject({
+        top: 'soft',
+        bottom: 'hidden',
+      });
+      at(-24);
+      expect(marker().props.scrollEdgeEffects.top).toBe('hidden');
+      expect(marker().findByType(ScrollView)).toBe(scroll);
+      if (kind === 'reader') expect(onScroll).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  test('unfolding a scrolled profile keeps its original scroll view', () => {
+    pose(poses[0]!);
+    const page = () => (
+      <Stack pushed>
+        <Screen testID="page" barTitle="Member">
+          <Heading level={1}>Member</Heading>
+        </Screen>
+      </Stack>
+    );
+    const tree = render(page());
+    const scroll = tree.root.findByType(ScrollView);
+    act(() =>
+      scroll.props.onScroll({ nativeEvent: { contentOffset: { y: 300 } } }),
+    );
+    pose(poses[2]!);
+    act(() => tree.update(page()));
+    expect(tree.root.findByType(ScrollView)).toBe(scroll);
+    expect(scroll.props.contentInsetAdjustmentBehavior).toBe('automatic');
+    pose(poses[0]!);
+    act(() => tree.update(page()));
+    expect(tree.root.findByType(ScrollView)).toBe(scroll);
+  });
+
   test.each([0, 24])(
     'the Duo safe area survives a late change from 44 to 82 pt (%i)',
     (top) => {
@@ -373,6 +441,11 @@ describe.each(poses.map((p) => [p.name, p] as const))('%s', (_name, p) => {
       );
       const scroll = firstDescendantScroll(hosts(tree)[0])!;
       const rail = p.edge !== 'unspecified';
+      const markers = tree.root.findAllByType(ScrollViewMarker);
+      expect(markers).toHaveLength(p.traits ? 1 : 0);
+      expect(markers[0]?.props.scrollEdgeEffects.top).toBe(
+        rail ? 'hidden' : undefined,
+      );
       expect(scroll.props.contentInsetAdjustmentBehavior).toBe(
         rail ? 'never' : 'automatic',
       );

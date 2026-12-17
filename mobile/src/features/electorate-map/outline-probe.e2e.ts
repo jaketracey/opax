@@ -6,6 +6,7 @@ import {
   AlphaType,
   type useCanvasRef,
 } from '@shopify/react-native-skia';
+import { mapSnapshot } from '../map-snapshot.e2e';
 import { isE2E } from '../../design/environment';
 
 /** How often the probe looks (ms). */
@@ -94,7 +95,7 @@ export function useOutlineProbe(
     };
     const snapshot = () => {
       // Probe the native canvas's actual raster, not JS geometry or an AX label.
-      const image = ref.current?.makeImageSnapshot();
+      const image = mapSnapshot(ref.current);
       const bytes = image?.readPixels(0, 0, {
         width: image.width(),
         height: image.height(),
@@ -129,7 +130,13 @@ export function useOutlineProbe(
         return;
       if (typeof view.measureInWindow !== 'function') return;
       view.measureInWindow((x, y, width, height) => {
-        if (!active || !settled || navigation?.isFocused?.() === false) return;
+        if (
+          !active ||
+          !settled ||
+          ref.current !== view ||
+          navigation?.isFocused?.() === false
+        )
+          return;
         if (readableFrame({ x, y, width, height }, Dimensions.get('window')))
           snapshot();
       });

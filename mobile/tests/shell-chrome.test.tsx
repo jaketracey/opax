@@ -417,8 +417,6 @@ test.each([
         'grant-program',
         'agencies',
         'learn/glossary',
-        // No field, and no fade of its own under the rail's pinned title.
-        'largest-grants',
       ]) {
         const list = (
           tabs.children as React.ReactElement<{
@@ -447,29 +445,28 @@ test.each([
         if (below && edge === 'unspecified')
           expect(list.headerShadowVisible).toBe(false);
       }
-      // A seat's grants share the Grants route but have no search field.
-      // Beside a vertical bar the title is pinned and that list draws no
-      // fade under it, so it takes the solid bar there with the rest: under
-      // the clear one its rows ran through the title. Off the rail it keeps
-      // the stack's clear bar, as before.
-      const grants = (
-        tabs.children as React.ReactElement<{
-          name: string;
-          options: (props: object) => Record<string, unknown>;
-        }>[]
-      ).find((entry) => entry.props.name === 'grants')!;
-      const grantsFor = (params: object) =>
-        grants.props.options({
-          route: { key: 'grants', name: 'grants', params },
-          navigation: { getState: () => ({ index: 1, routes: [] }) },
-        });
-      const railed = underBar && edge !== 'unspecified';
-      expect(grantsFor({ seat: 'Grayndler' }).headerTransparent).toBe(
-        railed ? false : undefined,
-      );
-      expect('headerBackground' in grantsFor({ seat: 'Grayndler' })).toBe(
-        railed,
-      );
+      // Both lists own their headings. The directory variant of the
+      // same grants route still needs room for its native search field.
+      const optionsFor = (name: string, params: object) =>
+        (
+          tabs.children as React.ReactElement<{
+            name: string;
+            options: (props: object) => Record<string, unknown>;
+          }>[]
+        )
+          .find((entry) => entry.props.name === name)!
+          .props.options({
+            route: { key: name, name, params },
+            navigation: { getState: () => ({ index: 1, routes: [] }) },
+          });
+      const grantsFor = (params: object) => optionsFor('grants', params);
+      for (const options of [
+        grantsFor({ seat: 'Grayndler' }),
+        optionsFor('largest-grants', {}),
+      ]) {
+        expect(options.headerTransparent).toBeUndefined();
+        expect('headerBackground' in options).toBe(false);
+      }
       expect(
         grantsFor({ seat: 'Grayndler', view: 'electorates' }).headerTransparent,
       ).toBe(underBar && edge !== 'unspecified' ? false : undefined);
