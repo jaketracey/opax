@@ -156,11 +156,11 @@
       "category": "procurement_concentration",
       "entity": "SECURE JOURNEYS PTY LTD",
       "title": "Department of Home Affairs: 37% awarded to one supplier",
-      "summary": "SECURE JOURNEYS PTY LTD accounts for 37.1% of the positive recorded contract value for Department of Home Affairs.",
+      "summary": "SECURE JOURNEYS PTY LTD accounts for 37.0% of the positive recorded contract value for Department of Home Affairs.",
       "metrics": [
         {
           "label": "Largest supplier share",
-          "value": 37.07,
+          "value": 37.01,
           "format": "percent"
         },
         {
@@ -170,17 +170,17 @@
         },
         {
           "label": "Total recorded value",
-          "value": 6321000887.07,
+          "value": 6331146801.2,
           "format": "currency"
         },
         {
           "label": "Distinct suppliers",
-          "value": 543.0,
+          "value": 544.0,
           "format": "number"
         },
         {
           "label": "Records in comparison",
-          "value": 952.0,
+          "value": 956.0,
           "format": "number"
         }
       ],
@@ -200,50 +200,50 @@
       "chart": {
         "type": "concentration",
         "group_label": "Department of Home Affairs",
-        "group_total": 6321000887.07,
+        "group_total": 6331146801.2,
         "leading_name": "SECURE JOURNEYS PTY LTD",
         "participant_label": "supplier",
-        "participant_count": 543,
-        "record_count": 952,
+        "participant_count": 544,
+        "record_count": 956,
         "participants": [
           {
             "name": "SECURE JOURNEYS PTY LTD",
             "value": 2343038544.0,
-            "share": 37.07,
+            "share": 37.01,
             "record_count": 1
           },
           {
             "name": "CUSHMAN & WAKEFIELD PTY LTD",
             "value": 1019223563.3,
-            "share": 16.12,
+            "share": 16.1,
             "record_count": 3
           },
           {
             "name": "TEEKAY SHIPPING (AUSTRALIA) PTY LTD",
             "value": 211577041.91,
-            "share": 3.35,
+            "share": 3.34,
             "record_count": 1
           },
           {
             "name": "IBM AUSTRALIA LTD",
             "value": 200221225.31,
-            "share": 3.17,
+            "share": 3.16,
             "record_count": 15
           },
           {
             "name": "SKYTRADERS PTY LTD",
             "value": 190795803.32,
-            "share": 3.02,
+            "share": 3.01,
             "record_count": 1
           }
         ],
-        "other_total": 2356144709.23,
-        "other_share": 37.27,
-        "other_count": 538,
+        "other_total": 2366290623.36,
+        "other_share": 37.38,
+        "other_count": 539,
         "period": {
           "kind": "contract_start_date",
           "from": "2009-12-23",
-          "to": "2026-12-07",
+          "to": "2027-01-04",
           "undated_records": 0,
           "invalid_date_records": 0
         }
@@ -805,12 +805,12 @@
       "id": "procurement_concentration:df676856de161d39",
       "category": "procurement_concentration",
       "entity": "Wise Employment Ltd",
-      "title": "Department of Social Services: 28% awarded to one supplier",
+      "title": "Department of Social Services: 27% awarded to one supplier",
       "summary": "Wise Employment Ltd accounts for 27.5% of the positive recorded contract value for Department of Social Services.",
       "metrics": [
         {
           "label": "Largest supplier share",
-          "value": 27.53,
+          "value": 27.5,
           "format": "percent"
         },
         {
@@ -820,17 +820,17 @@
         },
         {
           "label": "Total recorded value",
-          "value": 1365184632.66,
+          "value": 1367099251.76,
           "format": "currency"
         },
         {
           "label": "Distinct suppliers",
-          "value": 224.0,
+          "value": 225.0,
           "format": "number"
         },
         {
           "label": "Records in comparison",
-          "value": 377.0,
+          "value": 378.0,
           "format": "number"
         }
       ],
@@ -850,50 +850,50 @@
       "chart": {
         "type": "concentration",
         "group_label": "Department of Social Services",
-        "group_total": 1365184632.66,
+        "group_total": 1367099251.76,
         "leading_name": "Wise Employment Ltd",
         "participant_label": "supplier",
-        "participant_count": 224,
-        "record_count": 377,
+        "participant_count": 225,
+        "record_count": 378,
         "participants": [
           {
             "name": "Wise Employment Ltd",
             "value": 375903562.05,
-            "share": 27.53,
+            "share": 27.5,
             "record_count": 1
           },
           {
             "name": "The Trustee for the Salvation Army (Victoria) Property Trust",
             "value": 134300238.54,
-            "share": 9.84,
+            "share": 9.82,
             "record_count": 1
           },
           {
             "name": "AMES Australia",
             "value": 105045402.61,
-            "share": 7.69,
+            "share": 7.68,
             "record_count": 1
           },
           {
             "name": "The Personnel Group Ltd",
             "value": 93210154.95,
-            "share": 6.83,
+            "share": 6.82,
             "record_count": 1
           },
           {
             "name": "VERTO LTD",
             "value": 92736083.55,
-            "share": 6.79,
+            "share": 6.78,
             "record_count": 1
           }
         ],
-        "other_total": 563989190.96,
-        "other_share": 41.31,
-        "other_count": 219,
+        "other_total": 565903810.06,
+        "other_share": 41.39,
+        "other_count": 220,
         "period": {
           "kind": "contract_start_date",
           "from": "2010-08-31",
-          "to": "2026-11-26",
+          "to": "2026-12-01",
           "undated_records": 0,
           "invalid_date_records": 0
         }
@@ -1105,12 +1105,12 @@
       "id": "procurement_concentration:073e897e6eaaabd2",
       "category": "procurement_concentration",
       "entity": "Built Pty Limited",
-      "title": "Reserve Bank of Australia: 49% awarded to one supplier",
-      "summary": "Built Pty Limited accounts for 48.6% of the positive recorded contract value for Reserve Bank of Australia.",
+      "title": "Reserve Bank of Australia: 48% awarded to one supplier",
+      "summary": "Built Pty Limited accounts for 48.4% of the positive recorded contract value for Reserve Bank of Australia.",
       "metrics": [
         {
           "label": "Largest supplier share",
-          "value": 48.6,
+          "value": 48.44,
           "format": "percent"
         },
         {
@@ -1120,17 +1120,17 @@
         },
         {
           "label": "Total recorded value",
-          "value": 618943317.39,
+          "value": 620978317.39,
           "format": "currency"
         },
         {
           "label": "Distinct suppliers",
-          "value": 36.0,
+          "value": 37.0,
           "format": "number"
         },
         {
           "label": "Records in comparison",
-          "value": 48.0,
+          "value": 49.0,
           "format": "number"
         }
       ],
@@ -1150,50 +1150,50 @@
       "chart": {
         "type": "concentration",
         "group_label": "Reserve Bank of Australia",
-        "group_total": 618943317.39,
+        "group_total": 620978317.39,
         "leading_name": "Built Pty Limited",
         "participant_label": "supplier",
-        "participant_count": 36,
-        "record_count": 48,
+        "participant_count": 37,
+        "record_count": 49,
         "participants": [
           {
             "name": "Built Pty Limited",
             "value": 300829838.0,
-            "share": 48.6,
+            "share": 48.44,
             "record_count": 1
           },
           {
             "name": "Mirvac 8 Chifley Trust",
             "value": 45804193.0,
-            "share": 7.4,
+            "share": 7.38,
             "record_count": 4
           },
           {
             "name": "Buildcorp Group Pty Ltd",
             "value": 41991040.4,
-            "share": 6.78,
+            "share": 6.76,
             "record_count": 1
           },
           {
             "name": "MSS Security Pty Limited",
             "value": 29674935.0,
-            "share": 4.79,
+            "share": 4.78,
             "record_count": 1
           },
           {
             "name": "NTT Australia",
             "value": 28862663.47,
-            "share": 4.66,
+            "share": 4.65,
             "record_count": 2
           }
         ],
-        "other_total": 171780647.52,
-        "other_share": 27.75,
-        "other_count": 31,
+        "other_total": 173815647.52,
+        "other_share": 27.99,
+        "other_count": 32,
         "period": {
           "kind": "contract_start_date",
           "from": "2014-03-30",
-          "to": "2026-10-06",
+          "to": "2026-11-11",
           "undated_records": 0,
           "invalid_date_records": 0
         }
@@ -4554,7 +4554,7 @@
   ],
   "coverage": {
     "donations": 92642,
-    "contracts": 19914,
+    "contracts": 19943,
     "available_categories": [
       "donor_contract_overlap",
       "recipient_concentration",
@@ -4562,7 +4562,7 @@
     ],
     "unavailable_categories": [],
     "source_donation_rows": 199233,
-    "source_contract_rows": 19914,
+    "source_contract_rows": 19943,
     "eligible_annual_party_receipt_rows": 100482,
     "excluded_before_name_checks": 98751,
     "excluded_receipt_rows": {
@@ -4574,7 +4574,7 @@
     "financial_year_from": "1998-99",
     "financial_year_to": "2024-25",
     "receipt_scope": "AEC annual returns to canonical parties, direct classification only",
-    "snapshot_at": "2026-12-14T20:32:55.239496+00:00"
+    "snapshot_at": "2026-12-17T20:26:45.378792+00:00"
   },
   "methodology": [
     "This snapshot uses annual AEC party-receipt records with a canonical party recipient and ingestion classification direct. These are disclosed receipts, not a verified gifts-only dataset.",
@@ -4588,6 +4588,6 @@
     "Source links open the official source register, not an individual receipt or notice. Evidence labels carry original reported names and row amounts, and contract labels the AusTender CN ID; each is one example behind the aggregate.",
     "Reporting thresholds, incomplete coverage and duplicated/amended disclosures can affect totals. Absence of a signal is not evidence of absence."
   ],
-  "generated_at": "2026-12-14T20:32:55.239496+00:00",
-  "export_seconds": 3.658
+  "generated_at": "2026-12-17T20:26:45.378792+00:00",
+  "export_seconds": 3.652
 }
