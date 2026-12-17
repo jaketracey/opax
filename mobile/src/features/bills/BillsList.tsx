@@ -291,8 +291,9 @@ function BillsScreen({ pushed }: { pushed: boolean }) {
       animated: animatedScroll(),
     });
   }, !pushed);
-  // The pushed list is under the stack's clear bar off the rail, and
-  // fades as the root does; beside the rail its bar is solid.
+  // Off the rail this reads the stack descriptors for a pushed list.
+  // Use stableItems below so each setOptions publication does not reinstall
+  // the same search field and filters and trigger another publication.
   const clearPushed = usePushedClearFade();
   // A split's list pane (iPad, the unfolded Duo) runs under the same clear
   // bar with no bar of its own: without the fade its scrolled rows showed
@@ -665,14 +666,14 @@ function BillsScreen({ pushed }: { pushed: boolean }) {
   if (!adaptive)
     return (
       <>
-        <RouteOptions options={options} />
+        <RouteOptions stableItems={pushed} options={options} />
         {listView}
         {fade}
       </>
     );
   return (
     <>
-      <RouteOptions options={options} />
+      <RouteOptions stableItems={pushed} options={options} />
       <SplitLayout<BillEntry>
         id="bills"
         testID="bills-split"
