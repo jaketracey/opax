@@ -1,5 +1,6 @@
 import { AndroidButton, AndroidSwitch, AndroidField } from './android-controls';
 import { Pressable } from './pressable';
+import { useVerticalBarEdge } from '../../modules/opax-root-bar';
 import { Host, Picker, Text as SwiftText } from '@expo/ui/swift-ui';
 import {
   accessibilityIdentifier,
@@ -610,6 +611,7 @@ function MenuPicker<T extends string>({
   row?: boolean;
   disabled?: boolean;
 }) {
+  const onRail = useVerticalBarEdge() !== 'unspecified';
   const colors = useColors();
   const styles = useStyles();
 
@@ -700,7 +702,7 @@ function MenuPicker<T extends string>({
           SwiftUI menu row displaced the value onto the first bill after
           scrolling back to the top on the Duo. */}
       <Host
-        ignoreSafeArea={row ? 'container' : undefined}
+        ignoreSafeArea={onRail && row ? 'container' : undefined}
         matchContents={{ vertical: true, horizontal: !wide && !fill }}
         style={
           wide

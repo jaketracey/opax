@@ -1,3 +1,4 @@
+import { Host } from '@expo/ui/swift-ui';
 import { act } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
 import TestRenderer from 'react-test-renderer';
@@ -65,6 +66,10 @@ describe("the Bills list's scope control", () => {
     });
     // No layout event has been sent: this is the first frame drawn.
     const segments = renderer.root.findAllByType(SegmentedPicker).length;
+    if (!segments)
+      expect(renderer.root.findByType(Host).props.ignoreSafeArea).toBe(
+        mockBarEdge === 'trailing' ? 'container' : undefined,
+      );
     act(() => renderer.unmount());
     return segments ? 'segments' : 'row';
   }
@@ -74,6 +79,12 @@ describe("the Bills list's scope control", () => {
     // 342 does not hold "Before parliament" (113 + 24).
     frames(426);
     expect(open(84)).toBe('row');
+  });
+
+  test('a narrow horizontal layout keeps the default picker safe area', () => {
+    mockBarEdge = 'unspecified';
+    frames(342);
+    expect(open(0)).toBe('row');
   });
 
   test('a width the window has room for is used as it is', () => {
