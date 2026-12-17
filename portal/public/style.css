@@ -357,6 +357,11 @@
   .ui-filter-bar.state-contract-scopes { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); margin-top: var(--space-tight); }
   .state-contract-scopes a.ui-chip { justify-content: center; padding-inline: var(--space-tight); gap: var(--space-line); }
 }
+@media (max-width: 380px) {
+  .ui-filter-bar.state-contract-scopes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .state-contract-scopes a.ui-chip { flex-direction: column; gap: 0; padding-block: var(--space-line); }
+  .state-contract-scopes a.ui-chip span { font: var(--type-metadata); font-variant-numeric: tabular-nums; }
+}
 /* Public money guides. The first comparison and a route into the register
    share a row on wide screens. Keep source units in the tables themselves. */
 .money-guide { display: grid; gap: var(--space-group); align-items: start; }
@@ -379,6 +384,10 @@
   .money-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-section); }
 }
 
+.state-contracts-guide > h2 { font: var(--type-subheading); margin: 0 0 var(--space-tight); }
+.state-contracts-guide > p { font: var(--type-metadata); color: var(--ink-soft); max-width: var(--size-readable); margin: var(--space-row) 0 0; }
+.state-contracts-guide .ui-filter-bar { margin-block: var(--space-tight); }
+#prerender:has(+ .state-contracts-guide) > p { max-width: var(--size-readable); }
 /* An individual state disclosure keeps the publisher's value basis beside the figure. */
 #prerender:has(.state-contract-record) { overflow-wrap: anywhere; }
 #prerender:has(.state-contract-record) h1 { font: var(--type-record-title); max-width: 48ch; }
@@ -4722,6 +4731,14 @@ html[data-panel="chat"] footer { display: none; }
   .money-area-nav { flex-wrap: nowrap; gap: var(--space-group); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; white-space: nowrap; }
   .money-area-nav::-webkit-scrollbar { display: none; }
   .money-area-nav a { flex: none; display: inline-flex; align-items: center; }
+  /* A stationary fade keeps the scroll cue when motion is reduced. Padding
+     protects the first and last link at either end of the strip. */
+  @media (prefers-reduced-motion: reduce) {
+    .money-area-nav {
+      padding-inline: var(--space-block);
+      mask-image: linear-gradient(to right, transparent, var(--ink) var(--space-block), var(--ink) calc(100% - var(--space-block)), transparent);
+    }
+  }
   /* A clipped edge fades, so a cut word reads as "more this way". The fades
      follow the strip's own scroll: none at the end it rests against, none at
      all when every tab fits (an inactive timeline leaves both at 0). */

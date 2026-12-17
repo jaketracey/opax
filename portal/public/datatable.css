@@ -4,6 +4,16 @@
 .dt-toolbar, .dt-tools, .dt-chips, .dt-footer, .dt-paging { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-tight); }
 .dt-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-block); margin-block: var(--space-block); }
 .dt-toolbar form { min-width: 0; }
+.dt-guide, .dt-guide nav { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-tight) var(--space-group); }
+.dt-guide { justify-content: space-between; margin-block: var(--space-block); }
+.dt-guide strong { font: var(--type-subheading); }
+.dt-guide strong span { font: var(--type-title); font-variant-numeric: tabular-nums; color: var(--money-ink); }
+.dt-guide nav { gap: var(--space-line) var(--space-heading); }
+.dt-guide nav > span { color: var(--ink-soft); font: var(--type-metadata); }
+.dt-guide nav:has(.ui-chip) { gap: var(--space-line); }
+.dt-guide a { display: inline-flex; align-items: center; min-height: var(--size-target); font: var(--type-label); }
+.dt-guide a.ui-chip { min-width: var(--size-target); justify-content: center; padding-inline: var(--space-heading); }
+@media (max-width: 380px) { .dt-guide a.ui-chip { padding-inline: var(--space-tight); } }
 .dt-tools { display: flex; align-items: flex-start; flex-direction: column; gap: var(--space-tight); }
 .dt-filters > .dt-tools { min-width: calc(var(--size-control) * 6); max-height: none; overflow: visible; }
 .dt-tools > .dt-panel { width: 100%; }
@@ -82,7 +92,7 @@
 .dt-count { margin: 0; }
 .dt-page-size { display: flex; align-items: center; gap: var(--space-tight); }
 .dt-root[data-density="compact"] .dt td { padding-block: var(--space-tight); }
-.dt-sr { position: absolute; width: var(--border-hairline); height: var(--border-hairline); padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dt-root:has(.dt-guide strong) .dt caption, .dt-sr { position: absolute; width: var(--border-hairline); height: var(--border-hairline); padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Phones and narrow tablets: search, then Filters and export, then sort. */
 @media (width < 700px) {
   .dt-phone-sort { display: block; }

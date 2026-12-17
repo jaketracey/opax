@@ -40,7 +40,8 @@ export function formatCell(value, column) {
   if (numeric(column)) {
     const n = number(value);
     if (n == null) return '';
-    if (column.type === 'year') return String(n);
+    if (column.type === 'year') return column.format === 'financial-year' && Number.isInteger(n)
+      ? `${n}–${String(n + 1).slice(-2)}` : String(n);
     if (column.type === 'money') return column.format === 'exact' ? money.format(n) : compact(n, true);
     return column.format === 'compact' ? compact(n, false) : decimal.format(n);
   }
@@ -48,6 +49,7 @@ export function formatCell(value, column) {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? '' : shortDate(date.toISOString());
   }
+  if (column.valueLabels && own(column.valueLabels, value)) return column.valueLabels[value];
   return column.sourceName ? displayName(text(value)).replace(/\bLTD\b/g, 'Ltd') : text(value);
 }
 
@@ -338,6 +340,25 @@ function chip(label, key, value, removable = true, title = label) {
   return removable ? button(`${esc(label)} <span aria-hidden="true">×</span>`, `data-remove="${esc(key)}" data-value="${esc(value)}" aria-label="Remove ${esc(label)}"`) : button(`${esc(label)} <span aria-hidden="true">×</span>`, `data-show-constant="${esc(key)}" title="${esc(title)}" aria-label="Show ${esc(label)} column"`);
 }
 
+// Only opted-in registers have a guide. Use the same cleaned query and result
+// count as the table so searches, history and server rendering stay in sync.
+function searchGuide(config, page, query, unavailable) {
+  const guide = config.searchGuide;
+  if (!guide) return {intro:'', fields:''};
+  const params = new URLSearchParams(serializeQuery({...query, q:undefined, page:1}, config.urlKey));
+  for (const [key, value] of Object.entries(guide.params || {})) params.set(key, value);
+  const fields = [...params].map(([k,v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`).join('');
+  const count = unavailable || !guide.nouns ? '' :
+    `<strong><span>${decimal.format(page.total)}</span> ${esc(guide.nouns[page.total === 1 ? 0 : 1])}</strong>`;
+  const choices = guide.links?.(query) || [];
+  const links = choices.map(link => {
+    const url = href(link.href, config);
+    return url ? `<a href="${esc(url)}"${link.current == null ? '' : ` class="ui-chip" aria-current="${Boolean(link.current)}"`}>${esc(link.label)}</a>` : '';
+  }).join('');
+  const nav = links ? `<nav aria-label="${esc(guide.label)}">${choices[0]?.current == null ? '<span>Try</span>' : ''}${links}</nav>` : '';
+  return {fields, intro:count || nav ? `<div class="dt-guide">${count}${nav}</div>` : ''};
+}
+
 function render(config, page, query = {}, view = {}, error = '') {
   const requested = query, rejected=blockedQuery(config,query);
   if (rejected || view.rejected) { page={rows:[],total:0,page:1,pageSize:config.pageSize || 50,facets:{}}; view={...view,rejected:true}; }
@@ -396,11 +417,12 @@ function render(config, page, query = {}, view = {}, error = '') {
     const target = href(action.href(row),config);
     return target ? `<a href="${esc(target)}"><span aria-hidden="true">${esc(action.icon)}</span> ${esc(action.label)}</a>` : '';
   }).join('')}</div></details></td>` : ''}</tr>`).join('');
+  const guide = searchGuide(config, page, query, loading || error || view.rejected);
   const start = page.total ? (page.page - 1) * page.pageSize + 1 : 0;
   const count = `Showing ${decimal.format(start)}–${decimal.format(page.total ? start + page.rows.length - 1 : 0)} of ${decimal.format(page.total)}`;
   const data = JSON.stringify(page).replace(/</g,'\\u003c').replace(/&/g,'\\u0026');
   return `<section class="dt-root" data-datatable="${esc(config.id)}" data-density="${esc(view.density || config.density || 'comfortable')}"${stack ? ' data-phone="stack"' : ''} aria-label="${esc(config.caption)}"${loading ? ' aria-busy="true"' : ''}>
-<div class="dt-toolbar"><form role="search"><label class="dt-sr" for="${esc(config.id)}-search">Search ${esc(config.caption)}</label><input id="${esc(config.id)}-search" type="search" data-search data-focus="search" placeholder="Search" value="${esc(query.q || '')}" autocomplete="off"></form><select class="dt-phone-sort" data-sort-select aria-label="Sort">${config.columns.filter(sortable).map(c => ['asc','desc'].map(dir => `<option value="${esc(c.key)}:${dir}"${sort?.key === c.key && sort.dir === dir ? ' selected' : ''}>${esc(c.label)} ${dir === 'asc' ? 'ascending' : 'descending'}</option>`).join('')).join('')}</select><details class="dt-panel dt-filters" data-panel="filters">${summary('Filters')}<div class="dt-tools">${controls.join('')}<details class="dt-panel" data-panel="columns">${summary('Columns')}<fieldset><legend class="dt-sr">Visible columns</legend>${config.columns.map(c => `<label class="dt-choice"><input type="checkbox" data-column="${esc(c.key)}"${columns.includes(c) ? ' checked' : ''}${columns.length === 1 && columns[0] === c ? ' disabled' : ''}>${esc(c.label)}</label>`).join('')}</fieldset></details>${button('Compact', `data-density-toggle aria-pressed="${(view.density || config.density) === 'compact'}"`)}</div></details>${config.export === false ? '' : button('Export CSV', `data-export${view.rejected || loading || page.total === 0 ? ' disabled' : ''}`)}</div>
+${guide.intro}<div class="dt-toolbar"><form role="search">${guide.fields}<label class="dt-sr" for="${esc(config.id)}-search">Search ${esc(config.caption)}${config.searchGuide ? ' by ' + esc(config.searchGuide.hint.toLowerCase()) : ''}</label><input id="${esc(config.id)}-search" type="search" data-search data-focus="search" placeholder="${esc(config.searchGuide?.hint || 'Search')}"${config.searchGuide ? ` name="${esc(prefix(config.urlKey))}q" maxlength="1000"` : ''} value="${esc(query.q || '')}" autocomplete="off"></form><select class="dt-phone-sort" data-sort-select aria-label="Sort">${config.columns.filter(sortable).map(c => ['asc','desc'].map(dir => `<option value="${esc(c.key)}:${dir}"${sort?.key === c.key && sort.dir === dir ? ' selected' : ''}>${esc(c.label)} ${dir === 'asc' ? 'ascending' : 'descending'}</option>`).join('')).join('')}</select><details class="dt-panel dt-filters" data-panel="filters">${summary('Filters')}<div class="dt-tools">${controls.join('')}<details class="dt-panel" data-panel="columns">${summary('Columns')}<fieldset><legend class="dt-sr">Visible columns</legend>${config.columns.map(c => `<label class="dt-choice"><input type="checkbox" data-column="${esc(c.key)}"${columns.includes(c) ? ' checked' : ''}${columns.length === 1 && columns[0] === c ? ' disabled' : ''}>${esc(c.label)}</label>`).join('')}</fieldset></details>${button('Compact', `data-density-toggle aria-pressed="${(view.density || config.density) === 'compact'}"`)}</div></details>${config.export === false ? '' : button('Export CSV', `data-export${view.rejected || loading || page.total === 0 ? ' disabled' : ''}`)}</div>
 <div class="dt-chips" aria-label="Applied filters">${active.join('')}${query.q || Object.keys(query.filters || {}).length || redactedSearch || redactedFilters || view.rejected ? button('Clear all', 'data-clear') : ''}</div>
 <div class="dt-scroll"><table class="dt" id="${esc(config.id)}" role="table"><caption>${esc(config.caption)}</caption><thead role="rowgroup"><tr role="row">${columns.map(column => `<th role="columnheader" scope="col" data-align="${esc(column.align || (numeric(column) ? 'end' : 'start'))}"${sortable(column) ? ` aria-sort="${sort?.key === column.key ? sort.dir === 'asc' ? 'ascending' : 'descending' : 'none'}"` : ''}>${sortable(column) ? button(`${esc(column.label)} ${icon(sort?.key === column.key ? sort.dir : 'unsorted')}`, `data-sort="${esc(column.key)}"`) : esc(column.label)}${column.bar && maxima[column.key] ? `<small class="dt-scale">0–${esc(formatCell(maxima[column.key],column))}</small>` : ''}</th>`).join('')}${config.actions?.length ? '<th scope="col"><span class="dt-sr">Actions</span></th>' : ''}</tr></thead><tbody role="rowgroup">${error ? `<tr><td colspan="${columns.length + (config.actions?.length ? 1 : 0)}"><div class="dt-empty" role="alert">${esc(error)} ${button('Try again','data-retry')}</div></td></tr>` : loading ? `<tr class="dt-loading-row"><td colspan="${columns.length + (config.actions?.length ? 1 : 0)}"><div class="dt-loading" data-dt-loader aria-hidden="true"></div></td></tr>` : body || `<tr><td colspan="${columns.length + (config.actions?.length ? 1 : 0)}"><div class="dt-empty">No results. Try another search or clear the filters.</div></td></tr>`}</tbody></table></div>
 <div class="dt-footer"><p class="dt-count" role="status" aria-live="polite" aria-atomic="true">${error ? 'Table unavailable' : loading ? esc(loadingText(config)) : count}</p><div class="dt-paging">${button('Previous', `data-page="${page.page - 1}"${page.page <= 1 || error || loading ? ' disabled' : ''}`)}<span>Page ${page.page}</span>${button('Next', `data-page="${page.page + 1}"${page.page * page.pageSize >= page.total || error || loading ? ' disabled' : ''}`)}<label class="dt-page-size" for="${esc(config.id)}-size">Rows per page <select id="${esc(config.id)}-size" data-page-size aria-label="Rows per page">${[...new Set([10,25,50,100,page.pageSize])].sort((a,b)=>a-b).map(size => `<option${size === page.pageSize ? ' selected' : ''}>${size}</option>`).join('')}</select></label></div></div>

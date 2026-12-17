@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {grantsTableConfig,GRANTS_COVERAGE} from '../public/grants-table.js';
+import {JSDOM} from 'jsdom';
+import {grantsTableConfig,grantsTableHTML,GRANTS_COVERAGE} from '../public/grants-table.js';
 import {tableRows} from '../../scripts/load_tables.mjs';
 import {tableApi} from '../src/table-api.ts';
 import {tableDatabase} from './table-d1-harness.mjs';
@@ -12,7 +13,7 @@ const rows=[
 ];
 const config=grantsTableConfig();
 test('grants retains all source recipients and links only to existing profiles',()=>{
- assert.deepEqual(config.columns.map(c=>c.key),['recipient','program','agency','amount','start_date','electorate']);
+ assert.deepEqual(config.columns.map(c=>c.key),['recipient','title','program','agency','jurisdiction','amount','year','start_date','electorate']);
  assert.deepEqual(config.defaultSort,{key:'amount',dir:'desc'});
  assert.deepEqual(grantsTableConfig(new URLSearchParams({jur:'qld'})).source.params,{'f.jurisdiction':'["qld"]'});
  assert.equal(Object.hasOwn(config,'privacy'),false);assert.equal(Object.hasOwn(config,'rowPrivacyCheck'),false);
@@ -42,4 +43,31 @@ test('real grant exports keep exact source award counts without anonymous aggreg
  const loaded=await tableRows(new URL('../public/',import.meta.url).pathname,{moneyOnly:true});
  assert.ok(loaded.rows.grants.length>100000);assert.ok(loaded.rows.grants.every(({row})=>!row.aggregate && !String(row.id).startsWith('aggregate:')));
  assert.ok(loaded.rows.grants.map(({row})=>config.primaryLink(row)).filter(Boolean).length>0);
+});
+
+test('a grant search keeps filters when changing government and identifies the year and basis on each row',()=>{
+ const url=new URL('https://opax.test/money/grants?jur=qld&t.q=services&t.page=2&t.sort=amount:asc');
+ url.searchParams.set('t.f.amount','{"min":500}');
+ const page={rows:[{...rows[0],jurisdiction:'qld',year:2024,title:'Transport & support'}],total:81,page:2,pageSize:50};
+ const dom=new JSDOM(grantsTableHTML(page,url.searchParams,url),{url});
+ const doc=dom.window.document;
+ assert.equal(doc.querySelector('.dt-guide strong').textContent,'81 funding records');
+ assert.equal(doc.querySelector('.dt-guide [aria-current=true]').textContent,'Queensland');
+ const switches=[...doc.querySelectorAll('.dt-guide a')].map(a=>new URL(a.href));
+ assert.equal(switches[0].searchParams.has('jur'),false);
+ assert.deepEqual(Object.fromEntries(switches[1].searchParams),{jur:'federal','t.q':'services','t.sort':'amount:asc','t.f.amount':'{"min":500}'});
+ const form=new dom.window.FormData(doc.querySelector('form[role=search]'));
+ assert.equal(form.get('jur'),'qld');
+ assert.equal(form.get('t.q'),'services');
+ assert.equal(form.has('t.page'),false);
+ assert.match(doc.querySelector('.dt-phone-meta').textContent,/Queensland spending.*2024–25.*Transport & support/);
+ assert.equal(doc.querySelector('[data-label="Funding"]').textContent,'Queensland spending');
+ assert.ok(toCSV(page.rows,config).includes('qld'));
+ const federal={...rows[1],year:2023,title:'Community health',url:'https://www.grants.gov.au/Ga/Show/abc-def'};
+ const html=grantsTableHTML({...page,rows:[federal],page:1,total:1});
+ assert.match(html,/Federal commitment/);
+ assert.match(html,/1<\/span> funding record<\/strong>/);
+ const link=config.columns.find(c=>c.key==='title').href;
+ assert.equal(link(federal),federal.url);
+ assert.equal(link({...federal,url:'https://example.org/Ga/Show/abc-def'}),null);
 });

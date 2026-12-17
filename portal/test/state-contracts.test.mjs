@@ -135,6 +135,12 @@ test('jurisdiction links retain search, other filters and sorting but start on t
       assert.ok(doc.querySelector(`details.ui-disclosure a[href="${source.url}"]`));
     }
     const scope = code => doc.querySelector(`[data-contract-jurisdiction="${code}"]`);
+    assert.equal(doc.querySelector('[data-contract-coverage]:not([hidden])').textContent,receipt.sources.TAS.coverage);
+    assert.equal(doc.querySelector('.dt-guide strong').textContent,'2 contract records');
+    const search = new dom.window.FormData(doc.querySelector('form[role=search]'));
+    assert.equal(search.get('t.q'),'health');
+    assert.equal(search.get('t.f.jurisdiction'),'["TAS"]');
+    assert.equal(search.has('t.page'),false);
     assert.equal(scope('TAS').getAttribute('aria-current'), 'true');
     assert.equal(scope('TAS').textContent, 'TAS 2');
     assert.equal(scope('ACT').textContent, 'ACT 1');
@@ -189,6 +195,8 @@ test('a mounted search keeps the selected jurisdiction on zero hits and offers m
       assert.equal(document.querySelector('nav [aria-current=true]:not([hidden])').textContent, 'ACT 0');
       assert.equal(new URL(dom.window.location.href).searchParams.get('t.f.jurisdiction'), '["ACT"]');
       const tas = document.querySelector('[data-contract-jurisdiction=TAS]');
+      assert.equal(document.querySelector('[data-contract-coverage]:not([hidden])').dataset.contractCoverage,'ACT');
+      assert.equal(host.querySelector('.dt-guide strong').textContent,'0 contract records');
       assert.equal(tas.textContent, 'TAS 1');
       const next = await stateContractsPage(new URL(tas.href), env, () => '');
       assert.match(next.prerender, /Digital Perinatal Mental Health Screening/);
@@ -196,6 +204,7 @@ test('a mounted search keeps the selected jurisdiction on zero hits and offers m
       host.querySelector('[data-clear]').click();
       await whenIdle();
       assert.equal(document.querySelector('nav [aria-current=true]').textContent, 'All 2');
+      assert.equal(document.querySelector('[data-contract-coverage]:not([hidden])').dataset.contractCoverage,'');
       assert.equal(new URL(tas.href).searchParams.has('t.q'), false);
     } finally { table.destroy(); dom.window.close(); }
   } finally { await local.close(); }

@@ -3970,7 +3970,7 @@ const STATIC_PAGES: Record<string, { title: string; description: string; query?:
   },
   'money/grants': {
     title: 'Who gets government grants · OPAX',
-    description: 'Every published federal and Queensland grant award by recipient, program and electorate: which seats got the money, who held them, and which recipients also donate.',
+    description: 'Find grant recipients and programs. Explore federal funding commitments and Queensland spending separately.',
     query: true,
   },
   connections: {
@@ -3988,7 +3988,7 @@ const STATIC_PAGES: Record<string, { title: string; description: string; query?:
   },
   'money/contracts': {
     title: 'Government contracts · OPAX',
-    description: 'See which companies take the biggest share of government contracts. Compare suppliers with simple charts, explore political funding connections and check the source records.',
+    description: 'See what federal agencies agreed to buy, who won each contract and its latest value. Search by supplier, agency or contract number.',
   },
   chat: {
     title: 'Keep asking · OPAX',
@@ -5030,7 +5030,7 @@ async function buildMeta(route: SeoRoute, url: URL, request: Request, env: Env, 
       meta.prerender=answerBlock('Government suppliers','Recorded Commonwealth contract awards. Values are commitments, not verified payments.',suppliersTableHTML(page,params))
     } else if(route.kind==='static' && route.page==='money/contracts') {
       // The page's own head (its title and CONTRACTS_COVERAGE), then the table, as /money/grants.
-      meta.prerender=answerBlock('Government contracts',CONTRACTS_COVERAGE,'<p><a href="/money/state-contracts">Browse state and territory contracts</a></p>'+await contractsHubHTML(async query=>{
+      meta.prerender=answerBlock('Government contracts',CONTRACTS_COVERAGE,await contractsHubHTML(async query=>{
         const response=await timed('table-query',()=>tableApi(new Request('https://local.invalid/api/table/contracts?'+serializeQuery(query)),env))
         if(!response.ok) return {rows:[],total:0,page:1,pageSize:50,facets:{}}
         return response.json()

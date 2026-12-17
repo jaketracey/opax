@@ -73,7 +73,7 @@ export async function stateContractsPage(url: URL, env: Env, block: Block, origi
   if (url.searchParams.has('record')) return contractRecord(url, env, block, origin)
 
   const title = register
-  const description = 'Search by supplier, ABN, agency, contract number or subject. Coverage varies by jurisdiction.'
+  const description = 'See who won each contract and how much it was worth.'
   const { query, rejected } = guardTableURL(stateContractsTableConfig(), url)
   const [receipt, response] = await Promise.all([
     readReceipt(env),
@@ -93,15 +93,23 @@ export async function stateContractsPage(url: URL, env: Env, block: Block, origi
     const licence = source.licence ? ` · <a href="${escapeHtml(source.licence)}">Licence</a>` : ''
     return `<li><strong>${escapeHtml(code)}</strong> · ${escapeHtml(source.coverage)} <a href="${escapeHtml(source.url)}">${escapeHtml(source.name)}</a>${licence}</li>`
   }).join('')
-  const scopes = stateContractLinks(codes, query, page).map(({code, href, current, count, hidden}) =>
+  const choices = stateContractLinks(codes, query, page)
+  const selected = choices.find(scope => scope.current)?.code || ''
+  const coverage = choices.map(({code}) => {
+    const note = code ? manifest.sources[code].coverage : 'Counts show available records. Each government reports different years and types of contracts.'
+    return `<p data-contract-coverage="${escapeHtml(code)}"${code === selected ? '' : ' hidden'}>${escapeHtml(note)}</p>`
+  }).join('')
+  const scopes = choices.map(({code, href, current, count, hidden}) =>
     `<a class="ui-chip" href="${escapeHtml(href)}" data-contract-jurisdiction="${escapeHtml(code)}" aria-current="${current}"${hidden ? ' hidden' : ''}>${escapeHtml(code || 'All')} <span>${escapeHtml(count)}</span></a>`
   ).join('')
   return { ...head, status: 200, noindex: rejected || Boolean(url.search),
-    prerender: block(title, description, links, [{label:register}]) + `<section class="wrap" aria-label="State and territory contract disclosures">
-      <details class="ui-disclosure"><summary>Coverage and sources · ${escapeHtml(shortDate(manifest.as_of))}</summary>
-        <div class="ui-disclosure-body"><p>Reporting periods and disclosure rules vary. Each publisher defines the contract value. A blank value means no amount was recorded.</p><ul>${sources}</ul></div>
-      </details>
+    prerender: block(title, description, '', [{label:register}]) + `<section class="wrap state-contracts-guide" aria-label="State and territory contract disclosures">
+      <h2>Choose a state or territory</h2>
       <nav class="ui-filter-bar state-contract-scopes" aria-label="Matching contracts by jurisdiction">${scopes}</nav>
+      ${coverage}
+      <details class="ui-disclosure"><summary>Sources · ${escapeHtml(shortDate(manifest.as_of))}</summary>
+        <div class="ui-disclosure-body"><p>Search by supplier, ABN, agency, contract number or subject. Reporting periods and disclosure rules vary. Each publisher defines the contract value. A blank value means no amount was recorded.</p><ul>${sources}</ul>${links}</div>
+      </details>
       <div data-state-contracts-table>${dataTableHTML(config, page, url)}</div>
     </section><script type="module" src="/state-contracts-table.js"></script>` }
 }

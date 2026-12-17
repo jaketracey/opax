@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { workerFetch } from './helpers/worker-fetch.mjs';
-import { CONTRACTS_COVERAGE } from '../public/contracts-table.js';
+import { CONTRACTS_COVERAGE, contractsHubHTML } from '../public/contracts-table.js';
 import { GRANTS_COVERAGE } from '../public/grants-table.js';
 
 await import('../public/navigation.js');
@@ -41,16 +41,20 @@ test('the contracts head carries CONTRACTS_COVERAGE and the table slot draws no 
   assert.equal(slot.textContent.trim(), '', 'filled by the table when it mounts');
 });
 
-test('the contracts note says what the data holds', () => {
+test('the contracts note says what the data holds', async () => {
   const meta = JSON.parse(read('suppliers.json')).meta;
   assert.match(meta.source, /^AusTender/);
   assert.ok(meta.caveats.some(c => /latest recorded notice value/.test(c) && /not verified expenditure/.test(c)));
   const [year, month] = meta.publication_window_start.split('-').map(Number);
   const named = new Date(Date.UTC(year, month - 1)).toLocaleString('en-AU', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  assert.ok(CONTRACTS_COVERAGE.includes(`from ${named}`), `the note names the window's start (${named})`);
-  assert.match(CONTRACTS_COVERAGE, /AusTender/);
-  assert.match(CONTRACTS_COVERAGE, /latest amended value/);
-  assert.match(CONTRACTS_COVERAGE, /commitments, not payments/);
+  const html = await contractsHubHTML(async () => ({rows: [], total: 0, page: 1, pageSize: 50}), new URLSearchParams());
+  const note = new JSDOM(html).window.document.querySelector('details.ui-disclosure').textContent;
+  assert.ok(note.includes(`from ${named}`), `the note names the window's start (${named})`);
+  assert.match(note, /AusTender/);
+  assert.match(note, /latest amended value/);
+  const browser = shell.querySelector('#panel-discover .money-head details');
+  assert.equal(browser.textContent.replace(/\s+/g,' '),note.replace(/\s+/g,' '));
+  assert.match(CONTRACTS_COVERAGE, /agreed to pay suppliers.*Actual payments can differ/);
 });
 
 test('grants and receipts notes are drawn in the shared head, grants word for word', () => {
@@ -150,4 +154,20 @@ test('absent and detached Money strips do not read font readiness or layout',()=
   const reveal=runInNewContext(source.slice(start,end)+';revealCurrentTab',{document:{get fonts(){reads++;return {ready:{then(){}}};}}});
   reveal(null);reveal(undefined);reveal({isConnected:false,querySelector:()=>assert.fail('departed strip was measured')});
   assert.equal(reads,0,'FontFaceSet.ready can force a full style/layout flush');
+});
+
+test('contract searches expose the supplier and the original notice on desktop and mobile',async()=>{
+  const supplier_id='s-'+'1'.repeat(20);
+  const row={id:'CN123',title:'Road safety',supplier:'Sample Co',supplier_id,amount:54000};
+  const load=async()=>({rows:[row],page:1,pageSize:50,total:1});
+  const doc=new JSDOM(await contractsHubHTML(load,new URLSearchParams()),{url:'https://opax.test/money/contracts'}).window.document;
+  assert.equal(doc.querySelector('.dt-guide strong').textContent,'1 contract');
+  assert.equal(new URL(doc.querySelector('.dt-guide a').href).searchParams.get('t.q'),'Road safety');
+  for(const selector of ['.dt-phone-meta a','[data-label="Supplier"] a']){
+    assert.equal(doc.querySelector(selector).pathname,'/subject/supplier/'+supplier_id);
+  }
+  assert.equal(doc.querySelector('[data-primary] .dt-value a').hostname,'www.tenders.gov.au');
+  const result=new JSDOM(await contractsHubHTML(load,new URLSearchParams({'t.q':'Road safety'}))).window.document;
+  assert.equal(result.querySelector('[data-search]').value,'Road safety');
+  assert.equal(result.querySelector('.dt-guide nav'),null);
 });

@@ -1,4 +1,4 @@
-import { guardTableURL, mountDataTable, serializeQuery } from './datatable.js?v=d86685a921';
+import { guardTableURL, mountDataTable, serializeQuery } from './datatable.js?v=41b7e255d4';
 
 export const STATE_CONTRACTS_PATH = '/money/state-contracts';
 export const STATE_CONTRACTS_ENDPOINT = '/api/table/state-contracts';
@@ -31,6 +31,7 @@ export const stateContractsTableConfig = (jurisdictions = []) => ({
   columnsVisible: ['title', 'supplier', 'agency', 'jurisdiction', 'amount', 'value_basis', 'award_date', 'contract_number'],
   source: { endpoint: STATE_CONTRACTS_ENDPOINT }, defaultSort: { key: 'award_date', dir: 'desc' },
   pageSize: 50, urlKey: 't',
+  searchGuide: {hint:'Supplier, ABN or contract', nouns:['contract record','contract records']},
   primaryLink: recordLink,
   actions: [
     { icon: '→', label: 'Open contract record', href: recordLink },
@@ -73,6 +74,10 @@ export function mountStateContracts(host) {
     const busy = host.hasAttribute('aria-busy');
     const ready = !busy && page && !host.querySelector('[role="alert"]');
     const scopes = stateContractLinks(codes, query, ready ? JSON.parse(page.textContent) : {});
+    const selected = scopes.find(scope => scope.current)?.code || '';
+    for (const note of host.parentElement.querySelectorAll('[data-contract-coverage]')) {
+      note.hidden = note.dataset.contractCoverage !== selected;
+    }
     links.forEach((link, index) => {
       const scope = scopes[index];
       link.href = scope.href;
