@@ -3,7 +3,7 @@ import { act } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
 import TestRenderer from 'react-test-renderer';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import { SegmentedPicker } from '../src/design/controls';
+import { PopUpButton, SegmentedPicker } from '../src/design/controls';
 import { ScopeControl } from '../src/features/bills/BillsList';
 import * as measure from '../src/features/money/map/measure';
 
@@ -43,6 +43,28 @@ afterEach(() => {
   mockBarEdge = 'trailing';
   jest.restoreAllMocks();
 });
+
+test.each(['trailing', 'unspecified'] as const)(
+  'a standalone month picker uses the same inset as a row with the bar %s',
+  (edge) => {
+    mockBarEdge = edge;
+    let renderer!: TestRenderer.ReactTestRenderer;
+    act(() => {
+      renderer = TestRenderer.create(
+        <PopUpButton
+          label="Month"
+          value="2026-08"
+          options={[{ value: '2026-08', label: 'August 2026' }]}
+          onChange={() => undefined}
+        />,
+      );
+    });
+    expect(renderer.root.findByType(Host).props.ignoreSafeArea).toBe(
+      edge === 'trailing' ? 'container' : undefined,
+    );
+    act(() => renderer.unmount());
+  },
+);
 
 describe("the Bills list's scope control", () => {
   /** The control's own width, then each label's, as read before paint. */

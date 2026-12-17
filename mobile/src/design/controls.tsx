@@ -698,11 +698,11 @@ function MenuPicker<T extends string>({
           : undefined
       }
     >
-      {/* The list already owns the bar inset. Reapplying it inside a
-          SwiftUI menu row displaced the value onto the first bill after
-          scrolling back to the top on the Duo. */}
+      {/* The list already owns the bar inset. Reapplying it in SwiftUI
+          displaced both the Bills row and the standalone Largest grants
+          month picker when returning to the top on the Duo. */}
       <Host
-        ignoreSafeArea={onRail && row ? 'container' : undefined}
+        ignoreSafeArea={onRail ? 'container' : undefined}
         matchContents={{ vertical: true, horizontal: !wide && !fill }}
         style={
           wide
