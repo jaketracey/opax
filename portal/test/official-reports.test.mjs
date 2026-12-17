@@ -107,6 +107,59 @@ test('each server page uses only its list index, contains record links and expos
     assert.doesNotMatch(page.prerender,/An association does not prove influence|—/);
   }
 });
+test('overview searches all four indexes only on demand, links to matching records and keeps each collection query', async () => {
+  const requests = [];
+  const traced = { fetch: request => { requests.push(new URL(request.url).pathname); return assets.fetch(request); } };
+  const url = new URL('https://opax.com.au/official-reports');
+  const home = await officialReportsPage(null, url, traced);
+  const form = new JSDOM(home.prerender).window.document.querySelector('form[role=search]');
+  assert.equal(form.method, 'get');
+  assert.equal(form.getAttribute('action'), '/official-reports');
+  assert.equal(form.elements.q.value, '');
+  assert.deepEqual(requests, ['/report-records/index.json']);
+
+  const q = 'Police';
+  url.searchParams.set('q', q);
+  requests.length = 0;
+  const page = await officialReportsPage(null, url, traced);
+  const d = new JSDOM(page.prerender, { url: url.href }).window.document;
+  assert.equal(page.noindex, true);
+  assert.equal(d.querySelector('[name=q]').value, q);
+  assert.equal(requests.length, 5);
+  assert.equal(new Set(requests).size, 5);
+  let total = 0;
+  for (const [type, index] of Object.entries(indexes)) {
+    const group = d.querySelector('section[aria-labelledby="or-' + type + '"]');
+    const expected = queryReports(index, { q });
+    total += expected.reports;
+    assert.ok(expected.total, type);
+    assert.equal(group.querySelector('h2').textContent, REPORT_COLLECTIONS[type].title);
+    assert.equal(group.querySelector('p').textContent, reportCount(expected, type));
+    assert.equal(group.querySelector('a').getAttribute('href'), reportRoot(type) + '?q=Police');
+    if (expected.total > 3) assert.match(group.querySelector('a').textContent, /View all matches/);
+    const slugs = expected.rows.slice(0, 3).flatMap(r => type === 'annual_report' ? r.years.map(y => y.slug) : [r.slug]);
+    assert.deepEqual([...group.querySelectorAll('.or-row a')].map(a => a.pathname), slugs.map(slug => '/report/' + slug));
+  }
+  assert.equal(d.querySelector('h2').textContent, total.toLocaleString('en-AU') + ' matching records in 4 collections');
+  assert.equal(d.querySelector('.or-results-head a').pathname, '/official-reports');
+  assert.equal(d.querySelector('.or-pagination'), null);
+});
+
+test('overview distinguishes empty searches from unavailable indexes and escapes input', async () => {
+  const url = new URL('https://opax.com.au/official-reports');
+  for (const q of ['"><img src=x>zzznomatchingreport', '???']) {
+    url.searchParams.set('q', q);
+    const page = await officialReportsPage(null, url, assets);
+    const d = new JSDOM(page.prerender).window.document;
+    assert.equal(d.querySelector('[name=q]').value, q);
+    assert.equal(d.querySelector('img, .or-row'), null);
+    assert.match(d.querySelector('h2').textContent, /No matching records/);
+    assert.equal(d.querySelectorAll('.or-collection').length, 4);
+  }
+  const unavailable = { fetch: request => request.url.endsWith('index-annual_report.json') ? new Response('', {status: 503}) : assets.fetch(request) };
+  await assert.rejects(officialReportsPage(null, url, unavailable), /index unavailable/);
+});
+
 test('a related body can find a report whose publisher remains the reporting body', () => {
   const found = queryReports(indexes.agency_report, state('agency_report', { q: 'Gellung Warl' }));
   assert.ok(found.rows.some(row => row.body === 'Self-Determination Fund'));
@@ -150,6 +203,40 @@ test('enhancement loads its index lazily, collapses unused mobile filters and co
   }
   const desktop=await browserPage({mobile:false});assert.equal(desktop.more.open,true);desktop.dom.window.close();
 });
+test('collection links preserve only the query on first load, live input, empty recovery and clear', async () => {
+  const { dom, w, input } = await browserPage({ query: '?q=Police&year=2024-25&page=2&sort=title' });
+  const links = [...w.document.querySelectorAll('.or-tabs a')];
+  assert.equal(links.length, 5);
+  for (const link of links) assert.equal(link.search, '?q=Police');
+  assert.equal(links[0].pathname, '/official-reports');
+  input.value = 'zzznomatch & another';
+  input.dispatchEvent(new w.Event('input', { bubbles: true }));
+  for (const link of links) assert.equal(link.search, '?q=zzznomatch+%26+another');
+  await tick(180);
+  assert.equal(w.document.querySelector('.or-empty a').href, links[0].href);
+  w.document.querySelector('.or-empty [data-or-clear]').click();
+  await tick(20);
+  for (const link of links) assert.equal(link.search, '');
+  dom.window.close();
+});
+
+test('a slow first index cannot overwrite a newer query or its collection links during debounce', async () => {
+  const { dom, w, form, input } = await browserPage();
+  let finish;
+  w.fetch = () => new Promise(resolve => { finish = resolve; });
+  input.value = 'Pol';
+  form.dispatchEvent(new w.Event('submit', {bubbles:true, cancelable:true}));
+  input.value = 'Police';
+  input.dispatchEvent(new w.Event('input', {bubbles:true}));
+  finish(Response.json(indexes.annual_report));
+  await tick(20);
+  assert.equal(input.value, 'Police');
+  assert.equal(w.document.querySelector('.or-tabs a').search, '?q=Police');
+  await tick(160);
+  assert.equal(w.location.search, '?q=Police');
+  dom.window.close();
+});
+
 test('typing replaces history; changes, submit and pagination push; Escape clears; popstate restores', async () => {
   const {dom,w,input,form,more}=await browserPage();
   const history=[];

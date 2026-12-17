@@ -1,10 +1,14 @@
-import { reportState, queryReports, reportResultsHTML, reportCount, reportFilterCount, reportFilterLabel } from './official-reports-model.js';
+import { reportState, reportSearchHref, queryReports, reportResultsHTML, reportCount, reportFilterCount, reportFilterLabel } from './official-reports-model.js';
 const root = document.querySelector('[data-official-reports]');
 if (root) {
   const type = root.dataset.officialReports, form = root.querySelector('form');
   const results = root.querySelector('[data-or-results]'), count = root.querySelector('[data-or-count]');
   const more = root.querySelector('.or-more'), input = form.querySelector('[name="q"]');
   const mobile = matchMedia('(max-width:600px)');
+  const tabs = document.querySelectorAll('[data-or-collection]');
+  const updateTabs = q => {
+    for (const link of tabs) link.href = reportSearchHref(link.dataset.orCollection, q);
+  };
   let index, loading, timer, revision = 0;
   root.classList.add('or-live');
   const disclosure = (state, reset = false) => {
@@ -32,6 +36,7 @@ if (root) {
     for (const control of form.elements) if (control.name && control.name in state) control.value = state[control.name] || (control.name === 'sort' ? 'newest' : '');
     results.innerHTML = reportResultsHTML(result, type, state);
     count.textContent = reportCount(result, type);
+    updateTabs(state.q);
     root.querySelector('.or-results-head [data-or-clear]').hidden = !state.q?.trim() && !reportFilterCount(state, type);
     disclosure(state);
     let robots = document.querySelector('meta[name="robots"]');
@@ -60,7 +65,13 @@ if (root) {
   form.addEventListener('pointerdown', warm);
   if (location.search) warm();
   form.addEventListener('submit', e => { e.preventDefault(); clearTimeout(timer); void update(); });
-  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { void update('replace'); }, 150); });
+  input.addEventListener('input', () => {
+    // An earlier index request can finish during the debounce and overwrite the new text.
+    revision++;
+    clearTimeout(timer);
+    updateTabs(input.value);
+    timer = setTimeout(() => { void update('replace'); }, 150);
+  });
   input.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     e.preventDefault(); e.stopPropagation(); clearTimeout(timer); input.value = ''; void update('replace');

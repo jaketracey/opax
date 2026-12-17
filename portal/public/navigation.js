@@ -50,7 +50,8 @@
           page('/subject/campaigner', 'Campaigners & third parties', 'Organisations spending on politics.'),
         ] },
         { heading: 'Public money', links: [
-          page('/money/contracts', 'Government contracts', 'Contract awards, by supplier and by agency.'),
+          page('/money/contracts', 'Government contracts', 'Commonwealth awards by supplier and agency.'),
+          page('/money/state-contracts', 'State and territory contracts', 'Search published procurement disclosures from states and territories.'),
           page('/subject/supplier', 'Suppliers', 'The organisations that win government contracts.', { menu: false }),
           page('/subject/agency', 'Agencies', 'Contract awards, by the agency that made them.', { menu: false }),
           page('/money/grants', 'Grants', 'Grant awards, resolved to their recipients.'),

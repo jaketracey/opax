@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {searchCatalog,matchesCatalogFilters} from '../src/catalog-search.ts';
 import {tokens,normalize,bucket} from '../src/catalog-query.mjs';
-import {programRecord,programKey} from '../../scripts/build_search_catalog.mjs';
+import {programRecord,programKey,compactCatalogMeta} from '../../scripts/build_search_catalog.mjs';
 import {reportsPublished} from '../../scripts/reports_flag.mjs';
 const assets={fetch:async request=>{
  const path=new URL(request.url).pathname;
@@ -171,13 +171,17 @@ test('unfiltered searches read meta-core.json and return exactly what meta.json 
  const kindIndex=new Map(kinds.map((k,i)=>[k,i]));
  const files={meta,'meta-core':{kinds,kind:meta.map(m=>kindIndex.get(m[0])),to:meta.map(m=>m[2])},...Object.fromEntries(Object.entries(terms).map(([b,p])=>['terms-'+b,p]))};
  for(let i=0;i<meta.length;i+=256)files['records-'+i/256]=records.slice(i,i+256);
- // Separate module instances, so each keeps its own isolate cache: one catalogue has meta-core.json, one predates it.
+ const compact = compactCatalogMeta(meta);
+ assert.ok(compact.rows.length < meta.length);
+ assert.deepEqual(compact.ids.map(id=>compact.rows[id]),meta);
+ // Compare both current indexes to a catalogue with only flat metadata.
  const withCore=await import('../src/catalog-search.ts?core'),without=await import('../src/catalog-search.ts?full');
  const seen=[];
  const catalog=core=>({fetch:async request=>{
   const path=new URL(request.url).pathname;if(core)seen.push(path.split('/').pop());
   if(path==='/search-catalog/manifest.json')return Response.json({version:'0123456789abcdef',count:meta.length,counts:{},recordShardSize:256,coverage:'fixture'});
   const name=path.split('/').pop().replace(/\.json$/,'');
+  if(core && name==='meta')return Response.json(compact);
   return name in files && (core || name!=='meta-core') ? Response.json(files[name]) : new Response('missing',{status:404});
  }});
  const url=params=>new URL('https://opax.com.au/api/search-all?'+new URLSearchParams(params));
@@ -228,4 +232,31 @@ test('a paged search orders rows from dates.json, reads only the shards a page s
    else assert.equal(before,new Set(page.stubs.map(s=>Math.floor(s.id/256))).size,'every selected shard, up front');
   }
  }
+});
+
+test('search identifies the state register and links to an individual disclosure with its qualified value',async()=>{
+ const pages=await find('state contracts',{kind:'page'});
+ assert.equal(pages.results[0].href,'/money/state-contracts');
+ const {results}=await find('perinatal',{kind:'contract',state:'tas',from:'2026'});
+ const row=results.find(r=>r.record_id==='tas:14917');
+ assert.ok(row);
+ assert.equal(row.href,'/money/state-contracts?record=tas%3A14917');
+ assert.equal(row.url,'https://www.tenders.tas.gov.au/ContractAwarded/Details/14917');
+ assert.match(row.snippet,/\$251,368\.00 \(Estimated total excluding the extension option\)/);
+ assert.match(row.title,/Diginostic/);
+ assert.equal(row.date,'2026-11-26');
+ assert.equal((await find('Diginostic',{kind:'contract',state:'tas',to:'2025'})).total,0);
+ assert.equal((await find('Diginostic',{kind:'contract',state:'federal'})).results.some(r=>r.record_id===row.record_id),false);
+});
+
+test('state search keeps a missing amount or record date distinct from a zero or an exact date',async()=>{
+ const nt=await find('Channel Island',{kind:'contract',state:'nt'});
+ const disclosure=nt.results.find(r=>r.record_id==='nt:tgen:channel-island-battery');
+ assert.match(disclosure.snippet,/Contract value undisclosed/);
+ assert.doesNotMatch(disclosure.snippet,/\$0/);
+ const sa=await find('Nicolson Avenue Primary School Stem Works',{kind:'contract',state:'sa',from:'2018',to:'2018'});
+ const fiscal=sa.results.find(r=>r.record_id==='sa:dit:2017-18:2');
+ assert.equal(fiscal.date,null);
+ assert.equal(fiscal.dateLabel,'FY 2017-18');
+ assert.equal((await find('Nicolson Avenue Primary School Stem Works',{kind:'contract',state:'sa',since:'2017-01-01'})).results.some(r=>r.record_id===fiscal.record_id),false);
 });

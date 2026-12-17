@@ -84,10 +84,11 @@ test('every menu, footer and shortcut link is a page the Worker serves', async (
       : href === '/register/tax-expenditures' ? {'/tax-expenditures/data.json': JSON.parse(readFileSync(new URL('../../data/staged/tax-expenditures/hub.json',import.meta.url),'utf8'))} : {};
     // A link behind the reports gate is drawn only where they are published (REPORTS_ENABLED).
     const env = menuLinks.some(l => l.href === href && l.gate === 'reports') ? { REPORTS_ENABLED: 'true' } : {};
-    const act=href==='/register/act-invoices' ? await tableDatabase({memorySQL:true,datasets:{'act-invoices':[{row:actRow()}]},metadata:{'act-invoices':actMetadata}}) : null;
+    const tables = href === '/register/act-invoices' ? await tableDatabase({memorySQL:true,datasets:{'act-invoices':[{row:actRow()}]},metadata:{'act-invoices':actMetadata}})
+      : href === '/money/state-contracts' ? await tableDatabase({memorySQL:true,datasets:{'state-contracts':[{row:{id:'tas:1',title:'Example',jurisdiction:'TAS'}}]}}) : null;
     let response;
-    try {response = await workerFetch(href, {...env,...(act?{TABLE_DB:act.db}:{})}, {}, {assets:fixtures});}
-    finally {await act?.close();}
+    try {response = await workerFetch(href, {...env,...(tables?{TABLE_DB:tables.db}:{})}, {}, {assets:fixtures});}
+    finally {await tables?.close();}
     assert.equal(response.status, 200, href);
     await response.arrayBuffer();
   }
@@ -407,11 +408,11 @@ test('Instruments sits under Parliament with Bills, never on the top level, and 
   assert.equal(label(nav.trail('/instrument/F2026L00001', 'An instrument')), 'Legislative instruments › An instrument');
 });
 
-test('the Money menu draws eight links; the pages it leaves out keep their footer link, trail and group', async () => {
+test('the Money menu draws nine links; the pages it leaves out keep their footer link, trail and group', async () => {
   const money = nav.groups.find(g => g.id === 'money');
   const drawn = heading => money.columns.find(c => c.heading === heading).links.filter(l => l.menu !== false).map(l => l.href);
   assert.deepEqual(drawn('Political money'), ['/money/receipts', '/subject/donor', '/subject/campaigner']);
-  assert.deepEqual(drawn('Public money'), ['/money/contracts', '/money/grants', '/register/gov-advertising', '/register/government-finance', '/register/tax-expenditures']);
+  assert.deepEqual(drawn('Public money'), ['/money/contracts', '/money/state-contracts', '/money/grants', '/register/gov-advertising', '/register/government-finance', '/register/tax-expenditures']);
   const out = money.columns.flatMap(c => c.links).filter(l => l.menu === false);
   assert.deepEqual(out.map(l => l.href), ['/money', '/subject/supplier', '/subject/agency', '/connections', '/register/act-invoices']);
   // Only the Money group leaves pages out of its menu.

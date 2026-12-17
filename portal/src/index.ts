@@ -4735,7 +4735,7 @@ async function buildRouteMeta(route: SeoRoute, url: URL, request: Request, env: 
     case 'state-bills': return base(await stateBillsPage(url, stateBillsReader(env.ASSETS), prerenderBlock))
     case 'government-finance': return base(await governmentFinancePage(url, governmentFinanceReader(env.ASSETS), prerenderBlock))
     case 'act-invoices': return base(await actInvoicesPage(url,env,prerenderBlock))
-    case 'state-contracts': return base(await stateContractsPage(url,env,prerenderBlock))
+    case 'state-contracts': return base(await stateContractsPage(url,env,prerenderBlock,SITE_ORIGIN))
     case 'sa-grants': return base(await saGrantsPage(url,saGrantsReader(env.ASSETS),prerenderBlock))
     case 'gov-advertising': return base(await govAdvertisingPage(url, govAdvertisingReader(env.ASSETS), prerenderBlock, (await loadAgencies(env).catch(()=>null))?.agencies || []))
     case 'tax-expenditures': return base(await taxExpendituresPage(url, taxExpendituresReader(env.ASSETS), prerenderBlock))

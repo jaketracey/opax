@@ -7,7 +7,9 @@ export type ReportQuery = Record<string, string>
 export type ReportResults = { rows: ReportIndexRow[]; total: number; reports: number; pages: number; page: number; filtered: boolean; available: number; availableReports: number }
 export const REPORT_COLLECTIONS: Record<ReportType, { path: string; title: string; description: string; source: string; filters: [string, string][] }>
 export const PAGE_SIZE: number
+export const REPORT_QUERY_LIMIT: number
 export function reportRoot(type: string): string
+export function reportSearchHref(type: string | null, query: string): string
 export function jurisdictionName(value: string): string
 export function escapeReportHTML(value: unknown): string
 export function reportState(params: URLSearchParams, type: ReportType): ReportQuery
@@ -18,3 +20,4 @@ export function queryReports(index: ReportIndex, state: ReportQuery): ReportResu
 export function reportCount(result: ReportResults, type: ReportType): string
 export function reportPageHref(type: ReportType, state: ReportQuery, page: number): string
 export function reportResultsHTML(result: ReportResults, type: ReportType, state: ReportQuery): string
+export function reportRowsHTML(rows: ReportIndexRow[], type: ReportType): string

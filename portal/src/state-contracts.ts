@@ -1,20 +1,75 @@
 import { dataTableHTML, guardTableURL, serializeQuery, type Page } from '../public/datatable.js'
-import { STATE_CONTRACTS_ENDPOINT, stateContractsTableConfig } from '../public/state-contracts-table.js'
+import { shortDate } from '../public/format.js'
+import { STATE_CONTRACTS_ENDPOINT, STATE_CONTRACTS_PATH, stateContractHref, stateContractLinks, stateContractsTableConfig } from '../public/state-contracts-table.js'
 import { tableApi } from './table-api'
-import { escapeHtml } from './seo-content'
+import { escapeHtml, type Crumb } from './seo-content'
+import { sourceLineHTML } from '../public/party-page.js'
 
 type Env = { ASSETS: Fetcher; TABLE_DB: D1Database; CACHE_EPOCH?: string }
-type Block = (title: string, text: string, links?: string) => string
+type Block = (title: string, text: string, links?: string, crumbs?: Crumb[]) => string
 type Source = { name: string; url: string; coverage: string; licence?: string }
-type Manifest = { sources: Record<string, Source> }
+type Manifest = { as_of: string; sources: Record<string, Source> }
 
-export async function stateContractsPage(url: URL, env: Env, block: Block) {
-  const title = 'State and territory contracts'
-  const description = 'Search selected official contract disclosures by supplier, agency, source reference or subject. Values are the amounts disclosed by each publisher.'
-  const config = stateContractsTableConfig()
-  const { query, rejected } = guardTableURL(config, url)
+const register = 'State and territory contracts'
+const readReceipt = (env: Env) => env.ASSETS.fetch(new Request('https://local.invalid/state-contracts/manifest.json'))
+
+type Disclosure = {
+  id: string; jurisdiction: string; title: string; agency: string; supplier: string | null; supplier_abn: string | null
+  amount: number | null; value_basis: string; award_date: string | null; financial_year: string | null
+  contract_number: string | null; procurement_method: string | null; description: string | null; url: string
+}
+
+async function contractRecord(url: URL, env: Env, block: Block, origin: string) {
+  const error = (status: number) => {
+    const title = status === 404 ? 'Contract record not found' : 'Contract record temporarily unavailable'
+    const description = status === 404 ? 'Search the register by supplier or contract number.' : 'Please try again shortly.'
+    return { status, noindex: true, title: title + ' · OPAX', description,
+      prerender: block(title, description, `<p><a href="${STATE_CONTRACTS_PATH}">Browse the register</a></p>`) }
+  }
+  const ids = url.searchParams.getAll('record')
+  if (ids.length !== 1 || !/^[a-z]{2,3}:[a-z0-9:-]{1,128}$/i.test(ids[0])) return error(404)
+  // Contract numbers can repeat or be absent. The published projection's ID
+  // is unique and indexed, so one lookup suffices even for very large registers.
+  if (!env.TABLE_DB) return error(503)
+  const result = await Promise.all([
+    env.TABLE_DB.prepare(`SELECT id, jurisdiction, title, agency, supplier, supplier_abn, amount, value_basis,
+      award_date, financial_year, contract_number, procurement_method, description, url
+      FROM table_state_contracts WHERE id = ?`).bind(ids[0]).first<Disclosure>(),
+    readReceipt(env).then(res => res.ok ? res.json<Manifest>() : null),
+  ]).catch(() => null)
+  if (!result) return error(503)
+  const [row, manifest] = result
+  if (!row) return error(404)
+  const source = manifest?.sources[row.jurisdiction]
+  if (!manifest || !source || !/^https:\/\//.test(row.url)) return error(503)
+  const value = row.amount == null ? 'Not recorded' : row.amount.toLocaleString('en-AU', {style:'currency',currency:'AUD'})
+  const intro = [row.jurisdiction, row.agency, row.award_date && shortDate(row.award_date)].filter(Boolean).join(' · ')
+  const facts = [
+    ['Supplier', row.supplier || 'Not recorded'], ['Published ABN', row.supplier_abn],
+    ['Contract number', row.contract_number], ['Financial year', row.financial_year],
+    ['Procurement method', row.procurement_method],
+  ].filter(([,v]) => v).map(([label,v]) => `<div><dt>${label}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')
+  const browse = STATE_CONTRACTS_PATH + '?' + serializeQuery({filters:{jurisdiction:[row.jurisdiction]}}, 't')
+  const notes = sourceLineHTML({ updated:manifest.as_of, dateLabel:'Snapshot', source:source.name,
+    originals:[{href:source.url,label:'Publisher register'}, ...(source.licence ? [{href:source.licence,label:'Licence'}] : [])],
+    notes:[escapeHtml(source.coverage)], facts:[['OPAX record ID',escapeHtml(row.id)]] })
+  const body = `<div class="state-contract-record">
+    <dl><div><dt>Disclosed value</dt><dd><strong>${escapeHtml(value)}</strong> ${escapeHtml(row.value_basis)}</dd></div>${facts}</dl>
+    ${row.description ? `<p>${escapeHtml(row.description)}</p>` : ''}
+    <p class="record-core-pages"><a class="ui-button" data-variant="primary" href="${escapeHtml(row.url)}">Open publisher source</a>
+    <a href="${escapeHtml(browse)}">Browse ${escapeHtml(row.jurisdiction)} contracts</a></p>${notes}</div>`
+  return {status:200, noindex:true, canonical:origin + stateContractHref(row.id), title:row.title + ' · OPAX',
+    description:intro, prerender:block(row.title, intro, body, [{label:register,href:STATE_CONTRACTS_PATH},{label:'Contract record'}])}
+}
+
+export async function stateContractsPage(url: URL, env: Env, block: Block, origin = url.origin) {
+  if (url.searchParams.has('record')) return contractRecord(url, env, block, origin)
+
+  const title = register
+  const description = 'Search by supplier, agency, contract number or subject. Coverage varies by jurisdiction.'
+  const { query, rejected } = guardTableURL(stateContractsTableConfig(), url)
   const [receipt, response] = await Promise.all([
-    env.ASSETS.fetch(new Request('https://local.invalid/state-contracts/manifest.json')),
+    readReceipt(env),
     tableApi(new Request('https://local.invalid' + STATE_CONTRACTS_ENDPOINT + '?' + serializeQuery(query)), env),
   ])
   const links = '<p><a href="/money/contracts">Commonwealth contracts</a> · <a href="/register/act-invoices">ACT paid invoices</a></p>'
@@ -24,10 +79,22 @@ export async function stateContractsPage(url: URL, env: Env, block: Block) {
   }
   const manifest = await receipt.json<Manifest>()
   const page = await response.json<Page>()
-  const sources = Object.values(manifest.sources).map(source => {
+  const codes = Object.keys(manifest.sources).sort()
+  const config = stateContractsTableConfig(codes)
+  const sources = codes.map(code => {
+    const source = manifest.sources[code]
     const licence = source.licence ? ` · <a href="${escapeHtml(source.licence)}">Licence</a>` : ''
-    return `<li>${escapeHtml(source.coverage)} <a href="${escapeHtml(source.url)}">${escapeHtml(source.name)}</a>${licence}</li>`
+    return `<li><strong>${escapeHtml(code)}</strong> · ${escapeHtml(source.coverage)} <a href="${escapeHtml(source.url)}">${escapeHtml(source.name)}</a>${licence}</li>`
   }).join('')
+  const scopes = stateContractLinks(codes, query, page).map(({code, href, current, count, hidden}) =>
+    `<a class="ui-chip" href="${escapeHtml(href)}" data-contract-jurisdiction="${escapeHtml(code)}" aria-current="${current}"${hidden ? ' hidden' : ''}>${escapeHtml(code || 'All')} <span>${escapeHtml(count)}</span></a>`
+  ).join('')
   return { ...head, status: 200, noindex: rejected || Boolean(url.search),
-    prerender: block(title, description, links) + `<section class="wrap" aria-label="State and territory contract disclosures"><p>Contract values describe published awards and arrangements. The registers cover different reporting periods and disclosure rules.</p><ul>${sources}</ul><div data-state-contracts-table>${dataTableHTML(config, page, url)}</div></section><script type="module" src="/state-contracts-table.js"></script>` }
+    prerender: block(title, description, links, [{label:register}]) + `<section class="wrap" aria-label="State and territory contract disclosures">
+      <details class="ui-disclosure"><summary>Coverage and sources · ${escapeHtml(shortDate(manifest.as_of))}</summary>
+        <div class="ui-disclosure-body"><p>Reporting periods and disclosure rules vary. Each publisher defines the contract value. A blank value means no amount was recorded.</p><ul>${sources}</ul></div>
+      </details>
+      <nav class="ui-filter-bar state-contract-scopes" aria-label="Matching contracts by jurisdiction">${scopes}</nav>
+      <div data-state-contracts-table>${dataTableHTML(config, page, url)}</div>
+    </section><script type="module" src="/state-contracts-table.js"></script>` }
 }
