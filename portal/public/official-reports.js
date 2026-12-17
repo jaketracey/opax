@@ -76,7 +76,13 @@ if (root) {
     if (e.key !== 'Escape') return;
     e.preventDefault(); e.stopPropagation(); clearTimeout(timer); input.value = ''; void update('replace');
   });
-  form.addEventListener('change', () => { clearTimeout(timer); void update(); });
+  // Search already updates on input. Replacing the list on blur removes
+  // the pressed link between pointerdown and click.
+  form.addEventListener('change', event => {
+    if (event.target === input) return;
+    clearTimeout(timer);
+    void update();
+  });
   root.addEventListener('click', async e => {
     const link = e.target.closest('[data-or-page], [data-or-clear]');
     if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;

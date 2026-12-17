@@ -158,3 +158,23 @@ test('invalid input is refused before any read', async () => {
   await invalid({ view: 'facts', year: '2025-2026' });
   await invalid({ view: 'nope' });
 });
+
+test('funding extract preserves reported units, pages and distinct approval, expense and cash rows', async () => {
+  const {facts, metrics} = await read('/agency-reports/funding.json');
+  assert.deepEqual(facts.map(f => f.id).sort(), allFacts.filter(f => f.metric in metrics).map(f => f.id).sort());
+  for (const { jurisdiction, ...row } of facts) {
+    assert.ok(jurisdiction);
+    assert.deepEqual(row, allFacts.find(f => f.id === row.id));
+  }
+  for (const [metric, query, expected] of [['funding_approved', 'Deakin', 'Healthway'], ['funding_received', 'Lotterywest', 'Screenwest'],
+    ['grant_expenditure', 'Screenwest', 'Lotterywest'], ['funding_approved_total', '', 'Self-Determination Fund']]) {
+    const out = await call({ view: 'facts', metric, ...(query && {query}) });
+    cited(out);
+    assert.ok(out.rows.some(r => r.metric === metric && r.agency.includes(expected) && r.note));
+  }
+  const fund = facts.filter(r => r.report_id === 'vic-self-determination-fund-2024-25-annual-report');
+  assert.equal(fund.filter(r => r.metric === 'grant_expenditure' && r.counterparty).length, 25);
+  for (const [metric, page] of [['funding_approved_total', 29], ['grant_expenditure', 51], ['funding_distributed_total', 45]]) {
+    assert.ok(fund.some(r => r.metric === metric && r.page === page && !r.counterparty));
+  }
+});

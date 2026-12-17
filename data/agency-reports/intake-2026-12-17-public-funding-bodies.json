@@ -1,0 +1,79 @@
+{
+ "as_of": "2026-12-17",
+ "source": "Annual reports from each organisation’s own publications page",
+ "scope": "Victorian public trusts and Western Australian grant makers and grant recipients, 2025–26.",
+ "reporting_body_roster": {},
+ "catalogues": [
+  "https://www.qvwc.org.au/resources",
+  "https://www.lotterywest.wa.gov.au/lotterywest/about-us",
+  "https://www.healthway.wa.gov.au/our-organisation/publications",
+  "https://www.screenwest.com.au/about-us/corporate-publications/"
+ ],
+ "reports": [
+  {
+   "report_id": "vic-queen-victoria-womens-centre-trust-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Queen Victoria Women's Centre Trust",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.qvwc.org.au/s/QVWC_AR-25-26_Final.pdf",
+   "catalogue_url": "https://www.qvwc.org.au/resources",
+   "sha256": "7c6104e1fdd61abeca392ae8ca357170b94bd2ce5bfbbdeae353175345e3eab5",
+   "bytes": 6838237,
+   "pages": 50,
+   "acquisition": "Publisher PDF collected in Codex with OPAXBot",
+   "intake": "2026-12-17",
+   "rights_note": "© Queen Victoria Women’s Centre. Copyright State of Victoria. Reproduction subject to the Copyright Act 1968."
+  },
+  {
+   "report_id": "wa-lotteries-commission-lotterywest-2025-26-annual-report",
+   "jurisdiction": "WA",
+   "agency": "Lotteries Commission (Lotterywest)",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://cdn.sanity.io/files/cabqvweh/lw-corp-production/b5878c426ad82e18874f34e29b34468874893e92.pdf",
+   "catalogue_url": "https://www.lotterywest.wa.gov.au/lotterywest/about-us",
+   "sha256": "4de79c612f55da7319971b72bb4d423e31f34ced0b91d94599860f2ef673a18e",
+   "bytes": 56458892,
+   "pages": 64,
+   "acquisition": "Publisher PDF collected in Codex with OPAXBot",
+   "intake": "2026-12-17",
+   "file_note": "Grant distributions recognised on approval and amounts paid in cash are reported separately. The financial statements distinguish statutory and discretionary grants."
+  },
+  {
+   "report_id": "wa-western-australian-health-promotion-foundation-healthway-2025-26-annual-report",
+   "jurisdiction": "WA",
+   "agency": "Western Australian Health Promotion Foundation (Healthway)",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://cdn.sanity.io/files/cabqvweh/lw-healthway-production/a16472d5c08d9886df33ae588ec82a2a71a3f91b.pdf",
+   "catalogue_url": "https://www.healthway.wa.gov.au/our-organisation/publications",
+   "sha256": "ecb0afbab2f88488c805bfd86ee5ad987c41ff920d945d9eb377d69cf892ea62",
+   "bytes": 6121958,
+   "pages": 45,
+   "acquisition": "Publisher PDF collected in Codex with OPAXBot",
+   "intake": "2026-12-17",
+   "rights_note": "© Healthway. Publisher terms at https://www.healthway.wa.gov.au/copyright. Selected figures and short source excerpts only.",
+   "file_note": "Selected approvals for Cancer Council Victoria and Deakin University. See the full list of organisations on PDF pages 40–44. The approval amounts, recognised expenses and cash payments each have a different basis."
+  },
+  {
+   "report_id": "wa-screenwest-australia-limited-2025-26-annual-report",
+   "jurisdiction": "WA",
+   "agency": "Screenwest (Australia) Limited",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.screenwest.com.au/wp-content/uploads/2026/10/Screenwest-Annual-Report-2025-2026.pdf",
+   "catalogue_url": "https://www.screenwest.com.au/about-us/corporate-publications/",
+   "sha256": "8b5eb3a5211cc0151b72d2d7f16288ae815e0141af132be6366460d1b589ff6e",
+   "bytes": 3438174,
+   "pages": 54,
+   "acquisition": "Publisher PDF collected in Codex with OPAXBot",
+   "intake": "2026-12-17",
+   "file_note": "Screenwest is a not-for-profit company receiving public funding. Its annual report identifies grants from the Western Australian Government through Lotterywest."
+  }
+ ]
+}

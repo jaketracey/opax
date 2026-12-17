@@ -67,7 +67,8 @@ const past = (iso: string, now: Date) => now.getTime() >= Date.parse(iso)
 /** All boundaries are explicit AEDT instants, independent of the Worker's UTC clock. */
 export function vicElectionState(d: VicElection, now = new Date()): VicElectionState {
   if (past(VIC_ELECTION_POLLS_CLOSE,now)) {
-    if (d.current_results?.districts.length) return d.current_results.status === 'final' ? 'results_final' : 'results'
+    const results = visibleResults(d, now)
+    if (results?.districts.length) return results.status === 'final' ? 'results_final' : 'results'
     return 'polls_closed'
   }
   if (past(VIC_ELECTION_DAY_START,now)) return 'election_day'
@@ -96,7 +97,9 @@ export const councilExpired = (d: VicElection, s: Seat, now: Date, index: Assemb
   s.kind === 'region' && past(VIC_ASSEMBLY_EXPIRED_AT,now)
     && (s.districts.some(name=>index?.get(name) != null) || s.roster_date < d.election_day)
 export const pollsClosed = (now: Date) => past(VIC_ELECTION_POLLS_CLOSE,now)
-export const visibleResults = (d: VicElection, now: Date) => pollsClosed(now) ? d.current_results ?? null : null
+// A replay of the poll cannot show a later snapshot. The source dates are Victorian calendar days.
+export const visibleResults = (d: VicElection, now: Date) => pollsClosed(now) && d.current_results
+  && past(d.current_results.fetched + 'T00:00:00+11:00', now) ? d.current_results : null
 
 /** Plain text shared by SSR and the app, including voting links and finder labels. */
 export function vicElectionCopy(d: VicElection, now = new Date(), seat: Seat | null = null) {
@@ -110,7 +113,7 @@ export function vicElectionCopy(d: VicElection, now = new Date(), seat: Seat | n
       ? past(VIC_ELECTION_POLLS_OPEN,now) ? 'Election day is today. Voting is open until 6 pm AEDT.' : 'Election day is today. Voting runs from 8 am to 6 pm AEDT.'
       : `Victorians vote on Saturday 28 November. ${past(d.enrolment_close,now) ? 'Enrolment closed at 8 pm on Tuesday 3 November.' : 'Enrol or update your details by 8 pm on Tuesday 3 November.'}`
   const voting = closed
-    ? {title:'After voting',text:'Voting has closed. Check the VEC for postal vote requirements and count updates.',links:[{label:'VEC election information',url:d.sources.election},{label:'VEC state election results',url:visibleResults(d,now)?.url ?? VIC_ELECTION_RESULTS_URL}]}
+    ? {title:'After voting',text:state === 'results_final' ? 'The VEC has declared all 88 district results. Open the official results for the upper house and vote counts.' : 'Voting has closed. Check the VEC for postal vote requirements and count updates.',links:[{label:'VEC election information',url:d.sources.election},{label:'VEC state election results',url:visibleResults(d,now)?.url ?? VIC_ELECTION_RESULTS_URL}]}
     : {title:'How and where to vote',text:state === 'election_day' ? 'Election day voting is from 8 am to 6 pm AEDT. Check voting locations with the VEC.' : past(VIC_ELECTION_EARLY_CLOSE,now) ? 'Early voting has closed. Election day voting is Saturday 28 November, 8 am to 6 pm AEDT.' : 'Early voting runs 18–27 November, 9 am to 6 pm, except Sunday 22 November. Check locations and hours with the VEC.',links:[{label:'VEC voting options and locations',url:d.sources.voting}]}
   return {state,title,lede,voting,finder:{title:closed ? 'Find a seat and its records' : 'Which seat am I in?',button:closed ? 'Find seat records' : 'Find my seat'}}
 }

@@ -8,6 +8,7 @@
 .or-collection:hover .ui-card-title{color:var(--bronze-ink);text-decoration:underline;text-decoration-color:var(--bronze-rule)}
 .or-coverage{font:var(--type-strong);margin:0;display:flex;flex-wrap:wrap;gap:var(--space-line) var(--space-heading)}
 .or-coverage span{font:var(--type-metadata);color:var(--ink-soft)}
+.or-tabs + .or-scope{margin-block:0 var(--space-block)}
 .or-tabs{display:flex;flex-wrap:wrap;gap:var(--space-line) var(--space-block);margin:0 0 var(--space-block);border-bottom:var(--border-hairline) solid var(--divider-default);font:var(--type-metadata)}
 .or-tabs a{display:inline-flex;align-items:center;min-height:var(--size-target);color:var(--bronze-ink);text-underline-offset:var(--space-line)}
 .or-tabs [aria-current]{color:var(--ink);font:var(--type-strong);text-decoration-thickness:var(--border-focus)}

@@ -48,8 +48,13 @@ function validSeat(s: Seat): boolean {
 
 export function validateVicResults(value: unknown, electionDay: string, districts: string[]): VicResults {
   const r = value as VicResults
-  const resultUrl = (url: unknown) => https(url) && new URL(url as string).hostname === 'www.vec.vic.gov.au'
-    && new URL(url as string).pathname.startsWith(`/results/state-election-results/${electionDay.slice(0,4)}-state-election-results`)
+  const resultUrl = (url: unknown, district?: string) => {
+    if (!https(url) || typeof url !== 'string' || new URL(url).origin !== 'https://www.vec.vic.gov.au') return false
+    if (new URL(url).pathname.startsWith(`/results/state-election-results/${electionDay.slice(0,4)}-state-election-results`)) return true
+    const index = 'https://www.vec.vic.gov.au/results/2026-results'
+    return electionDay === '2026-11-28' && url === (district
+      ? `${index}/district-election-page/results-by-district/${district.replaceAll(' ', '-')}-District-results` : index)
+  }
   if (!object(r) || r.election_day !== electionDay || !validDate(r.fetched) || r.fetched < electionDay
     || !['partial','final'].includes(r.status) || !resultUrl(r.url)
     || !Array.isArray(r.districts) || !r.districts.length || r.districts.length > districts.length
@@ -57,7 +62,7 @@ export function validateVicResults(value: unknown, electionDay: string, district
     || new Set(r.districts.map(row=>row?.name)).size !== r.districts.length
     || !r.districts.every(row=>object(row) && districts.includes(row.name) && validContest(row.result)
       && ['general','supplementary'].includes(row.result.kind) && row.result.date >= electionDay && row.result.date <= r.fetched
-      && (resultUrl(row.result.url) || row.result.kind === 'supplementary' && https(row.result.url)
+      && (resultUrl(row.result.url, row.name) || row.result.kind === 'supplementary' && https(row.result.url)
         && new URL(row.result.url).hostname === 'www.vec.vic.gov.au'
         && new URL(row.result.url).pathname.startsWith('/results/state-election-results/state-by-elections-timeline/'))
       && row.result.party.trim() && row.result.against.trim()

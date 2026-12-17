@@ -1,0 +1,77 @@
+{
+ "report_id": "vic-self-determination-fund-2022-23-annual-report",
+ "read_by": "Codex, 2026-12-17",
+ "pages_read": "Searched the text layer across 45 physical PDF pages. Figures checked on pages 22, 28.",
+ "not_found": [
+  "head_remuneration",
+  "named_remuneration",
+  "executive_band",
+  "executive_count",
+  "executive_remuneration_total",
+  "executive_average_remuneration",
+  "staff_fte",
+  "staff_headcount",
+  "employee_expenses",
+  "consultancy"
+ ],
+ "facts": [
+  {
+   "metric": "net_result",
+   "label_as_published": "Total Comprehensive Income",
+   "value": 34474135,
+   "value_as_published": "34,474,135",
+   "unit": "dollars",
+   "period": "2022-23",
+   "page": 22,
+   "quote": "2023 $ 35,000,002 22,848 (548,715) 34,474,135",
+   "column_as_published": "2023"
+  },
+  {
+   "metric": "funding_received",
+   "label_as_published": "Funding Received",
+   "value": 35000000,
+   "value_as_published": "35,000,000",
+   "unit": "dollars",
+   "period": "2022-23",
+   "page": 28,
+   "quote": "Funding Received Donations Received Total 2023 $ 35,000,000 2 35,000,002",
+   "column_as_published": "2023",
+   "note": "Funding recognised in revenue in Note 2. The report dates the first State contribution to 21 June 2023 on PDF page 3."
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Revenue and Other Income",
+   "value": 35000002,
+   "value_as_published": "35,000,002",
+   "unit": "dollars",
+   "period": "2022-23",
+   "page": 28,
+   "quote": "Note 2 Revenue and Other Income Disaggregation of Revenue Funding Received Donations Received Total 2023 $ 35,000,000 2 35,000,002",
+   "column_as_published": "2023",
+   "note": "Revenue from funding and donations in Note 2. Interest is shown separately on PDF page 22."
+  },
+  {
+   "metric": "consultancy_total",
+   "label_as_published": "Consulting",
+   "value": 152111,
+   "value_as_published": "152,111",
+   "unit": "dollars",
+   "period": "2022-23",
+   "page": 28,
+   "quote": "Consulting 152,111",
+   "column_as_published": "2023",
+   "note": "Consulting expense in Note 3."
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total Expenses",
+   "value": 548715,
+   "value_as_published": "548,715",
+   "unit": "dollars",
+   "period": "2022-23",
+   "page": 28,
+   "quote": "Total Expenses 548,715",
+   "column_as_published": "2023"
+  }
+ ]
+}

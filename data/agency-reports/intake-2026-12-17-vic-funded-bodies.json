@@ -1,0 +1,141 @@
+{
+ "as_of": "2026-12-17",
+ "source": "Annual reports published by Gellung Warl, Mental Health Victoria, VACCA and VALS. Figures read from the publisher PDFs in Codex.",
+ "scope": "Victorian Self-Determination Fund reports from 2022–23 to 2024–25 and 2025–26 reports from Victorian mental health, family and legal service organisations.",
+ "reporting_body_roster": {},
+ "catalogues": [
+  "https://gellungwarl.org/resources/library/self-determination-fund-annual-report-2022-2023/",
+  "https://gellungwarl.org/resources/library/self-determination-fund-annual-report-2023-2024/",
+  "https://gellungwarl.org/resources/library/self-determination-fund-annual-report-2024-2025/",
+  "https://www.mhvic.org.au/about-us/vision-purpose-and-values",
+  "https://www.vacca.org/page/publications-resources-hub/annual-reports/annual-report-2025-2026/",
+  "https://www.vals.org.au/resources/"
+ ],
+ "reports": [
+  {
+   "report_id": "vic-self-determination-fund-2022-23-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Self-Determination Fund",
+   "reporting_year": "2022-23",
+   "document_kind": "Annual report",
+   "edition": "archived",
+   "source_url": "https://gellungwarl.org/wp-content/uploads/2026/05/20230825-FINAL-Self-Determination-Fund-Annual-Report-2022-23-web.pdf",
+   "catalogue_url": "https://gellungwarl.org/resources/library/self-determination-fund-annual-report-2022-2023/",
+   "sha256": "f4ef197ad513882f9d90eec45a582379b09c67cbf317750c4e4ce386fca5daf8",
+   "bytes": 11435734,
+   "pages": 45,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-17",
+   "file_note": "First reporting period to 30 June 2023. The Fund reports the date of its first State contribution on PDF page 3. The figures are from the Fund’s statements, excluding the separate trustee company.",
+   "rights_note": "Publisher PDF retained locally for verification. The public record links to the source.",
+   "attribution": "Self-Determination Fund",
+   "edition_note": "Earlier annual report. The 2025–26 report is also held by OPAX."
+  },
+  {
+   "report_id": "vic-self-determination-fund-2023-24-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Self-Determination Fund",
+   "reporting_year": "2023-24",
+   "document_kind": "Annual report",
+   "edition": "archived",
+   "source_url": "https://gellungwarl.org/wp-content/uploads/2026/05/Trustee-for-the-Self-Determination-Fund-2023-2024-Annual-Report-Final.pdf",
+   "catalogue_url": "https://gellungwarl.org/resources/library/self-determination-fund-annual-report-2023-2024/",
+   "sha256": "64214ab7c25631e784cba3346e34410166c4b04015c8c15a4522024f54c3742d",
+   "bytes": 6774754,
+   "pages": 31,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-17",
+   "file_note": "The PDF uses double-page spreads. The Fund reports money approved and money distributed separately. Note 5 names the three groups that received a first instalment.",
+   "rights_note": "Publisher PDF retained locally for verification. The public record links to the source.",
+   "attribution": "Self-Determination Fund",
+   "edition_note": "Earlier annual report. The 2025–26 report is also held by OPAX."
+  },
+  {
+   "report_id": "vic-self-determination-fund-2024-25-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Self-Determination Fund",
+   "reporting_year": "2024-25",
+   "document_kind": "Annual report",
+   "edition": "archived",
+   "source_url": "https://gellungwarl.org/wp-content/uploads/2026/05/SDF_2025AnnualReport_SinglePage.pdf",
+   "catalogue_url": "https://gellungwarl.org/resources/library/self-determination-fund-annual-report-2024-2025/",
+   "sha256": "3e096aa0c0364ac0b9a2ca747aecc487547e998c8ab58ccb44a98a03fafedde8",
+   "bytes": 15667219,
+   "pages": 72,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-17",
+   "file_note": "The financial snapshot, cash flow statement and grant expenditure note present different measures of funding. See PDF pages 31, 45 and 51. Board fees are from the trustee company’s directors’ report on page 59.",
+   "rights_note": "Publisher PDF retained locally for verification. The public record links to the source.",
+   "attribution": "Self-Determination Fund",
+   "related_bodies": [
+    "Self-Determination Fund Limited"
+   ],
+   "edition_note": "Earlier annual report. The 2025–26 report is also held by OPAX."
+  },
+  {
+   "report_id": "vic-mental-health-victoria-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Mental Health Victoria",
+   "reporting_year": "2025-26",
+   "document_kind": "Annual report",
+   "edition": "current",
+   "source_url": "https://www.mhvic.org.au/images/Annual%20Reports/MHV0010_Mental_Health_Victoria_Annual_Report_2025-2026_Final_HR.pdf",
+   "catalogue_url": "https://www.mhvic.org.au/about-us/vision-purpose-and-values",
+   "sha256": "1074f41ad88a0c9eb082183134490fc0e2f5aa5fb94cd2d38460e660974ed6d9",
+   "bytes": 8684731,
+   "pages": 33,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-17",
+   "file_note": "Page 25 describes grants programs funded by the Victorian Government. Page 31 gives total grant income without a breakdown by funder.",
+   "rights_note": "Publisher PDF retained locally for verification. The public record links to the source.",
+   "attribution": "Mental Health Victoria",
+   "related_bodies": [
+    "Mental Health Victoria Ltd",
+    "MHV"
+   ]
+  },
+  {
+   "report_id": "vic-victorian-aboriginal-child-and-community-agency-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Victorian Aboriginal Child and Community Agency",
+   "reporting_year": "2025-26",
+   "document_kind": "Annual report",
+   "edition": "current",
+   "source_url": "https://www.vacca.org/content/Document/VACCA_Annual_Report_2025-2026_FINAL.pdf",
+   "catalogue_url": "https://www.vacca.org/page/publications-resources-hub/annual-reports/annual-report-2025-2026/",
+   "sha256": "f9890d553e9a29811082bad5b810c3620758145767c7901af2ca1c827802175b",
+   "bytes": 25769514,
+   "pages": 68,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-17",
+   "file_note": "The summary on PDF page 63 reports total income across the organisation without a breakdown by funder.",
+   "rights_note": "Publisher PDF retained locally for verification. The public record links to the source.",
+   "attribution": "Victorian Aboriginal Child and Community Agency",
+   "related_bodies": [
+    "VACCA"
+   ]
+  },
+  {
+   "report_id": "vic-victorian-aboriginal-legal-service-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Victorian Aboriginal Legal Service",
+   "reporting_year": "2025-26",
+   "document_kind": "Annual report",
+   "edition": "current",
+   "source_url": "https://www.vals.org.au/wp-content/uploads/2026/11/VALS-Annual-Report-2025-2026_Final_Compressed.pdf",
+   "catalogue_url": "https://www.vals.org.au/resources/",
+   "sha256": "fbd3b3bd033d63ae3d137df15c87110d24d2cd26cc565dae146bea4114effa27",
+   "bytes": 36314581,
+   "pages": 112,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-17",
+   "file_note": "The financial statements are for South East Australian Aboriginal Justice Services Limited. Page 82 reports government grant receipts. Note 2 on page 92 shows how unspent grants affect income for the year.",
+   "rights_note": "Publisher PDF retained locally for verification. The public record links to the source.",
+   "attribution": "Victorian Aboriginal Legal Service",
+   "related_bodies": [
+    "VALS",
+    "South East Australian Aboriginal Justice Services Limited"
+   ]
+  }
+ ]
+}

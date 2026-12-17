@@ -96,7 +96,7 @@ test('AEDT boundaries use instants on a UTC Worker, including early close and el
 // Invented 2026 test data derived from held shares, never written to a source file.
 function fixture(status='partial') {
   const districts=Object.fromEntries((status==='final'?names:names.slice(0,2)).map(name=>[name,{general:{...held.districts[name].general,date:'2026-11-28',kind:'general',url:'https://www.vec.vic.gov.au/results/state-election-results/2026-state-election-results/results-by-district/'+name.toLowerCase().replaceAll(' ','-')+'-district-results'}}]));
-  return {election_day:'2026-11-28',fetched:'2026-12-15',status,index:held.index.replace('2022','2026'),districts};
+  return {election_day:'2026-11-28',fetched:'2026-11-28',status,index:held.index.replace('2022','2026'),districts};
 }
 for(const status of ['partial','final']) test('data presence enables '+status+' results only after polls close',async()=>{
   const source=fixture(status),d={...data,current_results:projectVicResults(source,data.election_day,names)};

@@ -79,6 +79,10 @@ METRICS = {
     "net_result": "Net result, surplus or deficit",
     "consultancy_total": "Total consultancy spend",
     "consultancy": "One consultancy engagement (counterparty and amount)",
+    "funding_received": "Funding received or recognised as income on the publisher's stated basis",
+    "funding_approved_total": "Total funding approved in the period, before verification of payment",
+    "funding_approved": "Funding approved for a named recipient, before verification of payment",
+    "grant_expenditure": "Grant expense recognised by the publisher, which can differ from cash paid",
     "funding_distributed_total": "Total funding paid out, on the basis stated by the publisher",
     "funding_distributed": "Funding paid to a named recipient, on the basis stated by the publisher",
     # operations of oversight and integrity bodies
@@ -93,7 +97,7 @@ METRICS = {
 # Pay, workforce and finance figures the Transparency Portal already publishes for a linked Commonwealth body.
 PORTAL_METRICS = {"head_remuneration", "named_remuneration", "executive_band", "executive_count", "executive_remuneration_total",
                   "executive_average_remuneration", "staff_fte", "staff_headcount", "total_expenses", "total_income",
-                  "employee_expenses", "net_result", "consultancy_total", "consultancy", "funding_distributed_total", "funding_distributed"}
+                  "employee_expenses", "net_result", "consultancy_total", "consultancy", "funding_approved", "funding_approved_total", "funding_received", "grant_expenditure", "funding_distributed_total", "funding_distributed"}
 UNITS = {"dollars", "thousands_of_dollars", "millions_of_dollars", "people", "fte", "count", "percent", "days"}
 QUOTE_MAX = 320
 # thousands grouped by commas or single spaces ("470 967", as some statements print them), or plain digits
@@ -305,10 +309,17 @@ def check_fact(fact, pages, row) -> list[str]:
         errs.append("executive_band needs band")
     if m == "consultancy" and not fact.get("counterparty"):
         errs.append("consultancy needs counterparty")
-    if m in {"funding_distributed", "funding_distributed_total"} and fact.get("unit") not in {
+    if m in {"funding_received", "funding_approved", "funding_approved_total", "grant_expenditure", "funding_distributed", "funding_distributed_total"} and fact.get("unit") not in {
         "dollars", "thousands_of_dollars", "millions_of_dollars",
     }:
-        errs.append("funding distributed requires a monetary unit")
+        errs.append(f"{m.replace('_', ' ')} requires a monetary unit")
+    if m == "funding_approved" and not str(fact.get("counterparty") or "").strip():
+        errs.append("funding approved needs a named recipient")
+    if m in {"funding_received", "funding_approved", "funding_approved_total", "grant_expenditure"}:
+        if not str(fact.get("note") or "").strip():
+            errs.append(f"{m} needs the accounting basis in note")
+        if fact.get("counterparty") and not verbatim(fact["counterparty"], quote):
+            errs.append(f"{m} needs the published counterparty in the quote")
     if m == "funding_distributed" and not verbatim(fact.get("counterparty"), quote):
         errs.append("funding distributed needs the published recipient in the quote")
     if m == "operational_other" and not fact.get("label_as_published"):

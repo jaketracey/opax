@@ -1,0 +1,188 @@
+{
+ "report_id": "vic-self-determination-fund-2023-24-annual-report",
+ "read_by": "Codex, 2026-12-17",
+ "pages_read": "Searched the text layer across 31 physical PDF pages. Figures checked on pages 8, 10, 16, 20, 21.",
+ "not_found": [
+  "head_remuneration",
+  "named_remuneration",
+  "executive_band",
+  "executive_count",
+  "executive_average_remuneration",
+  "staff_fte",
+  "staff_headcount",
+  "consultancy"
+ ],
+ "facts": [
+  {
+   "metric": "funding_received",
+   "label_as_published": "SECOND STATE FUNDING RECEIVED",
+   "value": 15,
+   "value_as_published": "$15 million",
+   "unit": "millions_of_dollars",
+   "period": "2023-24",
+   "page": 8,
+   "quote": "In September the Trustee successfully received the second of three payments committed to the Fund from the State of Victoria to the value of $15 million.",
+   "note": "Second cash payment from the State of Victoria, received in September. The financial snapshot on PDF page 10 reports this contribution as income.",
+   "counterparty": "State of Victoria"
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Total Income:",
+   "value": 17293191,
+   "value_as_published": "$17,293,191",
+   "unit": "dollars",
+   "period": "2023-24",
+   "page": 10,
+   "quote": "Total Income: $17,293,191",
+   "note": "Financial snapshot including investment returns."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Spend to First Nations providers:",
+   "value": 74754,
+   "value_as_published": "$74,754",
+   "unit": "dollars",
+   "period": "2023-24",
+   "page": 10,
+   "quote": "Spend to First Nations providers: $74,754"
+  },
+  {
+   "metric": "funding_approved_total",
+   "label_as_published": "Funding approved for Traditional Owner Groups:",
+   "value": 600000,
+   "value_as_published": "$600,000",
+   "unit": "dollars",
+   "period": "2023-24",
+   "page": 10,
+   "quote": "Funding approved for Traditional Owner Groups: $600,000",
+   "note": "Approvals for the year. The snapshot reports distributions separately."
+  },
+  {
+   "metric": "funding_distributed_total",
+   "label_as_published": "Amount of funding distributed:",
+   "value": 300000,
+   "value_as_published": "$300,000",
+   "unit": "dollars",
+   "period": "2023-24",
+   "page": 10,
+   "quote": "Amount of funding distributed: $300,000",
+   "note": "Amount distributed during the year. Note 5 on PDF page 20 describes the first instalments."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Value of the Self-Determination Fund 30 June 2024:",
+   "value": 50203905,
+   "value_as_published": "$50,203,905",
+   "unit": "dollars",
+   "period": "30 June 2024",
+   "page": 10,
+   "quote": "Value of the Self-Determination Fund 30 June 2024: $50,203,905"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Surplus for the year",
+   "value": 15729670,
+   "value_as_published": "15,729,670",
+   "unit": "dollars",
+   "period": "2023-24",
+   "page": 16,
+   "quote": "Surplus for the year 15,729,670",
+   "column_as_published": "FY2024"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee Benefits",
+   "value": 336361,
+   "value_as_published": "336,361",
+   "unit": "dollars",
+   "period": "2023-24",
+   "page": 20,
+   "quote": "Employee Benefits 336,361",
+   "column_as_published": "FY2024"
+  },
+  {
+   "metric": "consultancy_total",
+   "label_as_published": "Consulting",
+   "value": 229847,
+   "value_as_published": "229,847",
+   "unit": "dollars",
+   "period": "2023-24",
+   "page": 20,
+   "quote": "Consulting 229,847",
+   "column_as_published": "FY2024",
+   "note": "Consulting expense in Note 4."
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total Expenses",
+   "value": 1260904,
+   "value_as_published": "1,260,904",
+   "unit": "dollars",
+   "period": "2023-24",
+   "page": 20,
+   "quote": "Total Expenses 1,260,904",
+   "column_as_published": "FY2024",
+   "note": "Note 4 administrative expenses. Grant expenditure and depreciation are separate lines in the income statement."
+  },
+  {
+   "metric": "grant_expenditure",
+   "label_as_published": "Grant Expenditure",
+   "value": 300000,
+   "value_as_published": "300,000",
+   "unit": "dollars",
+   "period": "2023-24",
+   "page": 20,
+   "quote": "Grant Expenditure 300,000",
+   "column_as_published": "FY2024",
+   "note": "Equal Footing Funding Program expense recognised in Note 5. The financial snapshot also reports the amount distributed."
+  },
+  {
+   "metric": "funding_distributed",
+   "label_as_published": "first allotment of funding",
+   "value": 100,
+   "value_as_published": "$100K",
+   "unit": "thousands_of_dollars",
+   "period": "2023-24",
+   "page": 20,
+   "quote": "All three Traditional Owner groups: Wurundjeri Woi-wurrung, Wadawurrung and Barengi Gadjin all received their first allotment of funding of $100K each in FY24",
+   "note": "Note 5. First instalment received by this group under the Equal Footing Funding Program.",
+   "counterparty": "Wurundjeri Woi-wurrung"
+  },
+  {
+   "metric": "funding_distributed",
+   "label_as_published": "first allotment of funding",
+   "value": 100,
+   "value_as_published": "$100K",
+   "unit": "thousands_of_dollars",
+   "period": "2023-24",
+   "page": 20,
+   "quote": "All three Traditional Owner groups: Wurundjeri Woi-wurrung, Wadawurrung and Barengi Gadjin all received their first allotment of funding of $100K each in FY24",
+   "note": "Note 5. First instalment received by this group under the Equal Footing Funding Program.",
+   "counterparty": "Wadawurrung"
+  },
+  {
+   "metric": "funding_distributed",
+   "label_as_published": "first allotment of funding",
+   "value": 100,
+   "value_as_published": "$100K",
+   "unit": "thousands_of_dollars",
+   "period": "2023-24",
+   "page": 20,
+   "quote": "All three Traditional Owner groups: Wurundjeri Woi-wurrung, Wadawurrung and Barengi Gadjin all received their first allotment of funding of $100K each in FY24",
+   "note": "Note 5. First instalment received by this group under the Equal Footing Funding Program.",
+   "counterparty": "Barengi Gadjin"
+  },
+  {
+   "metric": "executive_remuneration_total",
+   "label_as_published": "Aggregate Key Management Personnel Compensation",
+   "value": 212298,
+   "value_as_published": "212,298",
+   "unit": "dollars",
+   "period": "2023-24",
+   "page": 21,
+   "quote": "Aggregate Key Management Personnel Compensation 212,298",
+   "column_as_published": "FY2024",
+   "note": "Originally reported in Note 11. The 2024–25 report revises the prior-year comparison in Note 13 on PDF page 53."
+  }
+ ]
+}

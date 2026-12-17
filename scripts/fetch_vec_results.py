@@ -2,14 +2,14 @@
 into scripts/hubs/vic-results-<year>.json. The default 2022 mode also includes
 subsequent by-elections and the Narracan supplementary poll; 2026 mode does not.
 
-Records only: the elected member as the VEC lists them, and the party shares in
-the VEC's "Results after distribution of preferences" table. Other candidates'
-names are not kept. VEC website material is CC BY 4.0 (https://vec.vic.gov.au/legal).
+For 2026, check 88 districts and eight regions against the VEC declaration
+indexes and the published ballot. Read the final two-candidate distribution,
+which can differ from the indicative pair. Keep the elected names only. VEC website material is CC BY 4.0 (https://vec.vic.gov.au/legal).
 
     python3 -I scripts/fetch_vec_results.py [--cache DIR] [--offline]
     python3 -I scripts/fetch_vec_results.py --year 2026 --election-day 2026-11-28
 
-Traps: Narracan's 2023 supplementary poll replaces its failed 2022 district poll;
+2022 traps: Narracan's 2023 supplementary poll replaces its failed 2022 district poll;
 later by-elections are historical context, never 2026 results. Preference
 distributions can stop with more than two candidates: use the inline or linked
 two-candidate count, not the first two distribution rows. Column order varies.
@@ -26,7 +26,6 @@ INDEX = VEC + '/results/state-election-results/2022-state-election-results'
 BY_ELECTIONS = VEC + '/results/state-election-results/state-by-elections-timeline'
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from parli.ingest import http as source_http
-UA = 'opax-improve-audit'
 OFFLINE = False
 LAST_REQUEST = 0.0
 OUT = Path(__file__).parent / 'hubs' / 'vic-results-2022.json'
@@ -61,7 +60,7 @@ def fetch(url, cache):
             def redirect_request(self, req, fp, code, msg, headers, newurl):
                 raise ValueError(f'Redirect refused: {url}')
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
-        req = urllib.request.Request(url, headers={'User-Agent': UA})
+        req = source_http.Request(url)
         LAST_REQUEST = time.monotonic()
         with opener.open(req, timeout=60) as r:
             body = r.read()
@@ -127,6 +126,89 @@ def parse(page, url, cache):
     return out
 
 
+RESULTS = VEC + '/results/2026-results'
+NOMINATED_PARTY = {
+    'Liberal': 'Liberal Party of Australia - Victorian Division',
+    'The Nationals': 'National Party of Australia - Victoria',
+    'The Greens': 'Australian Greens Victoria',
+    'Australian Labor Party': 'Australian Labor Party - Victorian Branch',
+    'One Nation Victoria': 'One Nation Victoria',
+}
+
+
+def distribution(doc, winner, label):
+    """The final distribution can have a different opponent to the indicative 2CP."""
+    heading = next((h for h in doc.select('h2') if h.get_text(strip=True) == 'Preference distribution results'), None)
+    table = heading.find_next('table') if heading else None
+    rows = [[c.get_text(' ', strip=True) for c in tr.select('td,th')] for tr in table.select('tr')] if table else []
+    if len(rows) != 3 or rows[0] != ['Candidate', 'Party', 'Votes after distribution', '% votes']:
+        raise ValueError(f'{label}: expected final two-candidate distribution')
+    counts = []
+    for name, affiliation, votes, percent in rows[1:]:
+        if not re.fullmatch(r'\d+(?:\.\d{1,2})?%', percent):
+            raise ValueError(f'{label}: invalid share')
+        counts.append((int(votes.replace(',', '')), name, affiliation, float(percent[:-1])))
+    counts.sort(reverse=True)
+    (votes, name, affiliation, share), (other, _, against, other_share) = counts
+    if (votes <= other or other < 0 or (name, affiliation) != winner or share <= 50 or
+            any(abs(100 * r[0] / (votes + other) - r[3]) > 0.00501 for r in counts)):
+        raise ValueError(f'{label}: final distribution disagrees with elected member or votes')
+    return dict(share=share, against=against or 'Independent', against_share=other_share,
+                margin=round(share - 50, 2), basis='distribution', votes=votes, against_votes=other)
+
+
+def declarations_2026(cache, election_day):
+    from bs4 import BeautifulSoup
+    if election_day != '2026-11-28':
+        raise ValueError('Wrong date for the 2026 Victorian state election')
+    ballot = json.loads(OUT.with_name('vic-candidates-2026.json').read_text())
+    result = dict(source='Victorian Electoral Commission', index=RESULTS, election_day=election_day,
+                  licence='CC BY 4.0 (https://vec.vic.gov.au/legal)', status='final',
+                  fetched=date.today().isoformat(), sha256={})
+    for kind, section, count, seats, path in [
+            ('districts', 'District', 88, 1, 'results-by-district'),
+            ('regions', 'Region', 8, 5, 'region-summary-page')]:
+        url = f'{RESULTS}/{section.lower()}-election-page'
+        raw, result['sha256'][kind] = fetch(url, cache)
+        doc = BeautifulSoup(raw, 'html.parser')
+        if f'Declared / Final {count} / {count} (100%)' not in ' '.join(doc.stripped_strings):
+            raise ValueError(f'{url}: not all declarations are final')
+        cards = doc.select('a.results-tablet-card[data-area-name]')
+        if len(cards) != count:
+            raise ValueError(f'{url}: expected {count} declarations')
+        output = {}
+        for card in cards:
+            area = card['data-area-name']
+            name = area.removesuffix(' ' + section)
+            seat_url = VEC + card['href']
+            if (name not in ballot[kind] or name in output or
+                    seat_url != f'{url}/{path}/{area.replace(" ", "-")}-results'):
+                raise ValueError(f'Unrecognised or duplicate seat: {area} {seat_url}')
+            declared = [tuple(n.get_text(strip=True).rsplit(', ', 1)) for n in card.select('.results-area__elected-name')]
+            if len(declared) != seats or len(set(declared)) != seats:
+                raise ValueError(f'{area}: incomplete elected list')
+            for candidate, affiliation in declared:
+                if sum(c['name'] == candidate and c['party'] == NOMINATED_PARTY.get(affiliation, None) for c in ballot[kind][name]) != 1:
+                    raise ValueError(f'{area}: ballot mismatch for {candidate}')
+            raw, result['sha256'][area] = fetch(seat_url, cache)
+            seat = BeautifulSoup(raw, 'html.parser')
+            title = 'Elected member' if seats == 1 else 'Elected members'
+            header = next((h.parent for h in seat.select('h2') if h.get_text(strip=True) == title), None)
+            if not header:
+                raise ValueError(f'{area}: missing elected list')
+            elected = [re.sub(r'^\d(?:st|nd|rd|th) elected:\s+', '', n.get_text(strip=True)) for n in header.select('b')]
+            parties = [n.get_text(strip=True) for n in header.select('em')]
+            if list(zip(elected, parties, strict=True)) != declared:
+                raise ValueError(f'{area}: elected list disagrees with index')
+            if seats == 1:
+                output[name] = {'general': dict(date=election_day, url=seat_url, elected=elected[0],
+                                                party=parties[0], **distribution(seat, declared[0], name))}
+            else:
+                output[name] = dict(url=seat_url, members=[dict(name=n, party=p) for n, p in declared])
+        result[kind] = output
+    return result
+
+
 def main():
     global OFFLINE
     ap = argparse.ArgumentParser()
@@ -144,6 +226,13 @@ def main():
     out = args.out or OUT.with_name(f'vic-results-{args.year}.json')
     cache = Path(args.cache)
     cache.mkdir(parents=True, exist_ok=True)
+    if args.year == 2026:
+        results = declarations_2026(cache, election_day)
+        tmp = out.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(results, indent=1, ensure_ascii=False) + "\n")
+        tmp.replace(out)
+        print(f"88 districts and 8 regions -> {out}")
+        return
     index, index_hash = fetch(index_url, cache)
     paths = sorted(set(re.findall(r'href="(/results/state-election-results/' + str(args.year) + r'-state-election-results/results-by-district/[a-z0-9-]+-district-results)"', index)))
     districts, hashes = {}, {'index': index_hash}

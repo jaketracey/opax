@@ -1,5 +1,5 @@
 /** Public MCP: member profiles, electorate lookup and declared interests, read from the same exports as the member pages. */
-import { vicSeatEnded, vicMembersAtExpiry, vicSeatVacantAtExpiry, vicTermEndDay, type VicTermRow } from '../../public/vic-term.js'
+import { VIC_DECLARATIONS, declarationFor, vicSeatEnded, vicMembersAtExpiry, vicSeatVacantAtExpiry, vicTermEndDay, type VicTermRow } from '../../public/vic-term.js'
 import { personUrl } from '../../public/party-page.js'
 import { VIC_ELECTION_ASSET, VIC_ELECTION_PLACES } from '../../public/vic-election.js'
 import { findSeats, type VicPlaces } from '../vic-election'
@@ -38,6 +38,15 @@ async function memberItem(env: ToolEnv, name: string, detailed: boolean) {
 }
 
 interface SeatRow extends RecordRow { name: string; slug: string; jurisdiction: string; chamber: string; url: string; status?: string }
+// Keep election evidence separate from dated service, including where the old house was vacant.
+async function readDeclarations(env: ToolEnv) {
+  try { return await readToolAsset(env, VIC_DECLARATIONS) }
+  catch { env.signal?.throwIfAborted(); return null }
+}
+function electionEvidence(seat: {name: string; jurisdiction: string; chamber: string; status?: string}, source: unknown) {
+  const result = declarationFor({ ...seat, status: seat.status ?? '' }, source)
+  return result ? { election_2026: { date: '2026-11-28', elected: result.members, source_url: result.url } } : {}
+}
 async function electorateItems(env: ToolEnv, name: string, jurisdiction: unknown) {
   const manifest = object(await readToolAsset(env, '/electorates/manifest.json')), release = String(manifest.release_id ?? '')
   if (!/^[a-f0-9]+$/.test(release) || manifest.index_url !== `/electorates/releases/${release}/index.json`) throw new Error('Electorate release unavailable')
@@ -50,15 +59,16 @@ async function electorateItems(env: ToolEnv, name: string, jurisdiction: unknown
   // An exact name wins outright; otherwise every seat whose name starts with the words given.
   const matches = (exact.length ? exact : seats.filter(seat => fold(seat.name).startsWith(want)))
     .sort((a, b) => Number(b.status === 'current') - Number(a.status === 'current') || Number(b.jurisdiction === 'federal') - Number(a.jurisdiction === 'federal') || a.name.localeCompare(b.name) || a.slug.localeCompare(b.slug))
+  const results = matches.some(s => s.jurisdiction === 'vic') ? await readDeclarations(env) : null
   return { vicEnded: matches.some(seat => vicSeatEnded(seat as VicTermRow, rows)), items: matches.map(seat => ({ type: 'electorate', name: seat.name, slug: seat.slug, url: siteUrl(env, seat.url), jurisdiction: seat.jurisdiction, chamber: seat.chamber, state: seat.state_code ?? null,
-    status: seat.status ?? null, seats: seat.capacity ?? null, representation_status: seat.representation_status ?? 'unknown', representation_as_of: seat.representation_as_of ?? null,
+    ...electionEvidence(seat, results), status: seat.status ?? null, seats: seat.capacity ?? null, representation_status: seat.representation_status ?? 'unknown', representation_as_of: seat.representation_as_of ?? null,
     // A Victorian seat whose house has expired lists its members when the term ended: none where it was vacant.
     representatives: records(vicSeatEnded(seat as VicTermRow, rows) ? vicMembersAtExpiry(seat as VicTermRow, rows) : seat.representatives).flatMap(rep => {
       const known = text(object(rep.person).name)
       return known ? [{ name: known, party: rep.party ?? null, slug: slugOf(known), url: personLink(env, known) }] : []
     }) })) }
 }
-const VIC_TERM_NOTE = `The Victorian Parliament's term ended on ${vicTermEndDay().long} (the Legislative Assembly expired and the Legislative Council with it), and every seat was contested at the election on 28 November 2026. Until the new parliament's roster is loaded, the representatives of a Victorian seat are its members when the term ended, not current members; a seat with none was vacant then.`
+const VIC_TERM_NOTE = `The Victorian Parliament's term ended on ${vicTermEndDay().long} (the Legislative Assembly expired and the Legislative Council with it), and every seat was contested at the election on 28 November 2026. Until the new parliament's roster is loaded, the representatives of a Victorian seat are its members when the term ended, not current members; a seat with none was vacant then. election_2026 gives the Victorian Electoral Commission’s declared winners separately where available.`
 const POSTCODE_SCOPE = 'OPAX publishes postcode matches for Victorian state districts only (ABS postal areas against VEC boundaries). Federal seats and other states cannot be looked up by postcode here: give the electorate name, or use the AEC electorate finder at https://electorate.aec.gov.au/.'
 // The place index was built for the retired election hub; it still answers which district a postcode
 // is in, and each seat links to its standing electorate record.
@@ -69,8 +79,10 @@ async function postcodeItems(env: ToolEnv, postcode: string) {
   const hit = findSeats(postcode, election, places).find(h => h.kind === 'Postcode')
   if (!hit) return { items: [], notes: [`No Victorian postal area matches ${postcode}. PO box postcodes have no residents and are not included.`, POSTCODE_SCOPE] }
   const ended = (seat: (typeof hit.seats)[number]['seat']) => seat.roster_date < election.election_day
+  const results = await readDeclarations(env)
   const items = hit.seats.map(({ seat, share }) => ({ type: 'electorate', name: seat.name, slug: seat.electorate_url.replace(/^.*\//, ''), url: siteUrl(env, seat.electorate_url), jurisdiction: 'vic', chamber: seat.kind === 'district' ? 'vic_la' : 'vic_lc', state: 'vic',
     status: 'current', seats: seat.members.length || null, representation_status: 'verified', representation_as_of: seat.roster_date,
+    ...electionEvidence({name:seat.name, jurisdiction:'vic', chamber:'vic_la', status:'current'}, results),
     postcode_share_percent: share, representatives: (ended(seat) && vicSeatVacantAtExpiry({ jurisdiction: 'vic', chamber: 'vic_la', name: seat.name }) ? [] : seat.members).map(m => ({ name: m.name, party: m.party ?? null, slug: slugOf(m.name), url: personLink(env, m.name) })) }))
   return { items, notes: [
     ...(items.length > 1 ? [`Postcode ${postcode} is split across ${items.length} districts. postcode_share_percent is the share of the postal area's usual residents in each district, not a probability for one address. Ask for the suburb or district before naming one member.`] : []),
@@ -100,6 +112,8 @@ export const memberProfile: ToolDefinition = {
     service: { type: 'array', items: { type: 'object' }, description: 'detail=full: dated service periods with their source.' }, next: { type: 'object', description: 'detail=full: follow-up tool calls for this member.' },
     jurisdiction: { type: 'string' }, chamber: { type: 'string' }, state: { type: ['string', 'null'] }, status: { type: ['string', 'null'] },
     representation_status: { type: 'string', description: 'verified, or unknown where OPAX holds no dated roster for the seat.' }, representation_as_of: { type: ['string', 'null'] },
+    election_2026: { type: 'object', description: 'VEC declaration for the 2026 Victorian state election, separate from the parliamentary roster.',
+      properties: { date: { type: 'string' }, elected: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, party: { type: 'string' } }, required: ['name','party'] } }, source_url: { type: 'string' } }, required: ['date','elected','source_url'] },
     postcode_share_percent: { type: ['number', 'null'], description: 'Share of the postal area\'s residents in this district.' },
     representatives: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, party: { type: ['string', 'null'] }, slug: { type: ['string', 'null'] }, url: { type: 'string' } }, required: ['name', 'url'] } },
   }, required: ['type', 'name', 'url'] }, { match: { type: 'string', enum: ['matched', 'ambiguous', 'no_match'], description: 'Whether the request resolved to one person or at least one seat.' } }),

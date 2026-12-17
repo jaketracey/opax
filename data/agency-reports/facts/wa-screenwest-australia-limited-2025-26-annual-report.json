@@ -1,0 +1,129 @@
+{
+  "report_id": "wa-screenwest-australia-limited-2025-26-annual-report",
+  "read_by": "Codex, 2026-12-17",
+  "pages_read": "Surveyed text on PDF pages 1–52 and 54. Page 53 had no extractable text. Reviewed the funding statements and financial summary, and checked the graphic on page 13.",
+  "not_found": [
+    "staff_headcount",
+    "staff_fte",
+    "head_remuneration",
+    "executive_count",
+    "executive_remuneration_total",
+    "executive_band",
+    "executive_average_remuneration",
+    "named_remuneration",
+    "consultancy_total"
+  ],
+  "facts": [
+    {
+      "metric": "funding_received",
+      "label_as_published": "grant to Screenwest",
+      "value": 10.8,
+      "value_as_published": "$10.8 million",
+      "unit": "millions_of_dollars",
+      "period": "2025-26",
+      "page": 6,
+      "quote": "The Western Australian Government, through Lotterywest, provided a record $10.8 million grant to Screenwest",
+      "counterparty": "Lotterywest",
+      "note": "Annual grant from the Western Australian Government through Lotterywest, as reported by Screenwest. Lotterywest also identifies Screenwest in Note 4.2 of its annual report."
+    },
+    {
+      "metric": "total_income",
+      "label_as_published": "TOTAL OPERATING REVENUE",
+      "column_as_published": "2026",
+      "value": 24387,
+      "value_as_published": "24,387",
+      "unit": "thousands_of_dollars",
+      "period": "2025-26",
+      "page": 26,
+      "quote": "TOTAL OPERATING REVENUE 24,387",
+      "note": "Operating revenue consists of grant revenue. The financial summary lists interest income separately."
+    },
+    {
+      "metric": "total_expenses",
+      "label_as_published": "TOTAL OPERATING EXPENSES",
+      "column_as_published": "2026",
+      "value": 24784,
+      "value_as_published": "24,784",
+      "unit": "thousands_of_dollars",
+      "period": "2025-26",
+      "page": 26,
+      "quote": "TOTAL OPERATING EXPENSES 24,784",
+      "note": "The financial summary reports finance expenses separately from operating expenses."
+    },
+    {
+      "metric": "employee_expenses",
+      "label_as_published": "Employee Expenses",
+      "column_as_published": "2026",
+      "value": 3582,
+      "value_as_published": "3,582",
+      "unit": "thousands_of_dollars",
+      "period": "2025-26",
+      "page": 26,
+      "quote": "Employee Expenses 3,582"
+    },
+    {
+      "metric": "grant_expenditure",
+      "label_as_published": "Grant Expenses",
+      "column_as_published": "2026",
+      "value": 19658,
+      "value_as_published": "19,658",
+      "unit": "thousands_of_dollars",
+      "period": "2025-26",
+      "page": 26,
+      "quote": "Grant Expenses 19,658",
+      "note": "Grant expenses recognised within operating activities in the statement of net surplus."
+    },
+    {
+      "metric": "net_result",
+      "label_as_published": "TOTAL SURPLUS FOR THE YEAR",
+      "column_as_published": "2026",
+      "value": 326,
+      "value_as_published": "326",
+      "unit": "thousands_of_dollars",
+      "period": "2025-26",
+      "page": 26,
+      "quote": "TOTAL SURPLUS FOR THE YEAR 326"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "IN DIRECT WA EXPENDITURE FROM SCREENWEST FUNDED PRODUCTIONS.",
+      "value": 64.2,
+      "value_as_published": "$64.2M",
+      "unit": "millions_of_dollars",
+      "period": "2025-26",
+      "page": 13,
+      "quote": "$64.2M"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "IN DIRECT WA EXPENDITURE FROM PRODUCTION IN REGIONAL WESTERN AUSTRALIA.",
+      "value": 1.6,
+      "value_as_published": "$1.6M",
+      "unit": "millions_of_dollars",
+      "period": "2025-26",
+      "page": 13,
+      "quote": "$1.6M"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "FILM, TELEVISION, PDV AND DIGITAL GAME PROJECTS COMMENCED PRODUCTION OR POST, DIGITAL AND VISUAL EFFECTS WORK.",
+      "value": 47,
+      "value_as_published": "47",
+      "unit": "count",
+      "period": "2025-26",
+      "page": 13,
+      "quote": "47 74"
+    },
+    {
+      "metric": "operational_other",
+      "label_as_published": "SCREENWEST’S ACTIVITIES CREATED AND SUPPORTED AN ESTIMATED TOTAL",
+      "value": 480,
+      "value_as_published": "480",
+      "unit": "fte",
+      "period": "2025-26",
+      "page": 13,
+      "quote": "SCREENWEST’S ACTIVITIES CREATED AND SUPPORTED AN ESTIMATED TOTAL 480 FTE.",
+      "note": "Estimated employment supported across the economy by Screenwest’s activities."
+    }
+  ]
+}

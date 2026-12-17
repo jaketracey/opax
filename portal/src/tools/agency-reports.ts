@@ -9,12 +9,12 @@ const HOUSE: Record<string, string> = { federal: 'Cth', cth: 'Cth', commonwealth
 const jurisdictionCode = (v: unknown): string | undefined => v == null || v === '' ? undefined : HOUSE[String(v).toLowerCase()] ?? String(v)
 // pay, then workforce, then money, then operations; single consultancies last
 const METRICS = ['head_remuneration', 'named_remuneration', 'executive_count', 'executive_band', 'executive_remuneration_total', 'executive_average_remuneration',
-  'staff_headcount', 'staff_fte', 'total_expenses', 'total_income', 'employee_expenses', 'net_result', 'consultancy_total', 'funding_distributed_total', 'funding_distributed',
+  'staff_headcount', 'staff_fte', 'total_expenses', 'total_income', 'employee_expenses', 'net_result', 'consultancy_total', 'funding_received', 'funding_approved', 'funding_approved_total', 'grant_expenditure', 'funding_distributed_total', 'funding_distributed',
   'matters_received', 'investigations_commenced', 'investigations_finalised', 'public_hearings', 'referrals_to_prosecution', 'recommendations_made', 'operational_other', 'consultancy'] as const
 const GROUPS: Record<string, readonly string[]> = {
   pay: ['head_remuneration', 'named_remuneration', 'executive_count', 'executive_band', 'executive_remuneration_total', 'executive_average_remuneration'],
   staff: ['staff_headcount', 'staff_fte'],
-  finance: ['total_expenses', 'total_income', 'employee_expenses', 'net_result', 'consultancy_total', 'consultancy', 'funding_distributed_total', 'funding_distributed'],
+  finance: ['total_expenses', 'total_income', 'employee_expenses', 'net_result', 'consultancy_total', 'consultancy', 'funding_received', 'funding_approved', 'funding_approved_total', 'grant_expenditure', 'funding_distributed_total', 'funding_distributed'],
   operations: ['matters_received', 'investigations_commenced', 'investigations_finalised', 'public_hearings', 'referrals_to_prosecution', 'recommendations_made', 'operational_other'],
 }
 const UNIT: Record<string, string> = { dollars: 'dollars', thousands_of_dollars: "$'000", millions_of_dollars: '$ million', people: 'people', fte: 'full-time equivalent', count: 'count', percent: 'per cent', days: 'days' }
@@ -162,13 +162,13 @@ const EXAMPLES = [{ view: 'facts', agency: 'Department of Premier and Cabinet', 
 
 export const tool: ToolDefinition = {
   name: 'agency_reports',
-  description: 'State and territory agency annual reports (departments, health services, water corporations, integrity commissions, ombudsmen and other statutory bodies): figures read from each report with page and quote. view=facts gives executive and agency-head pay, staff numbers, expenses, income, consultancies, funding paid out and oversight counts (complaints, investigations): pass agency and/or jurisdiction with group or metric; rank=highest ranks agencies by a metric. view=documents and view=coverage list what is held. view=audits searches Queensland Audit Office reports to parliament (query words, agency, year) and, with report_id, gives a report\'s recommendations. Commonwealth entities: annual_reports.',
+  description: 'State and territory agency annual reports (departments, health services, water corporations, integrity commissions, ombudsmen and other statutory bodies): figures read from each report with page and quote. view=facts gives executive and agency-head pay, staff numbers, expenses, income, consultancies, funding received, approvals, grant expenses, payments and oversight counts (complaints, investigations): pass agency and/or jurisdiction with group or metric; rank=highest ranks agencies by a metric. view=documents and view=coverage list what is held. view=audits searches Queensland Audit Office reports to parliament (query words, agency, year) and, with report_id, gives a report\'s recommendations. Commonwealth entities: annual_reports.',
   inputSchema: { type: 'object', additionalProperties: false, properties: PROPS, required: ['view'], examples: EXAMPLES },
   // Ask also reads Queensland audit reports and ranks a metric across agencies; the public schema is unchanged.
   askInputSchema: { type: 'object', additionalProperties: false, properties: { ...PROPS,
     view: { type: 'string', enum: [...VIEWS, 'audits'] },
     jurisdiction: { type: 'string', enum: ['federal', 'nsw', 'vic', 'qld', 'wa', 'sa', 'tas', 'act', 'nt'] },
-    query: { type: 'string', minLength: 2, maxLength: 160, description: 'Words in a figure\'s label, name or position, or in an audit report\'s title, sector or entity.' },
+    query: { type: 'string', minLength: 2, maxLength: 160, description: 'Words in a figure\'s label, name, funder, recipient or position, or in an audit report\'s title, sector or entity.' },
     rank: { type: 'string', enum: ['highest', 'lowest'], description: 'facts: order by value, for the largest or smallest figure across agencies.' },
   }, required: ['view'], examples: [EXAMPLES[0], { view: 'facts', jurisdiction: 'Vic', metric: 'head_remuneration', rank: 'highest' }, { view: 'audits', query: 'hospital' }] },
   validate: args => args.view === 'facts' || ['metric', 'group', 'rank'].every(k => args[k] === undefined) && (args.view === 'audits' || args.query === undefined),
