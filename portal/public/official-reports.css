@@ -12,6 +12,7 @@
 .or-tabs a{display:inline-flex;align-items:center;min-height:var(--size-target);color:var(--bronze-ink);text-underline-offset:var(--space-line)}
 .or-tabs [aria-current]{color:var(--ink);font:var(--type-strong);text-decoration-thickness:var(--border-focus)}
 .or-finder{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-heading);align-items:end}
+.or-overview{margin-block:var(--space-block)}
 .or-finder .ui-filter-field{display:grid;min-width:0;gap:var(--space-tight)}
 .or-live .or-finder{grid-template-columns:minmax(0,1fr)}
 .or-live .or-finder button[type="submit"]{display:none}
@@ -40,6 +41,7 @@
 .or-empty h3{font:var(--type-heading);margin:0 0 var(--space-row)}
 .or-empty p{font:var(--type-body);color:var(--ink-soft)}
 .or-empty a{display:inline-flex;align-items:center;min-height:var(--size-target)}
+.or-empty a+a{margin-inline-start:var(--space-block)}
 .or-results-head a,.or-pagination a,.or-source a,.or-empty a{color:var(--bronze-ink);text-underline-offset:var(--space-line)}
 .or-page [hidden]{display:none!important}
 @media(max-width:600px){

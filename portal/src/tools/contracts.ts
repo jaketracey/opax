@@ -1,7 +1,8 @@
 /** Commonwealth contracts (AusTender) by agency, supplier or subject: published agency profiles and the contracts table. */
 import { aud, clip, fold, readableRange, siteUrl, tableRows } from './record-common'
 import { readToolAsset, type ToolCitation, type ToolDefinition, type ToolEnv, type ToolInputSchema } from './types'
-import { STATE_CONTRACTS_PATH } from '../../public/state-contracts-table.js'
+import { serializeQuery, type Query } from '../../public/datatable.js'
+import { STATE_CONTRACTS_PATH, stateContractHref } from '../../public/state-contracts-table.js'
 
 interface Agency { id: string; name: string; total: number; count: number; first_year?: number; last_year?: number }
 interface AgencyProfile extends Agency { suppliers?: { id: string; name: string; total: number; count: number }[]; withheld?: { id: string; amount: number; agency?: string; status?: string; caveat?: string }[] }
@@ -51,14 +52,16 @@ async function actInvoices(env: ToolEnv, args: Record<string, unknown>, limit: n
 
 async function stateAwards(env: ToolEnv, args: Record<string, unknown>, limit: number) {
   const jurisdiction = String(args.jurisdiction).toUpperCase()
-  const list = siteUrl(env, STATE_CONTRACTS_PATH)
-  const filters = { 'f.jurisdiction': JSON.stringify([jurisdiction]),
-    'f.financial_year': args.financial_year ? JSON.stringify([args.financial_year]) : undefined }
+  // Count citations should reproduce the same search, even when other
+  // jurisdictions publish similarly named contracts or suppliers.
+  const query: Query = {
+    filters: {jurisdiction:[jurisdiction], ...(args.financial_year ? {financial_year:[String(args.financial_year)]} : {})},
+    q: [args.query, args.agency, args.supplier].filter(Boolean).join(' '),
+    sort: {key:args.rank_by === 'date' ? 'award_date' : 'amount', dir:'desc'},
+  }
+  const list = siteUrl(env, STATE_CONTRACTS_PATH + '?' + serializeQuery(query, 't'))
   const [page, receipt] = await Promise.all([
-    tableRows(env, 'state-contracts', {
-      ...filters, q: [args.query, args.agency, args.supplier].filter(Boolean).join(' ') || undefined,
-      sort: args.rank_by === 'date' ? 'award_date:desc' : 'amount:desc', pageSize: String(limit),
-    }),
+    tableRows(env, 'state-contracts', Object.fromEntries(new URLSearchParams(serializeQuery({...query,pageSize:limit})))),
     readToolAsset(env, '/state-contracts/manifest.json') as Promise<{ sources?: Record<string, { coverage?: string }> } | null>,
   ])
   const notes = ['Agency and supplier arguments search for words in the record. Values describe the published award or contract arrangement.']
@@ -74,7 +77,8 @@ async function stateAwards(env: ToolEnv, args: Record<string, unknown>, limit: n
       ...(amount === null ? {} : { value: amount }),
       text: `${row.agency} disclosed ${amount === null ? 'an amount not published' : aud(amount)} for "${clip(row.title, 120)}" with ${supplier}${qualifiers ? ` (${qualifiers})` : ''}.` })
     return { jurisdiction, agency: row.agency, supplier, amount_aud: amount, value_basis: row.value_basis, title: clip(row.title, 120),
-      award_date: row.award_date, reference: row.contract_number, source_url: row.url }
+      award_date: row.award_date, reference: row.contract_number, source_url: row.url,
+      full_record_url: siteUrl(env, stateContractHref(String(row.id))) }
   })
   return { rows, total: page.total, citations, notes, list }
 }

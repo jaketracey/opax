@@ -177,7 +177,13 @@
 /* Suggestions run inside the card, under the field. */
 .site-header .header-search-panel .mast-sugg {
   position: static; flex: 1 1 100%; width: auto; margin: var(--space-line) 0 0; padding: 0;
+  max-height: min(60dvh, calc(100dvh - var(--header-h) - var(--ui-height) - var(--sp-48)));
+  overflow-y: auto; overscroll-behavior: contain;
   border: 0; box-shadow: none; background: none;
+}
+.mast-sugg .ms-row, .drawer-sugg .ms-row { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .mast-sugg .ms-row, .drawer-sugg .ms-row { flex-direction: column; align-items: stretch; gap: var(--space-line); }
 }
 
 /* Ask: the band's one filled control. On app pages it opens the docked

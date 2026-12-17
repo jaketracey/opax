@@ -41,42 +41,63 @@ function attachQuickSearch(input, panel, { idPrefix, beforeGo, source, enterFall
   let debounce = null;
   let pending = null;
   const prefix = idPrefix || "ms";
+  const setActive = index => {
+    const previous = panel.children[active];
+    previous?.classList.remove("ms-active");
+    previous?.setAttribute("aria-selected", "false");
+    active = index;
+    if (index < 0) {
+      input.removeAttribute("aria-activedescendant");
+      return;
+    }
+    const row = panel.children[index];
+    panel.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+    row.classList.add("ms-active");
+    row.setAttribute("aria-selected", "true");
+    input.setAttribute("aria-activedescendant", row.id);
+    // DOM focus stays in the input, so the browser won't scroll the option for us.
+    row.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  };
   const close = () => {
     seq++;
     clearTimeout(debounce);
     pending?.abort();
     panel.hidden = true;
     input.setAttribute("aria-expanded", "false");
-    active = -1;
+    setActive(-1);
   };
   const go = (href) => {
     close();
-    if (clearOnGo) input.value = "";
+    if (clearOnGo) { input.value = ""; items = []; panel.replaceChildren(); }
     input.blur();
     beforeGo?.();
     navigate(href);
   };
   const render = () => {
+    setActive(-1);
     panel.replaceChildren(...items.map((it, i) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "ms-row" + (i === active ? " ms-active" : "");
+      b.tabIndex = -1;
+      b.className = "ms-row";
       b.setAttribute("role", "option");
       b.id = `${prefix}-opt-${i}`;
-      b.setAttribute("aria-selected", String(i === active));
+      b.setAttribute("aria-selected", "false");
       const t = document.createElement("span");
       t.textContent = it.label;
       const k = document.createElement("span");
       k.className = "ms-type";
       k.textContent = it.type;
       b.append(t, k);
-      // pointerdown beats the input's blur; click would arrive too late.
-      b.addEventListener("pointerdown", (e) => { e.preventDefault(); go(it.href); });
+      // Keep focus in the field. Wait for activation so a swipe can scroll the list.
+      b.addEventListener("mousedown", e => e.preventDefault());
+      b.addEventListener("click", () => go(it.href));
       return b;
     }));
     panel.hidden = !items.length;
     input.setAttribute("aria-expanded", String(items.length > 0));
-    input.setAttribute("aria-activedescendant", active >= 0 ? `${prefix}-opt-${active}` : "");
+    panel.scrollTop = 0;
   };
   const suggest = async () => {
     const q = input.value.trim();
@@ -84,38 +105,40 @@ function attachQuickSearch(input, panel, { idPrefix, beforeGo, source, enterFall
     if (q.length < 2) { items = []; render(); return; }
     pending?.abort();
     pending = new AbortController();
-    if (source === siteSuggestions) { items = initialSuggestions(q); active = -1; render(); }
+    if (source === siteSuggestions) { items = initialSuggestions(q); render(); }
     let out;
     try { out = await source(q, pending.signal); } catch { out = []; }
     if (my !== seq) return;
     items = (out || []).slice(0, 10);
-    active = -1;
     render();
   };
   input.addEventListener("input", () => {
     clearTimeout(debounce);
     seq++;
     pending?.abort();
-    items = []; active = -1; render();
+    items = []; render();
     debounce = setTimeout(suggest, 120);
   });
   input.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
     if (e.key === "ArrowDown" && items.length) {
-      e.preventDefault(); active = (active + 1) % items.length; render();
+      e.preventDefault(); setActive((active + 1) % items.length);
     } else if (e.key === "ArrowUp" && items.length) {
-      e.preventDefault(); active = (active - 1 + items.length) % items.length; render();
+      e.preventDefault(); setActive(active <= 0 ? items.length - 1 : active - 1);
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (active >= 0 && items[active]) go(items[active].href);
       else if (enterFallback === "search" && input.value.trim()) go(searchHref(input.value.trim()));
       else close();
     } else if (e.key === "Escape" && !panel.hidden) {
-      e.stopPropagation(); close();
+      e.preventDefault(); e.stopPropagation(); close();
+    } else if (e.key === "Tab" || e.key === "Escape") {
+      close();
     }
   });
   input.addEventListener("focus", () => { if (items.length) { panel.hidden = false; input.setAttribute("aria-expanded", "true"); } });
   document.addEventListener("pointerdown", (e) => {
-    if (!panel.hidden && !panel.contains(e.target) && e.target !== input) close();
+    if ((!panel.hidden || document.activeElement === input) && !panel.contains(e.target) && e.target !== input) close();
   });
   return { close, go };
 }

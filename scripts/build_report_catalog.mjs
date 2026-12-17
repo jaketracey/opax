@@ -217,7 +217,12 @@ export function projectReportIndexes(reports) {
         if (!annual.has(id)) annual.set(id, { id, title: cleanAnnual(d.body), aliases: [], body_type: cleanAnnual(d.publisher.type_as_published || d.publisher.type), years: [] });
         const group = annual.get(id);
         group.aliases = [...new Set([...group.aliases, ...alias.map(cleanAnnual).map(a => a.replace(/\s+\d{4}\s+\d{2}$/, '')).filter(a => a && !/^[\d\s:-]+$/.test(a))])];
-        annual.get(id).years.push({ year: d.year, slug: d.slug, date: d.date, portfolio: cleanAnnual(d.publisher.portfolio) });
+        // Keep non-standard titles on their own year, not as aliases for every
+        // report by this body. The usual body + annual report + year is implicit.
+        const title = cleanAnnual(d.title);
+        const standard = title.replace(/[–—]/g, '-') === `${group.title} Annual Report ${d.year}`;
+        group.years.push({ year: d.year, slug: d.slug, date: d.date, portfolio: cleanAnnual(d.publisher.portfolio),
+          ...(!standard && title ? { title } : {}) });
       } else {
         const item = { slug: d.slug, title: d.title, body: d.body, jurisdiction: d.jurisdiction, date: d.date, year: d.year, aliases: alias };
         if (type === 'royal_commission') {

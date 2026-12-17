@@ -522,7 +522,7 @@ function partyAskName(label) {
   return /\b(party|alliance|network|democrats|coalition)$/i.test(name) ? `the ${name}` : name;
 }
 
-const STATE_NAMES = { federal: "Federal", nsw: "NSW", vic: "VIC", sa: "SA", qld: "QLD", act: "ACT" };
+const STATE_NAMES = { federal: "Federal", nsw: "NSW", vic: "VIC", sa: "SA", qld: "QLD", act: "ACT", tas: "TAS", wa: "WA", nt: "NT" };
 
 /* Committee transcripts name witnesses as the transcript does, usually a
    surname behind an honorific ("Ms Lopez"), and the sync links no member to
@@ -2351,7 +2351,8 @@ function goRoute(target) {
   // Somewhere else entirely: leave the app rather than push a foreign URL as a route.
   if (/^https?:\/\//i.test(String(target ?? "")) && !isSiteUrl(String(target))) { location.assign(String(target)); return; }
   const to = pathFor(target);
-  if (to.split(/[?#]/)[0] === '/') { location.assign(to); return; }
+  // These pages render on the server. The Money panel cannot display a state award.
+  if (['/', '/money/state-contracts'].includes(to.split(/[?#]/)[0])) { location.assign(to); return; }
   if (rawFragment() || to !== `${location.pathname}${location.search}`) history.pushState(null, "", to);
   routeNavigated = true;
   route();
@@ -13380,7 +13381,8 @@ const FILTER_KIND_LABELS = {
 // A document kind narrows the search in hand: the query and filters travel
 // with it, so "Speeches" on a row is the same search, speeches only, rather
 // than an empty form. Dataset kinds go to their own hubs.
-function recordTypeHref(kind, q = "", f = {}) {
+function recordTypeHref(kind, q = "", f = {}, href = "") {
+  if (kind === "contract" && href?.startsWith("/money/state-contracts?")) return "/money/state-contracts";
   const roots = { electorate:'/subject/electorate', topic:'/subject/topic', instrument:'/instruments', sitting:'/sitting', estimates:'/estimates', video:'/video/senate', person:'/subject/person', party:'/subject/party', donor:'/subject/donor', agency:'/subject/agency', supplier:'/subject/supplier', receipt:'/money/receipts', contract:'/money/contracts', grant:'/money/grants', bill:'/bills', bill_text:'/bills', interest:'/declared', campaigner:'/subject/campaigner', 'audit report':'/audit' };
   if (roots[kind]) return roots[kind];
   const p = new URLSearchParams();
@@ -13398,8 +13400,8 @@ const RECORD_KIND_LABELS = {
   research_report: "Research source note", receipt: "Political receipt", expense: "Parliamentary expense record",
   pay: "Parliamentary pay record",
 };
-function recordTypeLink(kind, q, f) {
-  return `<a class="search-record-kind" href="${esc(recordTypeHref(kind, q, f))}">${esc(RECORD_KIND_LABELS[kind] || FILTER_KIND_LABELS[kind] || kind)}</a>`;
+function recordTypeLink(kind, q, f, href) {
+  return `<a class="search-record-kind" href="${esc(recordTypeHref(kind, q, f, href))}">${esc(RECORD_KIND_LABELS[kind] || FILTER_KIND_LABELS[kind] || kind)}</a>`;
 }
 const FILTER_MODE_LABELS = { hybrid: "Hybrid", semantic: "Semantic", keyword: "Keyword" };
 
@@ -13414,7 +13416,7 @@ function filterChipSpecs(f) {
   const out = [];
   if (f.speaker) out.push({ id: "speaker", k: "Speaker", v: f.speaker });
   if (f.party) out.push({ id: "party", k: "Party", v: f.party });
-  if (f.state) out.push({ id: "state", k: "Parliament", v: STATE_NAMES[f.state] || f.state });
+  if (f.state) out.push({ id: "state", k: f.scope === "all" ? "Jurisdiction" : "Parliament", v: STATE_NAMES[f.state] || f.state });
   if (f.topic) out.push({ id: "topic", k: "Topic", v: TOPICS[f.topic] || f.topic });
   if (f.chamber) out.push({ id: "chamber", k: "Chamber", v: f.chamber.replace(/_/g, " ") });
   if (f.venue && f.venue !== "all") out.push({ id: "venue", k: "Speeches", v: f.venue === "committee" ? "Committee hearings" : "Chamber speeches" });
@@ -13712,7 +13714,7 @@ function renderResults(results) {
       if (Object.hasOwn(r, "href")) {
         // A row whose text a model wrote (a bill's summary) says so with the
         // machine label above that text, not with a phrase in its meta line.
-        li.innerHTML = `<div class="ui-row-meta">${r.source_note ? "Source reference" : recordTypeLink(r.kind, lastSearch.query, lastSearch.filters)}${r.dateLabel ? ` · ${esc(r.dateLabel)}` : r.date ? ` · ${esc(fmtDate(r.date))}` : ""}${r.source ? ` · ${esc(r.source)}` : ""}</div>
+        li.innerHTML = `<div class="ui-row-meta">${r.source_note ? "Source reference" : recordTypeLink(r.kind, lastSearch.query, lastSearch.filters, r.href)}${r.dateLabel ? ` · ${esc(r.dateLabel)}` : r.date ? ` · ${esc(fmtDate(r.date))}` : ""}${r.source ? ` · ${esc(r.source)}` : ""}</div>
           <h3 class="ui-row-title search-result-heading">${r.href ? `<a class="result-title" href="${esc(searchResultHref(r))}">${esc(isMultiSpeaker(r) ? displayTitle(r) : r.title)}</a>` : `<span class="result-title">${esc(r.title)}</span>`}</h3>
           ${r.kind === "speech" ? `<div class="result-byline">${speechIdentityHTML(r)}</div>` : ""}
           ${r.machine ? machineLabelHTML({ className: "search-result-machine", note: "The summary sentences in this row were written by a model from the bill's explanatory material. They are not the record: open the bill for its own documents." }) : ""}

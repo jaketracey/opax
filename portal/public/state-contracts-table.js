@@ -1,7 +1,9 @@
-import { mountDataTable } from './datatable.js?v=d86685a921';
+import { guardTableURL, mountDataTable, serializeQuery } from './datatable.js?v=d86685a921';
 
 export const STATE_CONTRACTS_PATH = '/money/state-contracts';
 export const STATE_CONTRACTS_ENDPOINT = '/api/table/state-contracts';
+export const stateContractHref = id => STATE_CONTRACTS_PATH + '?' + new URLSearchParams({record: id});
+const recordLink = row => typeof row.id === 'string' && row.id ? stateContractHref(row.id) : null;
 const text = (key, label) => ({ key, label, type: 'text' });
 const facet = (key, label) => ({ key, label, type: 'category', facet: 'multi' });
 
@@ -22,18 +24,73 @@ export const stateContractColumns = [
   { ...text('url', 'Source'), sortable: false },
 ];
 
-export const stateContractsTableConfig = () => ({
+export const stateContractsTableConfig = (jurisdictions = []) => ({
   id: 'state-contracts-table', caption: 'State and territory contract disclosures', pageType: 'state-contracts',
-  columns: stateContractColumns,
+  // Keep a valid jurisdiction selected even if a search has no matches there.
+  columns: stateContractColumns.map(c => c.key === 'jurisdiction' ? { ...c, facetOptions: jurisdictions } : c),
   columnsVisible: ['title', 'supplier', 'agency', 'jurisdiction', 'amount', 'value_basis', 'award_date', 'contract_number'],
   source: { endpoint: STATE_CONTRACTS_ENDPOINT }, defaultSort: { key: 'award_date', dir: 'desc' },
   pageSize: 50, urlKey: 't',
-  actions: [{ icon: '↗', label: 'Open publisher source', href: row => typeof row.url === 'string' ? row.url : null }],
+  primaryLink: recordLink,
+  actions: [
+    { icon: '→', label: 'Open contract record', href: recordLink },
+    { icon: '↗', label: 'Open publisher source', href: row => typeof row.url === 'string' ? row.url : null },
+  ],
   export: { filename: 'state-contracts.csv' },
-  phone: { figure: ['amount'], meta: ['supplier', 'agency', 'jurisdiction', 'award_date'] },
+  phone: { figure: ['amount'], meta: ['supplier', 'agency', 'jurisdiction', 'award_date', {key:'value_basis', omit:['Disclosed value']}] },
 });
+
+// Each record belongs to one jurisdiction. The table's jurisdiction facet counts
+// all matches for the other filters, even when only one jurisdiction is shown.
+export function stateContractLinks(codes, query, page) {
+  const facet = page.facets?.jurisdiction;
+  const counts = new Map(Array.isArray(facet) ? facet.map(f => [f.value, f.count]) : []);
+  const total = [...counts.values()].reduce((sum, n) => sum + n, 0);
+  const { jurisdiction, ...rest } = query.filters || {};
+  return ['', ...codes].map(code => {
+    const filters = code ? { ...rest, jurisdiction: [code] } : rest;
+    const matches = code ? counts.get(code) || 0 : total;
+    const current = code ? jurisdiction?.length === 1 && jurisdiction[0] === code : !jurisdiction;
+    const search = serializeQuery({ ...query, filters, page: 1 }, 't');
+    return {
+      code, href: STATE_CONTRACTS_PATH + (search ? '?' + search : ''),
+      current, hidden: Boolean(code && !current && Array.isArray(facet) && !matches),
+      count: Array.isArray(facet) ? matches.toLocaleString('en-AU') : '',
+    };
+  });
+}
+
+export function mountStateContracts(host) {
+  const win = host.ownerDocument.defaultView;
+  const links = [...host.parentElement.querySelectorAll('[data-contract-jurisdiction]')];
+  const codes = links.map(link => link.dataset.contractJurisdiction).filter(Boolean);
+  const config = stateContractsTableConfig(codes);
+  // The shared table updates its URL and embedded page on search, filter and
+  // history changes. Reuse that response without issuing a second count query.
+  const sync = () => {
+    const {query} = guardTableURL(config, win.location.href);
+    const page = host.querySelector('[data-dt-page]');
+    const busy = host.hasAttribute('aria-busy');
+    const ready = !busy && page && !host.querySelector('[role="alert"]');
+    const scopes = stateContractLinks(codes, query, ready ? JSON.parse(page.textContent) : {});
+    links.forEach((link, index) => {
+      const scope = scopes[index];
+      link.href = scope.href;
+      link.setAttribute('aria-current', String(scope.current));
+      // Keep the current counts in place while new results are loading.
+      if (!busy) {
+        link.hidden = scope.hidden;
+        link.querySelector('span').textContent = scope.count;
+      }
+    });
+  };
+  const observer = new win.MutationObserver(sync);
+  observer.observe(host, {childList:true, attributes:true, attributeFilter:['aria-busy']});
+  const table = mountDataTable(host, config);
+  return {destroy() { observer.disconnect(); table.destroy(); }};
+}
 
 if (typeof document !== 'undefined') {
   const host = document.querySelector('[data-state-contracts-table]');
-  if (host) mountDataTable(host, stateContractsTableConfig());
+  if (host) mountStateContracts(host);
 }

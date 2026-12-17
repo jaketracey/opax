@@ -7,6 +7,13 @@ export const REPORT_COLLECTIONS = {
   agency_report: { path: 'agency-reports', title: 'Agency reports', description: 'Agency report records from Commonwealth, state and territory publishers, with reporting years and source documents.', source: 'Agency publishers and parliamentary report records', filters: [['jurisdiction', 'Jurisdiction'], ['year', 'Reporting year']] },
 };
 export const reportRoot = type => '/official-reports/' + REPORT_COLLECTIONS[type].path;
+export const REPORT_QUERY_LIMIT = 240;
+// Cross-collection links carry the search, never a filter or page from another collection.
+export function reportSearchHref(type, query) {
+  const path = type ? reportRoot(type) : '/official-reports';
+  const q = query?.slice(0, REPORT_QUERY_LIMIT).trim();
+  return q ? path + '?' + new URLSearchParams({ q }) : path;
+}
 export const jurisdictionName = value => ({ Cth: 'Commonwealth', NSW: 'New South Wales', Vic: 'Victoria', Qld: 'Queensland', WA: 'Western Australia', SA: 'South Australia', Tas: 'Tasmania', ACT: 'Australian Capital Territory', NT: 'Northern Territory' }[value] || value);
 export const escapeReportHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const esc = escapeReportHTML;
@@ -14,7 +21,7 @@ const fold = value => String(value ?? '').normalize('NFKD').replace(/[\u0300-\u0
 const words = value => fold(value).split(/\s+/).filter(Boolean);
 export const PAGE_SIZE = 24;
 export function reportState(params, type) {
-  return Object.fromEntries(['q', ...REPORT_COLLECTIONS[type].filters.map(([key]) => key), 'sort', 'page'].map(key => [key, (params.get(key) || '').slice(0, 240)]));
+  return Object.fromEntries(['q', ...REPORT_COLLECTIONS[type].filters.map(([key]) => key), 'sort', 'page'].map(key => [key, (params.get(key) || '').slice(0, REPORT_QUERY_LIMIT)]));
 }
 export function reportFilterCount(state, type) {
   return REPORT_COLLECTIONS[type].filters.filter(([key]) => state[key]).length + (state.sort && state.sort !== 'newest' ? 1 : 0);
@@ -28,14 +35,43 @@ export function reportOptions(index, key) {
   return [...new Set(values)].sort((a, b) => key === 'year' ? b.localeCompare(a) : a.localeCompare(b));
 }
 const dateKey = row => row.years && Array.isArray(row.years) ? row.years.map(y => y.year + (y.date || '')).sort().at(-1) || '' : row.date || row.year || '';
+// Both reporting-year indexes use YYYY-YY. Keep date and inquiry searches in
+// the other collections literal, and only shorten consecutive year pairs.
+function reportSearchText(type, query = '') {
+  if (type !== 'annual_report' && type !== 'agency_report') return query;
+  const yearPair = /\b(?:fy\s*|financial\s+year\s+)?(\d{4})\s*[-–—/]\s*(\d{4}|\d{2})\b(?![-/]\d)/gi;
+  const text = query.replace(yearPair, (match, start, end) => {
+    const next = String(Number(start) + 1);
+    return end === next || end === next.slice(-2) ? start + '-' + next.slice(-2) : match;
+  });
+  // The compact annual index groups reports by body, omitting this title phrase.
+  return type === 'annual_report' ? text.replace(/\bannual\s+reports?\b/gi, ' ') : text;
+}
 export function queryReports(index, state) {
-  const needles = words(state.q);
+  const text = reportSearchText(index.type, state.q);
+  const needles = [...new Set(words(text))];
   const annual = index.type === 'annual_report';
-  let rows = index.rows.flatMap(row => {
+  // Only the overview ranks exact published titles ahead of newer hits.
+  // Collection pages always honour the selected chronological or name sort.
+  const titleQuery = annual && state.sort === 'relevance' && fold(state.q);
+  const exact = new Set();
+  // A query made up of punctuation alone must not match every record.
+  const rows = text.trim() && !needles.length ? [] : index.rows.flatMap(row => {
     let r = row;
     if (annual) {
-      const years = row.years.filter(y => (!state.year || y.year === state.year) && (!state.portfolio || y.portfolio === state.portfolio) && needles.every(w => words([row.title, ...row.aliases, row.body_type, y.year, y.portfolio].join(' ')).some(token => token.includes(w))));
-      if (!years.length || state.body_type && row.body_type !== state.body_type) return [];
+      if (state.body_type && row.body_type !== state.body_type) return [];
+      const years = row.years.filter(y => {
+        if ((state.year && y.year !== state.year) || (state.portfolio && y.portfolio !== state.portfolio)) return false;
+        if (!needles.length) return true;
+        const haystack = fold([row.title, ...row.aliases, row.body_type, y.year, y.portfolio, y.title].join(' '));
+        return needles.every(w => haystack.includes(w));
+      });
+      if (!years.length) return [];
+      if (titleQuery) {
+        const hit = years.findIndex(y => fold(y.title || `${row.title} Annual Report ${y.year}`) === titleQuery);
+        if (hit >= 0) exact.add(row.id);
+        if (hit > 0) years.unshift(...years.splice(hit, 1));
+      }
       r = { ...row, years };
     } else {
       if (REPORT_COLLECTIONS[index.type].filters.some(([key]) => state[key] && row[key] !== state[key])) return [];
@@ -45,6 +81,7 @@ export function queryReports(index, state) {
     return [r];
   });
   rows.sort((a, b) => (state.sort === 'title' ? 0 : state.sort === 'oldest' ? dateKey(a).localeCompare(dateKey(b)) : dateKey(b).localeCompare(dateKey(a))) || a.title.localeCompare(b.title) || (a.slug || a.id).localeCompare(b.slug || b.id));
+  if (exact.size) rows.sort((a, b) => Number(exact.has(b.id)) - Number(exact.has(a.id)));
   const total = rows.length, reports = annual ? rows.reduce((sum, r) => sum + r.years.length, 0) : total;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(pages, Math.max(1, parseInt(state.page, 10) || 1));
@@ -78,9 +115,15 @@ export function reportPageHref(type, state, page) {
   for (const [key, value] of Object.entries({ ...state, page: String(page) })) if (value && !(key === 'page' && page === 1) && !(key === 'sort' && value === 'newest')) params.set(key, value);
   return reportRoot(type) + (params.size ? '?' + params : '');
 }
+export function reportRowsHTML(rows, type) {
+  return `<ul class="ui-list or-results" data-density="airy" role="list">${rows.map(r => rowHTML(r, type)).join('')}</ul>`;
+}
 export function reportResultsHTML(result, type, state) {
-  if (!result.total) return `<div class="or-empty"><h3>No ${type === 'royal_commission' ? 'inquiries' : 'reports'} match ${state.q?.trim() ? `&quot;${esc(state.q.trim())}&quot;` : 'these filters'}</h3><p>Try a shorter name, another year or fewer filters.</p><a href="${reportRoot(type)}" data-or-clear>Clear search and filters</a></div>`;
+  if (!result.total) {
+    const searchAll = state.q?.trim() ? `<a href="${esc(reportSearchHref(null, state.q))}">Search all official reports</a>` : '';
+    return `<div class="or-empty"><h3>No ${type === 'royal_commission' ? 'inquiries' : 'reports'} match ${state.q?.trim() ? `&quot;${esc(state.q.trim())}&quot;` : 'these filters'}</h3><p>Try a shorter name, another year or fewer filters.</p>${searchAll}<a href="${reportRoot(type)}" data-or-clear>Clear search and filters</a></div>`;
+  }
   const pageLink = (label, page) => `<a href="${esc(reportPageHref(type, state, page))}" data-or-page>${label}</a>`;
   const pager = result.pages > 1 ? `<nav class="or-pagination" aria-label="Report results pages">${result.page > 1 ? pageLink('First', 1) + pageLink('Previous', result.page - 1) : ''}<span>Page ${result.page} of ${result.pages}</span>${result.page < result.pages ? pageLink('Next', result.page + 1) + pageLink('Last', result.pages) : ''}</nav>` : '';
-  return `<ul class="ui-list or-results" data-density="airy" role="list">${result.rows.map(r => rowHTML(r, type)).join('')}</ul>${pager}`;
+  return reportRowsHTML(result.rows, type) + pager;
 }

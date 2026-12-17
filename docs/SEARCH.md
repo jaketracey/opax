@@ -12,9 +12,17 @@ Catalog search intersects normalized query terms, including a prefix match on th
 
 Both sources return at most 200 candidates. Reciprocal rank combines their independently ranked results; their native scores are not comparable. The response provides a maximum 200-result relevance window, paginated or exported with `per=200`. Relevance, newest, oldest, title A–Z, title Z–A and record-type sorting reorder that same window before pagination; changing sort never replaces the matches. Undated records sort last in both date directions. `truncated` and visible warnings disclose retrieval limits or an unavailable source. Results can still display if one source fails. A total source failure returns 503.
 
+## Contract and report discovery
+
+The contracts filter includes the selected disclosures in the [state and territory register](https://opax.com.au/money/state-contracts) alongside Commonwealth notices and map aggregates. Each disclosure links to its OPAX record by the register's unique row ID, even when a contract number is missing or reused. The record links to the publisher and shows the value basis, including estimates and withheld amounts. Jurisdiction and year filters use the published record date or, when only a financial year is available, its two calendar years. Exact date filters require a record date. Coverage varies by jurisdiction. See [Data contracts](DATA-CONTRACTS.md#state-and-territory-contract-records).
+
+The [official reports finder](https://opax.com.au/official-reports) searches the four published report indexes by title, body, acronym or year. The results group matching records by collection. Opening a collection keeps the query and makes that collection’s own filters available. The finder searches catalogue details. Full document text sits outside its scope.
+
 ## Rebuilding and release
 
 Run `npm --prefix portal run build:search` after changing source exports. Both deploy scripts also rebuild it automatically. `scripts/build_search_catalog.mjs` owns only `portal/public/search-catalog/`; it replaces generated files and writes a deterministic content-versioned manifest, metadata, 64 term partitions and 256-record detail shards. Commit the generated assets with source changes.
+
+The search build validates the same state contracts snapshot as the register loader. In `meta.json`, `rows` contains distinct filter tuples and `ids` maps each catalogue position to a row. The reader also accepts the previous flat array. Sharing filter values leaves each disclosure's record and rank independent.
 
 The Worker reads these files through its ASSETS binding. Metadata and a bounded set of term partitions are cached per isolate; record shards are request-scoped. Typed arrays and a 200-item heap bound matching allocations on common words. No additional database or remote index is provisioned. Staging searches its own catalog and obtains document results through its production service binding.
 

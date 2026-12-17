@@ -353,6 +353,22 @@
 .record-core-figures dt { font: var(--type-metadata); color: var(--ink-soft); }
 .record-core-figures dd { margin: 0; font-weight: var(--weight-strong); }
 
+@media (max-width: 600px) {
+  .ui-filter-bar.state-contract-scopes { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); margin-top: var(--space-tight); }
+  .state-contract-scopes a.ui-chip { justify-content: center; padding-inline: var(--space-tight); gap: var(--space-line); }
+}
+/* An individual state disclosure keeps the publisher's value basis beside the figure. */
+#prerender:has(.state-contract-record) { overflow-wrap: anywhere; }
+#prerender:has(.state-contract-record) h1 { font: var(--type-record-title); max-width: 48ch; }
+.state-contract-record { max-width: 76ch; }
+.state-contract-record > dl { margin-block: var(--space-block); border-top: 1px solid var(--divider-default); }
+.state-contract-record > dl > div { display: grid; grid-template-columns: minmax(9rem, 28%) minmax(0, 1fr); gap: var(--space-tight); align-items: baseline; padding-block: var(--space-row); border-bottom: 1px solid var(--divider-subtle); }
+.state-contract-record > dl dt { font: var(--type-metadata); color: var(--ink-soft); }
+.state-contract-record > dl dd { margin: 0; font-variant-numeric: tabular-nums; }
+.state-contract-record > dl dd strong { display: block; font: var(--type-heading); }
+.state-contract-record .record-core-pages { margin-block: var(--space-block); gap: var(--space-block); }
+@media (max-width: 600px) { .state-contract-record > dl > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-line); } }
+
 /* Audit reports and legislative instruments: server-only record pages. The
    sentence under the title is the page's one meta line; each page closes in
    one SourceLine with the attribution in its sheet. */

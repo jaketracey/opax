@@ -14,10 +14,26 @@ import { auditComplete } from '../portal/public/audit.js';
 import { payPersonRecord, payPersonOrder, payGeneralRecords, payOfficeRecord, payOfficeGeneralRecords } from '../portal/src/pay-records.mjs';
 import { reportsPublished } from './reports_flag.mjs';
 import { pageSearchRecords } from './search_catalog_pages.mjs';
+import { stateContractHref } from '../portal/public/state-contracts-table.js';
+import { stateContractSnapshot } from './state_contract_snapshot.mjs';
 import { buildReportCatalog } from './build_report_catalog.mjs';
 import {programKey, resolveProgram} from '../portal/public/facts/grant-programs.js';
 export {programKey};
 import { interestHolder } from '../portal/public/interest-holder.js';
+// Most records share the same filters (kind, dates, jurisdiction, etc.).
+// Keep the mapping in record order: two awards can share every filter.
+export function compactCatalogMeta(meta) {
+ const rows = [], seen = new Map();
+ const ids = meta.map(row => {
+  const key = JSON.stringify(row);
+  if (!seen.has(key)) {
+   seen.set(key, rows.length);
+   rows.push(row);
+  }
+  return seen.get(key);
+ });
+ return { rows, ids };
+}
 const root = fileURLToPath(new URL('../portal/public/', import.meta.url));
 const read = async p => JSON.parse(await readFile(join(root,p),'utf8'));
 const files = async p => (await readdir(join(root,p))).filter(n=>n.endsWith('.json')).sort();
@@ -281,6 +297,21 @@ async function main() {
    if(key && !(reportNames[key]||[]).includes(id))(reportNames[key]??=[]).push(id);
   }
  }
+ // Use the very same verified projection as the register. An OPAX row ID
+ // identifies one disclosure even when contract numbers are missing or reused.
+ const states = { NSW:'New South Wales', VIC:'Victoria', QLD:'Queensland', WA:'Western Australia', SA:'South Australia', TAS:'Tasmania', ACT:'Australian Capital Territory', NT:'Northern Territory' };
+ for(const {row} of await stateContractSnapshot()) {
+  const {id,jurisdiction,contract_number,financial_year,award_date,amount,value_basis,supplier,supplier_abn,agency} = row;
+  const title = [row.title,supplier].filter(Boolean).join(' — ');
+  const value = amount == null ? 'Value not recorded' : cash(amount);
+  const snippet = [value+' ('+value_basis+')',agency,contract_number,row.description].filter(Boolean).join('. ');
+  const fy = year(financial_year);
+  add('state-contract:'+id,'contract',title,stateContractHref(id),snippet,{
+   aliases:[contract_number,supplier_abn].filter(Boolean).join(' '), state:jurisdiction.toLowerCase(),
+   source:states[jurisdiction]+' procurement ('+jurisdiction+')', record_id:id, url:row.url,
+   date:award_date || null, ...(!award_date && fy ? {from:fy,to:fy+1,dateLabel:'FY '+financial_year} : {}),
+  });
+ }
  // Rebuild postings from sanitised document tokens; block contained aliases before
  // both release hashing and writing; unrelated record IDs stay intact.
  const meta=docs.map(d=>d.meta), postings=Array.from({length:64},()=>Object.create(null));
@@ -294,13 +325,13 @@ async function main() {
   kind:d.record.kind,label:d.key.startsWith('person:')?d.key.slice(7):d.record.title,href:d.record.href,
   ...(d.key.startsWith('person:')?{aliases:[d.record.title,...(Object.hasOwn(PERSON_SEARCH_ALIASES,d.key.slice(7))?PERSON_SEARCH_ALIASES[d.key.slice(7)]:[])]}:{}),
  }));
- const version=createHash('sha256').update(JSON.stringify([docs.map(d=>[d.record,d.meta,d.titleTokens,d.bodyTokens]),publicPaths,reportNames,recoveryNames])).digest('hex').slice(0,16);
+ const version=createHash('sha256').update('compact-meta-v1').update(JSON.stringify([docs.map(d=>[d.record,d.meta,d.titleTokens,d.bodyTokens]),publicPaths,reportNames,recoveryNames])).digest('hex').slice(0,16);
  const output=join(root,'search-catalog'); await mkdir(output,{recursive:true});
  // This directory contains generated search assets only.
  for(const name of await readdir(output))await rm(join(output,name),{recursive:true,force:true});
  await mkdir(join(output,version));
  const put=async(name,data)=>writeFile(join(output,version,name),JSON.stringify(data));
- await put('meta.json',meta);
+ await put('meta.json',compactCatalogMeta(meta));
  await put('report-names.json',reportNames);
  await put('recovery-names.json',recoveryNames);
  // An unfiltered search needs only each record's kind and closing year (portal/src/catalog-search.ts).

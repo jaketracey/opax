@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { build } from 'esbuild';
+import { JSDOM } from 'jsdom';
+import { shortDate } from '../public/format.js';
+import { mountStateContracts, STATE_CONTRACTS_PATH } from '../public/state-contracts-table.js';
 import { stateContractSnapshot } from '../../scripts/state_contract_snapshot.mjs';
 import { tableDatabase } from './table-d1-harness.mjs';
 import { tableApi } from '../src/table-api.ts';
@@ -39,12 +42,50 @@ test('the state table, website and contracts tool find a cited award without mix
     const output = await contracts.handler(env, {jurisdiction:'tas', query:'perinatal'});
     assert.equal(output.rows[0].amount_aud, 251368);
     assert.equal(output.citations[1].url, page.rows[0].url);
+    assert.equal(output.rows[0].full_record_url, 'https://opax.com.au/money/state-contracts?record=tas%3A14917');
+    assert.equal(output.citations[0].url, output.list);
+    assert.deepEqual(Object.fromEntries(new URL(output.list).searchParams), {
+      't.f.jurisdiction':'["TAS"]', 't.q':'perinatal', 't.sort':'amount:desc',
+    });
     const html = await stateContractsPage(new URL('https://opax.com.au/money/state-contracts'), env,
       (title, description, links) => `<h1>${title}</h1><p>${description}</p>${links}`);
     assert.equal(html.status, 200);
     assert.match(html.prerender, /Digital Perinatal Mental Health Screening/);
     assert.match(html.prerender, /Estimated total excluding the extension option/);
   } finally { await local.close(); }
+});
+
+test('following a published ABN finds the same number across jurisdictions, excluding incidental mentions', async t => {
+  const abn = '31010545267';
+  const matches = awards.filter(({row}) => row.supplier_abn === abn);
+  const sample = matches.find(({row}) => row.id === 'act:pfs5-8d64:1332').row;
+  const other = {...sample, id:'act:other', title:'Reference ' + abn, supplier_abn:abn + '1'};
+  const local = await tableDatabase({memorySQL:true, datasets:{'state-contracts':[...matches, {row:other}]}});
+  t.after(() => local.close());
+  const env = {TABLE_DB:local.db, ASSETS:{fetch:async () => Response.json(receipt)}};
+  const record = async id => {
+    const url = new URL(STATE_CONTRACTS_PATH, 'https://opax.com.au');
+    url.searchParams.set('record', id);
+    const page = await stateContractsPage(url, env, (_title,_desc,body) => body);
+    return new JSDOM(page.prerender, {url}).window.document;
+  };
+  const link = (await record(sample.id)).querySelector('.state-contract-record dd a');
+  assert.ok(link);
+  const url = new URL(link.href);
+  assert.equal(url.pathname, STATE_CONTRACTS_PATH);
+  assert.deepEqual(Object.fromEntries(url.searchParams), {'t.q':'ABN 31 010 545 267'});
+  const list = await stateContractsPage(url, env, () => '');
+  const doc = new JSDOM(list.prerender).window.document;
+  const page = JSON.parse(doc.querySelector('[data-dt-page]').textContent);
+  assert.equal(page.total, matches.length);
+  assert.deepEqual(page.facets.jurisdiction.map(f=>f.value).sort(), ['ACT','NSW','QLD']);
+  assert.ok(page.rows.every(row => row.supplier_abn === abn));
+  assert.equal((await record(other.id)).querySelector('.state-contract-record dd a'), null);
+  const tool = await contracts.handler(env, {jurisdiction:'act',record_type:'award',supplier:'ABN: 31-010-545-267'});
+  assert.equal(tool.total, matches.filter(({row})=>row.jurisdiction==='ACT').length);
+  const csv = await tableApi(new Request('https://opax.com.au/api/table/state-contracts?format=csv&q=ABN+31010545267'), env);
+  assert.equal(Number(csv.headers.get('x-table-total')), matches.length);
+  assert.doesNotMatch(await csv.text(), /act:other/);
 });
 
 test('each additional jurisdiction is queryable and keeps its publisher and published value basis', async () => {
@@ -71,4 +112,128 @@ test('each additional jurisdiction is queryable and keeps its publisher and publ
       assert.ok(output.notes.includes(receipt.sources[jurisdiction].coverage));
     }
   } finally { await local.close(); }
+});
+
+test('jurisdiction links retain search, other filters and sorting but start on the first page', async () => {
+  const rows = awards.filter(({row}) => ['tas:14917', 'tas:14918', 'act:pfs5-8d64:1277'].includes(row.id));
+  const local = await tableDatabase({ memorySQL: true, datasets: { 'state-contracts': rows } });
+  try {
+    const env = {TABLE_DB: local.db, ASSETS: {fetch: async () => Response.json(receipt)}};
+    const url = new URL(STATE_CONTRACTS_PATH, 'https://opax.com.au');
+    url.search = new URLSearchParams({
+      't.q':'health', 't.sort':'amount:desc', 't.f.amount':'{"min":1000}',
+      't.f.jurisdiction':'["TAS"]', 't.page':'2', 't.pageSize':'1',
+    });
+    const page = await stateContractsPage(url, env, () => '');
+    const dom = new JSDOM(page.prerender, {url});
+    const doc = dom.window.document;
+    assert.equal(page.noindex, true);
+    assert.equal(doc.querySelector('details.ui-disclosure').open, false);
+    assert.ok(doc.querySelector('summary').textContent.includes(shortDate(receipt.as_of)));
+    assert.equal(doc.querySelectorAll('nav a').length, Object.keys(receipt.sources).length + 1);
+    for (const source of Object.values(receipt.sources)) {
+      assert.ok(doc.querySelector(`details.ui-disclosure a[href="${source.url}"]`));
+    }
+    const scope = code => doc.querySelector(`[data-contract-jurisdiction="${code}"]`);
+    assert.equal(scope('TAS').getAttribute('aria-current'), 'true');
+    assert.equal(scope('TAS').textContent, 'TAS 2');
+    assert.equal(scope('ACT').textContent, 'ACT 1');
+    assert.equal(scope('ACT').hidden, false);
+    assert.equal(scope('VIC').hidden, true);
+    assert.equal(scope('').textContent, 'All 3');
+    assert.equal(new URL(scope('').href).searchParams.has('t.f.jurisdiction'), false);
+    assert.deepEqual(Object.fromEntries(new URL(scope('ACT').href).searchParams), {
+      't.q':'health', 't.sort':'amount:desc', 't.f.amount':'{"min":1000}', 't.f.jurisdiction':'["ACT"]', 't.pageSize':'1',
+    });
+    const expected = rows.find(({row}) => row.id === 'tas:14917').row;
+    assert.match(doc.querySelector('.dt-phone-meta').textContent, /Estimated total excluding the extension option/);
+    const title = doc.querySelector('tbody [data-primary] .dt-value a');
+    assert.equal(title.getAttribute('href'), '/money/state-contracts?record=tas%3A14917');
+    const actions = doc.querySelectorAll('tbody .dt-actions a');
+    assert.equal(actions[0].href, title.href);
+    assert.equal(actions[1].href, expected.url);
+    dom.window.close();
+  } finally { await local.close(); }
+});
+
+test('a mounted search keeps the selected jurisdiction on zero hits and offers matches elsewhere', async () => {
+  const rows = awards.filter(({row}) => ['tas:14917', 'act:pfs5-8d64:1'].includes(row.id));
+  const local = await tableDatabase({ memorySQL: true, datasets: { 'state-contracts': rows } });
+  try {
+    const env = {TABLE_DB: local.db, ASSETS: {fetch: async () => Response.json(receipt)}};
+    const url = new URL(STATE_CONTRACTS_PATH, 'https://opax.com.au');
+    url.searchParams.set('t.f.jurisdiction', '["ACT"]');
+    const page = await stateContractsPage(url, env, () => '');
+    const dom = new JSDOM(page.prerender, {url});
+    const {document} = dom.window;
+    const host = document.querySelector('[data-state-contracts-table]');
+    const requests = [];
+    dom.window.fetch = async input => {
+      requests.push(new URL(input));
+      return tableApi(new Request(input), env);
+    };
+    const whenIdle = async () => {
+      for (let i = 0; i < 100 && host.hasAttribute('aria-busy'); i++) await new Promise(done => setTimeout(done, 10));
+      assert.equal(host.hasAttribute('aria-busy'), false);
+    };
+    const table = mountStateContracts(host);
+    try {
+      await whenIdle();
+      const search = host.querySelector('[data-search]');
+      search.value = 'perinatal';
+      search.dispatchEvent(new dom.window.Event('input', {bubbles:true}));
+      search.form.requestSubmit();
+      await whenIdle();
+      assert.equal(requests.length, 2);
+      assert.match(host.querySelector('tbody').textContent, /No results/);
+      assert.equal(document.querySelector('nav [aria-current=true]:not([hidden])').textContent, 'ACT 0');
+      assert.equal(new URL(dom.window.location.href).searchParams.get('t.f.jurisdiction'), '["ACT"]');
+      const tas = document.querySelector('[data-contract-jurisdiction=TAS]');
+      assert.equal(tas.textContent, 'TAS 1');
+      const next = await stateContractsPage(new URL(tas.href), env, () => '');
+      assert.match(next.prerender, /Digital Perinatal Mental Health Screening/);
+      assert.doesNotMatch(next.prerender, /Axiom Associates/);
+      host.querySelector('[data-clear]').click();
+      await whenIdle();
+      assert.equal(document.querySelector('nav [aria-current=true]').textContent, 'All 2');
+      assert.equal(new URL(tas.href).searchParams.has('t.q'), false);
+    } finally { table.destroy(); dom.window.close(); }
+  } finally { await local.close(); }
+});
+
+test('a search or table link opens exactly its cited contract, never a similarly numbered notice', async t => {
+  const { workerFetch } = await import('./helpers/worker-fetch.mjs');
+  const { stateContractHref } = await import('../public/state-contracts-table.js');
+  const picked = awards.filter(({row}) => ['tas:14917', 'act:pfs5-8d64:22', 'nt:tgen:channel-island-battery'].includes(row.id));
+  const tas = picked.find(({row}) => row.id === 'tas:14917').row;
+  const duplicate = {...tas,id:'tas:duplicate',title:'Other notice',amount:0,supplier:'One & Two <Example>'};
+  const local = await tableDatabase({memorySQL:true,datasets:{'state-contracts':[...picked,{row:duplicate}]}});
+  t.after(() => local.close());
+  const get = path => workerFetch(path,{TABLE_DB:local.db});
+  const path = stateContractHref(tas.id);
+  const res = await get(path + '&t.q=unrelated');
+  assert.equal(res.status,200);
+  const doc = new JSDOM(await res.text(), {url:'https://opax.com.au'+path}).window.document;
+  assert.equal(doc.querySelector('link[rel=canonical]').href,'https://opax.com.au'+path);
+  assert.equal(doc.querySelector('main h1').textContent,tas.title);
+  const record = doc.querySelector('.state-contract-record');
+  assert.match(record.textContent,/\$251,368\.00 Estimated total excluding the extension option/);
+  assert.match(record.textContent,/Diginostic/);
+  assert.equal(record.querySelector('a.ui-button').href,tas.url);
+  assert.equal(new URL(record.querySelector('.record-core-pages a:last-child').href).searchParams.get('t.f.jurisdiction'),'["TAS"]');
+  assert.ok(record.textContent.includes(receipt.sources.TAS.coverage));
+  assert.equal(doc.querySelector('[data-state-contracts-table]'),null);
+  const zero = await (await get(stateContractHref(duplicate.id))).text();
+  assert.match(zero,/\$0\.00/);
+  assert.match(zero,/One &amp; Two &lt;Example&gt;/);
+  for(const {row} of picked.filter(({row})=>row.amount==null)){
+    const html = await (await get(stateContractHref(row.id))).text();
+    assert.match(html,/<strong>Not recorded<\/strong>/);
+    assert.doesNotMatch(html,/\$0\.00/);
+    assert.ok(html.includes(row.value_basis));
+  }
+  for (const bad of [path+'&record=tas:duplicate',stateContractHref('tas:404'),stateContractHref(''),stateContractHref('unknown')]) {
+    assert.equal((await get(bad)).status,404,bad);
+  }
+  assert.equal((await workerFetch(path,{TABLE_DB:{prepare:()=>({bind:()=>({first:async()=>{throw Error('unavailable')}})})}})).status,503);
 });

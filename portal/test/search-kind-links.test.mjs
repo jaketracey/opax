@@ -12,4 +12,16 @@ test('document kind links keep the search in hand rather than opening an empty f
  assert.equal(href('speech','housing affordability',f),'/ask?view=search&q=housing+affordability&speaker=Example+MP&state=nsw&from=2003&mode=keyword&kind=speech');
  assert.equal(href('division','housing',{mode:'hybrid'}),'/ask?view=search&q=housing&kind=division');
  assert.equal(href('bill','housing',f),'/bills');
+ assert.equal(href('contract','perinatal',f,'/money/state-contracts?record=tas%3A14917'),'/money/state-contracts');
+});
+
+test('state filters label jurisdictions across the whole record, including the territories',()=>{
+ const states=source.match(/const STATE_NAMES = .*?;/)[0];
+ const chips=runInNewContext(states+source.slice(source.indexOf('function filterChipSpecs'),source.indexOf('function renderFilterChipsInto'))+';filterChipSpecs');
+ for (const state of ['tas','wa','nt','act','sa','qld','vic','nsw']){
+  const [chip]=chips({scope:'all',state});
+  assert.equal(chip.k,'Jurisdiction');
+  assert.equal(chip.v,state.toUpperCase());
+ }
+ assert.equal(chips({state:'qld'})[0].k,'Parliament');
 });

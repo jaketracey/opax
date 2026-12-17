@@ -1,5 +1,6 @@
 import { normalize, tokens, bucket, questionSubject } from './catalog-query.mjs'
 import { canonicalChamber } from './ask-chamber.ts'
+import { ABN_DIGITS, compactAbns } from './abn-query.ts'
 export const CATALOG_KINDS = new Set(['person','party','donor','agency','supplier','receipt','contract','grant','bill','interest','expense','access','campaigner','report','pay','audit report','electorate','topic','instrument','division','sitting','estimates','video','page','register'])
 export interface CatalogRecord {
   kind: string; title: string; href: string; snippet: string; slug: string; resource: string
@@ -14,10 +15,11 @@ export interface CatalogRecord {
 type Meta = [string, number, number, string, string, string, string, string?, string?]
 /** meta-core.json: each record's kind (an index into `kinds`) and closing year, all an unfiltered search reads. */
 interface MetaCore { kinds: string[]; kind: number[]; to: (number | null)[] }
+interface CompactMeta { rows: Meta[]; ids: number[] }
 /** The record fields a search needs: its kind, its sort year and whether it passes the request's filters. */
 interface CatalogMeta { length: number; kind(id: number): string; year(id: number): number | null; matches(id: number): boolean }
 // Filters that read more than a record's kind. Without any of them a search needs only
-// meta-core.json (2 MB) rather than meta.json (13 MB, about 38 MB once parsed).
+// meta-core.json, which omits names, dates and other filter fields.
 const FULL_META_FILTERS = ['state','party','speaker','topic','from','to','chamber','since','until']
 interface Manifest { version: string; count: number; counts: Record<string,number>; coverage: string; recordShardSize: number; reportNames?: boolean }
 // Bounded isolate cache: metadata plus at most eight token partitions. Record
@@ -70,15 +72,20 @@ async function rankCatalog(url: URL, assets: Fetcher, options: { anyTerms?: bool
   return found.total ? { ...found, matched_query: subject } : exact
 }
 async function rankCatalogTerms(url: URL, assets: Fetcher, options: { anyTerms?: boolean; perKind?: number }): Promise<RankedCatalog> {
-  const terms=tokens(url.searchParams.get('q'))
+  const terms=tokens(compactAbns(url.searchParams.get('q') || ''))
   if(terms.length>16)throw new Error('Use up to 16 search words')
   const manifest=await asset<Manifest>(assets,'/search-catalog/manifest.json',true)
   if(!/^[a-f0-9]{16}$/.test(manifest.version))throw new Error('Invalid search index')
   const base='/search-catalog/'+manifest.version+'/'
   const params=url.searchParams
   const fullMeta=async():Promise<CatalogMeta>=>{
-    const rows=await asset<Meta[]>(assets,base+'meta.json',true)
-    return {length:rows.length,kind:id=>rows[id][0],year:id=>rows[id][2],matches:id=>matchesCatalogFilters(rows[id],params)}
+    const data=await asset<CompactMeta | Meta[]>(assets,base+'meta.json',true)
+    // Older catalogues have one tuple per record. New ones share tuples
+    // without expanding them back into hundreds of thousands of arrays.
+    const rows=Array.isArray(data) ? data : data.rows
+    const ids=Array.isArray(data) ? null : data.ids
+    const row=(id:number)=>rows[ids ? ids[id] : id]
+    return {length:ids?.length ?? rows.length,kind:id=>row(id)[0],year:id=>row(id)[2],matches:id=>matchesCatalogFilters(row(id),params)}
   }
   const coreMeta=async():Promise<CatalogMeta>=>{
     const core=await asset<MetaCore>(assets,base+'meta-core.json',true).catch(()=>null)
@@ -94,7 +101,8 @@ async function rankCatalogTerms(url: URL, assets: Fetcher, options: { anyTerms?:
   let scores: Float32Array | null = null
   for(let i=0;i<terms.length;i++){
     const term=terms[i], partition=partitions[i] as Record<string,number[]>
-    const keys=i===terms.length-1 && term.length>=3?Object.keys(partition).filter(t=>t.startsWith(term)):Object.hasOwn(partition,term)?[term]:[]
+    const prefix=i===terms.length-1 && term.length>=3 && !ABN_DIGITS.test(term)
+    const keys=prefix?Object.keys(partition).filter(t=>t.startsWith(term)):Object.hasOwn(partition,term)?[term]:[]
     const hits=new Float32Array(meta.length)
     let count=0
     for(const key of keys) {
