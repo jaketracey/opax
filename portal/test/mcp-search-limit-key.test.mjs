@@ -12,7 +12,7 @@ const h = await loadWorker(new URL('../src/index.ts', import.meta.url).pathname,
 
 function communityDb() {
   const db = new DatabaseSync(':memory:');
-  for (const file of ['0001_community.sql', '0002_free_community.sql', '0006_member_chats.sql', '0009_community_social.sql', '0010_reply_email_notifications.sql', '0011_native_signin.sql', '0019_mcp_oauth.sql']) db.exec(readFileSync(new URL('../migrations/' + file, import.meta.url), 'utf8'));
+  for (const file of ['0001_community.sql', '0002_free_community.sql', '0006_member_chats.sql', '0009_community_social.sql', '0010_reply_email_notifications.sql', '0011_native_signin.sql', '0019_mcp_oauth.sql', '0021_mcp_usage_daily.sql']) db.exec(readFileSync(new URL('../migrations/' + file, import.meta.url), 'utf8'));
   const statement = (sql, args = []) => ({bind(...values) { return statement(sql, values); }, async first() { return db.prepare(sql).get(...args) || null; }, async all() { return {results: db.prepare(sql).all(...args)}; }, async run() { db.prepare(sql).run(...args); return {success: true}; }});
   return {prepare: statement, async batch(statements) { return Promise.all(statements.map(s => s.run())); }};
 }

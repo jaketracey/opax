@@ -62,7 +62,7 @@ async function countAnonymous(env:Env):Promise<void> {
 // A pool at either cap pauses the tier for its callers until the day ends: /mcp answers as it does with the
 // kill switch off. Inside the direct pool each network (an IPv4 address or an IPv6 /48) also has a daily
 // allowance of its own, so one network cannot spend the pool: past it, that network alone is refused until
-// midnight UTC. Members are not counted.
+// midnight UTC. Members are not counted against any of it.
 type Pool='shared'|'direct'
 type Count='progress'|'requests'
 const DAY=86400
@@ -86,6 +86,18 @@ async function addToday(env:Env,key:string):Promise<number> {
  const row=await env.COMMUNITY_DB.prepare('INSERT INTO community_limits(key,hits,expires_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET hits=hits+1 RETURNING hits').bind(key,(today()+1)*DAY).first<{hits:number}>()
  return row?.hits??0
 }
+// --- the permanent daily record ----------------------------------------------
+// Every community_limits row is cleared about a day after it expires, so the counts above hold two days at
+// most. mcp_usage_daily (migrations/0021) keeps one row per UTC day, pool and count for good: no housekeeping,
+// here or at sign-in or account deletion, deletes from it. The pools are the two above and "member" (a member
+// key or a connected client, all members together); the counts are the two above. Numbers only: never an
+// address, a network hash, a member, a tool, a query or an argument.
+type UsagePool=Pool|'member'
+/** Add one to today's permanent count. History is never worth a refused request: a failed write is logged and dropped. */
+async function keep(env:Env,pool:UsagePool,count:Count):Promise<void> {
+ try{await env.COMMUNITY_DB.prepare('INSERT INTO mcp_usage_daily(utc_day,pool,count,hits) VALUES (?,?,?,1) ON CONFLICT(utc_day,pool,count) DO UPDATE SET hits=hits+1').bind(new Date(now()*1000).toISOString().slice(0,10),pool,count).run()}
+ catch{console.warn(JSON.stringify({kind:'mcp_usage_daily',level:'warn',error:'write failed'}))}
+}
 /**
  * Count one against the caller's network (direct callers) and then its pool; say which, if either, is now over.
  * The network comes first, so a request refused for its network never uses up the pool.
@@ -97,7 +109,8 @@ async function countToday(env:Env,count:Count,at:Place):Promise<'network'|'pool'
   if(hits===most)console.warn(JSON.stringify({kind:'mcp_anon_network_cap',level:'warn',count,day:today()*DAY,hits}))
   if(hits>most)return 'network'
  }
- const hits=await addToday(env,poolKey(count,at.pool)),most=cap(env,count,at.pool)
+ // The permanent record takes the same one, beside the pool's count rather than after it, so it adds no wait.
+ const [hits]=await Promise.all([addToday(env,poolKey(count,at.pool)),keep(env,at.pool,count)]),most=cap(env,count,at.pool)
  if(hits===most)console.warn(JSON.stringify({kind:'mcp_anon_daily_cap',level:'alert',count,pool:at.pool,day:today()*DAY,hits}))
  return hits>most?'pool':null
 }
@@ -165,7 +178,8 @@ export function progressMeter(req:Request,env:Env,anonymous:boolean):ProgressMet
    // Checked and taken before any wait, so queries a tool makes in parallel cannot pass the budget together.
    if(budget!==null&&taken>=budget){refused=new McpLimitError('This request has used the Progress budget its caller set.',1);throw refused}
    taken++
-   try{if(anonymous)await spendProgress(req,env)}
+   // A member's queries are spent against nothing; they are only kept in the permanent daily record.
+   try{if(anonymous)await spendProgress(req,env);else await keep(env,'member','progress')}
    catch(error){taken--;if(error instanceof McpLimitError)refused=error;throw error}
    used[path==='/find'?hedge?'hedge':'find':'other']++
   },
@@ -351,4 +365,6 @@ export async function spendMember(caller:Exclude<McpCaller,{kind:'anonymous'}>,r
   if(wait)throw new McpLimitError('Too many requests: the limit is 60 tool calls a minute for one session, with up to 30 at once. Wait and try again.',wait)
  }
  if(caller.kind==='key')await env.COMMUNITY_DB.prepare('UPDATE mcp_keys SET last_used_at=? WHERE id=?').bind(now(),caller.member.key_id).run()
+ // Counted once admitted, as a no-account request is: a number for the day, with nothing of the member in it.
+ await keep(env,'member','requests')
 }
