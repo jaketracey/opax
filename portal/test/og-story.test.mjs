@@ -207,7 +207,7 @@ test('the closing slide is the page address alone: no path line under it, no wor
 
 test('the Victorian CTA keeps the address-only design and the exact small authorisation outside its clipped body', () => {
   const line = 'Authorised by Jake Tracey, Noice Pty Ltd, Level 6, 608/343 Little Collins Street, Melbourne VIC 3000.';
-  assert.equal(STORY_VERSION, 6, 'a changed cover wording invalidates the version 5 cache');
+  assert.equal(STORY_VERSION, 7, 'the new social artwork has its own cache key');
   const slide = {...slides.source, path: 'legacy path must not be drawn', authorisation: line};
   for (const format of ['feed', 'story']) {
     const tree = storySlideTree(slide, {}, format);
@@ -371,5 +371,21 @@ test('all nine electoral slide templates draw the exact line without clipping in
       const y = Number(/\by="([^"]+)"/.exec(part.attrs)?.[1]);
       assert.ok(Number.isFinite(y) && y <= maximum, `${name} (${format}): inside the image and story safe area`);
     }
+  }
+});
+
+test('navy, paper and full-bleed editions render a verbatim quotation at both sizes', async()=>{
+  const quotation = '“A complete quotation stays together, including punctuation and the last word.”';
+  for (const theme of ['paper','navy','photo']) for (const format of ['feed','story']) {
+    const height = format==='story' ? 1920 : 1350;
+    const tree = storySlideTree({...slides.coverInset, theme, quotation, dateline:'26 Nov 2026 · Proof'}, {photo, credit, inset},format);
+    assert.ok(texts(tree).includes(quotation));
+    assert.ok(texts(tree).includes('26 Nov 2026 · Proof'));
+    assert.equal(tree.props.style.background,theme==='paper'?'#FAF9F6':'#142A43');
+    const img = images(tree).find(i=>i.props.src===photo);
+    assert.equal(img.props.height===height,theme==='photo');
+    assert.equal(walk(tree).find(el=>el.props?.children===quotation).props.style.fontFamily,'Public Sans');
+    const svg = await satori(tree, {width:1080,height,fonts});
+    assert.ok(svg.includes('width="1080"'));
   }
 });

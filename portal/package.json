@@ -31,6 +31,7 @@
     "check:instruments-release": "python3 ../scripts/check_instruments_release.py",
     "test": "node --test --test-concurrency=4 test/*.test.mjs",
     "test:directories": "node --test test/directory-render.test.mjs",
+    "preview:social": "node scripts/preview-daily-post.mjs",
     "build:social": "node ../scripts/build_social_catalog.mjs",
     "insights": "node ../scripts/insights.mjs",
     "build:growth": "node ../scripts/build_growth_modules.mjs",

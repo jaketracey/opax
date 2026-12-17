@@ -246,3 +246,15 @@ test('a search or table link opens exactly its cited contract, never a similarly
   }
   assert.equal((await workerFetch(path,{TABLE_DB:{prepare:()=>({bind:()=>({first:async()=>{throw Error('unavailable')}})})}})).status,503);
 });
+
+test('reviewed large award cards match the promoted contract value, party, date and original notice', async()=>{
+  const {awards:chosen} = JSON.parse(await readFile(new URL('../public/social/contracts.json',import.meta.url)));
+  assert.ok(chosen.length>0);
+  for (const a of chosen) {
+    const row = awards.find(({row})=>row.id===a.id)?.row;
+    assert.ok(row,a.id);
+    for (const k of ['id','jurisdiction','agency','supplier','amount','value_basis','award_date','title','procurement_method','url'])
+      assert.equal(a[k],row[k],a.id+' '+k);
+    assert.equal(a.reference,row.contract_number);
+  }
+});

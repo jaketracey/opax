@@ -47,7 +47,7 @@ test('frozen reader kinds, slide types and accepted links track the publisher co
   assert.deepEqual([...builders.keys()].sort(),[...kinds].sort(),'each published kind must have a reviewed link builder');
   const compiled=await build({entryPoints:[new URL('../src/app-edition.ts',import.meta.url).pathname],bundle:true,write:false,platform:'node',format:'esm'});
   const {appEdition}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
-  const fixtures={person:{name:'A Person / #'},bill:{key:'au-federal-r123'},grant:{recipientId:'ABN12345678901',id:'GA 123/#'},p:{key:'health / #'},month:'2026-09',slug:'climate / #'};
+  const fixtures={award:{id:'tas:14909'},donation:{url:'https://opax.com.au/subject/donor/Test%20Pty%20Ltd'},person:{name:'A Person / #'},bill:{key:'au-federal-r123'},grant:{recipientId:'ABN12345678901',id:'GA 123/#'},p:{key:'health / #'},month:'2026-09',slug:'climate / #'};
   for(const [kind,expression] of builders){
     const url=runInNewContext(helperCode+'\n'+expression,{...fixtures,roster:{people:[fixtures.person]},personSlug,slugIndex},{timeout:1000});assert.equal(typeof url,'string');
     for(const type of types){

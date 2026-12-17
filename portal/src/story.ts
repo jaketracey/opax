@@ -10,12 +10,13 @@
  */
 
 /** A slide's kicker is short and uppercase on the card; the alt text is what Instagram reads out. */
-interface SlideBase { kicker: string; title: string; alt: string; authorisation?: string }
+export type StoryTheme = 'navy' | 'paper' | 'photo'
+interface SlideBase { theme?: StoryTheme; kicker: string; title: string; alt: string; authorisation?: string }
 
 export type StorySlide =
   /** The opening photograph, headline over its lower edge. `photo` is a catalogue id; `inset` a portrait id from /photos/jpg. */
   // `note`: one small line under the cover line, for a cover whose line is a model's summary sentence.
-  | (SlideBase & { type: 'cover'; line: string; note?: string | null; photo: string | null; inset?: string | null; insetCredit?: string | null })
+  | (SlideBase & { type: 'cover'; line: string; dateline?: string; quotation?: string; feature?: { amount: string; recipient: string; preposition?: 'from' | 'to' }; note?: string | null; photo: string | null; inset?: string | null; insetCredit?: string | null })
   /** The one figure the edition leads with. */
   | (SlideBase & { type: 'number'; lines: string[]; value: string; label: string })
   /** A framed photograph with a fact, or a quotation, beneath it. */
@@ -27,7 +28,7 @@ export type StorySlide =
   /** A ledger: a short first column, a description, an amount. */
   | (SlideBase & { type: 'ledger'; lines: string[]; rows: { c1: string; c2: string; amount: string }[]; total?: { label: string; amount: string } | null; note?: string | null })
   /** Dated events down a hairline. */
-  | (SlideBase & { type: 'timeline'; lines: string[]; events: { date: string; text: string }[] })
+  | (SlideBase & { type: 'timeline'; lines: string[]; quote?: true; events: { date: string; text: string }[] })
   /** One recorded division: the counts, the party split, a stacked bar. */
   | (SlideBase & { type: 'division'; ayes: number; noes: number; ayeParties: [string, number][]; noParties: [string, number][]; line: string })
   /** Numbered sentences, with the attribution that qualifies them. */
@@ -46,8 +47,9 @@ export const STORY_MAX_SLIDES = 10
  *  3: the source slide closes on the page's address alone (no path line, no wordmark).
  *  4: adds the authorisation line on Victorian electoral slides.
  *  5: a cover whose line is a summary sentence carries a small "Machine-written summary" line under it.
- *  6: a bill's cover says "Passed" with the day it passed, or "Royal Assent" with that day; never the one as the other. */
-export const STORY_VERSION = 6
+ *  6: a bill's cover says "Passed" with the day it passed, or "Royal Assent" with that day; never the one as the other.
+ *  7: Public Sans slides, dated covers, typographic grant awards and edition palettes. */
+export const STORY_VERSION = 7
 
 /** Where a slide is drawn: the feed carousel at 4:5, or a story frame at 9:16. */
 export type StoryFormat = 'feed' | 'story'
@@ -77,6 +79,7 @@ export function storyFrames(slides: unknown, max = STORY_FRAMES_MAX): number[] {
     const next = middle.find(m => m.slide.type === type && !picked.includes(m.n))
     if (next) picked.push(next.n)
   }
+  for (const m of middle) if (m.slide.type === 'timeline' && m.slide.quote && picked.length < room) picked.push(m.n)
   for (const type of ['number', 'picture', 'ledger', 'number', 'division', 'bars', 'timeline', 'list'] as StorySlideType[]) take(type)
   return [1, ...picked.sort((a, b) => a - b), last + 1]
 }

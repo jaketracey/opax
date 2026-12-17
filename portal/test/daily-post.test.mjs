@@ -457,11 +457,12 @@ test('a member gets the electorate slide and the portrait inset; a senator gets 
   assert.equal(senator.slides[0].insetCredit, 'Portrait: A Photographer, CC BY 4.0, via Wikimedia Commons');
 });
 
-test('without an approved photograph the cover has none and the caption carries no credit', async () => {
+test('a missing backdrop keeps the portrait and only its own credit', async () => {
   const post = await composeDailyPost('2026-09-10', sources([], { photos: false }), 'politician');
   assert.ok(validStory(post.slides));
   assert.equal(post.slides[0].photo, null);
-  assert.ok(!post.caption.includes('Wikimedia Commons'));
+  assert.ok(post.caption.includes(post.slides[0].insetCredit));
+  assert.doesNotMatch(post.caption, /Photo: /);
   const withPhoto = await composeDailyPost('2026-09-10', sources([]), 'politician');
   assert.match(withPhoto.caption, /\n\nPhoto: Kgbo, CC BY-SA 4\.0, via Wikimedia Commons\.\n\nhttps:\/\/opax\.com\.au\/subject\/person\//);
   const topic = await composeDailyPost('2026-09-10', sources([]), 'topic');
@@ -630,11 +631,12 @@ test('a long purpose gives way so an award chosen without an open round says so 
   assert.ok(xLength(post.text) <= X_LIMIT, xLength(post.text));
 });
 
-test('a Victorian member edition takes no electoral authorisation: the election is over', async () => {
+test('a state-only member cannot be labelled as a federal representative when the election is over', async () => {
   const source = sources();
   const original = source.asset;
   source.asset = async path => path === '/parliamentarians.json' ? {people: [{name: 'Example Victorian Member', current: true, speeches: 500, representation: [{jurisdiction: 'vic', chamber: 'vic_la', electorate: 'Example District', state: 'VIC'}]}]} : original(path);
   const post = await composeDailyPost('2026-10-13', source, 'politician');
+  assert.notEqual(post.kind, 'politician');
   assert.doesNotMatch(post.text + post.caption, /Authorised by /); assert.ok(xLength(post.text) <= X_LIMIT);
   assert.equal(post.authorisation, undefined);
   assert.ok(validStory(post.slides));
@@ -671,4 +673,73 @@ test('only a bill\'s cover slide carries the "Machine-written summary" note: a m
   }
   const member = await composeDailyPost('2026-09-10', sources(), 'politician');
   assert.ok(member.slides && !('note' in member.slides[0]), 'a member edition was composed and checked');
+});
+
+function speechSource(excluded = [], edit = () => {}) {
+  const src = sources(excluded);
+  const {asset} = src;
+  const speech = (date,id) => ({slug:'speech-'+id, date, words:250, mentions:2,
+    url:'https://opax.com.au/doc/speech-'+id,
+    excerpt:{quote:'An example from the record on '+date+'.',proof:id===2,gid:'uk.org.publicwhip/lords/'+date+'.5.1'}});
+  const pair = {speaker:'Penny Wong',personId:'12345',chamber:'senate',topic:'aged care',
+    recent:speech('2026-11-26',2),earlier:speech('2024-05-23',1)};
+  const snapshot = {asOf:'2026-11-26',speeches:[pair]};
+  edit(pair,snapshot);
+  src.asset = async path => path === '/social/speeches.json' ? snapshot :
+    path === '/parliamentarians.json' ? {people:roster.people.map(p=>({...p,pid:p.name===pair.speaker?'12345':'678'}))} : asset(path);
+  return src;
+}
+
+test('reviewed quotes open the Tuesday edition with dates, both records and the right chamber', async()=>{
+  const post = await composeDailyPost('2026-12-22',speechSource());
+  assert.equal(post.subject,'person:Penny Wong');
+  assert.equal(post.slides[0].photo,'senate');
+  assert.equal(post.slides[0].quotation,'“An example from the record on 2026-11-26.”');
+  assert.equal(post.slides[0].dateline,'26 Nov 2026 · Proof');
+  assert.equal(post.slides[1].events[0].text,'“An example from the record on 2024-05-23.”');
+  assert.deepEqual(storyFrames(post.slides),[1,2,3]);
+  assert.ok(xLength(post.text)<=280);
+  for (const id of [1,2]) assert.ok(post.caption.includes('https://opax.com.au/doc/speech-'+id));
+  assert.ok(post.caption.includes(post.slides[0].insetCredit));
+  const other = await composeDailyPost('2026-12-22',speechSource([post.subject]));
+  assert.notEqual(post.subject,other.subject);
+  assert.ok(!other.slides[0].quotation);
+});
+
+test('speech comparisons age out and reject future, unreviewed, mismatched and noncanonical pairs', async()=>{
+  for (const [date,change] of [
+    ['2027-01-07'], ['2026-11-25'], ['2026-12-22',s=>s.chamber='representatives'],
+    ['2026-12-22',s=>s.personId='54321'], ['2026-12-22',s=>s.earlier.excerpt=null],
+    ['2026-12-22',s=>s.earlier.excerpt.quote='Clipped words…'],
+    ['2026-12-22',s=>s.recent.url='https://example.com/doc/speech-2'],
+    ['2026-12-22',s=>s.earlier=s.recent], ['2026-12-22',s=>s.recent.date='2026-12-25'],
+    ['2026-12-22',(_,snapshot)=>snapshot.asOf='2026-12-26'],
+  ]) {
+    const post = await composeDailyPost(date,speechSource([],change),'politician');
+    assert.equal(post.kind,'politician');
+    assert.ok(!post.slides[0].quotation,String(change));
+  }
+});
+
+test('a three-day cycle keeps one theme per edition and never selects full bleed without a photo',async()=>{
+  const styles = [];
+  for (const day of ['20','21','22']) {
+    const post = await composeDailyPost('2026-12-'+day,speechSource(),'politician');
+    styles.push(post.slides[0].theme);
+    assert.ok(post.slides.every(s=>s.theme===post.slides[0].theme));
+    const bare = await composeDailyPost('2026-12-'+day,sources([],{photos:false}),'politician');
+    assert.notEqual(bare.slides[0].theme,'photo');
+  }
+  assert.deepEqual(styles.sort(),['navy','paper','photo']);
+});
+
+test('a portrait without a supported licence or a named creator stays off the card and caption',async()=>{
+  for (const c of [{artist:'A Photographer',licence:'All rights reserved'},{licence:'CC BY 4.0'}]) {
+    const src = speechSource();
+    const {asset} = src;
+    src.asset = async path => path === '/photos/credits.json' ? {'wd-Q1':c} : asset(path);
+    const post = await composeDailyPost('2026-12-22',src);
+    assert.equal(post.slides[0].inset,null);
+    assert.doesNotMatch(post.caption,/Portrait:/);
+  }
 });

@@ -1,0 +1,126 @@
+{
+  "period": "2024-25",
+  "published": "2026-02-02",
+  "sourceUrl": "https://transparency.aec.gov.au/Download/AllAnnualData",
+  "sha256": "39a0cc9442accbe56b584356edf67566295d1efba24af5a5caca4ad0fd85adeb",
+  "basis": "Selected company donations in AEC annual returns. Each amount counts one party entry marked Donation Received. Dates come from matching donor returns. Row numbers start at 1 after the CSV header. OPAX profiles include other receipts and years.",
+  "donations": [
+    {
+      "donor": "Fox Group Holdings Pty Ltd",
+      "url": "https://opax.com.au/subject/donor/Fox%20Group%20Holdings%20Pty%20Ltd",
+      "gifts": [
+        {
+          "party": "Labor",
+          "recipient": "Australian Labor Party (ALP)",
+          "amount": 500000,
+          "date": "2025-05-15",
+          "receiptRow": 1993,
+          "donorRow": 1351,
+          "receivedFrom": "Fox Group Holdings Pty Ltd"
+        },
+        {
+          "party": "Liberal",
+          "recipient": "Liberal Party of Australia",
+          "amount": 500000,
+          "date": "2025-05-15",
+          "receiptRow": 4813,
+          "donorRow": 1350,
+          "receivedFrom": "Fox Group Holdings"
+        }
+      ]
+    },
+    {
+      "donor": "DoorDash Technologies Australia Pty Ltd",
+      "url": "https://opax.com.au/subject/donor/DoorDash%20Technologies%20Australia%20Pty%20Ltd",
+      "gifts": [
+        {
+          "party": "Liberal",
+          "recipient": "Liberal Party of Australia",
+          "amount": 500000,
+          "date": "2025-03-17",
+          "receiptRow": 4797,
+          "donorRow": 1105,
+          "receivedFrom": "DoorDash Technologies Australia Pty Ltd"
+        },
+        {
+          "party": "Liberal",
+          "recipient": "Liberal Party of Australia",
+          "amount": 250000,
+          "date": "2025-04-23",
+          "receiptRow": 4798,
+          "donorRow": 1109,
+          "receivedFrom": "DoorDash Technologies Australia Pty Ltd"
+        }
+      ]
+    },
+    {
+      "donor": "Coinbase Australia Pty Ltd",
+      "url": "https://opax.com.au/subject/donor/Coinbase%20Australia%20Pty%20Ltd",
+      "gifts": [
+        {
+          "party": "Labor",
+          "recipient": "Australian Labor Party (N.S.W. Branch)",
+          "amount": 100000,
+          "date": "2025-03-21",
+          "receiptRow": 2708,
+          "donorRow": 914,
+          "receivedFrom": "Coinbase Australia Pty Ltd"
+        },
+        {
+          "party": "Liberal",
+          "recipient": "Liberal Party of Australia, NSW Division",
+          "amount": 130000,
+          "date": "2025-04-01",
+          "receiptRow": 5138,
+          "donorRow": 915,
+          "receivedFrom": "COINBASE AUSTRALIA PTY LTD"
+        }
+      ]
+    },
+    {
+      "donor": "Russell Mineral Equipment Pty Ltd",
+      "url": "https://opax.com.au/subject/donor/Russell%20Mineral%20Equipment%20Pty%20Ltd",
+      "gifts": [
+        {
+          "party": "LNP",
+          "recipient": "Liberal National Party of Queensland",
+          "amount": 100000,
+          "date": "2024-08-19",
+          "receiptRow": 4639,
+          "donorRow": 2862,
+          "receivedFrom": "Russell Mineral Equipment Pty Ltd"
+        }
+      ]
+    },
+    {
+      "donor": "Gowing Bros Ltd",
+      "url": "https://opax.com.au/subject/donor/Gowing%20Bros%20Ltd",
+      "gifts": [
+        {
+          "party": "Nationals",
+          "recipient": "National Party of Australia - N.S.W.",
+          "amount": 90000,
+          "date": "2024-08-15",
+          "receiptRow": 5324,
+          "donorRow": 1397,
+          "receivedFrom": "Gowing Bros Ltd"
+        }
+      ]
+    },
+    {
+      "donor": "Edgecliff Central Pty Ltd",
+      "url": "https://opax.com.au/subject/donor/Edgecliff%20Central%20Pty%20Ltd",
+      "gifts": [
+        {
+          "party": "Liberal",
+          "recipient": "Liberal Party of Australia",
+          "amount": 150000,
+          "date": "2024-12-24",
+          "receiptRow": 4805,
+          "donorRow": 1126,
+          "receivedFrom": "Edgecliff Central Pty Ltd"
+        }
+      ]
+    }
+  ]
+}

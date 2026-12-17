@@ -8,12 +8,14 @@ export type EditionRow = {date: string; subject: string; post_json: string; crea
 export function storedEdition(row: EditionRow): DailyPost {
   const post = JSON.parse(row.post_json) as DailyPost
   if (!post || !validDate(row.date) || post.date !== row.date || post.subject !== row.subject
-    || !['politician','bill','grant','topic','program','largest'].includes(post.kind)
+    || !['politician','bill','grant','topic','program','largest','contract','donation'].includes(post.kind)
     || ![post.subject,post.title,post.text,post.url].every(s => typeof s === 'string' && s.length > 0)
     || typeof row.created_at !== 'string' || !Number.isFinite(Date.parse(row.created_at))) throw new Error('Invalid edition')
   const link = new URL(post.url)
-  if (link.origin !== 'https://opax.com.au' || link.username || link.password
-    || !/^\/(?:subject\/person\/|bill\/|money\/grants(?:\/|$)|reports\/)/.test(link.pathname)) throw new Error('Invalid edition link')
+  const allowed = post.kind === 'contract' ? link.pathname === '/money/state-contracts' && /^tas:\d+$/.test(link.searchParams.get('record') || '')
+    : post.kind === 'donation' ? /^\/subject\/donor\/[^/]+$/.test(link.pathname)
+    : /^\/(?:subject\/person\/|bill\/|money\/grants(?:\/|$)|reports\/)/.test(link.pathname)
+  if (link.origin !== 'https://opax.com.au' || link.username || link.password || !allowed) throw new Error('Invalid edition link')
   if (post.caption !== undefined && typeof post.caption !== 'string') throw new Error('Invalid caption')
   if (post.slides !== undefined && (!Array.isArray(post.slides) || post.slides.length < 3 || post.slides.length > 10
     || post.slides[0]?.type !== 'cover' || post.slides.at(-1)?.type !== 'source'
@@ -38,14 +40,18 @@ export async function appEdition(req: Request, env: EditionEnv, at = Date.now())
   try {
     // An edition is frozen before delivery. Only an accepted, journalled post
     // makes it public here; preparing/failed/uncertain editions remain absent.
+    // The released v1 app cannot open donor or individual state-contract links.
+    // Skip social-only rows here and in the widget so latest remains readable.
     const query = value === 'latest'
       ? env.COMMUNITY_DB.prepare(`SELECT e.date,e.subject,e.post_json,e.created_at FROM social_editions e
       WHERE e.date<=? AND EXISTS (SELECT 1 FROM social_deliveries d
         WHERE d.edition_date=e.date AND d.status='posted' AND d.post_id IS NOT NULL AND d.post_id!='')
+      AND e.subject NOT LIKE 'donation:%' AND e.subject NOT LIKE 'contract:%'
       ORDER BY e.date DESC LIMIT 1`)
       : env.COMMUNITY_DB.prepare(`SELECT e.date,e.subject,e.post_json,e.created_at FROM social_editions e
       WHERE e.date=? AND EXISTS (SELECT 1 FROM social_deliveries d
-        WHERE d.edition_date=e.date AND d.status='posted' AND d.post_id IS NOT NULL AND d.post_id!='')`)
+        WHERE d.edition_date=e.date AND d.status='posted' AND d.post_id IS NOT NULL AND d.post_id!='')
+      AND e.subject NOT LIKE 'donation:%' AND e.subject NOT LIKE 'contract:%'`)
     const row = await query.bind(date).first<EditionRow>()
     if (!row) return missing()
     return await appRead(req, {schema_version:1, date:row.date, created_at:row.created_at, edition:(storedEdition(row))},

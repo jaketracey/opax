@@ -89,7 +89,7 @@ export function publicationCopy(post: DailyPost, channel: Channel): { text: stri
 }
 
 /** The query parameters that pick a page's share card: an award on a recipient page, a program or a month on the grants page. */
-export const CARD_PARAMS = ['award', 'jur', 'program', 'largest'] as const
+export const CARD_PARAMS = ['award', 'jur', 'program', 'largest', 'record'] as const
 export function cardParams(pageUrl: string): [string, string][] {
   const params = new URL(pageUrl).searchParams
   return CARD_PARAMS.filter(k => params.get(k)).map(k => [k, params.get(k) as string])
@@ -109,6 +109,8 @@ const KIND_TAGS: Record<DailyPostKind, string[]> = {
   grant: ['#grants', '#publicmoney'],
   program: ['#grants', '#publicmoney'],
   largest: ['#grants', '#publicmoney'],
+  contract: ['#procurement', '#publicmoney'],
+  donation: ['#politicaldonations'],
 }
 export function instagramTags(post: Pick<DailyPost, 'kind'>): string[] {
   return [AUSPOL, '#australianpolitics', ...(KIND_TAGS[post.kind] ?? []), '#opax']
@@ -356,8 +358,8 @@ export async function runSocialPublication(env: SocialEnv, options: {
           const award = new URL(post.url).searchParams.get('award')
           if (target === copy.image && award && res.headers.get('x-opax-award') !== award) throw new Error('Grant award image mismatch')
           // A program or month card must be that program's or month's, never the grants page's generic card.
-          const subject = new URL(post.url).searchParams.get('program') ?? new URL(post.url).searchParams.get('largest')
-          if (target === copy.image && subject && res.headers.get('x-opax-card') !== subject) throw new Error('Grant card image mismatch')
+          const subject = new URL(post.url).searchParams.get('program') ?? new URL(post.url).searchParams.get('largest') ?? new URL(post.url).searchParams.get('record')
+          if (target === copy.image && subject && res.headers.get('x-opax-card') !== subject) throw new Error(post.kind === 'contract' ? 'Contract card image mismatch' : 'Grant card image mismatch')
           // A portrait request answered with a landscape card (an older Worker, a fallback) must not reach Instagram.
           if (target === copy.image && new URL(copy.image).searchParams.get('format') === 'portrait' && res.headers.get('x-opax-format') !== 'portrait') throw new Error('Portrait image unavailable')
         }
@@ -564,6 +566,15 @@ export function tagFacets(text: string): Array<{ index: { byteStart: number; byt
   return out
 }
 
+// Preserve the link card for the speaker and make the exact transcript links clickable too.
+export function speechFacets(text: string) {
+  const encoder = new TextEncoder()
+  return Array.from(text.matchAll(/(?:^|\s)(https:\/\/opax\.com\.au\/doc\/speech-[1-9]\d*)(?=\s|$)/g), m => {
+    const byteEnd = encoder.encode(text.slice(0, m.index! + m[0].length)).length
+    return {index: {byteStart: byteEnd - m[1].length, byteEnd}, features: [{$type: 'app.bsky.richtext.facet#link', uri: m[1]}]}
+  })
+}
+
 /** One post: text plus an external link card, with the share image uploaded as its thumb when it fits Bluesky's blob limit. */
 export async function postToBluesky(env: SocialEnv, session: BskySession, post: { text: string; link: string; title: string; description: string; image: ArrayBuffer | null }, fetchImpl: typeof fetch, now = Date.now()): Promise<string> {
   const service = bskyService(env)
@@ -574,9 +585,10 @@ export async function postToBluesky(env: SocialEnv, session: BskySession, post: 
     if (!up.ok) throw new Error(`Bluesky API HTTP ${up.status}`)
     thumb = (await up.json() as { blob?: unknown }).blob
   }
+  const facets = [...speechFacets(post.text), ...tagFacets(post.text)].sort((a,b) => a.index.byteStart - b.index.byteStart)
   const record = {
     $type: 'app.bsky.feed.post', text: post.text, createdAt: new Date(now).toISOString(), langs: ['en'],
-    ...(tagFacets(post.text).length ? { facets: tagFacets(post.text) } : {}),
+    ...(facets.length ? {facets} : {}),
     embed: { $type: 'app.bsky.embed.external', external: { uri: post.link, title: post.title, description: post.description, ...(thumb ? { thumb } : {}) } },
   }
   const res = await fetchImpl(`${service}/xrpc/com.atproto.repo.createRecord`, { method: 'POST', headers: { authorization, 'content-type': 'application/json' }, body: JSON.stringify({ repo: session.did, collection: 'app.bsky.feed.post', record }), signal: AbortSignal.timeout(20000), redirect: 'manual' })

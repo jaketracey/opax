@@ -533,10 +533,9 @@ export interface StoryImages {
   insetCredit?: string | null
 }
 
+// Bold Public Sans with tight tracking. Leave room for wide words and capitals.
+const S_HEADLINE_EM = 0.52
 const S_TITLE_SIZES = [140, 128, 116, 104, 92, 84, 76, 68, 60]
-const S_SOFT_RULE = alpha(SOFT, 0.18)
-const S_BRONZE_RULE = alpha(BRONZE_BRIGHT, 0.6)
-const S_BRONZE_RING = alpha(BRONZE_BRIGHT, 0.75)
 /** The cover's photograph runs this deep before its mask has feathered it into the navy. */
 const S_PHOTO_BAND = 960
 
@@ -564,10 +563,10 @@ const storyText = (s: string): string => plain(String(s ?? '')).replace(/\s*(?:�
 function fitStoryTitle(text: string, maxSize: number, maxLines: number): { size: number; text: string } {
   for (const size of S_TITLE_SIZES) {
     if (size > maxSize) continue
-    if (wrapLines(text, P_TEXT_WIDTH, size, SERIF_EM) <= maxLines) return { size, text }
+    if (wrapLines(text, P_TEXT_WIDTH, size, S_HEADLINE_EM) <= maxLines) return { size, text }
   }
   const size = S_TITLE_SIZES[S_TITLE_SIZES.length - 1]
-  return { size, text: clipToLines(text, P_TEXT_WIDTH, size, SERIF_EM, maxLines) }
+  return { size, text: clipToLines(text, P_TEXT_WIDTH, size, S_HEADLINE_EM, maxLines) }
 }
 
 /**
@@ -580,429 +579,514 @@ export function coverTitleFits(title: string): boolean {
   return [140, 128].every(max => fitStoryTitle(text, max, 2).text === text)
 }
 
-/** A small chevron for the cover's "Swipe" cue: the sans has no arrow glyph. */
-const ARROW_URI = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M3 12h16M13 6l6 6-6 6" fill="none" stroke="${SOFT}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)
+// Each renderer closes over an immutable palette. Rendering a second edition concurrently cannot
+// change colours partway through the first. Photography uses navy for its following data slides.
+function storyRenderer(paper: boolean) {
+  const canvas = paper ? light.paper : NAVY
+  const ink = paper ? light.navy : WHITE
+  const muted = paper ? light.navyRaised : SOFT
+  const accent = paper ? light.billsInk : BRONZE_BRIGHT
+  const P_RULE = alpha(accent, 0.45)
+  const S_SOFT_RULE = alpha(muted, 0.18)
+  const S_ACCENT_RULE = alpha(accent, 0.6)
+  const S_ACCENT_RING = alpha(accent, 0.75)
+  /** A small chevron for the cover's "Swipe" cue: the sans has no arrow glyph. */
+  const ARROW_URI = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M3 12h16M13 6l6 6-6 6" fill="none" stroke="${muted}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)
 
-/** The mark alone, top left: on a story the name is the account, not the masthead. Its foot keeps the body clear of it, where the rule used to. */
-function storyMasthead(): El {
-  return h(
-    'div',
-    { style: { display: 'flex', alignItems: 'center', padding: `64px ${P_PAD}px 32px ${P_PAD}px` } },
-    h('img', { src: MARK_URI, width: 110, height: 100 }),
-  )
-}
+  /** The mark alone, top left: on a story the name is the account, not the masthead. Its foot keeps the body clear of it, where the rule used to. */
+  function storyMasthead(dateline?: string): El {
+    return h(
+      'div',
+      { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: `64px ${P_PAD}px 32px ${P_PAD}px` } },
+      h('img', { src: MARK_URI, width: 110, height: 100, style: paper ? { background: light.navy, borderRadius: 14 } : {} }),
+      dateline ? h('div', {style: {fontFamily: SANS, fontSize: 30, fontWeight: 700, color: ink, background: canvas,
+        padding: '12px 20px', letterSpacing: '0.015em'}}, storyText(dateline)) : null,
+    )
+  }
 
-/** A credit as the slide draws it: author and licence; the caption carries the "via Wikimedia Commons". */
-const slideCredit = (credit: string): string => credit.replace(/,?\s*via Wikimedia Commons/gi, '')
+  /** A credit as the slide draws it: author and licence; the caption carries the "via Wikimedia Commons". */
+  const slideCredit = (credit: string): string => credit.replace(/,?\s*via Wikimedia Commons/gi, '')
 
-function storyFooter(credit?: string | null, swipe = false, authorisation?: string): El {
-  const right = credit || swipe
-    ? h(
-        'div',
-        { style: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', maxWidth: 600 } },
-        credit ? h('div', { style: { fontFamily: SANS, fontSize: 22, lineHeight: 1.3, color: SOFT, opacity: 0.85, textAlign: 'right' } }, clipToLines(slideCredit(storyText(credit)), 600, 22, SANS_EM, 2)) : null,
-        swipe ? h('div', { style: { fontFamily: SANS, fontSize: 24, fontWeight: 600, color: SOFT, opacity: 0.9, marginLeft: credit ? 18 : 0 } }, credit ? '· Swipe' : 'Swipe') : null,
-        swipe ? h('img', { src: ARROW_URI, width: 26, height: 26, style: { marginLeft: 8, opacity: 0.9 } }) : null,
-      )
-    : null
-  const row = h(
-    'div',
-    { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', padding: `32px ${P_PAD}px 64px ${P_PAD}px` } },
-    h('div', { style: { fontFamily: SANS, fontSize: 34, fontWeight: 700, letterSpacing: '0.18em', color: BRONZE_BRIGHT } }, 'OPAX.COM.AU'),
-    right,
-  )
-  // Keep the full approved line inside the story safe area; never clip it.
-  return authorisation ? h('div', {style: {display: 'flex', flexDirection: 'column', paddingBottom: 64}},
-    {...row, props: {...row.props, style: {display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', padding: `32px ${P_PAD}px 0`}}},
-    h('div', {style: {fontFamily: SANS, fontSize: 22, lineHeight: 1.4, color: SOFT, margin: `16px ${P_PAD}px 0`}}, authorisation)) : row
-}
+  function storyFooter(credit?: string | null, swipe = false, authorisation?: string): El {
+    const right = credit || swipe
+      ? h(
+          'div',
+          { style: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', maxWidth: 600 } },
+          credit ? h('div', { style: { fontFamily: SANS, fontSize: 22, lineHeight: 1.3, color: muted, opacity: 0.85, textAlign: 'right' } }, clipToLines(slideCredit(storyText(credit)), 600, 22, SANS_EM, 2)) : null,
+          swipe ? h('div', { style: { fontFamily: SANS, fontSize: 24, fontWeight: 600, color: muted, opacity: 0.9, marginLeft: credit ? 18 : 0 } }, credit ? '· Swipe' : 'Swipe') : null,
+          swipe ? h('img', { src: ARROW_URI, width: 26, height: 26, style: { marginLeft: 8, opacity: 0.9 } }) : null,
+        )
+      : null
+    const row = h(
+      'div',
+      { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', padding: `32px ${P_PAD}px 64px ${P_PAD}px` } },
+      h('div', { style: { fontFamily: SANS, fontSize: 34, fontWeight: 700, letterSpacing: '0.04em', color: ink } }, 'OPAX.COM.AU'),
+      right,
+    )
+    // Keep the full approved line inside the story safe area; never clip it.
+    return authorisation ? h('div', {style: {display: 'flex', flexDirection: 'column', paddingBottom: 64}},
+      {...row, props: {...row.props, style: {display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', padding: `32px ${P_PAD}px 0`}}},
+      h('div', {style: {fontFamily: SANS, fontSize: 22, lineHeight: 1.4, color: muted, margin: `16px ${P_PAD}px 0`}}, authorisation)) : row
+  }
 
-function storyKicker(text: string, centred = false): El | null {
-  const t = storyText(text)
-  return t ? h('div', { style: { fontFamily: SANS, fontSize: S_KICKER, fontWeight: 700, letterSpacing: '0.14em', color: BRONZE_BRIGHT, textTransform: 'uppercase', marginBottom: 22, textAlign: centred ? 'center' : 'left' } }, clipToLines(t, P_TEXT_WIDTH, S_KICKER, SANS_EM * 1.25, 1)) : null
-}
+  function storyKicker(text: string, centred = false): El | null {
+    const t = storyText(text)
+    return t ? h('div', { style: { fontFamily: SANS, fontSize: S_KICKER, fontWeight: 700, letterSpacing: '0.04em',
+      background: paper ? light.navy : accent, color: canvas, textTransform: 'uppercase', padding: '8px 16px', maxWidth: P_TEXT_WIDTH,
+      marginBottom: 24, textAlign: centred ? 'center' : 'left' } }, clipToLines(t, P_TEXT_WIDTH - 32, S_KICKER, 0.64, 1)) : null
+  }
 
-function storyHeadline(text: string, maxSize: number, maxLines: number, centred = false, italic = false): El {
-  const title = fitStoryTitle(storyText(text), maxSize, maxLines)
-  return h('div', { style: { fontFamily: SERIF, fontSize: title.size, fontStyle: italic ? 'italic' : 'normal', fontWeight: 400, lineHeight: 1.08, letterSpacing: '-0.008em', color: WHITE, width: P_TEXT_WIDTH, textAlign: centred ? 'center' : 'left' } }, title.text)
-}
+  function storyHeadline(text: string, maxSize: number, maxLines: number, centred = false): El {
+    const title = fitStoryTitle(storyText(text), maxSize, maxLines)
+    return h('div', { style: { fontFamily: SANS, fontSize: title.size, fontWeight: 700, lineHeight: 1.01, letterSpacing: '-0.045em', color: ink, width: P_TEXT_WIDTH, textAlign: centred ? 'center' : 'left' } }, title.text)
+  }
 
-/** Public Sans lines under a headline, each held to `rows` lines; the first stands `first` px clear of the headline. */
-function storyLines(lines: string[], centred = false, rows = 3, first = 30, size = S_LINE, keepLast = false): El[] {
-  const clipped = keepLast ? clipKeepingLast : clipToLines
-  return lines.map(plain).filter(Boolean).slice(0, 3).map((l, i) =>
-    h('div', { style: { display: 'flex', justifyContent: centred ? 'center' : 'flex-start', fontFamily: SANS, fontSize: size, lineHeight: 1.35, color: SOFT, marginTop: i === 0 ? first : 10, width: P_TEXT_WIDTH, textAlign: centred ? 'center' : 'left' } },
-      clipped(l, P_TEXT_WIDTH, size, SANS_EM, rows)),
-  )
-}
+  /** Public Sans lines under a headline, each held to `rows` lines; the first stands `first` px clear of the headline. */
+  function storyLines(lines: string[], centred = false, rows = 3, first = 30, size = S_LINE, keepLast = false): El[] {
+    const clipped = keepLast ? clipKeepingLast : clipToLines
+    return lines.map(plain).filter(Boolean).slice(0, 3).map((l, i) =>
+      h('div', { style: { display: 'flex', justifyContent: centred ? 'center' : 'flex-start', fontFamily: SANS, fontSize: size, lineHeight: 1.35, color: muted, marginTop: i === 0 ? first : 10, width: P_TEXT_WIDTH, textAlign: centred ? 'center' : 'left' } },
+        clipped(l, P_TEXT_WIDTH, size, SANS_EM, rows)),
+    )
+  }
 
-function storyNote(text: string | null | undefined, centred = false): El | null {
-  const t = text ? storyText(text) : ''
-  return t ? h('div', { style: { fontFamily: SANS, fontSize: S_NOTE, lineHeight: 1.4, color: SOFT, opacity: 0.85, marginTop: 40, width: P_TEXT_WIDTH, textAlign: centred ? 'center' : 'left' } }, clipToLines(t, P_TEXT_WIDTH, S_NOTE, SANS_EM, 3)) : null
-}
+  function storyNote(text: string | null | undefined, centred = false): El | null {
+    const t = text ? storyText(text) : ''
+    return t ? h('div', { style: { fontFamily: SANS, fontSize: S_NOTE, lineHeight: 1.4, color: muted, opacity: 0.85, marginTop: 40, width: P_TEXT_WIDTH, textAlign: centred ? 'center' : 'left' } }, clipToLines(t, P_TEXT_WIDTH, S_NOTE, SANS_EM, 3)) : null
+  }
 
-/** The cover's small line under its cover line: who wrote the sentence above it. One row, quieter than the line. */
-function coverNote(text: string | null | undefined): El | null {
-  const t = text ? storyText(text) : ''
-  return t ? h('div', { style: { display: 'flex', fontFamily: SANS, fontSize: S_NOTE, lineHeight: 1.3, color: SOFT, opacity: 0.85, marginTop: 14, width: P_TEXT_WIDTH } }, clipToLines(t, P_TEXT_WIDTH, S_NOTE, SANS_EM, 1)) : null
-}
+  /** The cover's small line under its cover line: who wrote the sentence above it. One row, quieter than the line. */
+  function coverNote(text: string | null | undefined): El | null {
+    const t = text ? storyText(text) : ''
+    return t ? h('div', { style: { display: 'flex', fontFamily: SANS, fontSize: S_NOTE, lineHeight: 1.3, color: muted, opacity: 0.85, marginTop: 14, width: P_TEXT_WIDTH } }, clipToLines(t, P_TEXT_WIDTH, S_NOTE, SANS_EM, 1)) : null
+  }
 
-/** The engraving as a watermark in the lower right, behind the type; `bottom` clears the footer unless a slide has none. */
-const storyEngraving = (width: number, opacity: number, g: StoryGeometry, bottom = 124): El =>
-  h('img', { src: ENGRAVING_URI, width, height: Math.round(width * 164 / 180), style: { position: 'absolute', right: P_PAD, bottom: bottom + g.padBottom, opacity } })
+  /** The engraving as a watermark in the lower right, behind the type; `bottom` clears the footer unless a slide has none. */
+  const storyEngraving = (width: number, opacity: number, g: StoryGeometry, bottom = 124): El =>
+    h('img', { src: ENGRAVING_URI, width, height: Math.round(width * 164 / 180), style: { position: 'absolute', right: P_PAD, bottom: bottom + g.padBottom, opacity } })
 
-/** The body: the room between masthead and footer, centred, clipped there rather than into the footer. */
-function storyBody(children: (El | null)[], opts: { centred?: boolean; end?: boolean; foot?: number } = {}): El {
-  return h(
-    'div',
-    { style: { display: 'flex', flexDirection: 'column', flex: 1, alignItems: opts.centred ? 'center' : 'flex-start', justifyContent: opts.end ? 'flex-end' : 'center', padding: `0 ${P_PAD}px ${opts.foot ?? 0}px ${P_PAD}px`, overflow: 'hidden' } },
-    ...children,
-  )
-}
+  /** The body: the room between masthead and footer, centred, clipped there rather than into the footer. */
+  function storyBody(children: (El | null)[], opts: { centred?: boolean; end?: boolean; foot?: number } = {}): El {
+    return h(
+      'div',
+      { style: { display: 'flex', flexDirection: 'column', flex: 1, alignItems: opts.centred ? 'center' : 'flex-start', justifyContent: opts.end ? 'flex-end' : 'center', padding: `0 ${P_PAD}px ${opts.foot ?? 0}px ${P_PAD}px`, overflow: 'hidden' } },
+      ...children,
+    )
+  }
 
-function storyFrame(g: StoryGeometry, children: (El | null)[]): El {
-  return h('div', { style: { display: 'flex', flexDirection: 'column', width: PORTRAIT_WIDTH, height: g.height, paddingTop: g.padTop, paddingBottom: g.padBottom, background: NAVY, color: WHITE, fontFamily: SANS } }, ...children)
-}
+  function storyFrame(g: StoryGeometry, children: (El | null)[]): El {
+    return h('div', { style: { display: 'flex', flexDirection: 'column', width: PORTRAIT_WIDTH, height: g.height, paddingTop: g.padTop, paddingBottom: g.padBottom, background: canvas, color: ink, fontFamily: SANS } }, ...children)
+  }
 
-/** A portrait as a medallion: a circle inside a bronze hairline ring. */
-function storyMedallion(src: string, size = 300): El {
-  return h(
-    'div',
-    { style: { display: 'flex', padding: 10, border: `1px solid ${S_BRONZE_RING}`, borderRadius: size, background: alpha(NAVY, 0.55), marginBottom: 40 } },
-    h('img', { src, width: size, height: size, style: { borderRadius: size / 2, objectFit: 'cover' } }),
-  )
-}
+  /** A portrait as a medallion: a circle inside a bronze hairline ring. */
+  function storyMedallion(src: string, size = 300): El {
+    return h(
+      'div',
+      { style: { display: 'flex', padding: 10, border: `1px solid ${S_ACCENT_RING}`, borderRadius: size, background: alpha(canvas, 0.55), marginBottom: 40 } },
+      h('img', { src, width: size, height: size, style: { borderRadius: size / 2, objectFit: 'cover' } }),
+    )
+  }
 
-// A cover that carries a note (a bill's) has a summary sentence then the bill's standing as its line: the standing and
-// its date stay on the slide when the line is too long for its rows (clipKeepingLast).
-function coverSlide(slide: Extract<StorySlide, { type: 'cover' }>, images: StoryImages, g: StoryGeometry): El {
-  const photo = images.photo ?? null
-  const inset = images.inset ? storyMedallion(images.inset) : null
-  const credit = [images.photo ? images.credit : null, images.inset ? images.insetCredit : null].filter(Boolean).join(' · ')
-  if (!photo) {
-    // No approved photograph: the engraving card, as the portrait card draws it.
-    // A cover with a note (a bill's) has one more row of words. On that cover the words never give way: each is held
-    // at its own height, the engraving is drawn smaller to stay in view, and if the rows still run long it is the
-    // engraving's box that shrinks and is clipped, never a row pressed into the next. A cover with no note is drawn
-    // exactly as it was.
-    const noted = !!coverNote(slide.note)
-    const firm = (el: El | null): El | null => noted && el ? { ...el, props: { ...el.props, style: { ...(el.props.style as object), flexShrink: 0 } } } as El : el
-    const engraving = noted ? { width: 400, height: 364, top: 40 } : { width: 520, height: 474, top: 56 }
+  // A cover that carries a note (a bill's) has a summary sentence then the bill's standing as its line: the standing and
+  // its date stay on the slide when the line is too long for its rows (clipKeepingLast).
+  function verbatim(quote: string, height: number, max: number): El {
+    // Only change the type size. Never truncate or normalise a member's words.
+    const size = [100, 92, 84, 76, 68, 60, 54, 48, 44].find(px => px <= max &&
+      wrapLines(quote, P_TEXT_WIDTH, px, 0.56) * px * 1.12 <= height) ?? 42
+    return h('div', {style:{ color:ink, fontFamily:SANS, fontWeight:700, fontSize:size,
+      lineHeight:1.11, letterSpacing:'-0.035em', width:P_TEXT_WIDTH }}, quote)
+  }
+
+  function coverSlide(slide: Extract<StorySlide, { type: 'cover' }>, images: StoryImages, g: StoryGeometry): El {
+    const photo = images.photo ?? null
+    const inset = images.inset ? storyMedallion(images.inset, slide.quotation ? 232 : 300) : null
+    const credit = [images.photo ? images.credit : null, images.inset ? images.insetCredit : null].filter(Boolean).join(' · ')
+    if (slide.quotation) {
+      const full = slide.theme === 'photo'
+      const height = full ? g.height : g.band - 142
+      const wash = full
+        ? `linear-gradient(to bottom, ${alpha(canvas, 0.74)} 0%, ${alpha(canvas, 0.08)} 23%, ${alpha(canvas, 0.72)} 43%, ${alpha(canvas, 0.84)} 100%)`
+        : `linear-gradient(to bottom, ${alpha(canvas, 0.62)} 0%, ${alpha(canvas, 0)} 32%, ${alpha(canvas, 0.22)} 49%, ${canvas} 95%)`
+      return storyFrame(g, [
+        photo ? h('img', {src:photo, width:PORTRAIT_WIDTH, height, style:{position:'absolute', left:0, top:0, objectFit:'cover'}}) : null,
+        photo ? h('div', {style:{position:'absolute', left:0, top:0, width:PORTRAIT_WIDTH, height, backgroundImage:wash}}) : null,
+        storyMasthead(slide.dateline),
+        storyBody([
+          inset, storyKicker(slide.kicker),
+          verbatim(slide.quotation, 470, 84),
+          h('div', {style:{ fontSize:44, lineHeight:1.12, color:accent, fontWeight:700, marginTop:32, width:P_TEXT_WIDTH }}, slide.title),
+        ], {end:true, foot:22}),
+        storyFooter(credit, g.padTop === 0, slide.authorisation),
+      ])
+    }
+    if (!photo && slide.feature) {
+      // Make the amount the illustration. No stock image or suggested recipient.
+      const { amount, recipient } = slide.feature
+      return storyFrame(g, [
+        storyMasthead(slide.dateline),
+        storyEngraving(470, 0.16, g, 174),
+        storyBody([
+          storyKicker(slide.kicker),
+          h('div', {style: {fontFamily: SANS, fontSize: Math.min(220, Math.floor(1490 / amount.length)),
+            fontWeight: 700, lineHeight: 1.06, letterSpacing: '-0.055em', color: accent, marginBottom: 16}}, amount),
+          storyHeadline((slide.feature.preposition ?? 'for') + ' ' + recipient, 92, 3),
+          ...storyLines([slide.line], false, 4, 44),
+        ]),
+        storyFooter(null, g.padTop === 0, slide.authorisation),
+      ])
+    }
+    if (!photo) {
+      // No approved photograph: the engraving card, as the portrait card draws it.
+      // A cover with a note (a bill's) has one more row of words. On that cover the words never give way: each is held
+      // at its own height, the engraving is drawn smaller to stay in view, and if the rows still run long it is the
+      // engraving's box that shrinks and is clipped, never a row pressed into the next. A cover with no note is drawn
+      // exactly as it was.
+      const noted = !!coverNote(slide.note)
+      const firm = (el: El | null): El | null => noted && el ? { ...el, props: { ...el.props, style: { ...(el.props.style as object), flexShrink: 0 } } } as El : el
+      const engraving = noted ? { width: 400, height: 364, top: 40 } : { width: 520, height: 474, top: 56 }
+      return storyFrame(g, [
+        storyMasthead(slide.dateline),
+        storyBody([
+          inset,
+          firm(storyKicker(slide.kicker)),
+          firm(storyHeadline(slide.title, 128, 2)),
+          ...storyLines([slide.line], false, 3, 30, S_LINE, !!coverNote(slide.note)).map(firm),
+          firm(coverNote(slide.note)),
+          h('div', { style: { display: 'flex', justifyContent: 'flex-end', width: P_TEXT_WIDTH, marginTop: engraving.top, ...(noted ? { flexShrink: 1, minHeight: 0, overflow: 'hidden' } : {}) } }, h('img', { src: ENGRAVING_URI, width: engraving.width, height: engraving.height, style: { opacity: 0.9 } })),
+        ]),
+        storyFooter(credit, g.padTop === 0, slide.authorisation), // a carousel is swiped; a story is tapped
+      ])
+    }
+    // The photograph is masked, not framed: it feathers into the navy over its
+    // lower third, and a wash keeps the mark legible over its top and tints the
+    // whole toward the palette so any picture reads as one of ours.
+    const full = slide.theme === 'photo'
+    const height = full ? g.height : g.band
+    const band = h('img', {
+      src: photo, width: PORTRAIT_WIDTH, height,
+      style: { position: 'absolute', left: 0, top: 0, objectFit: 'cover', ...(full ? {} : {maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 56%, rgba(0,0,0,0) 100%)'}) },
+    })
+    const wash = h('div', { style: { position: 'absolute', left: 0, top: 0, width: PORTRAIT_WIDTH, height,
+      backgroundImage: full
+        ? `linear-gradient(to bottom, ${alpha(canvas, 0.69)} 0%, ${alpha(canvas, 0.05)} 28%, ${alpha(canvas, 0.65)} 50%, ${alpha(canvas, 0.81)} 100%)`
+        : `linear-gradient(to bottom, ${alpha(canvas, 0.78)} 0%, ${alpha(canvas, 0.02)} 32%, ${alpha(canvas, 0.06)} 52%, ${alpha(canvas, 0.95)} 85%, ${canvas} 100%)` } })
     return storyFrame(g, [
-      storyMasthead(),
-      storyBody([
+      band,
+      wash,
+      storyMasthead(slide.dateline),
+      h(
+        'div',
+        { style: { display: 'flex', flexDirection: 'column', flex: 1, alignItems: 'flex-start', justifyContent: 'flex-end', padding: `0 ${P_PAD}px 24px ${P_PAD}px`, overflow: 'hidden' } },
         inset,
-        firm(storyKicker(slide.kicker)),
-        firm(storyHeadline(slide.title, 128, 2)),
-        ...storyLines([slide.line], false, 3, 30, S_LINE, !!coverNote(slide.note)).map(firm),
-        firm(coverNote(slide.note)),
-        h('div', { style: { display: 'flex', justifyContent: 'flex-end', width: P_TEXT_WIDTH, marginTop: engraving.top, ...(noted ? { flexShrink: 1, minHeight: 0, overflow: 'hidden' } : {}) } }, h('img', { src: ENGRAVING_URI, width: engraving.width, height: engraving.height, style: { opacity: 0.9 } })),
-      ]),
+        storyKicker(slide.kicker),
+        storyHeadline(slide.title, full ? 128 : 140, 2),
+        ...storyLines([slide.line], false, 3, 30, S_LINE, !!coverNote(slide.note)),
+        coverNote(slide.note),
+      ),
       storyFooter(credit, g.padTop === 0, slide.authorisation), // a carousel is swiped; a story is tapped
     ])
   }
-  // The photograph is masked, not framed: it feathers into the navy over its
-  // lower third, and a wash keeps the mark legible over its top and tints the
-  // whole toward the palette so any picture reads as one of ours.
-  const band = h('img', {
-    src: photo, width: PORTRAIT_WIDTH, height: g.band,
-    style: { position: 'absolute', left: 0, top: 0, objectFit: 'cover', maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 56%, rgba(0,0,0,0) 100%)' },
-  })
-  const wash = h('div', { style: { position: 'absolute', left: 0, top: 0, width: PORTRAIT_WIDTH, height: g.band, backgroundImage: `linear-gradient(to bottom, ${alpha(NAVY, 0.6)} 0%, ${alpha(NAVY, 0.14)} 24%, ${alpha(NAVY, 0.14)} 58%, ${alpha(NAVY, 0.7)} 100%)` } })
-  return storyFrame(g, [
-    band,
-    wash,
-    storyMasthead(),
-    h(
-      'div',
-      { style: { display: 'flex', flexDirection: 'column', flex: 1, alignItems: 'flex-start', justifyContent: 'flex-end', padding: `0 ${P_PAD}px 24px ${P_PAD}px`, overflow: 'hidden' } },
-      inset,
-      storyKicker(slide.kicker),
-      storyHeadline(slide.title, 140, 2),
-      ...storyLines([slide.line], false, 3, 30, S_LINE, !!coverNote(slide.note)),
-      coverNote(slide.note),
-    ),
-    storyFooter(credit, g.padTop === 0, slide.authorisation), // a carousel is swiped; a story is tapped
-  ])
-}
 
-function numberSlide(slide: Extract<StorySlide, { type: 'number' }>, images: StoryImages, g: StoryGeometry): El {
-  const value = storyText(slide.value)
-  const valueSize = value.length > 12 ? 104 : value.length > 8 ? 132 : 176
-  return storyFrame(g, [
-    storyMasthead(),
-    storyEngraving(340, 0.28, g),
-    storyBody([
-      storyKicker(slide.kicker),
-      storyHeadline(slide.title, 104, 3),
-      ...storyLines(slide.lines, false, 3),
-      h(
-        'div',
-        { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', width: P_TEXT_WIDTH, marginTop: 52 } },
-        h('div', { style: { width: 120, height: 1, background: P_RULE, marginBottom: 34 } }),
-        h('div', { style: { fontFamily: SANS, fontSize: valueSize, fontWeight: 700, color: BRONZE_BRIGHT, lineHeight: 1.02, letterSpacing: '-0.01em' } }, value),
-        h('div', { style: { fontFamily: SANS, fontSize: 36, color: SOFT, marginTop: 14, lineHeight: 1.35, width: P_TEXT_WIDTH - 330 } }, clipToLines(storyText(slide.label), P_TEXT_WIDTH - 330, 36, SANS_EM, 2)),
-      ),
-    ]),
-    storyFooter(null, false, slide.authorisation),
-  ])
-}
-
-function pictureSlide(slide: Extract<StorySlide, { type: 'picture' }>, images: StoryImages, g: StoryGeometry): El {
-  // The picture is an arch: a bronze hairline around a photograph whose top is a
-  // half circle, the frame the engraving register would draw around a plate.
-  const W = P_TEXT_WIDTH, H = 500, R = W / 2
-  const frame = images.photo
-    ? h(
-        'div',
-        { style: { display: 'flex', padding: 10, border: `1px solid ${S_BRONZE_RING}`, borderTopLeftRadius: R, borderTopRightRadius: R, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 } },
-        h('img', { src: images.photo, width: W - 20, height: H - 20, style: { objectFit: 'cover', borderTopLeftRadius: R - 10, borderTopRightRadius: R - 10, borderBottomLeftRadius: 8, borderBottomRightRadius: 8 } }),
-      )
-    : null
-  const credit = images.photo && images.credit
-    ? h('div', { style: { fontFamily: SANS, fontSize: 22, lineHeight: 1.35, color: SOFT, opacity: 0.85, marginTop: 14, marginBottom: 40, width: W, textAlign: 'center' } }, clipToLines(slideCredit(storyText(images.credit)), W, 22, SANS_EM, 1))
-    : h('div', { style: { height: images.photo ? 40 : 0 } })
-  const quote = slide.quote ? storyText(slide.quote) : ''
-  return storyFrame(g, [
-    storyMasthead(),
-    storyBody([
-      frame,
-      credit,
-      storyKicker(slide.kicker, true),
-      storyHeadline(slide.title, 76, 2, true),
-      quote ? h('div', { style: { fontFamily: SERIF, fontStyle: 'italic', fontSize: 46, lineHeight: 1.3, color: WHITE, marginTop: 26, width: P_TEXT_WIDTH, textAlign: 'center' } }, clipToLines(quote, P_TEXT_WIDTH, 46, SERIF_EM, 3)) : null,
-      ...storyLines(slide.lines, true, 2, 26, 36),
-    ], { centred: true }),
-    storyFooter(null, false, slide.authorisation),
-  ])
-}
-
-function barsSlide(slide: Extract<StorySlide, { type: 'bars' }>, images: StoryImages, g: StoryGeometry): El {
-  const items = slide.items.slice(0, 5).map((it) => {
-    const pct = Math.max(0, Math.min(100, Math.round(Number(it.pct) || 0)))
-    return h(
-      'div',
-      { style: { display: 'flex', flexDirection: 'column', width: P_TEXT_WIDTH, marginTop: 34 } },
-      h(
-        'div',
-        { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontFamily: SANS, fontSize: 38, lineHeight: 1.2, color: WHITE } },
-        h('div', { style: { display: 'flex', fontSize: 40 } }, clipToLines(storyText(it.label), 720, 40, SANS_EM, 1)),
-        h('div', { style: { color: BRONZE_BRIGHT, fontWeight: 700, fontSize: 52 } }, `${pct}%`),
-      ),
-      h(
-        'div',
-        { style: { display: 'flex', height: 22, background: S_SOFT_RULE, marginTop: 16, width: P_TEXT_WIDTH } },
-        h('div', { style: { height: 22, width: Math.round(P_TEXT_WIDTH * pct / 100), background: BRONZE_BRIGHT } }),
-      ),
-    )
-  })
-  return storyFrame(g, [
-    storyMasthead(),
-    storyBody([
-      storyKicker(slide.kicker),
-      storyHeadline(slide.title, 92, 3),
-      ...storyLines(slide.lines, false, 3),
-      h('div', { style: { display: 'flex', flexDirection: 'column', width: P_TEXT_WIDTH, marginTop: 16 } }, ...items),
-      storyNote(slide.note),
-    ]),
-    storyFooter(null, false, slide.authorisation),
-  ])
-}
-
-function ledgerSlide(slide: Extract<StorySlide, { type: 'ledger' }>, images: StoryImages, g: StoryGeometry): El {
-  const C1 = 170, AMT = 260, GAP = 24, SIZE = 34
-  const c2Width = P_TEXT_WIDTH - C1 - AMT - GAP * 2
-  const rows = slide.rows.slice(0, 5).map((r) =>
-    h(
-      'div',
-      { style: { display: 'flex', alignItems: 'flex-start', width: P_TEXT_WIDTH, paddingTop: 20, paddingBottom: 20, borderTop: `1px solid ${S_SOFT_RULE}`, fontFamily: SANS, fontSize: SIZE, lineHeight: 1.3 } },
-      h('div', { style: { width: C1, color: BRONZE_BRIGHT, fontWeight: 700, letterSpacing: '0.04em', flexShrink: 0 } }, clipToLines(storyText(r.c1), C1, SIZE, SANS_EM * 1.1, 1)),
-      h('div', { style: { display: 'flex', width: c2Width, marginLeft: GAP, color: WHITE } }, clipToLines(storyText(r.c2), c2Width, SIZE, SANS_EM, 2)),
-      h('div', { style: { width: AMT, marginLeft: GAP, color: WHITE, fontWeight: 700, textAlign: 'right', flexShrink: 0 } }, storyText(r.amount)),
-    ),
-  )
-  const total = slide.total
-    ? h(
-        'div',
-        { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', width: P_TEXT_WIDTH, paddingTop: 22, paddingBottom: 22, borderTop: `1px solid ${S_BRONZE_RULE}`, fontFamily: SANS } },
-        h('div', { style: { fontSize: SIZE, color: SOFT } }, clipToLines(storyText(slide.total.label), P_TEXT_WIDTH - AMT - GAP, SIZE, SANS_EM, 1)),
-        h('div', { style: { fontSize: 44, color: BRONZE_BRIGHT, fontWeight: 700, textAlign: 'right' } }, storyText(slide.total.amount)),
-      )
-    : null
-  return storyFrame(g, [
-    storyMasthead(),
-    storyBody([
-      storyKicker(slide.kicker),
-      storyHeadline(slide.title, 92, 3),
-      ...storyLines(slide.lines, false, 3),
-      h('div', { style: { display: 'flex', flexDirection: 'column', width: P_TEXT_WIDTH, marginTop: 40 } }, ...rows, total),
-      storyNote(slide.note),
-    ]),
-    storyFooter(null, false, slide.authorisation),
-  ])
-}
-
-function timelineSlide(slide: Extract<StorySlide, { type: 'timeline' }>, images: StoryImages, g: StoryGeometry): El {
-  const events = slide.events.slice(0, 6).map((e) =>
-    h(
-      'div',
-      { style: { display: 'flex', flexDirection: 'column', paddingTop: 16, paddingBottom: 20, position: 'relative' } },
-      h('div', { style: { position: 'absolute', left: -58, top: 30, width: 22, height: 22, borderRadius: 11, background: BRONZE_BRIGHT } }),
-      h('div', { style: { fontFamily: SANS, fontSize: 28, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: BRONZE_BRIGHT, lineHeight: 1.2 } }, storyText(e.date)),
-      h('div', { style: { fontFamily: SANS, fontSize: 38, lineHeight: 1.3, color: WHITE, marginTop: 6, width: P_TEXT_WIDTH - 64 } }, clipToLines(storyText(e.text), P_TEXT_WIDTH - 64, 38, SANS_EM, 2)),
-    ),
-  )
-  return storyFrame(g, [
-    storyMasthead(),
-    storyBody([
-      storyKicker(slide.kicker),
-      storyHeadline(slide.title, 104, 3),
-      ...storyLines(slide.lines, false, 3),
-      h('div', { style: { display: 'flex', flexDirection: 'column', marginTop: 44, marginLeft: 16, borderLeft: `2px solid ${alpha(BRONZE_BRIGHT, 0.5)}`, paddingLeft: 46 } }, ...events),
-    ]),
-    storyFooter(null, false, slide.authorisation),
-  ])
-}
-
-function divisionSlide(slide: Extract<StorySlide, { type: 'division' }>, images: StoryImages, g: StoryGeometry): El {
-  const ayes = Math.max(0, Math.round(Number(slide.ayes) || 0))
-  const noes = Math.max(0, Math.round(Number(slide.noes) || 0))
-  const total = ayes + noes || 1
-  const side = (n: number, label: string, parties: [string, number][], colour: string): El =>
-    h(
-      'div',
-      { style: { display: 'flex', flexDirection: 'column', width: (P_TEXT_WIDTH - 60) / 2 } },
-      h('div', { style: { fontFamily: SANS, fontSize: 150, fontWeight: 700, lineHeight: 1, letterSpacing: '-0.01em', color: colour } }, String(n)),
-      h('div', { style: { fontFamily: SANS, fontSize: 28, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: SOFT, marginTop: 12, marginBottom: 24 } }, label),
-      ...parties.slice(0, 5).map(([party, count]) =>
+  function numberSlide(slide: Extract<StorySlide, { type: 'number' }>, images: StoryImages, g: StoryGeometry): El {
+    const value = storyText(slide.value)
+    const valueSize = value.length > 12 ? 104 : value.length > 8 ? 132 : 176
+    return storyFrame(g, [
+      storyMasthead(),
+      storyEngraving(340, 0.28, g),
+      storyBody([
+        storyKicker(slide.kicker),
+        storyHeadline(slide.title, 104, 3),
+        ...storyLines(slide.lines, false, 3),
         h(
           'div',
-          { style: { display: 'flex', justifyContent: 'space-between', fontFamily: SANS, fontSize: 36, lineHeight: 1.3, color: WHITE, paddingTop: 10, paddingBottom: 10, borderTop: `1px solid ${S_SOFT_RULE}` } },
-          h('div', { style: { display: 'flex' } }, clipToLines(storyText(party), 300, 36, SANS_EM, 1)),
-          h('div', { style: { color: SOFT } }, String(count)),
+          { style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', width: P_TEXT_WIDTH, marginTop: 52 } },
+          h('div', { style: { width: 120, height: 1, background: P_RULE, marginBottom: 34 } }),
+          h('div', { style: { fontFamily: SANS, fontSize: valueSize, fontWeight: 700, color: accent, lineHeight: 1.02, letterSpacing: '-0.01em' } }, value),
+          h('div', { style: { fontFamily: SANS, fontSize: 36, color: muted, marginTop: 14, lineHeight: 1.35, width: P_TEXT_WIDTH - 330 } }, clipToLines(storyText(slide.label), P_TEXT_WIDTH - 330, 36, SANS_EM, 2)),
         ),
+      ]),
+      storyFooter(null, false, slide.authorisation),
+    ])
+  }
+
+  function pictureSlide(slide: Extract<StorySlide, { type: 'picture' }>, images: StoryImages, g: StoryGeometry): El {
+    // The picture is an arch: a bronze hairline around a photograph whose top is a
+    // half circle, the frame the engraving register would draw around a plate.
+    const W = P_TEXT_WIDTH, H = 500, R = W / 2
+    const frame = images.photo
+      ? h(
+          'div',
+          { style: { display: 'flex', padding: 10, border: `1px solid ${S_ACCENT_RING}`, borderTopLeftRadius: R, borderTopRightRadius: R, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 } },
+          h('img', { src: images.photo, width: W - 20, height: H - 20, style: { objectFit: 'cover', borderTopLeftRadius: R - 10, borderTopRightRadius: R - 10, borderBottomLeftRadius: 8, borderBottomRightRadius: 8 } }),
+        )
+      : null
+    const credit = images.photo && images.credit
+      ? h('div', { style: { fontFamily: SANS, fontSize: 22, lineHeight: 1.35, color: muted, opacity: 0.85, marginTop: 14, marginBottom: 40, width: W, textAlign: 'center' } }, clipToLines(slideCredit(storyText(images.credit)), W, 22, SANS_EM, 1))
+      : h('div', { style: { height: images.photo ? 40 : 0 } })
+    const quote = slide.quote ? storyText(slide.quote) : ''
+    return storyFrame(g, [
+      storyMasthead(),
+      storyBody([
+        frame,
+        credit,
+        storyKicker(slide.kicker, true),
+        storyHeadline(slide.title, 76, 2, true),
+        quote ? h('div', { style: { fontFamily: SANS, fontWeight: 600, fontSize: 46, lineHeight: 1.24, color: ink, marginTop: 26, width: P_TEXT_WIDTH, textAlign: 'center' } }, clipToLines(quote, P_TEXT_WIDTH, 46, SANS_EM, 3)) : null,
+        ...storyLines(slide.lines, true, 2, 26, 36),
+      ], { centred: true }),
+      storyFooter(null, false, slide.authorisation),
+    ])
+  }
+
+  function barsSlide(slide: Extract<StorySlide, { type: 'bars' }>, images: StoryImages, g: StoryGeometry): El {
+    const items = slide.items.slice(0, 5).map((it) => {
+      const pct = Math.max(0, Math.min(100, Math.round(Number(it.pct) || 0)))
+      return h(
+        'div',
+        { style: { display: 'flex', flexDirection: 'column', width: P_TEXT_WIDTH, marginTop: 34 } },
+        h(
+          'div',
+          { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontFamily: SANS, fontSize: 38, lineHeight: 1.2, color: ink } },
+          h('div', { style: { display: 'flex', fontSize: 40 } }, clipToLines(storyText(it.label), 720, 40, SANS_EM, 1)),
+          h('div', { style: { color: accent, fontWeight: 700, fontSize: 52 } }, `${pct}%`),
+        ),
+        h(
+          'div',
+          { style: { display: 'flex', height: 22, background: S_SOFT_RULE, marginTop: 16, width: P_TEXT_WIDTH } },
+          h('div', { style: { height: 22, width: Math.round(P_TEXT_WIDTH * pct / 100), background: accent } }),
+        ),
+      )
+    })
+    return storyFrame(g, [
+      storyMasthead(),
+      storyBody([
+        storyKicker(slide.kicker),
+        storyHeadline(slide.title, 92, 3),
+        ...storyLines(slide.lines, false, 3),
+        h('div', { style: { display: 'flex', flexDirection: 'column', width: P_TEXT_WIDTH, marginTop: 16 } }, ...items),
+        storyNote(slide.note),
+      ]),
+      storyFooter(null, false, slide.authorisation),
+    ])
+  }
+
+  function ledgerSlide(slide: Extract<StorySlide, { type: 'ledger' }>, images: StoryImages, g: StoryGeometry): El {
+    const C1 = 170, AMT = 260, GAP = 24, SIZE = 34
+    const c2Width = P_TEXT_WIDTH - C1 - AMT - GAP * 2
+    const rows = slide.rows.slice(0, 5).map((r) =>
+      h(
+        'div',
+        { style: { display: 'flex', alignItems: 'flex-start', width: P_TEXT_WIDTH, paddingTop: 20, paddingBottom: 20, borderTop: `1px solid ${S_SOFT_RULE}`, fontFamily: SANS, fontSize: SIZE, lineHeight: 1.3 } },
+        h('div', { style: { width: C1, color: accent, fontWeight: 700, letterSpacing: '0.04em', flexShrink: 0 } }, clipToLines(storyText(r.c1), C1, SIZE, SANS_EM * 1.1, 1)),
+        h('div', { style: { display: 'flex', width: c2Width, marginLeft: GAP, color: ink } }, clipToLines(storyText(r.c2), c2Width, SIZE, SANS_EM, 2)),
+        h('div', { style: { width: AMT, marginLeft: GAP, color: ink, fontWeight: 700, textAlign: 'right', flexShrink: 0 } }, storyText(r.amount)),
       ),
     )
-  const ayeWidth = Math.round((P_TEXT_WIDTH - 4) * ayes / total)
-  return storyFrame(g, [
-    storyMasthead(),
-    storyBody([
-      storyKicker(slide.kicker),
-      storyHeadline(slide.title, 92, 3),
-      h('div', { style: { display: 'flex', justifyContent: 'space-between', width: P_TEXT_WIDTH, marginTop: 44 } }, side(ayes, 'Ayes', slide.ayeParties, BRONZE_BRIGHT), side(noes, 'Noes', slide.noParties, SOFT)),
+    const total = slide.total
+      ? h(
+          'div',
+          { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', width: P_TEXT_WIDTH, paddingTop: 22, paddingBottom: 22, borderTop: `1px solid ${S_ACCENT_RULE}`, fontFamily: SANS } },
+          h('div', { style: { fontSize: SIZE, color: muted } }, clipToLines(storyText(slide.total.label), P_TEXT_WIDTH - AMT - GAP, SIZE, SANS_EM, 1)),
+          h('div', { style: { fontSize: 44, color: accent, fontWeight: 700, textAlign: 'right' } }, storyText(slide.total.amount)),
+        )
+      : null
+    return storyFrame(g, [
+      storyMasthead(),
+      storyBody([
+        storyKicker(slide.kicker),
+        storyHeadline(slide.title, 92, 3),
+        ...storyLines(slide.lines, false, 3),
+        h('div', { style: { display: 'flex', flexDirection: 'column', width: P_TEXT_WIDTH, marginTop: 40 } }, ...rows, total),
+        storyNote(slide.note),
+      ]),
+      storyFooter(null, false, slide.authorisation),
+    ])
+  }
+
+  function timelineSlide(slide: Extract<StorySlide, { type: 'timeline' }>, images: StoryImages, g: StoryGeometry): El {
+    if (slide.quote && slide.events.length === 1) {
+      // Exact words, no clipping, case conversion or typography substitutions.
+      const quote = slide.events[0].text
+      return storyFrame(g, [
+        storyMasthead(),
+        storyBody([
+          storyKicker(slide.kicker),
+          verbatim(quote, 650, 100),
+          h('div', {style:{ background:accent, width:110, height:7, marginTop:46, marginBottom:22 }}),
+          h('div', {style:{ color:accent, fontWeight:700, fontSize:50 }}, slide.title),
+          ...storyLines(slide.lines, false, 1, 8, 33),
+        ]),
+        storyFooter(null, false, slide.authorisation),
+      ])
+    }
+    const events = slide.events.slice(0, 6).map((e) =>
       h(
         'div',
-        { style: { display: 'flex', height: 18, width: P_TEXT_WIDTH, marginTop: 40 } },
-        h('div', { style: { width: ayeWidth, height: 18, background: BRONZE_BRIGHT } }),
-        h('div', { style: { width: P_TEXT_WIDTH - 4 - ayeWidth, height: 18, marginLeft: 4, background: alpha(SOFT, 0.45) } }),
+        { style: { display: 'flex', flexDirection: 'column', paddingTop: 16, paddingBottom: 20, position: 'relative' } },
+        h('div', { style: { position: 'absolute', left: -58, top: 30, width: 22, height: 22, borderRadius: 11, background: accent } }),
+        h('div', { style: { fontFamily: SANS, fontSize: 28, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: accent, lineHeight: 1.2 } }, storyText(e.date)),
+        h('div', { style: { fontFamily: SANS, fontSize: 38, lineHeight: 1.3, color: ink, marginTop: 6, width: P_TEXT_WIDTH - 64 } }, clipToLines(storyText(e.text), P_TEXT_WIDTH - 64, 38, SANS_EM, 2)),
       ),
-      ...storyLines([slide.line], false, 2, 30, 36),
-    ]),
-    storyFooter(null, false, slide.authorisation),
-  ])
-}
-
-function listSlide(slide: Extract<StorySlide, { type: 'list' }>, images: StoryImages, g: StoryGeometry): El {
-  const NUM = 96
-  const items = slide.items.slice(0, 4).map((text, i) =>
-    h(
-      'div',
-      { style: { display: 'flex', alignItems: 'flex-start', width: P_TEXT_WIDTH, paddingBottom: 30 } },
-      h('div', { style: { width: NUM, flexShrink: 0, fontFamily: SERIF, fontSize: 64, lineHeight: 1.1, color: BRONZE_BRIGHT, marginTop: -6 } }, String(i + 1)),
-      h('div', { style: { display: 'flex', width: P_TEXT_WIDTH - NUM, fontFamily: SANS, fontSize: 36, lineHeight: 1.3, color: WHITE } }, clipToLines(storyText(text), P_TEXT_WIDTH - NUM, 36, SANS_EM, 5)),
-    ),
-  )
-  return storyFrame(g, [
-    storyMasthead(),
-    storyBody([
-      storyKicker(slide.kicker),
-      storyHeadline(slide.title, 92, 3),
-      h('div', { style: { display: 'flex', flexDirection: 'column', width: P_TEXT_WIDTH, marginTop: 40 } }, ...items),
-      storyNote(slide.note),
-    ]),
-    storyFooter(null, false, slide.authorisation),
-  ])
-}
-
-/** Public Sans Bold advance widths, per 1000 em, for the characters an address uses (measured from
- *  public-sans-latin-700-normal.woff). Digits run wide (0.65 em) and slashes narrow, so a flat
- *  per-character estimate either wastes the line or lets satori break it somewhere of its own choosing. */
-const CTA_ADVANCE: Record<string, number> = {
-  a: 567, b: 609, c: 547, d: 609, e: 577, f: 397, g: 629, h: 593, i: 267, j: 289, k: 580, l: 329, m: 896,
-  n: 593, o: 576, p: 607, q: 607, r: 412, s: 527, t: 417, u: 595, v: 521, w: 789, x: 588, y: 563, z: 497,
-  0: 645, 1: 428, 2: 635, 3: 665, 4: 656, 5: 675, 6: 661, 7: 626, 8: 671, 9: 659,
-  '.': 270, '/': 381, ':': 270, '?': 535, '&': 784, '=': 589, '-': 393, '_': 553, '%': 939,
-}
-/** A line's width at `size`, with the 0.01em tracking it is set with and 3% to spare; capitals and anything unlisted count as an M-ish 0.8 em. */
-const ctaWidth = (line: string, size: number): number =>
-  [...line].reduce((w, c) => w + (CTA_ADVANCE[c] ?? 800) / 1000 + 0.01, 0) * size * 1.03
-
-/** An address in lines no wider than the call to action, broken only after a "/" or before a "?" or "&": never inside a name. */
-function ctaLines(url: string, size: number): string[] {
-  const lines: string[] = []
-  for (const part of url.split(/(?<=\/)|(?=[?&])/)) {
-    const last = lines.length - 1
-    if (last >= 0 && ctaWidth(lines[last] + part, size) <= S_CTA_WIDTH) lines[last] += part
-    else lines.push(part)
+    )
+    return storyFrame(g, [
+      storyMasthead(),
+      storyBody([
+        storyKicker(slide.kicker),
+        storyHeadline(slide.title, 104, 3),
+        ...storyLines(slide.lines, false, 3),
+        h('div', { style: { display: 'flex', flexDirection: 'column', marginTop: 44, marginLeft: 16, borderLeft: `2px solid ${alpha(accent, 0.5)}`, paddingLeft: 46 } }, ...events),
+      ]),
+      storyFooter(null, false, slide.authorisation),
+    ])
   }
-  return lines
-}
 
-/** The largest size that sets the address on one line (48px at least), else two (40px), else three (34px). */
-function fitCta(url: string): { size: number; lines: string[] } {
-  for (const [rows, max, min] of [[1, 64, 48], [2, 56, 40], [3, 56, 34]]) {
-    for (let size = max; size >= min; size -= 2) {
-      const lines = ctaLines(url, size)
-      if (lines.length <= rows && lines.every((l) => ctaWidth(l, size) <= S_CTA_WIDTH)) return { size, lines }
+  function divisionSlide(slide: Extract<StorySlide, { type: 'division' }>, images: StoryImages, g: StoryGeometry): El {
+    const ayes = Math.max(0, Math.round(Number(slide.ayes) || 0))
+    const noes = Math.max(0, Math.round(Number(slide.noes) || 0))
+    const total = ayes + noes || 1
+    const side = (n: number, label: string, parties: [string, number][], colour: string): El =>
+      h(
+        'div',
+        { style: { display: 'flex', flexDirection: 'column', width: (P_TEXT_WIDTH - 60) / 2 } },
+        h('div', { style: { fontFamily: SANS, fontSize: 150, fontWeight: 700, lineHeight: 1, letterSpacing: '-0.01em', color: colour } }, String(n)),
+        h('div', { style: { fontFamily: SANS, fontSize: 28, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: muted, marginTop: 12, marginBottom: 24 } }, label),
+        ...parties.slice(0, 5).map(([party, count]) =>
+          h(
+            'div',
+            { style: { display: 'flex', justifyContent: 'space-between', fontFamily: SANS, fontSize: 36, lineHeight: 1.3, color: ink, paddingTop: 10, paddingBottom: 10, borderTop: `1px solid ${S_SOFT_RULE}` } },
+            h('div', { style: { display: 'flex' } }, clipToLines(storyText(party), 300, 36, SANS_EM, 1)),
+            h('div', { style: { color: muted } }, String(count)),
+          ),
+        ),
+      )
+    const ayeWidth = Math.round((P_TEXT_WIDTH - 4) * ayes / total)
+    return storyFrame(g, [
+      storyMasthead(),
+      storyBody([
+        storyKicker(slide.kicker),
+        storyHeadline(slide.title, 92, 3),
+        h('div', { style: { display: 'flex', justifyContent: 'space-between', width: P_TEXT_WIDTH, marginTop: 44 } }, side(ayes, 'Ayes', slide.ayeParties, accent), side(noes, 'Noes', slide.noParties, muted)),
+        h(
+          'div',
+          { style: { display: 'flex', height: 18, width: P_TEXT_WIDTH, marginTop: 40 } },
+          h('div', { style: { width: ayeWidth, height: 18, background: accent } }),
+          h('div', { style: { width: P_TEXT_WIDTH - 4 - ayeWidth, height: 18, marginLeft: 4, background: alpha(muted, 0.45) } }),
+        ),
+        ...storyLines([slide.line], false, 2, 30, 36),
+      ]),
+      storyFooter(null, false, slide.authorisation),
+    ])
+  }
+
+  function listSlide(slide: Extract<StorySlide, { type: 'list' }>, images: StoryImages, g: StoryGeometry): El {
+    const NUM = 96
+    const items = slide.items.slice(0, 4).map((text, i) =>
+      h(
+        'div',
+        { style: { display: 'flex', alignItems: 'flex-start', width: P_TEXT_WIDTH, paddingBottom: 30 } },
+        h('div', { style: { width: NUM, flexShrink: 0, fontFamily: SANS, fontWeight: 700, fontSize: 64, lineHeight: 1.1, color: accent, marginTop: -6 } }, String(i + 1)),
+        h('div', { style: { display: 'flex', width: P_TEXT_WIDTH - NUM, fontFamily: SANS, fontSize: 36, lineHeight: 1.3, color: ink } }, clipToLines(storyText(text), P_TEXT_WIDTH - NUM, 36, SANS_EM, 5)),
+      ),
+    )
+    return storyFrame(g, [
+      storyMasthead(),
+      storyBody([
+        storyKicker(slide.kicker),
+        storyHeadline(slide.title, 92, 3),
+        h('div', { style: { display: 'flex', flexDirection: 'column', width: P_TEXT_WIDTH, marginTop: 40 } }, ...items),
+        storyNote(slide.note),
+      ]),
+      storyFooter(null, false, slide.authorisation),
+    ])
+  }
+
+  /** Public Sans Bold advance widths, per 1000 em, for the characters an address uses (measured from
+   *  public-sans-latin-700-normal.woff). Digits run wide (0.65 em) and slashes narrow, so a flat
+   *  per-character estimate either wastes the line or lets satori break it somewhere of its own choosing. */
+  const CTA_ADVANCE: Record<string, number> = {
+    a: 567, b: 609, c: 547, d: 609, e: 577, f: 397, g: 629, h: 593, i: 267, j: 289, k: 580, l: 329, m: 896,
+    n: 593, o: 576, p: 607, q: 607, r: 412, s: 527, t: 417, u: 595, v: 521, w: 789, x: 588, y: 563, z: 497,
+    0: 645, 1: 428, 2: 635, 3: 665, 4: 656, 5: 675, 6: 661, 7: 626, 8: 671, 9: 659,
+    '.': 270, '/': 381, ':': 270, '?': 535, '&': 784, '=': 589, '-': 393, '_': 553, '%': 939,
+  }
+  /** A line's width at `size`, with the 0.01em tracking it is set with and 3% to spare; capitals and anything unlisted count as an M-ish 0.8 em. */
+  const ctaWidth = (line: string, size: number): number =>
+    [...line].reduce((w, c) => w + (CTA_ADVANCE[c] ?? 800) / 1000 + 0.01, 0) * size * 1.03
+
+  /** An address in lines no wider than the call to action, broken only after a "/" or before a "?" or "&": never inside a name. */
+  function ctaLines(url: string, size: number): string[] {
+    const lines: string[] = []
+    for (const part of url.split(/(?<=\/)|(?=[?&])/)) {
+      const last = lines.length - 1
+      if (last >= 0 && ctaWidth(lines[last] + part, size) <= S_CTA_WIDTH) lines[last] += part
+      else lines.push(part)
+    }
+    return lines
+  }
+
+  /** The largest size that sets the address on one line (48px at least), else two (40px), else three (34px). */
+  function fitCta(url: string): { size: number; lines: string[] } {
+    for (const [rows, max, min] of [[1, 64, 48], [2, 56, 40], [3, 56, 34]]) {
+      for (let size = max; size >= min; size -= 2) {
+        const lines = ctaLines(url, size)
+        if (lines.length <= rows && lines.every((l) => ctaWidth(l, size) <= S_CTA_WIDTH)) return { size, lines }
+      }
+    }
+    return { size: 34, lines: ctaLines(url, 34) }
+  }
+
+  function sourceSlide(slide: Extract<StorySlide, { type: 'source' }>, images: StoryImages, g: StoryGeometry): El {
+    // The page's address closes the run: no path line or wordmark (the address
+    // carries the domain). Electoral material also keeps its required small
+    // authorisation below, outside the clipped body. Names and slugs never break.
+    const url = storyText(slide.url)
+    const cta = fitCta(url)
+    const rows = slide.rows.slice(0, 4).map((r) =>
+      h('div', { style: { display: 'flex', width: P_TEXT_WIDTH, fontFamily: SANS, fontSize: 34, lineHeight: 1.35, color: ink, paddingTop: 18, paddingBottom: 18, borderTop: `1px solid ${S_SOFT_RULE}` } }, clipToLines(storyText(r), P_TEXT_WIDTH, 34, SANS_EM, 2)),
+    )
+    // Reserve the bottom for electoral authorisation; otherwise retain the
+    // address-only slide's original body spacing and engraving position.
+    return storyFrame(g, [
+      storyMasthead(),
+      storyEngraving(240, 0.38, g, slide.authorisation ? 192 : 64),
+      storyBody([
+        storyKicker(slide.kicker),
+        storyHeadline(slide.title, 92, 3),
+        h('div', { style: { display: 'flex', flexDirection: 'column', width: P_TEXT_WIDTH, marginTop: 40 } }, ...rows),
+        // The call to action stops short of the engraving's column, so the two never share a line.
+        h(
+          'div',
+          { style: { display: 'flex', flexDirection: 'column', width: S_CTA_WIDTH, marginTop: 52 } },
+          h('div', { style: { width: 120, height: 1, background: P_RULE, marginBottom: 30 } }),
+          ...cta.lines.map((line) => h('div', { style: { fontFamily: SANS, fontSize: cta.size, fontWeight: 700, lineHeight: 1.15, letterSpacing: '0.01em', color: accent, width: S_CTA_WIDTH } }, line)),
+        ),
+      ], { foot: slide.authorisation ? 32 : 112 }),
+      slide.authorisation ? h('div', { style: { fontFamily: SANS, fontSize: 22, lineHeight: 1.4, color: muted, padding: `16px ${P_PAD}px 64px` } }, slide.authorisation) : null,
+    ])
+  }
+
+  /** The element tree for one slide of a story: 1080x1350 for the feed, 1080x1920 as a story frame. Alt text is never drawn. */
+  return function draw(slide: StorySlide, images: StoryImages = {}, format: StoryFormat = 'feed'): El {
+    const g = STORY_GEOMETRY[format]
+    switch (slide.type) {
+      case 'cover': return coverSlide(slide, images, g)
+      case 'number': return numberSlide(slide, images, g)
+      case 'picture': return pictureSlide(slide, images, g)
+      case 'bars': return barsSlide(slide, images, g)
+      case 'ledger': return ledgerSlide(slide, images, g)
+      case 'timeline': return timelineSlide(slide, images, g)
+      case 'division': return divisionSlide(slide, images, g)
+      case 'list': return listSlide(slide, images, g)
+      case 'source': return sourceSlide(slide, images, g)
     }
   }
-  return { size: 34, lines: ctaLines(url, 34) }
 }
 
-function sourceSlide(slide: Extract<StorySlide, { type: 'source' }>, images: StoryImages, g: StoryGeometry): El {
-  // The page's address closes the run: no path line or wordmark (the address
-  // carries the domain). Electoral material also keeps its required small
-  // authorisation below, outside the clipped body. Names and slugs never break.
-  const url = storyText(slide.url)
-  const cta = fitCta(url)
-  const rows = slide.rows.slice(0, 4).map((r) =>
-    h('div', { style: { display: 'flex', width: P_TEXT_WIDTH, fontFamily: SANS, fontSize: 34, lineHeight: 1.35, color: WHITE, paddingTop: 18, paddingBottom: 18, borderTop: `1px solid ${S_SOFT_RULE}` } }, clipToLines(storyText(r), P_TEXT_WIDTH, 34, SANS_EM, 2)),
-  )
-  // Reserve the bottom for electoral authorisation; otherwise retain the
-  // address-only slide's original body spacing and engraving position.
-  return storyFrame(g, [
-    storyMasthead(),
-    storyEngraving(240, 0.38, g, slide.authorisation ? 192 : 64),
-    storyBody([
-      storyKicker(slide.kicker),
-      storyHeadline(slide.title, 92, 3),
-      h('div', { style: { display: 'flex', flexDirection: 'column', width: P_TEXT_WIDTH, marginTop: 40 } }, ...rows),
-      // The call to action stops short of the engraving's column, so the two never share a line.
-      h(
-        'div',
-        { style: { display: 'flex', flexDirection: 'column', width: S_CTA_WIDTH, marginTop: 52 } },
-        h('div', { style: { width: 120, height: 1, background: P_RULE, marginBottom: 30 } }),
-        ...cta.lines.map((line) => h('div', { style: { fontFamily: SANS, fontSize: cta.size, fontWeight: 700, lineHeight: 1.15, letterSpacing: '0.01em', color: BRONZE_BRIGHT, width: S_CTA_WIDTH } }, line)),
-      ),
-    ], { foot: slide.authorisation ? 32 : 112 }),
-    slide.authorisation ? h('div', { style: { fontFamily: SANS, fontSize: 22, lineHeight: 1.4, color: SOFT, padding: `16px ${P_PAD}px 64px` } }, slide.authorisation) : null,
-  ])
-}
+const drawNavy = storyRenderer(false)
+const drawPaper = storyRenderer(true)
 
-/** The element tree for one slide of a story: 1080x1350 for the feed, 1080x1920 as a story frame. Alt text is never drawn. */
 export function storySlideTree(slide: StorySlide, images: StoryImages = {}, format: StoryFormat = 'feed'): El {
-  const g = STORY_GEOMETRY[format]
-  switch (slide.type) {
-    case 'cover': return coverSlide(slide, images, g)
-    case 'number': return numberSlide(slide, images, g)
-    case 'picture': return pictureSlide(slide, images, g)
-    case 'bars': return barsSlide(slide, images, g)
-    case 'ledger': return ledgerSlide(slide, images, g)
-    case 'timeline': return timelineSlide(slide, images, g)
-    case 'division': return divisionSlide(slide, images, g)
-    case 'list': return listSlide(slide, images, g)
-    case 'source': return sourceSlide(slide, images, g)
-  }
+  return (slide.theme === 'paper' ? drawPaper : drawNavy)(slide, images, format)
 }
 
 /** The home page and the card every failure falls back to. */

@@ -40,8 +40,27 @@ days of seven are public money and no kind runs two days running:
 |---|---|---|---|---|---|---|
 | bill | program | politician | grant | bill | largest | topic |
 
-A kind with nothing to say hands over through its own `FALLBACK` list: `program` to an
-award, `largest` (which posts once a month) to an award, then topics, bills and members.
+Friday keeps the monthly largest-grants edition. Once it has run, the composer
+looks for a major contract and then a grant. Saturday looks for a company
+donation when topic reports are unavailable. The regular fallbacks still apply
+when no eligible records remain. Both formats support `--kind` in local previews.
+The released v1 app cannot open these two new link types. Its latest edition and
+widget keep the most recent compatible edition. The website and social accounts
+can open both records through the usual links.
+
+- **Contract awards** use reviewed single-supplier notices in `social/contracts.json`.
+  Select the highest unfeatured amount of at least $10 million with an award
+  date in the 30 calendar days ending on the edition date. Verify GST, total
+  value, supplier, project scope, procurement method, bid count and date against
+  the original Tasmanian notice. Exclude variations, panels, announcements and
+  estimates. The matching OPAX record and share image use the same disclosure ID.
+- **Donations** use selected company gifts from `social/donations.json`. Identify
+  the reporting year and party branch. Match each AEC party return marked
+  Donation Received to a unique entry in Donations Made for the date and count it
+  once. Keep gifts to different parties together. Check the AEC download with
+  `python scripts/verify_social_donations.py /path/to/AllAnnualData.zip` before
+  refreshing. Catalogues expire 365 days after publication. The full OPAX profile
+  may include other types of receipts.
 
 - **`program`: "Where did the money go?"** One place-based grant program: its total, how
   the awards were chosen, and its dollars by the party holding the seat on each grant's
@@ -94,31 +113,65 @@ publishes (`scripts/build_social_catalog.mjs`, pure functions in
 The grants export is monthly (first Sunday), so these files move once a month; a "this
 week" format would need a weekly export of recent awards.
 
+## Then and now
+
+The Tuesday member slot looks for two federal speeches by the same identified
+speaker in the same chamber, at least a year apart. Both transcripts contain the
+same search phrase. The quotes can use different words. The newer sitting must
+be in the 42 calendar days ending on publication day. The most recent eligible
+day wins, with seeded selection for ties and the normal 90-day subject exclusion.
+If neither a fresh reviewed pair nor an eligible speaker is available the ordinary
+rotation continues. The two speeches are examples. Never infer a policy reversal
+or generalise these phrase counts to the person's parliamentary record.
+
+`node scripts/build_social_speeches.mjs --refresh --if-newer` runs in the nightly
+job against the last published federal cutoff. It searches OPAX for housing
+supply, public housing, renewable energy, negative gearing, interest rates and
+aged care, then checks the full records, attribution, member IDs and Parliament
+day links. Failed refreshes retain the previous export with its original dates.
+`--check` is offline. Set `OPAX_SOCIAL_SPEECHES=0` to skip this refresh.
+
+To review candidates in `portal/public/social/speeches.json`, open both OPAX
+links and the full chamber record. For each extract check the exact speaker,
+the date and the surrounding paragraphs, including any quoted material read
+into Hansard by the member. Choose a complete, self-contained sentence or two
+in the member's own voice with at most 25 words and 200 characters. Leave out
+a pair when attribution or context is doubtful. Never silently edit a quote.
+
+Add the reviewed text, speaker, XML name, full contribution ID and proof flag
+to `scripts/social_quotes.json` keyed by speech slug. Verify with
+`python -m scripts.verify_social_quotes /tmp/opax-chamber-days --download`.
+Omit `--download` to check a local XML cache. Run
+`node scripts/build_social_speeches.mjs --refresh` and inspect the resulting
+diff. The exporter checks the contribution ID, speaker and verbatim text against
+OPAX. Only a pair with **both** excerpts reviewed can become a quote edition.
+Keep the speaker, source, date, proof status and attribution with the excerpts.
+
 ## Carousels
 
-Since 14 September 2026 the edition is also told as a carousel: a run of three to
-ten slides at 1080 x 1350, one fact each, opened by a photograph and closed by the
-source. Instagram posts the run as one carousel; Facebook posts the same slides as
-a multi-photo post; X keeps its text and link. An edition composed before carousels
-existed, or one whose records do not support a story, posts as the single portrait
-card exactly as before.
+Facebook and Instagram use 1080 × 1350 feed slides and 1080 × 1920 Story frames.
+The calendar rotates navy, light paper and full-bleed photography. The edition
+stores the chosen style so all its renders match. The photo variant needs an
+approved cover photo. Otherwise the composer uses navy or paper, with a large
+award value for grants. Member comparisons use the actual chamber and a portrait
+from the OPAX identity map when available. The opening card quotes the newer
+speech, the next quotes the earlier one, and the final card links both records.
+Long captions contain both quotations. Short channels keep whole sentences and
+can carry just one quotation when space is tight.
 
-The slides are the edition's own records, no model at post time. `src/story.ts` is
-the contract: the nine slide types (cover, number, picture, bars, ledger, timeline,
-division, list, source), the licence check and the photo lookup. `daily-post.ts`
-writes `slides[]` beside `text` and `caption` for each kind; `og.ts` draws them;
-`social-publication.ts` posts them. Every slide keeps the masthead, the rule and the
-bronze foot so the run reads as Opax mid-swipe and in the grid. The slide after the
-cover is the edition's one number; the middle slides carry one fact each with its
-caveat on the slide; one slide is the cross-reference only Opax can make (the same
-recipient's other awards, the electorate's grants, the seat's member); the last
-slide is the source, with the page URL as the largest type because Instagram links
-do not click. Since `STORY_VERSION` 3 (13 October 2026) that address is the edition's
-own page in full, scheme dropped, and it closes the slide: no path line under it and no
-wordmark footer below it. It breaks only after a `/` or before a `?` or `&`, sized from
-Public Sans Bold's measured advances to one, two or three lines.
+Preview locally from `portal/` with
+`npm run preview:social -- --date 2026-12-22 --out /tmp/opax-preview`.
+Add `--theme navy`, `--theme paper` or `--theme photo` to compare treatments.
+`--speaker "Henry Pike"` restricts the preview to that eligible quote pair.
+The preview uses local exports with no live delivery history or remote topic
+labels. It renders both image sizes and channel copy without any delivery calls.
 
-Photographs come only from `public/social/photos.json`, a catalogue a person has
+The slide contract and photo checks live in `src/story.ts`. The composer
+`src/daily-post.ts` writes the slides, `src/og.ts` draws them and
+`src/social-publication.ts` handles publication. Existing single-card posts
+still work. The final source address breaks at path or query boundaries.
+
+Background photographs come only from `public/social/photos.json`, a catalogue a person has
 approved: the file, author, licence, Commons page and the credit line drawn on the
 slide's foot and repeated in the caption. Accepted licences are CC0, public domain,
 CC BY and CC BY-SA (the decision to accept ShareAlike was taken on 14 September

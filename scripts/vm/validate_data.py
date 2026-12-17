@@ -59,6 +59,7 @@ import datetime
 import importlib.util
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -1257,6 +1258,18 @@ def state_bill_shape_errors(hub):
     return errs[:20]
 
 
+def check_social_speeches() -> list[str]:
+    """Use the same offline record, source, coverage and member checks as the generator."""
+    try:
+        result = subprocess.run(
+            [os.environ.get("OPAX_NODE") or "node", "scripts/build_social_speeches.mjs", "--check"],
+            cwd=ROOT, capture_output=True, text=True, timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return [f"Cannot validate social speeches: {error}"]
+    return [] if result.returncode == 0 else [f"Invalid social speeches: {result.stderr[:350]}"]
+
+
 def check_electorates() -> list[str]:
     """The published electorate release (parli/ingest/electorates.py, scripts/export_electorates.py).
 
@@ -1351,7 +1364,7 @@ CHECKS = {"bills": check_bills, "instruments": check_instruments, "audit": check
           "money": check_money, "grants": check_grants, "suppliers": check_suppliers, "access": check_access,
           "expenses": check_expenses, "interests": check_interests, "fits": check_fits, "speakers": check_speakers,
           "people": check_people, "firsts": check_firsts, "pay": check_pay, "discovery": check_discovery, "taxcharity": check_taxcharity,
-          "video": check_video, "electorates": check_electorates}
+          "video": check_video, "social-speeches": check_social_speeches, "electorates": check_electorates}
 # Checks for data no nightly group carries; none today. (The electorate release was one until the
 # nightly began republishing it for dissolved_for.)
 MANUAL_CHECKS = {}

@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { build } from 'esbuild';
 const built = await build({ entryPoints: [new URL('../src/social-publication.ts', import.meta.url).pathname], bundle: true, write: false, platform: 'node', format: 'esm' });
-const { runSocialPublication, publicationCopy, readiness, socialStatus, previewPublication, socialEngagement, todayRedirect, tagFacets, instagramTags, failureDetail, leaveBy, CONTAINER_WAITS } = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
+const { runSocialPublication, publicationCopy, readiness, socialStatus, previewPublication, socialEngagement, todayRedirect, tagFacets, speechFacets, instagramTags, failureDetail, leaveBy, CONTAINER_WAITS } = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const storyBuilt = await build({ entryPoints: [new URL('../src/story.ts', import.meta.url).pathname], bundle: true, write: false, platform: 'node', format: 'esm' });
 const { STORY_VERSION, storyFrames } = await import('data:text/javascript;base64,' + Buffer.from(storyBuilt.outputFiles[0].text).toString('base64'));
 const post = { date: '2026-09-13', subject: 'person:Test Member', kind: 'politician', title: 'Test Member', text: 'Check the parliamentary record.\n\nhttps://opax.com.au/subject/person/Test%20Member', caption: 'The longer source-qualified caption.\n\nhttps://opax.com.au/subject/person/Test%20Member', url: 'https://opax.com.au/subject/person/Test%20Member' };
@@ -116,7 +116,7 @@ test('preview returns the frozen edition even when source assets are unavailable
 });
 test('only posted subjects in the preceding 90 days are excluded from new copy',async()=>{
  const h=harness();h.sqlite.exec('DELETE FROM social_editions');
- const people=['Already Featured','Failed Delivery','Old Feature'].map(name=>({name,current:true,speeches:250,representation:[{jurisdiction:'federal'}]}));
+ const people=['Already Featured','Failed Delivery','Old Feature'].map(name=>({name,current:true,speeches:250,representation:[{jurisdiction:'federal',chamber:'senate'}]}));
  h.env.ASSETS={async fetch(request){return new URL(request.url).pathname==='/parliamentarians.json'?Response.json({people}):new Response(null,{status:404})}};
  for(const [date,name,status] of [['2026-09-12','Already Featured','posted'],['2026-09-11','Failed Delivery','failed'],['2026-06-01','Old Feature','posted']]){
   h.sqlite.prepare('INSERT INTO social_editions VALUES(?,?,?,?)').run(date,'person:'+name,'{}',date);
@@ -640,4 +640,13 @@ test('an operator\'s run for yesterday inside the cron\'s window holds a refusal
   assert.equal((await h.run(tick(2),()=>tick(2),{date:yesterday})).channels.instagram,'review_required',label);
   assert.deepEqual({...h.sqlite.prepare('SELECT status,detail FROM social_deliveries WHERE edition_date=? AND channel=?').get(yesterday,'instagram')},{status:'review_required',detail},label);
  }
+});
+
+test('Bluesky links the exact speech after curly quotes using byte positions',()=>{
+ const link='https://opax.com.au/doc/speech-123450';
+ const text='“A phrase” · Proof\n'+link+'\n\n#auspol';
+ const [facet]=speechFacets(text);
+ assert.equal(facet.features[0].uri,link);
+ assert.equal(Buffer.from(text).subarray(facet.index.byteStart,facet.index.byteEnd).toString(),link);
+ assert.deepEqual(speechFacets(link+'?other=123 https://example.org/doc/speech-12'),[]);
 });

@@ -1,0 +1,53 @@
+{
+  "asOf": "2026-12-10",
+  "awards": [
+    {
+      "id": "tas:14916",
+      "jurisdiction": "TAS",
+      "title": "33 – 37 Warring Street & 1 Currie Place, Ravenswood",
+      "supplier": "SHAPE Australia Pty Ltd",
+      "agency": "Homes Tasmania",
+      "award_date": "2026-11-27",
+      "amount": 16388027.77,
+      "reference": "HT-202628",
+      "procurement_method": "Limited Tendering Direct Sourcing",
+      "value_basis": "Total contract value",
+      "url": "https://www.tenders.tas.gov.au/ContractAwarded/Details/14916",
+      "project": "33 social homes in Ravenswood",
+      "scope": "The plans include 17 one-bedroom homes, 12 with two bedrooms, three with three bedrooms and one with four.",
+      "bids": 1
+    },
+    {
+      "id": "tas:14909",
+      "jurisdiction": "TAS",
+      "title": "Principal Contractor - Northern Heart Centre",
+      "supplier": "Fairbrother Pty Ltd",
+      "agency": "Department of Health",
+      "award_date": "2026-11-26",
+      "amount": 64045206.5,
+      "reference": "IS-905",
+      "procurement_method": "Request for Tender",
+      "value_basis": "Total contract value",
+      "url": "https://www.tenders.tas.gov.au/ContractAwarded/Details/14909",
+      "project": "Northern Heart Centre at Launceston General Hospital",
+      "scope": "The plans include a 24-bed cardiac unit and two cardiac catheterisation laboratories.",
+      "bids": 3
+    },
+    {
+      "id": "tas:14893",
+      "jurisdiction": "TAS",
+      "title": "Principal Contractor - Northern Mental Health Precinct",
+      "supplier": "VOS Construction and Joinery Pty Ltd",
+      "agency": "Department of Health",
+      "award_date": "2026-11-23",
+      "amount": 71278548.0,
+      "reference": "IS-912",
+      "procurement_method": "Request for Tender",
+      "value_basis": "Total contract value",
+      "url": "https://www.tenders.tas.gov.au/ContractAwarded/Details/14893",
+      "project": "Northern Mental Health Precinct at Launceston General Hospital",
+      "scope": "The plans include a 30-bed urgent care unit, a Recovery College and a Safe Haven.",
+      "bids": 2
+    }
+  ]
+}
