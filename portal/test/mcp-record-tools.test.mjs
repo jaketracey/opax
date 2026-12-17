@@ -636,9 +636,10 @@ test('the record tools hold no personal or account data and no generation path',
   // The only writes are in the access layer (mcp-access.ts), and none holds arguments: the key's last-used time,
   // the hashed rate-limit counter (community-core limit()), the no-account hourly count (keyed by the hour) and its
   // housekeeping delete, the daily counts (a pool key names its pool and UTC day; a network's key is hashed), and the
-  // token bucket (key hashed from address and session or User-Agent; values are times). Its warnings log counts,
-  // pools and days only. The Progress meter sees a knowledge-base path only to sort it into a count; the access
-  // layer never sees the call's params.
+  // token bucket (key hashed from address and session or User-Agent; values are times). The permanent daily record
+  // (mcp_usage_daily) takes a UTC day, a pool and "requests" or "progress", never a tool's name. Its warnings log
+  // counts, pools and days only. The Progress meter sees a knowledge-base path only to sort it into a count; the
+  // access layer never sees the call's params.
   const { readdir } = await import('node:fs/promises');
   const toolFiles = (await readdir(new URL('../src/tools/', import.meta.url))).filter(name => name.endsWith('.ts')).map(name => 'tools/' + name);
   const count = 'INSERT INTO community_limits(key,hits,expires_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET hits=hits+1 RETURNING hits';
@@ -647,6 +648,7 @@ test('the record tools hold no personal or account data and no generation path',
       count, // countAnonymous: mcp-anon-hour:<hour>
       'DELETE FROM community_limits WHERE expires_at<?', // countAnonymous: rows a day past their window
       count, // addToday: mcp-anon-<count>-day:<pool>:<day>, or a hashed network-day key
+      'INSERT INTO mcp_usage_daily(utc_day,pool,count,hits) VALUES (?,?,?,1) ON CONFLICT(utc_day,pool,count) DO UPDATE SET hits=hits+1', // keep: the permanent daily record
       'INSERT INTO community_limits(key,hits,expires_at) VALUES (?,?,?) ON CONFLICT(key) DO UPDATE SET hits=max(hits,?)+?,expires_at=excluded.expires_at WHERE max(hits,?)-?<=? RETURNING hits', // bucket()
       'UPDATE mcp_keys SET last_used_at=? WHERE id=?', // spendMember, member keys
     ],
@@ -656,6 +658,7 @@ test('the record tools hold no personal or account data and no generation path',
       "console.warn(JSON.stringify({kind:'mcp_anon_volume',level:'alert',hour:bucket*HOUR,hits:row.hits}))",
       "console.warn(JSON.stringify({kind:'mcp_anon_network_cap',level:'warn',count,day:today()*DAY,hits}))",
       "console.warn(JSON.stringify({kind:'mcp_anon_daily_cap',level:'alert',count,pool:at.pool,day:today()*DAY,hits}))",
+      "console.warn(JSON.stringify({kind:'mcp_usage_daily',level:'warn',error:'write failed'}))",
     ],
   };
   for (const file of ['community-mcp.ts', 'mcp-access.ts', 'mcp-tool-titles.ts', ...toolFiles]) {

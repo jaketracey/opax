@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash} from 'node:crypto';
-import {readFileSync,mkdtempSync} from 'node:fs';
+import {readFileSync,readdirSync,mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -35,7 +35,7 @@ function inFreshMinute(run){return async()=>{
 
 function fixture(vars={}){
  const db=new DatabaseSync(':memory:');
- for(const file of ['0001_community.sql','0002_free_community.sql','0006_member_chats.sql','0009_community_social.sql','0010_reply_email_notifications.sql','0011_native_signin.sql','0019_mcp_oauth.sql'])db.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
+ for(const file of ['0001_community.sql','0002_free_community.sql','0006_member_chats.sql','0009_community_social.sql','0010_reply_email_notifications.sql','0011_native_signin.sql','0019_mcp_oauth.sql','0021_mcp_usage_daily.sql'])db.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
  const outbox=[];
  const statement=(sql,args=[])=>({bind(...values){return statement(sql,values)},async first(){return db.prepare(sql).get(...args)||null},async all(){return {results:db.prepare(sql).all(...args)}},async run(){const result=db.prepare(sql).run(...args);return {success:true,meta:{changes:Number(result.changes)}}}});
  const env={COMMUNITY_DB:{prepare:statement,async batch(stmts){db.exec('BEGIN');try{const results=[];for(const stmt of stmts)results.push(await stmt.run());db.exec('COMMIT');return results}catch(e){db.exec('ROLLBACK');throw e}}},
@@ -502,6 +502,114 @@ test('sustained no-account volume is reported high after three full hours over t
  add(30,99);
  assert.equal((await anonymousVolume(f.env)).hours_over,4);
  f.db.close();
+});
+
+// --- the permanent daily record ----------------------------------------------
+
+const kept=f=>Object.fromEntries(f.db.prepare('SELECT pool,count,hits FROM mcp_usage_daily').all().map(row=>[row.pool+' '+row.count,row.hits]));
+// Noon on today's UTC day, so a run at midnight cannot split its counts across two days.
+function atNoonUtc(run){return async()=>{
+ const original=Date.now,noon=Math.floor(original()/86400000)*86400000+43200000;
+ Date.now=()=>noon;
+ try{return await run(new Date(noon).toISOString().slice(0,10))}finally{Date.now=original}
+}}
+
+test('each day\'s requests and Progress queries are kept for good, by pool, as numbers only',atNoonUtc(async day=>{
+ const f=fixture(),session=await f.login('reader@example.com');
+ const key=(await (await f.account('keys','POST',{name:'Laptop'},session.cookie)).json()).token,live=await f.connect(session);
+ f.reads.queries=['/find','hedge']; // a search makes two Progress queries
+ // No account, an ordinary address: the tool list, a search and a tool that reads published files.
+ assert.equal((await f.mcp()).status,200);
+ assert.equal((await search(f,{'mcp-session-id':'session-direct-1'})).status,200);
+ assert.equal((await f.mcp({},call())).status,200);
+ // No account, one of Claude's addresses.
+ assert.equal((await search(f,{'cf-connecting-ip':CLAUDE,'mcp-session-id':'session-shared-1'})).status,200);
+ // A member, by key and by a connected client.
+ assert.equal((await f.mcp(f.bearer(key))).status,200);
+ assert.equal((await search(f,{...f.bearer(key),'mcp-session-id':'session-member-1'})).status,200);
+ assert.equal((await f.mcp(f.bearer(live.tokens.access_token),call())).status,200);
+ assert.deepEqual(kept(f),{'direct requests':3,'direct progress':2,'shared requests':1,'shared progress':2,'member requests':3,'member progress':2});
+ // The no-account rows are the pool counters' own numbers, kept past the day those are cleared.
+ for(const pool of ['shared','direct'])for(const count of ['requests','progress'])assert.equal(kept(f)[pool+' '+count],hits(f,`mcp-anon-${count}-day:${pool}:%`),pool+' '+count);
+ // One day, three pools, two counts and a number: nothing of the caller, the member, the tool or the question.
+ const rows=f.db.prepare('SELECT * FROM mcp_usage_daily').all();
+ for(const row of rows){
+  assert.deepEqual(Object.keys(row).sort(),['count','hits','pool','utc_day']);
+  assert.equal(row.utc_day,day);
+  assert.match(row.pool,/^(?:shared|direct|member)$/);
+  assert.match(row.count,/^(?:requests|progress)$/);
+  assert.ok(Number.isInteger(row.hits)&&row.hits>0);
+ }
+ const stored=JSON.stringify(rows);
+ for(const secret of ['203.0.113',CLAUDE,'reader@example.com','housing','search_records','corpus_coverage','session-',session.member.id,'Laptop','test-client'])assert.ok(!stored.includes(secret),secret);
+ // A second day adds rows; it never rewrites the first.
+ const original=Date.now;Date.now=()=>original()+86400000;
+ try{assert.equal((await f.mcp()).status,200)}finally{Date.now=original}
+ assert.equal(f.db.prepare("SELECT hits FROM mcp_usage_daily WHERE utc_day>? AND pool='direct' AND count='requests'").get(day).hits,1);
+ assert.equal(f.db.prepare("SELECT hits FROM mcp_usage_daily WHERE utc_day=? AND pool='direct' AND count='requests'").get(day).hits,3);
+ f.db.close();
+}));
+
+test('a refused request is kept exactly as the pool counter counts it, and a member\'s is kept only once admitted',async()=>{
+ const f=fixture({MCP_ANON_DAILY_REQUESTS_NETWORK:'2',MCP_ANON_DAILY_REQUESTS_DIRECT:'3'});
+ for(let i=0;i<2;i++)assert.equal((await f.mcp()).status,200);
+ // Refused for its network: the pool was never counted, so nothing is kept for it.
+ assert.equal((await f.mcp()).status,429);
+ assert.equal(kept(f)['direct requests'],2);
+ assert.equal((await f.mcp({'cf-connecting-ip':'198.51.100.40'})).status,200);
+ assert.equal((await f.mcp({'cf-connecting-ip':'198.51.100.41'})).status,401); // paused: refused by a read
+ assert.equal(kept(f)['direct requests'],hits(f,'mcp-anon-requests-day:direct:%'));
+ // A member past the session limit is refused before anything is kept.
+ const session=await f.login(),key=(await (await f.account('keys','POST',{name:'Laptop'},session.cookie)).json()).token;
+ const burst=await Promise.all(Array.from({length:31},()=>f.mcp({...f.bearer(key),'mcp-session-id':'conversation-a'},call())));
+ assert.equal(burst.filter(response=>response.status===200).length,30);
+ assert.equal(kept(f)['member requests'],30);
+ f.db.close();
+});
+
+test('no housekeeping deletes the daily record, and a failed write to it never refuses a request',async()=>{
+ const f=fixture();
+ f.db.prepare('INSERT INTO mcp_usage_daily(utc_day,pool,count,hits) VALUES (?,?,?,?)').run('2020-01-01','direct','requests',41);
+ f.db.prepare('INSERT INTO community_limits(key,hits,expires_at) VALUES (?,?,?)').run('old',1,1);
+ const old=()=>f.db.prepare("SELECT hits FROM mcp_usage_daily WHERE utc_day='2020-01-01'").get()?.hits;
+ // The hourly clear-out at /mcp and the one at sign-in both remove the old limit row and leave the record alone.
+ await f.mcp();
+ assert.equal(f.db.prepare("SELECT count(*) n FROM community_limits WHERE key='old'").get().n,0);
+ assert.equal(old(),41);
+ f.db.prepare('INSERT INTO community_limits(key,hits,expires_at) VALUES (?,?,?)').run('old',1,1);
+ const session=await f.login(),key=(await (await f.account('keys','POST',{name:'Laptop'},session.cookie)).json()).token;
+ assert.equal(f.db.prepare("SELECT count(*) n FROM community_limits WHERE key='old'").get().n,0);
+ assert.equal(old(),41);
+ // Nowhere in the Worker is there a statement that could remove or rewrite a row: the one write is the add in mcp-access.ts.
+ const sources=readdirSync(new URL('../src/',import.meta.url),{recursive:true}).filter(name=>name.endsWith('.ts')).map(name=>[name,readFileSync(new URL('../src/'+name,import.meta.url),'utf8')]);
+ const naming=sources.filter(([,text])=>/\b(?:FROM|INTO|UPDATE|TABLE|JOIN)\s+mcp_usage_daily\b/i.test(text));
+ assert.deepEqual(naming.map(([name])=>name),['mcp-access.ts']);
+ assert.deepEqual(naming[0][1].match(/\b(?:FROM|INTO|UPDATE|TABLE|JOIN)\s+mcp_usage_daily\b/gi),['INTO mcp_usage_daily']);
+ // Without the table (a deploy ahead of its migration) every caller is still answered; the failure is logged, with no address.
+ f.db.exec('DROP TABLE mcp_usage_daily');
+ const warnings=[],warn=console.warn;console.warn=line=>warnings.push(line);
+ f.reads.queries=['/find'];
+ try{
+  assert.equal((await f.mcp()).status,200);
+  assert.equal((await search(f,{'mcp-session-id':'session-aaaa'})).status,200);
+  assert.equal((await search(f,{...f.bearer(key),'mcp-session-id':'session-bbbb'})).status,200);
+ }finally{console.warn=warn}
+ assert.ok(warnings.length>0&&warnings.every(line=>JSON.parse(line).kind==='mcp_usage_daily'&&!line.includes('203.0.113')));
+ f.db.close();
+});
+
+test('migration 0021 can be applied again by hand, and its table takes only a day, a pool, a count and a number',()=>{
+ const db=new DatabaseSync(':memory:'),sql=readFileSync(new URL('../migrations/0021_mcp_usage_daily.sql',import.meta.url),'utf8');
+ db.exec(sql);
+ const add=db.prepare('INSERT INTO mcp_usage_daily(utc_day,pool,count,hits) VALUES (?,?,?,1) ON CONFLICT(utc_day,pool,count) DO UPDATE SET hits=hits+1');
+ add.run('2026-12-17','shared','requests');add.run('2026-12-17','shared','requests');
+ db.exec(sql); // again: the row is still there
+ assert.equal(db.prepare('SELECT hits FROM mcp_usage_daily').get().hits,2);
+ for(const [day,pool,count] of [['2026-12-17','203.0.113.7','requests'],['2026-12-17','member:42','requests'],['2026-12-17','direct','housing policy'],['2026-12-17','direct','reader@example.com'],
+  ['2026-12-17','direct','search_records'],['2026-12-17','direct','a'.repeat(64)],['203.0.11.7','direct','requests'],['20261217','direct','requests']])
+  assert.throws(()=>add.run(day,pool,count),/constraint/i,[day,pool,count].join(' '));
+ assert.deepEqual(db.prepare('PRAGMA table_info(mcp_usage_daily)').all().map(column=>column.name),['utc_day','pool','count','hits']);
+ db.close();
 });
 
 // --- discovery ----------------------------------------------------------------

@@ -101,6 +101,7 @@ test('the registry exposes one count schema shared by Ask and MCP', async () => 
 test('the authenticated MCP endpoint lists and calls count_records with the same registry wire JSON', async () => {
   const f = fixture(), token = 'opax_' + 'A'.repeat(43);
   const tokenHash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))].map(value => value.toString(16).padStart(2, '0')).join('');
+  const kept = [];
   const env = {
     COMMUNITY_ENABLED: 'true', COMMUNITY_ORIGIN: 'https://opax.test', ASSETS: f.env.ASSETS,
     COMMUNITY_DB: { prepare(sql) {
@@ -116,6 +117,8 @@ test('the authenticated MCP endpoint lists and calls count_records with the same
           throw Error(`Unexpected fixture SQL: ${sql}`);
         },
         async run() {
+          // The permanent daily record: a UTC day, the member pool and the count's name, nothing of the key or the call.
+          if (sql.startsWith('INSERT INTO mcp_usage_daily')) { kept.push(values.slice(1).join(' ')); return { success: true }; }
           assert.ok(sql.startsWith('UPDATE mcp_keys SET last_used_at='));
           assert.equal(values[1], 'fixture-key');
           return { success: true };
@@ -146,6 +149,7 @@ test('the authenticated MCP endpoint lists and calls count_records with the same
     assert.deepEqual(mcpOnly(result.structuredContent), expected);
     assert.deepEqual(mcpOnly(JSON.parse(result.content[0].text)), expected);
   }
+  assert.deepEqual(kept, ['member requests', 'member requests', 'member requests']);
 });
 
 test('counts read every published division, with anchored chamber and jurisdiction filters', async () => {
