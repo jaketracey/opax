@@ -376,6 +376,7 @@ export default function BillDetail({
         />
       )}
       <Screen
+        titleInContent
         centred={notFound}
         testID={view ? 'bill-screen' : 'bill-pending-screen'}
         scrollRef={scroll}

@@ -237,3 +237,19 @@
  }
 
  - (void)setBarTintColor:(UIColor *)barTintColor
+--- a/node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm
++++ b/node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm
+@@ -479,2 +479,13 @@
+   UINavigationItem *navitem = vc.navigationItem;
++#if TARGET_OS_IOS && __IPHONE_OS_VERSION_MAX_ALLOWED >= 270000
++  // Keep the Duo rail and the title band in place without hiding the
++  // content scroll view from UIKit's scroll-edge effects and tab reselect.
++  if (@available(iOS 27.0, *)) {
++    UIBarMinimization *policy = navitem.navigationBarMinimization;
++    if (policy.minimizationBehavior != UIBarMinimizationBehaviorNever) {
++      policy.minimizationBehavior = UIBarMinimizationBehaviorNever;
++      navitem.navigationBarMinimization = policy;
++    }
++  }
++#endif
+   UINavigationController *navctr = (UINavigationController *)vc.parentViewController;

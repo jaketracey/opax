@@ -12,7 +12,7 @@ import { isPad, useLayout } from '../src/design/adaptive';
 import { BarFade } from '../src/design/bar-fade';
 import { Screen } from '../src/design/layout';
 import { Heading } from '../src/design/text';
-import { titlePinLayout } from '../src/navigation/title-pin';
+import { scrollBarsLayout } from '../src/navigation/scroll-bars';
 
 /**
  * iPad runs the `pad` layout rule, which is fixed when the modules load, so
@@ -110,7 +110,7 @@ test.each([
     act(() => {
       tree = TestRenderer.create(
         <Stack pushed={pushed}>
-          {titlePinLayout({
+          {scrollBarsLayout({
             options: {},
             children: (
               <Screen testID="page">
@@ -136,7 +136,7 @@ test.each([
     expect(firstDescendantScroll(top[0])).not.toBeNull();
     const fade = tree.root.findAllByType(BarFade);
     expect(fade).toHaveLength(1);
-    expect(fade[0]!.props.cover).toBe(0);
+    expect(fade[0]!.props.cover).toBeUndefined();
     act(() => tree.unmount());
   },
 );

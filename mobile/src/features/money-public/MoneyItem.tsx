@@ -747,6 +747,7 @@ function MoneyItemRecord({ raw }: { raw: Record<string, string> }) {
         }}
       />
       <Screen
+        titleInContent
         onScroll={scrollTitle.onScroll}
         testID="money-item"
         refreshControl={

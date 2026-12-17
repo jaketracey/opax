@@ -100,7 +100,7 @@ export default function Methods() {
     ),
   };
   return (
-    <Screen testID="methods-screen" onScroll={bar.onScroll}>
+    <Screen titleInContent testID="methods-screen" onScroll={bar.onScroll}>
       {/* A reading page on paper, so its bar matches its ground. */}
       <RouteOptions options={paperBar} />
       <View ref={titleRef} onLayout={bar.onTitleLayout}>

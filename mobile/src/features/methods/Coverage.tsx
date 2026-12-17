@@ -56,6 +56,7 @@ export default function Coverage() {
   const saved = [summary.record, counts.record].find((r) => r?.stale);
   return (
     <Screen
+      titleInContent
       grouped
       testID="coverage-screen"
       onScroll={bar.onScroll}

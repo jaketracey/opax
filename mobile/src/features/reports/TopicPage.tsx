@@ -319,6 +319,7 @@ function TopicContent({ slug, params }: { slug: string; params: Params }) {
         }}
       />
       <Screen
+        titleInContent
         testID="topic-screen"
         scrollRef={scrollRef}
         onScroll={onScroll}

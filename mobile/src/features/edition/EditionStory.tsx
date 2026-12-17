@@ -133,6 +133,7 @@ export function EditionStory() {
         )}
       />
       <Screen
+        titleInContent
         grouped
         testID="edition-screen"
         onScroll={(y) => {

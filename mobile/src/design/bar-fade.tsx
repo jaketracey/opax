@@ -78,11 +78,9 @@ export function useBarFadeScroll(enabled: boolean) {
 }
 
 /**
- * A page under a clear bar fades into its own ground behind the bar: opaque
- * behind the status strip and the title, clear just below the bar's foot.
- * No edge and no hairline, and at rest nothing shows. UIKit's soft scroll
- * edge alone left the inline title printed over barely softened text (Bills,
- * iOS 27), and at accessibility sizes over large blurred words (iOS 26.3).
+ * Tint the system blur behind the title without obscuring it. When a
+ * page disables the native edge its own cover protects the controls.
+ * No bar alpha, visibility or layout changes are driven by this layer.
  *
  * It is always mounted under a clear root bar and never re-rendered by
  * scrolling. Its foot follows the bar's own height as UIKit reports it (the
@@ -100,6 +98,7 @@ export function BarFade({
   ramp = BAR_FADE_RAMP,
   hidden = 0,
   cover = 0,
+  restTop,
 }: {
   y: Animated.Value;
   bottom: number;
@@ -121,6 +120,8 @@ export function BarFade({
    * still comes up from the same point of scroll, and is clear at rest.
    */
   cover?: number;
+  /** A hidden title on the rail lets the heading rest closer to the top. */
+  restTop?: number;
 }) {
   const measured = use(AnimatedHeaderHeightContext);
   // The measured height when there is one; `bottom` only outside a stack.
@@ -132,16 +133,19 @@ export function BarFade({
         : measured
       : fallback;
     return {
-      opacity: Animated.add(y, header).interpolate({
+      opacity: Animated.add(y, restTop ?? header).interpolate({
         inputRange: [0, ramp],
-        outputRange: [0, 1],
+        // A light tint over UIKit's soft blur keeps moving text visible
+        // through the glass. The open Ask thread hides that native edge
+        // and supplies its own full cover instead.
+        outputRange: [0, cover > 0 ? 1 : 0.42],
         extrapolate: 'clamp',
       }),
       transform: [
         { translateY: Animated.add(header, cover + tail - BAR_FADE_HEIGHT) },
       ],
     };
-  }, [y, measured, fallback, hidden, tail, ramp, cover]);
+  }, [y, measured, fallback, hidden, tail, ramp, cover, restTop]);
   // Loaded on first use, not with every page: the fade module reads an
   // accessibility setting as it loads, and Screen imports this file.
   const { GroundFade } =

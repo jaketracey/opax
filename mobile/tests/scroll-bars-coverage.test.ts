@@ -36,10 +36,7 @@ test('every native stack, including the Filters re-export, uses the shared scrol
             ts.isJsxAttribute(attribute) &&
             attribute.name.getText(file) === 'screenLayout',
         );
-        if (
-          !layout ||
-          !/\{(?:scrollBarsLayout|titlePinLayout)\}/.test(layout.getText(file))
-        )
+        if (!layout || !/\{scrollBarsLayout\}/.test(layout.getText(file)))
           missing.push(relative(source, path));
       }
       ts.forEachChild(node, visit);

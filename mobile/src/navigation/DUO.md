@@ -1,9 +1,7 @@
 # Duo shell verification
 
-The shared, flagged scroll-to-fade behavior added after build 96 is documented
-in [SCROLL-BARS.md](./SCROLL-BARS.md), including native API choices, route
-coverage, exclusions and the required Duo/phone checks. The title-pin and
-appearance details below describe the underlying shell and flag-off behavior.
+The current [scroll policy](./SCROLL-BARS.md) keeps both the rail and
+navigation bar visible. See below for the folded display's title treatment.
 
 The installed versions are Expo Router 57.0.24 and react-native-screens 4.26.0.
 Their NativeTabs, native stack options, native tab host props and native screen
@@ -25,64 +23,22 @@ titles. The custom horizontal backing is removed. The native backing also
 rejects a bar whose measured bounds are vertical before a JS event arrives.
 Normal horizontal bars retain their existing collapse behaviour.
 
-On a pushed record page the status bar, tabs, back button and bar items move
-to the rail, and the title sits in a band at the top (24 to 82 pt on the outer
-display, measured in b65). `HeaderHeightContext` is that band's bottom edge
-(react-native-screens reports the bar's origin plus its height). A plain
-string title there drew a small title above the page's own heading at rest:
-the double title of b67. `useTitleOnScroll` now reveals the bar title exactly
-as on iPhone: hidden while the page's heading is on screen, faded in once it
-has gone under the bar. On the outer display UIKit folds the band away once the
-page scrolls (captured before and after b67), so there the page shows only its
-own heading. The title's width keeps no room for trailing items, as they are on
-the rail. Screens without an in-content heading (Ask, search results) keep
-their stack title, which UIKit draws in the band.
+## Title and scroll edge
 
-## The title stays pinned (build 92)
+The version-pinned native header patch disables iOS 27 bar minimization with
+`navigationItem.navigationBarMinimization` before the first layout. The
+former zero-size first child prevented UIKit from finding the scrolling view.
+The native soft blur now follows the page, and the rail stays interactive.
 
-The folding described in this file is UIKit's bar minimisation: from iOS 27 a
-navigation bar beside a vertical bar minimises as its page scrolls down and
-returns on the way up (`UINavigationItem.barMinimizeBehavior`, automatic).
-On build 91 every page lost its title on the way down and kept an empty strip
-in its place. The native switch is `barMinimizeBehavior = .never`, which
-react-native-screens 4.26 does not expose (`minimizeBehavior` on NativeTabs
-is the tab bar's and does not change this: tried on the simulator).
+On pushed screens with their own heading the title is initially empty.
+Subtract only its unused height from the automatic inset, preserve the safe
+area and side insets, and delay the edge until the page actually scrolls.
+Screens with a visible title, pinned controls, a split pane or a solid bar
+keep their original inset. Bills uses a material over its stacked search
+field and an explicit reselect handler for its nested list. A SwiftUI picker
+row leaves the container inset to the list so it stays beside its label.
 
-`TitlePin` (`title-pin.tsx`, the tab stacks' `screenLayout`) stops it from
-JS. UIKit minimises the bar for one scroll view, found from the page's first
-view down through first children. Beside a vertical bar the page's first
-child is an empty view, so UIKit finds none and the band stays: the title
-holds at the top (the large title on a root, the inline one on a pushed
-page) and the page passes under it. Sheets and modals are left alone, and
-nothing is added on any layout without a vertical bar.
-
-What it costs on the rail, since react-native-screens finds the scroll view
-the same way:
-
-- `scrollEdgeEffects` no longer reach the scroll view there, so UIKit's
-  edges are its defaults. The page's own fade is the edge under the title:
-  Screen and `ClearBarRest` draw it on the rail too, whole down to the bar's
-  foot (`RAIL_FADE_COVER`), where UIKit's default edge otherwise showed as a
-  faint band.
-- A pushed page with neither (its own list and no fade) must take the solid
-  bar on the rail (`railSearchRoutes` in `stack/index.tsx`), or its rows run
-  through the title. Largest grants and a seat's grants do.
-- A tab pressed again scrolls its root to the top through
-  react-native-screens, which no longer finds the scroll view. On the rail a
-  root does it from JS (`useRailRootReselect`): Screen roots go to their
-  resting top, the Bills list to 0 below its solid bar, and Ask has its own.
-  The listener is on the tab's own screen (the stack's parent): the tab
-  route's nested `state` is unset until something navigates inside the tab,
-  so it cannot be used to match a press to a stack.
-
-If react-native-screens gains the option, or the app's patch sets
-`navigationItem.barMinimizeBehavior = .never` (iOS 27) in
-`RNSScreenStackHeaderConfig.mm`, remove `TitlePin`: UIKit's own soft edge
-comes back and the rules above are not needed.
-
-The paragraphs below were written while the band still folded. They stand as
-the history of each rule; where they say the band folds away, it no longer
-does.
+## Historical layout notes
 
 Once that band folds away, UIKit keeps the top safe area (24 pt) as bar. Under
 an opaque bar the page was laid out below it, so its heading scrolled under a

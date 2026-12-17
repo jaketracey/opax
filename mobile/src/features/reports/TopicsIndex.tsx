@@ -94,6 +94,7 @@ export default function TopicsIndex() {
         }}
       />
       <Screen
+        titleInContent
         testID="topics-screen"
         onScroll={title.onScroll}
         offline={

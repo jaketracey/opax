@@ -1,5 +1,6 @@
 import { PullRefresh } from '../people/PullRefresh';
-import { animatedScroll } from '../../design/accessibility';
+import { useRailRootReselect } from '../../navigation/useRailRootReselect';
+import { animatedScroll, useSolidBar } from '../../design/accessibility';
 import { ClearBarFade, useBarFadeScroll } from '../../design/bar-fade';
 import { useHeaderBottom } from '../../design/useHeaderBottom';
 import { useVerticalBarEdge } from '../../../modules/opax-root-bar';
@@ -277,9 +278,19 @@ function BillsScreen({ pushed }: { pushed: boolean }) {
   // The tab root's clear bar: the list fades into the page's ground behind
   // the title and the bar buttons once rows are under them (the inline
   // title printed over bill names, iOS 27). A pushed list sits below an
-  // opaque bar, and the Duo's rail root under a solid one.
+  // opaque bar. On the rail native material covers the title and field.
   const headerBottom = useHeaderBottom();
   const onRail = useVerticalBarEdge() !== 'unspecified';
+  const solid = useSolidBar();
+  // A second tap on the Duo rail must reach the actual resting inset.
+  // Under the accessibility bar the list instead starts below the header.
+  useRailRootReselect(() => {
+    const list = listRef.current;
+    list?.scrollToOffset({
+      offset: solid ? 0 : -headerBottom,
+      animated: animatedScroll(),
+    });
+  }, !pushed);
   // The pushed list is under the stack's clear bar off the rail, and
   // fades as the root does; beside the rail its bar is solid.
   const clearPushed = usePushedClearFade();
@@ -576,6 +587,7 @@ function BillsScreen({ pushed }: { pushed: boolean }) {
     <StatePageProvider refreshing={refreshing}>
       <FlatList
         ref={listRef}
+        scrollToOverflowEnabled={onRail && !pushed}
         testID="bills-screen"
         refreshControl={
           <PullRefresh

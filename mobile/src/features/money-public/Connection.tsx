@@ -125,6 +125,7 @@ export default function Connection() {
         }}
       />
       <Screen
+        titleInContent
         onScroll={barTitle.onScroll}
         testID="connection-screen"
         refreshControl={

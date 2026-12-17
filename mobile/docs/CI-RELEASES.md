@@ -14,6 +14,9 @@ cannot use Apple's provisioning endpoints. Optional `POSTHOG_CLI_API_KEY` and
 `POSTHOG_CLI_HOST` configure crash-symbol upload. See the main runbook for Apple's
 role documentation and dispatch commands.
 
+The local allow-list includes [Xcode 27.3 (27C47)](https://developer.apple.com/news/releases/)
+released on 14 December 2026. The hosted runner still selects 27.2.
+
 Unset/default `OPAX_SIGNING=local` retains the original local ASC file,
 `/Applications/Xcode.app`, archive/export commands and QA behavior. Both modes
 use automatic signing and API authentication on archive and export. No local

@@ -126,6 +126,7 @@ export function DatasetPage({
   const partial = !!loaded?.partial.has(dataset.id);
   return (
     <Screen
+      titleInContent
       grouped
       testID="sources-dataset-screen"
       onScroll={bar.onScroll}
