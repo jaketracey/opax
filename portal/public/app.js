@@ -2943,10 +2943,24 @@ function normaliseAnswerBullets(text) {
 }
 
 function tableCells(line) {
-  // Row citations are inserted *after* the closing pipe. Keep the buttons
-  // in the final cell so the table has the same number of columns throughout.
-  return line.trim().replace(/^\|/, "").replace(/(?<!\\)\|\s*((?:⟦source:\d+⟧)*)$/, "$1")
-    .split(/(?<!\\)\|/).map(cell => cell.trim().replace(/\\\|/g, "|"));
+  // Split only on unescaped pipes, including on older Safari.
+  const cells = [];
+  const row = line.trim().replace(/^\|/, "");
+  let cell = "";
+  for (let i = 0; i < row.length; i++) {
+    if (row[i] === "\\" && row[i + 1] === "|") {
+      cell += "|";
+      i++;
+    } else if (row[i] === "|") {
+      cells.push(cell.trim());
+      cell = "";
+    } else cell += row[i];
+  }
+  // Row citations follow the closing pipe and belong in the last cell.
+  const tail = cell.trim();
+  if (cells.length && /^(?:⟦source:\d+⟧)*$/.test(tail)) cells[cells.length - 1] += tail;
+  else cells.push(tail);
+  return cells;
 }
 
 function isTableSeparator(line) {
