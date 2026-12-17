@@ -15,6 +15,7 @@ import {
   NavigationRouteContext,
 } from 'expo-router/react-navigation';
 import { DescriptorsContext } from 'expo-router/build/fork/native-stack/descriptors-context';
+import { PushedBillsList } from '../src/features/bills/BillsList';
 import { useClearRailBar, usePushedClearFade } from '../src/navigation/chrome';
 
 // Build 84, the closed iPhone Duo: the Bills tab showed the error page
@@ -28,12 +29,24 @@ jest.mock('../modules/opax-root-bar', () => ({
   useVerticalBarEdge: () => mockBarEdge,
 }));
 
+jest.mock('expo-router', () => ({
+  useIsPreview: () => false,
+  useSegments: () => [],
+  useLocalSearchParams: () => ({ scope: 'passed' }),
+  router: { push: jest.fn(), setParams: jest.fn() },
+  useNavigation: () => ({ setParams: jest.fn(), setOptions: jest.fn() }),
+  useIsFocused: () => true,
+  Stack: { Screen: () => null },
+}));
+jest.mock('../src/api/runtime', () => ({
+  catalogs: { bills: () => new Promise(() => {}), billIndexRow: () => null },
+}));
+
 const routes = [
   { key: 'root', name: 'bills' },
   { key: 'pushed', name: 'bill-list' },
 ];
 const state = {
-  index: 0,
   routes,
   routeNames: ['bills', 'bill/[key]', 'explore/[tool]', 'bill-list'],
 };
@@ -61,11 +74,11 @@ function Stack({ route, children }: { route: number; children: ReactNode }) {
             },
           },
         })),
-      getState: () => state,
+      getState: () => ({ ...state, index: route }),
       isFocused: () => true,
       addListener: () => () => {},
     }),
-    [key],
+    [key, route],
   );
   return (
     <NavigationContext.Provider value={navigation as never}>
@@ -119,6 +132,30 @@ beforeEach(() => {
 });
 afterEach(() => {
   mockBarEdge = 'unspecified';
+});
+
+test('a pushed list of passed bills settles under the clear iPhone bar', async () => {
+  const version = Object.getOwnPropertyDescriptor(Platform, 'Version')!;
+  Object.defineProperty(Platform, 'Version', { configurable: true, value: 27 });
+  let renderer: TestRenderer.ReactTestRenderer | undefined;
+  try {
+    await act(async () => {
+      renderer = TestRenderer.create(
+        <Stack route={1}>
+          <PushedBillsList />
+        </Stack>,
+      );
+    });
+    expect(
+      renderer!.root.findAllByProps({ testID: 'bills-screen' }).length,
+    ).toBeGreaterThan(0);
+    expect(
+      renderer!.root.findAllByProps({ testID: 'bar-fade' }).length,
+    ).toBeGreaterThan(0);
+  } finally {
+    if (renderer) act(() => renderer!.unmount());
+    Object.defineProperty(Platform, 'Version', version);
+  }
 });
 
 describe('a page that sets its own bar options', () => {
