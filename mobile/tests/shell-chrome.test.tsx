@@ -1215,6 +1215,9 @@ test.each([
   const view = tree(<Tabs />);
   const tabs = view.root.findAllByType(NativeTabs.Trigger);
   expect(tabs.map((tab) => tab.props.name)).toEqual(order);
+  // A tab override would silently turn the compact detail inset back on.
+  for (const tab of tabs)
+    expect(tab.props.disableAutomaticContentInsets).toBe(true);
   const search = tabs.find((tab) => tab.props.name === '(search)')!;
   expect(search.props.role).toBe(
     (version as number) >= 26 && enabled ? 'search' : undefined,

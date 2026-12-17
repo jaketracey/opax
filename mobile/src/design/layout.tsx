@@ -619,10 +619,13 @@ export function Screen({
   const backed = useSolidRailBacking();
   const clearRail = useClearRailBar();
   const onRail = useRailBar() !== null;
-  const safeTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
-  // A pushed screen with its own heading has an empty inline title until
-  // the heading scrolls away. The controls are on the side, so reclaim the
-  // title band at rest and leave UIKit's top safe area and side insets intact.
+  const safeArea = useContext(SafeAreaInsetsContext);
+  const safeTop = safeArea?.top ?? 0;
+  // With the controls on the rail, a pushed page with its own heading
+  // needs only the vertical safe area. UIKit updates its automatic inset
+  // before the stack reports the new header height (44 to 82 pt on Duo).
+  // Subtracting that height can move or clip the portrait mid-push.
+  // SidebarSafe already keeps both sides clear of the rail.
   const compactRail =
     onRail &&
     clearRail &&
@@ -862,13 +865,12 @@ export function Screen({
                 // out as in a box of fixed height (the pinned band 0 pt tall).
                 clipTop ? { marginTop: clipTop } : null,
               ]}
-              contentInsetAdjustmentBehavior={contentInsetAdjustmentBehavior}
+              contentInsetAdjustmentBehavior={
+                compactRail ? 'never' : contentInsetAdjustmentBehavior
+              }
               contentInset={
                 compactRail
-                  ? {
-                      top: Math.min(0, safeTop - headerBottom),
-                      bottom: endRoom || 0,
-                    }
+                  ? { top: safeTop, bottom: safeArea?.bottom ?? 0 }
                   : endRoom
                     ? { bottom: endRoom }
                     : undefined

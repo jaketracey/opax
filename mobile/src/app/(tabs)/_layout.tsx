@@ -46,8 +46,12 @@ export default function TabsLayout() {
     designFlags.searchTab &&
     Platform.OS === 'ios' &&
     parseInt(String(Platform.Version), 10) >= 26;
+  // Each screen already specifies its inset policy. Otherwise NativeTabs
+  // turns the first scroll view's explicit "never" back into "automatic"
+  // and adds the empty title band on compact Duo detail pages.
   const search = (
     <NativeTabs.Trigger
+      disableAutomaticContentInsets
       name="(search)"
       testID="tab-search"
       role={searchRole ? 'search' : undefined}
@@ -88,6 +92,7 @@ export default function TabsLayout() {
       tintColor={colors.navy}
     >
       <NativeTabs.Trigger
+        disableAutomaticContentInsets
         name="(today)"
         testID="tab-today"
         disablePopToTop={false}
@@ -100,6 +105,7 @@ export default function TabsLayout() {
         />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger
+        disableAutomaticContentInsets
         name="(your-mp)"
         testID="tab-your-mp"
         disablePopToTop={false}
@@ -115,6 +121,7 @@ export default function TabsLayout() {
         />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger
+        disableAutomaticContentInsets
         name="(bills)"
         testID="tab-bills"
         disablePopToTop={false}
@@ -128,6 +135,7 @@ export default function TabsLayout() {
       </NativeTabs.Trigger>
       {searchRole ? null : search}
       <NativeTabs.Trigger
+        disableAutomaticContentInsets
         name="(ask)"
         testID="tab-ask"
         listeners={{
