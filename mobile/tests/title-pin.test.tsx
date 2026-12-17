@@ -303,6 +303,35 @@ describe('the first offset on a pushed Duo page', () => {
   }
 
   test.each([0, 24])(
+    'the Duo safe area survives a late change from 44 to 82 pt (%i)',
+    (top) => {
+      pose(poses[0]!);
+      const detail = (height: number) => (
+        <Stack pushed>
+          <SafeAreaInsetsContext.Provider
+            value={{ top, right: 84, bottom: 34, left: 0 }}
+          >
+            <HeaderHeightContext.Provider value={height}>
+              <Screen testID="page" titleInContent>
+                <Heading level={1}>Bill</Heading>
+              </Screen>
+            </HeaderHeightContext.Provider>
+          </SafeAreaInsetsContext.Provider>
+        </Stack>
+      );
+      const tree = render(detail(44));
+      const props = () => tree.root.findByType(ScrollView).props;
+      const check = () => {
+        expect(props().contentInsetAdjustmentBehavior).toBe('never');
+        expect(props().contentInset).toEqual({ top, bottom: 34 });
+      };
+      check();
+      act(() => tree.update(detail(HEADER)));
+      check();
+    },
+  );
+
+  test.each([0, 24])(
     'a late 44 pt shift leaves the portrait at the safe top (%i)',
     (top) => {
       const { scroll, at } = open(top);
@@ -344,9 +373,10 @@ describe.each(poses.map((p) => [p.name, p] as const))('%s', (_name, p) => {
       );
       const scroll = firstDescendantScroll(hosts(tree)[0])!;
       const rail = p.edge !== 'unspecified';
-      expect(scroll.props.contentInset?.top).toBe(
-        rail ? 24 - HEADER : undefined,
+      expect(scroll.props.contentInsetAdjustmentBehavior).toBe(
+        rail ? 'never' : 'automatic',
       );
+      expect(scroll.props.contentInset?.top).toBe(rail ? 24 : undefined);
       expect(fades(tree)[0]!.props.restTop).toBe(rail ? 24 : undefined);
     },
   );

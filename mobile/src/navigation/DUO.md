@@ -31,8 +31,10 @@ former zero-size first child prevented UIKit from finding the scrolling view.
 The native soft blur now follows the page, and the rail stays interactive.
 
 On pushed screens with their own heading the title is initially empty.
-Subtract only its unused height from the automatic inset, preserve the safe
-area and side insets, and delay the edge until the page actually scrolls.
+Use the vertical safe area directly and let SidebarSafe protect each side.
+The initial header measurement can change from 44 to 82 pt during a push.
+The content stays still through that change and the soft edge starts only
+when the reader scrolls.
 Screens with a visible title, pinned controls, a split pane or a solid bar
 keep their original inset. Bills uses a material over its stacked search
 field and an explicit reselect handler for its nested list. A SwiftUI picker
