@@ -12,7 +12,6 @@ jest.mock('expo-router', () => ({
   useIsPreview: () => false,
   router: { push: jest.fn() },
 }));
-jest.mock('../src/navigation/preview', () => ({ RouteOptions: () => null }));
 jest.mock('../src/api/runtime', () => ({ catalogs: { partyPage: jest.fn() } }));
 
 const page = (data: unknown) =>
