@@ -1,6 +1,6 @@
 import type { ReportType } from '../src/report-records'
 export type ReportSummary = { schema: number; type: ReportType; count: number; bodies: number; from: string | null; to: string | null; snapshot_at: string }
-export type ReportYear = { year: string; slug: string; date: string | null; portfolio: string }
+export type ReportYear = { year: string; slug: string; date: string | null; portfolio: string; title?: string }
 export type ReportIndexRow = { id?: string; slug?: string; title: string; body?: string; jurisdiction?: string; date?: string | null; year?: string | null; aliases: string[]; years?: string | ReportYear[]; body_type?: string; status?: string; final_date?: string | null; inquiry_type?: string; transcripts?: number; operation?: string }
 export type ReportIndex = ReportSummary & { rows: ReportIndexRow[] }
 export type ReportQuery = Record<string, string>

@@ -35,21 +35,43 @@ export function reportOptions(index, key) {
   return [...new Set(values)].sort((a, b) => key === 'year' ? b.localeCompare(a) : a.localeCompare(b));
 }
 const dateKey = row => row.years && Array.isArray(row.years) ? row.years.map(y => y.year + (y.date || '')).sort().at(-1) || '' : row.date || row.year || '';
+// Both reporting-year indexes use YYYY-YY. Keep date and inquiry searches in
+// the other collections literal, and only shorten consecutive year pairs.
+function reportSearchText(type, query = '') {
+  if (type !== 'annual_report' && type !== 'agency_report') return query;
+  const yearPair = /\b(?:fy\s*|financial\s+year\s+)?(\d{4})\s*[-–—/]\s*(\d{4}|\d{2})\b(?![-/]\d)/gi;
+  const text = query.replace(yearPair, (match, start, end) => {
+    const next = String(Number(start) + 1);
+    return end === next || end === next.slice(-2) ? start + '-' + next.slice(-2) : match;
+  });
+  // The compact annual index groups reports by body, omitting this title phrase.
+  return type === 'annual_report' ? text.replace(/\bannual\s+reports?\b/gi, ' ') : text;
+}
 export function queryReports(index, state) {
-  const needles = [...new Set(words(state.q))];
+  const text = reportSearchText(index.type, state.q);
+  const needles = [...new Set(words(text))];
   const annual = index.type === 'annual_report';
+  // Only the overview ranks exact published titles ahead of newer hits.
+  // Collection pages always honour the selected chronological or name sort.
+  const titleQuery = annual && state.sort === 'relevance' && fold(state.q);
+  const exact = new Set();
   // A query made up of punctuation alone must not match every record.
-  const rows = state.q?.trim() && !needles.length ? [] : index.rows.flatMap(row => {
+  const rows = text.trim() && !needles.length ? [] : index.rows.flatMap(row => {
     let r = row;
     if (annual) {
       if (state.body_type && row.body_type !== state.body_type) return [];
       const years = row.years.filter(y => {
         if ((state.year && y.year !== state.year) || (state.portfolio && y.portfolio !== state.portfolio)) return false;
         if (!needles.length) return true;
-        const haystack = fold([row.title, ...row.aliases, row.body_type, y.year, y.portfolio].join(' '));
+        const haystack = fold([row.title, ...row.aliases, row.body_type, y.year, y.portfolio, y.title].join(' '));
         return needles.every(w => haystack.includes(w));
       });
       if (!years.length) return [];
+      if (titleQuery) {
+        const hit = years.findIndex(y => fold(y.title || `${row.title} Annual Report ${y.year}`) === titleQuery);
+        if (hit >= 0) exact.add(row.id);
+        if (hit > 0) years.unshift(...years.splice(hit, 1));
+      }
       r = { ...row, years };
     } else {
       if (REPORT_COLLECTIONS[index.type].filters.some(([key]) => state[key] && row[key] !== state[key])) return [];
@@ -59,6 +81,7 @@ export function queryReports(index, state) {
     return [r];
   });
   rows.sort((a, b) => (state.sort === 'title' ? 0 : state.sort === 'oldest' ? dateKey(a).localeCompare(dateKey(b)) : dateKey(b).localeCompare(dateKey(a))) || a.title.localeCompare(b.title) || (a.slug || a.id).localeCompare(b.slug || b.id));
+  if (exact.size) rows.sort((a, b) => Number(exact.has(b.id)) - Number(exact.has(a.id)));
   const total = rows.length, reports = annual ? rows.reduce((sum, r) => sum + r.years.length, 0) : total;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(pages, Math.max(1, parseInt(state.page, 10) || 1));

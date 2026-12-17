@@ -145,6 +145,45 @@ test('overview searches all four indexes only on demand, links to matching recor
   assert.equal(d.querySelector('.or-pagination'), null);
 });
 
+test('published annual titles and financial year variants open the same report from either finder', async () => {
+  const slug = 'annual-report-australian-federal-police-2024-25';
+  const report = projected.find(p => p.detail.slug === slug).detail;
+  for (const q of [report.title, 'AFP annual reports 2024–2025', 'AFP FY2024/25', 'AFP FY 2024/2025', 'AFP financial year 2024 - 25']) {
+    const url = new URL('https://opax.com.au/official-reports');
+    url.searchParams.set('q', q);
+    const page = await officialReportsPage(null, url, assets);
+    const d = new JSDOM(page.prerender, { url: url.href }).window.document;
+    assert.equal(d.querySelector('.or-years a')?.pathname, '/report/' + slug, q);
+    const collection = new URL(d.querySelector('section[aria-labelledby="or-annual_report"] .or-results-head a').href);
+    assert.equal(collection.searchParams.get('q'), q);
+    const result = queryReports(indexes.annual_report, reportState(collection.searchParams, 'annual_report'));
+    assert.equal(result.reports, 1, q);
+    assert.equal(result.rows[0].years[0].slug, slug);
+  }
+  const annual = indexes.annual_report;
+  assert.equal(queryReports(annual, { q: 'annual report' }).reports, annual.count);
+  assert.equal(queryReports(annual, { q: 'AFP FY2024/2025', year: '2025-26' }).reports, 0);
+  assert.equal(queryReports(annual, { q: 'AFP FY2024/2026' }).reports, 0);
+  assert.equal(queryReports(annual, { q: 'AFP 2024-01-25' }).reports, 0);
+  const agency = queryReports(indexes.agency_report, { q: 'Victoria Police FY2025–2026' });
+  assert.ok(agency.rows.some(row => row.year === '2025-26' && row.title.includes('Victoria Police')));
+});
+
+test('a distinctive annual title belongs only to the year that published it', () => {
+  const result = queryReports(indexes.annual_report, { q: 'Connected by creativity' });
+  assert.equal(result.reports, 1);
+  assert.equal(result.rows[0].years[0].slug, 'annual-report-australia-council-2022-23');
+  assert.equal(queryReports(indexes.annual_report, { q: 'Connected by creativity', year: '2023-24' }).total, 0);
+});
+
+test('the overview puts exact annual report titles ahead of incidental year matches', async () => {
+  const url = new URL('https://opax.com.au/official-reports?q=Annual+Report+2024');
+  const overview = await officialReportsPage(null, url, assets);
+  const doc = new JSDOM(overview.prerender, { url: url.href }).window.document;
+  const first = doc.querySelector('section[aria-labelledby="or-annual_report"] .or-years a');
+  assert.equal(first.pathname, '/report/annual-report-asc-pty-ltd-2023-24');
+});
+
 test('overview distinguishes empty searches from unavailable indexes and escapes input', async () => {
   const url = new URL('https://opax.com.au/official-reports');
   for (const q of ['"><img src=x>zzznomatchingreport', '???']) {
