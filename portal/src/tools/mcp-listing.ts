@@ -114,7 +114,7 @@ export const REGISTER_ARGS: Readonly<Record<string, string>> = {
   campaign_spend: 'campaign*, entity, financial_year',
   public_finances: 'dataset* (federal_budget|sa_budget|tax_expenditures|government_finance|advertising|sa_grants|vic_gifts), query, financial_year, entity',
   annual_reports: 'view* (remuneration|agency_heads|bands|profile|compare|suppliers|kmp_counts|top_by_year), body, person, year',
-  agency_reports: 'view* (coverage|documents|facts), agency, year, metric, query',
+  agency_reports: 'view* (coverage|documents|facts), agency, year, metric',
   integrity_reports: 'view* (reports|report|findings|recommendations|bodies|transcripts), body, query, subject',
   royal_commissions: 'view* (list|profile|recommendations|transcripts), commission, words',
   division: 'chamber, date, title, bill, person',
