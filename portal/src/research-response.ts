@@ -343,7 +343,7 @@ export async function withFallbackPeriod(response: Response, period: import('./a
     // A request for a name asserts no dated facts; keep it through ordinary fallback.
     if(/^Please (?:give the full name|name the person)/i.test(String(payload.answer??''))&&!/[\d$]/.test(String(payload.answer))&&!((payload.sources??[]) as unknown[]).length)return payload
     // No fallback/cache delta is released before both writing and period checks.
-    if (rawToolEcho(String(payload.answer ?? ''))) {
+    if (hasRawAnswerEcho(payload)) {
       const facts=writingFacts(payload as unknown as QualitativeAnswer)
       const written=proseFallback({question:'',period,facts})
       payload={...payload,...written}
@@ -459,11 +459,21 @@ export function normaliseCoveragePayload(payload:Record<string,unknown>,question
   return {...out,coverage:{...coverage,note}}
 }
 
+// Only the calculator's own recipient header collides with the tool-echo
+// check. Inspect the remaining text as usual, including anything after the
+// table. Keep the original text intact for citation offsets and grounding.
+function hasRawAnswerEcho(payload: Record<string, unknown>): boolean {
+  const text = String(payload.answer ?? '')
+  if (payload.money_ranking !== true || payload.answer_status !== 'calculated') return rawToolEcho(text)
+  const header = /^\| Recipient \| (?=(?:Donations|Other receipts|Subscriptions|Disclosed receipts) \| Share \| (?:All receipt types|Records) \|[^\n]*\n\| --- \| ---: \| ---: \| ---: \|)/m
+  return rawToolEcho(text.replace(header, '| '))
+}
+
 /** Keep the fallback model's prose, removing repeated claims and financial figure sets before replay. */
 export function normaliseWrittenPayload(payload: Record<string, unknown>,question?:string): Record<string, unknown> {
   payload=plainAnswerPayload(normaliseCoveragePayload(payload,question))
   if (typeof payload.answer !== 'string' || !payload.answer.trim()) return payload
-  if(!protectedDecision(payload)&&rawToolEcho(payload.answer)){
+  if(!protectedDecision(payload)&&hasRawAnswerEcho(payload)){
     const facts=writingFacts(payload as unknown as QualitativeAnswer),receiptRows=facts.filter(fact=>/^(?:Disclosed receipt|Donor):/i.test(fact.text))
     const rawFacts=receiptRows.length?facts.filter(fact=>receiptRows.includes(fact)||fact.coverage||fact.metadata):facts
     let written=proseFallback({question:question??'',period:{kind:'all',label:''},facts:rawFacts})
