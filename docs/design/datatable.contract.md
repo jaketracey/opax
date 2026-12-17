@@ -21,8 +21,9 @@ interface Column {
   align?: 'start' | 'end';     // default end for money/count/year
   bar?: boolean;               // inline scale bar in numeric cells
   hideWhenConstant?: boolean;  // default true for category: hidden column, value shown as a facet chip
-  format?: 'compact' | 'exact';// money/count display; tooltip + CSV always exact
+  format?: 'compact' | 'exact' | 'financial-year'; // financial-year uses its starting year, CSV keeps the value
   href?: (row: Row) => string | null; // optional link on a non-primary cell
+  valueLabels?: Record<string, string>; // display names only, CSV and queries retain raw values
   primary?: boolean;           // the cell that carries primaryLink
 }
 interface Action { icon: string; label: string; href: (row: Row) => string | null }
@@ -36,6 +37,10 @@ interface Query {
 interface Page { rows: Row[]; total: number; page: number; pageSize: number;
                  facets?: Record<string, { value: string; count: number }[] | { min: number; max: number }> }
 interface DataTableConfig {
+  searchGuide?: {                // optional visible count, links and native GET search
+    hint: string; nouns?: [string, string]; params?: Record<string, string>;
+    label?: string; links?: (query: Query) => {label: string; href: string; current?: boolean}[];
+  };
   id: string;                    // unique per page; analytics table_id
   caption: string;               // visible caption / accessible name
   columns: Column[];

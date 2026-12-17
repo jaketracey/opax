@@ -8,5 +8,5 @@ export function contractsTableConfig(options?: {supplierId?: string; rows?: Row[
 export function publicContractQuery(params: URLSearchParams): Query;
 export function contractsHubHTML(loadPage: (query: Query) => Promise<Page>, params: URLSearchParams): Promise<string>;
 export function supplierContractsHTML(contracts: Row[], id: string, params: URLSearchParams): string;
-export function contractsTableHTML(config: DataTableConfig, page: Page, options?: {supplierId?: string; count?: number}): string;
+export function contractsTableHTML(config: DataTableConfig, page: Page, options?: {supplierId?: string; count?: number; url?: string}): string;
 export function mountContractsTable(el: Element, options?: {supplierId?: string; count?: number; seed?: {rows?: Row[]; page: Page}; signal?: AbortSignal; params?: URLSearchParams}): Promise<{destroy(): void}>;

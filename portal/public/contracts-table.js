@@ -1,10 +1,15 @@
-import { applyQuery, dataTableHTML, mountDataTable, mountTableLoaders, parseQuery, pendingPage, serializeQuery } from './datatable.js?v=d86685a921';
+import { applyQuery, dataTableHTML, mountDataTable, mountTableLoaders, parseQuery, pendingPage, serializeQuery } from './datatable.js?v=41b7e255d4';
 /** The contracts page's note under its title (index.html carries it word for
  *  word; the Worker prints it before scripts). From suppliers.json meta: AusTender
  *  notices, one per contract at its latest amendment ("Amendments are not added
  *  together"), awards not expenditure, and a publication window that opens on
  *  8 July 2025 (older notices are only the earlier loader's sample). */
-export const CONTRACTS_COVERAGE = 'Commonwealth contract notices from AusTender, each at its latest amended value. Values are commitments, not payments; most notices date from July 2025.';
+export const CONTRACTS_COVERAGE = 'See what federal agencies agreed to pay suppliers for goods and services. Actual payments can differ.';
+const contractGuide = `<details class="ui-disclosure"><summary>About these contracts</summary>
+  <div class="ui-disclosure-body">
+    <p>Most notices are from July 2025 onwards. Each contract shows the latest amended value published on <a href="https://www.tenders.gov.au/">AusTender</a>. A contract can run for several years and the final cost can change.</p>
+    <p>Browse by <a href="/subject/supplier">supplier</a> or <a href="/subject/agency">agency</a>. See also <a href="/money/state-contracts">state and territory contracts</a> and <a href="/register/act-invoices">ACT paid invoices</a>.</p>
+  </div></details>`;
 // Pass 5 lane B: references read by what was bought, then by the counterpart.
 const referenceTitle = value => !/\s/.test(value) && (/\d/.test(value) || value === value.toUpperCase());
 export function contractTitle(contract) {
@@ -41,18 +46,27 @@ export function contractsTableConfig({supplierId, rows, count = rows?.length || 
   const client = Boolean(supplierId) && count <= 2000 && Array.isArray(rows);
   return {
     id: supplierId ? 'supplier-contracts-table' : 'contracts-table', caption: 'Contracts', pageType: supplierId ? 'supplier' : 'contracts',
+    ...(!supplierId && {searchGuide: {
+      hint: 'Supplier, agency or contract', nouns: ['contract', 'contracts'], label: 'Example contract searches',
+      links: query => query.q || query.filters ? [] : ['Road safety', 'Cleaning', 'Health'].map(label => ({
+        label, href: '/money/contracts?' + serializeQuery({...query, page:1, q:label}, 't'),
+      })),
+    }}),
     columns: [
       {key: 'title', label: 'Title', type: 'text', primary: true},
+      ...(supplierId ? [] : [{key:'supplier', label:'Supplier', type:'text',
+        href: row => /^s-[a-f0-9]{20}$/.test(row.supplier_id) ? `/subject/supplier/${row.supplier_id}` : null}]),
       {key: 'agency', label: 'Agency', type: 'category', facet: 'multi'},
       {key: 'amount', label: 'Value', type: 'money', bar: true, facet: 'range'},
       {key: 'start_date', label: 'Start date', type: 'date'},
       {key: 'id', label: 'CN id', type: 'text'},
     ],
     ...(client ? {rows} : {source: {endpoint: '/api/table/contracts', ...(supplierId ? {params: {supplier: supplierId}} : {})}}),
-    columnsVisible: ['title', 'agency', 'amount', 'start_date'], pageSize: 50,
+    columnsVisible: ['title', ...(supplierId ? [] : ['supplier']), 'agency', 'amount', 'start_date'], pageSize: 50,
     defaultSort: {key: supplierId ? 'start_date' : 'amount', dir: 'desc'}, urlKey: 't',
-    actions: [{icon: '↗', label: 'Open on AusTender', href: ausTenderURL}],
-    phone: {figure: ['amount'], meta: ['agency', 'start_date']},
+    ...(!supplierId && {primaryLink: ausTenderURL}),
+    ...(supplierId && {actions: [{icon: '↗', label: 'Open on AusTender', href: ausTenderURL}]}),
+    phone: {figure: ['amount'], meta: [...(supplierId ? [] : ['supplier']), 'agency', 'start_date']},
     export: {filename: supplierId ? 'supplier-contracts.csv' : 'contracts.csv'},
   };
 }
@@ -69,11 +83,13 @@ export function supplierContractsHTML(contracts, id, params) {
 }
 export async function contractsHubHTML(loadPage, params) {
   const config = contractsTableConfig();
-  return contractsTableHTML(config, await loadPage(publicContractQuery(params)));
+  const query = publicContractQuery(params);
+  const url = '/money/contracts?' + serializeQuery(query, 't');
+  return contractsTableHTML(config, await loadPage(query), {url});
 }
-export function contractsTableHTML(config, page, {supplierId, count} = {}) {
+export function contractsTableHTML(config, page, {supplierId, count, url} = {}) {
   const seed = {supplierId: supplierId || null, count, rows: config.rows, page};
-  return `<div data-contracts-table>${dataTableHTML(config, page)}<script type="application/json" data-contracts-seed>${json(seed)}</script></div>`;
+  return `<div data-contracts-table>${supplierId ? '':contractGuide}${dataTableHTML(config, page, url)}<script type="application/json" data-contracts-seed>${json(seed)}</script></div>`;
 }
 export async function mountContractsTable(el, {supplierId, count, seed, signal, params} = {}) {
   if (seed) {
@@ -89,7 +105,7 @@ export async function mountContractsTable(el, {supplierId, count, seed, signal, 
   if (!seed) {
     // The table's frame and loader hold the place while the records are fetched (a supplier's run may take several pages).
     const waiting = contractsTableConfig({supplierId});
-    el.innerHTML = dataTableHTML(waiting, pendingPage(waiting));
+    el.innerHTML = dataTableHTML(waiting, pendingPage(waiting), location.href);
     el.querySelector('[data-datatable]')?.setAttribute('aria-busy', 'true');
     mountTableLoaders(el);
     const query = new URLSearchParams(supplierId && count <= 2000 ? '' : serializeQuery(parseQuery(state, 't')));
@@ -114,6 +130,6 @@ export async function mountContractsTable(el, {supplierId, count, seed, signal, 
   }
   if (signal?.aborted) return {destroy() {}};
   const config = contractsTableConfig({supplierId, rows: seed.rows, count});
-  el.innerHTML = dataTableHTML(config, seed.page || {rows: [], total: 0, page: 1, pageSize: config.pageSize});
+  el.innerHTML = dataTableHTML(config, seed.page || pendingPage(config), location.href);
   return mountDataTable(el.querySelector('[data-datatable]'), config);
 }
