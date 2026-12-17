@@ -147,14 +147,14 @@ test('keep rules cover native entry points without disabling R8 globally', () =>
 // previous three hashes exactly, so a light build's iOS config is unchanged.
 // Re-pinned for 1.1.6: the only change is the version string; swapping it
 // back to 1.1.5 gives the previous hashes exactly.
-// Re-pinned for 1.1.8: the only change is the version string; swapping it
-// back to 1.1.7 gives the previous hashes exactly.
+// Re-pinned for 1.1.9: the only change is the version string; swapping it
+// back to 1.1.8 gives the previous hashes exactly.
 const iosPrebuildHashes = {
   development:
-    '0a88328954ead136004698a747be9e47325a08ee870ab74404ac5cce98911739',
-  e2e: 'aff401777be6ca9916820cab4af97934fc4e1cb8f94e85c40af2842cd1ee941e',
+    '0aa152a6487de70058097a6702d443a196326f0004ea02342a95eefc9f43add1',
+  e2e: 'bb3f5e8a17e65b07d337e759774c54dbfccc2e3ee4070b6e86571d9b531cada6',
   production:
-    '73718ec95291ba8a6c9619efb19775c355556f114b89a0a32dd2e7e9943540e8',
+    '3e75042c33a9d651c67bd62c456ce4825e718d1a005bc9f64fe22a2d4cd47555',
 };
 test.each(variants)(
   'iOS %s prebuild adds only the default-on scroll-fade flag to the baseline',
