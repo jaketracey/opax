@@ -2943,7 +2943,10 @@ function normaliseAnswerBullets(text) {
 }
 
 function tableCells(line) {
-  return line.replace(/^\s*\|/, "").replace(/\|\s*$/, "").split("|").map((c) => c.trim());
+  // Row citations are inserted *after* the closing pipe. Keep the buttons
+  // in the final cell so the table has the same number of columns throughout.
+  return line.trim().replace(/^\|/, "").replace(/(?<!\\)\|\s*((?:⟦source:\d+⟧)*)$/, "$1")
+    .split(/(?<!\\)\|/).map(cell => cell.trim().replace(/\\\|/g, "|"));
 }
 
 function isTableSeparator(line) {
@@ -3238,7 +3241,12 @@ function renderAnswerOverview(box, text) {
 // to move it one pixel. Clip when the table fits within a couple of pixels;
 // scroll when it is genuinely wider (five columns on a phone).
 const tableFit = new ResizeObserver((entries) => {
-  for (const { target } of entries) target.classList.toggle("table-fits", target.scrollWidth - target.clientWidth <= 2);
+  for (const { target } of entries) {
+    const fits = target.scrollWidth - target.clientWidth <= 2;
+    target.classList.toggle("table-fits", fits);
+    if (fits) target.removeAttribute("tabindex");
+    else target.tabIndex = 0;
+  }
 });
 
 function renderNoAnswer(container, response) {
@@ -3310,12 +3318,16 @@ function renderAnswer(container, text, response = {}) {
     } else if (block.kind === "table") {
       const scroll = document.createElement("div");
       scroll.className = "table-scroll";
+      scroll.setAttribute("role", "region");
+      scroll.setAttribute("aria-label", "Answer table");
       const table = document.createElement("table");
       table.className = "about-table";
+      if (response.money_ranking && block.headers[0] === "Recipient") table.classList.add("answer-recipients");
       const thead = document.createElement("thead");
       const headRow = document.createElement("tr");
       for (const header of block.headers) {
         const th = document.createElement("th");
+        th.scope = "col";
         appendInline(th, header);
         headRow.appendChild(th);
       }
@@ -3323,14 +3335,22 @@ function renderAnswer(container, text, response = {}) {
       const tbody = document.createElement("tbody");
       for (const row of block.rows) {
         const tr = document.createElement("tr");
-        for (const cell of row) {
-          const td = document.createElement("td");
-          appendInline(td, cell);
-          // A lone token ($248,800, 75%, a date) never breaks mid-word to fit a
-          // narrow column; a figure sits right, in tabular digits.
-          const text = cell.trim();
-          if (text && !/\s/.test(text)) td.classList.add("cell-token");
-          if (/^[$€£]?[\d.,]+%?$/.test(text) || text === "none") td.classList.add("cell-num");
+        for (const [index, cell] of row.entries()) {
+          const td = document.createElement(index === 0 ? "th" : "td");
+          if (index === 0) td.scope = "row";
+          // Keep qualifiers with their figures, but out of the numeric alignment.
+          const text = cell.replace(/⟦source:\d+⟧/g, "").trim();
+          const note = /^(\$[\d,.]+) (\(mostly other receipts\))$/.exec(text);
+          const value = note ? note[1] : text;
+          appendInline(td, note ? cell.replace(note[0], value) : cell);
+          if (note) {
+            const aside = document.createElement("span");
+            aside.className = "cell-note";
+            aside.textContent = note[2];
+            td.appendChild(aside);
+          }
+          if (value && !/\s/.test(value) && !value.startsWith("[")) td.classList.add("cell-token");
+          if (/^[$€£]?[<>]?[\d.,]+%?$/.test(value) || value === "none") td.classList.add("cell-num");
           tr.appendChild(td);
         }
         tbody.appendChild(tr);
