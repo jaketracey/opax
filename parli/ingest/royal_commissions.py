@@ -528,8 +528,16 @@ def build_commission(rc, run: Path, texts: Texts, trackers):
             date, basis = (updated_date(page_html), "updated") if page_html else (None, None)
             if not date:
                 basis = None
+            if doc.get("publication_field"):
+                # The release date can differ from the PDF imprint and the page update.
+                field = doc["publication_field"]
+                if not page_html or field not in html_text(page_html) or iso_date(field) != doc.get("date"):
+                    raise Held(f"{rc['id']}/{doc['key']}: publication date missing or changed")
+                date, basis = doc["date"], "published"
             source = cite(page_url, title)
             extra = {"acquisition": OPAXBOT, **({"rights": doc["rights"]} if doc.get("rights") else {})}
+            if doc.get("hosted_by"):
+                extra["hosted_by"] = doc["hosted_by"]
         if not title:
             raise Held(f"{rc['id']}/{doc['key']}: no title")
         files = []
@@ -540,6 +548,8 @@ def build_commission(rc, run: Path, texts: Texts, trackers):
             texts.uncached.update(doc_pdf_urls(doc, page_html if doc["source"] == "parliament_vic" else None))
         for url in doc_pdf_urls(doc, page_html if doc["source"] == "parliament_vic" else None):
             data = texts.data(url)
+            if doc["source"] == "url" and doc.get("sha256") and hashlib.sha256(data).hexdigest() != doc["sha256"]:
+                raise Held(f"{rc['id']}/{doc['key']}: PDF differs from the verified edition")
             files.append({"url": url, "name": url.rsplit("/", 1)[-1], "pages": len(texts.texts(url)),
                           "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
         if doc["source"] == "parliament_vic" and not files and doc.get("files", ".") != "^$":
@@ -576,7 +586,8 @@ def build_commission(rc, run: Path, texts: Texts, trackers):
             heading = re.compile(rule["heading"], re.I) if rule.get("heading") else pr.HEADING
             noise = [re.compile(p, re.I) for p in rule.get("noise", [])]
             rows = pr.recommendations(lines, heading, noise, rule.get("first_page", 1), rule.get("last_page"),
-                                      rule.get("any_order", False), rule.get("title_size"), rule.get("heading_size"))
+                                      rule.get("any_order", False), rule.get("title_size"), rule.get("heading_size"),
+                                      rule.get("section_size"))
             labels = [n for n, *_ in rows]
             if len(set(labels)) != len(rows) or len(rows) != rule["count"]:
                 raise Held(f"{rc['id']}/{doc['key']}: parsed {len(rows)} recommendations, registry records {rule['count']}")
@@ -729,6 +740,29 @@ def _carried(rc, cache: Path):
     raise Held(f"{rc['id']}: a manually supplied PDF is absent and no earlier record exists to carry forward")
 
 
+def build_with_transcripts(rc, run, texts, trackers):
+    """Keep verified manual hearing records when rebuilding a separately published report."""
+    missing = {d["key"]: d for d in rc["documents"]
+               if d["source"] == "manual" and not manual_path(d["sha256"], texts.cache).exists()}
+    if (not missing or documents_only(rc) or any(d["kind"] != "hearing_transcript" for d in missing.values())
+            or not any(d["kind"] == "final_report" for d in rc["documents"])
+            or any(f["doc"] in missing for f in rc.get("facts", []))):
+        return build_commission(rc, run, texts, trackers)
+
+    old = {t["key"]: t for t in carried(rc, texts.cache)["transcripts"]}
+    for doc in missing.values():
+        record = old.get(doc["key"])
+        if not record or not any(f["url"] == doc["url"] and f["sha256"] == doc["sha256"]
+                                 for f in record["files"]):
+            raise Held(f"{rc['id']}/{doc['key']}: manual transcript changed or missing")
+    result = build_commission({**rc, "documents": [d for d in rc["documents"] if d["key"] not in missing]},
+                              run, texts, trackers)
+    hearings = {t["key"]: t for t in result["transcripts"]}
+    hearings.update({key: old[key] for key in missing})
+    result["transcripts"] = [hearings[d["key"]] for d in rc["documents"] if d["kind"] == "hearing_transcript"]
+    return result
+
+
 def build(args, run_name=None):
     cache = CACHE
     run = cache / "raw" / run_name if run_name else latest_run(cache)
@@ -738,7 +772,7 @@ def build(args, run_name=None):
     commissions, kept = [], []
     for rc in reg["commissions"]:
         try:
-            commissions.append(build_commission(rc, run, texts, trackers))
+            commissions.append(build_with_transcripts(rc, run, texts, trackers))
         except ManualMissing:
             commissions.append(carried(rc, cache))
             kept.append(rc["id"])

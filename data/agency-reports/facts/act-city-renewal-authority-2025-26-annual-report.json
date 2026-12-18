@@ -1,0 +1,46 @@
+{
+ "report_id": "act-city-renewal-authority-2025-26-annual-report",
+ "read_by": "Codex, 18 December 2026",
+ "pages_read": [
+  117
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "total_income",
+   "label_as_published": "Total Income",
+   "value_as_published": "41,056",
+   "value": 41056,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 117,
+   "quote": "Total Income 41,056 85,276 21,498",
+   "column_as_published": "Actual",
+   "note": "Financial statement, actual for 2026. The amounts are in thousands of dollars."
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total Expenses",
+   "value_as_published": "34,033",
+   "value": 34033,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 117,
+   "quote": "Total Expenses 34,033 36,502 28,226",
+   "column_as_published": "Actual",
+   "note": "Financial statement, actual for 2026. The amounts are in thousands of dollars."
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee Expenses",
+   "value_as_published": "7,398",
+   "value": 7398,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 117,
+   "quote": "Employee Expenses 8 7,398 7,040 7,060",
+   "column_as_published": "Actual",
+   "note": "Financial statement, actual for 2026. The amounts are in thousands of dollars."
+  }
+ ]
+}

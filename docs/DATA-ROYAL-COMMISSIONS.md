@@ -85,10 +85,10 @@ automated fetching, and the refresh never fetches them by any other route.
 | Integrity of Major Public and Civil Infrastructure Construction Projects (Vic) | public hearing transcripts, 9 and 10 November 2026 | rcimcp.vic.gov.au | `ea13842bcae34ebe`, `152303f88aeb6cf2` | documents only |
 
 The copies live in `<cache>/manual/<sha256>.pdf` and are never committed. The build
-checks each file against its recorded SHA-256. The weekly refresh runs where these
-files are absent: it carries each such commission's last built record forward
-unchanged, from the previous snapshot or the published export in git, and says so in
-its log.
+checks each file against its recorded SHA-256. The weekly refresh can use the previous
+snapshot or the published export in git for missing files. Where only hearing PDFs
+are missing, the build can refresh an independent final report while preserving the
+verified hearings. Otherwise it retains the last built commission record.
 
 Reuse notices, as each document states them: the Robodebt and Defence and Veteran
 Suicide reports are CC BY 4.0 except the Coat of Arms; the Perth Casino report and the
@@ -255,37 +255,50 @@ transcript listing rows is given in the tool's own lines rather than rewritten.
   `scripts/weekly_refresh.sh` (both STALE_OK). The `royal-commissions` data group is
   checked by `scripts/vm/validate_data.py`.
 
-## Coverage, 12 November 2026
+## Coverage, 18 December 2026
 
 23 bodies: 17 royal commissions, 5 commissions of inquiry, 1 board of inquiry.
-1,295 numbered recommendations from 12 of them; 227 carry a government-published status.
+1,506 recommendations from 13 of them. Of these, 227 carry a government-published status.
 218 hearing transcripts from 10 of them.
 
 | Jurisdiction | Bodies | Recommendations | Transcripts |
 | --- | --- | --- | --- |
-| Commonwealth | 8 | 683 | 100 |
+| Commonwealth | 8 | 758 | 100 |
 | Victoria | 7 | 612 | 2 |
 | New South Wales | 1 | 0 | 71 |
 | Queensland | 2 | 0 | 14 |
 | Western Australia | 1 | 0 | 10 |
-| South Australia | 1 | 0 | 10 |
+| South Australia | 1 | 136 | 10 |
 | Tasmania | 1 | 0 | 6 |
 | ACT | 1 | 0 | 0 |
 | Northern Territory | 1 | 0 | 5 |
+
+The [Antisemitism and Social Cohesion final report](https://www.aph.gov.au/Parliamentary_Business/Tabled_Documents/19517)
+is dated 18 December. OPAX read the three public volumes in one 1,025-page PDF hosted by the
+Executive Council of Australian Jewry. The registry pins its SHA-256 and names the host.
+Pages 45–61 contain 74 entries, including two public notices of confidentiality. The
+14 interim recommendations remain separate. The commission's site refused automated access.
+
+[NSW Health](https://www.health.nsw.gov.au/Reports/Pages/special-commission-inquiry-funding.aspx)
+published four healthcare funding inquiry volumes together and linked the government's
+response. The record points to the 41 recommendations on PDF pages 92–101.
+The summaries of both inquiries were written in Codex and checked against the cited pages.
+
+When a final report can be rebuilt independently, a missing hearing PDF can reuse its
+previous transcript record only if the key, publisher URL and SHA-256 still match.
+The two inquiries retained all 53 and 71 hearing records respectively.
 
 ## Gaps
 
 * Commonwealth royal commission sites (royalcommission.gov.au and the per-commission
   hosts), the Attorney-General's Department and other Commonwealth department hosts
   reset or tarpit OPAXBot; pmc.gov.au answers with a bot challenge. Commonwealth
-  reports load only where the Parliament of Victoria, the Treasury or the manual
-  supplement serves them. Remaining Commonwealth royal commission volumes and releases
+  reports also come from tabled copies, departments, the manual supplement and identified
+  public copies. Remaining Commonwealth royal commission volumes and releases
   are open: <https://www.royalcommission.gov.au/reports>.
-* NSW Parliament answers OPAXBot with HTTP 403. The NSW healthcare funding Special
-  Commission of Inquiry is loaded by its transcripts only; its report is open:
-  <https://www.health.nsw.gov.au/Reports/Pages/special-commission-inquiry-funding.aspx>.
+* NSW Parliament answers OPAXBot with HTTP 403. NSW Health provides the inquiry documents directly.
 * South Australia's Royal Commission into Domestic, Family and Sexual Violence is
-  loaded by its transcripts only; its report and implementation plan are open:
+  indexed. Its implementation plan remains outstanding at
   <https://dhs.sa.gov.au/how-we-help/domestic-family-and-sexual-violence/royal-commission-into-domestic-family-and-sexual-violence>.
 * Tasmania's Commission of Inquiry into child sexual abuse in institutional settings is
   loaded by its transcripts only; its full volumes are open: <https://www.commissionofinquiry.tas.gov.au/report>.

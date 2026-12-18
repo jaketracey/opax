@@ -2,9 +2,9 @@
  "schema": 1,
  "about": "Royal commissions and comparable public inquiries OPAX loads, the official documents each record is read from, and how numbered recommendations are cut from those documents. Every fact that is not a URL or a parsing rule carries a quote the build checks is verbatim on the cited page. Documents with source manual are publisher PDFs supplied by the OPAX maintainer for hosts that refuse OPAXBot; they are cited to the publisher's own URL and never fetched by the refresh.",
  "gaps": [
-  "Commonwealth royal commission sites (royalcommission.gov.au and the per-commission hosts), the Attorney-General's Department, other Commonwealth department hosts and pmc.gov.au refused OPAXBot (connection reset, tarpit or bot challenge). Commonwealth reports load only where the Parliament of Victoria, the Treasury or a maintainer-supplied publisher copy serves them. Remaining Commonwealth royal commission volumes and releases are open: https://www.royalcommission.gov.au/reports",
-  "NSW Parliament refused OPAXBot (HTTP 403); no New South Wales commission is loaded. The NSW healthcare funding Special Commission of Inquiry is open: https://www.health.nsw.gov.au/Reports/Pages/special-commission-inquiry-funding.aspx",
-  "South Australia's Royal Commission into Domestic, Family and Sexual Violence and its implementation plan are not loaded: https://dhs.sa.gov.au/how-we-help/domestic-family-and-sexual-violence/royal-commission-into-domestic-family-and-sexual-violence",
+  "Commonwealth royal commission sites have restricted automated access. OPAX links to tabled copies, departmental publications, publisher files supplied by the maintainer and identified public copies. Some volumes are missing.",
+  "The NSW Parliament catalogue is unavailable to OPAX. NSW Health publishes the healthcare funding inquiry report and the government response.",
+  "South Australia’s domestic, family and sexual violence report is included. The implementation plan is still missing.",
   "The full volumes of Tasmania's Commission of Inquiry into the Tasmanian Government's Responses to Child Sexual Abuse in Institutional Settings are not loaded: https://www.commissionofinquiry.tas.gov.au/report",
   "The Victorian royal commission sites (rcfv.com.au, royalcommission.vic.gov.au) reset OPAXBot connections; Victorian reports load from the Parliament of Victoria's tabled copies.",
   "Only Victoria's Royal Commission into Family Violence has a government-published, per-recommendation implementation status that OPAX reads. Other trackers (for example the Commonwealth's) are on hosts that refuse OPAXBot."
@@ -27,6 +27,29 @@
       "heading": "^Recommendation\\s+(\\d{1,2})\\s*\\.{5,}\\s*\\d*()()$",
       "first_page": 18,
       "last_page": 20
+     }
+    },
+    {
+     "key": "final",
+     "kind": "final_report",
+     "source": "url",
+     "url": "https://www.ecaj.org.au/wordpress/wp-content/uploads/Final-Report-of-the-Royal-Commission-on-Antisemitism-and-Social-Cohesion.pdf",
+     "sha256": "86555fc823f79317fbf24647fdce5806e0370ca6612fc3c5c44a6319d1a51f4a",
+     "hosted_by": "Executive Council of Australian Jewry",
+     "title": "Royal Commission on Antisemitism and Social Cohesion – Final Report, volumes 1–3",
+     "date": "2026-12-18",
+     "date_quote": "18 December 2026",
+     "date_page": 3,
+     "rights": "© Commonwealth of Australia 2026. CC BY 4.0 except the Coat of Arms, department logo, third-party content and other exceptions on PDF page 2. Public copy hosted by the Executive Council of Australian Jewry.",
+     "recommendations": {
+      "count": 74,
+      "heading": "^Recommendation\\s+(\\d+\\.\\d+)()()$",
+      "noise": [
+       "^Final Report – Volume 1 – Royal Commission on Antisemitism and Social Cohesion$"
+      ],
+      "first_page": 45,
+      "last_page": 61,
+      "section_size": 17
      }
     },
     {
@@ -939,10 +962,26 @@
      "page": 10,
      "quote": "On 9 January 2026, the Governor-General signed the Letters Patent establishing this Royal Commission",
      "instrument": "Letters Patent"
+    },
+    {
+     "field": "commissioner",
+     "value": "The Honourable Virginia Bell AC SC",
+     "doc": "final",
+     "page": 3,
+     "quote": "The Honourable Virginia Bell AC SC Commissioner"
     }
    ],
    "notes": [
-    "Recommendations 8 to 12 read, in the interim report's own words, \"This recommendation is contained in the confidential Interim Report.\""
+    "The final report contains 74 numbered recommendations on PDF pages 45–61. Entries marked confidential show only the public notice. The 14 interim recommendations are listed separately by report.",
+    "The linked final report is a public copy hosted by the Executive Council of Australian Jewry. The date comes from the letter to the Governor-General on PDF page 3.",
+    "Interim recommendations 8 to 12 refer to the confidential interim report."
+   ],
+   "site": "https://asc.royalcommission.gov.au/",
+   "reference_pages": [
+    {
+     "title": "Parliament of Australia, tabled document 19517",
+     "url": "https://www.aph.gov.au/Parliamentary_Business/Tabled_Documents/19517"
+    }
    ]
   },
   {
@@ -2935,6 +2974,28 @@
    "site": "https://healthcarefunding.specialcommission.nsw.gov.au/",
    "documents": [
     {
+     "key": "final",
+     "kind": "final_report",
+     "source": "url",
+     "url": "https://www.health.nsw.gov.au/Reports/Publications/special-commission-inquiry-funding.pdf",
+     "page": "https://www.health.nsw.gov.au/Reports/Pages/special-commission-inquiry-funding.aspx",
+     "title": "Special Commission of Inquiry into Healthcare Funding, volumes 1–4",
+     "publication_field": "Date of Publication: 16 May 2025",
+     "date": "2025-05-16",
+     "rights": "© State of NSW. See the publication and NSW Health for reuse conditions."
+    },
+    {
+     "key": "response",
+     "kind": "government_response",
+     "source": "url",
+     "url": "https://www.health.nsw.gov.au/Reports/Publications/response-special-commission-inquiry-funding.pdf",
+     "page": "https://www.health.nsw.gov.au/Reports/Pages/response-special-commission-inquiry-funding.aspx",
+     "title": "NSW Government Response to the Special Commission of Inquiry into Healthcare Funding",
+     "publication_field": "Date of Publication: 04 December 2025",
+     "date": "2025-12-04",
+     "rights": "© State of NSW. See the publication and NSW Health for reuse conditions."
+    },
+    {
      "key": "transcript-2023-11-27-c3dc0383284a",
      "kind": "hearing_transcript",
      "source": "manual",
@@ -4142,8 +4203,27 @@
      "intake_acquisition": "published original via OPAX identifying client"
     }
    ],
-   "notes": [],
-   "gaps": []
+   "notes": [
+    "NSW Health published the four volumes together. The 41 recommendations appear on PDF pages 92–101. The NSW Government published its response separately in December 2025."
+   ],
+   "gaps": [],
+   "facts": [
+    {
+     "field": "commissioner",
+     "value": "The Honourable Justice Richard Beasley",
+     "doc": "final",
+     "page": 3,
+     "quote": "The Honourable Justice Richard Beasley Commissioner"
+    },
+    {
+     "field": "established",
+     "value": "2023-08-23",
+     "instrument": "Letters Patent",
+     "doc": "final",
+     "page": 3,
+     "quote": "I was appointed by Letters Patent dated 23 August 2023"
+    }
+   ]
   },
   {
    "id": "nt-hydraulic-fracturing",

@@ -1,0 +1,34 @@
+{
+ "report_id": "act-gambling-and-racing-commission-2025-26-annual-report",
+ "read_by": "Codex, 18 December 2026",
+ "pages_read": [
+  111
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "total_income",
+   "label_as_published": "Total Income",
+   "value_as_published": "77 764",
+   "value": 77764,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 111,
+   "quote": "Total Income 77 764 74 672",
+   "column_as_published": "Actual",
+   "note": "Financial statement, actual for 2026. The amounts are in thousands of dollars."
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total Expenses",
+   "value_as_published": "78 632",
+   "value": 78632,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 111,
+   "quote": "Total Expenses 78 632 74 475",
+   "column_as_published": "Actual",
+   "note": "Financial statement, actual for 2026. The amounts are in thousands of dollars."
+  }
+ ]
+}

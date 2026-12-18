@@ -140,6 +140,27 @@ OPAX publishes figures, short verbatim quotes and links, not the PDFs. Each docu
 the rights or attribution note the intake recorded (for example the Northern Territory's
 reserved reproduction and Territory Stories attribution).
 
+## Report refresh, 18 December 2026
+
+OPAX holds 318 agency documents and 4,605 page-cited figures. The two new intake files
+add 41 documents and 42 checked figures. The remaining fields in these reports have
+not been transcribed. The figures include approved funding, which can overlap recipients’
+accounts and must be distinguished from payments.
+
+* The [ACT directory](https://www.act.gov.au/open/annual_reports) and its linked agencies
+  supplied 28 additional 2025–26 documents, including separate volumes 1, 2.1 and 2.2 of
+  the Chief Minister, Treasury and Economic Development Directorate report. The Assembly,
+  City Renewal Authority and Director of Public Prosecutions records link their corrections.
+  The Ombudsman, ACT Policing and Icon Water sites refused access. No current PDF was
+  identified on the linked Suburban Land Agency page.
+* The [Victorian catalogue](https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database)
+  returned 231 in-scope papers. All 208 regular annual reports matched existing records.
+  OPAX added 13 statutory returns and excluded 10 notices of receipt. A paper number
+  distinguishes separate returns by the same agency. One IBAC document already in the
+  integrity collection is cross-referenced by SHA-256.
+
+This covers the two catalogues checked. The other jurisdictions still have partial coverage.
+
 ## State and territory sweep, 4 December 2026
 
 Codex collected 32 reports across the eight jurisdictions. The batch adds 325 figures from

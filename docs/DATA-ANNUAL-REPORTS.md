@@ -5,6 +5,12 @@ Transparency Portal (Department of Finance), as the PGPA Rule requires. OPAX loa
 those tables and publishes them as static JSON. Ask and the MCP read them through
 the `annual_reports` tool.
 
+## Refresh on 18 December 2026
+
+The new snapshot adds 12 reports for 2025–26 and retains every previously published
+body and year. The register holds 1,418 reports. OPAX indexes the 1,412 with an official
+report URL or a source for the published disclosures. Six older records have only titles.
+
 ## Source
 
 * API: `https://previewapi.transparency.gov.au/delivery/items`. This is the Portal's

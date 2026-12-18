@@ -130,13 +130,14 @@ interface Stat { label: string; value: string; note?: string }
 const glance = (stats: Stat[]) => stats.length ? `<dl class="ui-stats rr-glance">${stats.map(s => `<div class="ui-stat" data-size="compact"><dt class="ui-stat-label">${esc(s.label)}</dt><dd class="ui-stat-value">${s.value}</dd>${s.note ? `<dd class="rr-stat-note">${s.note}</dd>` : ''}</div>`).join('')}</dl>` : ''
 
 // ---- the official document: one card, the link first
-interface SourceDoc { href: string; label: string; pages?: unknown; size?: unknown }
+interface SourceDoc { href: string; label: string; pages?: unknown; size?: unknown; hostedBy?: unknown }
 function sourceCard(main: SourceDoc | null, more: { href: unknown; label: string }[]): string {
   const seen = new Set(main ? [main.href] : [])
   const extra = more.filter(m => { const h = url(m.href); if (!h || seen.has(h)) return false; seen.add(h); return true })
   if (!main && !extra.length) return ''
   const facts = main ? [isPdf(main.href) ? 'PDF' : '', finite(main.pages) ? plural(main.pages, 'page') : '', bytes(main.size), host(main.href)].filter(Boolean).join(' · ') : ''
-  return `<div class="rr-source"><p class="rr-source-kicker">Official source</p>` +
+  const label = main?.hostedBy ? `Public copy hosted by ${esc(main.hostedBy)}` : 'Official source'
+  return `<div class="rr-source"><p class="rr-source-kicker">${label}</p>` +
     (main ? `<p class="rr-source-title"><a href="${esc(main.href)}" rel="noopener">${esc(main.label)}</a></p><p class="rr-source-meta">${esc(facts)}</p>` : '') +
     (extra.length ? `<ul class="rr-source-more" role="list">${extra.map(m => `<li>${link(m.href, m.label)}</li>`).join('')}</ul>` : '') + `</div>`
 }
@@ -565,11 +566,16 @@ export function renderReport(r: ReportDetail) {
   if (type === 'royal_commission') {
     const reports = records(c.reports), final = reports.find(d => d.kind === 'final_report') || reports[0]
     const file = records(final?.files).find(f => f.url === citeHref) || records(final?.files)[0]
-    if (citeHref) main = { href: citeHref, label: mainDocument || 'Report', pages: file?.pages, size: file?.bytes }
+    if (citeHref) main = { href: citeHref, label: mainDocument || 'Report', pages: file?.pages, size: file?.bytes, hostedBy: final?.hosted_by }
+    if (final?.hosted_by) for (const ref of records(c.reference_pages)) more.push({ href: ref.url, label: String(ref.title) })
     for (const d of reports) if (url(d.page_url) && d.page_url !== citeHref) more.push({ href: d.page_url, label: String(d.title || human(d.kind)) })
     if (c.site) more.push({ href: c.site, label: `Inquiry website (${host(String(c.site))})` })
     const recs = records(c.recommendations)
-    if (recs.length) stats.push({ label: c.recommendations_status === 'partial' ? 'Recommendations reproduced' : 'Recommendations', value: figure(recs.length) })
+    const interim = reports.find(d => d.kind === 'interim_report')
+    if (reports.length === 2 && final?.kind === 'final_report' && final.recommendations && interim?.recommendations) {
+      stats.push({ label: 'Final recommendations', value: figure(Number(final.recommendations)) },
+        { label: 'Interim recommendations', value: figure(Number(interim.recommendations)) })
+    } else if (recs.length) stats.push({ label: c.recommendations_status === 'partial' ? 'Recommendations reproduced' : 'Recommendations', value: figure(recs.length) })
     // The meta line already carries the report's date; the glance adds what it does not.
     if (c.final_report_date && c.final_report_date !== r.date) stats.push({ label: 'Final report', value: time(c.final_report_date) })
     else if (!c.final_report_date && c.interim_report_date && c.interim_report_date !== r.date) stats.push({ label: 'Interim report', value: time(c.interim_report_date) })
@@ -623,13 +629,14 @@ export function renderReport(r: ReportDetail) {
     const about = kv([['Period', reportPeriod(c.period)], ['How OPAX got it', esc(c.acquisition)], ['Rights', esc(typeof c.rights === 'object' ? object(c.rights).statement : c.rights)]])
     if (about) parts.push({ id: 'about', title: 'About the report', html: about })
   } else if (type === 'annual_report') {
-    // The Portal's delivery API is the citable source the record holds; say plainly that it is data.
-    if (citeHref) main = { href: citeHref, label: 'Transparency Portal data for this report (JSON)' }
+    if (citeHref) main = { href: citeHref, label: citeHref === url(c.url)
+      ? mainDocument || 'Annual report'
+      : citeHref.startsWith('https://previewapi.transparency.gov.au/') ? 'Transparency Portal data for this report (JSON)' : 'Source data for this report' }
     more.push({ href: c.url, label: 'Annual report' })
     stats = annual(r, parts)
   } else {
     if (citeHref) main = { href: url(c.source_url) || citeHref, label: mainDocument || 'Report', pages: c.pages, size: c.bytes }
-    more.push({ href: c.catalogue_url, label: `Tabled document record on ${host(String(c.catalogue_url))}` }, { href: c.corrigendum_url, label: 'Corrigendum' }, { href: c.reuse_terms_url, label: 'Reuse terms' })
+    more.push({ href: c.catalogue_url, label: `Report catalogue on ${host(String(c.catalogue_url))}` }, { href: c.corrigendum_url, label: 'Corrigendum' }, { href: c.reuse_terms_url, label: 'Reuse terms' })
     stats = agency(r, parts, mainDocument)
   }
 

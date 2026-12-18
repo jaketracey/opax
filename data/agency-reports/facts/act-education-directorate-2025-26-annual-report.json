@@ -1,0 +1,46 @@
+{
+ "report_id": "act-education-directorate-2025-26-annual-report",
+ "read_by": "Codex, 18 December 2026",
+ "pages_read": [
+  263
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "total_income",
+   "label_as_published": "Total Income",
+   "value_as_published": "1,181,227",
+   "value": 1181227,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 263,
+   "quote": "Total Income 1,181,227 1,179,891 1,128,215",
+   "column_as_published": "Actual",
+   "note": "Financial statement, actual for 2026. The amounts are in thousands of dollars."
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total Expenses",
+   "value_as_published": "1,295,237",
+   "value": 1295237,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 263,
+   "quote": "Total Expenses 1,295,237 1,289,247 1,270,073",
+   "column_as_published": "Actual",
+   "note": "Financial statement, actual for 2026. The amounts are in thousands of dollars."
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee Expenses",
+   "value_as_published": "993,690",
+   "value": 993690,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 263,
+   "quote": "Employee Expenses 8 993,690 961,761 978,413",
+   "column_as_published": "Actual",
+   "note": "Financial statement, actual for 2026. The amounts are in thousands of dollars."
+  }
+ ]
+}

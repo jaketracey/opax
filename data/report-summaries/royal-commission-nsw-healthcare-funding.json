@@ -1,0 +1,81 @@
+{
+ "schema": 1,
+ "slug": "royal-commission-nsw-healthcare-funding",
+ "report_type": "royal_commission",
+ "subtype": "commission_of_inquiry",
+ "title": "Special Commission of Inquiry into Healthcare Funding",
+ "body": "Special Commission of Inquiry into Healthcare Funding",
+ "source": {
+  "url": "https://www.health.nsw.gov.au/Reports/Publications/special-commission-inquiry-funding.pdf",
+  "document": "Special Commission of Inquiry into Healthcare Funding, volumes 1–4",
+  "sha256": "5a9b4e518e56aeff166e1ee9de8275df46563cd1e5948d43c3e53462b9f33ad0",
+  "pages": 1062,
+  "rights": "© State of NSW. See the publication and NSW Health for reuse conditions."
+ },
+ "own_summary": {
+  "label": "The report's own summary",
+  "heading": "Overview",
+  "first_page": 9,
+  "last_page": 60,
+  "link": "https://www.health.nsw.gov.au/Reports/Publications/special-commission-inquiry-funding.pdf#page=9"
+ },
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The inquiry recommended making preventive health a lasting priority across the NSW Government.",
+    "cites": [
+     {
+      "url": "https://www.health.nsw.gov.au/Reports/Publications/special-commission-inquiry-funding.pdf",
+      "document": "Special Commission of Inquiry into Healthcare Funding, volumes 1–4",
+      "page": 92
+     }
+    ]
+   },
+   {
+    "text": "It proposed assessing new government initiatives for their likely effects on health and wellbeing.",
+    "cites": [
+     {
+      "url": "https://www.health.nsw.gov.au/Reports/Publications/special-commission-inquiry-funding.pdf",
+      "document": "Special Commission of Inquiry into Healthcare Funding, volumes 1–4",
+      "page": 92
+     }
+    ]
+   },
+   {
+    "text": "It recommended more opportunities for primary care clinicians to train in regional areas.",
+    "cites": [
+     {
+      "url": "https://www.health.nsw.gov.au/Reports/Publications/special-commission-inquiry-funding.pdf",
+      "document": "Special Commission of Inquiry into Healthcare Funding, volumes 1–4",
+      "page": 93
+     }
+    ]
+   },
+   {
+    "text": "It also called for the health secretary to update the minister every six months on progress with the recommendations.",
+    "cites": [
+     {
+      "url": "https://www.health.nsw.gov.au/Reports/Publications/special-commission-inquiry-funding.pdf",
+      "document": "Special Commission of Inquiry into Healthcare Funding, volumes 1–4",
+      "page": 101
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T05:23:48+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}
