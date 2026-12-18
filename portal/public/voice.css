@@ -40,7 +40,7 @@
     .opax-voice :is(.opax-voice-body, .opax-voice-transcript)::-webkit-scrollbar { width:10px; }
     .opax-voice :is(.opax-voice-body, .opax-voice-transcript)::-webkit-scrollbar-track { background:transparent; }
     .opax-voice :is(.opax-voice-body, .opax-voice-transcript)::-webkit-scrollbar-thumb {
-      border:2px solid transparent; border-radius:var(--radius-pill); background:var(--line-control) padding-box;
+      border:var(--border-focus) solid transparent; border-radius:var(--radius-pill); background:var(--line-control) padding-box;
     }
     .opax-voice :is(.opax-voice-body, .opax-voice-transcript)::-webkit-scrollbar-thumb:hover { background-color:var(--ink-soft); }
   }
@@ -65,7 +65,7 @@
 .opax-voice-footer p { font-size:var(--text-13); line-height:var(--leading-body); color:var(--ink-soft); margin:0 0 var(--sp-8); }
 .opax-voice-footer p:last-child { margin-bottom:0; }
 @media (prefers-reduced-motion:no-preference) {
-  .opax-voice-transcript::before { transition:opacity 140ms ease; }
+  .opax-voice-transcript::before { transition:opacity var(--duration-quick) var(--ease-standard); }
   .opax-voice.is-open .opax-voice-panel { animation:opax-voice-enter var(--duration-standard) var(--ease-standard); }
   .opax-voice:not(.is-muted) .opax-voice-waves i { animation:opax-voice-wave calc(var(--duration-gentle) * 1.5) var(--ease-standard) 3 alternate; }
   .opax-voice.is-active:not(.is-muted) .opax-voice-waves i { animation-iteration-count:infinite; }

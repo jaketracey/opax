@@ -330,7 +330,7 @@ const SHARE_BASELINE = {
   'public/style.css': 2.2,
   'public/ui-controls.css': 3.0,
   'public/ui-source.css': 5.3,
-  'public/voice.css': 3.5,
+  'public/voice.css': 1.8,
 };
 test('the owned stylesheets only move onto the tokens (hard-coded share ratchet)', (t) => {
   const over = [];
