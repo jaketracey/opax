@@ -381,7 +381,7 @@ test('navy, paper and full-bleed editions render a verbatim quotation at both si
     const tree = storySlideTree({...slides.coverInset, theme, quotation, dateline:'26 Nov 2026 · Proof'}, {photo, credit, inset},format);
     assert.ok(texts(tree).includes(quotation));
     assert.ok(texts(tree).includes('26 Nov 2026 · Proof'));
-    assert.equal(tree.props.style.background,theme==='paper'?'#FAF9F6':'#142A43');
+    assert.equal(tree.props.style.background,theme==='paper'?'#FFFFFF':'#142A43');
     const img = images(tree).find(i=>i.props.src===photo);
     assert.equal(img.props.height===height,theme==='photo');
     assert.equal(walk(tree).find(el=>el.props?.children===quotation).props.style.fontFamily,'Public Sans');

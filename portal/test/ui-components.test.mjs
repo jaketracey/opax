@@ -381,7 +381,10 @@ test('the Ask launcher is a header icon, never a pill floating over the page', (
   assert.ok(launcherRules.length > 0);
   for (const [, sel, body] of launcherRules) assert.doesNotMatch(body, /position:\s*fixed|box-shadow:\s*0/, sel.trim());
   assert.doesNotMatch(style, /\.chat-launcher/, 'the launcher is drawn by nav.css alone');
-  // In the band at every width: a pill beside search, the icon alone on a phone.
+  // The briefing and record pages share one header, including the labelled Ask button on phones.
+  assert.match(navCss, /\.site-header \.logo::after \{\s*content: "OPAX"/);
+  assert.match(navCss, /\.site-header \{[^}]*background: var\(--paper\);/);
+  assert.doesNotMatch(read('home.css'), /\.hp-page \.site-header/);
   assert.match(navCss, /\n\.site-header \.chat-launcher:not\(\[hidden\]\) \{\n  display: inline-flex;/);
   assert.match(navCss, /@media \(max-width: 960px\) \{\n[^@]*\.site-header \.masthead-nav \{ display: none; \}/);
   const nav = read('navigation.js');

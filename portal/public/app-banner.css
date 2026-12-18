@@ -21,11 +21,11 @@
   display: flex;
   align-items: center;
   gap: var(--space-tight, 0.5rem);
-  max-width: var(--layout-column-web-max, 1440px);
+  max-width: var(--layout-column-web-max, 1330px);
   width: 100%;
   min-height: var(--size-target, 44px);
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 5rem);
+  padding-inline: var(--space-screen, 1.25rem);
 }
 .opax-app-banner p {
   flex: 1;

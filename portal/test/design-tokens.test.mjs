@@ -49,8 +49,8 @@ function resolved(props, name, seen = []) {
 }
 
 // style.css :root on main before the token source (a3aa6532 lineage), resolved.
-// A pair is [701px and wider, 700px and narrower]. Colours keep their values;
-// the 12 Oct 2026 web uplift (docs/design/uplift-2026-10) moved the old space
+// A pair is [701px and wider, 700px and narrower]. The December briefing updates the web palette.
+// The 12 Oct 2026 web uplift (docs/design/uplift-2026-10) moved the old space
 // and heading names onto the 4/8 scale and the six type sizes, and lightened the
 // row hairline, so those names still resolve, to the new values. The 17 Nov 2026
 // typography step moved the web's type onto the app's roles (the system face on
@@ -58,11 +58,11 @@ function resolved(props, name, seen = []) {
 const SERIF = '"Merriweather", "Merriweather Fallback", Georgia, "Times New Roman", serif';
 const SANS = '-apple-system, BlinkMacSystemFont, "Public Sans", "Public Sans Fallback", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 const BEFORE = {
-  '--paper': '#FAF9F6', '--paper-raised': '#FFFFFF', '--paper-sunken': '#F1EFE8',
-  '--ink': '#23271F', '--ink-soft': '#575C52', '--ink-faint': '#6F7468',
-  '--line': '#E7E4DD', '--line-strong': '#8D897B', '--divider-subtle': '#E7E4DD', '--divider-default': '#B8B4A8',
-  '--bronze-ink': '#8A5A12', '--bronze': '#A0761B',
-  '--bronze-wash': 'rgba(160, 118, 27, 0.16)', '--bronze-rule': 'rgba(160, 118, 27, 0.55)',
+  '--paper': '#FFFFFF', '--paper-raised': '#FFFFFF', '--paper-sunken': '#EDF3F8',
+  '--ink': '#102E47', '--ink-soft': '#455F77', '--ink-faint': '#586F82',
+  '--line': '#D4E0EA', '--line-strong': '#778B9E', '--divider-subtle': '#D4E0EA', '--divider-default': '#A9BFD0',
+  '--bronze-ink': '#1748CB', '--bronze': '#A0761B',
+  '--bronze-wash': 'rgba(23, 72, 203, 0.10)', '--bronze-rule': 'rgba(23, 72, 203, 0.55)',
   '--danger': '#A4262C', '--chart-mark': '#A0761B',
   '--navy': '#142A43', '--navy-raised': '#1D3A5C', '--on-navy': '#FFFFFF', '--on-navy-soft': '#B7C6D9', '--bronze-bright': '#D9A84A',
   '--party-alp': '#B02E33', '--party-lib': '#1D4F91', '--party-nat': '#8F6E00', '--party-lnp': '#4A90D9',
@@ -98,7 +98,7 @@ const contrast = (a, b) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-test('promised colour pairs pass in light, dark and both Increase Contrast themes', () => {
+test('promised colour pairs pass on the web and in every app theme', () => {
   const p = palettes(source);
   const themes = {
     light: p.light,
@@ -106,9 +106,16 @@ test('promised colour pairs pass in light, dark and both Increase Contrast theme
     lightHighContrast: { ...p.light, ...p.lightHighContrast },
     darkHighContrast: { ...p.dark, ...p.darkHighContrast },
   };
+  themes.web = webLight(source);
+  // Measure the actual translucent search highlight over the white page.
+  const [red, green, blue, opacity] = themes.web.bronzeWash.slice(5,-1).split(',').map(Number);
+  themes.web.bronzeWash = '#' + [red, green, blue].map(channel =>
+    Math.round(channel * opacity + 255 * (1 - opacity)).toString(16).padStart(2, '0')).join('');
   const pairs = contrastPairs(source);
   const failures = [];
   const need = (theme, fg, bg, min, label = `${fg} on ${bg}`) => {
+    // Some chamber and banner roles belong only to the native app.
+    if (theme === 'web' && (!(fg in themes.web) || !(bg in themes.web))) return;
     const ratio = contrast(fg.startsWith('#') ? fg : themes[theme][fg], bg.startsWith('#') ? bg : themes[theme][bg]);
     if (ratio < min) failures.push(`${theme}: ${label} ${ratio.toFixed(2)} < ${min}`);
   };
@@ -129,7 +136,7 @@ test('promised colour pairs pass in light, dark and both Increase Contrast theme
   assert.equal(themes.lightHighContrast.inkSoft, p.light.ink);
   assert.equal(themes.darkHighContrast.inkSoft, p.dark.ink);
   for (const { fg, bg } of pairs.forbidden) assert.ok(contrast(p.light[fg], p.light[bg]) < 4.5, `${fg} on ${bg} should fail AA`);
-  // The web's translucent bronze wash flattens over paper to the app's opaque one.
+  // The native palette still uses the original bronze wash.
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(p.light.paper.slice(i, i + 2), 16));
   const flat = [[r, 160], [g, 118], [b, 27]].map(([under, over]) => Math.round(under * 0.84 + over * 0.16));
   const wash = [1, 3, 5].map((i) => parseInt(p.light.bronzeWash.slice(i, i + 2), 16));
