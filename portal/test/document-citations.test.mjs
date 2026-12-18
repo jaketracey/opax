@@ -25,7 +25,10 @@ function cite(kind, overrides = {}) {
   assert.doesNotMatch(fragment.textContent, /Hansard|Parliamentary Debates|Parliament of |Parliamentary record|AGLC|undefined|null/);
   assert.equal(fragment.querySelector('button').dataset.docClose, 'doc-cite');
   assert.ok(citation.includes(doc.title));
-  for (const text of [citation, bib, ris]) assert.ok(text.includes('https://opax.com.au/doc/' + doc.slug));
+  const permalink = 'https://opax.com.au/doc/' + doc.slug;
+  assert.equal(citation.split('\n').at(-1), permalink);
+  assert.equal(/^  url = \{(.+)\},$/m.exec(bib)?.[1], permalink);
+  assert.equal(/^UR  - (.+)$/m.exec(ris)?.[1], permalink);
   return { fragment, citation, bib, ris };
 }
 
@@ -41,7 +44,8 @@ test('a federal doorstop cites its transcript and original, including in both ex
     assert.match(text, /Transcript/);
   }
   assert.equal(fragment.querySelector('a').href, url);
-  assert.ok(bib.includes(url) && ris.includes(url));
+  assert.equal(/^  note = \{Source: (.+)\}$/m.exec(bib)?.[1], url);
+  assert.equal(/^N1  - Via OPAX corpus vtest; Source: (.+)$/m.exec(ris)?.[1], url);
   assert.match(ris, /AU  - Albanese, Anthony/);
   assert.match(ris, /DA  - 2026\/02\/17/);
 });
