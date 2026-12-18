@@ -114,6 +114,48 @@ test('each additional jurisdiction is queryable and keeps its publisher and publ
   } finally { await local.close(); }
 });
 
+test('contract dates follow the source collection, including different sources in the same jurisdiction', async t => {
+  const examples = [
+    ['vic:buying-for-victoria:231455','Contract start'], ['vic:vo:health-worker-training','Record date'],
+    ['nsw:homes:villawood','Contract start'], ['nsw:etendering:', 'Notice date'],
+    ['act:pfs5-8d64:1','Execution date'], ['tas:14909','Award date'], ['qld:', 'Award date'],
+    ['wa:announcement:', 'Announcement date'], ['wa:tenders-wa:', 'Award date'],
+    ['nt:tgen:', 'Announcement date'], ['nt:qtol:', 'Award date'], ['sa:dit:', null],
+  ];
+  const selected = examples.map(([prefix]) => awards.find(({row}) => row.id.startsWith(prefix)));
+  assert.ok(selected.every(Boolean));
+  const local = await tableDatabase({memorySQL:true,datasets:{'state-contracts':selected}});
+  t.after(() => local.close());
+  const env = {TABLE_DB:local.db, ASSETS:{fetch:async () => Response.json(receipt)}};
+  const url = 'https://opax.com.au/api/table/state-contracts';
+  const data = await (await tableApi(new Request(url), env)).json();
+  for (const [i, [,basis]] of examples.entries()) {
+    const row = data.rows.find(r => r.id === selected[i].row.id);
+    assert.equal(row.date_basis, basis, row.id);
+    assert.equal(row.award_date, selected[i].row.award_date, 'original sort key');
+  }
+  const csv = await (await tableApi(new Request(url+'?q=PrimeQuest&format=csv'),env)).text();
+  assert.match(csv, /Record date.*Date basis/);
+  assert.match(csv, /2028-12-01.*Contract start/);
+});
+
+test('a future start is labelled in the grid, phone row, contract record and share card', async t => {
+  const id='vic:buying-for-victoria:231455';
+  const local=await tableDatabase({memorySQL:true,datasets:{'state-contracts':awards.filter(({row})=>row.id===id)}});
+  t.after(() => local.close());
+  const env={TABLE_DB:local.db, ASSETS:{fetch:async () => Response.json(receipt)}};
+  const page = q => stateContractsPage(new URL('https://opax.com.au/money/state-contracts'+q),env,(_t,desc,body)=>desc+body);
+  const list=await page('?t.q=PrimeQuest');
+  const doc=new JSDOM(list.prerender).window.document;
+  for(const selector of ['tbody [data-label="Record date"]','tbody .dt-phone-meta']) {
+    assert.match(doc.querySelector(selector).textContent, /Contract start\s*1 Dec 2028/);
+  }
+  const item=await page('?record='+encodeURIComponent(id));
+  assert.match(item.description,/Contract start 1 Dec 2028/);
+  assert.match(item.card.kicker,/Contract start 1 Dec 2028/);
+  assert.equal(item.card.stat.label, 'Published total contract value');
+});
+
 test('central register listings retain missing suppliers and archived NT details retain winning suppliers', async () => {
   const ids = new Set(['vic:buying-for-victoria:233407', 'wa:tenders-wa:143229', 'nt:qtol:25791']);
   const selected = awards.filter(({row}) => ids.has(row.id));
@@ -124,7 +166,11 @@ test('central register listings retain missing suppliers and archived NT details
     const vic = await contracts.handler(env, {jurisdiction:'vic'});
     assert.equal(vic.rows[0].amount_aud, 145048.92);
     assert.equal(vic.rows[0].supplier, null);
-    assert.equal(vic.rows[0].award_date, '2026-08-10');
+    assert.equal(vic.rows[0].award_date, null);
+    assert.equal(vic.rows[0].start_date, '2026-08-10');
+    assert.equal(vic.rows[0].record_date, vic.rows[0].start_date);
+    assert.equal(vic.rows[0].date_basis, 'Contract start');
+    assert.match(vic.citations[1].text, /Contract start 10 Aug 2026/);
     assert.equal(vic.rows[0].reference, '26-27-0012');
     const wa = await contracts.handler(env, {jurisdiction:'wa'});
     assert.equal(wa.rows[0].amount_aud, 707396);
@@ -135,6 +181,8 @@ test('central register listings retain missing suppliers and archived NT details
     assert.equal(nt.rows[0].supplier, 'Fred NT P/L');
     assert.equal(nt.rows[0].amount_aud, 2568375.69);
     assert.equal(nt.rows[0].award_date, '2026-04-30');
+    assert.equal(nt.rows[0].date_basis, 'Award date');
+    assert.equal(nt.rows[0].record_date, nt.rows[0].award_date);
     assert.equal(new URL(nt.rows[0].source_url).hostname, 'web.archive.org');
   } finally { await local.close(); }
 });

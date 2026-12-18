@@ -1,4 +1,5 @@
 import type { Column, DataTableConfig, Page, Query } from './datatable.js';
+export function stateContractDateBasis(id: unknown): string;
 export function stateContractHref(id: string): string;
 export const STATE_CONTRACTS_PATH: string;
 export const STATE_CONTRACTS_ENDPOINT: string;

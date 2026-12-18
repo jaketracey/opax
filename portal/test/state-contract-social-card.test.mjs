@@ -36,7 +36,7 @@ test('contract previews identify the same disclosure as the page, even after a c
   assert.equal(png.headers.get('x-opax-card'), 'tas:14909');
   const card = await png.json();
   assert.equal(card.title, 'Principal Contractor - Northern Heart Centre');
-  assert.equal(card.kicker, 'TAS contract · 26 Nov 2026');
+  assert.equal(card.kicker, 'TAS contract · Award date 26 Nov 2026');
   assert.deepEqual(card.stat, {value:'$64.0m', label:'Total contract value'});
   assert.deepEqual(card.lines, ['Fairbrother Pty Ltd', 'Department of Health']);
 
