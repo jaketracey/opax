@@ -443,3 +443,27 @@ whole-week count. The hub never asks the knowledge box for it.
 The homepage receives no new block. Existing `/bills` and crawl-discovery entry
 points provide a focused route into these dated pages; review their use before
 adding a homepage entry.
+
+## Senate estimates video
+
+The Senate video archive links to `/video/estimates`. A card opens one committee's hearing day at
+`/video/estimates/<ref>`, where the reference comes from ParlInfo. The day's Hansard covers all recording
+parts. We don't have verified timestamps for individual exchanges. The player loads only after a click.
+
+To add a round, place its reviewed data in `scripts/hubs/estimates-video/YYYY-MM.json`. Check each YouTube
+ID against the Australian Parliament House Streaming Portal (`@AUSParliamentLive`) using public oEmbed
+metadata. Save the original title, match the date and committee, and keep the parts in their published
+order. Only video IDs and metadata are stored. When the staged manifest lists a hearing as pending, include
+just its recordings. These link to Parliament and have no Ask or summary.
+
+For a staged transcript, use local Codex or Claude to write the day summary and three highlights. Record the
+turn numbers supporting each highlight and a question the highlight answers. Check attribution, figures,
+dates and qualifications against those passages. Recheck the text and turn numbers when Proof is corrected.
+Do not send a summary job to Progress, ARAG or OpenRouter.
+
+Run `node scripts/build_estimates_video.mjs` from the repository root and `node --test test/estimates-video.test.mjs`
+from `portal`. The offline release build verifies transcript hashes, turn IDs, recording titles and citations.
+It generates the catalogue and per-hearing text files under `portal/public/hubs` from the checked-in stage.
+The browser sends only a hearing reference and question to the normal Ask endpoint. Suggested questions use
+the saved highlights. Other questions use the existing guarded OpenRouter writer with passages selected
+from that one hearing. No records from the wider search or Ask cache enter that answer.

@@ -66,6 +66,8 @@ import sponsorParties from '../public/facts/sponsor-parties.json' with {type:'js
 import { hubPage } from './hubs'
 import { estimatesPage, readEstimatesRecord, type EstimatesCommittee, type EstimatesRecord, type EstimatesRound, type EstimatesRounds } from './estimates'
 import { sydneyDay } from '../public/hubs-data.js'
+import { askHearing } from './hearing-ask'
+import { ESTIMATES_VIDEO, estimatesVideoPage, readHearing } from './estimates-video'
 import { senateVideoPage } from './video-archive'
 import { VIC_DECLARATIONS, declarationFor, declarationText, declarationBody, electorateTitle, vicExpiredPhrase, vicMembersAtExpiry, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence } from '../public/vic-term.js'
 import { vicEndedSeat } from './vic-term-role'
@@ -4041,7 +4043,7 @@ const STATIC_PAGES: Record<string, { title: string; description: string; query?:
 }
 
 type SeoRoute =
-  | { kind: 'hub'; hub: 'sitting' | 'estimates' | 'vic-election' | 'video' | 'editions'; id: string | null }
+  | { kind: 'hub'; hub: 'sitting' | 'estimates' | 'vic-election' | 'video' | 'estimates-video' | 'editions'; id: string | null }
   | { kind: 'instruments'; id: string | null }
   | { kind: 'budget' }
   | { kind: 'vic-gifts' }
@@ -4119,6 +4121,7 @@ function matchSeoRoute(url: URL): SeoRoute | null {
   if (path === '/sitting' || path.startsWith('/sitting/')) return {kind:'hub',hub:'sitting',id:path === '/sitting' ? null : path.slice('/sitting/'.length)}
   if (path === '/vic-election-2026' || path.startsWith('/vic-election-2026/')) return {kind:'hub',hub:'vic-election',id:path === '/vic-election-2026' ? null : path.slice('/vic-election-2026/'.length)}
   if (path === '/estimates' || path.startsWith('/estimates/')) return {kind:'hub',hub:'estimates',id:path === '/estimates' ? null : path.slice('/estimates/'.length)}
+  if (path === ESTIMATES_VIDEO || path.startsWith(ESTIMATES_VIDEO + '/')) return {kind:'hub',hub:'estimates-video',id:path === ESTIMATES_VIDEO ? null : path.slice(ESTIMATES_VIDEO.length + 1)}
   if (path === '/video/senate') return {kind:'hub',hub:'video',id:'senate'}
   if (path === '/audit') return { kind: 'audit', id: null }
   if (path.startsWith('/audit/') && !/^\/audit\/(?:manifest|index|ready|reports-\d+)\.json$/.test(path)) {
@@ -4725,6 +4728,10 @@ async function buildRouteMeta(route: SeoRoute, url: URL, request: Request, env: 
         // ?place= is the seat finder: a search result, never indexed; its canonical is the hub.
         const page = await vicElectionPage(route.id,<T>(path: string) => assetJson<T>(env,path),env,url.searchParams.get('place'))
         return base({title:page.title+' · OPAX',description:page.description,prerender:page.html,jsonLd:page.jsonLd,status:page.status,card:'card' in page ? page.card : null,electionState:'state' in page ? page.state : undefined,...('noindex' in page && page.noindex ? {noindex:true} : {})})
+      }
+      if (route.hub === 'estimates-video') {
+        const page = await estimatesVideoPage(<T>(path: string) => assetJson<T>(env,path),route.id,env)
+        return base({title:page.title+' · OPAX',description:page.description,prerender:page.html,jsonLd:page.jsonLd,status:page.status})
       }
       if (route.hub === 'video') {
         // ?kind= filters the one list; every filtered view's canonical is the bare page.
@@ -6356,6 +6363,9 @@ async function renderSeoPage(route: SeoRoute, url: URL, request: Request, env: E
   if (route.kind === 'hub') rewriter.on('script[src]', { element(el) {
     if (/\/(app|spa-entry|spa-shell)\.js(?:\?|$)/.test(el.getAttribute('src') || '')) el.remove()
   } }).on('head', { element(el) { el.append('<link rel="stylesheet" href="/hubs.css">'+(videoCard ? '<link rel="stylesheet" href="/video-card.css" data-video-card-style><script type="module" src="/video-card.js"></script>' : ''),{html:true}) } })
+  if (route.kind === 'hub' && meta.prerender?.includes('data-estimates-video')) rewriter.on('head', { element(el) {
+    el.append('<link rel="stylesheet" href="/estimates-video.css">' + (route.hub === 'estimates-video' && route.id ? '<script type="module" src="/estimates-video.js"></script>' : ''), {html:true})
+  } })
   if (route.kind === 'subject' && route.dir === 'person' && videoCard) rewriter.on('head', { element(el) { el.append('<link rel="stylesheet" href="/video-card.css" data-video-card-style>',{html:true}) } })
     .on('p#stats', { element(el) { el.remove() } })
   // An address nothing answers is a server page too: the app would route it as
@@ -6937,6 +6947,17 @@ function agenticToolDeps(env: Env, signal?: AbortSignal, ctx?: ExecutionContext)
     },
   }
 }
+function answerOptions(env: Env, ctx: ExecutionContext): import('./research-loop').ResearchOptions {
+  return {
+    model: openRouterModel(env),
+    steps: env.RESEARCH_LOOP_STEPS, wallMs: researchLimits({ wallMs: env.RESEARCH_LOOP_MS }).wallMs, tokens: env.RESEARCH_LOOP_TOKENS,
+    modelBudgetSpent: () => modelBudgetSpent(env),
+    dailyBudget: env.RESEARCH_EVAL ? unmeteredResearchBudget : combinedDailyBudget(researchDailyBudget(env.COMMUNITY_DB, env.RESEARCH_LOOP_DAILY_USD), askDailyBudget(env.COMMUNITY_DB, env.ASK_DAILY_USD)),
+    cleanup: work => ctx.waitUntil(work),
+    ...(env.RESEARCH_EVAL ? { onUsage: stats => captureLoopUsage(env.RESEARCH_EVAL!, stats) } : {}),
+    inputPrice: Number(env.AGENTIC_INPUT_USD_PER_MILLION) || undefined, outputPrice: Number(env.AGENTIC_OUTPUT_USD_PER_MILLION) || undefined,
+  }
+}
 function agenticDeps(env: Env, ctx: ExecutionContext, signal?: AbortSignal, input: Record<string, unknown> = {}): AgenticDeps {
   return {
     modelPrices: { input: Number(env.AGENTIC_INPUT_USD_PER_MILLION) > 0 ? Number(env.AGENTIC_INPUT_USD_PER_MILLION) : 1, output: Number(env.AGENTIC_OUTPUT_USD_PER_MILLION) > 0 ? Number(env.AGENTIC_OUTPUT_USD_PER_MILLION) : 3 },
@@ -6945,13 +6966,7 @@ function agenticDeps(env: Env, ctx: ExecutionContext, signal?: AbortSignal, inpu
     plannerTrail: true,
     ...(env.RESEARCH_LOOP === 'route' ? {
       research: createResearch({
-        model: openRouterModel(env),
-        steps: env.RESEARCH_LOOP_STEPS, wallMs: researchLimits({ wallMs: env.RESEARCH_LOOP_MS }).wallMs, tokens: env.RESEARCH_LOOP_TOKENS,
-        modelBudgetSpent: () => modelBudgetSpent(env),
-        dailyBudget: env.RESEARCH_EVAL ? unmeteredResearchBudget : combinedDailyBudget(researchDailyBudget(env.COMMUNITY_DB, env.RESEARCH_LOOP_DAILY_USD), askDailyBudget(env.COMMUNITY_DB, env.ASK_DAILY_USD)),
-        cleanup: work => ctx.waitUntil(work),
-        ...(env.RESEARCH_EVAL ? { onUsage: stats => captureLoopUsage(env.RESEARCH_EVAL!, stats) } : {}),
-        inputPrice: Number(env.AGENTIC_INPUT_USD_PER_MILLION) || undefined, outputPrice: Number(env.AGENTIC_OUTPUT_USD_PER_MILLION) || undefined,
+        ...answerOptions(env, ctx),
         input,
         overview: async (person, signal) => {
           const pack = await personOverviewPack({ ...input, question: `What has ${person} focused on in parliament?`, speaker: person }, env, ctx, signal)
@@ -7099,6 +7114,15 @@ async function apiAskRouted(request: Request, url: URL, env: Env, ctx: Execution
     answerQuestion=question;routedInput=body.value
     const bad = validateFilters(k => body.value[k])
     if (bad) return json({ error: bad }, 400)
+    // A hearing is a hard boundary, including for questions that normally use
+    // identity, money, cached answers or the wider research loop. Never fall through.
+    if ('hearing' in body.value) {
+      const limited = await rateLimited(selected.ASK_LIMITER, request)
+      if (limited) return limited
+      const record = await readHearing(<T>(path: string) => assetJson<T>(selected,path), body.value.hearing)
+      if (!record) return json({ error: 'This hearing transcript is unavailable.' }, 404)
+      return json(await askHearing(record.hearing, record.turns, question.trim(), answerOptions(selected, ctx), request.signal))
+    }
     const identity = await identityAnswer(body.value as AskInput, agenticToolDeps(selected, request.signal, ctx))
     if (identity) return identityResponse(identity, request)
     const money=await federalPartyMoneyAnswer(body.value as AskInput,selected.ASSETS)

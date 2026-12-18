@@ -15,7 +15,8 @@ const between = (from, to) => {
 };
 const CODE = [
   between('function trackOutcome(', '// --- shared state'),
-  between('/* --- the Ask check', '/** How long a page waits for an aggregate count'),
+  readFileSync(new URL('../public/ask-fetch.js', import.meta.url), 'utf8').split('export {')[0],
+  between("/** The day's question limit", '/** How long a page waits for an aggregate count'),
   between('async function readAskStream(', '/**\n * The tail of a half-arrived answer'),
   'globalThis.askRecord = askRecord; globalThis.ASK_CHECK_WAIT_MS = ASK_CHECK_WAIT_MS; globalThis.askArrivalTrigger = askArrivalTrigger; globalThis.askArrival = askArrival; globalThis.askWaitsForTap = askWaitsForTap; globalThis.askErrorSentence = askErrorSentence;',
 ].join('\n');

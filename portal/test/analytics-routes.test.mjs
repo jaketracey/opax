@@ -24,7 +24,7 @@ const kindOf = (path) => matchSeoRoute(new URL(path, 'https://opax.com.au'))?.ki
 // One example address for each kind in the Worker's SeoRoute union.
 const SAMPLES = {
   explainer: ['/explainers', '/explainers/henry-pike-negative-gearing'],
-  hub: ['/editions', '/editions/2026-12', '/editions/2026-12-17', '/sitting', '/sitting/2026-10-14', '/estimates', '/estimates/round-1', '/vic-election-2026', '/vic-election-2026/seat', '/video/senate'],
+  hub: ['/editions', '/editions/2026-12', '/editions/2026-12-17', '/sitting', '/sitting/2026-10-14', '/estimates', '/estimates/round-1', '/vic-election-2026', '/vic-election-2026/seat', '/video/senate', '/video/estimates', '/video/estimates/30040'],
   instruments: ['/instruments', '/instrument', '/instrument/f2026l00001'],
   budget: ['/budget'],
   'vic-gifts': ['/register/vic-gifts'],
@@ -115,7 +115,7 @@ test('record routes are counted by template and never carry the real slug or id'
     '/sitting/2026-10-14': '/sitting/[id]', '/estimates/round-1': '/estimates/[id]', '/vic-election-2026/some-seat': '/vic-election-2026/[id]',
     '/audit/some-report': '/audit/[id]', '/instrument/f2026l00001': '/instrument/[id]', '/report/some-report': '/report/[slug]',
     '/official-reports/royal-commissions': '/official-reports/royal-commissions', '/reports/some-report': '/reports/[slug]',
-    '/reports/some-report/s/2': '/reports/[slug]/s/[n]', '/video/senate': '/video/senate', '/register/vic-gifts': '/register/vic-gifts',
+    '/reports/some-report/s/2': '/reports/[slug]/s/[n]', '/video/senate': '/video/senate', '/video/estimates': '/video/estimates', '/video/estimates/30040': '/video/estimates/[hearing]', '/register/vic-gifts': '/register/vic-gifts',
   };
   for (const [path, template] of Object.entries(expected)) {
     assert.equal(safePath(path), template);

@@ -9,6 +9,7 @@ import { shortDate } from '../public/format.js'
 import { videoCardHTML, watchUrl } from '../public/video-card.js'
 import { escapeHtml as esc, type ReadAsset } from './seo-content'
 import { hubShell, type HubFooterConfig, type Video } from './hubs'
+import { ESTIMATES_VIDEO, videoIndex, videoPreview, type VideoIndex } from './estimates-video'
 import { trail } from './nav-model.mjs'
 
 export const VIDEO_PATH = '/video/senate'
@@ -54,7 +55,7 @@ function personFor(v: Video, bySlug: ReadonlyMap<string, Person>) {
   return { href: `/subject/person/${v.person_slug}`, label: p ? (p.full || p.name) : 'The senator’s page' }
 }
 
-export function renderSenateVideo(data: { meta?: { updated?: string }; videos?: Video[] } | null, kindParam: string | null, bySlug: ReadonlyMap<string, Person> = new Map(), footer: HubFooterConfig = {}) {
+export function renderSenateVideo(data: { meta?: { updated?: string }; videos?: Video[] } | null, kindParam: string | null, bySlug: ReadonlyMap<string, Person> = new Map(), footer: HubFooterConfig = {}, estimates?: VideoIndex | null) {
   const all = (Array.isArray(data?.videos) ? data!.videos : []).filter(v => v?.chamber === 'senate' && VIDEO_ID.test(v.id))
   const of = (k: Kind) => all.filter(v => v.kind === k.kind)
   // An unknown ?kind= shows everything; the canonical is the bare page either way.
@@ -65,16 +66,18 @@ export function renderSenateVideo(data: { meta?: { updated?: string }; videos?: 
   const years = groupVideos(cards)
 
   const title = 'Senate video'
-  const description = NOTE
+  const description = estimates ? 'Question Time, senators’ first speeches and estimates hearings from the Australian Parliament.' : NOTE
   const source = sourceLineHTML({ updated: data?.meta?.updated || '', source: 'AuSenate YouTube channel',
     originals: [{ href: CHANNEL, label: 'AuSenate: The Senate Public Information Office' }, { href: YOUTUBE_TERMS, label: 'YouTube Terms of Service' }],
     notes: ['OPAX links and embeds the Senate’s own uploads, whole and as the Senate titled them. It never downloads, clips or re-hosts them. Playback is YouTube’s player, under YouTube’s terms; for the words spoken, the Hansard record is the source.'] })
-  let body = `<div class="ui-page-head"><h1>${esc(title)}</h1><p class="ui-lede">${esc(NOTE)}</p>${source}</div>`
+  let body = `<div class="ui-page-head"><h1>${esc(title)}</h1><p class="ui-lede">${esc(description)}</p>${source}</div>`
 
   // Chips: All, then each kind that has rows. The chosen one is marked current.
   const chips = [{ k: null as Kind | null, label: 'All', n: all.length }, ...VIDEO_KINDS.map(k => ({ k, label: k.label, n: of(k).length })).filter(c => c.n)]
-  if (all.length) body += `<nav class="video-kinds" aria-label="Show"><ul role="list">${chips.map(c =>
-    `<li><a class="ui-chip" href="${esc(href(c.k))}"${c.k === chosen ? ' aria-current="true"' : ''}>${esc(c.label)} <span class="video-kind-count">${count(c.n)}</span></a></li>`).join('')}</ul></nav>`
+  const hearingLink = estimates ? `<li><a class="ui-chip" href="${ESTIMATES_VIDEO}">Estimates <span class="video-kind-count">${estimates.hearings.length}</span></a></li>` : ''
+  if (all.length || estimates) body += `<nav class="video-kinds" aria-label="Show"><ul role="list">${chips.map(c =>
+    `<li><a class="ui-chip" href="${esc(href(c.k))}"${c.k === chosen ? ' aria-current="true"' : ''}>${esc(c.label)} <span class="video-kind-count">${count(c.n)}</span></a></li>`).join('')}${hearingLink}</ul></nav>`
+  if (estimates && !chosen) body += videoPreview(estimates)
 
   // Jump links: one per year on the page, and the list of other videos.
   const jumps = [...years.map(([y]) => ({ id: `y${y}`, label: y })), ...(others.length && cards.length ? [{ id: 'other-video', label: 'Other Senate videos' }] : [])]
@@ -99,6 +102,8 @@ export function renderSenateVideo(data: { meta?: { updated?: string }; videos?: 
 }
 
 export async function senateVideoPage(read: ReadAsset, kindParam: string | null, bySlug: ReadonlyMap<string, Person> = new Map(), footer: HubFooterConfig = {}) {
-  const data = await read<{ meta?: { updated?: string }; videos?: Video[] }>('/video/senate.json').catch(() => null)
-  return renderSenateVideo(data, kindParam, bySlug, footer)
+  const [data, estimates] = await Promise.all([
+    read<{ meta?: { updated?: string }; videos?: Video[] }>('/video/senate.json').catch(() => null), videoIndex(read),
+  ])
+  return renderSenateVideo(data, kindParam, bySlug, footer, estimates)
 }
