@@ -303,7 +303,7 @@ function provider({prompt='Old prompt',failAgentPatches=0,padPrompt=false,extraT
   const config=loadConfig(),origin='https://staging.opax.com.au';
   const [search]=renderTools(config,{origin,secretId:'secret_live'}).filter(t=>t.name==='search_records');
   const tools=new Map([['tool_search',{...search,description:'Old description'}],['tool_end',{name:'end_call',type:'system'}],...extraTools]);
-  const agent={agent_id:'agent_x',conversation_config:{agent:{...(firstMessage===null?{}:{first_message:firstMessage}),language:'en',prompt:{prompt,llm:'example-llm',tool_ids:['tool_search','tool_end']}}}};
+  const agent={agent_id:'agent_x',conversation_config:{agent:{...(firstMessage===null?{}:{first_message:firstMessage}),language:'en',prompt:{...config.prompt_settings,prompt,llm:'example-llm',tool_ids:['tool_search','tool_end']}}}};
   // `matching`: the agent already has the configured prompt and every configured tool, as staging and production do.
   if(matching){
     tools.delete('tool_search');agent.conversation_config.agent.prompt.prompt=config.prompt.join('\n');
@@ -364,6 +364,7 @@ test('agent sync: a dry run reads only; the plan matches attached tools by name'
 
 test('agent sync --apply backs up first, attaches the tools, then re-checks to in sync; restore puts it back',async()=>{
   const p=provider({padPrompt:true}),out=quiet(),dir=mkdtempSync(join(tmpdir(),'opax-voice-backup-'));
+  Object.assign(p.agent.conversation_config.agent.prompt,{enable_parallel_tool_calls:false,max_tokens:400});
   assert.equal(await run({agent:'agent_x',origin:p.origin,apply:true},{call:p.call,log:out.log,backupDir:dir}),0,out.lines.join('\n'));
   const [file]=readdirSync(dir);assert.match(file,/^agent_x-.+\.json$/);
   assert.equal(statSync(join(dir,file)).mode&0o777,0o600);
@@ -378,12 +379,16 @@ test('agent sync --apply backs up first, attaches the tools, then re-checks to i
   const ids=p.agent.conversation_config.agent.prompt.tool_ids;
   assert.equal(ids.length,loadConfig().tools.length+1);assert.ok(ids.includes('tool_search')&&ids.includes('tool_end'));
   assert.equal(p.agent.conversation_config.agent.prompt.llm,'example-llm');
+  assert.equal(p.agent.conversation_config.agent.prompt.enable_parallel_tool_calls,true);
+  assert.equal(p.agent.conversation_config.agent.prompt.max_tokens,1024);
   // Restore: a dry run, then the agent and the updated tool as they were.
   const dry=quiet();
   assert.equal(await run({agent:'agent_x',origin:p.origin,restore:join(dir,file)},{call:p.call,log:dry.log,backupDir:dir}),0);
   assert.match(dry.lines.join('\n'),/prompt and tool_ids: restore[\s\S]*restore search_records \(tool_search\): description[\s\S]*detach tool_new_1/);
   const undo=quiet();
   assert.equal(await run({agent:'agent_x',origin:p.origin,restore:join(dir,file),apply:true},{call:p.call,log:undo.log,backupDir:dir}),0,undo.lines.join('\n'));
+  assert.equal(p.agent.conversation_config.agent.prompt.enable_parallel_tool_calls,false);
+  assert.equal(p.agent.conversation_config.agent.prompt.max_tokens,400);
   assert.deepEqual(p.agent.conversation_config.agent.prompt.tool_ids,['tool_search','tool_end']);
   assert.ok(samePrompt(p.agent.conversation_config.agent.prompt.prompt,'Old prompt'));
   assert.equal(p.tools.get('tool_search').description,'Old description');
@@ -431,7 +436,7 @@ test('agent sync sends tool_ids and never prompt.tools (staging 400 on 13 Nov); 
     const sent=p.patches[0].conversation_config.agent.prompt;
     assert.deepEqual(Object.keys(p.patches[0]),['conversation_config']);assert.deepEqual(Object.keys(p.patches[0].conversation_config),['agent']);
     assert.ok(!('tools' in sent),'no prompt.tools in the body');
-    assert.deepEqual(Object.keys(sent).sort(),['llm','prompt','tool_ids']);
+    assert.deepEqual(Object.keys(sent).sort(),['enable_parallel_tool_calls','llm','max_tokens','prompt','tool_ids']);
     assert.deepEqual(new Set(sent.tool_ids),new Set([...before,'tool_stage_ask_opax']));
     // A second run finds nothing to do.
     const again=quiet();
@@ -449,7 +454,7 @@ test('agent sync sends tool_ids and never prompt.tools (staging 400 on 13 Nov); 
 test('agent sync: inline prompt.tools absent, empty or matching attached tools is in sync; one with no tool id is refused',()=>{
   const config=loadConfig(),origin='https://staging.opax.com.au',stage=renderTools(config,{origin,secretId:'secret_live'});
   const attached=[...stage.map(t=>({id:'tool_'+t.name,tool_config:t})),{id:'tool_end',tool_config:{name:'end_call',type:'system'}}];
-  const agent=extra=>({conversation_config:{agent:{first_message:config.first_message,prompt:{prompt:config.prompt.join('\n'),tool_ids:attached.map(t=>t.id),...extra}}}});
+  const agent=extra=>({conversation_config:{agent:{first_message:config.first_message,prompt:{...config.prompt_settings,prompt:config.prompt.join('\n'),tool_ids:attached.map(t=>t.id),...extra}}}});
   for(const extra of [{},{tools:[]},{tools:attached.map(t=>({id:t.id,...t.tool_config}))},{tools:[{name:'language_detection',type:'system'}],built_in_tools:{language_detection:{name:'language_detection',type:'system'}}}]){
     const plan=planSync(config,agent(extra),attached,{origin});
     assert.deepEqual(plan.problems,[],JSON.stringify(extra));assert.deepEqual(plan.inline_replaced,[]);
@@ -519,7 +524,7 @@ test('agent config opens with a single, direct question',()=>{
 function matching(config,opening){
   const origin='https://staging.opax.com.au',tools=renderTools(config,{origin,secretId:'secret_live'});
   const attached=tools.map((tool,i)=>({id:'tool_'+i,tool_config:{...tool,provider_default:1}}));
-  const agent={agent_id:'agent_x',conversation_config:{agent:{...(opening===undefined?{}:{first_message:opening}),prompt:{prompt:config.prompt.join('\n'),tool_ids:attached.map(t=>t.id)}}}};
+  const agent={agent_id:'agent_x',conversation_config:{agent:{...(opening===undefined?{}:{first_message:opening}),prompt:{...config.prompt_settings,prompt:config.prompt.join('\n'),tool_ids:attached.map(t=>t.id)}}}};
   return {origin,agent,attached};
 }
 
@@ -653,4 +658,82 @@ test('MCP register access requires an authorised active voice session, rejects p
     assert.ok(!bad.data);
   }
   assert.equal(f.asked.length,0);
+});
+
+test('voice calculates whole-market figures and can use a returned contract ID for a second tool call',async t=>{
+  const f=fixture({ask:async()=>Response.json({answered:true,answer:'CN123456 names a single supplier and lists no other responding suppliers.',sources:[]})});
+  t.after(()=>f.db.close());
+  const {db,env}=f;
+  db.exec(`CREATE TABLE table_contracts(id TEXT,agency TEXT,supplier TEXT,title TEXT,amount REAL,start_date TEXT);
+    CREATE VIRTUAL TABLE table_contracts_fts USING fts5(search)`);
+  const add=(id,agency,title,amount,start='2025-07-01')=>{
+    const r=db.prepare('INSERT INTO table_contracts VALUES(?,?,?,?,?,?)').run(id,agency,'Supplier '+id,title,amount,start);
+    db.prepare('INSERT INTO table_contracts_fts(rowid,search) VALUES(?,?)').run(r.lastInsertRowid,title+' '+agency);
+  };
+  add('CN123456','Agency A','Digital Experience Platform (DXP) and content management system',1000.58);
+  add('CN123457','Agency A','DXP web services',199.42,'2024-12-12');
+  for(let i=0;i<10;i++) add('CN20000'+i,'Agency B','Content management system',100);
+  add('CN400000','Justice','Legal services - CMS',700000);
+  add('CN400001','Agency C','Case management system (CMS)',800000);
+  add('CN400002','DXP Services','Other software',900000);
+  add('CN400003','Agency D','CMS backup',500000);
+  add('CN400004','','DXP migration',90000);
+  add('CN400005','Agency E','DXP licence',0);
+  env.TABLE_DB=env.COMMUNITY_DB;
+  const session_id=await f.live();
+  const invoke=async(name,body)=>{
+    const r=await f.call('tools/'+name,{session_id,...body});
+    assert.equal(r.status,200);
+    return r.json();
+  };
+  const calc=await invoke('ask_opax',{question:"What's a a- average agency spend on, like, DXP or CMS services?"});
+  assert.equal(calc.statistics.contracts,12);
+  assert.equal(calc.statistics.agencies,2);
+  assert.equal(calc.statistics.mean_per_agency_aud,1100);
+  assert.equal(calc.statistics.mean_per_contract_aud,183.33);
+  assert.match(calc.spoken_answer,/\$1,100 per buying agency/);
+  assert.match(calc.spoken_answer,/contract values/i);
+  assert.equal(calc.sources.length,10);
+  const ranking=await invoke('ask_opax',{question:'Uh, what were the 10 largest DXP or CMS-related contracts that were handed out?'});
+  assert.equal(ranking.statistics.contracts,12);
+  assert.equal(ranking.spoken_answer.match(/\d+\. Supplier/g).length,10);
+  assert.match(ranking.answer,/CN123456/);
+  assert.equal(f.asked.length,0);
+  const follow=await invoke('ask_opax',{question:'How many other people responded to that tender?',topic:'CN123456'});
+  assert.equal(follow.answered,false);
+  assert.equal(follow.reference,'CN123456');
+  assert.match(follow.spoken_answer,/couldn’t verify how many other bidders/);
+  assert.doesNotMatch(follow.spoken_answer,/no other|only bidder|single supplier/i);
+  const register=args=>invoke('query_register',{register:'contracts',arguments_json:JSON.stringify({view:'analysis',...args})});
+  const fy=await register({query:'DXP or CMS',financial_year:'2025-26',limit:1});
+  assert.equal(fy.data.statistics.contracts,11);
+  assert.equal(fy.data.statistics.mean_per_agency_aud,1000.29);
+  assert.equal(fy.data.rows.length,1);
+  assert.equal(fy.data.rows[0].reference,'CN123456');
+  const all=await register({query:'DXP or CMS',limit:10});
+  assert.equal(all.sources.length,10);
+  assert.equal(all.sources[0].url,'https://opax.test/money/contracts?t.q=CN123456');
+  add('CN500000','Agency B','Cloud hosting',6000);
+  add('CN500001','Agency C','Data migration',9000);
+  const other=await register({query:'cloud hosting or data migration',limit:1});
+  assert.equal(other.data.statistics.mean_per_agency_aud,7500);
+  assert.equal(other.data.statistics.contracts,2);
+  const unknown=await register({query:'unmatched'});
+  assert.ok(unknown.data.error);
+  assert.equal(unknown.data.statistics,undefined);
+  const badScope=await register({query:'DXP',agency:'Agency A'});
+  assert.ok(badScope.error);
+  const past=await invoke('ask_opax',{question:'Average agency spend on DXP in Victoria last year?'});
+  assert.equal(past.statistics,undefined);
+  assert.equal(f.asked.length,2);
+});
+
+test('voice keeps a response count that a source explicitly reports',async t=>{
+  const answer='The evaluation report recorded six distinct bidders, including the winner.';
+  const f=fixture({ask:async()=>Response.json({answered:true,answer,sources:[{title:'Evaluation',url:'https://opax.test/doc/report-1',snippet:answer}]})});
+  t.after(()=>f.db.close());
+  const r=await f.call('tools/ask_opax',{session_id:await f.live(),question:'How many bidders responded to this tender?'});
+  const body=await r.json();
+  assert.equal(body.answered,true);
+  assert.match(body.spoken_answer,/six distinct bidders/);
 });

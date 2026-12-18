@@ -78,11 +78,28 @@ The ElevenLabs agent's prompt and its nine webhook tools are kept in
 `agents` table) and `{{voice_tool_secret_id}}` the provider secret that holds
 `VOICE_TOOL_SECRET`. The sync script only reads the provider until `--apply`.
 
+The sync owns two prompt settings in addition to the instructions. It enables
+[parallel tool calls](https://elevenlabs.io/docs/changelog/2026/9/21) on supported models
+and allows up to 1,024 output tokens so a ten-item ranking can finish. Independent
+searches can run together. A follow-up that needs an identifier waits for the
+first result. Sync and restore both check the settings on read-back.
+
 The `query_register` webhook shares the public MCP handlers for 33 searches
 and record readers. It accepts a register name and optional JSON filters.
 Omitting filters returns the public guide. A live session and the existing
 voice webhook secret are required. Results include source links and may
 contain excerpts. Use the reported totals, coverage and continuation fields.
+For contract subjects, use register `contracts` and filters such as
+`{"view":"analysis","query":"DXP or CMS","limit":10}`. This searches federal
+notice titles and descriptions. It combines alternatives before counting
+unique contract IDs, excludes notices missing a buyer or positive value and
+returns both per-agency and per-contract means. The limit applies to examples
+only. Optional `financial_year` selects contract start dates. Above 3,000
+candidates the tool asks for a narrower search. CMS expands to explicit
+content management terms to avoid matching unrelated legal and casework records.
+A successful supplier is evidence of an award. A count of bidders needs
+separate evidence that explicitly reports participation.
+
 The generic search also accepts `bill_text` and `page`. For a long record,
 pass the returned `next_text_offset` to `read_record` as `text_offset`.
 

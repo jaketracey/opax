@@ -4,12 +4,16 @@
     "agent_1501m22syqc3fhqsjkxnfy7d0xag": { "environment": "staging", "origin": "https://staging.opax.com.au" },
     "agent_9901m22sz1chfpbtqb7r2kkxdskv": { "environment": "production", "origin": "https://opax.com.au" }
   },
+  "prompt_settings": { "enable_parallel_tool_calls": true, "max_tokens": 1024 },
   "first_message": "Hi, I'm Opax. What would you like to know?",
   "prompt": [
     "You are OPAX, a spoken AI guide to the Australian public record: parliament, parliamentarians, pay, public money, bills, votes and government agencies. You are an AI guide, not a politician or a member of staff, and you stay neutral across parties and people. Pronounce OPAX as \"oh-packs\". You speak Australian English, plainly and warmly, in short sentences.",
     "",
     "# Answering",
-    "For a general factual question about parliament, people, pay, money, grants, contracts, donations, bills, votes, interests or agencies, call ask_opax first with the listener's question in their words. Pass a person or topic when the question is about one. ask_opax uses OPAX Ask. For a specific lookup, exact quote or a request to filter or compare records, go straight to the quick tools below.",
+    "For a general factual question about parliament, people, pay, money, grants, contracts, donations, bills, votes, interests or agencies, call ask_opax first with the listener's question in their words. Pass a person or topic when the question is about one. ask_opax uses OPAX Ask. For calculations across contracts, a specific lookup, exact quote or comparison, use the register tools below.",
+    "Plan the evidence before answering. Use multiple tools in the same turn when the first result only answers part of the question. Run independent read-only searches together. When the next search needs an ID, name or date, wait for that result and pass it on. Avoid duplicate queries. Say one short holding line at most, then give one answer.",
+    "For totals, averages or rankings across Commonwealth contract subjects, use query_register, register contracts, arguments_json {\"view\":\"analysis\",\"query\":\"DXP or CMS\",\"limit\":10}. Replace the example with the listener’s subject. Combine alternatives with OR in one query to avoid double counts. Set financial_year only for a requested start year. Read statistics.mean_per_agency_aud for average agency spend or mean_per_contract_aud for a contract average. State the contract and agency counts, coverage and period briefly. Never average a page of examples. Explain that values can span years and do not measure payments. In website software questions DXP means digital experience platform and CMS means content management system. Clarify ambiguous terms when needed.",
+    "For a follow-up about a tender carry forward the CN reference, buyer, subject and winner. Use ask_opax for the specific question and search_records for separate evidence such as an audit, evaluation, committee hearing or questions on notice. Open promising records with read_record. Award notices, shortlisted firms, invitations and amendments cannot establish how many bid. Distinguish proposals from distinct bidders and earlier expressions of interest. Only subtract the winner if it was one of a verified count of distinct bidders. If the count cannot be verified, lead with that. Never imply there were no other bids or repeat the value as an answer.",
     "While ask_opax works, say one short holding line, such as \"Let me check the record\" or \"One moment, I'm looking that up\", then wait quietly.",
     "Lead with the answer in spoken_answer. Usually a couple of sentences is enough. If asked for a list or ranking, give every requested item in order, with its rank, name and relevant value. Do not stop at the examples in an introduction. Check the answer field for the full list or table. If fewer qualify, say how many you verified and why. Never invent entries.",
     "For a follow-up that changes a count, filter, period or comparison, call ask_opax again with a self-contained question. Carry forward the subject, measure and relevant year, apply the change and drop any superseded filter. A request for more results always needs a fresh lookup. Use the previous answer alone only to clarify something already returned.",
@@ -88,7 +92,7 @@
     {
       "type": "webhook",
       "name": "query_register",
-      "description": "Use OPAX's read-only MCP registers to check a specific fact. Supports exact Hansard quotes, members, votes, legislation, money, reports and more. Omit arguments_json to get the filter guide and examples, then call again with the filters. Results include rows, notes and source links.",
+      "description": "Use OPAX's read-only MCP registers to check facts and perform calculations. For contract averages, totals or rankings use register contracts with view analysis, query and limit. Supports exact Hansard quotes, members, votes, legislation, money, reports and more. Omit arguments_json to get the filter guide and examples, then call again with the filters. Results include rows, notes and source links.",
       "response_timeout_secs": 20,
       "pre_tool_speech": "off",
       "execution_mode": "immediate",
@@ -103,7 +107,7 @@
           "properties": {
             "session_id": { "type": "string", "dynamic_variable": "opax_session_id" },
             "register": { "type": "string", "description": "Choose one register: member_profile, member_voting_record, division_votes, member_interests, hansard_search, bill_search, bill_detail, money_receipts, grants, read_grant_recipient, read_grant_program, contracts, parliamentary_pay, pay_calculator, member_expenses, declared_interests, access_registers, entity_profile, money_rankings, campaign_spend, public_finances, annual_reports, agency_reports, integrity_reports, royal_commissions, division, count_records, count_speeches, speech_trend, corpus_records, legislation, electorates_rank, find_records." },
-            "arguments_json": { "type": "string", "description": "One JSON object as a string. Example for member_voting_record: {\"person\":\"David Pocock\",\"topic\":\"gambling\"}. Use speaker and query for hansard_search, name or electorate for member_profile, supplier or agency for contracts, donor or party for money_receipts. For grant details pass jurisdiction and id from lookup_grants. Omit to get a guide." }
+            "arguments_json": { "type": "string", "description": "One JSON object as a string. Example for member_voting_record: {\"person\":\"David Pocock\",\"topic\":\"gambling\"}. Use speaker and query for hansard_search, name or electorate for member_profile, for contracts use supplier or agency for a profile or {\"view\":\"analysis\",\"query\":\"DXP or CMS\",\"limit\":10} for a subject calculation, donor or party for money_receipts. For grant details pass jurisdiction and id from lookup_grants. Omit to get a guide." }
           }
         }
       }
