@@ -38,6 +38,7 @@ test('MCP items, register rows and grant profiles all return human-readable sour
     ['member_profile',{electorate:'Maribyrnong'},'/subject/electorate/'],
     ['bill_search',{query:'trade'},'/bill/'],
     ['parliamentary_pay',{person:'Penny Wong'},'/subject/person/'],
+    ['pay_calculator',{question:'What is the federal parliamentary base salary in 2025?'},'/subject/person'],
     ['read_grant_recipient',{jurisdiction:'federal',id:'abn:18374210672'},'/money/grants/federal/recipient/'],
   ]) {
     const result=await register(name,filters);

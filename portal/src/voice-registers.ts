@@ -49,12 +49,14 @@ export async function voiceRegister(args: Data, env: Env, signal?: AbortSignal) 
     }, registryName(name), filters)
     const data = markToolResult(result)
     // Some MCP tools return paged items + url, others rows + citations + opax_url.
-    // Prefer individual record pages and keep raw JSON exports out of the source sheet.
+    // A methodology note alone would mask the linked register, notably for salary
+    // determinations hosted outside OPAX. Only offer readable record pages here.
     const entries = Array.isArray(data.items) ? data.items : data.rows
     const records = Array.isArray(entries) ? entries.filter((r): r is Data => !!r && typeof r === 'object' && !Array.isArray(r)) : []
     const citations = (data.citations ?? []).map(c => ({ title: c.text, url: c.url }))
     const links = voiceSources([...citations, ...records], origin, 24)
-      .filter(s => !/\.(?:json|csv|gz)(?:$|[?#])/i.test(s.url)).slice(0, 6)
+      .filter(s => !/\.(?:json|csv|gz)(?:$|[?#])/i.test(s.url) && new URL(s.url).pathname !== '/methods')
+      .slice(0, 6)
     const sources = data.error ? [] : links.length ? links : voiceSources([{
       opax_url: data.opax_url, url: data.url, title: registerGuide(name).title,
     }], origin, 1)
