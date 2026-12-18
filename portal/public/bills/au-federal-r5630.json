@@ -97,7 +97,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-03-02",
+  "sentences": [
+   "The bill would let the Foreign Minister appoint any state or territory registrar as the Registrar of Deaths Abroad and would simplify registering deaths that occur overseas.",
+   "It would allow the Registrar to register a death that a state or territory could register, once that state or territory gives notice it will not do so.",
+   "Most amendments would start on a day fixed by proclamation, and the bill would validate past appointments and registrations made under the 1984 Act."
+  ],
+  "changes": [
+   "The bill would remove the rule that the Registrar be employed under the Public Service Act 1999.",
+   "It would remove registering officers so that only the Registrar could register deaths.",
+   "The Registrar would be able to delegate powers in writing to office staff or another registrar.",
+   "The register would no longer need to be kept at an approved Canberra location.",
+   "Certified copies and extracts would need to be signed and sealed with the registrar's state or territory seal."
+  ],
+  "affected": "State and territory registrars, the Registrar of Deaths Abroad and people applying to register overseas deaths would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:25:54.654635+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

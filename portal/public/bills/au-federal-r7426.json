@@ -117,9 +117,35 @@
    "url": "https://www.legislation.gov.au/C2026A00015",
    "document_date": "2026-03-26",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7426_first-reps/0000%22",
+   "document_date": "2026-02-05",
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 4,
+  "basis": "text",
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "describes_version": "as introduced",
+  "as_of": "2026-02-05",
+  "sentences": [
+   "The bill would set transition rules as the national commission serving Aboriginal and Torres Strait Islander children and young people became a statutory agency.",
+   "Under public service law, the new statutory agency would have the same identity as the executive agency.",
+   "The measures would start with the legislation governing the commission and would only begin if that legislation took effect."
+  ],
+  "changes": [
+   "The person heading the executive agency immediately before the change would become National Commissioner for the rest of their existing term.",
+   "Time appointed as head of the executive agency would count towards the limit on reappointment as commissioner.",
+   "Public service employees would keep their jobs with the commission, and current consultancy contracts would carry over.",
+   "The minister could make transitional rules but could not use them to impose taxes or create offences."
+  ],
+  "affected": "The agency head, public service employees and consultants engaged at the time of transition would be affected.",
+  "model": "GPT-6 (Codex)",
+  "generated_at": "2026-12-18T06:04:19.404397+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-9908",

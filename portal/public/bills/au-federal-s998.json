@@ -61,7 +61,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-03-05",
+  "sentences": [
+   "The bill would require Commonwealth aid officials to consider how decisions about overseas development and humanitarian assistance would affect gender equality in recipient communities.",
+   "It would create separate duties for development and humanitarian aid decisions and require the foreign affairs minister to report annually to both parliamentary houses.",
+   "The report would be due within 15 sitting days after each financial year, and the standalone legislation would begin the day after royal assent."
+  ],
+  "changes": [
+   "Development assistance decisions would be subject to an express duty to consider gender equality.",
+   "The same consideration would become mandatory when officials decide whether to provide humanitarian assistance.",
+   "A yearly parliamentary report would explain how international aid had been used to promote gender equality."
+  ],
+  "affected": "The proposed duties would apply to Commonwealth aid officials and the Minister for Foreign Affairs.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:19:49.387809+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

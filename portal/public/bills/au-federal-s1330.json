@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 4,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2022-02-08",
+  "sentences": [
+   "The bill would require the government to introduce legislation into Parliament by 30 September 2022 to widen anti-money laundering rules and create a public ownership register.",
+   "The required legislation would cover services from lawyers, conveyancers, accountants, real estate agents and other professions, and would make public who ultimately owns registered companies.",
+   "The register could also extend to foundations, trusts and other arrangements the Minister chooses, and the bill would start the day after Royal Assent."
+  ],
+  "changes": [
+   "The Minister would have to introduce the required legislation into Parliament by 30 September 2022.",
+   "The required legislation would extend designated services to those provided by high-value dealers and trust and company service providers.",
+   "The Minister would have to propose a register covering all companies and foreign companies registered under the Corporations Act.",
+   "The further legislation would need to make the register public."
+  ],
+  "affected": "The bill would place the duty to introduce both measures on the Minister.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:16:19.773946+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

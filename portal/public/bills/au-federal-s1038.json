@@ -125,7 +125,29 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 3,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-09-15",
+  "sentences": [
+   "The bill would amend counter-terrorism and national security laws, including control orders, secrecy offences, classification rules and information sharing, in response to recent operations.",
+   "It would let courts impose control orders on people aged 14 and older and create monitoring warrants to check compliance through searches, surveillance devices and telecommunications interception.",
+   "Most provisions would start on Royal Assent, while the special advocate provisions would start by Proclamation or within 12 months."
+  ],
+  "changes": [
+   "It would create an offence of advocating genocide, with a maximum penalty of seven years imprisonment.",
+   "It would stop the Family Court of Australia and its judges issuing control orders and preventative detention orders.",
+   "Outsiders disclosing special intelligence operation information would only offend if the disclosure endangered safety or prejudiced the operation.",
+   "Material that promotes or encourages a terrorist act would be refused classification.",
+   "Special advocates would represent control order subjects excluded from hearing sensitive national security information.",
+   "Taxation officers would be allowed to disclose information to government agencies for security purposes."
+  ],
+  "affected": "People subject to control orders, including children aged 14 and 15, taxation officers, and state and territory authorities receiving security assessments are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:23:59.723448+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-4394",

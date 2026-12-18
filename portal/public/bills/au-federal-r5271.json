@@ -125,7 +125,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-06-05",
+  "sentences": [
+   "The bill would keep the Child Care Rebate cap at $7,500 per child each year and freeze Child Care Benefit income thresholds for three income years.",
+   "It would pause indexation of the rebate limit and the benefit income thresholds from 1 July 2014, with indexation resuming on 1 July 2017.",
+   "It would commence on 1 July 2014, and the benefit standard hourly rate, minimum hourly amount and multiple child loadings would still be indexed yearly."
+  ],
+  "changes": [
+   "The rebate limit would be $7,500 for income years ending 30 June 2015, 2016 and 2017.",
+   "When rebate indexation resumes on 1 July 2017, the amount indexed would be $7,500.",
+   "The benefit lower and upper income thresholds would not be indexed on 1 July 2014, 2015 or 2016.",
+   "An earlier 2011 provision on resuming rebate indexation in 2014 would be repealed as no longer required."
+  ],
+  "affected": "Families using approved child care who receive the Child Care Rebate or Child Care Benefit would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:25:33.745108+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-3237",

@@ -125,7 +125,29 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 13,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2024-03-26",
+  "sentences": [
+   "The bill would amend the Migration Act 1958 to require non-citizens on a removal pathway to cooperate with their removal, and to let the Minister bar visa applications from nationals of designated countries.",
+   "The Minister could direct them to seek travel documents, provide information, attend interviews or report to officers, and refusing without reasonable excuse would carry a mandatory minimum of 12 months' imprisonment and a maximum of five years.",
+   "Directions could not be given to children under 18, to people awaiting a protection visa decision or about a country covered by a protection finding, and commencement would be the day after Royal Assent."
+  ],
+  "changes": [
+   "New sections 199A to 199G would state that removal pathway non-citizens are expected to leave voluntarily or cooperate with lawful removal.",
+   "Removal pathway non-citizens would include unlawful non-citizens due for removal, Bridging (Removal Pending) visa holders and certain Bridging (General) visa holders.",
+   "The Minister could designate a removal concern country by legislative instrument in the national interest after consulting the Prime Minister and Foreign Minister.",
+   "Nationals of a removal concern country outside Australia could not lodge a valid visa application, with exceptions including close family of Australians.",
+   "A genuine fear of persecution or of other adverse consequences would not count as a reasonable excuse for non-compliance.",
+   "A further Bridging (Removal Pending) visa could be granted without application, at any time, to a non-citizen affected by the High Court's 2023 NZYQ decision."
+  ],
+  "affected": "The bill would affect non-citizens on a removal pathway and, subject to exceptions, nationals of designated countries seeking visas from outside Australia.",
+  "model": "Claude Fable 5.1",
+  "generated_at": "2026-11-10T09:38:00Z"
+ },
  "divisions": [
   {
    "key": "federal-representatives-8798",

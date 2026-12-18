@@ -113,7 +113,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-10-12",
+  "sentences": [
+   "The bill would raise the tax on superannuation paid to working holiday makers when they leave Australia to 95 per cent.",
+   "It would apply the 95 per cent rate to the taxed and untaxed elements of the taxable component, leaving the tax free component at nil.",
+   "It would apply to payments from 1 July 2017 linked to contributions made while a working holiday maker, and forms part of a four bill reform package."
+  ],
+  "changes": [
+   "The rate on the taxed element would rise from 38 per cent to 95 per cent.",
+   "The rate on the untaxed element would rise from 47 per cent to 95 per cent.",
+   "Roll-over amounts that are not excess untaxed roll-over amounts would also be taxed at 95 per cent.",
+   "Excess untaxed roll-over amounts would continue to attract no tax, to avoid double taxation.",
+   "The bill would commence at the same time as the companion income tax rates bill."
+  ],
+  "affected": "Working holiday makers holding Subclass 417 or Subclass 462 visas who receive superannuation after leaving Australia are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:23:10.013562+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-4348",

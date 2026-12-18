@@ -155,7 +155,29 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-11-23",
+  "sentences": [
+   "The bill would make a range of changes to Commonwealth criminal justice laws, including wider Australian help for the International Criminal Court and international war crimes tribunals.",
+   "Australia would be able to give these bodies stored communications, telecommunications data, surveillance assistance and forensic procedures on suspects, matching help already available to foreign countries.",
+   "Many schedules would start the day after Royal Assent, while others would start by proclamation or automatically after six months."
+  ],
+  "changes": [
+   "Identifying a child complainant without court leave would be covered by the publication offence.",
+   "Debt bondage would include a person whose services another person pledges as security for that other person’s debt.",
+   "Australian Federal Police drug and alcohol testing would apply to all appointees, and resignation postponement would extend from 90 to 180 days.",
+   "Departing travellers would be able to report outgoing physical currency movements electronically.",
+   "The Australian Charities and Not-for-profits Commission would gain direct access to Australian Transaction Reports and Analysis Centre information.",
+   "The Attorney-General would report on the War Crimes Act only after a year with an investigation or prosecution."
+  ],
+  "affected": "Australian Federal Police appointees, child complainants, departing travellers carrying physical currency, the Australian Charities and Not-for-profits Commission and people undergoing major national event background checks are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:24:25.383926+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": [

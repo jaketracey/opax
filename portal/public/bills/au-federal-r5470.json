@@ -79,7 +79,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-06-01",
+  "sentences": [
+   "The bill would make marriage available to couples without restrictions based on sex, sexual orientation, gender identity or intersex status under federal marriage legislation.",
+   "It would replace the existing definition with a union of two people and remove the bar on recognising overseas marriages between people of the same sex.",
+   "The changes would commence the day after Royal Assent and preserve ministers of religion's ability to decline to solemnise a marriage under the legislation."
+  ],
+  "changes": [
+   "Marriage ceremony wording could use partner instead of husband or wife, including ceremonies before military chaplains.",
+   "Celebrants' prescribed explanation of marriage would refer to two people.",
+   "Prohibited relationship provisions would refer to siblings instead of a brother and sister.",
+   "Regulations could make consequential changes to other legislation."
+  ],
+  "affected": "Couples seeking marriage or recognition of an overseas marriage, authorised celebrants and ministers of religion would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:25:06.310656+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

@@ -39,9 +39,35 @@
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1473%22",
    "document_date": "2025-10-29",
    "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1473_first-senate/0000%22",
+   "document_date": "2025-10-29",
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 13,
+  "basis": "text",
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "describes_version": "as introduced",
+  "as_of": "2025-10-29",
+  "sentences": [
+   "The bill would put civil nuclear energy within the Australian Renewable Energy Agency’s remit.",
+   "It would define clean emissions energy technologies to include nuclear technologies and related enabling technologies.",
+   "All the amendments would take effect the day after royal assent."
+  ],
+  "changes": [
+   "The agency would advise the minister on developing skills in the clean emissions and renewable energy sectors.",
+   "The replacement for section 62 would define investments in carbon capture and storage as investments in prohibited technology for the Clean Energy Finance Corporation.",
+   "The bill would repeal section 10 of the Australian Radiation Protection and Nuclear Safety Act 1998.",
+   "It would also repeal sections 37J, 140A and 146M, paragraph 305(2)(d) and subsection 305(2A) of the Environment Protection and Biodiversity Conservation Act 1999."
+  ],
+  "affected": "The amendments would affect the remit of the Australian Renewable Energy Agency and the investment provisions governing the Clean Energy Finance Corporation.",
+  "model": "GPT-6 (Codex)",
+  "generated_at": "2026-12-18T06:12:52.181714+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

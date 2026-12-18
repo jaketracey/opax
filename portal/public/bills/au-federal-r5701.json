@@ -107,7 +107,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 7,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-09-01",
+  "sentences": [
+   "The bill would rename the Innovation Australia board as Innovation and Science Australia and broaden its role to giving whole of government advice on science, research and innovation.",
+   "It would let the Minister set up industry, innovation, science and research programs by disallowable legislative instrument, giving legal authority for Commonwealth spending on those programs.",
+   "The whole Act would start on the day of Royal Assent, and existing board members would continue as validly appointed members of the renamed body."
+  ],
+  "changes": [
+   "Board members would be appointed by the Minister rather than the Governor-General.",
+   "A new Deputy Chair position would be created, to be filled by the Chief Scientist.",
+   "The Minister would be able to give the board general directions but not directions about particular cases, and the board would have to comply.",
+   "Written terms would be required for states, territories and corporations covered by paragraph 51(xx) of the Constitution, with repayment conditions for all participating corporations.",
+   "Application fees would be set by ministerial legislative instrument and must not amount to taxation."
+  ],
+  "affected": "Innovation Australia board members, States and Territories, and corporations entering program arrangements with the Commonwealth are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:19:52.769492+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

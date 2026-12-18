@@ -113,7 +113,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-08-12",
+  "sentences": [
+   "The bill would require electors designated by the Electoral Commissioner on reasonable suspicion of multiple voting to use declaration votes and increase penalties for interference with political liberty.",
+   "The Electoral Commissioner could designate an elector without a conviction, with only their first declaration vote counted and later votes in the same election discarded.",
+   "Affected electors would receive written notice and review rights, with decisions reviewable by the Commissioner, an uninvolved delegate or the Administrative Appeals Tribunal as applicable."
+  ],
+  "changes": [
+   "Interference with political liberty would carry up to three years' imprisonment, 100 penalty units, or both.",
+   "An explanatory note would identify violence, abuse, property damage, harassment and stalking as possible examples of the offence.",
+   "Shared roll information and postal voting lists would omit an elector's designated status.",
+   "Designation could be based on suspected multiple voting at an election held before commencement."
+  ],
+  "affected": "Electors suspected of multiple voting, the Electoral Commissioner and people exercising political rights or duties are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:30:44.085764+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

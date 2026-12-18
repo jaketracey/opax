@@ -173,7 +173,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2023-02-09",
+  "sentences": [
+   "The bill would establish the National Housing Supply and Affordability Council as an independent statutory body advising the Commonwealth on housing supply and affordability.",
+   "It would give the council research, reporting and advisory duties, including advice about allocating money from the proposed Housing Australia Future Fund.",
+   "The council would replace interim arrangements, operate independently in carrying out its functions and begin under the legislation on 1 July 2023."
+  ],
+  "changes": [
+   "The council would publish an annual report examining housing conditions and its research findings.",
+   "Appointed members would serve terms of up to four years, with an eight-year total limit.",
+   "A review of the council’s legislation would be required after 1 July 2026."
+  ],
+  "affected": "The proposed Council and its appointed members would have responsibilities for holding and participating in meetings.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:06:42.626170+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-7955",

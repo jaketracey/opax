@@ -67,7 +67,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-04-18",
+  "sentences": [
+   "The bill would suspend the 2016 tribunal order setting minimum pay rates for contractor truck drivers until 1 January 2017.",
+   "The order would have no effect from commencement through 31 December 2016, while parties could negotiate payment rates.",
+   "Rights and obligations accrued while the order operated and an earlier 2014 road transport order would be unaffected."
+  ],
+  "changes": [
+   "The 2016 minimum payments order would have no effect during the suspension period, despite any other law.",
+   "Later orders made by the Road Safety Remuneration Tribunal under Part 2 of the legislation would also have no effect during that period.",
+   "The tribunal would still be able to make orders during the suspension period.",
+   "The Minister would be able to make rules on transitional matters, including modifying how the main Act applies to these orders.",
+   "Those rules would not be able to create offences, impose a tax or grant search or arrest powers."
+  ],
+  "affected": "Owner drivers in supermarket distribution or long distance work, and the Road Safety Remuneration Tribunal, would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:25:03.808628+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-4195",

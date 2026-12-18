@@ -71,8 +71,36 @@
    "url": null
   }
  ],
- "sources": [],
- "summary": null,
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r5091_ems_42fb31e2-d476-4a30-b679-e0487a6bcf01%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-06-05",
+  "sentences": [
+   "The bill would recognise people experiencing homelessness and those at risk, aiming to increase awareness of both groups.",
+   "Its definition would cover people sleeping rough or without a safe place to live, and it would set out Commonwealth commitments on services and cooperation.",
+   "It would start on Royal Assent, create no enforceable rights, and sit with a companion bill making consequential amendments."
+  ],
+  "changes": [
+   "It would recognise that people facing homelessness should have the same opportunities as other Australians.",
+   "It would recognise the Commonwealth’s aim of affordable, appropriate, sustainable and safe housing for everyone in Australia.",
+   "It would identify five outcomes the Commonwealth supports for mainstream services and specialist homelessness services.",
+   "No action or proceeding could be brought relying on the Act.",
+   "The Act would not exclude state or territory laws recognising homeless people."
+  ],
+  "affected": "The bill would recognise people who are homeless or at risk of homelessness without creating legal rights or obligations.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:28:08.265445+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

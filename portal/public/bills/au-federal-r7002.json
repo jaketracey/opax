@@ -125,7 +125,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2023-03-22",
+  "sentences": [
+   "The bill would make several minor and technical changes to veterans' affairs laws covering entitlements, military compensation, defence-related claims and the defence service homes insurance scheme.",
+   "It would require an annual report from the Repatriation Medical Authority, soften claim wording, fix outdated cross-references, clarify insurance conditions and link travel compensation rates to the Comcare scheme.",
+   "The whole Act would start the day after Royal Assent, and the annual report duty would not apply retrospectively."
+  ],
+  "changes": [
+   "The Repatriation Medical Authority would have to give the Minister a yearly activities report for presentation to Parliament.",
+   "Claims lacking requested information would have further investigation deferred instead of being refused.",
+   "The Minister would be able to determine, vary, revoke and replace the insurance scheme's Statement of Conditions by legislative instrument.",
+   "Revoking or varying those conditions would not be allowed to remove a person's existing right to payment.",
+   "Travel compensation for treatment would automatically use the per kilometre rate set under the Comcare legislation."
+  ],
+  "affected": "Defence Force members and former members, eligible veterans, people insured under the defence homes scheme and the Repatriation Medical Authority are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:11:24.789317+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

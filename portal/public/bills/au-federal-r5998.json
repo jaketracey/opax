@@ -125,7 +125,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-10-18",
+  "sentences": [
+   "The bill would impose a training contribution charge on employers nominating workers for prescribed visas, with the charge intended to offset spending from the Skilling Australians Fund.",
+   "Regulations would set the amount or calculation method, subject to initial limits of $8000 for temporary visa nominations and $5,500 for permanent visa nominations.",
+   "It would operate alongside the Migration Amendment (Skilling Australians Fund) Bill 2017, which provides the collection framework, with the main provisions commencing together."
+  ],
+  "changes": [
+   "Charge limits would be indexed annually and rounded to the nearest $5.",
+   "Regulations could set different charges for different visa types and kinds of persons.",
+   "Making a nomination from outside Australia would not remove liability for the charge.",
+   "States and territories would be liable to pay the charge where the migration law requires it."
+  ],
+  "affected": "Employers nominating workers under employer sponsored migration programs, including state and territory governments, would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:18:01.896465+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-5107",

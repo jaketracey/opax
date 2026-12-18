@@ -67,7 +67,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2023-11-06",
+  "sentences": [
+   "The bill would create an exception so that employees of an insolvent business that shrinks below the small business threshold would keep their redundancy pay entitlement.",
+   "It would remove the small business exemption, which covers employers with fewer than 15 staff, for an employer that is bankrupt or being liquidated and became small through terminations.",
+   "It would not affect solvent businesses and would start the day after Royal Assent, applying only to terminations and downsizing after commencement."
+  ],
+  "changes": [
+   "A six month look back period before bankruptcy, liquidation or an insolvency practitioner's appointment would decide whether the exception applies.",
+   "The exception would also apply whenever the terminations that made the employer small were caused by insolvency.",
+   "Liquidations by a members' voluntary winding up would be excluded, unless the company later proves insolvent and enters another liquidation.",
+   "The definition of appointment would be replaced to include appointing an insolvency practitioner, and new insolvency terms would be defined."
+  ],
+  "affected": "Workers whose employer has gone bankrupt or into liquidation because of insolvency would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:10:58.834095+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-8439",

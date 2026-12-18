@@ -143,7 +143,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-07-25",
+  "sentences": [
+   "The bill would authorise withdrawals from the Consolidated Revenue Fund for Commonwealth expenditure outside ordinary annual government services, including capital funding and assistance to other governments.",
+   "It would provide roughly seven-twelfths of estimated 2019-20 annual funding in these categories, supplementing the earlier Supply Act and including additional spending decisions.",
+   "It would commence on royal assent and sit alongside separate bills covering ordinary annual services and parliamentary departments, with automatic repeal on 1 July 2022."
+  ],
+  "changes": [
+   "Appropriations would cover equity injections, administered assets and liabilities, new administered outcomes and corporate entity payments.",
+   "The combined Finance Minister’s advance limit across this bill and the Supply Act would be $380 million.",
+   "Responsible ministers could set conditions, amounts and timing for payments to states, territories and local governments.",
+   "The bill would set additional annual debit limits for general financial assistance and national partnership payments."
+  ],
+  "affected": "Commonwealth entities, corporate Commonwealth bodies, state and territory governments, local governments and the Finance Minister are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:12:31.968701+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

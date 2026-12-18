@@ -107,7 +107,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2022-02-16",
+  "sentences": [
+   "The bill would increase penalties for federal firearms trafficking offences and create aggravated offences covering larger quantities of firearms or firearm parts traded within six months.",
+   "It would double existing maximum prison terms to 20 years, introduce potential life sentences for aggravated offences and establish minimum prison sentences for adult offenders.",
+   "The offences would cover relevant trafficking across state and territory borders and into or out of Australia, with minimum sentence reductions available in specified circumstances."
+  ],
+  "changes": [
+   "Maximum fines for existing trafficking offences would rise from 2,500 to 5,000 penalty units.",
+   "Aggravated trafficking offences would carry a maximum fine of 7,500 penalty units, as an alternative or addition to imprisonment.",
+   "The five-year minimum sentence would exclude people who were under 18 when they offended.",
+   "Courts could reduce the minimum sentence for guilty pleas and cooperation with investigators, with a combined reduction of up to 50%."
+  ],
+  "affected": "The proposed penalties would affect people convicted of the specified federal firearms trafficking offences.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:07:22.200797+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

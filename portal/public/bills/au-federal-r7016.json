@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2023-05-22",
+  "sentences": [
+   "The bill would ban gambling advertisements on certain commercial and subscription television and radio services, and on certain online content services such as sport streaming and on-demand services.",
+   "It would make the ban a licence condition for broadcasters, allow civil penalties and remedial directions against online providers, and let people complain to the Australian Communications and Media Authority (ACMA).",
+   "Accidental or incidental advertising with no benefit would be exempt, and the bill would start six months after Royal Assent and apply to existing licences."
+  ],
+  "changes": [
+   "A broadcaster would be prohibited from broadcasting a gambling advertisement.",
+   "Online providers would be barred from providing gambling advertisements on sport coverage or on-demand program services.",
+   "The power for ACMA to make a gambling promotion program standard would be repealed.",
+   "Existing rules on gambling promotion during live sport coverage would be repealed.",
+   "A broad new definition of gambling advertisement would cover trade marks, web addresses and associated words."
+  ],
+  "affected": "Commercial and subscription television and radio broadcasters, online content service providers and the ACMA would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:11:28.358827+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-8140",

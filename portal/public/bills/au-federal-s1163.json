@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-12-04",
+  "sentences": [
+   "The bill would expand marriage celebrants’ ability to refuse ceremonies and create exemptions from federal sex discrimination law for providing wedding goods, services and facilities.",
+   "It would allow refusals involving sexual orientation, gender identity, intersex status or marital or relationship status, including wedding suppliers declining services for same-sex marriages.",
+   "The substantive amendments would begin the day after Royal Assent and extend beyond same-sex weddings to refusals based on other marital or relationship circumstances."
+  ],
+  "changes": [
+   "State and territory marriage officers could decline to solemnise marriages on conscience or belief grounds.",
+   "A new provision would state that no authorised celebrant is obliged to solemnise a marriage.",
+   "Transitional regulations could amend Acts during a limited 12-month period."
+  ],
+  "affected": "Religious and non-religious celebrants, wedding suppliers and people seeking marriage ceremonies or related services are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:33:52.323573+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

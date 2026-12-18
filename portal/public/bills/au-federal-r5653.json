@@ -43,7 +43,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-04-18",
+  "sentences": [
+   "The bill would fix technical errors in a range of Commonwealth Acts that arose from drafting and clerical mistakes, without changing what the law means.",
+   "It would correct wrong cross references, citations, spelling, grammar and numbering, remove redundant text and update older wording in laws such as the Biosecurity Act 2015 and Migration Act 1958.",
+   "The whole Act would start 28 days after Royal Assent, and the explanatory memorandum states the bill would have no financial impact."
+  ],
+  "changes": [
+   "It would direct Biosecurity Act 2015 notes to paragraph 592(4)(b) on application fees.",
+   "It would repeal an expired, redundant subsection of the Civil Aviation Act 1988.",
+   "It would update the arrest provision in the Excise Act 1901 to use the expression “commits an offence”.",
+   "It would replace an old court name in the Fair Work Act 2009 with the Federal Circuit Court of Australia.",
+   "The My Health Records Act 2012 would be corrected to refer to the My Health Records Rules."
+  ],
+  "affected": "The explanatory memorandum says the corrections would leave the substance of the law unchanged.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:25:28.851410+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

@@ -113,7 +113,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-02-26",
+  "sentences": [
+   "The bill would transfer Australian River Co. Limited's remaining assets and liabilities to the Commonwealth, allowing the company to proceed towards voluntary deregistration.",
+   "The Commonwealth would take over relevant contracts, insurance arrangements and litigation, including responsibility for future claims arising from the company's past activities and liabilities.",
+   "The transfer would begin by proclamation, but the substantive schedule would be repealed if no commencement date were fixed within 12 months of royal assent."
+  ],
+  "changes": [
+   "Company records and documents would move into Commonwealth custody.",
+   "The Finance Minister could certify transfers of land and other registrable assets.",
+   "State and territory transaction taxes would not apply to the statutory transfer.",
+   "Record-keeping duties otherwise attaching personally to company directors would instead fall on the Commonwealth."
+  ],
+  "affected": "Australian River Co. Limited, the Commonwealth, company directors, insurers and people with claims against the company are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:20:20.701669+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

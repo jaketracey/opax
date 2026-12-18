@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2022-02-16",
+  "sentences": [
+   "The bill would allow computer programs to carry out administrative actions that add doctors to, or remove them from, the Register of Approved Placements.",
+   "The Chief Executive Medicare could arrange automated processing of those actions and replace an automated action when satisfied that the computer program had acted incorrectly.",
+   "The changes would start on 1 July 2022 and concern registration administration, with eligibility decisions continuing to rest with the bodies managing workforce and training programs."
+  ],
+  "changes": [
+   "Computer programs could perform the statutory steps for registering and removing approved placements.",
+   "An action performed by a program would legally count as an action of the Chief Executive Medicare.",
+   "The Chief Executive Medicare would gain an express power to substitute a corrected action for an erroneous automated action."
+  ],
+  "affected": "The bill would affect the Chief Executive Medicare’s authority to automate actions on the register.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:07:06.883264+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

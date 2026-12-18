@@ -161,7 +161,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 13,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2024-09-12",
+  "sentences": [
+   "The bill would amend the Criminal Code Act 1995 to strengthen the urging violence offences and create new offences for threatening force or violence against groups or their members.",
+   "It would lower the fault element for urging violence from intention to recklessness, remove the good faith defence, and add sex, sexual orientation, gender identity, intersex status and disability as protected attributes.",
+   "The whole bill would commence the day after Royal Assent, have no financial impact, and leave similar state and territory offences operating alongside it."
+  ],
+  "changes": [
+   "Sections 80.2A and 80.2B would apply where a person is reckless as to whether the urged force or violence will occur, with maximum penalties unchanged.",
+   "New sections 80.2BA and 80.2BB would criminalise threatening force or violence against a group or group member where a reasonable member of that group would fear the threat being carried out.",
+   "The new threat offences would carry maximum penalties of 7 years' imprisonment in aggravated circumstances and 5 years otherwise, matching the urging violence offences.",
+   "The prohibited hate symbol display offences in sections 80.2H, 80.2HA and 80.2K would be extended to protect groups distinguished by sexual orientation, gender identity and intersex status.",
+   "The defence for acts done in good faith in section 80.3 would not apply to the urging violence offences or the new threat offences."
+  ],
+  "affected": "The changes would affect groups targeted with threats of violence and people who threaten or urge violence against them.",
+  "model": "Claude Fable 5.1",
+  "generated_at": "2026-11-10T09:25:00Z"
+ },
  "divisions": [
   {
    "key": "federal-representatives-9513",

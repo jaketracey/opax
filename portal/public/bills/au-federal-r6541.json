@@ -113,7 +113,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2020-05-13",
+  "sentences": [
+   "The bill would let narcotic goods, such as medicinal cannabis and low tetrahydrocannabinol hemp products, be treated as goods under Australia's export control laws so they can receive government certification.",
+   "It would do this by removing the exclusion of narcotic goods, as defined in the customs law, from the definition of goods in both the 1982 and 2020 export control Acts.",
+   "It would commence the day after Royal Assent and would not change other controls on narcotic goods, such as the narcotic drugs and prohibited exports laws."
+  ],
+  "changes": [
+   "The 1982 export control Act's definition of goods would be repealed and replaced without the narcotic goods exclusion.",
+   "The 2020 export control Act's definition of goods would drop its narcotic goods exclusion, with a consequential grammatical fix.",
+   "The government would be able to issue export certificates for narcotic goods to meet importing country requirements."
+  ],
+  "affected": "Exporters of narcotic goods, including medicinal cannabis and low tetrahydrocannabinol hemp industries, are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:13:37.141109+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-6332",

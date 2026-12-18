@@ -191,7 +191,29 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2024-11-18",
+  "sentences": [
+   "The bill would overhaul federal political finance law by capping gifts and electoral expenditure, lowering the disclosure threshold to $1,000 and requiring faster disclosure of gifts, while increasing public funding.",
+   "A donor's annual gifts would be capped at $20,000 per recipient, counted together across a party, its candidates, parliamentarians and nominated entity, while the party's Federal expenditure cap would be $90 million and the Divisional cap $800,000.",
+   "Disclosure would be due within 21 days after the month of receipt outside elections, generally within seven days during elections, and within 24 hours in specified weeks around polling day."
+  ],
+  "changes": [
+   "The disclosure threshold would fall to $1,000, indexed after each general election, and a new $20,000 third party threshold would apply.",
+   "Election funding would rise to $5.00 per vote for parties, candidates and groups receiving at least 4% of formal first preference votes.",
+   "Quarterly administrative assistance funding of $7,500 per House member and $3,750 per Senator would be paid to parliamentary parties and independents.",
+   "All regulated entities would have to keep a federal account, pay all electoral expenditure from it and credit gifts for a federal purpose to it.",
+   "Election returns would be replaced by calendar-year annual returns due within 8 weeks of year end.",
+   "The Australian Electoral Commission (AEC) could issue information-gathering notices and seek search warrants, with higher penalties for avoidance schemes."
+  ],
+  "affected": "Registered political parties and their state branches, candidates, members and senators, associated entities, significant third parties, third parties, nominated entities, donors and the AEC are affected.",
+  "model": "Claude Fable 5.1",
+  "generated_at": "2026-11-10T09:40:00Z"
+ },
  "divisions": [
   {
    "key": "federal-representatives-9219",

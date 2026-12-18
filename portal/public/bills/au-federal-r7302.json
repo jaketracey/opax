@@ -83,9 +83,36 @@
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7302%22",
    "document_date": "2023-11-30",
    "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7302_first-reps/0000%22",
+   "document_date": "2023-11-30",
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "text",
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "describes_version": "as introduced",
+  "as_of": "2023-11-30",
+  "sentences": [
+   "The bill would add a new tax on superannuation earnings for people with large balances and change laws on charities, financial services, payment systems and taxation.",
+   "The new tax would apply to a share of yearly balance growth, adjusted for withdrawals and contributions, and would generally be due 84 days after an assessment notice.",
+   "It would apply from the 2025 to 26 income year, with exceptions for child pension recipients, people who die during the year and structured settlement contributions."
+  ],
+  "changes": [
+   "Tax linked to defined benefit interests would be deferred to a debt account until a benefit becomes payable.",
+   "The charities commissioner would be able to publish that it is assessing a registered charity where needed to prevent significant harm.",
+   "Financial Regulator Assessment Authority reviews would occur every five financial years instead of every two years.",
+   "Foreign financial services providers serving only professional investors or wholesale clients would gain conditional licence exemptions after notifying the corporate regulator.",
+   "The Minister would be able to designate special payment systems in the national interest and nominate regulators for them."
+  ],
+  "affected": "Individuals with large superannuation balances, registered charities, foreign financial services providers and payment system participants would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:12:47.941560+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-9307",

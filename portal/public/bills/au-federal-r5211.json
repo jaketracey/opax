@@ -79,7 +79,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-03-27",
+  "sentences": [
+   "The bill would repeal a 2013 migration law about offshore resources work before its main provisions took effect.",
+   "That 2013 law would have treated people working on or supporting offshore resources activity as inside the migration zone, requiring a permanent visa or a prescribed visa.",
+   "The bill would start on royal assent, and the government says the 2013 law would add regulatory burdens for the resources industry and significantly affect businesses and investors."
+  ],
+  "changes": [
+   "The bill would repeal the whole 2013 offshore resources migration Act.",
+   "Repeal would prevent visa requirements applying to people covered by the 2013 Act when its main provisions were due to begin on 30 June 2014.",
+   "Existing arrangements for offshore resources activity in Australian offshore waters would continue unchanged."
+  ],
+  "affected": "People working in or supporting offshore resources activities and businesses in the offshore resources industry are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:26:12.353203+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-3208",

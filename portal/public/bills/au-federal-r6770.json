@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-08-30",
+  "sentences": [
+   "The bill would prohibit misleading information about COVID vaccines and coercion to receive them, which the sponsor says would implement consent protections in a United Nations bioethics declaration.",
+   "It would target misleading claims about vaccine effectiveness, safety and alternatives, and pressure through vaccine mandates, vaccine passports and restrictions on people who decline vaccination.",
+   "The sponsor states its purpose concerns prior, free and informed consent, including a person's ability to withdraw consent at any time without disadvantage or prejudice."
+  ],
+  "changes": [
+   "It would prohibit misleading people about the effectiveness of COVID vaccines.",
+   "It would prohibit misleading people about COVID vaccine risks and safety.",
+   "It would prohibit misleading people about the availability of alternatives to COVID vaccines.",
+   "It would prohibit coercing, manipulating or bullying people into receiving COVID vaccines."
+  ],
+  "affected": "Australians being offered or pressured to receive COVID vaccines are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:13:10.799537+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

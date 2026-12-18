@@ -107,7 +107,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2022-10-27",
+  "sentences": [
+   "The bill would change customs tariff law to put into effect a trade agreement between India and Australia, cutting import duties on goods that originate in India.",
+   "Indian originating goods outside the new Schedule 10A would be duty free from the agreement’s start, with duties on some listed goods phased out over several years.",
+   "The changes would start alongside a companion customs bill setting rules of origin, and would not start at all if the agreement never takes effect for Australia."
+  ],
+  "changes": [
+   "Specified Indian alcohol, tobacco, fuel and petroleum products would attract customs duty equivalent to the excise on locally made goods.",
+   "Those excise equivalent rates would be indexed twice yearly like other such rates.",
+   "Existing concession items, such as Tariff Concession Orders, would extend to Indian originating goods.",
+   "Importers would still be able to claim developing country duty rates for Indian goods."
+  ],
+  "affected": "Importers of goods from India that qualify as Indian originating goods are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:11:38.312671+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": [

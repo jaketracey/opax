@@ -121,7 +121,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-06-23",
+  "sentences": [
+   "The bill would give importers of bulk synthetic greenhouse gas a temporary exemption from the carbon charge part of the import levy, aimed at reducing the risk of gas shortages before carbon tax repeal.",
+   "The exemption would apply to gas imported from 1 April 2014, entered into a licensed customs warehouse and not removed for home use before 1 July 2014.",
+   "The exemption would only cover the quarter starting 1 April 2014, and the bill would commence only alongside the companion import levy carbon tax repeal bill."
+  ],
+  "changes": [
+   "All of the import, warehousing and removal conditions would have to be met to obtain the exemption.",
+   "The Commonwealth would refund levy overpaid during that quarter where the overpayment is wholly due to the exemption.",
+   "Importers claiming the exemption would have to report the quantity and kind of gas it covers.",
+   "The explanatory memorandum estimates a revenue cost of $10.0 million in 2013-14."
+  ],
+  "affected": "Holders of controlled substance licences who import bulk synthetic greenhouse gas, including some individuals, are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:26:02.889701+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

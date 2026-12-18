@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-10-22",
+  "sentences": [
+   "The bill would require officers under the Migration Act to bring eligible children to Australia for medical or psychiatric assessment or treatment.",
+   "A separate duty would cover transitory persons accompanying a minor in their family unit who is being brought to Australia or is already here for a temporary purpose.",
+   "For medical transfers, a legacy minor would be a transitory person under 18 in a regional processing country at commencement, the day after royal assent, with no previous transfer under subsection (5)."
+  ],
+  "changes": [
+   "Medical and psychiatric assessment or treatment would be expressly recognised as temporary transfer purposes.",
+   "A mandatory transfer duty would apply when an officer knows or reasonably suspects a person meets the legacy minor definition.",
+   "Officers would have to bring qualifying family members with the child or as soon afterwards as reasonably practicable."
+  ],
+  "affected": "The changes would affect eligible children in regional processing countries, qualifying family unit members and officers under the Migration Act.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:36:10.256210+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

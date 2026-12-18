@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2023-06-19",
+  "sentences": [
+   "The bill would ban advertising of licensed online and telephone wagering services on television, radio, in print and online, aiming to reduce gambling harm.",
+   "It would create offences carrying 120 penalty units and civil penalties of 180 penalty units for broadcasting, publishing, or authorising such advertisements in Australia.",
+   "Exemptions would cover employment and trade advertising and harm reduction messages, and the ban would start six months after Royal Assent."
+  ],
+  "changes": [
+   "Bodies corporate would face a corporate multiplier of 5 on penalties.",
+   "Broadcasting and datacasting licences would carry a condition against airing these advertisements.",
+   "The Australian Communications and Media Authority would be able to issue formal warnings for breaches.",
+   "People refusing to broadcast or publish a banned advertisement would be protected from civil proceedings."
+  ],
+  "affected": "Licensed interactive wagering service providers and print, online, television and radio media would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:10:52.298807+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

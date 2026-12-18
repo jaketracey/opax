@@ -117,9 +117,35 @@
    "url": "https://www.legislation.gov.au/C2026A00014",
    "document_date": "2026-03-26",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7425_first-reps/0000%22",
+   "document_date": "2026-02-05",
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 13,
+  "basis": "text",
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "describes_version": "as introduced",
+  "as_of": "2026-02-05",
+  "sentences": [
+   "The bill would keep the National Commissioner and supporting National Commission in place to serve Aboriginal and Torres Strait Islander children and young people.",
+   "The Commissioner could hold inquiries into matters within the role, publish findings and issue written notices requiring information, documents or answers.",
+   "The Commission’s work would focus on the rights and wellbeing of Aboriginal and Torres Strait Islander people aged under 25."
+  ],
+  "changes": [
+   "Failure to comply with a notice without reasonable excuse would carry a civil penalty of 30 penalty units, except for Australian government entities and officials.",
+   "The Commissioner would need to be Aboriginal or Torres Strait Islander or both, and could serve for up to five years per term and seven years overall.",
+   "The Commission could charge for advisory services on the Commonwealth’s behalf.",
+   "An independent review with public consultation would begin as soon as practicable after three years of operation."
+  ],
+  "affected": "The proposals would affect Aboriginal and Torres Strait Islander people under 25 and anyone who receives a notice to provide information.",
+  "model": "GPT-6 (Codex)",
+  "generated_at": "2026-12-18T06:13:52.983773+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-9907",

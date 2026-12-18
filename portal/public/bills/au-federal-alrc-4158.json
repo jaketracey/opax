@@ -41,8 +41,35 @@
    "url": null
   }
  ],
- "sources": [],
- "summary": null,
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r5056_ems_ea412586-104b-4742-9eee-d84484ae3b2a%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-05-27",
+  "sentences": [
+   "The bill would set up an independent Commonwealth body, the Office of Animal Welfare, to advise on protecting animal welfare in activities the Commonwealth regulates.",
+   "Its chief executive officer would review live export standards and supply chain assurance, report on Commonwealth animal welfare policy and laws, and review how the Department enforces those laws.",
+   "Reports with recommendations would go to the Minister for tabling in Parliament, and the Minister would have to table a written response to those recommendations."
+  ],
+  "changes": [
+   "An advisory committee would advise the chief executive officer on their functions.",
+   "The Minister would be able to direct the chief executive officer, who would have to comply.",
+   "The office would report on possible harmonisation of animal welfare laws across the Commonwealth, States and Territories.",
+   "The office would produce an annual report to be tabled in Parliament."
+  ],
+  "affected": "The committee would include representatives of animal welfare organisations, consumer groups, scientists, ethicists, the Department, and commercial producers or purchasers of animals.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:27:46.674927+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

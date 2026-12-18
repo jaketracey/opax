@@ -105,9 +105,37 @@
    "url": "https://www.legislation.gov.au/C2026A00001",
    "document_date": "2026-01-21",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7421_first-reps/0000%22",
+   "document_date": "2026-01-20",
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "text",
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "describes_version": "as introduced",
+  "as_of": "2026-01-20",
+  "sentences": [
+   "The bill would create a national gun buyback, expand federal firearms background checks, tighten firearm import rules and create new offences for online firearms and explosives manufacturing material.",
+   "The Commonwealth would reimburse part of the compensation paid under approved schemes during each state’s buyback period, normally 1 January 2026 to 31 December 2027 unless varied for that state.",
+   "Most parts would start the day after Royal Assent, while the new online offences would start on the 28th day after Royal Assent."
+  ],
+  "changes": [
+   "Goods containing violent extremist material or prohibited symbols would be covered by import and export controls.",
+   "Firearms background checks could consider security assessments, criminal intelligence assessments and citizenship status.",
+   "The Minister could apply public safety tests to imports of firearms and weapons.",
+   "Failing a safety test would generally prevent import unless the public interest or national interest test was met.",
+   "Deliberately accessing material via a carriage service while reckless about whether it covers firearms or explosives manufacture would carry up to five years in prison, subject to defences.",
+   "People working for appropriately licensed businesses would have a defence for qualifying conduct connected with the business."
+  ],
+  "affected": "The changes would affect people applying for or holding firearms licences and those importing firearms or weapons.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:09:50.138325+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-9807",

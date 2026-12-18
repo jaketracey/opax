@@ -97,7 +97,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-02-08",
+  "sentences": [
+   "The bill would change housing tax concessions by restricting foreign residents' main residence exemption and introducing an additional capital gains discount for eligible affordable housing investments.",
+   "It would offer a discount of up to 10 per cent where a dwelling provides affordable housing for periods totalling at least three years.",
+   "Transitional rules would preserve the main residence exemption for certain dwellings held before the announcement, where the relevant capital gains tax event occurs by 30 June 2019."
+  ],
+  "changes": [
+   "The foreign resident principal asset test would count participation interests held by associates.",
+   "Developers selling near-new dwellings to foreign buyers under exemption certificates would make reconciliation payments.",
+   "To qualify as affordable housing, a dwelling’s tenancy or occupancy would have to be managed exclusively by an eligible community housing provider.",
+   "Community housing providers issuing affordable housing certificates would report annually to the Commissioner of Taxation."
+  ],
+  "affected": "Foreign resident homeowners, individual affordable housing investors, property developers and eligible community housing providers would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:23:33.407090+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

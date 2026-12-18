@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-02-15",
+  "sentences": [
+   "The bill would temporarily allow visas to be granted regardless of whether applicants are inside or outside Australia, overriding specified location requirements at grant.",
+   "The flexibility would begin the day after Royal Assent and cover grants made through 31 December 2021, after which the usual processing requirements would resume.",
+   "Applicants would still need to satisfy other visa requirements, and restrictions concerning people in immigration clearance would remain under the proposed temporary arrangements."
+  ],
+  "changes": [
+   "A visa normally requiring the applicant's presence in Australia could be granted while they are overseas.",
+   "A visa normally requiring the applicant to be overseas could be granted in Australia, outside immigration clearance.",
+   "The concession would cover applications lodged before, on or after commencement."
+  ],
+  "affected": "The proposal would affect visa applicants required to be inside or outside Australia when their visa is granted.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:39:03.354962+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

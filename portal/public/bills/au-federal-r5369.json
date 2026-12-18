@@ -125,7 +125,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-10-30",
+  "sentences": [
+   "The bill would prohibit the Australian War Memorial from charging entry and vehicle parking fees at its premises in Campbell in the Australian Capital Territory.",
+   "It would limit the memorial's general powers and remove the ability to set entry charges by regulation for land and buildings at that location.",
+   "Charges for venue hire, educational programs and other additional services would remain possible, as would voluntary donations, with commencement the day after royal assent."
+  ],
+  "changes": [
+   "The memorial could not set fees for parking vehicles on its Campbell land.",
+   "Entry charges for the memorial's Campbell land and buildings would be prohibited.",
+   "The regulation-making power for entry charges would exclude the memorial's land and buildings in Campbell."
+  ],
+  "affected": "The restrictions would affect the Australian War Memorial and people entering or parking at its Campbell premises.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:24:25.102997+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

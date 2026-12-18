@@ -107,7 +107,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 12,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-02-26",
+  "sentences": [
+   "The bill would preserve offshore petroleum titleholders' tenure when jurisdictional boundaries shift and adjust rules for title conditions, extensions and the offshore regulator's functions.",
+   "Separately, new section 265A would extend exploration permits and retention leases while the Joint Authority considers an application to suspend their conditions.",
+   "Most provisions would begin the day after royal assent, while specified retention lease renewal provisions would operate retrospectively from 20 June 2014."
+  ],
+  "changes": [
+   "Titleholders could request variation and suspension of conditions in a single document.",
+   "An exemption from a condition would no longer provide grounds for extending an exploration permit or retention lease.",
+   "Petroleum and greenhouse gas functions would have separate requirements for conferral on the National Offshore Petroleum Safety and Environmental Management Authority.",
+   "Conferring functions in waters landward of the territorial sea baseline would require an implemented ministerial agreement on cost recovery."
+  ],
+  "affected": "The changes would affect offshore titleholders and the offshore safety and environmental regulator.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:20:49.752188+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

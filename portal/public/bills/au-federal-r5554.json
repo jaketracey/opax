@@ -61,7 +61,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-10-12",
+  "sentences": [
+   "The bill would require immigration and border protection workers to report suspected physical or sexual assaults against children held in immigration detention to the Border Force Commissioner.",
+   "Workers with reasonable grounds to believe a child had suffered or was suffering a reportable assault would have to give written notice within 24 hours.",
+   "The reporting duty would cover onshore and offshore detention, excluding offshore workers who are not Australian citizens, and would begin when the bill receives Royal Assent."
+  ],
+  "changes": [
+   "Failure to notify the commissioner would be an offence carrying 60 penalty units.",
+   "A worker reasonably believing someone else had reported the assault would be exempt from the offence.",
+   "The commissioner would have to notify relevant policing and child safety authorities.",
+   "The commissioner would be required to retain a written record of every reported assault."
+  ],
+  "affected": "The proposal would impose reporting duties on covered staff and contractors and on the Australian Border Force Commissioner.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:25:16.096743+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

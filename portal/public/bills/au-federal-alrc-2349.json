@@ -105,9 +105,35 @@
    "url": "https://www.legislation.gov.au/C2013A00063",
    "document_date": "2013-06-26",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r4990_ems_cfe13b7e-d808-49c3-846d-1e4effb2d598%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-03-13",
+  "sentences": [
+   "The bill would authorise registration fees, imposed as taxes, to recover costs of running the Water Efficiency Labelling and Standards (WELS) scheme for water-using products.",
+   "The minister could set fee amounts or formulas by legislative instrument, considering all WELS scheme costs rather than only the costs of processing registrations.",
+   "It would cover applications made in or outside Australia from 15 September 2013, and sits with a companion bill making consequential amendments to the WELS Act."
+  ],
+  "changes": [
+   "Registration application fees would be imposed as taxes.",
+   "The minister would have to give a draft fee instrument to each participating state or territory.",
+   "Fees would not be allowed to aim to recover more than all costs of administering the scheme.",
+   "The bill would not impose taxation on property belonging to a state."
+  ],
+  "affected": "People applying to register water efficiency products, including applicants outside Australia, would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:27:58.827129+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

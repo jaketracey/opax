@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-04-02",
+  "sentences": [
+   "The bill would authorise Commonwealth funding for expenditure outside ordinary annual government services, including capital investment, corporate entities and financial assistance to other governments.",
+   "It would provide roughly seven-twelfths of estimated 2019-20 funding in those categories plus Budget measures, alongside a separate bill supplying the remaining five-twelfths.",
+   "It would commence on 1 July 2019 or royal assent, whichever is later, and automatically repeal at the start of 1 July 2022."
+  ],
+  "changes": [
+   "The Finance Minister could allocate urgent additional funding, subject to a $380 million advance limit.",
+   "Annual debit limits would be set for general financial assistance and national partnership payments.",
+   "Listed ministers could determine payment conditions, amounts and timing for states, territories and local governments.",
+   "Appropriations could be credited to special accounts with matching purposes."
+  ],
+  "affected": "Commonwealth departments and corporate entities, state and territory governments, local governments and ministers administering appropriations are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:17:28.015385+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

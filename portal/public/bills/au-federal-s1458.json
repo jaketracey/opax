@@ -131,7 +131,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2025-07-23",
+  "sentences": [
+   "The bill would amend several health laws, mainly to protect the integrity of Medicare and other health benefit schemes, strengthen therapeutic goods regulation and make minor tobacco law changes.",
+   "It would cut the usual period for bulk-billed Medicare and dental claims from 2 years to 1 year, widen offences covered by investigative powers and broaden debt recovery.",
+   "Other parts would change therapeutic goods rules on shortages and vaping, and tobacco rules on e-cigarette advertising, with most measures starting the day after Royal Assent."
+  ],
+  "changes": [
+   "One definition of relevant offence would replace several and would cover offences such as money laundering and forgery.",
+   "The Minister would have to decide whether to exercise the pharmacy approval power within four months of receiving a request, replacing the two-stage process.",
+   "The Chief Executive Medicare could require material relevant to administering the Health Insurance Act from a person reasonably suspected of having it, with at least 21 days to comply.",
+   "The Secretary could give directions on reasonable grounds for believing that someone was breaching therapeutic goods requirements for particular goods and that directions would serve public health or safety."
+  ],
+  "affected": "Medicare practitioners, pharmacists seeking ministerial approval and corporations involved in tobacco or e-cigarette sponsorship are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:10:35.474943+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-9639",

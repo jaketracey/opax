@@ -113,7 +113,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-08-11",
+  "sentences": [
+   "The bill would exempt certain renewable energy charge refunds from income tax, change industry code penalties and powers, revise superannuation certificate requirements and allow information sharing in family law proceedings.",
+   "Court registries could obtain a party's superannuation details from the Commissioner of Taxation on the other party's application, for use in permitted family law proceedings.",
+   "Funds whose assets would all be segregated pension assets but for a small fund rule could use the segregated method, though some funds would still need actuarial certificates."
+  ],
+  "changes": [
+   "Refunds of large-scale generation shortfall charges made from 1 January 2019 would become free of income tax.",
+   "The maximum penalty that non-franchising industry code regulations could prescribe would double from 300 to 600 penalty units.",
+   "Franchising codes could prescribe penalties of $500,000 for people other than corporations.",
+   "An industry code could confer compliance monitoring powers, but only the Australian Competition and Consumer Commission, Australian Energy Regulator or relevant minister could grant exemptions.",
+   "Disclosure and further sharing of superannuation information would be restricted to permitted family law proceedings."
+  ],
+  "affected": "Electricity retailers, large industrial electricity users, industry code participants, superannuation trustees and parties to permitted family law proceedings are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:16:15.752408+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

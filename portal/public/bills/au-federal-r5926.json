@@ -113,7 +113,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-06-21",
+  "sentences": [
+   "The bill would preserve earlier visa refusal, cancellation and related character decisions that relied on confidential agency information if its statutory protection were invalid.",
+   "It would prevent those decisions being invalidated solely because protected information was used or withheld, or because the decision maker misunderstood its legal protection.",
+   "The validation provision would cover decisions made before commencement, except specified cases with reserved or adverse court judgments, and leave other available review grounds intact."
+  ],
+  "changes": [
+   "A new validation provision would apply to decisions by the minister and delegated decision makers.",
+   "The provision would operate retrospectively by treating covered decisions as never invalid on the specified grounds.",
+   "The amendments would begin the day after Royal Assent."
+  ],
+  "affected": "The changes would affect non-citizens covered by the specified visa refusal, cancellation and related decisions.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:11:44.928187+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-4874",

@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 12,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-03-16",
+  "sentences": [
+   "The bill would amend customs, trade description and maritime powers laws, covering import charges, export goods handling, tariff concessions and enforcement at sea.",
+   "It would let the Minister exempt certain owners or goods from the import declaration processing charge by legislative instrument, with refunds for exempt payers.",
+   "The whole bill would start the day after royal assent."
+  ],
+  "changes": [
+   "Permission to move, alter or interfere with export goods would extend to duty-free shop goods.",
+   "For tariff concession orders, goods other than unmanufactured raw products would count as Australian production if made wholly or partly in Australia.",
+   "Producers of made-to-order capital equipment would need relevant production within 5 years, not 2 years.",
+   "Regulations under the trade descriptions law would be able to set penalties up to 50 penalty units.",
+   "Maritime powers begun under Part 2 could continue through or above foreign waters if the relevant officer or Minister considers passage consistent with the sea law convention, even if that assessment is defective."
+  ],
+  "affected": "Owners of imported goods, Australian manufacturers and maritime officers would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:26:32.090627+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

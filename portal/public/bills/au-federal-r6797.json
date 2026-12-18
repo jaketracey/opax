@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 13,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-10-25",
+  "sentences": [
+   "The bill would repeal the law letting the government require social security recipients to use the Cashless Debit Card, ending that program.",
+   "The card regime would end on 31 January 2022 and the Minister would have to prepare local jobs and services plans for specified areas.",
+   "The Minister would publish the plan by 31 January 2022 and release cost estimates, card contracts with Indue Ltd taking account of commercial confidentiality, and documents on the technology working group and product blocking."
+  ],
+  "changes": [
+   "The Minister would be able to make transitional rules from 1 February 2022.",
+   "The Minister would have to consult community, First Nations, health, business and government bodies when making the plan.",
+   "The Cape York plan would need transitional arrangements supporting the Family Responsibilities Commission, including limited income management.",
+   "Indue Ltd contracts would be published by 31 December 2021 or within 7 days of commencement.",
+   "Both houses of Parliament would receive the published plans, cost estimates, contracts and documents."
+  ],
+  "affected": "Social security recipients required to use the Cashless Debit Card and the Minister are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:13:34.329554+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

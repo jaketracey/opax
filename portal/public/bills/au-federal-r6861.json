@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2022-03-30",
+  "sentences": [
+   "The bill would change how the Wreck Bay Aboriginal Community Council in the Jervis Bay Territory is governed and would support long home ownership style leases for its registered members.",
+   "It would raise the contract value needing ministerial approval from $100,000 to $1 million and exempt leases of 40 years or more from residential tenancy law.",
+   "It would also rename the principal Act to include waters, with the whole Act starting the day after Royal Assent."
+  ],
+  "changes": [
+   "Registered members could remove the whole executive committee by a two thirds vote at a special meeting.",
+   "Executive members and candidates would have to meet a fit and proper person test.",
+   "Members missing three consecutive meetings without leave or reasonable excuse could have their seat declared vacant.",
+   "A Chief Executive Officer position would be created and added to the Council's accountable authority.",
+   "The rule requiring the Council to agree a leaseback of Booderee park land to the parks Director would be repealed."
+  ],
+  "affected": "The Wreck Bay Aboriginal Community Council, its registered members, eligible children, executive members and the Registrar are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:15:35.164778+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

@@ -119,7 +119,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2020-04-08",
+  "sentences": [
+   "The bill would authorise spending from the Consolidated Revenue Fund in 2019-20 on government services that fall outside its ordinary yearly operations.",
+   "It would let the Finance Minister allocate extra amounts for urgent spending, capped at $24,000 million, with allocations offset against a matching advance in a 2020-2021 Supply Act.",
+   "It would commence on Royal Assent and repeal at the start of 1 July 2022, and it sits alongside Appropriation Bill (No. 5) 2019-2020."
+  ],
+  "changes": [
+   "The bill would appropriate $150 million in 2019-2020 to the Department of Finance to replenish the Comcover insurance fund.",
+   "Determinations allocating the advance would be tabled in Parliament but could not be disallowed.",
+   "Payments between non-corporate entities would be treated as real transactions that use up an appropriation.",
+   "The bill would fund financial assistance to the States, territories and local governments for specified outcomes.",
+   "Payments for corporate entities would have to be used for those entities' purposes."
+  ],
+  "affected": "Non-corporate Commonwealth entities, corporate entities, the Finance Minister, the Department of Finance, and States, territories and local governments are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:14:33.017806+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

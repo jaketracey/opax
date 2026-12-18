@@ -107,7 +107,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-06-24",
+  "sentences": [
+   "The bill would change tax treatment for mining transactions, in-house software, instalment investments and company losses through amendments to income tax legislation across four schedules.",
+   "For depreciation purposes, in-house software would have a statutory effective life of five years rather than four, generally for assets first used from 1 July 2015.",
+   "Other provisions would provide relief for qualifying exploration arrangements, attribute instalment trust tax consequences to investors and revise ownership rules for using company losses."
+  ],
+  "changes": [
+   "Taxpayers realigning mining interests for a common project could obtain rollover relief.",
+   "Certain costs of improving mining information could be deducted immediately regardless of its original source.",
+   "Qualifying instalment arrangements would generally pass underlying asset income tax consequences to investors instead of trustees.",
+   "Company ownership tracing would stop at specified entities, including complying superannuation funds."
+  ],
+  "affected": "Mining and exploration businesses, software users, instalment investors, regulated superannuation funds and companies seeking to use tax losses are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:21:03.743135+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

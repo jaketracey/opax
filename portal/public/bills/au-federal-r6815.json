@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-11-24",
+  "sentences": [
+   "The bill would amend the Migration Act 1958 to create offences for coercing or unduly pressuring non-citizens over work and introduce employer sanctions.",
+   "It would let the Minister bar sanctioned employers from taking on new non-citizen workers, require online visa checks before hiring and increase penalties for work-related breaches.",
+   "Schedule 1 would start by proclamation or, failing that, on the day after the 12-month period beginning on royal assent."
+  ],
+  "changes": [
+   "The new coercion offences would carry up to 2 years imprisonment, 360 penalty units, or both.",
+   "A prohibited employer allowing additional non-citizens to begin work would face a civil penalty of 240 penalty units.",
+   "The Minister would publish specified details of prohibited employers on the department’s website, except in circumstances prescribed by regulation.",
+   "Existing work-related civil penalties would rise from 90 to 240 penalty units.",
+   "The Australian Border Force would gain enforceable undertakings and compliance notice powers."
+  ],
+  "affected": "Employers, labour hire intermediaries, approved work sponsors and non-citizen workers would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:16:35.417005+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

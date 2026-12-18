@@ -179,7 +179,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2023-03-09",
+  "sentences": [
+   "The bill would create a new Higher Education Loan Program loan for university startup accelerator courses, add Avondale University to the listed private universities, and lift Australian Research Council funding caps.",
+   "Loans would be capped at the top student contribution amount for medicine, dentistry and veterinary science, which was $11,800 in 2023, with at most two loans per person.",
+   "The bill would commence the day after Royal Assent, with Avondale University becoming eligible for grants from 1 January 2024."
+  ],
+  "changes": [
+   "Loan payments would go directly to course providers, and students would incur a Commonwealth debt on the census date.",
+   "Providers would be barred from charging accelerator course fees above the loan cap.",
+   "The new loans would not count towards the existing loan limit.",
+   "Students entitled to the loan could qualify for payments such as youth allowance and austudy while studying.",
+   "Research funding would rise, with a new cap of $893,036,000 for the year starting 1 July 2025."
+  ],
+  "affected": "Final year undergraduates, postgraduate students, recent graduates, higher education providers running accelerator courses, and Avondale University are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:11:56.851326+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-8023",

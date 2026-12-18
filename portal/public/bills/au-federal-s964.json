@@ -67,7 +67,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-06-18",
+  "sentences": [
+   "The bill would change the Migration Act 1958 so that a child born in Australia is not treated as having entered the country by sea.",
+   "It would replace the existing rule on arrivals by aircraft with a new rule covering both people landing by aircraft and people born in the migration zone.",
+   "The bill would start the day after Royal Assent, and the sponsor says it would stop such babies being sent to offshore detention centres."
+  ],
+  "changes": [
+   "The bill would repeal the current paragraph defining who has not entered Australia by sea.",
+   "A person born in the migration zone would be deemed not to have entered Australia by sea.",
+   "Such a child would therefore not be an unauthorised maritime arrival liable to offshore transfer."
+  ],
+  "affected": "Children born in Australia to asylum seeker parents would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:24:28.103517+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-4101",

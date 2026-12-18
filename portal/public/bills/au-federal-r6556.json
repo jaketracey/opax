@@ -125,7 +125,29 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2020-05-12",
+  "sentences": [
+   "The bill would move rules protecting data from the Commonwealth COVIDSafe contact tracing app into the Privacy Act and give app users stronger privacy safeguards.",
+   "Permitted uses would include state and territory contact tracing and enforcing these protections, with misuse carrying up to five years in prison, 300 penalty units or both.",
+   "COVIDSafe data in the national store would be deleted as soon as reasonably practicable after the day set by the Health Minister, with repeal of the protections 90 days after that day."
+  ],
+  "changes": [
+   "Requiring anyone to download or use the app, or consent to uploading its data, would be an offence.",
+   "Decrypting app data stored on a phone or similar device would be an offence.",
+   "Data held in the national store would have to remain in Australia.",
+   "Current and former users would be able to request deletion of their registration data.",
+   "The Information Commissioner would be able to investigate state and territory health authorities over their handling of app data.",
+   "The data store administrator and health authorities would have to notify the Commissioner of any breach."
+  ],
+  "affected": "COVIDSafe app users, the data store administrator, state and territory health authorities and employers are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:16:03.652738+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

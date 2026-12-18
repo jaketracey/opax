@@ -119,7 +119,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-08-12",
+  "sentences": [
+   "The bill would tighten federal political party registration rules by increasing membership requirements and restricting names, abbreviations and logos that reuse another party's key words.",
+   "Parties without federal parliamentary representation would need 1,500 unique members, replacing the 500-member requirement, and each person could count for only one party.",
+   "Key-word restrictions would allow written consent from the earlier registered party and exceptions for generic terms, geographical names and the word democratic."
+  ],
+  "changes": [
+   "Registered parties without parliamentary representation would have three months after Royal Assent to meet the higher membership requirement.",
+   "A member claimed by multiple parties would have 30 days to nominate one, otherwise none could count them.",
+   "Frivolous or vexatious proposed party names and abbreviations would become grounds for refusing registration.",
+   "The key-word rules would also cover grammatical forms and commonly accepted variants."
+  ],
+  "affected": "Political parties seeking or holding federal registration and members counted towards their registration requirements are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:30:32.922098+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

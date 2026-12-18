@@ -119,7 +119,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-02-25",
+  "sentences": [
+   "The bill would keep the statutory recognition of Aboriginal and Torres Strait Islander peoples operating for an additional three years by postponing its expiry.",
+   "It would replace the recognition Act's two-year duration with five years, moving its sunset date to 28 March 2018 and updating an accompanying note.",
+   "The extension would begin the day after royal assent and is intended to allow time for a referendum on recognition in the Australian Constitution."
+  ],
+  "changes": [
+   "The duration specified in section 5 would be increased from two years to five years.",
+   "The note attached to section 5 would lose its reference to two years.",
+   "The amending legislation would start on the day following royal assent."
+  ],
+  "affected": "The proposed extension would cover legislation recognising Aboriginal and Torres Strait Islander peoples.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:21:21.891736+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

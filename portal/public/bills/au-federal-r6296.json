@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-02-18",
+  "sentences": [
+   "The bill would phase out thermal coal exports, prohibit imports subject to limited exceptions, and end covered thermal coal mining and power activities in Australia.",
+   "It would immediately prohibit new or expanded mines and power stations, reduce export limits from 1 July 2019 and prohibit existing activities from 1 January 2030.",
+   "The bill would commence the day after royal assent, exclude coking coal and allow limited research, analysis or display exceptions within its import, export and activity rules."
+  ],
+  "changes": [
+   "Pre-2030 thermal coal exports would require ministerial permission within annual export limits.",
+   "Import exceptions could not be used for research relating to power stations or coal mines.",
+   "Thermal coal activities would include handling, stockpiling, processing and transport.",
+   "Bilateral environmental agreements would not cover thermal coal activities.",
+   "Export permission decisions could be reviewed by the Administrative Appeals Tribunal."
+  ],
+  "affected": "Thermal coal miners, power station operators, coal transport and handling businesses, exporters, importers and environmental regulators are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:18:39.049866+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

@@ -125,7 +125,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-03-28",
+  "sentences": [
+   "The bill would amend multinational tax avoidance and small business capital gains rules, clarify venture capital concessions for financial technology investments and exempt certain defence abuse reparation payments.",
+   "It would attribute certain supplies and income of closely related trusts or partnerships to foreign entities when assessing whether multinational anti-avoidance rules applied.",
+   "The multinational changes would apply from 1 January 2016, while additional small business concession conditions would cover capital gains events from 1 July 2017."
+  ],
+  "changes": [
+   "Shares and trust interests would face a modified active asset test examining underlying businesses and assets before accessing small business capital gains concessions.",
+   "For investments made from 1 July 2018, developing technology for finance, insurance or investing would be excluded from the list of ineligible venture capital activities.",
+   "Commonwealth payments linked to a Defence Force Ombudsman recommendation about abuse by Australian Defence Force personnel would be exempt from income tax from 2017-18.",
+   "The tax exemption for the concluded Defence Abuse Reparation Scheme would be repealed."
+  ],
+  "affected": "Multinational entities engaged in tax avoidance, taxpayers seeking small business concessions, venture capital partnerships investing in financial technology and recipients of Ombudsman recommended reparation payments would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:22:02.902201+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

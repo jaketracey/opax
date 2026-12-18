@@ -125,7 +125,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-07-14",
+  "sentences": [
+   "The bill would give importers of bulk synthetic greenhouse gas a temporary exemption from the carbon charge part of the import levy.",
+   "The exemption would apply to gas imported after 1 April 2014 that is placed in a customs warehouse and not removed for home consumption before 1 July 2014.",
+   "It would only operate for the quarter starting 1 April 2014 and would commence alongside a companion bill repealing the carbon charge on import levies."
+  ],
+  "changes": [
+   "Controlled substance licence holders would be exempt from the carbon charge component if all conditions are met.",
+   "The Commonwealth would refund levy overpaid during that quarter where the overpayment is wholly due to the exemption.",
+   "Importers claiming the exemption would have to report the quantity and kind of gas it covers.",
+   "The provisions would not take effect unless the companion import levy amendment bill receives Royal Assent."
+  ],
+  "affected": "Holders of controlled substance licences who import bulk synthetic greenhouse gases, including individuals among those licensees, are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:26:03.934825+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

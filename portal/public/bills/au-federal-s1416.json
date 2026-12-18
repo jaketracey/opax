@@ -53,7 +53,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 3,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2024-06-25",
+  "sentences": [
+   "The bill would require the Housing Minister to prepare and keep a National Housing and Homelessness Plan, which the sponsor says would improve the governance and accountability of national housing policy.",
+   "The Plan would be fully refreshed on a 10-year cycle, the Minister would report to Parliament on its effectiveness every three years, and Housing Australia would be the lead agency assisting the Minister.",
+   "The bill would also create a National Housing Consumer Council and an independent National Housing and Homelessness Advocate, with the legislation commencing on royal assent."
+  ],
+  "changes": [
+   "Plan goals would include adequate housing for everyone in Australia, preventing and ending homelessness, improving affordability and supply, and involving Aboriginal and Torres Strait Islander Peoples in housing programs affecting them.",
+   "A Consumer Council of 9 to 16 members, including people with lived experience of housing need, Indigenous Australians and people with disability, would advise the Minister.",
+   "The Advocate, appointed by the Governor-General for up to three years and renewable to six in total, would monitor Plan progress and review systemic housing issues but not individual complaints.",
+   "The Advocate would report annually to the Minister, who would table the report within 15 sitting days and respond to any recommendations within six months.",
+   "Housing Australia would review the Plan's effectiveness as the basis for its renewal after 10 years, with the review tabled in Parliament."
+  ],
+  "affected": "People who have experienced housing need or homelessness would be among those able to participate in putting the plan into practice.",
+  "model": "Claude Fable 5.1",
+  "generated_at": "2026-11-10T09:14:00Z"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

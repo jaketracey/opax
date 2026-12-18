@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-10-28",
+  "sentences": [
+   "The bill would create a new accountability regime for banks, insurers and superannuation trustees and their senior leaders, to be run jointly by two financial regulators.",
+   "Covered entities would need to register senior executives, assign responsibility for every part of their business, and defer at least 40 per cent of those executives' variable pay for four years.",
+   "It would apply to banking from the later of 1 July 2022 or six months after assent, and to insurance and superannuation from the later of 1 July 2023 or 18 months after."
+  ],
+  "changes": [
+   "The existing banking executive accountability scheme would be repealed once the new regime applies to banks.",
+   "Maximum civil penalties would be at least 50,000 penalty units for entities and at least 5,000 penalty units for individuals.",
+   "Regulators would be able to disqualify executives who breach their accountability obligations.",
+   "Regulators would be able to direct entities to reallocate executive responsibilities to address prudential risks."
+  ],
+  "affected": "Banks, insurers, superannuation trustees and their directors and most senior executives would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:16:39.486730+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

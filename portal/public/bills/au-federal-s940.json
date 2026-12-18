@@ -55,7 +55,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-12-09",
+  "sentences": [
+   "The bill would give landholders a right to refuse gas or coal mining on their land by requiring corporations to obtain prior written authorisation.",
+   "It would be an offence for constitutional corporations to enter or stay on food producing land they do not own to mine gas or coal, or to carry out that mining, without written authorisation from every ownership interest holder.",
+   "Activities already underway when the Act starts would not need fresh authorisation, but moving from exploration to production would, and the bill would commence the day after Royal Assent."
+  ],
+  "changes": [
+   "Landholders would be able to sue a contravening corporation within six years.",
+   "Courts would be able to grant, vary or discharge permanent or interim injunctions.",
+   "Respondent corporations would have to pay all of a landholder's costs unless the action was vexatious or unreasonable.",
+   "Authorisations not following the required process and content rules would be invalid.",
+   "The Act would apply to corporations acting within partnerships or joint ventures."
+  ],
+  "affected": "Owners of food producing land and constitutional corporations engaging in gas or coal mining, including within joint ventures and partnerships, are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:24:43.447054+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-3164",

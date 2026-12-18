@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 12,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-09-01",
+  "sentences": [
+   "The bill would raise fortnightly family tax benefit Part A rates and some youth payments, restructure Part B rates by youngest child age, and phase out end-of-year supplements.",
+   "Part A rates would rise by $10.08 a fortnight per child, and Part B would increase by $1,000.10 a year where the youngest child is under one.",
+   "The changes would start in stages on 1 July 2016, 1 July 2017 and 1 July 2018."
+  ],
+  "changes": [
+   "Youth allowance and disability support pension rates for some under 18s would be linked to a family tax benefit child rate from 1 July 2018.",
+   "Part B would be cut to $1,000.10 a year for some families whose youngest child is aged 13 to 16.",
+   "Single parents under 60, except grandparents and great-grandparents, would lose Part B from 1 January of the year their youngest child turns 17.",
+   "The Part A supplement would fall to $602.25 then $302.95, and be withdrawn from 1 July 2018.",
+   "The Part B supplement would fall to $302.95 then $153.30, and be withdrawn from 1 July 2018."
+  ],
+  "affected": "Families receiving family tax benefit, single parents, grandparents and great-grandparents, and young youth allowance and disability support pension recipients would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:20:57.967609+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

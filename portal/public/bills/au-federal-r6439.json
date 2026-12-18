@@ -107,7 +107,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-10-23",
+  "sentences": [
+   "The bill would remove the main residence exemption from capital gains tax for most foreign residents, add an affordable housing discount and require developers to pay fees on sales to foreign persons under near-new dwelling exemption certificates.",
+   "Foreign residents of six years or less could keep the exemption after certain life events, and the extra discount of up to 10 per cent would need three years of affordable housing use.",
+   "The residence changes would apply from 9 May 2017, the discount from 1 January 2018, and the developer fees from 1 July 2017, alongside a companion fees bill."
+  ],
+  "changes": [
+   "Owners holding a dwelling since before 9 May 2017 would keep the exemption for sales on or before 30 June 2020.",
+   "Qualifying life events would include a terminal medical condition or death of a spouse or young child, or a family law asset split.",
+   "The principal asset test for foreign residents would count interests held by associates.",
+   "Affordable housing would need exclusive management by an eligible community housing provider, which would certify use and report annually to the Commissioner of Taxation.",
+   "Developers would make reconciliation payments every six months for near-new dwellings sold to foreign persons."
+  ],
+  "affected": "Foreign resident individuals, deceased estates, special disability trusts, individual affordable housing investors, community housing providers and property developers are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:16:04.594018+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-6042",

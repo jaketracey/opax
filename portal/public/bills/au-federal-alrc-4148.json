@@ -29,8 +29,34 @@
    "url": null
   }
  ],
- "sources": [],
- "summary": null,
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r4995_ems_ea192f6c-cd68-46b6-8e4b-503d060092b2%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-03-14",
+  "sentences": [
+   "The bill would change the journalism exemption under privacy law for covered news organisations, linking it to membership of a recognised media self-regulation body.",
+   "Organisations outside a recognised body, or with suspended membership rights, would become subject to privacy rules governing how they collect, store and disclose personal information.",
+   "The bill would operate alongside the proposed news media self-regulation legislation, with a safeguard protecting the implied constitutional freedom of political communication."
+  ],
+  "changes": [
+   "The additional exemption condition would require membership rights to remain unsuspended.",
+   "Organisations losing the exemption could face individual privacy complaints and oversight by the Australian Information Commissioner’s office.",
+   "The new condition would not apply where it infringed the implied constitutional freedom of political communication."
+  ],
+  "affected": "Covered print and online news organisations and individuals making privacy complaints are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:27:41.914598+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

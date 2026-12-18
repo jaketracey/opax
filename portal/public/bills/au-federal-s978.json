@@ -79,7 +79,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-09-25",
+  "sentences": [
+   "The bill would narrow the racial discrimination law's prohibition on public conduct by removing acts that offend or insult from the grounds specified in section 18C.",
+   "It would delete the words offend and insult from the relevant paragraph, while retaining its protections concerning conduct that humiliates or intimidates people on racial grounds.",
+   "The amendment would begin the day after royal assent, with the existing good-faith exceptions for artistic, academic and specified public interest expression left in place."
+  ],
+  "changes": [
+   "The word offend would be removed from paragraph 18C(1)(a).",
+   "The same paragraph would also lose the word insult.",
+   "The amending legislation would take effect on the day following royal assent."
+  ],
+  "affected": "People making public statements and people or groups affected by racially based public conduct are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:26:52.257459+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

@@ -113,7 +113,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2024-03-27",
+  "sentences": [
+   "The bill would extend by three years the Criminal Code offence of entering or remaining in an area declared by the Minister for Foreign Affairs, which was due to sunset on 7 September 2024.",
+   "It would change the sunset date in subsection 119.2(6) from 2024 to 2027 and add a matching sunset so the declaration power in section 119.3 also ends on 7 September 2027.",
+   "The bill would also repeal a spent provision of the Intelligence Services Act 2001 that let the Parliamentary Joint Committee on Intelligence and Security review the provisions before 7 January 2024, and would commence the day after Royal Assent."
+  ],
+  "changes": [
+   "The declared areas offence in section 119.2, which carries up to ten years' imprisonment, would continue until 7 September 2027.",
+   "Section 119.3, under which the Minister for Foreign Affairs declares areas, would cease to have effect at the end of 7 September 2027.",
+   "Paragraph 29(1)(bbaa) of the Intelligence Services Act 2001 would be repealed because its review mandate expired on 7 January 2024 without being used."
+  ],
+  "affected": "The proposal would affect Australians who enter or stay in declared areas without a legitimate reason.",
+  "model": "Claude Fable 5.1",
+  "generated_at": "2026-11-10T09:32:00Z"
+ },
  "divisions": [],
  "speeches": [],
  "acts": [

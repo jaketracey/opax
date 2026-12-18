@@ -107,7 +107,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 3,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-11-12",
+  "sentences": [
+   "The bill would refocus the Australian Institute of Aboriginal and Torres Strait Islander Studies (AIATSIS) on its national collection and change how its council is appointed.",
+   "It would replace eight statutory functions with five and retain an Indigenous Council majority, with skills or experience such as collection management, research or law required for five appointees.",
+   "The amendments would start the day after Royal Assent, with transition rules preserving existing memberships, council appointments and the existing institute head’s appointment."
+  ],
+  "changes": [
+   "Council members would be limited to two consecutive terms.",
+   "The minister would have to ensure at least five councillors are Indigenous and at least one is a Torres Strait Islander.",
+   "The statutory Research Advisory Committee would be abolished, allowing the council to establish committees when needed.",
+   "The institute head’s title would change from Principal to Chief Executive Officer."
+  ],
+  "affected": "The changes would affect the Institute and people seeking election or appointment to its Council.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:22:38.180316+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

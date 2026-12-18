@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-02-05",
+  "sentences": [
+   "The bill would add paid and unpaid family and domestic violence leave to national employment standards for employees experiencing violence or supporting eligible relatives.",
+   "Employees would receive 10 paid days each calendar year and two unpaid days per permissible occasion, with unpaid leave unavailable while paid leave remains.",
+   "Casual employees would be paid for rostered hours including casual loading, and eligible relationships would extend to Aboriginal and Torres Strait Islander kinship ties."
+  ],
+  "changes": [
+   "The full annual paid entitlement would accrue at the start of each year and would not carry over.",
+   "Eligible employees could request flexible working arrangements related to violence or caring responsibilities.",
+   "Employers would be barred from disclosing identifying information about leave, subject to specified exceptions.",
+   "Employees, unions or inspectors could seek court orders for disclosure breaches, with a maximum penalty of 30 penalty units."
+  ],
+  "affected": "Employees experiencing family or domestic violence, employees supporting eligible relatives, and their employers would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:18:19.575894+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

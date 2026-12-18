@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-12-02",
+  "sentences": [
+   "The bill would amend the Commonwealth Electoral Act 1918 to lower the dollar threshold above which political donations must be disclosed to the electoral regulator.",
+   "It would cut the donation disclosure threshold from $13,800 to $1,000 and would stop the threshold from being adjusted through ongoing indexation.",
+   "The bill would commence on the first 1 July following Royal Assent, and its explanatory memorandum states it would have no financial impact."
+  ],
+  "changes": [
+   "The bill would replace the threshold definition in subsection 287(1) with a figure of $1,000.",
+   "The bill would repeal the indexation of the disclosure threshold set out in section 321A.",
+   "Political parties would need to give donation details above $1,000, rather than above $13,800, in their annual returns to the Australian Electoral Commission."
+  ],
+  "affected": "Political parties that lodge annual donation returns with the Australian Electoral Commission are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:13:03.841689+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

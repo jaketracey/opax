@@ -79,7 +79,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-05-15",
+  "sentences": [
+   "The bill would change federal marriage law so that same-sex marriages validly entered into overseas could be recognised as marriages under Australian law.",
+   "It would remove the existing provision barring recognition of overseas same-sex marriages and replace it with one covering unions between two men or two women.",
+   "The changes would start on the day after royal assent."
+  ],
+  "changes": [
+   "Section 88EA of the Marriage Act 1961 would be repealed.",
+   "A new section would state that recognised foreign marriages include unions of two men or two women.",
+   "Parties to an overseas same-sex marriage would have the same Commonwealth rights and obligations as an Australian marriage between a man and a woman."
+  ],
+  "affected": "Same-sex couples who married in a foreign country would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:17:19.466118+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

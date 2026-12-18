@@ -125,7 +125,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-07-04",
+  "sentences": [
+   "The bill would add independent and parliamentary oversight to the temporary exclusion order scheme proposed in a companion bill, which concerns Australians returning from overseas.",
+   "It would give the national security legislation monitor and parliamentary intelligence committee review functions covering the scheme’s operation, effectiveness, implications and use of ministerial powers.",
+   "The oversight amendments would commence with the companion temporary exclusion orders legislation and would not start if that legislation does not commence."
+  ],
+  "changes": [
+   "The Independent National Security Legislation Monitor could initiate reviews of the scheme.",
+   "The Parliamentary Joint Committee on Intelligence and Security would have to review the scheme within three years of commencement.",
+   "The committee would gain an ongoing function to monitor and review ministerial powers under the scheme."
+  ],
+  "affected": "The changes would affect the Parliamentary Joint Committee on Intelligence and Security and the Independent National Security Legislation Monitor.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:15:09.880118+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-5765",

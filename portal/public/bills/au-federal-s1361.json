@@ -53,7 +53,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2023-02-08",
+  "sentences": [
+   "The bill would reduce the voting age from 18 to 16 for federal elections and referendums, extending compulsory voting to 16 and 17 year olds.",
+   "It would allow eligible people to enrol or correct their address when voting, including at polling centres on election day and early voting centres.",
+   "People aged 16 or 17 could have non-voting fines waived, and the changes would begin on the day following royal assent."
+  ],
+  "changes": [
+   "Advance enrolment would become available from age 14 instead of 16.",
+   "A provisional vote by an eligible unenrolled person would count as an enrolment claim.",
+   "Referendum voter lists would include eligible people aged 16 and over."
+  ],
+  "affected": "The proposal would affect young people aged 16 and 17 and eligible voters who need to enrol or update an address.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:06:42.626617+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

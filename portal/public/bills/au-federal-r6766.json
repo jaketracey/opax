@@ -131,7 +131,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-08-25",
+  "sentences": [
+   "The bill would establish an Aboriginal-controlled investment corporation and change exploration, mining and land administration rules for Aboriginal land in the Northern Territory.",
+   "The Northern Territory Aboriginal Investment Corporation would receive an initial $500 million and $60 million annually for its first three years from the Aboriginals Benefit Account.",
+   "The changes would also allow exploration applications to be amended without restarting the process, while retaining traditional owners' control over exploration and mining proposals."
+  ],
+  "changes": [
+   "The contract value requiring Land Councils to seek ministerial approval would rise from $1 million to $5 million.",
+   "Separate ministerial consent for an exploration licence would cease to be required once the Land Council consents.",
+   "The bill would prescribe nomination, approval and funding arrangements for bodies holding township leases.",
+   "The corporation would replace the Aboriginals Benefit Account Advisory Committee and administer beneficial payments."
+  ],
+  "affected": "Aboriginal people in the Northern Territory, Land Councils, township leaseholders and exploration applicants are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:29:46.992932+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-7538",

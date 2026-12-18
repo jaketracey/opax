@@ -73,7 +73,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-03-20",
+  "sentences": [
+   "The bill would require organisations and agencies covered by federal privacy law to tell the Australian Information Commissioner and affected people about serious data breaches.",
+   "A breach would be serious where it creates a real risk of serious harm, and notices describing the breach and recommended steps would be due as soon as practicable.",
+   "Credit reporting bodies, credit providers and tax file number recipients would also be covered, with Schedule 1 starting by proclamation within six months of assent or the day after that period."
+  ],
+  "changes": [
+   "Failing to notify would be treated as an interference with an individual's privacy.",
+   "The Commissioner would be able to direct an entity in writing to notify a breach.",
+   "The Commissioner would be able to grant exemptions where satisfied this is in the public interest.",
+   "Where regulations allow, entities would publish notices on their website and in newspapers instead.",
+   "The Administrative Appeals Tribunal could review decisions refusing exemption notices or directing an entity to notify a serious data breach."
+  ],
+  "affected": "Agencies and organisations regulated by privacy law, credit reporting bodies, credit providers, tax file number recipients, law enforcement bodies and individuals whose information is breached are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:26:42.750559+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

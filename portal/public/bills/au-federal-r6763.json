@@ -113,7 +113,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-08-26",
+  "sentences": [
+   "The bill would let the Minister for Health arrange and pay for coronavirus disease 2019 (COVID-19) vaccines, including boosters, along with related treatments and consumables.",
+   "It would rely on an existing standing appropriation in the National Health Act 1953, so these payments would come from the Consolidated Revenue Fund.",
+   "The Act would start on the day of Royal Assent, and the new spending power would end on 30 June 2022."
+  ],
+  "changes": [
+   "The bill would insert a new part on COVID-19 vaccines and treatments into the National Health Act.",
+   "The Minister would be able to provide vaccines, treatments and related consumables directly or arrange for their provision.",
+   "The power would also cover payments under arrangements made before the new section started."
+  ],
+  "affected": "The power to arrange and pay for vaccines and treatments would apply to the Minister for Health.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:13:17.209048+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

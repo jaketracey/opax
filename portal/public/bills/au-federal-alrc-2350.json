@@ -105,9 +105,36 @@
    "url": "https://www.legislation.gov.au/C2013A00053",
    "document_date": "2013-05-28",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r5000_ems_b1f40d18-86c2-4413-a4c4-4319f32aeee0%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-03-13",
+  "sentences": [
+   "The bill would give the Commonwealth express authority to form and join companies, create a framework for recovering mistaken payments, and provide tax loss relief for a military superannuation fund.",
+   "Company powers would depend on regulations naming each company and its objects or activities, while overpayments under specified benefit and remuneration laws would become debts owed to the Commonwealth.",
+   "Unused capital losses of the Military Superannuation and Benefits Fund would pass to the investment trust that received its assets, and all amendments would start the day after Royal Assent."
+  ],
+  "changes": [
+   "The Finance Minister would exercise the new company powers on behalf of the Commonwealth.",
+   "Decisions under the new company power would be exempt from review under the Administrative Decisions (Judicial Review) Act 1977.",
+   "Regulations would list 20 existing Commonwealth companies and their objects or activities.",
+   "Some payments made after a recipient's death would be treated as paid to their estate and would be recoverable.",
+   "Officials would have to publish reports on the number and total amount of known recoverable payments."
+  ],
+  "affected": "The Commonwealth Superannuation Corporation and recipients of disaster recovery payments, judges’ pensions and tribunal-set remuneration would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:28:28.058292+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

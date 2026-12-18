@@ -49,7 +49,29 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2025-07-28",
+  "sentences": [
+   "The bill would amend the Electoral Act and the Referendum Act to prohibit authorising certain electoral or referendum material that is inaccurate and misleading to a material extent.",
+   "It would create civil penalties of up to 1,000 penalty units and a new Electoral Communications Panel within the Australian Electoral Commission to rule on complaints quickly during election periods.",
+   "The prohibitions would cover only paid electoral advertisements and campaign material such as pamphlets, posters and how-to-vote cards during federal election or referendum periods, not opinion, satire, news, art or private communication."
+  ],
+  "changes": [
+   "Authorising a written statement that purports to be factual but is inaccurate and misleading to a material extent would carry a civil penalty of up to 1,000 penalty units.",
+   "False visual or audio depictions of a candidate, such as a deepfake or voice clone, would carry the same maximum penalty unless the candidate authorised them.",
+   "The Panel would have a retired Federal Court judge as Chair and up to 14 members, with Decision Panels of at least three generally deciding reports within two days.",
+   "A Decision Panel could ask the authoriser to retract, correct or take down the material, and apply to the Federal Court if the request is not followed.",
+   "Material substantially or entirely created or modified using digital technology would have to carry a statement saying so.",
+   "The three-day broadcast advertising blackout before polling day for licensed broadcasters and the Special Broadcasting Service would be repealed."
+  ],
+  "affected": "People and organisations authorising covered electoral or referendum material, candidates and licensed broadcasters would be affected.",
+  "model": "Claude Fable 5.1",
+  "generated_at": "2026-11-10T10:06:00Z"
+ },
  "divisions": [],
  "speeches": [
   {

@@ -131,7 +131,29 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-03-16",
+  "sentences": [
+   "The bill would give investors in new early stage innovation companies a tax offset and capital gains tax exemption, and would expand concessions for venture capital partnerships.",
+   "Investors would receive a non-refundable offset of 20 per cent of their investment, capped at $200,000 a year, while retail investors would be limited to $50,000 annually.",
+   "The investor changes would apply to shares issued from the later of 1 July 2016 or Royal Assent, and most partnership changes from 1 July 2016."
+  ],
+  "changes": [
+   "Investors could disregard capital gains on qualifying shares held between one and ten years.",
+   "Early stage innovation companies would have to report investor information to the Commissioner of Taxation.",
+   "Limited partners in new early stage venture capital partnerships would receive an offset of up to 10 per cent of contributions.",
+   "The maximum fund size for these partnerships would rise from $100 million to $200 million.",
+   "When the business invested in had assets worth more than $250 million, tax concessions would be restricted in place of the requirement to sell the investment.",
+   "Innovation Australia would be able to issue public or private rulings on ineligible activities."
+  ],
+  "affected": "Investors in early stage innovation companies, those companies, and limited partners in early stage venture capital partnerships are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:27:15.080680+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-4244",

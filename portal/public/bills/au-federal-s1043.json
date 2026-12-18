@@ -113,7 +113,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-09-15",
+  "sentences": [
+   "The bill would amend the Murray-Darling Basin Plan 2012 to allow a second round of notifying supply and efficiency measures used to adjust sustainable diversion limits on water use.",
+   "The Basin Officials Committee could notify further measures to the Murray-Darling Basin Authority up to 30 June 2017, and the Authority would make one combined determination by 15 December 2017.",
+   "The bill would start the day after Royal Assent, and it would not stop the Authority preparing other Basin Plan amendments under the Water Act 2007."
+  ],
+  "changes": [
+   "The Authority would have to give its proposed adjustments to the Minister no later than 15 December 2017.",
+   "The date for starting the adjustment process would move from 30 June 2016 to 30 June 2017.",
+   "Additional efficiency measures could only be notified after 30 June 2017, rather than 30 June 2016.",
+   "The definition of a notified measure would expand to include measures from the second notification.",
+   "Several drafting errors that created circular definitions would be corrected without changing their effect."
+  ],
+  "affected": "The Basin Officials Committee, the Murray-Darling Basin Authority and Basin jurisdictions developing new water projects are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:18:11.623175+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

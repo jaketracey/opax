@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-09-12",
+  "sentences": [
+   "The bill would have changed federal marriage law so any two people could marry, and have marriages recognised, whatever their sex, sexual orientation, gender identity or intersex status.",
+   "It would have replaced the legal definition of marriage with a union of any two people, and repealed the rule barring recognition of overseas same sex unions.",
+   "The marriage changes would have started 14 days after Royal Assent, and ministers of religion and chaplains would not have been compelled to conduct any marriage."
+  ],
+  "changes": [
+   "State and Territory officers authorised to conduct marriages would be barred from refusing where refusal amounts to unlawful discrimination.",
+   "Couples would be able to call each other partner or spouse in ceremony vows.",
+   "Marriage between two brothers or two sisters would be void as a prohibited relationship.",
+   "A marriage law exemption in the sex discrimination law would be repealed.",
+   "Regulations could make related amendments to Acts for 12 months after Royal Assent."
+  ],
+  "affected": "Couples seeking to marry, ministers of religion, chaplains, authorised celebrants and State and Territory marriage officers would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:19:25.237913+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

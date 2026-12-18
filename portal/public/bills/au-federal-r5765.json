@@ -55,7 +55,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-11-21",
+  "sentences": [
+   "The bill would ensure employees already entitled to public holiday penalty rates receive those rates when working on Christmas Day or New Year’s Day.",
+   "It would extend national employment standard public holiday conditions to 25 December and 1 January and require employers to pay the applicable full holiday rate.",
+   "The protections would apply to those actual calendar dates even when a state or territory substitutes another day as the public holiday for either occasion."
+  ],
+  "changes": [
+   "Public holiday conditions would expressly extend to the two specified dates.",
+   "Employers would have to pay the full public holiday rate for work on Christmas Day.",
+   "The same full-rate requirement would apply to work performed on New Year’s Day."
+  ],
+  "affected": "Employees entitled to public holiday penalty rates who work on either date and their employers are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:39:40.727616+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

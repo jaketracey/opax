@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-02-20",
+  "sentences": [
+   "The bill would establish a standing Indigenous member position on the Murray-Darling Basin Authority, increasing the authority’s membership from six people to seven.",
+   "The appointee would have to be an Indigenous person with high-level expertise in Indigenous matters relevant to Basin water resources and meet specified independence requirements.",
+   "The changes would begin the day after royal assent, with the new member subject to the same appointment process and terms as other authority members."
+  ],
+  "changes": [
+   "Separate eligibility criteria would apply to the designated position rather than the criteria for other part-time members.",
+   "Acting appointments to the Indigenous position would have to meet its specific eligibility requirements.",
+   "The designated member could also act as authority Chair."
+  ],
+  "affected": "The membership requirement would affect Indigenous people with expertise in Indigenous matters relating to Basin water resources.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:18:04.772990+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

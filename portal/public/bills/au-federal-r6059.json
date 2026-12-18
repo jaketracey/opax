@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-03-26",
+  "sentences": [
+   "The bill would extend rights to request flexible working arrangements beyond existing categories and allow the Fair Work Commission to enforce compliance through binding orders.",
+   "Eligible employees or their representative organisations could request changes to hours, work patterns or location, with employers required to provide a written response within 21 days.",
+   "Employees would generally need 12 months' continuous service, while qualifying long-term casuals would need a reasonable expectation of continuing work on a regular, systematic basis."
+  ],
+  "changes": [
+   "The Commission could order changed working arrangements to be introduced in stages.",
+   "Breaches of flexible working arrangements orders would become subject to civil remedies.",
+   "Fair Work Inspectors could issue compliance notices where they reasonably believed an order had been breached.",
+   "An order would yield to an inconsistent enterprise agreement, while overriding less beneficial modern award terms."
+  ],
+  "affected": "Eligible employees, including employees with caring responsibilities, employers, representative organisations, the Fair Work Commission and Fair Work Inspectors would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:41:02.656120+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-11-24",
+  "sentences": [
+   "The bill would establish national rules for poker machines, including mandatory player registration and preset loss limits, machine operating restrictions and limits on cash access.",
+   "It would cap bets at $1 per spin, jackpots at $500 and standing credit at $20, with all machines required to support mandatory precommitment.",
+   "Venues with more than five machines would need to comply by 31 December 2019, while smaller venues would have until 31 December 2021."
+  ],
+  "changes": [
+   "Once the loss limit was reached, poker machine play would stop immediately for the rest of that limit period.",
+   "Precommitment identification systems could use photographs and signatures but could not use biometric information.",
+   "Players could request their transaction statements without a charge.",
+   "The regulator could grant exemptions from venue cash withdrawal restrictions."
+  ],
+  "affected": "The proposed rules would affect poker machine users, venues, machine suppliers and the Commonwealth regulator.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:24:25.102472+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

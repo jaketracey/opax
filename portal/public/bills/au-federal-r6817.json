@@ -101,7 +101,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-11-25",
+  "sentences": [
+   "The bill would create a new kind of company for pooled funds management, known as a corporate collective investment vehicle, along with several unrelated tax and superannuation measures.",
+   "Each vehicle would be run by one corporate director and hold one or more sub-funds, with tax treatment flowing through to members.",
+   "The vehicle rules and tax rules would start on 1 July 2022, while one schedule depends on a separate meetings and documents law commencing first."
+  ],
+  "changes": [
+   "Retail vehicles would need a compliance plan and a compliance plan auditor.",
+   "Eligible companies would be able to use the temporary tax refund for losses for one more year, covering 2022‑23.",
+   "Superannuation trustees would have to develop a retirement income strategy for retired members and those nearing retirement.",
+   "Leaving employment would no longer trigger tax on deferred employee share scheme interests.",
+   "Several organisations would be added to or extended on the deductible gift recipient list."
+  ],
+  "affected": "Fund managers, corporate directors, investors in these vehicles, superannuation trustees and eligible corporate tax entities would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:17:19.596598+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": [

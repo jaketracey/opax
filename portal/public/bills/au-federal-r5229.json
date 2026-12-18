@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-05-26",
+  "sentences": [
+   "The bill would change migration law to end temporary protection visas, offshore processing and mandatory detention for people seeking asylum in Australia.",
+   "It would cap immigration detention at fourteen days and give protection and bridging visa holders work rights, Centrelink and Medicare on equal terms with domestic recipients.",
+   "The proposed changes would begin on the day of royal assent."
+  ],
+  "changes": [
+   "Protection visas would become permanent, ending temporary protection visas.",
+   "The provisions allowing offshore regional processing of unlawful non-citizens would be repealed.",
+   "Dependent children would need to stay with at least one parent throughout detention and travel.",
+   "The Minister would report on refugee arrivals and protection visas granted within three months, then every six months.",
+   "Asylum seekers would have the same rights regardless of how they arrived, including access to legal proceedings."
+  ],
+  "affected": "Asylum seekers, including those arriving by sea, holders of protection and bridging visas, and the Minister are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:25:11.050050+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

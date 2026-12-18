@@ -125,7 +125,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-07-04",
+  "sentences": [
+   "The bill would extend the Australian Security Intelligence Organisation’s existing terrorism-related questioning and detention warrant regime for another year by postponing its statutory expiry.",
+   "It would change the expiry date from 7 September 2019 to 7 September 2020, maintaining both warrant types while further reforms are developed.",
+   "The amendment would begin the day after royal assent and continue the existing framework, including its warrant requirements, safeguards and oversight arrangements."
+  ],
+  "changes": [
+   "Questioning warrants requiring attendance before a prescribed authority would remain available during the extension.",
+   "Questioning and detention warrants authorising police custody would also remain available.",
+   "The sunset provision would specify 7 September 2020 as the date both regimes cease to have effect."
+  ],
+  "affected": "The proposal would affect people subject to warrants for questioning or detention under the terrorism provisions.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:15:49.362688+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-5812",

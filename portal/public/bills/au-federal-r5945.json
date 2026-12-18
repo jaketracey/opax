@@ -91,7 +91,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-08-17",
+  "sentences": [
+   "The bill would increase the additional income tax on employee share scheme interests where an employee has not given their employer a tax file number or Australian Business Number.",
+   "The rate would rise from 47 per cent to 47.5 per cent, keeping it equal to the top income tax rate plus the proposed higher Medicare levy.",
+   "It forms part of a package of bills built around a proposed Medicare levy rise, which the government says would pay for the Commonwealth share of National Disability Insurance Scheme costs."
+  ],
+  "changes": [
+   "The higher rate would apply to share scheme interests provided on or after 1 July 2019.",
+   "The bill would commence at the same time as the companion Medicare levy amendment bill.",
+   "The Medicare levy component of the rate would increase from 2 per cent to 2.5 per cent."
+  ],
+  "affected": "Employees who receive share scheme interests from their employers without quoting a tax file number or Australian Business Number would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:21:52.601555+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

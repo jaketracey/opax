@@ -79,7 +79,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 13,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2022-03-29",
+  "sentences": [
+   "The bill would set up a framework for the Commonwealth Government to put the 2007 United Nations declaration on Indigenous peoples' rights into practice.",
+   "The Prime Minister would have to prepare an action plan with Indigenous peoples' free, prior and informed consent within 2 years, and report on progress every financial year.",
+   "The Act would start the day after Royal Assent, and the Australian Human Rights Commission and the Productivity Commission would each review every annual report."
+  ],
+  "changes": [
+   "The Commonwealth Government would have to ensure all Commonwealth laws are consistent with the declaration, in consultation with Indigenous peoples.",
+   "The action plan would have to address injustices, prejudice, violence, racism and discrimination against Indigenous peoples, and include accountability measures.",
+   "Annual reports would be due within 90 days after each financial year and tabled within 15 sitting days.",
+   "Both commissions would have 90 days after tabling to review each annual report and publish their findings.",
+   "The Productivity Commission Act 1998 would be amended so other Acts could give the Productivity Commission functions."
+  ],
+  "affected": "Indigenous peoples, the Prime Minister, the Australian Human Rights Commission and the Productivity Commission are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:11:13.168325+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-8598",

@@ -35,9 +35,34 @@
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1500%22",
    "document_date": "2026-07-01",
    "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1500_first-senate/0000%22",
+   "document_date": "2026-07-01",
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "text",
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "describes_version": "as introduced",
+  "as_of": "2026-07-01",
+  "sentences": [
+   "The bill would define sex under the Sex Discrimination Act by reference to male or female sex at birth, determined by chromosomal and reproductive characteristics.",
+   "Conduct connected with creating, running, implementing, maintaining or providing access to a single-sex arrangement would not constitute discrimination based on sex or gender identity.",
+   "The arrangement would need to restrict participation by sex to protect safety, dignity, privacy or equality."
+  ],
+  "changes": [
+   "For an intersex person whose sex was wrongly identified at birth, the bill would use the person’s biological sex.",
+   "The exception would include refusing someone a job connected with the arrangement if they meet its sex requirement but identify as the opposite sex.",
+   "The provision would override state and territory laws to the extent they made the covered conduct unlawful."
+  ],
+  "affected": "The proposal would affect people operating or seeking access to single-sex services, including shelters, health services and online platforms.",
+  "model": "GPT-6 (Codex)",
+  "generated_at": "2026-12-18T06:11:29.426483+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-10568",

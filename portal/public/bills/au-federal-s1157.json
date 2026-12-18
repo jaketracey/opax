@@ -113,7 +113,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-12-05",
+  "sentences": [
+   "The bill would add land at Ammaroo to the Northern Territory land rights legislation so that it could be granted as Aboriginal land.",
+   "It would list an approximately 3,105-hectare parcel identified as Northern Territory Portion 7364, using the survey plan lodged with the Surveyor-General in Darwin.",
+   "The listing would concern land covered by the Ammaroo Indigenous Land Use Agreement and enable a grant to the relevant Aboriginal Land Trust."
+  ],
+  "changes": [
+   "Ammaroo would be inserted in the statutory land schedule after the Bauhinia Downs entry.",
+   "The additional parcel would become eligible for an Aboriginal land grant under the existing legislation.",
+   "The amendment would begin the day after Royal Assent."
+  ],
+  "affected": "The relevant Aboriginal people and Aboriginal Land Trust for the Ammaroo land are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:33:13.507995+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

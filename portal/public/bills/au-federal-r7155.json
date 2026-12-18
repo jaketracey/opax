@@ -119,7 +119,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2024-02-15",
+  "sentences": [
+   "The bill would amend the Fair Work Act 2009 so that contravening a Fair Work Commission (FWC) order under the new employee right to disconnect provisions would not be a criminal offence.",
+   "It would do this by adding right to disconnect orders to the list of FWC orders exempt from the offence in subsection 675(1), which carries 12 months imprisonment.",
+   "The bill would commence at the same time as the right to disconnect amendments made by the Fair Work Legislation Amendment (Closing Loopholes No. 2) Bill 2023, and would not commence at all if those amendments do not."
+  ],
+  "changes": [
+   "New paragraph 675(2)(fa) would be inserted after paragraph 675(2)(f), covering orders made under Division 6 of Part 2-9 of the Fair Work Act.",
+   "Employers and employees who contravene a right to disconnect order would remain liable only under the existing civil remedies in Part 4-1 of the Fair Work Act.",
+   "The government says this would make the treatment of right to disconnect orders consistent with FWC orders in the stop bullying and stop sexual harassment jurisdictions."
+  ],
+  "affected": "Employers and employees subject to FWC right to disconnect orders are affected.",
+  "model": "Claude Fable 5.1",
+  "generated_at": "2026-11-10T09:19:12Z"
+ },
  "divisions": [
   {
    "key": "federal-senate-8916",

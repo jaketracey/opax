@@ -61,7 +61,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-02-12",
+  "sentences": [
+   "The bill would restrict commercial supplies of goods using Aboriginal and Torres Strait Islander cultural expression and extend unfair contract protections to related agreements.",
+   "Goods would need to be supplied by an Indigenous artist or under a transparent arrangement with an artist or relevant Indigenous community, subject to exceptions.",
+   "The contract changes would cover agreements signed or renewed after commencement, and the substantive amendments would begin on the day after Royal Assent."
+  ],
+  "changes": [
+   "Unfair terms in Indigenous cultural expression contracts would be void.",
+   "Consumer law would gain definitions for Indigenous artists, communities, cultural expressions and artefacts.",
+   "A new offence would address misuse of cultural expression when supplying goods."
+  ],
+  "affected": "Indigenous artists and communities, businesses supplying relevant goods and consumers buying them are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:33:13.507995+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

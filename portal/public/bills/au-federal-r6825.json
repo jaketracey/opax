@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-12-02",
+  "sentences": [
+   "The bill would change the levy paid by licensed manufacturers of synthetic greenhouse gases and certain other controlled substances, so the Commonwealth can recover its costs of running the ozone protection program.",
+   "It would remove the $165 per tonne cap on the synthetic greenhouse gas levy and the caps for hydrochlorofluorocarbons and methyl bromide, letting regulations set the rates.",
+   "It accompanies an import levy bill and a miscellaneous measures bill, would start alongside that second bill's first schedule, and would apply to reporting periods starting on or after commencement."
+  ],
+  "changes": [
+   "Before rates are set, the Minister would need to be satisfied levies would not exceed the Commonwealth's likely administration costs.",
+   "Regulations would be able to set levy amounts at nil.",
+   "A licence suspension would be disregarded, so manufacturing during a suspension would still attract the levy.",
+   "Regulations for the levy on substances other than synthetic greenhouse gases could prescribe a method for working out the amount instead of a fixed rate.",
+   "Existing regulations would continue in force as if made under the amended provisions."
+  ],
+  "affected": "People holding controlled substances licences to manufacture synthetic greenhouse gases or other scheduled substances would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:15:40.170862+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

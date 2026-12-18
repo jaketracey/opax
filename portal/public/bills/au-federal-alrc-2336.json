@@ -105,9 +105,35 @@
    "url": "https://www.legislation.gov.au/C2013A00030",
    "document_date": "2013-03-30",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r4968_ems_e1e2fed2-6d28-49dc-a79f-92cf52ec68a5%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-02-13",
+  "sentences": [
+   "The bill would change the Export Finance and Insurance Corporation's financial arrangements so it could pay special dividends to the Commonwealth and have its called capital limit raised.",
+   "It would authorise a one-off $200 million dividend before the end of the 2012-13 financial year and let the Minister direct further special dividends in writing.",
+   "Before directing a dividend, the minister would have to judge it reasonable, consult the corporation's board and gain agreement from the Prime Minister, Treasurer and Finance Minister."
+  ],
+  "changes": [
+   "The existing $200,000,000 called capital limit would remain, but a higher limit could be set by legislative instrument.",
+   "Directions for additional dividends would have to be included in the corporation's corporate plan.",
+   "The corporation would be required to comply with a special dividend direction.",
+   "The bill would commence on the day after it receives Royal Assent."
+  ],
+  "affected": "The Export Finance and Insurance Corporation and the Commonwealth, which would receive the dividends, are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:27:50.629266+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-11-28",
+  "sentences": [
+   "The bill would strengthen minimum pay protections under enterprise agreements by extending comparisons beyond base wages to full pay rates, including loadings, overtime and penalties.",
+   "Employees covered by modern awards would have to receive at least the relevant award’s full rate, while minimum wage protections would expressly cover casual loadings.",
+   "The amendments would begin at Royal Assent and apply to enterprise agreements made before, on or after commencement, including existing agreements covering affected employees."
+  ],
+  "changes": [
+   "Regulations could determine full pay rates for pieceworkers for enterprise agreement protections.",
+   "National minimum wage comparisons would include casual loadings for employees without modern award coverage.",
+   "The enterprise agreement pay provision would refer to full rates rather than only base rates."
+  ],
+  "affected": "Employees covered by enterprise agreements, including casuals and pieceworkers, and their employers are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:38:00.735216+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

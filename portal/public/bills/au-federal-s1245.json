@@ -113,7 +113,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 14,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-12-02",
+  "sentences": [
+   "The bill would allow computer programs to make certain decisions under Australia's biosecurity law and its imported food law, in place of human officers.",
+   "The Director of Biosecurity would choose which officer decisions can be automated through a legislative instrument, and these automated decisions would be treated as the Director's own decisions.",
+   "The whole Act would commence the day after Royal Assent, and some decisions, such as those making legislative instruments, would be excluded from automation."
+  ],
+  "changes": [
+   "Biosecurity officers would be able to replace a computer decision they consider inconsistent with the Act or less appropriate.",
+   "Automated reviewable biosecurity decisions would be subject to internal review before any tribunal appeal.",
+   "The power to arrange automated biosecurity decisions would not be delegated below senior executive level.",
+   "The Secretary would be able to automate decisions such as issuing food control certificates for imported food.",
+   "Computer decisions would have no effect where they conflict with an earlier human decision."
+  ],
+  "affected": "Importers, food importers, biosecurity officers, authorised officers, the Director of Biosecurity and the Secretary are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:14:55.522043+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-6963",

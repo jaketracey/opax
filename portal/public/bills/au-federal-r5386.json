@@ -79,7 +79,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-12-04",
+  "sentences": [
+   "The bill would abolish the Corporations and Markets Advisory Committee by repealing its establishing provisions and arranging the transfer or preservation of its remaining affairs.",
+   "Its assets and liabilities would pass automatically to the Commonwealth, while Treasury would receive its records and prepare a final report on its activities.",
+   "Abolition and associated transitional provisions would take effect 28 days after royal assent, while the securities regulator's existing advisory powers would continue to operate."
+  ],
+  "changes": [
+   "The Commonwealth would replace the committee in pending court and tribunal proceedings.",
+   "Conditions protecting information previously disclosed by the securities regulator would continue after abolition.",
+   "Treasury would stand in for the committee for complaints and investigations under the Commonwealth Ombudsman's legislation.",
+   "The final activity report would be due to the minister within four months of abolition."
+  ],
+  "affected": "The committee, its members and staff, Treasury and the Australian Securities and Investments Commission would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:22:24.795353+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-3696",

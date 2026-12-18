@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-12-02",
+  "sentences": [
+   "The bill would change the levy charged on imports of ozone depleting and synthetic greenhouse gases so the Commonwealth could recover its program administration costs.",
+   "It would remove the existing caps on levy rates, including $165 per tonne for synthetic greenhouse gases, leaving rates to be set by regulations.",
+   "The amendments would commence alongside a companion miscellaneous measures bill and would apply to reporting periods starting on or after commencement."
+  ],
+  "changes": [
+   "The bill would repeal the levy on importing ozone depleting substance equipment.",
+   "It would remove caps of $3000 per ozone depletion tonne on hydrochlorofluorocarbons and $135 per tonne on methyl bromide.",
+   "Before rates are set, the Minister would have to be satisfied they recover no more than likely Commonwealth costs.",
+   "A licence suspension would not remove liability to pay the levy.",
+   "Equipment imports exempt from licensing would also be exempt from the levy."
+  ],
+  "affected": "Licensees who import synthetic greenhouse gases, other controlled substances or related equipment would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:15:15.134587+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

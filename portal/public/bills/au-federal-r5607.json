@@ -113,7 +113,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-02-11",
+  "sentences": [
+   "The bill would validate past renewals and extensions of offshore petroleum titles where required consent from the Environment Minister had neither been sought nor given.",
+   "It would cover decisions made before 1 January 2016 concerning petroleum titles in force immediately before a Commonwealth reserve was declared over their area.",
+   "The affected titles and petroleum activities would remain subject to the separate environmental, safety and well integrity requirements administered by the offshore regulator."
+  ],
+  "changes": [
+   "Reserve exemptions would apply to affected renewed titles and to the extension periods of affected extended titles.",
+   "The bill would add a definition identifying the Environment Minister in the offshore petroleum legislation.",
+   "The amendments would take effect on the day following Royal Assent."
+  ],
+  "affected": "Petroleum titleholders covered by the retrospective validation would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:33:54.623077+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

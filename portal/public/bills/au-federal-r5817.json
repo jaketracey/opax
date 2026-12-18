@@ -107,7 +107,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 6,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-02-16",
+  "sentences": [
+   "The bill would implement the pollution provisions of the international Polar Code by tightening discharge rules for ships operating in Arctic and Antarctic waters.",
+   "It would restrict existing discharge exceptions and create sewage offences, including strict liability offences, with specified allowances for emergencies and some treated or controlled discharges.",
+   "Australian ships in Arctic waters and specified ships in the Antarctic Area would be covered, with the substantive amendments starting 28 days after Royal Assent."
+  ],
+  "changes": [
+   "Oil discharge exceptions would cease to apply in Arctic waters.",
+   "Several garbage discharge exceptions, including for cargo residues and animal carcasses, would not apply in Arctic waters.",
+   "Permitted food waste discharges in polar waters would face additional distance requirements and could not be discharged onto ice."
+  ],
+  "affected": "Ships operating in the Antarctic Area and Australian ships in Arctic waters would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:18:39.051908+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

@@ -125,7 +125,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2024-02-07",
+  "sentences": [
+   "The bill would amend the Passenger Movement Charge Act 1978 to raise the passenger movement charge, a tax on people departing Australia for another country, as announced in the 2023-24 Budget.",
+   "It would change section 6 of the Act so the charge per person rises from $60 to $70 for departures on or after 1 July 2024.",
+   "The old $60 rate would still apply where the traveller departs on a ticket or equivalent authority sold or issued before 1 July 2024, and the Act would commence on 1 July 2024."
+  ],
+  "changes": [
+   "The per-person passenger movement charge in section 6 would increase from $60 to $70.",
+   "The increase would apply to departures from Australia on or after 1 July 2024.",
+   "Travellers departing on a ticket or equivalent authority sold or issued before 1 July 2024 would still pay the $60 rate.",
+   "Redundant words about the moratorium on increases, which expired on 30 June 2022, would be removed from section 6.",
+   "The explanatory memorandum estimates extra Home Affairs receipts of $160 million in 2024-25, $175 million in 2025-26 and $185 million in 2026-27, totalling $520 million."
+  ],
+  "affected": "The change would affect passengers liable for the charge when they leave Australia for another country.",
+  "model": "Claude Fable 5.1",
+  "generated_at": "2026-11-10T09:22:00Z"
+ },
  "divisions": [],
  "speeches": [],
  "acts": [

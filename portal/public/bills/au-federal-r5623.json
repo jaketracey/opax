@@ -113,7 +113,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-02-25",
+  "sentences": [
+   "The bill would change the Biological Control Act 1984 so that viruses and sub-viral agents clearly count as organisms used in, or targeted by, biological control activities.",
+   "It would add viruses and sub-viral agents to the organism definition, drop the word live from several provisions, and replace one defined term with a new one.",
+   "The changes would apply only in the Australian Capital Territory and Jervis Bay Territory, with Schedule 1 starting by proclamation after consultation with the states and Northern Territory."
+  ],
+  "changes": [
+   "The meaning of kind would cover viruses and sub-viral agents as well as live organisms.",
+   "Live vaccines and resistant cultivars would stay excluded from the new prescribed organisms definition.",
+   "The word live would be removed from references in Parts three, four and six of the Act.",
+   "Existing declarations of relevant state laws would continue in effect after the changes commence."
+  ],
+  "affected": "Government agencies, researchers, farmers, land managers and the community involved in or benefiting from biological control programs are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:25:19.941562+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

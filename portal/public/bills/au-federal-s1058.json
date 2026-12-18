@@ -85,7 +85,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 3,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-02-16",
+  "sentences": [
+   "The bill would let Federal Court litigants seek protection from adverse legal costs in competition damages cases and provide small businesses with help preparing applications.",
+   "Courts would consider prospects of success, wider significance and financial imbalance that could make the risk of a costs order deter the applicant from litigating.",
+   "Protection could be requested at any stage of proceedings concerning competition law breaches, but appeals against costs decisions would be excluded from that protection."
+  ],
+  "changes": [
+   "The small business ombudsman would be able to advise on and prepare applications for costs protection.",
+   "The ombudsman’s annual report would include the number of requests for this assistance.",
+   "Ombudsman staff would be able to disclose material obtained while assisting a person to that person."
+  ],
+  "affected": "Small businesses, competition damages litigants, respondents and the Federal Court would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:17:52.771180+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-4770",

@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 12,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-11-30",
+  "sentences": [
+   "The bill would combine migration and refugee review procedures into one part of the Migration Act for the Administrative Appeals Tribunal’s Migration and Refugee Division.",
+   "It would also clarify notice requirements for oral decisions and allow the Immigration Assessment Authority to handle related fast-track family cases and documents together.",
+   "The range of reviewable decisions would remain unchanged, and commencement would be by proclamation or after six months from Royal Assent if no proclamation occurs."
+  ],
+  "changes": [
+   "The tribunal would not have to repeat adverse information already included or referred to in the original written decision.",
+   "A fixed seven-day notice requirement for requests to obtain evidence would be replaced with a requirement to notify before appearing.",
+   "Refugee review applicants could request that the tribunal obtain specified written evidence or other written material."
+  ],
+  "affected": "Migration and refugee review applicants, the Administrative Appeals Tribunal and the Immigration Assessment Authority are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:37:16.071765+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

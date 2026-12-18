@@ -123,9 +123,35 @@
    "url": "https://www.legislation.gov.au/C2025A00073",
    "document_date": "2025-12-04",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7380_first-reps/0000%22",
+   "document_date": "2025-10-08",
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "text",
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "describes_version": "as introduced",
+  "as_of": "2025-10-08",
+  "sentences": [
+   "The bill would amend federal laws on matters including digital citizenship evidence, Medicare information sharing, fuel security and social security payments.",
+   "A service operator could disclose a healthcare identifier to a health technology provider with the patient’s consent for a permitted health technology purpose.",
+   "The first health technology provider amendments would start the day after royal assent, with the changes in Division 4 of Part 2 of Schedule 1 starting on 1 February 2027."
+  ],
+  "changes": [
+   "Before suspending an approved pharmacist’s federal approval over a state or territory registration suspension, the Secretary would need to invite submissions and consider any made within 28 days.",
+   "A prohibited use of My Health Record data would attract 1,500 penalty units where a participant lawfully obtained it through the system and it was subsequently stored and accessed outside it.",
+   "The Secretary could require fuel market information from regulated entities reasonably believed to have it, on reasonable belief that a supply disruption has had, is having or is likely to have a significant market impact.",
+   "The pension loans scheme would be renamed the home equity access scheme."
+  ],
+  "affected": "Approved pharmacists, health technology providers and regulated fuel market entities would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:10:08.900298+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

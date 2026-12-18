@@ -125,7 +125,29 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-07-17",
+  "sentences": [
+   "The bill would amend the Competition and Consumer Act 2010 so that breaches of certain industry code rules could attract money penalties and infringement notices.",
+   "Regulations could set court-imposed penalties of up to 300 penalty units, and the Australian Competition and Consumer Commission (ACCC) could issue notices of 50 penalty units for companies or 10 otherwise.",
+   "The bill would take effect on 1 January 2015, and the penalty rules themselves would be specified in a new Franchising Code made by regulation."
+  ],
+  "changes": [
+   "The ACCC would need reasonable grounds to believe a code rule was breached before issuing a notice.",
+   "A notice would have to be issued within 12 months and cover only one alleged breach.",
+   "Recipients would have 28 days to pay, extendable once by up to 28 days.",
+   "Paying a notice would stop Commonwealth proceedings for that conduct but would not prevent private proceedings.",
+   "The ACCC could withdraw a notice and would have to refund any amount already paid, without interest.",
+   "Courts would be able to order money penalties for breaching an industry code penalty provision."
+  ],
+  "affected": "People and companies that breach civil penalty rules in industry codes, and the ACCC, would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:27:04.494191+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

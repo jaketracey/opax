@@ -91,7 +91,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-06-20",
+  "sentences": [
+   "The bill would retrospectively validate the 2002 appointment of waters at Ashmore and Cartier Islands as a port under the Migration Act 1958.",
+   "It would also validate earlier migration actions and decisions that depended on that appointment and otherwise might be invalid because of its wording.",
+   "Rights and liabilities from court judgments delivered before commencement would be preserved where the appointment's validity was contested and the court invalidated or set it aside."
+  ],
+  "changes": [
+   "The appointment's geographical description would be corrected to supply missing coordinate details and specify south and east.",
+   "The bill would deem the relevant waters always to have been a port for migration law purposes.",
+   "The appointment could still be amended or revoked after validation.",
+   "The legislation would begin the day after Royal Assent."
+  ],
+  "affected": "Unauthorised maritime arrivals and relevant fast track applicants who entered through this port between 23 January 2002 and 1 June 2013 would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:34:10.575187+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

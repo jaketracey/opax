@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-05-05",
+  "sentences": [
+   "The bill would require the Commonwealth to set up and maintain a national electronic register holding screening and diagnosis records for bowel and cervical cancer.",
+   "Health providers named in rules would have to report prescribed test results or diagnoses, with a civil penalty of 30 penalty points for failing to do so.",
+   "Most provisions would start the day after Royal Assent, the reporting duty would start on 1 May 2017, and the register would operate only in participating states and territories."
+  ],
+  "changes": [
+   "Unauthorised recording, use or disclosure of protected information would be an offence carrying up to two years imprisonment, 120 penalty units, or both.",
+   "Individuals would be able to opt out of invitations, test kits, reminders or having results recorded, and could request a pseudonym.",
+   "The Health Minister would be able to authorise access to protected information in writing for specified research or the public interest.",
+   "Medicare claims information would be collected to decide who is invited or reminded to screen."
+  ],
+  "affected": "Individuals screened for bowel or cervical cancer, healthcare providers, participating states and territories, and the contracted register operator are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:27:02.468481+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

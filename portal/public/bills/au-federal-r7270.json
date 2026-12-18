@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2024-11-18",
+  "sentences": [
+   "The bill would amend the Anti-Money Laundering and Counter-Terrorism Financing Act 2006 to make gambling businesses report bets they suspect are being paid for with stolen property, and refuse service where they have reason to believe a bettor will pay with illegally obtained property.",
+   "It would extend suspicious matter reporting to gambling companies that suspect on reasonable grounds a bettor proposes to pay with stolen property.",
+   "The Federal Court could order a gambling company to compensate people whose property was used, and the Act would commence the day after Royal Assent."
+  ],
+  "changes": [
+   "The definition of stolen property from section 132.1 of the Criminal Code Act 1995 would be inserted into the Act.",
+   "A gambling company would have to give the Australian Transaction Reports and Analysis Centre (AUSTRAC) chief executive officer (CEO) a report about the suspicion within three business days of forming it.",
+   "A new Part 8A would bar a reporting entity from providing a gambling service to a person it has reason to believe will pay with illegally obtained property, with a civil penalty for breaches.",
+   "The Federal Court could make a compensation order on application by the injured person, or by the AUSTRAC CEO with that person's written consent.",
+   "Anti-Money Laundering and Counter-Terrorism Financing Rules could set out matters relevant to whether reasonable grounds for suspicion exist."
+  ],
+  "affected": "Gambling companies that are reporting entities, AUSTRAC and its chief executive, bettors, and people whose property is stolen and used to gamble are affected.",
+  "model": "Claude Fable 5.1",
+  "generated_at": "2026-11-10T09:20:00Z"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

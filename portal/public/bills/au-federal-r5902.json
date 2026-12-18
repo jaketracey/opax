@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-06-19",
+  "sentences": [
+   "The bill would address Sunday penalty rates and restrictions on future enterprise agreements, with the stated aim of protecting employees’ take-home pay.",
+   "It would prevent the Sunday rate reductions in the Fair Work Commission’s decision of 23 February 2017 from affecting employees in retail, fast food, hospitality and pharmacy.",
+   "The restriction would cover future greenfields and non-greenfields enterprise agreements where workers would be worse off than under their award because they work solely or mainly on penalty rate days."
+  ],
+  "changes": [
+   "The specified Sunday penalty rate cuts would be prevented from taking effect.",
+   "Future enterprise agreements could not reduce penalty rates where affected individual employees would be worse off than under their award.",
+   "The amendments would start on the day after Royal Assent."
+  ],
+  "affected": "Employees in retail, fast food, hospitality and pharmacy covered by the Sunday penalty rate decision would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:12:26.981188+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

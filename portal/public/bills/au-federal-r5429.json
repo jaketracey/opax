@@ -119,7 +119,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-03-19",
+  "sentences": [
+   "The bill would merge ComSuper into the Commonwealth Superannuation Corporation, bringing administration and trusteeship of Australian Government superannuation schemes together within one continuing entity.",
+   "It would also require Public Sector Superannuation Accumulation Plan members to meet administration costs through deductions from their accounts, replacing the previous funding arrangements.",
+   "Civilian and military schemes would be covered, with substantive schedules commencing by proclamation or automatically after six months if they have not been proclaimed earlier."
+  ],
+  "changes": [
+   "The corporation could pay benefits, collect administration fees and recover Commonwealth debts on the government's behalf.",
+   "A new special account would receive administration funding and support approved administrative expenses.",
+   "Commonwealth funding received for administration services would be exempt from income tax.",
+   "Transferred ComSuper staff would become employees of the corporation outside the Australian Public Service, with transitional protections for employment conditions."
+  ],
+  "affected": "Government superannuation members, ComSuper staff, the Commonwealth Superannuation Corporation and employer agencies paying administration fees are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:31:11.847162+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

@@ -23,8 +23,34 @@
    "url": null
   }
  ],
- "sources": [],
- "summary": null,
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r4960_ems_2c5dc442-0d73-44f1-b678-89ee77d76d67%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-02-11",
+  "sentences": [
+   "The bill would amend the Fair Work Act 2009 so that Fair Work Australia could resolve workplace disputes by arbitration, removing restrictions the explanatory memorandum says prevent this.",
+   "The explanatory memorandum lists arbitration alongside mediation, conciliation, recommendations and opinions as ways of dealing with disputes.",
+   "Bob Katter circulated the explanatory memorandum, which states the bill would have no financial impact and is compatible with human rights."
+  ],
+  "changes": [
+   "Restrictions preventing Fair Work Australia from arbitrating disputes would be removed.",
+   "The stated purpose includes dealing with disputes through mediation or conciliation.",
+   "The purpose statement also mentions making a recommendation or expressing an opinion on a dispute."
+  ],
+  "affected": "Fair Work Australia would be directly affected by the removal of restrictions on arbitration.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:27:30.645963+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

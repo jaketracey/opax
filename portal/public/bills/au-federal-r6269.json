@@ -61,7 +61,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-02-13",
+  "sentences": [
+   "The bill would create a National Disability Insurance Scheme (NDIS) worker screening database to lower the chance that people with disability are harmed by workers close to them.",
+   "The NDIS Quality and Safeguards Commissioner would be required to set up, run and keep an electronic database of screening applications and decisions made under state and territory laws.",
+   "The changes would start on 1 July 2019, states and territories would keep conducting checks, and the database would exclude criminal history and sexual identity information."
+  ],
+  "changes": [
+   "The minister would be able to declare a state or territory law a screening law only with that jurisdiction's agreement.",
+   "Those declarations would not be open to parliamentary disallowance.",
+   "The minister would be able to add database purposes and information types by disallowable instrument, and could delegate this power to the Commissioner.",
+   "Database information would be handled under existing information provisions of the Act, with disclosure including electronic access."
+  ],
+  "affected": "People who apply for or receive screening decisions, their employers including self-managed participants, and the NDIS Quality and Safeguards Commissioner are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:20:25.837306+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

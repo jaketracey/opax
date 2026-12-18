@@ -121,7 +121,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-10-12",
+  "sentences": [
+   "The bill would set a separate income tax rate scale for the Australian taxable income of working holiday makers, as part of a four bill reform package.",
+   "It would tax working holiday maker taxable income at 19 per cent up to $37,000, with ordinary marginal rates applying to income above that amount.",
+   "The rates would apply to income derived on or after 1 January 2017, and the bill sits with companion bills on employer registration, superannuation tax and passenger charges."
+  ],
+  "changes": [
+   "Holders of subclass 417 or 462 visas, and certain related bridging visas, would be treated as working holiday makers.",
+   "Income above $37,000 and below $80,000 would be taxed at 32.5 per cent.",
+   "The working holiday maker rates would apply only to income earned while the person held a qualifying visa.",
+   "Resident and non-resident rate schedules would be amended so mixed income in one year is correctly assessed.",
+   "The $80,000 threshold would be replaced with $87,000 if a separate income tax relief bill commenced."
+  ],
+  "affected": "Holders of working holiday and work and holiday visas, and certain related bridging visas, earning Australian taxable income would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:23:16.217516+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-4348",

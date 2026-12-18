@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2024-11-18",
+  "sentences": [
+   "The bill would create civil penalties for authorising election or referendum advertising with factual claims, or unconsented depictions of candidates, that are inaccurate and misleading to a material extent.",
+   "An Electoral Communications Panel within the Australian Electoral Commission would decide public complaints, generally within two days, and could request retractions, corrections or take-downs enforceable through the Federal Court.",
+   "Authorisation statements would also have to disclose content substantially made or altered with digital technology, the three-day broadcast blackout would be repealed, and most measures would start on 1 January 2026."
+  ],
+  "changes": [
+   "The electoral provisions on written claims and visual and audio depictions of candidates would carry maximum civil penalties of 1,000 penalty units.",
+   "Someone paying to republish approved material without the approver's knowledge would be treated as authorising it.",
+   "Exceptions would cover opinion, satire, art, education, academic work, news media and private or parliamentary messages.",
+   "The Panel Chair, a retired Federal Court judge, would need approval from the Joint Standing Committee on Electoral Matters.",
+   "Panel decisions would be published and open to judicial review."
+  ],
+  "affected": "People and entities authorising election or referendum advertising, candidates, licensed broadcasters and the Special Broadcasting Service would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:12:25.594370+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-9219",

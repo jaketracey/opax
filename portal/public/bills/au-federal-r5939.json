@@ -155,7 +155,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-08-17",
+  "sentences": [
+   "The bill would allow cashless debit card arrangements to continue beyond the existing trial and expand to further locations by removing statutory limits on the program.",
+   "It would repeal section 124PF of the Social Security (Administration) Act 1999, removing the existing restrictions on the trial's duration, locations and total participant numbers.",
+   "The changes would begin the day after Royal Assent, while individual sites and participant criteria would continue to depend on legislative instruments subject to parliamentary disallowance."
+  ],
+  "changes": [
+   "The statutory end date of 30 June 2018 would be removed.",
+   "The limit of three separate trial areas would be lifted.",
+   "The cap of 10,000 trial participants would be removed."
+  ],
+  "affected": "People living in areas where the card operates who receive a payment specified by instrument would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:21:40.733046+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-4865",

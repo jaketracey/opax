@@ -47,9 +47,34 @@
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7400%22",
    "document_date": "2025-11-03",
    "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7400_first-reps/0000%22",
+   "document_date": "2025-11-03",
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "text",
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "describes_version": "as introduced",
+  "as_of": "2025-11-03",
+  "sentences": [
+   "The bill would restrict what registered political parties and federal election candidates can do on behalf of postal voters.",
+   "It would cover two different steps, applying for general postal voter registration and returning an application for a postal vote.",
+   "The restrictions would start the day after royal assent."
+  ],
+  "changes": [
+   "Parties and candidates would be barred from applying on an elector’s behalf to register them as a general postal voter in a division.",
+   "They could not send an applicant’s postal vote form to the Electoral Commissioner or an Assistant Returning Officer for them.",
+   "A breach of either restriction would carry a civil penalty of 100 penalty units."
+  ],
+  "affected": "The restrictions would apply to registered parties and candidates for the Senate or House of Representatives.",
+  "model": "GPT-6 (Codex)",
+  "generated_at": "2026-12-18T06:08:27.168230+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

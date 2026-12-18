@@ -67,7 +67,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-11-14",
+  "sentences": [
+   "The bill would prevent modern award changes that reduce or are likely to reduce employees’ take-home pay, including through lower penalty rates or narrower coverage.",
+   "It would neutralise relevant Fair Work Commission determinations made from 21 June 2017 and restore penalty rates to their level on 30 June 2017.",
+   "The changes would start the day after Royal Assent, protect current and prospective award employees, and restore rates without creating liability for earlier pay periods."
+  ],
+  "changes": [
+   "Employees would not need to prove an actual individual pay loss before the restriction applies.",
+   "Take-home pay would include wages, incentives, allowances and overtime, before permitted deductions.",
+   "Award minimum wage increases could not be used to offset phased penalty rate cuts."
+  ],
+  "affected": "Current and prospective employees covered by modern awards and the Fair Work Commission are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:36:10.256210+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

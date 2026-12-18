@@ -113,7 +113,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 7,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-02-07",
+  "sentences": [
+   "The bill would set up a new framework for regulating road vehicle imports and the first supply of vehicles in Australia against safety, anti-theft and environmental standards.",
+   "An online, publicly searchable Register of Approved Vehicles would replace physical compliance plates, and vehicles would generally need to be entered on it before first supply.",
+   "Most provisions would start the day after a 12 month period following Royal Assent, and separate approvals would allow imports not meant for public roads, such as racing or exhibition vehicles."
+  ],
+  "changes": [
+   "The minister would be able to issue recall notices for commercial as well as consumer road vehicles.",
+   "Failing to comply with a recall notice would carry a maximum penalty of 5,250 penalty units for a body corporate.",
+   "Importing a road vehicle without a relevant approval would be an offence and attract a civil penalty.",
+   "Enforcement tools would include civil penalties, infringement notices, injunctions and enforceable undertakings.",
+   "Executive officers would be personally liable when they knew of and failed to prevent a company's breach."
+  ],
+  "affected": "Approval holders, suppliers of road vehicles and executive officers of bodies corporate would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:23:58.645846+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-5544",

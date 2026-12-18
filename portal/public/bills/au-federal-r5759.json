@@ -107,7 +107,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-11-10",
+  "sentences": [
+   "The bill would abolish the advisory council of the national organ and tissue donation authority and create a governing board to set its objectives, strategies and policies.",
+   "The board would comprise a chair, deputy chair, chief executive and five other members, and would become the authority's accountable body, answering directly to the Commonwealth minister.",
+   "The authority's functions would not change, the chief executive would manage daily administration, and existing consultants and expert advisory committees would continue under the board."
+  ],
+  "changes": [
+   "Appointed board members would serve terms of no more than four years.",
+   "The board would have to meet at least four times each financial year.",
+   "The minister would have to consult the board chair before appointing the chief executive.",
+   "The board, rather than the chief executive, would make grants on behalf of the Commonwealth."
+  ],
+  "affected": "The authority's chief executive, its advisory council, board members, consultants and expert advisory committee members are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:19:42.095200+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

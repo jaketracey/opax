@@ -149,7 +149,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-10-29",
+  "sentences": [
+   "The bill would expand grounds for terrorism control orders, change intelligence authorisation procedures and expressly recognise intelligence support for Australian Defence Force operations and cooperation.",
+   "Courts could issue orders to help prevent support for or facilitation of terrorist acts, or to prevent participation in hostile activity abroad, while intelligence authorisations could cover classes of Australians.",
+   "Emergency intelligence authorisations could be given orally or, when relevant ministers are unavailable, by agency heads, subject to a non-renewable 48-hour limit and reporting safeguards."
+  ],
+  "changes": [
+   "The parliamentary intelligence committee could review changes to names or aliases in terrorist organisation listings.",
+   "Federal police would provide less documentation when seeking the Attorney-General's consent to apply for a control order.",
+   "The deadline for giving the Attorney-General material after an urgent control order application would increase from four to 12 hours.",
+   "The Australian Secret Intelligence Service would gain an express function of assisting military operations and cooperating on intelligence matters."
+  ],
+  "affected": "People subject to control orders, senior federal police, the Australian Secret Intelligence Service and the Parliamentary Joint Committee on Intelligence and Security would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:24:52.772102+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-3619",

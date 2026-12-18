@@ -125,7 +125,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-06-24",
+  "sentences": [
+   "The bill would expand Commonwealth arrangements for subleasing Aboriginal land in the Northern Territory and enable two further land parcels to become Aboriginal land.",
+   "It would let the Executive Director of Township Leasing hold and administer subleases, then transfer them to Aboriginal and Torres Strait Islander corporations.",
+   "The land provisions would cover parcels in the Simpson Desert and Wickham River area, with the amendments starting the day after Royal Assent."
+  ],
+  "changes": [
+   "Corporations could transfer a previously received sublease back to the Executive Director under its terms.",
+   "The Minister could authorise Aboriginals Benefit Account funding for corporations acquiring and administering subleases.",
+   "Commonwealth land acquisition legislation would be disapplied to specified sublease acquisitions, disposals and grants of derivative interests."
+  ],
+  "affected": "The measures would affect the relevant Aboriginal Land Trusts, Aboriginal and Torres Strait Islander corporations and the Executive Director of Township Leasing.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:20:13.966501+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

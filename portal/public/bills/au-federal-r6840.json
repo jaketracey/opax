@@ -101,7 +101,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2022-02-09",
+  "sentences": [
+   "The bill would authorise spending from the Consolidated Revenue Fund on coronavirus response programs needing money through February and March 2022, ahead of the usual later appropriation bills.",
+   "The proposed appropriations total $2.048 billion and would include funding for the Department of Health to buy protective equipment and rapid antigen tests for the national stockpile.",
+   "It would start on Royal Assent, sit alongside a companion first bill, and be repealed automatically at the start of 1 July 2024."
+  ],
+  "changes": [
+   "The Finance Minister would be able to allocate up to $3,000 million extra for urgent needs.",
+   "Those extra allocations would have to relate to responding to COVID-19.",
+   "Allocation decisions would be tabled in Parliament but could not be disallowed.",
+   "Unspent allocated amounts would stop being available to entities on 1 July 2022.",
+   "Money for states, territories and local governments would be paid as financial assistance tied to set outcomes."
+  ],
+  "affected": "The Department of Health, Commonwealth entities, states, territories and local governments are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:14:41.932175+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

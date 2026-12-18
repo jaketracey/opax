@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-06-26",
+  "sentences": [
+   "The bill would amend federal export control legislation to prevent live equines being sent from Australia to be slaughtered overseas, through an absolute export prohibition.",
+   "Its scope would be limited to animals intended for export and overseas slaughter, using specific statutory definitions to identify the animals covered by the ban.",
+   "The substantive provisions would begin the day after Royal Assent, with the prohibition starting at the beginning of the day following the Schedule's commencement."
+  ],
+  "changes": [
+   "The definition of equines would cover horses, donkeys, mules and hinnies.",
+   "Regulations would be deemed to designate live equines for slaughter as prescribed goods.",
+   "Regulations would also be deemed to prohibit the export of those goods absolutely."
+  ],
+  "affected": "Live horses, donkeys, mules and hinnies intended for overseas slaughter would be covered by the prohibition.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:33:19.659579+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

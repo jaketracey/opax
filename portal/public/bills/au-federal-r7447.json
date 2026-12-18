@@ -111,9 +111,35 @@
    "url": "https://www.legislation.gov.au/C2026A00010",
    "document_date": "2026-03-13",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7447_first-reps/0000%22",
+   "document_date": "2026-03-10",
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 14,
+  "basis": "text",
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "describes_version": "as introduced",
+  "as_of": "2026-03-10",
+  "sentences": [
+   "The bill would allow the minister to suspend temporary visas for specified groups of non-citizens through an arrival control determination.",
+   "The minister would need to be reasonably satisfied the decision served the national interest and that overseas circumstances could lead people to overstay or might have prevented a visa grant.",
+   "Each determination could last up to six months, with further determinations possible for the same event or group."
+  ],
+  "changes": [
+   "The minister would first need written agreement from the Prime Minister and the minister responsible for the Diplomatic Privileges and Immunities Act 1967.",
+   "People in the migration zone when the determination began would be exempt, as would holders of certain protection and humanitarian visas.",
+   "The minister could issue individual travel certificates exempting people from the determination.",
+   "A suspended visa would take effect again within its visa period if the determination ended or stopped applying to its holder."
+  ],
+  "affected": "Temporary visa holders in a specified group could be affected even if they obtained their visas before the new provisions started.",
+  "model": "GPT-6 (Codex)",
+  "generated_at": "2026-12-18T06:04:19.408256+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-10043",

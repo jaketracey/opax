@@ -41,8 +41,34 @@
    "url": null
   }
  ],
- "sources": [],
- "summary": null,
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s911_ems_40f22530-15f1-4237-a957-4d86aec7c991%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-02-28",
+  "sentences": [
+   "The bill would restore two temporary protection visa classes for people who enter Australia without permission or arrive at excised offshore places and meet protection criteria.",
+   "Visas would last up to three years, with work rights, access to Medicare and Special Benefits payments, but without family reunion or re-entry rights.",
+   "People classed as secondary movement arrivals could not receive permanent protection visas, while the minister could permit permanent protection applications for the other class."
+  ],
+  "changes": [
+   "Applicants would need to satisfy health and character requirements and lack protection from another country.",
+   "Further temporary visas could be sought when the initial visa expires.",
+   "Special benefit recipients would be required to meet mutual obligation conditions."
+  ],
+  "affected": "Protection applicants arriving without permission, including secondary movement applicants, and temporary protection visa holders are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:33:13.079226+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-2415",

@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-12-05",
+  "sentences": [
+   "The bill would revise governance, reporting and regulation of Aboriginal and Torres Strait Islander corporations, including their constitutions, membership arrangements and the Registrar’s compliance powers.",
+   "It would classify corporations by consolidated revenue, permit financial reviews in specified circumstances and require reporting of chief executive and senior management remuneration.",
+   "The changes would commence on 1 July 2019, with existing registered corporations generally given two years before the new constitutional requirements would apply."
+  ],
+  "changes": [
+   "The Registrar could create model constitutions for different classes of corporation.",
+   "The Registrar could accept enforceable undertakings as part of expanded compliance powers.",
+   "Corporate membership arrangements would support wholly owned subsidiaries and joint ventures."
+  ],
+  "affected": "Registered Aboriginal and Torres Strait Islander corporations, their members and managers, auditors and the Registrar are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:33:52.323573+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

@@ -113,7 +113,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-08-15",
+  "sentences": [
+   "The bill would establish a compulsory national plebiscite, held with the next general election, asking voters whether Australia's current immigration rate was too high.",
+   "It would adapt referendum procedures for voting and counting, with the result decided by a national majority of formal votes rather than state majorities.",
+   "The result would express voters' views without automatically changing the law, and the legislation's referendum modifications would apply only to this particular plebiscite."
+  ],
+  "changes": [
+   "The Australian Electoral Commission would receive responsibility for conducting the plebiscite.",
+   "Casting an informal ballot would not itself constitute an offence under the voting requirements.",
+   "Federal parliamentarians could appoint polling-day scrutineers within their own state or territory.",
+   "The usual requirement to distribute formal arguments for and against a referendum proposal would not apply."
+  ],
+  "affected": "Eligible federal election voters, the Australian Electoral Commission and federal parliamentarians appointing scrutineers would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:31:01.214690+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-8776",

@@ -85,7 +85,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-02-08",
+  "sentences": [
+   "The bill would expand powers to exempt financial and credit product testing from licensing requirements and adjust tax concessions for venture capital and early stage investors.",
+   "Regulations could set conditions for testing without a licence, with the Australian Securities and Investments Commission able to stop exemptions or seek court compliance orders.",
+   "The licensing amendments would apply the day after Royal Assent, while the innovation tax changes would generally apply from 1 July 2018."
+  ],
+  "changes": [
+   "Entities using the new licensing exemption would be allowed to appoint authorised representatives.",
+   "A single $200,000 annual cap would cover early stage investor offsets from direct investments and investments through trusts or partnerships.",
+   "Offset restrictions on widely held companies and their wholly owned subsidiaries would also apply to investments through trusts and partnerships.",
+   "Foreign companies would no longer qualify as early stage innovation companies."
+  ],
+  "affected": "Businesses testing financial and credit products, early stage investors, early stage venture capital partnerships and managed investment trusts would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:20:47.174863+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

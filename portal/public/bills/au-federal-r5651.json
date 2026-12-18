@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-03-17",
+  "sentences": [
+   "The bill would fix drafting and clerical errors in Commonwealth laws and repeal provisions and Acts that are spent or obsolete.",
+   "It would also replace references to Ministers and Departments with generic references, reducing reliance on substituted reference orders.",
+   "The explanatory memorandum says no correction would change the substance of the law, and most schedules would start 28 days after Royal Assent."
+  ],
+  "changes": [
+   "The bill would fix a cross reference error in table item 19 of the Biosecurity Act 2015.",
+   "It would update an outdated court name in the Fair Work Act 2009.",
+   "It would repeal spent drug determination provisions in the National Health Act 1953.",
+   "It would repeal a spent forestry transitional Act from 2007 while preserving its saving provisions."
+  ],
+  "affected": "The explanatory memorandum says the corrections would leave the substance of the law unchanged.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:26:11.644118+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

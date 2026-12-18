@@ -107,7 +107,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 12,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-10-22",
+  "sentences": [
+   "The bill would revise commercial building energy disclosure rules, changing exemptions, certificates, assessment procedures and administrative powers for office space offered for sale or lease.",
+   "It would exclude specified transactions within wholly owned corporate groups and let energy certificates begin after their issue date, including when an existing certificate expires.",
+   "The amendments would begin on 1 July 2015 and provide for building exemptions to continue when ownership changes, without fresh applications or fees."
+  ],
+  "changes": [
+   "The public register could display current and expired exemptions alongside certificate information.",
+   "Assessors would seek formal information demands through the department secretary rather than issuing notices themselves.",
+   "Auditors could examine exemption applications and undertake reviews based on documents.",
+   "Requests to withdraw infringement notices would have a 28-day deadline."
+  ],
+  "affected": "Commercial building owners, lessors, purchasers, tenants, energy assessors, auditors and government issuing authorities are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:25:15.499057+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

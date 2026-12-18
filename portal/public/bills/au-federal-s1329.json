@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-12-01",
+  "sentences": [
+   "The bill would make preference numbering optional in House of Representatives elections and would rotate the order of candidate names across ballot papers.",
+   "A ballot paper would be informal under proposed paragraph 268(1)(c) if the voter failed to indicate a clear first preference.",
+   "The bill would start on a day fixed by Proclamation, or six months after Royal Assent if not proclaimed earlier."
+  ],
+  "changes": [
+   "Votes with repeated or missing numbers would count up to the point where the error occurs.",
+   "Ballot papers without further preferences for remaining candidates would be set aside as exhausted during counting.",
+   "Exhausted votes would be excluded when working out an absolute majority.",
+   "The Commissioner would have to arrange ballot papers before distribution to avoid consecutive papers from the same batch as far as practicable.",
+   "Polling officials would, where practicable, give each voter a different ballot paper from the previous one issued."
+  ],
+  "affected": "Voters and candidates in House of Representatives elections, Divisional Returning Officers, polling officials and the Electoral Commissioner would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:14:35.348133+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

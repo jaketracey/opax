@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2023-02-13",
+  "sentences": [
+   "The bill would cancel Petroleum Exploration Permit 11 and prevent further petroleum exploration and development within the offshore area covered by that permit.",
+   "It would end the permit two months after royal assent and stop authorities from issuing petroleum titles or approving certain changes to existing titles.",
+   "The restrictions would cover areas previously included in the permit and apply even where applications were lodged before the new provisions began operating."
+  ],
+  "changes": [
+   "The Joint Authority would be barred from inviting new exploration applications for the permit area.",
+   "Pending applications to suspend permit conditions or extend the permit could no longer be considered.",
+   "New petroleum production, infrastructure and pipeline licences in the area would be prohibited."
+  ],
+  "affected": "Permit holders, petroleum project applicants, offshore petroleum regulators and coastal communities near the permit area would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:05:59.141419+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-8062",

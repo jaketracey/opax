@@ -109,7 +109,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-09-14",
+  "sentences": [
+   "The bill would create automatic deductions from specified welfare payments for social housing costs and amend administration of the National Rental Affordability Scheme.",
+   "Social housing providers could request deductions for rent, utilities and specified occupancy-related debts, including from adult household members covered by agreements authorising the requests.",
+   "Deductions would be decided by the Secretary, subject to payment exclusions and limits, with rent deduction amendments starting no earlier than 1 March 2018."
+  ],
+  "changes": [
+   "Deductions could not exceed the requested amount or the payment left after other legally required deductions.",
+   "Excess deductions would have to be repaid to tenants even if the Commonwealth had not recovered the provider's debt.",
+   "Providers could be charged fees for administering deductions and transferring money.",
+   "Information-gathering powers would extend to evidence supporting providers' deduction requests.",
+   "Regulations could expressly permit an incentive allocation to be transferred to a different rental dwelling."
+  ],
+  "affected": "The changes would affect social housing tenants and other adult household members covered by deduction agreements, housing providers and rental affordability scheme participants.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:15:02.357071+00:00"
+ },
  "divisions": [],
  "speeches": [
   {
