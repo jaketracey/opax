@@ -23,7 +23,28 @@
 .opax-voice-allowance { margin:0 0 var(--sp-12); color:var(--ink-soft); font-size:var(--text-13); line-height:var(--leading-loose); }
 .opax-voice-allowance strong { font-size:var(--text-15); font-variant-numeric:tabular-nums; color:var(--navy); margin-right:var(--sp-4); }
 .opax-voice-notice { margin:0 0 var(--sp-16); padding:var(--sp-12) var(--sp-12); border-radius:var(--radius-sm); background:var(--paper-sunken); color:var(--ink); font-size:var(--text-13); line-height:var(--leading-body); }
-.opax-voice-transcript { max-height:200px; overflow-y:auto; overscroll-behavior:contain; padding:var(--sp-2) var(--sp-2) 0; margin:0 0 var(--sp-12); scrollbar-width:thin; }
+.opax-voice-transcript { max-height:200px; overflow-y:auto; overscroll-behavior:contain; padding:0 var(--sp-8) 0 var(--sp-2); margin:0 0 var(--sp-12); scroll-padding-top:var(--sp-24); }
+@media (forced-colors:none) {
+  /* Keep the fade inside the scrollport so the thumb and focus ring stay clear. */
+  .opax-voice-transcript::before {
+    content:""; display:block; position:sticky; top:0; z-index:1; pointer-events:none;
+    height:var(--sp-24); margin-bottom:calc(-1 * var(--sp-24));
+    background:linear-gradient(to bottom, var(--paper), transparent); opacity:0;
+  }
+  .opax-voice-transcript.is-scrolled::before { opacity:1; }
+  .opax-voice :is(.opax-voice-body, .opax-voice-transcript) {
+    scrollbar-width:thin; scrollbar-color:var(--line-control) transparent;
+  }
+  @supports selector(::-webkit-scrollbar) {
+    .opax-voice :is(.opax-voice-body, .opax-voice-transcript) { scrollbar-width:auto; scrollbar-color:auto; }
+    .opax-voice :is(.opax-voice-body, .opax-voice-transcript)::-webkit-scrollbar { width:10px; }
+    .opax-voice :is(.opax-voice-body, .opax-voice-transcript)::-webkit-scrollbar-track { background:transparent; }
+    .opax-voice :is(.opax-voice-body, .opax-voice-transcript)::-webkit-scrollbar-thumb {
+      border:var(--border-focus) solid transparent; border-radius:var(--radius-pill); background:var(--line-control) padding-box;
+    }
+    .opax-voice :is(.opax-voice-body, .opax-voice-transcript)::-webkit-scrollbar-thumb:hover { background-color:var(--ink-soft); }
+  }
+}
 .opax-voice-turn { margin-bottom:var(--sp-12); padding-left:var(--sp-12); border-left:var(--border-focus) solid var(--divider-subtle); }
 .opax-voice-turn-agent { border-left-color:var(--bronze-rule); }
 .opax-voice-turn strong { display:block; font-size:var(--text-13); color:var(--ink-soft); margin-bottom:var(--sp-4); }
@@ -44,6 +65,7 @@
 .opax-voice-footer p { font-size:var(--text-13); line-height:var(--leading-body); color:var(--ink-soft); margin:0 0 var(--sp-8); }
 .opax-voice-footer p:last-child { margin-bottom:0; }
 @media (prefers-reduced-motion:no-preference) {
+  .opax-voice-transcript::before { transition:opacity var(--duration-quick) var(--ease-standard); }
   .opax-voice.is-open .opax-voice-panel { animation:opax-voice-enter var(--duration-standard) var(--ease-standard); }
   .opax-voice:not(.is-muted) .opax-voice-waves i { animation:opax-voice-wave calc(var(--duration-gentle) * 1.5) var(--ease-standard) 3 alternate; }
   .opax-voice.is-active:not(.is-muted) .opax-voice-waves i { animation-iteration-count:infinite; }
@@ -57,8 +79,9 @@
   @keyframes opax-voice-spin { to { transform:rotate(360deg); } }
 }
 @media (max-width:480px) {
-  .opax-voice { right:max(12px, env(safe-area-inset-right, 0px)); bottom:max(12px, env(safe-area-inset-bottom, 0px)); max-width:calc(100vw - 24px); }
-  .opax-voice-panel { width:calc(100vw - 24px); max-width:calc(100vw - 24px); bottom:58px; max-height:calc(100dvh - 94px - env(safe-area-inset-bottom, 0px)); }
+  /* Inset both edges so a non-overlay page scrollbar doesn't push the panel off screen. */
+  .opax-voice { left:max(12px, env(safe-area-inset-left, 0px)); right:max(12px, env(safe-area-inset-right, 0px)); bottom:max(12px, env(safe-area-inset-bottom, 0px)); }
+  .opax-voice-panel { width:100%; max-width:none; bottom:58px; max-height:calc(100dvh - 94px - env(safe-area-inset-bottom, 0px)); }
   .opax-voice-header { padding:var(--sp-16) var(--sp-16) var(--sp-12) var(--sp-20); }
   .opax-voice-body { padding-left:var(--sp-20); padding-right:var(--sp-20); }
   .opax-voice-controls { padding:var(--sp-8) var(--sp-20) 0; }

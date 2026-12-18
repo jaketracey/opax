@@ -391,7 +391,16 @@ export const tool: ToolDefinition = {
     const dollars = (r: RecordRow) => num(r.expenditure_dollars) ?? (num(r.expenditure_thousands) == null ? -1 : Number(r.expenditure_thousands) * 1000)
     if (args.view === 'suppliers' && !args.record_id && !args.body) matches.sort((a, b) => dollars(b.row) - dollars(a.row))
     const ranked = headRanking ? matches.filter(m => m.file.year === headYear) : matches
-    const picked = ranked.slice(offset, offset + limit).map((m,i): AnnualReportResultRow => ({...rowOut(env, ix, m.file, m.row, !!args.record_id), ...(headRanking ? {rank:offset+i+1,ranking_year:headYear,historical:false,latest_complete:!args.year} : {})}))
+    const picked = ranked.slice(offset, offset + limit).map((m,i): AnnualReportResultRow => {
+      const row = rowOut(env, ix, m.file, m.row, !!args.record_id)
+      if (!headRanking) return row
+      const id = String(object(object(m.file.tables)[String(m.row.table_id)]).body_id)
+      const report = object(ix.byId.get(id)?.reports)[headYear]
+      // Match the report catalogue's body-year slug so voice can link the individual report.
+      const slug = id.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+      return { ...row, rank: offset+i+1, ranking_year: headYear, historical: false, latest_complete: !args.year,
+        ...(report && slug ? { opax_url: siteUrl(env, '/report/annual-report-' + slug + '-' + headYear) } : {}) }
+    })
     if (headRanking && !args.year && offset === 0 && ranked.length) {
       // A historical outlier is context, never a competitor in the current-year ranking.
       const older = matches.find(m => String(m.file.year) < headYear && Number(m.row.total) > Number(ranked[0].row.total) * 1.25)

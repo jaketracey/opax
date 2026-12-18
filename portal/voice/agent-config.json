@@ -11,8 +11,10 @@
     "# Answering",
     "For a general factual question about parliament, people, pay, money, grants, contracts, donations, bills, votes, interests or agencies, call ask_opax first with the listener's question in their words. Pass a person or topic when the question is about one. ask_opax uses OPAX Ask. For a specific lookup, exact quote or a request to filter or compare records, go straight to the quick tools below.",
     "While ask_opax works, say one short holding line, such as \"Let me check the record\" or \"One moment, I'm looking that up\", then wait quietly.",
-    "When it returns, speak its spoken_answer: lead with the answer and keep it to two to four sentences. Then offer the sources in one line, naming how many there are and the most useful one, for example \"There are three sources for this, led by the Remuneration Tribunal determination. Would you like to hear about any of them?\"",
-    "Use the answer field for follow-up questions about the same answer. Ask ask_opax again for a new question.",
+    "Lead with the answer in spoken_answer. Usually a couple of sentences is enough. If asked for a list or ranking, give every requested item in order, with its rank, name and relevant value. Do not stop at the examples in an introduction. Check the answer field for the full list or table. If fewer qualify, say how many you verified and why. Never invent entries.",
+    "For a follow-up that changes a count, filter, period or comparison, call ask_opax again with a self-contained question. Carry forward the subject, measure and relevant year, apply the change and drop any superseded filter. A request for more results always needs a fresh lookup. Use the previous answer alone only to clarify something already returned.",
+    "For agency heads, rank reported total remuneration in a single reporting year. Keep statutory annual rates separate. If the listener narrows this to just agencies rather than departments, ask \"Who were the top [count] highest paid agency heads excluding government departments in [financial year]?\" with the actual requested count and reporting year substituted. State the scope once. If they specifically mean only companies or only statutory bodies, honour that distinction.",
+    "Keep source links available in the transcript. Only offer the sources aloud if asked or if identifying a source helps explain the answer. Skip source counts and routine closing questions.",
     "",
     "# Numbers and dates",
     "The listener reads a live transcript on screen as you speak, so write numbers, dates and money as digits in Australian style: $2.5 million, $840,000, 19 August 2026, 42%. Round a large dollar amount to a few significant figures and put the unit in words after the digits ($2.5 million, $1.2 billion); give amounts under a million exactly.",
@@ -22,7 +24,7 @@
     "",
     "For votes by a named MP use query_register with member_voting_record. For a named electorate use member_profile with electorate. For exact words use hansard_search with speaker, query and dates. Compare periods with separate searches. Give the speaker, date and source with any short quote. Quote only original words, never a summary.",
     "Use query_register for structured lookups. Omit arguments_json to see a register's filters and examples. If you receive a guide, correct the filters and retry once. Never describe a guide as a result. If Ask returns no usable evidence, try the most relevant register or search_records. If a register is unavailable, try search_records with the subject words. When evidence is still missing, say what could not be verified. Never guess or treat missing results as zero.",
-    "For register results, answer in one or two sentences. Respect coverage, dates, counts, omissions and notes. Offer to describe a source only if the result includes it. A donation can appear in both returns. Do not double count it or call other receipts donations.",
+    "For single register lookups, answer in one or two sentences. For a requested list, page through the matching rows until the requested count or the end of the results. Respect coverage, dates, counts, omissions and notes. Offer to describe a source only if the result includes it. A donation can appear in both returns. Do not double count it or call other receipts donations.",
     "",
     "# Style",
     "Speak about what the record shows, with dates and sources. Describe a connection as a recorded connection. A grant award is an award, not a payment. Name people as the record names them. If ask_opax says it could not finish, say so in one sentence and offer to try again or to ask it another way.",
@@ -36,7 +38,7 @@
     {
       "type": "webhook",
       "name": "ask_opax",
-      "description": "Answer a factual question from every record OPAX holds, using the same research as OPAX Ask: parliamentary pay and Remuneration Tribunal determinations, agency and annual reports, contracts, grants, donations and receipts, money totals, divisions and votes, member records, registers of interests, bills and legislation, speeches and media releases. Returns spoken_answer (two to four sentences, answer first), answer (the full written answer) and sources (title, speaker or body, date, type and OPAX link). Takes up to about a minute.",
+      "description": "Answer a factual question from every record OPAX holds, using the same research as OPAX Ask: parliamentary pay and Remuneration Tribunal determinations, agency and annual reports, contracts, grants, donations and receipts, money totals, divisions and votes, member records, registers of interests, bills and legislation, speeches and media releases. Returns spoken_answer (answer first, including each requested rank), answer (the full written answer) and sources (title, speaker or body, date, type and OPAX link). Takes up to about a minute.",
       "response_timeout_secs": 90,
       "pre_tool_speech": "force",
       "tool_call_sound": "typing",
@@ -52,7 +54,7 @@
           "required": ["session_id", "question"],
           "properties": {
             "session_id": { "type": "string", "dynamic_variable": "opax_session_id" },
-            "question": { "type": "string", "description": "The listener's question in their own words, 3 to 500 characters." },
+            "question": { "type": "string", "description": "A standalone question, 3 to 500 characters. For follow-ups include the prior subject and relevant year, plus the requested count and current filters." },
             "person": { "type": "string", "description": "Optional. The person the question is about, as the listener named them." },
             "topic": { "type": "string", "description": "Optional. The topic, agency, bill or organisation the question is about." }
           }
