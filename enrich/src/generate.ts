@@ -75,14 +75,8 @@ export function responseSchema(tasks: readonly Task[]): Record<string, unknown> 
   return { type: 'object', properties, required, additionalProperties: false }
 }
 
-/**
- * The request body for a model (bake-off decision 2026-09-28, 200 speeches blind-reviewed):
- *  - qwen3: thinking ON (no /no_think, no chat_template_kwargs) with constrained decoding
- *    (response_format json_schema, strict). Thinking tokens bill as output; the JSON comes back in
- *    `content` and the reasoning fields are ignored. About 620 completion tokens on average.
- *  - gpt-oss: reasoning effort low, NO schema; its JSON is parsed leniently.
- *  - anything else: the plain body.
- */
+// Constrain the outstanding fields on Gemma and Qwen, including partial retries.
+// Gemma uses direct answers. Keep the existing reasoning settings for Qwen and GPT-OSS.
 export function requestBody(
   model: string,
   messages: Array<{ role: string; content: string }>,
@@ -90,7 +84,9 @@ export function requestBody(
   tasks: readonly Task[] = ['summary', 'topics'],
 ): Record<string, unknown> {
   const body: Record<string, unknown> = { messages, max_tokens: maxTokens, temperature: 0.2 }
-  if (/qwen3/i.test(model)) {
+  const gemma = model === '@cf/google/gemma-4-26b-a4b-it'
+  if (gemma || /qwen3/i.test(model)) {
+    if (gemma) body.chat_template_kwargs = { enable_thinking: false }
     body.response_format = { type: 'json_schema', json_schema: { name: 'enrichment', schema: responseSchema(tasks), strict: true } }
   } else if (/gpt-oss/i.test(model)) {
     body.reasoning = { effort: 'low' }
@@ -161,7 +157,7 @@ export async function generate(opts: GenerateOptions): Promise<Generation> {
       r.model = model
     }
 
-    const parsed = extractJsonObject(reply.text, outstanding)
+    const parsed = reply.finishReason === 'length' ? null : extractJsonObject(reply.text, outstanding)
     const found: Partial<Record<Task, string | string[]>> = {}
     const next: string[] = []
     const failed: Task[] = []

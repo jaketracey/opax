@@ -5,6 +5,12 @@ import { readConfig } from '../src/env.ts'
 
 const qwen = '@cf/qwen/qwen3-30b-a3b-fp8'
 
+test('Gemma usage without reported neurons is billed at the model’s token rates', () => {
+  const cost = neuronsFor('@cf/google/gemma-4-26b-a4b-it', { promptTokens: 1000, completionTokens: 100, neurons: null })
+  assert.equal(cost.source, 'computed')
+  assert.ok(Math.abs(cost.neurons - 11.8183) < 0.0001)
+})
+
 test('the platform-reported neurons figure wins', () => {
   assert.deepEqual(neuronsFor(qwen, { promptTokens: 23, completionTokens: 6, neurons: 0.289 }), { neurons: 0.289, source: 'reported' })
 })
@@ -43,7 +49,7 @@ test('parseBudget falls back on junk; readConfig defaults', () => {
   assert.equal(parseBudget(undefined), 400_000)
   const cfg = readConfig({})
   assert.equal(cfg.live, false)
-  assert.equal(cfg.primaryModel, '@cf/qwen/qwen3-30b-a3b-fp8')
+  assert.equal(cfg.primaryModel, '@cf/google/gemma-4-26b-a4b-it')
   assert.equal(cfg.escalationModel, '@cf/openai/gpt-oss-120b')
   assert.equal(cfg.dailyBudget, 400_000)
 })

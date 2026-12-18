@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { admit, admitWaiting, reserveCall, settleCall, resourceBudget, admissionBudget, callUpper, USD_PER_NEURON } from '../src/run-budget.ts'
+import { priceFor } from '../src/budget.ts'
 import { enqueue } from '../src/db.ts'
 import { runTick } from '../src/tick.ts'
 import { FakeAi, FakeKb, GOOD_SUMMARY, makeD1, makeDeps, rows, speechText } from './helpers.ts'
@@ -195,7 +196,7 @@ test('real processing reserves retries/escalations and books daily spend exactly
 test('the maximum reservation includes full UTF-8/schema framing and all output tokens',()=>{
   const cfg=readConfig({})
   const body={messages:[{role:'user',content:'Parliamentary words é'.repeat(30)}],max_tokens:4000}
-  assert.ok(callUpper(cfg.primaryModel,body)>4000*30475/1_000_000)
+  assert.ok(callUpper(cfg.primaryModel,body)>4000*priceFor(cfg.primaryModel).output/1_000_000)
   assert.throws(()=>callUpper(cfg.primaryModel,{max_tokens:0}),/bounded output/)
 })
 

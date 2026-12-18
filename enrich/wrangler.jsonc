@@ -22,13 +22,11 @@
 
   "vars": {
     "ARAG_ZONE": "aws-ap-southeast-2-1",
-    // Models (bake-off 2026-09-28, 200 speeches blind-reviewed). PRIMARY: qwen3-30b-a3b with thinking ON and
-    // constrained decoding (json_schema, topics an enum of the slugs); about 620 completion tokens and
-    // ~26 neurons per speech. ESCALATION: gpt-oss-120b at low reasoning effort, no schema, only after the
-    // primary was rejected twice by the validator (~90 neurons a call). Prices live in src/budget.ts.
-    "PRIMARY_MODEL": "@cf/qwen/qwen3-30b-a3b-fp8",
+    // Gemma 4 uses strict JSON for the requested fields with thinking disabled.
+    // Keep the low-effort GPT-OSS escalation and the daily limits. Prices live in src/budget.ts.
+    "PRIMARY_MODEL": "@cf/google/gemma-4-26b-a4b-it",
     "ESCALATION_MODEL": "@cf/openai/gpt-oss-120b",
-    // Cap per call, thinking tokens included (a runaway costs at most ~120 neurons on qwen3).
+    // Cap per call, thinking tokens included.
     "MAX_TOKENS": "4000",
     // Neurons per UTC day. DAILY_NEURON_BUDGET applies while low-priority backfill rows (priority < 100) are
     // still pending; once none remain the Worker switches by itself to STEADY_NEURON_BUDGET (about $1.65/day
