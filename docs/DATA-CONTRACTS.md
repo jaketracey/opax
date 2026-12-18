@@ -113,7 +113,7 @@ Queensland map exactly as the federal exporter draws the Commonwealth one.
 ## State and territory contract records
 
 The [state and territory contracts register](https://opax.com.au/money/state-contracts)
-publishes 93,865 records from all eight states and territories as of 10 December 2026.
+publishes 106,404 records from all eight states and territories as of 18 December 2026.
 
 | Jurisdiction | Publisher coverage | Published records |
 | --- | --- | ---: |
@@ -122,9 +122,9 @@ publishes 93,865 records from all eight states and territories as of 10 December
 | Tasmania | All 25 notices in the 30-day list retrieved on 10 December 2026, with award dates from 11 November to 4 December 2026 | 25 |
 | New South Wales | NSW Treasury eTendering award notices through February 2025, archived by Open Contracting Partnership. Three newer Homes NSW Class 3 contracts have published commencement dates. | 15,686 |
 | South Australia | Infrastructure and Transport external contractor award disclosures for 2017–18 and 2019–20 through 2025–26 | 3,216 |
-| Victoria | Selected contracts from Auditor-General and Ombudsman reports on transport, health and hotel quarantine procurement | 10 |
-| Western Australia | Selected Western Australian Government announcements on transport, ports and health procurement | 9 |
-| Northern Territory | Selected Territory Generation tender awards and purchase announcements | 3 |
+| Victoria | 443 Buying for Victoria listing pages across 315 buyer entries, plus selected audit and oversight disclosures. Listed commencement dates run from 1998 to 2028. | 8,220 |
+| Western Australia | 29 archived Tenders WA award lists covering award dates from 25 May 2025 to 16 November 2026, plus selected WA Government announcements | 4,241 |
+| Northern Territory | Archived QTOL awards with dates from 2014 to 2026, including 67 records with winning suppliers and individual award values, plus selected Territory Generation releases | 100 |
 
 The register supports full-text search, jurisdiction and financial-year filters,
 publisher links and filtered CSV exports. The MCP `contracts` register accepts
@@ -145,20 +145,30 @@ in the source coverage. Project budgets remain outside the disclosed value colum
 
 The data receipt is `portal/public/state-contracts/manifest.json`. It pins the
 compressed projection in `data/promoted/state-contracts`, with original source
-links and acquisition hashes. `scripts/prepare_state_contracts.py` normalises
-the acquired NSW and SA files and attaches acquisition hashes to the reviewed
-contracts in `data/promoted/state-contracts/curated-awards.json`.
-`scripts/export_state_contracts.py --extend-from .` can apply these reviewed local
-inputs to an existing verified snapshot. The production table loader verifies
+links and acquisition hashes. `scripts/prepare_state_contracts.py` normalises the
+NSW and SA files and attaches acquisition hashes to the reviewed contracts.
+`scripts/prepare_bulk_state_contracts.py` uses saved Victorian agency listings and
+archived Tenders WA and QTOL pages. Each input HTML file has a sidecar with its URL
+and SHA-256. Victorian sidecars also carry the issuing agency from the buyer index.
+The bulk projection uses the Victorian contract commencement date and the WA and
+NT award dates. The Victorian and WA listing rows carry their published totals.
+The NT projection uses individual contractor values when the archive preserves
+them and otherwise uses the archived award listing. Missing values and suppliers
+stay blank.
+
+`scripts/export_state_contracts.py --extend-from . --append-reviewed` can add
+these records to an existing verified snapshot. The production table loader verifies
 the receipt and loads the rows using the usual deployment preflight. The public
 Commonwealth award register and the ACT Notifiable Invoices register retain
 their own source and coverage definitions.
 
-Current central registers remain a coverage gap. The Victorian and SA central
-registers previously returned HTTP 403 to the identifying agent. Tenders WA
-disallowed the central route in robots.txt, and the three bulk CSV downloads in
-the WA open-data catalogue returned HTTP 202 without a usable file. The NT central
-register's robots policy could not be resolved. The NSW central register was
-already paused, and the ACT current register had a certificate validation error
-during intake. The NSW archive is a separately published, licensed snapshot of
-official notices. Other new coverage comes from official agency or oversight publications.
+Buying for Victoria permitted the buyer index and agency listings on 18 December
+2026. Its robots policy excludes contract detail pages from automated access.
+Tenders WA central access remains restricted. The official 2021–22, 2022–23 and
+2023–24 bulk catalogue downloads redirected to a file host that refused OPAX's
+request. The Northern Territory central register redirected its robots request
+to an error page. WA and NT coverage therefore draws on dated Internet Archive
+captures of the official registers. Repeated captures use the latest retained
+version of each notice. The NSW central register was already paused, the SA central
+register previously refused the identifying agent, and the current ACT register
+had a certificate validation error during intake.

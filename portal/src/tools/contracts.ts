@@ -71,12 +71,12 @@ async function stateAwards(env: ToolEnv, args: Record<string, unknown>, limit: n
   const citations: ToolCitation[] = [{ kind: 'count', url: list,
     text: `The OPAX state contracts register holds ${page.total.toLocaleString('en-AU')} matching ${jurisdiction} records${args.financial_year ? ` for ${args.financial_year}` : ''}.` }]
   const rows = page.rows.map(row => {
-    const supplier = String(row.supplier || 'Supplier not disclosed')
+    const supplier = typeof row.supplier === 'string' && row.supplier ? row.supplier : null
     const amount = typeof row.amount === 'number' ? row.amount : null
     const qualifiers = [row.value_basis, row.contract_number ? `reference ${row.contract_number}` : null].filter(Boolean).join(', ')
     citations.push({ kind: 'record', url: typeof row.url === 'string' ? row.url : list,
       ...(amount === null ? {} : { value: amount }),
-      text: `${row.agency} disclosed ${amount === null ? 'an amount not published' : aud(amount)} for "${clip(row.title, 120)}" with ${supplier}${qualifiers ? ` (${qualifiers})` : ''}.` })
+      text: `${row.agency} disclosed ${amount === null ? 'a contract without an amount in this record' : aud(amount)} for "${clip(row.title, 120)}"${supplier ? ` with ${supplier}` : ''}${qualifiers ? ` (${qualifiers})` : ''}.` })
     return { jurisdiction, agency: row.agency, supplier, amount_aud: amount, value_basis: row.value_basis, title: clip(row.title, 120),
       award_date: row.award_date, reference: row.contract_number, source_url: row.url,
       full_record_url: siteUrl(env, stateContractHref(String(row.id))) }
