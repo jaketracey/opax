@@ -1200,28 +1200,32 @@ function bibtexFor(s) {
   const { family, given } = splitName(s.speaker);
   const year = (s.date || "").slice(0, 4);
   const month = Number((s.date || "").slice(5, 7)) || "";
+  const official = s.sourceUrl ?? s.url;
+  const note = s.citationNote ?? (official ? "Official record: " + official : "");
   const fields = [
     s.speaker ? `  author = {${family}, ${given}}` : null,
     `  title = {${(s.title || s.slug).replace(/[{}]/g, "")}}`,
     year ? `  year = {${year}}` : null,
     month ? `  month = {${month}}` : null,
-    `  howpublished = {Public record, via OPAX corpus v${corpusVersion()}}`,
+    `  howpublished = {${s.citationType || "Public record"}, via OPAX corpus v${corpusVersion()}}`,
     `  url = {${searchResultUrl(s)}}`,
     `  urldate = {${localISODate()}}`,
-    (s.sourceUrl ?? s.url) ? `  note = {Official record: ${s.sourceUrl ?? s.url}}` : null,
+    note ? "  note = {" + note + "}" : null,
   ].filter(Boolean);
   return `@misc{opax-${s.slug},\n${fields.join(",\n")}\n}`;
 }
 
 function risFor(s) {
   const { family, given } = splitName(s.speaker);
-  const lines = ["TY  - GOVDOC"];
+  const lines = ["TY  - " + (s.risType || "GOVDOC")];
+  if (s.citationType) lines.push("M3  - " + s.citationType);
   if (s.speaker) lines.push(`AU  - ${family}, ${given}`);
   lines.push(`TI  - ${s.title || s.slug}`);
   if (s.date) lines.push(`PY  - ${s.date.slice(0, 4)}`, `DA  - ${s.date.slice(0, 10).replace(/-/g, "/")}`);
   lines.push(`UR  - ${searchResultUrl(s)}`);
   const official = s.sourceUrl ?? s.url;
-  lines.push(`N1  - Via OPAX corpus v${corpusVersion()}${official ? `; official record: ${official}` : ""}`);
+  const note = s.citationNote ?? (official ? "official record: " + official : "");
+  lines.push(`N1  - Via OPAX corpus v${corpusVersion()}${note ? "; " + note : ""}`);
   lines.push("ER  - ");
   return lines.join("\n");
 }
@@ -14370,28 +14374,87 @@ async function exportSearch(format, btn) {
 
 // --- document page ----------------------------------------------------------
 
-function citePanelHTML(doc) {
-  if ((doc.labels?.kind || doc.kind) === 'bill_text') {
+function citePanelHTML(doc, details = sourceCitation(doc)) {
+  const kind = doc.labels?.kind || doc.kind;
+  if (kind === 'bill_text') {
     const citation = [doc.title, doc.metadata?.stage, doc.metadata?.date, safeUrl(doc.url) || opaxUrl(doc.slug)].filter(Boolean).join('. ');
     return `<h3>Source citation</h3><pre>${esc(citation)}</pre><p class="fineprint">Use the original bill document for authoritative wording and page or clause references.</p><button type="button" class="ui-button" data-doc-close="doc-cite">Close citations</button>`;
   }
-  const d = doc.metadata?.date || "";
-  const year = d.slice(0, 4);
-  const { family, given } = splitName(doc.speaker);
-  const state = doc.labels?.state;
-  const chamberBit = state && state !== "federal"
-    ? `Parliament of ${STATE_NAMES[state] || state}` : "Commonwealth, Parliamentary Debates";
   const url = opaxUrl(doc.slug);
-  const aglc = `${chamberBit}, ${fmtDate(d)}${doc.speaker ? ` (${doc.speaker})` : ""} <${url}>.`;
-  const apa = `${family}${given ? `, ${given[0]}.` : ""} (${year || "n.d."}). ${doc.title}. Parliamentary record, Australia. OPAX. ${url}`;
-  const src = { slug: doc.slug, title: doc.title, speaker: doc.speaker, date: d, sourceUrl: doc.url };
-  return `
-    <h3>AGLC-style</h3><pre>${esc(aglc)}</pre>
-    <p class="fineprint">For AGLC-compliant page references, use the official record via the source link. OPAX never invents Hansard page numbers.</p>
-    <h3>APA 7</h3><pre>${esc(apa)}</pre>
+  const src = {
+    slug: doc.slug, title: doc.title, speaker: doc.speaker,
+    date: doc.metadata?.date || "", sourceUrl: safeUrl(doc.url), ...details?.exportFields,
+  };
+  let citation;
+  if (!details) {
+    const year = src.date.slice(0, 4);
+    const { family, given } = splitName(doc.speaker);
+    const state = doc.labels?.state;
+    const chamberBit = state && state !== "federal"
+      ? `Parliament of ${STATE_NAMES[state] || state}` : "Commonwealth, Parliamentary Debates";
+    const aglc = `${chamberBit}, ${fmtDate(src.date)}${doc.speaker ? ` (${doc.speaker})` : ""} <${url}>.`;
+    const apa = `${family}${given ? `, ${given[0]}.` : ""} (${year || "n.d."}). ${doc.title}. Parliamentary record, Australia. OPAX. ${url}`;
+    citation = `
+      <h3>AGLC-style</h3><pre>${esc(aglc)}</pre>
+      <p class="fineprint">For AGLC-compliant page references, use the official record via the source link. OPAX never invents Hansard page numbers.</p>
+      <h3>APA 7</h3><pre>${esc(apa)}</pre>`;
+  } else {
+    citation = `<h3>Source citation</h3><pre>${esc([doc.title || doc.slug, details.description, url].join("\n"))}</pre>
+      <p class="fineprint">${esc(details.qualification)}${src.sourceUrl ? ` <a href="${esc(src.sourceUrl)}" rel="noopener" target="_blank">${esc(details.linkLabel)} ↗︎</a>` : ""}</p>`;
+  }
+  return `${citation}
     <h3>BibTeX</h3><pre>${esc(bibtexFor(src))}</pre>
     <h3>RIS</h3><pre>${esc(risFor(src))}</pre>
     <button type="button" class="ui-button" data-doc-close="doc-cite">Close citations</button>`;
+}
+
+// A sitting date, a list snapshot and a notice publication date mean different
+// things. Keep reference dates in the note, outside bibliographic year fields.
+function sourceCitation(doc) {
+  const meta = doc.metadata || {};
+  const labels = doc.labels || {};
+  const kind = labels.kind || doc.kind || doc.slug?.split("-")[0];
+  if (kind === "speech" || kind === "division" || kind === "bill_text") return null;
+  const sourceUrl = safeUrl(doc.url) || safeUrl(meta.source_url);
+  const award = kind === "grant_award";
+  const release = kind === "press_release";
+  const lookup = award && meta.link_scope === "award_id_lookup";
+  const published = award ? meta.source_fields?.publish_date || meta.date : release ? meta.date : "";
+  let type = meta.record_type || "Public record";
+  let qualification = "";
+  let date = fmtDate(published || meta.date);
+  if (release) {
+    const government = labels.state === "federal" ? "Australian Government"
+      : STATE_NAMES[labels.state] ? `${STATE_NAMES[labels.state]} Government` : "Government";
+    type = `${government} · ${labels.release_type || "Transcript or release"}`;
+  } else if (award) {
+    type = [labels.source === "grantconnect" || lookup ? "GrantConnect award notice" : "Grant award notice",
+      meta.record_id && !doc.title?.includes(meta.record_id) ? meta.record_id : "", meta.source_fields?.agency].filter(Boolean).join(" · ");
+    if (date) date = `Published ${date}`;
+    qualification = "An award notice does not confirm payment.";
+  } else if (kind === "grant_invitation") {
+    type = "Grant invitation";
+    if (date) date = `List as at ${date}`;
+    qualification = "An invitation does not confirm an award or payment.";
+  } else if (kind === "election_baseline") {
+    type = meta.record_type || "Pre-election seat baseline";
+  } else if (kind === "parliamentary_profile") {
+    type = meta.record_type || "Recorded parliamentary representation";
+  } else if (kind === "research_report") {
+    type = [meta.record_type || "Research source note", meta.provenance?.publisher].filter(Boolean).join(" · ");
+  }
+  const linkLabel = lookup ? `Look up ${meta.record_id || "award"} on GrantConnect` : "Open source";
+  const dateInTitle = release && published && doc.title?.endsWith(` — ${published}`);
+  const description = [type, dateInTitle ? "" : date, meta.date_meaning].filter(Boolean).join(" · ");
+  const note = [published ? "" : date, meta.date_meaning, qualification, sourceUrl ? `${lookup ? "Award lookup" : "Source"}: ${sourceUrl}` : ""]
+    .filter(Boolean).join(" · ");
+  return {
+    description, date, linkLabel, qualification, sourceUrl,
+    exportFields: {
+      date: published, sourceUrl, citationType: String(type).replace(/[{}\r\n]/g, " "),
+      citationNote: note.replace(/[{}\r\n]/g, " "), risType: release || award || kind === "grant_invitation" ? "GOVDOC" : "GEN",
+    },
+  };
 }
 
 /* ---- divisions --------------------------------------------------------------
@@ -14684,13 +14747,15 @@ async function openDocPage(slug, manageFocus) {
       ? (state && state !== "federal" && ["assembly", "council"].includes(chamberCode) ? `${chamber}, ${stateName}` : chamber)
       : (state ? (state === "federal" ? "Federal Parliament" : `Parliament of ${stateName}`) : null);
     const comparison = nextSteps?.speechComparison?.(slug, doc);
-    const origin = safeUrl(doc.url) || comparison?.sitting;
-    const sourceLabel = comparison?.source || (state === 'federal' && (doc.labels?.kind || doc.kind) === 'speech' ? 'View original Hansard' : 'View original');
+    const citation = sourceCitation(doc);
+    const origin = citation?.sourceUrl || safeUrl(doc.url) || comparison?.sitting;
+    const recordDate = citation?.date || fmtDate(doc.metadata?.date);
+    const sourceLabel = citation?.linkLabel || comparison?.source || (state === 'federal' && (doc.labels?.kind || doc.kind) === 'speech' ? 'View original Hansard' : 'View original');
     $("doc-meta").innerHTML = [
       doc.labels?.party ? partyChipHTML(doc.labels.party) : "",
       doc.metadata?.electorate ? `${doc.labels?.chamber === "representatives" || doc.labels?.chamber === "nsw_la" ? "Member for " : ""}${esc(doc.metadata.electorate)}` : "",
       house ? esc(house) : "",
-      doc.metadata?.date ? esc(fmtDate(doc.metadata.date)).replace(/ /g, "&nbsp;") : "",
+      recordDate ? esc(recordDate).replace(/ /g, "&nbsp;") : "",
       origin ? `<a href="${esc(origin)}" rel="noopener" target="_blank">${esc(sourceLabel)} ↗︎</a>` : "",
     ].filter(Boolean).join("&nbsp;· "); // a line never starts on a dot, nor splits a date
     // Machine topic labels (field-level enrichment; a speech can carry
@@ -14768,7 +14833,7 @@ async function openDocPage(slug, manageFocus) {
     $("doc-more").hidden = !doc.speaker;
     $('doc-similar').hidden = isBillText;
     $('doc-similar-foot').hidden = isBillText;
-    $("doc-cite-panel").innerHTML = citePanelHTML(doc);
+    $("doc-cite-panel").innerHTML = citePanelHTML(doc, citation);
     if (doc.labels?.source === "openaustralia") {
       $("doc-caveat").hidden = false;
       $("doc-caveat").textContent =
