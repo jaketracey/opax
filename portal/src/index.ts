@@ -67,7 +67,7 @@ import { hubPage } from './hubs'
 import { estimatesPage, readEstimatesRecord, type EstimatesCommittee, type EstimatesRecord, type EstimatesRound, type EstimatesRounds } from './estimates'
 import { sydneyDay } from '../public/hubs-data.js'
 import { askHearing } from './hearing-ask'
-import { ESTIMATES_VIDEO, estimatesVideoPage, readHearing } from './estimates-video'
+import { estimatesVideoPage, readHearing } from './estimates-video'
 import { senateVideoPage } from './video-archive'
 import { VIC_DECLARATIONS, declarationFor, declarationText, declarationBody, electorateTitle, vicExpiredPhrase, vicMembersAtExpiry, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence } from '../public/vic-term.js'
 import { vicEndedSeat } from './vic-term-role'
@@ -4121,7 +4121,7 @@ function matchSeoRoute(url: URL): SeoRoute | null {
   if (path === '/sitting' || path.startsWith('/sitting/')) return {kind:'hub',hub:'sitting',id:path === '/sitting' ? null : path.slice('/sitting/'.length)}
   if (path === '/vic-election-2026' || path.startsWith('/vic-election-2026/')) return {kind:'hub',hub:'vic-election',id:path === '/vic-election-2026' ? null : path.slice('/vic-election-2026/'.length)}
   if (path === '/estimates' || path.startsWith('/estimates/')) return {kind:'hub',hub:'estimates',id:path === '/estimates' ? null : path.slice('/estimates/'.length)}
-  if (path === ESTIMATES_VIDEO || path.startsWith(ESTIMATES_VIDEO + '/')) return {kind:'hub',hub:'estimates-video',id:path === ESTIMATES_VIDEO ? null : path.slice(ESTIMATES_VIDEO.length + 1)}
+  if (path === '/video/estimates' || path.startsWith('/video/estimates/')) return {kind:'hub',hub:'estimates-video',id:path === '/video/estimates' ? null : path.slice('/video/estimates/'.length)}
   if (path === '/video/senate') return {kind:'hub',hub:'video',id:'senate'}
   if (path === '/audit') return { kind: 'audit', id: null }
   if (path.startsWith('/audit/') && !/^\/audit\/(?:manifest|index|ready|reports-\d+)\.json$/.test(path)) {

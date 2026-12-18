@@ -668,11 +668,12 @@ async function api(path, options) {
 
 // The SPA and server-rendered hearing pages use the same Ask pass and human check.
 let askClient;
+const askClientReady = import('/ask-fetch.js').then(module => { askClient = module; });
 function askHeaders(headers = {}) {
   return askClient ? askClient.askHeaders(headers) : headers;
 }
 async function askFetch(...args) {
-  askClient ??= await import('/ask-fetch.js');
+  if (!askClient) await askClientReady;
   return askClient.askFetch(...args);
 }
 /** The day's question limit (a 429 from the Ask guard) is the Worker's last word: never asked twice.
