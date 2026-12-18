@@ -33,7 +33,7 @@ function append(parent, tag, text) {
   return node;
 }
 
-function showAnswer(slot, data) {
+function showAnswer(slot, data, askAnother) {
   // The writer returns plain text and separately attributed sources. Treat both as text.
   for (const line of data.answer.split(/\n\n+/)) append(slot, 'p', line);
   for (const line of [data.coverage?.note, data.machine_notice, data.transcript_note]) {
@@ -44,11 +44,15 @@ function showAnswer(slot, data) {
     append(panel, 'summary', [source.speaker, source.title].filter(Boolean).join(' · '));
     append(panel, 'blockquote', source.snippet);
   }
+  const another = append(slot, 'button', 'Ask another question');
+  another.type = 'button';
+  another.className = 'ui-button';
+  another.addEventListener('click', askAnother);
   slot.focus({ preventScroll: true });
   slot.scrollIntoView({ block: 'nearest' });
 }
 
-function wireAsk(form) {
+export function wireAsk(form) {
   const area = form.closest('.hearing-ask');
   const field = form.elements.question;
   const status = area.querySelector('[role=status]');
@@ -56,7 +60,24 @@ function wireAsk(form) {
   const cancel = form.querySelector('[data-cancel]');
   const prompts = form.querySelector('.hearing-prompts');
   const submit = form.querySelector('[type=submit]');
+  const initialRows = field.rows;
   let current;
+
+  // An answer and its citations belong only to the submitted question.
+  function clearResult() {
+    answer.replaceChildren();
+    status.textContent = '';
+    prompts.hidden = false;
+  }
+  function askAnother() {
+    field.value = '';
+    field.rows = initialRows;
+    clearResult();
+    field.focus();
+  }
+  field.addEventListener('input', () => {
+    if (!current && (status.textContent || answer.childElementCount)) clearResult();
+  });
   cancel.addEventListener('click', () => current?.abort());
   prompts.addEventListener('click', event => {
     const button = event.target.closest('[data-question]');
@@ -89,7 +110,7 @@ function wireAsk(form) {
         return;
       }
       status.textContent = 'Answer';
-      showAnswer(answer, data);
+      showAnswer(answer, data, askAnother);
     } catch (err) {
       status.textContent = signal.aborted ? 'Question cancelled.' : err.reason === 'check' ? err.message : 'Ask is unavailable. Please try again.';
     } finally {
@@ -99,15 +120,10 @@ function wireAsk(form) {
       cancel.hidden = true;
     }
   });
-  field.addEventListener('input', () => {
-    if (!field.value.trim()) {
-      prompts.hidden = false;
-      answer.replaceChildren();
-      status.textContent = '';
-    }
-  });
   area.hidden = false;
 }
 
-document.querySelectorAll('.hearing-player').forEach(wirePlayer);
-document.querySelectorAll('form[data-hearing]').forEach(wireAsk);
+if (typeof document !== 'undefined') {
+  document.querySelectorAll('.hearing-player').forEach(wirePlayer);
+  document.querySelectorAll('form[data-hearing]').forEach(wireAsk);
+}
