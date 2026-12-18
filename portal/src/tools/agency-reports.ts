@@ -79,6 +79,7 @@ const docTitle = (d: RecordRow) => `${d.agency} (${d.jurisdiction}) ${d.reportin
 function docRow(env: ToolEnv, d: RecordRow): RecordRow {
   return { report_id: d.id, agency: d.agency, jurisdiction: d.jurisdiction, reporting_year: d.reporting_year, kind: d.kind, edition: d.edition, edition_label: EDITION[String(d.edition)] ?? d.edition,
     ...(d.edition_note ? { edition_note: d.edition_note } : {}), status: d.status, facts: d.facts, not_found: d.not_found, pages: d.pages,
+    ...(d.status === 'catalogue_only' ? { tabled: d.tabled } : {}),
     source_url: sourceUrl(d.source_url), catalogue_url: sourceUrl(d.catalogue_url), ...(d.text_source ? { text_source: d.text_source } : {}),
     ...(d.companion_of ? { companion_of: d.companion_of } : {}), ...(Array.isArray(d.companions) && d.companions.length ? { companions: d.companions } : {}),
     ...(d.integrity_record ? { integrity_record: d.integrity_record, integrity_follow_up: { tool: 'integrity_reports', view: 'report', record_id: object(d.integrity_record).record_id } } : {}),
@@ -88,6 +89,11 @@ function docRow(env: ToolEnv, d: RecordRow): RecordRow {
     ...(Number(d.facts) ? { follow_up: { view: 'facts', report_id: d.id } } : {}) }
 }
 function docCite(d: RecordRow): ToolCitation {
+  if (d.status === 'catalogue_only') {
+    const paper = object(d.tabled)
+    return { kind: 'record', url: String(sourceUrl(d.catalogue_url)),
+      text: clip(`SA Parliament listed ${docTitle(d)} on ${paper.date}. Search for “${paper.title}” in tabled papers. OPAX holds only the catalogue entry.`, 600) }
+  }
   const read = d.status === 'read'
     ? `OPAX read ${d.facts} ${Number(d.facts) === 1 ? 'figure' : 'figures'} from it, each quoted with its page.`
     : d.status === 'not_read_no_text' ? 'The file is a scan without a text layer, so OPAX has not read figures from it.' : 'OPAX has not read figures from it.'
@@ -189,7 +195,7 @@ export const tool: ToolDefinition = {
           agencies_list: agencies.slice(0, 10), agencies_list_truncated: agencies.length > 10, full_record_url: indexUrl,
         }
       })
-      const cites: ToolCitation[] = [{ kind: 'count', url: indexUrl, text: `OPAX holds ${counts.documents} agency annual report documents from ${counts.agencies} agencies and has read ${counts.facts} figures from ${counts.documents_read} of them, each quoted with its page (intake as at ${snapshot}).` },
+      const cites: ToolCitation[] = [{ kind: 'count', url: indexUrl, text: `OPAX indexes ${counts.documents} annual report records, including ${counts.catalogue_only ?? 0} catalogue entries. It has read ${counts.facts} figures from ${counts.documents_read} of them, each quoted with its page (intake as at ${snapshot}).` },
         ...rows.map(r => ({ kind: 'count' as const, url: indexUrl, text: `${r.jurisdiction}: ${r.documents} ${r.documents === 1 ? 'document' : 'documents'} from ${r.agencies} ${r.agencies === 1 ? 'agency' : 'agencies'}, with ${r.facts} figures.` }))]
       return publishedResult(rows, cites, { view: 'coverage', total: rows.length, offset: 0, snapshot, notes: ['Coverage shows the reports held in OPAX. Each row shows up to ten agency names, with the full list in its linked index. Commonwealth entities on the Transparency Portal are covered by annual_reports.'] })
     }
@@ -207,9 +213,9 @@ export const tool: ToolDefinition = {
 
     if (args.view === 'documents') {
       const rows = docs.slice(offset, offset + limit).map(d => docRow(env, d))
-      const cites: ToolCitation[] = [{ kind: 'count', url: indexUrl, text: `OPAX holds ${docs.length} matching agency annual report ${docs.length === 1 ? 'document' : 'documents'} (intake as at ${snapshot}).` }, ...docs.slice(offset, offset + limit).map(docCite)]
+      const cites: ToolCitation[] = [{ kind: 'count', url: indexUrl, text: `OPAX indexes ${docs.length} matching agency annual report ${docs.length === 1 ? 'record' : 'records'} (intake as at ${snapshot}).` }, ...docs.slice(offset, offset + limit).map(docCite)]
       const notes = [NOTE]
-      if (docs.some(d => d.edition !== 'current')) notes.push('Earlier editions are the latest verified for the agency. Archived editions have a newer report in the collection. Companion documents and statutory returns are separate documents.')
+      if (docs.some(d => d.status !== 'catalogue_only' && d.edition !== 'current')) notes.push('Earlier editions are the latest verified for the agency. Archived editions have a newer report in the collection. Companion documents and statutory returns are separate documents.')
       if (docs.some(d => d.portal_body_id)) notes.push(cthHint)
       return publishedResult(rows, cites, { view: 'documents', total: docs.length, offset, next_offset: offset + rows.length < docs.length ? offset + rows.length : null, snapshot, notes })
     }
@@ -255,7 +261,8 @@ export const tool: ToolDefinition = {
     const cites: ToolCitation[] = [{ kind: 'count', url: indexUrl, text: `OPAX holds ${all.length} ${noun}${args.query ? ` matching "${clip(args.query, 60)}"` : ''} read from ${scope} (intake as at ${snapshot}).` }, ...picked.map(factCite)]
     const notes = [NOTE]
     if (notFound.length) notes.push(clip(`Looked for and not found: ${notFound.slice(0, 6).map(d => `${d.agency} (${d.reporting_year}): ${(d.not_found as string[]).filter(m => wanted!.includes(m)).join(', ').replace(/_/g, ' ')}`).join('; ')}. A figure may be published elsewhere, such as a separate table on the agency's website.`, 700))
-    const unread = docs.filter(d => d.status !== 'read')
+    if (docs.some(d => d.status === 'catalogue_only')) notes.push('SA Parliament catalogue entries establish tabling only. No figures were extracted from those entries.')
+    const unread = docs.filter(d => d.status !== 'read' && d.status !== 'catalogue_only')
     if (unread.length) notes.push(clip(`Not read (no text layer or not yet read): ${unread.map(d => docTitle(d)).join('; ')}.`, 500))
     if (docs.some(d => d.portal_body_id)) notes.push(`${cthHint} For a linked Commonwealth body only operational figures are here.`)
     if (docs.some(d => d.integrity_body)) notes.push('Integrity commission figures here are operational counts in each commission\'s own terms; their findings and recommendations are in integrity_reports.')

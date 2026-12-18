@@ -140,7 +140,26 @@ OPAX publishes figures, short verbatim quotes and links, not the PDFs. Each docu
 the rights or attribution note the intake recorded (for example the Northern Territory's
 reserved reproduction and Territory Stories attribution).
 
-## Report refresh, 18 December 2026
+## South Australian catalogue, 18 December 2026
+
+The [South Australian House of Assembly catalogue](https://tabled-papers.parliament.sa.gov.au/)
+returned 358 distinct papers for “report” from 1 July through 18 December. Parliament
+classified 272 as annual reports. Four matched existing PDF records. The additional
+268 bring the agency index to 586 records, including the 318 verified PDFs below.
+
+The public search returned 12 pages of up to 30 results. The dated catalogue file
+preserves each annual report’s parliamentary identifier, title, subtitle, reporting
+period, tabling date and attachment name. The Legal Services Commission attachment also
+appeared under the Libraries Board, so only the Board's own file is listed there.
+The Health Performance Council entry had no attachment. Parliament issues temporary
+download links. OPAX links to its search page and gives the exact title and date.
+
+Records marked `catalogue_only` establish that the paper was tabled. They have no PDF
+hash, page count, findings or figures. Their body labels reflect the parliamentary
+headings, including statutory returns. When a verified publisher PDF is added, set
+`held_as` on the matching catalogue record to its intake ID to avoid counting it twice.
+
+## Publisher PDF refresh, 18 December 2026
 
 OPAX holds 318 agency documents and 4,605 page-cited figures. The two new intake files
 add 41 documents and 42 checked figures. The remaining fields in these reports have

@@ -132,6 +132,14 @@ def main(argv=None) -> int:
         print(f"{errors} figures failed their check; nothing written", file=sys.stderr)
         return 1
 
+    # Catalogue records never enter the PDF verification or figure paths.
+    from parli.ingest.agency_catalogue import sa_listings
+    catalogue = json.loads((ar.DATA / "catalogue-sa-2026-12-18.json").read_text())
+    snapshot = max(snapshot, catalogue["as_of"])
+    listings = list(sa_listings(catalogue, rows))
+    docs.extend(listings)
+    if len({d["id"] for d in docs}) != len(docs):
+        raise ValueError("Duplicate agency report identifier")
     docs.sort(key=lambda d: (ORDER.index(d["jurisdiction"]), d["agency"], d["reporting_year"], d["kind"]))
     by_jur = {j: {"documents": sum(d["jurisdiction"] == j for d in docs),
                   "agencies": len({d["agency"] for d in docs if d["jurisdiction"] == j}),
@@ -139,11 +147,11 @@ def main(argv=None) -> int:
     metric_counts = Counter(f["metric"] for fs in facts_by_jur.values() for f in fs)
     meta = {
         "snapshot_at": snapshot, "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "counts": {"documents": len(docs), "documents_read": sum(d["status"] == "read" for d in docs),
+        "counts": {"documents": len(docs), "catalogue_only": len(listings), "documents_read": sum(d["status"] == "read" for d in docs),
                    "agencies": len({(d["jurisdiction"], d["agency"]) for d in docs}),
                    "facts": sum(len(v) for v in facts_by_jur.values()), "by_jurisdiction": by_jur, "by_metric": dict(sorted(metric_counts.items()))},
         "metrics": ar.METRICS, "units": sorted(ar.UNITS), "caveats": CAVEATS,
-        "source": "Publisher PDFs of agency annual reports, downloaded by the OPAX maintainer and checked by SHA-256; every figure cites its PDF page.",
+        "source": "Publisher PDFs checked by SHA-256 and SA Parliament catalogue entries. Each figure cites a PDF page. Catalogue entries supply tabling details only.",
     }
     out = args.out
     out.mkdir(parents=True, exist_ok=True)

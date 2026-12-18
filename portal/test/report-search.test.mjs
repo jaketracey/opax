@@ -44,6 +44,20 @@ test('new inquiry reports, a government response and annual disclosures resolve 
   assert.ok((await find('Kalgoorlie Taser')).results.some(r => r.report_type === 'integrity_report' && r.date === '2026-12-18'));
 });
 
+test('SA Parliament records show the exact search title and whether a file was listed', async () => {
+  for (const [agency, expected] of [['Eyre and Far North Local Health Network', /temporary download link/],
+    ['Health Performance Council', /without an attachment/]]) {
+    const row = (await find(agency)).results.find(r => r.body === agency && r.jurisdiction === 'SA');
+    assert.ok(row, agency);
+    const detail = await read('/report-records/' + row.slug + '.json');
+    assert.equal(detail.citation.url, 'https://tabled-papers.parliament.sa.gov.au/');
+    const html = renderReport(detail);
+    assert.match(html, expected);
+    assert.match(html, /catalogue entry only/);
+    assert.doesNotMatch(html, /Figures as published|undefined pages|blob\.core/);
+  }
+});
+
 test('robodebt names the Royal Commission first in the report group, including paged searches', async () => {
   for (const q of ['robodebt', 'Royal Commission into the Robodebt Scheme']) {
     const found = await find(q);

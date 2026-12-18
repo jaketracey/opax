@@ -515,6 +515,18 @@ function factRow(f: RecordRow, doc: string): string {
     `<p class="rr-fact-quote"><span class="rr-quote-label">Printed as</span> <q>${esc(f.quote)}</q></p>${citeLine({ url: f.source_url, document: doc, page: f.page }, doc)}</li>`
 }
 function agency(r: ReportDetail, parts: Part[], mainDocument: string): Stat[] {
+  if (r.record.status === 'catalogue_only') {
+    const paper = object(r.record.tabled)
+    const filenames = Array.isArray(paper.attachments) ? paper.attachments.map(String) : []
+    const instruction = filenames.length
+      ? 'Search the title below in the SA Parliament catalogue and match the date tabled. Parliament generates a temporary download link when you open the attachment.'
+      : 'Parliament listed this paper without an attachment when OPAX checked the catalogue.'
+    parts.push({ id: 'catalogue', title: 'Find the tabled report', html:
+      text(instruction) + kv([['Search title', esc(paper.title)], ['Subtitle', esc(paper.subtitle)],
+        ['Reporting period', esc(paper.period)], ['Tabled', time(paper.date)], ['Attachment', esc(filenames.join(', '))]]) +
+      text('OPAX has indexed the catalogue entry only. It has no figures or findings from the document.') })
+    return []
+  }
   const facts = r.facts, used = new Set<RecordRow>(), stats: Stat[] = []
   for (const metric of ['total_expenses', 'total_income', 'staff_headcount', 'staff_fte']) {
     const f = facts.find(x => x.metric === metric)
@@ -635,7 +647,8 @@ export function renderReport(r: ReportDetail) {
     more.push({ href: c.url, label: 'Annual report' })
     stats = annual(r, parts)
   } else {
-    if (citeHref) main = { href: url(c.source_url) || citeHref, label: mainDocument || 'Report', pages: c.pages, size: c.bytes }
+    if (citeHref) main = { href: url(c.source_url) || citeHref, label: c.status === 'catalogue_only'
+      ? 'Search SA Parliament’s tabled papers' : mainDocument || 'Report', pages: c.pages, size: c.bytes }
     more.push({ href: c.catalogue_url, label: `Report catalogue on ${host(String(c.catalogue_url))}` }, { href: c.corrigendum_url, label: 'Corrigendum' }, { href: c.reuse_terms_url, label: 'Reuse terms' })
     stats = agency(r, parts, mainDocument)
   }

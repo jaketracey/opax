@@ -52,10 +52,29 @@ test('export shape: every figure has a page-anchored publisher link, a quote and
   for (const d of index.documents) {
     assert.match(d.source_url, /^https:\/\//);
     assert.equal(d.facts, allFacts.filter(f => f.report_id === d.id).length, d.id);
-    assert.ok(['current', 'current_corrected', 'prior_edition', 'archived', 'statutory_companion', 'statutory_return'].includes(d.edition), d.id);
+    assert.ok(['current', 'current_corrected', 'prior_edition', 'archived', 'statutory_companion', 'statutory_return', 'as_tabled'].includes(d.edition), d.id);
+    if (d.edition === 'as_tabled') {
+      assert.equal(d.status, 'catalogue_only');
+      assert.equal(d.facts, 0);
+      assert.equal(d.pages, undefined);
+      assert.equal(d.sha256, undefined);
+    }
     if (['prior_edition', 'archived'].includes(d.edition)) assert.ok(d.edition_note, d.id);
     if (d.companion_of) assert.ok(ids.has(d.companion_of), d.id);
   }
+});
+
+test('SA Parliament listings carry tabling evidence and never imply extracted figures', async () => {
+  const args = { agency: 'Eyre and Far North Local Health Network', year: '2025-26', jurisdiction: 'SA' };
+  const found = await call({ ...args, view: 'documents' });
+  cited(found);
+  assert.equal(found.rows[0].status, 'catalogue_only');
+  assert.equal(found.rows[0].tabled.subtitle, 'Eyre and Far North');
+  assert.match(found.citations[1].text, /catalogue entry/);
+  assert.doesNotMatch(found.citations[1].text, /undefined pages/);
+  const figures = await call({ ...args, view: 'facts' });
+  assert.equal(figures.rows.length, 0);
+  assert.match(figures.notes.join(' '), /tabling only/);
 });
 
 test('Transparency Portal bodies carry operational figures only; integrity PDFs link to their integrity record', () => {
@@ -98,7 +117,7 @@ test('editions, companions and unread scans are labelled', async () => {
   const docs = await call({ view: 'documents', agency: 'Independent Broad-based Anti-corruption Commission' });
   cited(docs);
   assert.equal(docs.rows[0].edition, 'prior_edition'); assert.ok(docs.rows[0].integrity_follow_up);
-  const sa = await call({ view: 'documents', jurisdiction: 'SA' });
+  const sa = await call({ view: 'documents', jurisdiction: 'SA', agency: 'Independent Commission Against Corruption' });
   assert.ok(sa.rows.some(r => r.companion_of)); assert.ok(sa.rows.some(r => r.companions));
 });
 
