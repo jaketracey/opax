@@ -217,10 +217,14 @@
   display: flex; flex-direction: column; align-items: start; justify-content: space-between;
   min-height: clamp(26rem, 43vw, 34rem); padding: var(--brief-space); border-radius: var(--brief-radius); overflow: hidden;
 }
-.brief-lead img, .brief-lead::before { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; object-fit: cover; }
-.brief-lead::before { content: ""; background: linear-gradient(to bottom, transparent 12%, rgb(6 25 47 / .17) 30%, rgb(6 25 47 / .75) 60%, rgb(6 25 47 / .99) 100%); z-index: -1; }
+.brief-lead img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; object-fit: cover; }
+/* Anchor the shade to the text so even long bill names stay legible over sky. */
+.brief-copy::before {
+  content: ""; position: absolute; inset: -1.25rem -5rem -5rem; z-index: -1;
+  background: linear-gradient(transparent, rgb(6 25 47 / .69) 6rem, rgb(6 25 47 / .97) calc(100% - 3rem));
+}
 .brief-place { display: inline-flex; gap: .25rem; align-items: center; border-radius: .48rem; padding: .46rem .7rem; font: var(--brief-tag); background: white; color: var(--brief-ink); }
-.brief-copy { position: relative; margin: auto .5rem .37rem; padding-top: 5.6rem; color: white; }
+.brief-copy { position: relative; align-self: stretch; margin: auto .5rem .37rem; padding-top: 5.6rem; color: white; }
 .hp-front .brief-label, .brief-recent .brief-label { display: block; font: var(--brief-tag); color: var(--brief-link); }
 .brief-copy .brief-label { color: rgb(255 211 110); }
 .hp-page .brief-copy h2 { font: var(--brief-hero); letter-spacing: -.052em; color: white; text-wrap: balance; margin-block: .25em .36em; overflow-wrap: anywhere; }
