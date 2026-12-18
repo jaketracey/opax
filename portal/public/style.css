@@ -594,8 +594,7 @@ a.visually-hidden:focus-visible {
 .ui-row-title { margin: 0; font: var(--type-row-record); color: var(--ink); overflow-wrap: anywhere; }
 .ui-row-name { margin: 0; font: var(--type-strong); color: var(--ink); }
 .ui-row-title a, .ui-row-name a, a.ui-byline-name { color: inherit; }
-/* A row's link keeps the link's bronze underline (a phone never hovers), and
-   a row is tappable across its whole height, as a card is: the title, name or
+/* A row is tappable across its whole height, as a card is: the title, name or
    byline link stretches over the row, and any other control in the row sits
    above it. Search results and report sources keep record text selectable
    (their titles reach 44 on their own). */
@@ -690,6 +689,23 @@ a, button.link {
 }
 a:hover { text-decoration-color: var(--bronze-ink); }
 a:hover { color: var(--bronze-ink); }
+/* Standalone titles have their own hierarchy and tap area. Keep the line
+   on links in prose, citations and mixed table cells. */
+:is(h1, h2, h3, h4, h5, h6, .ui-row-title, .ui-row-name, .rr-source-title) > a[href],
+a:is(.ui-byline-name, .next-steps-link, .el-name),
+:is(.hub-more, .person-party-money, .ex-links, .hp-map-open) > a,
+:is(.ad-bars, .hub-jump-list, .hp-map-fallback) > :is(li, p) > a,
+:is(th, td[data-phone-title] > .dt-value) > a:only-child {
+  text-decoration: none;
+}
+:is(h1, h2, h3, h4, h5, h6, .ui-row-title, .ui-row-name, .rr-source-title) > a[href]:is(:hover, :focus-visible),
+a:is(.ui-byline-name, .next-steps-link, .el-name):is(:hover, :focus-visible) {
+  color: var(--bronze-ink);
+}
+@media (forced-colors: active) {
+  :is(h1, h2, h3, h4, h5, h6, .ui-row-title, .ui-row-name, .rr-source-title) > a[href] { text-decoration: underline; }
+}
+
 /* Link-styled buttons hold their ink on hover — the affordance is the
    underline firming up, not a colour swap. */
 button.link:hover { text-decoration-thickness: 2.5px; }

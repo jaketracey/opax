@@ -359,3 +359,43 @@
 .brief-reading li { border-top: 1px solid var(--divider-subtle); }
 .hp-page .brief-reading li a { display: block; text-decoration: none; font: var(--brief-deck); color: var(--ink); padding-block: .9rem; }
 .hp-page .brief-reading li a:hover { color: var(--bronze-ink); text-decoration: underline; }
+
+/* The logo, sample question and action share a single destination. */
+.hp-assistants { padding-bottom: var(--space-group); }
+.hp-assistants .hp-head { margin-bottom: .35rem; }
+.hp-assistants .assistant-intro { font: var(--brief-note); color: var(--ink-soft); margin-bottom: 1.1rem; }
+.assistant-intro a { white-space: nowrap; color: var(--bronze-ink); font: var(--brief-nav); text-decoration: none; }
+.assistant-intro a:is(:hover, :focus-visible) { text-decoration: underline; }
+@media (min-width: 721px) {
+  .hp-assistants .hp-head { padding-inline-end: 7rem; }
+  .assistant-intro a { position: absolute; right: 0; top: var(--space-group); padding-top: .4rem; }
+}
+.assistant-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--brief-space); }
+.assistant-claude { --surface: rgb(255 241 237); --accent: rgb(148 58 29); --trace: rgb(213 95 55 / .2); }
+.assistant-chatgpt { --surface: rgb(227 246 241); --accent: rgb(11 90 77); --trace: rgb(16 149 126 / .18); }
+.hp-page .assistant-card {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1.2rem;
+  padding: clamp(1.25rem, 2.2vw, 1.85rem); border-radius: var(--brief-radius);
+  background: var(--surface); text-decoration: none; color: var(--ink);
+}
+.assistant-card::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: 0; background: repeating-radial-gradient(ellipse 40% 115% at 115% 120%, transparent 0 10px, var(--trace) 11px, transparent 12px);
+  mask-image: linear-gradient(115deg, transparent 55%, black);
+}
+.assistant-chatgpt::before { transform: scaleY(-1); }
+.assistant-claude img { width: 8.75rem; aspect-ratio: 9156/2000; }
+.assistant-chatgpt img { width: 10.25rem; aspect-ratio: 1994/611; margin: -.61rem -.6rem; }
+.assistant-card p { font: var(--brief-deck); letter-spacing: -.025em; text-wrap: balance; max-width: 28ch; }
+.assistant-card span {
+  display: inline-flex; align-items: center; gap: .4rem; margin-top: auto;
+  color: var(--accent); font: var(--brief-nav);
+}
+.assistant-card svg { width: 1rem; height: 1rem; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.assistant-card:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 2px var(--accent); }
+@media (max-width: 720px) {
+  .assistant-grid { grid-template-columns: minmax(0,1fr); gap: .75rem; }
+  .assistant-card p { font: var(--type-strong); }
+  .hp-page .assistant-card { gap: .9rem; }
+}

@@ -1,3 +1,4 @@
+import { JSDOM } from 'jsdom';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {grantComparisons,speechPairs,newest,safeSource,partyLabelHTML,statusLabelHTML,sourceLineHTML,billRowHTML,declarationRowHTML,industryGroups,mapSpan,mapSourceHTML,coverageLineHTML,billsSourceHTML,declarationsSourceHTML,sourceFreshness} from '../public/home-data.js';
@@ -106,7 +107,7 @@ test('the footer coverage line is dated, and only the link survives a failed rea
 const home=readFileSync(new URL('../public/home.html',import.meta.url),'utf8');
 const main=home.slice(home.indexOf('<main'),home.indexOf('</main>'));
 test('the briefing leads into search, past editions and the existing sourced record sections',()=>{
- assert.equal((main.match(/class="hp-research"|class="hp-section[ "]/g)||[]).length,7);
+ assert.equal((main.match(/class="hp-research"|class="hp-section[ "]/g)||[]).length,8);
  assert.ok(main.indexOf('id="hp-lead"') < main.indexOf('id="hp-search-panel"'));
  assert.match(main, /id="hp-search-panel"[^>]*role="search"[^]*?name="view" value="search"/);
  assert.match(main, /id="hp-ask-open" href="\/ask" aria-controls="hp-ask" aria-expanded="false"/);
@@ -169,4 +170,26 @@ test('only complete pairs of reviewed Hansard quotations can be compared',()=>{
  assert.ok(pairs.some(p=>p.recent.slug==='speech-1635640' && p.earlier.slug==='speech-1571703'));
  const pair=pairs[0];
  assert.deepEqual(speechPairs({speeches:[null,{...pair,personId:'../other'},{...pair,recent:{...pair.recent,excerpt:null}},{...pair,earlier:{...pair.earlier,slug:'x'}}]}),[]);
+});
+
+test('the homepage and setup guide link directly to the two OPAX directory listings',()=>{
+ const doc=new JSDOM(home).window.document;
+ const guide=new JSDOM(readFileSync(new URL('../public/mcp.html',import.meta.url),'utf8')).window.document;
+ const cards=doc.querySelectorAll('.hp-assistants a.assistant-card');
+ assert.equal(cards.length,2);
+ assert.ok(doc.querySelector('.hp-assistants a[href="/mcp"]'));
+ for(const [name,url] of [
+  ['Claude','https://claude.ai/plugins/id/plugin_01RA3Q4Ljbin8iQ7UvAacLnf?via=directory'],
+  ['ChatGPT','https://chatgpt.com/plugins/plugin_asdk_app_6af93fa4d3d8819189672a08fa821a5c'],
+ ]){
+  const card=doc.querySelector('.assistant-'+name.toLowerCase());
+  assert.equal(card.href,url);
+  assert.ok(guide.querySelector('a[href="'+url+'"]'));
+  const logo=card.querySelector('img');
+  assert.equal(logo.alt,name);
+  assert.ok(logo.src.startsWith('/connectors/'));
+  const image=readFileSync(new URL('../public'+logo.src,import.meta.url),'utf8');
+  assert.match(image,/<svg /);
+  assert.doesNotMatch(image,/<script|<foreignObject|onload=|href="https?:/i);
+ }
 });
