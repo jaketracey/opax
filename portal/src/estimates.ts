@@ -19,6 +19,7 @@
  * their own hearing records, which these pages link to.
  */
 import { sourceLineHTML, statusLabelHTML } from '../public/party-page.js'
+import { ESTIMATES_VIDEO, videoIndex, type Hearing } from './estimates-video'
 import { shortDate } from '../public/format.js'
 import { escapeHtml as esc, safeHref, type ReadAsset } from './seo-content'
 import { trail } from './nav-model.mjs'
@@ -141,7 +142,7 @@ export function renderEstimatesIndex(data: EstimatesRounds, records: Map<string,
   const head = `<div class="ui-page-head"><h1>${esc(title)}</h1><p class="ui-lede">${esc(TYPE_NOTE)}</p>${sourceLineHTML({ updated: data.updated, dateLabel: 'Checked', source: 'APH Senate estimates',
     originals: [{ href: data.source_url, label: 'Senate estimates on aph.gov.au' }],
     notes: [esc('Each round lists the hearing transcripts in the record, by committee and day. Transcripts come from Committee Hansard; a Proof transcript can be corrected before the official version.')] })}</div>`
-  const html = hubShell(head + `<ul class="ui-list hub-weeks" role="list">${rows}</ul>`, footer, trail('/estimates'))
+  const html = hubShell(head + `<p><a class="ui-button" href="${ESTIMATES_VIDEO}">Watch estimates hearings</a></p><ul class="ui-list hub-weeks" role="list">${rows}</ul>`, footer, trail('/estimates'))
   const jsonLd = { '@graph': [{ '@type': 'ItemList', '@id': ORIGIN + '/estimates#records', numberOfItems: rounds.length,
     itemListElement: rounds.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.name, url: `${ORIGIN}/estimates/${r.id}` })) }] }
   return { title, description, html, jsonLd }
@@ -150,7 +151,7 @@ export function renderEstimatesIndex(data: EstimatesRounds, records: Map<string,
 // --- a round -------------------------------------------------------------------
 
 export function renderEstimatesRound(data: EstimatesRounds, round: EstimatesRound, record: EstimatesRecord | null, today: string,
-  money: Estimates | null = null, footer: HubFooterConfig = {}) {
+  money: Estimates | null = null, footer: HubFooterConfig = {}, hearings: Hearing[] = []) {
   const path = `/estimates/${round.id}`
   const title = `Senate ${round.name}: ${roundDates(round)}`
   const transcripts = record?.transcripts ?? []
@@ -181,8 +182,10 @@ export function renderEstimatesRound(data: EstimatesRounds, round: EstimatesRoun
     body += `<section class="ui-section hub-section" id="transcripts"><h2 class="ui-section-title">Transcripts <span class="hub-count">${transcripts.length}</span></h2>`
     body += '<ul class="ui-list hub-records" role="list">' + byCommittee.map(({ c, rows }) => {
       const days = rows.map(t => {
+        const hearing = hearings.find(h => h.committee === c.name && h.date === t.day)
+        const video = hearing ? ' · ' + link(ESTIMATES_VIDEO + '/' + hearing.ref, 'Watch and ask') : ''
         const original = t.source_url ? ` · ${external(t.source_url, `${t.revision ? t.revision + ' transcript' : 'Transcript'} on ParlInfo`)}` : ''
-        return `<li>${link(committeeSearchHref(c, t.day, t.day), `${weekday(t.day)} ${shortDate(t.day)}`)}${original}</li>`
+        return `<li>${link(committeeSearchHref(c, t.day, t.day), `${weekday(t.day)} ${shortDate(t.day)}`)}${original}${video}</li>`
       }).join('')
       const first = rows[0].day, last = rows.at(-1)!.day
       return `<li id="committee-${esc(c.id)}"><h3 class="ui-row-title">${esc(c.name)}</h3><ul class="hub-hearing-days" role="list">${days}</ul>`
@@ -221,9 +224,10 @@ export async function estimatesPage(id: string | null, read: ReadAsset, today: s
   }
   const round = data.rounds.find(r => r.id === id)
   if (!round) return missing
-  const [held, money] = await Promise.all([
+  const [videos, held, money] = await Promise.all([
+    videoIndex(read),
     record(round, data.committees).catch(() => null),
     read<Estimates>(`/hubs/estimates-${id}.json`).catch(() => null),
   ])
-  return { ...renderEstimatesRound(data, round, held, today, money, footer), status: 200 }
+  return { ...renderEstimatesRound(data, round, held, today, money, footer, videos?.hearings), status: 200 }
 }

@@ -120,6 +120,7 @@ function recordTemplate(path) {
     return third === undefined && COLLECTIONS.has(second) ? `/official-reports/${second}` : '/other';
   }
   if (first === 'register') return second !== undefined && third === undefined && REGISTERS.has(second) ? `/register/${second}` : '/other';
+  if (first === 'video' && second === 'estimates') return third ? '/video/estimates/[hearing]' : '/video/estimates';
   if (first === 'video') return second === 'senate' && third === undefined ? '/video/senate' : '/other';
   if (first === 'reports') {
     if (second === undefined) return '/reports';

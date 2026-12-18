@@ -265,6 +265,12 @@ export async function buildCrawl(root, {read: sourceRead, reports: published = r
     [await optional('bills-tas/data.json'), await optional('bills-act/data.json')]);
   fallbacks.static += groups.static.length - beforeHubs;
   addVideoDiscovery(groups, await optional('video/senate.json'));
+  const videoIndex = await optional('hubs/estimates-video.json');
+  if (videoIndex?.hearings?.length && exportDate(videoIndex.updated)) {
+    const lastmod = exportDate(videoIndex.updated);
+    groups.static.push({path:'/video/estimates', lastmod});
+    for (const h of videoIndex.hearings) groups.static.push({path:'/video/estimates/' + h.ref, lastmod});
+  }
   const slugs = slugIndex(people).slugOf;
   const assets = new Map();
   const cachedRead = p => { if (!assets.has(p)) assets.set(p, read(p)); return assets.get(p); };

@@ -22,7 +22,7 @@
     "build:procedural-titles": "node scripts/build-procedural-titles.mjs",
     "build:tables": "node ../scripts/load_tables.mjs",
     "build:vic-election": "node ../scripts/build_vic_election.mjs",
-    "build:hubs": "node ../scripts/build_hubs.mjs",
+    "build:hubs": "node ../scripts/build_hubs.mjs && node ../scripts/build_estimates_video.mjs",
     "build:crawl": "node ../scripts/build_crawl_catalog.mjs",
     "test:community": "node --test test/community.test.mjs",
     "build:grants-map": "node grants-map/build.mjs",

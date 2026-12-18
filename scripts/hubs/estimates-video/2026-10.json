@@ -1,0 +1,635 @@
+{
+  "updated": "2026-12-18",
+  "stage": "2026-10-supp-estimates",
+  "channel": "https://www.youtube.com/@AUSParliamentLive",
+  "hearings": {
+    "30030": {
+      "videos": [
+        {
+          "id": "r6esPy63ivI",
+          "title": "Senate Finance and Public Administration Legislation Committee [Part 1] | 26/10/2026"
+        },
+        {
+          "id": "zjf_g_llHeA",
+          "title": "Senate Finance and Public Administration Legislation Committee [Part 2] | 26/10/2026"
+        }
+      ],
+      "summary": "Why did a remote jobs program described as costing over $950 million appear in a written answer at $965 million? Senators also examined demand for parliamentary costings and whether bringing outsourced work back into government saved money.",
+      "highlights": [
+        {
+          "title": "The price of 6,000 remote jobs",
+          "text": "Mr O’Sullivan told Senator Liddle that $965 million was the precise figure behind the earlier description of over $950 million. He said the funding covered 6,000 jobs over several years.",
+          "seq": [
+            641,
+            642,
+            648
+          ],
+          "question": "Why were two different figures given for the remote jobs program?"
+        },
+        {
+          "title": "More requests for policy costings",
+          "text": "Ms Reinhardt said the Parliamentary Budget Office received 20 per cent more costing requests in the last financial year. She cautioned that requests vary in complexity and described the workload as similar to the previous parliament’s.",
+          "seq": [
+            244,
+            245
+          ],
+          "question": "How much did demand for Parliamentary Budget Office costings grow?"
+        },
+        {
+          "title": "Could auditors put a figure on savings?",
+          "text": "Ms Chalmers said spending on both employees and external workers had risen. Dr McLiesh said auditors could not tell what either would have cost without the program to bring work in house.",
+          "seq": [
+            1799,
+            1800,
+            1803,
+            1804
+          ],
+          "question": "Could auditors tell how much bringing work in house saved?"
+        }
+      ]
+    },
+    "30031": {
+      "videos": [
+        {
+          "id": "pXjZxxkEr3g",
+          "title": "Senate Finance and Public Administration Legislation Committee [Part 1] | 27/10/2026"
+        },
+        {
+          "id": "e_swr4SAhp4",
+          "title": "Senate Finance and Public Administration Legislation Committee [Part 2] | 27/10/2026"
+        }
+      ],
+      "summary": "Senators asked whether cheaper groceries in remote stores came at a cost to shoppers buying other products. They also questioned the daily rate for government consultants and heard how much the Future Fund earned.",
+      "highlights": [
+        {
+          "title": "Grocery prices beyond the subsidy",
+          "text": "Senator Sharma asked whether wholesalers might raise other prices to offset subsidised groceries. Mr Borg of Outback Stores said he had seen no evidence of that and estimated the 30 products accounted for roughly 15 per cent of retail sales.",
+          "seq": [
+            91,
+            92
+          ],
+          "question": "Did Outback Stores see evidence of prices rising on unsubsidised groceries?"
+        },
+        {
+          "title": "What a $2,260 consulting day covers",
+          "text": "Senator Hume asked how Australian Government Consulting arrived at its $2,260 daily rate. Mr Nipe said pricing aimed to cover costs and varied with staff seniority. He explained that staff also spent time between projects and on internal work.",
+          "seq": [
+            1048,
+            1050
+          ],
+          "question": "How did Australian Government Consulting explain its daily rate?"
+        },
+        {
+          "title": "A $37.4 billion gain",
+          "text": "Mr Hetherton said the Future Fund returned 14.8 per cent in the year to June 2026. That added $37.4 billion to the portfolio, taking its value to $289.7 billion, according to the statement he tabled.",
+          "seq": [
+            2083,
+            2084
+          ],
+          "question": "How much did the Future Fund earn in the year to June 2026?"
+        }
+      ]
+    },
+    "30032": {
+      "videos": [
+        {
+          "id": "6BmCpuVOViU",
+          "title": "Senate Legal and Constitutional Affairs Legislation Committee [Part 1] | 26/10/2026"
+        },
+        {
+          "id": "fBhfgTDF-nI",
+          "title": "Senate Legal and Constitutional Affairs Legislation Committee [Part 2] | 26/10/2026"
+        }
+      ],
+      "summary": "Officials explained what states and territories had agreed on working-with-children checks. The committee also heard how long parents wait to raise a possible breach of a court order and how quickly the privacy regulator resolved complaints.",
+      "highlights": [
+        {
+          "title": "Common rules for working with children",
+          "text": "Ms McMichael said attorneys-general agreed in July on which serious offences would automatically rule someone out and how to assess risk. Officials were still working out how jurisdictions would share information.",
+          "seq": [
+            107,
+            108
+          ],
+          "question": "What national standards did attorneys-general agree on for working-with-children checks?"
+        },
+        {
+          "title": "Privacy complaints rose 60 per cent",
+          "text": "Ms Tydd reported 5,268 privacy complaints in 2025–26, up 60 per cent on the previous year. The average time to resolve a complaint fell from 7.6 months to six months.",
+          "seq": [
+            1311
+          ],
+          "question": "How long did it take to resolve privacy complaints in 2025–26?"
+        },
+        {
+          "title": "When parents can raise a breach in court",
+          "text": "Mr Pringle said the court usually lists alleged breaches of parenting orders before a registrar within four to six weeks, down from eight to nine months before the 2021 reforms. More serious cases may then go to a judge.",
+          "seq": [
+            1898,
+            1899
+          ],
+          "question": "How quickly can a parent raise a suspected breach of a parenting order in court?"
+        }
+      ]
+    },
+    "30033": {
+      "videos": [
+        {
+          "id": "O7hmDjktRX0",
+          "title": "Senate Legal and Constitutional Affairs Legislation Committee [Part 1] | 27/10/2026"
+        },
+        {
+          "id": "8Y5kSG-LdQY",
+          "title": "Senate Legal and Constitutional Affairs Legislation Committee [Part 2] | 27/10/2026"
+        }
+      ],
+      "summary": "How many people received the national emergency test alert? Senators also asked about the cost of a new working holiday visa ballot and how escapes affected payments to an immigration detention contractor.",
+      "highlights": [
+        {
+          "title": "Who received the AusAlert test?",
+          "text": "Senator McDonald reported missed alerts in her Townsville office. Mr Hetherington said 99 per cent of available mobile towers broadcast the test message and 86 per cent of people surveyed reported receiving it.",
+          "seq": [
+            224,
+            225,
+            227
+          ],
+          "question": "How many people in the survey said they received the AusAlert test message?"
+        },
+        {
+          "title": "A $12.9 million visa ballot budget",
+          "text": "Ms Goodchild said the Working Holiday Maker ballot budget included $12.4 million for IT and $500,000 for communications. She said work to add Indonesia and the Philippines was on track for November.",
+          "seq": [
+            1112,
+            1117,
+            1121
+          ],
+          "question": "How was the $12.9 million Working Holiday Maker ballot budget split?"
+        },
+        {
+          "title": "Payments after detention escapes",
+          "text": "Mr Reynolds said the Secure Journeys contract allowed a six-month grace period before each escape would cut payments by $100,000. Ms Holben took on notice how many of the 11 escapes raised by Senator Shoebridge had triggered a payment reduction.",
+          "seq": [
+            2274,
+            2275,
+            2284,
+            2285
+          ],
+          "question": "How did the grace period affect payments to Secure Journeys after escapes?"
+        }
+      ]
+    },
+    "30034": {
+      "videos": [
+        {
+          "id": "dlYlfH0YwdY",
+          "title": "Senate Environment and Communications Legislation Committee [Part 1] | 26/10/2026"
+        },
+        {
+          "id": "oP8fyYTz1Ns",
+          "title": "Senate Environment and Communications Legislation Committee [Part 2] | 26/10/2026"
+        }
+      ],
+      "summary": "Snowy Hydro explained why it revised the cost of Snowy 2.0. The committee also heard how many applications the home battery program received each week and what water purchases could mean for farms in the Murray–Darling Basin.",
+      "highlights": [
+        {
+          "title": "Snowy 2.0’s revised cost",
+          "text": "Snowy Hydro chief executive Dennis Barnes put the target cost at $22.2 billion and outlined a higher scenario of $25 billion. He said planners underestimated both the workforce needed and how long people would be on the job.",
+          "seq": [
+            1326,
+            1327
+          ],
+          "question": "Why did Snowy Hydro revise its cost estimate for Snowy 2.0?"
+        },
+        {
+          "title": "About 8,000 battery applications a week",
+          "text": "Mr Binning said demand had held fairly steady since the incentive changed on 1 May. He reported about 8,000 applications a week and said 587,000 batteries had added 16.4 gigawatt hours of storage.",
+          "seq": [
+            2056,
+            2065,
+            2066
+          ],
+          "question": "How did demand for home batteries change after the incentive changed in May?"
+        },
+        {
+          "title": "Water purchases and irrigated farms",
+          "text": "Mr Coates said modelling put the effect of buying 300 gigalitres of water from willing sellers at $122 million in farm production a year. That was about 1.8 per cent of irrigated production in the Murray–Darling Basin.",
+          "seq": [
+            2479,
+            2481
+          ],
+          "question": "What impact did officials model for buying 300 gigalitres of water in the Murray–Darling Basin?"
+        }
+      ]
+    },
+    "30035": {
+      "videos": [
+        {
+          "id": "8DYRO3NGTAY",
+          "title": "Senate Environment and Communications Legislation Committee [Part 1] | 27/10/2026"
+        },
+        {
+          "id": "TbZeLba13Xo",
+          "title": "Senate Environment and Communications Legislation Committee [Part 2] | 27/10/2026"
+        }
+      ],
+      "summary": "What happens to phone calls when a bushfire knocks out a mobile network? Senators heard how disaster roaming would work, how eSafety handles abusive deepfakes and where Australia Post has opened new outlets.",
+      "highlights": [
+        {
+          "title": "Staying connected during a disaster",
+          "text": "Officials said temporary disaster roaming could let people use another mobile network for calls and texts if theirs went down. Operators could limit data to keep the surviving network available for triple zero calls.",
+          "seq": [
+            501,
+            502,
+            503,
+            506
+          ],
+          "question": "What services would temporary disaster roaming provide if my mobile network went down?"
+        },
+        {
+          "title": "Getting abusive deepfakes taken down",
+          "text": "The eSafety Commissioner said the Image-Based Abuse Scheme covers sexualised deepfakes. She reported a 96 per cent success rate in getting material taken down under the scheme.",
+          "seq": [
+            1674,
+            1840,
+            1841
+          ],
+          "question": "What did the eSafety Commissioner say about removing deepfakes under the Image-Based Abuse Scheme?"
+        },
+        {
+          "title": "Postal services closer to home",
+          "text": "Australia Post chief executive Paul Graham said a partnership with Outback Stores had opened 16 postal agencies in remote communities. Eleven were in the Northern Territory and the rest in Western Australia and Queensland.",
+          "seq": [
+            2132,
+            2133
+          ],
+          "question": "Where has Australia Post opened new postal agencies with Outback Stores?"
+        }
+      ]
+    },
+    "30036": {
+      "videos": [
+        {
+          "id": "KXe5PYC9oDQ",
+          "title": "Senate Rural and Regional Affairs and Transport Legislation Committee [Part 1] | 26/10/2026"
+        },
+        {
+          "id": "6ut_hh7cKjA",
+          "title": "Senate Rural and Regional Affairs and Transport Legislation Committee [Part 2] | 26/10/2026"
+        }
+      ],
+      "summary": "Senators pressed officials on how much federal funding Victoria could count on for the Suburban Rail Loop. They also examined air traffic controller recruitment in Sydney and how a seniors housing project in Cairns would be financed.",
+      "highlights": [
+        {
+          "title": "Federal funding for the Suburban Rail Loop",
+          "text": "Officials put the Commonwealth’s contribution to Victoria’s Suburban Rail Loop at a maximum of $6 billion. Mr Betts said the latest $3.8 billion commitment still needed federal approval before payment milestones could be set.",
+          "seq": [
+            691,
+            750,
+            841,
+            847
+          ],
+          "question": "What approvals were still needed for the $3.8 billion Suburban Rail Loop commitment?"
+        },
+        {
+          "title": "Training air traffic controllers in Sydney",
+          "text": "Mr Curran said Sydney tower had struggled with pass rates for recruits. A second simulator would let more controllers train at once without needing space in the busy control tower.",
+          "seq": [
+            2844,
+            2918
+          ],
+          "question": "How would a second simulator help train air traffic controllers at Sydney tower?"
+        },
+        {
+          "title": "Building homes for seniors in Cairns",
+          "text": "Stephen Land said prefabrication was needed to keep the Cairns Seniors Community Housing Project within budget. A commercial bank would help finance construction, with Housing Australia joining once the homes were built.",
+          "seq": [
+            3321,
+            3322,
+            3323
+          ],
+          "question": "Why did the Cairns Seniors Community Housing Project need prefabricated homes?"
+        }
+      ]
+    },
+    "30037": {
+      "videos": [
+        {
+          "id": "wnxnJzQ3cag",
+          "title": "Senate Rural and Regional Affairs and Transport Legislation Committee [Part 1] | 27/10/2026"
+        },
+        {
+          "id": "5fhVVxePLY4",
+          "title": "Senate Rural and Regional Affairs and Transport Legislation Committee [Part 2] | 27/10/2026"
+        }
+      ],
+      "summary": "The hearing followed the scramble to find fertiliser before winter planting when supplies through the Strait of Hormuz were disrupted. Senators also examined proposed banana imports from the Philippines and how pesticide rules are set for berries.",
+      "highlights": [
+        {
+          "title": "Finding alternative fertiliser suppliers",
+          "text": "Mr Lowe said Australia had sourced about 60 per cent of its urea fertiliser from the Middle East before the conflict. When shipments were disrupted, officials looked to South-East Asia and Africa for alternative suppliers.",
+          "seq": [
+            153,
+            155
+          ],
+          "question": "Where did officials look for alternative supplies of urea fertiliser?"
+        },
+        {
+          "title": "The next step for banana imports",
+          "text": "Dr Finnin said officials inspected banana plantations in the Philippines to see how growers controlled pests and diseases. The team expected to release its draft risk assessment for public comment in the first half of 2027.",
+          "seq": [
+            1221,
+            1222,
+            1223
+          ],
+          "question": "When was the draft risk assessment for Philippine banana imports expected to be open for public comment?"
+        },
+        {
+          "title": "Why berry growers had to wait longer",
+          "text": "Mr Hansen said rising blueberry consumption prompted the regulator to lengthen the wait between spraying dimethoate and picking berries. The extra time allows more of the chemical to break down before harvest.",
+          "seq": [
+            2105
+          ],
+          "question": "Why did the regulator increase the waiting period after spraying berries with dimethoate?"
+        }
+      ]
+    },
+    "30038": {
+      "videos": [
+        {
+          "id": "DhstO_5PZF4",
+          "title": "Senate Education and Employment Legislation Committee [Part 1] | 28/10/2026"
+        },
+        {
+          "id": "DD6haC2T-nA",
+          "title": "Senate Education and Employment Legislation Committee [Part 2] | 28/10/2026"
+        }
+      ],
+      "summary": "Officials explained which decisions to suspend or cancel jobseekers’ payments had resumed. Senators also checked how often Workforce Australia participants stayed in work for six months and what had happened to the Fair Work Commission’s backlog.",
+      "highlights": [
+        {
+          "title": "Two payment rules resume",
+          "text": "Mr Duggan said two types of decisions resumed on 26 October. Officials could again suspend payments for refusing work or cancel them if a person failed to meet a reconnection requirement within four weeks.",
+          "seq": [
+            8
+          ],
+          "question": "Which payment suspension and cancellation decisions resumed on 26 October?"
+        },
+        {
+          "title": "The Fair Work Commission’s caseload",
+          "text": "Mr Furlong said the Fair Work Commission received 13,303 applications in the three months to 30 September. The median age of open cases fell from a February peak of 47 days to 38 days on 1 October.",
+          "seq": [
+            890,
+            891
+          ],
+          "question": "How many applications did the Fair Work Commission receive in the September quarter?"
+        },
+        {
+          "title": "Staying in work for six months",
+          "text": "Ms Schofield put Workforce Australia’s 26-week employment outcome rate at 12.9 per cent for the year to 31 May 2026, below the 15 per cent target. It measures how many participants find a job and stay in it for six months.",
+          "seq": [
+            1618,
+            1619,
+            1623
+          ],
+          "question": "How did Workforce Australia’s 26-week employment outcome rate compare with its target?"
+        }
+      ]
+    },
+    "30039": {
+      "videos": [
+        {
+          "id": "WhgzLktlPSs",
+          "title": "Senate Foreign Affairs, Defence and Trade Legislation Committee [Part 1] | 28/10/2026"
+        },
+        {
+          "id": "tH8ewktTsxQ",
+          "title": "Senate Foreign Affairs, Defence and Trade Legislation Committee [Part 2] | 28/10/2026"
+        }
+      ],
+      "summary": "Senators examined how Australia planned to split its flood recovery funding for Nepal and what Pacific Women Lead would fund over five years. Trade officials explained the reach of the deal with the European Union.",
+      "highlights": [
+        {
+          "title": "Rebuilding after floods in Nepal",
+          "text": "Ms Storey said about $5 million of Australia’s $15 million package would help restore essential services, including schools and water supplies. About $10 million would go towards managing future flood risks, including early warning systems.",
+          "seq": [
+            430,
+            431
+          ],
+          "question": "How would the $15 million recovery and resilience package for Nepal be split?"
+        },
+        {
+          "title": "Funding for Pacific Women Lead",
+          "text": "Mr Tattersall said the second phase of Pacific Women Lead would receive $195 million from 2026 to 2031. Priorities included women’s political leadership, economic opportunities, health and tackling gender-based violence.",
+          "seq": [
+            863
+          ],
+          "question": "How much funding was announced for the second phase of Pacific Women Lead?"
+        },
+        {
+          "title": "What the EU agreement would cover",
+          "text": "Mr Mina estimated that the European Union deal would raise the share of Australian trade covered by free trade agreements from 79 to 88 per cent. He said the deal would benefit every agricultural sector.",
+          "seq": [
+            1591,
+            1592
+          ],
+          "question": "How would the EU deal change the share of Australian trade covered by free trade agreements?"
+        }
+      ]
+    },
+    "30040": {
+      "videos": [
+        {
+          "id": "ob5MZPFstpE",
+          "title": "Senate Economics Legislation Committee [Part 1] | 28/10/2026"
+        },
+        {
+          "id": "DOmotSU2f6Q",
+          "title": "Senate Economics Legislation Committee [Part 2] | 28/10/2026"
+        }
+      ],
+      "summary": "Senators asked how many homes the Housing Australia Future Fund had delivered and how many borrowers owed more than their homes were worth. The Tax Commissioner also explained why the ATO had considered dropping credit card payments.",
+      "highlights": [
+        {
+          "title": "Homes approved and homes completed",
+          "text": "Housing Australia’s Ms Amos said that by 30 September 2026, the fund had approved 22,631 social and affordable homes. Of those, 2,062 were complete and 8,683 were under construction.",
+          "seq": [
+            2090
+          ],
+          "question": "How many homes had the Housing Australia Future Fund completed by September?"
+        },
+        {
+          "title": "Borrowers with negative equity",
+          "text": "Reserve Bank Governor Michele Bullock estimated that well under 1% of borrowers owed more than their homes were worth. Dr Jones said that share could reach about 5% if house prices fell 20% across the market.",
+          "seq": [
+            304,
+            379,
+            380
+          ],
+          "question": "What did the Reserve Bank estimate would happen to negative equity if house prices fell 20%?"
+        },
+        {
+          "title": "Paying tax by credit card",
+          "text": "Tax Commissioner Heferen said the ATO considered seeking extra funding to cover card fees or dropping credit card payments. In hindsight, he said, the agency could have sought wider input on alternatives earlier.",
+          "seq": [
+            1553,
+            1554,
+            1566
+          ],
+          "question": "What options did the ATO consider for credit card payments after the surcharge ban?"
+        }
+      ]
+    },
+    "30041": {
+      "videos": [
+        {
+          "id": "6rrw_gmos3s",
+          "title": "Senate Community Affairs Legislation Committee [Part 1] | 28/10/2026"
+        },
+        {
+          "id": "P2ZFOn-q-GQ",
+          "title": "Senate Community Affairs Legislation Committee [Part 2] | 28/10/2026"
+        }
+      ],
+      "summary": "Senators examined how long older Australians wait for help at home and why assessors received conflicting instructions about overriding care decisions. They also asked how Australia checks the safety of medical devices certified overseas.",
+      "highlights": [
+        {
+          "title": "How the home care wait is measured",
+          "text": "Ms Snow said the Support at Home target measures how long people wait for their first funding, even if it covers only part of their package. Mr Pugh said the rules require an average wait of three months by 1 November 2027.",
+          "seq": [
+            742,
+            743,
+            749
+          ],
+          "question": "Does the three-month Support at Home target measure the wait for a full package?"
+        },
+        {
+          "title": "Conflicting advice to aged care assessors",
+          "text": "Ms Stewart apologised for guidance that told assessors they could override the assessment tool. She said the government had ruled that out in 2024, but staff discovered the mismatch during final checks before the system launched.",
+          "seq": [
+            235,
+            236,
+            245
+          ],
+          "question": "Why were assessors told they could override the integrated assessment tool?"
+        },
+        {
+          "title": "Checking medical devices",
+          "text": "Ms Duffy explained that manufacturers can seek Australian certification or use a certificate from a recognised overseas regulator. Mr Jamieson said most manufacturers had used the overseas route.",
+          "seq": [
+            2031,
+            2032,
+            2035
+          ],
+          "question": "Can medical device manufacturers use overseas certification in Australia?"
+        }
+      ]
+    },
+    "30042": {
+      "videos": [
+        {
+          "id": "ijPgE0IMra8",
+          "title": "Senate Education and Employment Legislation Committee [Part 1] | 29/10/2026"
+        },
+        {
+          "id": "d5UcqFn7jPU",
+          "title": "Senate Education and Employment Legislation Committee [Part 2] | 29/10/2026"
+        }
+      ],
+      "summary": "Education officials discussed how schools record absences when children are too distressed to attend, what happens when childcare services close and how the Commonwealth chose which students to help with the costs of unpaid placements.",
+      "highlights": [
+        {
+          "title": "When children want to attend school but can’t",
+          "text": "Senator Allman-Payne asked whether schools record distress-related absences separately. Ms Brighton said talks with states and territories were still at an early stage and governments had yet to agree on what data to collect.",
+          "seq": [
+            241,
+            242
+          ],
+          "question": "How is the department working with states to track school refusal?"
+        },
+        {
+          "title": "Childcare closures and new approvals",
+          "text": "Mr Moon reported 494 permanent childcare service closures and 734 new service approvals in 2025–26. He explained that a closed service’s building could still host childcare again in future.",
+          "seq": [
+            816,
+            817,
+            818,
+            820
+          ],
+          "question": "How many childcare services closed permanently in 2025–26?"
+        },
+        {
+          "title": "Who gets help with unpaid placements?",
+          "text": "Ms Morton said officials considered national skills shortages, course completion data and advice from the health department when expanding the Commonwealth Prac Payment. She pointed to high completion rates in medicine when asked why medical students missed out.",
+          "seq": [
+            1357,
+            1359
+          ],
+          "question": "Why did the Commonwealth Prac Payment expansion leave out medical students?"
+        }
+      ]
+    },
+    "30043": {
+      "videos": [
+        {
+          "id": "BbHnHVHPzLM",
+          "title": "Senate Foreign Affairs, Defence and Trade Legislation Committee [Part 1] | 29/10/2026"
+        },
+        {
+          "id": "PiEk4qD9flE",
+          "title": "Senate Foreign Affairs, Defence and Trade Legislation Committee [Part 2] | 29/10/2026"
+        }
+      ],
+      "summary": "Defence officials explained plans to sell sites, recruit Papua New Guineans into the Australian Defence Force and train Australian submariners in the United States. Senators also asked how Defence would keep specialist staff.",
+      "highlights": [
+        {
+          "title": "Plans for 67 Defence sites",
+          "text": "Ms Quinn said Defence planned to sell all or part of 67 sites over time and reinvest the proceeds. She said Defence would consult staff and plan relocations before handing the sites to Finance to manage the sales.",
+          "seq": [
+            1283,
+            1284,
+            1285
+          ],
+          "question": "What happens before Defence hands sites to Finance for sale?"
+        },
+        {
+          "title": "Recruiting in Papua New Guinea",
+          "text": "Lieutenant General Fox said the ADF planned to shortlist up to 50 candidates from three Papua New Guinean universities. A 16-week course on Manus Island would start in May 2027, with selection for the ADF to follow.",
+          "seq": [
+            1403,
+            1405,
+            1407
+          ],
+          "question": "How would the ADF select its first recruits from Papua New Guinea?"
+        },
+        {
+          "title": "Training crews for nuclear-powered submarines",
+          "text": "Vice Admiral Mead said 200 Australian officers and sailors had completed or begun US training for Virginia class submarines. He put the share leaving the program at less than 1%.",
+          "seq": [
+            2093,
+            2094
+          ],
+          "question": "How many Australian submariners had started or completed US training on Virginia class submarines?"
+        }
+      ]
+    },
+    "30044": {
+      "videos": [
+        {
+          "id": "MLMa4-tTQlE",
+          "title": "Senate Economics Legislation Committee [Part 1] | 29/10/2026"
+        },
+        {
+          "id": "6VnRS8oauRM",
+          "title": "Senate Economics Legislation Committee [Part 2] | 29/10/2026"
+        }
+      ]
+    },
+    "30045": {
+      "videos": [
+        {
+          "id": "kRGvRykeb1w",
+          "title": "Senate Community Affairs Legislation Committee | 29/10/2026"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,56 @@
+/* The same 16:9 posters as Senate video, with the topics visible before opening a hearing. */
+.hearing-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-block) var(--space-group); margin: var(--space-group) 0;
+}
+.hub-page a.hearing-card { display: block; text-decoration: none; color: var(--ink); border-radius: var(--radius-md); }
+.hearing-poster {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-md);
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: var(--sp-16); gap: var(--sp-8); aspect-ratio: 16 / 9; background: var(--navy);
+  font: var(--type-label); color: var(--on-navy);
+}
+.hearing-poster img, .hearing-poster::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.hearing-poster::after { content: ''; z-index: -1; background: linear-gradient(to top, var(--navy), transparent 70%); }
+.hearing-poster svg { width: var(--size-control); height: var(--size-control); fill: var(--on-navy); }
+.hearing-poster circle { stroke: var(--on-navy); fill: var(--navy); fill-opacity: .76; }
+.hearing-title { display: block; margin: var(--sp-12) 0 var(--sp-4); font: var(--type-subheading); }
+.hearing-card:is(:hover,:focus-visible) .hearing-title { color: var(--bronze-ink); text-decoration: underline; }
+.hearing-card:is(:hover,:focus-visible) circle { fill: var(--bronze-ink); fill-opacity: 1; }
+.hearing-topics, .hearing-ask > p { display: block; font: var(--type-metadata); color: var(--ink-soft); }
+.hub-page .hearing-day { scroll-margin-top: 6rem; margin-top: var(--space-block); }
+.hub-page .ui-page-head[data-estimates-video] { margin-bottom: var(--space-group); }
+.hearing-day .hearing-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hearing-day .hearing-grid:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 55rem; }
+.hearing-kicker { margin: 0 0 var(--sp-8); color: var(--bronze-ink); font: var(--type-strong); }
+.hearing-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(19rem, 1fr); align-items: start; gap: var(--space-block); }
+.hearing-parts:not([hidden]) { display: flex; gap: var(--sp-8); margin-bottom: var(--sp-12); }
+.hearing-parts [aria-pressed=true] { background: var(--navy); color: var(--on-navy); border-color: var(--navy); }
+.hearing-original { display: inline-flex; align-items: center; min-height: var(--size-target); font: var(--type-metadata); }
+.hearing-ask { padding: var(--space-group); background: var(--paper-sunken); border-radius: var(--radius-md); }
+.hearing-ask > p { margin: var(--sp-8) 0 var(--sp-12); }
+.hearing-ask [role=status]:empty, .hearing-ask [hidden], .hearing-player [hidden] { display: none; }
+.hearing-ask textarea { width: 100%; min-height: 5rem; resize: vertical; display: block; margin-bottom: var(--sp-8); background: var(--paper); font: var(--type-body); }
+.hearing-ask [role=status] { margin-top: var(--space-group); font: var(--type-strong); }
+.hearing-prompts { margin-top: var(--sp-12); }
+.hearing-prompts button {
+  cursor: pointer; display: block; width: 100%; padding: var(--sp-12) 0; text-align: left;
+  background: transparent; border: 0; border-top: 1px solid var(--divider-default);
+  color: var(--bronze-ink); min-height: var(--size-target); font: var(--type-metadata); font-weight: var(--weight-strong);
+}
+.hearing-prompts button:hover { text-decoration: underline; }
+.hearing-ask small { display: block; font: var(--type-fine); color: var(--ink-soft); margin: var(--sp-8) 0; }
+.hearing-summary { max-width: 48rem; }
+.hearing-summary article { margin-top: var(--space-group); padding-top: var(--space-group); border-top: 1px solid var(--divider-subtle); }
+.hearing-summary article p, .hearing-ask [data-answer] p { margin: var(--sp-8) 0; }
+.hearing-summary summary, .hearing-ask summary { cursor: pointer; padding: var(--sp-12) 0; color: var(--bronze-ink); font: var(--type-metadata); font-weight: var(--weight-strong); }
+.hearing-summary blockquote, .hearing-ask blockquote { margin: var(--sp-12) 0; padding-left: var(--sp-16); border-left: 3px solid var(--divider-default); font: var(--type-metadata); }
+.hearing-ask [data-answer], .hearing-summary { overflow-wrap: anywhere; }
+@media (max-width: 65rem) {
+  .hearing-day .hearing-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 52rem) {
+  .hearing-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .hearing-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-row); }
+}
+@media (max-width: 35rem) { .hearing-grid, .hearing-day .hearing-grid, .hearing-day .hearing-grid:has(> :nth-child(2):last-child) { grid-template-columns: minmax(0, 1fr); } }
