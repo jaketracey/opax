@@ -3,6 +3,7 @@ import { aud, clip, fold, readableRange, siteUrl, tableRows } from './record-com
 import { contractAnalysis } from './contract-analysis'
 import { readToolAsset, type ToolCitation, type ToolDefinition, type ToolEnv, type ToolInputSchema } from './types'
 import { serializeQuery, type Query } from '../../public/datatable.js'
+import { shortDate } from '../../public/format.js'
 import { STATE_CONTRACTS_PATH, stateContractHref } from '../../public/state-contracts-table.js'
 
 interface Agency { id: string; name: string; total: number; count: number; first_year?: number; last_year?: number }
@@ -73,12 +74,16 @@ async function stateAwards(env: ToolEnv, args: Record<string, unknown>, limit: n
   const rows = page.rows.map(row => {
     const supplier = typeof row.supplier === 'string' && row.supplier ? row.supplier : null
     const amount = typeof row.amount === 'number' ? row.amount : null
-    const qualifiers = [row.value_basis, row.contract_number ? `reference ${row.contract_number}` : null].filter(Boolean).join(', ')
+    const date = typeof row.award_date === 'string' ? row.award_date : null
+    const basis = date && typeof row.date_basis === 'string' ? row.date_basis : null
+    const qualifiers = [row.value_basis, date && basis && `${basis} ${shortDate(date)}`, row.contract_number ? `reference ${row.contract_number}` : null].filter(Boolean).join(', ')
     citations.push({ kind: 'record', url: typeof row.url === 'string' ? row.url : list,
       ...(amount === null ? {} : { value: amount }),
       text: `${row.agency} disclosed ${amount === null ? 'a contract without an amount in this record' : aud(amount)} for "${clip(row.title, 120)}"${supplier ? ` with ${supplier}` : ''}${qualifiers ? ` (${qualifiers})` : ''}.` })
     return { jurisdiction, agency: row.agency, supplier, amount_aud: amount, value_basis: row.value_basis, title: clip(row.title, 120),
-      award_date: row.award_date, reference: row.contract_number, source_url: row.url,
+      record_date: date, date_basis: basis, award_date: basis === 'Award date' ? date : null,
+      ...(basis === 'Contract start' ? { start_date: date } : {}),
+      reference: row.contract_number, source_url: row.url,
       full_record_url: siteUrl(env, stateContractHref(String(row.id))) }
   })
   return { rows, total: page.total, citations, notes, list }

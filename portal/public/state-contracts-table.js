@@ -1,4 +1,4 @@
-import { guardTableURL, mountDataTable, serializeQuery } from './datatable.js?v=cc6733832b';
+import { guardTableURL, mountDataTable, serializeQuery } from './datatable.js?v=20eef38b2e';
 
 export const STATE_CONTRACTS_PATH = '/money/state-contracts';
 export const STATE_CONTRACTS_ENDPOINT = '/api/table/state-contracts';
@@ -7,13 +7,25 @@ const recordLink = row => typeof row.id === 'string' && row.id ? stateContractHr
 const text = (key, label) => ({ key, label, type: 'text' });
 const facet = (key, label) => ({ key, label, type: 'category', facet: 'multi' });
 
+// The original award_date field is the common sort key. The source collection
+// determines what happened on that day, even within a single jurisdiction.
+export function stateContractDateBasis(id) {
+  if (typeof id !== 'string') return 'Record date';
+  if (/^(vic:buying-for-victoria|nsw:homes):/.test(id)) return 'Contract start';
+  if (id.startsWith('nsw:etendering:')) return 'Notice date';
+  if (id.startsWith('act:pfs5-8d64:')) return 'Execution date';
+  if (/^(wa:announcement|nt:tgen):/.test(id)) return 'Announcement date';
+  if (/^(wa:tenders-wa|nt:qtol):/.test(id) || /^tas:\d+$/.test(id) || /^qld:[0-9a-f]{40}$/.test(id)) return 'Award date';
+  return 'Record date';
+}
+
 export const stateContractColumns = [
   { ...text('title', 'Contract'), primary: true },
   text('supplier', 'Supplier'),
   facet('agency', 'Agency'),
   facet('jurisdiction', 'Jurisdiction'),
   { key: 'amount', label: 'Disclosed value', type: 'money', facet: 'range' },
-  { key: 'award_date', label: 'Record date', type: 'date' },
+  { key: 'award_date', label: 'Record date', type: 'date', basisKey: 'date_basis' },
   facet('financial_year', 'Financial year'),
   text('contract_number', 'Contract number'),
   text('value_basis', 'Value basis'),
@@ -22,6 +34,7 @@ export const stateContractColumns = [
   text('description', 'Description'),
   { ...text('id', 'Record ID'), sortable: false },
   { ...text('url', 'Source'), sortable: false },
+  { ...text('date_basis', 'Date basis'), sortable: false, computed: true },
 ];
 
 export const stateContractsTableConfig = (jurisdictions = []) => ({

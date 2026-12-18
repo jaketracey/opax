@@ -1,3 +1,4 @@
+import {stateContractDateBasis} from '../public/state-contracts-table.js'
 import {actInvoiceCoverageNotes} from '../public/act-invoices-context.js'
 import {actInvoicesMetadata,actInvoicesPublicCopy} from './act-invoices-metadata.ts'
 import {loadDonorIndex} from './donor-index.ts'
@@ -184,7 +185,7 @@ export async function tableApi(request: Request, env: TableEnv, ctx?: ExecutionC
     const csv=url.searchParams.get('format')==='csv'
     if ((url.searchParams.getAll('format').length>1 || url.searchParams.has('format') && !csv)) return errorResponse(400,'invalid_query')
     const key=stateKey(query,csv)
-    const digest=await tableQueryHash(['table-v3',version,env.CACHE_EPOCH || '',name,key].join('|'))
+    const digest=await tableQueryHash([name==='state-contracts' ? 'table-v4' : 'table-v3',version,env.CACHE_EPOCH || '',name,key].join('|'))
     const headers=new Headers({'cache-control':'public, max-age=60, s-maxage=60','etag':`"${digest}"`})
     headers.set('content-location','/api/table/'+name+'?'+key)
     if (url.searchParams.size || csv || name==='act-invoices') headers.set('x-robots-tag','noindex')
@@ -200,6 +201,7 @@ export async function tableApi(request: Request, env: TableEnv, ctx?: ExecutionC
     }
     const disclosures=['money-connections','party-money'].includes(name) && env.ASSETS ? await loadDonorIndex(env.ASSETS).catch(()=>new Map<string,DonorDisclosureRecord>()) : null
     const enrich=(rows:Row[])=>rows.map(row=>{
+      if(name==='state-contracts')return {...row,date_basis:row.award_date ? stateContractDateBasis(row.id) : null}
       if(!['money-connections','party-money'].includes(name))return row
       const identity=(key:'from'|'to')=>disclosures?.get(String(row.jurisdiction)+':'+foldDonorName(row[key]))
       const from=identity('from'),to=identity('to'),donor=from || to

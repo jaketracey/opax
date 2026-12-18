@@ -1,5 +1,5 @@
-import {mountSuppliersTable} from './suppliers-table.js?v=2936202b24';
-import {mountContractsTable} from './contracts-table.js?v=391a1b7667';
+import {mountSuppliersTable} from './suppliers-table.js?v=65fed6c42e';
+import {mountContractsTable} from './contracts-table.js?v=24758b3139';
 /* Supplier entries: recorded procurement, source notices and funding cross-links.
    No dependencies but the shared formats; the host router owns mounting and calls destroy on departure. */
 import { shortDate, shortMoney } from "./format.js";

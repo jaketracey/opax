@@ -321,7 +321,7 @@ function phonePart(entry, row, config) {
   // `then`: a second column read after a word ("Passed as at 3 Mar 2026"); its absence is said, never silent.
   const next = entry.then && typeof entry.then.key === 'string' ? config.columns.find(c => c.key === entry.then.key) : null;
   const after = next ? formatCell(row[next.key], next) || `${next.label.toLowerCase()} not recorded` : '';
-  const text = esc([typeof entry.label === 'string' ? entry.label : '', value, unit && !end ? unit : '', after && entry.then.word, after].filter(Boolean).join(' '));
+  const text = esc([typeof entry.label === 'string' ? entry.label : '', column.basisKey && row[column.basisKey], value, unit && !end ? unit : '', after && entry.then.word, after].filter(Boolean).join(' '));
   const target = column.href ? href(column.href(row),config) : null;
   const name = end ? `${column.label} to ${end.label}` : next ? `${column.label}, ${next.label}` : column.label;
   return `<span class="dt-sr">${esc(name)}: </span>${target ? `<a href="${esc(target)}">${text}</a>` : text}`;
@@ -412,7 +412,8 @@ function render(config, page, query = {}, view = {}, error = '') {
     const exact = numeric(column) && n != null ? column.type === 'money' ? money.format(n) : decimal.format(n) : column.sourceName ? text(value) : display;
     const link = column.href ? href(column.href(row),config) : column.primary && config.primaryLink ? href(config.primaryLink(row),config) : null;
     const caption = link && column.primary && config.primaryLinkCaption?.(row, link);
-    const label = esc(display) + (caption ? ` <span class="dt-link-caption">${esc(caption)}</span>` : '');
+    const basis = display && column.basisKey && row[column.basisKey];
+    const label = (basis ? `<span class="dt-scale">${esc(basis)}</span> ` : '') + esc(display) + (caption ? ` <span class="dt-link-caption">${esc(caption)}</span>` : '');
     const bar = column.bar && n != null && maxima[column.key] ? `<span class="dt-bar-track" aria-hidden="true"><span class="dt-bar" style="--dt-bar:${Math.min(100,Math.round(Math.abs(n) / maxima[column.key] * 100))}%"></span></span>` : '';
     return `<td role="cell" data-label="${esc(column.label)}" data-align="${esc(column.align || (numeric(column) ? 'end' : 'start'))}"${column.primary ? ' data-primary' : ''}${column === prominence ? ' data-prominent' : ''}${numeric(column) ? ' class="dt-number"' : column.type === 'date' ? ' class="dt-date"' : longToken.test(display) ? ' class="dt-long"' : ''} title="${esc(exact)}"${column === phoneTitle ? ' data-phone-title' : ''}><span class="dt-value">${link ? `<a href="${esc(link)}">${label}</a>` : label || '—'}</span>${bar}${column === phoneTitle ? phoneLineHTML(phone, row, config) : ''}</td>`;
   }).join('')}${config.actions?.length ? `<td role="cell" class="dt-actions"><details class="dt-panel" data-panel="action-${menuIdentity(row,menuIdentities)}"><summary aria-label="Actions" title="Actions"><span aria-hidden="true">⋯</span></summary><div>${config.actions.map(action => {

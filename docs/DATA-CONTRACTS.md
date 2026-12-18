@@ -143,6 +143,13 @@ years come from the annual disclosures. The record date column can reflect an
 execution date, a notice or announcement date, or a contract start, as described
 in the source coverage. Project budgets remain outside the disclosed value column.
 
+The table API keeps its historical `award_date` sort key for all record dates.
+Read it with `date_basis`. The CSV labels these columns **Record date** and
+**Date basis**. In Ask and MCP, `record_date` carries the date and `date_basis`
+identifies what it describes. Only a confirmed award date populates `award_date`.
+Buying for Victoria listings and Homes NSW disclosures use `start_date` instead.
+An undated record keeps its published reporting year where available.
+
 The data receipt is `portal/public/state-contracts/manifest.json`. It pins the
 compressed projection in `data/promoted/state-contracts`, with original source
 links and acquisition hashes. `scripts/prepare_state_contracts.py` normalises the
