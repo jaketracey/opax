@@ -1,5 +1,5 @@
 import { shortDate } from './format.js';
-import { grantComparisons, speechPairs, hydrateCollections, hydrateLatest, hydrateToday, industryGroups, mapSourceHTML, refreshInfo } from '/home-data.js?v=e52c55b9be';
+import { grantComparisons, speechPairs, hydrateCollections, hydrateLatest, hydrateToday, industryGroups, mapSourceHTML, refreshInfo } from '/home-data.js?v=83d20fd2de';
 
 // The homepage and research workspace have separate document lifecycles.
 const legacyRoute = location.href.split('#')[1] || '';
