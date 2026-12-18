@@ -383,7 +383,7 @@ test('grants server rendering supplies filtered D1 rows, canonical and noindex s
 test('the Worker serves the home page with its one title and no status lines above it',async()=>{
   const html=await get('/');
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
-  assert.match(html,/<div class="hp-purpose">\s*<h1 id="hp-title">Your guide to the public record<\/h1>/);
+  assert.match(html,/<div class="hp-purpose">\s*<h1 id="hp-title">The daily briefing<\/h1>/);
   assert.doesNotMatch(html,/hp-sitting|hp-most-divided/);
 });
 test('homepage schema includes website, search, organisation and breadcrumb; stats is a dataset',async()=>{

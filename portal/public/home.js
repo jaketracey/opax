@@ -1,4 +1,5 @@
-import { hydrateCollections, hydrateLatest, hydrateToday, industryGroups, mapSourceHTML, refreshInfo } from '/home-data.js?v=e52c55b9be';
+import { shortDate } from './format.js';
+import { grantComparisons, speechPairs, hydrateCollections, hydrateLatest, hydrateToday, industryGroups, mapSourceHTML, refreshInfo } from '/home-data.js?v=e52c55b9be';
 
 // The homepage and research workspace have separate document lifecycles.
 const legacyRoute = location.href.split('#')[1] || '';
@@ -23,17 +24,76 @@ if (headerBand) {
   measureHeader();
   if ('ResizeObserver' in window) new ResizeObserver(measureHeader).observe(headerBand);
 }
-// Both research panels stay mounted, preserving their drafts when modes change.
-for (const button of document.querySelectorAll("[data-mode]")) {
-  button.addEventListener("click", () => {
-    const ask = button.dataset.mode === "ask";
-    $("hp-ask").hidden = !ask;
-    $("hp-search-panel").hidden = ask;
-    for (const peer of document.querySelectorAll("[data-mode]")) {
-      peer.setAttribute("aria-pressed", String(peer === button));
+// The quote and its source change together. With scripts disabled the
+// comparison link, the latest speech and both research destinations still work.
+const quoteYears = $('quote-years');
+const firstQuote = $('quote-early');
+firstQuote.setAttribute('inert', '');
+firstQuote.hidden = false;
+quoteYears.hidden = false;
+quoteYears.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  for (const option of quoteYears.querySelectorAll('button')) {
+    option.setAttribute('aria-pressed', String(option === button));
+    $(option.getAttribute('aria-controls')).toggleAttribute('inert', option !== button);
+  }
+});
+
+const askToggle = $('hp-ask-open');
+const askPanel = $('hp-ask');
+const toggleAsk = open => {
+  askPanel.hidden = !open;
+  askToggle.setAttribute('aria-expanded', String(open));
+  (open ? $('hp-question') : askToggle).focus();
+};
+askToggle.addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button) return;
+  event.preventDefault();
+  toggleAsk(askPanel.hidden);
+});
+askPanel.addEventListener('keydown', event => {
+  if (event.key === 'Escape') toggleAsk(false);
+});
+
+// Keep the printed comparison if the catalogue is unavailable. The native
+// select works with VoiceOver and avoids covering the source links on phones.
+async function loadSpeakers() {
+  const response = await fetch('/social/speeches.json');
+  if (!response.ok) return;
+  const pairs = speechPairs(await response.json());
+  const initial = pairs.findIndex(pair => '/doc/'+pair.recent.slug === $('quote-late').getAttribute('href'));
+  if (initial < 0 || pairs.length < 2) return;
+  const pick = $('quote-pick');
+  pick.replaceChildren(...pairs.map((pair,i) => new Option(pair.speaker+' · '+pair.topic, String(i))));
+  pick.selectedIndex = initial;
+  pick.addEventListener('change', () => {
+    const pair = pairs[pick.selectedIndex];
+    if (!pair) return;
+    for (const [index,speech] of [pair.earlier,pair.recent].entries()) {
+      const year = quoteYears.children[index];
+      const card = $(year.getAttribute('aria-controls'));
+      year.textContent = speech.date.slice(0,4);
+      card.href = '/doc/'+speech.slug;
+      card.querySelector('blockquote').textContent = '“'+speech.excerpt.quote+'”';
+      card.querySelector('img').src = '/photos/'+pair.personId+'.webp';
+      card.querySelector('strong').textContent = pair.chamber === 'senate' ? 'Senator '+pair.speaker : pair.speaker+' MP';
+      const date = shortDate(speech.date);
+      card.querySelector('small').textContent = date + (speech.excerpt.proof ? ' · Proof Hansard' : ' · Hansard');
     }
+    quoteYears.lastElementChild.click();
   });
+  pick.hidden = false;
+  pick.previousElementSibling.removeAttribute('hidden');
 }
+loadSpeakers().catch(() => { /* Both dated links are already in the HTML. */ });
+
+const searchHint = matchMedia('(max-width: 720px)');
+const updateHint = () => {
+  $('hp-record-query').placeholder = searchHint.matches ? 'Search records' : 'Search a name, a vote or a project';
+};
+updateHint();
+searchHint.addEventListener('change', updateHint);
 
 // The map owns the displayed filter state. Its callback also catches selections
 // made inside the scene, so the chips and outgoing links cannot drift.
@@ -211,3 +271,26 @@ const nearScreen = (selector, hydrate) => {
 // Votes in parliament and the day's featured members, then the two older lists.
 nearScreen(".hp-today", hydrateToday);
 nearScreen(".hp-latest", hydrateLatest);
+
+
+// The static selection remains readable without JS or if the archive is offline.
+nearScreen('.brief-grants', async () => {
+  try {
+    const response = await fetch('/social/grants-largest.json');
+    if (!response.ok) return;
+    const months = grantComparisons(await response.json());
+    if (!months.length) return;
+    const select = $('grant-choose');
+    select.replaceChildren(...months.map(({month, key}) => new Option(month, key)));
+    const update = () => {
+      const month = months[select.selectedIndex];
+      if (!month) return;
+      $('grant-list').innerHTML = month.html;
+      $('grant-all').href = month.href;
+    };
+    update();
+    select.addEventListener('change', update);
+    select.hidden = false;
+    $('grant-period').hidden = true;
+  } catch { /* Keep the dated fallback and its individual award links. */ }
+});

@@ -118,7 +118,12 @@ export function withAppBanner(response: Response, url: URL): Response {
       // The Smart App Banner tag comes first, so the script can see it is there.
       el.prepend(`${smartBannerMeta(pathname)}<link rel="stylesheet" href="${stylesheet}"><script src="${script}"></script>`, { html: true })
     } })
-    .on('body', { element(el) { el.prepend(skipLinkHTML(el.getAttribute('data-skip-target')) + appBannerHTML(pathname), { html: true }) } })
+    .on('body', { element(el) {
+      const target = el.getAttribute('data-skip-target')
+      // The daily briefing puts the app link alongside its other ways to explore.
+      el.prepend(skipLinkHTML(target) + (target === 'hp-main' ? '' : appBannerHTML(pathname)), { html: true })
+    } })
+    .on('#hp-app', { element(el) { el.setInnerContent(appBannerHTML(pathname), { html: true }) } })
     // Every page marks its own skip link data-skip; it gives way to the one above, which comes first.
     .on('a[data-skip]', { element(el) { el.remove() } })
     .transform(response)

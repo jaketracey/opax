@@ -387,8 +387,8 @@ test('the Ask launcher is a header icon, never a pill floating over the page', (
   const nav = read('navigation.js');
   assert.match(nav, /const FULL_NAV = '\(min-width: 961px\)';/);
   assert.doesNotMatch(nav, /801px/);
-  // Pages the app never runs on draw the same icon as a link to the Ask page, never on home.
-  assert.match(nav, /location\.pathname !== '\/' && !document\.querySelector\('script\[src\^="\/app\.js"\]'\)/);
+  // Every page outside the app shell, including the briefing, links to Ask in its header.
+  assert.match(nav, /if \(!document\.querySelector\('script\[src\^="\/app\.js"\]'\)/);
   assert.match(nav, /<a class="chat-launcher" href="\/ask"><svg[^`']*<span>Ask OPAX<\/span><\/a>/);
   assert.doesNotMatch(style + app, /assistant-ready/);
   assert.match(app, /\$\("header-search-panel"\)\.after\(\$\("chat-launcher"\)\);/);

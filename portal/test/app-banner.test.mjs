@@ -30,7 +30,7 @@ function boot({ stored, blocked = false, ua = 'Mozilla/5.0 (iPhone) Safari/605.1
     dismiss: () => banner.querySelector('button').click() };
 }
 
-test('the real Worker injects one banner above static and Worker-rendered page content', async () => {
+test('the real Worker injects one banner, beside the other tools on the briefing and above other pages', async () => {
   for (const path of ['/qz-test.html', '/about', '/']) {
     const response = await workerFetch(path);
     assert.equal(response.status, 200, path);
@@ -40,7 +40,8 @@ test('the real Worker injects one banner above static and Worker-rendered page c
     // Skip to content is the first tab stop, ahead of the banner; the page's own copy gives way to it.
     assert.equal(doc.body.firstElementChild.matches('a.opax-skip-link[data-skip-link]'), true, path);
     assert.equal(doc.body.firstElementChild.textContent, 'Skip to content', path);
-    assert.equal(doc.body.firstElementChild.nextElementSibling.id, 'opax-app-banner', path);
+    if (path === '/') assert.ok(doc.querySelector('#hp-main #hp-app > #opax-app-banner'));
+    else assert.equal(doc.body.firstElementChild.nextElementSibling.id, 'opax-app-banner', path);
     assert.equal(doc.querySelectorAll('a[data-skip], a[data-skip-link]').length, 1, path);
     assert.equal(doc.querySelector('#opax-app-banner a').href, 'https://apps.apple.com/au/app/opax/id6818756305');
     const entry = doc.querySelector('head script[src^="/app-banner.js?v="]');

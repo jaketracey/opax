@@ -1,7 +1,7 @@
 import {subjectUrl} from './canonical-urls.js?v=e041a2e548';
 /* Homepage adapters: source exports, never editorial selections. Each block's
    figures carry the date of the export they came from, in its source line. */
-import {shortDate} from './format.js';
+import {shortDate, shortMoney} from './format.js';
 import {partyLabelHTML, statusLabelHTML, sourceLineHTML, coverageLineHTML} from './labels.js?v=3d4c26573f';
 import {divisionReading, divisionOutcomeWord} from './bill-division.js';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -375,4 +375,39 @@ export async function hydrateLatest() {
       document.querySelector('#hp-declared-source').innerHTML = declarationsSourceHTML(recent.value.meta, refresh);
     })(),
   ]);
+}
+
+// The social grant selection ranks the largest individual agreement per
+// recipient. Keep the month and the award selector attached to every link.
+export function grantComparisons(file) {
+  const results = [];
+  for (const key of Object.keys(file?.months ?? {}).sort().reverse()) {
+    const rows = file.months[key];
+    if (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(key) || !Array.isArray(rows) || rows.length < 3) continue;
+    const top = rows.slice(0, 3);
+    if (!top.every((g,i) => g && typeof g.recipient === 'string' && g.recipient.trim() &&
+      /^abn:\d{11}$/.test(g.recipientId) && /^GA\d+(?:-A\d+)?$/.test(g.id) &&
+      typeof g.start === 'string' && g.start.slice(0,7) === key && Number.isFinite(g.amount) && g.amount > 0 &&
+      (!i || g.amount <= top[i-1].amount))) continue;
+    const month = new Date(key+'-01').toLocaleDateString('en-AU',{year:'numeric',month:'long',timeZone:'UTC'});
+    const html = top.map(g => {
+      const href = '/money/grants/federal/recipient/'+encodeURIComponent(g.recipientId)+'?award='+encodeURIComponent(g.id);
+      const amount = shortMoney(g.amount);
+      return `<li><a href="${href}"><span>${esc(g.recipient)}</span><strong>${amount}</strong><meter aria-hidden="true" max="${top[0].amount}" value="${g.amount}"></meter></a></li>`;
+    }).join('');
+    results.push({key, month, html, href:'/money/grants?jur=federal&largest='+key});
+  }
+  return results;
+}
+
+// The speech catalogue can include entries with word counts alone. Only
+// paired, reviewed, verbatim excerpts can appear inside quotation marks.
+export function speechPairs(file) {
+  const valid = s => /^speech-\d+$/.test(s?.slug) && /^\d{4}-\d{2}-\d{2}$/.test(s?.date) &&
+    Number.isFinite(Date.parse(s.date)) && typeof s.excerpt?.quote === 'string' &&
+    s.excerpt.quote.trim() && typeof s.excerpt.proof === 'boolean';
+  return (Array.isArray(file?.speeches) ? file.speeches : []).filter(pair =>
+    /^\d+$/.test(pair?.personId) && typeof pair.speaker === 'string' && typeof pair.topic === 'string' &&
+    ['senate','representatives'].includes(pair.chamber) && valid(pair.earlier) && valid(pair.recent) &&
+    pair.earlier.date.slice(0,4) < pair.recent.date.slice(0,4));
 }

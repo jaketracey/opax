@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#142A43" />
+    <meta name="theme-color" content="#FCFCFA" />
     <title>OPAX · Open Parliamentary Accountability Exchange</title>
     <meta name="description" content="Explore Australian parliamentary speeches, votes, political funding and public disclosures. Search across the records and trace connections to their original sources." />
     <link rel="canonical" href="https://opax.com.au/" />
@@ -17,8 +17,7 @@
     <link rel="icon" href="/favicon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <!-- The serif face home.css declares, fetched with the stylesheets rather than after them. The sans is the system face, or Public Sans when it is not there. -->
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/merriweather-normal-latin.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/Newsreader-latin.woff2" />
     <script src="/events.js?v=3e0a1c6b24" defer></script>
     <script src="/gtm.js?v=0764911f84" defer></script>
     <link rel="stylesheet" href="/style.css?v=23c8bd4c7e" />
@@ -91,54 +90,124 @@
 <!-- site-header:end -->
 
     <main id="hp-main" class="wrap hp-wrap">
-      <section class="hp-research" aria-labelledby="hp-title">
+      <section class="hp-front" aria-labelledby="hp-title">
         <div class="hp-purpose">
-          <h1 id="hp-title">Your guide to the public record</h1>
-          <p>The Open Parliamentary Accountability Exchange brings together Australian parliamentary speeches, votes, political funding and public disclosures. Search the records, trace connections and follow claims back to their original sources.</p>
+          <h1 id="hp-title">The daily briefing</h1>
+          <div class="brief-date">
+            <div id="hp-edition-date"><time datetime="2026-12-18"><span>Friday, 18 December 2026</span><span>18 Dec 2026</span></time></div>
+            <a href="/editions">Browse editions <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m7 4 6 6-6 6"/></svg></a>
+          </div>
         </div>
-        <div class="hp-research-main">
-          <div class="ui-tabs hp-research-modes" role="group" aria-label="Research mode">
-            <button type="button" class="hp-mode" data-mode="ask" aria-pressed="true" aria-controls="hp-ask">Ask a question</button
-            ><button type="button" class="hp-mode" data-mode="search" aria-pressed="false" aria-controls="hp-search-panel">Search records</button>
-          </div>
-          <div id="hp-ask">
-            <form class="hp-query" action="/ask" method="get">
-              <label class="visually-hidden" for="hp-question">Your question</label>
-              <div class="hp-query-row" data-ui-size="large">
-                <input id="hp-question" class="ui-input" name="q" required
-                /><button class="ui-button" data-variant="primary">Ask the record</button>
+        <div class="brief-grid">
+          <div id="hp-lead">
+            <a class="brief-lead" href="/explainers/launceston-hospital-mental-health-contract">
+              <img fetchpriority="high" src="/photos/launceston-tamar.jpg" alt="">
+              <span class="brief-place"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="8" r="2.5"/><path d="M17 8c0 5-7 10-7 10S3 13 3 8a7 7 0 1 1 14 0Z"/></svg> Launceston, TAS</span>
+              <div class="brief-copy"><span class="brief-label">Public contracts</span>
+                <h2>Who won the $71.3 million mental health contract?</h2>
+                <p>Two companies bid to build Launceston General Hospital’s new precinct.</p>
               </div>
-            </form>
-            <ul class="hp-examples" aria-label="Sample questions">
-              <li><a href="/ask?q=What+has+parliament+said+about+housing+affordability%3F">What has parliament said about housing affordability?</a></li>
-              <li><a href="/ask?q=Who+funds+the+Labor+Party%3F">Who funds the Labor Party?</a></li>
-              <li><a href="/ask?q=Who+takes+the+most+money+from+the+gambling+lobby%3F">Who takes the most money from the gambling lobby?</a></li>
-            </ul>
+            </a>
           </div>
-          <div id="hp-search-panel" hidden>
-            <form class="hp-query" action="/ask" method="get" role="search">
-              <input type="hidden" name="view" value="search" />
-              <label class="visually-hidden" for="hp-record-query">Search the record</label>
-              <div class="hp-query-row" data-ui-size="large">
-                <input class="ui-input" type="search" name="q" id="hp-record-query" required placeholder="A person, organisation, topic or phrase"
-                /><button class="ui-button" data-variant="primary">Search</button>
+          <section class="brief-compare" aria-labelledby="compare-heading">
+            <div class="compare-controls">
+              <div class="compare-pick">
+                <h2 id="compare-heading" class="brief-label">Then and now</h2>
+                <svg aria-hidden="true" viewBox="0 0 20 20" hidden><path d="m4 7 6 6 6-6"/></svg>
+                <select id="quote-pick" aria-label="Compare a speaker’s Hansard quotes" hidden></select>
               </div>
-            </form>
-          </div>
+              <div role="group" aria-label="Choose a speech to read" id="quote-years" hidden>
+                <button type="button" aria-pressed="false" aria-controls="quote-early">2024</button>
+                <button type="button" aria-pressed="true" aria-controls="quote-late">2026</button>
+              </div>
+            </div>
+            <div class="compare-body" aria-live="polite">
+              <a id="quote-early" class="brief-quote" href="/doc/speech-1571703" hidden>
+                <blockquote>“Are we going to see changes to negative gearing?”</blockquote>
+                <span class="brief-person"><img src="/photos/10969.webp" alt="" width="44" height="44"><span><strong>Henry Pike MP</strong><small>12 Feb 2024 · Hansard</small></span></span>
+              </a>
+              <a id="quote-late" class="brief-quote" href="/doc/speech-1635640">
+                <blockquote>“This is the government that promised that they wouldn’t touch negative gearing or CGT.”</blockquote>
+                <span class="brief-person"><img src="/photos/10969.webp" alt="" width="44" height="44"><span><strong>Henry Pike MP</strong><small>26 Nov 2026 · Proof Hansard</small></span></span>
+              </a>
+            </div>
+            <noscript><a href="/explainers/henry-pike-negative-gearing">Compare both speeches</a></noscript>
+          </section>
+          <a class="brief-secondary" href="/subject/donor/Fox%20Group%20Holdings%20Pty%20Ltd">
+            <span class="brief-label">Political donations · 2024–25</span>
+            <h2>Fox Group gave Labor and the Liberals $500,000 each</h2>
+            <p>Check the AEC returns</p>
+          </a>
         </div>
       </section>
 
-      <nav class="hp-section hp-browse" aria-labelledby="hp-browse-title">
-        <h2 id="hp-browse-title">Browse the record</h2>
-        <ul class="hp-browse-list">
-          <li><a href="/subject/person"><span class="hp-browse-name">Parliamentarians</span><span class="hp-browse-detail">Speeches, votes, pay, expenses and interests</span></a></li>
-          <li><a href="/subject/electorate"><span class="hp-browse-name">Electorates</span><span class="hp-browse-detail">Representatives and elections</span></a></li>
-          <li><a href="/subject/party"><span class="hp-browse-name">Parties</span><span class="hp-browse-detail">Members, debate and funding</span></a></li>
-          <li><a href="/bills"><span class="hp-browse-name">Bills</span><span class="hp-browse-detail">Federal bills and their divisions</span></a></li>
-          <li><a href="/money"><span class="hp-browse-name">Money</span><span class="hp-browse-detail">Receipts, grants and contracts</span></a></li>
-          <li><a href="/subject/topic"><span class="hp-browse-name">Topics</span><span class="hp-browse-detail">The debate, subject by subject</span></a></li>
-        </ul>
-      </nav>
+      <section class="hp-research" aria-labelledby="hp-dig-title">
+        <h2 id="hp-dig-title">Dig into the record</h2>
+        <form id="hp-search-panel" class="hp-query" action="/ask" method="get" role="search">
+          <input type="hidden" name="view" value="search">
+          <label class="visually-hidden" for="hp-record-query">Search a name, a vote or a project</label>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.6"/><path d="m16 16 6 6"/></svg>
+          <input type="search" name="q" id="hp-record-query" required placeholder="Search records">
+          <button type="submit" class="brief-submit">Search</button>
+        </form>
+        <div class="brief-shortcuts">
+          <a id="hp-ask-open" href="/ask" aria-controls="hp-ask" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h16a1 1 0 0 1 1 1v13H9l-6 4V4a1 1 0 0 1 1-1Z M8 8h8M8 12h4"/></svg>Ask a question</a>
+          <a href="/chat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10v4M6 6v12M10 2v20M14 7v10M18 4v16M22 10v4"/></svg>Talk to OPAX</a>
+          <a href="/subject/electorate"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/></svg>Find my MP</a>
+        </div>
+        <div id="hp-ask" hidden>
+          <form class="hp-query" action="/ask" method="get">
+            <label class="visually-hidden" for="hp-question">Your question</label>
+            <input id="hp-question" name="q" required placeholder="Ask about Australia’s public record">
+            <button class="brief-submit">Ask OPAX</button>
+          </form>
+          <ul class="hp-examples" aria-label="Sample questions">
+            <li><a href="/ask?q=What+has+parliament+said+about+housing+affordability%3F">What has Parliament said about housing affordability?</a></li>
+            <li><a href="/ask?q=Who+funds+the+Labor+Party%3F">Who funds the Labor Party?</a></li>
+            <li><a href="/ask?q=Who+takes+the+most+money+from+the+gambling+lobby%3F">Who takes the most money from the gambling lobby?</a></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="hp-section brief-recent" aria-labelledby="recent-title">
+        <div class="hp-head"><h2 id="recent-title">Recent editions</h2><a href="/editions">All editions</a></div>
+        <ol id="hp-recent">
+          <li><a href="/editions/2026-12-17"><span class="brief-label">Bill <time datetime="2026-12-17">17 Dec 2026</time></span><h3>National Student Ombudsman Levy Bill 2026</h3></a></li>
+          <li><a href="/editions/2026-12-16"><span class="brief-label">Bill <time datetime="2026-12-16">16 Dec 2026</time></span><h3>Customs Amendment (Safeguard Inquiries) Bill 2026</h3></a></li>
+          <li><a href="/editions/2026-12-15"><span class="brief-label">Parliament <time datetime="2026-12-15">15 Dec 2026</time></span><h3>Tim Watts</h3></a></li>
+        </ol>
+      </section>
+
+      <section class="brief-grants" aria-labelledby="grants-title">
+        <div>
+          <h2 id="grants-title">Who received the largest federal grants?</h2>
+          <div class="grant-month"><span id="grant-period">August 2026</span><select aria-label="Grant agreement start month" id="grant-choose" hidden></select></div>
+          <p>Three of the largest awards in OPAX’s GrantConnect records, by agreement start month. One per recipient. Payments may differ.</p>
+          <a id="grant-all" href="/money/grants?jur=federal&amp;largest=2026-08">Compare all ten awards</a>
+        </div>
+        <ol id="grant-list" aria-live="polite" aria-label="Grant awards">
+          <li><a href="/money/grants/federal/recipient/abn%3A75081455754?award=GA576946"><span>Australian Rail Track Corporation</span><strong>$150.0m</strong><meter aria-hidden="true" max="150000000" value="150000000"></meter></a></li>
+          <li><a href="/money/grants/federal/recipient/abn%3A99695958804?award=GA576925"><span>Critical Metals for Critical Industries CRC Limited</span><strong>$58.3m</strong><meter aria-hidden="true" max="150000000" value="58300000"></meter></a></li>
+          <li><a href="/money/grants/federal/recipient/abn%3A94641582121?award=GA577403"><span>Australian Associated Press Ltd</span><strong>$40.7m</strong><meter aria-hidden="true" max="150000000" value="40700000"></meter></a></li>
+        </ol>
+      </section>
+
+      <div class="hp-section hp-today">
+        <section class="hp-feed" aria-labelledby="hp-votes-title">
+          <div class="hp-head"><h2 id="hp-votes-title">Votes in parliament</h2><a href="/sitting">Sitting weeks</a></div>
+          <ol class="hp-rows" id="hp-votes">
+            <li class="hp-row"><p class="hp-row-meta"><span class="ui-status" data-tone="done">Agreed</span> <span>Second reading · Senate · <time datetime="2026-11-19">19 Nov 2026</time></span></p><h3 class="hp-row-title"><a href="/doc/division-federal-senate-oa-2026-11-19-15">Defence Legislation Amendment (Accelerating Capability and Protecting Bases) Bill 2026</a></h3><p class="hp-row-detail">Ayes 31 <span>· Noes 9</span></p></li>
+            <li class="hp-row"><p class="hp-row-meta"><span class="ui-status" data-tone="done">Agreed</span> <span>Second reading · Senate · <time datetime="2026-11-18">18 Nov 2026</time></span></p><h3 class="hp-row-title"><a href="/doc/division-federal-senate-oa-2026-11-18-7">Counter-Terrorism Legislation Amendment Bill 2026</a></h3><p class="hp-row-detail">Ayes 27 <span>· Noes 10</span></p></li>
+            <li class="hp-row"><p class="hp-row-meta"><span class="ui-status" data-tone="done">Passed</span> <span>Third reading · Senate · <time datetime="2026-11-18">18 Nov 2026</time></span></p><h3 class="hp-row-title"><a href="/doc/division-federal-senate-oa-2026-11-18-5">Administrative and Judicial Review Legislation Amendment Bill 2026</a></h3><p class="hp-row-detail">Ayes 27 <span>· Noes 10</span></p></li>
+          </ol>
+          <div class="hp-source" id="hp-votes-source"><details class="ui-pop ui-source"><summary><svg class="ui-source-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.75h5.25L12.5 5v9.25h-8.5z"/><path d="M9 1.75V5.25h3.5M6.25 8.5h4M6.25 11h4"/></svg><span class="ui-source-text">Updated 22 Nov 2026 · <span class="ui-source-name">Federal Hansard divisions</span></span></summary><div class="ui-sheet"><p class="ui-sheet-asat">Divisions recorded to 19 Nov 2026.</p><div class="ui-sheet-notes"><p>The newest votes on whether a bill be read a second or third time, in the House of Representatives and the Senate. Procedural votes and amendments are left out.</p><p>Ayes and Noes are the members recorded on each side. Each vote opens its page, which lists them and links the record it was read from.</p></div></div></details></div>
+        </section>
+        <section class="hp-feed" id="hp-featured-feed" aria-labelledby="hp-featured-title">
+          <div class="hp-head"><h2 id="hp-featured-title">Featured parliamentarians</h2><a href="/subject/person">All parliamentarians</a></div>
+          <ol class="hp-rows hp-rows-held" id="hp-featured"></ol>
+          <div class="hp-source" id="hp-featured-source"><details class="ui-pop ui-source"><summary><svg class="ui-source-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.75h5.25L12.5 5v9.25h-8.5z"/><path d="M9 1.75V5.25h3.5M6.25 8.5h4M6.25 11h4"/></svg><span class="ui-source-text">Updated 23 Nov 2026 · <span class="ui-source-name">OPAX parliamentary roster</span></span></summary><div class="ui-sheet"><div class="ui-sheet-notes"><p>A daily rotation of current federal members from the parliamentary roster. One member per political group, with Coalition parties sharing a group. Members rotate by date, without ranking speech counts.</p><p>Speech counts are speeches in the OPAX record, not all parliamentary activity.</p></div></div></details></div>
+        </section>
+      </div>
 
       <section class="hp-section hp-map" data-accent="money" aria-labelledby="hp-map-title">
         <div class="hp-map-main">
@@ -167,23 +236,6 @@
         <div class="hp-source" id="hp-map-source"><details class="ui-pop ui-source" data-state="totals are a floor"><summary><svg class="ui-source-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.75h5.25L12.5 5v9.25h-8.5z"/><path d="M9 1.75V5.25h3.5M6.25 8.5h4M6.25 11h4"/></svg><span class="ui-source-text">Updated 3 Oct 2026 · <span class="ui-source-name">AEC annual returns</span> <span class="ui-source-state">· totals are a floor</span></span></summary><div class="ui-sheet"><ul class="ui-sheet-originals"><li><a href="https://transparency.aec.gov.au/" rel="noopener" target="_blank">AEC Transparency Register ↗︎</a></li><li><a href="/money/receipts">Funding records</a></li><li><a href="/methods">Methods and coverage</a></li></ul><p class="ui-sheet-asat">Financial years 1998–99 to 2025–26.</p><div class="ui-sheet-notes"><p>Lines connect donors and the parties they gave to. The map shows the largest disclosed donors, not every donor.</p><p>Totals are a floor: donations under the disclosure threshold are not reported.</p></div><p class="ui-sheet-licence">AEC Transparency Register returns, <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" target="_blank">CC BY 4.0 ↗︎</a>.</p></div></details></div>
       </section>
 
-      <div class="hp-section hp-today">
-        <section class="hp-feed" aria-labelledby="hp-votes-title">
-          <div class="hp-head"><h2 id="hp-votes-title">Votes in parliament</h2><a href="/sitting">Sitting weeks</a></div>
-          <ol class="hp-rows" id="hp-votes">
-            <li class="hp-row"><p class="hp-row-meta"><span class="ui-status" data-tone="done">Agreed</span> <span>Second reading · Senate · <time datetime="2026-11-19">19 Nov 2026</time></span></p><h3 class="hp-row-title"><a href="/doc/division-federal-senate-oa-2026-11-19-15">Defence Legislation Amendment (Accelerating Capability and Protecting Bases) Bill 2026</a></h3><p class="hp-row-detail">Ayes 31 <span>· Noes 9</span></p></li>
-            <li class="hp-row"><p class="hp-row-meta"><span class="ui-status" data-tone="done">Agreed</span> <span>Second reading · Senate · <time datetime="2026-11-18">18 Nov 2026</time></span></p><h3 class="hp-row-title"><a href="/doc/division-federal-senate-oa-2026-11-18-7">Counter-Terrorism Legislation Amendment Bill 2026</a></h3><p class="hp-row-detail">Ayes 27 <span>· Noes 10</span></p></li>
-            <li class="hp-row"><p class="hp-row-meta"><span class="ui-status" data-tone="done">Passed</span> <span>Third reading · Senate · <time datetime="2026-11-18">18 Nov 2026</time></span></p><h3 class="hp-row-title"><a href="/doc/division-federal-senate-oa-2026-11-18-5">Administrative and Judicial Review Legislation Amendment Bill 2026</a></h3><p class="hp-row-detail">Ayes 27 <span>· Noes 10</span></p></li>
-          </ol>
-          <div class="hp-source" id="hp-votes-source"><details class="ui-pop ui-source"><summary><svg class="ui-source-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.75h5.25L12.5 5v9.25h-8.5z"/><path d="M9 1.75V5.25h3.5M6.25 8.5h4M6.25 11h4"/></svg><span class="ui-source-text">Updated 22 Nov 2026 · <span class="ui-source-name">Federal Hansard divisions</span></span></summary><div class="ui-sheet"><p class="ui-sheet-asat">Divisions recorded to 19 Nov 2026.</p><div class="ui-sheet-notes"><p>The newest votes on whether a bill be read a second or third time, in the House of Representatives and the Senate. Procedural votes and amendments are left out.</p><p>Ayes and Noes are the members recorded on each side. Each vote opens its page, which lists them and links the record it was read from.</p></div></div></details></div>
-        </section>
-        <section class="hp-feed" id="hp-featured-feed" aria-labelledby="hp-featured-title">
-          <div class="hp-head"><h2 id="hp-featured-title">Featured parliamentarians</h2><a href="/subject/person">All parliamentarians</a></div>
-          <ol class="hp-rows hp-rows-held" id="hp-featured"></ol>
-          <div class="hp-source" id="hp-featured-source"><details class="ui-pop ui-source"><summary><svg class="ui-source-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.75h5.25L12.5 5v9.25h-8.5z"/><path d="M9 1.75V5.25h3.5M6.25 8.5h4M6.25 11h4"/></svg><span class="ui-source-text">Updated 23 Nov 2026 · <span class="ui-source-name">OPAX parliamentary roster</span></span></summary><div class="ui-sheet"><div class="ui-sheet-notes"><p>A daily rotation of current federal members from the parliamentary roster. One member per political group, with Coalition parties sharing a group. Members rotate by date, without ranking speech counts.</p><p>Speech counts are speeches in the OPAX record, not all parliamentary activity.</p></div></div></details></div>
-        </section>
-      </div>
-
       <div class="hp-section hp-latest">
         <section class="hp-feed" aria-labelledby="hp-bills-title">
           <div class="hp-head"><h2 id="hp-bills-title">New bills</h2><a href="/bills">All bills</a></div>
@@ -205,6 +257,18 @@
         </section>
       </div>
 
+      <nav class="hp-section hp-browse" aria-labelledby="hp-browse-title">
+        <h2 id="hp-browse-title">Browse the record</h2>
+        <ul class="hp-browse-list">
+          <li><a href="/subject/person"><span class="hp-browse-name">Parliamentarians</span><span class="hp-browse-detail">Speeches, votes, pay, expenses and interests</span></a></li>
+          <li><a href="/subject/electorate"><span class="hp-browse-name">Electorates</span><span class="hp-browse-detail">Representatives and elections</span></a></li>
+          <li><a href="/subject/party"><span class="hp-browse-name">Parties</span><span class="hp-browse-detail">Members, debate and funding</span></a></li>
+          <li><a href="/bills"><span class="hp-browse-name">Bills</span><span class="hp-browse-detail">Federal bills and their divisions</span></a></li>
+          <li><a href="/money"><span class="hp-browse-name">Money</span><span class="hp-browse-detail">Receipts, grants and contracts</span></a></li>
+          <li><a href="/subject/topic"><span class="hp-browse-name">Topics</span><span class="hp-browse-detail">The debate, subject by subject</span></a></li>
+        </ul>
+      </nav>
+
       <section class="hp-section hp-reports" aria-labelledby="hp-reports-title" data-reports-only>
         <div class="hp-head"><h2 id="hp-reports-title">Reports</h2><a href="/reports">All reports</a></div>
         <ul class="hp-report-grid" id="hp-reports">
@@ -217,6 +281,23 @@
           <li class="hp-report"><h3><a href="/reports/grants-allocation">Where community funding goes</a></h3><p>Explore community infrastructure invitations, published grants and the Centre for Public Integrity’s seat comparison.</p></li>
         </ul>
       </section>
+      <section class="brief-reading" aria-labelledby="brief-reading-title">
+        <div class="hp-head"><h2 id="brief-reading-title">Behind the numbers</h2><a href="/explainers">All explainers</a></div>
+        <ul>
+          <li><a href="/explainers/screenwest-lotterywest-grant">Where did Screenwest’s $10.8 million grant come from?</a></li>
+          <li><a href="/explainers/henry-pike-negative-gearing">What did Henry Pike say about negative gearing in 2024 and 2026?</a></li>
+          <li><a href="/register/gov-advertising">How much did the government spend on advertising?</a></li>
+        </ul>
+      </section>
+      <div id="hp-app"></div>
+      <details class="brief-credit">
+        <summary>About this briefing and photo credits</summary>
+        <p>OPAX brings Australian public records together. The lead comes from the latest <a href="/editions">published edition</a>. Check the dates on each record and follow the links to the sources. <a href="/methods">How OPAX works</a></p>
+        <p><a href="https://commons.wikimedia.org/wiki/File:Launie_(cropped)_b.jpg">Launceston</a> by Plug and Georgfotoart, public domain.
+        <a href="https://commons.wikimedia.org/wiki/File:Exterior_of_Parliament_House,_Canberra,_2022,_04.jpg">Parliament House forecourt</a> and
+        <a href="https://commons.wikimedia.org/wiki/File:Exterior_of_Parliament_House,_Canberra,_2022,_01.jpg">flagpole</a>
+        by Kgbo via Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Photographs are cropped to fit with text overlaid.</p>
+      </details>
     </main>
     <!-- site-footer:start -->
 <footer>

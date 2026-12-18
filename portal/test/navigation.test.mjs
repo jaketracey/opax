@@ -39,7 +39,7 @@ const ROUTES = [
     '/subject/topic/housing', '/reports/housing/s/2', '/money/grants/federal/recipient/abn:12345678901',
     '/explore?game=tm'].map(route => ({ route, way: 'section' })),
   { route: '/', way: 'context', entry: 'the mark at the start of the band, on every page' },
-  { route: '/ask', way: 'context', entry: 'the band\'s Ask control on every page but home (whose first block is the question box)', control: 'chat-launcher' },
+  { route: '/ask', way: 'context', entry: 'the band\'s Ask control on every page', control: 'chat-launcher' },
   { route: '/ask?view=search', way: 'context', entry: 'the band\'s search control: Enter searches the record', control: 'header-search-open' },
   { route: '/chat', way: 'context', entry: 'an answer\'s "Keep asking"', from: '/ask' },
   { route: '/doc/division-x', way: 'context', entry: 'search results, bill pages and cited sources', from: '/ask?view=search' },
@@ -444,4 +444,16 @@ test('the Money menu draws nine links; the pages it leaves out keep their footer
   const contracts = read('index.html').slice(read('index.html').indexOf('<section id="panel-discover"'));
   const head = contracts.slice(0, contracts.indexOf('</section>'));
   for (const link of out) assert.ok(tabs.includes(link.href) || head.includes(`href="${link.href}"`), `${link.href} has a way in`);
+});
+
+test('the daily briefing exposes one Ask link beside header search at the root URL', () => {
+  const dom = new JSDOM(read('home.html'), { url: 'https://opax.test/', runScripts: 'outside-only' });
+  dom.window.fetch = async () => ({ ok: false });
+  dom.window.matchMedia = () => ({ matches: false, addEventListener() {} });
+  dom.window.eval(read('navigation.js'));
+  const links = dom.window.document.querySelectorAll('.site-header .chat-launcher');
+  assert.equal(links.length, 1);
+  assert.equal(links[0].getAttribute('href'), '/ask');
+  assert.equal(links[0].previousElementSibling.id, 'header-search-panel');
+  dom.window.close();
 });

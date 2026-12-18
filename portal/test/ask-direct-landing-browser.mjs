@@ -109,6 +109,7 @@ try {
   {
     const v = await visit();
     await v.page.goto(origin + '/', { waitUntil: 'networkidle' });
+    await v.page.locator('#hp-ask-open').click();
     await v.page.locator('#hp-question').fill(Q);
     await v.page.locator('#hp-ask form button').click();
     await v.page.waitForURL(/\/ask\?q=/);
@@ -123,6 +124,7 @@ try {
   {
     const v = await visit();
     await v.page.goto(origin + '/', { waitUntil: 'networkidle' });
+    await v.page.locator('#hp-ask-open').click();
     await v.page.locator('.hp-examples a').first().click();
     await v.page.waitForURL(/\/ask\?q=/);
     await v.answered();

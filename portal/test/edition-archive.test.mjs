@@ -203,3 +203,36 @@ test('Melbourne midnight, the 31 entry feed limit and older months remain indepe
   const january=await html(await workerFetch('/editions/2025-01',env));
   assert.equal(january.querySelectorAll('main .ui-row-title').length,31);
 });
+
+test('the home briefing follows posted editions only, escaping titles and linking dated records',async t=>{
+  const {insert,receipt,get}=journal(t);
+  insert('2025-11-10',bill);
+  insert('2025-11-09',program);
+  insert('2025-11-11',{...bill,title:'Waiting for editorial review'},null);
+  receipt('2025-11-11','x','review_required');
+  insert('2025-11-12',{...bill,title:'Cross-origin entry',url:'https://example.com/bill/au-federal-r7541'});
+  insert('2099-11-12',{...bill,title:'Future edition'});
+  const response=await get('/');
+  assert.equal(response.status,200);
+  const html=await response.text(), doc=new JSDOM(html).window.document;
+  assert.equal(doc.querySelector('#hp-edition-date time').dateTime,'2025-11-10');
+  assert.equal(doc.querySelector('#hp-lead a').getAttribute('href'),'/editions/2025-11-10');
+  assert.equal(doc.querySelector('#hp-lead h2').textContent,bill.title);
+  assert.equal(doc.querySelector('#hp-recent a').getAttribute('href'),'/editions/2025-11-09');
+  assert.equal(doc.querySelectorAll('#hp-recent li').length,1);
+  assert.doesNotMatch(html,/Waiting for editorial review|Cross-origin entry|Future edition|OPERATOR-ONLY|DO NOT PRINT THE CHANNEL FIELD/);
+  assert.ok(response.headers.get('etag'));
+});
+
+test('the Launceston lead belongs to its exact tender and the no-feed fallback is dated',async t=>{
+  const {insert,get}=journal(t);
+  insert('2025-12-01',{kind:'contract',subject:'contract:tas:14893',title:'Launceston tender',text:'Two bids',url:root+'/money/state-contracts?record=tas%3A14893'});
+  const doc=new JSDOM(await (await get('/')).text()).window.document;
+  assert.equal(doc.querySelector('#hp-lead a').getAttribute('href'),'/explainers/launceston-hospital-mental-health-contract');
+  assert.equal(doc.querySelector('#hp-edition-date time').dateTime,'2025-12-01');
+  assert.equal(doc.querySelector('.brief-recent'),null);
+  const fallback=await workerFetch('/',{COMMUNITY_DB:{prepare(){throw new Error('journal unavailable')}}});
+  const offline=new JSDOM(await fallback.text()).window.document;
+  assert.equal(offline.querySelector('#hp-edition-date time').dateTime,'2026-12-18');
+  assert.ok(offline.querySelector('#hp-record-query'));
+});
