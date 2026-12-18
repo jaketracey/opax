@@ -1,0 +1,70 @@
+{
+ "schema": 1,
+ "slug": "agency-report-wa-legal-aid-western-australia-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Legal Aid Western Australia 2025-26 annual report",
+ "body": "Legal Aid Western Australia",
+ "source": {
+  "url": "https://www.legalaid.wa.gov.au/sites/default/files/Legal-Aid-WA-AR-26-Final-WEB.pdf",
+  "document": "annual report",
+  "sha256": "7e8b5d7ebd6ef271996a6298b16b6b67bae770b81e27eaf310621a507cddb8ee",
+  "pages": 160,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Legal Aid WA provided 75,591 duty lawyer services.",
+    "cites": [
+     {
+      "url": "https://www.legalaid.wa.gov.au/sites/default/files/Legal-Aid-WA-AR-26-Final-WEB.pdf",
+      "document": "annual report",
+      "page": 19
+     },
+     {
+      "url": "https://www.legalaid.wa.gov.au/sites/default/files/Legal-Aid-WA-AR-26-Final-WEB.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ]
+   },
+   {
+    "text": "It made 14,684 new grants of legal aid and extended existing grants 30,629 times.",
+    "cites": [
+     {
+      "url": "https://www.legalaid.wa.gov.au/sites/default/files/Legal-Aid-WA-AR-26-Final-WEB.pdf",
+      "document": "annual report",
+      "page": 19
+     }
+    ]
+   },
+   {
+    "text": "It also provided 4,240 non-legal social support services to 2,187 clients across Western Australia.",
+    "cites": [
+     {
+      "url": "https://www.legalaid.wa.gov.au/sites/default/files/Legal-Aid-WA-AR-26-Final-WEB.pdf",
+      "document": "annual report",
+      "page": 42
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

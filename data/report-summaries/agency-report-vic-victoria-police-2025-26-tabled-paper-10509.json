@@ -1,0 +1,66 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-victoria-police-2025-26-tabled-paper-10509",
+ "report_type": "agency_report",
+ "subtype": "Report under s 42BI of the Evidence (Miscellaneous Provisions) Act 1958",
+ "title": "Victoria Police 2025-26 Report under s 42BI of the Evidence (Miscellaneous Provisions) Act 1958",
+ "body": "Victoria Police",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4a7315/globalassets/tabled-paper-documents/tabled-paper-10509/victoria-police----2025-26-report-under-s-42bi-of-the-evidence-miscellaneous-provisions-act-1958.pdf",
+  "document": "Report under s 42BI of the Evidence (Miscellaneous Provisions) Act 1958",
+  "sha256": "dfaff5b488a58ecd50912a1e3b69d230a00c16e2da72c0e46b1159f4a8e4021c",
+  "pages": 1,
+  "rights": null,
+  "text": "ocr"
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Victoria Police said state law allows the police commissioner to protect the identity of a local operative involved in certain interstate proceedings.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7315/globalassets/tabled-paper-documents/tabled-paper-10509/victoria-police----2025-26-report-under-s-42bi-of-the-evidence-miscellaneous-provisions-act-1958.pdf",
+      "document": "Report under s 42BI of the Evidence (Miscellaneous Provisions) Act 1958",
+      "page": 1
+     }
+    ]
+   },
+   {
+    "text": "Victoria Police says the safeguard protects people’s safety and the integrity of investigations.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7315/globalassets/tabled-paper-documents/tabled-paper-10509/victoria-police----2025-26-report-under-s-42bi-of-the-evidence-miscellaneous-provisions-act-1958.pdf",
+      "document": "Report under s 42BI of the Evidence (Miscellaneous Provisions) Act 1958",
+      "page": 1
+     }
+    ]
+   },
+   {
+    "text": "The commissioner reported issuing no such certificates under section 42BB in 2025-26.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7315/globalassets/tabled-paper-documents/tabled-paper-10509/victoria-police----2025-26-report-under-s-42bi-of-the-evidence-miscellaneous-provisions-act-1958.pdf",
+      "document": "Report under s 42BI of the Evidence (Miscellaneous Provisions) Act 1958",
+      "page": 1
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

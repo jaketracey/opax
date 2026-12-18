@@ -1,0 +1,66 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-public-interest-monitor-2025-26-tabled-paper-10507",
+ "report_type": "agency_report",
+ "subtype": "Report under s 62 of the Human Source Management Act 2023",
+ "title": "Public Interest Monitor 2025-26 Report under s 62 of the Human Source Management Act 2023",
+ "body": "Public Interest Monitor",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4a7314/globalassets/tabled-paper-documents/tabled-paper-10507/pim---2025-26-report-under-s-62-of-the-human-source-management-act-2023.pdf",
+  "document": "Report under s 62 of the Human Source Management Act 2023",
+  "sha256": "a3c1f0d613f500d645bd0ccde42a6f9599e60d779dc3d258ca9ea648330b97fe",
+  "pages": 7,
+  "rights": null,
+  "text": "ocr"
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The Public Interest Monitor reported receiving no notifications of applications to register reportable human sources.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7314/globalassets/tabled-paper-documents/tabled-paper-10507/pim---2025-26-report-under-s-62-of-the-human-source-management-act-2023.pdf",
+      "document": "Report under s 62 of the Human Source Management Act 2023",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "text": "The police commissioner also gave the monitor no notices of emergency registrations.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7314/globalassets/tabled-paper-documents/tabled-paper-10507/pim---2025-26-report-under-s-62-of-the-human-source-management-act-2023.pdf",
+      "document": "Report under s 62 of the Human Source Management Act 2023",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "text": "The monitor therefore had no emergency registration to assess and no obligation to recommend action on one.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7314/globalassets/tabled-paper-documents/tabled-paper-10507/pim---2025-26-report-under-s-62-of-the-human-source-management-act-2023.pdf",
+      "document": "Report under s 62 of the Human Source Management Act 2023",
+      "page": 7
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

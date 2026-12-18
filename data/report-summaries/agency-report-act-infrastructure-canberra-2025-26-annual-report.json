@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-infrastructure-canberra-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "Infrastructure Canberra 2025-26 Annual report",
+ "body": "Infrastructure Canberra",
+ "source": {
+  "url": "https://www.act.gov.au/__data/assets/pdf_file/0007/3135751/Infrastructure-Canberra-Annual-Report-2025-26.pdf",
+  "document": "Annual report",
+  "sha256": "01b456ce9714c9f3f17925bf8426cc760711059b6b9618c031b4b26dc23a1747",
+  "pages": 208,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Construction continued on Canberra’s light rail extension to Commonwealth Park while planning and approvals advanced for the route to Woden.",
+    "cites": [
+     {
+      "url": "https://www.act.gov.au/__data/assets/pdf_file/0007/3135751/Infrastructure-Canberra-Annual-Report-2025-26.pdf",
+      "document": "Annual report",
+      "page": 8
+     }
+    ]
+   },
+   {
+    "text": "Work on the South Tuggeranong Health Centre progressed while the Inner South Health Centre remained in planning.",
+    "cites": [
+     {
+      "url": "https://www.act.gov.au/__data/assets/pdf_file/0007/3135751/Infrastructure-Canberra-Annual-Report-2025-26.pdf",
+      "document": "Annual report",
+      "page": 8
+     }
+    ]
+   },
+   {
+    "text": "Infrastructure Canberra reported bringing repairs and maintenance back in house in stages as it worked towards a target of 13,200 public homes by 2030.",
+    "cites": [
+     {
+      "url": "https://www.act.gov.au/__data/assets/pdf_file/0007/3135751/Infrastructure-Canberra-Annual-Report-2025-26.pdf",
+      "document": "Annual report",
+      "page": 8
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

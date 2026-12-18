@@ -1,0 +1,66 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-victoria-police-2025-26-tabled-paper-10519",
+ "report_type": "agency_report",
+ "subtype": "Report under s 20R of the Witness Protection Act 1991",
+ "title": "Victoria Police 2025-26 Report under s 20R of the Witness Protection Act 1991",
+ "body": "Victoria Police",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4a7515/globalassets/tabled-paper-documents/tabled-paper-10519/attachment-a-2025-26-annual-report-under-section-20r-of-the-witness-protection-act-1991.pdf",
+  "document": "Report under s 20R of the Witness Protection Act 1991",
+  "sha256": "d5eb2252aabbdb66f99ed371705591bce89c4a82d06f1521202be2d2e72484a7",
+  "pages": 3,
+  "rights": null,
+  "text": "ocr"
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Victoria Police reported managing four active witness protection operations and six operations under alternative protection arrangements.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7515/globalassets/tabled-paper-documents/tabled-paper-10519/attachment-a-2025-26-annual-report-under-section-20r-of-the-witness-protection-act-1991.pdf",
+      "document": "Report under s 20R of the Witness Protection Act 1991",
+      "page": 2
+     }
+    ]
+   },
+   {
+    "text": "The unit reported receiving 14 requests to assess people for protection.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7515/globalassets/tabled-paper-documents/tabled-paper-10519/attachment-a-2025-26-annual-report-under-section-20r-of-the-witness-protection-act-1991.pdf",
+      "document": "Report under s 20R of the Witness Protection Act 1991",
+      "page": 2
+     }
+    ]
+   },
+   {
+    "text": "The unit reported no cases of witnesses being harmed while it managed their protection under the program.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7515/globalassets/tabled-paper-documents/tabled-paper-10519/attachment-a-2025-26-annual-report-under-section-20r-of-the-witness-protection-act-1991.pdf",
+      "document": "Report under s 20R of the Witness Protection Act 1991",
+      "page": 2
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

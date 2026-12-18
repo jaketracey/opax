@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-wa-lotteries-commission-lotterywest-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Lotteries Commission (Lotterywest) 2025-26 annual report",
+ "body": "Lotteries Commission (Lotterywest)",
+ "source": {
+  "url": "https://cdn.sanity.io/files/cabqvweh/lw-corp-production/b5878c426ad82e18874f34e29b34468874893e92.pdf",
+  "document": "annual report",
+  "sha256": "4de79c612f55da7319971b72bb4d423e31f34ced0b91d94599860f2ef673a18e",
+  "pages": 64,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Lotterywest reported sales of $1.3 billion during the year.",
+    "cites": [
+     {
+      "url": "https://cdn.sanity.io/files/cabqvweh/lw-corp-production/b5878c426ad82e18874f34e29b34468874893e92.pdf",
+      "document": "annual report",
+      "page": 6
+     }
+    ]
+   },
+   {
+    "text": "It supported communities through 520 grants worth more than $172 million.",
+    "cites": [
+     {
+      "url": "https://cdn.sanity.io/files/cabqvweh/lw-corp-production/b5878c426ad82e18874f34e29b34468874893e92.pdf",
+      "document": "annual report",
+      "page": 6
+     }
+    ]
+   },
+   {
+    "text": "Statutory allocations provided more than $232 million for health, arts and sport.",
+    "cites": [
+     {
+      "url": "https://cdn.sanity.io/files/cabqvweh/lw-corp-production/b5878c426ad82e18874f34e29b34468874893e92.pdf",
+      "document": "annual report",
+      "page": 6
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

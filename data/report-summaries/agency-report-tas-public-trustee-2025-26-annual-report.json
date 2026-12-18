@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-tas-public-trustee-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Public Trustee 2025-26 annual report",
+ "body": "Public Trustee",
+ "source": {
+  "url": "https://www.publictrustee.tas.gov.au/wp-content/uploads/2026/10/PT_Annual-Report_2025-2026.pdf",
+  "document": "annual report",
+  "sha256": "5876d7839fffe77207b544c46375e7984cf62c6b69e2a00b65993258ae26f840",
+  "pages": 132,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Tasmania’s Public Trustee reported completing all 28 recommendations from the 2021 independent review.",
+    "cites": [
+     {
+      "url": "https://www.publictrustee.tas.gov.au/wp-content/uploads/2026/10/PT_Annual-Report_2025-2026.pdf",
+      "document": "annual report",
+      "page": 6
+     }
+    ]
+   },
+   {
+    "text": "It estimated that fees fell by about $500 a year for around 550 clients under changes introduced on 1 January 2026.",
+    "cites": [
+     {
+      "url": "https://www.publictrustee.tas.gov.au/wp-content/uploads/2026/10/PT_Annual-Report_2025-2026.pdf",
+      "document": "annual report",
+      "page": 6
+     }
+    ]
+   },
+   {
+    "text": "The trustee prepared 738 wills, up from 590 a year earlier.",
+    "cites": [
+     {
+      "url": "https://www.publictrustee.tas.gov.au/wp-content/uploads/2026/10/PT_Annual-Report_2025-2026.pdf",
+      "document": "annual report",
+      "page": 7
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-cultural-facilities-corporation-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "Cultural Facilities Corporation 2025-26 Annual report",
+ "body": "Cultural Facilities Corporation",
+ "source": {
+  "url": "https://www.culturalfacilities.act.gov.au/__data/assets/pdf_file/0014/3140114/CFC-Annual-Report-2025-2026.pdf",
+  "document": "Annual report",
+  "sha256": "fe8c18470e997d65667564640059341a462c04854dcc72874bcb94a6e8e85b1f",
+  "pages": 208,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The Cultural Facilities Corporation took over Albert Hall on 1 July 2025, bringing the number of heritage places in its care to four.",
+    "cites": [
+     {
+      "url": "https://www.culturalfacilities.act.gov.au/__data/assets/pdf_file/0014/3140114/CFC-Annual-Report-2025-2026.pdf",
+      "document": "Annual report",
+      "page": 12
+     }
+    ]
+   },
+   {
+    "text": "Construction was under way on a new 2,000-seat theatre to accommodate larger productions.",
+    "cites": [
+     {
+      "url": "https://www.culturalfacilities.act.gov.au/__data/assets/pdf_file/0014/3140114/CFC-Annual-Report-2025-2026.pdf",
+      "document": "Annual report",
+      "page": 10
+     }
+    ]
+   },
+   {
+    "text": "The corporation reported that Canberra Museum and Gallery looks after more than 12,000 artworks and objects documenting social history.",
+    "cites": [
+     {
+      "url": "https://www.culturalfacilities.act.gov.au/__data/assets/pdf_file/0014/3140114/CFC-Annual-Report-2025-2026.pdf",
+      "document": "Annual report",
+      "page": 11
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

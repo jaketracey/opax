@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-sa-state-first-nations-voice-2025-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "State First Nations Voice 2025 annual report",
+ "body": "State First Nations Voice",
+ "source": {
+  "url": "https://firstnationsvoice.sa.gov.au/__data/assets/pdf_file/0020/1410824/2025-FNV-Annual-Report-v2WEB.pdf",
+  "document": "annual report",
+  "sha256": "98f520d24a487d9c8b215ac5c3033e600f8912cdabddb5572da37acef0f34c1e",
+  "pages": 40,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "South Australia’s State First Nations Voice delivered its first formal advice to Cabinet about community priorities.",
+    "cites": [
+     {
+      "url": "https://firstnationsvoice.sa.gov.au/__data/assets/pdf_file/0020/1410824/2025-FNV-Annual-Report-v2WEB.pdf",
+      "document": "annual report",
+      "page": 4
+     }
+    ]
+   },
+   {
+    "text": "Regional discussions highlighted the need for new homes and repairs, especially in remote and regional communities.",
+    "cites": [
+     {
+      "url": "https://firstnationsvoice.sa.gov.au/__data/assets/pdf_file/0020/1410824/2025-FNV-Annual-Report-v2WEB.pdf",
+      "document": "annual report",
+      "page": 9
+     }
+    ]
+   },
+   {
+    "text": "Communities also called for culturally safe rehabilitation, mental health care and disability services closer to home.",
+    "cites": [
+     {
+      "url": "https://firstnationsvoice.sa.gov.au/__data/assets/pdf_file/0020/1410824/2025-FNV-Annual-Report-v2WEB.pdf",
+      "document": "annual report",
+      "page": 9
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

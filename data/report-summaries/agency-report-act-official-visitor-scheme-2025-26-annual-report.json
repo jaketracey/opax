@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-official-visitor-scheme-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "Official Visitor Scheme 2025-26 Annual report",
+ "body": "Official Visitor Scheme",
+ "source": {
+  "url": "https://www.ovs.act.gov.au/__data/assets/pdf_file/0005/3131177/ACT-Official-Visitors-Annual-Report-2025-26.pdf",
+  "document": "Annual report",
+  "sha256": "390a1ee7ed9be32108ae930ac875af9a9703a67e4df42e42dda77918c490d4b5",
+  "pages": 28,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "ACT Official Visitors reported recurring problems with access to housing, cultural safety, coordination between services and accountability.",
+    "cites": [
+     {
+      "url": "https://www.ovs.act.gov.au/__data/assets/pdf_file/0005/3131177/ACT-Official-Visitors-Annual-Report-2025-26.pdf",
+      "document": "Annual report",
+      "page": 5
+     }
+    ]
+   },
+   {
+    "text": "They reported that difficulties applying for housing while in custody can delay people’s return to the community.",
+    "cites": [
+     {
+      "url": "https://www.ovs.act.gov.au/__data/assets/pdf_file/0005/3131177/ACT-Official-Visitors-Annual-Report-2025-26.pdf",
+      "document": "Annual report",
+      "page": 5
+     }
+    ]
+   },
+   {
+    "text": "They also reported delays in discharging mental health patients because suitable housing was unavailable.",
+    "cites": [
+     {
+      "url": "https://www.ovs.act.gov.au/__data/assets/pdf_file/0005/3131177/ACT-Official-Visitors-Annual-Report-2025-26.pdf",
+      "document": "Annual report",
+      "page": 5
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-sa-ombudsman-sa-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Ombudsman SA 2025-26 annual report",
+ "body": "Ombudsman SA",
+ "source": {
+  "url": "https://ombudsman.sa.gov.au/publication-documents/annual-reports/Ombudsman-SA-Annual-Report-2025-26.pdf",
+  "document": "annual report",
+  "sha256": "afdf94fff6230418d6a0f7f5422785244fa0cdde1de4be817cee1111f77787a4",
+  "pages": 136,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Ombudsman SA reported formally resolving 60 matters, a rise of 25% over the previous year.",
+    "cites": [
+     {
+      "url": "https://ombudsman.sa.gov.au/publication-documents/annual-reports/Ombudsman-SA-Annual-Report-2025-26.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ]
+   },
+   {
+    "text": "The office reported investigating 70 issues and making 65 formal recommendations.",
+    "cites": [
+     {
+      "url": "https://ombudsman.sa.gov.au/publication-documents/annual-reports/Ombudsman-SA-Annual-Report-2025-26.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ]
+   },
+   {
+    "text": "It also reported completing 130 external review decisions on freedom of information matters, up 36%.",
+    "cites": [
+     {
+      "url": "https://ombudsman.sa.gov.au/publication-documents/annual-reports/Ombudsman-SA-Annual-Report-2025-26.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-victorian-aboriginal-child-and-community-agency-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "Victorian Aboriginal Child and Community Agency 2025-26 Annual report",
+ "body": "Victorian Aboriginal Child and Community Agency",
+ "source": {
+  "url": "https://www.vacca.org/content/Document/VACCA_Annual_Report_2025-2026_FINAL.pdf",
+  "document": "Annual report",
+  "sha256": "f9890d553e9a29811082bad5b810c3620758145767c7901af2ca1c827802175b",
+  "pages": 68,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Nearly 150 Aboriginal families took part in Aboriginal-led case conferencing as the program expanded from two sites to four.",
+    "cites": [
+     {
+      "url": "https://www.vacca.org/content/Document/VACCA_Annual_Report_2025-2026_FINAL.pdf",
+      "document": "Annual report",
+      "page": 14
+     }
+    ]
+   },
+   {
+    "text": "Link-Up Victoria held 13 reunions, one above its target.",
+    "cites": [
+     {
+      "url": "https://www.vacca.org/content/Document/VACCA_Annual_Report_2025-2026_FINAL.pdf",
+      "document": "Annual report",
+      "page": 14
+     }
+    ]
+   },
+   {
+    "text": "The agency also helped more than 2,600 children and family members attend NAIDOC events.",
+    "cites": [
+     {
+      "url": "https://www.vacca.org/content/Document/VACCA_Annual_Report_2025-2026_FINAL.pdf",
+      "document": "Annual report",
+      "page": 15
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

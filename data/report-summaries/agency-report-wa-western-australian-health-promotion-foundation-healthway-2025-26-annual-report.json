@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-wa-western-australian-health-promotion-foundation-healthway-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Western Australian Health Promotion Foundation (Healthway) 2025-26 annual report",
+ "body": "Western Australian Health Promotion Foundation (Healthway)",
+ "source": {
+  "url": "https://cdn.sanity.io/files/cabqvweh/lw-healthway-production/a16472d5c08d9886df33ae588ec82a2a71a3f91b.pdf",
+  "document": "annual report",
+  "sha256": "ecb0afbab2f88488c805bfd86ee5ad987c41ff920d945d9eb377d69cf892ea62",
+  "pages": 45,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Healthway invested more than $1 million across eight projects in its 2025 open research round.",
+    "cites": [
+     {
+      "url": "https://cdn.sanity.io/files/cabqvweh/lw-healthway-production/a16472d5c08d9886df33ae588ec82a2a71a3f91b.pdf",
+      "document": "annual report",
+      "page": 4
+     }
+    ]
+   },
+   {
+    "text": "Topics included physical activity and mental wellbeing among new mothers and the availability of nicotine pouches in Western Australia.",
+    "cites": [
+     {
+      "url": "https://cdn.sanity.io/files/cabqvweh/lw-healthway-production/a16472d5c08d9886df33ae588ec82a2a71a3f91b.pdf",
+      "document": "annual report",
+      "page": 4
+     }
+    ]
+   },
+   {
+    "text": "Another project explored a digital tool to help young families find support services.",
+    "cites": [
+     {
+      "url": "https://cdn.sanity.io/files/cabqvweh/lw-healthway-production/a16472d5c08d9886df33ae588ec82a2a71a3f91b.pdf",
+      "document": "annual report",
+      "page": 4
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

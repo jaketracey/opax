@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-gambling-and-racing-commission-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "Gambling and Racing Commission 2025-26 Annual report",
+ "body": "Gambling and Racing Commission",
+ "source": {
+  "url": "https://www.gamblingandracing.act.gov.au/__data/assets/pdf_file/0007/3139522/2025-26-ACT-Gambling-and-Racing-Commission-Annual-Report.pdf",
+  "document": "Annual report",
+  "sha256": "ecd29d3806fa59d13a9156746830d28ba25792a47fd5dad90632abf6d33598e9",
+  "pages": 150,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The number of authorised gaming machines in the ACT fell from 5,022 in 2015 to 3,490 at the end of June 2026.",
+    "cites": [
+     {
+      "url": "https://www.gamblingandracing.act.gov.au/__data/assets/pdf_file/0007/3139522/2025-26-ACT-Gambling-and-Racing-Commission-Annual-Report.pdf",
+      "document": "Annual report",
+      "page": 19
+     }
+    ]
+   },
+   {
+    "text": "Clubs ran most of the 3,202 machines in operation, with 30 in hotels or taverns and none at Casino Canberra.",
+    "cites": [
+     {
+      "url": "https://www.gamblingandracing.act.gov.au/__data/assets/pdf_file/0007/3139522/2025-26-ACT-Gambling-and-Racing-Commission-Annual-Report.pdf",
+      "document": "Annual report",
+      "page": 19
+     }
+    ]
+   },
+   {
+    "text": "The commission handled 9,273 licensing and regulatory transactions, most involving electronic gaming machines.",
+    "cites": [
+     {
+      "url": "https://www.gamblingandracing.act.gov.au/__data/assets/pdf_file/0007/3139522/2025-26-ACT-Gambling-and-Racing-Commission-Annual-Report.pdf",
+      "document": "Annual report",
+      "page": 19
+     }
+    ]
+   },
+   {
+    "text": "It supplied data and technical advice to the independent inquiry into ACT clubs.",
+    "cites": [
+     {
+      "url": "https://www.gamblingandracing.act.gov.au/__data/assets/pdf_file/0007/3139522/2025-26-ACT-Gambling-and-Racing-Commission-Annual-Report.pdf",
+      "document": "Annual report",
+      "page": 18
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

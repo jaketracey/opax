@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-justice-and-community-safety-directorate-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "Justice and Community Safety Directorate 2025-26 Annual report",
+ "body": "Justice and Community Safety Directorate",
+ "source": {
+  "url": "https://www.act.gov.au/__data/assets/pdf_file/0010/3139489/Attachment-A-JACS-2025-26-Annual-Report-02102026.PDF",
+  "document": "Annual report",
+  "sha256": "acb25a8488b31ad58ba550639cdfa2bb4669ae0c51b26073f93e6642ba01f651",
+  "pages": 492,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The directorate reported work towards making coercive control a criminal offence in the ACT.",
+    "cites": [
+     {
+      "url": "https://www.act.gov.au/__data/assets/pdf_file/0010/3139489/Attachment-A-JACS-2025-26-Annual-Report-02102026.PDF",
+      "document": "Annual report",
+      "page": 13
+     }
+    ]
+   },
+   {
+    "text": "It also reported establishing a right to housing and expanding restorative justice services.",
+    "cites": [
+     {
+      "url": "https://www.act.gov.au/__data/assets/pdf_file/0010/3139489/Attachment-A-JACS-2025-26-Annual-Report-02102026.PDF",
+      "document": "Annual report",
+      "page": 13
+     }
+    ]
+   },
+   {
+    "text": "The new emergency services station opened in Molonglo.",
+    "cites": [
+     {
+      "url": "https://www.act.gov.au/__data/assets/pdf_file/0010/3139489/Attachment-A-JACS-2025-26-Annual-Report-02102026.PDF",
+      "document": "Annual report",
+      "page": 13
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

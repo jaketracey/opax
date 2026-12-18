@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-qld-queensland-veterans-council-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Queensland Veterans' Council 2025-26 annual report",
+ "body": "Queensland Veterans' Council",
+ "source": {
+  "url": "https://www.qvc.qld.gov.au/assets/documents/qvc-annual-report-2025-2625.pdf",
+  "document": "annual report",
+  "sha256": "2664efd34fb99a33652ef3f74e7d769b4f26a64e234d0abe5c57fa09cdf0c853",
+  "pages": 56,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The Memorial Galleries at Anzac Square attracted 65,714 visitors during the year.",
+    "cites": [
+     {
+      "url": "https://www.qvc.qld.gov.au/assets/documents/qvc-annual-report-2025-2625.pdf",
+      "document": "annual report",
+      "page": 5
+     }
+    ]
+   },
+   {
+    "text": "The Anzac Day Trust Fund supported 128 organisations across Queensland.",
+    "cites": [
+     {
+      "url": "https://www.qvc.qld.gov.au/assets/documents/qvc-annual-report-2025-2625.pdf",
+      "document": "annual report",
+      "page": 5
+     }
+    ]
+   },
+   {
+    "text": "Of these, 101 small veterans’ organisations received support through the first grant stream.",
+    "cites": [
+     {
+      "url": "https://www.qvc.qld.gov.au/assets/documents/qvc-annual-report-2025-2625.pdf",
+      "document": "annual report",
+      "page": 5
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

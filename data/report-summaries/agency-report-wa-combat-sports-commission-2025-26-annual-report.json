@@ -1,0 +1,70 @@
+{
+ "schema": 1,
+ "slug": "agency-report-wa-combat-sports-commission-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Combat Sports Commission 2025-26 annual report",
+ "body": "Combat Sports Commission",
+ "source": {
+  "url": "https://webassets.cits.wa.gov.au/prod-blob/docs/default-source/sport-and-recreation/combat-sports-commission/combat-sports-commission-2025-26-annual-report.pdf?sfvrsn=e71958c7_3",
+  "document": "annual report",
+  "sha256": "8c8bb1447b1ac51b583fa823779d8031e63a8eaf521e0e75a859c6c7571559ff",
+  "pages": 44,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The Combat Sports Commission recorded 175 reportable injuries across 536 bouts, excluding grappling events.",
+    "cites": [
+     {
+      "url": "https://webassets.cits.wa.gov.au/prod-blob/docs/default-source/sport-and-recreation/combat-sports-commission/combat-sports-commission-2025-26-annual-report.pdf?sfvrsn=e71958c7_3",
+      "document": "annual report",
+      "page": 16
+     },
+     {
+      "url": "https://webassets.cits.wa.gov.au/prod-blob/docs/default-source/sport-and-recreation/combat-sports-commission/combat-sports-commission-2025-26-annual-report.pdf?sfvrsn=e71958c7_3",
+      "document": "annual report",
+      "page": 13
+     }
+    ]
+   },
+   {
+    "text": "It also recorded 135 mandatory medical suspensions.",
+    "cites": [
+     {
+      "url": "https://webassets.cits.wa.gov.au/prod-blob/docs/default-source/sport-and-recreation/combat-sports-commission/combat-sports-commission-2025-26-annual-report.pdf?sfvrsn=e71958c7_3",
+      "document": "annual report",
+      "page": 16
+     }
+    ]
+   },
+   {
+    "text": "The commission said 16.3% of competitors suffered a reportable injury and linked the rise from the previous year to stronger reporting and updated safety rules.",
+    "cites": [
+     {
+      "url": "https://webassets.cits.wa.gov.au/prod-blob/docs/default-source/sport-and-recreation/combat-sports-commission/combat-sports-commission-2025-26-annual-report.pdf?sfvrsn=e71958c7_3",
+      "document": "annual report",
+      "page": 16
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

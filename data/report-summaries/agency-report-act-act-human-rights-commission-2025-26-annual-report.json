@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-act-human-rights-commission-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "ACT Human Rights Commission 2025-26 Annual report",
+ "body": "ACT Human Rights Commission",
+ "source": {
+  "url": "https://www.hrc.act.gov.au/__data/assets/pdf_file/0004/3139474/b4e51f5b2a54eb4e62adbc8c0a23dab8f1754740.pdf",
+  "document": "Annual report",
+  "sha256": "e550e0f49dbcfcf80a6f218817de3029515ee162bac81cc455764d3858e3e15d",
+  "pages": 116,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The ACT Human Rights Commission reported that its commissioner for discrimination, health, disability and community services received 2,068 complaints and answered 2,122 enquiries.",
+    "cites": [
+     {
+      "url": "https://www.hrc.act.gov.au/__data/assets/pdf_file/0004/3139474/b4e51f5b2a54eb4e62adbc8c0a23dab8f1754740.pdf",
+      "document": "Annual report",
+      "page": 16
+     }
+    ]
+   },
+   {
+    "text": "The commission said its human rights team intervened in 10 cases, including five new ones.",
+    "cites": [
+     {
+      "url": "https://www.hrc.act.gov.au/__data/assets/pdf_file/0004/3139474/b4e51f5b2a54eb4e62adbc8c0a23dab8f1754740.pdf",
+      "document": "Annual report",
+      "page": 16
+     }
+    ]
+   },
+   {
+    "text": "The commission reported that victim support services coordinated cases for 2,594 clients and received 890 applications for financial assistance.",
+    "cites": [
+     {
+      "url": "https://www.hrc.act.gov.au/__data/assets/pdf_file/0004/3139474/b4e51f5b2a54eb4e62adbc8c0a23dab8f1754740.pdf",
+      "document": "Annual report",
+      "page": 16
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:28+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

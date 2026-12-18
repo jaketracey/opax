@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-victorian-collaborative-centre-for-mental-health-and-wellbeing-2023-24-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Victorian Collaborative Centre for Mental Health and Wellbeing 2023-24 annual report",
+ "body": "Victorian Collaborative Centre for Mental Health and Wellbeing",
+ "source": {
+  "url": "https://vccmhw.vic.gov.au/dam/jcr:4d4e278b-0d68-4bf8-95dc-33b918567067",
+  "document": "annual report",
+  "sha256": "8c515ccf22fe91d1372158db1619df06f034363fd79b5f5defb2bc3f8f098291",
+  "pages": 52,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The centre worked with the Royal Melbourne Hospital, the University of Melbourne and 18 other organisations to formalise a consortium on mental health care for adults and older people.",
+    "cites": [
+     {
+      "url": "https://vccmhw.vic.gov.au/dam/jcr:4d4e278b-0d68-4bf8-95dc-33b918567067",
+      "document": "annual report",
+      "page": 8
+     }
+    ]
+   },
+   {
+    "text": "Its advisory panel of people with lived experience helped shape the centre’s strategic plan for 2024–2027.",
+    "cites": [
+     {
+      "url": "https://vccmhw.vic.gov.au/dam/jcr:4d4e278b-0d68-4bf8-95dc-33b918567067",
+      "document": "annual report",
+      "page": 8
+     }
+    ]
+   },
+   {
+    "text": "Two new chief executives started sharing leadership of the centre in January.",
+    "cites": [
+     {
+      "url": "https://vccmhw.vic.gov.au/dam/jcr:4d4e278b-0d68-4bf8-95dc-33b918567067",
+      "document": "annual report",
+      "page": 8
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

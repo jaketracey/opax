@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-self-determination-fund-2022-23-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "Self-Determination Fund 2022-23 Annual report",
+ "body": "Self-Determination Fund",
+ "source": {
+  "url": "https://gellungwarl.org/wp-content/uploads/2026/05/20230825-FINAL-Self-Determination-Fund-Annual-Report-2022-23-web.pdf",
+  "document": "Annual report",
+  "sha256": "f4ef197ad513882f9d90eec45a582379b09c67cbf317750c4e4ce386fca5daf8",
+  "pages": 45,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The Self-Determination Fund aims to put First Peoples in Victoria on an equal footing with the state in treaty talks.",
+    "cites": [
+     {
+      "url": "https://gellungwarl.org/wp-content/uploads/2026/05/20230825-FINAL-Self-Determination-Fund-Annual-Report-2022-23-web.pdf",
+      "document": "Annual report",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "text": "It also aims to give First Peoples an independent financial resource to build wealth.",
+    "cites": [
+     {
+      "url": "https://gellungwarl.org/wp-content/uploads/2026/05/20230825-FINAL-Self-Determination-Fund-Annual-Report-2022-23-web.pdf",
+      "document": "Annual report",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "text": "The fund received its first state contribution of $35 million on 21 June 2023.",
+    "cites": [
+     {
+      "url": "https://gellungwarl.org/wp-content/uploads/2026/05/20230825-FINAL-Self-Determination-Fund-Annual-Report-2022-23-web.pdf",
+      "document": "Annual report",
+      "page": 3
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-canberra-health-services-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "Canberra Health Services 2025-26 Annual report",
+ "body": "Canberra Health Services",
+ "source": {
+  "url": "https://www.canberrahealthservices.act.gov.au/__data/assets/pdf_file/0006/3139422/Canberra-Health-Services-Annual-Report-2025-26.pdf",
+  "document": "Annual report",
+  "sha256": "10bf8dc3dea84a0cc768285c2ac36ea1393bbe2018d46eceff30360184fbfea0",
+  "pages": 208,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Canberra Health Services performed 17,569 elective surgeries against a target of 17,000.",
+    "cites": [
+     {
+      "url": "https://www.canberrahealthservices.act.gov.au/__data/assets/pdf_file/0006/3139422/Canberra-Health-Services-Annual-Report-2025-26.pdf",
+      "document": "Annual report",
+      "page": 193
+     }
+    ]
+   },
+   {
+    "text": "It reported no overdue patients in the most urgent elective surgery category.",
+    "cites": [
+     {
+      "url": "https://www.canberrahealthservices.act.gov.au/__data/assets/pdf_file/0006/3139422/Canberra-Health-Services-Annual-Report-2025-26.pdf",
+      "document": "Annual report",
+      "page": 6
+     }
+    ]
+   },
+   {
+    "text": "Of patients who gave feedback, 89% rated their care as good or very good.",
+    "cites": [
+     {
+      "url": "https://www.canberrahealthservices.act.gov.au/__data/assets/pdf_file/0006/3139422/Canberra-Health-Services-Annual-Report-2025-26.pdf",
+      "document": "Annual report",
+      "page": 6
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:28+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

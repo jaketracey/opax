@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-chief-minister-treasury-and-economic-development-directorate-2025-26-annual-report-volume-2-1",
+ "report_type": "agency_report",
+ "subtype": "Annual report volume 2.1",
+ "title": "Chief Minister, Treasury and Economic Development Directorate 2025-26 Annual report volume 2.1",
+ "body": "Chief Minister, Treasury and Economic Development Directorate",
+ "source": {
+  "url": "https://www.act.gov.au/__data/assets/pdf_file/0005/3139403/CMTEDD-Annual-Report-2025-26-Vol-2.1.pdf",
+  "document": "Annual report volume 2.1",
+  "sha256": "fc15ea1fb9f0bd1e1dd5cdf0f220ad3a60d1ad990108e4306420823d2f554566",
+  "pages": 270,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "This volume covers the finances of the directorate, the Territory Banking Account and the Superannuation Provision Account.",
+    "cites": [
+     {
+      "url": "https://www.act.gov.au/__data/assets/pdf_file/0005/3139403/CMTEDD-Annual-Report-2025-26-Vol-2.1.pdf",
+      "document": "Annual report volume 2.1",
+      "page": 4
+     }
+    ]
+   },
+   {
+    "text": "The directorate reported a net cost of services of $337.2 million against an original budget of $445.9 million.",
+    "cites": [
+     {
+      "url": "https://www.act.gov.au/__data/assets/pdf_file/0005/3139403/CMTEDD-Annual-Report-2025-26-Vol-2.1.pdf",
+      "document": "Annual report volume 2.1",
+      "page": 10
+     }
+    ]
+   },
+   {
+    "text": "It attributed lower spending partly to changes in housing assistance policy and less demand for skills grants.",
+    "cites": [
+     {
+      "url": "https://www.act.gov.au/__data/assets/pdf_file/0005/3139403/CMTEDD-Annual-Report-2025-26-Vol-2.1.pdf",
+      "document": "Annual report volume 2.1",
+      "page": 12
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:28+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}
