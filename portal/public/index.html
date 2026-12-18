@@ -64,7 +64,7 @@
      which is what lets _headers serve these two immutable. -->
 <link rel="stylesheet" href="/datatable.css">
 <link rel="stylesheet" href="/register-tables.css?v=f2d0a495ad">
-<script type="module" src="/register-tables-entry.js?v=7a70eeb65e"></script>
+<script type="module" src="/register-tables-entry.js?v=40f3b9d1d9"></script>
 <link rel="stylesheet" href="/vote-tables.css?v=a2ad0a4649">
 <link rel="stylesheet" href="/style.css?v=d17d265753">
 <link rel="stylesheet" href="/ui-controls.css?v=d5cdb8b45f">
@@ -750,7 +750,7 @@
         <p class="ui-lede">See what federal agencies agreed to pay suppliers for goods and services. Actual payments can differ.</p>
         <details class="ui-disclosure"><summary>About these contracts</summary>
           <div class="ui-disclosure-body">
-            <p>Most notices are from July 2025 onwards. Each contract shows the latest amended value published on <a href="https://www.tenders.gov.au/">AusTender</a>. A contract can run for several years and the final cost can change.</p>
+            <p>Most notices are from July 2025 onwards. Each contract shows the latest amended value in OPAX’s records. A contract can run for several years. Select its title to check <a href="https://www.tenders.gov.au/">AusTender</a> for later amendments using the contract notice number (CN).</p>
             <p>Browse by <a href="/subject/supplier">supplier</a> or <a href="/subject/agency">agency</a>. See also <a href="/money/state-contracts">state and territory contracts</a> and <a href="/register/act-invoices">ACT paid invoices</a>.</p>
           </div></details>
       </div>
@@ -2385,11 +2385,11 @@
 <!-- defer: never block the parser (Lighthouse counted this as render-blocking).
      Deferred scripts still run before DOMContentLoaded, so nothing changes for
      app.js's boot. ?v= is content-hash stamped by scripts/stamp_assets.mjs. -->
-<script src="/spa-shell.js?v=abd34fab6f" defer></script>
+<script src="/spa-shell.js?v=959bb99fbc" defer></script>
 <script src="/navigation.js?v=0ba1513b6f" defer></script>
 <script src="/quick-search.js?v=c1fa09e054" defer></script>
 <script src="/ui-source.js?v=d594622c13" defer></script>
-<script src="/app.js?v=7f935af39c" defer></script>
+<script src="/app.js?v=0a14d7a08f" defer></script>
 <!-- PostHog runs after the app (defer order) so the first route is not queued behind it; it replays the events measured before it (analytics/index.js). -->
 <script src="/analytics.js?v=5bcec1371f" defer></script>
 </body>

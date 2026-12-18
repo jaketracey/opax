@@ -1,9 +1,9 @@
-import {dataTableHTML, mountDataTable, pendingPage, serializeQuery} from './datatable.js?v=726e16f9c5';
+import {dataTableHTML, mountDataTable, pendingPage, serializeQuery} from './datatable.js?v=cc6733832b';
 
 export const GRANTS_COVERAGE = 'See who received funding and what it was for. Federal grants show money promised. Queensland reports yearly spending, including service agreements.';
 export const GRANTS_SEARCH_KEYS = ['recipient', 'program', 'agency'];
 
-/** @returns {import('./datatable.js?v=726e16f9c5').DataTableConfig} */
+/** @returns {import('./datatable.js?v=cc6733832b').DataTableConfig} */
 export function grantsTableConfig(params = new URLSearchParams()) {
   const jur = ['federal', 'qld'].includes(params.get('jur')) ? params.get('jur') : '';
   return {

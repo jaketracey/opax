@@ -51,7 +51,8 @@ test('the contracts note says what the data holds', async () => {
   const note = new JSDOM(html).window.document.querySelector('details.ui-disclosure').textContent;
   assert.ok(note.includes(`from ${named}`), `the note names the window's start (${named})`);
   assert.match(note, /AusTender/);
-  assert.match(note, /latest amended value/);
+  assert.match(note, /latest amended value in OPAX/);
+  assert.match(note, /later amendments/);
   const browser = shell.querySelector('#panel-discover .money-head details');
   assert.equal(browser.textContent.replace(/\s+/g,' '),note.replace(/\s+/g,' '));
   assert.match(CONTRACTS_COVERAGE, /agreed to pay suppliers.*Actual payments can differ/);

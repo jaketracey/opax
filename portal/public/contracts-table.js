@@ -1,4 +1,4 @@
-import { applyQuery, dataTableHTML, mountDataTable, mountTableLoaders, parseQuery, pendingPage, serializeQuery } from './datatable.js?v=726e16f9c5';
+import { applyQuery, dataTableHTML, mountDataTable, mountTableLoaders, parseQuery, pendingPage, serializeQuery } from './datatable.js?v=cc6733832b';
 /** The contracts page's note under its title (index.html carries it word for
  *  word; the Worker prints it before scripts). From suppliers.json meta: AusTender
  *  notices, one per contract at its latest amendment ("Amendments are not added
@@ -7,7 +7,7 @@ import { applyQuery, dataTableHTML, mountDataTable, mountTableLoaders, parseQuer
 export const CONTRACTS_COVERAGE = 'See what federal agencies agreed to pay suppliers for goods and services. Actual payments can differ.';
 const contractGuide = `<details class="ui-disclosure"><summary>About these contracts</summary>
   <div class="ui-disclosure-body">
-    <p>Most notices are from July 2025 onwards. Each contract shows the latest amended value published on <a href="https://www.tenders.gov.au/">AusTender</a>. A contract can run for several years and the final cost can change.</p>
+    <p>Most notices are from July 2025 onwards. Each contract shows the latest amended value in OPAX’s records. A contract can run for several years. Select its title to check <a href="https://www.tenders.gov.au/">AusTender</a> for later amendments using the contract notice number (CN).</p>
     <p>Browse by <a href="/subject/supplier">supplier</a> or <a href="/subject/agency">agency</a>. See also <a href="/money/state-contracts">state and territory contracts</a> and <a href="/register/act-invoices">ACT paid invoices</a>.</p>
   </div></details>`;
 // Pass 5 lane B: references read by what was bought, then by the counterpart.
@@ -64,8 +64,10 @@ export function contractsTableConfig({supplierId, rows, count = rows?.length || 
     ...(client ? {rows} : {source: {endpoint: '/api/table/contracts', ...(supplierId ? {params: {supplier: supplierId}} : {})}}),
     columnsVisible: ['title', ...(supplierId ? [] : ['supplier']), 'agency', 'amount', 'start_date'], pageSize: 50,
     defaultSort: {key: supplierId ? 'start_date' : 'amount', dir: 'desc'}, urlKey: 't',
-    ...(!supplierId && {primaryLink: ausTenderURL}),
-    ...(supplierId && {actions: [{icon: '↗', label: 'Open on AusTender', href: ausTenderURL}]}),
+    primaryLink: ausTenderURL,
+    primaryLinkCaption: (row, link) => new URL(link).pathname.toLowerCase().startsWith('/search/')
+      ? `Search AusTender for ${row.id}`
+      : `AusTender notice ${row.id}`,
     phone: {figure: ['amount'], meta: [...(supplierId ? [] : ['supplier']), 'agency', 'start_date']},
     export: {filename: supplierId ? 'supplier-contracts.csv' : 'contracts.csv'},
   };
