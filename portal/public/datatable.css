@@ -61,6 +61,9 @@
 .dt thead th:first-child:not([colspan]) { z-index: 2; }
 @media (width < 1024px) { .dt :is(th, td):first-child:not([colspan]) { box-shadow: inset calc(-1 * var(--border-hairline)) 0 0 var(--divider-default); } }
 .dt-value { position: relative; }
+/* Keep one focus ring around both the record title and its source. */
+.dt-value > a:has(> .dt-link-caption) { display: inline-block; max-width: 100%; }
+.dt-link-caption { display: block; font: var(--type-metadata); font-variant-numeric: tabular-nums; text-decoration: underline var(--border-hairline); text-underline-offset: var(--space-line); }
 .dt [data-primary] { font: var(--type-strong); }
 /* A table link takes the table's accent. No rule here or elsewhere names
    the visited state, so a visited link is drawn as an unvisited one and keeps the same

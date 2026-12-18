@@ -1,5 +1,5 @@
-import {mountDataTable} from './datatable.js?v=726e16f9c5';
-import {saBudgetConfig,decorateSABudgetTable} from './sa-budget-table.js?v=19efef1b9d';
+import {mountDataTable} from './datatable.js?v=cc6733832b';
+import {saBudgetConfig,decorateSABudgetTable} from './sa-budget-table.js?v=a1ac781344';
 for(const node of document.querySelectorAll('[data-sa-budget-table]')){
   const data=node.querySelector('[data-sa-budget-rows]');
   if(data){

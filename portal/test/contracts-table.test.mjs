@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
 import {readFileSync} from 'node:fs';
 import {contractsFixture} from './contracts-table-fixture.mjs';
-import {contractTitle, contractRows, placeholderContract, ausTenderURL, contractsTableConfig, supplierContractsHTML, publicContractQuery} from '../public/contracts-table.js';
+import {contractTitle, contractRows, placeholderContract, ausTenderURL, contractsTableConfig, contractsHubHTML, supplierContractsHTML, publicContractQuery} from '../public/contracts-table.js';
 import {offline, loadWorker} from './worker-harness.mjs';
 
 const pub = new URL('../public/', import.meta.url).pathname;
@@ -26,12 +27,49 @@ test('the hub uses the table endpoint and suppliers switch modes at the row limi
   assert.equal(config.rows,undefined);
   assert.deepEqual(config.source,{endpoint:'/api/table/contracts',params:{supplier:'s-fixture'}});
   assert.equal(config.columnsVisible.includes('id'),false);
-  assert.equal(config.actions[0].href({id:'CN1',url:'javascript:alert(1)'}),ausTenderURL({id:'CN1'}));
+  assert.equal(config.primaryLink({id:'CN1',url:'javascript:alert(1)'}),ausTenderURL({id:'CN1'}));
   assert.equal(ausTenderURL({id:'CN1',url:'https://foreign.invalid/'}),ausTenderURL({id:'CN1'}));
   assert.equal(ausTenderURL({id:'invalid'}),null);
 });
 
-test('the fixture searches hidden CN ids, combines facets with ranges, pages, and exports the full filtered view', async () => {
+test('identical descriptions have distinct, visible AusTender search links on the hub and supplier page', async () => {
+  const rows = ['CN123456', 'CN123457-A2'].map(id => ({
+    id, title:'Consultancy services', agency:'Example agency', amount:7500, start_date:'2026-01-01',
+    link_scope:'source_register', url:'https://www.tenders.gov.au/',
+  }));
+  const params = new URLSearchParams();
+  for (const html of [
+    await contractsHubHTML(async () => ({rows, total:rows.length, page:1, pageSize:50}), params),
+    supplierContractsHTML(rows, 's-fixture', params),
+  ]) {
+    const doc = new JSDOM(html).window.document;
+    const links = [...doc.querySelectorAll('tbody td[data-phone-title] a[href*="tenders.gov.au"]')];
+    assert.equal(links.length, 2);
+    for (const {id} of rows) {
+      const link = links.find(a => a.textContent.includes(id));
+      assert.ok(link, 'notice number is part of the visible link name');
+      assert.match(link.textContent, /Consultancy services/);
+      assert.match(link.textContent, /Search AusTender/);
+      assert.equal(link.href, 'https://www.tenders.gov.au/Search/KeywordSearch?keyword=' + id);
+    }
+    assert.equal(doc.querySelectorAll('tbody .dt-actions').length, 0, 'one action has one tab stop');
+  }
+});
+
+test('direct notice links retain their destination and invalid IDs cannot create source links', async () => {
+  const url='https://www.tenders.gov.au/Cn/Show/example';
+  const rows = [{id:'CN471', title:'Hosting', url}, {id:'bad<img>', title:'Hosting', url}];
+  const html=await contractsHubHTML(async () => ({rows,total:2,page:1,pageSize:50}), new URLSearchParams());
+  const doc=new JSDOM(html).window.document;
+  const links=doc.querySelectorAll('tbody td[data-phone-title] a');
+  assert.equal(links.length, 1);
+  assert.equal(links[0].href, url);
+  assert.match(links[0].textContent, /AusTender.*CN471/);
+  assert.doesNotMatch(links[0].textContent, /Search/);
+  assert.equal(doc.querySelector('tbody img'),null);
+});
+
+test('the fixture searches CN ids, combines facets with ranges, pages, and exports the full filtered view', async () => {
   const fixture=contractsFixture(pub);
   const supplier=publicSupplier;
   const base=new URL('https://fixture.invalid/api/table/contracts');base.searchParams.set('supplier',supplier.id);

@@ -16,7 +16,7 @@ export interface SearchGuide {
   label?: string;
   links?: (query: Query) => {label:string; href:string; current?:boolean}[];
 }
-export interface DataTableConfig { searchGuide?: SearchGuide; id: string; caption: string; columns: Column[]; rows?: Row[]; source?: { endpoint: string; params?: Record<string, string> }; pageSize?: number; defaultSort?: Query['sort']; primaryLink?: (row: Row) => string | null; actions?: Action[]; export?: { filename: string; endpoint?: string } | false; urlKey?: string; density?: 'comfortable' | 'compact'; columnsVisible?: string[]; pageType: string; initialRejected?: boolean; initialQuery?: Query; initialQueryKeys?: string[]; loadingLabel?: string; phone?: PhoneLayout | false }
+export interface DataTableConfig { searchGuide?: SearchGuide; id: string; caption: string; columns: Column[]; rows?: Row[]; source?: { endpoint: string; params?: Record<string, string> }; pageSize?: number; defaultSort?: Query['sort']; primaryLink?: (row: Row) => string | null; primaryLinkCaption?: (row: Row, link: string) => string; actions?: Action[]; export?: { filename: string; endpoint?: string } | false; urlKey?: string; density?: 'comfortable' | 'compact'; columnsVisible?: string[]; pageType: string; initialRejected?: boolean; initialQuery?: Query; initialQueryKeys?: string[]; loadingLabel?: string; phone?: PhoneLayout | false }
 export function guardTableURL(config: DataTableConfig, input: string | URL): {url: URL; query: Query; rejected: boolean};
 export function dataTableHTML(config: DataTableConfig, page: Page, requestURL?: string | URL): string;
 export function mountDataTable(el: Element, config: DataTableConfig): { destroy(): void };

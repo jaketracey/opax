@@ -3,9 +3,9 @@
 const app = document.querySelector('script[src^="/app.js"]');
 const serverRegister = /^\/(?:instruments|audit|register\/(?:vic-gifts|state-bills|gov-advertising|government-finance|tax-expenditures))\/?$/.test(location.pathname);
 if (serverRegister || app && /^\/subject\/(?:person|party|donor)\//.test(location.pathname)) {
-  import('./register-tables.js?v=4acc716d76').then(({hydrateRegisterTables}) => { if (serverRegister) hydrateRegisterTables(); });
+  import('./register-tables.js?v=1b30b04fea').then(({hydrateRegisterTables}) => { if (serverRegister) hydrateRegisterTables(); });
 }
 // Sitting hubs keep their server-rendered vote table without the application.
 if (app ? /^\/(?:bill|subject)\//.test(location.pathname) : document.querySelector('[data-vote-table]')) {
-  import('./vote-tables.js?v=69e37f6e68');
+  import('./vote-tables.js?v=730c7aa6ac');
 }
