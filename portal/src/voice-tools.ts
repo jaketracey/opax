@@ -1,4 +1,5 @@
 import { voiceRegister } from './voice-registers'
+import { tenderFollowup, voiceContractAnalysis } from './voice-contracts'
 import { RECORD_READ_BYTES } from './tools/mcp-listing'
 import { markCatalogRecord, markMachineRows, markRecordSummary } from './tools/machine-marks'
 import {CommunityError, text} from './community-core'
@@ -117,13 +118,16 @@ export async function runVoiceTool(name: string, args: Data, env: Env, readPubli
     const question = askOpaxQuestion(args)
     // The provider hanging up (the tool request's signal) stops Ask as well as the wait running out.
     const signal = anySignal([...(caller ? [caller] : []), AbortSignal.timeout(ASK_OPAX_WAIT_MS)])
+    const analysis = await voiceContractAnalysis(question, env, signal).catch(() => null)
+    if (analysis) return { ...analysis, question }
     const response = await ask({question}, String(args.session_id), signal, ASK_OPAX_WAIT_MS - ASK_OPAX_REPLY_MARGIN_MS).catch(error => {
       if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) return Response.json({error: 'timeout'}, {status: 504})
       throw error
     })
     if (response.status === 429) throw new CommunityError(429, 'Please wait a little before asking again.')
     const payload = (response.headers.get('content-type') ?? '').includes('application/json') ? await boundedJson(response, 400_000).catch(() => ({error: 'unreadable'})) : (await response.body?.cancel(), {error: 'unavailable'})
-    return {...askOpaxResult(response.ok ? payload : {error: String(payload.error ?? 'unavailable')}, origin), question}
+    const result = askOpaxResult(response.ok ? payload : {error: String(payload.error ?? 'unavailable')}, origin)
+    return {...(response.ok ? tenderFollowup(question, payload, result) : result), question}
   }
   const asset = async (path: string, limit: number) => boundedJson(await env.ASSETS.fetch(new Request(origin + path)), limit)
   const receiptSelection = async (query:string) => {

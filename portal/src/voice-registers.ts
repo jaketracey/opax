@@ -54,9 +54,10 @@ export async function voiceRegister(args: Data, env: Env, signal?: AbortSignal) 
     const entries = Array.isArray(data.items) ? data.items : data.rows
     const records = Array.isArray(entries) ? entries.filter((r): r is Data => !!r && typeof r === 'object' && !Array.isArray(r)) : []
     const citations = (data.citations ?? []).map(c => ({ title: c.text, url: c.url }))
-    const links = voiceSources([...citations, ...records], origin, 24)
+    const analysis = name === 'contracts' && data.statistics
+    const links = voiceSources(analysis ? records : [...citations, ...records], origin, 24)
       .filter(s => !/\.(?:json|csv|gz)(?:$|[?#])/i.test(s.url) && new URL(s.url).pathname !== '/methods')
-      .slice(0, 6)
+      .slice(0, analysis ? 10 : 6)
     const sources = data.error ? [] : links.length ? links : voiceSources([{
       opax_url: data.opax_url, url: data.url, title: registerGuide(name).title,
     }], origin, 1)

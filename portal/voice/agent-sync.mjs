@@ -80,6 +80,15 @@ function lineDiff(before, after) {
   return [...a.filter(line => !b.includes(line)).map(line => '- ' + line), ...b.filter(line => !a.includes(line)).map(line => '+ ' + line)]
 }
 
+const promptSettings = input => {
+  const {enable_parallel_tool_calls, max_tokens} = input ?? {}
+  return {
+    ...(typeof enable_parallel_tool_calls === 'boolean' ? {enable_parallel_tool_calls} : {}),
+    ...(Number.isInteger(max_tokens) ? {max_tokens} : {}),
+  }
+}
+const settingsMatch = (current, wanted) => Object.entries(wanted).every(([key, value]) => current[key] === value)
+
 /**
  * The plan for one agent. `agent` is GET /v1/convai/agents/{id}; `attached` is each tool on it ({id, tool_config});
  * `workspace` is other workspace tools with a configured name. A configured tool matches, in order: an attached tool
@@ -111,11 +120,15 @@ export function planSync(config, agent, attached, {origin, secretId, workspace =
   const inlineReplaced = inline.filter(t => !covered(t) && names.has(t?.name)).map(t => t.name)
   const inlineOnly = inline.filter(t => !covered(t) && !names.has(t?.name)).map(t => t?.name ?? '(unnamed)')
   const want = promptText(config)
-  const changed = !samePrompt(prompt.prompt, want)
+  const settings = promptSettings(config.prompt_settings)
+  const diff = samePrompt(prompt.prompt, want) ? [] : lineDiff(prompt.prompt, want)
+  for (const [key, value] of Object.entries(settings)) {
+    if (prompt[key] !== value) diff.push(key + ': ' + (prompt[key] ?? '(default)') + ' -> ' + value)
+  }
   const opening = openingMessage(config), spoken = agent?.conversation_config?.agent?.first_message
   return {
     agent_id: agent?.agent_id, origin, secret_id: secret, tools, kept, inline_replaced: inlineReplaced, inline_matched: inlineMatched,
-    prompt: {changed, diff: changed ? lineDiff(prompt.prompt, want) : [], text: want},
+    prompt: {changed: diff.length > 0, diff, text: want, settings},
     opening: {configured: opening !== null, changed: opening !== null && !sameOpening(spoken, opening), have: typeof spoken === 'string' ? spoken : null, want: opening, presets: opening !== null ? presetOpenings(agent) : []},
     problems: [
       // An attached tool of a configured name that posts elsewhere may be shared with another environment's agent:
@@ -224,7 +237,7 @@ export async function applyPlan(call, agentId, plan, agent, backupFile) {
   const toolIds = [...ids, ...plan.kept.map(t => t.id)]
   try {
     await call('PATCH', `/v1/convai/agents/${encodeURIComponent(agentId)}`, openingOnly(plan) ? openingUpdate(plan.opening.want)
-      : agentUpdate(agent.conversation_config.agent.prompt, {prompt: plan.prompt.text, tool_ids: toolIds}, plan.opening?.changed ? plan.opening.want : undefined))
+      : agentUpdate(agent.conversation_config.agent.prompt, {...plan.prompt.settings, prompt: plan.prompt.text, tool_ids: toolIds}, plan.opening?.changed ? plan.opening.want : undefined))
   } catch (error) {
     throw new Error([`Agent update failed: ${error.message}`, 'The agent itself is unchanged (prompt, opening message and tool_ids as before).',
       `Created, not attached: ${created.join('; ') || 'none'}.`, `Updated in place (already attached tools now carry the new config): ${updated.join('; ') || 'none'}.`,
@@ -233,7 +246,7 @@ export async function applyPlan(call, agentId, plan, agent, backupFile) {
   const read = (await call('GET', `/v1/convai/agents/${encodeURIComponent(agentId)}`)).conversation_config?.agent ?? {}, after = read.prompt ?? {}
   const missing = toolIds.filter(id => !(after.tool_ids ?? []).includes(id))
   const openingOk = !plan.opening?.configured || sameOpening(read.first_message, plan.opening.want)
-  if (!samePrompt(after.prompt, plan.prompt.text) || missing.length || !openingOk) throw new Error(`Read-back mismatch: prompt ${samePrompt(after.prompt, plan.prompt.text) ? 'ok' : 'differs'}, opening message ${openingOk ? 'ok' : 'differs'}, missing tool ids ${missing.join(', ') || 'none'}.\nThe agent was already written before this check. ${backupFile ? `To put it back: npm run voice:agent -- --agent ${agentId} --restore ${backupFile} --apply` : 'Restore it from the backup taken before the apply.'}`)
+  if (!settingsMatch(after, plan.prompt.settings) || !samePrompt(after.prompt, plan.prompt.text) || missing.length || !openingOk) throw new Error(`Read-back mismatch: prompt ${samePrompt(after.prompt, plan.prompt.text) ? 'ok' : 'differs'}, opening message ${openingOk ? 'ok' : 'differs'}, missing tool ids ${missing.join(', ') || 'none'}.\nThe agent was already written before this check. ${backupFile ? `To put it back: npm run voice:agent -- --agent ${agentId} --restore ${backupFile} --apply` : 'Restore it from the backup taken before the apply.'}`)
   return {toolIds, created, updated}
 }
 
@@ -248,7 +261,7 @@ export function restorePlan(backup, current) {
   // Only an agent that had no opening message at all leaves none in its backup; the live one is then left alone.
   const opening = backup.agent?.conversation_config?.agent?.first_message, live = current.agent?.conversation_config?.agent?.first_message
   const openingChanged = typeof opening === 'string' && !sameOpening(live, opening)
-  return {openingLive: typeof live === 'string' ? live : null, prompt: saved, promptChanged: !samePrompt(now.prompt, saved.prompt) || !isDeepStrictEqual(now.tool_ids ?? [], saved.tool_ids ?? []), opening: typeof opening === 'string' ? opening : null, openingChanged, tools, detach: added}
+  return {openingLive: typeof live === 'string' ? live : null, prompt: saved, promptChanged: !settingsMatch(now, promptSettings(saved)) || !samePrompt(now.prompt, saved.prompt) || !isDeepStrictEqual(now.tool_ids ?? [], saved.tool_ids ?? []), opening: typeof opening === 'string' ? opening : null, openingChanged, tools, detach: added}
 }
 
 export function parseArgs(argv) {
@@ -307,9 +320,9 @@ async function restore(args, state, {call, log, backupDir}) {
   log(`\nBackup of the current state before restoring: ${file}`)
   for (const tool of plan.tools) if (tool.changes.length) await call('PATCH', `/v1/convai/tools/${encodeURIComponent(tool.id)}`, {tool_config: tool.tool_config})
   if (plan.openingChanged && !plan.promptChanged) await call('PATCH', `/v1/convai/agents/${encodeURIComponent(args.agent)}`, openingUpdate(plan.opening))
-  else if (plan.promptChanged) await call('PATCH', `/v1/convai/agents/${encodeURIComponent(args.agent)}`, agentUpdate(state.agent.conversation_config.agent.prompt, {prompt: plan.prompt.prompt, tool_ids: plan.prompt.tool_ids ?? []}, plan.openingChanged ? plan.opening : undefined))
+  else if (plan.promptChanged) await call('PATCH', `/v1/convai/agents/${encodeURIComponent(args.agent)}`, agentUpdate(state.agent.conversation_config.agent.prompt, {...promptSettings(plan.prompt), prompt: plan.prompt.prompt, tool_ids: plan.prompt.tool_ids ?? []}, plan.openingChanged ? plan.opening : undefined))
   const read = (await call('GET', `/v1/convai/agents/${encodeURIComponent(args.agent)}`)).conversation_config?.agent ?? {}, after = read.prompt ?? {}
-  const ok = samePrompt(after.prompt, plan.prompt.prompt) && isDeepStrictEqual(after.tool_ids ?? [], plan.prompt.tool_ids ?? []) && (plan.opening === null || sameOpening(read.first_message, plan.opening))
+  const ok = settingsMatch(after, promptSettings(plan.prompt)) && samePrompt(after.prompt, plan.prompt.prompt) && isDeepStrictEqual(after.tool_ids ?? [], plan.prompt.tool_ids ?? []) && (plan.opening === null || sameOpening(read.first_message, plan.opening))
   log(ok ? 'Restored.' : 'Restore read-back differs: check the agent in the dashboard.')
   return ok ? 0 : 1
 }
