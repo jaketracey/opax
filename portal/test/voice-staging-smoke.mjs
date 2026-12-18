@@ -2,6 +2,7 @@
 // 1. node test/voice-staging-smoke.mjs prepare /tmp/opax-voice-smoke-<unique>
 // 2. Apply setup.sql with the staging COMMUNITY_DB binding.
 // 3. node test/voice-staging-smoke.mjs run <directory> [--tool-secret-file <file>]
+//    Pass --register or --speech to test a sourced answer instead of the takeover races.
 // 4. Always apply cleanup.sql, then remove the private temporary directory.
 // Staging only: apply both SQL files with --env staging (database
 // opax-community-staging). Never point this at production.
@@ -48,6 +49,14 @@ DELETE FROM members WHERE id='${memberId}' AND email='voice-smoke-${memberId}@ex
   const cookie='__Host-opax_session='+state.token;
   const secretIndex=options.indexOf('--tool-secret-file');
   const handshakeOnly=options.includes('--handshake-only');
+  const example=options.includes('--register')
+    ? {text:'Who represents the federal electorate of Maribyrnong in Victoria? Please look it up in the member profile register and give me their name.',answer:/Briskey/i}
+    : options.includes('--speech')
+      ? {text:'Use the Hansard register to find what Henry Pike said about negative gearing on 26 November 2026. Read the original sentence mentioning negative gearing.',answer:/wouldn[’']t touch negative gearing|would not touch negative gearing/i}
+      : null;
+  assert.ok(!example||!handshakeOnly,'An answer check requires a full voice session.');
+  const expectedTool=example?'query_register':'corpus_coverage';
+  const question=example?.text??'Please use the corpus_coverage tool now, then tell me the coverage date in one short sentence.';
   const secret=secretIndex>=0?readFileSync(options[secretIndex+1],'utf8').trim():null;
   if(secret!==null)assert.ok(secret.length>=32,'Tool secret file is incomplete.');
   const report={staging:true,checks:{},tool_checks:[],socket:{metadata:false,greeting:false,audio:false,provider_tool:false},clean_close:false,reconciled:false};
@@ -70,10 +79,18 @@ DELETE FROM members WHERE id='${memberId}' AND email='voice-smoke-${memberId}@ex
     // A second start takes over the unused reservation: 201, replaced, and the first can no longer connect.
     const second=await startCall();assert.equal(second.status,201);assert.equal(second.data.replaced,true);assert.notEqual(second.data.session_id,first.data.session_id);adopt(second.data);
     report.checks.second_start_replaces=true;
-    const stale=await fetch(origin+'/api/voice/connect?session_id='+first.data.session_id,{headers:{cookie,origin,upgrade:'websocket'},signal:AbortSignal.timeout(20000)});
-    assert.equal(stale.status,409);await stale.body?.cancel();report.checks.replaced_reservation_cannot_connect=true;
+    // Native fetch rejects the Upgrade header. Exercise the real handshake instead.
+    stage='stale-handshake';
+    const stale=await new Promise((resolveStatus,reject)=>{
+      const ws=new WebSocket('wss://staging.opax.com.au/api/voice/connect?session_id='+first.data.session_id,['convai'],{headers:{Origin:origin,Cookie:cookie},handshakeTimeout:15000});
+      ws.once('unexpected-response',(_request,response)=>{response.destroy();resolveStatus(response.statusCode)});
+      ws.once('open',()=>{ws.close();resolveStatus(101)});
+      ws.once('error',reject);
+    });
+    assert.equal(stale,409);report.checks.replaced_reservation_cannot_connect=true;
+    stage='tool-access';
     const proxyUrl=new URL(session.signed_url);assert.equal(proxyUrl.origin,'wss://staging.opax.com.au');assert.equal(proxyUrl.pathname,'/api/voice/connect');
-    assert.equal((await api('tools/corpus_coverage',{method:'POST',data:{session_id:session.session_id}})).status,401);report.checks.tool_without_secret_refused=true;
+    assert.equal((await api('tools/'+expectedTool,{method:'POST',data:{session_id:session.session_id}})).status,401);report.checks.tool_without_secret_refused=true;
     stage='websocket';
     const directChecks=async()=>{
       if(!secret)return;
@@ -95,7 +112,7 @@ DELETE FROM members WHERE id='${memberId}' AND email='voice-smoke-${memberId}@ex
       let sentQuery=false,directDone=!secret||handshakeOnly;
       const timeout=setTimeout(()=>reject(new Error('Timed out waiting for provider greeting, audio and tool result.')),65000);
       socket=new WebSocket(proxyUrl,['convai'],{headers:{Origin:origin,Cookie:cookie},handshakeTimeout:25000});
-      const finish=()=>{if(report.socket.metadata&&(handshakeOnly||(report.socket.greeting&&report.socket.audio&&report.socket.provider_tool&&directDone))){clearTimeout(timeout);completed=true;resolveDone()}};
+      const finish=()=>{if(report.socket.metadata&&(handshakeOnly||(report.socket.greeting&&report.socket.audio&&report.socket.provider_tool&&directDone&&(!example||report.checks.register_answer)))){clearTimeout(timeout);completed=true;resolveDone()}};
       socket.on('upgrade',response=>{report.checks.upgrade_101=response.statusCode===101;report.checks.protocol_convai=response.headers['sec-websocket-protocol']==='convai'});
       socket.on('unexpected-response',(_request,response)=>{
         report.handshake_error={http_status:response.statusCode};let body='';
@@ -114,14 +131,44 @@ DELETE FROM members WHERE id='${memberId}' AND email='voice-smoke-${memberId}@ex
           if(message.type==='agent_response'&&message.agent_response_event?.agent_response)report.socket.greeting=true;
           if(message.type==='audio'&&message.audio_event?.audio_base_64)report.socket.audio=true;
           const tool=message.agent_tool_response??message.agent_tool_response_full_payload;
-          if(tool?.tool_name==='corpus_coverage'&&tool.is_called&&!tool.is_error)report.socket.provider_tool=true;
-          if(!handshakeOnly&&report.socket.metadata&&report.socket.greeting&&!sentQuery){sentQuery=true;socket.send(JSON.stringify({type:'user_message',text:'Please use the corpus_coverage tool now, then tell me the coverage date in one short sentence.'}))}
+          if(tool?.tool_name===expectedTool&&tool.is_called&&!tool.is_error)report.socket.provider_tool=true;
+          if(example&&sentQuery&&message.type==='agent_response'&&report.socket.provider_tool&&example.answer.test(message.agent_response_event?.agent_response??'')){
+            report.checks.register_answer=true;
+          }
+          if(!handshakeOnly&&report.socket.metadata&&report.socket.greeting&&!sentQuery){sentQuery=true;socket.send(JSON.stringify({type:'user_message',text:question}))}
           finish();
         }catch(error){clearTimeout(timeout);reject(error)}
       });
       socket.on('error',()=>{clearTimeout(timeout);reject(new Error('WebSocket connection failed.'))});
       socket.on('close',(code)=>{report.clean_close=code===1000;if(!completed){clearTimeout(timeout);reject(new Error('WebSocket closed before the smoke checks completed.'))}});
     });
+    if(!example)await testTakeovers();
+    stage='close';
+  }catch{
+    report.failure_stage=stage;
+  }finally{
+    if(socket){
+      if(socket.readyState===WebSocket.OPEN){socket.close(1000,'Staging smoke complete');await Promise.race([new Promise(resolveClose=>socket.once('close',resolveClose)),delay(5000)])}
+      if(socket.readyState!==WebSocket.CLOSED)socket.terminate();
+    }
+    if(session){
+      try{
+        await api('finish',{method:'POST',data:{session_id:session.session_id}});
+        for(let i=0;i<10;i++){
+          const status=await api('status');
+          if(!status.data.active_session){report.reconciled=true;report.remaining_seconds=status.data.remaining_seconds;break}
+          await delay(1000);
+        }
+      }catch{report.reconciled=false}
+    }
+    report.passed=completed&&report.clean_close&&report.reconciled&&report.checks.upgrade_101&&report.checks.protocol_convai&&(example?report.checks.register_answer===true:report.checks.live_takeover_closes_old_socket===true&&report.checks.connecting_takeover_409===true);
+    writeFileSync(join(directory,'report.json'),JSON.stringify(report,null,2),{mode:0o600});
+    console.log(JSON.stringify(report));
+    console.log(JSON.stringify({cleanup_sql:join(directory,'cleanup.sql'),cleanup_required:true}));
+    if(!report.passed)process.exitCode=1;
+  }
+
+  async function testTakeovers(){
     // Live takeover: a new start while this call is open closes the old
     // socket at the relay's next watch (every 15 s) with 1000 "replaced".
     stage='live-takeover';
@@ -160,28 +207,5 @@ DELETE FROM members WHERE id='${memberId}' AND email='voice-smoke-${memberId}@ex
       assert.ok(result.refused===409||(result.closed===1000&&result.reason==='Voice conversation replaced'),'Unexpected outcome: '+JSON.stringify(result));
     }
     assert.ok(report.checks.connecting_takeover_409,'No attempt landed in the connecting window; rerun or widen the offsets.');
-    stage='close';
-  }catch{
-    report.failure_stage=stage;
-  }finally{
-    if(socket){
-      if(socket.readyState===WebSocket.OPEN){socket.close(1000,'Staging smoke complete');await Promise.race([new Promise(resolveClose=>socket.once('close',resolveClose)),delay(5000)])}
-      if(socket.readyState!==WebSocket.CLOSED)socket.terminate();
-    }
-    if(session){
-      try{
-        await api('finish',{method:'POST',data:{session_id:session.session_id}});
-        for(let i=0;i<10;i++){
-          const status=await api('status');
-          if(!status.data.active_session){report.reconciled=true;report.remaining_seconds=status.data.remaining_seconds;break}
-          await delay(1000);
-        }
-      }catch{report.reconciled=false}
-    }
-    report.passed=completed&&report.clean_close&&report.reconciled&&report.checks.upgrade_101&&report.checks.protocol_convai&&report.checks.live_takeover_closes_old_socket===true&&report.checks.connecting_takeover_409===true;
-    writeFileSync(join(directory,'report.json'),JSON.stringify(report,null,2),{mode:0o600});
-    console.log(JSON.stringify(report));
-    console.log(JSON.stringify({cleanup_sql:join(directory,'cleanup.sql'),cleanup_required:true}));
-    if(!report.passed)process.exitCode=1;
   }
 }

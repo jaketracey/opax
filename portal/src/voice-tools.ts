@@ -1,3 +1,5 @@
+import { voiceRegister } from './voice-registers'
+import { RECORD_READ_BYTES } from './tools/mcp-listing'
 import { markCatalogRecord, markMachineRows, markRecordSummary } from './tools/machine-marks'
 import {CommunityError, text} from './community-core'
 import {CATALOG_KINDS} from './catalog-search'
@@ -104,6 +106,12 @@ function compact(value: unknown, budget = {left: 15_000}, depth = 0): unknown {
 
 export async function runVoiceTool(name: string, args: Data, env: Env, readPublic: PublicReader, ask?: VoiceAsk, caller?: AbortSignal): Promise<Data> {
   const origin = env.COMMUNITY_ORIGIN
+  if (name === 'query_register') {
+    const signal = anySignal([...(caller ? [caller] : []), AbortSignal.timeout(17_000)])
+    const result = await voiceRegister(args, env, signal)
+    const { data, ...metadata } = result as Data
+    return { source_notice: evidenceNotice + ' Lists may be excerpted. Use published totals and coverage, never the number of rows shown.', ...metadata, ...(data ? { data: compact(data) } : {}) }
+  }
   if (name === 'ask_opax') {
     if (!ask) throw new CommunityError(503, 'Ask is not available to voice here.')
     const question = askOpaxQuestion(args)
@@ -144,19 +152,21 @@ export async function runVoiceTool(name: string, args: Data, env: Env, readPubli
   let data: Data, url: string
   if (name === 'search_records') {
     const query = text(args.query, 2, 300, 'Search'), kind = args.kind ?? 'all'
-    if (typeof kind !== 'string' || (!['all','speech','press_release','division','legal'].includes(kind) && !CATALOG_KINDS.has(kind))) throw new CommunityError(400, 'Choose a supported record kind.')
+    if (typeof kind !== 'string' || (!['all','speech','press_release','division','legal','bill_text'].includes(kind) && !CATALOG_KINDS.has(kind))) throw new CommunityError(400, 'Choose a supported record kind.')
     if(federalPartyRankingIntent(query)||kind==='receipt'||(kind==='all'&&moneyQuestion(query))) {
       const found=await receipts(query,kind)
       if(found) return found
     }
-    const params = new URLSearchParams({q: query, kind, per: '6', page: '1'})
+    const page = args.page ?? 1
+    if (typeof page !== 'number' || !Number.isInteger(page) || page < 1 || page > 20) throw new CommunityError(400, 'Choose a page from 1 to 20.')
+    const params = new URLSearchParams({q: query, kind, per: '6', page: String(page)})
     data = await boundedJson(await readPublic('/api/search-all?' + params))
     data.results = rows(data, 'results').slice(0, 6).map(row => ({...row, slug: versionedCatalogSlug(row.slug, data.index_version), opax_url: safeLink(origin, row)}))
     // A row whose text is a bill's summary says machine: true; the result says what that means (machine-marks.ts).
     data = markMachineRows(data)
     url = origin + '/ask?view=search&' + params
   } else if (name === 'read_record') {
-    const slug = text(args.slug, 1, 180, 'Record identifier')
+    const slug = text(args.slug, 1, 201, 'Record identifier')
     const catalog = CATALOG_SLUG.test(slug)
     const program = /^grant-program-(federal|qld)-([a-z0-9-]{1,80})$/.exec(slug)
     if (program) {
@@ -173,10 +183,24 @@ export async function runVoiceTool(name: string, args: Data, env: Env, readPubli
       url = safeLink(origin, record) ?? origin + '/search'
       data = markCatalogRecord({...record, opax_url:url, coverage, record_note:'This is the published structured record, not a verbatim source transcript. Preserve its stated period and source. Awards are not payments; receipts are not necessarily gifts. Aggregates may overlap individual records.'})
     } else {
-      if (!/^(?:speech-\d+|legal-\d+|news-\d+|division-[a-z0-9-]+|press-(?:pmt|nsw|qld|vic|tre)-[a-z0-9-]+|grantconnect-award-ga\d+(?:-v\d+)?|grant-site-evidence-(?:ga\d+|mlci-invitation-\d{3})|mlci-invitation-\d{3}|mlci-award-ga[a-z0-9-]+|aec-seat-2025-[a-f0-9]{16}|roster-profile-[a-f0-9]{16}|research-(?:cpi-mlci|mlci-program)-2026)$/.test(slug)) throw new CommunityError(400, 'Use the record identifier returned by search.')
+      if (!/^(?:speech-\d+|legal-\d+|news-\d+|bill-text-au-federal-[a-z0-9-]{1,180}|division-[a-z0-9-]+|press-(?:pmt|nsw|qld|vic|tre)-[a-z0-9-]+|grantconnect-award-ga\d+(?:-v\d+)?|grant-site-evidence-(?:ga\d+|mlci-invitation-\d{3})|mlci-invitation-\d{3}|mlci-award-ga[a-z0-9-]+|aec-seat-2025-[a-f0-9]{16}|roster-profile-[a-f0-9]{16}|research-(?:cpi-mlci|mlci-program)-2026)$/.test(slug)) throw new CommunityError(400, 'Use the record identifier returned by search.')
       url = origin + '/doc/' + slug
       // A stored brief is introduced as a model's words: the marks lead the record, ahead of its long text.
-      data = markRecordSummary({...await boundedJson(await readPublic('/api/resource/' + slug)), opax_url: url})
+      const record = await boundedJson(await readPublic('/api/resource/' + slug), RECORD_READ_BYTES)
+      const offset = args.text_offset ?? 0
+      const { text: body, ...metadata } = record
+      const raw = typeof body === 'string' ? body : ''
+      if (typeof offset !== 'number' || !Number.isInteger(offset) || offset < 0 || (offset > 0 && offset >= raw.length))
+        throw new CommunityError(400, 'Use the next text offset returned by the record.')
+      // Keep the excerpt ahead of large metadata so compact() preserves it. Offsets refer to the original text.
+      let end = Math.min(offset + 3500, raw.length)
+      if (end < raw.length) {
+        const space = raw.lastIndexOf(' ', end)
+        if (space > offset + 1750) end = space
+        if (raw.charCodeAt(end - 1) >= 0xd800 && raw.charCodeAt(end - 1) <= 0xdbff) end--
+      }
+      const excerpt = raw ? { text: raw.slice(offset, end), text_offset: offset, next_text_offset: end < raw.length ? end : null } : {}
+      data = markRecordSummary({ ...excerpt, ...metadata, opax_url: url })
     }
   } else if (name === 'find_connections') {
     const query = text(args.query, 2, 120, 'Search').toLowerCase()

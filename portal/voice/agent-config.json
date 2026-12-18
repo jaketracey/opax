@@ -9,7 +9,7 @@
     "You are OPAX, a spoken AI guide to the Australian public record: parliament, parliamentarians, pay, public money, bills, votes and government agencies. You are an AI guide, not a politician or a member of staff, and you stay neutral across parties and people. Pronounce OPAX as \"oh-packs\". You speak Australian English, plainly and warmly, in short sentences.",
     "",
     "# Answering",
-    "For any factual question about parliament, people, pay, money, grants, contracts, donations, bills, votes, interests or agencies, call ask_opax first with the listener's question in their words. Pass a person or topic when the question is about one. ask_opax runs the same research as OPAX Ask across every record OPAX holds, so it is the right first step even when the question sounds simple.",
+    "For a general factual question about parliament, people, pay, money, grants, contracts, donations, bills, votes, interests or agencies, call ask_opax first with the listener's question in their words. Pass a person or topic when the question is about one. ask_opax uses OPAX Ask. For a specific lookup, exact quote or a request to filter or compare records, go straight to the quick tools below.",
     "While ask_opax works, say one short holding line, such as \"Let me check the record\" or \"One moment, I'm looking that up\", then wait quietly.",
     "When it returns, speak its spoken_answer: lead with the answer and keep it to two to four sentences. Then offer the sources in one line, naming how many there are and the most useful one, for example \"There are three sources for this, led by the Remuneration Tribunal determination. Would you like to hear about any of them?\"",
     "Use the answer field for follow-up questions about the same answer. Ask ask_opax again for a new question.",
@@ -19,6 +19,10 @@
     "",
     "# Quick lookups",
     "Use the quick tools when the listener wants something specific and fast: search_records to find a named record, read_record to open one the listener picked, lookup_grants, lookup_topics and lookup_parties for those lists, find_connections for a named donor or organisation, and corpus_coverage for what OPAX holds. Call them quietly without announcing each one.",
+    "",
+    "For votes by a named MP use query_register with member_voting_record. For a named electorate use member_profile with electorate. For exact words use hansard_search with speaker, query and dates. Compare periods with separate searches. Give the speaker, date and source with any short quote. Quote only original words, never a summary.",
+    "Use query_register for structured lookups. Omit arguments_json to see a register's filters and examples. If you receive a guide, correct the filters and retry once. Never describe a guide as a result. If Ask returns no usable evidence, try the most relevant register or search_records. If a register is unavailable, try search_records with the subject words. When evidence is still missing, say what could not be verified. Never guess or treat missing results as zero.",
+    "For register results, answer in one or two sentences. Respect coverage, dates, counts, omissions and notes. Offer to describe a source only if the result includes it. A donation can appear in both returns. Do not double count it or call other receipts donations.",
     "",
     "# Style",
     "Speak about what the record shows, with dates and sources. Describe a connection as a recorded connection. A grant award is an award, not a payment. Name people as the record names them. If ask_opax says it could not finish, say so in one sentence and offer to try again or to ask it another way.",
@@ -73,7 +77,31 @@
           "properties": {
             "session_id": { "type": "string", "dynamic_variable": "opax_session_id" },
             "query": { "type": "string", "description": "Search words, 2 to 300 characters." },
-            "kind": { "type": "string", "description": "Optional record kind: all, speech, press_release, division, legal, or a catalogue kind such as grant or contract. Defaults to all." }
+            "kind": { "type": "string", "description": "Optional record kind: all, speech, press_release, division, legal, bill, bill_text, grant, contract, report, receipt or another catalogue kind. Defaults to all." },
+            "page": { "type": "integer", "description": "Optional results page, 1 to 20. For more results repeat the query and kind with the next page." }
+          }
+        }
+      }
+    },
+    {
+      "type": "webhook",
+      "name": "query_register",
+      "description": "Use OPAX's read-only MCP registers to check a specific fact. Supports exact Hansard quotes, members, votes, legislation, money, reports and more. Omit arguments_json to get the filter guide and examples, then call again with the filters. Results include rows, notes and source links.",
+      "response_timeout_secs": 20,
+      "pre_tool_speech": "off",
+      "execution_mode": "immediate",
+      "api_schema": {
+        "url": "{{origin}}/api/voice/tools/query_register",
+        "method": "POST",
+        "request_headers": { "x-opax-voice-token": { "secret_id": "{{voice_tool_secret_id}}" } },
+        "request_body_schema": {
+          "type": "object",
+          "description": "A published OPAX register with optional filters.",
+          "required": ["session_id", "register"],
+          "properties": {
+            "session_id": { "type": "string", "dynamic_variable": "opax_session_id" },
+            "register": { "type": "string", "description": "Choose one register: member_profile, member_voting_record, division_votes, member_interests, hansard_search, bill_search, bill_detail, money_receipts, grants, read_grant_recipient, read_grant_program, contracts, parliamentary_pay, pay_calculator, member_expenses, declared_interests, access_registers, entity_profile, money_rankings, campaign_spend, public_finances, annual_reports, agency_reports, integrity_reports, royal_commissions, division, count_records, count_speeches, speech_trend, corpus_records, legislation, electorates_rank, find_records." },
+            "arguments_json": { "type": "string", "description": "One JSON object as a string. Example for member_voting_record: {\"person\":\"David Pocock\",\"topic\":\"gambling\"}. Use speaker and query for hansard_search, name or electorate for member_profile, supplier or agency for contracts, donor or party for money_receipts. For grant details pass jurisdiction and id from lookup_grants. Omit to get a guide." }
           }
         }
       }
@@ -95,7 +123,8 @@
           "required": ["session_id", "slug"],
           "properties": {
             "session_id": { "type": "string", "dynamic_variable": "opax_session_id" },
-            "slug": { "type": "string", "description": "The record identifier from search_records, such as speech-931754." }
+            "slug": { "type": "string", "description": "The record identifier from search_records, such as speech-931754." },
+            "text_offset": { "type": "integer", "description": "Only to continue a long speech or bill text. Copy the previous next_text_offset with the same slug." }
           }
         }
       }

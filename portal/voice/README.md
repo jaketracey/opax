@@ -81,10 +81,24 @@ cleanup. No email was sent.
 
 ## Agent prompt, opening message and tools (`agent-config.json`, `agent-sync.mjs`)
 
-The ElevenLabs agent's prompt and its eight webhook tools are kept in
+The ElevenLabs agent's prompt and its nine webhook tools are kept in
 `agent-config.json`. `{{origin}}` becomes the agent's OPAX origin (from the
 `agents` table) and `{{voice_tool_secret_id}}` the provider secret that holds
 `VOICE_TOOL_SECRET`. The sync script only reads the provider until `--apply`.
+
+The `query_register` webhook shares the public MCP handlers for 33 searches
+and record readers. It accepts a register name and optional JSON filters.
+Omitting filters returns the public guide. A live session and the existing
+voice webhook secret are required. Results include source links and may
+contain excerpts. Use the reported totals, coverage and continuation fields.
+The generic search also accepts `bill_text` and `page`. For a long record,
+pass the returned `next_text_offset` to `read_record` as `text_offset`.
+
+Follow the staging-only setup and cleanup steps in `test/voice-staging-smoke.mjs`.
+Pass `--register` or `--speech` to its run step for a real provider check
+of an electorate lookup or an original Hansard quote. Each sends a typed
+question over a voice session and checks audio, tool use and the reply.
+Without either flag the script exercises the call replacement races.
 
 `first_message` in the same file is the opening message the agent speaks when a
 call connects (`conversation_config.agent.first_message` at the provider). It

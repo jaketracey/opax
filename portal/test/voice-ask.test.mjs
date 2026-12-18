@@ -331,9 +331,9 @@ test('agent sync --apply backs up first, attaches the tools, then re-checks to i
   assert.match(text,/--restore /);assert.match(text,/Check after apply/);assert.match(text,/In sync\./);
   // Writes come after the backup, tools before the agent.
   const writes=p.calls.filter(c=>!c.startsWith('GET '));
-  assert.equal(writes.at(-1),'PATCH /v1/convai/agents/agent_x');assert.equal(writes.filter(c=>c==='POST /v1/convai/tools').length,7);
+  assert.equal(writes.at(-1),'PATCH /v1/convai/agents/agent_x');assert.equal(writes.filter(c=>c==='POST /v1/convai/tools').length,loadConfig().tools.length-1);
   const ids=p.agent.conversation_config.agent.prompt.tool_ids;
-  assert.equal(ids.length,9);assert.ok(ids.includes('tool_search')&&ids.includes('tool_end'));
+  assert.equal(ids.length,loadConfig().tools.length+1);assert.ok(ids.includes('tool_search')&&ids.includes('tool_end'));
   assert.equal(p.agent.conversation_config.agent.prompt.llm,'example-llm');
   // Restore: a dry run, then the agent and the updated tool as they were.
   const dry=quiet();
@@ -590,4 +590,26 @@ test('agent sync: an agent with no opening message today is said plainly to be b
   const q=provider({matching:true,firstMessage:GREETING_BEFORE}),plain=quiet();
   await run({agent:'agent_x',origin:q.origin},{call:q.call,log:plain.log,backupDir:dir});
   assert.doesNotMatch(plain.lines.join('\n'),/cannot take this one off/);
+});
+
+test('MCP register access requires an authorised active voice session, rejects private names and returns public guides', async () => {
+  const f=fixture(), session_id=await f.live(), endpoint='tools/query_register';
+  const args={session_id,register:'member_profile'};
+  assert.equal((await f.call(endpoint,args,{})).status,401);
+  assert.equal((await f.call(endpoint,{...args,session_id:crypto.randomUUID()})).status,403);
+  for (const register of ['not_a_tool','person_overview','__proto__','constructor']) {
+    assert.equal((await f.call(endpoint,{...args,register})).status,400);
+  }
+  const guide=await (await f.call(endpoint,args)).json();
+  assert.equal(guide.guide.register,'member_profile');
+  assert.ok(guide.guide.arguments.properties.electorate);
+  assert.ok(guide.guide.examples.length);
+  assert.ok(!JSON.stringify(guide).includes(session_id));
+  for (const arguments_json of ['bad json','[]','{"unknown":"value"}']) {
+    const bad=await (await f.call(endpoint,{...args,arguments_json})).json();
+    assert.ok(bad.error);
+    assert.equal(bad.guide.register,'member_profile');
+    assert.ok(!bad.data);
+  }
+  assert.equal(f.asked.length,0);
 });
