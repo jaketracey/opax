@@ -373,3 +373,18 @@ test('a snapshot carries Ask-style sources', async () => {
     value: { ...snapshot, sources: askSources },
   });
 });
+
+test('Talk keeps supported MCP citations together in a mixed source event', () => {
+  const paths = [
+    '/subject/electorate/federal-representatives-vic-maribyrnong',
+    '/money/grants/federal/recipient/abn%3A18374210672',
+    '/official-reports/agency-reports',
+    '/bill-text/au-federal-r7534',
+    '/doc/speech-1635640',
+  ];
+  const event = {
+    type: 'sources',
+    sources: paths.map((path) => ({ path, title: 'OPAX' })),
+  };
+  expect(mapEvent(event)).toEqual(event);
+});

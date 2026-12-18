@@ -3,10 +3,10 @@ import XCTest
 
 final class EvidenceTests: SafeVoiceTestCase {
     func testPublishedRecordAllowListAndRejectedLinks() {
-        for path in ["/doc/fixture", "/bill/fixture", "/subject/person/fixture", "/subject/agency/fixture", "/money", "/money/receipts", "/declared", "/search?q=fixture", "/connections", "/topics", "/parties", "/reports/fixture", "/journey/fixture", "/ask?q=How%20much%20is%20the%20example%20office%20paid%3F"] {
+        for path in ["/doc/fixture", "/bill/fixture", "/subject/electorate/federal-representatives-vic-maribyrnong", "/money/grants/federal/recipient/abn%3A18374210672", "/official-reports/agency-reports", "/bill-text/au-federal-r7534", "/subject/person/fixture", "/subject/agency/fixture", "/money", "/money/receipts", "/declared", "/search?q=fixture", "/connections", "/topics", "/parties", "/reports/fixture", "/journey/fixture", "/ask?q=How%20much%20is%20the%20example%20office%20paid%3F"] {
             XCTAssertEqual(EvidenceModel.sourcePath(path), path)
         }
-        for path in ["https://example.org/doc/fixture", "http://opax.com.au/doc/fixture", "https://user@opax.com.au/doc/fixture", "/api/voice/start", "/api/ask", "/community", "/doc/a/b", "/subject/invalid/a", "/doc/a%00", "/doc/a%1f", "/doc/a%7F", "/ask/fixture", "/asking"] {
+        for path in ["https://example.org/doc/fixture", "http://opax.com.au/doc/fixture", "https://user@opax.com.au/doc/fixture", "/api/voice/start", "/api/ask", "/community", "/doc/a/b", "/subject/invalid/a", "/official-reports/invalid", "/money/grants/federal/recipient/a/b", "/doc/a%00", "/doc/a%1f", "/doc/a%7F", "/ask/fixture", "/asking"] {
             XCTAssertNil(EvidenceModel.sourcePath(path), path)
         }
     }

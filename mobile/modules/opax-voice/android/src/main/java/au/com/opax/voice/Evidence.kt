@@ -77,8 +77,8 @@ internal class EvidenceModel {
   companion object {
     private val origin = "https://opax.com.au".toHttpUrl()
     private val record = Regex(
-      "^/(?:doc/[^/]+|bill/[^/]+|subject/(?:person|party|supplier|donor|recipient|topic|campaigner|agency)/[^/]+|" +
-        "money(?:/(?:contracts|grants|donations|receipts|expenses|interests))?|declared|search|connections|topics|parties|" +
+      "^/(?:doc/[^/]+|bill/[^/]+|subject/(?:person|party|supplier|donor|recipient|topic|campaigner|agency|electorate)/[^/]+|" +
+        "money(?:/(?:contracts|grants|donations|receipts|expenses|interests))?|bill-text/au-federal-[a-z0-9-]+|bills|expenses|budget|sitting|subject/(?:person|agency|electorate)|official-reports/(?:annual-reports|agency-reports|integrity|royal-commissions)|register/(?:gov-advertising|state-bills)|money/grants/(?:federal|qld)/recipient/[^/?#]+|declared|search|connections|topics|parties|" +
         "reports(?:/[^/]+)?|journey/[^/]+|ask)/?$",
     )
     private val control = Regex("%[01][0-9a-f]|%7f", RegexOption.IGNORE_CASE)

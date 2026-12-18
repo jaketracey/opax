@@ -50,10 +50,10 @@ describe('todayOrder', () => {
       'your-mp',
       'edition',
       'following',
+      'ask',
       'bills',
       ...tail,
       'more',
-      'ask',
       'foot',
     ]);
     expect(
@@ -73,11 +73,11 @@ describe('todayOrder', () => {
       'your-mp',
       'pair',
       'following',
+      'ask',
       'bills',
       ...tail,
       'edition-late',
       'more',
-      'ask',
       'foot',
     ]);
     expect(order('B', false).slice(0, 2)).toEqual(['invitation', 'pair']);
@@ -216,7 +216,7 @@ describe('todayColumns (iPad)', () => {
     expect(columns.leading[0]).toBe('edition');
     expect(columns.trailing[0]).toBe('invitation');
   });
-  test('after a welcome "Not now" the invitation sits under Following', () => {
+  test('after a welcome "Not now" the invitation sits under Ask', () => {
     const columns = todayColumns(
       todayOrder({
         seat: false,
@@ -226,7 +226,7 @@ describe('todayColumns (iPad)', () => {
       }),
     );
     expect(columns.trailing.indexOf('invitation')).toBe(
-      columns.trailing.indexOf('following') + 1,
+      columns.trailing.indexOf('ask') + 1,
     );
   });
 });

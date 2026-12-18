@@ -12,7 +12,7 @@ struct EvidenceModel: Sendable {
               url.user == nil, url.password == nil,
               // Match the web origin (HTTPS); HTTP links are cross-origin and refused.
               url.scheme == "https" else { return nil }
-        let pattern = "^/(?:doc/[^/]+|bill/[^/]+|subject/(?:person|party|supplier|donor|recipient|topic|campaigner|agency)/[^/]+|money(?:/(?:contracts|grants|donations|receipts|expenses|interests))?|declared|search|connections|topics|parties|reports(?:/[^/]+)?|journey/[^/]+|ask)/?$"
+        let pattern = "^/(?:doc/[^/]+|bill/[^/]+|subject/(?:person|party|supplier|donor|recipient|topic|campaigner|agency|electorate)/[^/]+|money(?:/(?:contracts|grants|donations|receipts|expenses|interests))?|bill-text/au-federal-[a-z0-9-]+|bills|expenses|budget|sitting|subject/(?:person|agency|electorate)|official-reports/(?:annual-reports|agency-reports|integrity|royal-commissions)|register/(?:gov-advertising|state-bills)|money/grants/(?:federal|qld)/recipient/[^/?#]+|declared|search|connections|topics|parties|reports(?:/[^/]+)?|journey/[^/]+|ask)/?$"
         let parts = URLComponents(url: url, resolvingAgainstBaseURL: false)!
         guard parts.percentEncodedPath.range(of: pattern, options: .regularExpression) != nil,
               url.absoluteString.range(of: "%[01][0-9a-f]|%7f", options: [.regularExpression, .caseInsensitive]) == nil else { return nil }
