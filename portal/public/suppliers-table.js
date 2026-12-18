@@ -1,4 +1,4 @@
-import {dataTableHTML,mountDataTable,pendingPage} from './datatable.js?v=51799825c1';
+import {dataTableHTML,mountDataTable,pendingPage} from './datatable.js?v=726e16f9c5';
 export function suppliersTableConfig({donor,rows}={}) {
   return {id:'suppliers-table',caption:'Suppliers',pageType:'suppliers',    columns:[{key:'name',label:'Name',type:'text',primary:true},{key:'total',label:'Value',type:'money',bar:true,facet:'range'},
       {key:'count',label:'Contracts',type:'count'},{key:'agency_count',label:'Agencies',type:'count'},

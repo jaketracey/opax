@@ -294,3 +294,24 @@ nearScreen('.brief-grants', async () => {
     $('grant-period').hidden = true;
   } catch { /* Keep the dated fallback and its individual award links. */ }
 });
+
+// Preserve /chat for new tabs and no-script visits. Only a direct tap starts a call.
+let homeVoice;
+const talk = $("hp-voice");
+talk?.addEventListener("click", async (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  event.preventDefault();
+  if (talk.ariaBusy === "true") return;
+  if (homeVoice) { homeVoice.toggle({ startCall: true }); return; }
+  talk.ariaBusy = "true";
+  try {
+    const { createVoiceAssistant } = await import("/voice.js");
+    if (!talk.isConnected || document.hidden) return;
+    homeVoice = createVoiceAssistant({ trigger: talk });
+    homeVoice?.open({ startCall: true });
+  } catch {
+    location.assign(talk.href);
+  } finally {
+    talk.ariaBusy = "false";
+  }
+});

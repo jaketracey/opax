@@ -443,7 +443,7 @@ const PAGES = [
   // The AI tool setup page (/mcp for a browser; MCP clients get the tools at the same address).
   { page: 'mcp.html', chrome: true, bare: true, files: ['style.css', 'ui-controls.css', 'nav.css', 'navigation.js', 'quick-search.js', 'analytics.js', 'events.js', 'gtm.js'] },
   { page: 'ui-workbench.html', chrome: false, bare: false, files: ['style.css', 'ui-controls.css', 'ui-source.css', 'ui-source.js', 'ui-workbench.css', 'ui-workbench.js'] },
-  { page: 'home.html', chrome: true, bare: false, files: ['style.css', 'ui-controls.css', 'ui-source.css', 'ui-source.js', 'home.css', 'nav.css', 'home.js', 'navigation.js', 'quick-search.js', 'analytics.js', 'events.js', 'gtm.js'] },
+  { page: 'home.html', chrome: true, bare: false, files: ['voice.css', 'style.css', 'ui-controls.css', 'ui-source.css', 'ui-source.js', 'home.css', 'nav.css', 'home.js', 'navigation.js', 'quick-search.js', 'analytics.js', 'events.js', 'gtm.js'] },
   // /map is served from map.html. ui-controls.css is immutable, so a bare link
   // there would keep a returning reader on an old stylesheet for a year.
   { page: 'map.html', chrome: false, bare: true, files: ['tokens.css', 'ui-controls.css', 'ui-source.css', 'ui-source.js', 'map-page.js'] },

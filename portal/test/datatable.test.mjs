@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {applyQuery,dataTableHTML,formatCell,mountDataTable,parseQuery,serializeQuery,toCSV} from '../public/datatable.js';
 import {workbenchConfig,workbenchRows as rows} from '../public/datatable-workbench-data.js';
 import {cleanEvent} from '../analytics/privacy.mjs';
+import {JSDOM} from 'jsdom';
 import {tableHarness} from './datatable-harness.mjs';
 import {guardTableURL} from '../public/datatable.js';
 
@@ -239,4 +240,28 @@ test('stacked under 700 px, the clipped header sort buttons leave the tab order 
   const h2 = mountDataTable(root2,off); await new Promise(setImmediate);
   assert.ok([...root2.querySelectorAll('thead [data-sort]')].every(b=>!b.hasAttribute('tabindex')));
   h2.destroy(); dom.window.close(); dom2.window.close();
+});
+
+test('actions fit above the last row, close on Escape and dismiss on outside clicks',async()=>{
+  const dom=new JSDOM('<main></main>',{url:'https://opax.com.au/'});
+  const {window:win}=dom,root=win.document.querySelector('main');
+  const mounted=mountDataTable(root,config);
+  try {
+    await new Promise(setImmediate);
+    const detail=root.querySelector('.dt-actions details');
+    const summary=detail.querySelector('summary'),menu=detail.querySelector('div');
+    summary.getBoundingClientRect=()=>({top:730,bottom:766,left:915,right:952});
+    detail.closest('.dt-scroll').getBoundingClientRect=()=>({left:0,right:992});
+    Object.defineProperties(menu,{scrollHeight:{value:125},offsetHeight:{value:125},offsetWidth:{value:220}});
+    const toggle=()=>detail.dispatchEvent(new win.Event('toggle'));
+    detail.open=true;toggle();
+    assert.equal(menu.style.top,'599px');
+    assert.equal(menu.style.left,'732px');
+    summary.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    assert.equal(detail.open,false);toggle();
+    assert.equal(win.document.activeElement,summary);
+    detail.open=true;toggle();
+    root.dispatchEvent(new win.Event('pointerdown',{bubbles:true}));
+    assert.equal(detail.open,false);
+  } finally { mounted.destroy();win.close(); }
 });

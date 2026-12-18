@@ -75,9 +75,8 @@
 .dt-actions summary { display: inline-flex; align-items: center; justify-content: center; width: var(--size-target); padding: 0; list-style: none; }
 .dt-actions summary::marker { content: ''; }
 .dt-actions summary::-webkit-details-marker { display: none; }
-.dt-actions .dt-panel > div { min-width: auto; width: max-content; }
+.dt-actions .dt-panel > div { position: fixed; inset: auto; margin: 0; z-index: 60; min-width: 0; width: max-content; max-width: calc(100vw - 24px); overflow-wrap: break-word; color: inherit; }
 .dt-actions a { display: block; padding: var(--space-tight); }
-.dt tbody tr:nth-last-child(-n + 2):not(:first-child) .dt-actions .dt-panel > div { top: auto; bottom: 100%; margin: 0 0 var(--space-line); }
 .dt-empty { padding: var(--space-section) var(--space-block); text-align: center; color: var(--ink-soft); font: var(--type-body); white-space: normal; }
 /* Loading: the shared animal holds the body's place until the first rows arrive.
    A refetch keeps the rows it has, dimmed while the table is busy. */
@@ -104,7 +103,7 @@
   .dt-bar-track, .dt-scale { display: none; }
   .dt-filters > .dt-tools { min-width: min(calc(var(--size-control) * 6), calc(100vw - var(--space-screen) * 2)); }
   .dt-panel > :is(fieldset, div) { min-width: min(calc(var(--size-control) * 5), calc(100vw - var(--space-screen) * 2)); right: auto; left: 0; }
-  .dt .dt-actions .dt-panel > div { left: auto; right: 0; }
+  .dt .dt-actions .dt-panel > div { min-width: 0; right: auto; }
   .dt-footer { align-items: flex-start; }
   .dt-paging { width: 100%; }
   .dt-page-size { flex-basis: 100%; }

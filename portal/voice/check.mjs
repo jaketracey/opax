@@ -28,7 +28,7 @@ const server = createServer(async (req, res) => {
     // the composer's mic button as its trigger.
     if (pathname === '/mount.js') {
       res.setHeader('Content-Type', 'application/javascript');
-      res.end("import {createVoiceAssistant} from '/voice.js';const trigger=document.getElementById('mic');const voice=createVoiceAssistant({trigger});trigger.addEventListener('click',()=>voice.toggle());");
+      res.end("import {createVoiceAssistant} from '/voice.js';const trigger=document.getElementById('mic');const voice=createVoiceAssistant({trigger});trigger.addEventListener('click',()=>voice.toggle({startCall:trigger.dataset.direct==='yes'}));");
       return;
     }
     const allowed = pathname.startsWith('/chunks/') || pathname.startsWith('/voice-assets/') || ['/style.css', '/voice.css', '/voice.js'].includes(pathname);
@@ -154,14 +154,40 @@ try {
       assertions += 15;
       await p.close();
     }
+    // Home and Ask request a direct call only after a user taps the entry point.
+    for (const scenario of ['ready', 'active', 'signed-out', 'disabled', 'closed']) {
+      const f = await fixture(390, {
+        enabled: scenario !== 'disabled', signed_in: scenario !== 'signed-out',
+        active_session: scenario === 'active' ? { id: 'elsewhere' } : null,
+      });
+      const p = f.page;
+      await p.locator('#mic').evaluate(el => { el.dataset.direct = 'yes'; });
+      if (scenario === 'closed') {
+        await p.route('**/api/voice/status', async route => {
+          await new Promise(resolve => setTimeout(resolve, 200));
+          await route.fulfill({json:{ enabled:true, signed_in:true, remaining_seconds:600 }});
+        });
+        await p.locator('#mic').click();
+        await p.locator('.opax-voice-close').click();
+        await p.waitForTimeout(300);
+      } else await open(p);
+      if (scenario === 'ready') {
+        await p.locator('.opax-voice-mute').waitFor();
+        await p.locator('.opax-voice-end').click();
+      }
+      assert.equal(f.requests.filter(path=>path.endsWith('/start')).length, scenario === 'ready' ? 1 : 0);
+      assert.deepEqual(f.errors, []);
+      assertions += 2;
+      await p.close();
+    }
     {
       const f = await fixture(390, { unlimited: true, total_seconds: null }), p = f.page;
       await open(p);
       assert.equal(await p.locator('.opax-voice-allowance strong').textContent(), 'Unlimited');
-      assert.match(await p.locator('.opax-voice-allowance').textContent(), /up to 10 minutes per call/);
+      assert.match(await p.locator('.opax-voice-allowance').textContent(), /Unlimited calls · 10 min per call/);
       await p.getByRole('button', { name: 'Start talking', exact: true }).click();
       await p.getByRole('button', { name: 'Mute mic', exact: true }).waitFor();
-      assert.match(await p.locator('.opax-voice-allowance').textContent(), /left in this call · unlimited calls/);
+      assert.match(await p.locator('.opax-voice-allowance').textContent(), /left in this call/);
       await p.getByRole('button', { name: 'End call', exact: true }).click();
       await p.waitForFunction(() => document.querySelector('.opax-voice-allowance strong').textContent === 'Unlimited');
       assert.equal(await p.getByRole('button', { name: 'Start talking', exact: true }).isEnabled(), true);

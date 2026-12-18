@@ -151,10 +151,11 @@ test('only a single unbroken run of 25+ characters may break anywhere; names kee
   assert.match(html,/data-label="Reference" data-align="start" class="dt-long"/);
 });
 
-test('row menus near the bottom open upward so they never grow the sideways scroller',()=>{
-  const up = find('.dt tbody tr:nth-last-child(-n + 2):not(:first-child) .dt-actions .dt-panel > div');
-  assert.equal(up.getPropertyValue('top'),'auto');
-  assert.equal(up.getPropertyValue('bottom'),'100%');
+test('row menus escape the overflow scroller and clear the sticky columns',()=>{
+  const menu = find('.dt-actions .dt-panel > div');
+  assert.equal(menu.getPropertyValue('position'), 'fixed');
+  assert.ok(Number(menu.getPropertyValue('z-index')) > Number(find('.dt thead th:first-child:not([colspan])').getPropertyValue('z-index')));
+  assert.equal(parseFloat(menu.getPropertyValue('margin')), 0);
 });
 
 test('a filter option with a long name grows to its wrapped label instead of overprinting the next option',()=>{

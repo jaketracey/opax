@@ -1005,6 +1005,32 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(
    the home page draws them (.hp-examples): one bronze link a row, body size,
    a 44px target on a phone or a touch screen. The growth modules on person
    and bill pages take the same list. */
+#ask-voice .btn-icon { flex: none; }
+.ask-voice-feature {
+  display: flex; align-items: center; gap: var(--sp-16); flex-wrap: wrap;
+  margin-bottom: var(--space-heading); padding: var(--sp-20);
+  border: var(--border-hairline) solid var(--divider-subtle); border-radius: var(--radius-md);
+  background: var(--paper-sunken);
+}
+.ask-voice-feature > svg { flex: none; width: var(--sp-32); height: var(--sp-32); color: var(--bronze-ink); }
+.ask-voice-feature > div { flex: 1 1 240px; }
+.ask-voice-feature h2 { font: var(--type-subheading); margin: 0 0 var(--sp-4); color: var(--navy); }
+.ask-voice-feature p { margin: 0; font: var(--type-metadata); color: var(--ink-soft); }
+@media (max-width: 920px) {
+  #ask-form .ask-field { flex-basis: 100%; }
+  #ask-form > button { flex: 1 1 auto; }
+}
+@media (max-width: 600px) {
+  #ask-options-btn .options-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #ask-options-btn, #ask-form > button { padding-inline: var(--sp-12); }
+  .ask-voice-feature { padding: var(--sp-16); gap: var(--sp-12); }
+  .ask-voice-feature > div { flex: 1 1 160px; }
+  .ask-voice-feature > button { width: 100%; }
+}
+@media (max-width: 390px) {
+  #ask-form > button { padding-inline: var(--sp-8); font-size: var(--text-15); }
+  #ask-voice .btn-icon { display: none; }
+}
 #ask-chips { margin-top: var(--space-heading); }
 .ask-samples-label { margin: 0 0 var(--space-line); font: var(--type-label); color: var(--ink-soft); }
 .ask-samples { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-line); }
@@ -1898,15 +1924,10 @@ article.mx-page .mx-section { margin-top: var(--space-section); }
    block, heading and row roles, and the uplift's larger steps pushed a bill's
    six columns past its column ("Noes" cut off at 1440). */
 .dt-root { --space-block: var(--sp-16); --space-heading: var(--sp-12); --space-row: calc(var(--sp-8) + var(--sp-2)); }
-/* The receipts ledger (/money/receipts, its CSS injected by ledger.js) flows
-   with the page like the data tables: its capped 65vh box put a second
-   vertical scrollbar beside the page's. Its header sticks under the masthead
-   instead; below 960px it shows cards, whose names wrap between words
-   ("anywhere" let the card's flex row shrink a name to "Corporatio / n").
-   Fold into ledger.js once the return-reference lane there lands. */
+/* The receipts ledger scrolls with the page. The header clears the masthead. */
 .lg-root .lg-tablewrap { max-height: none; overflow: visible; }
 .lg-root .lg-table thead th { top: var(--header-h); }
-.lg-root :is(.lg-selection, .lg-card-donor, .lg-card-recipient a) { overflow-wrap: break-word; word-break: normal; }
+.lg-root :is(.lg-selection, .lg-card-donor, .lg-card-recipient a) { overflow-wrap: anywhere; word-break: normal; }
 /* The money map's floating card (graph bundle, not on the uplift's scale)
    keeps the density it has live: the larger block, heading and row steps
    squeezed its fixed 330px column, wrapping "Commonwealth contracts" and

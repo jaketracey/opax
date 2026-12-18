@@ -64,7 +64,7 @@ const sdkCompatibility = {
             socket = new WebSocket(url, protocols);
             config.opaxSignal?.addEventListener('abort', () => socket?.close(1000, 'User ended conversation'), { once: true });`);
       } else if (/\/index\.js$/.test(path)) {
-        // Our small shell primes audio only on Start talking. The SDK otherwise
+        // The voice client primes audio only on an explicit call request. The SDK otherwise
         // installs a permanent document-wide listener that primes on every tap.
         patch('installIosAudioUnlockListener();', '/* Explicit Opax start gesture owns audio priming. */');
       }
