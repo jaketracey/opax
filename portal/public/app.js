@@ -13653,9 +13653,10 @@ function renderResults(results) {
       // A record with no passage to show (retrieval matched only its speaker
       // label) says where its words are, as the other passage lists do.
       const passageText = cleanPassage(r.snippet);
+      const showBrief = r.kind !== "division" && searchReadMode === "briefs" && !!brief;
       const text = r.kind === "division"
         ? `<div id="search-passage-${index}" class="search-result-text snippet division-markdown">${billNoteHTML(r.snippet)}</div>`
-        : searchReadMode === "briefs" && brief
+        : showBrief
         ? `<p id="search-passage-${index}" class="search-result-text search-result-brief"><span class="visually-hidden">Machine-written brief: </span>${esc(brief)}</p>`
         : `<p id="search-passage-${index}" class="search-result-text snippet">${searchReadMode === "briefs" && passageText ? `<span class="visually-hidden">From the record: </span>` : ""}${passageText ? highlightHTML(passageText, lastSearch.query) : esc(r.kind === "speech" ? "Open the speech to read the passage." : "Open the record to read the passage.")}</p>`;
       const title = r.speaker && r.title === `${r.speaker} — ${r.date}` ? `Speech by ${r.speaker}`
@@ -13678,12 +13679,14 @@ function renderResults(results) {
         r.party && !isUnattributed(r) ? partyChipHTML(r.party) : "",
       ].filter(Boolean).join(" ");
       const topics = [...new Set((Array.isArray(r.topics) ? r.topics : []).filter((t) => typeof t === "string" && t.trim()))];
-      // Opening a speech row loads the whole speech in place, so its button says so.
-      const more = r.excerpt ? "Read excerpt" : r.kind === "speech" ? "Read the full speech here" : "Read more";
+      // Count the retrieved words, not the lines they occupy at this screen width.
+      const longer = r.kind === "speech" && r.slug && !r.excerpt && !showBrief &&
+        (r.word_count > (passageText.match(/\S+/g)?.length || 0) || /^… | …$/.test(r.snippet));
+      const more = showBrief ? "Read full brief" : r.excerpt ? "Read excerpt" : r.kind === "speech" ? "Read the full speech here" : "Read more";
       li.innerHTML = `<div class="ui-row-meta">${meta}</div>
-        <h3 class="ui-row-title search-result-heading"><a class="result-title" ${entityHrefAttr(`/doc/${encodeURIComponent(r.slug)}`)}>${esc(title)}</a></h3>
+        <h3 id="search-heading-${index}" class="ui-row-title search-result-heading"><a class="result-title" ${entityHrefAttr(`/doc/${encodeURIComponent(r.slug)}`)}>${esc(title)}</a></h3>
         ${byline ? `<div class="result-byline">${byline}</div>` : ""}${text}
-        <button type="button" class="search-passage-more" hidden aria-controls="search-passage-${index}" aria-expanded="false" data-more="${esc(more)}"${r.excerpt ? ' data-excerpt="true"' : ''}>${esc(more)}</button>${excerptNoticeHTML(r)}
+        <button type="button" class="search-passage-more" hidden aria-controls="search-passage-${index}" aria-expanded="false" aria-describedby="search-heading-${index}"${longer ? ' data-longer="true"' : ''}${r.excerpt ? ' data-excerpt="true"' : ''}>${esc(more)}</button>${excerptNoticeHTML(r)}
         ${topics.length ? `<nav class="search-result-topics" aria-label="Topics for result ${index + 1}: ${esc(title)}">${topics.map((topic) => `<a class="ui-tag" ${entityHrefAttr(subjectHash("topic", topic))}>${esc(TOPICS[topic] || topic)}</a>`).join("")}</nav>` : ""}`;
       return li;
     }),
@@ -13695,38 +13698,86 @@ function renderResults(results) {
   requestAnimationFrame(refreshSearchPassageFolds);
 }
 
-// Full retrieved text stays available without forcing a whole screen per hit.
+// A short match can fit on screen even when the speech runs to thousands of words.
 function refreshSearchPassageFolds() {
-  for (const text of $("search-results").querySelectorAll(".search-result-text")) {
-    const btn = text.nextElementSibling;
-    if (!btn || btn.getAttribute("aria-expanded") === "true") continue;
-    text.classList.add("is-collapsed");
-    btn.hidden = text.scrollHeight <= text.clientHeight + 2;
-    if (btn.hidden) text.classList.remove("is-collapsed");
+  for (const btn of $("search-results").querySelectorAll(".search-passage-more")) {
+    const text = btn.previousElementSibling;
+    const expanded = () => btn.getAttribute("aria-expanded") === "true";
+    if (expanded()) continue;
+    const measure = () => {
+      text.classList.add("is-collapsed");
+      const clipped = text.scrollHeight > text.clientHeight + 2;
+      if (!clipped) text.classList.remove("is-collapsed");
+      btn.hidden = !clipped && !btn.dataset.longer;
+    };
+    measure();
+    // Resize and font changes remeasure the passage without losing an in-flight
+    // request or the record already loaded for this row.
+    if (btn.onclick) continue;
+    const label = btn.textContent;
+    const original = [...text.childNodes];
+    const href = btn.closest("li").querySelector(".result-title")?.getAttribute("href");
+    const fetchRecord = href?.startsWith("/doc/") && !btn.dataset.excerpt &&
+      !text.dataset.full && !text.classList.contains("search-result-brief");
+    let record, status, loading = false;
+    const collapse = () => {
+      btn.setAttribute("aria-expanded", "false");
+      btn.textContent = label;
+      if (record) text.replaceChildren(...original);
+      if (status) status.textContent = "";
+      measure();
+    };
     btn.onclick = async () => {
-      const expanded = btn.getAttribute("aria-expanded") !== "true";
-      text.classList.toggle("is-collapsed", !expanded);
-      btn.setAttribute("aria-expanded", String(expanded));
-      btn.textContent = expanded ? "Show less" : (btn.dataset.more || "Read more");
-      // The retrieved passage is a few sentences; the first opening swaps in
-      // the speech itself, so reading on means reading the record.
-      const slug = text.closest("li")?.querySelector(".result-title")?.getAttribute("href")?.replace(/^\/doc\//, "");
-      if (!expanded || btn.dataset.excerpt || text.dataset.full || !slug || text.classList.contains("search-result-brief")) return;
-      text.dataset.full = "loading";
+      if (expanded()) {
+        collapse();
+        // WebKit can keep the old scroll offset after thousands of words disappear.
+        if (text.getBoundingClientRect().top < 0) text.scrollIntoView({ block: "center", behavior: "instant" });
+        return;
+      }
+      btn.setAttribute("aria-expanded", "true");
+      btn.textContent = "Show less";
+      text.classList.remove("is-collapsed");
+      if (!fetchRecord) return;
+      if (record) {
+        text.replaceChildren(...record);
+        return;
+      }
+      if (!status) {
+        status = document.createElement("span");
+        status.className = "fineprint";
+        status.setAttribute("role", "status");
+        btn.after(status);
+      }
+      status.textContent = " Loading record…";
+      if (loading) return;
+      loading = true;
+      text.setAttribute("aria-busy", "true");
       try {
-        const doc = await api(`/api/resource/${slug}`);
+        const doc = await api(href.replace(/^\/doc\//, "/api/resource/"));
+        if (!btn.isConnected) return;
         const full = String(doc?.text || "").trim();
-        if (full.length > text.textContent.length && btn.getAttribute("aria-expanded") === "true") {
-          const tag = text.querySelector(".search-passage-tag")?.outerHTML || "";
-          text.innerHTML = (doc.labels?.kind || doc.kind) === "division"
-            ? `${tag}${billNoteHTML(full)}`
-            : `${tag}${esc(full).replace(/\n{2,}/g, "</p><p class=\"search-result-text\">").replace(/\n/g, "<br>")}`;
-          text.dataset.full = "yes";
+        if (!full || doc.excerpt) throw new Error("Full record unavailable");
+        // Some records already show their complete text once unclamped.
+        if (!btn.dataset.longer && full.length <= text.textContent.length) {
+          record = original;
         } else {
-          text.dataset.full = "same";
+          const body = document.createElement("template");
+          body.innerHTML = (doc.labels?.kind || doc.kind) === "division"
+            ? billNoteHTML(full)
+            : highlightHTML(full, lastSearch.query).replace(/\n/g, "<br>");
+          record = [...body.content.childNodes];
         }
+        // A reader may have closed the row while the request was on the wire.
+        if (expanded()) text.replaceChildren(...record);
+        status.textContent = "";
       } catch {
-        text.dataset.full = "";
+        if (expanded()) {
+          collapse();
+          status.textContent = " Couldn’t load the record. Try again or open the title.";
+        }
+      } finally {
+        loading = false;
+        text.removeAttribute("aria-busy");
       }
     };
   }

@@ -94,10 +94,10 @@ test('the turns of one hearing collapse into its best-ranked card, with a count'
 
 // The page's own functions, run on fixture rows.
 const source = ts.createSourceFile('app.js', appText, ts.ScriptTarget.Latest, true);
-const wanted = ['renderResults', 'cleanPassage', 'committeeShortTitle', 'committeeResultTitle', 'committeeHouse'];
+const wanted = ['renderResults', 'refreshSearchPassageFolds', 'highlightHTML', 'cleanPassage', 'committeeShortTitle', 'committeeResultTitle', 'committeeHouse'];
 const labelBlock = (text) => text.slice(text.indexOf('// speaker-label:begin'), text.indexOf('// speaker-label:end'));
 const declarations = labelBlock(appText) + '\n' + source.statements.filter((n) => ts.isFunctionDeclaration(n) && wanted.includes(n.name?.text)).map((n) => n.getText(source)).join('\n');
-function page(rows) {
+function page(rows, overrides = {}) {
   const document = new JSDOM('<ul id="search-results"></ul>').window.document;
   const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
   const titleSubject = (r) => String(r.title).split(' — ').slice(1, -1).join(' — ');
@@ -106,9 +106,9 @@ function page(rows) {
     subjectHash: (_kind, name) => '/subject/' + name, STATE_NAMES: { federal: 'Federal' }, TOPICS: {},
     titleSubject, displayTitle: (r) => titleSubject(r) || r.title, isMultiSpeaker: () => false, isUnattributed: () => false,
     speechIdentityHTML: (r) => esc(r.speaker), partyChipHTML: (s) => esc(s), machineLabelHTML: () => '', machineNoticeHTML: () => '', syncSearchBriefsNotice: () => {}, excerptNoticeHTML: () => '',
-    recordTypeLink: () => '<a href="/ask?view=search&kind=speech">Speech</a>', highlightHTML: (s) => esc(s), fmtDate: (s) => s, billNoteHTML: (s) => esc(s),
+    recordTypeLink: () => '<a href="/ask?view=search&kind=speech">Speech</a>', fmtDate: (s) => s, billNoteHTML: (s) => esc(s),
     searchReadMode: 'passages', lastSearch: { briefs: {}, query: '', filters: { speaker: SPEAKER } },
-    requestAnimationFrame: () => {}, refreshSearchPassageFolds: () => {}, searchResultHref: (r) => r.href, loadPhotoMap: async () => {}, decorateMetaPortraits: () => {} };
+    requestAnimationFrame: (callback) => callback(), searchResultHref: (r) => r.href, loadPhotoMap: async () => {}, decorateMetaPortraits: () => {}, ...overrides };
   const api = runInNewContext(`${declarations};({${wanted.filter((name) => declarations.includes(`function ${name}(`)).join(',')}})`, ctx);
   api.renderResults(rows);
   return { document, api };
@@ -190,4 +190,96 @@ test('server and page agree on what a speaker label is', () => {
   }
   // The same table through the Worker's choice of passage: a label never beats words.
   for (const label of LABELS) assert.equal(passages.pickPassage([{ text: label, score: 0.99 }, { text: SPOKEN, score: 0.1 }], []).text, SPOKEN, label);
+});
+
+test('a short search match can still open a longer speech, without fading the match or prefetching it', async () => {
+  const calls = [];
+  const { document } = page([
+    card({ snippet: 'On housing.', word_count: 3095 }),
+    card({ snippet: 'On housing.', word_count: 2 }),
+    card({ snippet: '… On housing.' }),
+    card({ snippet: 'On housing.', word_count: 3095, excerpt: true }),
+    card({ snippet: 'On housing.', word_count: 3095, href: '/doc/speech-1' }),
+  ], { api: async path => { calls.push(path); return { text: 'First paragraph.\n\nOn housing. <img src=x>' }; },
+    lastSearch: { briefs: {}, query: 'housing', filters: {} } });
+  const [open, complete, clipped, excerpt, catalog] = document.querySelectorAll('.search-passage-more');
+  assert.equal(open.hidden, false);
+  assert.equal(clipped.hidden, false);
+  assert.ok(complete.hidden && excerpt.hidden && catalog.hidden);
+  const text = document.getElementById(open.getAttribute('aria-controls'));
+  const original = text.innerHTML;
+  assert.equal(text.classList.contains('is-collapsed'), false);
+  assert.equal(text.querySelector('mark').textContent, 'housing');
+  assert.equal(calls.length, 0);
+  await open.onclick();
+  assert.equal(open.getAttribute('aria-expanded'), 'true');
+  assert.match(text.textContent, /First paragraph/);
+  assert.equal(text.querySelectorAll('img, .search-result-text').length, 0);
+  assert.equal(text.querySelector('mark').textContent, 'housing');
+  await open.onclick();
+  assert.equal(text.innerHTML, original);
+  assert.equal(text.classList.contains('is-collapsed'), false);
+  assert.deepEqual(calls, ['/api/resource/speech-1']);
+});
+
+test('closing while loading keeps the passage closed and reopening reuses the speech across resizes', async () => {
+  let resolve, calls = 0;
+  const { document, api } = page([card({ snippet: 'The passage.', word_count: 100 })], {
+    api: () => { calls++; return new Promise(done => { resolve = done; }); },
+  });
+  const button = document.querySelector('.search-passage-more');
+  const text = document.querySelector('.search-result-text');
+  const opening = button.onclick();
+  assert.equal(text.getAttribute('aria-busy'), 'true');
+  await button.onclick();
+  api.refreshSearchPassageFolds();
+  resolve({ text: 'All the words. The passage.' });
+  await opening;
+  assert.equal(button.getAttribute('aria-expanded'), 'false');
+  assert.equal(text.textContent, 'The passage.');
+  assert.equal(text.hasAttribute('aria-busy'), false);
+  await button.onclick();
+  assert.equal(text.textContent, 'All the words. The passage.');
+  assert.equal(calls, 1);
+});
+
+test('a failed full speech load keeps the highlighted passage and offers a retry', async () => {
+  let calls = 0;
+  const { document } = page([card({ snippet: 'On housing.', word_count: 100 })], {
+    lastSearch: { briefs: {}, query: 'housing', filters: {} },
+    api: async () => { if (++calls === 1) throw new Error('offline'); return { text: 'A speech on housing.' }; },
+  });
+  const button = document.querySelector('.search-passage-more');
+  await button.onclick();
+  assert.equal(button.getAttribute('aria-expanded'), 'false');
+  assert.equal(document.querySelector('mark').textContent, 'housing');
+  assert.match(document.querySelector('[role=status]').textContent, /try again/i);
+  await button.onclick();
+  assert.equal(document.querySelector('.search-result-text').textContent, 'A speech on housing.');
+  assert.equal(document.querySelector('[role=status]').textContent, '');
+});
+
+test('clamped briefs, limited excerpts and catalogue rows only unfold their own content', async () => {
+  const calls = [];
+  const { document, api } = page([
+    card({ word_count: 300 }),
+    card({ resource: 'limited', excerpt: true, word_count: 300 }),
+    card({ href: '/doc/speech-1' }),
+  ], { searchReadMode: 'briefs', lastSearch: { briefs: { r1: 'This is the brief.' }, filters: {} },
+    api: async path => { calls.push(path); } });
+  for (const text of document.querySelectorAll('.search-result-text')) {
+    assert.equal(text.nextElementSibling.hidden, true);
+    Object.defineProperty(text, 'scrollHeight', { value: 300 });
+  }
+  api.refreshSearchPassageFolds();
+  const buttons = [...document.querySelectorAll('.search-passage-more')];
+  assert.deepEqual(buttons.map(b => b.textContent), ['Read full brief', 'Read excerpt', 'Read more']);
+  for (const b of buttons) {
+    assert.equal(b.hidden, false);
+    await b.onclick();
+    assert.equal(b.previousElementSibling.classList.contains('is-collapsed'), false);
+    await b.onclick();
+    assert.equal(b.previousElementSibling.classList.contains('is-collapsed'), true);
+  }
+  assert.deepEqual(calls, []);
 });
