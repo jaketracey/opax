@@ -1,4 +1,4 @@
-import {mountDataTable} from './datatable.js?v=41b7e255d4';
+import {mountDataTable} from './datatable.js?v=51799825c1';
 import {aggregateConfig} from './budget-table.js?v=b8bb2657ef';
 const root=document.querySelector('[data-datatable="budget-aggregates"]');
 if(root) {

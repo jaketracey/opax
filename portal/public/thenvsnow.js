@@ -440,7 +440,7 @@ export function mountThenVsNow (container, opts = {}) {
   let compareAbort = null
   let waitTimer = 0
   let wombatModPromise = null
-  const loadWombat = () => (wombatModPromise ??= import('/wombat.js?v=cb89a88dad').catch(() => null))
+  const loadWombat = () => (wombatModPromise ??= import('/wombat.js?v=1336d3c6d2').catch(() => null))
 
   // ---- static chrome (no live data passes through this template) ----------
   const root = el('section', 'tvn-root')

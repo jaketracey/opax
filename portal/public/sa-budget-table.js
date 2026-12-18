@@ -1,5 +1,5 @@
 /** Same shared table for server HTML, enhancement and CSV. No aggregation. */
-import {dataTableHTML} from './datatable.js?v=41b7e255d4';
+import {dataTableHTML} from './datatable.js?v=51799825c1';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const phoneColumns={'Measure':'measure','Fiscal year':'fiscal_year','Value':'display_value'};
 export const saBudgetPhoneColumns=Object.values(phoneColumns);

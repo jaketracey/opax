@@ -17,7 +17,7 @@ const members = value => [...new Set((Array.isArray(value) ? value : [value]).fi
 const pageQueries = new WeakMap();
 // The table's own loader: the shared animal (wombat.js) in the table body. Held as
 // a variable so the Worker's bundler leaves the browser-only import alone.
-const LOADER_MODULE = '/wombat.js?v=cb89a88dad';
+const LOADER_MODULE = '/wombat.js?v=1336d3c6d2';
 let loaderModule;
 const facetMembers = (row,column) => column?.facetValues ? members(column.facetValues(row)) : members(row[column.key]);
 const prefix = key => key ? `${key}.` : '';
