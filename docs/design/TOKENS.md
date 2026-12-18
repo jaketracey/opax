@@ -54,27 +54,27 @@ node scripts/build_tokens.mjs --only web # or share or docs
 
 | Role | Web | App | Light | Dark | Increase Contrast | Use |
 |---|---|---|---|---|---|---|
-| surface | `--paper` | `paper` | #FAF9F6 | #161915 |  | Page ground. |
+| surface | `--paper` | `paper` | #FAF9F6 (web `#FFFFFF`) | #161915 |  | The white page background. App: Page ground. |
 | surface | `--paper-raised` | `raised` | #FFFFFF | #20241E |  | Cards, sheets, fields, popovers. |
-| surface | `--paper-sunken` | `sunken` | #F1EFE8 | #0E100D |  | Subdued surface: pressed rows, the empty portrait circle, skeleton bars. |
-| text | `--ink` | `ink` | #23271F | #ECEAE2 |  | Primary text. |
-| text | `--ink-soft` | `inkSoft` | #575C52 | #A9AEA2 | #23271F / #ECEAE2 | Secondary text, metadata, fine print. |
-| text | `--ink-faint` | `inkFaint` | #6F7468 | #8A8F84 | #575C52 / #A9AEA2 | Tertiary text on paper and raised only (4.56 and 4.80:1). |
+| surface | `--paper-sunken` | `sunken` | #F1EFE8 (web `#EDF3F8`) | #0E100D |  | Inset surfaces, pressed rows, skeletons and portrait placeholders. App: Subdued surface: pressed rows, the empty portrait circle, skeleton bars. |
+| text | `--ink` | `ink` | #23271F (web `#102E47`) | #ECEAE2 |  | Navy text and the OPAX wordmark on white. App: Primary text. |
+| text | `--ink-soft` | `inkSoft` | #575C52 (web `#455F77`) | #A9AEA2 | #23271F / #ECEAE2 | Secondary text, metadata and fine print. App: Secondary text, metadata, fine print. |
+| text | `--ink-faint` | `inkFaint` | #6F7468 (web `#586F82`) | #8A8F84 | #575C52 / #A9AEA2 | Tertiary text on white and pale surfaces. App: Tertiary text on paper and raised only (4.56 and 4.80:1). |
 | text | `--on-navy` | `onNavy` | #FFFFFF | #0E1A28 |  | Text and icons on a navy (or danger) fill. |
 | text | `--on-navy-soft` | `onNavySoft` | #B7C6D9 | #2A3D53 | #FFFFFF / #0E1A28 | Secondary text on navy. |
 | text | none | `link` | #142A43 | #9CB9DB |  | Semantic link tone, always the single navy tint. |
 | brand | `--navy` | `navy` | #142A43 | #9CB9DB |  | Structure and the one primary action per view. |
 | brand | `--navy-raised` | `navyRaised` | #1D3A5C | #B9CDE6 |  | Pressed and hover on navy. |
-| brand | `--navy-wash` | `navyWash` | #E4E6E7 | #25303D | #D3D9DF / #2E3C4C | Secondary button fill; the people accent's wash. App: Secondary button fill; the people accent's wash; the selected row in a split list. |
-| brand | `--bronze` | `bronze` | #A0761B | #A87D2A |  | Rules, chart marks and the masthead rule. App: Brand artwork only: mark, icon and launch screen. |
+| brand | `--navy-wash` | `navyWash` | #E4E6E7 (web `#E5EFFF`) | #25303D | #D3D9DF / #2E3C4C | Pale blue for secondary controls and selections. App: Secondary button fill; the people accent's wash; the selected row in a split list. |
+| brand | `--bronze` | `bronze` | #A0761B | #A87D2A |  | Gold details on charts and navigation. App: Brand artwork only: mark, icon and launch screen. |
 | brand | none | `todayDotBronze` | #C08F2C | #C08F2C |  | Today's decorative dot map highlight, at 76 percent opacity over a navy base at 23 percent. |
-| brand | `--bronze-ink` | `bronzeInk` | #8A5A12 | #D9A84A | #5C4318 / #EBC57F | Record links, tags, the focus ring on paper. App: Brand artwork only: mark, icon and launch screen. |
-| brand | `--bronze-wash` | `bronzeWash` | #ECE4D3 (web `rgba(160, 118, 27, 0.16)`) | #332A1B |  | Tag fill, search highlight. App: Brand artwork only: mark, icon and launch screen. |
-| brand | `--bronze-rule` | none | rgba(160, 118, 27, 0.55) | rgba(217, 168, 74, 0.55) |  | Link underlines on the web: present, not heavy. |
+| brand | `--bronze-ink` | `bronzeInk` | #8A5A12 (web `#1748CB`) | #D9A84A | #5C4318 / #EBC57F | Blue links, tags and focus rings on light surfaces. App: Brand artwork only: mark, icon and launch screen. |
+| brand | `--bronze-wash` | `bronzeWash` | #ECE4D3 (web `rgba(23, 72, 203, 0.10)`) | #332A1B |  | Translucent blue for search highlights and tags. App: Brand artwork only: mark, icon and launch screen. |
+| brand | `--bronze-rule` | none | rgba(160, 118, 27, 0.55) (web `rgba(23, 72, 203, 0.55)`) | rgba(217, 168, 74, 0.55) |  | Blue link underlines. |
 | brand | `--bronze-bright` | `bronzeBright` | #D9A84A | #5E400B |  | Bronze legible on navy: the mark, the focus ring on navy. App: Brand artwork only: mark, icon and launch screen. |
-| line | `--divider-default` | `dividerDefault` | #B8B4A8 | #4C5047 |  | The top rule of a section; major content boundaries. |
-| line | `--divider-subtle` | `dividerSubtle` | #DFDCD2 (web `#E7E4DD`) | #30342D | #B8B4A8 / #4C5047 | Between rows, under subheadings, card outlines. |
-| line | `--line-control` | `lineControl` | #8D897B | #7E8378 |  | Field and segmented-control boundaries only (3.33:1). |
+| line | `--divider-default` | `dividerDefault` | #B8B4A8 (web `#A9BFD0`) | #4C5047 |  | Major content boundaries and section rules. App: The top rule of a section; major content boundaries. |
+| line | `--divider-subtle` | `dividerSubtle` | #DFDCD2 (web `#D4E0EA`) | #30342D | #B8B4A8 / #4C5047 | Row separators, subheadings and card outlines. App: Between rows, under subheadings, card outlines. |
+| line | `--line-control` | `lineControl` | #8D897B (web `#778B9E`) | #7E8378 |  | Field and segmented control boundaries. App: Field and segmented-control boundaries only (3.33:1). |
 | feedback | `--danger` | `danger` | #A4262C | #F08C8E |  | Errors and destructive actions. |
 | feedback | `--danger-pressed` | `dangerPressed` | #86191F | #F6AEB0 |  | A pressed destructive fill (the End call button). |
 | accent | `--money-ink` | `moneyInk` | #2B6447 | #86C6A0 | #29553D / #A9DDBD | Money: donations, grants, contracts, pay. |

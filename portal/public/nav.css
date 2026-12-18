@@ -1,29 +1,35 @@
 /* nav.css: the band, its menus, the sheet and the site-index footer.
    Owned by the navigation (web-nav-refactor); it consumes the design tokens
    and adds none. Loaded after style.css, so these band rules replace the older
-   masthead ones there. The shape: a slim navy band with five groups, a search
+   masthead ones there. The shape: a white band with five groups, a search
    field and Ask on wide screens; the same five groups in a sheet on tablets
    and phones (navigation.js draws both from one list). */
 
-/* Local measures. */
+@font-face {
+  font-family: "Manrope"; font-weight: 200 800; font-style: normal;
+  src: url("/fonts/Manrope-latin.woff2") format("woff2"); font-display: swap;
+}
+/* The same navigation and wordmark on the briefing and the record. */
 .site-header {
   --nav-band: 64px;
-  --nav-mark: 44px;
+  --nav-mark: 35px;
+  --nav-wordmark: 800 1.6rem/1 "Manrope", var(--sans);
+  --nav-type: 600 .875rem/1.25 "Public Sans", var(--sans);
   --nav-pill: var(--size-control-compact);
 }
 /* The band's estimated height until app.js measures it (it scrolls targets clear). */
-:root { --header-h: 66px; }
+:root { --header-h: 65px; }
 @media (max-width: 960px) {
-  :root { --header-h: 58px; }
+  :root { --header-h: 57px; }
   /* Touch widths: every band control is a full touch target. */
-  .site-header { --nav-band: 56px; --nav-mark: 40px; --nav-pill: var(--size-target); }
+  .site-header { --nav-band: 56px; --nav-pill: var(--size-target); }
 }
 
 /* ---- the band ------------------------------------------------------------ */
 .site-header {
   position: sticky; top: 0; z-index: 50;
-  padding: 0; background: var(--navy);
-  border-bottom: var(--border-focus) solid var(--bronze);
+  padding: 0; background: var(--paper);
+  border-bottom: var(--border-hairline) solid var(--divider-subtle);
 }
 /* Static, so the full-width panels below take the header as their frame. */
 .site-header .masthead {
@@ -34,13 +40,16 @@
 .site-header .logo {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: var(--size-target); min-height: var(--size-target);
-  line-height: 0; color: var(--on-navy); text-decoration: none;
+  line-height: 0; color: var(--ink); text-decoration: none;
+}
+.site-header .logo::after {
+  content: "OPAX"; font: var(--nav-wordmark); letter-spacing: -.06em; margin-left: .4rem;
 }
 /* The mark: the continent in bronze, ringed by federation's seven stars. */
 .site-header .logo-mark { width: var(--nav-mark); height: auto; aspect-ratio: 176 / 160; }
 .site-header .logo-mark .logo-land { fill: var(--bronze-bright); }
-.site-header .logo-mark .logo-star { fill: var(--on-navy-soft); }
-.site-header .logo:hover .logo-star { fill: var(--on-navy); }
+.site-header .logo-mark .logo-star { fill: var(--ink); }
+.site-header .logo:hover .logo-star { fill: var(--bronze-ink); }
 .site-header .logo-mark .logo-thread { fill: none; stroke: var(--on-navy-soft); stroke-width: 0.9; stroke-linecap: round; opacity: 0; pointer-events: none; }
 
 /* The menu bar. */
@@ -54,26 +63,21 @@
 }
 .nav-group { display: flex; align-items: center; position: static; }
 .nav-trigger {
-  position: relative; display: inline-flex; align-items: center; gap: 0.4rem;
-  min-height: var(--size-target); padding: 0 0.7rem; margin: 0;
+  position: relative; display: inline-flex; align-items: center; gap: .23rem;
+  min-height: var(--size-target); padding: 0 .45rem; margin: 0;
   background: none; border: 0; border-radius: var(--radius-sm); cursor: pointer;
-  font: var(--type-metadata); color: var(--on-navy-soft); text-decoration: none; white-space: nowrap;
+  font: var(--nav-type); color: var(--ink); text-decoration: none; white-space: nowrap;
 }
-.nav-trigger:hover, .nav-trigger[aria-expanded="true"], .nav-trigger.is-current { color: var(--on-navy); }
-/* The section this page belongs to: a short bronze bar under its name. */
+.nav-trigger.is-current { color: var(--bronze-ink); }
 .nav-trigger.is-current::after {
-  content: ""; position: absolute; left: 0.7rem; right: calc(0.7rem + 14px); bottom: 6px;
-  height: 2px; border-radius: 1px; background: var(--bronze-bright);
+  content: ""; position: absolute; left: .45rem; right: calc(.45rem + 14px); bottom: 6px;
+  height: 2px; border-radius: 1px; background: var(--bronze-ink);
 }
-.site-header :focus-visible { outline: var(--border-focus) solid var(--bronze-bright); outline-offset: 2px; }
-/* The search box is paper: its ring is the paper one. */
-.site-header .header-search-panel :focus-visible { outline-color: var(--bronze-ink); }
-/* Dropdown links sit on paper, so use the paper focus ring there too. */
-.site-header .nav-panel :focus-visible { outline-color: var(--bronze-ink); }
+.site-header :focus-visible { outline: 3px solid var(--bronze-ink); outline-offset: 3px; }
 .nav-caret { width: 10px; height: 6px; flex: none; opacity: 0.75; }
 .nav-trigger[aria-expanded="true"] .nav-caret { transform: rotate(180deg); }
 
-/* A panel: paper the width of the window, hung under the bronze rule, its
+/* A panel: paper the width of the window, under the header, its
    content on the page's own column. */
 .nav-panel {
   position: absolute; left: 0; right: 0; top: 100%; margin-top: var(--border-focus); z-index: 40;
@@ -138,31 +142,22 @@
 
 /* ---- search and Ask, beside the groups ---------------------------------- */
 .nav-actions { position: relative; display: flex; align-items: center; gap: var(--space-tight); margin-left: auto; flex: none; }
-/* The search control reads as a field: a quiet pill that opens the search box. */
+/* Keep the search label available to screen readers at icon-only widths. */
 .site-header .header-search-toggle {
   display: inline-flex; align-items: center; gap: var(--sp-8); flex: none;
   width: auto; height: var(--nav-pill); min-width: var(--nav-pill); margin: 0; padding: 0 0.75rem 0 0.8rem;
   border: 0; border-radius: var(--radius-pill); cursor: pointer;
-  background: rgb(255 255 255 / 0.1); color: var(--on-navy-soft);
-  font: var(--type-metadata); white-space: nowrap;
+  background: none; color: var(--ink); font: var(--nav-type); white-space: nowrap;
 }
-.site-header .header-search-toggle:hover, .site-header .header-search-toggle[aria-expanded="true"] { background: rgb(255 255 255 / 0.16); color: var(--on-navy); }
-.site-header .header-search-toggle svg { flex: none; width: var(--size-icon-sm); height: var(--size-icon-sm); color: var(--on-navy); }
-/* The label gives way before the icon and the key do: they never shrink, and the padding stays. */
-.nav-search-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.nav-search-more { display: none; }
-.nav-kbd {
-  display: none; flex: none; margin-left: auto; padding: 1px 6px; min-width: 20px; text-align: center;
-  border: 1px solid rgb(255 255 255 / 0.22); border-radius: var(--radius-sm);
-  font: var(--type-fine); line-height: var(--leading-snug); color: var(--on-navy-soft);
+.site-header .header-search-toggle svg { flex: none; width: 1.25rem; height: 1.25rem; color: inherit; }
+.site-header :is(.nav-toggle,.nav-trigger,.header-search-toggle):is(:hover,[aria-expanded=true]) {
+  color: var(--bronze-ink); background: var(--navy-wash);
 }
-@media (min-width: 1200px) {
-  .site-header .header-search-toggle { width: clamp(15rem, 19vw, 19rem); }
-  .nav-kbd { display: inline-block; }
-}
-/* The full label needs about 17rem with the icon, the key and the padding; below 1440px the pill says "Search". */
-@media (min-width: 1440px) {
-  .nav-search-more { display: inline; }
+.nav-kbd, .nav-search-more { display: none; }
+@media (max-width: 1120px) {
+  .site-header .nav-trigger { padding-inline: .2rem; font: var(--type-label); }
+  .site-header .masthead { gap: .9rem; }
+  .nav-search-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 /* The box itself: a raised card dropped from the pill, suggestions inside it. */
 .site-header .header-search-panel {
@@ -190,12 +185,12 @@
    conversation; elsewhere it is a link to the Ask page. */
 .site-header .chat-launcher:not([hidden]) {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; flex: none;
-  width: auto; height: var(--nav-pill); margin: 0; padding: 0 1rem 0 0.85rem;
-  border: 0; border-radius: var(--radius-pill); cursor: pointer;
-  background: var(--paper); color: var(--navy); font: var(--type-control); text-decoration: none;
+  width: auto; height: var(--nav-pill); margin: 0; padding: 0 .89rem;
+  border: 0; border-radius: .6rem; cursor: pointer;
+  background: var(--ink); color: var(--on-navy); font: var(--nav-type); text-decoration: none;
 }
-.site-header .chat-launcher:hover, .site-header .chat-launcher[aria-expanded="true"] { background: var(--paper-raised); }
-.site-header .chat-launcher svg { width: 18px; height: 18px; flex: none; color: var(--navy); }
+.site-header .chat-launcher:hover, .site-header .chat-launcher[aria-expanded="true"] { background: var(--bronze-ink); }
+.site-header .chat-launcher svg { width: 1.05rem; height: 18px; flex: none; color: inherit; }
 .site-header .chat-launcher > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 
 /* The Menu control: only where the band has no room for the groups. */
@@ -211,18 +206,25 @@
     width: auto; min-width: var(--nav-pill); height: var(--nav-pill); flex: none;
     margin: 0 calc(-1 * var(--sp-8)) 0 0; padding: 0 0.6rem;
     background: none; border: 0; border-radius: var(--radius-pill); cursor: pointer;
-    color: var(--on-navy); font: var(--type-control);
+    color: var(--ink); font: var(--nav-type);
   }
-  .site-header .nav-toggle:hover { background: rgb(255 255 255 / 0.1); }
   .site-header .nav-toggle svg { width: var(--size-icon-md); height: var(--size-icon-md); }
 }
 @media (max-width: 640px) {
   .nav-toggle-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  /* On a phone Ask keeps its icon and gives its words to the screen reader. */
-  .site-header .chat-launcher:not([hidden]) { width: var(--nav-pill); padding: 0; background: none; color: var(--on-navy); }
-  .site-header .chat-launcher:hover { background: rgb(255 255 255 / 0.1); }
-  .site-header .chat-launcher svg { width: var(--size-icon-md); height: var(--size-icon-md); color: var(--on-navy); }
-  .site-header .chat-launcher > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 720px) {
+  .site-header { --nav-wordmark: 800 1.32rem/1 "Manrope", var(--sans); }
+}
+@media (max-width: 430px) {
+  .site-header .masthead { gap: .25rem; }
+  .site-header .chat-launcher:not([hidden]) { padding-inline: .68rem; }
+  .site-header .logo::after { margin-left: .16rem; }
+}
+
+@media (max-width: 365px) {
+  .site-header .chat-launcher svg { display: none; }
+  .site-header .nav-actions { gap: 0; }
 }
 
 /* ---- the sheet (tablets and phones) -------------------------------------- */
@@ -403,7 +405,7 @@ html[data-chat="docked"] .chat-privacy { display: none; }
   #crumbs:not([hidden]) ~ main.compact .subject-portrait { margin-top: var(--sp-8); }
 }
 
-/* ---- footer: the band's twin at the foot of the page ----------------------- */
+/* ---- footer: the site index ----------------------- */
 footer {
   padding: 0 0 var(--space-group); background: var(--navy); color: var(--on-navy-soft);
   border-top: var(--border-masthead) solid var(--bronze); font: var(--type-fine);

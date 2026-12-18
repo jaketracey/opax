@@ -25,14 +25,14 @@
 
   "color": {
     "surface": {
-      "paper": { "$value": "#FAF9F6", "dark": "#161915", "$description": "Page ground." },
+      "paper": { "$value": "#FAF9F6", "dark": "#161915", "$description": "Page ground.", "web": { "value": "#FFFFFF", "$description": "The white page background." } },
       "raised": { "$value": "#FFFFFF", "dark": "#20241E", "web": { "name": "--paper-raised" }, "$description": "Cards, sheets, fields, popovers." },
-      "sunken": { "$value": "#F1EFE8", "dark": "#0E100D", "web": { "name": "--paper-sunken" }, "$description": "Subdued surface: pressed rows, the empty portrait circle, skeleton bars." }
+      "sunken": { "$value": "#F1EFE8", "dark": "#0E100D", "web": { "name": "--paper-sunken", "value": "#EDF3F8", "$description": "Inset surfaces, pressed rows, skeletons and portrait placeholders." }, "$description": "Subdued surface: pressed rows, the empty portrait circle, skeleton bars." }
     },
     "text": {
-      "ink": { "$value": "#23271F", "dark": "#ECEAE2", "$description": "Primary text. 14.4:1 on paper." },
-      "inkSoft": { "$value": "#575C52", "dark": "#A9AEA2", "highContrast": "{ink}", "$description": "Secondary text, metadata, fine print. 6.5:1 on paper, 6.0:1 on sunken." },
-      "inkFaint": { "$value": "#6F7468", "dark": "#8A8F84", "highContrast": "{inkSoft}", "$description": "Tertiary text on paper and raised only (4.56 and 4.80:1). Fails on sunken and on washes." },
+      "ink": { "$value": "#23271F", "dark": "#ECEAE2", "$description": "Primary text. 14.4:1 on paper.", "web": { "value": "#102E47", "$description": "Navy text and the OPAX wordmark on white." } },
+      "inkSoft": { "$value": "#575C52", "dark": "#A9AEA2", "highContrast": "{ink}", "$description": "Secondary text, metadata, fine print. 6.5:1 on paper, 6.0:1 on sunken.", "web": { "value": "#455F77", "$description": "Secondary text, metadata and fine print." } },
+      "inkFaint": { "$value": "#6F7468", "dark": "#8A8F84", "highContrast": "{inkSoft}", "$description": "Tertiary text on paper and raised only (4.56 and 4.80:1). Fails on sunken and on washes.", "web": { "value": "#586F82", "$description": "Tertiary text on white and pale surfaces." } },
       "onNavy": { "$value": "#FFFFFF", "dark": "#0E1A28", "$description": "Text and icons on a navy (or danger) fill." },
       "onNavySoft": { "$value": "#B7C6D9", "dark": "#2A3D53", "highContrast": "{onNavy}", "$description": "Secondary text on navy. 8.4:1." },
       "link": { "$value": "{navy}", "dark": "{navy}", "$description": "Semantic link tone, always the single navy tint.", "web": { "omit": true } }
@@ -40,18 +40,18 @@
     "brand": {
       "navy": { "$value": "#142A43", "dark": "#9CB9DB", "$description": "Structure and the one primary action per view." },
       "navyRaised": { "$value": "#1D3A5C", "dark": "#B9CDE6", "$description": "Pressed and hover on navy." },
-      "navyWash": { "$value": "#E4E6E7", "dark": "#25303D", "highContrast": "#D3D9DF", "darkHighContrast": "#2E3C4C", "$description": "Secondary button fill; the people accent's wash; the selected row in a split list. Stronger under Increase Contrast (1.35:1 on paper, 1.58:1 dark) so a selection still reads beside the stronger rules.", "web": { "$description": "Secondary button fill; the people accent's wash." } },
-      "bronze": { "$value": "#A0761B", "dark": "#A87D2A", "$description": "Brand artwork only: mark, icon and launch screen. Never a link or text tint.", "web": { "$description": "Rules, chart marks and the masthead rule. Never text (3.9:1)." } },
+      "navyWash": { "$value": "#E4E6E7", "dark": "#25303D", "highContrast": "#D3D9DF", "darkHighContrast": "#2E3C4C", "$description": "Secondary button fill; the people accent's wash; the selected row in a split list. Stronger under Increase Contrast (1.35:1 on paper, 1.58:1 dark) so a selection still reads beside the stronger rules.", "web": { "$description": "Pale blue for secondary controls and selections.", "value": "#E5EFFF" } },
+      "bronze": { "$value": "#A0761B", "dark": "#A87D2A", "$description": "Brand artwork only: mark, icon and launch screen. Never a link or text tint.", "web": { "$description": "Gold details on charts and navigation. Never text (3.9:1)." } },
       "todayDotBronze": { "$value": "#C08F2C", "dark": "#C08F2C", "$description": "Today's decorative dot map highlight, at 76 percent opacity over a navy base at 23 percent. Matches today-header-v2. Never a link or text tint.", "web": { "omit": true } },
-      "bronzeInk": { "$value": "#8A5A12", "dark": "#D9A84A", "highContrast": "#5C4318", "darkHighContrast": "#EBC57F", "$description": "Brand artwork only: mark, icon and launch screen. Never a link or text tint.", "web": { "$description": "Record links, tags, the focus ring on paper. 5.6:1." } },
-      "bronzeWash": { "$value": "#ECE4D3", "dark": "#332A1B", "web": { "value": "rgba(160, 118, 27, 0.16)", "$description": "Tag fill, search highlight. The web keeps the translucent bronze, which flattens to this over paper." }, "$description": "Brand artwork only: mark, icon and launch screen. Never a link or text tint." },
-      "bronzeRule": { "$value": "rgba(160, 118, 27, 0.55)", "dark": "rgba(217, 168, 74, 0.55)", "app": { "omit": true }, "$description": "Link underlines on the web: present, not heavy. The app has none (links are rows)." },
+      "bronzeInk": { "$value": "#8A5A12", "dark": "#D9A84A", "highContrast": "#5C4318", "darkHighContrast": "#EBC57F", "$description": "Brand artwork only: mark, icon and launch screen. Never a link or text tint.", "web": { "$description": "Blue links, tags and focus rings on light surfaces. The property keeps its legacy name.", "value": "#1748CB" } },
+      "bronzeWash": { "$value": "#ECE4D3", "dark": "#332A1B", "web": { "value": "rgba(23, 72, 203, 0.10)", "$description": "Translucent blue for search highlights and tags." }, "$description": "Brand artwork only: mark, icon and launch screen. Never a link or text tint." },
+      "bronzeRule": { "$value": "rgba(160, 118, 27, 0.55)", "dark": "rgba(217, 168, 74, 0.55)", "app": { "omit": true }, "web": { "value": "rgba(23, 72, 203, 0.55)", "$description": "Blue link underlines." }, "$description": "Link underlines on the web: present, not heavy. The app has none (links are rows)." },
       "bronzeBright": { "$value": "#D9A84A", "dark": "#5E400B", "$description": "Brand artwork only: mark, icon and launch screen. Never a link or text tint.", "web": { "$description": "Bronze legible on navy: the mark, the focus ring on navy." } }
     },
     "line": {
-      "dividerDefault": { "$value": "#B8B4A8", "dark": "#4C5047", "$description": "The top rule of a section; major content boundaries. Decorative (1.97:1)." },
-      "dividerSubtle": { "$value": "#DFDCD2", "dark": "#30342D", "highContrast": "{dividerDefault}", "$description": "Between rows, under subheadings, card outlines. Decorative (1.30:1).", "web": { "value": "#E7E4DD" } },
-      "lineControl": { "$value": "#8D897B", "dark": "#7E8378", "$description": "Field and segmented-control boundaries only (3.33:1). Never a content divider." }
+      "dividerDefault": { "$value": "#B8B4A8", "dark": "#4C5047", "$description": "The top rule of a section; major content boundaries. Decorative (1.97:1).", "web": { "value": "#A9BFD0", "$description": "Major content boundaries and section rules." } },
+      "dividerSubtle": { "$value": "#DFDCD2", "dark": "#30342D", "highContrast": "{dividerDefault}", "$description": "Between rows, under subheadings, card outlines. Decorative (1.30:1).", "web": { "value": "#D4E0EA", "$description": "Row separators, subheadings and card outlines." } },
+      "lineControl": { "$value": "#8D897B", "dark": "#7E8378", "$description": "Field and segmented-control boundaries only (3.33:1). Never a content divider.", "web": { "value": "#778B9E", "$description": "Field and segmented control boundaries." } }
     },
     "feedback": {
       "danger": { "$value": "#A4262C", "dark": "#F08C8E", "$description": "Errors and destructive actions. 6.9:1." },
@@ -210,7 +210,7 @@
     "block": { "$value": 16, "$description": "Between blocks inside a section.", "web": { "value": 24 } },
     "group": { "$value": 24, "$description": "A second list or group inside a section.", "web": { "value": 32 } },
     "section": { "$value": 36, "regular": 56, "$description": "Between sections; the rule sits at the top of each.", "web": { "value": 48, "regular": 64, "wide": 80 } },
-    "screen": { "$value": 20, "regular": 32, "web": { "value": "clamp(1.25rem, 4vw, 4.5rem)", "$description": "Screen edge to content. The web column's padding is fluid at every width." }, "$description": "20pt default. Adaptive margins use 16 below 414pt, 20 from 414pt, and 32 at regular width." },
+    "screen": { "$value": 20, "regular": 32, "web": { "value": "clamp(1.25rem, 4.3vw, 4rem)", "$description": "Screen edge to content. The web column's padding is fluid at every width." }, "$description": "20pt default. Adaptive margins use 16 below 414pt, 20 from 414pt, and 32 at regular width." },
     "groupHeader": { "$value": 6, "$description": "Group header to its inset group.", "web": { "omit": true } }
   },
 
@@ -284,7 +284,7 @@
     "regular": { "$value": 700, "$description": "iPad regular width; the web's first layout step (min-width 701px)." },
     "wide": { "$value": 1100, "$description": "The web's wide step (min-width 1101px)." },
     "columnWide": { "$value": 1180 },
-    "columnWebMax": { "$value": 1440 },
+    "columnWebMax": { "$value": 1330 },
     "splitPane": { "$value": 360, "min": 300, "max": 440, "$description": "iPad list pane." }
   },
 

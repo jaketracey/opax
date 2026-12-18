@@ -1,5 +1,5 @@
 // Both URLs are content-stamped by scripts/stamp_assets.mjs.
-const stylesheet = '/app-banner.css?v=a2f04f7742'
+const stylesheet = '/app-banner.css?v=624fda2bbc'
 const script = '/app-banner.js?v=fbd885deae'
 
 const APP_STORE = 'https://apps.apple.com/au/app/opax/id6818756305'

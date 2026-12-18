@@ -5,25 +5,25 @@
 
 /** The web's colour roles in the light theme, the values tokens.css draws (satori and WebGL read no custom properties). */
 export const light = {
-  paper: '#FAF9F6',
+  paper: '#FFFFFF',
   raised: '#FFFFFF',
-  sunken: '#F1EFE8',
-  ink: '#23271F',
-  inkSoft: '#575C52',
-  inkFaint: '#6F7468',
+  sunken: '#EDF3F8',
+  ink: '#102E47',
+  inkSoft: '#455F77',
+  inkFaint: '#586F82',
   onNavy: '#FFFFFF',
   onNavySoft: '#B7C6D9',
   navy: '#142A43',
   navyRaised: '#1D3A5C',
-  navyWash: '#E4E6E7',
+  navyWash: '#E5EFFF',
   bronze: '#A0761B',
-  bronzeInk: '#8A5A12',
-  bronzeWash: 'rgba(160, 118, 27, 0.16)',
-  bronzeRule: 'rgba(160, 118, 27, 0.55)',
+  bronzeInk: '#1748CB',
+  bronzeWash: 'rgba(23, 72, 203, 0.10)',
+  bronzeRule: 'rgba(23, 72, 203, 0.55)',
   bronzeBright: '#D9A84A',
-  dividerDefault: '#B8B4A8',
-  dividerSubtle: '#E7E4DD',
-  lineControl: '#8D897B',
+  dividerDefault: '#A9BFD0',
+  dividerSubtle: '#D4E0EA',
+  lineControl: '#778B9E',
   danger: '#A4262C',
   dangerPressed: '#86191F',
   moneyInk: '#2B6447',
@@ -39,8 +39,8 @@ export const light = {
 /** The chart's mark, baseline and contrast colours on the web (--chart-*). */
 export const chart = {
   mark: '#A0761B',
-  baseline: '#E7E4DD',
-  contrast: '#6F7468',
+  baseline: '#D4E0EA',
+  contrast: '#586F82',
 } as const;
 
 /** The family names og.ts registers with satori (OG_FONT_FILES). */

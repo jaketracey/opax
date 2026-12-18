@@ -12,31 +12,31 @@
   color-scheme: light;
 
   /* colour: surface */
-  --paper: #FAF9F6; /* Page ground. */
+  --paper: #FFFFFF; /* The white page background. */
   --paper-raised: #FFFFFF; /* Cards, sheets, fields, popovers. */
-  --paper-sunken: #F1EFE8; /* Subdued surface: pressed rows, the empty portrait circle, skeleton bars. */
+  --paper-sunken: #EDF3F8; /* Inset surfaces, pressed rows, skeletons and portrait placeholders. */
 
   /* colour: text */
-  --ink: #23271F; /* Primary text. */
-  --ink-soft: #575C52; /* Secondary text, metadata, fine print. */
-  --ink-faint: #6F7468; /* Tertiary text on paper and raised only (4.56 and 4.80:1). */
+  --ink: #102E47; /* Navy text and the OPAX wordmark on white. */
+  --ink-soft: #455F77; /* Secondary text, metadata and fine print. */
+  --ink-faint: #586F82; /* Tertiary text on white and pale surfaces. */
   --on-navy: #FFFFFF; /* Text and icons on a navy (or danger) fill. */
   --on-navy-soft: #B7C6D9; /* Secondary text on navy. */
 
   /* colour: brand */
   --navy: #142A43; /* Structure and the one primary action per view. */
   --navy-raised: #1D3A5C; /* Pressed and hover on navy. */
-  --navy-wash: #E4E6E7; /* Secondary button fill; the people accent's wash. */
-  --bronze: #A0761B; /* Rules, chart marks and the masthead rule. */
-  --bronze-ink: #8A5A12; /* Record links, tags, the focus ring on paper. */
-  --bronze-wash: rgba(160, 118, 27, 0.16); /* Tag fill, search highlight. */
-  --bronze-rule: rgba(160, 118, 27, 0.55); /* Link underlines on the web: present, not heavy. */
+  --navy-wash: #E5EFFF; /* Pale blue for secondary controls and selections. */
+  --bronze: #A0761B; /* Gold details on charts and navigation. */
+  --bronze-ink: #1748CB; /* Blue links, tags and focus rings on light surfaces. */
+  --bronze-wash: rgba(23, 72, 203, 0.10); /* Translucent blue for search highlights and tags. */
+  --bronze-rule: rgba(23, 72, 203, 0.55); /* Blue link underlines. */
   --bronze-bright: #D9A84A; /* Bronze legible on navy: the mark, the focus ring on navy. */
 
   /* colour: line */
-  --divider-default: #B8B4A8; /* The top rule of a section; major content boundaries. */
-  --divider-subtle: #E7E4DD; /* Between rows, under subheadings, card outlines. */
-  --line-control: #8D897B; /* Field and segmented-control boundaries only (3.33:1). */
+  --divider-default: #A9BFD0; /* Major content boundaries and section rules. */
+  --divider-subtle: #D4E0EA; /* Row separators, subheadings and card outlines. */
+  --line-control: #778B9E; /* Field and segmented control boundaries. */
 
   /* colour: feedback */
   --danger: #A4262C; /* Errors and destructive actions. */
@@ -143,7 +143,7 @@
   --space-block: 1.5rem; /* Between blocks inside a section. */
   --space-group: 2rem; /* A second list or group inside a section. */
   --space-section: 3rem; /* Between sections; the rule sits at the top of each. */
-  --space-screen: clamp(1.25rem, 4vw, 4.5rem); /* Screen edge to content. */
+  --space-screen: clamp(1.25rem, 4.3vw, 4rem); /* Screen edge to content. */
 
   /* space scale (web primitives): 4/8 steps, named by their px */
   --sp-2: 0.125rem;
@@ -221,7 +221,7 @@
 
   /* layout */
   --layout-column-wide: 1180px;
-  --layout-column-web-max: 1440px;
+  --layout-column-web-max: 1330px;
 
   /* deprecated: kept for one release (docs/design/TOKENS.md) */
   --line: var(--divider-subtle); /* deprecated: use --divider-subtle */
