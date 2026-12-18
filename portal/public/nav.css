@@ -156,7 +156,8 @@
 .nav-kbd, .nav-search-more { display: none; }
 @media (max-width: 1120px) {
   .site-header .nav-trigger { padding-inline: .2rem; font: var(--type-label); }
-  .site-header .masthead { gap: .9rem; }
+  /* Compensate for the smaller trigger padding so Parliament stays aligned at 1120px. */
+  .site-header .masthead { gap: calc(var(--space-block) + var(--space-line)); }
   .nav-search-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 /* The box itself: a raised card dropped from the pill, suggestions inside it. */

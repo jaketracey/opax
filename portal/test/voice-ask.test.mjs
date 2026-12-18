@@ -13,7 +13,7 @@ import {loadConfig,renderTools,planSync,formatPlan,parseArgs,differences,run,sam
 
 crypto.subtle.timingSafeEqual ??= timingSafeEqual;
 const folder=mkdtempSync(join(tmpdir(),'opax-voice-ask-test-'));
-await build({entryPoints:[new URL('../src/voice.ts',import.meta.url).pathname,new URL('../src/voice-sources.ts',import.meta.url).pathname,new URL('../src/voice-ask.ts',import.meta.url).pathname,new URL('../src/ask-caller-budget.ts',import.meta.url).pathname],outdir:folder,bundle:true,platform:'node',format:'esm',logLevel:'error'});
+await build({entryPoints:[new URL('../src/ask-pay-route.ts',import.meta.url).pathname,new URL('../src/voice.ts',import.meta.url).pathname,new URL('../src/voice-sources.ts',import.meta.url).pathname,new URL('../src/voice-ask.ts',import.meta.url).pathname,new URL('../src/ask-caller-budget.ts',import.meta.url).pathname],outdir:folder,bundle:true,platform:'node',format:'esm',logLevel:'error'});
 const {voiceRoute,reserveVoiceSession,claimVoiceSession}=await import(pathToFileURL(join(folder,'voice.js')));
 const {voiceSource,spokenAnswer,plainCase,askOpaxResult}=await import(pathToFileURL(join(folder,'voice-sources.js')));
 const {voiceAsk}=await import(pathToFileURL(join(folder,'voice-ask.js')));
@@ -58,6 +58,46 @@ test('ask_opax bounds its arguments',async()=>{
   }
   assert.equal((await f.call('tools/ask_opax',{session_id:sid,question:'x'.repeat(10_000)})).status,413);
   assert.equal(f.asked.length,0);f.db.close();
+});
+
+test('voice follows a change of scope through the annual report pages and reads all ten ranks',async()=>{
+  const {routedPayAnswer}=await import(pathToFileURL(join(folder,'ask-pay-route.js')));
+  const asset=async path=>JSON.parse(readFileSync(new URL('../public'+path,import.meta.url),'utf8'));
+  const f=fixture({ask:async input=>Response.json(await routedPayAnswer(input,{origin:'https://opax.test',asset}))});
+  const session_id=await f.live();
+  const ask=async (question,topic)=>{
+    const response=await f.call('tools/ask_opax',{session_id,question,topic});
+    assert.equal(response.status,200);
+    return response.json();
+  };
+  const first=await ask('Who are the highest paid, um, like, agency heads?');
+  assert.match(first.spoken_answer,/Paul Graham/);
+  assert.doesNotMatch(first.spoken_answer,/Tribunal|Prime Minister/);
+  const ten=await ask("Can you list the top 10 that aren't, like, actual government, but are just, like, the agencies?",'highest paid agency heads');
+  assert.equal(f.asked.length,2);
+  assert.match(ten.spoken_answer,/2024-25/);
+  assert.match(ten.spoken_answer,/excluding departments/i);
+  assert.match(ten.spoken_answer,/government-owned companies/i);
+  assert.match(ten.spoken_answer,/1\. Paul Graham, Australian Postal Corporation, \$3\.3 million/);
+  assert.match(ten.spoken_answer,/10\. Rob Sharp, Airservices Australia, \$1\.18 million/);
+  assert.equal(ten.spoken_answer.match(/(?:^| )\d+\. [A-Z]/g).length,10);
+  assert.match(ten.answer,/\$1,176,388/);
+  assert.equal(ten.sources.length,10);
+  for(const {url} of ten.sources){
+    const report=new URL(url);
+    assert.equal(report.origin,'https://opax.test');
+    assert.match(report.pathname,/^\/report\/annual-report-[a-z0-9-]+-2024-25$/);
+    const row=await asset('/report-records/'+report.pathname.split('/').pop()+'.json');
+    assert.ok(row.citation.url);
+  }
+  const more=await ask('Who were the top 15 highest paid agency heads excluding government departments in 2024-25?');
+  assert.match(more.spoken_answer,/15\. /);
+  assert.doesNotMatch(more.spoken_answer,/Department of|Secretary of|Tribunal/);
+  const five=await ask('Top five highest paid agency heads excluding departments');
+  assert.equal(five.spoken_answer.match(/(?:^| )\d+\. [A-Z]/g).length,5);
+  for(const q of ['Top 10 highest paid agency heads in Health','Top 10 highest paid agency heads excluding government companies','Top 10 highest paid agency heads excluding departments in 1999-00']){
+    assert.equal(await routedPayAnswer({question:q},{asset,origin:'https://opax.test'}),null,q);
+  }
 });
 
 test('ask_opax calls Ask once per question and returns a spoken answer with labelled sources',async()=>{

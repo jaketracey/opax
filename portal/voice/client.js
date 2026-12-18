@@ -41,7 +41,7 @@ export function sourceUrl(value, origin = location.origin) {
   try {
     const url = new URL(value, origin);
     if (url.origin !== origin || url.username || url.password || !['http:', 'https:'].includes(url.protocol)) return null;
-    if (!/^\/(?:doc\/[^/]+|bill\/[^/]+|subject\/(?:person|party|supplier|donor|recipient|topic|campaigner|agency|electorate)\/[^/]+|money(?:\/(?:contracts|grants|donations|receipts|expenses|interests))?|bill-text\/au-federal-[a-z0-9-]+|bills|expenses|budget|sitting|subject\/(?:person|agency|electorate)|official-reports\/(?:annual-reports|agency-reports|integrity|royal-commissions)|register\/(?:gov-advertising|state-bills)|money\/grants\/(?:federal|qld)\/recipient\/[^\/?#]+|declared|search|connections|topics|parties|reports(?:\/[^/]+)?|journey\/[^/]+)\/?$/.test(url.pathname)) return null;
+    if (!/^\/(?:doc\/[^/]+|bill\/[^/]+|report\/[a-z0-9-]+|subject\/(?:person|party|supplier|donor|recipient|topic|campaigner|agency|electorate)\/[^/]+|money(?:\/(?:contracts|grants|donations|receipts|expenses|interests))?|bill-text\/au-federal-[a-z0-9-]+|bills|expenses|budget|sitting|subject\/(?:person|agency|electorate)|official-reports\/(?:annual-reports|agency-reports|integrity|royal-commissions)|register\/(?:gov-advertising|state-bills)|money\/grants\/(?:federal|qld)\/recipient\/[^\/?#]+|declared|search|connections|topics|parties|reports(?:\/[^/]+)?|journey\/[^/]+)\/?$/.test(url.pathname)) return null;
     if (/[%](?:0[0-9a-f]|1[0-9a-f]|7f)/i.test(url.href)) return null;
     return url.pathname + url.search + url.hash;
   } catch { return null; }
@@ -129,6 +129,9 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
   transcript.setAttribute('aria-relevant', 'additions text');
   transcript.tabIndex = 0;
   transcript.hidden = true;
+  transcript.addEventListener('scroll', () => {
+    transcript.classList.toggle('is-scrolled', transcript.scrollTop > 0);
+  }, { passive: true });
   const sourceSection = element('details', 'opax-voice-sources');
   sourceSection.hidden = true;
   const sourceHeading = element('summary', '', 'Sources');
@@ -326,6 +329,7 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
     messages.clear(); sources.clear();
     sourceSection.open = false;
     transcript.replaceChildren(); sourceList.replaceChildren();
+    transcript.classList.remove('is-scrolled');
     transcript.hidden = true; sourceSection.hidden = true;
     showNotice('');
     render();

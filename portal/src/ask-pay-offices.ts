@@ -27,9 +27,9 @@ export interface OfficeData {
 export interface ParliamentSide { label: string; phrase: string; holder?: string; salary: number; source: { title: string; url: string; publisher: string } }
 /** The highest agency-head total remuneration a body's annual report published (annual_reports agency_heads):
  *  what was actually paid, shown beside the set rates when a question could mean either. */
-export interface ReportedHead { name: string; position: string; body: string; total: number; year: string; url: string }
+export interface ReportedHead { name: string; position: string; body: string; total: number; year: string; url: string; opax_url?: string }
 /** The highest published agency-head figures for one reporting year, highest first; `total` is how many heads published one. */
-export interface ReportedHeads { year: string; total: number; rows: ReportedHead[] }
+export interface ReportedHeads { year: string; total: number; rows: ReportedHead[]; agenciesOnly?: boolean; reportedOnly?: boolean }
 
 const aud = (n: number) => new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: 0 }).format(n)
 const plain = (s: string) => s.replace(/[|\n\r\[\]*]/g, ' ').replace(/\s+/g, ' ').trim()
@@ -188,6 +188,19 @@ function citeHead(b: ReturnType<typeof builder>, h: ReportedHead, offset = 0) {
 function reportedRankingAnswer(question: string, data: OfficeData, reported: ReportedHeads, pool: OfficeRow[]) {
   const heads = reported.rows, [first] = heads, year = plain(reported.year)
   const b = builder(data)
+  const addReportedRows = () => {
+    b.add(`\n\n| # | Agency head | Position | Body | Total remuneration ${year} |\n| ---: | --- | --- | --- | ---: |`)
+    heads.forEach((h, i) => { b.add(`\n| ${i + 1} | ${plain(h.name)} | ${plain(h.position)} | ${plain(h.body)} | ${aud(h.total)} |`); citeHead(b, h, 2) })
+  }
+  if (reported.reportedOnly) {
+    const scope = reported.agenciesOnly ? 'Departments are excluded. Government-owned companies are included.' : 'This includes departments and government-owned companies.'
+    b.add(`**${plain(first.name)} of ${plain(first.body)} led the ${year} annual reports with ${aud(first.total)} in total remuneration.**`)
+    citeHead(b, first)
+    b.add(` ${scope} Figures cover time in the role and can include part years.`)
+    addReportedRows()
+    return { ...b.done(), answer_status: 'calculated', pay_answer: true, office_shape: 'head_ranking', pay_reported: true,
+      money_context: `Published total remuneration for ${year}. ${scope}`, scope: { state: 'federal' } }
+  }
   b.add(`**${headName(first)}, was the highest paid agency head in the ${year} annual reports: ${aud(first.total)} in total remuneration.**`)
   citeHead(b, first)
   const next = heads.slice(1, 3)
@@ -200,8 +213,7 @@ function reportedRankingAnswer(question: string, data: OfficeData, reported: Rep
   b.add(` These are the figures each body published, including the heads of government companies whose pay the Remuneration Tribunal does not set. Of the offices the Tribunal pays, ${the(plain(rate.office))} has the highest rate: ${paid(rate)}.`)
   b.instrument(rate)
   b.add(`\n\n**Reported in the ${year} annual reports.** ${reported.total > heads.length ? `The ${heads.length} highest of ${reported.total} agency heads` : `${heads.length} agency heads`} with published total remuneration, highest first. Each figure covers the period the person held the role in ${year}, so a part year is not a full year’s pay.`)
-  b.add(`\n\n| # | Agency head | Position | Body | Total remuneration ${year} |\n| ---: | --- | --- | --- | ---: |`)
-  heads.forEach((h, i) => { b.add(`\n| ${i + 1} | ${plain(h.name)} | ${plain(h.position)} | ${plain(h.body)} | ${aud(h.total)} |`); citeHead(b, h, 2) })
+  addReportedRows()
   const ranged = pool.filter(isRange)
   const levels = [...new Set(ranged.map(r => r.classification))].map((level, i) => { const r = ranged.find(x => x.classification === level)!; const n = ranged.filter(x => x.classification === level).length; return `${n}${i ? '' : ` ${n === 1 ? 'secretary' : 'secretaries'}`} at ${level} (${officeRate(r)})` })
   b.add(`\n\n${measureNote(data)} ${pool.length} heads of departments and agencies ranked by the top of their rate.`)

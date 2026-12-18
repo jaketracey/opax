@@ -139,6 +139,18 @@ try {
         window.voiceOptions.onAgentToolResponse({ full_tool_result: JSON.stringify({ sources: [{ title: 'A source speech', url: location.origin + '/doc/example' }, { title: 'Bad external', url: 'https://evil.example/doc/example' }, { title: 'Private endpoint', url: '/api/community/keys' }, { title: 'Search the record', url: '/search?q=grants' }, { title: 'Member electorate', url: '/subject/electorate/federal-representatives-vic-maribyrnong' }, {title:'Grant recipient', url:'/money/grants/federal/recipient/abn%3A18374210672'}] }) });
       });
       assert.equal(await p.locator('.opax-voice-transcript img').count(), 0);
+      const log = p.getByRole('log', { name: 'Conversation transcript' });
+      await p.evaluate(() => window.voiceOptions.onMessage({
+        role: 'agent', event_id: 3, message: 'The figures come from the annual reports. '.repeat(14),
+      }));
+      await p.waitForFunction(() => document.querySelector('.opax-voice-transcript.is-scrolled')?.scrollTop > 0);
+      await p.waitForFunction(() => getComputedStyle(document.querySelector('.opax-voice-transcript'), '::before').opacity === '1');
+      assert.equal(await log.evaluate(el => getComputedStyle(el, '::before').pointerEvents), 'none');
+      assert.equal(await log.evaluate(el => el.scrollWidth <= el.clientWidth), true);
+      await log.evaluate(el => { el.scrollTop = 0; });
+      await p.waitForFunction(() => getComputedStyle(document.querySelector('.opax-voice-transcript'), '::before').opacity === '0');
+      assert.equal(await log.evaluate(el => el.scrollTop), 0);
+      assertions += 3;
       assert.equal(await p.locator('.opax-voice-sources a').count(), 5);
       assert.equal(await p.locator('.opax-voice-sources').getAttribute('open'),null,'Evidence stays folded until requested');
       await p.locator('.opax-voice-sources summary').click();
