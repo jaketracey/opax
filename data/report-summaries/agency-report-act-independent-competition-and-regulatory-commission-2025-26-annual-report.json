@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-independent-competition-and-regulatory-commission-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "Independent Competition and Regulatory Commission 2025-26 Annual report",
+ "body": "Independent Competition and Regulatory Commission",
+ "source": {
+  "url": "https://www.icrc.act.gov.au/__data/assets/pdf_file/0016/3140440/2025-26-Annual-Report.pdf",
+  "document": "Annual report",
+  "sha256": "b724c160d39e5823df40c7d80f2cbdd886a8b543b218e9f12546ea230afa8f76",
+  "pages": 97,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The commission allowed regulated electricity prices for small ACT customers to rise by up to 2.7% on average from 1 July 2026.",
+    "cites": [
+     {
+      "url": "https://www.icrc.act.gov.au/__data/assets/pdf_file/0016/3140440/2025-26-Annual-Report.pdf",
+      "document": "Annual report",
+      "page": 17
+     }
+    ]
+   },
+   {
+    "text": "After adjusting for inflation, the commission calculated that this would amount to a 0.5% fall.",
+    "cites": [
+     {
+      "url": "https://www.icrc.act.gov.au/__data/assets/pdf_file/0016/3140440/2025-26-Annual-Report.pdf",
+      "document": "Annual report",
+      "page": 17
+     }
+    ]
+   },
+   {
+    "text": "It estimated that a household using 200 kilolitres of water a year would pay an extra $91 for water and sewerage combined.",
+    "cites": [
+     {
+      "url": "https://www.icrc.act.gov.au/__data/assets/pdf_file/0016/3140440/2025-26-Annual-Report.pdf",
+      "document": "Annual report",
+      "page": 18
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

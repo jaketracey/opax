@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-building-and-construction-industry-training-fund-authority-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "Building and Construction Industry Training Fund Authority 2025-26 Annual report",
+ "body": "Building and Construction Industry Training Fund Authority",
+ "source": {
+  "url": "https://trainingfund.com.au/hubfs/ACTBCITFA_Annual_Report_2025_26_Web.pdf?hsLang=en-au",
+  "document": "Annual report",
+  "sha256": "983833ee41b4f05a0cc585d2b618e2c7023478c00ba59cc9d660016d71f31825",
+  "pages": 92,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The authority reported $1,659,826 in training program funding across three categories.",
+    "cites": [
+     {
+      "url": "https://trainingfund.com.au/hubfs/ACTBCITFA_Annual_Report_2025_26_Web.pdf?hsLang=en-au",
+      "document": "Annual report",
+      "page": 20
+     }
+    ]
+   },
+   {
+    "text": "Training to broaden or upgrade skills accounted for 77.6% of that funding.",
+    "cites": [
+     {
+      "url": "https://trainingfund.com.au/hubfs/ACTBCITFA_Annual_Report_2025_26_Web.pdf?hsLang=en-au",
+      "document": "Annual report",
+      "page": 20
+     }
+    ]
+   },
+   {
+    "text": "Entry-level training funding fell from $494,400 to $221,200.",
+    "cites": [
+     {
+      "url": "https://trainingfund.com.au/hubfs/ACTBCITFA_Annual_Report_2025_26_Web.pdf?hsLang=en-au",
+      "document": "Annual report",
+      "page": 14
+     }
+    ]
+   },
+   {
+    "text": "The program funded 253 apprenticeship places with group training organisations in the ACT.",
+    "cites": [
+     {
+      "url": "https://trainingfund.com.au/hubfs/ACTBCITFA_Annual_Report_2025_26_Web.pdf?hsLang=en-au",
+      "document": "Annual report",
+      "page": 14
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:28+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-queen-victoria-womens-centre-trust-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Queen Victoria Women's Centre Trust 2025-26 annual report",
+ "body": "Queen Victoria Women's Centre Trust",
+ "source": {
+  "url": "https://www.qvwc.org.au/s/QVWC_AR-25-26_Final.pdf",
+  "document": "annual report",
+  "sha256": "7c6104e1fdd61abeca392ae8ca357170b94bd2ce5bfbbdeae353175345e3eab5",
+  "pages": 50,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The centre housed a record 14 resident organisations.",
+    "cites": [
+     {
+      "url": "https://www.qvwc.org.au/s/QVWC_AR-25-26_Final.pdf",
+      "document": "annual report",
+      "page": 6
+     },
+     {
+      "url": "https://www.qvwc.org.au/s/QVWC_AR-25-26_Final.pdf",
+      "document": "annual report",
+      "page": 5
+     }
+    ]
+   },
+   {
+    "text": "All available tenancy spaces remained occupied throughout the year.",
+    "cites": [
+     {
+      "url": "https://www.qvwc.org.au/s/QVWC_AR-25-26_Final.pdf",
+      "document": "annual report",
+      "page": 9
+     }
+    ]
+   },
+   {
+    "text": "The centre reported a deficit of $423,020.",
+    "cites": [
+     {
+      "url": "https://www.qvwc.org.au/s/QVWC_AR-25-26_Final.pdf",
+      "document": "annual report",
+      "page": 10
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

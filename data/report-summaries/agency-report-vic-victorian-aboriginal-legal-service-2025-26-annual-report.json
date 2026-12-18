@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-victorian-aboriginal-legal-service-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "Victorian Aboriginal Legal Service 2025-26 Annual report",
+ "body": "Victorian Aboriginal Legal Service",
+ "source": {
+  "url": "https://www.vals.org.au/wp-content/uploads/2026/11/VALS-Annual-Report-2025-2026_Final_Compressed.pdf",
+  "document": "Annual report",
+  "sha256": "fbd3b3bd033d63ae3d137df15c87110d24d2cd26cc565dae146bea4114effa27",
+  "pages": 112,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The service’s criminal law practice helped 1,551 clients, up from 1,350 the previous year.",
+    "cites": [
+     {
+      "url": "https://www.vals.org.au/wp-content/uploads/2026/11/VALS-Annual-Report-2025-2026_Final_Compressed.pdf",
+      "document": "Annual report",
+      "page": 28
+     }
+    ]
+   },
+   {
+    "text": "The team delivered 2,711 services including 916 court and tribunal services.",
+    "cites": [
+     {
+      "url": "https://www.vals.org.au/wp-content/uploads/2026/11/VALS-Annual-Report-2025-2026_Final_Compressed.pdf",
+      "document": "Annual report",
+      "page": 28
+     }
+    ]
+   },
+   {
+    "text": "Duty lawyer services rose from 247 to 660 over the year.",
+    "cites": [
+     {
+      "url": "https://www.vals.org.au/wp-content/uploads/2026/11/VALS-Annual-Report-2025-2026_Final_Compressed.pdf",
+      "document": "Annual report",
+      "page": 28
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

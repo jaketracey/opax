@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-education-directorate-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "Education Directorate 2025-26 Annual report",
+ "body": "Education Directorate",
+ "source": {
+  "url": "https://www.act.gov.au/__data/assets/pdf_file/0010/3138994/ACT-Education-Directorate-Annual-Report-2025-26.pdf",
+  "document": "Annual report",
+  "sha256": "2695e4dd95b214c52b8c9b0810a69a3562c6196d51b40de3f15bdd9e59b6ffdd",
+  "pages": 532,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The ACT began planning a reform to bring 93 public schools and the Education Support Office into a single coordinated system.",
+    "cites": [
+     {
+      "url": "https://www.act.gov.au/__data/assets/pdf_file/0010/3138994/ACT-Education-Directorate-Annual-Report-2025-26.pdf",
+      "document": "Annual report",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "text": "The review behind the plan examined how schools receive resources and how they share responsibilities with the support office.",
+    "cites": [
+     {
+      "url": "https://www.act.gov.au/__data/assets/pdf_file/0010/3138994/ACT-Education-Directorate-Annual-Report-2025-26.pdf",
+      "document": "Annual report",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "text": "The directorate continued to give schools teaching materials and assessment tools to improve literacy and numeracy through Strong Foundations.",
+    "cites": [
+     {
+      "url": "https://www.act.gov.au/__data/assets/pdf_file/0010/3138994/ACT-Education-Directorate-Annual-Report-2025-26.pdf",
+      "document": "Annual report",
+      "page": 7
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

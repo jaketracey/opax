@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-independent-broad-based-anti-corruption-commission-2025-26-tabled-paper-10506",
+ "report_type": "agency_report",
+ "subtype": "Report under s 30L of the Surveillance Devices Act 1999",
+ "title": "Independent Broad-based Anti-corruption Commission 2025-26 Report under s 30L of the Surveillance Devices Act 1999",
+ "body": "Independent Broad-based Anti-corruption Commission",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4a7313/globalassets/tabled-paper-documents/tabled-paper-10506/ibac---2025-26-report-under-s-30l-of-the-surveillance-devices-act-1999.pdf",
+  "document": "Report under s 30L of the Surveillance Devices Act 1999",
+  "sha256": "e954d3ad76cbc56ed8d1edf7be0aaa3e303c96ea4915fcbb4f1f5b39cbb3a1c2",
+  "pages": 7,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "IBAC reported that its officers applied for nine surveillance warrants and received all nine.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7313/globalassets/tabled-paper-documents/tabled-paper-10506/ibac---2025-26-report-under-s-30l-of-the-surveillance-devices-act-1999.pdf",
+      "document": "Report under s 30L of the Surveillance Devices Act 1999",
+      "page": 5
+     }
+    ]
+   },
+   {
+    "text": "The Supreme Court of Victoria extended four warrants because the investigation was still under way.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7313/globalassets/tabled-paper-documents/tabled-paper-10506/ibac---2025-26-report-under-s-30l-of-the-surveillance-devices-act-1999.pdf",
+      "document": "Report under s 30L of the Surveillance Devices Act 1999",
+      "page": 5
+     }
+    ]
+   },
+   {
+    "text": "All nine warrants allowed listening devices, four also allowed tracking devices and one allowed optical surveillance.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7313/globalassets/tabled-paper-documents/tabled-paper-10506/ibac---2025-26-report-under-s-30l-of-the-surveillance-devices-act-1999.pdf",
+      "document": "Report under s 30L of the Surveillance Devices Act 1999",
+      "page": 6
+     }
+    ]
+   },
+   {
+    "text": "Of 38 prosecutions that began in the previous reporting period, 24 resulted in a finding of guilt this year and 14 were still in progress.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7313/globalassets/tabled-paper-documents/tabled-paper-10506/ibac---2025-26-report-under-s-30l-of-the-surveillance-devices-act-1999.pdf",
+      "document": "Report under s 30L of the Surveillance Devices Act 1999",
+      "page": 5
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

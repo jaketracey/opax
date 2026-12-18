@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-victoria-police-chief-commissioner-2025-26-tabled-paper-10517",
+ "report_type": "agency_report",
+ "subtype": "Report under s 148R of the Liquor Control Reform Act 1998",
+ "title": "Victoria Police, Chief Commissioner 2025-26 Report under s 148R of the Liquor Control Reform Act 1998",
+ "body": "Victoria Police, Chief Commissioner",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4a7512/globalassets/tabled-paper-documents/tabled-paper-10517/tabling-copy---2025-26-annual-report-under-s148r-of-the-liquor-control-reform-act-1998.pdf",
+  "document": "Report under s 148R of the Liquor Control Reform Act 1998",
+  "sha256": "dbf011af29344a43cdbfd56d8dda15e71e95f5900766156f3d8af099fa307b1b",
+  "pages": 7,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Victoria Police issued 22 banning notices to 22 people under liquor laws in 2025-26.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7512/globalassets/tabled-paper-documents/tabled-paper-10517/tabling-copy---2025-26-annual-report-under-s148r-of-the-liquor-control-reform-act-1998.pdf",
+      "document": "Report under s 148R of the Liquor Control Reform Act 1998",
+      "page": 1
+     }
+    ]
+   },
+   {
+    "text": "Frankston accounted for 13 notices.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7512/globalassets/tabled-paper-documents/tabled-paper-10517/tabling-copy---2025-26-annual-report-under-s148r-of-the-liquor-control-reform-act-1998.pdf",
+      "document": "Report under s 148R of the Liquor Control Reform Act 1998",
+      "page": 3
+     }
+    ]
+   },
+   {
+    "text": "Police withheld exact counts of three or fewer for charge outcomes to protect people’s identities.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7512/globalassets/tabled-paper-documents/tabled-paper-10517/tabling-copy---2025-26-annual-report-under-s148r-of-the-liquor-control-reform-act-1998.pdf",
+      "document": "Report under s 148R of the Liquor Control Reform Act 1998",
+      "page": 3
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

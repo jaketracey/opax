@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-act-audit-office-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Auditor-General’s annual report",
+ "title": "ACT Audit Office 2025-26 Auditor-General’s annual report",
+ "body": "ACT Audit Office",
+ "source": {
+  "url": "https://www.audit.act.gov.au/__data/assets/pdf_file/0004/3137683/Audit-Office-Annual-Report-2025-26.pdf",
+  "document": "Auditor-General’s annual report",
+  "sha256": "5a01322aa1973730dc2f1e35171ae7c196409bd114fda0b8bd5079b6866a68c4",
+  "pages": 108,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The ACT Audit Office presented eight performance audit and limited assurance reports to the Assembly, one short of its target.",
+    "cites": [
+     {
+      "url": "https://www.audit.act.gov.au/__data/assets/pdf_file/0004/3137683/Audit-Office-Annual-Report-2025-26.pdf",
+      "document": "Auditor-General’s annual report",
+      "page": 20
+     }
+    ]
+   },
+   {
+    "text": "Performance audits took an average of 12.5 months against a target of 11 months.",
+    "cites": [
+     {
+      "url": "https://www.audit.act.gov.au/__data/assets/pdf_file/0004/3137683/Audit-Office-Annual-Report-2025-26.pdf",
+      "document": "Auditor-General’s annual report",
+      "page": 20
+     }
+    ]
+   },
+   {
+    "text": "The office reported that 94% of agencies were satisfied with the performance audits.",
+    "cites": [
+     {
+      "url": "https://www.audit.act.gov.au/__data/assets/pdf_file/0004/3137683/Audit-Office-Annual-Report-2025-26.pdf",
+      "document": "Auditor-General’s annual report",
+      "page": 20
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:28+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

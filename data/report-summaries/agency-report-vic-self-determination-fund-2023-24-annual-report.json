@@ -1,0 +1,70 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-self-determination-fund-2023-24-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "Self-Determination Fund 2023-24 Annual report",
+ "body": "Self-Determination Fund",
+ "source": {
+  "url": "https://gellungwarl.org/wp-content/uploads/2026/05/Trustee-for-the-Self-Determination-Fund-2023-2024-Annual-Report-Final.pdf",
+  "document": "Annual report",
+  "sha256": "64214ab7c25631e784cba3346e34410166c4b04015c8c15a4522024f54c3742d",
+  "pages": 31,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Victoria made its second contribution of $15 million to the fund in September 2023.",
+    "cites": [
+     {
+      "url": "https://gellungwarl.org/wp-content/uploads/2026/05/Trustee-for-the-Self-Determination-Fund-2023-2024-Annual-Report-Final.pdf",
+      "document": "Annual report",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "text": "In December the fund opened the first two phases of Equal Footing to support Traditional Owner groups in treaty negotiations.",
+    "cites": [
+     {
+      "url": "https://gellungwarl.org/wp-content/uploads/2026/05/Trustee-for-the-Self-Determination-Fund-2023-2024-Annual-Report-Final.pdf",
+      "document": "Annual report",
+      "page": 7
+     },
+     {
+      "url": "https://gellungwarl.org/wp-content/uploads/2026/05/Trustee-for-the-Self-Determination-Fund-2023-2024-Annual-Report-Final.pdf",
+      "document": "Annual report",
+      "page": 6
+     }
+    ]
+   },
+   {
+    "text": "Three groups received support during the year.",
+    "cites": [
+     {
+      "url": "https://gellungwarl.org/wp-content/uploads/2026/05/Trustee-for-the-Self-Determination-Fund-2023-2024-Annual-Report-Final.pdf",
+      "document": "Annual report",
+      "page": 6
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-act-electoral-commission-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "ACT Electoral Commission 2025-26 Annual report",
+ "body": "ACT Electoral Commission",
+ "source": {
+  "url": "https://www.elections.act.gov.au/__data/assets/pdf_file/0005/3128522/25-26-Annual-report.pdf",
+  "document": "Annual report",
+  "sha256": "ac03cf28cfca9f236b93990678db0cbd4d0305a17934b1e050aa35a5fa34aa11",
+  "pages": 72,
+  "rights": null
+ },
+ "own_summary": {
+  "label": "The report's own summary",
+  "heading": "Key achievements",
+  "first_page": 12,
+  "last_page": 12,
+  "link": "https://www.elections.act.gov.au/__data/assets/pdf_file/0005/3128522/25-26-Annual-report.pdf#page=12"
+ },
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The ACT Electoral Commission advised the Assembly’s inquiry into the 2024 election and the law governing elections.",
+    "cites": [
+     {
+      "url": "https://www.elections.act.gov.au/__data/assets/pdf_file/0005/3128522/25-26-Annual-report.pdf",
+      "document": "Annual report",
+      "page": 12
+     }
+    ]
+   },
+   {
+    "text": "It worked with people covered by election funding rules to introduce real-time disclosure requirements.",
+    "cites": [
+     {
+      "url": "https://www.elections.act.gov.au/__data/assets/pdf_file/0005/3128522/25-26-Annual-report.pdf",
+      "document": "Annual report",
+      "page": 12
+     }
+    ]
+   },
+   {
+    "text": "It also tested a new financial disclosure portal and rolled out more parts of its election management system.",
+    "cites": [
+     {
+      "url": "https://www.elections.act.gov.au/__data/assets/pdf_file/0005/3128522/25-26-Annual-report.pdf",
+      "document": "Annual report",
+      "page": 12
+     }
+    ]
+   },
+   {
+    "text": "An audit began into how the commission manages risks to election integrity and prepares for the 2028 election.",
+    "cites": [
+     {
+      "url": "https://www.elections.act.gov.au/__data/assets/pdf_file/0005/3128522/25-26-Annual-report.pdf",
+      "document": "Annual report",
+      "page": 12
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:28+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

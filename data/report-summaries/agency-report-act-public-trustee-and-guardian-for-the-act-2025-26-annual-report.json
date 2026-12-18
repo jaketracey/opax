@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-public-trustee-and-guardian-for-the-act-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "Public Trustee and Guardian for the ACT 2025-26 Annual report",
+ "body": "Public Trustee and Guardian for the ACT",
+ "source": {
+  "url": "https://www.ptg.act.gov.au/__data/assets/pdf_file/0007/3139432/Public-Trustee-and-Guardian-2025-2026-Annual-Report.pdf",
+  "document": "Annual report",
+  "sha256": "a14e8b8b37c61e0261b25c37fab99e79f4baebc526c4927d7009fee34e3e2723",
+  "pages": 133,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The Public Trustee and Guardian helped more than 1,000 people through services including guardianship and the management of finances, trusts and estates.",
+    "cites": [
+     {
+      "url": "https://www.ptg.act.gov.au/__data/assets/pdf_file/0007/3139432/Public-Trustee-and-Guardian-2025-2026-Annual-Report.pdf",
+      "document": "Annual report",
+      "page": 5
+     }
+    ]
+   },
+   {
+    "text": "The office finished transferring wills held by the ACT Supreme Court to the central wills register.",
+    "cites": [
+     {
+      "url": "https://www.ptg.act.gov.au/__data/assets/pdf_file/0007/3139432/Public-Trustee-and-Guardian-2025-2026-Annual-Report.pdf",
+      "document": "Annual report",
+      "page": 5
+     }
+    ]
+   },
+   {
+    "text": "GreaterGood and Hands Across Canberra partnered to fund 17 local projects aimed at reducing isolation and loneliness.",
+    "cites": [
+     {
+      "url": "https://www.ptg.act.gov.au/__data/assets/pdf_file/0007/3139432/Public-Trustee-and-Guardian-2025-2026-Annual-Report.pdf",
+      "document": "Annual report",
+      "page": 5
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-long-service-leave-authority-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "Long Service Leave Authority 2025-26 Annual report",
+ "body": "Long Service Leave Authority",
+ "source": {
+  "url": "https://actleave.act.gov.au/wp-content/uploads/2026/10/2025-26-Long-Service-Leave-Authority-Annual-Report.pdf",
+  "document": "Annual report",
+  "sha256": "e090f8d13383d5be4f5365835f550f45bde5b9ade3cb45d83eba5e0780e3a70d",
+  "pages": 129,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The ACT postponed the entry of hairdressing, beauty, food and accommodation services into its long service leave scheme from 1 July 2026 to 1 January 2027.",
+    "cites": [
+     {
+      "url": "https://actleave.act.gov.au/wp-content/uploads/2026/10/2025-26-Long-Service-Leave-Authority-Annual-Report.pdf",
+      "document": "Annual report",
+      "page": 14
+     }
+    ]
+   },
+   {
+    "text": "ACT Leave made more than 3,000 visits to businesses as part of its outreach.",
+    "cites": [
+     {
+      "url": "https://actleave.act.gov.au/wp-content/uploads/2026/10/2025-26-Long-Service-Leave-Authority-Annual-Report.pdf",
+      "document": "Annual report",
+      "page": 14
+     }
+    ]
+   },
+   {
+    "text": "In construction, active workers excluding apprentices fell from 24,932 to 24,380 over the year.",
+    "cites": [
+     {
+      "url": "https://actleave.act.gov.au/wp-content/uploads/2026/10/2025-26-Long-Service-Leave-Authority-Annual-Report.pdf",
+      "document": "Annual report",
+      "page": 21
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

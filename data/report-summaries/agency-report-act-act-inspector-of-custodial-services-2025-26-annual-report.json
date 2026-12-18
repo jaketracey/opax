@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-act-inspector-of-custodial-services-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "Annual report",
+ "title": "ACT Inspector of Custodial Services 2025-26 Annual report",
+ "body": "ACT Inspector of Custodial Services",
+ "source": {
+  "url": "https://www.ics.act.gov.au/__data/assets/pdf_file/0009/3134277/12200-ACT-ICS-Annual-Report-2025-26_FA-tagged.pdf",
+  "document": "Annual report",
+  "sha256": "16aa1f123e06931efcce896a8179b25cee708e7c33d98fe2e62cf76f4fd423b1",
+  "pages": 36,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The ACT custodial inspector reviewed conditions at the Alexander Maconochie Centre and examined four serious incidents there.",
+    "cites": [
+     {
+      "url": "https://www.ics.act.gov.au/__data/assets/pdf_file/0009/3134277/12200-ACT-ICS-Annual-Report-2025-26_FA-tagged.pdf",
+      "document": "Annual report",
+      "page": 5
+     }
+    ]
+   },
+   {
+    "text": "The prison review made 60 findings and 30 recommendations.",
+    "cites": [
+     {
+      "url": "https://www.ics.act.gov.au/__data/assets/pdf_file/0009/3134277/12200-ACT-ICS-Annual-Report-2025-26_FA-tagged.pdf",
+      "document": "Annual report",
+      "page": 13
+     }
+    ]
+   },
+   {
+    "text": "Its main recommendation was to give people in custody a structured daily program of activities to support rehabilitation and reduce reoffending.",
+    "cites": [
+     {
+      "url": "https://www.ics.act.gov.au/__data/assets/pdf_file/0009/3134277/12200-ACT-ICS-Annual-Report-2025-26_FA-tagged.pdf",
+      "document": "Annual report",
+      "page": 13
+     }
+    ]
+   },
+   {
+    "text": "The inspector plans to let the public track which recommendations the government has accepted and completed.",
+    "cites": [
+     {
+      "url": "https://www.ics.act.gov.au/__data/assets/pdf_file/0009/3134277/12200-ACT-ICS-Annual-Report-2025-26_FA-tagged.pdf",
+      "document": "Annual report",
+      "page": 5
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:28+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

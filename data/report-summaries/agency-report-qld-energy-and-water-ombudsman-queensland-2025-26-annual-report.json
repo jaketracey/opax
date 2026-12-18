@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-qld-energy-and-water-ombudsman-queensland-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Energy and Water Ombudsman Queensland 2025-26 annual report",
+ "body": "Energy and Water Ombudsman Queensland",
+ "source": {
+  "url": "https://www.ewoq.com.au/files/assets/public/v/1/publications/annual-report/2025-26-annual-report-energy-and-water-ombudsman-queensland.pdf",
+  "document": "annual report",
+  "sha256": "1eb5125f135e3a86bee5d7a609171d15f25d1afc79bcef7612517413411793c9",
+  "pages": 94,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The ombudsman reported closing 10,406 cases.",
+    "cites": [
+     {
+      "url": "https://www.ewoq.com.au/files/assets/public/v/1/publications/annual-report/2025-26-annual-report-energy-and-water-ombudsman-queensland.pdf",
+      "document": "annual report",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "text": "The office reported closing 83% of cases in under 28 days, above its target of 80%.",
+    "cites": [
+     {
+      "url": "https://www.ewoq.com.au/files/assets/public/v/1/publications/annual-report/2025-26-annual-report-energy-and-water-ombudsman-queensland.pdf",
+      "document": "annual report",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "text": "It reported negotiating outcomes worth $1,272,944 for customers.",
+    "cites": [
+     {
+      "url": "https://www.ewoq.com.au/files/assets/public/v/1/publications/annual-report/2025-26-annual-report-energy-and-water-ombudsman-queensland.pdf",
+      "document": "annual report",
+      "page": 7
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

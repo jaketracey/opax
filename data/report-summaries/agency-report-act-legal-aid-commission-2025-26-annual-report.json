@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-act-legal-aid-commission-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Legal Aid Commission 2025-26 annual report",
+ "body": "Legal Aid Commission",
+ "source": {
+  "url": "https://www.legalaidact.org.au/sites/default/files/files/publications/01.10.2026%20Legal%20Aid%20ACT%20Annual%20Report.pdf",
+  "document": "annual report",
+  "sha256": "fb5d35e002ae7a8ada67ba4731341aadea9463561ba0a88f205e732843e59a2a",
+  "pages": 153,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Legal Aid ACT approved 4,903 grants of legal assistance and provided 5,952 duty lawyer services.",
+    "cites": [
+     {
+      "url": "https://www.legalaidact.org.au/sites/default/files/files/publications/01.10.2026%20Legal%20Aid%20ACT%20Annual%20Report.pdf",
+      "document": "annual report",
+      "page": 5
+     }
+    ]
+   },
+   {
+    "text": "People made 23,193 enquiries through the commission’s Helpline and Chatline.",
+    "cites": [
+     {
+      "url": "https://www.legalaidact.org.au/sites/default/files/files/publications/01.10.2026%20Legal%20Aid%20ACT%20Annual%20Report.pdf",
+      "document": "annual report",
+      "page": 5
+     }
+    ]
+   },
+   {
+    "text": "The commission said the 2.19% increase in funding under its new agreement was insufficient to keep up with rising demand and costs.",
+    "cites": [
+     {
+      "url": "https://www.legalaidact.org.au/sites/default/files/files/publications/01.10.2026%20Legal%20Aid%20ACT%20Annual%20Report.pdf",
+      "document": "annual report",
+      "page": 5
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "schema": 1,
+ "slug": "integrity-report-wa-ccc-2026-12-18-review-wa-police-investigation-allegations-serious-780da5f5",
+ "report_type": "integrity_report",
+ "subtype": "prevention_research_report",
+ "title": "Review of WA Police Investigation into Allegations of Serious Misconduct - Taser Incident in Kalgoorlie",
+ "body": "Corruption and Crime Commission",
+ "source": {
+  "url": "https://www.ccc.wa.gov.au/sites/default/files/documents/20261218%20Review%20of%20WA%20Police%20Investigation%20into%20Allegations%20of%20Serious%20Misconduct%20-%20Taser%20Incident%20in%20Kalgoorlie.pdf",
+  "document": "20261218 Review of WA Police Investigation into Allegations of Serious Misconduct - Taser Incident in Kalgoorlie",
+  "sha256": "416a942f201b9d610b6e583e7e17df8a8e38ee844a35a309c582ba808f6490c7",
+  "pages": 20,
+  "rights": "copyright-commission"
+ },
+ "own_summary": {
+  "label": "The report's own summary",
+  "heading": "THE COMMISSION'S CONCLUSION AND CONCERNS",
+  "first_page": 19,
+  "last_page": 20,
+  "link": "https://www.ccc.wa.gov.au/sites/default/files/documents/20261218%20Review%20of%20WA%20Police%20Investigation%20into%20Allegations%20of%20Serious%20Misconduct%20-%20Taser%20Incident%20in%20Kalgoorlie.pdf#page=19"
+ },
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The Corruption and Crime Commission examined how WA Police investigated a complaint about a Taser incident in Kalgoorlie.",
+    "cites": [
+     {
+      "url": "https://www.ccc.wa.gov.au/sites/default/files/documents/20261218%20Review%20of%20WA%20Police%20Investigation%20into%20Allegations%20of%20Serious%20Misconduct%20-%20Taser%20Incident%20in%20Kalgoorlie.pdf",
+      "document": "20261218 Review of WA Police Investigation into Allegations of Serious Misconduct - Taser Incident in Kalgoorlie",
+      "page": 19
+     }
+    ]
+   },
+   {
+    "text": "With the same evidence available each time, police upheld no allegations in their first investigation, one in the second and 10 in the third.",
+    "cites": [
+     {
+      "url": "https://www.ccc.wa.gov.au/sites/default/files/documents/20261218%20Review%20of%20WA%20Police%20Investigation%20into%20Allegations%20of%20Serious%20Misconduct%20-%20Taser%20Incident%20in%20Kalgoorlie.pdf",
+      "document": "20261218 Review of WA Police Investigation into Allegations of Serious Misconduct - Taser Incident in Kalgoorlie",
+      "page": 19
+     }
+    ]
+   },
+   {
+    "text": "The commission said police missed issues in the first two investigations but reached conclusions supported by the evidence in the third.",
+    "cites": [
+     {
+      "url": "https://www.ccc.wa.gov.au/sites/default/files/documents/20261218%20Review%20of%20WA%20Police%20Investigation%20into%20Allegations%20of%20Serious%20Misconduct%20-%20Taser%20Incident%20in%20Kalgoorlie.pdf",
+      "document": "20261218 Review of WA Police Investigation into Allegations of Serious Misconduct - Taser Incident in Kalgoorlie",
+      "page": 19
+     }
+    ]
+   },
+   {
+    "text": "The third investigation concluded that officers used unnecessary force after failing to explain their requests or calm the situation.",
+    "cites": [
+     {
+      "url": "https://www.ccc.wa.gov.au/sites/default/files/documents/20261218%20Review%20of%20WA%20Police%20Investigation%20into%20Allegations%20of%20Serious%20Misconduct%20-%20Taser%20Incident%20in%20Kalgoorlie.pdf",
+      "document": "20261218 Review of WA Police Investigation into Allegations of Serious Misconduct - Taser Incident in Kalgoorlie",
+      "page": 20
+     }
+    ]
+   },
+   {
+    "text": "The commission recommended that police assess how well the changes worked and said it would review that assessment in 12 months.",
+    "cites": [
+     {
+      "url": "https://www.ccc.wa.gov.au/sites/default/files/documents/20261218%20Review%20of%20WA%20Police%20Investigation%20into%20Allegations%20of%20Serious%20Misconduct%20-%20Taser%20Incident%20in%20Kalgoorlie.pdf",
+      "document": "20261218 Review of WA Police Investigation into Allegations of Serious Misconduct - Taser Incident in Kalgoorlie",
+      "page": 20
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": [
+   {
+    "quote": "The Commission considered the final investigation by WA Police was comprehensive and reached conclusions that were supported by the evidence.",
+    "kind": "conclusion",
+    "cite": {
+     "url": "https://www.ccc.wa.gov.au/sites/default/files/documents/20261218%20Review%20of%20WA%20Police%20Investigation%20into%20Allegations%20of%20Serious%20Misconduct%20-%20Taser%20Incident%20in%20Kalgoorlie.pdf",
+     "document": "20261218 Review of WA Police Investigation into Allegations of Serious Misconduct - Taser Incident in Kalgoorlie",
+     "page": 19
+    }
+   }
+  ]
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-wa-screenwest-australia-limited-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Screenwest (Australia) Limited 2025-26 annual report",
+ "body": "Screenwest (Australia) Limited",
+ "source": {
+  "url": "https://www.screenwest.com.au/wp-content/uploads/2026/10/Screenwest-Annual-Report-2025-2026.pdf",
+  "document": "annual report",
+  "sha256": "8b5eb3a5211cc0151b72d2d7f16288ae815e0141af132be6366460d1b589ff6e",
+  "pages": 54,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Screenwest allocated more than $32 million through its funding programs and initiatives.",
+    "cites": [
+     {
+      "url": "https://www.screenwest.com.au/wp-content/uploads/2026/10/Screenwest-Annual-Report-2025-2026.pdf",
+      "document": "annual report",
+      "page": 17
+     }
+    ]
+   },
+   {
+    "text": "The state government provided Screenwest with a record $10.8 million grant through Lotterywest.",
+    "cites": [
+     {
+      "url": "https://www.screenwest.com.au/wp-content/uploads/2026/10/Screenwest-Annual-Report-2025-2026.pdf",
+      "document": "annual report",
+      "page": 6
+     }
+    ]
+   },
+   {
+    "text": "Screenwest reported that projects it supported generated $64.2 million in direct spending in Western Australia.",
+    "cites": [
+     {
+      "url": "https://www.screenwest.com.au/wp-content/uploads/2026/10/Screenwest-Annual-Report-2025-2026.pdf",
+      "document": "annual report",
+      "page": 7
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

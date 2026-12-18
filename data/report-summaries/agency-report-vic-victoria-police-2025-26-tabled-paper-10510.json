@@ -1,0 +1,76 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-victoria-police-2025-26-tabled-paper-10510",
+ "report_type": "agency_report",
+ "subtype": "Report under s 37F of the Terrorism (Community Protection) Act 2003",
+ "title": "Victoria Police 2025-26 Report under s 37F of the Terrorism (Community Protection) Act 2003",
+ "body": "Victoria Police",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4a7315/globalassets/tabled-paper-documents/tabled-paper-10510/victoria-police---2025-26-report-under-s-37f-of-the-terrorism-community-protection-act-2003.pdf",
+  "document": "Report under s 37F of the Terrorism (Community Protection) Act 2003",
+  "sha256": "8291aea2ed4333ee43651d509164ba95bc6c6921f9de2a47ea2b8b0c5cfccd70",
+  "pages": 4,
+  "rights": null,
+  "text": "ocr"
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The Supreme Court authorised special police powers twice under Victoria’s counterterrorism law.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7315/globalassets/tabled-paper-documents/tabled-paper-10510/victoria-police---2025-26-report-under-s-37f-of-the-terrorism-community-protection-act-2003.pdf",
+      "document": "Report under s 37F of the Terrorism (Community Protection) Act 2003",
+      "page": 2
+     }
+    ]
+   },
+   {
+    "text": "One authorisation covered the 2025 Chanukah Festival of Lights at Federation Square.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7315/globalassets/tabled-paper-documents/tabled-paper-10510/victoria-police---2025-26-report-under-s-37f-of-the-terrorism-community-protection-act-2003.pdf",
+      "document": "Report under s 37F of the Terrorism (Community Protection) Act 2003",
+      "page": 2
+     }
+    ]
+   },
+   {
+    "text": "The other covered a visit by the president of Israel.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7315/globalassets/tabled-paper-documents/tabled-paper-10510/victoria-police---2025-26-report-under-s-37f-of-the-terrorism-community-protection-act-2003.pdf",
+      "document": "Report under s 37F of the Terrorism (Community Protection) Act 2003",
+      "page": 2
+     }
+    ]
+   },
+   {
+    "text": "Victoria Police said it did not use those powers on either occasion.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7315/globalassets/tabled-paper-documents/tabled-paper-10510/victoria-police---2025-26-report-under-s-37f-of-the-terrorism-community-protection-act-2003.pdf",
+      "document": "Report under s 37F of the Terrorism (Community Protection) Act 2003",
+      "page": 3
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

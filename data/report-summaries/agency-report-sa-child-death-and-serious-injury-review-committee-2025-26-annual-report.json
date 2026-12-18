@@ -1,0 +1,71 @@
+{
+ "schema": 1,
+ "slug": "agency-report-sa-child-death-and-serious-injury-review-committee-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Child Death and Serious Injury Review Committee 2025-26 annual report",
+ "body": "Child Death and Serious Injury Review Committee",
+ "source": {
+  "url": "https://cdsirc.sa.gov.au/wp-content/uploads/2026/12/CDSIRC-FINAL-Annual-Report-2025-26.pdf",
+  "document": "annual report",
+  "sha256": "bdbecdc0d1c0bcd916e9769f1d4fad577321c8c8ddc0777bc00fc9239a986d74",
+  "pages": 59,
+  "rights": null
+ },
+ "own_summary": {
+  "label": "The report's own summary",
+  "heading": "Executive Summary",
+  "first_page": 12,
+  "last_page": 12,
+  "link": "https://cdsirc.sa.gov.au/wp-content/uploads/2026/12/CDSIRC-FINAL-Annual-Report-2025-26.pdf#page=12"
+ },
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The committee examined records of 1,242 deaths of children and young people in South Australia between 2013 and 2025.",
+    "cites": [
+     {
+      "url": "https://cdsirc.sa.gov.au/wp-content/uploads/2026/12/CDSIRC-FINAL-Annual-Report-2025-26.pdf",
+      "document": "annual report",
+      "page": 12
+     }
+    ]
+   },
+   {
+    "text": "In 2025, 81 children and young people died in the state, with 13 deaths classified as non-natural.",
+    "cites": [
+     {
+      "url": "https://cdsirc.sa.gov.au/wp-content/uploads/2026/12/CDSIRC-FINAL-Annual-Report-2025-26.pdf",
+      "document": "annual report",
+      "page": 12
+     }
+    ]
+   },
+   {
+    "text": "The committee cautioned that classifying a death as natural does not establish whether anyone could have prevented it.",
+    "cites": [
+     {
+      "url": "https://cdsirc.sa.gov.au/wp-content/uploads/2026/12/CDSIRC-FINAL-Annual-Report-2025-26.pdf",
+      "document": "annual report",
+      "page": 12
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}

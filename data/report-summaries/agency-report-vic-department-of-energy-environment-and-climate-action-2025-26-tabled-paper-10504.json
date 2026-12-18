@@ -1,0 +1,66 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-department-of-energy-environment-and-climate-action-2025-26-tabled-paper-10504",
+ "report_type": "agency_report",
+ "subtype": "Report under s 30L of the Surveillance Devices Act 1999",
+ "title": "Department of Energy, Environment and Climate Action 2025-26 Report under s 30L of the Surveillance Devices Act 1999",
+ "body": "Department of Energy, Environment and Climate Action",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4a7312/globalassets/tabled-paper-documents/tabled-paper-10504/deeca---2025-26-report-under-s-30l-of-the-surveillance-devices-act-1999.pdf",
+  "document": "Report under s 30L of the Surveillance Devices Act 1999",
+  "sha256": "28ce865d79d4acf225404a4dc2170b8f74b4ee198849d2d670369f3dc7ed36a5",
+  "pages": 1,
+  "rights": null,
+  "text": "ocr"
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The department reported no applications for surveillance warrants and no warrants issued for the year to June 2026.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7312/globalassets/tabled-paper-documents/tabled-paper-10504/deeca---2025-26-report-under-s-30l-of-the-surveillance-devices-act-1999.pdf",
+      "document": "Report under s 30L of the Surveillance Devices Act 1999",
+      "page": 1
+     }
+    ]
+   },
+   {
+    "text": "It began no new prosecutions using surveillance information, but a case arising from warrant activity in 2023-2024 concluded during the year.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7312/globalassets/tabled-paper-documents/tabled-paper-10504/deeca---2025-26-report-under-s-30l-of-the-surveillance-devices-act-1999.pdf",
+      "document": "Report under s 30L of the Surveillance Devices Act 1999",
+      "page": 1
+     }
+    ]
+   },
+   {
+    "text": "The department reported that both defendants were found guilty without conviction and fined $30,000 each.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4a7312/globalassets/tabled-paper-documents/tabled-paper-10504/deeca---2025-26-report-under-s-30l-of-the-surveillance-devices-act-1999.pdf",
+      "document": "Report under s 30L of the Surveillance Devices Act 1999",
+      "page": 1
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-18T06:08:29+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "reports-2026-12-18"
+ }
+}
