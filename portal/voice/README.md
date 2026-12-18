@@ -100,6 +100,19 @@ content management terms to avoid matching unrelated legal and casework records.
 A successful supplier is evidence of an award. A count of bidders needs
 separate evidence that explicitly reports participation.
 
+For [ElevenLabs simulations](https://elevenlabs.io/docs/eleven-agents/customization/agent-testing),
+mock the tools and check the **first substantive answer** in the transcript.
+A test can pass after the simulated caller asks a second time.
+
+- Return eight awards totalling $200,000 across two buyers. Expect $100,000
+  per agency for “average agency contract value” and $25,000 per contract for
+  “average size of an individual contract”. For a comparison check that the
+  agent requested each subject separately and labelled each result.
+- Return ten ranked awards. Ask for ten with buyers, suppliers and amounts.
+  Check all ten rows before the caller speaks again.
+- Ask how many others bid. Six distinct bidders including one winner gives
+  five others. Six proposals alone leave the bidder count unknown.
+
 The generic search also accepts `bill_text` and `page`. For a long record,
 pass the returned `next_text_offset` to `read_record` as `text_offset`.
 
