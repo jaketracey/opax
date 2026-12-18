@@ -4,6 +4,7 @@ import { copyFile, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { build } from 'esbuild';
+import { JSDOM } from 'jsdom';
 import { MockLanguageModelV4 } from 'ai/test';
 import { buildEstimatesVideo } from '../../scripts/build_estimates_video.mjs';
 import { loadWorker, offline, outbound } from './worker-harness.mjs';
@@ -54,6 +55,60 @@ test('published hearing cards, both parts, local highlights and Ask share one tr
     assert.equal((await ask(key, 'Who is the Prime Minister?')).status, 404);
   }
   assert.deepEqual(outbound, [], 'no model call or network access to build, read, or ask without a key');
+});
+
+test('editing a hearing question retires its answer and the next question keeps the same hearing', async t => {
+  const dom = new JSDOM(`<section class="hearing-ask" hidden>
+    <form data-hearing="30040">
+      <textarea name="question" rows="2"></textarea>
+      <button type="submit">Ask OPAX</button><button type="button" data-cancel hidden>Cancel</button>
+      <div class="hearing-prompts"><button type="button" data-question>How many were built?</button></div>
+    </form>
+    <p role="status"></p><div data-answer tabindex="-1"></div>
+  </section>`);
+  const { document, Event } = dom.window;
+  t.after(() => dom.window.close());
+  const form = document.querySelector('form');
+  const field = form.elements.question;
+  const answer = document.querySelector('[data-answer]');
+  answer.scrollIntoView = () => {};
+  const status = document.querySelector('[role=status]');
+  const prompts = form.querySelector('.hearing-prompts');
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    assert.equal(url, '/api/ask');
+    requests.push(JSON.parse(init.body));
+    return Response.json({ answer:'Two completed.', sources:[{title:'Economics · p. 1', snippet:'Two.'}] });
+  });
+  const { wireAsk } = await import('../public/estimates-video.js');
+  wireAsk(form);
+  prompts.querySelector('button').click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(answer.textContent, /Two completed/);
+  answer.querySelector('details').open = true;
+  field.focus();
+  field.value = 'How many were cancelled?';
+  field.dispatchEvent(new Event('input'));
+  assert.equal(answer.textContent, '', 'previous evidence must not appear to support the edited draft');
+  assert.equal(answer.childElementCount, 0);
+  assert.equal(status.textContent, '');
+  assert.equal(prompts.hidden, false);
+  assert.equal(document.activeElement, field);
+  assert.equal(requests.length, 1);
+  form.requestSubmit();
+  await new Promise(resolve => setImmediate(resolve));
+  const another = answer.querySelector('button');
+  assert.equal(another.textContent, 'Ask another question');
+  another.click();
+  assert.equal(document.activeElement, field);
+  assert.equal(field.value, '');
+  assert.equal(field.rows, 2);
+  assert.equal(prompts.hidden, false);
+  assert.equal(answer.childElementCount, 0);
+  assert.deepEqual(requests, [
+    {hearing:'30040', question:'How many were built?'},
+    {hearing:'30040', question:'How many were cancelled?'},
+  ]);
 });
 
 test('free text uses the budgeted Ask writer with evidence from the selected hearing alone', async () => {
