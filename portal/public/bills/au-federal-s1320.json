@@ -65,7 +65,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-09-01",
+  "sentences": [
+   "The bill would prohibit bringing greyhounds into Australia or sending them overseas for racing, breeding or any other commercial purpose.",
+   "The Minister or an authorised person could allow domestic pets to be exempt, with written applications for export and written permission for import.",
+   "It would commence the day after Royal Assent, and any instrument removing or circumventing the prohibitions would need approval by each House of Parliament."
+  ],
+  "changes": [
+   "The export ban would cover greyhound reproductive material as well as live greyhounds.",
+   "Exporters would have to keep records of greyhounds exported and produce them on request.",
+   "Permission decisions would be reviewable by the Administrative Appeals Tribunal.",
+   "The Minister would be able to appoint departmental public service employees as authorised officers."
+  ],
+  "affected": "People exporting or importing greyhounds, including owners of domestic pet greyhounds seeking permission, are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:09:16.655743+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

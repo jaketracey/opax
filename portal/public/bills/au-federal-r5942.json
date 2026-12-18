@@ -91,7 +91,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-08-17",
+  "sentences": [
+   "The bill would raise the fringe benefits tax rate paid by employers on non-salary benefits given to employees, as part of a package funding the National Disability Insurance Scheme.",
+   "The rate would rise from 47 per cent to 47.5 per cent, keeping it equal to the top income tax rate plus the higher Medicare levy.",
+   "It would sit alongside a companion bill lifting the Medicare levy from 2 per cent to 2.5 per cent, and would commence at the same time as that bill."
+  ],
+  "changes": [
+   "The rate set in section 6 of the Fringe Benefits Tax Act 1986 would change.",
+   "The new rate would apply from the tax year beginning 1 April 2019 and later tax years.",
+   "The rate would be based on the 45 per cent top income tax rate plus a 2.5 per cent Medicare levy."
+  ],
+  "affected": "Employers that provide fringe benefits to employees would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:21:16.443162+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

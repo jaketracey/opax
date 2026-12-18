@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-11-26",
+  "sentences": [
+   "The bill would change marriage law to allow two people to marry regardless of sex, sexual orientation or gender identity, while extending celebrants' conscience protections.",
+   "It would require authorised celebrants employed by the state to perform lawful marriages and remove the prohibition on recognising overseas marriages between same-sex couples.",
+   "Religious ministers' existing protections would continue, while defence chaplains declining a marriage on conscience grounds would need to arrange a willing alternative where possible."
+  ],
+  "changes": [
+   "Marriage vows could use partner or spouse as alternatives to existing terms.",
+   "The prohibited relationship provisions would refer to siblings instead of a brother and sister.",
+   "Regulations could make consequential amendments to legislation other than the Marriage Act.",
+   "The changes would begin on the day after royal assent."
+  ],
+  "affected": "The bill would affect couples seeking marriage, authorised celebrants and defence force chaplains.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:23:56.329832+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

@@ -119,7 +119,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-08-04",
+  "sentences": [
+   "The bill would extend several counter-terrorism laws approaching expiry and change the timing and scope of reviews by parliamentary and independent oversight bodies.",
+   "The offence of entering or remaining in a declared overseas area would continue until 7 September 2024, extending its operation by three years.",
+   "Existing exceptions for travel solely for specified legitimate purposes, including humanitarian assistance, professional news reporting and genuine family visits, would remain within that regime."
+  ],
+  "changes": [
+   "The control order regime would run until 7 December 2022.",
+   "Preventative detention order powers would continue until 7 December 2022.",
+   "Counter-terrorism stop, search and seizure powers would also continue until 7 December 2022.",
+   "The Parliamentary Joint Committee on Intelligence and Security could review the declared-area provisions before their revised expiry.",
+   "The Independent National Security Legislation Monitor's continuing-detention review would be due as soon as practicable after 7 December 2021."
+  ],
+  "affected": "Police, people subject to counter-terrorism orders and travellers entering or remaining in declared areas are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:31:40.461106+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-7396",

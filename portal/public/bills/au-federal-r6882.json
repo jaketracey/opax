@@ -173,7 +173,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 4,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2022-07-28",
+  "sentences": [
+   "The bill would replace five days of unpaid family and domestic violence leave in the National Employment Standards with ten days of paid leave each year.",
+   "Full-time, part-time and casual employees would be paid their full rate, with casuals paid for rostered hours, and the leave would start on 1 February 2023.",
+   "Small business employees would wait six months longer, and wider coverage would depend on an international violence and harassment convention taking effect for Australia."
+  ],
+  "changes": [
+   "The definition of family and domestic violence would cover current or former intimate partners and household members.",
+   "Examples of dealing with violence would include counselling, professional appointments and court hearings.",
+   "The Fair Work Commission could vary older enterprise agreements that are detrimental compared with the new entitlement.",
+   "Breaching the extended leave provisions would carry a maximum civil penalty of 60 penalty units."
+  ],
+  "affected": "Full-time, part-time and casual employees, small business employers and employees, and employees outside the national system would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:11:46.835622+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-7789",

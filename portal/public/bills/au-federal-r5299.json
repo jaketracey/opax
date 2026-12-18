@@ -91,7 +91,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-06-23",
+  "sentences": [
+   "The bill would abolish the Climate Change Authority and the Land Sector Carbon and Biodiversity Board by repealing the Act that set them up.",
+   "It would move the Authority's assets and liabilities to the Commonwealth and require the Minister to arrange future reviews of carbon farming, emissions reporting and renewable energy schemes.",
+   "Abolition would start on a date fixed by Proclamation, or after six months from Royal Assent, and the bill formed part of a package repealing the carbon tax."
+  ],
+  "changes": [
+   "Appointments of the Chair, Members and Chief Executive Officer would end automatically on abolition.",
+   "Each review would need public consultation, with reports tabled in Parliament within 15 sitting days.",
+   "The first Renewable Energy Target review report would be due by 31 December 2014, then every two years.",
+   "State or Territory taxes such as stamp duty would not apply to asset transfers.",
+   "The legal immunity of former Authority personnel for good faith actions would be preserved."
+  ],
+  "affected": "The Climate Change Authority, its Board Members and staff, the Land Sector Carbon and Biodiversity Board, the Department of the Environment and the Minister are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:26:20.963757+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

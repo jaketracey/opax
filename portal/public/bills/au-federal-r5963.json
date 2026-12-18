@@ -119,7 +119,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-09-07",
+  "sentences": [
+   "The bill would restrict residential rental property tax deductions and establish vacancy fee liability and administration for foreign owners, alongside a separate fee imposition bill.",
+   "It would deny covered travel and used-asset depreciation deductions, while vacancy liability would generally arise where dwellings lack qualifying occupation or rental availability for 183 days.",
+   "Deduction restrictions would include exceptions for businesses and certain institutions, with depreciation changes subject to acquisition timing rules and vacancy fees applying to covered foreign acquisitions."
+  ],
+  "changes": [
+   "Disallowed travel costs could not be added to a property's capital gains tax cost base.",
+   "Denied depreciation would be reflected through capital gains or losses when use of the asset ends.",
+   "Covered foreign owners would have to lodge annual vacancy fee returns.",
+   "Unpaid vacancy fees could be recovered as debts or secured through charges over Australian land."
+  ],
+  "affected": "The changes would affect residential rental property owners and foreign owners subject to the vacancy fee.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:18:23.676163+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

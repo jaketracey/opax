@@ -119,7 +119,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2025-07-23",
+  "sentences": [
+   "The bill would amend the Higher Education Support Act 2003 so that compliance with a new National Higher Education Code to Prevent and Respond to Gender-based Violence (the National Code) becomes a quality requirement for approved higher education providers.",
+   "It would insert a new section 19-20 into the Act's quality requirements, so that a provider's failure to comply with the National Code could lead the Minister to suspend or revoke its approval under the Act.",
+   "The requirement would apply to Table A and Table B providers from 1 January 2026 and to other providers from 1 January 2027, and the bill would commence only if the companion bill establishing the National Code becomes law."
+  ],
+  "changes": [
+   "Inserts a new section 19-20 into Subdivision 19-C of the Higher Education Support Act 2003, the subdivision that sets quality requirements for approved providers.",
+   "Requires a higher education provider covered by the companion Act to comply with the National Code made under that Act.",
+   "Makes National Code compliance something the Minister for Education could act on under Division 22 of the Act, including by suspending or revoking a provider's approval.",
+   "Applies the new requirement to Table A and Table B providers from 1 January 2026 and to all other providers from 1 January 2027.",
+   "Commences on the later of Royal Assent or the commencement of the companion Act, and does not commence at all if that Act never commences."
+  ],
+  "affected": "The changes would affect higher education providers with approval under the Higher Education Support Act 2003.",
+  "model": "Claude Fable 5.1",
+  "generated_at": "2026-11-10T09:03:44Z"
+ },
  "divisions": [],
  "speeches": [
   {

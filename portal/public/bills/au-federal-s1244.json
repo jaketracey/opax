@@ -49,7 +49,29 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2020-02-05",
+  "sentences": [
+   "The bill would tighten disclosure rules for political donations to Commonwealth parties, campaigners, associated entities and third parties, and give the Australian Electoral Commission (AEC) stronger monitoring and investigation powers.",
+   "It would cut the disclosure threshold to $2,500, require disclosure within seven days once a donor’s combined gifts reached that threshold, and require half-yearly returns.",
+   "Registered charities that are third parties or campaigners would be exempt from the seven-day rule."
+  ],
+  "changes": [
+   "Fundraising event tickets and party membership fees would count as gifts.",
+   "Reporting entities would have to pay all electoral expenditure from a dedicated account funded only through the AEC.",
+   "An online AEC disclosure portal would be created to lodge and publish disclosures.",
+   "Failure to lodge a return would attract a civil penalty of 120 units or, if higher and supported by sufficient evidence, three times the undisclosed amount.",
+   "Deliberately false or misleading disclosures would attract civil penalties of 300 penalty units.",
+   "Anonymous gifts at events would be allowed only up to $500 per person per event."
+  ],
+  "affected": "Political entities, associated entities, political campaigners, third parties, donors, registered charities and the AEC would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:13:54.981411+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

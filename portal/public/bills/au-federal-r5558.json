@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-10-19",
+  "sentences": [
+   "The bill would add protection against employment discrimination based on where a person lives, covering existing employees and people seeking work under the Fair Work Act.",
+   "It would create a separate prohibition on adverse action because of residential location, using a framework modelled on the Act’s existing discrimination provisions.",
+   "The changes would begin the day after Royal Assent, with civil enforcement available through the same application and court arrangements as existing general protections."
+  ],
+  "changes": [
+   "Employers would be prohibited from taking adverse action against workers or applicants because of their place of residence.",
+   "An exception would apply where a location requirement is inherent to the particular position.",
+   "Breaching the new prohibition would attract a civil penalty of 60 penalty units."
+  ],
+  "affected": "The changes would affect employers, employees and people applying for work, including those living close to mine sites.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:24:11.240990+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

@@ -109,7 +109,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-12-02",
+  "sentences": [
+   "The bill would increase penalties for trafficking firearms and firearm parts across Australian state or territory borders and into or out of the country.",
+   "It would introduce a mandatory minimum of five years in prison and raise maximum penalties to 20 years’ imprisonment or 5,000 penalty units, or both.",
+   "The mandatory minimum would exclude people under 18 when offending, and the new penalties would apply only to conduct occurring after the amendments commence."
+  ],
+  "changes": [
+   "Maximum prison terms for the covered domestic trafficking offences would double from 10 years to 20 years.",
+   "Maximum fines for the covered international trafficking offences would increase from 2,500 to 5,000 penalty units.",
+   "The sentencing amendments would begin the day after Royal Assent."
+  ],
+  "affected": "The changes would affect people convicted of the specified firearms trafficking offences.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:20:56.307924+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

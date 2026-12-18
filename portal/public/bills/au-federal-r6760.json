@@ -79,7 +79,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-08-25",
+  "sentences": [
+   "The bill would introduce tax reporting for sharing economy platforms, support the closure of the Superannuation Complaints Tribunal and remove a self-education deduction restriction.",
+   "Platform reporting would begin on 1 July 2022 for taxi travel and short-term accommodation, and on 1 July 2023 for other covered transactions.",
+   "The $250 restriction on deducting work-related self-education costs would be removed for income tax assessments from the 2022-23 income year onwards."
+  ],
+  "changes": [
+   "Reporting would generally exclude transactions consisting solely of goods sales, property title transfers or financial supplies.",
+   "Tribunal records would transfer to the Australian Securities and Investments Commission and would be protected information, except records already lawfully made public.",
+   "The Federal Court could return appealed tribunal matters to the Australian Financial Complaints Authority for a new decision.",
+   "The Minister would be able to make transitional rules for the tribunal's closure."
+  ],
+  "affected": "Electronic platform operators, individuals claiming work-related self-education deductions and parties to superannuation complaints are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:15:50.658587+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

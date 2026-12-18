@@ -131,7 +131,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-07-17",
+  "sentences": [
+   "The bill would let the Military Rehabilitation and Compensation Commission apply a newer calculation method backdated to earlier payments of transitional permanent impairment compensation.",
+   "The Commission could, on its own initiative, review amounts set after a claimant requested reconsideration or after review by the Veterans' Review Board or the Administrative Appeals Tribunal.",
+   "It would cover people with conditions accepted under earlier veterans and workplace compensation laws, and the changes would start the day after Royal Assent."
+  ],
+  "changes": [
+   "The Commission would be able to make a written determination increasing compensation it finds is too low.",
+   "An increase determination would take effect on a date it specifies, which may be earlier than when it is made.",
+   "Where no increase is warranted, the Commission could issue a written determination confirming the existing amount.",
+   "Claimants would be able to seek reconsideration or review of these new determinations."
+  ],
+  "affected": "People receiving transitional permanent impairment compensation with conditions accepted under earlier veterans or workplace compensation laws, and the Commission, are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:25:13.652722+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

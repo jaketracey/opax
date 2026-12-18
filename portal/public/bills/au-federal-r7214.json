@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2024-07-01",
+  "sentences": [
+   "The bill would amend the Interactive Gambling Act 2001 to ban advertising of licensed interactive wagering services, covering television, radio, print and online promotion of telephone and online gambling.",
+   "Part 7AA would cover broadcasting, datacasting or publishing these advertisements in Australia, including authorising or causing that conduct, with penalties of 120 or 180 penalty units and a fivefold multiplier for corporations.",
+   "Exceptions would apply in specified cases involving political communication, websites, business documents and providers’ premises, with commencement the day after a six-month period beginning the day after royal assent."
+  ],
+  "changes": [
+   "A licensed interactive wagering service advertisement would be defined as any writing, picture, sign, symbol or audible message that promotes such a service, its trademark, domain name or web address (URL).",
+   "Publication would be defined to include advertisements on websites, in newspapers, magazines, leaflets or tickets distributed to the public, and in films, videos or television and radio programs.",
+   "Commercial, community, subscription and class broadcasting licences and datacasting licences would carry a new condition against carrying these advertisements, enforceable under the Broadcasting Services Act 1992.",
+   "The Australian Communications and Media Authority would be able to issue formal warnings and infringement notices for breaches of the new prohibitions.",
+   "Accidental or incidental broadcasts, advertisements during flights not beginning and ending in Australia, periodicals distributed overseas and publication by a person receiving no benefit would be exempt."
+  ],
+  "affected": "Licensed interactive wagering service providers, television, radio, print and online media, broadcasting and datacasting licensees and the Australian Communications and Media Authority are affected.",
+  "model": "Claude Fable 5.1",
+  "generated_at": "2026-11-10T09:10:00Z"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

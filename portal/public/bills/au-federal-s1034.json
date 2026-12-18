@@ -73,7 +73,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 4,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-03-01",
+  "sentences": [
+   "The bill would repeal a 1997 Commonwealth law that stopped the Northern Territory and Australian Capital Territory assemblies from making voluntary euthanasia laws.",
+   "The changes to each territory’s self-government legislation in Schedule 1 would start 28 days after royal assent, and a separate schedule would repeal the 1997 law.",
+   "The bill would not revive the 1995 Northern Territory terminally ill law, which would still apply only to things done before it stopped operating."
+  ],
+  "changes": [
+   "Subsections 23(1A) and (1B) of the Australian Capital Territory self-government Act would be repealed.",
+   "Section 50A of the Northern Territory self-government Act would be repealed.",
+   "The Euthanasia Laws Act 1997 would be repealed entirely.",
+   "The bill would not itself create or limit rights about end-of-life decisions."
+  ],
+  "affected": "The Legislative Assemblies of the Northern Territory and Australian Capital Territory would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:17:35.721619+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

@@ -107,7 +107,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-06-23",
+  "sentences": [
+   "The bill would adjust fuel tax and road funding legislation to support the companion bills restoring indexation of fuel excise and equivalent customs duty.",
+   "Road user charge determinations would be rounded to one decimal place of a cent per litre, matching the rounding used for indexed fuel duty.",
+   "Fuel components taxed differently only because of indexation would avoid treatment as taxable blends, with that amendment taking effect from 10 November 2014."
+  ],
+  "changes": [
+   "A legislative note would recognise transfers into the existing intergovernmental reform fund.",
+   "A reference in the special account legislation would reflect the renaming of the legislative instruments law.",
+   "A new transitional rule would count provisional cleaner fuel grant entitlements arising before 1 July 2015 when calculating fuel indexation transfers to the COAG Reform Fund."
+  ],
+  "affected": "Eligible heavy vehicle operators claiming fuel tax credits and the Transport Minister setting the road user charge would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:21:48.041406+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

@@ -99,9 +99,34 @@
    "url": "https://www.legislation.gov.au/C2013A00102",
    "document_date": "2013-06-29",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r4996_ems_8f13cf5f-d999-4b07-bb85-fd6d72f6c309%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-03-14",
+  "sentences": [
+   "The bill would require the Parliamentary Budget Officer to publish a report costing the election commitments of qualifying parliamentary parties and showing their combined budget impact.",
+   "The report would be released within 30 days after the caretaker period ends, using commitment lists supplied by parties before polling day.",
+   "Coverage would generally depend on a party having at least five federal parliamentarians immediately before the caretaker period, with provisions for parties seeking joint treatment."
+  ],
+  "changes": [
+   "Parties would receive their draft costings at least 48 hours before publication and could comment.",
+   "New information request procedures would support election reports and caretaker costings, subject to specified exceptions.",
+   "Tax officials could provide protected taxpayer information for the Officer’s statutory work, subject to confidentiality requirements."
+  ],
+  "affected": "Qualifying parliamentary parties, Commonwealth bodies, tax officials and taxpayers whose information is disclosed are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:28:52.061853+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

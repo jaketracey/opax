@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-08-31",
+  "sentences": [
+   "The bill would narrow a federal rule making certain public acts done because of race unlawful, by removing two of the four kinds of harm it covers.",
+   "It would take offend and insult out of section 18C, while acts likely to humiliate or intimidate a person on racial grounds would still be covered.",
+   "It would commence the day after Royal Assent, and its sponsors say it would match the wording to how courts have already read the section."
+  ],
+  "changes": [
+   "Section 18C would no longer cover public acts reasonably likely to offend or insult because of race.",
+   "Acts reasonably likely to humiliate or intimidate on racial grounds would remain unlawful.",
+   "A separate item would set out how the amendment applies."
+  ],
+  "affected": "People who do public acts because of another person's race, colour or national or ethnic origin, and the people or groups those acts target, are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:18:30.874108+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

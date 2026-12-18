@@ -105,9 +105,37 @@
    "url": "https://www.legislation.gov.au/C2013A00074",
    "document_date": "2013-06-28",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r5067_ems_6952cce0-ffdf-4cb8-ac04-836bfcbf22a7%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-05-29",
+  "sentences": [
+   "The bill would change several Commonwealth criminal laws, covering corruption investigations, protections for vulnerable witnesses, people smuggling prosecutions, anti-money laundering rules and assistance to an international criminal tribunal body.",
+   "It would extend court protections now given to children to adult victims of slavery and trafficking offences, and would let courts consider victim impact statements when sentencing federal offenders.",
+   "Most schedules would start the day after Royal Assent, while one privacy reference update would start on 12 March 2014."
+  ],
+  "changes": [
+   "Australian Transaction Reports and Analysis Centre (AUSTRAC) staff could disclose its information to the Integrity Commissioner about corruption without committing an offence.",
+   "Where age is disputed in people smuggling proceedings, prosecutors would need to show on the balance of probabilities that the defendant was at least 18 at the time of the alleged offence.",
+   "Courts would have to take into account time spent in immigration detention when sentencing for people smuggling.",
+   "Evidentiary certificates about intercepted vessels would be accepted as prima facie evidence in people smuggling prosecutions.",
+   "The Clean Energy Regulator and the Integrity Commission of Tasmania could access AUSTRAC financial intelligence.",
+   "Publishing material identifying a vulnerable adult complainant without court leave would become an offence."
+  ],
+  "affected": "Adult victims of slavery and trafficking offences, special witnesses, people smuggling defendants and the Clean Energy Regulator are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:28:40.291417+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

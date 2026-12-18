@@ -79,7 +79,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 6,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-06-23",
+  "sentences": [
+   "The bill would establish an independent Commonwealth Office of Animal Welfare to advise on animal protection in activities regulated by the Commonwealth government.",
+   "A chief executive officer, supported by staff and an advisory committee, would monitor livestock export standards, examine departmental enforcement and report on animal welfare policy.",
+   "Its remit would include live exports, commercial kangaroo killing, animal imports and introduced species, with recommendations and ministerial responses presented to Parliament for consideration."
+  ],
+  "changes": [
+   "An advisory committee would include animal welfare, consumer, scientific, departmental and commercial representatives.",
+   "The chief executive would develop a national animal welfare strategy.",
+   "The Minister could direct how the chief executive performs the statutory functions.",
+   "The Office would produce an annual report for tabling in Parliament."
+  ],
+  "affected": "The chief executive of the Office of Animal Welfare and the Minister would have reporting and response obligations.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:21:03.743465+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

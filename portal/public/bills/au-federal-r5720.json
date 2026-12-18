@@ -55,7 +55,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-09-14",
+  "sentences": [
+   "The bill would merge the Australian Institute of Criminology into the Australian Criminal Intelligence Commission, moving the institute's research work into the commission and abolishing the institute as a separate statutory agency.",
+   "It would give the commission new research functions, let it charge fees for research services, and let its chief executive disclose and publish research subject to privacy limits.",
+   "The bill would start on a date set by Proclamation, or on 1 July 2017 if no earlier date is fixed."
+  ],
+  "changes": [
+   "The commission would gain functions to conduct and communicate criminological research and run research grant programs.",
+   "Research fees would have to be reasonably related to cost and must not amount to taxation.",
+   "Personal information collected for research could not be disclosed for another purpose without consent, reasonable expectation or a permitted general situation.",
+   "The Criminology Research Special Account would continue under the amended Act with set credits and purposes.",
+   "The position of institute Director would be abolished."
+  ],
+  "affected": "The Australian Institute of Criminology, the Australian Criminal Intelligence Commission and individuals whose personal information is collected for criminological research are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:19:09.066151+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

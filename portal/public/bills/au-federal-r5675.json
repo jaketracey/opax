@@ -113,7 +113,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-09-01",
+  "sentences": [
+   "The bill would fix a problem in the law on registering deaths that happen overseas and aims to simplify how such deaths are registered.",
+   "It would let the Foreign Minister appoint any State or Territory registrar as the overseas deaths Registrar and remove the need for that person to be a public servant.",
+   "The main amendments would start on a day fixed by Proclamation, and the bill would validate earlier appointments and registrations made under the existing law."
+  ],
+  "changes": [
+   "The Registrar would be able to register a death that a State or Territory could register, once that registrar gives notice it will not.",
+   "References to registering officers would be removed so only the Registrar could register deaths.",
+   "The Registrar would be able to delegate powers in writing to staff or another State or Territory registrar.",
+   "The register would no longer have to be kept at an approved place in the Australian Capital Territory.",
+   "Documents would be signed and sealed electronically using the relevant State or Territory seal."
+  ],
+  "affected": "State and Territory registrars, the Registrar of Deaths Abroad and people applying to register an overseas death are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:18:29.324961+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-4281",

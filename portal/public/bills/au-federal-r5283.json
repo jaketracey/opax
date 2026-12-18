@@ -79,7 +79,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-06-19",
+  "sentences": [
+   "The bill would set up a special account so that extra net revenue from restarting fuel excise indexation is spent on road infrastructure funding.",
+   "The Treasurer would set the yearly amount credited to the account, and its balance would fund grants to the States and Territories for investing in roads.",
+   "It would start on 1 July 2015 and sits with three companion bills that would index fuel duty and adjust fuel tax credits."
+  ],
+  "changes": [
+   "The Treasurer would make only one crediting determination each year, as soon as practicable after 1 July.",
+   "The determination would be a legislative instrument but would not be disallowable by Parliament.",
+   "The Infrastructure Minister would direct amounts to be moved from the account to the Council of Australian Governments Reform Fund for road payments.",
+   "The Infrastructure Minister would be able to delegate these functions to senior departmental officials."
+  ],
+  "affected": "The Treasurer, the Infrastructure Minister and the States and Territories receiving road infrastructure grants are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:26:40.761513+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

@@ -125,7 +125,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-10-12",
+  "sentences": [
+   "The bill would raise the passenger movement charge, a charge on people departing Australia, from $55 to $60 per non-exempt passenger.",
+   "It would apply to departures from Australia on or after commencement, which would be the later of 1 July 2017 or the start of the companion income tax rates bill.",
+   "The bill forms part of a working holiday maker reform package alongside three other bills, and would not commence at all if the companion income tax rates bill does not commence."
+  ],
+  "changes": [
+   "The charge rate in section 6 of the existing charge Act would rise by $5 to $60.",
+   "The higher rate would not apply to travellers using a ticket sold or issued before commencement.",
+   "The government says the increase would help ensure the reform package does not adversely affect the Budget."
+  ],
+  "affected": "Non-exempt passengers departing Australia would be affected by the higher charge.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:22:40.874983+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-4348",

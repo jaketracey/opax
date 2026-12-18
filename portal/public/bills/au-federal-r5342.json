@@ -119,7 +119,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-09-24",
+  "sentences": [
+   "The bill would freeze income thresholds used for private health insurance rebates and the Medicare levy surcharge at their 2014 to 2015 levels for three years.",
+   "It would suspend indexation for the 2015 to 2016, 2016 to 2017 and 2017 to 2018 financial years by amending private health insurance legislation.",
+   "The change would begin on royal assent and flow through to family thresholds and surcharge calculations, potentially moving people with rising incomes into higher tiers sooner."
+  ],
+  "changes": [
+   "Annual indexation of the three singles income tier thresholds would be suspended during the specified years.",
+   "Each frozen threshold would use its amount from the most recent year in which indexation occurred.",
+   "The amending legislation would commence when royal assent is given."
+  ],
+  "affected": "People with private health insurance and those who could owe the Medicare levy surcharge would be affected, including families.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:27:49.444916+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

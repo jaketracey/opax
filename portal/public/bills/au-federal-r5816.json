@@ -113,7 +113,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-02-16",
+  "sentences": [
+   "The bill would make working holiday maker employer registration details confidential and narrow the tax information that can be disclosed to the Fair Work Ombudsman.",
+   "It would prevent release of employers’ registration status and dates through the Australian Business Register, and limit disclosures to actual or suspected tax non-compliance.",
+   "The changes would apply retrospectively from 2 December 2016, with a new safeguard against retrospective criminal liability for disclosures permitted when they were made."
+  ],
+  "changes": [
+   "Placing a registration decision on the business register would no longer count as notifying the employer.",
+   "Broader authority to share information relevant to workplace law compliance would be reversed.",
+   "Applicants seeking copies of business register entries would no longer receive working holiday maker employer information."
+  ],
+  "affected": "Working holiday maker employers and the Commissioner of Taxation would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:32:46.906444+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-5196",

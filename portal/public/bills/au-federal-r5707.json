@@ -137,7 +137,29 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-08-31",
+  "sentences": [
+   "The bill would make a wide range of budget savings changes across higher education, social security, health, aged care, dental services, tax and veterans' compensation laws.",
+   "For 2018-19, student loan repayments would be 2 per cent for incomes from $51,957 to below $57,730, and the child dental benefits scheme would close from 31 December 2016.",
+   "Different parts would start on different dates, with some welfare changes protecting existing recipients, such as current aged care residents and people already receiving the energy supplement."
+  ],
+  "changes": [
+   "It would end the job commitment bonus for young long-term unemployed people.",
+   "New recipients would not be paid the energy supplement from 20 March 2017.",
+   "Former welfare recipients with unpaid debts would face an interest charge if they do not have an acceptable repayment arrangement.",
+   "Welfare debtors could be stopped from leaving Australia, and the six-year limit on recovering welfare debts would be removed.",
+   "Aged care providers would face civil penalties of up to 60 penalty units for repeatedly giving false appraisal information.",
+   "Research and development tax offset rates would fall by 1.5 percentage points on the first $100 million of eligible spending."
+  ],
+  "affected": "People with student loan debts, welfare recipients and former recipients, newly arrived migrants, approved aged care providers and substantial employers would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:24:12.130078+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-4304",

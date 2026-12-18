@@ -73,7 +73,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-03-17",
+  "sentences": [
+   "The bill would transfer preparation of intergenerational reports from Treasury to the Parliamentary Budget Officer, making that work part of the officer's statutory duties.",
+   "It would require a report every five years, prepared in time for the Treasurer to release and table it within five years of its predecessor.",
+   "Commonwealth bodies would have to supply relevant information requested by the Parliamentary Budget Officer, and the legislation would begin the day after royal assent."
+  ],
+  "changes": [
+   "The Charter of Budget Honesty would identify the Parliamentary Budget Officer as the report's preparer.",
+   "The officer's legislated duties would expressly include preparing intergenerational reports.",
+   "A new information request power would carry a mandatory obligation for Commonwealth bodies to comply."
+  ],
+  "affected": "Responsibility for preparing intergenerational reports would shift from Treasury to the Parliamentary Budget Officer.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:19:49.387602+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

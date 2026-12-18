@@ -107,7 +107,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-03-04",
+  "sentences": [
+   "The bill would require landholder permission for new coal and gas activities by constitutional corporations and ban their hydraulic fracturing for coal seam, shale and tight gas.",
+   "Corporations would need written permission from every ownership interest holder before undertaking covered mining activities on land they do not own, with civil remedies available.",
+   "Existing exploration or production activities would be excluded from the permission requirement, but moving from exploration to production after commencement would require landholder authorisation."
+  ],
+  "changes": [
+   "Written authorisations would have to include an independent assessment of risks to land and groundwater.",
+   "Landholders could bring civil proceedings within six years of a contravention.",
+   "Courts would ordinarily require the respondent corporation to pay a landholder's litigation costs, except for vexatious or unreasonable actions.",
+   "The Federal Court could issue injunctions to enforce the hydraulic fracturing prohibition."
+  ],
+  "affected": "Landholders, constitutional corporations undertaking coal or gas activities, the Environment Minister and the Federal Court are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:20:20.701132+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

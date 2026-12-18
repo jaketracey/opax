@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-10-12",
+  "sentences": [
+   "The bill would allow employees of franchise businesses to recover unpaid work entitlements from franchisors or related head office entities when their employer fails to pay.",
+   "Employees could issue a written payment demand allowing at least 14 days to pay, then seek a court order if the amount remains unpaid.",
+   "The scheme would apply only to franchise agreements entered after commencement, with the amendments taking effect the day after the bill receives Royal Assent."
+  ],
+  "changes": [
+   "Recoverable amounts would include wages, commissions, leave, superannuation contributions and expense reimbursements.",
+   "Multiple franchisor entities would be jointly liable for an unpaid amount.",
+   "An entity paying the employee could recover that payment and interest from the franchisee employer.",
+   "Recovery proceedings would have to begin within six years after the original payment fell due."
+  ],
+  "affected": "Franchise employees, franchisee employers, franchisors, related bodies corporate and representatives bringing recovery claims would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:25:27.023953+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

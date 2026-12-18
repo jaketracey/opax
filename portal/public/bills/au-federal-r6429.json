@@ -155,7 +155,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-10-17",
+  "sentences": [
+   "The bill would amend native title and Indigenous corporations laws to change how claim groups, their representatives and native title corporations make decisions, agreements and resolve disputes.",
+   "It would let the people representing a claim group act by majority by default, let groups set conditions on that authority, and confirm past mining-related agreements.",
+   "Most measures would start on a date set by proclamation, with majority decision changes delayed six months and agreement validation starting the day after assent."
+  ],
+  "changes": [
+   "Past extinguishment of native title in national, state or territory parks could be disregarded with written agreement between the parties.",
+   "Native title corporations could seek compensation over fully extinguished areas inside their determination boundary.",
+   "The Native Title Registrar would keep a public record of mining-related section 31 agreements.",
+   "Native title corporation directors could no longer refuse eligible membership applications made properly.",
+   "Civil matters about native title corporations would generally have to start in the Federal Court."
+  ],
+  "affected": "Native title claim groups, their applicants, registered native title bodies corporate and their directors, common law holders and the National Native Title Tribunal are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:16:25.359054+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-6896",

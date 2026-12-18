@@ -119,7 +119,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-09-12",
+  "sentences": [
+   "The bill would change how Australia implements product-specific origin rules used to determine whether imported goods qualify for preferential tariffs under six trade agreements.",
+   "It would refer directly to each agreement’s rule annexes and recognise the applicable version of the international goods classification system, including agreed future updates.",
+   "The changes would cover agreements with Chile, New Zealand, the United States, Korea, Malaysia and Thailand, starting by proclamation or six months after assent."
+  ],
+  "changes": [
+   "Domestic regulations would no longer need to reproduce the covered agreements’ product-specific rules.",
+   "Definitions would identify the goods classification version currently used by each covered agreement.",
+   "United States origin provisions for clothing, textiles and other goods would be consolidated.",
+   "The bill would allow rules on United States origin to be prescribed by regulation if needed."
+  ],
+  "affected": "The changes would affect importers seeking preferential tariff treatment for goods containing non-originating materials under the six agreements.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:10:09.678790+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-5954",

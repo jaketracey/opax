@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2023-02-13",
+  "sentences": [
+   "The bill would expand the migration character test so that non-citizens convicted of specified serious offences could face discretionary visa refusal or cancellation.",
+   "It would generally cover designated offences carrying a maximum prison term of at least two years, regardless of the sentence actually imposed.",
+   "Common assault would qualify only where it involves family violence or causes or substantially contributes to bodily harm or harm to mental health."
+  ],
+  "changes": [
+   "Specified offences involving non-consensual sexual conduct, weapons, violence or breaches of personal protection orders would become grounds for failing the character test.",
+   "The character concern definition would also include convictions for designated offences.",
+   "The new grounds would apply to relevant decisions even where offending or convictions predated commencement."
+  ],
+  "affected": "Non-citizens with specified convictions who could face refusal or cancellation of a visa would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:06:42.625348+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

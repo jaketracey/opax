@@ -85,7 +85,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-05-21",
+  "sentences": [
+   "The bill would restrict covered long-haul exports of live sheep and lambs by sea to, or through, the Persian Gulf or the Red Sea.",
+   "During a five-year transition, restrictions would apply in July, August and September, followed by year-round restrictions on covered voyages, with a shorter-voyage exception.",
+   "Main amendments would begin on the later of 1 October 2018 and the day after Royal Assent, with further changes contingent on commencement of the Export Control Act 2018."
+  ],
+  "changes": [
+   "Export licences would be subject to additional conditions applying to the covered sheep and lamb voyages.",
+   "Orders and directions under sections 17 and 18 could not conflict with the new licence condition.",
+   "The departmental Secretary would have to notify licence holders where reasonable grounds suggested a breach.",
+   "Contingent provisions would carry the restrictions into the Export Control Act 2018 if it commenced."
+  ],
+  "affected": "Live sheep and lamb exporters, livestock export licence holders and the departmental Secretary would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:36:55.916184+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

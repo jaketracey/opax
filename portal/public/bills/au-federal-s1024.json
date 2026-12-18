@@ -79,7 +79,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-11-11",
+  "sentences": [
+   "The bill would extend Gold Card treatment access to veterans, former defence members and peacekeepers who have served in war or war-like operations.",
+   "It would make qualifying people eligible for treatment of any injury or disease, regardless of whether the condition arose from their qualifying service.",
+   "The eligibility amendments would begin the day after Royal Assent, with additional Commonwealth expenditure requiring a separate parliamentary appropriation under the proposed funding provisions."
+  ],
+  "changes": [
+   "Treatment eligibility would cover injuries and diseases arising before or after commencement.",
+   "For eligible people alive at commencement, the application provision would reach treatment provided on or after August 1, 1947.",
+   "Additional payments resulting from the amendments would be excluded from the existing standing appropriation."
+  ],
+  "affected": "The bill would cover veterans and current or former defence and peacekeeping personnel with qualifying war or warlike service.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:23:13.412178+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-4102",

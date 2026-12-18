@@ -149,7 +149,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-02-12",
+  "sentences": [
+   "The bill would authorise additional Commonwealth spending for services outside ordinary annual government operations, supplementing appropriations made for the 2014 to 2015 Budget.",
+   "It would provide funding for state, territory and local governments, new administered outcomes, assets and liabilities, departmental investment and corporate entities through scheduled appropriations.",
+   "The legislation would begin on royal assent and expire at the start of 1 July 2017, alongside separate bills for ordinary services and parliamentary departments."
+  ],
+  "changes": [
+   "The Finance Minister's available advance for urgent spending would be restored to $380 million.",
+   "Scheduled appropriations would be reduced for expenditure already funded through an advance, avoiding duplicate funding.",
+   "Responsible ministers could set conditions, amounts and timing for payments to state, territory and local governments."
+  ],
+  "affected": "Commonwealth entities, the Finance Minister, responsible portfolio ministers and state, territory and local governments are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:21:58.174130+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

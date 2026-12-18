@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-02-29",
+  "sentences": [
+   "The bill would restrict testing cosmetics on live animals in Australia and the commercial import or manufacture of cosmetics tested on live animals.",
+   "It would create four offences and require applicants for new cosmetic ingredients to disclose animal testing, including tests before commencement.",
+   "Key parts would start three years after assent, with offences excluding earlier tests and previously approved substances."
+  ],
+  "changes": [
+   "The offence for importing or making ingredients in business would cover tests mainly for cosmetic use, subject to intention and recklessness requirements.",
+   "New industrial chemicals tested on animals mainly for cosmetic use from commencement would be barred from the assessment and self-assessment pathways for that use.",
+   "Applicants could not use animal testing evidence to support applications for new cosmetic ingredients.",
+   "The regulator would have to set rules, by legislative instrument, for deciding the main purpose of testing.",
+   "The regulator would have to specify alternative tests that do not use live animals."
+  ],
+  "affected": "Businesses importing or manufacturing cosmetics or ingredients, bodies corporate and their subsidiaries, ingredient registration applicants and the national industrial chemicals regulator would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:25:24.204842+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

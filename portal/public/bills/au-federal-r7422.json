@@ -123,9 +123,37 @@
    "url": "https://www.legislation.gov.au/C2026A00002",
    "document_date": "2026-01-21",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7422_first-reps/0000%22",
+   "document_date": "2026-01-20",
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "text",
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "describes_version": "as introduced",
+  "as_of": "2026-01-20",
+  "sentences": [
+   "The bill would create offences involving prohibited hate groups and add grounds relating to hatred and extremism to migration decisions.",
+   "The migration provisions would cover cases where the Minister reasonably suspects someone belonged to an organisation at a time when it was a prohibited hate group.",
+   "The bill would take effect the day after royal assent."
+  ],
+  "changes": [
+   "Religious officials and spiritual leaders committing specified offences in that capacity would face aggravated offences carrying up to 10 or 12 years in prison, depending on the underlying offence.",
+   "Intentionally directing a group’s activities knowing it was a prohibited hate group would carry up to 15 years in prison, subject to defences.",
+   "For a person reckless about whether the organisation was a prohibited hate group, the maximum for intentionally directing its activities would be 10 years, subject to defences.",
+   "The maximum penalty for menacing, harassing or causing offence through postal or similar services would rise to five years in prison.",
+   "The changes to sections 500A and 501 would apply to new and pending visa applications and to cancellation decisions made from commencement, even for visas granted earlier.",
+   "Those decisions could take account of conduct before commencement."
+  ],
+  "affected": "Affected groups would include visa applicants and holders, religious and spiritual leaders, and people involved in directing, joining, recruiting for, training with, funding or supporting prohibited hate groups.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:09:38.287792+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-9810",

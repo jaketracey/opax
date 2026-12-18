@@ -23,8 +23,34 @@
    "url": null
   }
  ],
- "sources": [],
- "summary": null,
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r4959_ems_bd405779-070e-4d38-827e-ac77cee9bc11%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-02-11",
+  "sentences": [
+   "The bill would aim to let dairy farmers obtain a fair price from the processors who buy the milk they supply for drinking.",
+   "Its explanatory memorandum does not set out a pricing mechanism, amounts or dates, but it states that the bill would have no financial impact.",
+   "The bill was put forward by Bob Katter in the House of Representatives in 2013, and his statement says it would be compatible with human rights."
+  ],
+  "changes": [
+   "The bill would enable dairy farmers to seek a fair price for drinking milk from processors.",
+   "The bill would have no financial impact, according to the memorandum.",
+   "The sponsor states the bill would be compatible with the rights listed in the parliamentary human rights scrutiny law."
+  ],
+  "affected": "Dairy farmers and the processors that buy their drinking milk are the groups the bill would cover.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:27:27.672403+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

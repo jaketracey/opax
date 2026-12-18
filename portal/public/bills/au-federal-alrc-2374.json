@@ -105,9 +105,35 @@
    "url": "https://www.legislation.gov.au/C2013A00034",
    "document_date": "2013-05-17",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r4977_ems_b97f3f97-2d7e-4e97-b2e2-e5585c1141db%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-03-21",
+  "sentences": [
+   "The bill would change how referendum argument pamphlets are distributed and temporarily relax restrictions on Commonwealth spending connected with referendum proposals during 2013.",
+   "It would replace individual mailouts with delivery to residential addresses held for electoral purposes, while allowing the Electoral Commissioner to use other addresses or email.",
+   "The spending restriction would be suspended from commencement until midnight on polling day for the 2013 House of Representatives general election, with commencement on Royal Assent."
+  ],
+  "changes": [
+   "Households sharing an electoral address would ordinarily receive a single Yes/No pamphlet.",
+   "The distribution rules would cover residential addresses withheld from the electoral roll for security reasons.",
+   "The Electoral Commissioner could send pamphlets to alternative addresses where appropriate.",
+   "The Commissioner would also be authorised to distribute the pamphlet by email."
+  ],
+  "affected": "The changes would affect electors, the Electoral Commissioner and the Commonwealth.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:28:57.868655+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-1080",

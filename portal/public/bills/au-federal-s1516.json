@@ -41,7 +41,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2026-09-14",
+  "sentences": [
+   "The bill would remove restrictions on coal, oil and gas projects across Commonwealth environmental assessment, export finance, industry funding, reconstruction funding and tax incentive laws.",
+   "It would let fossil fuel projects access streamlined assessment, national interest designations and exemptions, and remove statutory bans on specified forms of government financial support.",
+   "Environmental amendments would depend on commencement of corresponding environment reforms, while the other substantive changes would begin on the day following Royal Assent."
+  ],
+  "changes": [
+   "The statutory definition of a fossil fuel action would be repealed.",
+   "Industry funding programs could subsidise coal and natural gas extraction.",
+   "National Reconstruction Fund prohibitions on financing coal or gas extraction and natural gas pipelines would be removed.",
+   "Hydrogen production using coal gasification or steam methane reforming would no longer be excluded from certification on that basis."
+  ],
+  "affected": "Coal, oil, gas and hydrogen project proponents, Commonwealth financing bodies and environmental decision makers are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:04:20.326508+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

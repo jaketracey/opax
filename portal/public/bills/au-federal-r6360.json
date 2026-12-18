@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-07-22",
+  "sentences": [
+   "The bill would restrict long-haul live sheep and lamb exports by ship to or through the Persian Gulf and Red Sea, then phase them out.",
+   "During a five-year transition it would prohibit covered exports in June, July, August and September, with the prohibition applying throughout the year afterwards.",
+   "At royal assent, the livestock industry amendments would cover export licences in force then or later, while the Export Control Act amendment would cover acts or omissions from commencement."
+  ],
+  "changes": [
+   "Covered export licences would carry additional statutory conditions.",
+   "Orders and directions could not contradict the new licence condition.",
+   "The departmental Secretary would have to issue written notice on reasonable grounds of a licence-condition breach."
+  ],
+  "affected": "Live sheep and lamb exporters holding livestock export licences and the departmental Secretary administering those licences are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:14:02.371399+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

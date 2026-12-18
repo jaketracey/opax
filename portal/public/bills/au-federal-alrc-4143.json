@@ -35,8 +35,34 @@
    "url": null
   }
  ],
- "sources": [],
- "summary": null,
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r4972_ems_95962f3b-59ac-4aad-bd82-b5440d8a1288%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-03-18",
+  "sentences": [
+   "The bill would allow taxation officers to give the Minister aggregate Minerals Resource Rent Tax receipts for public release, through an exception to secrecy rules.",
+   "The Minister would have to table a parliamentary report within six sitting days of receiving quarterly or yearly proceeds information from the Australian Taxation Office.",
+   "The disclosure power would concern total receipts rather than particular entities' affairs, including cases where the totals could inadvertently reveal a taxpayer's identity."
+  ],
+  "changes": [
+   "The secrecy exception would cover aggregate instalment receipts for a quarter or multiple quarters.",
+   "Aggregate annual receipts could also be disclosed to the Minister for publication.",
+   "Officers making the permitted disclosures would be protected from committing a secrecy offence through inadvertent taxpayer identification."
+  ],
+  "affected": "Taxation officers would be authorised to disclose specified total receipts to the Minister.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:35:28.744505+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-03-18",
+  "sentences": [
+   "The bill would update food standards legislation to recognise the renamed ministerial forum and revise administrative procedures used by Food Standards Australia New Zealand.",
+   "It would let the authority notify only government agencies it considers interested in a matter and publish specified notices online instead of in newspapers.",
+   "The changes would begin the day after royal assent, with specific application rules covering public notices and appointments of the authority's chief executive."
+  ],
+  "changes": [
+   "The former ministerial council would continue under the name Australia and New Zealand Ministerial Forum on Food Regulation.",
+   "Regulation impact statements would be required in specified reports only when applicable.",
+   "Annual reports would include the number of applications and proposals for draft standards and variations approved in the reporting period.",
+   "The legislation would clarify that the authority's board appoints its chief executive."
+  ],
+  "affected": "The changes would affect food businesses and Food Standards Australia New Zealand.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:19:49.387358+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

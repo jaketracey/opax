@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2023-08-03",
+  "sentences": [
+   "The bill would require federal decision makers to treat the health and wellbeing of current and future Australian children as paramount when making decisions likely to cause large greenhouse gas emissions.",
+   "It would apply to decisions likely to result in emissions above 100,000 tonnes of carbon dioxide equivalent over a facility's lifetime, including exported emissions.",
+   "It would cover decisions under six named Acts, including environmental, export finance and offshore petroleum laws, and would commence the day after Royal Assent without retrospective effect."
+  ],
+  "changes": [
+   "Decision makers would be barred from approving coal, oil or gas exploration or extraction posing a material risk of harm to children.",
+   "Australian children would gain standing to seek judicial review of these significant decisions.",
+   "The new duties would operate despite any other Commonwealth law.",
+   "Reasons would be obtainable for significant Export Finance and Insurance Corporation decisions.",
+   "The Minister would be able to make rules giving guidance on assessing impacts on children."
+  ],
+  "affected": "Commonwealth decision makers under the six listed Acts and current and future children in Australia are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:11:18.206648+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

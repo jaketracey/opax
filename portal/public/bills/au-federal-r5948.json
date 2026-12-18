@@ -97,7 +97,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-08-17",
+  "sentences": [
+   "The bill would increase the tax paid by companies with higher tax members that choose to untaint their share capital accounts, reflecting a proposed higher Medicare levy.",
+   "For companies with higher tax members, the combined Medicare levy and surcharge part of the rate would rise from 3 per cent to 3.5 per cent.",
+   "It would sit within a package of bills lifting the Medicare levy from 2 to 2.5 per cent to fund the Commonwealth share of the National Disability Insurance Scheme."
+  ],
+  "changes": [
+   "For companies with higher tax members, the untainting tax rate would increase from 48 per cent to 48.5 per cent.",
+   "The note explaining how the levy component of the rate is set would be updated.",
+   "The new rate would apply to the 2019-20 income year and later income years.",
+   "Commencement would occur at the same time as the companion Medicare levy bill."
+  ],
+  "affected": "The change would affect companies with higher tax members that choose to untaint their share capital accounts.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:21:33.980742+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-4962",

@@ -125,7 +125,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2020-03-23",
+  "sentences": [
+   "This bill would provide additional Commonwealth funding as part of the Government's economic response to the spread of the coronavirus, known as COVID-19.",
+   "It would appropriate a total of $744,197,000 from the Consolidated Revenue Fund for spending outside the Government's routine yearly services, on top of amounts already appropriated.",
+   "It would take effect on the day it receives Royal Assent and sits in a package with several related bills, including a companion appropriation bill for ordinary annual services."
+  ],
+  "changes": [
+   "The Department of Health would receive $740 million, including $700 million for protective equipment and $40 million for antibiotics and antivirals for the National Medical Stockpile.",
+   "The Department of Education, Skills and Employment would receive $3.8 million to support apprentice and trainee wage subsidies for small businesses.",
+   "The Department of Veterans’ Affairs would receive $0.4 million to support stimulus payments to eligible clients."
+  ],
+  "affected": "The proposed funding would affect small businesses employing apprentices and trainees and eligible clients of the Department of Veterans’ Affairs.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:16:58.995043+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": [

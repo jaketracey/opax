@@ -91,7 +91,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2020-08-27",
+  "sentences": [
+   "The bill would change national environment law so that states and territories could take on more environmental approval decisions under bilateral agreements with the Commonwealth.",
+   "It would stop duplicate federal referrals for actions covered by state approval agreements and let the Minister reuse completed or partial state assessments when an agreement ends or an action is excluded.",
+   "Most provisions would start the day after Royal Assent, and some changes would apply to referrals made before commencement."
+  ],
+  "changes": [
+   "States and territories could be accredited to approve coal seam gas and large coal mining actions affecting water resources.",
+   "Such agreements would need a state undertaking to obtain and consider advice from the independent expert scientific committee.",
+   "An action excluded from an approval agreement would be treated as referred to the Minister when the exclusion is declared.",
+   "The Minister could approve minor changes to accredited state processes without amending the agreement, if protections are not materially reduced.",
+   "The Minister could consider any relevant matter when deciding whether to accredit a state process."
+  ],
+  "affected": "States and territories, project proponents and the independent expert scientific committee would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:15:12.136332+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-6596",

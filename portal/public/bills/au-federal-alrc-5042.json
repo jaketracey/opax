@@ -29,8 +29,36 @@
    "url": null
   }
  ],
- "sources": [],
- "summary": null,
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s900_ems_7a0d5c4e-9c7a-4a6e-97f9-be5cc4cf123b%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-03-12",
+  "sentences": [
+   "The bill would let Australian electors start a process requiring a minister to introduce into Parliament a bill proposing a change to the Constitution.",
+   "An elector would apply to the Electoral Commission, then lodge signatures from at least 1 per cent of Australian electors, with at least 3 per cent checked by random sampling.",
+   "A referendum would still require the resulting bill to pass Parliament under section 128 of the Constitution, and the Act would commence on Royal Assent."
+  ],
+  "changes": [
+   "Applicants would pay an application fee that must not be excessive and may sometimes be refunded.",
+   "The Electoral Commissioner would have one month to decide on registration and seven days to notify the applicant.",
+   "A minister would have to arrange introduction of the bill within four months after verification.",
+   "Referendums would be held on the first Saturday of October 2016 and every fourth year afterward.",
+   "The Electoral Commissioner would be able to delegate functions to the Deputy Electoral Commissioner."
+  ],
+  "affected": "Australian electors and citizens seeking to propose changes to the Constitution are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:28:03.919034+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

@@ -107,7 +107,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 9,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-12-03",
+  "sentences": [
+   "The bill would broaden the coastal areas where states and the Northern Territory can confer offshore regulatory functions, and simplify procedures for jointly held titles.",
+   "It would allow multiple titleholders either to use a nominated representative or sign jointly when taking eligible voluntary actions such as applications and requests.",
+   "Conferral would remain optional for each jurisdiction, and the changes would begin the day after royal assent, subject to constitutional limits on internal waters."
+  ],
+  "changes": [
+   "Designated coastal waters would include internal sea waters landward of the Commonwealth offshore area.",
+   "A nominee's actions would remain valid if its nomination is subsequently revoked before the regulator decides.",
+   "A titleholder revoking a nomination would have to notify the other holders in writing as soon as reasonably practicable.",
+   "The National Offshore Petroleum Safety and Environmental Management Authority's corporate plan would require risk analysis only for matters within its functions."
+  ],
+  "affected": "Joint offshore titleholders, state and Northern Territory governments and the national offshore safety and environmental regulator are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:22:49.088105+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

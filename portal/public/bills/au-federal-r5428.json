@@ -131,7 +131,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-03-18",
+  "sentences": [
+   "The bill would correct drafting mistakes, update terminology and remove obsolete material from Commonwealth legislation, without changing the substance of the law through those corrections.",
+   "It would clarify provisions binding territory governments, replace gendered language and repeal six spent Acts, alongside redundant provisions scattered across other Commonwealth laws.",
+   "Most changes would begin 28 days after royal assent, while some corrections to earlier amending laws would take effect from the relevant earlier commencement."
+  ],
+  "changes": [
+   "Consumer Price Index provisions would use index reference period in place of reference base.",
+   "Redundant references to former agricultural industry bodies would be deleted from judicial review legislation.",
+   "The spent legislation concerning pollution assistance at Captains Flat would be repealed."
+  ],
+  "affected": "The bill would make explicit that the relevant Acts bind the Crown in the Australian Capital Territory and the Northern Territory.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:19:17.543974+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

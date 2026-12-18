@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-03-16",
+  "sentences": [
+   "The bill would amend the Corporations Act 2001 to deal with legal doubts caused by a 2004 approval of an auditing competency standard by the Australian Securities and Investments Commission (ASIC).",
+   "Because that approval was not lodged for registration by 1 December 2005, it would treat the approval as having been registered immediately after it was given.",
+   "Parts of the bill would operate retrospectively, and the amendments would apply from the date of Royal Assent."
+  ],
+  "changes": [
+   "Approvals, variations and revocations of auditing competency standards would be declared legislative instruments.",
+   "Auditors registered from 1 December 2005 under the standard would be validly registered from their purported registration date.",
+   "All other legislation registration requirements would be taken to have been met for the approval.",
+   "A right to compensation would apply if the measures amounted to an acquisition of property."
+  ],
+  "affected": "Auditors registered from 1 December 2005 under the competency standard approved in 2004 would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:24:51.451319+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

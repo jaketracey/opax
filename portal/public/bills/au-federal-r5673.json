@@ -43,7 +43,29 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-08-30",
+  "sentences": [
+   "The bill would correct technical errors in Commonwealth Acts that arose from drafting and clerical mistakes, without changing the substance of the law.",
+   "It would fix wrong cross references, citations, spelling, grammar and numbering, remove redundant text and modernise language in a range of existing Acts.",
+   "The whole Act would start 28 days after Royal Assent, and the government says the bill would have no financial impact."
+  ],
+  "changes": [
+   "It would correct the name of the international civil aviation convention cited in aviation security law.",
+   "It would fix several incorrect cross references in the Biosecurity Act 2015.",
+   "It would repeal a redundant subsection of the Civil Aviation Act 1988 whose specified period has expired.",
+   "It would update Excise Act arrest wording to refer to a person who commits an offence rather than one who is guilty.",
+   "It would replace a Fair Work Act reference to the Federal Magistrates Court with the Federal Circuit Court of Australia.",
+   "It would correct the name of the rules referred to in listed My Health Records Act provisions."
+  ],
+  "affected": "The explanatory memorandum identifies no change to anyone’s substantive legal rights or obligations.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:18:02.748505+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

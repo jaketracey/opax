@@ -113,7 +113,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-10-12",
+  "sentences": [
+   "The bill would require employers of working holiday makers to register with the Commissioner of Taxation and would widen tax information sharing with the Fair Work Ombudsman.",
+   "Registered employers could withhold tax at lower working holiday maker rates, and the visa application charge for the two working holiday visas would fall from $440 to $390.",
+   "It sits in a package with three companion bills on income tax rates, departing superannuation tax and the passenger movement charge, with measures generally applying from 1 January 2017."
+  ],
+  "changes": [
+   "Employers that fail to register by the due date could face an administrative penalty of 20 units.",
+   "The Commissioner would be able to cancel a registration if satisfied the employer is not a fit and proper person.",
+   "For employers with an Australian Business Number, registration and cancellation dates would be public on the Australian Business Register.",
+   "The Commissioner would have to report annually on working holiday makers, with the report tabled in Parliament.",
+   "The visa charge reduction would apply to applications made from the later of 1 July 2017 and the income tax rates bill commencing."
+  ],
+  "affected": "Employers of working holiday makers, applicants for subclass 417 and 462 visas, and the Commissioner of Taxation would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:22:51.565899+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-4348",

@@ -85,7 +85,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 12,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-08-10",
+  "sentences": [
+   "The bill would change the membership and oversight functions of the Parliamentary Joint Committee on Intelligence and Security and expand its access to reports and briefings.",
+   "The committee could initiate inquiries by majority resolution after consulting the responsible minister and review national security legislation before provisions expire under sunset clauses.",
+   "The eleven-member committee would retain a government majority, but the new rules would require at least one government and one opposition representative from each house."
+  ],
+  "changes": [
+   "The Inspector-General of Intelligence and Security would have to provide relevant ministerial reports to the committee within three months.",
+   "The Independent National Security Legislation Monitor could share reports on matters referred by the committee.",
+   "The committee could seek briefings from the National Security Adviser and the legislation monitor.",
+   "The amendments would begin the day after Royal Assent."
+  ],
+  "affected": "The changes would directly affect membership of the Parliamentary Joint Committee on Intelligence and Security.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:29:37.205953+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

@@ -107,7 +107,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 13,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2022-02-09",
+  "sentences": [
+   "The bill would change how political parties and other entities must state their names when authorising electoral, referendum and broadcast political communications.",
+   "Registered parties would use their current registered name, could drop words such as Incorporated or of Australia, and other disclosure entities would use their Transparency Register name.",
+   "The same rules would apply under referendum and public broadcasting laws, starting the day after Royal Assent for matter communicated from then on."
+  ],
+  "changes": [
+   "Registered parties would use their registered name rather than the name on their latest return.",
+   "Parties would be allowed to omit abbreviations duplicating a phrase, and branch or division words.",
+   "Other entities would use the name on their latest return if one was given, or otherwise their own name.",
+   "Broadcasting laws for the national broadcasters and other broadcasters would gain a definition of registered political party."
+  ],
+  "affected": "Registered political parties, disclosure entities such as significant third parties and associated entities, and other entities authorising communications would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:14:15.314254+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

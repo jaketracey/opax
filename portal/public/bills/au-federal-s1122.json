@@ -55,7 +55,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-02-06",
+  "sentences": [
+   "The bill would restore a legal ceiling on Commonwealth borrowing through inscribed stock and securities, so that the specified limit could not be exceeded without parliamentary approval.",
+   "It would amend the Commonwealth Inscribed Stock Act 1911 so that the total face value of stock and securities on issue could never exceed $600 billion.",
+   "The measure would start the day after Royal Assent and would cover securities already on issue as well as those issued after the change begins."
+  ],
+  "changes": [
+   "A new provision inserted after section 4 of the 1911 Act would cap outstanding debt under that Act at $600 billion.",
+   "Apart from the dollar figure, the operative wording would match provisions previously legislated.",
+   "Stock issued before commencement would count towards the limit.",
+   "Securities issued after commencement would also fall within the ceiling."
+  ],
+  "affected": "The Commonwealth, as the issuer of inscribed stock and securities under the Act, would be affected by the new borrowing limit.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:17:11.741603+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

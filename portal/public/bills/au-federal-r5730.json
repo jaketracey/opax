@@ -113,7 +113,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-10-13",
+  "sentences": [
+   "The bill would make three changes to veterans' compensation and health care, covering interim incapacity payments, mental health treatment eligibility and the age at which incapacity payments stop.",
+   "It would allow interim payments at 100% of normal earnings while superannuation is assessed, and link the incapacity payment cut-off to the age pension age.",
+   "Mental health treatment changes would start the day after Royal Assent, while the pension age changes would apply from 1 July 2017."
+  ],
+  "changes": [
+   "The Military Rehabilitation and Compensation Commission could decide that a person receives interim payments before their superannuation benefit is paid.",
+   "Overpaid interim payments would be recoverable once superannuation arrears are received.",
+   "Decisions about interim payments would not be open to reconsideration and review.",
+   "Anyone with one day of continuous full-time service would be eligible for treatment of specified mental health conditions.",
+   "People injured within two years of pension age would get 104 weeks of payments, extendable up to 130 weeks in some cases."
+  ],
+  "affected": "Current and former Defence Force members, including incapacitated members awaiting superannuation and those seeking mental health treatment, would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:21:06.961565+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

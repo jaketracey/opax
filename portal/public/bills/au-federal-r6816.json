@@ -79,7 +79,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-11-24",
+  "sentences": [
+   "The bill would change migration law so that non-citizens convicted of certain serious offences would fail the character test and could be considered for visa refusal or cancellation.",
+   "It would add a designated offence ground covering offences with a maximum penalty of at least two years involving violence, sexual conduct without consent, breaching protection orders or weapons.",
+   "The Minister or a delegate would still decide each case, and the whole Act would start the day after Royal Assent."
+  ],
+  "changes": [
+   "Common assault would only count if it caused bodily or mental harm or involved family violence.",
+   "Aiding, inducing, conspiring in or being a party to such offences would also count.",
+   "Foreign convictions would count if the conduct would be a similarly serious offence in the Australian Capital Territory.",
+   "The new ground would apply regardless of when the offence or conviction occurred.",
+   "The definition of character concern would expand, widening collection and disclosure of identifying information."
+  ],
+  "affected": "Non-citizens convicted of designated offences in Australia or overseas, including visa applicants and visa holders, are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:15:05.176205+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

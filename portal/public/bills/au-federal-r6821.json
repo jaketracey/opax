@@ -115,7 +115,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 3,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-11-25",
+  "sentences": [
+   "The bill would make discrimination because of a person's religious belief or activity, including holding no religious belief, unlawful in specified areas of public life.",
+   "It would ban direct and indirect discrimination in areas such as work, education, premises, goods and services, accommodation, sport and clubs, and would create a Religious Discrimination Commissioner.",
+   "Certain good faith conduct by religious bodies would not count as discrimination, and the bill would sit alongside a companion consequential amendments bill dealing with complaints."
+  ],
+  "changes": [
+   "Good faith statements of belief would not, by themselves, be discrimination under Commonwealth, state or territory anti-discrimination law.",
+   "The protection for statements would not apply to malicious statements or those that threaten, intimidate, harass or vilify a person or group.",
+   "Victimisation and discriminatory advertisements would become criminal offences.",
+   "Religious hospitals, aged care facilities, accommodation providers and disability service providers would be able to make faith-based decisions only in employment and partnerships, under a publicly available policy.",
+   "The bill would commence on a date set by Proclamation, or otherwise six months after Royal Assent."
+  ],
+  "affected": "Religious bodies, including religious schools and charities, religious hospitals and aged care providers, employers, and people who hold or do not hold religious beliefs are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:16:47.374983+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-7615",

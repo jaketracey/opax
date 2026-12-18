@@ -107,7 +107,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-02-26",
+  "sentences": [
+   "The bill would revise controls on supplying defence technology, publishing sensitive information and brokering controlled goods, narrowing some requirements and adding exceptions and prohibition powers.",
+   "It would provide another 12 months before specified offences and record-keeping duties apply, and generally limit publication approval requirements to controlled military technology.",
+   "Oral supplies would be exempt only where they neither provide access to controlled technology nor support military use or a weapons of mass destruction program."
+  ],
+  "changes": [
+   "Supply and brokering permits could be sought for projects and issued to participants.",
+   "Supplies of controlled dual-use technology made in preparation for publication would gain an exception.",
+   "The Defence Secretary could temporarily prohibit publication where grounds for a ministerial prohibition may exist.",
+   "A review would follow commencement of the supply offence after two years, with later reviews no more than five years apart."
+  ],
+  "affected": "Defence and dual-use industries, universities, research organisations, brokers and Defence decision makers are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:21:21.891221+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

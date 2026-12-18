@@ -87,9 +87,37 @@
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7517%22",
    "document_date": "2026-07-01",
    "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7517_first-reps/0000%22",
+   "document_date": "2026-07-01",
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 14,
+  "basis": "text",
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "describes_version": "as introduced",
+  "as_of": "2026-07-01",
+  "sentences": [
+   "The bill would create a new Aboriginal and Torres Strait Islander Aged Care Commissioner within the Aged Care Quality and Safety Commission and make a range of other changes to aged care law.",
+   "The Minister would appoint an Aboriginal or Torres Strait Islander person for up to five years through a merit-based process that includes publicly advertising the position.",
+   "The Commissioner provisions would start on 1 July 2027, while the other measures would start the day after Royal Assent."
+  ],
+  "changes": [
+   "The Commissioner would advise on improving access to funded services and advocate for Aboriginal and Torres Strait Islander people’s views, needs and experiences to shape care.",
+   "The Commissioner would have to publish an annual work plan and give the Minister an annual report.",
+   "Registered providers could request subsidies for home support, assistive technology and home modifications before lodging claims, with payments recoverable as debts if required claims are missing.",
+   "The System Governor could approve these advances in prescribed circumstances or if likely to reduce a risk to the provider’s financial viability and sustainability that could disrupt its funded aged care services.",
+   "Registered providers would have to refund overpaid individual contributions under the rules.",
+   "On a change of provider, refundable deposit duties would generally pass to the incoming provider if services continue at the same home, subject to exceptions in the rules."
+  ],
+  "affected": "Registered aged care providers, older Aboriginal or Torres Strait Islander people accessing funded aged care, and individuals in residential care are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:09:49.852374+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

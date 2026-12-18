@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-09-11",
+  "sentences": [
+   "The bill would restrict commercial supply of items containing Indigenous cultural expressions, including art and souvenirs, through changes to the Australian Consumer Law and new offences.",
+   "Permitted supply would require Australian manufacture and supply by, or under arrangements with, the Indigenous communities or artists connected to the expression under the proposed exception.",
+   "A representative Indigenous committee would monitor compliance and advise the minister on legislative changes, with the amendments beginning the day after the bill receives Royal Assent."
+  ],
+  "changes": [
+   "Cultural expression would include imitations or works resembling expressions connected to Indigenous communities or artists.",
+   "An Indigenous artist would need both self-identification and recognition by the relevant community.",
+   "The proposed supply offence would impose strict liability, subject to its specified defence.",
+   "Defendants relying on authorised supply arrangements would bear the burden of proving those arrangements."
+  ],
+  "affected": "The changes would affect Indigenous artists and communities and people supplying consumers with goods containing Indigenous cultural expressions.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:17:14.869686+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

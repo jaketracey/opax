@@ -131,7 +131,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-11-27",
+  "sentences": [
+   "The bill would support the shift from quarantine law to the proposed biosecurity framework by repealing old legislation, updating other laws and creating transitional arrangements.",
+   "It would carry existing directions, approvals and regulatory activity into the new system, while allowing some quarantine provisions to operate until outstanding matters are completed.",
+   "Ports and landing places would receive an extendable three-year transition, while industry participants with transitional approved arrangements would have up to three years to meet requirements."
+  ],
+  "changes": [
+   "The Quarantine Act 1908 and Quarantine Charges (Collection) Act 2014 would be repealed.",
+   "Existing quarantine officers would be authorised as biosecurity officers under the new framework.",
+   "Unpaid quarantine fees and charges would remain recoverable after repeal.",
+   "Existing investigations into possible quarantine breaches could continue using modified biosecurity enforcement powers."
+  ],
+  "affected": "The transition would affect port and landing place operators and quarantine officers authorised as biosecurity officers under the new framework.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:23:29.699813+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

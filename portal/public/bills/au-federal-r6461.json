@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-12-02",
+  "sentences": [
+   "The bill would require the Climate Change Authority to review how three degrees of global warming would affect Australian society, the economy and the environment.",
+   "It would insert a new section into the authority's governing Act, requiring the review to reach the Minister by 1 July 2020 and be published on the authority's website.",
+   "The whole Act would start the day after Royal Assent, and the sponsor states it would have no financial impact."
+  ],
+  "changes": [
+   "The authority would have to conduct a special review on three degrees of warming.",
+   "The review would have to be given to the Minister by 1 July 2020.",
+   "The review would have to be published at the same time it is provided.",
+   "New section 59A would reproduce the review provisions in section 60 and specify the Authority’s reporting obligations."
+  ],
+  "affected": "The proposal would require the Climate Change Authority to conduct the review.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:13:25.083761+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

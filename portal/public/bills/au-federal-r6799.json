@@ -125,7 +125,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 6,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-10-28",
+  "sentences": [
+   "The bill would change how Pharmaceutical Benefits Scheme (PBS) medicine prices are cut over time and add measures to secure supply of older, low-cost medicines.",
+   "It would set 5% price cuts at the fifth and tenth listing anniversaries and 26.1% at the fifteenth, rising to 30% in 2027, with the cap lifted to 60%.",
+   "Parts would start on 1 July 2022, 1 October 2022 and 1 July 2023, with first new brand cuts reverting to 16% from 1 July 2027."
+  ],
+  "changes": [
+   "Brands priced at $4.00 or less would face no further price reductions under the Act.",
+   "Brands priced at $2.00 or less would rise to $2.50 on 1 October 2022.",
+   "Suppliers of protected brands would have to hold four or six months of usual stock in Australia.",
+   "The Minister would gain power to delist or refuse listing for suppliers who breach stock rules or discount cheap brands.",
+   "Failing to notify the Minister of likely or actual stock breaches would be an offence carrying 60 penalty units."
+  ],
+  "affected": "Companies responsible for supplying PBS listed medicine brands and the Minister for Health are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:15:46.057876+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

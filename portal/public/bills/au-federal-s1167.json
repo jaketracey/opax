@@ -67,7 +67,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-12-05",
+  "sentences": [
+   "The bill would prohibit constitutional corporations from mining thermal coal within Queensland’s Galilee Basin, including operations otherwise permitted under existing laws or mining titles.",
+   "It would create a strict liability offence for prohibited mining, with a stated penalty of two years’ imprisonment, 1000 penalty units or both.",
+   "The prohibition would start the day after Royal Assent, apply within defined basin boundaries and retain constitutional requirements for any acquisition of property on just terms."
+  ],
+  "changes": [
+   "A new federal prohibition would cover thermal coal mining by constitutional corporations in the basin.",
+   "Conflicting laws, permits and mining titles would not override the prohibition.",
+   "Mining operations would be defined using an existing federal environment law definition."
+  ],
+  "affected": "Constitutional corporations proposing thermal coal mines in the Galilee Basin, including Adani, are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:33:13.507995+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

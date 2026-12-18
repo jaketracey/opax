@@ -105,9 +105,35 @@
    "url": "https://www.legislation.gov.au/C2013A00083",
    "document_date": "2013-06-28",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r4986_ems_be3baea3-8c58-496c-87eb-fb00e2198720%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-03-14",
+  "sentences": [
+   "The bill would authorise funding and borrowing for Australia’s bilateral loan agreement with the International Monetary Fund, and broaden funding authority for quota payments.",
+   "The agreement would make up to 4.61 billion Special Drawing Rights available, with drawings allowed only when the Fund’s existing specified resources are insufficient.",
+   "Changes to the agreement’s lending limit or term would require further legislation before payments under the amended agreement, and the bill would commence after Royal Assent."
+  ],
+  "changes": [
+   "A standing appropriation would fund drawings that the Treasurer is satisfied Australia must meet under the agreement.",
+   "The Treasurer’s borrowing authority would expressly cover payments under the bilateral agreement.",
+   "Quota payment funding would extend to payments in foreign or Australian currency.",
+   "Other agreement amendments could be recognised through a disallowable legislative instrument."
+  ],
+  "affected": "The payments would affect the Commonwealth, the Treasurer and the International Monetary Fund.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:29:22.262669+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

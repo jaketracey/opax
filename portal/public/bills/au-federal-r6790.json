@@ -113,7 +113,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-10-21",
+  "sentences": [
+   "The bill would amend offshore petroleum law and several other Acts so they work alongside a new framework for offshore electricity infrastructure in Commonwealth waters.",
+   "It would clarify the role of the National Offshore Petroleum Safety and Environmental Management Authority as offshore infrastructure regulator, with separate planning, reporting and funding arrangements.",
+   "Schedule 1 would start with the Offshore Electricity Infrastructure Act 2021, by proclamation or the day after the six-month period beginning on that Act’s royal assent."
+  ],
+  "changes": [
+   "People carrying out offshore activities under specified permissions would have to avoid undue interference with offshore infrastructure activities unless authorised.",
+   "Offshore renewable energy and transmission infrastructure would be excluded from the definition of a sea installation.",
+   "Government authorisations under the new Act would not count as actions under environment protection law.",
+   "The offshore infrastructure registrar would be notified of telecommunications protection zone declarations."
+  ],
+  "affected": "The changes would affect people conducting offshore activities under a permit, lease, licence, authority or consent.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:14:45.663785+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

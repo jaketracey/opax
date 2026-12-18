@@ -105,9 +105,36 @@
    "url": "https://www.legislation.gov.au/C2013A00059",
    "document_date": "2013-06-21",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r5023_ems_507df714-915a-41bc-9b04-2601b8862038%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-03-20",
+  "sentences": [
+   "The bill would change financial market clearing protections, regulatory compliance assessments and information-sharing powers for Australian financial regulators and the Clean Energy Regulator.",
+   "It would protect transfers of client positions and collateral when a clearing participant defaults, and allow regulators more flexibility over the frequency of licence assessments.",
+   "The amendments would take effect 28 days after royal assent and allow regulations to require annual assessments of specified market and clearing licensees."
+  ],
+  "changes": [
+   "Central counterparties could enforce security over all asset types, including securities held electronically.",
+   "The Australian Securities and Investments Commission could assist pan-European regulators with supervision and enforcement.",
+   "The Commission would have to report annually on its use of information-gathering powers.",
+   "The Reserve Bank could share protected information with approved or prescribed recipients and impose confidentiality conditions.",
+   "The Clean Energy Regulator could share protected information with licensed or prescribed trade repositories under statutory conditions."
+  ],
+  "affected": "The amendments would affect clearing participants and their clients, central counterparties, market and clearing licensees, and the specified Australian regulators.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:30:57.102462+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

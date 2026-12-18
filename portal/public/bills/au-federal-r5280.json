@@ -137,7 +137,29 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-06-18",
+  "sentences": [
+   "The bill would set up the Emissions Reduction Fund by amending the carbon farming law so the Clean Energy Regulator can credit and buy emissions reductions across the economy.",
+   "The Regulator would mainly run reverse auctions and sign contracts paying for units once delivered, with crediting periods of 7 years, or 25 years for carbon storage projects.",
+   "Existing carbon farming projects would be moved across automatically, and the changes would start on a day fixed by proclamation or six months after assent."
+  ],
+  "changes": [
+   "Projects would need to be new and not likely to proceed because of other government funding.",
+   "A fit and proper person test would replace recognition as an offsets entity.",
+   "Carbon storage projects could choose a 25 year permanence period, with credits discounted by 20 per cent.",
+   "The advisory committee would be renamed and could have up to nine members.",
+   "Audit reports would follow risk based rules instead of accompanying every project report.",
+   "Coverage would extend to the exclusive economic zone and continental shelf."
+  ],
+  "affected": "Project proponents, existing carbon farming participants, the Clean Energy Regulator and the expert methodology committee are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:27:13.880707+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-3271",

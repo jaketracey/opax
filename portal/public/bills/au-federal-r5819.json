@@ -137,7 +137,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-02-16",
+  "sentences": [
+   "The bill would extend goods and services tax (GST) to certain low value goods bought overseas by consumers and brought into Australia with supplier assistance.",
+   "Goods with a customs value of $1,000 or less when the price is agreed would qualify, with platforms or redeliverers sometimes responsible for GST.",
+   "The proposal would apply from 1 July 2017, while the new rules would exclude tobacco and alcoholic beverages because GST is already collected on importation."
+  ],
+  "changes": [
+   "Eligible overseas suppliers could choose simplified registration and reporting, without access to input tax credits.",
+   "Approved customs notifications would prevent GST being charged again at importation after a taxable sale.",
+   "Suppliers would have to tell purchasers how much GST applies when the price is agreed."
+  ],
+  "affected": "Consumers importing low value goods, overseas suppliers, electronic distribution platform operators and redelivery businesses would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:22:32.259697+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-4706",

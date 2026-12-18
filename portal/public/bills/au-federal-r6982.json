@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2023-03-20",
+  "sentences": [
+   "The bill would amend the Fair Work Act 2009 to add a right to disconnect outside working hours to the National Employment Standards for employees.",
+   "Employers would be barred from contacting staff outside their hours unless there is an emergency or genuine welfare matter, or the employee receives an availability allowance.",
+   "The changes would start the day after Royal Assent and would apply on or after that commencement."
+  ],
+  "changes": [
+   "The right to disconnect would be listed as a minimum employment standard.",
+   "Employees would not be required to monitor, read or answer employer emails, calls or other messages outside work hours without an availability allowance.",
+   "An availability allowance would mean payment for being rostered or directed to stay available for work."
+  ],
+  "affected": "Employers and employees covered by the National Employment Standards would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:10:37.196448+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

@@ -61,7 +61,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-11-17",
+  "sentences": [
+   "The bill would extend Parenting Payment for single parents until their youngest child turns 16 and create enforceable flexible work request rights for carers.",
+   "Eligible employees could seek changes to hours, work patterns or location, with employers required to respond within 21 days and justify refusals on serious business grounds.",
+   "Parenting payment changes would start after three months from royal assent and require a parliamentary appropriation, while workplace amendments would begin the day after assent."
+  ],
+  "changes": [
+   "The youngest-child age limit for single-parent payment eligibility would rise from eight to 16.",
+   "The workplace tribunal could make orders enforcing flexible work request requirements.",
+   "Breaching a flexible working arrangements order would attract civil remedies.",
+   "Flexible work arrangements would become a permitted subject for enterprise agreements."
+  ],
+  "affected": "Single parents, eligible employees with caring responsibilities, national system employers and Fair Work Australia would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:24:25.102749+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

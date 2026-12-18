@@ -107,7 +107,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-03-25",
+  "sentences": [
+   "The bill would preserve the building industry regulator's access to compulsory information gathering for suspected workplace law breaches by extending its examination notice application period.",
+   "Applications to a nominated presidential member of the Administrative Appeals Tribunal would remain possible until 1 June 2017, replacing the existing 1 June 2015 deadline.",
+   "The existing safeguards would continue, including tribunal assessment, Commonwealth Ombudsman oversight and at least 14 days' notice before a person is required to attend questioning."
+  ],
+  "changes": [
+   "The statutory application window would increase from three years to five years.",
+   "A new legislative note would identify the revised final date for applications.",
+   "Compulsory requests for relevant information, documents and attendance would remain available during the additional two-year period."
+  ],
+  "affected": "Building industry participants, recipients of examination notices and the Director of the Fair Work Building Industry Inspectorate would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:29:49.044645+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-3768",

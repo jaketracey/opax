@@ -107,7 +107,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-04-18",
+  "sentences": [
+   "The bill would repeal the 2012 road safety pay law, which would abolish the tribunal set up under it, and let the Minister make rules on transitional matters.",
+   "Transitional rules would be legislative instruments open to disallowance, and could, for example, keep some or all of the 2014 owner driver pay and conditions order operating.",
+   "Rights and obligations already accrued under the old law would not be extinguished, and any savings from abolishing the tribunal would go to the National Heavy Vehicle Regulator."
+  ],
+  "changes": [
+   "The whole 2012 road safety pay Act would be repealed.",
+   "Transitional rules would apply despite the general rule on the effect of repealing an Act.",
+   "Transitional rules would not be able to create offences or penalties, grant arrest or search powers, impose taxes or amend the Act.",
+   "The repealed Act would be removed from the list in the judicial review of administrative decisions law."
+  ],
+  "affected": "Owner drivers in supermarket distribution or long distance operations, the Road Safety Remuneration Tribunal and the Minister are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:25:01.376547+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-4195",

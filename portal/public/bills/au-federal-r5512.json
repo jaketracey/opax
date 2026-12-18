@@ -103,7 +103,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-08-17",
+  "sentences": [
+   "The bill would allow couples to marry and have their marriages recognised without restrictions based on their sex, sexual orientation, gender identity or intersex status.",
+   "It would redefine marriage as a union of two people and recognise qualifying overseas marriages, including those celebrated before the amendments begin, subject to existing restrictions.",
+   "Ministers of religion and chaplains would retain discretion to refuse ceremonies, while other authorised celebrants would remain subject to discrimination law when solemnising marriages."
+  ],
+  "changes": [
+   "Marriage vows could refer to a partner or spouse as alternatives to wife or husband.",
+   "Authorised state and territory officers could not refuse a marriage where doing so would constitute unlawful discrimination.",
+   "The prohibited relationship rules would expressly cover marriages between any siblings.",
+   "The main marriage and related discrimination amendments would begin on the fourteenth day after Royal Assent."
+  ],
+  "affected": "Couples seeking to marry, couples married overseas, celebrants, religious ministers, chaplains and marriage registry officers would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:28:29.567259+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

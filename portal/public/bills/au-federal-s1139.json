@@ -55,7 +55,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 4,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-08-14",
+  "sentences": [
+   "The bill would require holders of petroleum retention leases and production licences to submit taxation transparency reports to the National Offshore Petroleum Titles Administrator.",
+   "Reports would disclose estimates of recoverable petroleum quantities and values, the data supporting those estimates, and related payments to Commonwealth, state or territory governments.",
+   "The reporting requirements would become conditions of leases and licences under offshore petroleum legislation, with the bill beginning the day after Royal Assent."
+  ],
+  "changes": [
+   "Retention lease holders would submit a report within 30 days of a grant and each lease year's expiry.",
+   "Production licence holders would submit equivalent reports within 30 days of a grant and each licence year's expiry.",
+   "The Titles Administrator would have to record information from the latest report in the statutory Register."
+  ],
+  "affected": "Petroleum retention lease holders, petroleum production licence holders and the National Offshore Petroleum Titles Administrator would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:31:24.134194+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-5360",

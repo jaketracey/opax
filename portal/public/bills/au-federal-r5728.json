@@ -115,7 +115,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-09-14",
+  "sentences": [
+   "The bill would set up a compulsory national vote asking Australians whether the law should change so same-sex couples can marry, run largely like a referendum.",
+   "The writ would issue within 120 days of commencement, and the result would turn on whether more than 50 per cent of votes cast favoured the proposal.",
+   "The result would not legally bind Parliament, and a separate bill would be needed to change marriage law if the vote succeeded."
+  ],
+  "changes": [
+   "Separate yes and no committees would each receive $7.5 million in public funding.",
+   "Donations of up to $1,500 to each committee would be tax deductible.",
+   "Broadcasters would face an advertising blackout from the end of the Wednesday before polling day until polls close.",
+   "Paid robocall and text message advertisements without authoriser details would become offences carrying up to 10 penalty units.",
+   "Members of federal Parliament would appoint scrutineers and could challenge the result in the High Court."
+  ],
+  "affected": "People entitled to vote at elections, broadcasters including the Special Broadcasting Service, the Electoral Commission and members of federal Parliament are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:23:39.182834+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-4372",

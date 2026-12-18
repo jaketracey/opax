@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-02-20",
+  "sentences": [
+   "The bill would broaden terrorism-related presumptions against bail and parole, and expand eligibility and information-protection arrangements for continuing detention orders after prison sentences end.",
+   "The presumptions would cover specified past terrorism charges or convictions, control orders and support for terrorist acts, including when the current federal offence is unrelated.",
+   "Release could still occur in exceptional circumstances, while decisions concerning children would treat their best interests as primary and community protection as paramount considerations."
+  ],
+  "changes": [
+   "A new presumption against parole would apply to the specified terrorism-linked offenders.",
+   "Children’s terrorism sentences could have a lower minimum non-parole period where exceptional circumstances justify it.",
+   "Continuing detention eligibility would extend to people whose sentences for an eligible terrorism offence and another offence run concurrently or cumulatively.",
+   "Escaping custody would not remove an otherwise eligible offender from the continuing detention scheme.",
+   "Disclosure of detention applications would be subject to court protections and national security information certificates."
+  ],
+  "affected": "The changes would affect federal defendants and offenders with specified terrorism links, including children, bail authorities, sentencing courts and the Attorney-General.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:18:39.049379+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

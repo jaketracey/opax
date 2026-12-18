@@ -97,7 +97,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-06-21",
+  "sentences": [
+   "The bill would require migration agents who paid a reduced registration charge to pay an adjustment when their assistance no longer meets non-commercial conditions.",
+   "It would define non-commercial work to require an association with an Australian non-profit organisation operating solely as a charity or for community benefit.",
+   "The changes would accompany migration agent regulation amendments and revised charge regulations, while excluding agents already liable for an adjustment in their current registration period."
+  ],
+  "changes": [
+   "Definitions scattered across the charge legislation would be consolidated into a single section.",
+   "The adjustment formula would use new terms for the general charge and the non-commercial charge already paid.",
+   "The remaining period used in the calculation would start when an agent first gives assistance outside the non-commercial conditions."
+  ],
+  "affected": "Migration agents applying to pay the lower charge for non-commercial work would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:11:44.928406+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

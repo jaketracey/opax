@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-05-02",
+  "sentences": [
+   "The bill would set national rules for poker machines in Australia, aiming to limit harm to problem gamblers by limiting how fast losses occur.",
+   "Every user would have to register and set a loss limit, and machines would cap bets at $1 per spin, jackpots at $500 and standing credit at $20.",
+   "Venues with over 5 machines would comply by 31 December 2021 and smaller venues by 31 December 2023, while States and Territories could add consistent restrictions."
+  ],
+  "changes": [
+   "Automatic teller machines at poker machine venues would block withdrawals over $250 in 24 hours.",
+   "Machines would only accept banknotes of $20 or less.",
+   "Play would stop immediately once a user reaches their loss limit within the limit period.",
+   "The Secretary of the Department would act as Regulator, approving precommitment systems for 10 years.",
+   "Breaches would attract civil penalties of up to 500 penalty units per machine, or 2000 units for three or more machines."
+  ],
+  "affected": "Poker machine users, venues, machine suppliers and corporations selling or leasing machines would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:25:53.820333+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

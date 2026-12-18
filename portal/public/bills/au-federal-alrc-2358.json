@@ -93,9 +93,35 @@
    "url": "https://www.legislation.gov.au/C2013A00025",
    "document_date": "2013-03-28",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r4997_ems_73f37875-0cd8-4167-9d36-b2dbfd38cb90%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-03-14",
+  "sentences": [
+   "The bill would make the existing temporary reduction in commercial television licence fees permanent by putting a revised fee scale into the legislation.",
+   "The revised scale would halve the rates charged on broadcasters’ gross earnings, setting the highest rate at 4.5 per cent of those earnings.",
+   "The amendments would apply to fees payable after commencement, with the two schedules taking effect on the day following Royal Assent to the bill."
+  ],
+  "changes": [
+   "A revised sliding scale would lower fee rates across all earnings bands.",
+   "The fee calculation for licensees changing accounting periods would be adjusted to reflect the reduced rates.",
+   "Existing rebates would be unavailable for accounting periods whose fees fall under the permanent reduction.",
+   "The bill would remove the spent provision for additional fees for 1999, 2000 and 2001."
+  ],
+  "affected": "Commercial television broadcasting licensees liable for annual licence fees are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:28:38.330422+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-33",

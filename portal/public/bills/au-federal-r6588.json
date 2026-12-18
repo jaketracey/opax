@@ -91,7 +91,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2020-08-27",
+  "sentences": [
+   "The bill would make consequential changes to support a separate bill creating a National Commissioner for Defence and Veteran Suicide Prevention as an independent statutory office holder.",
+   "It would remove the Commissioner, and related documents held by the Attorney-General's Department, from freedom of information laws, and let the intelligence oversight watchdog share information with the Commissioner.",
+   "The whole bill would start at the same time as the main Commissioner law, and the government has provided $42.7 million over five years for the role."
+  ],
+  "changes": [
+   "The Commissioner would be added to the list of bodies exempt from freedom of information laws.",
+   "Department documents about inquiries, private hearings, summonses, intelligence arrangements and information disclosures by the Commissioner would be exempt from freedom of information requests.",
+   "Department documents about administrative aspects of the role would remain open to freedom of information requests.",
+   "The Commissioner and the Department, to the same extent, would also be exempt from the Privacy Act.",
+   "Regulations would be able to prescribe the Commissioner so the Inspector-General of Intelligence and Security could give it information or documents."
+  ],
+  "affected": "The Commissioner, the Attorney-General's Department, current and former Inspectors-General of Intelligence and Security, and people providing information to the Commissioner are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:14:09.910091+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

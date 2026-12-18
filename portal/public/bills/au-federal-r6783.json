@@ -95,7 +95,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-10-20",
+  "sentences": [
+   "The bill would create a temporary levy on offshore petroleum production to recover Commonwealth spending on decommissioning the Laminaria and Corallina oil fields, plus linked infrastructure.",
+   "Registered holders of petroleum production licences would pay 48 cents per barrel of oil equivalent measured at the wellhead, with the rate lowered if it would collect more than unrecovered costs.",
+   "The levy would apply to financial years starting from 1 July 2021 to 1 July 2029, commencing the day after Royal Assent alongside a companion Treasury Laws Amendment bill."
+  ],
+  "changes": [
+   "The Resources Minister would be able to end the levy early once satisfied Commonwealth costs had been recovered.",
+   "Licence holders would lodge annual returns with the Commissioner of Taxation within six months after each levy year.",
+   "Levy would be due 21 days after a notice of assessment is issued.",
+   "Objections to a levy assessment would have to be lodged within 60 days.",
+   "The levy would not be deductible for income tax and would count as excluded expenditure for petroleum resource rent tax."
+  ],
+  "affected": "The levy would affect anyone registered as holding a petroleum production licence at any point during the levy year.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:13:59.001328+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

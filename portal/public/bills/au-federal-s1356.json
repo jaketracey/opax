@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2022-11-22",
+  "sentences": [
+   "The bill would ban bringing into Australia any goods made wholly or partly using forced labour, by amending the customs law that governs imports.",
+   "It would add a new absolute prohibition to the customs law, define forced labour by reference to the Criminal Code, and treat such goods as prohibited imports.",
+   "The ban would apply regardless of where goods came from, would start the day after Royal Assent, and would cover goods imported from that date onward."
+  ],
+  "changes": [
+   "Importing goods made wholly or partly by forced labour would be absolutely prohibited.",
+   "Forced labour would carry the meaning given in the Criminal Code.",
+   "Such imports would attract the same penalties as other prohibited imports under customs regulations.",
+   "The heading of the existing general import prohibition section would be renamed."
+  ],
+  "affected": "People importing goods into Australia that were produced wholly or partly by forced labour would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:10:43.242461+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

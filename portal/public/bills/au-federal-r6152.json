@@ -119,7 +119,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-06-28",
+  "sentences": [
+   "The bill would introduce protections during cross-examination in family law cases involving alleged family violence, including limits on parties directly questioning each other.",
+   "Where set conditions applied, both parties would have to question each other through lawyers, and in other alleged violence cases courts would have to apply other protections.",
+   "The changes would cover all family law proceedings, including property matters and existing cases, and apply to cross-examinations held six months after commencement."
+  ],
+  "changes": [
+   "Where family violence was alleged, the ban would apply if either party was charged with or convicted of a violence offence against the other.",
+   "It would also apply where a final family violence order covered both parties or a personal protection injunction was directed against the other party.",
+   "Courts would be able to order the ban on their own initiative or on application, including by an alleged victim or an independent children's lawyer.",
+   "A review would have to start as soon as possible after the second anniversary, unless regulations altered the period beforehand."
+  ],
+  "affected": "Parties to family law proceedings with family violence allegations between them, including intervening parties involved in those allegations, and independent children's lawyers would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:23:06.293939+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-5358",

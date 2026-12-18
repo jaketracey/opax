@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-12-03",
+  "sentences": [
+   "The bill would restrict long voyages carrying live sheep or lambs to or through the Persian Gulf or Red Sea, then phase out those exports.",
+   "During a five-year transition, the covered exports would be prohibited in July, August and September, with the restriction applying throughout the year after the transition.",
+   "Shorter voyages would be excluded, and equivalent restrictions under the Export Control Act 2018 would be contingent on that Act commencing."
+  ],
+  "changes": [
+   "New licence conditions would apply to livestock export licences in force after commencement, including licences granted earlier.",
+   "The Secretary would have to notify licence holders where there were reasonable grounds to believe a new condition had been breached.",
+   "The route restriction would include ships passing through the named seas to reach another destination."
+  ],
+  "affected": "Live sheep and lamb exporters holding livestock export licences are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:34:29.455468+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

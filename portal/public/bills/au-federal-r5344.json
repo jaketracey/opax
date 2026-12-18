@@ -131,7 +131,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-09-25",
+  "sentences": [
+   "The bill would tighten payment rules for job seekers who miss employment appointments and allow specified older cohorts to lose concessions from job search requirements.",
+   "From 1 January 2015, suspended payments would usually await attendance, and from 1 July 2015, certain missed appointments could also lead to lost back pay.",
+   "The Secretary could restore payments earlier if appropriate, and the changes would exclude parenting payment recipients in the specified young-parent and jobless-family trials."
+  ],
+  "changes": [
+   "The secretary could withhold an instalment until the relevant payment suspension ends.",
+   "Specified suspension and withholding decisions would lose internal review and Social Security Appeals Tribunal review.",
+   "A legislative instrument could exclude groups aged 55 or over from voluntary-work and paid-work participation concessions."
+  ],
+  "affected": "Job seekers receiving participation payments, including specified groups aged 55 or over, would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:27:20.907822+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-3636",

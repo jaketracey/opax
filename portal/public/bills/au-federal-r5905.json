@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-06-21",
+  "sentences": [
+   "The bill would tighten pension residence requirements, stop pension supplement payments during extended overseas absences, and change family payment income tests and benefit waiting periods.",
+   "It would double the maximum liquid assets waiting period from 13 to 26 weeks for new claims for Youth Allowance, Austudy, Newstart Allowance and Sickness Allowance.",
+   "The new pension residence tests would apply to first-time applicants, while existing exemptions, including those for refugees, and protections for previous pension recipients would continue."
+  ],
+  "changes": [
+   "The pension supplement's basic amount would stop after six weeks temporarily overseas or immediately on permanent departure.",
+   "The family tax benefit Part A comparison calculation would apply a 30% taper to income above the higher income free area.",
+   "Applicants unable to meet the new working life residence or self-sufficiency tests could qualify through 15 continuous years of Australian residence."
+  ],
+  "affected": "New pension applicants, pensioners overseas, families receiving family tax benefit and claimants with liquid assets are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:12:26.980337+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

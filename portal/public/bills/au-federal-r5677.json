@@ -113,7 +113,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-08-31",
+  "sentences": [
+   "The bill would let the agriculture department share information about people who pay primary industry levies with rural research and development corporations, so each could build a register of its levy payers.",
+   "A corporation seeking levy payer information would need to consult its industry, request access and obtain ministerial approval.",
+   "The Australian Bureau of Statistics could also receive the information, and the main changes would start the day after Royal Assent."
+  ],
+  "changes": [
+   "Recipients would be limited to using the information for registers, de-identified statistics and their legal or funded functions.",
+   "Passing the information on to third parties would be banned unless the department Secretary permits it in writing.",
+   "The Secretary would be able to delegate that permission power to senior executive staff.",
+   "Separate rules on using this information for the dairy and meat and livestock corporations would be repealed, with savings for earlier information."
+  ],
+  "affected": "Levy and charge payers, rural research and development corporations and the Australian Bureau of Statistics are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:19:06.926720+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-4280",

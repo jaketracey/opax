@@ -143,7 +143,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-02-12",
+  "sentences": [
+   "The bill would authorise additional funding for parliamentary departments through appropriations from the Consolidated Revenue Fund, as part of the additional estimates package.",
+   "It would provide departmental, administered and capital funding, and replenish urgent spending advances available to the presiding officers responsible for each parliamentary department.",
+   "The legislation would begin on royal assent and cease at the start of 1 July 2017, with ordinary government spending covered by separate companion bills."
+  ],
+  "changes": [
+   "The urgent advance limit for Parliamentary Services would be restored to $1 million.",
+   "Advance limits for the Senate, House of Representatives and Parliamentary Budget Office would each be restored to $300,000.",
+   "Spending already covered by an advance would be deducted from the corresponding scheduled appropriation.",
+   "The Senate President and House Speaker would jointly be responsible for the Parliamentary Budget Office advance."
+  ],
+  "affected": "Parliamentary departments, the Parliamentary Budget Office and the responsible presiding officers would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:21:58.174676+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

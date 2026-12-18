@@ -107,7 +107,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-02-26",
+  "sentences": [
+   "The bill would extend offshore title administration levies to boundary-change petroleum exploration permits and update statutory references to the offshore regulator's inspectors in levy legislation.",
+   "The annual levy would apply when a boundary-change permit takes effect and on each anniversary, allowing the titles administrator to recover its administrative costs.",
+   "The levy amendments would begin with the companion bill's boundary-change permit provisions, while the inspector changes would begin the day after royal assent."
+  ],
+  "changes": [
+   "Boundary-change exploration permits would be added to the categories of title attracting the annual administration levy.",
+   "Levy legislation would gain a definition covering inspectors appointed by the National Offshore Petroleum Safety and Environmental Management Authority.",
+   "The obsolete definition of occupational health and safety inspector would be removed."
+  ],
+  "affected": "The proposal would affect holders of boundary-change petroleum exploration permits and the National Offshore Petroleum Titles Administrator.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:20:49.751892+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": [

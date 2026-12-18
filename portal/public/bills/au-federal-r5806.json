@@ -113,7 +113,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-02-08",
+  "sentences": [
+   "The bill would shorten and narrow a transitional exemption from enterprise agreement content rules for building industry participants seeking Commonwealth-funded construction work under the building code.",
+   "The exemption would expire at the end of 31 August 2017 and allow tendering or expressions of interest without allowing a non-compliant agreement at contract award.",
+   "The changes would apply to submissions made after commencement, while earlier expressions of interest and tenders would retain the previous transitional treatment for contract awards."
+  ],
+  "changes": [
+   "The original exemption ending before 29 November 2018 would be brought forward.",
+   "For new submissions, participants would need a compliant enterprise agreement before being awarded the relevant work.",
+   "Earlier submissions could still lead to contract awards until 28 November 2018 under the previous exemption."
+  ],
+  "affected": "Building industry participants with enterprise agreements made before 2 December 2016 seeking Commonwealth-funded work are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:36:17.215450+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-4549",

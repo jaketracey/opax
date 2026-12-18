@@ -113,7 +113,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2022-02-09",
+  "sentences": [
+   "The bill would amend the Commonwealth Electoral Act 1918 to stop foreign campaigners from authorising electoral material, fundraising or directly spending on elections, and would raise penalties for misleading voters.",
+   "Foreign campaigners could neither incur nor raise $1,000 or more in annual electoral expenditure, with a civil penalty of 200 penalty units or, if higher, three times the amount where the court could determine or estimate it.",
+   "The legislation would also change referendum penalties and would start the day after royal assent."
+  ],
+  "changes": [
+   "Misleading an elector about casting a vote would carry up to three years imprisonment or 100 penalty units for individuals.",
+   "Bodies corporate would face up to 500 penalty units for misleading voters.",
+   "On application by a candidate or the Electoral Commission, the Federal Court could restrain broadcasts connected with actual or proposed breaches of the authorisation ban.",
+   "The Electoral Commissioner could issue written notices to people running schemes to avoid the spending ban.",
+   "The Electoral Commissioner could seek information from people in Australia or overseas in investigating possible breaches of the authorisation ban."
+  ],
+  "affected": "Foreign persons and entities, carriage service providers, broadcasters and people who mislead electors are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:14:52.895646+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

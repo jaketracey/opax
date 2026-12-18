@@ -61,7 +61,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-10-12",
+  "sentences": [
+   "The bill would establish a planning authority to advise on and develop high speed rail along Australia’s east coast and reserve the proposed rail corridor.",
+   "The eleven-member authority would include ministerial appointees, nominees of four governments and the Australian Local Government Association, and one member appointed by the Australasian Railway Association.",
+   "Its legislation would commence when a budget appropriation is made for the authority’s operations, with funding therefore determining when the new planning arrangements begin."
+  ],
+  "changes": [
+   "Members would be appointed for three-year terms.",
+   "The authority would have functions covering land use planning and consultation with interested bodies and the public.",
+   "Staff and consultants could be engaged under the authority’s statutory arrangements."
+  ],
+  "affected": "The governments of New South Wales, Victoria, Queensland and the Australian Capital Territory and the Australian Local Government Association would nominate members, while the Australasian Railway Association would appoint one.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:25:50.955951+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

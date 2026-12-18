@@ -107,7 +107,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-07-24",
+  "sentences": [
+   "The bill would adjust Australian income tax rules for petroleum activities transferred to Timor-Leste’s jurisdiction under the 2018 maritime boundaries treaty between the countries.",
+   "It would preserve specified deductions, allow transfers of certain deductions and losses, and provide loss carry-back arrangements to support equivalent tax conditions after transition.",
+   "The arrangements would apply when the treaty enters into force, covering specified transitioned petroleum activities and excluding the Greater Sunrise fields’ separate regime."
+  ],
+  "changes": [
+   "Continuing to use eligible existing assets for transitioned petroleum activities would count as a taxable purpose for depreciation deductions.",
+   "Eligible assets could be pooled for deductions of 40 per cent, 40 per cent and 20 per cent over three income years.",
+   "Replacing covered petroleum rights with corresponding Timorese rights would not trigger specified tax events.",
+   "Ten per cent of qualifying former joint-area site rehabilitation costs would remain deductible."
+  ],
+  "affected": "Participants in covered Timor Sea petroleum projects, eligible corporate transferees and Australian resident employees in the former joint development area are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:13:32.240711+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

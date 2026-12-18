@@ -113,7 +113,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2024-11-25",
+  "sentences": [
+   "The bill would impose a tax equal to the amount of a payment surcharge collected by a Commonwealth entity, in case authorising such surcharges is beyond the Commonwealth Parliament's other powers.",
+   "It would operate as a tax only to the extent that the retrospective authorisation of surcharges charged since 1 January 2003 cannot rest on the Commonwealth's other powers, with nil or minimal financial impact expected.",
+   "It is one of three companion bills with the Commonwealth Entities (Payment Surcharges) Bill 2024 and the Consequential Provisions and Other Matters Bill, and would commence the day after Royal Assent."
+  ],
+  "changes": [
+   "Clauses 4 and 5 would impose the payment surcharge tax.",
+   "Clause 6 would carve out any payment where imposing the tax would exceed the legislative power of the Commonwealth.",
+   "The statement of compatibility with human rights finds that the bill does not engage any human rights."
+  ],
+  "affected": "The measure would cover people whose payments attracted a surcharge collected by a Commonwealth entity, subject to the limits on Commonwealth taxing power.",
+  "model": "Claude Fable 5.1",
+  "generated_at": "2026-11-10T09:25:00Z"
+ },
  "divisions": [],
  "speeches": [],
  "acts": [

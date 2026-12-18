@@ -119,7 +119,29 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2020-04-08",
+  "sentences": [
+   "The bill would change workplace, payment, child care, veterans, information and tax secrecy laws as part of the Government's economic response to the coronavirus.",
+   "It would let employers that qualify for the JobKeeper scheme direct employees on hours, duties and location, while ensuring employees receive at least the $1,500 fortnightly JobKeeper amount.",
+   "Specified workplace provisions, including sections 789GA and 789GB, would be repealed at the start of 28 September 2020."
+  ],
+  "changes": [
+   "Employers knowingly giving unauthorised JobKeeper directions would face maximum civil penalties of 600 penalty units for individuals and 3,000 for corporations.",
+   "The Fair Work Commission would be able to settle disputes about these directions, including by arbitration.",
+   "Days on which a JobKeeper payment applies would count as qualifying work for the paid parental leave work test.",
+   "Ministers would be able to temporarily change signing, witnessing and document requirements until 31 December 2020.",
+   "The Veterans' Affairs Minister would be able to add the COVID-19 supplement to veterans' payments.",
+   "Tax officers would be able to give de-identified information to Treasury for coronavirus policy until 30 June 2023."
+  ],
+  "affected": "Employers qualifying for JobKeeper and their employees, smaller non-bank lenders, families receiving child care subsidies, and veterans and their dependants would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:16:16.160738+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

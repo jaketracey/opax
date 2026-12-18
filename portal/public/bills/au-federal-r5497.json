@@ -131,7 +131,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-06-24",
+  "sentences": [
+   "The bill would extend consumer protections against unfair terms to qualifying small businesses entering standard form contracts for goods, services, land and financial products.",
+   "Coverage would require a party with fewer than 20 employees and an upfront price no greater than $100,000, or $250,000 for contracts exceeding 12 months.",
+   "The protections would apply to newly entered or renewed contracts and varied terms after commencement, following a six-month transition period after Royal Assent."
+  ],
+  "changes": [
+   "Unfair terms in covered small business contracts would become void.",
+   "Regulations could exempt contracts covered by other laws providing equivalent, enforceable protections.",
+   "Interest would be excluded when calculating the upfront value of a credit contract.",
+   "Only casual employees working regularly or systematically would count towards the employee limit."
+  ],
+  "affected": "Small businesses and the businesses offering them standard form contracts are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:19:39.329814+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-3921",

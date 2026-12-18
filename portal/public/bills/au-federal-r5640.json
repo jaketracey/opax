@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-03-16",
+  "sentences": [
+   "The bill would have counted Commonwealth parental leave pay and dad and partner pay as income when assessing eligibility and rates for income support payments.",
+   "It would remove existing income exclusions in social security and veterans' laws and let the Secretary deduct amounts from parental leave pay instalments to prevent income support overpayments.",
+   "The changes would commence on the first quarter day after Royal Assent and apply to payments for children born or placed in care after commencement."
+  ],
+  "changes": [
+   "Parental leave pay and dad and partner pay would not be treated as employment income.",
+   "The Secretary would be barred from making an employer determination for a person receiving income support.",
+   "The Secretary would have to revoke an existing employer determination where the person receives income support.",
+   "Total deductions would be capped at the amount of income support that would otherwise be overpaid.",
+   "Farm household allowance recipients would also be covered by the new income and deduction rules."
+  ],
+  "affected": "Income support recipients receiving parental leave pay or dad and partner pay, farm household allowance recipients, their employers and the Secretary are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:25:44.213423+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

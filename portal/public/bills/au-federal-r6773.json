@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-11-25",
+  "sentences": [
+   "The bill would replace the federal candidate qualification checklist and clarify which responses candidates must supply for a valid nomination to either house of Parliament.",
+   "Responses would be compulsory unless marked optional or excluded by earlier answers, with candidates required to explain why requested information was unknown.",
+   "The changes would begin the day after royal assent, while constitutional eligibility questions would remain matters for the Court of Disputed Returns."
+  ],
+  "changes": [
+   "The replacement checklist would contain six fewer questions overall.",
+   "Candidates would have to give their birth details, citizenship at birth and relevant naturalisation date.",
+   "The checklist would seek parents' and grandparents' birth details and information about foreign citizenship obtained through a partner.",
+   "An incorrect or inadequate answer would not itself invalidate a nomination under the checklist completion requirement."
+  ],
+  "affected": "People seeking nomination for a seat in the Senate or House of Representatives would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:11:38.191863+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

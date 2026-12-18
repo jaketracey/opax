@@ -41,7 +41,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2025-07-30",
+  "sentences": [
+   "The bill would amend federal electoral and referendum laws to prohibit authorising certain campaign material found inaccurate and misleading to a material extent.",
+   "Breaches would attract civil penalties of up to 1,000 penalty units, and a new Electoral Communications Panel within the Australian Electoral Commission would decide complaints, generally within two days.",
+   "The rules would apply during election or referendum periods to paid electoral advertisements, approved printed material like pamphlets, posters and how-to-vote cards, and stickers or magnets in circumstances the Chair determines."
+  ],
+  "changes": [
+   "False realistic images or audio of a candidate, such as deepfakes or voice clones, would attract the same maximum penalty unless the candidate authorised them.",
+   "A Decision Panel would be able to request a retraction, correction or takedown and seek Federal Court enforcement if ignored.",
+   "Material substantially or entirely created or modified with digital technology would have to carry a statement saying so.",
+   "The three-day pre-polling broadcast advertising blackout for licensed broadcasters and the Special Broadcasting Service would be repealed."
+  ],
+  "affected": "People and entities authorising covered campaign material, candidates and licensed broadcasters would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:10:29.442513+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

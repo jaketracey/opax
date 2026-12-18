@@ -125,7 +125,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2022-09-08",
+  "sentences": [
+   "The bill would extend for 12 months three Australian Federal Police counter-terrorism powers that were due to expire on 7 December 2022.",
+   "It would move the expiry of police powers to stop and search people and seize items, the control order scheme and the preventative detention scheme to 7 December 2023.",
+   "The whole Act would start the day after Royal Assent, and the government states the changes would have no financial impact on its spending or revenue."
+  ],
+  "changes": [
+   "Police stop, search and seizure powers under the Crimes Act would continue until 7 December 2023.",
+   "The Criminal Code control order regime would continue until 7 December 2023.",
+   "The preventative detention order regime would continue until 7 December 2023."
+  ],
+  "affected": "The Australian Federal Police and people subject to control orders, preventative detention orders or police searches in Commonwealth places are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:11:56.064820+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-7810",

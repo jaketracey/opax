@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-05-10",
+  "sentences": [
+   "The bill would stop the yearly indexation of some Family Tax Benefit end-of-year supplements and keep certain higher income limits for family and parental payments unchanged for longer.",
+   "Existing pauses on indexing higher income limits would run one more year to 30 June 2021, and supplements would not be indexed on 1 July 2018, 2019 or 2020.",
+   "Annual indexation of both the thresholds and supplements would resume on 1 July 2021, and the bill would commence on Royal Assent."
+  ],
+  "changes": [
+   "The Family Tax Benefit Part A supplement would stay at $737.30 per child until 30 June 2021.",
+   "The Family Tax Benefit Part B supplement would stay at $357.70 per family until 30 June 2021.",
+   "The Part A higher income free area and Part B primary earner limit would not be indexed on 1 July 2020.",
+   "The paid parental leave income limit of $150,000 would be maintained until 30 June 2021."
+  ],
+  "affected": "Families receiving Family Tax Benefit and parents applying for Parental Leave Pay or Dad and Partner Pay would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:21:04.398273+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

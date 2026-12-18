@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2015-11-12",
+  "sentences": [
+   "The bill would expand counter-terrorism powers, including monitoring people subject to control orders, and create a new offence for publicly advocating the commission of genocide.",
+   "It would allow control orders for people aged 14 and older and introduce search, telecommunications interception and surveillance device arrangements to monitor compliance.",
+   "The package would also widen security information sharing and classification restrictions, with specific safeguards applying to monitoring powers and the new genocide advocacy offence."
+  ],
+  "changes": [
+   "The Australian Security Intelligence Organisation could provide security assessments directly to state and territory authorities.",
+   "The genocide advocacy offence would carry a maximum prison term of seven years.",
+   "Publications, films and games promoting or encouraging terrorist acts would fall within the refused classification rules.",
+   "The Family Court would lose its authority to issue control orders.",
+   "The exemption for receiving terrorist organisation funds would cover legal advice on whether an organisation is a terrorist organisation."
+  ],
+  "affected": "People subject to control orders, law enforcement and intelligence agencies, publishers and people providing relevant legal advice would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:22:01.903812+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

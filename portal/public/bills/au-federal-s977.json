@@ -61,7 +61,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-09-25",
+  "sentences": [
+   "The bill would prevent specified humanitarian visa limits and caps from stopping grants while fewer than 20,000 humanitarian visas have been issued in a financial year.",
+   "It would exempt humanitarian visa classes from two statutory limiting mechanisms below that threshold and require quarterly parliamentary updates on grants by class or subclass.",
+   "The reports would be due within 15 sitting days of each House after a quarter ends, with the amendments commencing the day after royal assent."
+  ],
+  "changes": [
+   "A new humanitarian visa definition would cover persecution, refugee status and specified refugee agency recognition criteria.",
+   "Limits that otherwise treat undecided applications as never made would not apply below the threshold.",
+   "Caps preventing further grants would also be disapplied while the annual threshold remains unmet.",
+   "The minister would report grant numbers separately for each visa class or subclass."
+  ],
+  "affected": "Humanitarian visa applicants and the Minister responsible for immigration would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:26:52.257679+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

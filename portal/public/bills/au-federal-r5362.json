@@ -125,7 +125,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2014-10-22",
+  "sentences": [
+   "The bill would revise Treasury legislation by removing duplicated reporting rules, consolidating tax administration provisions and updating financial sector shareholding rules and tax definitions.",
+   "It would repeal superannuation payslip provisions and stop attributing a deemed financial-sector shareholding to an associate who owns no shares in the relevant company.",
+   "Some measures would begin on royal assent, while specified tax administration and definition changes would apply later, with existing Fair Work payslip obligations continuing."
+  ],
+  "changes": [
+   "Duplicated information-gathering and court evidence rules would be consolidated in the Taxation Administration Act.",
+   "Certain longstanding tax regulations would be incorporated into primary legislation.",
+   "Investment income reporting rules would be rewritten with more flexibility for the tax commissioner to approve reporting methods.",
+   "The tax definition of Australia would move into newer income tax legislation."
+  ],
+  "affected": "Employers, employees, taxpayers, investment bodies, financial sector associates and the Commissioner of Taxation are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:25:41.317533+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

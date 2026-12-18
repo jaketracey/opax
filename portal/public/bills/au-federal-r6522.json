@@ -125,7 +125,29 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2020-03-23",
+  "sentences": [
+   "The bill would require the Commissioner of Taxation to make cash flow boost payments to eligible small and medium employers, charities and not-for-profit bodies to support cash flow and employee retention.",
+   "First payments would equal amounts withheld from wages for periods from March to June 2020, with a $10,000 minimum and $50,000 cap, followed by matching second payments.",
+   "It would commence on Royal Assent, with no payments after 30 June 2026, and sits within a Coronavirus economic response package of several bills."
+  ],
+  "changes": [
+   "For the month of March 2020, the payment would equal 300 per cent of the amount withheld.",
+   "Entities other than registered charities would need an Australian Business Number on 12 March 2020.",
+   "Schemes mainly aimed at obtaining or increasing a payment would make an entity ineligible.",
+   "Overpayments would have to be repaid and could be recovered as a debt with general interest charge.",
+   "Second payments would generally be a quarter of the second boost for each eligible month or half for each eligible quarter.",
+   "Entities would be able to object to payment decisions within 60 days."
+  ],
+  "affected": "Small and medium businesses including sole traders, partnerships and trusts, as well as charities and other eligible not-for-profit entities making qualifying payments, would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:16:59.806932+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": [

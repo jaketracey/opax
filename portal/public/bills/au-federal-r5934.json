@@ -131,7 +131,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-08-10",
+  "sentences": [
+   "The bill would prevent emissions-controlled products from being forfeited under customs law solely because their import or export breaches the proposed product emissions standards legislation.",
+   "It would amend the Customs Act 1901, leaving forfeiture for emissions breaches to the separate processes established by the main Product Emissions Standards Bill 2017.",
+   "It would accompany the main standards bill and the customs and excise charges bills, and commence only when the main product emissions standards legislation commences."
+  ],
+  "changes": [
+   "Section 229's forfeiture provisions would expressly exclude an import breach of the product emissions legislation as a sufficient ground on its own.",
+   "The same customs forfeiture exclusion would apply to export breaches.",
+   "The consequential amendments would not commence if the main standards legislation does not commence."
+  ],
+  "affected": "People importing or exporting covered products in breach of emissions standards would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:21:40.733365+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

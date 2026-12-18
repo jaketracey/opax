@@ -49,7 +49,26 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-05-21",
+  "sentences": [
+   "The bill would let the Fair Work Commission extend employee entitlements to other workers by making orders applying legislation, modern awards or enterprise agreements.",
+   "Workers or eligible representative organisations could seek orders covering individuals, groups or classes of workers and requiring specified constitutionally covered businesses to comply.",
+   "Orders could not cover volunteers or work experience students, operate retrospectively, or leave a worker's overall terms and conditions less favourable than before."
+  ],
+  "changes": [
+   "Businesses arranging workers' services for other entities could be required to comply with an order.",
+   "An order could identify workers by industry, type of work or the business for which they performed work.",
+   "References to employees and employers in provisions covered by an order would extend to the relevant workers and businesses."
+  ],
+  "affected": "Workers other than volunteers and work experience students, constitutionally covered businesses, representative organisations and the Fair Work Commission would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:36:55.916463+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

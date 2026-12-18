@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-02-21",
+  "sentences": [
+   "The bill would establish temporary exclusion orders allowing the Home Affairs Minister to delay certain Australian citizens overseas from returning and impose conditions on their return.",
+   "Orders could last up to two years for citizens aged at least 14 where specified terrorism-prevention grounds or a qualifying security assessment apply.",
+   "Starting on royal assent, the scheme would exclude procedural fairness requirements for ministerial powers, but people subject to orders or permits would have access to judicial review."
+  ],
+  "changes": [
+   "Unpermitted entry during an exclusion order would carry up to two years’ imprisonment.",
+   "Return permits could delay entry for up to 12 months and specify travel arrangements.",
+   "Permit conditions could require notification of residence, employment, travel and specified contacts or technology use.",
+   "Breach of a return permit condition could attract up to two years’ imprisonment."
+  ],
+  "affected": "The scheme would affect Australian citizens overseas meeting the specified conditions and the Minister empowered to issue orders.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:18:04.772705+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

@@ -39,9 +39,34 @@
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7460%22",
    "document_date": "2026-03-30",
    "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7460_first-reps/0000%22",
+   "document_date": "2026-03-30",
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "text",
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "describes_version": "as introduced",
+  "as_of": "2026-03-30",
+  "sentences": [
+   "The bill would require a court to order loss of Australian citizenship for an adult convicted of a specified terrorism offence if the court found that the conduct was so serious it showed rejection of allegiance to Australia.",
+   "The court could not make the order if satisfied that it would leave the person stateless.",
+   "The same rules would apply to people who became Australian citizens at birth."
+  ],
+  "changes": [
+   "The court would have to consider the person’s involvement, the intended scale of the conduct, its effects and any actual or intended harm to human life.",
+   "The definition would exclude several provisions of the Criminal Code, including Divisions 104 and 105.",
+   "Following an order, the minister would have to take all reasonable steps to remove the person from Australia as soon as practicable after release from custody."
+  ],
+  "affected": "Adult Australian citizens convicted of the specified terrorism offences would face the citizenship order process.",
+  "model": "GPT-6 (Codex)",
+  "generated_at": "2026-12-18T06:03:21.267475+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

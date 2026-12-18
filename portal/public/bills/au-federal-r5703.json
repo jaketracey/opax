@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-09-01",
+  "sentences": [
+   "The bill would tighten when young people and other working age claimants can start receiving income support, including raising the age for newstart allowance and adding new waiting periods.",
+   "It would apply a one-week waiting period to parenting payment and some youth allowance claims, and a four-week waiting period for job ready claimants under 25.",
+   "Existing newstart recipients aged 22 to 24 would keep their payment, with four-week waiting period exemptions for parents of a family tax benefit child, principal carers and people in State care."
+  ],
+  "changes": [
+   "The severe financial hardship exemption would also require a personal financial crisis, such as domestic violence.",
+   "The ordinary waiting period would follow certain other waiting or preclusion periods, with special timing rules for some people whose payments are initially reduced to zero.",
+   "The upper age for youth allowance and youth disability supplement would rise to 25.",
+   "Claimants who fail pre-benefit activities without a reasonable excuse would not be paid and would need to reclaim.",
+   "Farm household allowance rates would be realigned to the new age of 25."
+  ],
+  "affected": "Unemployed people aged 22 to 24, new claimants of youth allowance, parenting payment, newstart, sickness allowance and special benefit, and farm household allowance recipients would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:23:28.264577+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

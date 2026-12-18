@@ -105,9 +105,35 @@
    "url": "https://www.legislation.gov.au/C2013A00036",
    "document_date": "2013-05-28",
    "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r5011_ems_8e4341e4-fe51-4d93-97f5-eb1a86e47772%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-03-20",
+  "sentences": [
+   "The bill would strengthen offshore petroleum compliance by adding enforcement tools, environmental notices and explicit duties on titleholders to respond to spills and fund remediation.",
+   "It would require petroleum titleholders to stop and clean up spills from their operations, monitor environmental effects and maintain sufficient financial assurance.",
+   "The clean-up duty would cover Commonwealth waters, with separate cost recovery rights for States and Territories affected by petroleum released from Commonwealth title areas."
+  ],
+  "changes": [
+   "Infringement notices, continuing daily penalties, injunctions and adverse publicity orders would be added to the enforcement framework.",
+   "Inspectors could issue environmental prohibition notices for immediate significant threats and improvement notices for relevant environmental law breaches.",
+   "The regulator could undertake necessary action and recover costs when a titleholder fails to perform its statutory duty.",
+   "State and Territory recovery rights would cover clean-up, remediation and monitoring costs, excluding economic losses."
+  ],
+  "affected": "Petroleum titleholders, the National Offshore Petroleum Safety and Environmental Management Authority, other relevant regulators, and affected State and Territory governments are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:33:36.545478+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

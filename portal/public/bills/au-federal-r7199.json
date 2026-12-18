@@ -149,7 +149,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2024-06-05",
+  "sentences": [
+   "The bill would extend the national credit code to buy now, pay later contracts, regulating most of them as a new category of low cost credit contracts, alongside several other tax and payment measures.",
+   "Low cost credit providers would need an Australian credit licence and could opt into modified lending checks, and new build to rent housing developments would get two tax concessions.",
+   "Other schedules cover Medicare levy treatment of lump sums paid in arrears, public country by country tax reporting, new deductible gift recipients, national skills payments to the states and the instant asset write-off."
+  ],
+  "changes": [
+   "Eligible build to rent developments would get a 4 per cent capital works deduction instead of 2.5, and a 15 per cent trust withholding rate instead of 30.",
+   "Eligibility would require 50 or more dwellings, single ownership for 15 years, leases of at least three years unless a tenant asks for less, and at least 10 per cent affordable tenancies.",
+   "For opted-in providers, contracts with credit limits of $2,000 or less would be presumed to meet consumer needs, unless rebutted or based on a larger contract assessment above that threshold.",
+   "The $20,000 instant asset write-off for small businesses with turnover under $10 million would be extended to 30 June 2025."
+  ],
+  "affected": "Low cost credit providers and their consumers, owners of build to rent developments, certain large multinationals, low-income taxpayers receiving lump sums in arrears, small businesses and ten listed deductible gift recipients would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:13:01.035592+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-8993",

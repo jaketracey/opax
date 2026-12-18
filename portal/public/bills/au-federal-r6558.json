@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2020-06-10",
+  "sentences": [
+   "The bill would make it a crime and a civil wrong to provide paid social casino games to customers who are in Australia.",
+   "Providers would face a maximum of 5,000 penalty units for the offence or 7,500 penalty units civilly, with each day of supply counting as a separate breach.",
+   "It would also let the Australian Communications and Media Authority seek Federal Court orders to block prohibited gambling sites, and it would commence the day after Royal Assent."
+  ],
+  "changes": [
+   "Providers would not be liable if they could not reasonably have known the customer was in Australia.",
+   "Court orders could also require search engines to take reasonable steps to stop showing results for blocked sites.",
+   "Internet and search providers would not pay court costs unless they appeared and took part.",
+   "The regulator would be able to issue formal warnings and infringement notices for the civil breach.",
+   "The Minister would have to take reasonable steps to make regulations within six months voiding payment agreements for illegal social casino services."
+  ],
+  "affected": "Social casino providers, carriage service providers, online search engine providers and operators of blocked online locations are affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:13:43.309613+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

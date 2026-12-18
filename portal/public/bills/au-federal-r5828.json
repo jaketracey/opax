@@ -49,7 +49,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2017-03-20",
+  "sentences": [
+   "The bill would ban exporting live animals for slaughter from 1 July 2020 and set interim welfare conditions for exports made before that date.",
+   "Licence holders would need to take reasonable steps so animals were held, transported and slaughtered to set standards overseas and stunned before slaughter.",
+   "It would start on Royal Assent, with a transitional exemption where new requirements would breach certain contracts made before commencement."
+  ],
+  "changes": [
+   "An export licence would no longer permit exporting livestock for slaughter on or after 1 July 2020.",
+   "Licence holders would have to notify the Secretary within 14 days if animals were not treated satisfactorily.",
+   "Before 1 July 2020, the Secretary would need to be satisfied about treatment overseas or grounds for a transitional exemption.",
+   "The Secretary could consider undertakings, contractual or legislative obligations and past export history when assessing treatment."
+  ],
+  "affected": "Export licence holders exporting livestock for slaughter and the Secretary deciding export approvals would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:17:28.688520+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

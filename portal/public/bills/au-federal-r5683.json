@@ -131,7 +131,27 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-09-01",
+  "sentences": [
+   "The bill would lower the tax rate on part of personal income for resident and non-resident taxpayers by raising an income tax threshold under the Income Tax Rates Act 1986.",
+   "It would tax income from $80,001 to $87,000 at 32.5 per cent instead of 37 per cent, giving a maximum cut of $315 a year.",
+   "The change would apply from the 2016-17 income year, with the Commissioner of Taxation issuing new withholding schedules once confident Parliament will pass it."
+  ],
+  "changes": [
+   "The 37 per cent rate would apply to taxable income between $87,001 and $180,000.",
+   "The top rate of 45 per cent would remain for income over $180,000.",
+   "Non-resident taxpayers would pay 32.5 per cent on taxable income from $1 up to $87,000.",
+   "New withholding schedules would be expected to take effect one month after their release."
+  ],
+  "affected": "The threshold change would affect resident and non-resident personal income taxpayers, including around 3.1 million people in 2016-17.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:17:43.977349+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-4333",

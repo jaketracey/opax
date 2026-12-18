@@ -91,7 +91,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2018-06-18",
+  "sentences": [
+   "The bill would restrict long-haul live sheep and lamb exports by sea to or through the Persian Gulf or Red Sea from July to September for five years, then year-round.",
+   "The explanatory memorandum describes voyages exceeding ten days in its outline but says the licence conditions apply to voyages of ten days or more.",
+   "Main amendments would begin on the later of 1 October 2018 and the day after Royal Assent, with further changes contingent on commencement of the Export Control Act 2018."
+  ],
+  "changes": [
+   "Orders and directions under sections 17 and 18 could not conflict with the new export licence conditions.",
+   "The departmental Secretary would have to give a licence holder written notice if there were reasonable grounds to believe a new licence condition had been breached.",
+   "Remaining permitted exports would have to comply with the specified international animal transport code.",
+   "Contingent amendments would carry the restrictions into the Export Control Act 2018 if it commenced."
+  ],
+  "affected": "Live sheep and lamb exporters, export licence holders and the departmental Secretary would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:34:10.575436+00:00"
+ },
  "divisions": [
   {
    "key": "federal-representatives-5387",

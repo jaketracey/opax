@@ -39,9 +39,34 @@
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1499%22",
    "document_date": "2026-06-30",
    "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1499_first-senate/0000%22",
+   "document_date": "2026-06-30",
+   "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 8,
+  "basis": "text",
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "describes_version": "as introduced",
+  "as_of": "2026-06-30",
+  "sentences": [
+   "The bill would create a federal discrimination commissioner for sexual orientation, gender identity and sex characteristics.",
+   "The Governor-General would appoint the commissioner, with time in office capped at seven years across all appointments.",
+   "The proposal would also replace references to intersex status in workplace and discrimination law with a term covering innate variations of sex characteristics."
+  ],
+  "changes": [
+   "For a first appointment, the minister would need to be satisfied that the selection was advertised publicly, based on merit and involved appropriate consultation.",
+   "The Australian Human Rights Commission would examine how federal laws and proposals protect the rights of groups including lesbian, gay, bisexual, transgender and intersex people.",
+   "The minister would have 15 sitting days of each house to table the specified reports after receiving them."
+  ],
+  "affected": "People with innate sex characteristics outside usual medical or social expectations for male or female bodies would be covered.",
+  "model": "GPT-6 (Codex)",
+  "generated_at": "2026-12-18T06:05:01.402124+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-10528",

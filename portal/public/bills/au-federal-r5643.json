@@ -49,7 +49,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-03-17",
+  "sentences": [
+   "The bill would change superannuation guarantee law so that employees covered by new enterprise agreements or workplace determinations could choose their own superannuation fund.",
+   "It would limit the rule treating contributions under these agreements as meeting choice requirements to agreements made before 1 July 2016, so newer agreements would require offering choice.",
+   "The changes would have started on 1 July 2016, would not affect earlier agreements, and existing defined benefit scheme exemptions would continue."
+  ],
+  "changes": [
+   "New employees under a new agreement would have to receive a standard choice form, with default fund rules applying if no fund is chosen.",
+   "Employers would not need to give existing employees a form unless they asked for one.",
+   "Employers could keep paying an existing employee's contributions to the same fund if that employee made no choice.",
+   "Agreement terms restricting choice would be unenforceable where the employer pays into the employee's chosen fund.",
+   "Employers would avoid an increased shortfall for defined benefit members whose benefits would be unaffected by contributions to another fund."
+  ],
+  "affected": "Employers and eligible employees under new enterprise agreements or workplace determinations would be affected, including employers contributing to defined benefit schemes.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:26:53.143136+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

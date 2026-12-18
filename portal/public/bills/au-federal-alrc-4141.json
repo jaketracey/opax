@@ -23,8 +23,35 @@
    "url": null
   }
  ],
- "sources": [],
- "summary": null,
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r4962_ems_34cf61a1-36d8-4c61-8caf-1c471e2880b1%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-02-11",
+  "sentences": [
+   "The bill would amend the national environment protection and biodiversity conservation law to pause aquifer drilling linked to coal seam gas extraction.",
+   "It would do this by placing a moratorium lasting two years, or 24 months, on drilling into aquifers connected with coal seam gas extraction.",
+   "The explanatory memorandum, circulated by Bob Katter, states that the bill would have no financial impact and is compatible with human rights."
+  ],
+  "changes": [
+   "The Environment Protection and Biodiversity Conservation Act 1999 would be amended.",
+   "Aquifer drilling tied to coal seam gas extraction would be subject to a 24 month moratorium.",
+   "The memorandum states the bill would have no financial impact.",
+   "The sponsor states the bill would be compatible with recognised human rights and freedoms."
+  ],
+  "affected": "Anyone carrying out aquifer drilling connected with coal seam gas extraction would be affected by the moratorium.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:27:41.780290+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

@@ -35,8 +35,35 @@
    "url": null
   }
  ],
- "sources": [],
- "summary": null,
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r5057_ems_c5e4b5bb-6421-4254-a750-7f06616ab56f%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-05-27",
+  "sentences": [
+   "The bill would require the Commonwealth to put funding for rail projects identified by Infrastructure Australia ahead of funding for major road projects.",
+   "New section 5A of the Infrastructure Australia Act 2008 would require the Minister to give projects listed as ready to proceed priority over other road projects, subject to exemptions.",
+   "Road projects addressing urgent or significant safety issues, and those already under construction at commencement, would be exempt, and the law would start the day after Royal Assent."
+  ],
+  "changes": [
+   "The Minister would have to prioritise funding of projects on the national priority list marked ready to proceed.",
+   "Road projects designed to address an urgent or significant road safety issue would be exempt from the priority order.",
+   "Road projects already under construction when the law starts would be exempt from the priority order.",
+   "The bill would have no financial impact, according to its explanatory memorandum."
+  ],
+  "affected": "The Minister and Commonwealth funded rail and road infrastructure projects would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:27:38.254317+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

@@ -55,7 +55,28 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-09-12",
+  "sentences": [
+   "The bill would have changed marriage law so any two people could marry and have their unions recognised, whatever their sex, sexual orientation, gender identity or intersex status.",
+   "It would have replaced the definition of marriage with a union of any two people and repealed the ban on recognising foreign same-sex unions.",
+   "The main changes would have started 14 days after Royal Assent, and ministers of religion and chaplains would not have been compelled to conduct marriages."
+  ],
+  "changes": [
+   "State and Territory officers authorised to conduct marriages would be barred from refusing where refusal would be unlawful discrimination.",
+   "Civil vows would allow parties to call each other partner or spouse as well as wife or husband.",
+   "Valid foreign marriages between any two people, including those before commencement, would be recognised in Australia.",
+   "A sex discrimination exemption for acts done in direct compliance with marriage law would be repealed.",
+   "The Governor-General would be able to make regulations amending Acts for 12 months, possibly retrospectively, without criminal liability for affected conduct."
+  ],
+  "affected": "Couples seeking to marry, ministers of religion, chaplains and State and Territory officers authorised to conduct marriages would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:19:29.459465+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

@@ -41,7 +41,27 @@
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2026-09-14",
+  "sentences": [
+   "The bill would establish a common definition of affordable rental housing for specified Commonwealth housing funding laws, linking assistance to rent and tenant eligibility requirements.",
+   "Weekly affordable rent would be the lower of 75% of market rent and 30% of gross annual household income divided by 52, subject to eligibility rules.",
+   "Registered community housing providers would manage qualifying homes for households meeting key worker and income tests, with no retrospective changes to existing agreements."
+  ],
+  "changes": [
+   "Qualifying housing arrangements would have to preserve affordability permanently, including when new tenants move in.",
+   "Tenants would provide eligibility statements every 12 months.",
+   "Tenants who lose eligibility could stay but would pay market rent.",
+   "The Housing Minister would publish a progress report within two years of commencement."
+  ],
+  "affected": "The changes would affect eligible renter households, registered community housing providers and state and territory governments receiving covered funding.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:05:19.557232+00:00"
+ },
  "divisions": [],
  "speeches": [],
  "acts": []

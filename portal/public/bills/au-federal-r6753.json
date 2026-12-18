@@ -113,7 +113,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2021-08-12",
+  "sentences": [
+   "The bill would change federal election procedures for postal and early voting, ballot handling, scrutiny and the authorisation details required on printed electoral material.",
+   "Pre-poll voting could start no more than 12 days before polling day, and ordinary pre-poll House ballots could be opened and sorted from 4pm that day.",
+   "Counting would still wait until polls close, while admitted declaration ballots could be removed from their envelopes and secured up to five days beforehand."
+  ],
+  "changes": [
+   "Postal votes received beside their certificate in an outer envelope would not be rejected solely for that packaging.",
+   "Overseas postal voters unable to find an authorised witness could provide identity documentation electronically, while voting would remain on paper.",
+   "Senate candidates' scrutineer entitlements would include staff performing second-tier data entry exception checks.",
+   "Printed electoral communications would no longer need to identify their printer.",
+   "Scrutineers would commit an offence by disclosing information from early ballot sorting before polls close."
+  ],
+  "affected": "Postal and pre-poll voters, election officials, candidates, scrutineers and people authorising printed electoral communications are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:31:01.689206+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-7418",

@@ -101,7 +101,26 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2019-02-13",
+  "sentences": [
+   "The bill would extend the cashless debit card trials in three regions and continue income management referrals in Cape York welfare reform communities.",
+   "Trials in Ceduna, East Kimberley and the Goldfields would run until 30 June 2020, aligning their end date with Bundaberg and Hervey Bay.",
+   "The extensions would preserve existing restrictions on how participating recipients spend part of their payments, while leaving payment amounts and welfare eligibility unchanged."
+  ],
+  "changes": [
+   "The statutory cashless debit card trial deadline would move from 30 June 2019 to 30 June 2020 in the three regions.",
+   "Cape York income management notices could be issued before 1 July 2020 instead of before 1 July 2019.",
+   "The amendments would begin the day after Royal Assent."
+  ],
+  "affected": "Welfare recipients covered by income management or the cashless debit card trial in the relevant locations would be affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:31:11.839761+00:00"
+ },
  "divisions": [
   {
    "key": "federal-senate-5725",

@@ -29,8 +29,35 @@
    "url": null
   }
  ],
- "sources": [],
- "summary": null,
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s905_ems_64760abf-371b-4b32-9cd4-7920a723d5ef%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "summary": {
+  "version": 1,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2013-02-25",
+  "sentences": [
+   "The bill would change federal marriage law to allow two people to marry regardless of sex, sexual orientation or gender identity, using a gender neutral definition.",
+   "It would replace references to a man and a woman, update prescribed marriage words and remove the specific ban on recognising overseas same-sex marriages.",
+   "Ministers of religion would retain their freedom to decline to solemnise marriages, with the bill’s amendments taking effect on the day of Royal Assent."
+  ],
+  "changes": [
+   "The statutory definition would describe marriage as a union of two people.",
+   "Parties could use partner in the prescribed ceremony wording when the celebrant is not a minister of religion.",
+   "Consent rules concerning minors would replace husband and wife terminology with gender neutral language.",
+   "Regulations could make consequential changes to other Acts."
+  ],
+  "affected": "Couples seeking marriage, same-sex couples married overseas, authorised celebrants and ministers of religion are affected.",
+  "model": "GPT-6.1 (Codex)",
+  "generated_at": "2026-11-10T09:33:42.385824+00:00"
+ },
  "divisions": [],
  "speeches": [
   {

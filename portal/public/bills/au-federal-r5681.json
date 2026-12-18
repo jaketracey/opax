@@ -113,7 +113,28 @@
    "licence": "CC BY 4.0"
   }
  ],
- "summary": null,
+ "summary": {
+  "version": 2,
+  "basis": "em",
+  "attribution": "Written by a model from the explanatory memorandum; not the record",
+  "describes_version": "original",
+  "as_of": "2016-09-01",
+  "sentences": [
+   "The bill would give legal force in Australia to a 2015 tax agreement and protocol between Australia and Germany that replaces their 1972 agreement.",
+   "The agreement would divide taxing rights over income such as business profits, dividends, interest and royalties, and would cap source country tax on some payments.",
+   "After both countries ratify it, the agreement would apply in Australia in stages from 1 January, 1 April or 1 July following entry into force."
+  ],
+  "changes": [
+   "Source country tax on royalties would be limited to 5 per cent.",
+   "Dividend tax limits would range from zero for 80 per cent holdings to 15 per cent otherwise.",
+   "A benefit would be denied if reasonably judged a primary purpose of an arrangement, unless granting it was shown to accord with the relevant treaty provisions’ object and purpose.",
+   "Both countries would help each other collect tax debts and would exchange taxpayer information.",
+   "Taxpayers could seek arbitration after two years except on issues involving the treaty’s principal purpose test or domestic tax avoidance or evasion rules."
+  ],
+  "affected": "Residents of Australia and Germany earning income in the other country, and the two countries' tax authorities, would be affected.",
+  "model": "Claude Opus 5.5",
+  "generated_at": "2026-12-18T06:23:48.233954+00:00"
+ },
  "divisions": [],
  "speeches": [
   {
