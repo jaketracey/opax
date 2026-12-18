@@ -43,7 +43,10 @@ let assertions = 0;
 try {
   for (const [browserName, browserType] of [['chromium', chromium], ['webkit', webkit]]) {
     const executablePath = process.env['OPAX_' + browserName.toUpperCase() + '_PATH'];
-    const browser = await browserType.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
+    const browser = await browserType.launch({
+      headless: true, ...(executablePath ? { executablePath } : {}),
+      ...(browserName === 'chromium' ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {}),
+    });
     async function fixture(width, overrides = {}, realSdk = false) {
       const page = await browser.newPage({ viewport: { width, height: width < 480 ? 667 : 820 }, reducedMotion: 'reduce' });
       const errors = [], requests = [], sdkRequests = [];

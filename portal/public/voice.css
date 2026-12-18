@@ -79,8 +79,9 @@
   @keyframes opax-voice-spin { to { transform:rotate(360deg); } }
 }
 @media (max-width:480px) {
-  .opax-voice { right:max(12px, env(safe-area-inset-right, 0px)); bottom:max(12px, env(safe-area-inset-bottom, 0px)); max-width:calc(100vw - 24px); }
-  .opax-voice-panel { width:calc(100vw - 24px); max-width:calc(100vw - 24px); bottom:58px; max-height:calc(100dvh - 94px - env(safe-area-inset-bottom, 0px)); }
+  /* Inset both edges so a non-overlay page scrollbar doesn't push the panel off screen. */
+  .opax-voice { left:max(12px, env(safe-area-inset-left, 0px)); right:max(12px, env(safe-area-inset-right, 0px)); bottom:max(12px, env(safe-area-inset-bottom, 0px)); }
+  .opax-voice-panel { width:100%; max-width:none; bottom:58px; max-height:calc(100dvh - 94px - env(safe-area-inset-bottom, 0px)); }
   .opax-voice-header { padding:var(--sp-16) var(--sp-16) var(--sp-12) var(--sp-20); }
   .opax-voice-body { padding-left:var(--sp-20); padding-right:var(--sp-20); }
   .opax-voice-controls { padding:var(--sp-8) var(--sp-20) 0; }
