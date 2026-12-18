@@ -35,7 +35,7 @@ export const formatSeconds = value => {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 };
 
-// Only published Opax record destinations may become interactive links.
+// Only published OPAX record destinations may become interactive links.
 export function sourceUrl(value, origin = location.origin) {
   if (typeof value !== 'string' || value.length > 1800) return null;
   try {
@@ -47,21 +47,24 @@ export function sourceUrl(value, origin = location.origin) {
   } catch { return null; }
 }
 
-function safeTranscript(node, text, addSource) {
+function safeTranscript(node, text, addSource, role) {
+  // The voice provider uses "Opax" for pronunciation. Brand the assistant's
+  // display text only, leaving the listener's words and link targets intact.
+  const display = value => role === 'agent' ? value.replace(/\bOpax\b/g, 'OPAX') : value;
   const pattern = /\[([^\]\n]{1,220})\]\(([^\s)]+)\)/g;
   let offset = 0;
   for (const match of text.matchAll(pattern)) {
-    node.append(document.createTextNode(text.slice(offset, match.index)));
+    node.append(document.createTextNode(display(text.slice(offset, match.index))));
     const href = sourceUrl(match[2]);
     if (href) {
-      const link = element('a', '', match[1]);
+      const link = element('a', '', display(match[1]));
       link.href = href;
       node.append(link);
-      addSource({ title: match[1], href });
+      addSource({ title: link.textContent, href });
     } else node.append(document.createTextNode(match[0]));
     offset = match.index + match[0].length;
   }
-  node.append(document.createTextNode(text.slice(offset)));
+  node.append(document.createTextNode(display(text.slice(offset))));
 }
 
 export function createVoiceAssistant({ mount = document.body, trigger = null, fetcher = window.fetch.bind(window), loadSdk = () => import('./sdk.js'), now = () => Date.now() } = {}) {
@@ -81,7 +84,7 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
   const cleanups = [];
   const root = element('aside', 'opax-voice');
   root.id = 'opax-voice';
-  root.setAttribute('aria-label', 'Opax voice assistant');
+  root.setAttribute('aria-label', 'OPAX voice assistant');
   // Defence in depth if analytics configuration ever enables DOM capture.
   root.classList.add('ph-no-capture', 'ph-sensitive');
   if (trigger) {
@@ -195,7 +198,7 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
     waves.hidden = busy && !connected;
     if (loading && !busy) activityText.textContent = 'Checking voice access…';
     else if (!busy && status?.signed_in === false && status?.enabled) activityText.textContent = 'Ask about votes, bills or spending.';
-    else if (busy) activityText.textContent = connected ? (attempt.muted ? 'Your microphone is muted' : attempt.mode === 'speaking' ? 'Opax is speaking' : 'Listening to you') : attempt.replacing ? 'Ending your earlier call…' : 'Connecting…';
+    else if (busy) activityText.textContent = connected ? (attempt.muted ? 'Your microphone is muted' : attempt.mode === 'speaking' ? 'OPAX is speaking' : 'Listening to you') : attempt.replacing ? 'Ending your earlier call…' : 'Connecting…';
     else activityText.textContent = secondsLeft() <= 0 && status?.signed_in && !status?.unlimited ? 'Your free voice time is complete' : status?.enabled === false ? 'Voice is unavailable right now' : 'Ready when you are';
   };
   async function refreshStatus(startCall = false) {
@@ -289,7 +292,7 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
     let row = messages.get(key);
     if (!row) {
       row = element('div', `opax-voice-turn opax-voice-turn-${role}`);
-      row.append(element('strong', '', role === 'user' ? 'You' : 'Opax'), element('p'));
+      row.append(element('strong', '', role === 'user' ? 'You' : 'OPAX'), element('p'));
       messages.set(key, row);
       transcript.append(row);
       if (messages.size > 80) {
@@ -300,7 +303,7 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
     }
     const text = row.querySelector('p');
     text.replaceChildren();
-    safeTranscript(text, payload.message.slice(0, 12000), addSource);
+    safeTranscript(text, payload.message.slice(0, 12000), addSource, role);
     transcript.hidden = false;
     if (!correction) transcript.scrollTop = transcript.scrollHeight;
   }

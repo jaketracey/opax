@@ -90,6 +90,9 @@ test('voice follows a change of scope through the annual report pages and reads 
     const row=await asset('/report-records/'+report.pathname.split('/').pop()+'.json');
     assert.ok(row.citation.url);
   }
+  const direct=await ask('Who are the top 10 paid agency heads?');
+  assert.equal(direct.spoken_answer.match(/(?:^| )\d+\. [A-Z]/g).length,10);
+  assert.doesNotMatch(direct.spoken_answer,/excluding departments|Tribunal/);
   const more=await ask('Who were the top 15 highest paid agency heads excluding government departments in 2024-25?');
   assert.match(more.spoken_answer,/15\. /);
   assert.doesNotMatch(more.spoken_answer,/Department of|Secretary of|Tribunal/);

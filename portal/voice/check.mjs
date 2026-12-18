@@ -21,7 +21,7 @@ const server = createServer(async (req, res) => {
       res.setHeader('Content-Type', 'text/html');
       res.setHeader('Permissions-Policy', 'camera=(), microphone=(self)');
       res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self'; connect-src 'self'; object-src 'none'");
-      res.end('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/voice.css"></head><body><header style="height:200px"><strong>Opax sticky masthead</strong></header><main style="padding:24px;min-height:1200px"><h1>The public record, in daylight.</h1><a href="/money">Explore the record</a></main><button type="button" id="mic">Talk to Opax</button><script type="module" src="/mount.js"></script></body></html>');
+      res.end('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/voice.css"></head><body><header style="height:200px"><strong>OPAX sticky masthead</strong></header><main style="padding:24px;min-height:1200px"><h1>The public record, in daylight.</h1><a href="/money">Explore the record</a></main><button type="button" id="mic">Talk to OPAX</button><script type="module" src="/mount.js"></script></body></html>');
       return;
     }
     // What app.js does: import the module on demand and mount the panel with
@@ -104,11 +104,11 @@ try {
       });
       let awaitDelay = 0;
       await page.goto(base);
-      await page.getByRole('button', { name: 'Talk to Opax', exact: true }).waitFor();
+      await page.getByRole('button', { name: 'Talk to OPAX', exact: true }).waitFor();
       return { page, errors, requests, sdkRequests, setStatus: value => { status = { ...status, ...value }; }, setPostDelay: value => { awaitDelay = value; } };
     }
     const open = async page => {
-      await page.getByRole('button', { name: 'Talk to Opax', exact: true }).click();
+      await page.getByRole('button', { name: 'Talk to OPAX', exact: true }).click();
       await page.getByRole('button', { name: 'Checking availability…' }).waitFor({ state: 'hidden' });
     };
     const fits = async page => {
@@ -130,16 +130,28 @@ try {
       await p.getByRole('button', { name: 'Mute mic', exact: true }).waitFor();
       assert.equal(await p.evaluate(() => window.voiceSdkStarts), 1);
       assert.match(await p.locator('.opax-voice-allowance strong').textContent(), /^(?:10:00|9:5\d)$/); // not the 90-second reservation expiry
+      await p.evaluate(() => {
+        window.voiceOptions.onModeChange({ mode: 'speaking' });
+        window.voiceOptions.onMessage({ role: 'agent', event_id: 0, message: "Hi, I'm Opax. What would you like to know?" });
+      });
+      assert.equal(await p.locator('#opax-voice').getAttribute('aria-label'), 'OPAX voice assistant');
+      assert.equal(await p.locator('.opax-voice-activity [role=status]').textContent(), 'OPAX is speaking');
+      assert.equal(await p.locator('.opax-voice-turn-agent strong').textContent(), 'OPAX');
+      assert.equal(await p.locator('.opax-voice-turn-agent p').textContent(), "Hi, I'm OPAX. What would you like to know?");
+      assertions += 4;
       await p.getByRole('button', { name: 'Mute mic', exact: true }).click();
       assert.equal(await p.evaluate(() => window.voiceMuted), true);
       assert.equal(await p.getByRole('button', { name: 'Unmute mic', exact: true }).getAttribute('aria-pressed'), 'true');
       await p.evaluate(() => {
-        window.voiceOptions.onMessage({ role: 'user', event_id: 1, message: 'Where are the grants?' });
-        window.voiceOptions.onMessage({ role: 'agent', event_id: 2, message: 'See [the grant record](/money/grants?open=example). <img src=x onerror=alert(1)> [unsafe](javascript:alert(1))' });
+        window.voiceOptions.onMessage({ role: 'user', event_id: 1, message: 'Where are the grants on Opax?' });
+        window.voiceOptions.onMessage({ role: 'agent', event_id: 2, message: 'See [the Opax grant record](/money/grants?open=Opax). <img src=x onerror=alert(1)> [unsafe](javascript:alert(1))' });
         window.voiceOptions.onAgentToolResponse({ full_tool_result: JSON.stringify({ sources: [{ title: 'A source speech', url: location.origin + '/doc/example' }, { title: 'Bad external', url: 'https://evil.example/doc/example' }, { title: 'Private endpoint', url: '/api/community/keys' }, { title: 'Search the record', url: '/search?q=grants' }, { title: 'Member electorate', url: '/subject/electorate/federal-representatives-vic-maribyrnong' }, {title:'Grant recipient', url:'/money/grants/federal/recipient/abn%3A18374210672'}] }) });
       });
       assert.equal(await p.locator('.opax-voice-transcript img').count(), 0);
       const log = p.getByRole('log', { name: 'Conversation transcript' });
+      assert.equal(await log.locator('.opax-voice-turn-user p').textContent(), 'Where are the grants on Opax?');
+      assert.equal(await log.getByRole('link', { name: 'the OPAX grant record' }).getAttribute('href'), '/money/grants?open=Opax');
+      assertions += 2;
       await p.evaluate(() => window.voiceOptions.onMessage({
         role: 'agent', event_id: 3, message: 'The figures come from the annual reports. '.repeat(14),
       }));
