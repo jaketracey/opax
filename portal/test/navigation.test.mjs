@@ -39,7 +39,7 @@ const ROUTES = [
     '/subject/topic/housing', '/reports/housing/s/2', '/money/grants/federal/recipient/abn:12345678901',
     '/explore?game=tm'].map(route => ({ route, way: 'section' })),
   { route: '/', way: 'context', entry: 'the mark at the start of the band, on every page' },
-  { route: '/ask', way: 'context', entry: 'the band\'s Ask control on every page but home (whose first block is the question box)', control: 'chat-launcher' },
+  { route: '/ask', way: 'context', entry: 'the band\'s Ask control on every page', control: 'chat-launcher' },
   { route: '/ask?view=search', way: 'context', entry: 'the band\'s search control: Enter searches the record', control: 'header-search-open' },
   { route: '/chat', way: 'context', entry: 'an answer\'s "Keep asking"', from: '/ask' },
   { route: '/doc/division-x', way: 'context', entry: 'search results, bill pages and cited sources', from: '/ask?view=search' },

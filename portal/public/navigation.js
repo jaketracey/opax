@@ -606,8 +606,7 @@
   // The band's Ask control on pages the app does not run on (sitting weeks,
   // estimates, audit, instruments, community, not found): the same control, as
   // a link to the Ask page, where the app pages open the docked conversation.
-  // Not on the home page, whose first block is the question box.
-  if (location.pathname !== '/' && !document.querySelector('script[src^="/app.js"]')) {
+  if (!document.querySelector('script[src^="/app.js"]')) {
     document.getElementById('chat-launcher')?.remove();
     document.getElementById('header-search-panel')?.insertAdjacentHTML('afterend', '<a class="chat-launcher" href="/ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2Z"/><path d="M8.5 9.5h7M8.5 12.5h4"/></svg><span>Ask OPAX</span></a>');
   }

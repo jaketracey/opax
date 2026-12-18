@@ -119,6 +119,7 @@ import { voiceAsk } from './voice-ask'
 import { ASK_HARD_WALL_MS, ASK_MAX_MODEL_USD } from './ask-budgets'
 import { ASK_FALLBACK_FLOOR_MS, fallbackAllowanceMs, requestEndMs, gatheredPayload, shortenedCaller, trustedCaller, type AskCaller } from './ask-caller-budget'
 import { appEdition } from './app-edition'
+import { homeBriefing } from './home-briefing'
 import { editionArchive, editionFeed, EDITION_FEED } from './edition-archive'
 import { appWidgetToday } from './app-widget'
 import { appVicElection } from './app-vic-election'
@@ -7763,14 +7764,24 @@ export default {
         // The map card's fallback: the /money answer's federal figures and a link to
         // /money, which carries the full answer (seo-content.ts homeMapFallbackHTML).
         // The lede above the card states the span by the same rule (seo-content.ts homeMapSpan).
-        const [moneyHtml,span]=await assetJson<unknown>(env,'/graph/money.json').then(graph=>[homeMapFallbackHTML(graph),homeMapSpan(graph)] as const).catch(()=>[null,null] as const)
+        const [[moneyHtml,span],briefing]=await Promise.all([
+          assetJson<unknown>(env,'/graph/money.json').then(graph=>[homeMapFallbackHTML(graph),homeMapSpan(graph)] as const).catch(()=>[null,null] as const),
+          homeBriefing(env),
+        ])
         // The menus read the published optional sections off the page (navigation.js).
         const gates=navGates(env)
         // The home page's Reports block goes with the reports (src/reports-gate.ts).
         const reports=reportsEnabled(env.REPORTS_ENABLED)
-        const out=new HTMLRewriter().on('html',{element(el){if(gates)el.setAttribute('data-nav-gates',gates)}}).on('div#hp-money-map',{element(el){if(moneyHtml)el.setInnerContent(moneyHtml,{html:true})}}).on('span#hp-map-span',{element(el){if(span)el.setInnerContent(span)}}).on('[data-reports-only]',{element(el){if(!reports)el.remove()}}).on('head',{element(el){el.append(`<script type="application/ld+json" id="ld-page">${schema}</script>`,{html:true})}}).transform(entry)
+        const home=new HTMLRewriter()
+        if(briefing){
+          home.on('#hp-edition-date',{element(el){el.setInnerContent(briefing.date,{html:true})}})
+          if(briefing.lead) home.on('#hp-lead',{element(el){el.setInnerContent(briefing.lead!,{html:true})}})
+          if(briefing.recent) home.on('#hp-recent',{element(el){el.setInnerContent(briefing.recent,{html:true})}})
+          else home.on('.brief-recent',{element(el){el.remove()}})
+        }
+        const out=home.on('html',{element(el){if(gates)el.setAttribute('data-nav-gates',gates)}}).on('div#hp-money-map',{element(el){if(moneyHtml)el.setInnerContent(moneyHtml,{html:true})}}).on('span#hp-map-span',{element(el){if(span)el.setInnerContent(span)}}).on('[data-reports-only]',{element(el){if(!reports)el.remove()}}).on('head',{element(el){el.append(`<script type="application/ld+json" id="ld-page">${schema}</script>`,{html:true})}}).transform(entry)
         const headers=new Headers(out.headers);headers.delete('content-length')
-        const etag=await htmlValidator([env.CF_VERSION_METADATA?.id ?? '',entry.headers.get('etag'),moneyHtml,span,schema,gates]);headers.set('etag',etag)
+        const etag=await htmlValidator([env.CF_VERSION_METADATA?.id ?? '',entry.headers.get('etag'),moneyHtml,span,schema,gates,JSON.stringify(briefing)]);headers.set('etag',etag)
         const unchanged=notModified(request,etag,headers)
         return communityResponse(unchanged || new Response(request.method==='HEAD' ? null : out.body,{status:out.status,headers}))
       }

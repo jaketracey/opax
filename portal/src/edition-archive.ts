@@ -89,14 +89,24 @@ function bindings(env: Journal, now: number) {
   return [melbourneDay(now), new Date(now).toISOString(), Number(reportsEnabled(env.REPORTS_ENABLED))]
 }
 
-async function publishedEditions(env: Journal, period: string | null, now: number): Promise<Entry[]> {
+async function publishedEditions(env: Journal, period: string | null, now: number, limit: 7 | 31 = 31): Promise<Entry[]> {
   const values = bindings(env, now)
   if (period) values.push(period.length === 7 ? period + '-01' : period, period.length === 7 ? period + '-31' : period)
   const { results } = await env.COMMUNITY_DB.prepare(`SELECT e.date,e.subject,e.post_json,e.created_at,
     MIN(d.updated_at) AS published, MAX(d.channel IN ('facebook','instagram')) AS long_copy
     ${PUBLISHED} ${period ? 'AND e.date BETWEEN ? AND ?' : ''}
-    GROUP BY e.date ORDER BY e.date DESC LIMIT 31`).bind(...values).all<PublishedRow>()
+    GROUP BY e.date ORDER BY e.date DESC LIMIT ${limit}`).bind(...values).all<PublishedRow>()
   return results.flatMap(row => readEntry(row, env, now) ?? [])
+}
+
+/** A bounded, read-only projection of confirmed editions. The homepage must
+ * never compose an edition, expose a draft, or publish social-only copy. */
+export async function briefingEditions(env: Journal, now = Date.now()) {
+  const entries = await publishedEditions(env, null, now, 7)
+  return entries.slice(0, 4).map(({post}) => ({
+    date: post.date, title: post.title, subject: post.subject, kind: post.kind,
+    label: source[post.kind][0], href: ARCHIVE + '/' + post.date,
+  }))
 }
 
 async function monthLinks(env: Journal, now: number, selected: string | null) {

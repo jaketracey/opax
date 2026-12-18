@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newest,safeSource,partyLabelHTML,statusLabelHTML,sourceLineHTML,billRowHTML,declarationRowHTML,industryGroups,mapSpan,mapSourceHTML,coverageLineHTML,billsSourceHTML,declarationsSourceHTML,sourceFreshness} from '../public/home-data.js';
+import {grantComparisons,speechPairs,newest,safeSource,partyLabelHTML,statusLabelHTML,sourceLineHTML,billRowHTML,declarationRowHTML,industryGroups,mapSpan,mapSourceHTML,coverageLineHTML,billsSourceHTML,declarationsSourceHTML,sourceFreshness} from '../public/home-data.js';
 import {readFileSync} from 'node:fs';
 test('recent lists use recording dates, retain ties, and exclude undated entries',()=>{
  const rows=[{id:1,date:'2026-09-01'},{id:2,date:'2026-09-19'},{id:3,date:'2026-09-19'},{id:4},{id:5,date:'2026-08-01'}];
@@ -102,15 +102,21 @@ test('the footer coverage line is dated, and only the link survives a failed rea
  assert.equal(coverageLineHTML(null),'<a href="/stats">Sources and coverage</a>');
  assert.equal(coverageLineHTML({version:'2026-10-09',collected_speeches:1,sources:[]}),'<a href="/stats">Sources and coverage</a>');
 });
-// The page itself: six blocks, one primary action, no in-site arrows, every block with figures sourced.
+// The dated lead, research actions and source-backed record sections.
 const home=readFileSync(new URL('../public/home.html',import.meta.url),'utf8');
 const main=home.slice(home.indexOf('<main'),home.indexOf('</main>'));
-test('the homepage is six blocks with one primary action and no in-site arrows',()=>{
- assert.equal((main.match(/class="hp-research"|class="hp-section[ "]/g)||[]).length,6);
+test('the briefing leads into search, past editions and the existing sourced record sections',()=>{
+ assert.equal((main.match(/class="hp-research"|class="hp-section[ "]/g)||[]).length,7);
+ assert.ok(main.indexOf('id="hp-lead"') < main.indexOf('id="hp-search-panel"'));
+ assert.match(main, /id="hp-search-panel"[^>]*role="search"[^]*?name="view" value="search"/);
+ assert.match(main, /id="hp-ask-open" href="\/ask" aria-controls="hp-ask" aria-expanded="false"/);
+ assert.match(main, /<div id="hp-ask" hidden>[^]*?id="hp-question"[^]*?<button class="brief-submit">Ask OPAX/);
+ assert.match(main, /href="\/chat"/);
+ assert.match(main, /id="quote-early"[^>]+href="\/doc\/speech-1571703" hidden/);
+ assert.match(main, /id="quote-late"[^>]+href="\/doc\/speech-1635640"/);
+ assert.match(main, /id="hp-recent"/);
  // What is current comes before the two lists whose sources are paused.
  assert.ok(main.indexOf('class="hp-section hp-today"')>0 && main.indexOf('class="hp-section hp-today"')<main.indexOf('class="hp-section hp-latest"'));
- assert.equal((main.match(/data-variant="primary"/g)||[]).length,2,'Ask, and Search in its hidden panel');
- assert.match(main,/<div id="hp-search-panel" hidden>[^]*data-variant="primary"[^]*<\/form>\s*<\/div>/);
  assert.doesNotMatch(main,/→/);
  for(const arrow of main.matchAll(/<a [^>]*>[^<]*(?:<span[^>]*>)?↗/g)) assert.match(arrow[0],/href="https?:\/\//,'↗ only on links that leave OPAX');
  assert.doesNotMatch(main,/hp-spotlight|hp-ency|hp-indexed|hp-coverage|hp-topic-list/);
@@ -121,7 +127,7 @@ test('the homepage is six blocks with one primary action and no in-site arrows',
 });
 
 test('the home title is the first line of its block, with no status lines above it to fill or reserve',()=>{
- assert.match(main,/<div class="hp-purpose">\s*<h1 id="hp-title">Your guide to the public record<\/h1>/);
+ assert.match(main,/<div class="hp-purpose">\s*<h1 id="hp-title">The daily briefing<\/h1>/);
  assert.doesNotMatch(home,/hp-sitting|hp-most-divided/);
  for (const file of ['home.js','home-data.js','home.css']) {
   const text=readFileSync(new URL(`../public/${file}`,import.meta.url),'utf8');
@@ -137,4 +143,30 @@ test('the home page ships its declaration rows in the same shape the script redr
   assert.doesNotMatch(detail,/ · </,'no dot stands outside a part, where a wrapped line could end in it');
   assert.match(detail,/ <span>· recorded <time /);
  }
+});
+
+test('every month in the homepage grant comparison has ranked awards and a record link',()=>{
+ const file=JSON.parse(readFileSync(new URL('../public/social/grants-largest.json',import.meta.url),'utf8'));
+ const periods=grantComparisons(file);
+ assert.equal(periods.length,Object.keys(file.months).length);
+ assert.equal(periods[0].key,file.latest);
+ for(const p of periods) {
+   assert.equal((p.html.match(/<meter /g)||[]).length,3);
+   for(const g of file.months[p.key].slice(0,3)) assert.ok(p.html.includes(encodeURIComponent(g.recipientId)+'?award='+g.id));
+   assert.ok(p.href.endsWith('largest='+p.key));
+ }
+ const bad=structuredClone(file);
+ bad.months[file.latest][1].id='GA1"><img src=x>';
+ assert.ok(!grantComparisons(bad).some(p=>p.key===file.latest));
+ const name=structuredClone(file);
+ name.months[file.latest][1].recipient='<script>';
+ assert.match(grantComparisons(name)[0].html,/&lt;script&gt;/);
+});
+
+test('only complete pairs of reviewed Hansard quotations can be compared',()=>{
+ const pairs=speechPairs(JSON.parse(readFileSync(new URL('../public/social/speeches.json',import.meta.url),'utf8')));
+ assert.ok(pairs.length>=2);
+ assert.ok(pairs.some(p=>p.recent.slug==='speech-1635640' && p.earlier.slug==='speech-1571703'));
+ const pair=pairs[0];
+ assert.deepEqual(speechPairs({speeches:[null,{...pair,personId:'../other'},{...pair,recent:{...pair.recent,excerpt:null}},{...pair,earlier:{...pair.earlier,slug:'x'}}]}),[]);
 });
