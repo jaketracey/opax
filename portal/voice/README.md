@@ -3,22 +3,14 @@
 `node voice/build.mjs` (from `portal/`) builds the small `/voice.js` module,
 lazy ElevenLabs SDK chunks, and content-addressed self-hosted audio worklets.
 
-Voice is a feature of the chat, not a surface of its own. The module exports
-`createVoiceAssistant({ mount, trigger })` and mounts nothing by itself:
-`app.js` `import()`s it by bare path the first time the chat composer's mic
-button (`#chat-mic`) is pressed, and passes that button as the `trigger` — the
-element that owns `aria-haspopup`/`aria-expanded` and takes focus back when the
-panel closes. The handle is `{ open, close, toggle, destroy }`. The page needs
-`/voice.css`; because the module is imported by bare path it carries no `?v=`
-stamp and takes the generic `/*.js` cache policy from `public/_headers`.
+The homepage and Ask launch the voice panel in the bottom right. The chat
+composer opens it in the dock or on the chat page. Each page shares a single
+lazy voice client and restores focus to the control that opened it.
 
-The panel mounts inside `#panel-chat`: docked it fills the assistant in the
-corner, and on `/chat` it is its own sheet. Placement and visibility belong to
-the dock (the docked-assistant block in `public/style.css`); the client owns
-only the conversation.
-
-Opening the panel only fetches `/api/voice/status`. Only **Start talking** loads
-the SDK, primes playback, creates a reservation and requests the microphone.
+Opening the chat mic previews the panel and fetches `/api/voice/status`.
+The explicit voice buttons on the homepage and Ask request a call after the
+status check. A signed-out visitor sees sign-in, and taking over an existing
+call requires a second click. Closing the panel cancels a pending start.
 No transcript, signed URL, account identifier or audio is persisted in browser
 storage or emitted to analytics. Transcript DOM uses text nodes and allows only
 same-origin published Opax record links.
@@ -102,7 +94,7 @@ Without either flag the script exercises the call replacement races.
 
 `first_message` in the same file is the opening message the agent speaks when a
 call connects (`conversation_config.agent.first_message` at the provider). It
-carries the greeting, then the error notice sentence, then the opening question.
+carries a greeting and one short opening question. The panel identifies the AI provider.
 The dry run prints the live and the configured wording when they differ;
 `--apply` sends it and checks it on read-back. When it is the only difference,
 the agent update carries `first_message` alone (no prompt object, prompt text or

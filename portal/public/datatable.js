@@ -522,8 +522,58 @@ export function mountDataTable(el, config) {
     if (view.rejected) page={rows:[],total:0,page:1,pageSize:config.pageSize || 50,facets:{}};
   }
 
+  // A higher stacking order alone cannot escape the table's overflow clip.
+  // Keep the native disclosure and its tab order, and lift only its links.
+  let actionPanel = null;
+  function closeActions() {
+    if (!actionPanel) return;
+    const { detail, menu } = actionPanel;
+    actionPanel = null;
+    detail.open = false;
+    if (menu.isConnected && menu.hidePopover) menu.hidePopover();
+    doc.removeEventListener('pointerdown', dismissActions, true);
+    doc.removeEventListener('focusin', dismissActions);
+    win.removeEventListener('scroll', positionActions, true);
+    win.removeEventListener('resize', positionActions);
+  }
+  function dismissActions(event) {
+    if (!actionPanel?.detail.contains(event.target)) closeActions();
+  }
+  function positionActions() {
+    if (!actionPanel) return;
+    const { detail, menu } = actionPanel;
+    const box = detail.querySelector('summary').getBoundingClientRect();
+    const clip = detail.closest('.dt-scroll').getBoundingClientRect();
+    if (box.right < Math.max(0, clip.left) || box.left > Math.min(win.innerWidth, clip.right)
+      || box.bottom < 0 || box.top > win.innerHeight) return closeActions();
+    const gap = 6, edge = 12;
+    const above = box.top - gap - edge, below = win.innerHeight - box.bottom - gap - edge;
+    const flip = below < menu.scrollHeight && above > below;
+    menu.style.maxHeight = Math.max(0, flip ? above : below) + 'px';
+    menu.style.top = (flip ? box.top - gap - menu.offsetHeight : box.bottom + gap) + 'px';
+    menu.style.left = Math.max(edge, Math.min(box.right, win.innerWidth - edge) - menu.offsetWidth) + 'px';
+  }
+  function toggleActions(event) {
+    const detail = event.target;
+    if (!detail.matches('.dt-actions > details')) return;
+    if (!detail.open) {
+      if (actionPanel?.detail === detail) closeActions();
+      return;
+    }
+    closeActions();
+    const menu = detail.querySelector(':scope > div');
+    actionPanel = { detail, menu };
+    menu.showPopover?.();
+    positionActions();
+    doc.addEventListener('pointerdown', dismissActions, true);
+    doc.addEventListener('focusin', dismissActions);
+    win.addEventListener('scroll', positionActions, true);
+    win.addEventListener('resize', positionActions);
+  }
+
   function paint(error = '') {
     if (destroyed) return;
+    closeActions();
     if (win.location.href !== lastURL) { captureURL(); void refresh(); return; }
     const active = doc.activeElement, inside = root.contains(active);
     const focused = inside ? active?.dataset?.focus : null;
@@ -547,6 +597,10 @@ export function mountDataTable(el, config) {
     let message;
     if (status) { const next = section.querySelector('.dt-count'); message = next.textContent; next.remove(); }
     root.append(...section.childNodes);
+    // Keep the links hidden until the disclosure opens in the top layer.
+    for (const menu of root.querySelectorAll('.dt-actions .dt-panel > div')) {
+      if (menu.showPopover) menu.setAttribute('popover', 'manual');
+    }
     if (status) { root.querySelector('.dt-footer').prepend(status); status.textContent = message; }
     mountTableLoaders(root);
     syncSortTabs();
@@ -743,6 +797,7 @@ export function mountDataTable(el, config) {
   }
   function popstate() { captureURL(); void refresh(); }
   root.addEventListener('click',click); root.addEventListener('change',change); root.addEventListener('input',input); root.addEventListener('submit',submit); root.addEventListener('keydown',keydown);
+  root.addEventListener('toggle', toggleActions, true);
   win.addEventListener('popstate',popstate);
   narrow?.addEventListener?.('change',syncSortTabs);
   syncSortTabs();
@@ -752,6 +807,8 @@ export function mountDataTable(el, config) {
     destroyed = true; revision++; clearTimeout(timer); controller?.abort(); exportController?.abort();
     root.removeAttribute('aria-busy'); root.removeAttribute('data-dt-stale');
     for (const [event,listener] of [['click',click],['change',change],['input',input],['submit',submit],['keydown',keydown]]) root.removeEventListener(event,listener);
+    root.removeEventListener('toggle', toggleActions, true);
+    closeActions();
     win.removeEventListener('popstate',popstate);
     narrow?.removeEventListener?.('change',syncSortTabs);
     setRobots(doc,root,false);

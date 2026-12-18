@@ -47,7 +47,7 @@ const donorNameHTML = (name, record) => donorLabelHTML(record || disclosedDonor(
 
 "use strict";
 let voteTables;
-const voteTablesReady = lazyReady(() => import("/vote-tables.js?v=76fdaacfc5").then(module => { voteTables = module; }));
+const voteTablesReady = lazyReady(() => import("/vote-tables.js?v=69e37f6e68").then(module => { voteTables = module; }));
 let divisionMarkdown;
 const divisionMarkdownReady = import('/division-markdown.js?v=9914870fea').then(module => { divisionMarkdown = module; });
 // Who voted differently from most of their party: the rule and words the Worker page, the app and Ask share.
@@ -62,7 +62,7 @@ const growthModulesReady = lazyReady(() => import("/growth-modules.js?v=59feb5d9
 let nextSteps = null;
 const nextStepsReady = lazyReady(() => import("/next-steps.js").then(module => { nextSteps = module; }, () => {}));
 let registerTables;
-const registerTablesReady = lazyReady(() => import('/register-tables.js?v=4ba3ca6e72').then(module => { registerTables = module; }));
+const registerTablesReady = lazyReady(() => import('/register-tables.js?v=4acc716d76').then(module => { registerTables = module; }));
 let askPerson;
 const askPersonReady = lazyReady(() => import('/ask-person.js?v=b433b1827f').then(module => { askPerson = module; }));
 let uiLabels;
@@ -1598,7 +1598,7 @@ async function renderDiscoveryPage(params, manageFocus) {
   slot.innerHTML = '<p role="status">Loading contracts…</p>';
   const seedNode = document.querySelector('#prerender [data-contracts-seed]');
   const seed = seedNode ? JSON.parse(seedNode.textContent) : null;
-  import('/contracts-table.js?v=0f62fe3740').then(async ({mountContractsTable}) => {
+  import('/contracts-table.js?v=a20c7a7acb').then(async ({mountContractsTable}) => {
     if (tableGeneration !== contractsTableGeneration) return;
     const handle = await mountContractsTable(slot, {seed: seed?.supplierId === null ? seed : undefined, signal: tableController.signal});
     if (tableGeneration === contractsTableGeneration) contractsTableHandle = handle; else handle.destroy();
@@ -1753,7 +1753,7 @@ async function openMoneyRecords(kind, params) {
   const body = $('money-records-body'); body.innerHTML = '<p class="status">Loading the records…</p>';
   try {
     if (grants && !params.has('program') && !params.has('open') && !params.has('largest')) {
-      const mod = await import('/grants-table.js?v=78031fa76d');
+      const mod = await import('/grants-table.js?v=6d9b24284e');
       if (generation !== moneyRecordsGeneration) return;
       const controller = new AbortController();
       moneyRecordsHandle = {destroy() {controller.abort();}};
@@ -1762,7 +1762,7 @@ async function openMoneyRecords(kind, params) {
       moneyRecordsHandle = handle;
       return;
     }
-    const mod = await import(grants ? '/grants.js?v=16d01dc811' : '/ledger.js?v=68728ed6fb');
+    const mod = await import(grants ? '/grants.js?v=16d01dc811' : '/ledger.js?v=b3c458c84e');
     if (generation !== moneyRecordsGeneration) return;
     body.replaceChildren();
     // Both modules report their shareable state (open file, filters) so the
@@ -1793,7 +1793,7 @@ async function openMoneyExplain(params, manageFocus) {
   $('money-records-head').hidden = true;
   const body = $('money-records-body');
   try {
-    const mod = await import('/money-explain.js?v=18b3cc7725');
+    const mod = await import('/money-explain.js?v=083d2fc8da');
     if (generation !== moneyRecordsGeneration) return;
     const current = () => generation === moneyRecordsGeneration && location.pathname === '/money/explain';
     moneyRecordsHandle = mod.mountMoneyExplain(body, {
@@ -1922,7 +1922,7 @@ async function mountMoney(jurParam, industry, params = new URLSearchParams()) {
   root.classList.remove("show-key");
   root.innerHTML = MAP_DRAWING_HTML;
   try {
-    const [{ mountMoneyMap }, data, journeysModule, researchModule, recordsModule] = await Promise.all([import("/money-map.js?v=5423132a60"), loadMoneyFile(jur), import("/money-journeys.js?v=machine-notice-20261116"), import("/map-research.js?v=a79f982c09"), import("/money-records.js?v=ia-ux-20260908-2")]);
+    const [{ mountMoneyMap }, data, journeysModule, researchModule, recordsModule] = await Promise.all([import("/money-map.js?v=5423132a60"), loadMoneyFile(jur), import("/money-journeys.js?v=machine-notice-20261116"), import("/map-research.js?v=dd3b5ff141"), import("/money-records.js?v=ia-ux-20260908-2")]);
     if (moneyMapLoading !== jur || generation !== moneyMapGeneration) return; // switched again while loading
     const fine = $("money-fineprint");
     if (fine) fine.innerHTML = moneyFineprintHTML(jur, data?.meta);
@@ -2069,7 +2069,7 @@ async function openSupplierPage(name, params, manageFocus) {
   body.classList.remove("subject-person", "subject-party");
   body.innerHTML = '<p role="status">Loading suppliers…</p>';
   try {
-    const module = await import("/suppliers.js?v=6f77d372fa");
+    const module = await import("/suppliers.js?v=3b18ba5c11");
     if (generation !== supplierPageGeneration) return;
     const helpers = {
       params,
@@ -10542,7 +10542,7 @@ async function openExplain(detail) {
   if (!detail || !["industry", "donor", "party"].includes(detail.kind)) return;
   const jur = MONEY_JURISDICTIONS[detail.jurisdiction] ? detail.jurisdiction : "federal";
   try {
-    const [mod, graph] = await Promise.all([import("/money-explain.js?v=18b3cc7725"), loadMoneyFile(jur)]);
+    const [mod, graph] = await Promise.all([import("/money-explain.js?v=083d2fc8da"), loadMoneyFile(jur)]);
     const { loadDonorViewIndex } = await import("/donor-views.js?v=75f497c532");
     goRoute(mod.explainHrefFor({ ...detail, jurisdiction: jur }, graph, await loadDonorViewIndex()) || "/money/explain");
   } catch { goRoute("/money/explain"); }
@@ -10561,7 +10561,7 @@ const GAMES = {
   tm: { name: "Time machine", dialog: "dialog-tm", body: "explore-tm", module: "/timemachine.js?v=747e4d1095", mount: "mountTimeMachine" },
   tide: { name: "The tide", dialog: "dialog-tide", body: "explore-tide", module: "/tide.js", mount: "mountTide" },
   quiz: { name: "The record quiz", dialog: "dialog-quiz", body: "explore-quiz", module: "/quiz.js?v=c4099b8730", mount: "mountQuiz" },
-  ledger: { name: "The ledger", dialog: "dialog-ledger", body: "explore-ledger", module: "/ledger.js?v=68728ed6fb", mount: "mountLedger" },
+  ledger: { name: "The ledger", dialog: "dialog-ledger", body: "explore-ledger", module: "/ledger.js?v=b3c458c84e", mount: "mountLedger" },
   grants: { name: "Who gets the grants", dialog: "dialog-grants", body: "explore-grants", module: "/grants.js?v=16d01dc811", mount: "mountGrants" },
   matrix: { name: "Who owns which debate", dialog: "dialog-matrix", body: "explore-matrix", module: "/matrix.js?v=56987af450", mount: "mountMatrix" },
   wd: { name: "Words per dollar", dialog: "dialog-wd", body: "explore-wd", module: "/wordsdollars.js?v=73ab26c144", mount: "mountWordsDollars" },
@@ -13010,28 +13010,33 @@ document.addEventListener("keydown", (e) => {
   closeDock();
 });
 
-// Voice is a feature of the composer, not a surface of its own: the module is
-// fetched the first time the mic is used and mounted inside the conversation,
-// with the mic button as its trigger (so that button owns aria-expanded and
-// takes focus back when the panel closes). Docked, the panel fills the corner;
-// on /chat it is its own sheet.
+// Keep a single lazy voice session. The chat mic previews it, while explicit
+// voice calls from Ask stay in the corner without replacing the written answer.
 $("chat-mic").addEventListener("click", () => { void openVoice(); });
+for (const id of ["ask-voice", "ask-voice-start"]) {
+  $(id).addEventListener("click", event => { void openVoice(event.currentTarget); });
+}
 
-async function openVoice() {
-  if (voiceAssistant) { voiceAssistant.toggle(); return; }
+async function openVoice(opener = null) {
   if (voiceLoading) return;
+  const options = opener ? { opener, host: document.body, startCall: true } : undefined;
+  const route = location.href;
+  if (opener && dockOpen) closeDock({ restoreFocus: false });
+  if (voiceAssistant) { voiceAssistant.toggle(options); return; }
   voiceLoading = true;
   const mic = $("chat-mic");
-  mic.classList.add("is-loading");
+  const control = opener || mic;
+  control.classList.add("is-loading");
   try {
     const { createVoiceAssistant } = await import("/voice.js");
+    if (location.href !== route || document.hidden || !opener && $("panel-chat").hidden) return;
     voiceAssistant = createVoiceAssistant({ mount: $("panel-chat"), trigger: mic });
-    voiceAssistant?.open();
+    voiceAssistant?.open(options);
   } catch {
-    setStatus($("chat-status"), "Voice could not load. You can still ask in writing.");
+    setStatus($(opener ? "ask-status" : "chat-status"), "Voice could not load. You can still ask in writing.");
   } finally {
     voiceLoading = false;
-    mic.classList.remove("is-loading");
+    control.classList.remove("is-loading");
   }
 }
 

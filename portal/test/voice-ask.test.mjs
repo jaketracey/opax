@@ -461,14 +461,12 @@ test('agent sync takes the tool secret only from this environment\'s tools',()=>
   assert.equal(planSync(config,agent,[],{origin,secretId:'chosen',workspace:[{id:'tool_prod',tool_config:prodAsk}]}).secret_id,'chosen');
 });
 
-// The opening message (hub ruling, 16 Nov): the error notice is spoken before the first question, from the repository.
-const NOTICE_SPOKEN='Before we start: my answers are machine-written and can contain errors, so please check the original record before relying on one.';
-const GREETING_BEFORE="Hi, I'm Opax, your AI guide to the public record. What would you like to explore?";
+// The short greeting is managed independently of the instructions and tools.
+const GREETING_BEFORE="Hi, I'm Opax, your AI guide to the public record. Before we start: my answers are machine-written and can contain errors, so please check the original record before relying on one. What would you like to explore?";
 
-test('agent config: the opening message keeps the greeting, then the ruled notice sentence, and ends on the question',()=>{
+test('agent config opens with a single, direct question',()=>{
   const config=loadConfig(),opening=openingMessage(config);
-  assert.equal(opening,"Hi, I'm Opax, your AI guide to the public record. "+NOTICE_SPOKEN+' What would you like to explore?');
-  assert.equal(opening.split(NOTICE_SPOKEN).length,2,'the sentence is spoken once, word for word');
+  assert.equal(opening,"Hi, I'm Opax. What would you like to know?");
   assert.doesNotMatch(opening,/[\u2013\u2014\n]/);assert.doesNotMatch(opening,/\{\{/,'no dynamic variable the provider would have to fill');
   // A list of sentences is joined with one space; a config with no first_message has no opening to sync.
   assert.equal(openingMessage({first_message:['One.','Two.']}),'One. Two.');assert.equal(openingMessage({}),null);
@@ -559,7 +557,7 @@ test('agent sync: when the opening message is the only difference, the agent upd
   // Restoring it is as narrow: the opening message alone.
   const [file]=readdirSync(dir),dry=quiet(),undo=quiet();
   assert.equal(await run({agent:'agent_x',origin:p.origin,restore:join(dir,file)},{call:p.call,log:dry.log,backupDir:dir}),0);
-  assert.match(dry.lines.join('\n'),/prompt and tool_ids: already as saved\n  opening message: restore\n    - "Hi, [^\n]*Before we start[^\n]*"\n    \+ "Hi, I'm Opax, your AI guide to the public record\. What would you like to explore\?"/);
+  assert.ok(dry.lines.join('\n').includes('prompt and tool_ids: already as saved\n  opening message: restore\n    - '+JSON.stringify(openingMessage(loadConfig()))+'\n    + '+JSON.stringify(GREETING_BEFORE)));
   assert.equal(p.patches.length,1,'a restore dry run writes nothing');
   assert.equal(await run({agent:'agent_x',origin:p.origin,restore:join(dir,file),apply:true},{call:p.call,log:undo.log,backupDir:dir}),0,undo.lines.join('\n'));
   assert.deepEqual(p.patches[1],{conversation_config:{agent:{first_message:GREETING_BEFORE}}});

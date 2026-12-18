@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {buildFlows, filterFlows, windowFlow, aggregateDonors, sortRows, buildCSV, parseLedgerParams, serializeLedgerParams} from '../public/ledger.js';
+import {buildFlows, filterFlows, windowFlow, aggregateDonors, sortRows, buildCSV, parseLedgerParams, serializeLedgerParams, ledgerPage} from '../public/ledger.js';
 const row={donorId:'donor:test',donor:'Test',industry:'gambling',party:'Labor',partyColour:'#f00',total:105,count:4,firstYear:2020,lastYear:2022,byYear:{2020:[60,1],2022:[40,2]},undated:[5,1]};
 test('selected years recalculate amounts, counts and dates without mutating lifetime data',()=>{
  assert.equal(windowFlow(row,null,null),row);
@@ -89,4 +89,31 @@ test('shareable selection round trips exact filters, donor aggregation and sort 
 test('presentation params fail closed for invalid, cross-view and duplicate sorting',()=>{
  for(const query of ['view=constructor','view=donors&sort=party','view=flows&sort=topParty','sort=__proto__','dir=sideways','view=donors&view=flows','sort=total&sort=donor'])assert.equal(parseLedgerParams(query).ok,false,query);
  for(const query of ['view=donors&sort=topParty&dir=asc','view=flows&sort=years&dir=desc','view=flows'])assert.equal(parseLedgerParams(query).ok,true,query);
+});
+
+test('page links are positive whole numbers and round trip with sorting',()=>{
+ const data = {nodes:[]};
+ const state = {jur:'federal',view:'flows',sort:{flows:{key:'donor',dir:'asc'}},page:2};
+ const params = serializeLedgerParams(state,data);
+ const parsed = parseLedgerParams(params,data);
+ assert.equal(parsed.page,2);
+ assert.deepEqual(parsed.sort,state.sort.flows);
+ assert.equal(serializeLedgerParams({...state,page:1},data).has('page'),false);
+ for (const query of ['page=0','page=1.5','page=-2','page=','page=3&page=1','page=1e4','page=9007199254740992'])
+  assert.equal(parseLedgerParams(query,data).ok,false,query);
+});
+
+test('both receipt views page the sorted selection without shrinking exports',()=>{
+ const data=JSON.parse(readFileSync(new URL('../public/graph/money.qld.json',import.meta.url)));
+ const flows=buildFlows(data);
+ for(const [view,items] of [['flows',flows],['donors',aggregateDonors(flows)]]) {
+  const rows=sortRows(items,'total','desc');
+  const first=ledgerPage(rows,1),last=ledgerPage(rows,Number.MAX_SAFE_INTEGER);
+  assert.equal(first.items.length,25);
+  assert.equal(last.page,Math.ceil(rows.length/25));
+  assert.equal(last.items.at(-1),rows.at(-1));
+  assert.deepEqual(Array.from({length:last.pages},(_,i)=>ledgerPage(rows,i+1).items).flat(),rows);
+  assert.ok(buildCSV(view,rows,[]).length>buildCSV(view,first.items,[]).length);
+ }
+ assert.deepEqual(ledgerPage([],8),{page:1,pages:1,start:0,items:[]});
 });

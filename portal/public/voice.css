@@ -1,7 +1,4 @@
-/* The voice surface shares Opax's public-record typography and palette. It has
-   no launcher of its own: the chat composer's mic button opens it, and it
-   mounts inside the conversation - filling the docked assistant, or sitting in
-   the corner as its own sheet on /chat. */
+/* Voice shares one panel across the home page, Ask and the chat composer. */
 /* Above the sticky masthead (50); native modal dialogs retain their top layer. */
 .opax-voice { position:fixed; z-index:70; right:max(20px, env(safe-area-inset-right, 0px)); bottom:max(18px, env(safe-area-inset-bottom, 0px)); color:var(--ink); font:var(--type-metadata); }
 .opax-voice *, .opax-voice *::before, .opax-voice *::after { box-sizing:border-box; }
@@ -11,19 +8,15 @@
 .opax-voice button:disabled { cursor:default; opacity:.65; }
 .opax-voice button:focus-visible, .opax-voice a:focus-visible, .opax-voice [tabindex]:focus-visible { outline:3px solid var(--bronze-ink); outline-offset:3px; }
 .opax-voice svg { width:22px; height:22px; flex:none; }
-.opax-voice-panel { position:absolute; bottom:60px; right:0; display:flex; flex-direction:column; width:384px; max-width:calc(100vw - 40px); max-height:calc(100dvh - 112px - env(safe-area-inset-bottom, 0px)); overflow:hidden; border:var(--border-hairline) solid var(--divider-subtle); border-top:3px solid var(--bronze); border-radius:var(--radius-md); background:var(--paper); box-shadow:var(--shadow-overlay); }
+.opax-voice-panel { position:absolute; bottom:60px; right:0; display:flex; flex-direction:column; width:360px; max-width:calc(100vw - 40px); max-height:calc(100dvh - 112px - env(safe-area-inset-bottom, 0px)); overflow:hidden; border:var(--border-hairline) solid var(--divider-subtle); border-radius:var(--radius-md); background:var(--paper); box-shadow:var(--shadow-overlay); }
 .opax-voice-header { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--sp-12); padding:var(--sp-20) var(--sp-16) var(--sp-16) var(--sp-24); flex:none; }
-.opax-voice-eyebrow { margin:0 0 var(--sp-8); color:var(--bronze-ink); font-size:var(--text-13); font-weight:var(--weight-bold);  }
 .opax-voice-header h2 { margin:0; font:var(--type-subheading); color:var(--navy); }
 .opax-voice-close { display:grid; place-items:center; width:44px; height:44px; min-height:44px; margin:calc(-1 * var(--sp-8)) calc(-1 * var(--sp-8)) 0 0; padding:var(--sp-12); border:0; border-radius:var(--radius-round); background:transparent; color:var(--ink-soft); }
 .opax-voice-close:hover { background:var(--paper-sunken); }
 .opax-voice-body { overflow-y:auto; overscroll-behavior:contain; min-height:0; padding:0 var(--sp-24) var(--sp-4); scrollbar-width:thin; }
-.opax-voice-intro p { margin:0 0 var(--sp-12); color:var(--ink-soft); font-size:var(--text-13); line-height:var(--leading-loose); }
-.opax-voice-intro .opax-voice-lede { color:var(--ink); font-size:var(--text-15); line-height:var(--leading-body); }
-.opax-voice-intro .opax-voice-example { border-left:var(--border-focus) solid var(--bronze-rule); padding-left:var(--sp-12); font-size:var(--text-13); }
 .opax-voice-activity { display:flex; align-items:center; gap:var(--sp-12); min-height:43px; margin-top:var(--sp-4); color:var(--navy); font-weight:var(--weight-strong); font-size:var(--text-13); }
 .opax-voice-waves { display:flex; align-items:center; justify-content:center; gap:var(--sp-4); width:28px; height:26px; flex:none; }
-.opax-voice-waves i { width:3px; height:8px; background:var(--bronze); border-radius:var(--radius-sm); }
+.opax-voice-waves i { width:3px; height:8px; background:var(--bronze-ink); border-radius:var(--radius-sm); }
 .opax-voice-waves i:nth-child(2), .opax-voice-waves i:nth-child(4) { height:15px; }
 .opax-voice-waves i:nth-child(3) { height:22px; }
 .opax-voice-spinner { width:17px; height:17px; margin:0 var(--sp-4); border:var(--border-focus) solid var(--divider-subtle); border-top-color:var(--navy); border-radius:var(--radius-round); display:inline-block; }
@@ -51,7 +44,13 @@
 .opax-voice-footer p { font-size:var(--text-13); line-height:var(--leading-body); color:var(--ink-soft); margin:0 0 var(--sp-8); }
 .opax-voice-footer p:last-child { margin-bottom:0; }
 @media (prefers-reduced-motion:no-preference) {
-  .opax-voice.is-speaking .opax-voice-waves i { animation:opax-voice-wave .9s ease-in-out infinite alternate; }
+  .opax-voice.is-open .opax-voice-panel { animation:opax-voice-enter var(--duration-standard) var(--ease-standard); }
+  .opax-voice:not(.is-muted) .opax-voice-waves i { animation:opax-voice-wave calc(var(--duration-gentle) * 1.5) var(--ease-standard) 3 alternate; }
+  .opax-voice.is-active:not(.is-muted) .opax-voice-waves i { animation-iteration-count:infinite; }
+  .opax-voice.is-speaking:not(.is-muted) .opax-voice-waves i { animation-duration:var(--duration-gentle); }
+  .opax-voice .opax-voice-waves i:nth-child(2n) { animation-delay:-.22s; }
+  .opax-voice .opax-voice-waves i:nth-child(3) { animation-delay:-.42s; }
+  @keyframes opax-voice-enter { from { opacity:0; transform:translateY(var(--sp-12)); } }
   .opax-voice.is-speaking .opax-voice-waves i:nth-child(2n) { animation-delay:-.5s; }
   .opax-voice-spinner { animation:opax-voice-spin .8s linear infinite; }
   @keyframes opax-voice-wave { to { transform:scaleY(.4); } }
@@ -84,3 +83,11 @@ html[data-chat="docked"] #panel-chat .opax-voice-body { flex:1 1 auto; }
 @media (max-width:600px) {
   html[data-chat="page"] .opax-voice-panel { bottom:78px; max-height:calc(100dvh - 160px - env(safe-area-inset-bottom, 0px)); }
 }
+
+.opax-voice.is-corner .opax-voice-panel { bottom:0; }
+.opax-voice-activity { margin-top:0; }
+.opax-voice-allowance { margin-bottom:0; }
+.opax-voice-notice { margin-block:var(--sp-8); }
+.opax-voice-transcript { margin-top:var(--sp-12); }
+.opax-voice-footer p { text-align:center; }
+.opax-voice-footer a { text-decoration-color:currentColor; }

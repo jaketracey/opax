@@ -215,7 +215,7 @@ export function filterFlows (flows, f) {
 /** Parse a shareable receipts URL against the loaded graph using exact IDs. */
 export function parseLedgerParams (params, data) {
   const p = params instanceof URLSearchParams ? params : new URLSearchParams(params || '')
-  const supported = new Set(['jur', 'type', 'focus', 'party', 'industry', 'from', 'to', 'q', 'min', 'view', 'sort', 'dir'])
+  const supported = new Set(['jur', 'type', 'focus', 'party', 'industry', 'from', 'to', 'q', 'min', 'view', 'sort', 'dir', 'page'])
   for (const key of p.keys()) {
     if (!supported.has(key)) return { ok: false, error: 'This link uses an unsupported filter. Clear filters to choose a new selection.' }
     if (p.getAll(key).length > 1) return { ok: false, error: 'This link contains more than one selection for the same filter. Clear filters to choose a new selection.' }
@@ -228,7 +228,9 @@ export function parseLedgerParams (params, data) {
   if (!Object.hasOwn(COLUMNS, view)) return { ok: false, error: 'This link uses an unsupported view. Clear filters to start again.' }
   const sort = p.get('sort') || 'total', dir = p.get('dir') || 'desc'
   if (!COLUMNS[view].some((c) => c.key === sort) || !['asc', 'desc'].includes(dir)) return { ok: false, error: 'This link uses unsupported sorting. Clear filters to start again.' }
-  const presentation = { view, sort: { key: sort, dir } }
+  const page = p.get('page') ?? '1'
+  if (!/^[1-9]\d*$/.test(page) || !Number.isSafeInteger(Number(page))) return { ok: false, error: 'Invalid page. Clear filters to start again.' }
+  const presentation = { page: Number(page), view, sort: { key: sort, dir } }
   const readYear = (key) => {
     const raw = p.get(key)
     if (raw == null || raw === '') return null
@@ -263,6 +265,7 @@ export function parseLedgerParams (params, data) {
 /** Encode the same selection shown in the list, preserving exact graph IDs. */
 export function serializeLedgerParams (state, data) {
   const p = new URLSearchParams({ jur: state.jur, type: 'receipts' })
+  if (state.page > 1) p.set('page', String(state.page))
   if (state.focusDonorId) p.set('focus', state.focusDonorId)
   if (state.party) {
     const party = (data?.nodes || []).find((n) => n.kind === 'party' && n.label === state.party)
@@ -346,6 +349,15 @@ export function buildCSV (view, rows, commentLines) {
 // Column models (shared by the table header and aria-sort handling)
 // ---------------------------------------------------------------------------
 
+const PAGE_SIZE = 25
+
+export function ledgerPage (rows, requested) {
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
+  const page = Math.max(1, Math.min(requested, pages))
+  const start = (page - 1) * PAGE_SIZE
+  return { page, pages, start, items: rows.slice(start, start + PAGE_SIZE) }
+}
+
 const COLUMNS = {
   flows: [
     { key: 'donor', label: 'Source', numeric: false },
@@ -372,7 +384,8 @@ const COLUMNS = {
 // ---------------------------------------------------------------------------
 
 const CSS = `
-.lg-root { font-family: var(--sans); color: var(--ink); }
+.lg-root { container-type: inline-size; min-width: 0; font-family: var(--sans); color: var(--ink); }
+.lg-root a { text-decoration-color: currentColor; }
 .lg-root [hidden] { display: none !important; }
 
 /* Filters: the shared filter bar (ui-controls.css). The return years are one
@@ -396,10 +409,19 @@ const CSS = `
 .lg-summary b { font-weight: var(--weight-strong); color: var(--ink); }
 .lg-period { display: block; margin-top: var(--space-line); font: var(--type-fine); }
 
-/* The table: the shared table look (.ui-table); the header sticks inside its
-   scroller and keeps its rule while the rows pass under it. */
-.lg-tablewrap { overflow: auto; max-height: min(65vh, 850px); border-bottom: var(--border-hairline) solid var(--divider-subtle); }
-.lg-table { min-width: 760px; }
+/* Let the page scroll and use the available ledger width, including in the explorer. */
+.lg-tablewrap { border-bottom: var(--border-hairline) solid var(--divider-subtle); }
+.lg-table { width: 100%; }
+.lg-table :is(th, td):not(.ui-num) { overflow-wrap: anywhere; }
+.lg-table .lg-cell-label { max-width: 100%; }
+.lg-table .lg-cell-label > a { min-width: 0; }
+.lg-table td, .lg-table th > button { padding-inline: var(--space-tight); }
+.lg-table th.ui-num > button { white-space: normal; }
+.lg-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-tight); padding-block: var(--space-row); font: var(--type-metadata); font-variant-numeric: tabular-nums; scroll-margin-top: var(--header-h); }
+.lg-pagination > div { display: flex; align-items: center; gap: var(--space-tight); }
+.lg-pagination .ui-button { min-height: var(--size-target); }
+.lg-pagination .ui-button:disabled { opacity: .55; cursor: default; }
+.lg-page-number { white-space: nowrap; }
 .lg-table thead th { position: sticky; top: 0; z-index: 2; border-bottom: 0; background: var(--paper); box-shadow: inset 0 calc(-1 * var(--border-hairline)) 0 var(--divider-default); }
 .lg-arrow { color: var(--bronze-ink); }
 .lg-table tbody tr:hover td { background: var(--paper-sunken); }
@@ -409,7 +431,7 @@ const CSS = `
   flex: none; align-self: center; width: var(--size-party-dot); height: var(--size-party-dot); border-radius: var(--radius-round);
   box-shadow: var(--ring-inset-hairline) color-mix(in srgb, var(--ink) 25%, transparent);
 }
-.lg-table a, .lg-cards a { color: inherit; text-decoration: underline; text-decoration-color: var(--bronze-rule); text-underline-offset: 3px; }
+.lg-table a, .lg-cards a { color: inherit; text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 3px; }
 .lg-table a:hover, .lg-cards a:hover { color: var(--bronze-ink); }
 .lg-share { color: var(--ink-faint); }
 .lg-empty { padding: var(--space-group) var(--space-row); text-align: center; color: var(--ink-soft); }
@@ -425,15 +447,16 @@ const CSS = `
 /* Narrower than the table: one row per record (ui-list), its figure in the
    strong role beside the payer, and a sort control in place of the headers. */
 .lg-cards, .lg-root .lg-compact-sort { display: none; }
-@media (max-width: 960px) {
+@container (max-width: 960px) {
   .lg-table { display: none; }
-  .lg-tablewrap { overflow-x: hidden; }
+  .lg-pagination > div { flex: 1 1 auto; justify-content: space-between; }
   .lg-root .lg-compact-sort { display: flex; flex: 1 1 100%; margin: 0; }
   .lg-sort-label { font: var(--type-label); color: var(--ink-soft); }
   .lg-cards:not([hidden]) { display: block; }
   .lg-card-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-line) var(--space-block); align-items: start; }
   .lg-card-label { display: block; font: var(--type-fine); color: var(--ink-soft); }
-  .lg-card-donor { display: inline-flex; align-items: center; min-height: var(--size-target); font: var(--type-strong); overflow-wrap: anywhere; }
+  .lg-card-donor { max-width: 100%; display: inline-flex; align-items: center; min-height: var(--size-target); font: var(--type-strong); overflow-wrap: anywhere; }
+  .lg-card-top > *, .lg-card-recipient a { min-width: 0; }
   .lg-card-value { text-align: right; }
   .lg-card-value strong { display: block; padding-top: var(--space-line); font: var(--type-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .lg-card-recipient { margin-top: var(--space-tight); }
@@ -441,6 +464,13 @@ const CSS = `
   .lg-card-recipient a { display: inline-flex; align-items: center; min-height: var(--size-target); overflow-wrap: anywhere; }
   .lg-card-share { display: block; font: var(--type-fine); color: var(--ink-soft); }
   .lg-card-meta { display: flex; flex-wrap: wrap; gap: var(--space-line) var(--space-block); margin-top: var(--space-tight); font: var(--type-fine); color: var(--ink-soft); }
+}
+@container (max-width: 430px) {
+  .lg-card-top { grid-template-columns: minmax(0, 1fr); }
+  .lg-card-value { text-align: left; }
+  .lg-card-value strong { padding-top: 0; }
+  .lg-pagination > div { width: 100%; gap: var(--sp-4); }
+  .lg-pagination .ui-button { padding-inline: var(--sp-8); }
 }
 `
 
@@ -496,6 +526,7 @@ export function mountLedger (container, opts = {}) {
 
   const state = {
     jur: Object.hasOwn(JURISDICTIONS, routeJur) ? routeJur : (Object.hasOwn(JURISDICTIONS, opts.jurisdiction) ? opts.jurisdiction : 'federal'),
+    page: 1,
     view: 'flows',                 // 'flows' | 'donors'
     q: '',
     industry: '',
@@ -517,7 +548,7 @@ export function mountLedger (container, opts = {}) {
   let editGroup = null
   let pendingUserLoad = false
   let meta = {}                    // the loaded file's meta block (state files describe themselves)
-  let currentRows = []             // what the table shows now (for export)
+  let currentRows = []             // all sorted matches, including other pages, for export
   let loading = true
   let loadError = false
   let paramError = ''
@@ -529,6 +560,15 @@ export function mountLedger (container, opts = {}) {
   // ---- static chrome (no data passes through this template) ---------------
   const root = el('section', 'lg-root')
   root.setAttribute('aria-label', 'Political receipts: disclosed records, payer by payer')
+  const pager = label => `
+    <nav class="lg-pagination" aria-label="Receipt pages ${label}" data-ui-size="compact" hidden>
+      <span class="lg-range"></span>
+      <div>
+        <button type="button" class="ui-button" data-step="-1">Previous</button>
+        <span class="lg-page-number"></span>
+        <button type="button" class="ui-button" data-step="1">Next</button>
+      </div>
+    </nav>`
   root.innerHTML = `
     <div class="ui-filter-bar lg-filter-bar" role="group" aria-label="Receipt filters" data-ui-size="compact">
       <label class="ui-filter-search"><span class="lg-visually-hidden">Filter source or party</span>
@@ -579,7 +619,8 @@ export function mountLedger (container, opts = {}) {
     <input class="ui-input lg-copy-fallback" aria-label="Link to these receipts" readonly hidden />
     <p class="lg-selection"></p>
     <p class="lg-summary" aria-live="polite" aria-atomic="true"></p>
-    <div class="lg-tablewrap" role="region" tabindex="0" aria-label="Political receipts (scrollable)">
+    ${pager('above results')}
+    <div class="lg-tablewrap" role="region" aria-label="Political receipts">
       <div class="lg-status" role="status">Loading the ledger…</div>
       <ul class="lg-cards ui-list" hidden></ul>
       <table class="lg-table ui-table" hidden>
@@ -589,6 +630,7 @@ export function mountLedger (container, opts = {}) {
       </table>
     </div>
 
+    ${pager('below results')}
     <div class="lg-fineprint"></div>
   `
 
@@ -615,6 +657,8 @@ export function mountLedger (container, opts = {}) {
   const headRow = $('thead tr')
   const bodyEl = $('tbody')
   const cardsEl = $('.lg-cards')
+  const pagers = [...root.querySelectorAll('.lg-pagination')]
+  const hidePagers = () => { for (const pager of pagers) pager.hidden = true }
   const compactSortEl = $('#lg-compact-sort')
   const directionBtn = $('#lg-sort-direction')
 
@@ -726,7 +770,59 @@ export function mountLedger (container, opts = {}) {
     return card
   }
 
+  function renderPage () {
+    const { page, pages, start, items } = ledgerPage(currentRows, state.page)
+    state.page = page
+    for (const pager of pagers) {
+      pager.hidden = pages <= 1
+      pager.querySelector('.lg-range').textContent = `Showing ${NUM.format(start + 1)}–${NUM.format(start + items.length)} of ${NUM.format(currentRows.length)}`
+      pager.querySelector('.lg-page-number').textContent = `Page ${NUM.format(page)} of ${NUM.format(pages)}`
+      pager.querySelector('[data-step="-1"]').disabled = page === 1
+      pager.querySelector('[data-step="1"]').disabled = page === pages
+    }
+    const frag = document.createDocumentFragment()
+    const cards = document.createDocumentFragment()
+    const renderCells = state.view === 'flows' ? renderCellsFlows : renderCellsDonors
+    for (const r of items) {
+      const tr = document.createElement('tr')
+      renderCells(tr, r)
+      frag.appendChild(tr)
+      cards.appendChild(renderCard(r))
+    }
+    if (!items.length) {
+      const tr = document.createElement('tr')
+      const td = el('td', 'lg-empty', 'Nothing matches these filters.')
+      td.colSpan = COLUMNS[state.view].length
+      tr.appendChild(td)
+      frag.appendChild(tr)
+      cards.appendChild(el('li', 'lg-empty', 'Nothing matches these filters.'))
+    }
+    bodyEl.textContent = ''
+    bodyEl.appendChild(frag)
+    cardsEl.replaceChildren(cards)
+  }
+
+  for (const pager of pagers) {
+    pager.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-step]')
+      if (!button || button.disabled || pager.hidden) return
+      state.page += Number(button.dataset.step)
+      editGroup = null
+      copyBtn.textContent = 'Copy link'
+      copyStatus.hidden = copyFallback.hidden = true
+      renderPage()
+      publishParams()
+      const top = pagers[0]
+      const same = top.querySelector(`[data-step="${button.dataset.step}"]`)
+      const next = same.disabled ? top.querySelector('button:enabled') : same
+      next.focus({ preventScroll: true })
+      top.scrollIntoView({ block: 'start' })
+    })
+  }
+  pagers[0].querySelector('.lg-range').setAttribute('role', 'status')
+
   function render () {
+    hidePagers()
     copyStatus.hidden = copyFallback.hidden = true
     copyBtn.textContent = 'Copy link'
     selectionEl.textContent = [JURISDICTIONS[state.jur].label, state.party ? `To ${state.party}` : 'All parties', state.industry ? industryLabel(state.industry) : '', state.q ? `Matching “${state.q}”` : '', state.min ? `${AUD.format(state.min)} or more` : ''].filter(Boolean).join(' · ')
@@ -766,27 +862,7 @@ export function mountLedger (container, opts = {}) {
     }
     const { flowCount, rows } = computeRows()
     currentRows = rows
-
-    const frag = document.createDocumentFragment()
-    const cards = document.createDocumentFragment()
-    const renderCells = state.view === 'flows' ? renderCellsFlows : renderCellsDonors
-    for (const r of rows) {
-      const tr = document.createElement('tr')
-      renderCells(tr, r)
-      frag.appendChild(tr)
-      cards.appendChild(renderCard(r))
-    }
-    if (rows.length === 0) {
-      const tr = document.createElement('tr')
-      const td = el('td', 'lg-empty', 'Nothing matches these filters.')
-      td.colSpan = COLUMNS[state.view].length
-      tr.appendChild(td)
-      frag.appendChild(tr)
-      cards.appendChild(el('li', 'lg-empty', 'Nothing matches these filters.'))
-    }
-    bodyEl.textContent = ''
-    bodyEl.appendChild(frag)
-    cardsEl.replaceChildren(cards)
+    renderPage()
 
     const shown = rows.reduce((sum, r) => sum + r.total, 0)
     summaryEl.textContent = ''
@@ -795,8 +871,8 @@ export function mountLedger (container, opts = {}) {
       : `${NUM.format(rows.length)} ${rows.length === 1 ? 'source' : 'sources'} · ${AUD.format(shown)}`)
     summaryEl.appendChild(b)
     summaryEl.appendChild(document.createTextNode(state.view === 'flows'
-      ? ' total shown'
-      : ` total shown, aggregated from ${NUM.format(flowCount)} ${flowCount === 1 ? 'flow' : 'flows'}`))
+      ? ' across all matches'
+      : ` across all matches, aggregated from ${NUM.format(flowCount)} ${flowCount === 1 ? 'flow' : 'flows'}`))
 
     const hasYearFilter = state.yearFrom != null || state.yearTo != null
     const period = state.yearFrom != null && state.yearTo != null
@@ -893,6 +969,7 @@ export function mountLedger (container, opts = {}) {
     return params ? opts.onParamsChange?.(params, { replace }) === true : false
   }
   function changed (input = null) {
+    state.page = 1
     render()
     const published = publishParams(input != null && editGroup === input)
     if (published || input == null) editGroup = input
@@ -932,7 +1009,7 @@ export function mountLedger (container, opts = {}) {
       await navigator.clipboard.writeText(url)
       if (destroyed || copyBtn.disabled || serializeLedgerParams(state, loadedData)?.toString() !== params.toString()) return
       copyBtn.textContent = 'Link copied'
-      copyStatus.textContent = 'Link copied with these filters, view and sort order.'
+      copyStatus.textContent = 'Link copied with this page, filters and sort order.'
       copyStatus.hidden = false
     } catch {
       if (destroyed || copyBtn.disabled || serializeLedgerParams(state, loadedData)?.toString() !== params.toString()) return
@@ -1069,7 +1146,9 @@ export function mountLedger (container, opts = {}) {
     loading = true
     loadError = false
     // A deliberate jurisdiction switch must never leave an exact donor from the old file.
+    hidePagers()
     if (switchedJurisdiction) {
+      state.page = 1
       state.focusDonorId = ''; state.focusDonor = ''; paramError = ''
       // A newer explicit selection wins even if the first file is pending.
       initialParamsApplied = true
@@ -1103,6 +1182,7 @@ export function mountLedger (container, opts = {}) {
           paramError = parsed.error
         } else {
           paramError = ''
+          state.page = parsed.page
           state.view = parsed.view
           state.sort[state.view] = parsed.sort
           for (const btn of root.querySelectorAll('.lg-view')) btn.setAttribute('aria-pressed', String(btn.dataset.view === state.view))

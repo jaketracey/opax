@@ -71,6 +71,7 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
   let statusGeneration = 0;
   let attempt = null;
   let isOpen = false;
+  let activeTrigger = trigger;
   let destroyed = false;
   let timer = null;
   let lastRoute = location.pathname + location.search;
@@ -95,8 +96,7 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
   panel.setAttribute('aria-labelledby', 'opax-voice-title');
   const header = element('div', 'opax-voice-header');
   const heading = element('div');
-  heading.append(element('p', 'opax-voice-eyebrow', 'THE PUBLIC RECORD, IN CONVERSATION'));
-  const title = element('h2', '', 'Talk to Opax');
+  const title = element('h2', '', 'Talk to OPAX');
   title.id = 'opax-voice-title';
   heading.append(title);
   const close = button('opax-voice-close', '');
@@ -104,10 +104,6 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
   close.setAttribute('aria-label', 'Close voice assistant');
   header.append(heading, close);
   const body = element('div', 'opax-voice-body');
-  const introduction = element('div', 'opax-voice-intro');
-  introduction.append(element('p', 'opax-voice-lede', 'Explore the record with your voice.'));
-  introduction.append(element('p', '', 'Ask about Australian politics, spending and the public record. You can interrupt or ask a follow-up.'));
-  introduction.append(element('p', 'opax-voice-example', 'Try “What can Opax tell me about government grants?”'));
   const activity = element('div', 'opax-voice-activity');
   const waves = element('span', 'opax-voice-waves');
   waves.setAttribute('aria-hidden', 'true');
@@ -121,7 +117,7 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
   const allowance = element('p', 'opax-voice-allowance');
   const clock = element('strong', '', '10:00');
   clock.setAttribute('aria-live', 'off');
-  const allowanceText = element('span', '', ' free · 10 minutes total per account');
+  const allowanceText = element('span', '', ' free');
   allowance.append(clock, allowanceText);
   const notice = element('p', 'opax-voice-notice');
   notice.setAttribute('role', 'status');
@@ -139,7 +135,7 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
   sourceSection.append(sourceHeading);
   const sourceList = element('ol');
   sourceSection.append(sourceList);
-  body.append(introduction, activity, allowance, notice, transcript, sourceSection);
+  body.append(activity, allowance, notice, transcript, sourceSection);
   const controls = element('div', 'opax-voice-controls');
   const start = button('opax-voice-start primary', 'Start talking');
   const signin = element('a', 'opax-voice-signin', 'Sign in to talk for free');
@@ -152,10 +148,8 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
   end.hidden = true;
   controls.append(start, signin, mute, end);
   const footer = element('div', 'opax-voice-footer');
-  footer.append(element('p', '', 'AI voice powered by ElevenLabs. Answers may be mistaken; check the linked records.'));
-  footer.append(element('p', '', 'Voice is for people aged 16 and over.'));
-  const privacyLine = element('p', '', 'Your microphone starts when you choose Start talking. ');
-  const privacy = element('a', '', 'Voice privacy');
+  const privacyLine = element('p', '', 'AI voice by ElevenLabs · Ages 16+ · ');
+  const privacy = element('a', '', 'Privacy');
   privacy.href = '/privacy#voice';
   privacyLine.append(privacy);
   footer.append(privacyLine);
@@ -176,6 +170,7 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
   const render = () => {
     const busy = Boolean(attempt);
     const connected = attempt?.connected;
+    root.classList.toggle('is-muted', Boolean(attempt?.muted));
     start.hidden = busy || status?.signed_in === false;
     start.disabled = loading || status?.enabled !== true || status?.signed_in !== true || secondsLeft() <= 0;
     start.replaceChildren();
@@ -188,16 +183,19 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
     end.hidden = !busy;
     end.textContent = connected ? 'End call' : 'Cancel';
     clock.textContent = status?.unlimited && !attempt ? 'Unlimited' : formatSeconds(secondsLeft());
-    allowanceText.textContent = status?.unlimited ? (attempt ? ' left in this call · unlimited calls' : ' voice access · up to 10 minutes per call') : status?.signed_in ? ' remaining · 10 minutes free in total' : ' free · 10 minutes total per account';
+    allowance.hidden = !status?.enabled || !status?.signed_in || secondsLeft() <= 0;
+    allowanceText.textContent = status?.unlimited ? (attempt ? ' left in this call' : ' calls · 10 min per call') : ' free time left';
     root.classList.toggle('is-active', Boolean(connected));
     root.classList.toggle('is-speaking', Boolean(connected && attempt?.mode === 'speaking'));
     root.classList.toggle('is-connecting', busy && !connected);
     connectingSpinner.hidden = !busy || Boolean(connected);
     waves.hidden = busy && !connected;
-    if (busy) activityText.textContent = connected ? (attempt.muted ? 'Your microphone is muted' : attempt.mode === 'speaking' ? 'Opax is speaking' : 'Listening to you') : attempt.replacing ? 'Ending your earlier call…' : 'Connecting…';
+    if (loading && !busy) activityText.textContent = 'Checking voice access…';
+    else if (!busy && status?.signed_in === false && status?.enabled) activityText.textContent = 'Ask about votes, bills or spending.';
+    else if (busy) activityText.textContent = connected ? (attempt.muted ? 'Your microphone is muted' : attempt.mode === 'speaking' ? 'Opax is speaking' : 'Listening to you') : attempt.replacing ? 'Ending your earlier call…' : 'Connecting…';
     else activityText.textContent = secondsLeft() <= 0 && status?.signed_in && !status?.unlimited ? 'Your free voice time is complete' : status?.enabled === false ? 'Voice is unavailable right now' : 'Ready when you are';
   };
-  async function refreshStatus() {
+  async function refreshStatus(startCall = false) {
     const generation = ++statusGeneration;
     loading = true;
     render();
@@ -214,7 +212,15 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
         showNotice('We could not check voice availability. Close and reopen this panel to try again.');
       }
     } finally {
-      if (generation === statusGeneration) { loading = false; render(); }
+      if (generation === statusGeneration) {
+        loading = false;
+        render();
+        // Never replace a call on another device without a second, explicit action.
+        if (startCall && isOpen && !destroyed && !document.hidden && !start.disabled) {
+          if (status?.active_session) showNotice('Starting here will end your other call.');
+          else void begin();
+        }
+      }
     }
   }
   async function finishReservation(value) {
@@ -293,7 +299,6 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
     text.replaceChildren();
     safeTranscript(text, payload.message.slice(0, 12000), addSource);
     transcript.hidden = false;
-    introduction.hidden = true;
     if (!correction) transcript.scrollTop = transcript.scrollHeight;
   }
   async function begin() {
@@ -307,7 +312,7 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
     const value = { controller: new AbortController(), conversation: null, connected: false, muted: false, mode: 'listening', sessionId: null, deadline: null, finished: false, replacing: Boolean(status?.active_session) };
     attempt = value;
     // Prime playback on the explicit start gesture, before the lazy import yields.
-    // This is necessary for iOS; opening the panel never creates an audio context.
+    // A preview via the chat mic never creates an audio context.
     try {
       value.audioContext = new AudioContext({ sampleRate: 16000 });
       const silent = value.audioContext.createBufferSource();
@@ -321,7 +326,7 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
     messages.clear(); sources.clear();
     sourceSection.open = false;
     transcript.replaceChildren(); sourceList.replaceChildren();
-    transcript.hidden = true; sourceSection.hidden = true; introduction.hidden = false;
+    transcript.hidden = true; sourceSection.hidden = true;
     showNotice('');
     render();
     end.focus({ preventScroll: true });
@@ -381,21 +386,27 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
     } finally { clearTimeout(timeout); }
   }
   function closePanel({ restoreFocus = true } = {}) {
+    if (!isOpen) return;
     isOpen = false;
+    ++statusGeneration;
     panel.hidden = true;
     root.classList.remove('is-open');
-    trigger?.setAttribute('aria-expanded', 'false');
+    activeTrigger?.setAttribute('aria-expanded', 'false');
     void stop();
-    if (restoreFocus && !destroyed) trigger?.focus({ preventScroll: true });
+    if (restoreFocus && !destroyed) activeTrigger?.focus({ preventScroll: true });
   }
-  function openPanel() {
-    if (destroyed) return;
+  function openPanel({ opener = trigger, host = mount, startCall = false } = {}) {
+    if (destroyed || isOpen) return;
+    if (host !== root.parentNode) host.append(root);
+    activeTrigger = opener;
+    activeTrigger?.setAttribute('aria-controls', panel.id);
+    root.classList.toggle('is-corner', host === document.body);
     isOpen = true;
     panel.hidden = false;
     root.classList.add('is-open');
-    trigger?.setAttribute('aria-expanded', 'true');
+    activeTrigger?.setAttribute('aria-expanded', 'true');
     close.focus({ preventScroll: true });
-    void refreshStatus();
+    void refreshStatus(startCall);
   }
   listen(close, 'click', () => closePanel());
   listen(start, 'click', () => { void begin(); });
@@ -418,7 +429,7 @@ export function createVoiceAssistant({ mount = document.body, trigger = null, fe
   return {
     open: openPanel,
     close: closePanel,
-    toggle: () => { if (isOpen) closePanel(); else openPanel(); },
+    toggle: options => { if (isOpen) closePanel(); else openPanel(options); },
     destroy: async () => { destroyed = true; ++statusGeneration; await stop(); cleanups.forEach(cleanup => cleanup()); root.remove(); },
   };
 }
