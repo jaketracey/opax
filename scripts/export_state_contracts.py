@@ -133,8 +133,8 @@ SNAPSHOT = Path("data/promoted/state-contracts/contracts.ndjson.gz")
 MANIFEST = Path("portal/public/state-contracts/manifest.json")
 
 
-def reviewed_additions(root, base_root):
-    """Replace the named jurisdictions in a verified snapshot using reviewed local extracts."""
+def reviewed_additions(root, base_root, append=False):
+    """Replace or supplement jurisdictions in a verified snapshot using reviewed local extracts."""
     compressed = (base_root / SNAPSHOT).read_bytes()
     receipt = json.loads((base_root / MANIFEST).read_text())
     if (
@@ -159,7 +159,8 @@ def reviewed_additions(root, base_root):
                 row.keys() != fields
                 or jurisdiction not in groups
                 or not row["id"].startswith(jurisdiction.lower() + ":")
-                or not all(row[key] for key in ("title", "supplier", "agency", "value_basis"))
+                or not all(row[key] for key in ("title", "agency", "value_basis"))
+                or (row["supplier"] is not None and not row["supplier"])
                 or urlsplit(row["url"]).scheme != "https"
                 or not urlsplit(row["url"]).hostname
                 or (day and (date.fromisoformat(day).isoformat() != day
@@ -172,6 +173,9 @@ def reviewed_additions(root, base_root):
 
     if not groups or not all(groups.values()):
         raise ValueError("Every reviewed jurisdiction needs at least one award")
+    base_by_id = {row["id"]: row for row in base}
+    retained = base if append else [row for row in base if row["jurisdiction"] not in sources]
+    additions = []
     for jurisdiction, rows in groups.items():
         source = sources[jurisdiction]
         inputs = source["inputs"]
@@ -180,14 +184,27 @@ def reviewed_additions(root, base_root):
             for item in inputs
         ):
             raise ValueError(f"Invalid input receipts for {jurisdiction}")
+        if append:
+            old = receipt["sources"].get(jurisdiction, {})
+            receipts = {item["url"]: item for item in [*old.get("inputs", []), *inputs]}
+            sources[jurisdiction] = source = {**old, **source, "inputs": list(receipts.values())}
+            for row in rows:
+                previous = base_by_id.get(row["id"])
+                if previous is None:
+                    additions.append(row)
+                elif previous != row:
+                    raise ValueError(f"Append would change existing award {row['id']}")
+            rows = [row for row in retained if row["jurisdiction"] == jurisdiction] + [
+                row for row in rows if row["id"] not in base_by_id
+            ]
+        else:
+            additions.extend(rows)
         dates = [row["award_date"] for row in rows if row["award_date"]]
         source.update(
             count=len(rows), earliest=min(dates, default=None), latest=max(dates, default=None),
             amounts_missing=sum(row["amount"] is None for row in rows),
         )
-    retained = [row for row in base if row["jurisdiction"] not in sources]
-    additions = [row for rows in groups.values() for row in rows]
-    # A new jurisdiction can be appended as a gzip member without rewriting the retained bytes.
+    # Append a gzip member when the prior rows can be retained byte for byte.
     prefix = compressed if len(retained) == len(base) else b""
     return retained, additions, {**receipt["sources"], **sources}, prefix
 
@@ -198,10 +215,12 @@ def write_snapshot(root, as_of, rows, sources, retained=(), prefix=b""):
     if len(ids) != count:
         raise ValueError("Duplicate contract row identities")
     encoded = rows if prefix else [*retained, *rows]
-    compressed = prefix + gzip.compress(
-        "".join(json.dumps(r, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
-                for r in encoded).encode(), mtime=0,
-    )
+    compressed = prefix
+    if encoded:
+        compressed += gzip.compress(
+            "".join(json.dumps(r, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
+                    for r in encoded).encode(), mtime=0,
+        )
     receipt = {
         "schema": 1, "as_of": as_of.isoformat(), "count": count, "bytes": len(compressed),
         "sha256": hashlib.sha256(compressed).hexdigest(), "sources": sources,
@@ -217,12 +236,15 @@ def main():
     parser.add_argument("--as-of", type=date.fromisoformat, required=True)
     parser.add_argument("--output-root", type=Path, default=ROOT)
     parser.add_argument("--extend-from", type=Path, help="Root of an existing snapshot to extend with reviewed inputs")
+    parser.add_argument("--append-reviewed", action="store_true", help="Add additional source records to existing jurisdictions")
     args = parser.parse_args()
     root = args.input
     if args.extend_from:
-        retained, additions, sources, prefix = reviewed_additions(root, args.extend_from)
+        retained, additions, sources, prefix = reviewed_additions(root, args.extend_from, append=args.append_reviewed)
         write_snapshot(args.output_root, args.as_of, additions, sources, retained, prefix)
         return
+    if args.append_reviewed:
+        parser.error("--append-reviewed requires --extend-from")
     qld_file, act_file = root / "qld-2025-26.ndjson", root / "act-raw"
     qld, act, tas = list(qld_rows(qld_file)), list(act_rows(act_file)), list(tas_rows(root))
     if not all((qld, act, tas)):

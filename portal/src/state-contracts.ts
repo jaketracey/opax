@@ -82,7 +82,7 @@ export async function stateContractsPage(url: URL, env: Env, block: Block, origi
   if (url.searchParams.has('record')) return contractRecord(url, env, block, origin)
 
   const title = register
-  const description = 'See who won each contract and how much it was worth.'
+  const description = 'Search disclosed contract values, dates and suppliers.'
   const { query, rejected } = guardTableURL(stateContractsTableConfig(), url)
   const [receipt, response] = await Promise.all([
     readReceipt(env),

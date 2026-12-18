@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "as_of": "2026-12-10",
-  "count": 93865,
-  "bytes": 8077197,
-  "sha256": "f29476bd9088c15a63c12210c17ff98fabc8810d46172c4eeceb77e828305619",
+  "as_of": "2026-12-18",
+  "count": 106404,
+  "bytes": 8713643,
+  "sha256": "06ec90d5d9e08eeeba96f5583ca9c25f9bbbfd4e6cdc1d5459c0102615f8be1c",
   "sources": {
     "QLD": {
       "name": "Queensland Open Data Portal",
@@ -134,9 +134,9 @@
       "amounts_missing": 0
     },
     "VIC": {
-      "name": "Victorian Auditor-General's Office and Victorian Ombudsman",
-      "url": "https://www.audit.vic.gov.au/report/modernising-myki",
-      "coverage": "Victoria covers selected contracts disclosed in public audit and oversight reports. Only complete published dates appear in the date column.",
+      "name": "Buying for Victoria contract register and public audit reports",
+      "url": "https://www.tenders.vic.gov.au/contract/buyerIndex",
+      "coverage": "Victoria includes 443 contract listing pages from 315 agency listings and selected audited contracts. Listing dates are contract commencement dates. Supplier fields are blank in the listing extract.",
       "inputs": [
         {
           "url": "https://www.audit.vic.gov.au/report/modernising-myki",
@@ -157,17 +157,1789 @@
         {
           "url": "https://www.audit.vic.gov.au/report/managing-conflicts-interest-procurement",
           "sha256": "39f05c21badd7181852e1ce9caf82d20e37d63a2739541e0ab3daf7efa03edfb"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=1335964&browse=true",
+          "sha256": "c86aecc7b6442871e10664ef8cca587c14dd644406cc3d78b0c5cc9ea4365286"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=1339832&browse=true",
+          "sha256": "b49bd0e6e80d3ea74c5a1d2b68ddd49ca1da5021acf08a460b1aeb22db4a1baa"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=1344429&browse=true",
+          "sha256": "7523d26851b57d8651a34763fa8d994e5413972b2f7c3b1ef27a51761165397f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=1368432&browse=true",
+          "sha256": "88aa01335f5bf904bbe753013641b1bb2f622797ca4c85439d073c9b62ee2206"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=1379692&browse=true",
+          "sha256": "ea8c92e4b0eaae4ee8c439d9d8d8d62db3a5fc923f22660bc156308173e72785"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=1384608&browse=true",
+          "sha256": "356c3562ae82cfb3e72abcf302a13fe0073c5e730e558a13429763bdf9b2f543"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=1390937&browse=true",
+          "sha256": "cb1af77c40899e3bc640d0c132e369d45e54c3601b083ba4870938f0fafd5887"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=1399400&browse=true",
+          "sha256": "01670e4efedddd6117018f5e290b75349211be7bd1023ee7623364ea8bd2e46e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=1409580&browse=true",
+          "sha256": "233c46e079bd0f9bd1144a5b2521d42602b77530fbcd123b42c984550e26fd3a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277018&browse=true",
+          "sha256": "7e8cf4bf1361d62506966291635b0736ac9de20fc9b9eb080a2e4dfffef50354"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277019&browse=true",
+          "sha256": "dc59e44dc4f3b66a2e6d62be59ea3c6f8b73aacdc9caea752e1706310bf38b21"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277020&browse=true",
+          "sha256": "67052958698207b69420a2a8600c7e7fc5303a7740bf385d9075907ad6c35744"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277020&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "1f9b9c58cf4d2051c90b231f0df8fa4cc2d54da68f2d364fb0405f442c7e1500"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277020&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "e76ecf545aa4125ae6fd3479422b8ad8f3712274726a17587ed4a195dffa74d3"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277020&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "09ed1e910546110d889c083404a68128136c4a1c4deda038aaa4d3cd4caf1f41"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277020&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "3a09b4d34f89ffa9d11b0fbbe879b21fb41bb672e3f9e8427f7b3d9df00a421e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277021&browse=true",
+          "sha256": "04c02fe7e1fac54bbdcd8d77b81c36d9c5a3965ffc7298865b44dabc6edf1ca4"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277022&browse=true",
+          "sha256": "64f40312071a370be1c56657fc4ba20c3597df38bd83041b26fe2eec5dd3776f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277022&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "c41c9e0cc793bdc4d9ffe2030d27e9032cfc658297125870eb8762b30d9f29d6"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277022&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "3771ae4f5e5d4f21701802b8eaf10c3d50b79705dd3a1dfdc66212796d9adad0"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277022&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "5db56fa81a3a3b1e26128423d89c3d482b94dea72071f776d3ada3503ae1f569"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277022&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "60fc488fcc680362ec863bd65b1bc4fa83e2d70d47bd4cd185c7523d1a2cf3ad"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277023&browse=true",
+          "sha256": "dd9765bb535ed260c938ee6d39796a215bf56fe0a76edd8b856266e765de32d7"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277023&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "e3cbf8c955ed98ae78376397318e25767c4d2952d585eed89e7c9f70e8c9e172"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277023&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "ef59981171fd6a0f35486fb3acf7033682986622527acbeb8f048f46ad0f9349"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277023&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "ccdee808a862d016ff793aa35c46918c965e151a77206a3071681ad4b4ab6967"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277023&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "db482ce969b4c68496adcac85b6b87da194bc3dcc5db5d56c655a00e8583a281"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277024&browse=true",
+          "sha256": "6a77a97ceb114335a8791c8139215729c1ffd9dd2c1fe148ed0c45f0b81455be"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277024&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "2703559d9643038b5ff7a9d2ca367e75e80f30826dbfb5a164673bcdd0f52b7c"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277024&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "8acfb3be9615312a890a36411bd6e6189f83edeb8ad9cd170ad9a0151ccf9b81"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277024&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "9701d4230aa1eb270ec06026d3740cd3f3a0a9ae6660cc0e1641e0364a9c37fe"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277024&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "9c2ab97aed2fc5c417e3a11df755037606a90e696500474e74e00f35c6adf365"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277025&browse=true",
+          "sha256": "b3db6d7a9d14b9545ad80968361a975ebcdb7a150198ddef1718c6d31a99ff40"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277025&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "97d62fa001f3cd02424de205cc5ce5559294cb1343f6e786d4371ccc7b470063"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277025&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "d0098d5aa4dccc9347c6ebdece2e14f54ceec6be600fb1791afa0a149cd6d79f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277025&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "16bd8c3184d87b640accce425b4204c030f78cd681a3199403b3be2a466df018"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277025&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "daa18f53017c6acbe6dee1c6aa473e6755d02d95b3969dd053959f9fc07eed78"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277026&browse=true",
+          "sha256": "84aac644c267f28a7b3efa657ef78508c442c783fc3700662808fedabe3c8ed5"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277026&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "442cd1d697c78ab5ed98aa4459f3fc1240ef9b319e0b6615ada3576df01ee738"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277026&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "4218d9e66af9006239fec49603c998ab16909c0450f39b3c85d4e7a0bb223838"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277026&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "93db7815ef38d51f3fbf1ef43d9d34c1614e0a94b3aaef4f2eabe4d6ef3a480b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277026&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "f2962b8687211d1c0286505d44b164c7a7dfe43ad5a9e92b5f632dd61bff61f7"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277027&browse=true",
+          "sha256": "8f55567dde81cc835c9b147a9068e080d849acf7ce1011aab472766508c76eb2"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277028&browse=true",
+          "sha256": "6f26bdffdbb7acdcacacef6446b3643f798a1759ceac936c5082833ad554d808"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277029&browse=true",
+          "sha256": "1d6062e6bc8b10c55a5ca623063aa580d90cd88dcd72afc3e52aef6668d928fb"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277030&browse=true",
+          "sha256": "b5247cd10279bc27a1c48261340d27176f2cb596c1692a212a21e38d36338011"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277031&browse=true",
+          "sha256": "c0d4cbc556b221a75abae776c4062c16b5bac79e62751c18f277a6807738702f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277032&browse=true",
+          "sha256": "de075b6ed9d0d51cc06b79b7f84b491f6053626c2d1ed6a026914444d2f96bb9"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277033&browse=true",
+          "sha256": "0dccc3569b8f28935f2799be15dfb0a7cd0ff6e0a323950fca0f224e7a236be2"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277035&browse=true",
+          "sha256": "6709c56e995bdeaac8da3f0619b1788be043ed8c0d05e840f76b0b6587a0ea18"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277036&browse=true",
+          "sha256": "ef1e9c301334c84f4d9bb5990a24c0d94cbcae36f662ec77b9208a4242b6189b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277039&browse=true",
+          "sha256": "d0cede650c9c92bb0ef4bd36ffcf2a692eb157088f634175d5c45f618caee11b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277041&browse=true",
+          "sha256": "9a90c4fabe40aa83fb73129a4d83011de61d8edc8158037f02b9784b04c154b6"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277042&browse=true",
+          "sha256": "98dd81ccd15f17cf66c92a1e0219ff8307bb965433974c87ee3f81000c7e88d3"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277043&browse=true",
+          "sha256": "5e26c7883ef223ce57fa406927f014c4160647f3ae8290e5c765f92a01da79e3"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277044&browse=true",
+          "sha256": "19ee2ad4d6f84656c78a46d5f6e737c9481ab41fc0a5af1e5860c0a4e4c7b38b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277045&browse=true",
+          "sha256": "b947a274482b32ef653877eb5e256d6e6930fbe8fdf73d1cc2eb0a2756d8a720"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277046&browse=true",
+          "sha256": "71726de116cf4b7067374055eb1d2f4efa569326b48ee324d87c8e22f5aaf08a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277047&browse=true",
+          "sha256": "a728b31fad60405171c17ef036e65ffc8b5c88dca6d68a5222d6ea359b7cbe8f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277048&browse=true",
+          "sha256": "4938400e773aa140e1a94d573b10bbbb7ec2821a697c764c14bb3191d572ee90"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277049&browse=true",
+          "sha256": "1b45a8a2660e3cf4b09acc9f41f3f09722811892bd95ad079899f97bd37d08c7"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277050&browse=true",
+          "sha256": "e3dc49a017cef12ec5de3b5bb7b95887f8aeebad8723cb1cef822bbebabc0887"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277051&browse=true",
+          "sha256": "eb0c359f70b5cbc50a49f10f35f08941baa6e3da2bd2bb3e6923588fedb679fa"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277052&browse=true",
+          "sha256": "8f5747c8f53eecee3033c0d8681443408ba83686e0a99b1401c3994ffa497c9f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277054&browse=true",
+          "sha256": "7017f82f54d251baa106e557b89094be7118648cc1c66f2d2d81ca01aa82da1b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277054&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "af896cfb1155288735ffadc56cd51a163e333294a1e72c27d0514d4dba65ae54"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277054&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "5357f6df4a38492c5279a4f88246ebd1fd94b7fe998133dfc7e26f764f94b749"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277054&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "3ecd1f19f71e719e7b6a0508131dd5a0331d54bb0570d0b57bdd823b329625e1"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277054&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "288369d69a94ac0e606b7793e3677860b50f9abf2f47b4f92f41e4c940e66c5b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277055&browse=true",
+          "sha256": "6ea9784cd2fc28699f7fd8deaa8ece06e73aea973d52678827a98f6921d8aec6"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277057&browse=true",
+          "sha256": "991f05475a4d6e60cc9f1a38fa647f304024029822ad68d8a350334fd96f370e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277058&browse=true",
+          "sha256": "3ba8a7ce07aeb17272bb25e40a27582eefe0538acbecda4c71f5640e7f7894a6"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277058&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "afe3e44d719fc060484b7d5e681623d26d3821b21247bd97a8e72fadd49347a8"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277058&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "540e904ace9c04bb8e02ef682569bfb4c73f4b4865662910699c79524cb228d7"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277058&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "9740b571c0dad569a00e036247788227ef7bf34f9c97555a4c6d3b7ef6628bc9"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277058&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "e421dc4437e201ec4ba0e2444b89214040e53ca9e3e3852eb57c3d8e900fd0ba"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277059&browse=true",
+          "sha256": "07c8a711cc5cc537b5a7d746b4e642f6d1f63bf06309a468bf5ae252e57c4531"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277060&browse=true",
+          "sha256": "02dba45ea3825b293303a45732907437144e7a7802c8549928262cb4ebcfbae4"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277061&browse=true",
+          "sha256": "5ce35d219e07214d850ada9031b9e55485fe606dc24b1f482dec69be2369bf73"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277062&browse=true",
+          "sha256": "f6c8d1f8219cf854c690b07e51bda6b84b012425e63ae1bc30b39dd8384c8df5"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277063&browse=true",
+          "sha256": "5e6440fc448b85d07f4737782d5f0a9b01fda26aee1449d9e2d4d3b28bc93c3a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277064&browse=true",
+          "sha256": "c59db599d010a6390221c68951a6c9476a406ad2cd42740c52795e92aa3cede8"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277065&browse=true",
+          "sha256": "3dcec04cfa3d612a1c7f493354ad398852a253e861303b84f1fa374f66f5045e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277066&browse=true",
+          "sha256": "ff3a60ecedb892ad901221a1beeaab6ea084a97cecc9f3fa0fb3f0aaada33aa5"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277067&browse=true",
+          "sha256": "e4ace0df914d54644a0aa6cb2650e187a94c76b1c2f8247d0f22f7b16129b4f4"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277069&browse=true",
+          "sha256": "25b352f065c7d8ae881d60ed7de28eb77ff72f518d7e90cb278fc36daa8f9f38"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277070&browse=true",
+          "sha256": "b8d5bec63a25802784caa3cf3cce076871f0fea97675870f1efaea6d803c1dfb"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277071&browse=true",
+          "sha256": "69476eba9c8cdf6e737ae768dac285fc660033f466db19fe45b5e2418cdde4ee"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277072&browse=true",
+          "sha256": "7c5b9fda135878be096597025a02066fcb05a2203cfe7d64d627e24929f4ccab"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277073&browse=true",
+          "sha256": "81be8c6c6d369ddc70491d86c416c24fce1870e457af75e50b8fe306fbe41ae1"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277074&browse=true",
+          "sha256": "827db9a712938251bc86275bc4649f2c2ec27a60c2a03cd9d94fdd17d08d591a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277075&browse=true",
+          "sha256": "13ab5461e35be96e413219e1d5478b8ae9f0aeff15ef4ce129df4ddcdcf37733"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277128&browse=true",
+          "sha256": "c51ed5c0cd842866f6fc9e4380e3c06cc1e32e5746ecd32ccc3fed1c05db24c1"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277152&browse=true",
+          "sha256": "f5e6a7f6269baf88283138d806ca5861f202a418647123540239bce4f3677280"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277390&browse=true",
+          "sha256": "3ea428e02c90be4d967f713bdae56fa06716a618fe090fccffe70cdacbc5ccfb"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277503&browse=true",
+          "sha256": "86900cd1a8bace7beceaf1232d55f8498e763029d42bef2637c62fd12df903f2"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=277583&browse=true",
+          "sha256": "fc2f1223eaba2f2aa87cd2e981239e47c96b20c84286244f2d527e97d69c6d32"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=278027&browse=true",
+          "sha256": "6fc1bbb3c3ccc1608bbd544a52915e60f62b846a7c7641134c32f5f63c0b8481"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=278249&browse=true",
+          "sha256": "460f1702aab013918747ecaf0fd26dfe10ec3cc6f0c36ebe7ba91e8582c93b0a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=278540&browse=true",
+          "sha256": "52490b9f4ec0d2c5c9dc7971e811bffc6d42f3286f2c6e11a4f2647ffe54f4d9"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=278619&browse=true",
+          "sha256": "cbb82f9f7e5cc0ce120b650e04db373dd49857bdbf28290ea2b8374ba149706f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=280115&browse=true",
+          "sha256": "37ad6861814cf72028fd0490116cb580766f3a349d1042b3dfad29f1ec397b37"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=280176&browse=true",
+          "sha256": "043c255019d9cce3a68957f5c50e64ca418e20a4c013e85a4e8edb598589cc35"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=280257&browse=true",
+          "sha256": "418c196f354a862f4fe286c86a65ac2db6c88c85f1b83dd099b130a0ab1d08ff"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=280291&browse=true",
+          "sha256": "9ac7ced6701ac4391597ebf15ff98c09cd695a502037264cab0bf2f21e595aec"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=280301&browse=true",
+          "sha256": "230c1bc9d643e5ec6fd07fefeeb339755e4d1f16317134e0fd9aa0fa6df825d4"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=280636&browse=true",
+          "sha256": "379c818a41dea024e95654ab594824bb49661a791c4601891607c2c693df7143"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=280678&browse=true",
+          "sha256": "34761074e98221cc73279bb6d3c4cbec57e5049ecf6027b988969f35a274ed26"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=280702&browse=true",
+          "sha256": "40048a6fa543efc78c7085880c6923e84c73e3d5d6f41eee1a5021009c3e08f9"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=281727&browse=true",
+          "sha256": "b82821d990c045993920eb38b03d76682fbe7d80fea2cf744758077a8c200567"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=281989&browse=true",
+          "sha256": "6a04cd6a11acf2c4b5072175c2ec3ee8295fa0ed6b1198e07ae52d30d74688fc"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=282169&browse=true",
+          "sha256": "aef995a4a3904ed22209b3a4d317ec7c8d007e9b11693c17f9f227f40bb8d82b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=282169&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "f037b0e0678c8e177f90d98eec755935f59ce7eceabe0af1d482f0e5a5db606e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=282169&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "49d41e7fb4f6f9d57fe919fed20b39570bdd6bab806611f312615a3449deaa21"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=282169&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "d265818bcfd65ed392ea31abab9e9765e6aba88fd90c89edf5e3c5a677cd2440"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=282169&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "6fc1673a5b6462af65778178c9cd066dd8a66d5401ae09f9bd655482f0cdd830"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=282221&browse=true",
+          "sha256": "a3f688cb76a7fbfcb2d9d08b6c8152c7d3b006669f0fdecc5684f9afaedc6c0b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=282222&browse=true",
+          "sha256": "d25c6a78a0bc6e1978ed879f95607abc90a57802090a837c4cc4c6e6c1dd9517"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=282222&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "1cddd8e7e1c45c20aded56826df22d975c505302260d229b52b00d7a568ae18e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=282222&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "3e4acb17ee49fa72d79c0850cc9dbc736365b1278aaf6ce2cfded5f900d7c707"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=282222&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "7a2ade8b1e4957fcb66dcce50e2751d504dc50b5c08625f2db413d7233953808"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=282222&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "11106339df0604365958a49fc93edc6fa81535fb42a4a8f3671ae117b4801287"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=282392&browse=true",
+          "sha256": "47f8b3e8522b1bbe2f7c26211fde28cb1120d9f8178ffe49ec7f7ac870c51b12"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=282438&browse=true",
+          "sha256": "0b86db62ad34a6c1711c68d921a24c73f9b4187c280e953db0091c37b34982bd"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=282447&browse=true",
+          "sha256": "7e2b47051c5257cabdcd0ed8b61d2e251e86e16c9beba843ade4b1bd95e1d063"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=282994&browse=true",
+          "sha256": "e7b39f445eea58473d069317dca9f73029d1605b8cb2d00ce9c9e69acd17d535"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=284101&browse=true",
+          "sha256": "0c382de4bb94b33689df87b3d525262c83440430668b9ddc565d9039772d3a1f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=284205&browse=true",
+          "sha256": "0d310e4c65aefd9235f23bfbb60c92abd614346dc14fe7401f2bb345eae6d626"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=284244&browse=true",
+          "sha256": "eb1ff82bed410bd75f04273706f7d7a85dec75bdf1349c6679825812fa3e9489"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=284988&browse=true",
+          "sha256": "c15fed3c9ea7c610c1e3986f8c40c5bc58c0d65772f10a3d7966c91c067c99db"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=285590&browse=true",
+          "sha256": "a88c2fcebea44da9bbfd2d8a25d844b34a359fe58455ae86318a4f30fc51bf67"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=285779&browse=true",
+          "sha256": "4923770f9c03a4cb9eea7941a5de1d669f19ece3e396324f6d54879986d67436"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=286010&browse=true",
+          "sha256": "c39cde3e713d448666bc664a552be704f2d0ab09620e926470ee7fbb967a905a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=286013&browse=true",
+          "sha256": "3612ff625b65f46a524887dec18688eba9ceda3d2be279b36ff67147085f0494"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=286015&browse=true",
+          "sha256": "70a9adf4d60af29d0e8865d954e8e5aa4a2c4ce3af89c72302e6fb173a96ca4b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=286162&browse=true",
+          "sha256": "fca40b992715f4dd2e345f6ee7105153c837cf9bce97bc826360b6da9cc528f6"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=286745&browse=true",
+          "sha256": "685bcd551718234ebf2c8bc7922a642219282ec8e53fb24f498efb44947a9b94"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=286746&browse=true",
+          "sha256": "d63c6476d1c9fa8937c3363062b3487985462773459cf6bc212eb080ac7c4af9"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=286747&browse=true",
+          "sha256": "75744bd575e9ebd6bc88a8464a89b9d8008d6643de526b3cfc315405514b2d15"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=288160&browse=true",
+          "sha256": "eec826d4d955207a042e83b24192cf53e4b97438479a766c34a6a31621f847db"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=289801&browse=true",
+          "sha256": "7a233376f87ac32b4a860b89348a1ffe28c79d2c0241a79c25651543653757b1"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=290058&browse=true",
+          "sha256": "c4e92b71e450c06eaeec4c0c9aebf96b068c2334f2173760972fb1ac9794cd36"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=290748&browse=true",
+          "sha256": "731db6ed0a09021533b5de3c7a20872a068d856795ab785b5f99a2a922fb90a9"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=291828&browse=true",
+          "sha256": "dac006273627284a264a7e521f94ac5c111efec671327950ebbe0f5681b973b3"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=292725&browse=true",
+          "sha256": "71a66ab49688abe7d18f9449bd976ef30b946acd049bf66326dff25b5af85f3a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=293499&browse=true",
+          "sha256": "84fa7922bbe6fa1542403daedf35637cafb06fc37c69f222dbfc6f68b2829040"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=294441&browse=true",
+          "sha256": "69c184dbbff561c579f0a1bad5ab4d673460067d2d9e9ec8a363bd460987e055"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=294467&browse=true",
+          "sha256": "d17aad0b047c34032d020ff9bb6dc2638cc33d1985cd65f5c71af7a7d133d582"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=294713&browse=true",
+          "sha256": "6e6a48a06ac2aff850da0d018d7e122ea8c179d2a134706ba9edb6e7607c6f3c"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295565&browse=true",
+          "sha256": "ccafaa3f37200e75487121cfbd890e20dc99242fc6538c32563dbb05fc298cdd"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295566&browse=true",
+          "sha256": "5f84e59d44c03460ef9cbb9d7f4ed7f77efe04c3e708fe1653dec21f9fb109ca"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295591&browse=true",
+          "sha256": "78dc54d0e343c84ceff49d0bdd4e96b8174301d5a2e0c2c2c4fb02fe95672654"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295593&browse=true",
+          "sha256": "8de7658eef001299147cfd4d76a8a5c55f3326ee0c9051bc1eeddfc93863e339"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295594&browse=true",
+          "sha256": "df425b64b07c1a116a333451a1fe69ade96c7b098182bbd4a29ce786c4ca7340"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295595&browse=true",
+          "sha256": "4929cce0789c476ee19f9461148ddbcba056d3994f590f5c9f7c1323f90f0369"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295596&browse=true",
+          "sha256": "6f81218a78037d5bae11e9d647e5b11e1a366859d973621627f4db47350da2f8"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295597&browse=true",
+          "sha256": "3144d12a05e65bcdbef5f828134ba52d9ce90ebe2d50a7e150e25babe12846ef"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295598&browse=true",
+          "sha256": "431251f4a4c2e2335a930ce0235ed037faf5d7a49130ecbd4d0dde60a7bddae0"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295599&browse=true",
+          "sha256": "ddae4595eb9ad179af9a9b003730f8148f7888abc0fa1091107b8011a53be31f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295600&browse=true",
+          "sha256": "741086dc6cc1d97b4cef53da5dd00e614591d870711134ba0a988824fd0b697e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295601&browse=true",
+          "sha256": "8bc3f2feb7bd22022d3ec933500644f802dbaa985f97534c327eb8c30374970e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295602&browse=true",
+          "sha256": "a986127f71d0d9774ae353c37faeae8804d96361971990bb5f8f37a6af83de32"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295603&browse=true",
+          "sha256": "ed0b4c38b252a0416b20ee832f901c247f84c851ea2fe55876910b5e4103be5f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295604&browse=true",
+          "sha256": "8b00670a860bcd83095abc56920f68af6c975ffe8bf0dce889642bcfc036f68f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295605&browse=true",
+          "sha256": "c795b03d1891b317dbd0aed77d19cdc6b412fba888d0bc59064bd522b4935859"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295607&browse=true",
+          "sha256": "0ce181731528dfb4cab4cda8c34c09c54dafca245129cf694e0d91e307063c1a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295608&browse=true",
+          "sha256": "0762cc76fb0c85a2b67c1c5fbe2c03e8425c50db7b590d0b9c9a155f7e272fd3"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295610&browse=true",
+          "sha256": "3d76801e47aba87a1a5192273eb1fc908f7b597bd28401ea7a79bb7c2722447f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295611&browse=true",
+          "sha256": "10ec24924eed3ae5fa783820b5d7da07c6449ab2e4e264851e07f8b7af52ee7f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295612&browse=true",
+          "sha256": "f1e553e7c3f9758e87449c67c6f223eac7f14fbfd7f6cecc3c6723c76846a365"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295616&browse=true",
+          "sha256": "68d2066d5513fe1e9f0da7e53e10afd3703cf1d22f068db224f251fd914e367d"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295617&browse=true",
+          "sha256": "30cc66e1c0fb04e13145defde677955c1d5ee476478c81b50fe0d73dc8e28866"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295618&browse=true",
+          "sha256": "d0bafde27c075482187385efb8b98d3a062185e469c03a2b995449cf39afb61f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295619&browse=true",
+          "sha256": "1e7d77c091570b522140e16277577e73dc69b420076e5296c44ad8f1a82509c9"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295620&browse=true",
+          "sha256": "176ec6a6679cdc90626abc5fb6ebe91b868489574147d3ba70b64e913febe8b9"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295621&browse=true",
+          "sha256": "7d3b02db5c8b1c3ed1f301d90a1a1586176e6a025b436010984b12088b94f28a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295622&browse=true",
+          "sha256": "ba8555044ba1e91ff4bda95c8e706765644441fa52780f1ad108bb1024e58083"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295623&browse=true",
+          "sha256": "47e1bcf0127f30b01bf66e0e1413b0f9ebdbbdf238f975b84fa00c61f943ca7a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295625&browse=true",
+          "sha256": "71d48d32a170796a95f2df2b8ad3bcb444d83b0bac4b1f73a39d711a3f91a888"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295626&browse=true",
+          "sha256": "aa5988e2d7b253cc1d4b64ca794f1e1d8ce99b8f44de07faed6f5314c066f125"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295628&browse=true",
+          "sha256": "48f63f8f3a81afeefcb5a5b9487bd79a3d805d5a75d551a8d2199527656deb1d"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295629&browse=true",
+          "sha256": "bb18cc663c4717616075899503cb97b235d503dbd98cc6a982d558728a95740a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295631&browse=true",
+          "sha256": "fea24ed4598011bb6aa56f9a2bcef18b9a7fd6a0c3b204aa6f0e263a56b1f556"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295633&browse=true",
+          "sha256": "d3d9a1cca99da2de3d0413006d6c0556c432857edefe7d92b2d4fbadebd659d5"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295634&browse=true",
+          "sha256": "096d069bda177bdd0fd61ea8a39204fd4e802d3d9eff6c49837bbadeb97ad1c7"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295635&browse=true",
+          "sha256": "91bde2564dcf28b7a362f5f745a0f6452a5d09d47120f0cabd4ca47f5f9ec320"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295636&browse=true",
+          "sha256": "1a84be5340743d17f66d5e73aed8d53d925f49f577122e22490411317c5fa472"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295637&browse=true",
+          "sha256": "ca2ee7de117c6e7b45c16a437b93331aa90744504f2fddaf3181d36d27728d1c"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295639&browse=true",
+          "sha256": "c942e13931cca4c9b58fef213d5a94af9c908d8a5a90fd2ae54661fc092ab247"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295639&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "e0366042c1a211af8905ad2e36f7b69b38d509eb76b415f0c4157743f8209937"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295639&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "b921ec6280a0ea1cd57bf1e8cf26e7f1310aee45bfbf7430d244e3c46a182b3f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295639&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "3e0dbf58f2b5c31a1dfaaab895bd87fc800b68bb80f0814746d8417151681f9b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295639&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "44b546f630ee17f3c4bfcc52cfb8c58ccf2491138a6624f7bea0541e1d04404b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295640&browse=true",
+          "sha256": "74251577f6ae8adc4ffd93a07db1ad4fecf024aa516d887f4a6533bdfeddd378"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295641&browse=true",
+          "sha256": "41e4345e98013de68c9c72820681aad26718794b25106c6c710ae3f9a4dc8461"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295643&browse=true",
+          "sha256": "8d11d834f22c83a55742d24b8a7a630fd7d0c6f57efce81c79c80981dbc22af9"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295645&browse=true",
+          "sha256": "75f513b2c61556369c3e465f1189515f4fff9d974a444f67a7c4d6b50fd9738f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295646&browse=true",
+          "sha256": "941be2280c213553f264587a3fab91d17c60ed59fb323732a4da2d562b7ddc56"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295647&browse=true",
+          "sha256": "410d07a73da248b8cf3f7194343180539b95d5cbdc6648db060283caf453a481"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295647&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "d9fab664bc7aaa056b74be82f25125f9a3b71766280ecc4ddd3b0b6b5b80a148"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295647&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "123dcbfdf5b6d0ebce0a6f5c077e90d4b7483b46702e221a4d85d28be2ac101f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295647&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "fd117628388732049f8b39e46501b2d6a70197be2346596642dc12d4c11cfbd2"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295647&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "66670d38ffec456f1c709af8bd8285ed3aea1b79a58fabd4e893418d3e7e86a1"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295648&browse=true",
+          "sha256": "7cee25a374553f0c1583bd3a973ebf55487b8195bf092d54d407954084d9a4d2"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295650&browse=true",
+          "sha256": "ac0a43933db8bab818d19a0375ca8298a91dcddd7633637d436dc2bac50fdfa0"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295651&browse=true",
+          "sha256": "4ad9ab9cac11f20bac0efe975deef05b3ede7eeb287f51b85b11baa1fb9cd99a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295652&browse=true",
+          "sha256": "b9d8f00bbfedb6970ec738613aecdc2ff618d710354f60a1f891f2a90922e23b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295655&browse=true",
+          "sha256": "32f7c8bd8352c17f50930f253f0807dbd3cbcd3055fd15cf0574b0975b1edc16"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295656&browse=true",
+          "sha256": "a138684e1da237acb14276a2b9d302c049c428c442612842a3f0f43ff592d72e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295657&browse=true",
+          "sha256": "c7f85ae7c2b8f9ce0b8684d431ef2350c0f516b3d47ddeab1da9c0167dcb5943"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295657&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "c27cd922f8e87a41d5f2b6ce919556d485ceb6b6a57a34a1d6a6b55db6d2d8a2"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295657&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "5fed0cdd3626f6ab5a726d08399ccdf0b6d08c53947162bed2e97baaea59b5c5"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295657&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "35042921d42bca7b845abef180c77e52b97b2764326e0cbd7aae7c4eaa4ca4e2"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295657&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "8b5adae0aa4c1d99b0fa2a570953811c019f89ec1296d6e8ab979cf22ca150f2"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295658&browse=true",
+          "sha256": "891dc75752a233c3731a37dd38c5876cc8b9fa9dfb8b36e53b1f2ef2fd896124"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295659&browse=true",
+          "sha256": "fff4cc55439eac92d4194e2ea7fe8a3173692c0eba7868c01847ccc5b8db7332"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295660&browse=true",
+          "sha256": "1106a9b13c9b3e854b4622e6cac9b19d7fdced0de073a2721d8c43517f74ad8a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295661&browse=true",
+          "sha256": "23c503e17ea3bb6b7c86c40e9af6f2787e66ab2f6a007b5243c1d4286a9d0b9f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295662&browse=true",
+          "sha256": "8a5e8286cad219898bf66018a31cffcaf0e361f2be7f1297f8c957b854c31cd6"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295663&browse=true",
+          "sha256": "cfe4729e9f9051b7fbd5c5c04ec3d815bd6314a2b0a8b9bf60efccb822974342"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295665&browse=true",
+          "sha256": "e26f7e9b7e9c677c45964acec476cd2d870472000732d514ae7c3d7450da8025"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295666&browse=true",
+          "sha256": "d7f9265cfc557704dd383e07d02325f56b7c4273137e0bec564edbf155fc183c"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295667&browse=true",
+          "sha256": "ec7947b3705d813da3b1ac62ff0377a6faffa01f049a84f43d5cd9325c4d2c7b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295668&browse=true",
+          "sha256": "c1ca11ac37ce766d344756207eaf0852d3a32dc705783728df73eac9ff81bbe9"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295670&browse=true",
+          "sha256": "8e5f5fdf0f290b72fd19cf1f2cb3af4314e8d9ae546985b797849138e712443f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295671&browse=true",
+          "sha256": "aaeac11e2a50bea93a1840f9a6a1946ebd3009e288a4dfcb65d40de90cf10039"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295674&browse=true",
+          "sha256": "9d4af6928e465ed3911ed081cb1e02be2a920471b88d4af44491a09feee0508d"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295675&browse=true",
+          "sha256": "b7ff6854b6c4127d458059127fd6111a410919f60f1bcb2f6e825bbf66e80069"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295679&browse=true",
+          "sha256": "c535e1f01766a53a9fd2d56c80e46e03e7b21106d3f287439e476dcc6bce607a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295680&browse=true",
+          "sha256": "8774b57bbe75da349acd86dbd5baf256996054d4c761931894065c233b6c7e2f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295682&browse=true",
+          "sha256": "751275d9cd7714772b17288b532878cbe27f53639f937e3f889adc5a08cef0b5"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295683&browse=true",
+          "sha256": "eb8ff8b14b01baf69fb9d960fea8eb96cd1b9a50274bf84d4aa4509d9e4ca92c"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295684&browse=true",
+          "sha256": "c4f703ab59755ab1dceebbf5dc19a52ab1dc5fc98cecb4c75c71aa2300077464"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295684&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "b059846306e09624fa3f2c360700896efd90e3c5c386a96f95b0c38a4f1f5c22"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295684&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "dfeed88075640a68105a45b3a75dfc4aedb738b7b020d19640df0c945d654bca"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295684&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "d6701719b36dbbfb9b1ff74e81c5aab427e5ad72878b2e51f37dc5242d34e8f1"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295684&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "6a6537966273aee52043e257522606ad278c183e60a537ff3be5f4e74e4f03df"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295686&browse=true",
+          "sha256": "f898fe25a1c2944374615d03de0ae9ba567177675111c0e369402b2688a0dca2"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295686&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "556de308f2a60b0516da3245859643209eaf606ad107ad3878c3ca82dd85d3a0"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295686&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "4b12dce16b0bf706a7118267e98c44dd1df25de9e727589c67955764d6e39e6a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295686&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "82a7774d1668fe053aaf5a10406d52f5250bdddf490e9dd5ddf1a060a7ded5df"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295686&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "d783b49ef8210c0ac2a8b43a31a5e958f0e7751508e8222c0e17e08e306a7749"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295690&browse=true",
+          "sha256": "933eb8042ef97e6f9e7fcc806d3c4575218168682faf50cf5045ca49eabe573d"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295691&browse=true",
+          "sha256": "3bedaf0178310fc0b7567c145f4d0fe61d1c2c1cc269e349e8e97cfd7c02d3b8"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295706&browse=true",
+          "sha256": "0bf3a2e72ea905bd5c3e202cbc414534cec2df02a5bb94fe53824d4446af3d0e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295708&browse=true",
+          "sha256": "d67a1f5720591888d12fa09c19d91e1fd5382c8de10436267411e6b1bc81ea86"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295710&browse=true",
+          "sha256": "f6a1f0f34d6bc36c1c24592ceb8af2dbf1a9dfba1ab70b2229e02d5ff560846e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295711&browse=true",
+          "sha256": "c4074458851c9915adf322a1d3e14e6e7992b36ed2fb093541b631ddf6c9a374"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295713&browse=true",
+          "sha256": "7905cc068f391e6fc41c531627163caf968cc995bdcb87ce1b31003e14eeccba"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=295714&browse=true",
+          "sha256": "7825b621f5dd3baf062a12ac2da5411124bf2add6395562faa0477f5f1dbf8fe"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=296040&browse=true",
+          "sha256": "d6d6ba6af95025a0c9fb7b001f4227c70c4a7b266d52b8d6c6aad947648520ad"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=296586&browse=true",
+          "sha256": "f6bdb1e3754a90f86d46ddeb33a00cab5e626cf85c673776994279197f362875"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=297150&browse=true",
+          "sha256": "2e3b3ddbfb9b6832f423d2c22598679b2201942a0861fa281b04eb33b54b4213"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=298480&browse=true",
+          "sha256": "0596142966cc206fdcc9ef55717cb34e891c27f63ad01dca12b74bd6555744cc"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=299417&browse=true",
+          "sha256": "a71518b3c342874491ca53eccd4a95e684cfb6b6616af3706ce5cdbd5ad1f2b3"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=301728&browse=true",
+          "sha256": "81836585884903bb9663a5a7915aea9fe050b91615ef33bb10e06db8a7c8161f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=302172&browse=true",
+          "sha256": "55bea00af54a3916ce4ca152488a4d307def633f36d20117359c95ed4a5adc72"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=302643&browse=true",
+          "sha256": "a4abfab90acd0521cbaf6d307c631d169d936ae0a11568ea5e6eb5f63ad1363f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=302643&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "0f656830a082552283112dd68c8dedf91a27cf808020f3a726722136e560cc9b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=302643&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "cea621a578da422b0b95194c04ff14d89b09e5719664053bafa4c86534fca0bd"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=302643&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "4117340ecdbdaf6a83a54a08da028ff31828f33b3af662bc2bcb8db8b27aa80a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=302643&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "be9b0c2d044ed58bc9c6b8b1dc3a287806a2dc606112b2ec57d371e58cb9a6e9"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=304662&browse=true",
+          "sha256": "df644edccc579c413ec76d4b3545bf836d780a3b76c49b4b7b4682bfa09dba90"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=305114&browse=true",
+          "sha256": "b6863de9ea76c64d3a1e1733d0a7f69ed9c69632f78c8e9c16b15256ac31044f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=306607&browse=true",
+          "sha256": "92d963f68962598f0e7b0f0fd85aa2d9ceb9e82846d798443341183013aab630"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=307888&browse=true",
+          "sha256": "bfb85d26395c0bb09a7cbe61ac1ad3bbda0ab226a8457df6baba0b5bdd4846ad"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=309687&browse=true",
+          "sha256": "5ca1986a214cbbe8bd6b5e914fbf4944c4936d59e3baa61aa017b39b887c4d95"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=310486&browse=true",
+          "sha256": "1842c3d10f3f82e0b480bf30f29316d501f9402e20cb37dc460a822561bf36cf"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=310617&browse=true",
+          "sha256": "83a28d0e8253fa76c933c564bd8556ee666f759b2f9433a8f00b4e423809eb2c"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=311480&browse=true",
+          "sha256": "67355babacdf1d242b4131e4508e4431ed16158392edd866f45e0c2cbee0df1b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=311776&browse=true",
+          "sha256": "2b1b86995d1d186273ff736aad8bd2fd62183cb6abd860f45347e25cd0f5c954"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=312544&browse=true",
+          "sha256": "10ca02541ad83a2aeb9102d2d325b19f6775f8cef78afd5eebb7cd7d50b8f15a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=315945&browse=true",
+          "sha256": "3b71eeb24ff5c1b0a4a146dd72b6a196c9ad8e9a29fbff61497d74a7347ae4a6"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=315946&browse=true",
+          "sha256": "e0fc8214715c5a443d713c6adef169f9d0efc1a84e205624fe6e704e5e563688"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=315951&browse=true",
+          "sha256": "c02010022d5cea668d3822fd13186fcee9841072191de1fed2aa6f166c4268d7"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=315952&browse=true",
+          "sha256": "a147a91758427786b60187e191517e960ef0d664c56f2ed0fa0cb325f92206fd"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=315953&browse=true",
+          "sha256": "78f85b095edcb0e17006b379bc297e9dd76302147765b573ab9fd004e5ef263e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=316449&browse=true",
+          "sha256": "a2672130a79409eefe004c56ab5f61fdda9b5bf9676b6f7e9c7dd21607a97608"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=317027&browse=true",
+          "sha256": "a304b90b6d81d93f46478d9a34cae3f33a9dc6388a882af7983f46d9b4a0855e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=317027&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "62dbaf99d9d50fb13b9b3710175fee0a90e16c8edbb768b75600cfb1ba6a8e99"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=317027&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "6e517c663ca0fb60db4ee65a84ff4dfc279d6159a35766f4d6ef928af24ac0db"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=317027&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "dd9e2f1fb9a973dff3879b1a70843b8d0f65351f4d707303056885a9b4b95ee0"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=317027&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "193173e5f3422aab53aac5ed4bb4d14a14ddd7840cbc0ecc4e48a50f30e8695f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=317551&browse=true",
+          "sha256": "451815acce2403c6e7599d133cea7d203dbf797d8f1c6f58e5a481ea5424caf3"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=317784&browse=true",
+          "sha256": "b700ca13ba4dfedd11afbee939b4d14157c4ad7ac037db4dd7415de07a21e76d"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=318106&browse=true",
+          "sha256": "2321c7b1db850a2dc5392eb55996121b03e30bb48460e4eb22799b9ffad4e460"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=318106&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "402bf06af9aafb6d733d5cd2fa6d2b40a6f3a46f3fa6173d57c776c4d7e48c0c"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=318106&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "ba4de2994a7eb7d277f29fe7fa094dbcb976c714462fdf8eb89afddc146ffb90"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=318106&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "833b27e1ea974be0b235f1b4344d004747a85b8c8c88aa79acd6f223a5ca06a4"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=318106&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "e4d77766e21fa1c1a48954ac0b32c61745b5b6376590d9cab1557e15535673ec"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=318257&browse=true",
+          "sha256": "d0a60df34d4f79d01faf69f22e9b98d5a6b2c38587570a20daa8b02f3bef1f02"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=319440&browse=true",
+          "sha256": "2b28ffa50bf46a0aafadcdb9888b4c2319f2bcd5a5b39f721c888a1f1faae4ee"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=319939&browse=true",
+          "sha256": "f324481aa7303739e641b23e65a842ca683dd3d499b9e94d03c365f004fcd23f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=319939&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "0ddb7acab926b248aef15a830a0d74478c2b661ab2a67b93a1fa1fdd9433fbd4"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=319939&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "ca3316d36c2f7773a278793296e97edac5b1414c97d7df9167c3be30fb83ac20"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=319939&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "12dfe28b06eee9de0da13836410e638080f8f19a47f4e56d3b6a7fe1729c0d79"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=319939&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "c34647ffdd1d09506555dc7e18b9a0195f3548f351f64c95034eeb5880261e38"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=319978&browse=true",
+          "sha256": "89d84961ef433ebdd09b1cbd4959049c9c9e46566227e7ca5f0f5786c10a5261"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=319978&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "913c89ceb98097265f52cd3175a50ef0e911ed0c1cf0f26959fbe8b2441a7f38"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=319978&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "bc576dbb7dede7402d365181493bff36d0013e48edc17bab2d3dc210727bd539"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=319978&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "f9dfd0d190b7e2566487d451f1c6fd01a20fc1309a75756c92db35f79d761be3"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=319978&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "393fee47847b668a24edd5bbd6f39a6d7092db5b519a4098bdae83dddc45e316"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320014&browse=true",
+          "sha256": "abb2533244b2c9f10877005f237442b2ad28ad1796634695d220cdb14cd42669"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320014&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "b0f9631c7357a26115e9978474e72771ded743f01d92405ec730d15c4c7263aa"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320014&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "0e2209315c80b0d586885ada126485ecc9e621bfd17255f836e35496d7c26986"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320014&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "a5202b2312ecdb1a64f2a48eaf23480f3daf8abfccfade24a24258e6aa407b28"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320014&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "37091b4b4c1877d23737817be1d46938c2c660565bf03f73343edb2b834f3af0"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320019&browse=true",
+          "sha256": "a8b75bc78a32b9a30d5a1eab7b7a439810b37574e1df653de32357ac8d495bf3"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320019&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "93ce596ecea918045f7495996a5a908e9f2623b2a647d8cb4e692a48445c569b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320019&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "9e64942f529c046b065bb42fdb2e01496b375ddc568923634fbf9e7ff7d881cb"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320019&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "4c88c184c5c1d1ffb47e145e4959e01cbb5d9eacd8cb6be1f5bd64efd82daf94"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320019&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "8c25eb9cf4136b8870e76b73e6cf5399cb421058f309c70de5420c75f4109a3e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320025&browse=true",
+          "sha256": "7ac497eaa517fc34066b12dae480eb7ad4e57f518e83ba6d8696b7d210b3eaf5"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320102&browse=true",
+          "sha256": "b10e01eb777f26215ddb16c2785b078d1c7af0c6088145ad28f7a83fec2bd6ae"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320102&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "9b3d6d5ba0aa870080faea4bd9bbc6e5a2917e98452f4f69994bfc55ad068c86"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320102&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "9843a656ab211fce70f3e17ba1ea162c5ec091d74decd75f42353a33fa958ec5"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320102&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "1313447c3ccc085f6849caffb340893b349dbc29d9873b16705bacf7b4135efc"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320102&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "dc83f6f9200d0fe3b733cfbaea3f745de7290a91c777242e712dd27916cfe457"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=320509&browse=true",
+          "sha256": "101ffab86e7de7a1d8a50dea0ab58a89bfa7171fa52069975693a5d70148b283"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=321762&browse=true",
+          "sha256": "6aede8dad9d5c73eaf0d973abb60343a4e805c59cff79a6efe7d0d1f1b44b624"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=326800&browse=true",
+          "sha256": "81bfff1cb5a7b126200f1bd87bc7c4d944a94d6265ec2d15c2b9a0c595fa9cdd"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=326830&browse=true",
+          "sha256": "1da1a193085b84c1a84db5094465e277d2a8e0f284bdcc47f7693981e085706f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=327996&browse=true",
+          "sha256": "2d0a4774c811919b54e76e17e01b04ad8d699cebacd71f2b88014c76dc49b03c"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=328762&browse=true",
+          "sha256": "434cc1bb8a7f69446701d3aed4364217e8d41f72e78994caa44a80cef3d65e24"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=329503&browse=true",
+          "sha256": "347c5589b961f8b2c9c00c041aa12e759b1754f899ebe9172d4fee5ce90b0172"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=329676&browse=true",
+          "sha256": "2d40ed60d36f76e63581aecf38faed813874e875b2ccb91a117fa81422418ac3"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=340624&browse=true",
+          "sha256": "76f4ada67017ff4c9d95c38617d84476a6bbd8470846c8703d4ef9b62bb96933"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=340624&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "090d0cafb4089d08a010168a72e09acf6742f4736789dcc9670d3a72e58a550b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=340624&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "005ac8f90bea437583c1802a20ad0c9963228a4552789f7d8e28b5441926fe9e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=340624&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "fcaeb61303cdbec431c832d179453e84610ffd32725ae34c5a798a4eef8e3088"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=340624&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "30ed0e627ee72a2c2bb2d009de9f67a252cc4ce24a08f67f998b50d75f4e1001"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=340881&browse=true",
+          "sha256": "4bf3e06f3825a62f911863bba02ae69ddc65ffa459207f026af5d7bea3f8782b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=341474&browse=true",
+          "sha256": "688c70427212af75d26322daa940a7c4c53503f45eb8363fa0e788f4a718f22e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=342496&browse=true",
+          "sha256": "f96d53b0a9b7c5289931314eee6291445019a372c4f7a77246f3781f1fec4c73"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=342496&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "3d0422645e01d8a434132e7b4325ab1c378deaffc481ec7a546b22444cea6a54"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=342496&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "5dfbd8960e2cd7d49b5392e2876b8ece06481e44caea617ad619ab3bb17938eb"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=342496&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "81ea99ea835e2671b8e24c2e90eef97ab376d8c4fd92359f76ab743e82ebcc82"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=342496&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "fb23900633377b6d47ed4eb7ad4c55c1d38799d9b89fca2ef03aade9c28ca9b7"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=342668&browse=true",
+          "sha256": "390550ab855049f526b325ff01997e29cc0acb0f78024ccb27ce93b40c69a5b1"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=342668&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "af20bbd17a9a650bb92f034103b44d031221b414ba2d24d088e72eecde94eb58"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=342668&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "0fb26a3a4e8f86ad1406583298ff48eebfe3712037025051a54bfa591539fcb3"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=342668&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "0c4c328022050790056a8de29a3cc9f3a0fef2c7e26602d91c4d5460eb81d9a7"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=342668&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "0a6246f011dd466d581b928a4ac823fec0527151b954d6b81334f779c24b198f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=342860&browse=true",
+          "sha256": "aac2a7807d2dc74a3e1b50c8d9a280a0d89807956fd1911d51a5aefe40378684"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=343916&browse=true",
+          "sha256": "9d29e22e563730aab2de796a04e4a30981f948ddd6d0bfdf17457a8881e07058"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=344087&browse=true",
+          "sha256": "15f9f83400334581df116b3aaf41217eec5b3a5edc534d415cd47a83b1a99fea"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=346388&browse=true",
+          "sha256": "c3511ac69f303ea4790a27743674d57864203e47789bb682c3eb506f5509d3b8"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=347200&browse=true",
+          "sha256": "c94d299d135877cff56bd94c5a60092f7f87c4194d58f84971dd24cc45b359c6"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=347822&browse=true",
+          "sha256": "3e74ada89d3ead14136828245289f871944c2ee0bf3f2da5398b9952f0d94b09"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=348508&browse=true",
+          "sha256": "9efa218d39e36efe3d418048caea18cebc5805bc638951eba372877effc158a2"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=349209&browse=true",
+          "sha256": "beae05cbf23858e56d133a701694d388788c4324e0e81b8f0413bd0fc826878c"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=352575&browse=true",
+          "sha256": "6ec99cd6504941c5655562425ddf51236cb16eb7d2f7746d4957ddc510a1971b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=365037&browse=true",
+          "sha256": "ec8d4f88a7385814f82d37d9e77a0b368e154328cd217f32be711b9ca4f4f8b4"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=365300&browse=true",
+          "sha256": "fcde190eb6b93bacc58f3446af5c9ef681e862e1383a05b5ce978cd6d0849987"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=366345&browse=true",
+          "sha256": "b582263a16d14e234f73dc2c22380c2e236436b7c666047a9736c46f198ad003"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=378495&browse=true",
+          "sha256": "a947222115cba0dd5bdac6544e3842ca1076ecc02cf803bba5179bd52773de0f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=389707&browse=true",
+          "sha256": "fd92ebff65ab28ac175417d63caa14226e8bb443ea6bde7ed11e1204c891da0d"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=389993&browse=true",
+          "sha256": "6632efe08f1c546735a67f2fc63ae04a07db9cc1efad03bf5f7f7488782c7eca"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=390280&browse=true",
+          "sha256": "1a011fd8a17d2478ed0435d7b91077d481725cc70209001df2ee4b928e56c23d"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=391545&browse=true",
+          "sha256": "3bd59253f11924151a05ccadd70859b859f9fd028428a8a1c27bca8e6769bcd1"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=402103&browse=true",
+          "sha256": "06eee6290db12e2b9966c5eb05f75a908b5b17444418c004dc2ad135be9da73e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=402267&browse=true",
+          "sha256": "a64d2ef602a99ed1ea2ce923fb6d3e6044db6a7cc90a7b0f76752ea8039d449a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=402968&browse=true",
+          "sha256": "298a720fabf240e5ec72f683e57fc05a53f55b27d399e2fe707db891fca52674"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=403321&browse=true",
+          "sha256": "97dfdc76054892564c4b7e39324658c3d1234e1ae3570047adb738c501ef858b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=403346&browse=true",
+          "sha256": "5a998e6b0b360a4a019c17e17eb8a947d17bcfe0ca1796c3ff7dfa9e7b58ea6e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=403533&browse=true",
+          "sha256": "96889fd8ca17de5032a43bc175643b4c89d168d43b8d5dc3a20a3c709f68ac54"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=403579&browse=true",
+          "sha256": "9e79d351fec0d75f2f77caa688430c3dd732aff9a9349836292c4449f4f9e78e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=404064&browse=true",
+          "sha256": "603ec7770582549804e76872ddf11a36d2df07c5464d19e8f286b2c1535c6dfd"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=404064&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "90f97a9d8f5467d1818c27686e4e0dfe6093681497c8fd7612d3d8851f46d830"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=404064&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "4091bff62dec0675879c481a61b202f97813f9f349d5a0b3237163a0dad35efe"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=404064&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "0bc3e3f797cf685694093724be9225296f5c182b50e56e4e202dce4174fa7b2b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=404064&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "71519e21eed385cf86031cecb78b4948531706e18623106505529d48da7e9aa5"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=404374&browse=true",
+          "sha256": "c0bd1607a09d3a03bc06a86cd6e803816d2cff52be87c3ab3da1fa249c0eeba8"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=404777&browse=true",
+          "sha256": "fe7595393d7918860a408cb2a953676c9ffc167694671a402d94580e00d10b0e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=404777&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "1bf0ceaca75315375475fa3087dd8bd400d0ff91db508cd7bb4d83db9ad72403"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=404777&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "4d7b701d751f6337559993120cffa0bf16ee758e6db5d7d2afad80899560961e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=404777&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "b59815a367cad6e3c425a46c2307d97ce9289e5f94453bb5a3be4be095944f37"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=404777&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "bd2b162b18121b806da3eac1b83f866b895ed9ac1f574b54aaeb2219e11e9296"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=405210&browse=true",
+          "sha256": "56a30a03747f104761b854d8950fc0b9752b3bd471a15c963094a506a7378027"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=405210&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "c71d80b3d29c499fb7652e4081cdce5568b62d184b285ea0c3a07aefcb471c26"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=405210&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "2a7bdaa4f193f92d165ccdb8144d79faae196bdb33183f16410b5db08ffcdf68"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=405210&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "2623f57e734d33fa8a801e01787c47d12410e9ce4baa01104a792c7a6e451fca"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=405210&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "054fc3d58fe7c8386ed0f588cebfd980acc4ef752fe7f952b75bec2bff1a0208"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=405359&browse=true",
+          "sha256": "298ebc3bf0c125a0d5ec6db09d951166efe40d153b06bf282278248e1b02622c"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=405419&browse=true",
+          "sha256": "f85ff1f853561ec8a3499a23fa0d88b10780eaa1932c59270ba320559fc0448f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=406090&browse=true",
+          "sha256": "d09439428443614a2d0d6f16d2dde65d216c90a31f3ec5525dad1a1b44f0b46e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=406150&browse=true",
+          "sha256": "f3185ada4736a08ba0141b4292eb30e88271155834c2464cdca17d00ce5bec06"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=406470&browse=true",
+          "sha256": "24867776058890fb4f2a3e639cca54323d4f356e926ba805d1a2a4003df5a904"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=416949&browse=true",
+          "sha256": "d369097ff2463a30ddaf70c7c2cbdcdbd25a6d51456b7d432c36461577e02383"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=417310&browse=true",
+          "sha256": "d47601b65854894227b0be56c00aedd7e5ea58ec8b964f10a67e0b7007944f9b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=417323&browse=true",
+          "sha256": "fc72772044b941b4aab042fd815a64ff8b97b92221b6d6a6d8f2a32d0be46375"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=418930&browse=true",
+          "sha256": "600c382ad1540a00511f94a71d15106f05aabe7013436ab357fbd9fa031d7632"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=419973&browse=true",
+          "sha256": "61e7b94facadd27ad97b4327630c3d60fddc4e8ecbf8757ae39dc08ec4f99856"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=420671&browse=true",
+          "sha256": "ab8cc77d94cbfc018e08c1b3deddddc8c524d7a7ccbb06a0769e2ed404770f3f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=420675&browse=true",
+          "sha256": "6d33d5670281638a816264d4a2571ea78dcea6937537953ec3aa84dbeb1c746d"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=432593&browse=true",
+          "sha256": "4806804187e1c771362a3acd1b895728e9cbc9c5f7a23f6b9bfe6140c6701962"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=433021&browse=true",
+          "sha256": "d693e3579d1532f007519d327f05635eef5db8aac13c80baf9a9f2490686cfa0"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=434021&browse=true",
+          "sha256": "f64fd2cec5867cc2448e2176ec54c5c05ab3dab506a44a46b8a1d017c1870483"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=435123&browse=true",
+          "sha256": "42762e0f1cb52ad839eb0f54cea29507c9f8e04d6832c7bfa01829c2e8276167"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=437786&browse=true",
+          "sha256": "831f864c35c1a85c6c218cc51b1990457d0aedbf0b59cee6e8fd0b80511f511f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=440153&browse=true",
+          "sha256": "6f644a1446c780d577ae9c560cbcd147243bcb589428886a6dd4c564d225da60"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=440987&browse=true",
+          "sha256": "0b23e3f83c67fbe7d963c867ddab0ed521cb067f88a63c3d8b6d6d5255c11537"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=686916&browse=true",
+          "sha256": "b52479064be79fe35da45960e1642a059d687bc9c390fd4a7777e76ccda985c8"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=690219&browse=true",
+          "sha256": "601d8f8a1be2ac8b777f5abad67a37335a1d18601ac023da5292aaecf3729ccb"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=694001&browse=true",
+          "sha256": "5d65c0661e167bf0d9b08fc1197f5459e7ce0d47a6dc4fb730a6a7137203e67e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=698214&browse=true",
+          "sha256": "4adcd3b171f908ce0cea829d5df5de685eb832f77e3deb525b8b3b8049a72bb2"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=708475&browse=true",
+          "sha256": "a3f647a95b60cbc187981852224665e90ed1f2891de0af6240661c2368b19ed5"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=711401&browse=true",
+          "sha256": "e72bf906fff81ae39ba3261e8e2d72f6187caaa31193ffe91fbf304cb6a55033"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=711401&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "bf5ec7692b2b7f6137c817910da5e1ea61e7c38801d39224eb550eaf9e5bb104"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=711401&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "4a90abf314f0fbf544311c5aa62212da824566892afdcd4013fa3284a8284572"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=711401&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "d8e7e49994919dc4c24c6c476ac78681b556fc4dc86de5d584655940a8d619a7"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=711401&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "32cfc22adc67a6f2b5668dbff72109b85fafb68c57773a9dabb5620a96249e3f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=713143&browse=true",
+          "sha256": "8332073e03b008ebe39db7b42ade757df95ac4e00760fb9ddb948c979a9264da"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=713218&browse=true",
+          "sha256": "8a81d814818b0abeb7ad92cc5fc381714c86bb3322160aa54237d3352f504f97"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=714739&browse=true",
+          "sha256": "d3f2a7865fccb2b0a6d8fbebbc9ff0689187827b159528793c74afc1c1255e27"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=714739&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "c8f225988867a6e452ed3a30e6a8396c99c8f1b4a88a0a237545e59673e2686a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=714739&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "06be9606281e706e65f4c5076c61822590fa87557cd71e7413f4e2391e8b632d"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=714739&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "d293c50a6dd0cf279bd345427f1b807552be80a9e72abbc2c166e6cebc52e8c2"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=714739&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "a17a0bbdfbc3f087efd077aa016e617b1f1149221dfbbbfade9d5f60777f97c5"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=714822&browse=true",
+          "sha256": "8225ffd9c4bc0dd2351ae6894d4c59e4148a5d4366491af90fd5fab6cc384871"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=714822&browse=true&page=2&desc=true&orderBy=startDate",
+          "sha256": "6dd24d134b9017b5e49a84b68729aa6377fcecff19860411b4cb4776ec2da8a2"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=714822&browse=true&page=3&desc=true&orderBy=startDate",
+          "sha256": "0434930e0a2082b03ff552d6ea5b8b56f8036e031d165f260efae68e72b07efd"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=714822&browse=true&page=4&desc=true&orderBy=startDate",
+          "sha256": "f0dcb5b7c09eaa5622d75c47dc77827bfa0d00901988c14bf09f661cee85e51c"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=714822&browse=true&page=5&desc=true&orderBy=startDate",
+          "sha256": "2ed9c4ef73e1410ec4874065dd2277aa7b00475e0711c6ae00715c5e9a70883b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=715722&browse=true",
+          "sha256": "c4406bfb71be7153613e0272cfbb280658d278326ea6664fa632f1732da65e3a"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=717569&browse=true",
+          "sha256": "8f3e68caccdb698ad489692f40cd01e12a7b87d8337c0e843a0ae14997a0c724"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=718739&browse=true",
+          "sha256": "b26098e4ecb53284a3b5028555226f8ba61325d5cd595c0f85dddcfaa6e6e4fe"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=720258&browse=true",
+          "sha256": "5308770b60f6ccf4d839f15e70edf9932618ac6fe4d44668f1a500a0a78c185f"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=721717&browse=true",
+          "sha256": "561e5708bfa3925ab25e0723710db33f66d0ab9cfb6d55cf09ec2a34fe48fc07"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=722034&browse=true",
+          "sha256": "f1a561b460f7692a14fbc4c77e8174e15622aad95a72c7451bae3a6a0221e87e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=724896&browse=true",
+          "sha256": "2ca0b24ae8811951c24beef8f01c58e67620b48f4aab70e05bb8d06bc5ab6fa3"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=725562&browse=true",
+          "sha256": "3711cce4159149edfdddf111379e41c957bac526f93ce61daaf669721f99630e"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=730247&browse=true",
+          "sha256": "d694895c51d2b456e7441dcb44ff5c0a2de1455538e6c5efe2e2f209d737579b"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=730728&browse=true",
+          "sha256": "6f3fcd257154e74a19579e0de723d2669f780092f41e583d1980b24574dfab57"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=737783&browse=true",
+          "sha256": "b6cc4ed923926c5c7fffccc3a93f06ae40f2416e4422311f07f43f6e71d86c90"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=758950&browse=true",
+          "sha256": "e70c17b79ef90abf94e9e7d78e0be971518479e75c9bcab46f0be1ea3f1c9212"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=760844&browse=true",
+          "sha256": "db480680ad02f55930b33bf2104afc18d01652f93d336cdc69185b07c6716765"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=762336&browse=true",
+          "sha256": "ff2e5adc017c4506f8cd3d81acccd1d38179eaefa7af1169fc166f56e877b494"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=762490&browse=true",
+          "sha256": "ed8aebe58bed5fc7809453187d9212c740eecf501664dfb096476c16b07807ba"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=762886&browse=true",
+          "sha256": "11bf92ab7db4d10e9422941cb586d094587383e0307c08a96d55914798a1e569"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=765378&browse=true",
+          "sha256": "808724478bef02f795477d83e6c7d7a51286365a9014e620190de6ad5a39dcca"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=768955&browse=true",
+          "sha256": "127d5e10bba6334ee60502c0715add0e92d1c92ad880eed18246250e9cc386da"
+        },
+        {
+          "url": "https://www.tenders.vic.gov.au/contract/search?buyerId=769218&browse=true",
+          "sha256": "00c1d2ec505d1f727f66c837dc491e051989fa71ae047535157cb0402d5260ad"
         }
       ],
-      "count": 10,
-      "earliest": "2018-10-30",
-      "latest": "2018-10-30",
+      "count": 8220,
+      "earliest": "1998-11-12",
+      "latest": "2028-12-01",
       "amounts_missing": 3
     },
     "WA": {
-      "name": "Western Australian Government contract award announcements",
-      "url": "https://www.wa.gov.au/government/media-statements",
-      "coverage": "Western Australia covers selected official award announcements and uses announcement dates. Contract values are included where explicitly disclosed.",
+      "name": "Tenders WA, preserved by the Internet Archive",
+      "url": "https://web.archive.org/web/*/https://www.tenders.wa.gov.au/watenders/contract/list.action*",
+      "coverage": "Western Australia includes awards from 29 archived Tenders WA listing captures and selected WA Government announcements. Archived lists publish award dates and whole-dollar contract values. Supplier fields are blank in the listing extract.",
       "inputs": [
         {
           "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Port-of-Bunbury-towage-contract-awarded-to-new-operator-20261112",
@@ -200,17 +1972,133 @@
         {
           "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Joint-media-statement---Contract-awarded-for-next-stage-of-Tonkin-Highway-upgrades-20260521",
           "sha256": "8e46c262d4e2c1c908fd7076244cbdb1ac0070ca61790c20fc6bac6276f781c9"
+        },
+        {
+          "url": "https://web.archive.org/web/20261116224614/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "7bb00b5cf88d58728c37e52cf4d65cf57b15239b8399ca76164ffb802022c158"
+        },
+        {
+          "url": "https://web.archive.org/web/20261116224436/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "e3ddecf06630e2bb9cc70168dc98c079ac93e30ba5fdcbc0aef152d6fb6cf09b"
+        },
+        {
+          "url": "https://web.archive.org/web/20261015072831/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "93f97fd69e1ed104eb9ab8376d344499a4f6f105babeefeb580094672fa415cb"
+        },
+        {
+          "url": "https://web.archive.org/web/20260906151938/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "afd8e0c95768f06a3e29a4942bd6c84859fd7da410eaabb946da76b0d0d6da82"
+        },
+        {
+          "url": "https://web.archive.org/web/20260906151838/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "b1e83eb576f3d60d6d3ee4140d37d1bd9139fb68962462733d3b9c9d265ef06f"
+        },
+        {
+          "url": "https://web.archive.org/web/20260906151836/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "23e1e6e19a3b9eb431975fee2b6dc2c84afb3984aacb33a16e6112657d522bb8"
+        },
+        {
+          "url": "https://web.archive.org/web/20260616005235/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "830e5b2ddcaab57729ff66cefce921e5e780295db949dff650479aeda5d7fe4a"
+        },
+        {
+          "url": "https://web.archive.org/web/20260616005155/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "03ed24e7adc892e38de592b94747c7125bddc9c9dbd7c7c6bbf79e414d6fbfd4"
+        },
+        {
+          "url": "https://web.archive.org/web/20260616005154/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "41726ae497b1bd5145e005411e2ae4e0969f417c7da6fc922ae8f9e6f7620a1a"
+        },
+        {
+          "url": "https://web.archive.org/web/20260531102541/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "13ad264356f4bedfa04ef7a6bde7e9859b06949fc8c31e43d9546d8f02044321"
+        },
+        {
+          "url": "https://web.archive.org/web/20260531094614/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "833f969dec9d8c1800b06c01f97b92109ef95cf1e19f61bc9b58f0db15113e19"
+        },
+        {
+          "url": "https://web.archive.org/web/20260531093645/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "0e0770ec649433632e39454292e4cae2f8ca7f6e0cd2537ec094c8c6c7bb74bb"
+        },
+        {
+          "url": "https://web.archive.org/web/20260302120708/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "373f5c7d198245897489610cb671b26f4261f01bc21314566ec0258bb229fa1b"
+        },
+        {
+          "url": "https://web.archive.org/web/20260301035827/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "ceb3a9020c0d260956beda263dfef303b9269ecfc2bcb62584edc05931c94336"
+        },
+        {
+          "url": "https://web.archive.org/web/20260224052530/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "ff3cc216bfdf8574659bff347cbb98b4457b61c889a40c5af45fb4c5b5800d9a"
+        },
+        {
+          "url": "https://web.archive.org/web/20260218175857/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "57c75dfea487d4e6d765af9fcc5d692e8449c836918050f25e2f607ab2e13585"
+        },
+        {
+          "url": "https://web.archive.org/web/20260202155317/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "58b34c24a7c79426ef1a1d6ed7a7aa5979958f15d60b9ba75fd1212176e9f5b7"
+        },
+        {
+          "url": "https://web.archive.org/web/20260103152713/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "dadcf707870e6cec4246c3ffb6779bc80accc5e11b843c00e8a18000a497f88e"
+        },
+        {
+          "url": "https://web.archive.org/web/20260103090956/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "bc192ca92f7861e9aacbf8e9cbe1137bf0ca5c84341a0407c7232d4c7cd41de0"
+        },
+        {
+          "url": "https://web.archive.org/web/20260102085147/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "0f8005e86db5608b1f3f55ccd292721cf844e2d94be745f50ccc95b20e7fb7bb"
+        },
+        {
+          "url": "https://web.archive.org/web/20251224100135/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "f2d13151985e611b2c0babdf63990b046ec3060e5b556fc6cdab81f963c4f77e"
+        },
+        {
+          "url": "https://web.archive.org/web/20251224063345/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "49cba7fb8b35b82892d13de19d2cbe8a69aa2f0578efd8519b8f40ed3cabf61f"
+        },
+        {
+          "url": "https://web.archive.org/web/20251222072412/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "29f8843a0f63950f042b19a80f58a352dfdbd02a82a08378565a02fb3502a2f0"
+        },
+        {
+          "url": "https://web.archive.org/web/20250908135437/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "5fea91a744a7729b5428e30228df0a5eec6aaf3ad4992e5af94708cf4cff9f9a"
+        },
+        {
+          "url": "https://web.archive.org/web/20250905091600/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "fb0129eecbec45254f2e1bcfabea1be5aaf9865d5b8977a8eef9b1f0d0586b5a"
+        },
+        {
+          "url": "https://web.archive.org/web/20250902135109/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "dc1cbea824c47c3b9bb5f8b4d4cd6fba283796c91b0d413709c02f81b6b25390"
+        },
+        {
+          "url": "https://web.archive.org/web/20250828205935/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "4cd8e1fa3b677dac5c999d33ef19bf9e71bc468a5a4adc105db2a82ad8161d55"
+        },
+        {
+          "url": "https://web.archive.org/web/20250826115107/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "bbf257e1bb0c9178f04612f8905c4fcd3307109922c2036248edcb367d7a1989"
+        },
+        {
+          "url": "https://web.archive.org/web/20250825091432/https://www.tenders.wa.gov.au/watenders/contract/list.action?action=contract-view",
+          "sha256": "41e1fcf44439d917c7b8b28d7ab9a58d8662168779dcc970b1746d1f2dfe798a"
         }
       ],
-      "count": 9,
+      "count": 4241,
       "earliest": "2020-10-18",
       "latest": "2026-11-26",
       "amounts_missing": 5
     },
     "NT": {
-      "name": "Territory Generation procurement announcements",
-      "url": "https://territorygeneration.com.au/category/news/",
-      "coverage": "The Northern Territory covers selected Territory Generation awards and a purchase, dated by announcement. Direct contract values are unavailable in these announcements.",
+      "name": "NT Quotations and Tenders Online, preserved by the Internet Archive",
+      "url": "https://web.archive.org/web/*/https://tendersonline.nt.gov.au/Tender/Search/Awarded",
+      "coverage": "The Northern Territory includes archived Quotations and Tenders Online awards and selected Territory Generation announcements. Archived detail pages can identify individual awarded contractors and their disclosed values. Archived list entries can have fewer fields.",
       "inputs": [
         {
           "url": "https://territorygeneration.com.au/news/hitachi-energy-darwin-katherine-battery-energy-storage-system/",
@@ -223,12 +2111,304 @@
         {
           "url": "https://territorygeneration.com.au/news/fleet-transition-tm2500-purchase/",
           "sha256": "d1f2783168934e917b3ee1e7c4a452c2017f98574a36e65ded849a6a3ed25d99"
+        },
+        {
+          "url": "https://web.archive.org/web/20260518160102/https://tendersonline.nt.gov.au/Tender/Details/25791?status=Awarded",
+          "sha256": "579c27a8da9fe715be9d7a39ab1610e14db250a84fcf7a7393986beed97081b6"
+        },
+        {
+          "url": "https://web.archive.org/web/20260518155735/https://tendersonline.nt.gov.au/Tender/Details/25717?status=Awarded",
+          "sha256": "bfa74cfaafd35635151176a7944fcc73c85dfdeee4215f2b0a2b1a631d57e2a9"
+        },
+        {
+          "url": "https://web.archive.org/web/20260518155326/https://tendersonline.nt.gov.au/Tender/Details/25820?status=Awarded",
+          "sha256": "bea945f40ee07fd50ed89663a99efd59218a287a67d7396546a41dc69895a000"
+        },
+        {
+          "url": "https://web.archive.org/web/20260518145722/https://tendersonline.nt.gov.au/Tender/Details/25605?status=Awarded",
+          "sha256": "994715890b0dc740b0f9f6dabae7feba7b9d6d59a9279f938c5ecf9bdd89ecf3"
+        },
+        {
+          "url": "https://web.archive.org/web/20260518143940/https://tendersonline.nt.gov.au/Tender/Details/25870?status=Awarded",
+          "sha256": "bbeccdfa08511aa9c7b5abf8c296f464f98f07c566c79db4b85d715a34a3e276"
+        },
+        {
+          "url": "https://web.archive.org/web/20260429053645/https://tendersonline.nt.gov.au/Tender/Details/1572?status=Awarded",
+          "sha256": "bca89e307b71f4b5c8f03a98dccbf43e535f21db578ff8d8c2508867088d86da"
+        },
+        {
+          "url": "https://web.archive.org/web/20260314231655/https://tendersonline.nt.gov.au/Tender/Details/25882?status=Awarded",
+          "sha256": "79f38d870d8423b48d434e349af619d2f59a9d92053318d020d279550ab9630b"
+        },
+        {
+          "url": "https://web.archive.org/web/20260314230148/https://tendersonline.nt.gov.au/Tender/Details/25881?status=Awarded",
+          "sha256": "d35d61912fbf759433d66b52964a3f12e6117fccac12154c36a454e9a0424686"
+        },
+        {
+          "url": "https://web.archive.org/web/20260314224915/https://tendersonline.nt.gov.au/Tender/Details/25585?status=Awarded",
+          "sha256": "0597d726462232b4eeb8d012231d3ea12687a402ae48bae6b974be5123aa7e20"
+        },
+        {
+          "url": "https://web.archive.org/web/20260314223949/https://tendersonline.nt.gov.au/Tender/Details/25880?status=Awarded",
+          "sha256": "6ad1de3463425f013ceb1effbf961426935ce10ac59908e16d80d97b7e22293a"
+        },
+        {
+          "url": "https://web.archive.org/web/20260314220830/https://tendersonline.nt.gov.au/Tender/Details/25713?status=Awarded",
+          "sha256": "0498646e288760d5052dbfbdbda8f60a53adb1acd6a3866f35e77d064d4a6f3f"
+        },
+        {
+          "url": "https://web.archive.org/web/20260206232021/https://tendersonline.nt.gov.au/Tender/Details/20082?status=Awarded",
+          "sha256": "3340deb034929689c2e6efc8cdd9a3786a6854b3ff232ac95c90796dc11bea72"
+        },
+        {
+          "url": "https://web.archive.org/web/20260206183720/https://tendersonline.nt.gov.au/Tender/Details/21691?status=Awarded",
+          "sha256": "20496d3ea4837f891d7eea8d98648666bc7550ced50866f1bc13148deb3b1909"
+        },
+        {
+          "url": "https://web.archive.org/web/20260206115233/https://tendersonline.nt.gov.au/Tender/Details/21969?status=Awarded",
+          "sha256": "99c3094a7103b18ccdf5386c4691a1bece75b8376a5b706a99eafed528c5bb46"
+        },
+        {
+          "url": "https://web.archive.org/web/20260125001352/https://tendersonline.nt.gov.au/Tender/Details/24866?status=Awarded",
+          "sha256": "10a0daec8ee18f5b8c26bc0517535052302c293cd33f6399c8778eb56d342508"
+        },
+        {
+          "url": "https://web.archive.org/web/20260123093650/https://tendersonline.nt.gov.au/Tender/Details/24179?status=Awarded",
+          "sha256": "b782d8af77d7e5439d260f12458e79ff59f3ee5fba787f3c9d5b7469b28b7ab6"
+        },
+        {
+          "url": "https://web.archive.org/web/20260118035434/https://tendersonline.nt.gov.au/Tender/Details/17643?status=Awarded",
+          "sha256": "ae5f5dac4271a7312ed12f8343d386f566520db4acfb1bae6203e7b7a4624fcc"
+        },
+        {
+          "url": "https://web.archive.org/web/20260118004459/https://tendersonline.nt.gov.au/Tender/Details/6610?status=Awarded",
+          "sha256": "1a24d4a690ab9ed17f0de8bdd38a47eaf4e3b6ba168789e9db37a8358ba10600"
+        },
+        {
+          "url": "https://web.archive.org/web/20260117234335/https://tendersonline.nt.gov.au/Tender/Details/3638?status=Awarded",
+          "sha256": "14a01e76d0dc2865e0631facde54c8ce4dbc59a5b832e3067279f85686e05192"
+        },
+        {
+          "url": "https://web.archive.org/web/20260117221332/https://tendersonline.nt.gov.au/Tender/Details/20245?status=Awarded",
+          "sha256": "85799f2d3ba718b15a06469c22c58e0ec5f1ea663754ae01f7d77158435d2c7a"
+        },
+        {
+          "url": "https://web.archive.org/web/20260117032654/https://tendersonline.nt.gov.au/Tender/Details/3443?status=Awarded",
+          "sha256": "ec40ee60dacd0b773fdefb7d117f38a265633c96d1db6ec17896700a6a07737b"
+        },
+        {
+          "url": "https://web.archive.org/web/20260110213244/https://tendersonline.nt.gov.au/Tender/Details/24381?status=Awarded",
+          "sha256": "7816b420395738f62c6c9c5da0b05fbd3202c1799912ca9d66ffe0c41e767e6d"
+        },
+        {
+          "url": "https://web.archive.org/web/20260110021547/https://tendersonline.nt.gov.au/Tender/Details/24653?status=Awarded",
+          "sha256": "42f8b48e5b4f12a2ba765eff51309e077be4c65649142c198b00fd7a0d438ab8"
+        },
+        {
+          "url": "https://web.archive.org/web/20260109191949/https://tendersonline.nt.gov.au/Tender/Details/2719?status=Awarded",
+          "sha256": "d9c754bfe806663e5f742843ef87a1aefd093a6c9a871aee835aa046659dae34"
+        },
+        {
+          "url": "https://web.archive.org/web/20260109101909/https://tendersonline.nt.gov.au/Tender/Details/6714?status=Awarded",
+          "sha256": "72845d37a5b21e6b4a8609fa6631af8146e6b8bc78f82a21bd438e197014557e"
+        },
+        {
+          "url": "https://web.archive.org/web/20260109082946/https://tendersonline.nt.gov.au/Tender/Details/4602?status=Awarded",
+          "sha256": "9a1b197526b4c768a7b11ddec378fa298654f3cfb6c3faa0447d8de43a5c0620"
+        },
+        {
+          "url": "https://web.archive.org/web/20251212043320/https://tendersonline.nt.gov.au/Tender/Details/1420?status=Awarded",
+          "sha256": "f4955ee24ef011cfcf4676c75def82a34964c0cd71324dc5c6f6aab31797ddb0"
+        },
+        {
+          "url": "https://web.archive.org/web/20251202110529/https://tendersonline.nt.gov.au/Tender/Details/25515?status=Awarded",
+          "sha256": "925ad9de32e6fd3e39c77f364c11bb0e99bd0ae9137ba807080fa8711a8939a1"
+        },
+        {
+          "url": "https://web.archive.org/web/20251125074245/https://tendersonline.nt.gov.au/Tender/Details/6854?status=Awarded",
+          "sha256": "bfce03beb415d9ada37b4e35628701e68a2efbac9b2a51242a54e47f91d823c3"
+        },
+        {
+          "url": "https://web.archive.org/web/20251121234525/https://tendersonline.nt.gov.au/Tender/Details/25366?status=Awarded",
+          "sha256": "c109ffc936a0a56d4bde9d06fd7303b91a6f191cf7817916ff7517bbe2ecb43a"
+        },
+        {
+          "url": "https://web.archive.org/web/20251121234518/https://tendersonline.nt.gov.au/Tender/Details/25506?status=Awarded",
+          "sha256": "03d13b2f7f1eeac8d259ea08440a5a69b3a557a579c1ded2fab76f6bf91e0973"
+        },
+        {
+          "url": "https://web.archive.org/web/20251121234514/https://tendersonline.nt.gov.au/Tender/Details/25536?status=Awarded",
+          "sha256": "59da3fd92d3e8d1e909224093f32110eafdcdff5af0cbd086b79c55b9adeb93c"
+        },
+        {
+          "url": "https://web.archive.org/web/20251121234508/https://tendersonline.nt.gov.au/Tender/Details/25517?status=Awarded",
+          "sha256": "6452e4f0841a10ff157168c0ee85ba26c397cd68326616c5445ca0e8d6c97e35"
+        },
+        {
+          "url": "https://web.archive.org/web/20251121234447/https://tendersonline.nt.gov.au/Tender/Details/24752?status=Awarded",
+          "sha256": "bbadaa207074fd55c6dfbff905d437234eca81af9e78945457aacacac7a5631d"
+        },
+        {
+          "url": "https://web.archive.org/web/20251117042857/https://tendersonline.nt.gov.au/Tender/Details/23987?status=Awarded",
+          "sha256": "c955fa3ea47cd0bdc1289e5bf424a69a023f7ea4b69aff9112485fd1d5d55455"
+        },
+        {
+          "url": "https://web.archive.org/web/20251114053459/https://tendersonline.nt.gov.au/Tender/Details/20803?status=Awarded",
+          "sha256": "701bb69e7ea95959a1d424ffc9014119cbb88b12e35e2ec3429080d3d2bd4eba"
+        },
+        {
+          "url": "https://web.archive.org/web/20251112230104/https://tendersonline.nt.gov.au/Tender/Details/25435?status=Awarded",
+          "sha256": "99dc8aab4d178174efb7a9ce68a62dab6bd24d3d1f752ce9e60d80b42f528cdd"
+        },
+        {
+          "url": "https://web.archive.org/web/20251112230102/https://tendersonline.nt.gov.au/Tender/Details/25362?status=Awarded",
+          "sha256": "551f227a83f2b80fbdf80016b898a30ba71c7a8443914207b77f1bd2f38376a7"
+        },
+        {
+          "url": "https://web.archive.org/web/20251112230050/https://tendersonline.nt.gov.au/Tender/Details/25706?status=Awarded",
+          "sha256": "80bc31fe04137ef8cf92d9a1b2cbb1fc2ea3eddc762a1a56f2bc97c1e07ada55"
+        },
+        {
+          "url": "https://web.archive.org/web/20251105220054/https://tendersonline.nt.gov.au/Tender/Details/25360?status=Awarded",
+          "sha256": "a0e1dfd412896fc4ed3fcdd2e547ff1de8cc8ed48e0949def3e93a89dc51e2c7"
+        },
+        {
+          "url": "https://web.archive.org/web/20251105220045/https://tendersonline.nt.gov.au/Tender/Details/25647?status=Awarded",
+          "sha256": "1e99b39ed61cf013cf13468a1aa205a888a55d96e29f8ba72446492bbe9c8410"
+        },
+        {
+          "url": "https://web.archive.org/web/20251105220032/https://tendersonline.nt.gov.au/Tender/Details/25672?status=Awarded",
+          "sha256": "1dc13483ecb90e55f70bbd56c9819e88f32a3eedfb7a423f629f9e2f4c21607a"
+        },
+        {
+          "url": "https://web.archive.org/web/20251105220030/https://tendersonline.nt.gov.au/Tender/Details/25671?status=Awarded",
+          "sha256": "2426acf0eaaa163970e366f3ee7d05178bfca652a6dab8fff90ed87d13597186"
+        },
+        {
+          "url": "https://web.archive.org/web/20251105220028/https://tendersonline.nt.gov.au/Tender/Details/25670?status=Awarded",
+          "sha256": "9a1dee32e54b39086966fedac6ff97ee8962e179101e9426d82ac16087e8dde9"
+        },
+        {
+          "url": "https://web.archive.org/web/20250902230252/https://tendersonline.nt.gov.au/Tender/Details/19107?status=Awarded",
+          "sha256": "b049ccda7bf0e343a15ef9d9e7a136b4d7bed3c1d4d09570daaa3d5f8990d3ce"
+        },
+        {
+          "url": "https://web.archive.org/web/20250807022751/https://tendersonline.nt.gov.au/Tender/Details/6782?status=Awarded",
+          "sha256": "24fc4ade4a4fe92a5b4d941ccfa4c22d96e7a677e4129d4ad315ec3691589f00"
+        },
+        {
+          "url": "https://web.archive.org/web/20250727152111/https://tendersonline.nt.gov.au/Tender/Details/21595?status=Awarded",
+          "sha256": "39ef400ce3a5f3d997bda402453b626a8f4c1520218261b0cdd4abb91b8d1f96"
+        },
+        {
+          "url": "https://web.archive.org/web/20250726064956/https://tendersonline.nt.gov.au/Tender/Details/23017?status=Awarded",
+          "sha256": "80b9af388a970162a0a782b3454afc52a61b3593a3c385271222d75070f26946"
+        },
+        {
+          "url": "https://web.archive.org/web/20250725173718/https://tendersonline.nt.gov.au/Tender/Details/21735?status=Awarded",
+          "sha256": "e5ad60aa71cb3f8dc668d07ddfa785112f2ee7f8b5d81535657a62583a2bba5c"
+        },
+        {
+          "url": "https://web.archive.org/web/20250725050237/https://tendersonline.nt.gov.au/Tender/Details/23654?status=Awarded",
+          "sha256": "0d7e9ba41486f32ebb9fdb81dfc46774db2d21f50cdc767f1338b144fd084dc6"
+        },
+        {
+          "url": "https://web.archive.org/web/20250725004055/https://tendersonline.nt.gov.au/Tender/Details/22423?status=Awarded",
+          "sha256": "615b33a474c4790a9b7cba307f5d7cd398e49146b7d1f2003f6f062c8498f702"
+        },
+        {
+          "url": "https://web.archive.org/web/20250724104740/https://tendersonline.nt.gov.au/Tender/Details/22961?status=Awarded",
+          "sha256": "00e170d67dea4ad8af541d823ac185ea92a73ee0dcbd624fd7364b4474b1d40e"
+        },
+        {
+          "url": "https://web.archive.org/web/20250723201318/https://tendersonline.nt.gov.au/Tender/Details/20181?status=Awarded",
+          "sha256": "5a54a642a2bba53d30f054da573a1db28e2f6d62ab27d99d3141566b06730df9"
+        },
+        {
+          "url": "https://web.archive.org/web/20250723194545/https://tendersonline.nt.gov.au/Tender/Details/20941?status=Awarded",
+          "sha256": "550ca81ef6446b5e6cdb0c558acebb64c103a47353e9c742272220120311e11f"
+        },
+        {
+          "url": "https://web.archive.org/web/20250723194035/https://tendersonline.nt.gov.au/Tender/Details/22934?status=Awarded",
+          "sha256": "f12246ed92592aac4b36049c76cb0a158a87162b4832f9d9c7f3db98c39dcf75"
+        },
+        {
+          "url": "https://web.archive.org/web/20250723150349/https://tendersonline.nt.gov.au/Tender/Details/21115?status=Awarded",
+          "sha256": "e8e8a9fdbd26b0cc3b9d8534a08d9d72d2d2d9a7844475968dcdb0872e24f2bf"
+        },
+        {
+          "url": "https://web.archive.org/web/20250723112449/https://tendersonline.nt.gov.au/Tender/Details/20307?status=Awarded",
+          "sha256": "518791522325b7ddbd4f88c70b7c702772789e0bf640923858a0853666f74fd1"
+        },
+        {
+          "url": "https://web.archive.org/web/20250723062018/https://tendersonline.nt.gov.au/Tender/Details/20088?status=Awarded",
+          "sha256": "f8599ee420ab77a4be8300f1f75404af68e97b8412ef023f72a15ea1afa8d82c"
+        },
+        {
+          "url": "https://web.archive.org/web/20250723011450/https://tendersonline.nt.gov.au/Tender/Details/20370?status=Awarded",
+          "sha256": "9c3b0ed8aba4f1aae825ce707ec55d87ce6e98d1cb076d0d3b1568bb6e82ee05"
+        },
+        {
+          "url": "https://web.archive.org/web/20250722152546/https://tendersonline.nt.gov.au/Tender/Details/20985?status=Awarded",
+          "sha256": "ceec719ca92882ce53d9208c57aac348cf615f180dc705267bdc4a218c0f92b0"
+        },
+        {
+          "url": "https://web.archive.org/web/20250722042014/https://tendersonline.nt.gov.au/Tender/Details/20186?status=Awarded",
+          "sha256": "36e2267b198b1cd2e43158de4d948e7be63e156a820271f61ecbc3f800b9c939"
+        },
+        {
+          "url": "https://web.archive.org/web/20250720201818/https://tendersonline.nt.gov.au/Tender/Details/22699?status=Awarded",
+          "sha256": "b9b5c56435309490bead84ffc106187b683ab17c7130e8a4daba9381ca0eafe5"
+        },
+        {
+          "url": "https://web.archive.org/web/20250720160547/https://tendersonline.nt.gov.au/Tender/Details/22058?status=Awarded",
+          "sha256": "30f0e96d6f03f398cf999d5dbd151e3af2dd4c965aae89134fb0941134c2484b"
+        },
+        {
+          "url": "https://web.archive.org/web/20250720140639/https://tendersonline.nt.gov.au/Tender/Details/22510?status=Awarded",
+          "sha256": "5daca47b0b393e5eb2edee889d45ada73541a441e55719195f5c7394fd1f7944"
+        },
+        {
+          "url": "https://web.archive.org/web/20250720035734/https://tendersonline.nt.gov.au/Tender/Details/5171?status=Awarded",
+          "sha256": "138a6c6aedf71a1df3fb16cb770a893df63208844fc609b85cbccc1bb2170bca"
+        },
+        {
+          "url": "https://web.archive.org/web/20250720030627/https://tendersonline.nt.gov.au/Tender/Details/1328?status=Awarded",
+          "sha256": "7068074e6b3c8b89410737712d7a0ab5d7f31cdc8a9f4df921cd3c2051988a1a"
+        },
+        {
+          "url": "https://web.archive.org/web/20250715011957/https://tendersonline.nt.gov.au/Tender/Details/6968?status=Awarded",
+          "sha256": "37f85970d54d1a5fd4dfd71dadd94fdd9e11924f6241dffc6fe67dcb8ae059a5"
+        },
+        {
+          "url": "https://web.archive.org/web/20261019102545/https://tendersonline.nt.gov.au/Tender/Search/Awarded",
+          "sha256": "f53a25b4f0e8ca6e33dc77cc3b0c7c29db7750cb00dc14c252e3c992a04b13a8"
+        },
+        {
+          "url": "https://web.archive.org/web/20260812075700/https://tendersonline.nt.gov.au/Tender/Search/Awarded",
+          "sha256": "6ce70fe43dffa7d08ff47855638f6ebe6d8161baa4ba38960e836d6663bbb88f"
+        },
+        {
+          "url": "https://web.archive.org/web/20260518144628/https://tendersonline.nt.gov.au/Tender/Search/Awarded",
+          "sha256": "f55aa6f51f3456b30dd2d3c14c08fbbeb2e4578dc03c5788f057654933bbf754"
+        },
+        {
+          "url": "https://web.archive.org/web/20260414201431/https://tendersonline.nt.gov.au/Tender/Search/Awarded",
+          "sha256": "2d825dbf5cb687569ec94709946a2c912845c4f88e0a4356bbfaee1a7572ef24"
+        },
+        {
+          "url": "https://web.archive.org/web/20250904040716/https://tendersonline.nt.gov.au/Tender/Search/Awarded",
+          "sha256": "3143f6c1e57e52a19cdbd81561d2ffd67ebd52003dd5dfbc50101e5e004ecb13"
+        },
+        {
+          "url": "https://web.archive.org/web/20250808070515/https://tendersonline.nt.gov.au/Tender/Search/Awarded",
+          "sha256": "ac83774d35be26ebc8d47db78f50ed57308acab60c3cac3d9444fd7f5b362c19"
         }
       ],
-      "count": 3,
-      "earliest": "2021-10-11",
-      "latest": "2026-04-20",
-      "amounts_missing": 3
+      "count": 100,
+      "earliest": "2014-01-15",
+      "latest": "2026-10-16",
+      "amounts_missing": 33
     }
   }
 }

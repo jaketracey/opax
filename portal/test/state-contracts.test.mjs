@@ -114,6 +114,31 @@ test('each additional jurisdiction is queryable and keeps its publisher and publ
   } finally { await local.close(); }
 });
 
+test('central register listings retain missing suppliers and archived NT details retain winning suppliers', async () => {
+  const ids = new Set(['vic:buying-for-victoria:233407', 'wa:tenders-wa:143229', 'nt:qtol:25791']);
+  const selected = awards.filter(({row}) => ids.has(row.id));
+  assert.equal(selected.length, ids.size);
+  const local = await tableDatabase({memorySQL:true, datasets:{'state-contracts':selected}});
+  try {
+    const env = {TABLE_DB:local.db, ASSETS:{fetch:async () => Response.json(receipt)}};
+    const vic = await contracts.handler(env, {jurisdiction:'vic'});
+    assert.equal(vic.rows[0].amount_aud, 145048.92);
+    assert.equal(vic.rows[0].supplier, null);
+    assert.equal(vic.rows[0].award_date, '2026-08-10');
+    assert.equal(vic.rows[0].reference, '26-27-0012');
+    const wa = await contracts.handler(env, {jurisdiction:'wa'});
+    assert.equal(wa.rows[0].amount_aud, 707396);
+    assert.equal(wa.rows[0].supplier, null);
+    assert.match(wa.citations[1].text, /disclosed/);
+    assert.doesNotMatch(wa.citations[1].text, / with /);
+    const nt = await contracts.handler(env, {jurisdiction:'nt'});
+    assert.equal(nt.rows[0].supplier, 'Fred NT P/L');
+    assert.equal(nt.rows[0].amount_aud, 2568375.69);
+    assert.equal(nt.rows[0].award_date, '2026-04-30');
+    assert.equal(new URL(nt.rows[0].source_url).hostname, 'web.archive.org');
+  } finally { await local.close(); }
+});
+
 test('jurisdiction links retain search, other filters and sorting but start on the first page', async () => {
   const rows = awards.filter(({row}) => ['tas:14917', 'tas:14918', 'act:pfs5-8d64:1277'].includes(row.id));
   const local = await tableDatabase({ memorySQL: true, datasets: { 'state-contracts': rows } });
