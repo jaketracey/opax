@@ -1,6 +1,6 @@
 /* loader.css: the loading animals (public/wombat.js mounts them; it links
    this sheet on first use). One small line-drawn animal walks on along a
-   hairline ground, stops in the middle for one beat, and walks off. Bronze
+   hairline ground, stops in the middle for one beat, and walks off. Brown
    ink on a soft bronze-and-paper fill, one stroke weight throughout.
 
    The box is the one the page reserves: a 320 x 48 stage and the label under
@@ -25,7 +25,7 @@
 
 .wb-wrap {
   --wb-loop: calc(var(--ambient-loop) * 1.25);
-  --wb-ink: var(--bronze-ink);
+  --wb-ink: var(--loader-ink);
   --wb-fill: color-mix(in srgb, var(--bronze) 13%, var(--paper));
   --wb-weight: 2.3;
   display: block;

@@ -70,7 +70,8 @@ node scripts/build_tokens.mjs --only web # or share or docs
 | brand | none | `todayDotBronze` | #C08F2C | #C08F2C |  | Today's decorative dot map highlight, at 76 percent opacity over a navy base at 23 percent. |
 | brand | `--bronze-ink` | `bronzeInk` | #8A5A12 (web `#1748CB`) | #D9A84A | #5C4318 / #EBC57F | Blue links, tags and focus rings on light surfaces. App: Brand artwork only: mark, icon and launch screen. |
 | brand | `--bronze-wash` | `bronzeWash` | #ECE4D3 (web `rgba(23, 72, 203, 0.10)`) | #332A1B |  | Translucent blue for search highlights and tags. App: Brand artwork only: mark, icon and launch screen. |
-| brand | `--bronze-rule` | none | rgba(160, 118, 27, 0.55) (web `rgba(23, 72, 203, 0.55)`) | rgba(217, 168, 74, 0.55) |  | Blue link underlines. |
+| brand | `--bronze-rule` | none | rgba(160, 118, 27, 0.55) (web `rgba(23, 72, 203, 0.55)`) | rgba(217, 168, 74, 0.55) |  | Subtle blue rules and chart details. |
+| brand | `--loader-ink` | none | #603C26 | #D8AD8C |  | Dark brown outlines and details for the loading animals. |
 | brand | `--bronze-bright` | `bronzeBright` | #D9A84A | #5E400B |  | Bronze legible on navy: the mark, the focus ring on navy. App: Brand artwork only: mark, icon and launch screen. |
 | line | `--divider-default` | `dividerDefault` | #B8B4A8 (web `#A9BFD0`) | #4C5047 |  | Major content boundaries and section rules. App: The top rule of a section; major content boundaries. |
 | line | `--divider-subtle` | `dividerSubtle` | #DFDCD2 (web `#D4E0EA`) | #30342D | #B8B4A8 / #4C5047 | Row separators, subheadings and card outlines. App: Between rows, under subheadings, card outlines. |
@@ -145,7 +146,7 @@ Shared: 6 categories, 4 status tones, 16 industry hues, 8 parties (dot + wash).
 
 App: 39 colour roles in 8 groups, plus 4 photo roles added by mobile/scripts/build-design-tokens.mjs; 18 type roles over 7 sizes; 9 rhythm steps; 6 radii (container, tile, thumb, bar, capsule, round); 6 durations and 1 curve; 2 shadows (overlay, edition).
 
-Web: 29 colour roles in 6 groups; 14 type roles; 8 rhythm steps; 4 radii (sm, md, pill, round); 3 durations and 1 curve; 1 shadow (overlay).
+Web: 30 colour roles in 6 groups; 14 type roles; 8 rhythm steps; 4 radii (sm, md, pill, round); 3 durations and 1 curve; 1 shadow (overlay).
 
 ### Deprecated web names
 

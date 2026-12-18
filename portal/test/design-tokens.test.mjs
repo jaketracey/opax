@@ -174,7 +174,7 @@ const TYPE_BASELINE = {
   'public/thenvsnow.js': 2,
   'public/timemachine.js': 14,
   'public/ui-controls.css': 2,
-  'public/ui-source.css': 1,
+  'public/ui-source.css': 0,
   'public/ui-workbench.css': 8,
   'public/wordsdollars.js': 2,
   'src/community-notifications.ts': 3,
@@ -329,7 +329,7 @@ test('no new uses of deprecated token names', (t) => {
 const SHARE_BASELINE = {
   'public/style.css': 2.2,
   'public/ui-controls.css': 3.0,
-  'public/ui-source.css': 6.5,
+  'public/ui-source.css': 5.3,
   'public/voice.css': 3.5,
 };
 test('the owned stylesheets only move onto the tokens (hard-coded share ratchet)', (t) => {

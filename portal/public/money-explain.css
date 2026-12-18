@@ -21,7 +21,7 @@
 .mx-heading { margin: 0 0 var(--space-group); color: var(--ink); font: var(--type-heading); }
 .mx-subhead { margin: 0 0 var(--space-line); color: var(--ink); font: var(--type-strong); }
 .mx-fine { max-width: var(--size-readable); margin: var(--space-tight) 0 0; color: var(--ink-soft); font: var(--type-fine); }
-.mx-page a { color: var(--bronze-ink); text-decoration-color: var(--bronze-rule); text-underline-offset: 0.18em; }
+.mx-page a { color: var(--bronze-ink); text-decoration-color: currentColor; text-underline-offset: 0.18em; }
 
 /* What the record shows: four figures, then the sentences. The figures sit two to a row, so they
    take the tile figure (the app's stat tiles), which fits a 360px phone's column. */

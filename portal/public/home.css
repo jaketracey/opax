@@ -18,8 +18,8 @@
 .hp-wrap { margin-inline: auto; }
 .hp-wrap :where(h1, h2, h3, p, ul, ol) { margin: 0; max-width: none; letter-spacing: 0; }
 .hp-wrap :where(ul, ol) { list-style: none; padding: 0; }
-.hp-page :where(main) a { color: var(--bronze-ink); text-decoration-color: var(--bronze-rule); text-underline-offset: 0.2em; }
-.hp-page :where(main) a:hover { text-decoration-color: currentColor; }
+.hp-page :where(main) a { color: var(--bronze-ink); text-decoration-color: currentColor; text-underline-offset: 0.2em; }
+.hp-page :where(main) a:hover { text-decoration-thickness: var(--border-focus); }
 .hp-page :where(main) :is(a, summary):focus-visible { outline: var(--border-focus) solid var(--bronze-ink); outline-offset: 3px; }
 .hp-skip { position: absolute; top: -100px; left: 20px; padding: var(--sp-12); background: var(--paper-raised); z-index: 100; }
 .hp-skip:focus { top: 8px; }
@@ -43,8 +43,8 @@
 .hp-browse h2 { margin-bottom: var(--space-heading); }
 .hp-browse-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-block) var(--space-group); }
 .hp-browse-list a { display: block; min-height: var(--size-target); text-decoration: none; }
-.hp-browse-name { display: block; font: var(--type-subheading); color: var(--bronze-ink); text-decoration: underline; text-decoration-color: var(--bronze-rule); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-.hp-browse-list a:hover .hp-browse-name { text-decoration-color: currentColor; }
+.hp-browse-name { display: block; font: var(--type-subheading); color: var(--bronze-ink); text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+.hp-browse-list a:hover .hp-browse-name { text-decoration-thickness: var(--border-focus); }
 .hp-browse-detail { display: block; margin-top: var(--space-line); font: var(--type-metadata); color: var(--ink-soft); }
 
 /* ---- 3. The money map, with its industries and its source beside it. */
@@ -364,8 +364,12 @@
 .hp-assistants { padding-bottom: var(--space-group); }
 .hp-assistants .hp-head { margin-bottom: .35rem; }
 .hp-assistants .assistant-intro { font: var(--brief-note); color: var(--ink-soft); margin-bottom: 1.1rem; }
-.assistant-intro a { white-space: nowrap; color: var(--bronze-ink); font: var(--brief-nav); text-decoration: none; }
-.assistant-intro a:is(:hover, :focus-visible) { text-decoration: underline; }
+.assistant-intro a { white-space: nowrap; color: var(--bronze-ink); font: var(--brief-nav); }
+.assistant-intro a, .assistant-card span {
+  text-decoration: underline; text-decoration-color: currentColor;
+  text-underline-offset: .2em; text-decoration-thickness: 1px;
+}
+.assistant-intro a:is(:hover, :focus-visible), .assistant-card:is(:hover, :focus-visible) span { text-decoration-thickness: 2px; }
 @media (min-width: 721px) {
   .hp-assistants .hp-head { padding-inline-end: 7rem; }
   .assistant-intro a { position: absolute; right: 0; top: var(--space-group); padding-top: .4rem; }

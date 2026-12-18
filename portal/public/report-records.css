@@ -67,8 +67,8 @@
 .rr-notes { margin: 0; padding-left: 1.1em; display: grid; gap: var(--space-tight); }
 .rr-notes li { overflow-wrap: anywhere; }
 .rr-kv { margin-bottom: var(--space-tight); }
-.rr-cite { font: var(--type-fine); color: var(--bronze-ink); text-decoration: underline; text-decoration-color: var(--bronze-rule); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.rr-cite:hover { text-decoration-color: var(--bronze-ink); }
+.rr-cite { font: var(--type-fine); color: var(--bronze-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.rr-cite:hover { text-decoration-thickness: var(--border-focus); }
 .rr-cite-line { margin: var(--space-tight) 0 0; }
 .rr-caveat-inline { padding-left: var(--space-row); border-left: var(--border-focus) solid var(--divider-default); }
 

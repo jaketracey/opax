@@ -31,16 +31,16 @@
 }
 .ui-source-text { min-width: 0; overflow-wrap: anywhere; }
 .ui-source-name {
-  color: var(--bronze-ink); text-decoration: underline; text-decoration-color: var(--bronze-rule);
-  text-underline-offset: 3px; text-decoration-thickness: 1px;
+  color: var(--bronze-ink); text-decoration: underline;
+  text-underline-offset: 3px; text-decoration-thickness: var(--border-hairline);
 }
-.ui-source > summary:hover .ui-source-name, .ui-source[open] .ui-source-name { text-decoration-color: var(--bronze-ink); }
+.ui-source > summary:hover .ui-source-name, .ui-source[open] .ui-source-name { text-decoration-thickness: var(--border-focus); }
 .ui-source-state { color: var(--ink); font-weight: var(--weight-strong); }
 
-/* ---- A row's own source link: fine print in the record's bronze, for a row
+/* ---- A row's own source link: fine print in the link colour, for a row
    whose original is one click away (a declaration, a division, a contract). */
-.ui-source-link { display: inline-flex; align-items: center; gap: var(--sp-4); font: var(--type-fine); color: var(--bronze-ink); text-decoration: underline; text-decoration-color: var(--bronze-rule); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.ui-source-link:hover { text-decoration-color: var(--bronze-ink); }
+.ui-source-link { display: inline-flex; align-items: center; gap: var(--sp-4); font: var(--type-fine); color: var(--bronze-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: var(--border-hairline); }
+.ui-source-link:hover { text-decoration-thickness: var(--border-focus); }
 @media (pointer: coarse) { .ui-source-link { min-height: var(--size-target); } }
 
 /* ---- MachineLabel: a pill in the bills wash, "✦ Machine-written", once at the
@@ -58,7 +58,7 @@
 /* Placed against the padding box: 24px inside the hairline, plus 20, is 44. */
 .ui-machine > summary::after { content: ""; position: absolute; inset: -10px 0; }
 .ui-machine > summary:hover, .ui-machine[open] > summary { background: color-mix(in srgb, var(--bills-ink) 14%, var(--bills-wash)); }
-.ui-machine-glyph { font-size: .875em; line-height: var(--leading-none); }
+.ui-machine-glyph { font-size: var(--text-13); line-height: var(--leading-none); }
 
 /* ---- The sheet: radius 12, raised, a hairline; the one overlay shadow when it
    floats. Text is fine print; its links are the record's bronze. */
@@ -102,7 +102,7 @@
 }
 .ui-more-item:has(> small) { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding-block: 6px; }
 .ui-more-item > small { font: var(--type-fine); color: var(--ink-soft); }
-.ui-more-item:hover { color: var(--bronze-ink); text-decoration: underline; text-decoration-color: var(--bronze-rule); text-underline-offset: 3px; }
+.ui-more-item:hover { color: var(--bronze-ink); text-decoration: underline; text-underline-offset: 3px; }
 .ui-more-item:focus-visible { outline: var(--border-focus) solid var(--bronze-ink); outline-offset: 2px; }
 
 @media (min-width: 601px) {

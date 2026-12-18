@@ -42,7 +42,7 @@
 }
 .page-menu-item:has(> small) { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding-block: 6px; }
 .page-menu-item > small { font: var(--type-fine); color: var(--ink-soft); }
-.page-menu-item:hover { color: var(--bronze-ink); text-decoration: underline; text-decoration-color: var(--bronze-rule); text-underline-offset: 3px; }
+.page-menu-item:hover { color: var(--bronze-ink); text-decoration: underline; text-underline-offset: 3px; }
 .page-menu-item:focus-visible { outline: var(--border-focus) solid var(--bronze-ink); outline-offset: 2px; }
 .page-menu-item[disabled] { cursor: default; color: var(--ink-soft); }
 

@@ -308,13 +308,13 @@ a:is(.ui-tag, .topic-chip):hover { text-decoration: underline; text-underline-of
 .ui-disclosure > summary:hover { color: var(--bronze-ink); }
 .ui-disclosure-body { padding: 0 0 var(--space-heading); }
 
-/* ---- Link button: an action that reads as a link (bronze underline). */
+/* ---- Link button: an action that reads as a link. */
 button.ui-link {
   appearance: none; display: inline; padding: 0; margin: 0; border: 0; background: none; cursor: pointer;
   font: inherit; color: var(--ink); text-align: left; text-decoration: underline;
-  text-decoration-color: var(--bronze-rule); text-underline-offset: 3px; text-decoration-thickness: 1.5px;
+  text-decoration-color: currentColor; text-underline-offset: 3px; text-decoration-thickness: 1.5px;
 }
-button.ui-link:hover { color: var(--bronze-ink); text-decoration-color: var(--bronze-ink); }
+button.ui-link:hover { color: var(--bronze-ink); text-decoration-color: currentColor; }
 
 /* ---- Actions: a block's drawn actions on one wrapping row. */
 .ui-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-tight); margin: var(--space-block) 0 0; }

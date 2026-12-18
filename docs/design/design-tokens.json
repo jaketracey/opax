@@ -45,7 +45,8 @@
       "todayDotBronze": { "$value": "#C08F2C", "dark": "#C08F2C", "$description": "Today's decorative dot map highlight, at 76 percent opacity over a navy base at 23 percent. Matches today-header-v2. Never a link or text tint.", "web": { "omit": true } },
       "bronzeInk": { "$value": "#8A5A12", "dark": "#D9A84A", "highContrast": "#5C4318", "darkHighContrast": "#EBC57F", "$description": "Brand artwork only: mark, icon and launch screen. Never a link or text tint.", "web": { "$description": "Blue links, tags and focus rings on light surfaces. The property keeps its legacy name.", "value": "#1748CB" } },
       "bronzeWash": { "$value": "#ECE4D3", "dark": "#332A1B", "web": { "value": "rgba(23, 72, 203, 0.10)", "$description": "Translucent blue for search highlights and tags." }, "$description": "Brand artwork only: mark, icon and launch screen. Never a link or text tint." },
-      "bronzeRule": { "$value": "rgba(160, 118, 27, 0.55)", "dark": "rgba(217, 168, 74, 0.55)", "app": { "omit": true }, "web": { "value": "rgba(23, 72, 203, 0.55)", "$description": "Blue link underlines." }, "$description": "Link underlines on the web: present, not heavy. The app has none (links are rows)." },
+      "bronzeRule": { "$value": "rgba(160, 118, 27, 0.55)", "dark": "rgba(217, 168, 74, 0.55)", "app": { "omit": true }, "web": { "value": "rgba(23, 72, 203, 0.55)", "$description": "Subtle blue rules and chart details." }, "$description": "Link underlines on the web: present, not heavy. The app has none (links are rows)." },
+      "loaderInk": { "$value": "#603C26", "dark": "#D8AD8C", "app": { "omit": true }, "$description": "Dark brown outlines and details for the loading animals." },
       "bronzeBright": { "$value": "#D9A84A", "dark": "#5E400B", "$description": "Brand artwork only: mark, icon and launch screen. Never a link or text tint.", "web": { "$description": "Bronze legible on navy: the mark, the focus ring on navy." } }
     },
     "line": {
