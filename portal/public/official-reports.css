@@ -5,7 +5,7 @@
 .or-lede{font:var(--type-body);max-width:74ch;color:var(--ink-soft);margin:0}
 .or-collections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-block)}
 .or-collection{display:grid;align-content:start;gap:var(--space-row);min-width:0;text-decoration:none;color:var(--ink)}
-.or-collection:hover .ui-card-title{color:var(--bronze-ink);text-decoration:underline;text-decoration-color:var(--bronze-rule)}
+.or-collection:hover .ui-card-title{color:var(--bronze-ink);text-decoration:underline;text-decoration-color:currentColor}
 .or-coverage{font:var(--type-strong);margin:0;display:flex;flex-wrap:wrap;gap:var(--space-line) var(--space-heading)}
 .or-coverage span{font:var(--type-metadata);color:var(--ink-soft)}
 .or-tabs + .or-scope{margin-block:0 var(--space-block)}
@@ -27,12 +27,12 @@
 .or-row{overflow-wrap:anywhere}
 .or-row h3{font:var(--type-row-record);margin:0 0 var(--space-line);max-width:84ch}
 .or-row h3 a{display:inline-flex;align-items:center;min-height:var(--size-target);color:var(--ink);text-decoration:none}
-.or-row h3 a:hover{color:var(--bronze-ink);text-decoration:underline;text-decoration-color:var(--bronze-rule)}
+.or-row h3 a:hover{color:var(--bronze-ink);text-decoration:underline;text-decoration-color:currentColor}
 .or-row-meta{margin:0;font:var(--type-metadata);color:var(--ink-soft);max-width:100ch}
 .or-transcripts{font:var(--type-label);color:var(--bronze-ink);margin:var(--space-tight) 0 0}
 .or-years{display:flex;flex-wrap:wrap;gap:var(--space-tight);list-style:none;padding:0;margin:var(--space-heading) 0 0}
 .or-years a{display:flex;align-items:center;justify-content:center;min-height:var(--size-target);min-width:5.5rem;padding:var(--space-tight) var(--space-row);background:var(--paper-raised);border:var(--border-hairline) solid var(--divider-default);border-radius:var(--radius-sm);font:var(--type-control);font-variant-numeric:tabular-nums;color:var(--bronze-ink);text-decoration:none}
-.or-years a:hover{background:var(--bronze-wash);border-color:var(--bronze);text-decoration:underline;text-decoration-color:var(--bronze-rule)}
+.or-years a:hover{background:var(--bronze-wash);border-color:var(--bronze);text-decoration:underline;text-decoration-color:currentColor}
 .or-page :is(a,summary):focus-visible{outline:var(--border-focus) solid var(--bronze-ink);outline-offset:var(--space-line)}
 .or-pagination{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:var(--space-tight) var(--space-heading);padding-block:var(--space-block);font:var(--type-metadata)}
 .or-pagination a{display:flex;align-items:center;min-height:var(--size-target);padding:var(--space-tight) var(--space-row)}

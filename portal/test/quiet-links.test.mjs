@@ -71,11 +71,11 @@ test('an interests register table has ink links; a money table keeps its green, 
   const INK = token('--ink'), GREEN = token('--money-ink'), PLUM = token('--interests-ink');
   assert.ok(INK && GREEN && PLUM && new Set([INK, GREEN, PLUM]).size === 3, 'three different tokens');
   assert.equal(linkColour('prose'), INK, 'the site link colour is ink');
-  // The interests registers: ink on the bronze rule, the site's ordinary link.
+  // The interests registers: ink text and a matching line, the site's ordinary link.
   // The Victorian gifts register borrows the same plum accent (vic-gifts.css).
   for (const id of ['interest', 'ssr', 'vic-gift']) {
     assert.equal(linkColour(id), INK, `#${id}: an interests register link is ink, not the plum accent`);
-    assert.equal(ruleColour(id), token('--bronze-rule'), `#${id}: on the site's underline colour`);
+    assert.equal(ruleColour(id), linkColour(id), `#${id}: on the site's underline colour`);
     assert.equal(dom.window.getComputedStyle(document.getElementById(id)).textDecoration, 'underline', `#${id}: still underlined`);
   }
   assert.equal(custom(document.getElementById('vic-gift'), '--money-ink'), 'var(--interests-ink)', 'the gifts register keeps its plum accent for bars, filters and focus');
@@ -88,7 +88,7 @@ test('an interests register table has ink links; a money table keeps its green, 
   const datatable = read('datatable.css'), registers = read('register-tables.css');
   assert.match(datatable, /\n\.dt a \{ color: var\(--dt-link, var\(--money-ink\)\);/);
   for (const name of ['style.css', 'ui-controls.css', 'datatable.css', 'register-tables.css', 'grants-table.css', 'vote-tables.css', 'vic-gifts.css']) assert.doesNotMatch(read(name), /:visited/, `${name}: no visited rule`);
-  assert.match(registers, /#subject-interests \[data-register-table\],\s*\[data-register-table="ssr-interests-table"\] \{\s*--dt-link: var\(--ink\);\s*--dt-link-rule: var\(--bronze-rule\);/);
+  assert.match(registers, /#subject-interests \[data-register-table\],\s*\[data-register-table="ssr-interests-table"\] \{\s*--dt-link: var\(--ink\);\s*\}/);
   // Focus keeps the section accent's ring, as before.
   assert.match(datatable, /\.dt-root :is\(button, summary, input, select, a\):focus-visible \{ outline: var\(--border-focus\) solid var\(--money-ink\)/);
 });
@@ -161,4 +161,17 @@ test('a search result title is underlined on hover and keyboard focus only', () 
   assert.equal(line('kind'), 'underline');
   assert.equal(line('speaker'), 'underline');
   assert.match(style, /\n#panel-search \.search-result-heading a\.result-title:is\(:hover, :focus-visible\) \{ text-decoration-line: underline; \}/);
+});
+
+test('source cards, report titles and record links have no line at rest, while prose and citations keep theirs', () => {
+  const dom = new JSDOM(`<!doctype html>${sheets('style.css','report-records.css')}<body>
+    <div class="rr-source"><p class="rr-source-title"><a id="official" href="https://example.org/">Commission</a></p></div>
+    <h3 class="rr-doc-title"><a id="document" href="/hearing">Hearing</a></h3>
+    <h2 class="ui-row-title"><a id="row" href="/editions/2026-12-18">Edition</a></h2>
+    <p><a id="next" class="next-steps-link" href="/bills">Bills</a></p>
+    <div class="el-seat"><a id="seat" class="el-name" href="/seat">Seat</a></div>
+    <p>See the <a id="prose" href="/report">full report</a> or <a class="rr-cite" id="cite" href="/page">page 10</a>.</p>
+  </body>`);
+  for (const id of ['official','document','row','next','seat']) assert.equal(styleOf(dom,'#'+id).textDecoration,'none',id);
+  for (const id of ['prose','cite']) assert.equal(styleOf(dom,'#'+id).textDecoration,'underline',id);
 });

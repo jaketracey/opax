@@ -20,6 +20,7 @@ export const light = {
   bronzeInk: '#1748CB',
   bronzeWash: 'rgba(23, 72, 203, 0.10)',
   bronzeRule: 'rgba(23, 72, 203, 0.55)',
+  loaderInk: '#603C26',
   bronzeBright: '#D9A84A',
   dividerDefault: '#A9BFD0',
   dividerSubtle: '#D4E0EA',

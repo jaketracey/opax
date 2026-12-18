@@ -196,6 +196,8 @@ test('the loader keeps the box it was given: no motion touches layout', () => {
 test('the loader is drawn in the design tokens', () => {
   const plain = strip(css);
   assert.doesNotMatch(plain + module, /#[0-9a-fA-F]{3,8}\b(?![\w-])/, 'no raw hex colours');
-  for (const token of ['--bronze-ink', '--bronze', '--paper', '--line-control', '--ink-soft', '--type-metadata', '--ambient-loop', '--space-group', '--space-line', '--border-hairline'])
+  assert.match(plain, /--wb-ink: var\(--loader-ink\);/);
+  assert.match(read('public/tokens.css'), /--loader-ink: #603C26;/);
+  for (const token of ['--loader-ink', '--bronze', '--paper', '--line-control', '--ink-soft', '--type-metadata', '--ambient-loop', '--space-group', '--space-line', '--border-hairline'])
     assert.ok(plain.includes(`var(${token})`), `uses ${token}`);
 });

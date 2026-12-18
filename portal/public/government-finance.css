@@ -10,7 +10,7 @@
 .gfs-content p{max-width:var(--size-readable)}
 .gfs-lede{margin:0;font:var(--type-body);color:var(--ink)}
 .gfs-note{margin:0 0 var(--space-heading);font:var(--type-metadata);color:var(--ink-soft)}
-.gfs-content a{text-decoration-color:var(--bronze-rule);text-underline-offset:.18em;text-decoration-thickness:1px}
+.gfs-content a{text-decoration-color:currentColor;text-underline-offset:.18em;text-decoration-thickness:1px}
 .gfs-content :focus-visible{outline:var(--border-focus) solid var(--bronze-ink);outline-offset:3px}
 
 /* The most recent result and the controls for changing its scope. */

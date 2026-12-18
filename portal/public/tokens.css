@@ -30,7 +30,8 @@
   --bronze: #A0761B; /* Gold details on charts and navigation. */
   --bronze-ink: #1748CB; /* Blue links, tags and focus rings on light surfaces. */
   --bronze-wash: rgba(23, 72, 203, 0.10); /* Translucent blue for search highlights and tags. */
-  --bronze-rule: rgba(23, 72, 203, 0.55); /* Blue link underlines. */
+  --bronze-rule: rgba(23, 72, 203, 0.55); /* Subtle blue rules and chart details. */
+  --loader-ink: #603C26; /* Dark brown outlines and details for the loading animals. */
   --bronze-bright: #D9A84A; /* Bronze legible on navy: the mark, the focus ring on navy. */
 
   /* colour: line */

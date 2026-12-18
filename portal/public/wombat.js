@@ -20,7 +20,7 @@
    aria-hidden and the label is plain text. */
 
 const STYLE_ID = "wombat-styles";
-const STYLESHEET = "/loader.css?v=9eafbed3f1";
+const STYLESHEET = "/loader.css?v=c937ba2843";
 
 /* Every animal lives in the same 65×42px trundle box (viewBox 0 0 120 78),
    feet on y≈68 so they land on the stage's hairline ground rule. Legs are

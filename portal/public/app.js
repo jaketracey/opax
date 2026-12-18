@@ -4717,7 +4717,7 @@ function vicGiftsStyles() {
   if (link?.vicGiftsReady) return link.vicGiftsReady;
   const fresh = !link;
   if (fresh) {
-    link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/vic-gifts.css?v=c091b881f5' });
+    link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/vic-gifts.css?v=1ca1219d32' });
     link.dataset.vicGiftsStyle = '';
   }
   // The Worker's own link may have loaded already; a new one is watched before it is added.

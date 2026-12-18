@@ -126,7 +126,7 @@ test('the section drawn inside the app has the plum accent and ink links, not th
     assert.equal(resolve(el, 'var(--money-wash)'), token('--interests-wash'), `${what}: the wash is plum`);
   }
   assert.equal(resolve(link, style(link).color), INK, 'a table link is ink');
-  assert.equal(resolve(link, style(link).textDecorationColor), token('--bronze-rule'), 'on the bronze rule');
+  assert.equal(resolve(link, style(link).textDecorationColor), INK, 'underline follows the text');
 });
 
 test('a page the Worker served keeps its one link; a member outside Victoria links nothing', async () => {
