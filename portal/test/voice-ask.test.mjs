@@ -737,3 +737,24 @@ test('voice keeps a response count that a source explicitly reports',async t=>{
   assert.equal(body.answered,true);
   assert.match(body.spoken_answer,/six distinct bidders/);
 });
+
+test('tender follow-ups give the number of other bidders only with an explicit basis',async t=>{
+  let snippet,answer;
+  const f=fixture({ask:async()=>Response.json({answered:true,answer,sources:[{title:'Tender evaluation',url:'https://opax.test/doc/report-1',snippet}]})});
+  t.after(()=>f.db.close());
+  const session_id=await f.live();
+  async function check(evidence,reply=evidence){
+    snippet=evidence;answer=reply;
+    const res=await f.call('tools/ask_opax',{session_id,question:'How many other people responded to that tender?',topic:'CN123456'});
+    return res.json();
+  }
+  const six=await check('Six distinct bidders, including the winner, responded.');
+  assert.match(six.spoken_answer,/^5 other bidders/);
+  const more=await check('14 distinct bidders including the winner responded. Three firms made the shortlist.');
+  assert.match(more.spoken_answer,/^13 other bidders/);
+  for (const note of ['CN999999 had six bidders including the winner.', '1,006 bidders including the winner.', 'Twenty-six bidders including the winner.', 'At least six bidders including the winner.', '14 proposals including the winner.','Six distinct bidders.','Three bidders including two winners.','Six suppliers were invited.','Two bidders including the winner. Another document lists four bidders.']){
+    const r=await check(note,'Five other bidders responded.');
+    assert.equal(r.answered,false,note);
+    assert.doesNotMatch(r.spoken_answer,/five|zero|only one/i);
+  }
+});
