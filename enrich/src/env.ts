@@ -51,7 +51,7 @@ export interface Config {
   tickSoftMs: number
 }
 
-export const DEFAULT_PRIMARY_MODEL = '@cf/qwen/qwen3-30b-a3b-fp8'
+export const DEFAULT_PRIMARY_MODEL = '@cf/google/gemma-4-26b-a4b-it'
 export const DEFAULT_ESCALATION_MODEL = '@cf/openai/gpt-oss-120b'
 export const DEFAULT_DISCOVERY_START = '2026-09-20T00:00:00Z'
 

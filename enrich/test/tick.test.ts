@@ -204,7 +204,7 @@ test('dry mode: one call yields both summary and topics, recorded in D1, nothing
   assert.equal(q.speech_summary.outcome, 'dry')
   assert.equal(q.speech_summary.result, GOOD_SUMMARY)
   assert.equal(q.speech_topics.result, '["housing","welfare-social"]')
-  assert.equal(q.speech_summary.model, '@cf/qwen/qwen3-30b-a3b-fp8')
+  assert.equal(q.speech_summary.model, '@cf/google/gemma-4-26b-a4b-it')
   assert.ok(q.speech_summary.neurons > 0)
   assert.equal(rows(raw, 'SELECT neurons FROM spend')[0].neurons, 5)
 })
@@ -315,7 +315,7 @@ test('a rejected brief is retried once on the primary with the complaint, then e
   const { deps, d1, raw } = makeDeps({ kb, ai })
   await queueBoth(d1)
   await runTick(deps)
-  assert.deepEqual(ai.calls.map((c) => c.model), ['@cf/qwen/qwen3-30b-a3b-fp8', '@cf/qwen/qwen3-30b-a3b-fp8', '@cf/openai/gpt-oss-120b'])
+  assert.deepEqual(ai.calls.map((c) => c.model), ['@cf/google/gemma-4-26b-a4b-it', '@cf/google/gemma-4-26b-a4b-it', '@cf/openai/gpt-oss-120b'])
   // The retry carries the validator's complaint; the topics were accepted first time so only the summary is re-asked.
   const retry = ai.userPrompts()[1]
   assert.ok(retry.includes('figure 2003 is not present in the supplied text'))
@@ -327,7 +327,7 @@ test('a rejected brief is retried once on the primary with the complaint, then e
   assert.equal(q.speech_summary.status, 'done')
   assert.equal(q.speech_summary.model, '@cf/openai/gpt-oss-120b')
   assert.equal(q.speech_summary.attempts, 2)
-  assert.equal(q.speech_topics.model, '@cf/qwen/qwen3-30b-a3b-fp8')
+  assert.equal(q.speech_topics.model, '@cf/google/gemma-4-26b-a4b-it')
   assert.equal(q.speech_topics.attempts, 0)
   assert.equal(rows(raw, 'SELECT COUNT(*) AS n FROM rejections')[0].n, 2)
 })
@@ -350,10 +350,10 @@ test('after three failures the row is quarantined with diagnostics and NO invali
   assert.ok(r.last_error.includes('In this speech') || r.last_error.includes('framing phrase'))
 })
 
-test('unparseable output and truncated output are rejected and retried; JSON in a fence is accepted', async () => {
+test('retry even valid JSON flagged as truncated and accept complete fenced JSON', async () => {
   const kb = new FakeKb()
   seed(kb)
-  const replies = ['I think the speech is about housing.', { content: null, reasoning: 'Okay, the user wants me to', finish: 'length' }, '```json\n' + both + '\n```']
+  const replies = ['I think the speech is about housing.', { content: both, finish: 'length' }, '```json\n' + both + '\n```']
   const ai = new FakeAi(({ n }) => replies[n] as any)
   const { deps, d1, raw } = makeDeps({ kb, ai })
   await queueBoth(d1)
@@ -376,7 +376,7 @@ test('reasoning is ignored: an answer that only appears in the reasoning field i
   assert.equal(rows(raw, "SELECT COUNT(*) AS n FROM queue WHERE outcome = 'dry'")[0].n, 2)
 })
 
-test('request shapes: qwen3 thinking ON with strict json_schema (topics an enum); gpt-oss reasoning effort low with NO schema', async () => {
+test('request shapes: Gemma thinking off with strict json_schema (topics an enum); gpt-oss reasoning effort low with NO schema', async () => {
   const kb = new FakeKb()
   seed(kb)
   const bad = JSON.stringify({ summary: 'no', topics: ['housing'] })
@@ -385,7 +385,7 @@ test('request shapes: qwen3 thinking ON with strict json_schema (topics an enum)
   await queueBoth(d1)
   await runTick(deps)
   const q = ai.calls[0].body
-  assert.equal(q.chat_template_kwargs, undefined, 'thinking is not switched off')
+  assert.deepEqual(q.chat_template_kwargs, { enable_thinking: false })
   assert.ok(!JSON.stringify(q.messages).includes('/no_think'))
   assert.equal(q.max_tokens, 4000)
   assert.equal(q.temperature, 0.2)
@@ -404,6 +404,7 @@ test('request shapes: qwen3 thinking ON with strict json_schema (topics an enum)
   assert.deepEqual(oss.body.reasoning, { effort: 'low' })
   assert.equal(oss.body.response_format, undefined)
   assert.equal(oss.body.reasoning_effort, undefined)
+  assert.equal(oss.body.chat_template_kwargs, undefined)
 })
 
 test('a degenerate gpt-oss reply ("!!!!") is a parse failure: the row is quarantined after the third attempt', async () => {
@@ -413,7 +414,7 @@ test('a degenerate gpt-oss reply ("!!!!") is a parse failure: the row is quarant
   const { deps, d1, raw } = makeDeps({ kb, ai, env: { WRITE_MODE: 'live' } })
   await enqueue(d1, [{ rid: 'r1', task: 'speech_summary', priority: 100 }], 1)
   await runTick(deps)
-  assert.deepEqual(ai.calls.map((c) => c.model.split('/').pop()), ['qwen3-30b-a3b-fp8', 'qwen3-30b-a3b-fp8', 'gpt-oss-120b'])
+  assert.deepEqual(ai.calls.map((c) => c.model.split('/').pop()), ['gemma-4-26b-a4b-it', 'gemma-4-26b-a4b-it', 'gpt-oss-120b'])
   assert.equal(rows(raw, 'SELECT status FROM queue')[0].status, 'quarantined')
   assert.deepEqual(kb.writes(), [])
 })
@@ -649,8 +650,8 @@ test('a quota error stops the tick cleanly: rows stay pending and UNCHARGED, the
   assert.equal(rows(raw, "SELECT COUNT(*) AS n FROM queue WHERE status = 'quarantined'")[0].n, 0)
   const e = rows(raw, "SELECT kind, message FROM errors WHERE kind = 'ai-quota'")
   assert.equal(e.length, 1)
-  assert.equal(e[0].message, `@cf/qwen/qwen3-30b-a3b-fp8: ${message}`, 'the exact error text, with the model that raised it')
-  assert.equal(await getState(d1, 'ai_pause_reason'), `@cf/qwen/qwen3-30b-a3b-fp8: ${message}`)
+  assert.equal(e[0].message, `@cf/google/gemma-4-26b-a4b-it: ${message}`, 'the exact error text, with the model that raised it')
+  assert.equal(await getState(d1, 'ai_pause_reason'), `@cf/google/gemma-4-26b-a4b-it: ${message}`)
   // paused for the next quarter hour, then probed again (so an upgrade takes effect without a redeploy)
   clock += 60_000
   assert.equal((await runTick(deps)).stop, 'ai-paused')
