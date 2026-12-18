@@ -1,3 +1,4 @@
+import { shortDate } from './format.js';
 import { grantComparisons, speechPairs, hydrateCollections, hydrateLatest, hydrateToday, industryGroups, mapSourceHTML, refreshInfo } from '/home-data.js?v=e52c55b9be';
 
 // The homepage and research workspace have separate document lifecycles.
@@ -77,7 +78,7 @@ async function loadSpeakers() {
       card.querySelector('blockquote').textContent = '“'+speech.excerpt.quote+'”';
       card.querySelector('img').src = '/photos/'+pair.personId+'.webp';
       card.querySelector('strong').textContent = pair.chamber === 'senate' ? 'Senator '+pair.speaker : pair.speaker+' MP';
-      const date = new Date(speech.date).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+      const date = shortDate(speech.date);
       card.querySelector('small').textContent = date + (speech.excerpt.proof ? ' · Proof Hansard' : ' · Hansard');
     }
     quoteYears.lastElementChild.click();

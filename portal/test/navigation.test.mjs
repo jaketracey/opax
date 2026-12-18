@@ -445,3 +445,15 @@ test('the Money menu draws nine links; the pages it leaves out keep their footer
   const head = contracts.slice(0, contracts.indexOf('</section>'));
   for (const link of out) assert.ok(tabs.includes(link.href) || head.includes(`href="${link.href}"`), `${link.href} has a way in`);
 });
+
+test('the daily briefing exposes one Ask link beside header search at the root URL', () => {
+  const dom = new JSDOM(read('home.html'), { url: 'https://opax.test/', runScripts: 'outside-only' });
+  dom.window.fetch = async () => ({ ok: false });
+  dom.window.matchMedia = () => ({ matches: false, addEventListener() {} });
+  dom.window.eval(read('navigation.js'));
+  const links = dom.window.document.querySelectorAll('.site-header .chat-launcher');
+  assert.equal(links.length, 1);
+  assert.equal(links[0].getAttribute('href'), '/ask');
+  assert.equal(links[0].previousElementSibling.id, 'header-search-panel');
+  dom.window.close();
+});

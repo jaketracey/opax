@@ -1,3 +1,4 @@
+import { shortDate } from '../public/format.js'
 import { briefingEditions } from './edition-archive'
 import { escapeHtml as esc } from './seo-content'
 import { reportsEnabled } from './reports-gate'
@@ -5,11 +6,10 @@ import { melbourneDay } from './app-http'
 
 type Edition = Awaited<ReturnType<typeof briefingEditions>>[number]
 type HomeEnv = Pick<Env, 'COMMUNITY_DB' | 'REPORTS_ENABLED'>
-const day = (date: string, short = false) => new Date(date).toLocaleDateString('en-AU', {
-  timeZone: 'UTC', day: 'numeric', month: short ? 'short' : 'long', year: 'numeric',
-  ...(short ? {} : { weekday: 'long' }),
+const day = (date: string) => new Date(date).toLocaleDateString('en-AU', {
+  timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric', weekday: 'long',
 })
-const editionDate = (date: string) => `<time datetime="${date}"><span>${day(date)}</span><span>${day(date,true)}</span></time>`
+const editionDate = (date: string) => `<time datetime="${date}"><span>${day(date)}</span><span>${shortDate(date)}</span></time>`
 
 /** A reviewed lead only accompanies its matching record. Every other edition
  * gets its own title, permanent archive link and a contextual Parliament image. */
@@ -36,7 +36,7 @@ function lead(post: Edition) {
 export function renderBriefing([first, ...rest]: Edition[]) {
   if (!first) return null
   const recent = rest.map(post => `<li><a href="${post.href}">
-    <span class="brief-label">${esc(post.label)} <time datetime="${post.date}">${day(post.date,true)}</time></span>
+    <span class="brief-label">${esc(post.label)} <time datetime="${post.date}">${shortDate(post.date)}</time></span>
     <h3>${esc(post.title)}</h3></a></li>`).join('')
   return { date: editionDate(first.date), lead: lead(first), recent }
 }

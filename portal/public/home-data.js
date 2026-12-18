@@ -1,7 +1,7 @@
 import {subjectUrl} from './canonical-urls.js?v=e041a2e548';
 /* Homepage adapters: source exports, never editorial selections. Each block's
    figures carry the date of the export they came from, in its source line. */
-import {shortDate} from './format.js';
+import {shortDate, shortMoney} from './format.js';
 import {partyLabelHTML, statusLabelHTML, sourceLineHTML, coverageLineHTML} from './labels.js?v=3d4c26573f';
 import {divisionReading, divisionOutcomeWord} from './bill-division.js';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -392,8 +392,8 @@ export function grantComparisons(file) {
     const month = new Date(key+'-01').toLocaleDateString('en-AU',{year:'numeric',month:'long',timeZone:'UTC'});
     const html = top.map(g => {
       const href = '/money/grants/federal/recipient/'+encodeURIComponent(g.recipientId)+'?award='+encodeURIComponent(g.id);
-      const amount = (g.amount/1e6).toLocaleString('en-AU',{maximumFractionDigits:2});
-      return `<li><a href="${href}"><span>${esc(g.recipient)}</span><strong>$${amount}m</strong><meter aria-hidden="true" max="${top[0].amount}" value="${g.amount}"></meter></a></li>`;
+      const amount = shortMoney(g.amount);
+      return `<li><a href="${href}"><span>${esc(g.recipient)}</span><strong>${amount}</strong><meter aria-hidden="true" max="${top[0].amount}" value="${g.amount}"></meter></a></li>`;
     }).join('');
     results.push({key, month, html, href:'/money/grants?jur=federal&largest='+key});
   }
