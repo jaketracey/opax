@@ -123,7 +123,7 @@ def furniture(pages, heading=HEADING):
 
 
 def recommendations(pages, heading=HEADING, noise=(), first_page=1, last_page=None, any_order=False, title_size=None,
-                    heading_size=None):
+                    heading_size=None, section_size=None):
     """[(number, text, page, lines)] for the first run of "Recommendation N" headings from 1.
 
     pages: page_lines() output. Heading-sized lines straight after a heading are its title and
@@ -138,6 +138,8 @@ def recommendations(pages, heading=HEADING, noise=(), first_page=1, last_page=No
     title, and heading_size the size below which a heading-like line is a cross-reference in the
     text. any_order accepts the headings in any order (a summary grouped by theme) and stops at
     the first repeated number; the rows are returned in number order.
+    In a dedicated list with known chapter heading sizes, section_size sets a hard
+    boundary. Complete sentences across pages do not end the recommendation.
     Callers check the numbering, complete() and the verbatim check before publishing.
     """
     skip, size, noise = furniture(pages, heading), body_size(pages), list(NOISE) + list(noise)
@@ -174,6 +176,13 @@ def recommendations(pages, heading=HEADING, noise=(), first_page=1, last_page=No
                 continue
             if current is None:
                 first = False
+                continue
+            if section_size is not None:
+                if lsize >= section_size:
+                    out.append(current)
+                    current, closed_at = None, pno
+                else:
+                    current["lines"].append((pno, line))
                 continue
             if not current["lines"] and lsize >= (title_size or size * 1.3):
                 current.setdefault("title", []).append(line)

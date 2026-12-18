@@ -1,0 +1,50 @@
+{
+ "report_id": "vic-independent-broad-based-anti-corruption-commission-2025-26-tabled-paper-10506",
+ "read_by": "Codex, 18 December 2026",
+ "pages_read": [
+  5
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "Applications for warrants by IBAC law enforcement officers",
+   "value_as_published": "9",
+   "value": 9,
+   "unit": "count",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "Applications for warrants by IBAC law enforcement officers 9"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Warrants issued to IBAC law enforcement officers",
+   "value_as_published": "9",
+   "value": 9,
+   "unit": "count",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "Warrants issued to IBAC law enforcement officers 9"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Applications for emergency authorisations by IBAC law enforcement officers",
+   "value_as_published": "0",
+   "value": 0,
+   "unit": "count",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "Applications for emergency authorisations by IBAC law enforcement officers 0"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Emergency authorisations given to IBAC law enforcement officers",
+   "value_as_published": "0",
+   "value": 0,
+   "unit": "count",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "Emergency authorisations given to IBAC law enforcement officers 0"
+  }
+ ]
+}

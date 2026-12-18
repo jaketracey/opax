@@ -288,3 +288,48 @@ def test_sa_dfsv_final_report_is_fetched_with_its_136_recommendations():
     assert rule["count"] == rule["stated_total"] == 136 and (rule["first_page"], rule["last_page"]) == (31, 62)
     assert "Creative Commons Attribution 4.0" in final["rights"]
     assert [f["field"] for f in sa["facts"]] == ["commissioner"]
+
+
+def test_section_boundary_keeps_full_paragraphs_across_pages():
+    pages = [[("Recommendation 1", 13, False), ("A complete first paragraph.", 12, False)],
+             [("The second paragraph also belongs here.", 12, False),
+              ("Chapter 2", 18, False), ("More heading text", 18, False),
+              ("Recommendation 2", 13, False), ("The next recommendation.", 12, False)]]
+    rows = pr.recommendations(pages, section_size=17)
+    assert rows[0][1] == "A complete first paragraph. The second paragraph also belongs here."
+    assert rows[0][2] == 1 and rows[0][3][-1][0] == 2
+    assert rows[1][1] == "The next recommendation."
+
+
+def test_release_with_manual_transcripts_requires_matching_evidence(tmp_path):
+    import hashlib
+    run = tmp_path / "raw"
+    (run / "pages").mkdir(parents=True)
+    pdf = "https://publisher.example.gov.au/final.pdf"
+    page = "https://publisher.example.gov.au/reports"
+    data = make_pdf(REPORT)
+    (tmp_path / "pdf").mkdir()
+    rc.pdf_path(pdf, tmp_path).write_bytes(data)
+    rc.page_path(run, page).write_text("<main>Date of Publication: 16 May 2025</main>")
+    report = dict(key="final", source="url", title="Final report", kind="final_report", url=pdf, page=page,
+                  date="2025-05-16", publication_field="Date of Publication: 16 May 2025",
+                  sha256=hashlib.sha256(data).hexdigest())
+    hearing = dict(key="day-one", kind="hearing_transcript", source="manual", url="https://example.gov.au/day1.pdf",
+                   sha256="a" * 64)
+    entry = dict(id="test", jurisdiction="NSW", name="Test inquiry", inquiry_type="commission_of_inquiry",
+                 documents=[report, hearing])
+    saved = dict(key=hearing["key"], files=[dict(url=hearing["url"], sha256=hearing["sha256"])])
+    (tmp_path / "snapshot.json").write_text(json.dumps({"commissions": [{"id": "test", "transcripts": [saved]}]}))
+    def build():
+        return rc.build_with_transcripts(entry, run, rc.Texts(tmp_path), {})
+    result = build()
+    assert result["transcripts"] == [saved]
+    assert result["final_report_date"] == "2025-05-16"
+    assert result["reports"][0]["date_basis"] == "published"
+    for doc, key, value in [(hearing, "sha256", "b" * 64), (report, "date", "2025-05-17"),
+                            (report, "sha256", "c" * 64)]:
+        old = doc[key]
+        doc[key] = value
+        with pytest.raises(rc.Held):
+            build()
+        doc[key] = old

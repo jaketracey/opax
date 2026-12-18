@@ -18,6 +18,46 @@ const assets = { async fetch(request) {
 const url = (q, params = {}) => new URL('https://opax.com.au/api/search-all?' + new URLSearchParams({ q, kind: 'report', ...params }));
 const find = (q, params) => searchCatalog(url(q, params), assets);
 
+test('new inquiry reports, a government response and annual disclosures resolve from search', async () => {
+  const latest = (await find('antisemitism final report')).results[0];
+  assert.equal(latest.slug, 'royal-commission-cth-antisemitism');
+  assert.equal(latest.date, '2026-12-18');
+  const detail = await read('/report-records/' + latest.slug + '.json');
+  assert.equal(detail.record.reports.find(r => r.kind === 'final_report').files[0].pages, 1025);
+  assert.equal(detail.summary.generated.sentences[0].cites[0].url, latest.citation.url);
+  assert.equal(detail.record.transcripts.length, 53);
+  const html = renderReport(detail);
+  assert.match(html, /Public copy hosted by Executive Council of Australian Jewry/);
+  assert.match(html, /Tabled_Documents\/19517/);
+  assert.match(html, /Final recommendations<\/dt>[^]*?>74<\/dd>/);
+  assert.match(html, /Interim recommendations<\/dt>[^]*?>14<\/dd>/);
+  const nsw = await read('/report-records/royal-commission-nsw-healthcare-funding.json');
+  assert.equal(nsw.date, '2025-05-16');
+  assert.equal(nsw.record.responses[0].date, '2025-12-04');
+  assert.equal(nsw.record.transcripts.length, 71);
+  const housing = (await find('Housing Australia 2025-26')).results;
+  assert.equal(housing[0].body, 'Housing Australia');
+  const annual = await read('/report-records/' + housing[0].slug + '.json');
+  assert.doesNotMatch(renderReport(annual), /Transparency Portal data for this report \(JSON\)/);
+  assert.equal((await find('Canberra Health Services 2025-26')).results[0].slug, 'agency-report-act-canberra-health-services-2025-26-annual-report');
+  assert.equal((await find('Advancing the Victorian Treaty Process')).results[0].slug, 'agency-report-vic-minister-for-first-peoples-2025-26-tabled-paper-10580');
+  assert.ok((await find('Kalgoorlie Taser')).results.some(r => r.report_type === 'integrity_report' && r.date === '2026-12-18'));
+});
+
+test('SA Parliament records show the exact search title and whether a file was listed', async () => {
+  for (const [agency, expected] of [['Eyre and Far North Local Health Network', /temporary download link/],
+    ['Health Performance Council', /without an attachment/]]) {
+    const row = (await find(agency)).results.find(r => r.body === agency && r.jurisdiction === 'SA');
+    assert.ok(row, agency);
+    const detail = await read('/report-records/' + row.slug + '.json');
+    assert.equal(detail.citation.url, 'https://tabled-papers.parliament.sa.gov.au/');
+    const html = renderReport(detail);
+    assert.match(html, expected);
+    assert.match(html, /catalogue entry only/);
+    assert.doesNotMatch(html, /Figures as published|undefined pages|blob\.core/);
+  }
+});
+
 test('robodebt names the Royal Commission first in the report group, including paged searches', async () => {
   for (const q of ['robodebt', 'Royal Commission into the Robodebt Scheme']) {
     const found = await find(q);

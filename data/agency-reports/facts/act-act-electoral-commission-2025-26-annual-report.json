@@ -1,0 +1,46 @@
+{
+ "report_id": "act-act-electoral-commission-2025-26-annual-report",
+ "read_by": "Codex, 18 December 2026",
+ "pages_read": [
+  47
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "total_income",
+   "label_as_published": "Total Income",
+   "value_as_published": "5,358",
+   "value": 5358,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 47,
+   "quote": "Total Income 5,358 5,454 12,867",
+   "column_as_published": "Actual",
+   "note": "Financial statement, actual for 2026. The amounts are in thousands of dollars."
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total Expenses",
+   "value_as_published": "5,238",
+   "value": 5238,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 47,
+   "quote": "Total Expenses 5,238 5,880 13,700",
+   "column_as_published": "Actual",
+   "note": "Financial statement, actual for 2026. The amounts are in thousands of dollars."
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee Expenses",
+   "value_as_published": "2,849",
+   "value": 2849,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 47,
+   "quote": "Employee Expenses 5 2,849 3,015 4,995",
+   "column_as_published": "Actual",
+   "note": "Financial statement, actual for 2026. The amounts are in thousands of dollars."
+  }
+ ]
+}

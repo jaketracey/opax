@@ -120,7 +120,7 @@ def edition_of(row) -> tuple[str, str | None]:
     kind = row["document_kind"].lower()
     if "companion" in kind:
         return "statutory_companion", None
-    if "statutory annual return" in kind:
+    if "statutory annual return" in kind or row.get("edition") == "statutory_return":
         return "statutory_return", None
     if row.get("edition") in {"current", "current_corrected", "prior_edition", "archived"}:
         return row["edition"], row.get("edition_note")
@@ -156,8 +156,22 @@ def stage(args):
         juris = JURISDICTIONS[r["jurisdiction"]]
         year = r["reporting_year"].replace("–", "-")
         edition, edition_note = edition_of(r)
-        kind_slug = "financial-statements" if edition == "statutory_companion" else "assumed-identities-return" if edition == "statutory_return" else \
-            "information-statement" if "information statement" in r["document_kind"].lower() else "annual-report"
+        kind = r["document_kind"].lower()
+        if edition == "statutory_companion":
+            kind_slug = "financial-statements"
+        elif edition == "statutory_return":
+            # A body can table several statutory returns in a single year.
+            paper = (r.get("tabled") or {}).get("paper_id")
+            if paper:
+                kind_slug = f"tabled-paper-{int(paper)}"
+            else:
+                kind_slug = "assumed-identities-return" if "assumed identities" in kind else slug(kind)
+        else:
+            kind_slug = "information-statement" if "information statement" in kind else "annual-report"
+        if r.get("volume"):
+            if not re.fullmatch(r"\d+(?:\.\d+)?", r["volume"]):
+                sys.exit(f"[agency_reports] invalid volume: {r['volume']}")
+            kind_slug += "-volume-" + slug(r["volume"])
         rid = f"{juris}-{slug(r['agency'])}-{year}-{kind_slug}"
         if rid in seen:
             sys.exit(f"[agency_reports] duplicate report id {rid}")

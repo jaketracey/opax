@@ -1,0 +1,46 @@
+{
+ "report_id": "act-act-legislative-assembly-2025-26-annual-report",
+ "read_by": "Codex, 18 December 2026",
+ "pages_read": [
+  96
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "total_income",
+   "label_as_published": "Total Income",
+   "value_as_published": "13,363",
+   "value": 13363,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 96,
+   "quote": "Total Income 13,363 13,288 12,985",
+   "column_as_published": "Actual",
+   "note": "Financial statement, actual for 2026. The amounts are in thousands of dollars."
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total Expenses",
+   "value_as_published": "13,689",
+   "value": 13689,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 96,
+   "quote": "Total Expenses 13,689 13,842 13,288",
+   "column_as_published": "Actual",
+   "note": "Financial statement, actual for 2026. The amounts are in thousands of dollars."
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee Expenses",
+   "value_as_published": "8,807",
+   "value": 8807,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 96,
+   "quote": "Employee Expenses 5 8,807 8,730 8,405",
+   "column_as_published": "Actual",
+   "note": "Financial statement, actual for 2026. The amounts are in thousands of dollars."
+  }
+ ]
+}

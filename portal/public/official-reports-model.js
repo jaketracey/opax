@@ -125,7 +125,7 @@ function rowHTML(r, type) {
     const inquiry = r.inquiry_type && r.inquiry_type !== 'royal_commission' ? r.inquiry_type.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase()) : '';
     meta = [jurisdictionName(r.jurisdiction), years.length > 1 ? `${years[0]}–${years.at(-1)}` : years[0], r.final_date ? `Final report ${day(r.final_date)}` : r.status, inquiry];
   } else {
-    meta = [type === 'integrity_report' ? r.body : '', jurisdictionName(r.jurisdiction), r.year?.replace('-', '–'), r.date ? day(r.date) : '', r.operation ? `Case / operation: ${r.operation}` : ''];
+    meta = [type === 'integrity_report' ? r.body : '', jurisdictionName(r.jurisdiction), r.year?.replace('-', '–'), r.date ? day(r.date) : '', type === 'agency_report' ? r.status : '', r.operation ? `Case / operation: ${r.operation}` : ''];
   }
   const disclosures = type === 'agency_report' ? (r.funding || []).map(f => {
     const section = FUNDING_SECTIONS.find(([, label]) => label === f.type);

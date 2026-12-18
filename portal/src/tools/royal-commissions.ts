@@ -51,12 +51,21 @@ function summaryOut(c: RecordRow): RecordRow {
     status_as_published: c.status_as_published, recommendations_status: c.recommendations_status, follow_up: { view: 'profile', commission: c.id } }
 }
 
+function recommendationSplit(c: RecordRow): string {
+  const reports = records(c.reports)
+  const final = reports.find(r => r.kind === 'final_report')?.recommendations
+  const interim = reports.find(r => r.kind === 'interim_report')?.recommendations
+  return reports.length === 2 && final && interim
+    ? `The final report makes ${final} recommendations and the interim report makes ${interim}`
+    : ''
+}
+
 function summaryCite(env: ToolEnv, c: RecordRow): ToolCitation {
   const counts = object(c.counts)
   const parts = [dated('established', c.established), dated('interim report', c.interim_report_date), dated('final report', c.final_report_date)].filter(Boolean)
   // Worded as the public record reads ("its reports make 57 recommendations"), never as OPAX stored it: a writer that
   // copied "57 recommendations loaded; 0 … documents listed" produced "The report loaded 57 recommendations, with 0 …".
-  const loaded = counts.recommendations ? `Its reports make ${counts.recommendations} recommendations${counts.with_status ? `, ${counts.with_status} with a government-published status` : ''}` : c.recommendations_status === 'no_report' ? 'OPAX holds no published report' : 'OPAX does not hold its recommendations'
+  const loaded = recommendationSplit(c) || (counts.recommendations ? `Its reports make ${counts.recommendations} recommendations${counts.with_status ? `, ${counts.with_status} with a government-published status` : ''}` : c.recommendations_status === 'no_report' ? 'OPAX holds no published report' : 'OPAX does not hold its recommendations')
   return { kind: 'record', url: siteUrl(env, String(c.file)), text: clip(`${c.name} (${TYPES[String(c.inquiry_type)] ?? 'inquiry'}, ${c.jurisdiction_name})${parts.length ? ': ' + parts.join(', ') : ''}. ${loaded}; ${counts.responses ? `${counts.responses} government response or implementation documents are held` : 'no government response or implementation document is held'}${counts.transcripts ? `; ${counts.transcripts} hearing transcripts are held (evidence, not findings)` : ''}${counts.court_context ? '; a court has ruled on parts of a report (see the profile\'s court_context)' : ''}.`, 600) }
 }
 
@@ -248,7 +257,10 @@ export const tool: ToolDefinition = {
     const loaded = single ? records(single.recommendations).length : 0
     const unnumbered = single ? records(single.recommendations).filter(r => r.number == null).length : 0
     const filtered = ['words', 'number', 'report', 'status'].some(k => args[k] !== undefined)
-    const countText = single
+    const split = single && recommendationSplit(single)
+    const countText = split
+      ? `${single!.name}: ${split}.${filtered ? ` ${hits.length} match ${scope}.` : ''}`
+      : single
       ? `${single.name}: ${unnumbered ? `${loaded} recommendations (${loaded - unnumbered} numbered, ${unnumbered} printed without a number)` : `${loaded} numbered recommendations`} loaded from its published report${records(single.reports).length > 1 ? 's' : ''}${filtered ? `; ${hits.length} match ${scope}` : ''} (OPAX projection, snapshot ${snapshot}).`
       : `${hits.length} recommendations match ${scope} in the published royal commissions projection (snapshot ${snapshot}).`
     const countNotes = single && Array.isArray(single.notes) ? (single.notes as unknown[]).map(String).filter(n => /\brecommendations?\b/i.test(String(n))).slice(0, 2) : []

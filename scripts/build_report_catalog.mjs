@@ -109,7 +109,7 @@ export async function projectReports(read) {
     const held = facts.get(d.id) || [];
     const title = `${d.agency} ${d.reporting_year} ${d.kind}`;
     add('agency_report', d.id, title, d.agency, d.jurisdiction, d.tabled?.date, d.tabled?.basis, d.reporting_year,
-      held[0]?.quote || d.agency, held[0] ? cite(held[0].source_url, title, { page: held[0].page }) : cite(d.source_url, title),
+      held[0]?.quote || d.tabled?.title || d.agency, held[0] ? cite(held[0].source_url, title, { page: held[0].page }) : cite(d.source_url, title),
       d, agency.meta, { name: d.agency }, { facts: held, caveats: [
         'Each figure is quoted from the report with its page; units, labels and definitions differ between reports, so check the unit and label before comparing agencies. Nothing here is an allegation or a finding about any person.',
         'Coverage is the documents in OPAX\'s intake so far, not every agency in each jurisdiction.',
@@ -241,6 +241,7 @@ export function projectReportIndexes(reports) {
           item.transcripts = c.transcripts?.count || 0;
         }
         if (type === 'agency_report') {
+          if (c.status === 'catalogue_only') item.status = 'Catalogue entry only';
           const funding = FUNDING_SECTIONS.flatMap(([, label, metrics]) => {
             const figures = d.facts.filter(f => metrics.includes(f.metric));
             const names = [...new Set(figures.map(f => f.counterparty).filter(Boolean))];

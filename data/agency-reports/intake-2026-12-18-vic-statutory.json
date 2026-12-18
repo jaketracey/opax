@@ -1,0 +1,311 @@
+{
+ "as_of": "2026-12-18",
+ "source": "Parliament of Victoria tabled documents database",
+ "scope": "Statutory reports for 2025–26, including returns by Commonwealth agencies to Victoria. Notices of receipt are excluded.",
+ "reporting_body_roster": {},
+ "catalogues": [
+  "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database"
+ ],
+ "reports": [
+  {
+   "report_id": "vic-minister-for-first-peoples-2025-26-tabled-paper-10580",
+   "jurisdiction": "VIC",
+   "agency": "Minister for First Peoples",
+   "reporting_year": "2025-26",
+   "document_kind": "Advancing the Victorian Treaty Process annual report",
+   "edition": "statutory_return",
+   "source_url": "https://www.parliament.vic.gov.au/4ae4af/globalassets/tabled-paper-documents/tabled-paper-10580/dpc-advancing-the-victorian-treaty-process-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10580",
+   "sha256": "5fee14fec2b58b6b4c3e42eed34c6142355b5fd9d484b51f7794ab775d814c6c",
+   "bytes": 6467704,
+   "pages": 23,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-18",
+   "tabled": {
+    "date": "2026-10-30",
+    "basis": "released",
+    "paper_id": 10580
+   },
+   "file_note": "The Minister’s report is separate from the reports of Gellung Warl and the Self-Determination Fund. Their funding figures can overlap.",
+   "rights_note": "The public record links to the publisher’s copy. See the publisher for reuse conditions.",
+   "attribution": "Minister for First Peoples",
+   "related_bodies": [
+    "Self-Determination Fund",
+    "Gellung Warl"
+   ]
+  },
+  {
+   "report_id": "vic-victoria-police-2025-26-tabled-paper-10519",
+   "jurisdiction": "VIC",
+   "agency": "Victoria Police",
+   "reporting_year": "2025-26",
+   "document_kind": "Report under s 20R of the Witness Protection Act 1991",
+   "edition": "statutory_return",
+   "source_url": "https://www.parliament.vic.gov.au/4a7515/globalassets/tabled-paper-documents/tabled-paper-10519/attachment-a-2025-26-annual-report-under-section-20r-of-the-witness-protection-act-1991.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10519",
+   "sha256": "d5eb2252aabbdb66f99ed371705591bce89c4a82d06f1521202be2d2e72484a7",
+   "bytes": 161028,
+   "pages": 3,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-18",
+   "tabled": {
+    "date": "2026-09-24",
+    "basis": "released",
+    "paper_id": 10519
+   },
+   "rights_note": "The public record links to the publisher’s copy. See the publisher for reuse conditions.",
+   "attribution": "Victoria Police"
+  },
+  {
+   "report_id": "vic-victoria-police-chief-commissioner-2025-26-tabled-paper-10517",
+   "jurisdiction": "VIC",
+   "agency": "Victoria Police, Chief Commissioner",
+   "reporting_year": "2025-26",
+   "document_kind": "Report under s 148R of the Liquor Control Reform Act 1998",
+   "edition": "statutory_return",
+   "source_url": "https://www.parliament.vic.gov.au/4a7512/globalassets/tabled-paper-documents/tabled-paper-10517/tabling-copy---2025-26-annual-report-under-s148r-of-the-liquor-control-reform-act-1998.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10517",
+   "sha256": "dbf011af29344a43cdbfd56d8dda15e71e95f5900766156f3d8af099fa307b1b",
+   "bytes": 270210,
+   "pages": 7,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-18",
+   "tabled": {
+    "date": "2026-09-24",
+    "basis": "released",
+    "paper_id": 10517
+   },
+   "rights_note": "The public record links to the publisher’s copy. See the publisher for reuse conditions.",
+   "attribution": "Victoria Police, Chief Commissioner"
+  },
+  {
+   "report_id": "vic-victoria-police-2025-26-tabled-paper-10510",
+   "jurisdiction": "VIC",
+   "agency": "Victoria Police",
+   "reporting_year": "2025-26",
+   "document_kind": "Report under s 37F of the Terrorism (Community Protection) Act 2003",
+   "edition": "statutory_return",
+   "source_url": "https://www.parliament.vic.gov.au/4a7315/globalassets/tabled-paper-documents/tabled-paper-10510/victoria-police---2025-26-report-under-s-37f-of-the-terrorism-community-protection-act-2003.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10510",
+   "sha256": "8291aea2ed4333ee43651d509164ba95bc6c6921f9de2a47ea2b8b0c5cfccd70",
+   "bytes": 347163,
+   "pages": 4,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-18",
+   "tabled": {
+    "date": "2026-09-22",
+    "basis": "released",
+    "paper_id": 10510
+   },
+   "rights_note": "The public record links to the publisher’s copy. See the publisher for reuse conditions.",
+   "attribution": "Victoria Police"
+  },
+  {
+   "report_id": "vic-victoria-police-2025-26-tabled-paper-10509",
+   "jurisdiction": "VIC",
+   "agency": "Victoria Police",
+   "reporting_year": "2025-26",
+   "document_kind": "Report under s 42BI of the Evidence (Miscellaneous Provisions) Act 1958",
+   "edition": "statutory_return",
+   "source_url": "https://www.parliament.vic.gov.au/4a7315/globalassets/tabled-paper-documents/tabled-paper-10509/victoria-police----2025-26-report-under-s-42bi-of-the-evidence-miscellaneous-provisions-act-1958.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10509",
+   "sha256": "dfaff5b488a58ecd50912a1e3b69d230a00c16e2da72c0e46b1159f4a8e4021c",
+   "bytes": 144300,
+   "pages": 1,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-18",
+   "tabled": {
+    "date": "2026-09-22",
+    "basis": "released",
+    "paper_id": 10509
+   },
+   "rights_note": "The public record links to the publisher’s copy. See the publisher for reuse conditions.",
+   "attribution": "Victoria Police"
+  },
+  {
+   "report_id": "vic-victorian-fisheries-authority-2025-26-tabled-paper-10508",
+   "jurisdiction": "VIC",
+   "agency": "Victorian Fisheries Authority",
+   "reporting_year": "2025-26",
+   "document_kind": "Report under s 30L of the Surveillance Devices Act 1999",
+   "edition": "statutory_return",
+   "source_url": "https://www.parliament.vic.gov.au/4a7315/globalassets/tabled-paper-documents/tabled-paper-10508/vfa---2025-26-report-under-s-30l-of-the-surveillance-devices-act-1999.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10508",
+   "sha256": "9806da6434ba48e42ce6278574fcd010700172a7bc5e21e7972a837716ec8f72",
+   "bytes": 135485,
+   "pages": 1,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-18",
+   "tabled": {
+    "date": "2026-09-22",
+    "basis": "released",
+    "paper_id": 10508
+   },
+   "rights_note": "The public record links to the publisher’s copy. See the publisher for reuse conditions.",
+   "attribution": "Victorian Fisheries Authority"
+  },
+  {
+   "report_id": "vic-public-interest-monitor-2025-26-tabled-paper-10507",
+   "jurisdiction": "VIC",
+   "agency": "Public Interest Monitor",
+   "reporting_year": "2025-26",
+   "document_kind": "Report under s 62 of the Human Source Management Act 2023",
+   "edition": "statutory_return",
+   "source_url": "https://www.parliament.vic.gov.au/4a7314/globalassets/tabled-paper-documents/tabled-paper-10507/pim---2025-26-report-under-s-62-of-the-human-source-management-act-2023.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10507",
+   "sha256": "a3c1f0d613f500d645bd0ccde42a6f9599e60d779dc3d258ca9ea648330b97fe",
+   "bytes": 1080832,
+   "pages": 7,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-18",
+   "tabled": {
+    "date": "2026-09-22",
+    "basis": "released",
+    "paper_id": 10507
+   },
+   "rights_note": "The public record links to the publisher’s copy. See the publisher for reuse conditions.",
+   "attribution": "Public Interest Monitor"
+  },
+  {
+   "report_id": "vic-independent-broad-based-anti-corruption-commission-2025-26-tabled-paper-10506",
+   "jurisdiction": "VIC",
+   "agency": "Independent Broad-based Anti-corruption Commission",
+   "reporting_year": "2025-26",
+   "document_kind": "Report under s 30L of the Surveillance Devices Act 1999",
+   "edition": "statutory_return",
+   "source_url": "https://www.parliament.vic.gov.au/4a7313/globalassets/tabled-paper-documents/tabled-paper-10506/ibac---2025-26-report-under-s-30l-of-the-surveillance-devices-act-1999.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10506",
+   "sha256": "e954d3ad76cbc56ed8d1edf7be0aaa3e303c96ea4915fcbb4f1f5b39cbb3a1c2",
+   "bytes": 215508,
+   "pages": 7,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-18",
+   "tabled": {
+    "date": "2026-09-22",
+    "basis": "released",
+    "paper_id": 10506
+   },
+   "rights_note": "The public record links to the publisher’s copy. See the publisher for reuse conditions.",
+   "attribution": "Independent Broad-based Anti-corruption Commission",
+   "integrity_body": "vic_ibac",
+   "integrity_record": {
+    "record_id": "vic-ibac-2026-09-22-tp10506-report-2025-26-under-s-30l-of-the-surveillance-devic",
+    "title": "Report 2025-26 under s 30L of the Surveillance Devices Act 1999",
+    "url": "https://www.parliament.vic.gov.au/4a7313/globalassets/tabled-paper-documents/tabled-paper-10506/ibac---2025-26-report-under-s-30l-of-the-surveillance-devices-act-1999.pdf"
+   }
+  },
+  {
+   "report_id": "vic-game-management-authority-2025-26-tabled-paper-10505",
+   "jurisdiction": "VIC",
+   "agency": "Game Management Authority",
+   "reporting_year": "2025-26",
+   "document_kind": "Report under s 30L of the Surveillance Devices Act 1999",
+   "edition": "statutory_return",
+   "source_url": "https://www.parliament.vic.gov.au/4a7313/globalassets/tabled-paper-documents/tabled-paper-10505/gma---2025-26-report-under-s-30l-of-the-surveillance-devices-act-1999-.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10505",
+   "sha256": "62f233aedc1b0e3f5f682266a33574787ea0be1006e39e603e210e774bb41617",
+   "bytes": 235812,
+   "pages": 1,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-18",
+   "tabled": {
+    "date": "2026-09-22",
+    "basis": "released",
+    "paper_id": 10505
+   },
+   "rights_note": "The public record links to the publisher’s copy. See the publisher for reuse conditions.",
+   "attribution": "Game Management Authority"
+  },
+  {
+   "report_id": "vic-department-of-energy-environment-and-climate-action-2025-26-tabled-paper-10504",
+   "jurisdiction": "VIC",
+   "agency": "Department of Energy, Environment and Climate Action",
+   "reporting_year": "2025-26",
+   "document_kind": "Report under s 30L of the Surveillance Devices Act 1999",
+   "edition": "statutory_return",
+   "source_url": "https://www.parliament.vic.gov.au/4a7312/globalassets/tabled-paper-documents/tabled-paper-10504/deeca---2025-26-report-under-s-30l-of-the-surveillance-devices-act-1999.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10504",
+   "sha256": "28ce865d79d4acf225404a4dc2170b8f74b4ee198849d2d670369f3dc7ed36a5",
+   "bytes": 136701,
+   "pages": 1,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-18",
+   "tabled": {
+    "date": "2026-09-22",
+    "basis": "released",
+    "paper_id": 10504
+   },
+   "rights_note": "The public record links to the publisher’s copy. See the publisher for reuse conditions.",
+   "attribution": "Department of Energy, Environment and Climate Action"
+  },
+  {
+   "report_id": "vic-australian-criminal-intelligence-commission-2025-26-tabled-paper-10503",
+   "jurisdiction": "VIC",
+   "agency": "Australian Criminal Intelligence Commission",
+   "reporting_year": "2025-26",
+   "document_kind": "Report under s 42BI of the Evidence (Miscellaneous Provisions) Act 1958",
+   "edition": "statutory_return",
+   "source_url": "https://www.parliament.vic.gov.au/4a7312/globalassets/tabled-paper-documents/tabled-paper-10503/acic---2025-26-report-under-s-42bi-of-the-evidence-miscellaneous-provisions-act-1958-vic.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10503",
+   "sha256": "914f54091a3accd7f11dc80e1f574dd0d4aa6490ab09177cf2b47ea1e21c432a",
+   "bytes": 312463,
+   "pages": 1,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-18",
+   "tabled": {
+    "date": "2026-09-22",
+    "basis": "released",
+    "paper_id": 10503
+   },
+   "file_note": "Commonwealth body reporting to Victoria under Victorian legislation. The jurisdiction here is the Parliament that received the return.",
+   "rights_note": "The public record links to the publisher’s copy. See the publisher for reuse conditions.",
+   "attribution": "Australian Criminal Intelligence Commission"
+  },
+  {
+   "report_id": "vic-australian-criminal-intelligence-commission-2025-26-tabled-paper-10501",
+   "jurisdiction": "VIC",
+   "agency": "Australian Criminal Intelligence Commission",
+   "reporting_year": "2025-26",
+   "document_kind": "Report under s 31 of the Crimes (Assumed Identities) Act 2004",
+   "edition": "statutory_return",
+   "source_url": "https://www.parliament.vic.gov.au/4a7310/globalassets/tabled-paper-documents/tabled-paper-10501/acic---2025-26-report-under-s-31-of-the-crimes-assumed-identities-act-2004.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10501",
+   "sha256": "bd1c1b045efa56508a927b72e470f7b80a9ac7b0347b6e04a4276b98dbdac86e",
+   "bytes": 306349,
+   "pages": 1,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-18",
+   "tabled": {
+    "date": "2026-09-22",
+    "basis": "released",
+    "paper_id": 10501
+   },
+   "file_note": "Commonwealth body reporting to Victoria under Victorian legislation. The jurisdiction here is the Parliament that received the return.",
+   "rights_note": "The public record links to the publisher’s copy. See the publisher for reuse conditions.",
+   "attribution": "Australian Criminal Intelligence Commission"
+  },
+  {
+   "report_id": "vic-australian-criminal-intelligence-commission-2025-26-tabled-paper-10499",
+   "jurisdiction": "VIC",
+   "agency": "Australian Criminal Intelligence Commission",
+   "reporting_year": "2025-26",
+   "document_kind": "Report under s 30L of the Surveillance Devices Act 1999",
+   "edition": "statutory_return",
+   "source_url": "https://www.parliament.vic.gov.au/4a730f/globalassets/tabled-paper-documents/tabled-paper-10499/acic---2025-26-report-under-s-30l-of-the-surveillance-devices-act-1999.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10499",
+   "sha256": "fd3c5ebaeeb855286f69e897ea5cf1e77b57ac0874b8bf789738c8eb60ec2b95",
+   "bytes": 298532,
+   "pages": 1,
+   "acquisition": "Publisher PDF collected by OPAXBot",
+   "intake": "2026-12-18",
+   "tabled": {
+    "date": "2026-09-22",
+    "basis": "released",
+    "paper_id": 10499
+   },
+   "file_note": "Commonwealth body reporting to Victoria under Victorian legislation. The jurisdiction here is the Parliament that received the return.",
+   "rights_note": "The public record links to the publisher’s copy. See the publisher for reuse conditions.",
+   "attribution": "Australian Criminal Intelligence Commission"
+  }
+ ]
+}

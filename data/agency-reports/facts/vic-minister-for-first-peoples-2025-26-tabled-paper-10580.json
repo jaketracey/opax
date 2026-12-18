@@ -1,0 +1,31 @@
+{
+ "report_id": "vic-minister-for-first-peoples-2025-26-tabled-paper-10580",
+ "read_by": "Codex, 18 December 2026",
+ "pages_read": [
+  16
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "Traditional Owner Group recipients",
+   "value_as_published": "35",
+   "value": 35,
+   "unit": "count",
+   "period": "2025-26",
+   "page": 16,
+   "quote": "In 2025-26, Equal Footing contributions were provided to 35 Traditional Owner Group recipients, totalling $6,989,357 in approved funding."
+  },
+  {
+   "metric": "funding_approved_total",
+   "label_as_published": "Equal Footing contributions",
+   "value_as_published": "$6,989,357",
+   "value": 6989357,
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 16,
+   "quote": "In 2025-26, Equal Footing contributions were provided to 35 Traditional Owner Group recipients, totalling $6,989,357 in approved funding.",
+   "note": "Approved funding reported by the Minister. This can overlap the Fund’s accounts and does not establish cash paid."
+  }
+ ]
+}

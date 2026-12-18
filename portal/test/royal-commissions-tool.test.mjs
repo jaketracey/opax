@@ -196,12 +196,30 @@ test('a commission with many transcripts keeps its profile within the payload li
   assert.ok(march.total >= 3 && march.rows.every(r => r.date.startsWith('2023-03')));
 });
 
-test('new inquiries load with their transcripts only, as listed documents', async () => {
+test('the inquiry record keeps hearing documents when separate reports arrive', async () => {
   for (const id of ['nsw-healthcare-funding', 'qld-child-safety', 'tas-institutional-child-sexual-abuse', 'nt-hydraulic-fracturing']) {
     const c = (await asset(`/royal-commissions/commission-${id}.json`)).commission;
     assert.ok(c.transcripts.length >= 5, id); assert.equal(c.recommendations.length, 0);
     for (const t of c.transcripts) { assert.match(t.date, /^\d{4}-\d{2}-\d{2}$/); assert.equal(t.date_basis, 'stated'); assert.ok(t.date_quote); assert.ok(t.rights); assert.ok(!/\(PDF/.test(t.title), t.title); }
   }
+});
+
+test('final and interim antisemitism recommendations have separate counts and page citations', async () => {
+  const commission = 'cth-antisemitism';
+  const profile = await call({ view: 'list', commission }); cited(profile);
+  assert.equal(profile.rows[0].final_report_date, '2026-12-18');
+  assert.match(profile.citations.map(c => c.text).join(' '), /final report makes 74 recommendations and the interim report makes 14/);
+  const recommendations = report => call({ view: 'recommendations', commission, report });
+  const final = await recommendations('final'); cited(final);
+  assert.equal(final.total, 74);
+  assert.equal((await recommendations('interim')).total, 14);
+  const notice = final.rows.find(r => r.number === '2.3');
+  assert.equal(notice.text, 'This recommendation is confidential.');
+  const crossPage = await call({ view: 'recommendations', commission, report: 'final', number: '17.2' });
+  cited(crossPage);
+  assert.equal(crossPage.rows[0].page, 57);
+  assert.match(crossPage.rows[0].text, /basic religious/);
+  assert.doesNotMatch(crossPage.rows[0].text, /Final Report|Chapter 17/);
 });
 
 test('transcripts view needs a commission and rejects recommendation filters', async () => {

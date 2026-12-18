@@ -72,7 +72,50 @@ def reporting_year(title):
 
 
 def held_keys():
-    return {(r["jurisdiction"], ar.slug(r["agency"]), r["reporting_year"]) for r in ar.intake_rows().values()}
+    return {(r["jurisdiction"], ar.slug(r["agency"]), r["reporting_year"]) for r in ar.intake_rows().values()
+            if r["edition"] not in {"statutory_return", "statutory_companion"}}
+
+
+def sa_listings(catalogue, intake):
+    """Keep tabling evidence separate from PDF intake. SA attachment links expire."""
+    source = "https://tabled-papers.parliament.sa.gov.au/"
+    if catalogue["source"] != source or catalogue["paper_type"] != "Annual Report":
+        raise ValueError("Expected the SA Parliament annual report catalogue")
+    seen = set()
+    for paper in catalogue["records"]:
+        key = paper["id"]
+        if key in seen or not re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", key):
+            raise ValueError(f"Invalid or repeated SA paper {key}")
+        seen.add(key)
+        period = paper["period"]
+        year = re.sub(r"^(\d{4})-20(\d{2})$", r"\1-\2", period)
+        if " to " in period:
+            # The First Nations Voice reports to a specific November date.
+            year = str(datetime.strptime(period.split(" to ")[1], "%d %B %Y").year)
+        if not re.fullmatch(r"\d{4}(-\d{2})?", year) or not (
+                catalogue["query"]["dateFrom"] <= date.fromisoformat(paper["date"]).isoformat() <= catalogue["as_of"]):
+            raise ValueError(f"Invalid period or tabling date for {key}")
+        if paper.get("held_as"):
+            held = intake[paper["held_as"]]
+            if held["jurisdiction"] != "SA" or held["reporting_year"] != year:
+                raise ValueError(f"Incorrect PDF match for {key}")
+            continue
+        title, subtitle = paper["title"], paper["subtitle"]
+        # The catalogue files departments under the subject, e.g. "Education, Department for".
+        subject, comma, prefix = title.rpartition(", ")
+        agency = f"{prefix} {subject}" if comma else title
+        if title in {"Health Advisory Council", "Local Health Network", "Co-Management Board", "Industry Fund"}:
+            agency, subtitle = f"{subtitle} {title}", ""
+        yield {
+            "id": f"sa-{ar.slug(agency, 64)}-{year}-tabled-{key[:12].replace('-', '')}",
+            "jurisdiction": "SA", "agency": agency, "reporting_year": year,
+            "kind": "Annual report" + (f" – {subtitle}" if subtitle else ""),
+            "edition": "as_tabled", "status": "catalogue_only",
+            "source_url": source, "catalogue_url": source, "facts": 0, "facts_file": None, "not_found": [],
+            "tabled": {"basis": "tabled", "date": paper["date"], "paper_id": key,
+                       "title": title, "subtitle": paper["subtitle"], "period": period,
+                       "attachments": paper["attachments"]},
+        }
 
 
 def vic(args):
@@ -108,6 +151,7 @@ def vic(args):
         print(f"[agency_catalogue] held: {e.reason}", file=sys.stderr)
         return e.code
     held = held_keys()
+    papers = {(r.get("tabled") or {}).get("paper_id") for r in ar.intake_rows().values() if r["jurisdiction"] == "VIC"}
     rows = []
     for h in hits.values():
         c = h.get("content") or {}
@@ -125,7 +169,7 @@ def vic(args):
                      "date_basis": (c.get("context") or "").split(":")[0].strip().lower() or None,
                      "act": common.clean(c.get("description")) or None, "detail_url": DETAIL + str(pid),
                      "pdf_urls": [f["path"] for f in files], "pdf_bytes": [int(f.get("size") or 0) for f in files],
-                     "held": bool(agency and year and ("VIC", ar.slug(agency), year) in held)})
+                     "held": pid in papers if kind == "statutory_report" else bool(agency and year and ("VIC", ar.slug(agency), year) in held)})
     rows.sort(key=lambda r: (r["date"], r["paper_id"]), reverse=True)
     out = args.out or ar.DATA / f"catalogue-vic-{args.until}.json"
     common.atomic_json(out, {"source": SEARCH, "filter": {"tabled-type": "49 (annual reports)", "term": args.year}, "window": [args.since, args.until], "fetched_at": now(),

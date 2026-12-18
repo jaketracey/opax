@@ -31,6 +31,36 @@ def test_every_facts_file_names_an_intake_document():
         assert all(f["metric"] in ar.METRICS and f["unit"] in ar.UNITS for f in doc["facts"])
 
 
+def test_separate_papers_and_volumes_are_preserved():
+    from parli.ingest.agency_catalogue import held_keys
+
+    rows = ar.intake_rows()
+    prefix = "vic-australian-criminal-intelligence-commission-2025-26-tabled-paper-"
+    for pid in (10503, 10501, 10499):
+        assert rows[prefix + str(pid)]["tabled"]["paper_id"] == pid
+    assert ("VIC", "australian-criminal-intelligence-commission", "2025-26") not in held_keys()
+    prefix = "act-chief-minister-treasury-and-economic-development-directorate-2025-26-annual-report-volume-"
+    volumes = [rows[prefix + x] for x in ("1", "2-1", "2-2")]
+    assert len({v["sha256"] for v in volumes}) == 3
+    assert [v["document_kind"] for v in volumes] == ["Annual report volume " + x for x in ("1", "2.1", "2.2")]
+
+
+def test_sa_catalogue_skips_existing_pdfs_and_keeps_distinct_papers():
+    from parli.ingest.agency_catalogue import sa_listings
+    import pytest
+
+    data = json.loads((ar.DATA / "catalogue-sa-2026-12-18.json").read_text())
+    listings = list(sa_listings(data, ar.intake_rows()))
+    assert len(data["records"]) == 272
+    assert len(listings) == len({r["id"] for r in listings}) == 268
+    assert all(r["status"] == "catalogue_only" and not r["facts"] for r in listings)
+    assert sum(not r["tabled"]["attachments"] for r in listings) == 1
+    assert "blob.core" not in json.dumps(data)
+    data["records"].append(data["records"][0])
+    with pytest.raises(ValueError, match="repeated"):
+        list(sa_listings(data, ar.intake_rows()))
+
+
 def test_page_text_reads_control_characters_as_spaces(tmp_path, monkeypatch):
     import json as _json
     from parli.ingest import agency_reports as ar
