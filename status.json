@@ -1,0 +1,216 @@
+{
+ "date": "2026-12-19",
+ "run": "nightly",
+ "status": "ok",
+ "started": "2026-12-18T16:15:40Z",
+ "finished": "2026-12-18T18:45:06Z",
+ "commit": "8701f0990",
+ "deploy": "started by the push (deploy.yml, portal/ changed)",
+ "summary": "1,008,531 resources (+20: press_release +20); divisions: 0 new; federal latest 2026-11-26; bills: 0 new, 0 changed, 0 titles filled, 0 sponsor IDs filled; evidence layers: built 8 Sep 2026; no rebuild scheduled (OPAX_EVIDENCE_MONTHLY is off); Paused sources: bills, committees, fits_fetch, grants_fetch, integrity_nacc, integrity_nsw_icac, integrity_nt_icac, integrity_tas_ic, interests_federal, lobbyists_fetch, qld, qld_contracts, sa",
+ "failures": [],
+ "coverage_alerts": [],
+ "warnings": [
+  "coverage: known, being filled: senate 2014-01-01 to 2019-04-03; lane im/backfill-joint; review by 2027-01-02; Known, being filled: missing Senate historical acquisition. Keep visible without paging while the repair lane reconciles source days.",
+  "coverage: known, being filled: nsw_la 2023-01-01 to 2024-11-21; lane im/backfill-joint; review by 2027-01-23; Known, being filled: NSW Assembly acquisition hole before 22 November 2024. Completion needs the filling lane's sitting-day manifest.",
+  "coverage: known, being filled: nsw_lc 2023-01-01 to 2025-02-10; lane im/backfill-joint; review by 2027-01-23; Known, being filled: NSW Council acquisition hole before 11 February 2025. Completion needs the filling lane's sitting-day manifest.",
+  "coverage: thin days: representatives 90 below 10% of median 44; sample 1901-08-06,1901-10-29,1902-04-25,1903-08-12,1904-03-11,1904-08-17,1904-09-09,1904-09-23,1905-06-28,1905-07-26",
+  "coverage: thin days: senate 79 below 10% of median 31; sample 1901-05-31,1901-08-07,1902-05-09,1903-10-22,1904-03-04,1904-04-13,1904-09-15,1905-06-28,1905-06-29,1905-07-05",
+  "coverage: thin days: nsw_lc 3 below 10% of median 111; sample 2016-05-03,2021-09-14,2022-09-13",
+  "coverage: thin days: sa_ha 3 below 10% of median 260; sample 2020-11-25,2021-07-20,2023-03-26",
+  "coverage: thin days: sa_lc 3 below 10% of median 159; sample 2020-11-25,2022-09-20,2023-03-26",
+  "coverage: thin days: qld_la 1 below 10% of median 275; sample 2024-11-27",
+  "coverage: not held: wa_la; review by 2027-01-31; No WA plenary speech series is held. Review at expiry; this is a corpus boundary, not a non-sitting claim.",
+  "coverage: not held: wa_lc; review by 2027-01-31; No WA plenary speech series is held. Review at expiry; this is a corpus boundary, not a non-sitting claim.",
+  "coverage: not held: tas_ha; review by 2027-01-31; No Tasmanian plenary speech series is held. Review at expiry; this is a corpus boundary, not a non-sitting claim.",
+  "coverage: not held: tas_lc; review by 2027-01-31; No Tasmanian plenary speech series is held. Review at expiry; this is a corpus boundary, not a non-sitting claim.",
+  "coverage: not held: nt_la; review by 2027-01-31; No NT plenary speech series is held. Review at expiry; this is a corpus boundary, not a non-sitting claim.",
+  "coverage: historical federal inventory absent; historical expected dates unknown",
+  "coverage: repair sitting-day manifest absent: im/backfill-joint; expected senate.json",
+  "coverage: repair sitting-day manifest absent: im/backfill-joint; expected nsw.json",
+  "Backfill did not complete: senate_backfill(shared-stop)",
+  "Shared backfill.STOP: NSW repair held; inspect the growth ledger; periodic completion unaffected",
+  "a source refused to change its register tonight (kept the last good rows): frl_instruments",
+  "division export retained 74 pinned records; explicit coverage flags identify degraded source coverage",
+  "SEO recent votes retained 942 published source URLs across 23 divisions: Victorian Hansard asset paths changed; unchanged recorded votes kept their prior citations",
+  "suppliers held by review until 2026-12-21 (scripts/vm/gate_hold.txt): built from the held money graph; put back to HEAD, not published tonight",
+  "Backfill growth guard: senate stage: KB counters unavailable or growth ledger invalid; repair held closed"
+ ],
+ "stale_step_logs": {
+  "senate_backfill": [
+   "ValueError: invalid counters",
+   "parli.ingest.backfill_guard.Stopped: KB counters unavailable or growth ledger invalid; repair held closed"
+  ],
+  "periodic_frl_instruments": [
+   "[frl-instruments] HTTP request 292 (attempt 1)",
+   "[frl-instruments] 22,793 unique expanded titles / 24,207 listed",
+   "[frl-instruments] HTTP request 293 (attempt 1)",
+   "[frl-instruments] HTTP request 294 (attempt 1)",
+   "[frl-instruments] 22,893 unique expanded titles / 24,207 listed",
+   "[frl-instruments] HTTP request 295 (attempt 1)",
+   "[frl-instruments] backoff after HTTP 0, transport code 28",
+   "[frl-instruments] HTTP request 296 (attempt 2)",
+   "[frl-instruments] backoff after HTTP 0, transport code 28",
+   "[frl-instruments] HTTP request 297 (attempt 3)",
+   "[frl-instruments] backoff after HTTP 0, transport code 28",
+   "[frl-instruments] HTTP request 298 (attempt 4)",
+   "[frl-instruments] backoff after HTTP 0, transport code 28",
+   "[frl-instruments] HTTP request 299 (attempt 5)",
+   "FRL HELD: Metadata request failed after backoff (HTTP 0)"
+  ]
+ },
+ "backfill": {
+  "byte_ceiling": 5500000000,
+  "max_bytes_per_resource": 59280,
+  "minimum_resources": 500,
+  "bytes_added": 0,
+  "resources_added": 0,
+  "cumulative_bytes_added": 0,
+  "cumulative_resources_added": 0,
+  "bytes_remaining": 5500000000,
+  "stopped": true,
+  "stages": {},
+  "warning": "senate stage: KB counters unavailable or growth ledger invalid; repair held closed",
+  "gb_ceiling": 5.5,
+  "gb_added": 0.0,
+  "cumulative_gb_added": 0.0,
+  "gb_remaining": 5.5,
+  "days_remaining": null,
+  "projected_finish_date": null
+ },
+ "backfill_failures": [
+  "senate_backfill(shared-stop)",
+  "Shared backfill.STOP: NSW repair held; inspect the growth ledger; periodic completion unaffected",
+  "growth guard: senate stage: KB counters unavailable or growth ledger invalid; repair held closed"
+ ],
+ "paused_sources": {
+  "committees": {
+   "status": "paused",
+   "reason": "HTTP 403 verified 2026-10-10; permission requested",
+   "host": "parlinfo.aph.gov.au",
+   "checked_at": "2026-12-18T16:19:39.305360+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "integrity_nacc": {
+   "status": "paused",
+   "reason": "HTTP 403",
+   "host": "www.nacc.gov.au",
+   "checked_at": "2026-12-17T16:48:16.398949+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "integrity_nsw_icac": {
+   "status": "paused",
+   "reason": "HTTP 403",
+   "host": "www.icac.nsw.gov.au",
+   "checked_at": "2026-12-17T16:48:23.247509+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "integrity_tas_ic": {
+   "status": "paused",
+   "reason": "HTTP 403",
+   "host": "www.integrity.tas.gov.au",
+   "checked_at": "2026-12-17T17:27:01.493160+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "integrity_nt_icac": {
+   "status": "paused",
+   "reason": "HTTP 403",
+   "host": "icac.nt.gov.au",
+   "checked_at": "2026-12-17T17:27:30.177076+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "lobbyists_fetch": {
+   "status": "paused",
+   "reason": "HTTP 503; throttled, retry next run",
+   "host": "api.lobbyists.ag.gov.au",
+   "checked_at": "2026-12-17T18:24:19.827217+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "qld": {
+   "status": "paused",
+   "reason": "HTTP 403 verified 2026-10-10; permission requested",
+   "host": "data.parliament.qld.gov.au",
+   "checked_at": "2026-12-18T16:19:35.920381+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "bills": {
+   "status": "paused",
+   "reason": "HTTP 403 verified 2026-10-10; permission requested",
+   "host": "parlinfo.aph.gov.au",
+   "checked_at": "2026-12-18T18:33:55.032247+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "fits_fetch": {
+   "status": "paused",
+   "reason": "HTTP 503; throttled, retry next run",
+   "host": "foreigninfluence.ag.gov.au",
+   "checked_at": "2026-12-17T19:34:21.358002+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "sa": {
+   "status": "paused",
+   "reason": "HTTP 403 verified 2026-10-10; permission requested",
+   "host": "hansardsearch.parliament.sa.gov.au",
+   "checked_at": "2026-12-18T16:19:42.768336+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "qld_contracts": {
+   "status": "paused",
+   "reason": "redirect refused: destination robots policy is unavailable",
+   "host": "site-down.services.qld.gov.au",
+   "checked_at": "2026-12-17T19:50:32.762549+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "grants_fetch": {
+   "status": "paused",
+   "reason": "HTTP 403",
+   "host": "www.grants.gov.au",
+   "checked_at": "2026-12-18T16:32:01.394620+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  },
+  "interests_federal": {
+   "status": "paused",
+   "reason": "HTTP 403 verified 2026-10-10; permission requested",
+   "host": "www.aph.gov.au",
+   "checked_at": "2026-12-18T16:44:30.931393+00:00",
+   "message": "source paused: honest agent refused (awaiting permission)",
+   "permission": "permission requested"
+  }
+ },
+ "periodic_state": {
+  "schema": 1,
+  "observed_through": "2026-12-19",
+  "groups": {
+   "frl": {
+    "pending_since": "2026-11-05",
+    "due": "2026-12-17",
+    "last_success": "2026-10-31",
+    "last_attempt": "2026-12-19",
+    "commit": "cd31ffc8b291e95d170d6be4bdc9909b73363b90"
+   },
+   "monthly": {
+    "pending_since": "2026-11-01",
+    "due": "2026-12-06",
+    "last_success": "2026-10-19",
+    "last_attempt": "2026-12-18",
+    "commit": "77401b801e5f3c05d66414cacc87eb04a70f406f"
+   },
+   "weekly": {
+    "pending_since": "2026-10-25",
+    "due": "2026-12-13",
+    "last_attempt": "2026-12-18"
+   }
+  }
+ }
+}
