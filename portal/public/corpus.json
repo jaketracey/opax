@@ -152,7 +152,7 @@
     "SA Hansard stops at November 2024: hansardsearch.parliament.sa.gov.au now sits behind a WAF that challenges every non-browser request, so the source cannot be fetched."
   ],
   "refresh": {
-    "checked_at": "2026-12-18T18:44:40+00:00",
+    "checked_at": "2026-12-19T22:09:59+00:00",
     "news_resources": 0,
     "bills_registry": 2985,
     "current_parliament_bills": 295,
@@ -211,7 +211,7 @@
     },
     "structured_sources": {
       "grantconnect_awards": 369742,
-      "austender_latest_contracts": 881251,
+      "austender_latest_contracts": 881275,
       "published_supplier_contracts": 108821,
       "lobbyist_firms": 1984,
       "lobbyist_client_links": 15242,
@@ -241,79 +241,79 @@
       "bills": {
         "status": "paused",
         "host": "parlinfo.aph.gov.au",
-        "checked_at": "2026-12-18T18:33:55.032247+00:00",
+        "checked_at": "2026-12-19T21:05:12.865011+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "committees": {
         "status": "paused",
         "host": "parlinfo.aph.gov.au",
-        "checked_at": "2026-12-18T16:19:39.305360+00:00",
+        "checked_at": "2026-12-19T16:19:11.289672+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "fits_fetch": {
         "status": "paused",
         "host": "foreigninfluence.ag.gov.au",
-        "checked_at": "2026-12-17T19:34:21.358002+00:00",
+        "checked_at": "2026-12-19T19:55:24.864215+00:00",
         "reason": "HTTP 503; throttled, retry next run"
       },
       "grants_fetch": {
         "status": "paused",
         "host": "www.grants.gov.au",
-        "checked_at": "2026-12-18T16:32:01.394620+00:00",
+        "checked_at": "2026-12-19T16:31:24.194539+00:00",
         "reason": "HTTP 403"
       },
       "integrity_nacc": {
         "status": "paused",
         "host": "www.nacc.gov.au",
-        "checked_at": "2026-12-17T16:48:16.398949+00:00",
+        "checked_at": "2026-12-19T16:49:16.357688+00:00",
         "reason": "HTTP 403"
       },
       "integrity_nsw_icac": {
         "status": "paused",
         "host": "www.icac.nsw.gov.au",
-        "checked_at": "2026-12-17T16:48:23.247509+00:00",
+        "checked_at": "2026-12-19T16:49:23.219583+00:00",
         "reason": "HTTP 403"
       },
       "integrity_nt_icac": {
         "status": "paused",
         "host": "icac.nt.gov.au",
-        "checked_at": "2026-12-17T17:27:30.177076+00:00",
+        "checked_at": "2026-12-19T17:28:41.873129+00:00",
         "reason": "HTTP 403"
       },
       "integrity_tas_ic": {
         "status": "paused",
         "host": "www.integrity.tas.gov.au",
-        "checked_at": "2026-12-17T17:27:01.493160+00:00",
+        "checked_at": "2026-12-19T17:28:13.215712+00:00",
         "reason": "HTTP 403"
       },
       "interests_federal": {
         "status": "paused",
         "host": "www.aph.gov.au",
-        "checked_at": "2026-12-18T16:44:30.931393+00:00",
+        "checked_at": "2026-12-19T16:43:57.292083+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "lobbyists_fetch": {
         "status": "paused",
         "host": "api.lobbyists.ag.gov.au",
-        "checked_at": "2026-12-17T18:24:19.827217+00:00",
+        "checked_at": "2026-12-19T18:45:23.133716+00:00",
         "reason": "HTTP 503; throttled, retry next run"
       },
       "qld": {
         "status": "paused",
         "host": "data.parliament.qld.gov.au",
-        "checked_at": "2026-12-18T16:19:35.920381+00:00",
+        "checked_at": "2026-12-19T16:19:07.912249+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "qld_contracts": {
         "status": "paused",
-        "host": "site-down.services.qld.gov.au",
-        "checked_at": "2026-12-17T19:50:32.762549+00:00",
+        "host": "www.data.qld.gov.au",
+        "checked_at": "2026-12-19T20:13:54.116506+00:00",
         "reason": "redirect refused: destination robots policy is unavailable"
       },
       "sa": {
         "status": "paused",
         "host": "hansardsearch.parliament.sa.gov.au",
-        "checked_at": "2026-12-18T16:19:42.768336+00:00",
+        "checked_at": "2026-12-19T16:19:14.533869+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       }
     },
@@ -330,7 +330,7 @@
       "wragge_xml": "2005-12-08",
       "zenodo": "2022-09-08"
     },
-    "senate_backfill_enabled": true,
+    "senate_backfill_enabled": false,
     "federal_hansard_coverage": {
       "expected_years": [
         1993,
@@ -487,7 +487,7 @@
         2017,
         2018
       ],
-      "checked_at": "2026-12-18T16:44:32.608365+00:00"
+      "checked_at": "2026-12-19T16:43:59.020667+00:00"
     }
   },
   "enrichment": {
