@@ -2,6 +2,7 @@ import { shortDate } from '../public/format.js'
 import { briefingEditions } from './edition-archive'
 import { escapeHtml as esc } from './seo-content'
 import { reportsEnabled } from './reports-gate'
+import { reviewedSpeechPairs } from './daily-post'
 import { melbourneDay } from './app-http'
 
 type Edition = Awaited<ReturnType<typeof briefingEditions>>[number]
@@ -63,4 +64,34 @@ export async function homeBriefing(env: HomeEnv, now = Date.now()): Promise<Resu
   } finally {
     if (timer !== undefined) clearTimeout(timer)
   }
+}
+
+// Rotate the opening comparison in the delivered HTML, including for readers
+// without JS. Interleave topics and bound the markup as the archive grows.
+export function renderComparisons(file: Parameters<typeof reviewedSpeechPairs>[0], now = Date.now()) {
+  const counts = new Map<string, number>()
+  const pairs = reviewedSpeechPairs(file, melbourneDay(now))
+    .filter(p => p.earlier.date.slice(0, 4) !== p.recent.date.slice(0, 4))
+    .map(pair => {
+      const round = counts.get(pair.topic) || 0
+      counts.set(pair.topic, round + 1)
+      return { pair, round }
+    }).sort((a, b) => a.round - b.round)
+  if (!pairs.length) return null
+  const first = Math.floor(now / 3_600_000) % pairs.length
+  const window = [...pairs.slice(first), ...pairs.slice(0, first)].slice(0, 8)
+  const cards = window.map(({ pair }, i) => {
+    const name = pair.chamber === 'senate' ? 'Senator ' + pair.speaker : pair.speaker + ' MP'
+    const links = [pair.earlier, pair.recent].map((speech, year) => {
+      const id = (year ? 'quote-late' : 'quote-early') + (i ? '-' + i : '')
+      return `<a id="${id}" class="brief-quote" href="/doc/${speech.slug}" data-year="${speech.date.slice(0,4)}"${i || !year ? ' inert' : ''}>
+        <blockquote>“${esc(speech.excerpt.quote)}”</blockquote>
+        <span class="brief-person"><img src="/photos/${pair.personId}.webp" alt="" width="44" height="44" loading="lazy">
+        <span><strong>${esc(name)}</strong><small>${shortDate(speech.date)} · ${speech.excerpt.proof ? 'Proof Hansard' : 'Hansard'}</small></span></span>
+      </a>`
+    }).join('')
+    return `<div class="quote-pair" data-label="${esc(pair.speaker + ' · ' + pair.topic)}">${links}</div>`
+  }).join('')
+  const earlier = window[0].pair.earlier
+  return cards + `<noscript><a href="/doc/${earlier.slug}">Read the earlier speech from ${shortDate(earlier.date)}</a></noscript>`
 }

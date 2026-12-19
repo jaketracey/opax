@@ -400,14 +400,110 @@ export function grantComparisons(file) {
   return results;
 }
 
-// The speech catalogue can include entries with word counts alone. Only
-// paired, reviewed, verbatim excerpts can appear inside quotation marks.
-export function speechPairs(file) {
-  const valid = s => /^speech-\d+$/.test(s?.slug) && /^\d{4}-\d{2}-\d{2}$/.test(s?.date) &&
-    Number.isFinite(Date.parse(s.date)) && typeof s.excerpt?.quote === 'string' &&
-    s.excerpt.quote.trim() && typeof s.excerpt.proof === 'boolean';
-  return (Array.isArray(file?.speeches) ? file.speeches : []).filter(pair =>
-    /^\d+$/.test(pair?.personId) && typeof pair.speaker === 'string' && typeof pair.topic === 'string' &&
-    ['senate','representatives'].includes(pair.chamber) && valid(pair.earlier) && valid(pair.recent) &&
-    pair.earlier.date.slice(0,4) < pair.recent.date.slice(0,4));
+// The server sends complete pairs. Switch links as a unit so a quote never
+// points to the wrong speech, even during a slow network connection.
+export function mountComparisons(root) {
+  const document = root.ownerDocument;
+  const view = document.defaultView;
+  const pairs = [...root.querySelectorAll('.quote-pair')];
+  if (!pairs.length) return;
+  const years = root.querySelector('#quote-years');
+  const pick = root.querySelector('#quote-pick');
+  const play = root.querySelector('#quote-play');
+  const next = root.querySelector('#quote-next');
+  const cards = root.querySelector('#quote-cards');
+  const reduced = view.matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = reduced.matches;
+  let visible = false;
+  let hovering = false;
+  let playRequested = false;
+  let timer;
+  let current = 0;
+  const sessionKey = 'opax-home-comparison';
+  const show = (index, year = 1) => {
+    const pair = pairs[index];
+    if (!pair) return;
+    current = index;
+    pick.selectedIndex = index;
+    for (const [i, button] of [...years.children].entries()) {
+      button.textContent = pair.children[i].dataset.year;
+      button.setAttribute('aria-controls', pair.children[i].id);
+      button.setAttribute('aria-pressed', String(i === year));
+    }
+    for (const link of cards.querySelectorAll('.brief-quote')) {
+      link.toggleAttribute('inert', link !== pair.children[year]);
+      link.hidden = false;
+    }
+    try { view.sessionStorage.setItem(sessionKey, pair.lastElementChild.getAttribute('href')); } catch { /* storage optional */ }
+  };
+  const schedule = () => {
+    view.clearTimeout(timer);
+    if (paused || !visible || document.hidden) return;
+    if (!playRequested && (hovering || root.contains(document.activeElement))) return;
+    timer = view.setTimeout(() => {
+      show((current + 1) % pairs.length);
+      schedule();
+    }, 20_000);
+  };
+  const setPaused = value => {
+    paused = value;
+    playRequested = !value;
+    play.title = paused ? 'Play comparisons' : 'Pause comparisons';
+    play.setAttribute('aria-label', play.title);
+    play.querySelector('path').setAttribute('d', paused ? 'M7 4l9 6-9 6Z' : 'M7 5v10m6-10v10');
+    cards.setAttribute('aria-live', paused ? 'polite' : 'off');
+    schedule();
+  };
+  years.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    setPaused(true);
+    show(current, button === years.firstElementChild ? 0 : 1);
+  });
+  years.hidden = false;
+  if (pairs.length === 1) {
+    cards.setAttribute('aria-live', 'polite');
+    show(0);
+    return;
+  }
+
+  pick.replaceChildren(...pairs.map((pair,i) => new view.Option(pair.dataset.label, String(i))));
+  pick.hidden = false;
+  pick.previousElementSibling.removeAttribute('hidden');
+  pick.addEventListener('change', () => {
+    setPaused(true);
+    show(pick.selectedIndex);
+  });
+  next.addEventListener('click', () => {
+    setPaused(true);
+    show((current + 1) % pairs.length);
+  });
+  play.parentElement.hidden = false;
+  play.addEventListener('click', () => setPaused(!paused));
+  // A return to the homepage in the same tab continues from the last speaker.
+  let previous = -1;
+  try {
+    const last = view.sessionStorage.getItem(sessionKey);
+    previous = pairs.findIndex(p => p.lastElementChild.getAttribute('href') === last);
+  } catch { /* use the hourly selection */ }
+  show((previous + 1) % pairs.length);
+  setPaused(paused);
+  playRequested = false;
+  reduced.addEventListener('change', () => { if (reduced.matches) setPaused(true); });
+  // Play should work while the button still has focus. Moving into the text
+  // or year controls puts the reading hold back in effect.
+  root.addEventListener('pointerover', event => {
+    if (event.pointerType !== 'mouse') return;
+    hovering = true;
+    if (!play.contains(event.target)) playRequested = false;
+    schedule();
+  });
+  root.addEventListener('pointerleave', () => { hovering = false; schedule(); });
+  root.addEventListener('focusin', () => { playRequested = false; schedule(); });
+  root.addEventListener('focusout', () => queueMicrotask(schedule));
+  document.addEventListener('visibilitychange', schedule);
+  new view.IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= .5;
+    schedule();
+  }, {threshold: .5}).observe(root);
 }

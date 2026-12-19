@@ -1,7 +1,7 @@
 import { JSDOM } from 'jsdom';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {grantComparisons,speechPairs,newest,safeSource,partyLabelHTML,statusLabelHTML,sourceLineHTML,billRowHTML,declarationRowHTML,industryGroups,mapSpan,mapSourceHTML,coverageLineHTML,billsSourceHTML,declarationsSourceHTML,sourceFreshness} from '../public/home-data.js';
+import {grantComparisons,newest,safeSource,partyLabelHTML,statusLabelHTML,sourceLineHTML,billRowHTML,declarationRowHTML,industryGroups,mapSpan,mapSourceHTML,coverageLineHTML,billsSourceHTML,declarationsSourceHTML,sourceFreshness} from '../public/home-data.js';
 import {readFileSync} from 'node:fs';
 test('recent lists use recording dates, retain ties, and exclude undated entries',()=>{
  const rows=[{id:1,date:'2026-09-01'},{id:2,date:'2026-09-19'},{id:3,date:'2026-09-19'},{id:4},{id:5,date:'2026-08-01'}];
@@ -162,14 +162,6 @@ test('every month in the homepage grant comparison has ranked awards and a recor
  const name=structuredClone(file);
  name.months[file.latest][1].recipient='<script>';
  assert.match(grantComparisons(name)[0].html,/&lt;script&gt;/);
-});
-
-test('only complete pairs of reviewed Hansard quotations can be compared',()=>{
- const pairs=speechPairs(JSON.parse(readFileSync(new URL('../public/social/speeches.json',import.meta.url),'utf8')));
- assert.ok(pairs.length>=2);
- assert.ok(pairs.some(p=>p.recent.slug==='speech-1635640' && p.earlier.slug==='speech-1571703'));
- const pair=pairs[0];
- assert.deepEqual(speechPairs({speeches:[null,{...pair,personId:'../other'},{...pair,recent:{...pair.recent,excerpt:null}},{...pair,earlier:{...pair.earlier,slug:'x'}}]}),[]);
 });
 
 test('the homepage and setup guide link directly to the two OPAX directory listings',()=>{

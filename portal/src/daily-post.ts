@@ -495,20 +495,25 @@ function calendarDay(value: string): boolean {
 
 // The exporter verifies the complete speech text and parliamentary source. At
 // composition time recheck the date against the *edition*, plus identity and URLs.
-async function speechFor(date: string, sources: DailyPostSources, people: Person[], exclude: string[]): Promise<SpeechPair | null> {
-  const data = await sources.asset('/social/speeches.json').catch(() => null) as {asOf: string; speeches: SpeechPair[]} | null
-  if (!data || !calendarDay(data.asOf) || data.asOf > date || !Array.isArray(data.speeches)) return null
+export function reviewedSpeechPairs(data: {asOf: string; speeches: SpeechPair[]} | null, date: string): SpeechPair[] {
+  if (!data || !calendarDay(data.asOf) || data.asOf > date || !Array.isArray(data.speeches)) return []
   const valid = (s: SpeechExample) => s && calendarDay(s.date) && /^speech-[1-9]\d*$/.test(s.slug)
     && s.url === `${ORIGIN}/doc/${s.slug}` && Number.isSafeInteger(s.words) && s.words >= 200
     && Number.isSafeInteger(s.mentions) && s.mentions > 0 && s.mentions * 2 <= s.words
     && !!s.excerpt && typeof s.excerpt.proof === 'boolean' && typeof s.excerpt.quote === 'string'
     && /^[A-Z][^\n…]{15,199}[.?!]$/.test(s.excerpt.quote) && s.excerpt.quote.split(/\s+/).length <= 25
     && typeof s.excerpt.gid === 'string' && s.excerpt.gid.includes('/' + s.date + '.')
-  const candidates = data.speeches.filter(s => s && typeof s.topic === 'string' && /^[a-z ]{3,32}$/.test(s.topic)
-    && !exclude.includes(`person:${s.speaker}`) && valid(s.earlier) && valid(s.recent) && s.earlier.slug !== s.recent.slug
-    && s.recent.date <= data.asOf && daysBetween(s.recent.date, date) < 42 && daysBetween(s.earlier.date, s.recent.date) >= 365
+  return data.speeches.filter(s => s && typeof s.speaker === 'string' && s.speaker.trim() && typeof s.topic === 'string' && /^[a-z ]{3,32}$/.test(s.topic)
+    && valid(s.earlier) && valid(s.recent) && s.earlier.slug !== s.recent.slug
+    && s.recent.date <= data.asOf && daysBetween(s.earlier.date, s.recent.date) >= 365
     && [s.earlier, s.recent].every(r => r.excerpt.gid.startsWith('uk.org.publicwhip/' + (s.chamber === 'senate' ? 'lords/' : 'debate/') + r.date + '.'))
-    && ['senate', 'representatives'].includes(s.chamber) && /^\d+$/.test(s.personId)
+    && ['senate', 'representatives'].includes(s.chamber) && /^\d+$/.test(s.personId))
+}
+
+async function speechFor(date: string, sources: DailyPostSources, people: Person[], exclude: string[]): Promise<SpeechPair | null> {
+  const data = await sources.asset('/social/speeches.json').catch(() => null) as {asOf: string; speeches: SpeechPair[]} | null
+  const candidates = reviewedSpeechPairs(data, date).filter(s =>
+    !exclude.includes(`person:${s.speaker}`) && daysBetween(s.recent.date, date) < 42
     && people.some(p => p.pid === s.personId && p.name === s.speaker && p.current
       && p.representation?.some(r => r.jurisdiction === 'federal' && r.chamber === s.chamber)))
     .sort((a,b) => b.recent.date.localeCompare(a.recent.date) || a.speaker.localeCompare(b.speaker))

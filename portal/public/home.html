@@ -24,12 +24,12 @@
     <link rel="stylesheet" href="/ui-controls.css?v=d5cdb8b45f" />
     <link rel="stylesheet" href="/ui-source.css?v=847ba6f695" />
     <link rel="stylesheet" href="/voice.css?v=6f8612ca59">
-    <link rel="stylesheet" href="/home.css?v=f1237dcf70" />
+    <link rel="stylesheet" href="/home.css?v=2e1a0ebba2" />
     <link rel="stylesheet" href="/nav.css?v=c38ca3cd35" />
     <script src="/quick-search.js?v=c1fa09e054" defer></script>
     <script src="/ui-source.js?v=d594622c13" defer></script>
     <script type="module" id="hp-navigation" src="/navigation.js?v=0ba1513b6f"></script>
-    <script type="module" src="/home.js?v=67290971db"></script>
+    <script type="module" src="/home.js?v=28e4cab30f"></script>
     <!-- After home.js in execution order; PostHog replays earlier events (analytics/index.js). -->
     <script src="/analytics.js?v=5bcec1371f" defer></script>
   </head>
@@ -122,17 +122,27 @@
                 <button type="button" aria-pressed="true" aria-controls="quote-late">2026</button>
               </div>
             </div>
-            <div class="compare-body" aria-live="polite">
-              <a id="quote-early" class="brief-quote" href="/doc/speech-1571703" hidden>
-                <blockquote>“Are we going to see changes to negative gearing?”</blockquote>
-                <span class="brief-person"><img src="/photos/10969.webp" alt="" width="44" height="44"><span><strong>Henry Pike MP</strong><small>12 Feb 2024 · Hansard</small></span></span>
-              </a>
-              <a id="quote-late" class="brief-quote" href="/doc/speech-1635640">
-                <blockquote>“This is the government that promised that they wouldn’t touch negative gearing or CGT.”</blockquote>
-                <span class="brief-person"><img src="/photos/10969.webp" alt="" width="44" height="44"><span><strong>Henry Pike MP</strong><small>26 Nov 2026 · Proof Hansard</small></span></span>
-              </a>
+            <div id="quote-cards" class="compare-body" aria-live="off">
+              <div class="quote-pair" data-label="Henry Pike · negative gearing">
+                <a id="quote-early" data-year="2024" class="brief-quote" href="/doc/speech-1571703" hidden>
+                  <blockquote>“Are we going to see changes to negative gearing?”</blockquote>
+                  <span class="brief-person"><img src="/photos/10969.webp" alt="" width="44" height="44"><span><strong>Henry Pike MP</strong><small>12 Feb 2024 · Hansard</small></span></span>
+                </a>
+                <a id="quote-late" data-year="2026" class="brief-quote" href="/doc/speech-1635640">
+                  <blockquote>“This is the government that promised that they wouldn’t touch negative gearing or CGT.”</blockquote>
+                  <span class="brief-person"><img src="/photos/10969.webp" alt="" width="44" height="44"><span><strong>Henry Pike MP</strong><small>26 Nov 2026 · Proof Hansard</small></span></span>
+                </a>
+              </div>
+              <noscript><a href="/explainers/henry-pike-negative-gearing">Compare both speeches</a></noscript>
             </div>
-            <noscript><a href="/explainers/henry-pike-negative-gearing">Compare both speeches</a></noscript>
+            <div class="quote-playback" role="group" aria-label="Comparison playback" hidden>
+              <button type="button" id="quote-play" aria-label="Pause comparisons" title="Pause comparisons">
+                <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7 5v10m6-10v10"/></svg>
+              </button>
+              <button type="button" id="quote-next" aria-label="Next comparison" title="Next comparison">
+                <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5"/></svg>
+              </button>
+            </div>
           </section>
           <a class="brief-secondary" href="/subject/donor/Fox%20Group%20Holdings%20Pty%20Ltd">
             <span class="brief-label">Political donations · 2024–25</span>
