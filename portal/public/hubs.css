@@ -32,7 +32,16 @@
    A year off screen skips layout and paint until it scrolls near (content-visibility),
    so 300-odd cards cost little; the jump links still land on it. */
 .hub-page .ui-page-head:has(+ .video-kinds) { margin-bottom: var(--space-group); }
+.video-search { display: flex; flex-wrap: wrap; gap: var(--space-row); align-items: end; margin-top: var(--space-block); max-width: 46rem; }
+.video-search .ui-field { flex: 1 1 18rem; min-width: 0; }
+.video-search .ui-input { --ui-font: var(--text-17); }
+.video-search a { display: inline-flex; align-items: center; min-height: var(--size-control); font: var(--type-label); }
+@media (max-width: 36rem) {
+  .video-search .ui-field { flex-basis: 100%; }
+  .video-search .ui-button { flex: 1; }
+}
 .video-kinds { margin: 0; }
+.video-kinds + .video-cards { grid-template-columns: minmax(0, 1fr); max-width: 46rem; margin-top: var(--space-block); }
 .video-kinds > ul { display: flex; flex-wrap: wrap; gap: var(--sp-8); margin: 0; padding: 0; list-style: none; }
 .video-kind-count { font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; opacity: .8; }
 .video-year { content-visibility: auto; contain-intrinsic-size: auto 1600px; }

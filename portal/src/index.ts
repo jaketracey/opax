@@ -4734,10 +4734,11 @@ async function buildRouteMeta(route: SeoRoute, url: URL, request: Request, env: 
         return base({title:page.title+' · OPAX',description:page.description,prerender:page.html,jsonLd:page.jsonLd,status:page.status})
       }
       if (route.hub === 'video') {
-        // ?kind= filters the one list; every filtered view's canonical is the bare page.
+        // Catalogue searches are shareable, but only the archive belongs in search engines.
+        const query = url.searchParams.get('q')?.trim() || ''
         const people = await loadPeople(env).catch(() => null)
-        const page = await senateVideoPage(<T>(path: string) => assetJson<T>(env,path),url.searchParams.get('kind'),people?.bySlug)
-        return base({title:page.title+' · OPAX',description:page.description,prerender:page.html,jsonLd:page.jsonLd,status:page.status})
+        const page = await senateVideoPage(<T>(path: string) => assetJson<T>(env,path),url.searchParams.get('kind'),people?.bySlug,{},query)
+        return base({title:page.title+' · OPAX',description:page.description,prerender:page.html,jsonLd:page.jsonLd,status:page.status,noindex:!!query})
       }
       if (route.hub === 'estimates') {
         const page = await estimatesPage(route.id,<T>(path: string) => assetJson<T>(env,path),sydneyDay(),

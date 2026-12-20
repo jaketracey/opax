@@ -446,6 +446,12 @@ adding a homepage entry.
 
 ## Senate estimates video
 
+The search on `/video/senate` matches video titles, linked senator names, dates, committee names
+and published highlight titles. It searches the catalogue only. Use `?q=26+February+2020` for a day,
+`?q=2026-10` for a month or `?kind=estimates&q=childcare` to narrow a search to hearings.
+The archive uses the sitting date where known and labels an upload date when that is all it has.
+Each hearing counts once even if Parliament published it in parts.
+
 The Senate video archive links to `/video/estimates`. A card opens one committee's hearing day at
 `/video/estimates/<ref>`, where the reference comes from ParlInfo. The day's Hansard covers all recording
 parts. We don't have verified timestamps for individual exchanges. The player loads only after a click.

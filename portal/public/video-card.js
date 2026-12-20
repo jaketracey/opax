@@ -45,7 +45,7 @@ export function personVideos(videos, slug, person = null) {
 export function videoCardHTML(v, { person = null } = {}) {
   if (!v || !VIDEO_ID.test(v.id)) return '';
   const who = person?.href && /^\/subject\/person\/[^/?#]+$/.test(person.href) ? `<a href="${esc(person.href)}">${esc(person.label)}</a>` : '';
-  const day = v.date ? shortDate(v.date) : '';
+  const day = v.date ? shortDate(v.date) : v.published ? `Uploaded ${shortDate(v.published)}` : '';
   const meta = [day, 'Australian Senate · YouTube'].filter(Boolean).join(' · ');
   return `<figure class="video-card" data-video-card>`
     + `<div class="video-frame"><button type="button" class="video-facade" data-video-id="${esc(v.id)}" data-video-title="${esc(v.title)}">`
