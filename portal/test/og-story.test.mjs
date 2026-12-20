@@ -166,6 +166,38 @@ test('the engraving cover with a note holds every row of words at its height: a 
   assert.ok(!walk(storySlideTree(tall, { photo, credit })).some(n => n.props?.style?.flexShrink === 0));
 });
 
+test('a full awards ledger keeps the disclosure between the headline and the first row', async () => {
+  const reference = 'Disclosed donor: University of Example Australia, AEC annual return · 2023-24 · https://transparency.aec.gov.au/';
+  const slide = {
+    ...slides.ledger, kicker: 'The same recipient', title: 'Forty awards, six departments', lines: [reference],
+    rows: Array.from({length: 5}, (_, i) => ({
+      c1: `202${i}-2${i + 1}`, c2: 'Autonomous learning for decision making in… · Australian Research Council', amount: `$${i + 1},480,000`,
+    })),
+    total: {label: '40 awards in the record', amount: '$98,832,873'},
+  };
+  for (const format of ['feed', 'story']) {
+    const tree = storySlideTree(slide, {}, format);
+    assert.ok(texts(tree).includes('Autonomous learning for decision making in…'));
+    const svg = await satori(tree, {width: 1080, height: format === 'feed' ? 1350 : 1920, fonts, embedFont: false});
+    // The renderer emits separate text nodes for words, currency signs and punctuation.
+    const parts = [];
+    for (const [, attrs, text] of svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)) {
+      const y = Number(/\by="([^"]+)"/.exec(attrs)?.[1]);
+      if (parts.at(-1)?.y === y) parts.at(-1).text += text;
+      else parts.push({y, text});
+    }
+    const start = parts.findIndex(p => p.text.startsWith('Disclosed'));
+    const end = parts.findIndex(p => p.text.startsWith(slide.rows[0].c1));
+    const disclosure = parts.slice(start, end);
+    assert.equal(disclosure.map(p => p.text).join(''), reference);
+    assert.ok(disclosure[0].y - parts[start - 1].y >= 40, format + ' has room below the title');
+    assert.ok(parts[end].y - disclosure.at(-1).y >= 40, format + ' has room above the first award');
+    const amounts = [...slide.rows, slide.total].map(r => parts.find(p => p.text.includes(r.amount))?.y);
+    assert.ok(amounts.every((y, i) => Number.isFinite(y) && (!i || y - amounts[i - 1] >= 70)));
+    assert.ok(parts.find(p => p.text === 'OPAX.COM.AU').y - amounts.at(-1) >= 50);
+  }
+});
+
 test('the number slide sets the figure at the card statistic size; the ledger clips long text on a word', () => {
   const number = storySlideTree(slides.number);
   const value = walk(number).find(n => n.props?.children === '$11.3m');
@@ -207,7 +239,7 @@ test('the closing slide is the page address alone: no path line under it, no wor
 
 test('the Victorian CTA keeps the address-only design and the exact small authorisation outside its clipped body', () => {
   const line = 'Authorised by Jake Tracey, Noice Pty Ltd, Level 6, 608/343 Little Collins Street, Melbourne VIC 3000.';
-  assert.equal(STORY_VERSION, 7, 'the new social artwork has its own cache key');
+  assert.equal(STORY_VERSION, 8, 'the new social artwork has its own cache key');
   const slide = {...slides.source, path: 'legacy path must not be drawn', authorisation: line};
   for (const format of ['feed', 'story']) {
     const tree = storySlideTree(slide, {}, format);
