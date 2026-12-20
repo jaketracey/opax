@@ -153,6 +153,46 @@ function findingsTitle(held: RecordRow[]): string {
   const only = kinds.size === 1 ? { finding: 'Findings', opinion: 'Opinions' }[String([...kinds][0])] : undefined
   return only || 'Findings, opinions and statements'
 }
+/** A commission can restart numbering in its final report. Keep existing links to
+ *  the first occurrence, reserving every original fragment before naming repeats. */
+function recommendationIndex(held: RecordRow[], reports: RecordRow[]) {
+  const original = held.map((item, i) => item.number == null ? `recommendations-${i + 1}` : `recommendation-${anchor(item.number)}`)
+  const reserved = new Set(original), used = new Set<string>()
+  const mixed = new Set(held.map(item => item.report)).size > 1
+  const groups = new Map<unknown, { source: string; links: string[] }>()
+  const entries = held.map((item, i) => {
+    let id = original[i]
+    if (used.has(id)) {
+      const stem = `recommendation-${anchor(item.report) || 'item'}-${anchor(item.number)}`
+      id = stem
+      for (let n = 2; reserved.has(id) || used.has(id); n++) id = `${stem}-${n}`
+    }
+    used.add(id)
+    let group = groups.get(item.report)
+    if (!group) {
+      const report = reports.find(r => r.key === item.report)
+      const kind = report?.kind && reports.filter(r => r.kind === report.kind).length === 1 ? human(report.kind) : ''
+      const source = mixed ? kind || String(report?.title || human(item.report) || 'Report') : ''
+      group = { source, links: [] }
+      groups.set(item.report, group)
+    }
+    const { source } = group
+    if (item.number != null) {
+      const label = source ? ` aria-label="${esc(source)}, recommendation ${esc(item.number)}"` : ''
+      group.links.push(`<li><a href="#${id}"${label}>${esc(item.number)}</a></li>`)
+    }
+    return { id, source }
+  })
+  // Keep the report's unnumbered headings in the text, outside the number index.
+  const numbered = held.filter(x => x.number != null)
+  if (numbered.length <= 12 || held.some(x => x.number == null && !x.label)) return { entries, jump: '' }
+  const numbers = [...groups.values()].filter(g => g.links.length).map(({ source, links }) =>
+    (source ? `<p class="rr-jump-label">${esc(source)}</p><ul role="list" aria-label="${esc(source)}">` : '<ul role="list">') +
+    links.join('') + '</ul>').join('')
+  const summary = mixed ? 'Go to a recommendation by report' : `Go to a recommendation (${esc(numbered[0].number)} to ${esc(numbered[numbered.length - 1].number)})`
+  const index = numbered.length > 60 ? `<details class="ui-disclosure rr-jump-fold"><summary>${summary}</summary>${numbers}</details>` : numbers
+  return { entries, jump: `<nav class="rr-jump" aria-label="Recommendation numbers">${index}</nav>` }
+}
 function items(part: 'findings' | 'recommendations', r: ReportDetail, mainDocument: string): Part {
   const c = r.record, held = records(c[part]), state = c[part + '_status']
   const reports = records(c.reports)
@@ -169,33 +209,26 @@ function items(part: 'findings' | 'recommendations', r: ReportDetail, mainDocume
     : r.report_type === 'royal_commission' && held.length ? r.caveats.find(x => /not findings of criminal or civil liability/.test(x)) : undefined
   const note = allegation ? `<p class="ui-section-note rr-caveat-inline">${esc(allegation)}</p>` : ''
   const statuses = held.map(i => object(i.status).as_published).filter(Boolean)
+  const index = part === 'recommendations' ? recommendationIndex(held, reports) : null
   const list = held.length ? `<ol class="rr-items" role="list">${held.map((item, i) => {
     const label = item.label ?? (part === 'recommendations' ? `Recommendation${item.number == null ? '' : ' ' + item.number}` : human(item.kind))
     const status = item.status ? object(item.status) : null
     const from = reports.length > 1 ? reports.find(d => d.key === item.report && !same(d.title, object(item.cite).document)) : null
-    const itemId = part === 'recommendations' && item.number != null ? `recommendation-${anchor(item.number)}` : `${part}-${i + 1}`
+    const entry = index?.entries[i]
+    const heading = entry?.source ? `<span class="rr-item-source">${esc(entry.source)}</span> ${esc(label)}` : esc(label)
     const kind = part === 'findings' && item.kind ? `<span class="ui-status rr-kind">${esc(human(item.kind))}</span>` : ''
-    return `<li class="rr-item" id="${esc(itemId)}"><div class="rr-item-head"><h3 class="rr-item-label">${esc(label)}</h3>${kind}</div>${from ? `<p class="rr-item-meta">${esc(from.title)}</p>` : ''}` +
-      `${prose(item.text, 'rr-item-text')}${citeLine(item.cite, mainDocument)}` +
+    return `<li class="rr-item" id="${entry?.id ?? `findings-${i + 1}`}"><div class="rr-item-head"><h3 class="rr-item-label">${heading}</h3>${kind}</div>${from ? `<p class="rr-item-meta">${esc(from.title)}</p>` : ''}` +
+      `${prose(item.text, 'rr-item-text')}${citeLine(item.cite, entry?.source ? '' : mainDocument)}` +
       (status ? `<div class="rr-status"><p class="rr-status-line"><span class="rr-status-title">Government-published status</span> <span class="ui-status">${esc(status.as_published)}</span></p>` +
         `${statusMeta(status)}${citeLine(status.cite)}</div>` : '') + `</li>`
   }).join('')}</ol>` : text(empty)
-  // Recommendation numbers as a quiet index; a very long index starts folded so the
-  // first recommendation is not a phone-screen of numbers away.
-  // An item the report prints without a number (its own heading is the label) is not in the index.
-  const numbered = held.filter(x => x.number != null)
-  const numbers = part === 'recommendations' && numbered.length > 12 && held.every(x => x.number != null || x.label)
-    ? `<ul role="list">${numbered.map(x => `<li><a href="#recommendation-${esc(anchor(x.number))}">${esc(x.number)}</a></li>`).join('')}</ul>` : ''
-  const jump = !numbers ? '' : numbered.length > 60
-    ? `<nav class="rr-jump" aria-label="Recommendation numbers"><details class="ui-disclosure rr-jump-fold"><summary>Go to a recommendation (${esc(numbered[0].number)} to ${esc(numbered[numbered.length - 1].number)})</summary>${numbers}</details></nav>`
-    : `<nav class="rr-jump" aria-label="Recommendation numbers">${numbers}</nav>`
   // How many carry each status, counted in the government's own words, in the order
   // they first appear: a count of labels, not a judgement of them.
   const tally = new Map<string, number>()
   for (const x of statuses) tally.set(String(x), (tally.get(String(x)) || 0) + 1)
   const statusNote = statuses.length ? `<p class="ui-section-note">${plural(statuses.length, 'recommendation has', 'recommendations have')} a status published by government, shown in the government's own words.</p>` +
     `<ul class="rr-tally" role="list" aria-label="Government-published statuses">${[...tally].map(([label, n]) => `<li><span class="ui-status">${esc(label)}</span> <span class="rr-tally-count">${figure(n)}</span></li>`).join('')}</ul>` : ''
-  return { id, title, count: held.length || undefined, html: note + partial + statusNote + jump + list }
+  return { id, title, count: held.length || undefined, html: note + partial + statusNote + (index?.jump ?? '') + list }
 }
 
 // ---- generated summary: the report's own summary first, then the generated sentences under their label, each with
