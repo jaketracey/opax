@@ -1,5 +1,5 @@
-import {mountDataTable} from './datatable.js?v=20eef38b2e';
-import {actInvoicesConfig,actInvoicesURL,decorateActInvoices} from './act-invoices-table.js?v=c6b624641b';
+import {mountDataTable} from './datatable.js?v=3837f08f77';
+import {actInvoicesConfig,actInvoicesURL,decorateActInvoices} from './act-invoices-table.js?v=c4c8b37a12';
 for(const root of document.querySelectorAll('[data-act-invoices-table]')){
  const definitions=JSON.parse(root.querySelector('[data-act-entity-definitions]')?.textContent||'{}');
  const guard=actInvoicesURL(new URL(location.href));

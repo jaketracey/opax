@@ -1,5 +1,5 @@
 /** Source-record text only: no recipient facets, person links or identity keys. */
-import {dataTableHTML} from './datatable.js?v=20eef38b2e';
+import {dataTableHTML} from './datatable.js?v=3837f08f77';
 // Keep the shared numeric/CSV contract; only SA's visible zero cents are removed.
 const withoutZeroCents=value=>value.replace(/(\$[\d,]+)\.00(?=["<]|$)/g,'$1');
 export const saGrantsPhoneColumns=['recipient','year','amount'];

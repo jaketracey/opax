@@ -92,6 +92,8 @@
 @media (prefers-reduced-motion: reduce) { .dt-root[aria-busy="true"][data-dt-stale] .dt tbody tr { transition: none; } }
 .dt-footer { justify-content: space-between; margin-block: var(--space-block); font: var(--type-fine); font-variant-numeric: tabular-nums; }
 .dt-count { margin: 0; }
+.dt-page-start { width: fit-content; margin: 0 0 var(--space-tight); font: var(--type-label); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.dt-page-start:focus-visible { outline: var(--border-focus) solid var(--money-ink); outline-offset: var(--space-line); }
 .dt-page-size { display: flex; align-items: center; gap: var(--space-tight); }
 .dt-root[data-density="compact"] .dt td { padding-block: var(--space-tight); }
 .dt-root:has(.dt-guide strong) .dt caption, .dt-sr { position: absolute; width: var(--border-hairline); height: var(--border-hairline); padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
