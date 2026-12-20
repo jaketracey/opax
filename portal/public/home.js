@@ -1,5 +1,4 @@
-import { shortDate } from './format.js';
-import { grantComparisons, speechPairs, hydrateCollections, hydrateLatest, hydrateToday, industryGroups, mapSourceHTML, refreshInfo } from '/home-data.js?v=83d20fd2de';
+import { grantComparisons, mountComparisons, hydrateCollections, hydrateLatest, hydrateToday, industryGroups, mapSourceHTML, refreshInfo } from '/home-data.js?v=cf0db58e6d';
 
 // The homepage and research workspace have separate document lifecycles.
 const legacyRoute = location.href.split('#')[1] || '';
@@ -24,21 +23,7 @@ if (headerBand) {
   measureHeader();
   if ('ResizeObserver' in window) new ResizeObserver(measureHeader).observe(headerBand);
 }
-// The quote and its source change together. With scripts disabled the
-// comparison link, the latest speech and both research destinations still work.
-const quoteYears = $('quote-years');
-const firstQuote = $('quote-early');
-firstQuote.setAttribute('inert', '');
-firstQuote.hidden = false;
-quoteYears.hidden = false;
-quoteYears.addEventListener('click', event => {
-  const button = event.target.closest('button');
-  if (!button) return;
-  for (const option of quoteYears.querySelectorAll('button')) {
-    option.setAttribute('aria-pressed', String(option === button));
-    $(option.getAttribute('aria-controls')).toggleAttribute('inert', option !== button);
-  }
-});
+mountComparisons(document.querySelector('.brief-compare'));
 
 const askToggle = $('hp-ask-open');
 const askPanel = $('hp-ask');
@@ -55,38 +40,6 @@ askToggle.addEventListener('click', event => {
 askPanel.addEventListener('keydown', event => {
   if (event.key === 'Escape') toggleAsk(false);
 });
-
-// Keep the printed comparison if the catalogue is unavailable. The native
-// select works with VoiceOver and avoids covering the source links on phones.
-async function loadSpeakers() {
-  const response = await fetch('/social/speeches.json');
-  if (!response.ok) return;
-  const pairs = speechPairs(await response.json());
-  const initial = pairs.findIndex(pair => '/doc/'+pair.recent.slug === $('quote-late').getAttribute('href'));
-  if (initial < 0 || pairs.length < 2) return;
-  const pick = $('quote-pick');
-  pick.replaceChildren(...pairs.map((pair,i) => new Option(pair.speaker+' · '+pair.topic, String(i))));
-  pick.selectedIndex = initial;
-  pick.addEventListener('change', () => {
-    const pair = pairs[pick.selectedIndex];
-    if (!pair) return;
-    for (const [index,speech] of [pair.earlier,pair.recent].entries()) {
-      const year = quoteYears.children[index];
-      const card = $(year.getAttribute('aria-controls'));
-      year.textContent = speech.date.slice(0,4);
-      card.href = '/doc/'+speech.slug;
-      card.querySelector('blockquote').textContent = '“'+speech.excerpt.quote+'”';
-      card.querySelector('img').src = '/photos/'+pair.personId+'.webp';
-      card.querySelector('strong').textContent = pair.chamber === 'senate' ? 'Senator '+pair.speaker : pair.speaker+' MP';
-      const date = shortDate(speech.date);
-      card.querySelector('small').textContent = date + (speech.excerpt.proof ? ' · Proof Hansard' : ' · Hansard');
-    }
-    quoteYears.lastElementChild.click();
-  });
-  pick.hidden = false;
-  pick.previousElementSibling.removeAttribute('hidden');
-}
-loadSpeakers().catch(() => { /* Both dated links are already in the HTML. */ });
 
 const searchHint = matchMedia('(max-width: 720px)');
 const updateHint = () => {
