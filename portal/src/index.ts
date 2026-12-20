@@ -6363,6 +6363,9 @@ async function renderSeoPage(route: SeoRoute, url: URL, request: Request, env: E
   if (route.kind === 'hub') rewriter.on('script[src]', { element(el) {
     if (/\/(app|spa-entry|spa-shell)\.js(?:\?|$)/.test(el.getAttribute('src') || '')) el.remove()
   } }).on('head', { element(el) { el.append('<link rel="stylesheet" href="/hubs.css">'+(videoCard ? '<link rel="stylesheet" href="/video-card.css" data-video-card-style><script type="module" src="/video-card.js"></script>' : ''),{html:true}) } })
+  if (route.kind === 'hub' && route.hub === 'editions' && route.id?.length === 10 && meta.status === 200) rewriter.on('head', { element(el) {
+    el.append('<link rel="stylesheet" href="/edition.css"><script type="module" src="/edition-map.js"></script>', {html:true})
+  } })
   if (route.kind === 'hub' && meta.prerender?.includes('data-estimates-video')) rewriter.on('head', { element(el) {
     el.append('<link rel="stylesheet" href="/estimates-video.css">' + (route.hub === 'estimates-video' && route.id ? '<script type="module" src="/estimates-video.js"></script>' : ''), {html:true})
   } })

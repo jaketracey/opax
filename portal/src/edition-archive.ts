@@ -2,7 +2,8 @@
  * freezes it in D1 before anyone has seen it, so the date alone is not enough. */
 import { storedEdition, type EditionRow } from './app-edition'
 import { APP_CACHE, melbourneDay, validDate } from './app-http'
-import type { DailyPost, DailyPostKind } from './daily-post'
+import { formatDate, formatMoney, type DailyPost, type DailyPostKind } from './daily-post'
+import returns from '../public/social/donations.json' with {type:'json'}
 import { htmlValidator, notModified } from './html-etag'
 import { reportsEnabled, reportsPath } from './reports-gate'
 import { escapeHtml as esc } from './seo-content'
@@ -118,10 +119,6 @@ async function monthLinks(env: Journal, now: number, selected: string | null) {
   return `<nav class="ui-section" id="edition-months" aria-labelledby="months-heading"><h2 class="ui-section-title" id="months-heading">Browse by month</h2><ul class="hub-jump-list" role="list">${selected ? '<li><a href="/editions">Latest</a></li>' : ''}${links.join('')}</ul></nav>`
 }
 
-function recordLink(post: DailyPost) {
-  return link(post.url.slice(ORIGIN.length), source[post.kind][2])
-}
-
 function row({post}: Entry) {
   const [kind, publisher] = source[post.kind]
   return `<li><p class="ui-row-meta"><time datetime="${post.date}">${displayDate(post.date)}</time> · ${kind}</p>
@@ -138,22 +135,106 @@ function captionLine(line: string) {
   return esc(line)
 }
 
-function article({post, paragraphs}: Entry) {
-  const [kind, publisher] = source[post.kind]
-  const month = post.date.slice(0,7)
-  const body = paragraphs.map(p => `<p>${p.split('\n').map(captionLine).join('<br>')}</p>`).join('')
-  return `<article class="hub-records">
-    <div class="ui-page-head">
-      <p class="ui-page-meta"><time datetime="${post.date}">${displayDate(post.date)}</time> · ${kind}</p>
-      <h1>${esc(post.title)}</h1>
-      <p class="hub-more">${recordLink(post)}</p>
-      <p class="ui-page-meta">${publisher} · The record may have changed since this edition.</p>
+// Never fill gaps in an archive entry from the current dataset or an unpublished
+// slide. Enhance only an exact match for *all* the dated rows that went public.
+function giftBreakdown({post, paragraphs}: Entry) {
+  if (post.kind !== 'donation' || !paragraphs[1] ||
+    post.subject !== `donation:${returns.period}:${post.title}`) return null
+  const {gifts = []} = returns.donations.find(d => d.donor === post.title && d.url === post.url) ?? {}
+  if (!gifts.length || !gifts.every(g => Number.isFinite(g.amount) && g.amount > 0)) return null
+  const rows = gifts.map(g => `${formatDate(g.date)} · ${formatMoney(g.amount)} to ${g.recipient}`)
+  if (rows.join('\n') !== paragraphs[1]) return null
+
+  // Sum cents once per party receipt, never the corroborating donor return.
+  const cents = gifts.map(g => Math.round(g.amount * 100))
+  const total = cents.reduce((a,b) => a+b, 0)
+  let offset = 0
+  const bars = cents.map((amount,i) => {
+    const x = 100 * offset / total
+    offset += amount
+    return `<rect data-party="${esc(gifts[i].party)}" x="${x}" width="${100 * amount / total}" height="1"/>`
+  })
+  const list = gifts.map(g => `<li data-party="${esc(g.party)}">
+    <span>${esc(g.recipient)}<time datetime="${esc(g.date)}">${formatDate(g.date)}</time></span>
+    <strong>${formatMoney(g.amount)}</strong></li>`)
+  return {
+    parties: [...new Set(gifts.map(g => g.party))],
+    html: `<section class="edition-gifts" aria-label="Gifts in this edition">
+      <h2>${formatMoney(total / 100)} <span>in ${gifts.length === 1 ? 'one gift' : gifts.length + ' gifts'}</span></h2>
+      <svg aria-hidden="true" viewBox="0 0 100 1" preserveAspectRatio="none">${bars.join('')}</svg>
+      <ul role="list">${list.join('')}</ul></section>`,
+  }
+}
+
+function editionMap(kind: DailyPostKind, parties: string[]) {
+  const type = kind === 'contract' ? 'contracts' : ['grant','program','largest'].includes(kind) ? 'grants' : 'receipts'
+  const controls = parties.length
+    ? [['', 'All parties'], ...parties.map(p => ['party:' + p, p])]
+    : [['receipts','Donations'], ['grants','Grants'], ['contracts','Contracts']]
+  const scope = parties.length
+    ? 'Choose a party to explore its donors across all years. The national map shows selected donors from federal returns.'
+    : 'Explore selected donors in federal political returns and their Commonwealth grants and contracts.'
+  return `<aside class="edition-map" aria-labelledby="edition-map-heading">
+    <div class="edition-map-head"><h2 id="edition-map-heading">3D money map</h2>
+      <a href="/money?type=${type}&amp;receipt=donations">Open full map</a></div>
+    <p>${scope}${kind === 'contract' ? ' State contracts are outside this map.' : ''}</p>
+    <div class="edition-focus" role="group" aria-label="Filter the national map by ${parties.length ? 'party' : 'record type'}" hidden>
+      ${controls.map(([id,label]) => `<button type="button" class="ui-chip" data-filter="${esc(id)}" aria-pressed="${id === (parties.length ? '' : type)}">${esc(label)}</button>`).join('')}
     </div>
-    ${post.kind === 'bill' ? `<p><strong>${MACHINE_SUMMARY_LABEL}</strong></p>` : ''}${body}
-    ${post.kind === 'bill' ? `<p class="ui-section-note">${MACHINE_NOTICE_STORED}</p>` : ''}
-    <nav class="ui-section" aria-label="More editions"><ul class="hub-jump-list" role="list">
-    <li>${link(ARCHIVE + '/' + month, displayMonth(month) + ' editions')}</li><li>${link(ARCHIVE, 'Latest editions')}</li><li>${link(EDITION_FEED,'RSS feed')}</li></ul></nav>
-  </article>`
+    <div class="edition-scene" role="group" aria-label="National money map"><p>${link('/money/receipts', 'Browse political receipts by donor and party')}</p></div>
+  </aside>`
+}
+
+function paragraph(text: string) {
+  const [start, ...lines] = text.split('\n')
+  if (lines.length === 2 && /^“.+”$/.test(lines[0]) && /^https:\/\/opax\.com\.au\/doc\/speech-\d+$/.test(lines[1])) {
+    return `<figure class="edition-quote"><figcaption>${esc(start)}</figcaption>
+      <blockquote>${esc(lines[0])}</blockquote>${captionLine(lines[1])}</figure>`
+  }
+  if (lines.length && lines.every(line => line.startsWith('• '))) {
+    return `<p><strong>${captionLine(start)}</strong></p><ul>${lines.map(line => `<li>${esc(line.slice(2))}</li>`).join('')}</ul>`
+  }
+  const note = /^(Photo: |Authorised by )/.test(start) ? ' class="edition-credit"' : ''
+  return `<p${note}>${[start,...lines].map(captionLine).join('<br>')}</p>`
+}
+
+function lead(post: DailyPost, text: string) {
+  if (!['contract','grant','program','largest'].includes(post.kind) || text.includes('\n')) return paragraph(text)
+  // Keep the precise award language around each published amount.
+  return `<p>${esc(text).replace(/\$\d[\d,]*(?:\.\d+)?[mkb]?\b/gi, '<strong>$&</strong>')}</p>`
+}
+
+function article(entry: Entry, recent: Awaited<ReturnType<typeof briefingEditions>>) {
+  const {post, paragraphs} = entry
+  const [kind, publisher, action] = source[post.kind]
+  const month = post.date.slice(0,7)
+  const breakdown = giftBreakdown(entry)
+  const others = recent.filter(e => e.date !== post.date).slice(0,3)
+  return `<div class="edition-layout">
+    <article class="edition-story">
+      <header>
+        <p class="edition-date"><strong>${kind}</strong><time datetime="${post.date}">${displayDate(post.date)}</time></p>
+        <h1>${esc(post.title)}</h1>
+        ${post.kind === 'bill' ? `<strong class="ui-tag">${MACHINE_SUMMARY_LABEL}</strong>` : ''}
+        <div class="edition-lead">${lead(post,paragraphs[0])}</div>
+      </header>
+      ${breakdown?.html ?? ''}
+      <div class="edition-copy">${paragraphs.slice(breakdown ? 2 : 1).map(paragraph).join('')}
+        ${post.kind === 'bill' ? `<p class="ui-section-note">${MACHINE_NOTICE_STORED}</p>` : ''}
+      </div>
+      <div class="edition-source">
+        <a class="ui-button" data-variant="primary" href="${esc(post.url.slice(ORIGIN.length))}">${action}</a>
+        <p>${publisher} · The record may have changed since this edition.</p>
+      </div>
+    </article>
+    ${editionMap(post.kind,breakdown?.parties ?? [])}
+  </div>
+  <nav class="ui-section edition-more" aria-label="More editions">
+    ${others.length ? `<h2 class="ui-section-title">More editions</h2><ul class="edition-stories" role="list">${others.map(e =>
+      `<li><time datetime="${e.date}">${displayDate(e.date)}</time>${link(e.href,e.title)}</li>`).join('')}</ul>` : ''}
+    <ul class="hub-jump-list" role="list">
+    <li>${link(ARCHIVE + '/' + month, displayMonth(month) + ' editions')}</li><li>${link(ARCHIVE, 'Latest editions')}</li><li>${link(EDITION_FEED,'RSS feed')}</li></ul>
+  </nav>`
 }
 
 const shell = (html: string) => `<section id="prerender" class="wrap hub-page">${html}</section>`
@@ -178,7 +259,7 @@ export async function editionArchive(env: Journal, period: string | null, now = 
       const date = displayDate(post.date)
       const description = `${source[post.kind][0]} · ${date}. ${post.title}. Read the edition and check the source from ${source[post.kind][1]}.`
       return { title:`${headline(post)} · ${date} · OPAX`, description, canonical, ogType:'article' as const,
-        trail:[{label:TITLE,href:ARCHIVE},{label:date}], prerender:shell(article(entry)),
+        trail:[{label:TITLE,href:ARCHIVE},{label:date}], prerender:shell(article(entry, await briefingEditions(env,now).catch(() => []))),
         jsonLd:{'@type':'Article', headline:headline(post), datePublished:entry.published.toISOString(), url:canonical,
           citation:post.url, publisher:{'@id':ORIGIN+'/#organization'}} }
     }
