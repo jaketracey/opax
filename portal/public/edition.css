@@ -1,0 +1,98 @@
+/* Daily editions keep the frozen story in reading order. The map has its
+   own column and scope so a current national figure never labels a gift. */
+.edition-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 4rem); align-items: start;
+}
+.edition-story { overflow-wrap: anywhere; }
+.edition-date {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-tight) var(--space-block);
+  margin: 0; color: var(--ink-soft); font: var(--type-metadata);
+}
+.edition-date strong { color: var(--bronze-ink); }
+.edition-story h1 {
+  font: var(--type-record-title); font-size: var(--text-34);
+  letter-spacing: -.035em; line-height: var(--leading-tight); margin: var(--space-row) 0 var(--space-block);
+}
+.edition-lead { font: var(--type-body); font-size: var(--text-22); line-height: var(--leading-normal); }
+.edition-lead p { margin: 0; }
+.edition-lead strong { color: var(--money-ink); }
+.edition-quote { margin: var(--space-block) 0; border-left: 3px solid var(--bronze-rule); padding-left: var(--space-block); }
+.edition-quote blockquote { margin: var(--space-tight) 0; font: var(--type-record); }
+.edition-quote figcaption, .edition-credit { font: var(--type-fine); color: var(--ink-soft); }
+.edition-story .ui-tag { margin-bottom: var(--space-row); }
+.edition-copy { font: var(--type-body); }
+.edition-copy p { margin: var(--space-block) 0 0; }
+.edition-copy ul { padding-left: 1.2em; margin: var(--space-tight) 0 0; }
+.edition-copy li + li { margin-top: var(--space-tight); }
+.edition-copy a, .edition-lead a, .edition-scene > p a, .edition-map-head a { color: var(--bronze-ink); text-decoration-color: currentColor; }
+.edition-source { margin-top: var(--space-block); }
+.edition-source p { margin: var(--space-row) 0 0; color: var(--ink-soft); font: var(--type-fine); }
+
+.edition-gifts { margin-top: var(--space-group); }
+.edition-gifts h2 { font: var(--type-display); color: var(--money-ink); margin: 0 0 var(--space-row); }
+.edition-gifts h2 span { font: var(--type-strong); color: var(--ink-soft); }
+.edition-gifts [data-party] { --dot: var(--party-oth); }
+.edition-gifts [data-party="Labor"] { --dot: var(--party-alp); }
+.edition-gifts [data-party="Liberal"] { --dot: var(--party-lib); }
+.edition-gifts [data-party="LNP"] { --dot: var(--party-lnp); }
+.edition-gifts [data-party="Nationals"] { --dot: var(--party-nat); }
+.edition-gifts svg { display: block; height: var(--sp-12); width: 100%; border-radius: var(--radius-sm); }
+.edition-gifts rect { fill: var(--dot); }
+.edition-gifts ul { list-style: none; padding: 0; margin: var(--space-tight) 0 0; }
+.edition-gifts li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-tight);
+  padding: var(--space-row) 0; border-bottom: 1px solid var(--divider-subtle); font: var(--type-strong);
+}
+.edition-gifts li::before {
+  content: ""; background: var(--dot); border-radius: 50%; margin-top: .37em;
+  width: var(--size-party-dot); height: var(--size-party-dot);
+}
+.edition-gifts strong { font-variant-numeric: tabular-nums; }
+.edition-gifts time, .edition-stories time { display: block; color: var(--ink-soft); font: var(--type-metadata); margin-top: var(--space-line); }
+
+.edition-map {
+  padding: var(--space-block); border-radius: var(--radius-md); background: var(--paper-sunken);
+  min-width: 0; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-row);
+}
+.edition-map-head, .edition-focus { display: flex; gap: var(--space-tight); align-items: center; flex-wrap: wrap; }
+.edition-map-head { justify-content: space-between; }
+.edition-map-head h2 { margin: 0; font: var(--type-heading); }
+.edition-map-head a { font: var(--type-control); }
+.edition-map > p { font: var(--type-metadata); margin: 0; color: var(--ink-soft); }
+.edition-focus[hidden], .edition-focus button[hidden] { display: none; }
+.edition-scene {
+  height: clamp(23rem, 32vw, 28rem); position: relative; overflow: hidden;
+  border-radius: var(--radius-md); background: var(--paper);
+}
+.edition-scene > p { margin: 0; padding: var(--space-block); display: grid; height: 100%; place-content: center; text-align: center; gap: var(--space-row); }
+.edition-scene :is(h2, h3) { font: var(--type-subheading); }
+.edition-scene .mm-card { z-index: 1; }
+/* The renderer reserves the zoom controls' full height above AND below the
+   scene on a narrow host. One row keeps the ring of industries legible. */
+@container (max-width: 540px) {
+  .edition-scene .mm-zoom { flex-direction: row; bottom: var(--space-tight); }
+}
+
+.edition-stories {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  list-style: none; margin: 0 0 var(--space-block); padding: 0; gap: var(--space-block);
+}
+.edition-stories a { display: block; margin-top: var(--space-line); font: var(--type-row-record); color: var(--ink); text-decoration: none; }
+.edition-stories a:is(:hover, :focus-visible) { color: var(--bronze-ink); text-decoration: underline; }
+@media (max-width: 57rem) {
+  .edition-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-group); }
+  .edition-story { max-width: 46rem; }
+  .edition-map { padding: var(--space-row); }
+  .edition-scene { height: clamp(19rem, 80vw, 26rem); }
+}
+@media (max-width: 26rem) {
+  .edition-story h1 { font-size: var(--text-28); }
+  .edition-lead { font: var(--type-body); }
+  .edition-gifts li { grid-template-columns: auto minmax(0,1fr); gap: var(--space-line) var(--space-tight); }
+  .edition-gifts strong { grid-column: 2; }
+}
+@media print {
+  .edition-layout { display: block; }
+  .edition-map, .edition-more { display: none; }
+}

@@ -141,10 +141,59 @@ test('the public quote keeps its proof date and both speeches, while a short-onl
   insert('2025-07-20',{...member,caption:'draft long text'},'bluesky');
   const doc=await html(await get('/editions/2025-07-21'));
   assert.deepEqual([...doc.querySelectorAll('article a[href^="/doc/"]')].map(a=>a.pathname),['/doc/speech-990','/doc/speech-112']);
+  assert.equal(doc.querySelectorAll('.edition-quote blockquote').length,2);
   assert.match(doc.querySelector('article').textContent,/1 June 2025 · Proof.*“First quote.”/s);
   const short=await (await get('/editions/2025-07-20')).text();
   assert.match(short,/Public short text/);
   assert.doesNotMatch(short,/draft long text/);
+});
+
+test('the national map belongs to published days only, and related links follow the publication gate',async t=>{
+  const {insert,get}=journal(t);
+  insert('2025-10-02',bill);
+  insert('2025-10-03',program);
+  insert('2025-10-04',{...bill,title:'Unpublished bill'},null);
+  const day=await html(await get('/editions/2025-10-02'));
+  assert.ok(day.querySelector('script[type=module][src="/edition-map.js"]'));
+  assert.ok(day.querySelector('link[href="/edition.css"]'));
+  assert.ok(day.querySelector('aside.edition-map a[href="/money?type=receipts&receipt=donations"]'));
+  assert.ok(day.querySelector('.edition-scene a[href="/money/receipts"]'));
+  assert.deepEqual([...day.querySelectorAll('.edition-focus button')].map(b=>b.dataset.filter),['receipts','grants','contracts']);
+  const awards=await html(await get('/editions/2025-10-03'));
+  assert.equal(awards.querySelector('.edition-focus [aria-pressed="true"]').dataset.filter,'grants');
+  assert.deepEqual([...day.querySelectorAll('.edition-stories a')].map(a=>a.pathname),['/editions/2025-10-03']);
+  assert.doesNotMatch(day.body.textContent,/Unpublished bill/);
+  for(const path of ['/editions','/editions/2025-10','/editions/2025-10-04',rss]){
+    assert.doesNotMatch(await (await get(path)).text(),/edition-map\.js|edition\.css|edition-scene/);
+  }
+});
+
+test('only the exact published gifts get a proportional breakdown and party controls',async t=>{
+  const {insert,get}=journal(t);
+  const title='Fox Group Holdings Pty Ltd';
+  const lead=title+' donated $500,000 to Australian Labor Party (ALP) and $500,000 to Liberal Party of Australia in 2024–25.';
+  const rows='15 May 2025 · $500,000 to Australian Labor Party (ALP)\n15 May 2025 · $500,000 to Liberal Party of Australia';
+  const post={kind:'donation',title,url:root+'/subject/donor/'+encodeURIComponent(title),subject:'donation:2024-25:'+title,
+    text:lead,caption:[lead,rows,'Each gift is counted once.','https://transparency.aec.gov.au/Download/AllAnnualData'].join('\n\n')};
+  insert('2026-02-07',post);
+  insert('2026-02-06',post,'bluesky');
+  insert('2026-02-05',{...post,caption:post.caption.replace('15 May','14 May')});
+  insert('2026-02-04',{...post,subject:'donation:2023-24:'+title});
+  const day=await html(await get('/editions/2026-02-07'));
+  assert.equal(day.querySelector('.edition-gifts h2').textContent,'$1,000,000 in 2 gifts');
+  assert.deepEqual([...day.querySelectorAll('.edition-gifts rect')].map(r=>[r.getAttribute('x'),r.getAttribute('width')]),[['0','50'],['50','50']]);
+  assert.deepEqual([...day.querySelectorAll('.edition-gifts li strong')].map(s=>s.textContent),['$500,000','$500,000']);
+  assert.equal(day.querySelectorAll('.edition-gifts time[datetime="2025-05-15"]').length,2);
+  assert.deepEqual([...day.querySelectorAll('.edition-focus button')].map(b=>b.dataset.filter),['','party:Labor','party:Liberal']);
+  assert.equal(day.querySelector('.edition-source a').href,post.url);
+  assert.ok(day.querySelector('article a[href="https://transparency.aec.gov.au/Download/AllAnnualData"]'));
+  assert.match(day.querySelector('article').textContent,/Each gift is counted once/);
+  for(const date of ['06','05','04']){
+    const other=await html(await get('/editions/2026-02-'+date));
+    assert.equal(other.querySelector('.edition-gifts, [data-filter^="party:"]'),null);
+    if(date==='06') assert.doesNotMatch(other.querySelector('article').textContent,/15 May|Each gift|\$1,000,000/);
+    if(date==='05') assert.match(other.querySelector('article').textContent,/14 May 2025/);
+  }
 });
 
 test('the archive includes reviewed company gifts and single awards and excludes withdrawn, unsafe and personal records',async t=>{
