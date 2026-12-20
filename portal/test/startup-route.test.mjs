@@ -6,6 +6,23 @@ import {JSDOM} from 'jsdom';
 import {pageMenuHTML} from '../public/page-actions-menu.js';
 const app=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
 const code=app.slice(app.indexOf('function routePrerequisites('),app.indexOf('async function route()'));
+test('the money registers can start while the cross-register donor index is unavailable',async()=>{
+  let requests=0;
+  const ready=Promise.resolve();
+  const donorViewReady={then(resolve){requests++;resolve();}};
+  const prerequisites=runInNewContext(code+';routePrerequisites',{
+    uiLabelsReady:ready,attributionReady:ready,personUrlsReady:ready,donorViewReady,
+  });
+  for(const kind of ['grants','contracts','receipts']){
+    const deps=prerequisites(['money',kind]);
+    assert.ok(deps.includes(ready),'shared labels are still required');
+    await Promise.allSettled(deps);
+    assert.equal(requests,0,'/money/'+kind);
+  }
+  for(const path of ['money','money/explain','subject/donor','subject/party','reports']){
+    assert.ok(prerequisites(path.split('/')).includes(donorViewReady),path+' keeps the identity check');
+  }
+});
 test('irrelevant pending helpers do not block money, tables or Ask; records retain identity and attribution',async()=>{
   const optional=new Promise(()=>{}),ready=Promise.resolve(),context={uiLabelsReady:ready,attributionReady:ready,personUrlsReady:ready,donorViewReady:ready,growthModulesReady:optional,pageMenusReady:optional,voteTablesReady:optional,saDisplayReady:optional};
   const prerequisites=runInNewContext(code+';routePrerequisites',context);

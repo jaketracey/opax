@@ -2242,9 +2242,12 @@ function syncRecordCore(path = location.pathname + location.search) {
 }
 let routeRequest = 0;
 function routePrerequisites(segs) {
-  const [view] = segs;
+  const [view, kind] = segs;
   const needsRecords = ['subject','bill','bills','doc','search','declared','reports','chat'].includes(view) || view === 'ask';
-  const needsDonorIdentity = view === 'subject' || view === 'money' || view === 'reports';
+  // The grants and contracts tables use their own endpoints. The receipts ledger
+  // resolves names from its selected return, and grant details load their own index.
+  const needsDonorIdentity = view === 'subject' || view === 'reports' ||
+    (view === 'money' && !['grants','contracts','receipts'].includes(kind));
   return [uiLabelsReady,
     ...(needsRecords ? [attributionReady,personUrlsReady] : []),
     ...(needsDonorIdentity ? [donorViewReady] : []),
