@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { JSDOM } from 'jsdom';
 import { projectReports } from '../../scripts/build_report_catalog.mjs';
 import { searchCatalog, searchCatalogPaged } from '../src/catalog-search.ts';
 import { renderReport, readReport, reportPreview } from '../src/report-records.ts';
@@ -171,6 +172,47 @@ test('inline list runs are set one to a line without changing a character', () =
   assert.equal((html.match(/class="rr-line rr-line-sub"/g) || []).length, 1);
   assert.ok(visible(html).includes(escapeHtml(words)));
   assert.match(html, /href="https:\/\/example\.gov\.au\/r\.pdf#page=3"[^>]*>Report, page 3</);
+});
+test('each interim and final recommendation jumps to its own words and PDF page', () => {
+  for (const [slug, counts, firstFinal] of [
+    ['vic-mental-health', [9, 65], 'recommendation-final-1'],
+    ['cth-antisemitism', [14, 74], 'recommendation-1-1'],
+  ]) {
+    const detail = projected.find(r => r.detail.slug === 'royal-commission-' + slug).detail;
+    const doc = JSDOM.fragment(renderReport(detail));
+    const nav = doc.querySelector('.rr-jump');
+    const groups = [...nav.querySelectorAll('ul')];
+    assert.deepEqual(groups.map(list => list.children.length), counts);
+    assert.deepEqual(groups.map(list => list.getAttribute('aria-label')), ['Interim report', 'Final report']);
+    const items = [...doc.querySelectorAll('#recommendations .rr-item')];
+    const links = [...nav.querySelectorAll('a')];
+    assert.equal(new Set(items.map(item => item.id)).size, detail.record.recommendations.length);
+    assert.equal(items[0].id, 'recommendation-1');
+    assert.equal(items[counts[0]].id, firstFinal);
+    for (const [i, rec] of detail.record.recommendations.entries()) {
+      const stage = rec.report === 'interim' ? 'Interim report' : 'Final report';
+      const item = doc.getElementById(links[i].hash.slice(1));
+      assert.equal(item, items[i]);
+      assert.equal(links[i].getAttribute('aria-label'), stage + ', recommendation ' + rec.number);
+      assert.ok(item.querySelector('h3').textContent.includes(stage));
+      const cite = item.querySelector('.rr-cite');
+      assert.equal(cite.href, rec.cite.url + '#page=' + rec.cite.page);
+      assert.ok(cite.textContent.includes(rec.cite.document));
+    }
+    if (slug === 'vic-mental-health') assert.equal(items[18].id, 'recommendation-10');
+  }
+});
+test('colliding recommendation labels do not displace later original links or invent report groups', () => {
+  const detail = structuredClone(projected.find(r => r.detail.slug === 'royal-commission-cth-disability').detail);
+  const recs = detail.record.recommendations;
+  recs.unshift(...['1.1', '1-1', '1.1', 'final-1-1'].map(number => ({ report: 'final', number, text: 'Example' })));
+  const doc = JSDOM.fragment(renderReport(detail));
+  const ids = [...doc.querySelectorAll('#recommendations .rr-item')].map(item => item.id);
+  assert.equal(new Set(ids).size, recs.length);
+  assert.equal(ids[0], 'recommendation-1-1');
+  assert.equal(ids[3], 'recommendation-final-1-1');
+  assert.equal(doc.querySelectorAll('.rr-jump ul').length, 1);
+  assert.deepEqual([...doc.querySelectorAll('.rr-jump a')].map(a => a.hash.slice(1)), ids);
 });
 test('government statuses are counted in their own words and each keeps its lead, date and source', () => {
   const royal = structuredClone(projected.find(r => r.detail.slug === 'royal-commission-cth-robodebt').detail);
