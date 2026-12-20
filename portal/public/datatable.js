@@ -574,11 +574,15 @@ export function mountDataTable(el, config) {
     win.addEventListener('resize', positionActions);
   }
 
-  function paint(error = '') {
+  function paint(error = '', paging = null) {
     if (destroyed) return;
     closeActions();
     if (win.location.href !== lastURL) { captureURL(); void refresh(); return; }
     const active = doc.activeElement, inside = root.contains(active);
+    // A tap need not focus its button in WebKit. Compare with focus at activation
+    // and check the old pager before replacing it, in case the reader moved on.
+    const pager = paging && paging.active === active && root.contains(paging.control)
+      ? paging.control.getBoundingClientRect() : null;
     const focused = inside ? active?.dataset?.focus : null;
     const identity = inside && !focused && Object.keys(active.dataset || {}).length ? JSON.stringify(active.dataset) : null;
     const focusTag = active?.tagName, focusValue = active?.getAttribute?.('value');
@@ -608,6 +612,19 @@ export function mountDataTable(el, config) {
     mountTableLoaders(root);
     syncSortTabs();
     for (const detail of root.querySelectorAll('details[data-panel]')) if (open.includes(detail.dataset.panel)) detail.open = true;
+    if (pager && page.rows.length) {
+      if (pager.bottom < 0 || pager.top > win.innerHeight) return;
+      // Start reading at the returned range. The old page button no longer
+      // exists, and falling back to search can open the phone keyboard.
+      const start = doc.createElement('p');
+      start.className = 'dt-page-start';
+      start.tabIndex = -1;
+      start.textContent = `Page ${page.page} · ${root.querySelector('.dt-count').textContent}`;
+      root.querySelector('.dt-scroll').before(start);
+      start.focus({preventScroll:true});
+      start.scrollIntoView?.({block:'start',behavior:'instant'});
+      return;
+    }
     if (focused) for (const field of root.querySelectorAll('[data-focus]')) if (field.dataset.focus === focused) {
       field.focus({preventScroll:true});
       if (selection && field.type === 'search') field.setSelectionRange(...selection);
@@ -640,8 +657,9 @@ export function mountDataTable(el, config) {
   function analytics(event) {
     win.dispatchEvent(new win.CustomEvent('opax:analytics', {detail:{event, properties:{table_id:config.id, page_type:config.pageType}}}));
   }
-  async function refresh() {
+  async function refresh(pager = null) {
     clearTimeout(timer);
+    const paging = pager ? {control:pager,active:doc.activeElement} : null;
     if (win.location.href !== lastURL) captureURL();
     const version = ++revision;
     controller?.abort(); exportController?.abort();
@@ -675,7 +693,7 @@ export function mountDataTable(el, config) {
       page=applyQuery(config.rows || [],config,query);view.loading=false;
       if (destroyed || version !== revision) return;
       query.page=page.page;
-      paint(); delete view.searchSelection; urlState(); root.removeAttribute('aria-busy'); return;
+      paint('',paging); delete view.searchSelection; urlState(); root.removeAttribute('aria-busy'); return;
     }
     controller=new win.AbortController(); root.setAttribute('aria-busy','true'); urlState();
     // A refetch keeps the rows it has (dimmed under aria-busy); with none to keep, the loader
@@ -694,7 +712,7 @@ export function mountDataTable(el, config) {
       if (destroyed || version !== revision) return;
       page=safePage(candidate,config);view.loading=false;settled=true;
       query.page=page.page;
-      paint(); delete view.searchSelection; urlState();
+      paint('',paging); delete view.searchSelection; urlState();
     } catch (error) {
       if (error?.name !== 'AbortError' && !destroyed && version === revision) {
         view.loading=false;
@@ -760,7 +778,7 @@ export function mountDataTable(el, config) {
       else if (Array.isArray(query.filters?.[data.remove])) query.filters[data.remove] = query.filters[data.remove].filter(v=>v !== data.value);
       else if (query.filters) delete query.filters[data.remove];
       query.page = 1; update('table_filter');
-    } else if (own(data,'page')) { query.page = Number(data.page); void refresh(); }
+    } else if (own(data,'page')) { query.page = Number(data.page); void refresh(target); }
     else if (own(data,'densityToggle')) { view.density = view.density === 'compact' ? 'comfortable' : 'compact'; paint(); }
     else if (own(data,'showConstant')) { view.constantsVisible.push(data.showConstant); if (!view.columnsVisible.includes(data.showConstant)) view.columnsVisible.push(data.showConstant); paint(); }
     else if (own(data,'export')) void download();
@@ -784,7 +802,7 @@ export function mountDataTable(el, config) {
       view.constantsVisible = target.checked ? [...new Set([...view.constantsVisible,data.column])] : view.constantsVisible.filter(k=>k !== data.column);
       if (next.length) view.columnsVisible = next;
       paint();
-    } else if (own(data,'pageSize')) { query.pageSize = Number(target.value); query.page = 1; void refresh(); }
+    } else if (own(data,'pageSize')) { query.pageSize = Number(target.value); query.page = 1; void refresh(target); }
   }
   function input(event) {
     if (!own(event.target.dataset,'search')) return;

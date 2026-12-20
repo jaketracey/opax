@@ -10,6 +10,29 @@ const EMPTY = /No results/;
 const server = {...workbenchConfig,rows:undefined,source:{endpoint:'/__fixtures/table/receipts'},loadingLabel:'Loading receipts'};
 const pageOf = (list,total = list.length) => ({rows:list,total,page:1,pageSize:5,facets:{}});
 
+test('client-side paging and rows per page move to the returned range without focusing search',() => {
+  const dom = new JSDOM('<main id="host"></main>',{url:'http://localhost/table?t.page=2'});
+  const doc = dom.window.document, host = doc.getElementById('host'), scrolls = [];
+  dom.window.HTMLElement.prototype.scrollIntoView = function () { scrolls.push(this); };
+  const handle = mountDataTable(host,workbenchConfig);
+  assert.equal(host.querySelector('.dt-count').textContent,'Showing 6–9 of 9');
+  assert.equal(scrolls.length,0,'opening a shared URL leaves the reader in place');
+  host.querySelector('[data-page="1"]').click();
+  assert.equal(doc.activeElement.textContent,'Page 1 · Showing 1–5 of 9');
+  const size = host.querySelector('[data-page-size]');
+  size.focus();
+  size.value = '10';
+  size.dispatchEvent(new dom.window.Event('change',{bubbles:true}));
+  assert.equal(doc.activeElement.textContent,'Page 1 · Showing 1–9 of 9');
+  assert.equal(scrolls.length,2);
+  const sort = host.querySelector('[data-sort="name"]');
+  sort.focus();
+  sort.click();
+  assert.equal(doc.activeElement.dataset.sort,'name');
+  assert.equal(scrolls.length,2);
+  handle.destroy();
+});
+
 /** A real DOM whose fetches wait until the test answers them, in any order. */
 function mount(html = dataTableHTML(server,pendingPage(server)),{ignoreAbort = false} = {}) {
   const dom = new JSDOM(`<!doctype html><main><div id="host">${html}</div></main>`,{url:'http://localhost/table'});
@@ -106,6 +129,61 @@ test('a refetch keeps the rows it has, marked busy and stale, until the new page
   assert.equal(t.busy(),false);
   assert.equal(t.host.hasAttribute('data-dt-stale'),false);
   assert.equal(t.status(),'Showing 1–5 of 9');
+  t.handle.destroy();
+});
+
+test('paging starts at the new rows only once they arrive, including a tap that never focuses the button',async () => {
+  const t = mount();
+  const doc = t.dom.window.document, scrolls = [];
+  t.dom.window.HTMLElement.prototype.scrollIntoView = function () { scrolls.push(this); };
+  t.requests[0].answer(pageOf(rows.slice(0,5),9));
+  await t.settle();
+  const status = t.host.querySelector('.dt-count');
+  t.host.querySelector('[data-page="2"]').click();
+  assert.equal(scrolls.length,0,'the old page and its loading state stay put');
+  t.requests[1].answer({...pageOf(rows.slice(5),9),page:2});
+  await t.settle();
+  const start = t.host.querySelector('.dt-scroll').previousElementSibling;
+  assert.equal(start.textContent,'Page 2 · Showing 6–9 of 9');
+  assert.equal(doc.activeElement,start);
+  assert.equal(start.tabIndex,-1);
+  assert.deepEqual(scrolls,[start]);
+  assert.equal(t.host.querySelector('.dt-count'),status);
+  const previous = t.host.querySelector('[data-page="1"]');
+  previous.focus();
+  previous.click();
+  t.requests[2].answer(pageOf(rows.slice(0,5),9));
+  await t.settle();
+  assert.equal(doc.activeElement.textContent,'Page 1 · Showing 1–5 of 9');
+  assert.equal(scrolls.length,2);
+  t.handle.destroy();
+});
+
+test('a delayed page respects a new focus or scroll position and failures never scroll',async () => {
+  const t = mount();
+  const doc = t.dom.window.document, scrolls = [];
+  t.dom.window.HTMLElement.prototype.scrollIntoView = function () { scrolls.push(this); };
+  t.requests[0].answer(pageOf(rows.slice(0,5),9));
+  await t.settle();
+  const next = t.host.querySelector('[data-page="2"]');
+  next.focus();
+  next.click();
+  t.host.querySelector('[data-search]').focus();
+  t.requests[1].answer({...pageOf(rows.slice(5),9),page:2});
+  await t.settle();
+  assert.equal(doc.activeElement,t.host.querySelector('[data-search]'));
+  const previous = t.host.querySelector('[data-page="1"]');
+  previous.focus();
+  previous.click();
+  previous.getBoundingClientRect = () => ({top:-100,bottom:-56});
+  t.requests[2].answer(pageOf(rows.slice(0,5),9));
+  await t.settle();
+  assert.equal(t.status(),'Showing 1–5 of 9');
+  t.host.querySelector('[data-page="2"]').click();
+  t.requests[3].fail();
+  await t.settle();
+  assert.equal(t.status(),'Table unavailable');
+  assert.equal(scrolls.length,0);
   t.handle.destroy();
 });
 
