@@ -14537,14 +14537,74 @@ function divisionMembersHTML(names, { ayes, noes } = {}) {
     return `${open}<p class="ui-empty">The member list could not load just now; the counts and the party split are unaffected.</p></section>`;
   }
   if (names.text) return `${open}<div class="division-markdown">${billNoteHTML(names.text)}</div></section>`;
-  const who = (list) => list.map((m) => `<li>${m.slug
-    ? `<a href="${personUrl(m.name)}">${esc(m.name)}</a>` : esc(m.name)}${m.party ? ` ${partyChipHTML(m.party)}` : ""}</li>`).join("");
+  const who = (list) => list.map((m) => {
+    const code = uiLabels.PARTY_MAP[String(m.party || "").toLowerCase()]?.[1];
+    const name = m.slug ? `<a href="${personUrl(m.name)}">${esc(m.name)}</a>` : esc(m.name);
+    return `<li${code ? ` data-party-code="${esc(code)}"` : ""}>${name}${m.party ? ` ${partyChipHTML(m.party)}` : ""}</li>`;
+  }).join("");
   const sides = [["Ayes", names.aye, ayes], ["Noes", names.no, noes], ...(names.paired?.length ? [["Paired, not counted", names.paired, names.paired.length]] : [])];
   return `${open}<div class="division-sides">${sides.map(([label, list, count]) => `<div>
         <h3 class="division-side">${label} <span>${list.length === Number(count ?? list.length) ? list.length.toLocaleString() : `${list.length.toLocaleString()} named (tally ${Number(count).toLocaleString()})`}</span></h3>
         ${list.length ? `<ul class="division-names" role="list">${who(list)}</ul>` : `<p class="division-none">None named.</p>`}</div>`).join("")}</div>
       ${names.missingParts ? `<p class="division-none">Part of this list could not load just now.</p>` : ""}
     </section>`;
+}
+
+/** Search the names actually published for this division. Leave the count,
+ * paired status, member links and partial-record warnings intact. */
+function wireDivisionFinder(section) {
+  const sides = section.querySelector(".division-sides");
+  if (!sides || !sides.querySelector("li")) return;
+  const groups = Array.from(sides.children, (group) => ({
+    group,
+    rows: Array.from(group.querySelectorAll("li"), (row) => ({
+      row, key: foldText(row.textContent), code: row.dataset.partyCode?.toLowerCase(),
+    })),
+  }));
+  const total = groups.reduce((sum, side) => sum + side.rows.length, 0);
+  const label = sides.querySelector(".ui-party") ? "Find a member or party" : "Find a member";
+  sides.id = "division-lists";
+  sides.insertAdjacentHTML("beforebegin", `<div class="division-finder">
+    <label class="ui-field">${label}
+      <input class="ui-input" type="text" role="searchbox" inputmode="search" autocomplete="off" spellcheck="false" aria-controls="division-lists">
+    </label>
+    <button type="button" class="ui-button" hidden>Clear</button>
+    <div class="ui-hint" role="status" aria-atomic="true"></div>
+  </div>`);
+  const finder = sides.previousElementSibling;
+  const input = finder.querySelector("input");
+  const clear = finder.querySelector("button");
+  const status = finder.querySelector('[role="status"]');
+  function filter() {
+    const query = input.value.trim();
+    const terms = foldText(query).split(" ").filter(Boolean);
+    let shown = 0;
+    for (const { group, rows } of groups) {
+      const before = shown;
+      for (const { row, key, code } of rows) {
+        row.hidden = !!query && (!terms.length || !terms.every((term) => key.includes(term) || term === code));
+        if (!row.hidden) shown++;
+      }
+      group.hidden = !!query && shown === before;
+    }
+    clear.hidden = !input.value;
+    status.textContent = !query ? "" : shown
+      ? `Showing ${shown} of ${total} names. Vote totals are unchanged.`
+      : "No match in the recorded names. A missing name does not establish absence.";
+  }
+  function reset() {
+    input.value = "";
+    filter();
+    input.focus();
+  }
+  input.addEventListener("input", filter);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && input.value && !event.isComposing) {
+      event.preventDefault();
+      reset();
+    }
+  });
+  clear.addEventListener("click", reset);
 }
 
 /** A division page's one heading and its chamber's name. The heading is the division's
@@ -14654,7 +14714,10 @@ function renderDivisionDoc({ d, entry, bills }, slug, manageFocus) {
   loadDivisionNames(slug, d).then((names) => {
     if (currentDocSlug !== slug) return; // the reader has moved on
     const slot = $("division-members");
-    if (slot) slot.outerHTML = divisionMembersHTML(names, { ayes, noes });
+    if (slot) {
+      slot.outerHTML = divisionMembersHTML(names, { ayes, noes });
+      wireDivisionFinder($("division-members"));
+    }
   });
 }
 

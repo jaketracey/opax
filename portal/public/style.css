@@ -2563,6 +2563,18 @@ article.mx-page .mx-section { margin-top: var(--space-section); }
 #panel-doc:has(.division-view) .doc-rule { display: none; }
 .division-names .ui-party { margin-left: var(--space-line); }
 .division-view { max-width: 52rem; margin-top: var(--space-section); }
+.division-finder {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end;
+  column-gap: var(--space-tight); max-width: 32rem; margin-bottom: var(--space-heading);
+}
+.division-finder .ui-input { --ui-font: var(--text-17); }
+.division-finder .ui-hint { grid-column: 1 / -1; }
+.division-finder .ui-hint:not(:empty) { padding-top: var(--space-row); }
+@media print {
+  .division-finder { display: none; }
+  .division-sides > [hidden] { display: block !important; }
+  .division-names > [hidden] { display: list-item !important; }
+}
 .division-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-group); }
 .division-side { margin: 0 0 var(--space-tight); font: var(--type-subheading); }
 .division-side span { font: var(--type-metadata); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
