@@ -54,10 +54,20 @@ function card(h: Hearing) {
   </a>`
 }
 
-export function videoPreview(index: VideoIndex) {
+function recordingLinks(recordings: Recording[]) {
+  return `<p>OPAX doesn’t yet have Hansard for these hearings. Watch them on Parliament’s YouTube channel.</p>
+    <ul class="ui-list" role="list">${recordings.map(h => `<li>${esc(fullTitle(h))} · ${h.videos.map((v,i) =>
+      `<a href="${watchUrl(v.id)}">${h.videos.length === 1 ? 'Watch' : 'Part ' + (i+1)}</a>`).join(' · ')}</li>`).join('')}</ul>`
+}
+
+export function videoPreview(index: VideoIndex, showAll = false) {
+  const hearings = showAll ? index.hearings : index.hearings.slice(0,3)
+  const recordings = showAll ? index.recordings : []
   return `<section class="ui-section" data-estimates-video><h2 class="ui-section-title">Senate estimates</h2>
-    <p class="ui-row-meta">Watch a hearing, read the highlights or ask a question about the evidence.</p>
-    <div class="hearing-grid">${index.hearings.slice(0,3).map(card).join('')}</div>
+    ${hearings.length ? `<p class="ui-row-meta">Watch a hearing, read the highlights or ask a question about the evidence.</p>
+    <div class="hearing-grid">${hearings.map(card).join('')}</div>` : ''}
+    ${recordings.length && hearings.length ? '<h3 class="ui-subsection-title">More recordings</h3>' : ''}
+    ${recordings.length ? recordingLinks(recordings) : ''}
     <a class="ui-button" href="${ESTIMATES_VIDEO}">All estimates hearings on video</a></section>`
 }
 
@@ -73,9 +83,7 @@ function listing(index: VideoIndex, footer: HubFooterConfig) {
     ${[...groups].map(([day, rows]) => `<section class="ui-section hearing-day" id="day-${day}">
       <h2 class="ui-section-title">${esc(date(rows[0]))}</h2><div class="hearing-grid">${rows.map(card).join('')}</div></section>`).join('')}
     ${recordings.length ? `<section class="ui-section"><h2 class="ui-section-title">More recordings</h2>
-    <p>OPAX doesn’t yet have Hansard for these hearings. Watch them on Parliament’s YouTube channel.</p>
-    <ul class="ui-list" role="list">${recordings.map(h => `<li>${esc(fullTitle(h))} · ${h.videos.map((v,i) =>
-      `<a href="${watchUrl(v.id)}">${h.videos.length === 1 ? 'Watch' : 'Part ' + (i+1)}</a>`).join(' · ')}</li>`).join('')}</ul></section>` : ''}
+    ${recordingLinks(recordings)}</section>` : ''}
     <p class="ui-page-meta">Recordings from the <a href="${esc(index.channel)}">Australian Parliament House Streaming Portal</a>. Summaries use Committee Hansard.</p>`
   const jsonLd = { '@type': 'ItemList', itemListElement: hearings.map((h,i) => ({ '@type': 'ListItem', position: i+1, name: fullTitle(h), url: 'https://opax.com.au' + pathFor(h) })) }
   return { title, description, html: hubShell(body, footer, trail('/video/senate', title)), jsonLd, status: 200 }

@@ -2,8 +2,8 @@
 // so videos outside the published sitting weeks are reachable too. Question Time and first
 // speeches are the shared click-to-play card (public/video-card.js), grouped by year and month,
 // newest first; the rest is a compact list of YouTube links, titled as the Senate published them.
-// The kind filter is a plain link (?kind=), so it works without a script. Nothing on the page
-// asks YouTube for anything until a card is pressed.
+// The filters are plain links and a GET form. They use the two published indexes, never
+// a transcript fetch per hearing. The player loads only when a card is pressed.
 import { sourceLineHTML } from '../public/party-page.js'
 import { shortDate } from '../public/format.js'
 import { videoCardHTML, watchUrl } from '../public/video-card.js'
@@ -32,8 +32,56 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 /** The day a video files under: its sitting day from the title, else its upload day. */
 const dayOf = (v: Video) => v.date || String(v.published || '').slice(0, 10)
 const newestFirst = (a: Video, b: Video) => dayOf(b).localeCompare(dayOf(a)) || String(b.published || '').localeCompare(String(a.published || ''))
-const href = (k: Kind | null) => k ? `${VIDEO_PATH}?kind=${k.param}` : VIDEO_PATH
 const count = (n: number) => n.toLocaleString('en-AU')
+const QUERY_LIMIT = 100
+
+function href(kind: string, query = '') {
+  if (kind === 'estimates' && !query) return ESTIMATES_VIDEO
+  const params = new URLSearchParams()
+  if (kind) params.set('kind', kind)
+  if (query) params.set('q', query)
+  return params.size ? `${VIDEO_PATH}?${params}` : VIDEO_PATH
+}
+
+const fold = (s: string) => s.normalize('NFD').replace(/[\p{M}’']/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+
+/** Two Question Time uploads have the same 2025 title, one published in 2024.
+ * For date searches use the day filed, without claiming an upload day was a sitting. */
+function filedDate(query: string) {
+  if (/^\d{4}(-\d{2}(-\d{2})?)?$/.test(query)) return query
+  const au = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(query)
+  if (au) return `${au[3]}-${au[2].padStart(2, '0')}-${au[1].padStart(2, '0')}`
+  const named = /^(?:(\d{1,2}) )?([a-z]{3,}) (\d{4})$/.exec(fold(query))
+  if (!named) return null
+  const month = MONTHS.findIndex(m => m.toLowerCase().startsWith(named[2])) + 1
+  if (!month) return null
+  const yearMonth = `${named[3]}-${String(month).padStart(2, '0')}`
+  return named[1] ? `${yearMonth}-${named[1].padStart(2, '0')}` : yearMonth
+}
+
+/** Search only the catalogue, including roster names and estimates highlight titles. */
+function videoMatcher(query: string) {
+  const exact = filedDate(query)
+  const terms = fold(query).split(' ').filter(Boolean)
+  return (day: string, title: string) => {
+    if (exact) return day.startsWith(exact)
+    const month = MONTHS[Number(day.slice(5, 7)) - 1] || ''
+    const words = fold(`${title} ${shortDate(day)} ${month}`).split(' ')
+    // A search for 3 March must not also find 13 March.
+    return terms.length > 0 && terms.every(t => /^\d+$/.test(t) ? words.includes(t) : words.some(w => w.includes(t)))
+  }
+}
+
+function searchForm(kind: string, query: string) {
+  return `<form role="search" aria-label="Senate video" class="video-search" method="get" action="${VIDEO_PATH}">
+    ${kind ? `<input type="hidden" name="kind" value="${esc(kind)}">` : ''}
+    <label class="ui-field">Find a video
+      <input class="ui-input" type="search" name="q" maxlength="${QUERY_LIMIT}" value="${esc(query)}" placeholder="Name, topic or date">
+    </label>
+    <button class="ui-button" data-variant="primary" type="submit">Search</button>
+    ${query ? `<a href="${esc(href(kind))}">Clear search</a>` : ''}
+  </form>`
+}
 
 /** Year, then month, newest first: [[year, [[month, rows]]]]. Rows without any date are left out. */
 export function groupVideos(rows: readonly Video[]): [string, [string, Video[]][]][] {
@@ -55,55 +103,86 @@ function personFor(v: Video, bySlug: ReadonlyMap<string, Person>) {
   return { href: `/subject/person/${v.person_slug}`, label: p ? (p.full || p.name) : 'The senator’s page' }
 }
 
-export function renderSenateVideo(data: { meta?: { updated?: string }; videos?: Video[] } | null, kindParam: string | null, bySlug: ReadonlyMap<string, Person> = new Map(), footer: HubFooterConfig = {}, estimates?: VideoIndex | null) {
+export function renderSenateVideo(
+  data: { meta?: { updated?: string }; videos?: Video[] } | null, kindParam: string | null,
+  bySlug: ReadonlyMap<string, Person> = new Map(), footer: HubFooterConfig = {}, estimates?: VideoIndex | null, search = '',
+) {
   const all = (Array.isArray(data?.videos) ? data!.videos : []).filter(v => v?.chamber === 'senate' && VIDEO_ID.test(v.id))
-  const of = (k: Kind) => all.filter(v => v.kind === k.kind)
+  const query = search.trim().slice(0, QUERY_LIMIT).trim()
+  const matches = videoMatcher(query)
+  const videos = query ? all.filter(v => {
+    const person = v.kind === 'first_speech' && v.person_slug && bySlug.get(v.person_slug)
+    return matches(dayOf(v), `${v.title} ${person ? person.full || person.name : ''}`)
+  }) : all
+  const hearings = estimates && query ? {
+    ...estimates,
+    hearings: estimates.hearings.filter(h => matches(h.date, `Senate estimates ${h.committee} ${h.highlights.map(t => t.title).join(' ')}`)),
+    recordings: estimates.recordings.filter(h => matches(h.date, `Senate estimates ${h.committee}`)),
+  } : estimates
+  const hearingCount = hearings ? hearings.hearings.length + hearings.recordings.length : 0
+  const of = (k: Kind) => videos.filter(v => v.kind === k.kind)
   // An unknown ?kind= shows everything; the canonical is the bare page either way.
   const chosen = VIDEO_KINDS.find(k => k.param === kindParam) ?? null
-  const shown = chosen ? of(chosen) : all
+  const onlyEstimates = kindParam === 'estimates' && !!estimates
+  const kind = chosen?.param ?? (onlyEstimates ? 'estimates' : '')
+  const shown = chosen ? of(chosen) : onlyEstimates ? [] : videos
   const cards = shown.filter(v => v.kind === 'question_time' || v.kind === 'first_speech')
   const others = shown.filter(v => v.kind === 'other').sort(newestFirst)
-  const years = groupVideos(cards)
 
   const title = 'Senate video'
   const description = estimates ? 'Question Time, senators’ first speeches and estimates hearings from the Australian Parliament.' : NOTE
   const source = sourceLineHTML({ updated: data?.meta?.updated || '', source: 'AuSenate YouTube channel',
     originals: [{ href: CHANNEL, label: 'AuSenate: The Senate Public Information Office' }, { href: YOUTUBE_TERMS, label: 'YouTube Terms of Service' }],
     notes: ['OPAX links and embeds the Senate’s own uploads, whole and as the Senate titled them. It never downloads, clips or re-hosts them. Playback is YouTube’s player, under YouTube’s terms; for the words spoken, the Hansard record is the source.'] })
-  let body = `<div class="ui-page-head"><h1>${esc(title)}</h1><p class="ui-lede">${esc(description)}</p>${source}</div>`
+  let body = `<div class="ui-page-head"><h1>${esc(title)}</h1>${query ? '' : `<p class="ui-lede">${esc(description)}</p>`}${source}
+    ${all.length || estimates || query ? searchForm(kind, query) : ''}</div>`
 
-  // Chips: All, then each kind that has rows. The chosen one is marked current.
-  const chips = [{ k: null as Kind | null, label: 'All', n: all.length }, ...VIDEO_KINDS.map(k => ({ k, label: k.label, n: of(k).length })).filter(c => c.n)]
-  const hearingLink = estimates ? `<li><a class="ui-chip" href="${ESTIMATES_VIDEO}">Estimates <span class="video-kind-count">${estimates.hearings.length}</span></a></li>` : ''
+  // The archive has a separate estimates directory. A search includes matching hearings
+  // in the results, counting each hearing once even if it has multiple recordings.
+  const chips = [{ param: '', label: 'All', n: videos.length + hearingCount },
+    ...VIDEO_KINDS.map(k => ({ param: k.param, label: k.label, n: of(k).length })).filter(c => c.n || (query && c.param === kind))]
+  if (estimates && (hearingCount || onlyEstimates)) chips.push({ param: 'estimates', label: 'Estimates', n: hearingCount })
   if (all.length || estimates) body += `<nav class="video-kinds" aria-label="Show"><ul role="list">${chips.map(c =>
-    `<li><a class="ui-chip" href="${esc(href(c.k))}"${c.k === chosen ? ' aria-current="true"' : ''}>${esc(c.label)} <span class="video-kind-count">${count(c.n)}</span></a></li>`).join('')}${hearingLink}</ul></nav>`
-  if (estimates && !chosen) body += videoPreview(estimates)
+    `<li><a class="ui-chip" href="${esc(href(c.param, query))}"${c.param === kind ? ' aria-current="true"' : ''}>${esc(c.label)} <span class="video-kind-count">${count(c.n)}</span></a></li>`).join('')}</ul></nav>`
+  const showHearings = !chosen && hearingCount > 0
+  if (hearings && showHearings) body += videoPreview(hearings, !!query || onlyEstimates)
 
-  // Jump links: one per year on the page, and the list of other videos.
+  // A lone search result already shows its date on the card.
+  const single = query && cards.length === 1 && !others.length && !showHearings
+  const years = single ? [] : groupVideos(cards)
   const jumps = [...years.map(([y]) => ({ id: `y${y}`, label: y })), ...(others.length && cards.length ? [{ id: 'other-video', label: 'Other Senate videos' }] : [])]
   if (jumps.length > 1) body += `<nav class="hub-jump" aria-label="Years"><ul class="hub-jump-list">${jumps.map(j => `<li><a href="#${j.id}">${esc(j.label)}</a></li>`).join('')}</ul></nav>`
 
+  const cardGrid = (rows: Video[]) => `<div class="video-cards">${rows.map(v => videoCardHTML(v, { person: personFor(v, bySlug) })).join('')}</div>`
+  if (single) body += cardGrid(cards)
   for (const [year, months] of years) {
     body += `<section class="ui-section video-year" id="y${year}"><h2 class="ui-section-title">${year}</h2>`
     for (const [month, rows] of months) {
       body += `<h3 class="ui-subsection-title" id="m${month}">${MONTHS[Number(month.slice(5, 7)) - 1]} ${year}</h3>`
-        + `<div class="video-cards">${rows.map(v => videoCardHTML(v, { person: personFor(v, bySlug) })).join('')}</div>`
+        + cardGrid(rows)
     }
     body += '</section>'
   }
   if (others.length) body += `<section class="ui-section" id="other-video"><h2 class="ui-section-title">Other Senate videos</h2>`
     + `<p class="video-others-note">“60 seconds in the Senate”, lectures, valedictories and explainers. Each opens on YouTube.</p>`
     + `<ul class="ui-list video-others" role="list">${others.map(v => `<li><p class="ui-row-title"><a href="${esc(watchUrl(v.id))}" rel="noopener">${esc(v.title)}</a></p>`
-      + `<p class="ui-row-meta">${esc([dayOf(v) ? shortDate(dayOf(v)) : '', 'YouTube'].filter(Boolean).join(' · '))}</p></li>`).join('')}</ul></section>`
-  if (!cards.length && !others.length) body += `<p class="video-empty">${all.length ? 'No videos of this kind yet.' : 'No Senate videos are published here yet.'} <a href="${VIDEO_PATH}">All Senate video</a></p>`
+      + `<p class="ui-row-meta">${esc([dayOf(v) ? (v.date ? '' : 'Uploaded ') + shortDate(dayOf(v)) : '', 'YouTube'].filter(Boolean).join(' · '))}</p></li>`).join('')}</ul></section>`
+  const results = shown.length + (showHearings ? hearingCount : 0)
+  if (!results) {
+    if (!query) body += `<p class="video-empty">${all.length ? 'No videos of this kind yet.' : 'No Senate videos are published here yet.'} <a href="${VIDEO_PATH}">All Senate video</a></p>`
+    else if (kind && (videos.length || hearingCount)) body += `<p class="video-empty">No matches in this category. <a href="${esc(href('', query))}">See matches in all categories</a></p>`
+    else body += `<p class="video-empty">No matching videos. Try a surname, a shorter title or a date such as 26 November 2026.
+      For words spoken in Parliament, <a href="/ask?${esc(new URLSearchParams({view: 'search', q: query}).toString())}">search the record</a>.</p>`
+  }
 
-  const pageTitle = chosen ? `${title}: ${chosen.label}` : title
+  const pageTitle = query ? `${title} search · ${count(results)} ${results === 1 ? 'result' : 'results'}`
+    : chosen ? `${title}: ${chosen.label}` : title
   return { title: pageTitle, description, html: hubShell(body, footer, trail(VIDEO_PATH)), jsonLd: null, status: 200 }
 }
 
-export async function senateVideoPage(read: ReadAsset, kindParam: string | null, bySlug: ReadonlyMap<string, Person> = new Map(), footer: HubFooterConfig = {}) {
+export async function senateVideoPage(read: ReadAsset, kindParam: string | null, bySlug: ReadonlyMap<string, Person> = new Map(), footer: HubFooterConfig = {}, search = '') {
   const [data, estimates] = await Promise.all([
     read<{ meta?: { updated?: string }; videos?: Video[] }>('/video/senate.json').catch(() => null), videoIndex(read),
   ])
-  return renderSenateVideo(data, kindParam, bySlug, footer, estimates)
+  return renderSenateVideo(data, kindParam, bySlug, footer, estimates, search)
 }

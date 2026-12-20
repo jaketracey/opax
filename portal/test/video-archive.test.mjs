@@ -129,6 +129,81 @@ test('senateVideoPage survives a missing file', async () => {
 });
 
 const {JSDOM, requestInterceptor} = jsdom;
+const search = (query, kind = null, index = null, source = data) =>
+  renderSenateVideo(source, kind, bySlug, {}, index, query).html;
+
+test('archive search matches the linked name, keeps the query across kinds and can recover an empty category', () => {
+  const query = 'JÁNE quill';
+  const doc = new JSDOM(search(query, 'question-time')).window.document;
+  const form = doc.querySelector('form[role=search]');
+  assert.equal(form.getAttribute('action'), '/video/senate');
+  assert.equal(form.method, 'get');
+  assert.equal(form.elements.q.value, query);
+  assert.equal(form.elements.kind.value, 'question-time');
+  assert.equal(form.querySelector('a').getAttribute('href'), '/video/senate?kind=question-time');
+  assert.equal(doc.querySelector('.video-kinds [aria-current]').textContent, 'Question Time 0');
+  assert.equal(doc.querySelector('.video-empty a').getAttribute('href'), '/video/senate?q=J%C3%81NE+quill');
+  const link = doc.querySelector('.video-kinds a[href*="kind=first-speech"]');
+  assert.equal(link.getAttribute('href'), '/video/senate?kind=first-speech&q=J%C3%81NE+quill');
+  const html = search(query, 'first-speech');
+  assert.deepEqual(ids(html), ['fsFix000001']);
+  assert.match(html, /href="\/subject\/person\/jane-quill"/);
+  assert.doesNotMatch(html, /iframe|id="y2021"|other-video/);
+  assert.match(search('committee system'), /watch\?v=otFix000002/);
+  assert.match(search('no matches here'), /No matching videos/);
+  assert.deepEqual(ids(search('   ')), ids(renderSenateVideo(data, null).html));
+});
+
+test('dates use the day filed and flag uploads when the sitting date is unknown', () => {
+  const title = 'Senate Question Time, 9 February 2021';
+  const source = { videos: [...videos,
+    row('qtFix000006', title, 'question_time', null, '2020-02-09T07:00:00Z')] };
+  for (const q of ['9 Feb 2021', '09 February 2021', '2021-02-09', '9/2/2021']) {
+    assert.deepEqual(ids(search(q, null, null, source)), ['qtFix000004'], q);
+  }
+  const earlier = search('February 2020', null, null, source);
+  assert.deepEqual(ids(earlier), ['qtFix000006']);
+  assert.ok(earlier.includes(title), 'retain the original title even when dates disagree');
+  assert.match(earlier, /Uploaded 9 Feb 2020/);
+  assert.deepEqual(ids(search('3 Oct 2026')), []);
+  assert.deepEqual(ids(search('2026-10')), ['qtFix000002', 'fsFix000001', 'qtFix000003']);
+  assert.match(search('lecture'), /Uploaded 20 Jan 2026/);
+});
+
+test('estimates matches include hearings beyond the preview and count multi-part recordings once', () => {
+  const index = {
+    hearings: [1,2,3,4].map(n => ({ ref: String(20000 + n), committee: 'Health', date: '2026-10-15',
+      videos: [{id: 'qtFix000001'}], highlights: [{title: n === 4 ? 'Children’s dental visits' : 'Spending'}] })),
+    recordings: [{committee: 'Transport', date: '2026-10-15', videos: [{id: 'otFix000001'}, {id: 'otFix000002'}]}],
+  };
+  const html = search('childrens dental', null, index);
+  assert.match(html, /href="\/video\/estimates\/20004"/);
+  assert.doesNotMatch(html, /No matching videos|More recordings|\/20001/);
+  const all = new JSDOM(search('15 October 2026', null, index)).window.document;
+  assert.equal(all.querySelectorAll('.hearing-card').length, 4);
+  assert.equal(all.querySelectorAll('[data-video-card]').length, 1);
+  assert.equal(all.querySelector('.video-kinds [aria-current]').textContent, 'All 6');
+  assert.equal(all.querySelector('a[href*="kind=estimates"]').textContent, 'Estimates 5');
+  const recording = search('transport', 'estimates', index);
+  assert.match(recording, /doesn’t yet have Hansard/);
+  assert.match(recording, /watch\?v=otFix000002">Part 2/);
+  assert.doesNotMatch(recording, /hearing-card|ask a question|No matching videos/);
+});
+
+test('the server treats a query as bounded text, including punctuation and pasted markup', () => {
+  const q = '"><b id="pasted">hello</b> & ' + 'a'.repeat(150);
+  const doc = new JSDOM(search(q, 'unknown')).window.document;
+  assert.equal(doc.querySelector('#pasted'), null);
+  assert.equal(doc.querySelector('[name=q]').value, q.slice(0,100));
+  assert.equal(doc.querySelector('[name=kind]'), null);
+  const href = new URL(doc.querySelector('.video-kinds a').getAttribute('href'), 'https://opax.com.au');
+  assert.deepEqual([...href.searchParams], [['q', q.slice(0,100)]]);
+  const wider = new URL(doc.querySelector('.video-empty a').getAttribute('href'), 'https://opax.com.au');
+  assert.equal(wider.pathname, '/ask');
+  assert.deepEqual([...wider.searchParams], [['view', 'search'], ['q', q.slice(0,100)]]);
+  assert.match(search('???'), /No matching videos/);
+});
+
 test('the archive page loads no YouTube player until a card is pressed', async () => {
   const urls = [];
   const resources = {interceptors: [requestInterceptor((request) => { urls.push(request.url); return new Response('', {status: 200, headers: {'content-type': 'text/html'}}); })]};
@@ -223,6 +298,13 @@ test('the real Worker serves /video/senate as a server page, offline, from a scr
     }
     const quill = await (await worker.fetch('/video/senate?kind=first-speech')).text();
     assert.match(quill, /<a href="\/subject\/person\/jane-quill">Jane Quill<\/a>/);
+    const result = await worker.fetch('/video/senate?kind=first-speech&q=Jane');
+    assert.equal(result.status, 200);
+    assert.equal(result.headers.get('x-robots-tag'), 'noindex');
+    const html = await result.text();
+    assert.deepEqual(ids(html), ['fsFix000001']);
+    assert.match(html, /<link rel="canonical" href="https:\/\/opax\.com\.au\/video\/senate">/);
+    assert.match(html, /<script type="module" src="\/video-card\.js">/);
     // Only the exact address: the data file is still an asset, and nothing else is claimed.
     assert.equal((await worker.fetch('/video/senate.json')).status, 200);
     assert.deepEqual(outbound, []);
