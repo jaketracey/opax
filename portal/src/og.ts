@@ -871,14 +871,19 @@ function storyRenderer(paper: boolean) {
   }
 
   function ledgerSlide(slide: Extract<StorySlide, { type: 'ledger' }>, images: StoryImages, g: StoryGeometry): El {
+    // A disclosure can add three lines above five two-line awards. Leave room
+    // for it before layout shrinks the text boxes into one another.
+    const compact = slide.rows.length + slide.lines.length >= 5
+    const intro = compact ? storyLines(slide.lines, false, 4, 18, 32) : storyLines(slide.lines)
+    const rowPad = compact ? 10 : 20
     const C1 = 170, AMT = 260, GAP = 24, SIZE = 34
     const c2Width = P_TEXT_WIDTH - C1 - AMT - GAP * 2
     const rows = slide.rows.slice(0, 5).map((r) =>
       h(
         'div',
-        { style: { display: 'flex', alignItems: 'flex-start', width: P_TEXT_WIDTH, paddingTop: 20, paddingBottom: 20, borderTop: `1px solid ${S_SOFT_RULE}`, fontFamily: SANS, fontSize: SIZE, lineHeight: 1.3 } },
+        { style: { display: 'flex', alignItems: 'flex-start', width: P_TEXT_WIDTH, paddingTop: rowPad, paddingBottom: rowPad, borderTop: `1px solid ${S_SOFT_RULE}`, fontFamily: SANS, fontSize: SIZE, lineHeight: 1.3 } },
         h('div', { style: { width: C1, color: accent, fontWeight: 700, letterSpacing: '0.04em', flexShrink: 0 } }, clipToLines(storyText(r.c1), C1, SIZE, SANS_EM * 1.1, 1)),
-        h('div', { style: { display: 'flex', width: c2Width, marginLeft: GAP, color: ink } }, clipToLines(storyText(r.c2), c2Width, SIZE, SANS_EM, 2)),
+        h('div', { style: { display: 'flex', width: c2Width, marginLeft: GAP, color: ink } }, clipToLines(storyText(r.c2), c2Width, SIZE, SANS_EM, 2).replace(/… ·…$/, '…')),
         h('div', { style: { width: AMT, marginLeft: GAP, color: ink, fontWeight: 700, textAlign: 'right', flexShrink: 0 } }, storyText(r.amount)),
       ),
     )
@@ -894,9 +899,9 @@ function storyRenderer(paper: boolean) {
       storyMasthead(),
       storyBody([
         storyKicker(slide.kicker),
-        storyHeadline(slide.title, 92, 3),
-        ...storyLines(slide.lines, false, 3),
-        h('div', { style: { display: 'flex', flexDirection: 'column', width: P_TEXT_WIDTH, marginTop: 40 } }, ...rows, total),
+        storyHeadline(slide.title, compact ? 68 : 92, 3),
+        ...intro,
+        h('div', { style: { display: 'flex', flexDirection: 'column', width: P_TEXT_WIDTH, marginTop: compact ? 24 : 40 } }, ...rows, total),
         storyNote(slide.note),
       ]),
       storyFooter(null, false, slide.authorisation),
