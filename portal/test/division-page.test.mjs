@@ -7,7 +7,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { JSDOM } from 'jsdom';
 import { personUrl } from '../public/canonical-urls.js';
+import * as uiLabels from '../public/labels.js';
 import { renderDivisionAnswer } from '../src/seo-content.ts';
 
 const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -29,11 +31,13 @@ function fn(name) {
   throw new Error(`unbalanced ${name}`);
 }
 
-/** The three division helpers, with `api` (the page's fetch wrapper) stubbed. */
+/** The division helpers, with `api` (the page's fetch wrapper) stubbed. */
 function page(answers) {
   const calls = [];
   const context = {
     personUrl,
+    uiLabels,
+    partyChipHTML: uiLabels.partyLabelHTML,
     calls,
     api: async (path) => {
       calls.push(path);
@@ -45,7 +49,8 @@ function page(answers) {
     billNoteHTML: (text) => `<p>${String(text)}</p>`,
   };
   runInNewContext(`${fn('divisionNamesFromResource')}\n${fn('loadDivisionNames')}\n${fn('divisionMembersHTML')}
-    Object.assign(globalThis, { divisionNamesFromResource, loadDivisionNames, divisionMembersHTML });`, context);
+    ${fn('foldText')}\n${fn('wireDivisionFinder')}
+    Object.assign(globalThis, { divisionNamesFromResource, loadDivisionNames, divisionMembersHTML, wireDivisionFinder });`, context);
   return context;
 }
 const slug = 'division-federal-representatives-1080';
@@ -133,6 +138,72 @@ test('an export with a member list is the source: no index read, names linked to
   assert.match(html, /<a href="\/subject\/person\/penny-allman-payne">Penny Allman-Payne<\/a>/);
   assert.match(text(html), /Ayes 2 Penny Allman-Payne David Pocock Noes 1 Sue Lines/);
   assert.doesNotMatch(html, /Fatima Payman/, 'absent members are not on either side');
+});
+
+function finder(ctx, names, counts) {
+  const { document, Event, KeyboardEvent } = new JSDOM(ctx.divisionMembersHTML(names, counts)).window;
+  ctx.wireDivisionFinder(document.querySelector('#division-members'));
+  const input = document.querySelector('[role="searchbox"]');
+  return {
+    document, input, status: document.querySelector('[role="status"]'),
+    search(value) { input.value = value; input.dispatchEvent(new Event('input')); },
+    escape() { input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); },
+    rows: () => [...document.querySelectorAll('.division-sides > :not([hidden]) li:not([hidden])')],
+  };
+}
+
+test('find a member or party in either column without changing links, tallies or fetching more records', async () => {
+  const ctx = page({});
+  const d = { ayes: 2, noes: 1, members: [
+    { name: 'Alice Jordan-Baird', person_slug: 'alice-jordan-baird', party: 'Labor', vote: 'aye' },
+    { name: "Clare O'Neil", person_slug: 'clare-oneil', party: 'Labor', vote: 'aye' },
+    { name: 'Zoe McKenzie', person_slug: 'zoe-mckenzie', party: 'Liberal', vote: 'no' },
+  ] };
+  const f = finder(ctx, await ctx.loadDivisionNames(slug, d), d);
+  const [alice, clare, zoe] = f.rows();
+  assert.equal(f.input.labels[0].textContent.trim(), 'Find a member or party');
+  f.search('  mckenzie ZOË ');
+  assert.deepEqual(f.rows(), [zoe]);
+  assert.equal(zoe.querySelector('a').getAttribute('href'), '/subject/person/zoe-mckenzie');
+  assert.equal(f.document.querySelector('.division-sides > :not([hidden]) h3').textContent, 'Noes 1');
+  assert.equal(f.status.textContent, 'Showing 1 of 3 names. Vote totals are unchanged.');
+  f.search('ALP');
+  assert.deepEqual(f.rows(), [alice, clare]);
+  f.search('australian labor party');
+  assert.deepEqual(f.rows(), [alice, clare]);
+  f.search('Jordan Baird');
+  assert.deepEqual(f.rows(), [alice]);
+  f.search('oneil labor');
+  assert.deepEqual(f.rows(), [clare]);
+  f.document.querySelector('button').click();
+  assert.equal(f.document.activeElement, f.input);
+  assert.equal(f.input.value, '');
+  assert.equal(f.status.textContent, '');
+  assert.deepEqual(f.rows(), [alice, clare, zoe]);
+  assert.deepEqual(ctx.calls, []);
+});
+
+test('a partial list retains the tally, paired status and caveat, even after no matches', () => {
+  const f = finder(page({}), { aye: [{ name: 'Alex' }], no: [], paired: [{ name: 'Sam' }], missingParts: 1 }, { ayes: 3, noes: 0 });
+  assert.equal(f.input.labels[0].textContent.trim(), 'Find a member');
+  f.search('Sam');
+  assert.equal(f.rows().length, 1);
+  assert.equal(f.document.querySelector('.division-sides > :not([hidden]) h3').textContent, 'Paired, not counted 1');
+  f.search('Unknown');
+  assert.equal(f.rows().length, 0);
+  assert.match(f.status.textContent, /missing name does not establish absence/);
+  assert.match(f.document.querySelector('#division-members > .division-none').textContent, /Part of this list/);
+  f.escape();
+  assert.equal(f.input.value, '');
+  assert.equal(f.rows().length, 2);
+  assert.equal(f.document.querySelector('.division-sides [hidden]'), null);
+  assert.equal(f.document.querySelector('h3').textContent, 'Ayes 1 named (tally 3)');
+});
+
+test('no finder is offered without a structured list of names', () => {
+  for (const names of [{ failed: true }, { text: 'Record only' }, { aye: [], no: [], paired: [] }]) {
+    assert.equal(finder(page({}), names).input, null);
+  }
 });
 
 test('an export without members falls back to the same /api/resource read the page made before', async () => {
