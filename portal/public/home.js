@@ -61,6 +61,7 @@ let disposed = false;
 let industry = "";
 let focus = "";
 let years;
+let receiptMeasure;
 const pause = () => handle?.setPaused?.(!visible || document.hidden);
 // The six largest industries by donors in the map, and all of them.
 function renderIndustries(groups) {
@@ -99,8 +100,9 @@ function syncMapControls(filters = {}, windowYears) {
     params.set("to", years.to);
     if (years.cpi) params.set("cpi", "1");
   }
-  $("hp-full-map").href = "/money" + (params.size ? `?${params}` : "");
   const records = new URLSearchParams(params);
+  if (receiptMeasure === "donation_only") params.set("receipt", "donations");
+  $("hp-full-map").href = "/money" + (params.size ? `?${params}` : "");
   records.delete("focus");
   const recordsLink = $("hp-map-source").querySelector('a[href^="/money/receipts"]');
   if (recordsLink) recordsLink.href = "/money/receipts" + (records.size ? `?${records}` : "");
@@ -130,7 +132,7 @@ async function mount() {
     $("hp-map-source").innerHTML = mapSourceHTML(graph.meta, await refreshInfo());
     // The lede's span is the Worker's (seo-content.ts homeMapSpan): the receipt headline's years, not the file's coverage.
     const { mountMoneyMap } = await import(
-      "/money-map.js?v=5423132a60"
+      "/money-map.js?v=bdd7af415a"
     );
     if (disposed) return;
     root.replaceChildren();
@@ -143,8 +145,10 @@ async function mount() {
         new URLSearchParams({
           q: `What has parliament said about ${industry}?`,
         }),
-      onViewChange: (_view, filters, windowYears) =>
-        syncMapControls(filters, windowYears),
+      onViewChange: (_view, filters, windowYears, measure) => {
+        receiptMeasure = measure;
+        syncMapControls(filters, windowYears);
+      },
       onSelect: (node) => {
         focus = node?.id || "";
         syncMapControls({ industry });
