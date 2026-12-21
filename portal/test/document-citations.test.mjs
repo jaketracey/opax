@@ -134,8 +134,14 @@ test('federal speeches retain the HTTPS sitting link alongside the OPAX permalin
   const fields = [...panel.querySelectorAll('pre')].map(n => n.textContent);
   assert.equal(fields.length, 4);
   assert.match(fields[0], /Parliamentary Debates, Senate, 25 Nov 2026/);
-  for (const field of fields) assert.ok(field.includes('https://opax.com.au/doc/speech-1639817'));
-  for (const field of fields.slice(2)) assert.ok(field.includes('Senate sitting · Hansard: ' + sitting));
+  const permalink = 'https://opax.com.au/doc/speech-1639817';
+  const note = 'Senate sitting · Hansard: ' + sitting;
+  assert.equal(/<([^>]+)>\.$/.exec(fields[0])?.[1], permalink);
+  assert.equal(fields[1].split(' ').at(-1), permalink);
+  assert.equal(/^  url = \{(.+)\},$/m.exec(fields[2])?.[1], permalink);
+  assert.equal(/^UR  - (.+)$/m.exec(fields[3])?.[1], permalink);
+  assert.equal(/^  note = \{(.+)\}$/m.exec(fields[2])?.[1], note);
+  assert.equal(/^N1  - Via OPAX corpus vtest; (.+)$/m.exec(fields[3])?.[1], note);
   assert.doesNotMatch(panel.textContent, /Proof|http:\/\//);
 });
 
