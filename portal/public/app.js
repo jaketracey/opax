@@ -2280,6 +2280,12 @@ async function route() {
   if (!segs.length) { location.replace('/' + location.search + location.hash); return; }
   syncRecordCore();
   const herePath = "/" + segs.join("/"); // the trail reads the address, not the hash form
+  // Bills and subject directories live in different panels but reuse the
+  // same control IDs. Retire the old list before mounting the next one.
+  if (activeDirectory && activeDirectory.path !== herePath) {
+    activeDirectory.destroy();
+    activeDirectory = null;
+  }
   // The script can boot before attribution helpers finish importing. Reveal
   // panels only when this requested route is ready to choose its own panel.
   document.documentElement.classList.add("spa-routed");
@@ -8097,9 +8103,8 @@ function topicIndexDescription(slug) {
 // Parliamentarians, Parties and Donors each get a full list at
 // /subject/<kind>: instant search, filters, a sort, and every control
 // mirrored into the URL (replaceRoute) so a filtered view is a link
-// that survives sharing and the back button. One renderer serves all three;
-// each page supplies its rows, filters and sorts. Rows render in chunks of
-// DIR_CHUNK with a "Show more" button so 1,400 people stay instant.
+// that survives sharing and the back button. Each directory supplies its
+// rows, filters and sorts. Match the server's 50-entry pages (seo-content.ts).
 
 const DIRECTORY_KINDS = {
   person: "Parliamentarians", party: "Parties and independents", donor: "Receipt sources", supplier: "Suppliers", agency: "Agencies",
@@ -8109,7 +8114,7 @@ let electorateModulePromise;
 function loadElectorateModule() {
   return electorateModulePromise ??= import("./electorates.js?v=8cc6b548f9").catch((e) => { electorateModulePromise = null; throw e; });
 }
-const DIR_CHUNK = 60;
+const DIR_CHUNK = 50;
 
 // Chamber codes as parli.db records them, in the order the filter lists them.
 const DIR_CHAMBERS = {
@@ -8301,7 +8306,7 @@ let activeDirectory = null;
  */
 function renderDirectory(spec) {
   const directoryPath=new URL(directoryHash(spec.kind,{}),SITE_ORIGIN).pathname;
-  directoryPageCounts.set(directoryPath,Math.max(1,Math.ceil(spec.items.length/50)));
+  directoryPageCounts.set(directoryPath, Math.max(1, Math.ceil(spec.items.length / DIR_CHUNK)));
   const body = $(spec.mount || "subject-body");
   const state = { q: "", sort: spec.sorts[0][0] };
   for (const f of spec.filters) state[f.key] = "";
@@ -8343,17 +8348,20 @@ function renderDirectory(spec) {
         <select id="dir-sort" class="ui-input">${spec.sorts.map(([v, l]) => `<option value="${esc(v)}"${state.sort === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
       ${spec.filters.filter((f) => f.check).map(filterHTML).join("")}
     </form>
-    <p class="dir-count ui-filter-count" id="dir-count" role="status" aria-live="polite"></p>
+    <div class="ui-section-head dir-more-row">
+      <p class="dir-count ui-page-meta" id="dir-count" role="status" aria-live="polite"></p>
+      <nav class="pager-pages" id="dir-pages" aria-label="Directory pages" hidden></nav>
+    </div>
     ${spec.aggregateHTML ? `<div class="dir-individuals">${spec.aggregateHTML}</div>` : ""}
     <ul class="subject-list dir-list" id="dir-list" role="list"></ul>
     <div class="dir-empty" id="dir-empty" hidden>
       <span>Nothing in the ${esc(spec.title.toLowerCase())} directory matches that.</span>
       <button type="button" class="ui-button" id="dir-clear">Clear filters</button>
     </div>
-    <p class="dir-more-row"><button type="button" class="ui-button" id="dir-more" hidden>Show more</button></p>
+    <nav class="dir-more-row pager-pages" id="dir-pages-bottom" aria-label="Directory pages" hidden></nav>
     ${fineprintSourceHTML(spec.fineprint, { source: spec.source || "Sources and coverage", updated: spec.updated || "" })}`;
 
-  const list = $("dir-list"), count = $("dir-count"), empty = $("dir-empty"), moreBtn = $("dir-more");
+  const list = $("dir-list"), count = $("dir-count"), empty = $("dir-empty");
   const form = $("dir-controls"), input = $("dir-q"), sortSel = $("dir-sort");
   const matches = (it, terms) => terms.every(t => it._text.includes(t)) &&
     spec.filters.every(f => !state[f.key] || f.test(it, state[f.key]));
@@ -8378,34 +8386,44 @@ function renderDirectory(spec) {
     },
   });
   const sortMap = new Map(spec.sorts.map(([v, , cmp]) => [v, cmp]));
-  let matched = [], shown = 0;
   const noun = spec.title.toLowerCase();
-
-  const more = () => {
-    const next = matched.slice(shown, shown + DIR_CHUNK);
-    list.insertAdjacentHTML("beforeend", next.map(spec.row).join(""));
-    shown += next.length;
-    moreBtn.hidden = shown >= matched.length;
-    if (!moreBtn.hidden) moreBtn.textContent = `Show more (${(matched.length - shown).toLocaleString()} more)`;
+  const clearPageLinks = () => {
+    for (const link of document.head.querySelectorAll('link[rel="prev"], link[rel="next"]')) link.remove();
   };
+
   const apply = () => {
     const terms = foldText(state.q).split(" ").filter(Boolean);
-    matched = spec.items.filter(it => matches(it, terms));
+    const matched = spec.items.filter(it => matches(it, terms));
     const cmp = sortMap.get(state.sort) || spec.sorts[0][2];
     matched.sort((a, b) => cmp(a, b, state)); // comparators may read the filters (a jurisdiction's own figure)
-    list.innerHTML = "";
-    shown = 0;
-    more();
+    const pages = Math.max(1, Math.ceil(matched.length / DIR_CHUNK));
+    const requested = Number(state.page);
+    const page = Number.isSafeInteger(requested) && requested > 0 ? Math.min(requested, pages) : 1;
+    state.page = page > 1 ? page : "";
+    list.innerHTML = matched.slice((page - 1) * DIR_CHUNK, page * DIR_CHUNK).map(spec.row).join("");
     const filtered = matched.length !== spec.items.length;
     count.textContent = filtered
       ? `${matched.length.toLocaleString()} of ${spec.items.length.toLocaleString()} ${noun}`
       : `${spec.items.length.toLocaleString()} ${noun}`;
     empty.hidden = matched.length > 0;
     const hashState = { ...state, sort: state.sort === spec.sorts[0][0] ? "" : state.sort };
-    const requested=Number(state.page || 1);
-    const page=Number.isSafeInteger(requested) && requested>0 ? Math.min(requested,directoryPageCounts.get(directoryPath)) : 1;
-    hashState.page=page>1 ? page : '';
-    state.page=hashState.page;
+    // Ordinary links keep copied URLs, new tabs and the browser's Back button working.
+    const href = n => esc(directoryHash(spec.kind, { ...hashState, page: n > 1 ? n : "" }));
+    const pager = pages === 1 ? "" : `
+      ${page > 1 ? `<a class="ui-button" rel="prev" href="${href(page - 1)}" aria-label="Previous page">← <span class="pager-btn-label">Previous</span></a>` : ""}
+      <span class="ui-page-meta" aria-current="page">Page ${page} of ${pages}</span>
+      ${page < pages ? `<a class="ui-button" rel="next" href="${href(page + 1)}" aria-label="Next page"><span class="pager-btn-label">Next</span> →</a>` : ""}`;
+    for (const nav of [$("dir-pages"), $("dir-pages-bottom")]) {
+      nav.hidden = pages === 1;
+      nav.innerHTML = pager;
+    }
+    clearPageLinks();
+    for (const a of $("dir-pages").querySelectorAll("a[rel]")) {
+      const link = document.createElement("link");
+      link.rel = a.rel;
+      link.href = a.getAttribute("href");
+      document.head.append(link);
+    }
     replaceRoute(directoryHash(spec.kind, hashState));
     syncPathMeta();
   };
@@ -8421,20 +8439,27 @@ function renderDirectory(spec) {
     suggestions.invalidate();
   };
 
+  const applyQuery = () => {
+    clearTimeout(timer);
+    const query = input.value.trim();
+    if (query !== state.q) state.page = "";
+    state.q = query;
+    apply();
+  };
   input.addEventListener("input", () => {
     clearTimeout(timer);
-    timer = setTimeout(() => { state.q = input.value.trim(); apply(); }, 120);
+    timer = setTimeout(applyQuery, 120);
   });
-  form.addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(timer); state.q = input.value.trim(); apply(); });
+  form.addEventListener("submit", (e) => { e.preventDefault(); applyQuery(); });
   form.addEventListener("change", (e) => {
     const el = e.target;
-    if (el === sortSel) { state.sort = el.value; apply(); return; }
-    if (!el.dataset.filter) return;
-    state[el.dataset.filter] = el.type === "checkbox" ? (el.checked ? "1" : "") : el.value;
-    clearTimeout(timer);
-    state.q = input.value.trim();
-    suggestions.invalidate();
-    apply();
+    if (el === sortSel) state.sort = el.value;
+    else if (el.dataset.filter) {
+      state[el.dataset.filter] = el.type === "checkbox" ? (el.checked ? "1" : "") : el.value;
+      suggestions.invalidate();
+    } else return;
+    state.page = "";
+    applyQuery();
   });
   $("dir-clear").addEventListener("click", () => {
     readParams(new URLSearchParams());
@@ -8442,14 +8467,16 @@ function renderDirectory(spec) {
     apply();
     input.focus();
   });
-  moreBtn.addEventListener("click", () => {
-    const firstNew = shown;
-    more();
-    list.children[firstNew]?.querySelector("a")?.focus();
-  });
   apply();
   activeDirectory = {
     key: `dir:${spec.kind}`,
+    path: directoryPath,
+    destroy() {
+      clearTimeout(timer);
+      suggestions.destroy();
+      clearPageLinks();
+      body.replaceChildren();
+    },
     setParams(params) { readParams(params); syncControls(); apply(); },
   };
 }
@@ -8705,11 +8732,13 @@ async function buildPartiesDirectory() {
   };
 }
 
+const receiptDirectoryReady = lazyReady(() => import("/receipt-directory.js?v=a97935f691"));
+
 /** Donors: donor nodes across the four money files, merged by normalised name, with access.json markers. */
 async function buildDonorsDirectory() {
-  await donorViewReady;
-  const [fed, qld, vic, tas, acc, fits] = await Promise.all([
+  const [fed, qld, vic, tas, acc, fits, directory] = await Promise.all([
     loadMoneyData(), loadMoneyFile("qld"), loadMoneyFile("vic"), loadMoneyFile("tas"), loadAccess(), loadFits(),
+    receiptDirectoryReady, donorViewReady,
   ]);
   // Each donor and flow read through its typed cells (receiptGraph), as on the
   // donor page; the state files have none and keep their record figures.
@@ -8717,79 +8746,12 @@ async function buildDonorsDirectory() {
     .map(([jur, d]) => [jur, receiptGraph(d)]);
   if (!files.length) return null;
   const fedScope = receiptGraphScope(files.find(([jur]) => jur === "federal")?.[1]);
-  const donors = new Map();
-  const colours = new Map();
-  for (const [jur, data] of files) {
-    const byId = new Map(data.nodes.map((n) => [n.id, n]));
-    for (const n of data.nodes) {
-      if (n.kind === "party") { if (n.colour && !colours.has(n.label)) colours.set(n.label, n.colour); continue; }
-      if (n.kind !== "donor") continue;
-      const k = normName(n.label) || String(n.label).toLowerCase();
-      if (!donors.has(k)) {
-        donors.set(k, { label: n.label, disclosure:n, labels: new Set(), industry: n.industry, group: n.group, money: {},
-          parties: new Map(), first: n.firstYear || 9999, last: n.lastYear || 0 });
-      }
-      const d = donors.get(k);
-      d.labels.add(n.label);
-      if (jur === "federal") { d.label = n.label; d.industry = n.industry; d.group = n.group; }
-      // A donor only its own return declares (or one listed only as public funding) has no
-      // each-gift-once figure: a labelled line, never $0.
-      if (!hasPartyReceipts(n)) { d.declaredOnly = notListedLine(n); continue; }
-      d.money[jur] = { total: n.total || 0, count: n.count || 0, first: n.firstYear, last: n.lastYear };
-      d.first = Math.min(d.first, n.firstYear || 9999);
-      d.last = Math.max(d.last, n.lastYear || 0);
-    }
-    for (const e of data.edges || []) {
-      const n = byId.get(e.source);
-      const d = n && donors.get(normName(n.label) || String(n.label).toLowerCase());
-      if (!d) continue;
-      const party = String(e.target).replace(/^party:/, "");
-      d.parties.set(party, (d.parties.get(party) || 0) + (e.total || 0));
-    }
-  }
-  for(const n of new Set(donorViewIndex.values())){
-    if(!n.id)continue;
-    const k=normName(n.label) || String(n.label).toLowerCase();
-    // A map donor's index entry carries no figure (its graph has it): never a $0 row if that graph failed to load.
-    if(n.kind!=='reference' && !(Number(n.total) > 0))continue;
-    const jur=n.jurisdiction || 'federal';
-    const figure={total:n.total || 0,count:n.count || 0,first:n.firstYear,last:n.lastYear};
-    const existing=donors.get(k);
-    if(existing){
-      for(const label of [n.label,...n.aliases || [],...n.lookup_names || []])existing.labels.add(label);
-      // A row from another commission must not hide this figure. Its own
-      // commission's map or first retained figure stays authoritative.
-      if(n.kind==='reference' || existing.money[jur])continue;
-      existing.money[jur]=figure;
-      existing.referenceOnly=false;
-      existing.first=Math.min(existing.first,n.firstYear || 9999);
-      existing.last=Math.max(existing.last,n.lastYear || 0);
-      if(jur==='federal'){
-        existing.label=n.label;
-        existing.industry=n.industry || existing.industry;
-        existing.group=n.group || existing.group;
-        existing.recordMeasure=!n.by_type;
-      }
-      continue;
-    }
-    const money=n.kind==='reference' ? {} : {[jur]:figure};
-    // Retained federal figures without typed cells use source-record totals;
-    // their rows say so (recordMeasure).
-    donors.set(k,{label:n.label,labels:new Set([n.label,...n.aliases || [],...n.lookup_names || []]),industry:n.industry || 'other',group:'other',money,parties:new Map(),first:n.firstYear || 9999,last:n.lastYear || 0,referenceOnly:n.kind==='reference',
-      recordMeasure:n.kind!=='reference' && !n.by_type && (n.jurisdiction || 'federal')==='federal'});
-  }
-  const items = [...donors.values()];
+  const { items, colours } = directory.receiptDirectoryRows(files, donorViewIndex, normName);
   const sourceShort = { federal: "AEC returns", qld: (qld?.meta?.sourceShort) || "ECQ", vic: (vic?.meta?.sourceShort) || "VEC", tas:(tas?.meta?.sourceShort)||"TEC" };
   // The two federal lines that are not the map's measure, each on its own row (receiptScopeLabel words).
   const recordScope = receiptScopeLabel({ typed: false });
   const declaredLine = (line) => line ? `${sourceShort.federal}: ${line}` : "";
   for (const d of items) {
-    d._sortName = d.label.toLowerCase();
-    d._partyList = [...d.parties.entries()].sort((a, b) => b[1] - a[1]).map(([p]) => p);
-    // Headline: the AEC figure where there is one; else the largest state file.
-    const jurs = Object.keys(d.money);
-    d._total = d.money.federal ? d.money.federal.total : Math.max(0, ...jurs.map((j) => d.money[j].total));
-    d._count = d.money.federal ? d.money.federal.count : Math.max(0, ...jurs.map((j) => d.money[j].count));
     const access = [...d.labels].map((l) => acc?.donors?.[l]).find(Boolean) || null;
     d._lobbyists = Number(access?.lobbyists_total) || (access?.lobbyists?.length || 0);
     d._meetings = Number(access?.meetings_total) || (access?.meetings?.length || 0);

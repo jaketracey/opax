@@ -1,3 +1,4 @@
+import * as receiptDirectoryReady from '../public/receipt-directory.js';
 import {donationGraph} from '../public/money-receipts.js';
 import {industryName as sharedIndustryName} from '../public/money-scope.js';
 import {displayName as sourceDisplayName} from '../public/display-name.js';
@@ -281,7 +282,7 @@ async function appFunctions(names) {
   }).join('\n');
 }
 const appContext = extra => ({
-  sharedIndustryName, sourceDisplayName,
+  receiptDirectoryReady, sharedIndustryName, sourceDisplayName,
   esc: v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;'), fmtMoney: v => `$${Math.round(v)}`,
   donorRows: (rows, _index, limit = Infinity) => [...rows].sort((a, b) => b[1] - a[1]).slice(0, limit), donorViewIndex: new Map(),
   subjectHash: (kind, name) => `#/${kind}/${name}`, partyDotHTML: () => '', explainBtn: () => '', AEC_NOTE: 'AEC note.',

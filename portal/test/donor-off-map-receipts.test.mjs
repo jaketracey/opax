@@ -1,3 +1,4 @@
+import * as receiptDirectoryReady from '../public/receipt-directory.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -81,7 +82,7 @@ test('live donor pages for Linc and Nimrod show the selected figure and receipt 
 
 test('the donor directory reads uncapped federal receipts and never switches past-cap donors to raw records', async () => {
   const directory = runInNewContext('async '+fn('buildDonorsDirectory')+';buildDonorsDirectory',{
-    ...receipts,donorViewReady:Promise.resolve(),donorViewIndex:new Map(),
+    ...receipts,receiptDirectoryReady, donorViewReady:Promise.resolve(),donorViewIndex:new Map(),
     loadMoneyData:async()=>full,loadMoneyFile:async jur=>{
       assert.notEqual(jur,'federal','factual directory must not read capped map data');
       return {meta:{},nodes:[],edges:[]};
