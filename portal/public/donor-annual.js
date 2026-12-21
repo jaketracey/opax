@@ -1,6 +1,6 @@
 // The balance chart groups parties and combines receipt types. Keep the original
 // financial year here so a by-election in the same calendar year cannot leak in.
-import {fy, receiptSplit} from './donor-disclosure.js?v=d28448a137';
+import {fy, receiptSplit} from './donor-disclosure.js?v=2fc9bfa365';
 import {partyLabelHTML, partyNameForPeriod} from './labels.js?v=3d4c26573f';
 
 const categories = [

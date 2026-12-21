@@ -1,4 +1,4 @@
-import {donorDisclosure} from './donor-disclosure.js?v=d28448a137';
+import {donorDisclosure} from './donor-disclosure.js?v=2fc9bfa365';
 import {subjectUrl} from './canonical-urls.js?v=e041a2e548';
 import {moneyFlowType, filterMoneyEdges, readMoneyFilters} from './money-records.js?v=ia-ux-20260908-2';
 

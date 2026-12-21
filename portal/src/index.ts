@@ -5627,7 +5627,7 @@ async function grantRecipientMeta(jurisdiction: 'federal' | 'qld', id: string, u
   const caveat = qld ? 'A multi-year funding agreement can appear in several financial years; rows are not distinct grants.' : 'Published award values do not establish payments received.'
   const single = recipient.c === 1 ? detail.grants[0] : undefined
   const description = single
-    ? clip(`${recipient.n} · ${money(recipient.t)} in ${qld ? 'Queensland expenditure' : 'Commonwealth grant awards'}${single.ag ? ' from ' + single.ag : ''}. ${single.n || single.pr || ''}`)
+    ? clip(`${recipient.n} · ${money(recipient.t)} ${qld ? 'in Queensland expenditure' : 'Commonwealth grant award'}${single.ag ? ' from ' + single.ag : ''}. ${single.n || single.pr || ''}`)
     : clip(facts)
   return { title: `${recipient.n} · Grant recipient · OPAX`, description, canonical, ogType: 'profile', status: 200,
     jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', name: recipient.n, url: canonical, description,
@@ -5950,7 +5950,8 @@ async function moneySubjectMeta(dir: 'party' | 'donor', name: string, url: URL, 
     const declared = !reported && !funding && node.total > 0
       ? `Donor return${node.count === 1 ? ' declares' : 's declare'} $${Math.round(node.total).toLocaleString('en-AU')} across ${num(node.count)} record${node.count === 1 ? '' : 's'}, ${span} (${node.sourceShort})`
       : ''
-    const figure = reported ? `${money(own.total)} across ${num(own.count)} ${own.count === 1 ? 'receipt' : 'receipts'}${span ? ', ' + span : ''} (${node.sourceShort})` : ''
+    const receiptCount = own.count === 1 ? 'in 1 receipt' : `across ${num(own.count)} receipts`
+    const figure = reported ? `${money(own.total)} ${receiptCount}${span ? ', ' + span : ''} (${node.sourceShort})` : ''
     facts = reported ? `${display} · ${figure}.`
       : funding ? `${display}: ${PUBLIC_FUNDING_ONLY}.`
       : `${display}: disclosed political ${what}. No party return lists a matching receipt.${declared ? ` ${declared}.` : ''}`

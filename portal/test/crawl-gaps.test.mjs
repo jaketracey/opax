@@ -193,7 +193,9 @@ test('built official report sitemap lists every public record from all four coll
     for (const path of paths(xml)) {
       const entry = entries.find(r => r.path === path);
       assert.ok(entry);
-      const lastmod = latestDate([entry.updated, entry.date], entry.snapshot) || exportDate(entry.snapshot);
+      // The related-report section was published after most documents were tabled.
+      const sourceDate = latestDate([entry.updated, entry.date], entry.snapshot) || exportDate(entry.snapshot);
+      const lastmod = latestDate([sourceDate, '2026-12-21']);
       assert.ok(xml.includes(`<loc>https://opax.com.au${path}</loc><lastmod>${lastmod}</lastmod>`));
     }
   }

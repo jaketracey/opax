@@ -305,7 +305,7 @@ export function hasPartyReceipts(x) {
   return f.count > 0 || f.total !== 0;
 }
 /** The line for a donor or flow that hasPartyReceipts rules out, in a reader's words. */
-export const DONOR_DECLARED_ONLY = "Declared on its own donor return; the parties' returns list no receipt from it";
+export const DONOR_DECLARED_ONLY = "Declared by the donor. No party return lists a matching receipt";
 /** The line for a record whose only receipts are Public Funding (publicFundingOnly). */
 export const PUBLIC_FUNDING_ONLY = "Listed on the party's return as public funding, which is election funding, not a donation";
 /** Which of the two lines a record hasPartyReceipts rules out takes. */

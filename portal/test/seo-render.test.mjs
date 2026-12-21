@@ -822,6 +822,7 @@ test('server donor page: a donor no party return lists says so and what its own 
     const main=stripTags(html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1]);
     for(const text of [description,main]){
       assert.doesNotMatch(text,/\$0(?![\d.,])|\b0 receipts\b/,label);
+      assert.doesNotMatch(text,/receipt from it|its own donor return/i);
       assert.ok(text.includes('No party return lists a matching receipt'),`${label}: ${text.slice(0,300)}`);
     }
     assert.ok(main.includes(declared),`${label}: ${main.slice(0,400)}`);
