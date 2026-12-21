@@ -112,6 +112,15 @@ function attachQuickSearch(input, panel, { idPrefix, beforeGo, source, enterFall
     items = (out || []).slice(0, 10);
     render();
   };
+  // A directory filter can change while the field is blurred. Drop the
+  // keyboard choices too, then rebuild from the new scope on return.
+  const invalidate = () => {
+    close();
+    items = [];
+    panel.replaceChildren();
+    if (document.activeElement === input) suggest();
+    else input.addEventListener("focus", suggest, { once: true });
+  };
   input.addEventListener("input", () => {
     clearTimeout(debounce);
     seq++;
@@ -126,6 +135,7 @@ function attachQuickSearch(input, panel, { idPrefix, beforeGo, source, enterFall
     } else if (e.key === "ArrowUp" && items.length) {
       e.preventDefault(); setActive(active <= 0 ? items.length - 1 : active - 1);
     } else if (e.key === "Enter") {
+      if (active < 0 && enterFallback === null) { close(); return; }
       e.preventDefault();
       if (active >= 0 && items[active]) go(items[active].href);
       else if (enterFallback === "search" && input.value.trim()) go(searchHref(input.value.trim()));
@@ -140,7 +150,7 @@ function attachQuickSearch(input, panel, { idPrefix, beforeGo, source, enterFall
   document.addEventListener("pointerdown", (e) => {
     if ((!panel.hidden || document.activeElement === input) && !panel.contains(e.target) && e.target !== input) close();
   });
-  return { close, go };
+  return { close, go, invalidate };
 }
 
 function disclosure(toggle, panel, input) {

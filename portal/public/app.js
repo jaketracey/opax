@@ -8355,16 +8355,19 @@ function renderDirectory(spec) {
 
   const list = $("dir-list"), count = $("dir-count"), empty = $("dir-empty"), moreBtn = $("dir-more");
   const form = $("dir-controls"), input = $("dir-q"), sortSel = $("dir-sort");
+  const matches = (it, terms) => terms.every(t => it._text.includes(t)) &&
+    spec.filters.every(f => !state[f.key] || f.test(it, state[f.key]));
   // Typing a name also offers the entries themselves: the eight best name
   // matches drop beneath the box (names that start with the words first) and
   // open the entry directly; Enter with nothing chosen just filters the list.
-  attachQuickSearch(input, $("dir-sugg"), {
+  const suggestions = attachQuickSearch(input, $("dir-sugg"), {
     idPrefix: "dq", enterFallback: null, clearOnGo: false,
     source: (q) => {
       const terms = foldText(q).split(" ").filter(Boolean);
       if (!terms.length) return [];
       const starts = [], within = [];
       for (const it of spec.items) {
+        if (!matches(it, terms)) continue;
         const nm = foldText(spec.name(it));
         if (!terms.every((t) => nm.includes(t))) continue; // the name itself, not the row's other words
         (nm.startsWith(terms[0]) ? starts : within).push(it);
@@ -8387,9 +8390,7 @@ function renderDirectory(spec) {
   };
   const apply = () => {
     const terms = foldText(state.q).split(" ").filter(Boolean);
-    matched = spec.items.filter((it) =>
-      terms.every((t) => it._text.includes(t)) &&
-      spec.filters.every((f) => !state[f.key] || f.test(it, state[f.key])));
+    matched = spec.items.filter(it => matches(it, terms));
     const cmp = sortMap.get(state.sort) || spec.sorts[0][2];
     matched.sort((a, b) => cmp(a, b, state)); // comparators may read the filters (a jurisdiction's own figure)
     list.innerHTML = "";
@@ -8408,16 +8409,18 @@ function renderDirectory(spec) {
     replaceRoute(directoryHash(spec.kind, hashState));
     syncPathMeta();
   };
+  let timer = 0;
   const syncControls = () => {
+    clearTimeout(timer);
     input.value = state.q;
     sortSel.value = state.sort;
     for (const el of form.querySelectorAll("[data-filter]")) {
       if (el.type === "checkbox") el.checked = Boolean(state[el.dataset.filter]);
       else el.value = state[el.dataset.filter];
     }
+    suggestions.invalidate();
   };
 
-  let timer = 0;
   input.addEventListener("input", () => {
     clearTimeout(timer);
     timer = setTimeout(() => { state.q = input.value.trim(); apply(); }, 120);
@@ -8428,6 +8431,9 @@ function renderDirectory(spec) {
     if (el === sortSel) { state.sort = el.value; apply(); return; }
     if (!el.dataset.filter) return;
     state[el.dataset.filter] = el.type === "checkbox" ? (el.checked ? "1" : "") : el.value;
+    clearTimeout(timer);
+    state.q = input.value.trim();
+    suggestions.invalidate();
     apply();
   });
   $("dir-clear").addEventListener("click", () => {
