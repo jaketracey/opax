@@ -62,6 +62,91 @@ async function mount(data=graph,options={}, {url='https://opax.test/money',webgl
 }
 
 const publishedGraph=JSON.parse(readFileSync(new URL('../public/graph/money.json',import.meta.url),'utf8'));
+
+test('the 2D list reaches every connection and keeps the same scale and full filtered totals', async t => {
+  const donors = Array.from({length:49}, (_,i) => ({
+    id:'donor:'+i, kind:'donor', label:'Fixture '+i, total:100-i, count:1,
+  }));
+  const party = {id:'party:A', kind:'party', label:'Party A'};
+  const edges = donors.map(n => ({source:n.id, target:party.id, total:n.total, count:1})).reverse();
+  const views = [];
+  const {window, handle} = await mount({nodes:[...donors,party],edges}, {
+    onViewChange: view => views.push(view.edges.length),
+  }, {webgl:false});
+  t.after(() => handle.destroy());
+  const root = window.document.querySelector('.mm-connections');
+  const buttons = name => [...root.querySelectorAll('button[aria-label="'+name+' page of connections"]')];
+  const range = () => root.querySelector('.mm-connections-pager span');
+  const names = () => [...root.querySelectorAll('li a')].map(a=>a.textContent);
+  assert.ok(buttons('Previous').every(b=>b.disabled));
+  assert.equal(range().textContent, '1–24 of 49');
+  const first = names();
+  root.scrollTop = 500;
+  buttons('Next').at(-1).click();
+  assert.equal(root.scrollTop, 0);
+  assert.equal(window.document.activeElement, range());
+  assert.equal(range().textContent, '25–48 of 49');
+  assert.equal(root.querySelector('.mm-connection-bar span').style.width, '76%');
+  const second = names();
+  buttons('Next')[0].click();
+  assert.equal(range().textContent, '49–49 of 49');
+  assert.ok(buttons('Next').every(b=>b.disabled));
+  assert.deepEqual([...first,...second,...names()], donors.map(n=>n.label));
+  buttons('Previous')[0].click();
+  assert.deepEqual(names(), second);
+  assert.deepEqual(views, [49]);
+  root.scrollTop = 700;
+  handle.setFilters({min:77});
+  assert.equal(root.scrollTop, 0);
+  assert.equal(range(), null);
+  assert.deepEqual(names(), first);
+  handle.setFilters({min:101});
+  assert.equal(range(), null);
+  assert.equal(names().length, 0);
+  assert.match(root.textContent,/No recorded connections/);
+  assert.deepEqual(views, [49,24,0]);
+});
+
+test('embedded connections return to the same page, and receipt changes reset the list without changing the host URL', async t => {
+  const views = [], selections = [];
+  const url = 'https://opax.test/editions/2026-12-19';
+  const {window,handle} = await mount(publishedGraph, {
+    chrome:'mini', pageScroll:true, receiptMeasure:'donation_only', filters:{type:'receipts'},
+    onSelect: node => selections.push(node?.id ?? null),
+    onViewChange: (view,filters,years,measure) => views.push(measure),
+  }, {webgl:false,url});
+  t.after(() => handle.destroy());
+  const root = window.document.querySelector('.mm-connections');
+  const range = () => root.querySelector('.mm-connections-pager span').textContent;
+  const next = () => root.querySelector('button[aria-label="Next page of connections"]').click();
+  next();
+  const previous = range();
+  const names = root.querySelector('ul').textContent;
+  root.querySelector('li button').click();
+  const back = root.querySelector('.mm-connections-back');
+  assert.equal(window.document.activeElement, back);
+  back.click();
+  assert.equal(window.document.activeElement, root);
+  assert.equal(range(), previous);
+  assert.equal(root.querySelector('ul').textContent, names);
+  assert.match(selections[0], /^party:/);
+  assert.equal(selections[1], null);
+  handle.setFilters({type:'receipts',party:'party:Labor'});
+  assert.match(range(), /^1–24 of /);
+  assert.match(root.querySelector('.mm-connection-source').textContent, /associated entity of Labor/);
+  assert.equal(new URL(root.querySelector('.mm-connection-source').href).hostname, 'transparency.aec.gov.au');
+  next();
+  root.scrollTop = 450;
+  const select = root.querySelector('select');
+  select.value = 'all_types';
+  select.dispatchEvent(new window.Event('change'));
+  assert.equal(window.document.activeElement, root.querySelector('select'));
+  assert.equal(root.scrollTop, 0);
+  assert.match(range(), /^1–24 of /);
+  assert.equal(views[0], 'donation_only');
+  assert.equal(views.at(-1), 'all_types');
+  assert.equal(window.location.href, url);
+});
 const receiptRanks={
   donation_only:[['Liberal',1093352],['Labor',1067066],['Nationals',258500],['LNP',50000]],
   all_types:[['Labor',4699593],['Liberal',3538879],['Nationals',343740],['LNP',86300]],

@@ -156,7 +156,7 @@ export type MoneyMapOptions = {
   signal?: AbortSignal
   isCurrent?: () => boolean
   filters?: MoneyFilters
-  onViewChange?: (view: MoneyGraph, filters: MoneyFilters, years: { from: number; to: number; cpi: boolean }) => void
+  onViewChange?: (view: MoneyGraph, filters: MoneyFilters, years: { from: number; to: number; cpi: boolean }, measure: ReceiptMeasure) => void
   /** Reader input in the map or controls; scene presentation stays silent. */
   onInteract?: () => void
   /** Builds the parliament ask-link for a donor's industry. */
@@ -321,7 +321,7 @@ export function declaredFlowsText(rows: DeclaredFlow[]): string {
   const count = rows.reduce((sum, r) => sum + r.count, 0)
   const verb = count === 1 ? 'return declares' : 'returns declare'
   const party = (r: DeclaredFlow) => r.partyNow ? `the ${r.party} (now the ${r.partyNow})` : r.party
-  if (rows.length === 1) return `own donor ${verb} ${dollars(total)} to ${party(rows[0])} across ${records(count)}${years(rows[0])}`
+  if (rows.length === 1) return `own donor ${verb} ${dollars(total)} to ${party(rows[0]!)} across ${records(count)}${years(rows[0]!)}`
   return `own donor ${verb} ${dollars(total)} to federal parties across ${records(count)}: `
     + rows.map(r => `${party(r)} ${dollars(r.total)}${years(r)}`).join('; ')
 }
@@ -382,16 +382,25 @@ const CSS = `
    room, short of whatever gap fitHostToCard reserved above it for chrome
    (a phone's scrub bar, relocated to the top) and a floor of visible map. */
 .mm-root.mm-grown .mm-card { max-height: calc(100% - var(--mm-grown-gap, 64px)); }
-.mm-connections { position: absolute; inset: 0; overflow: auto; padding: var(--space-block); overscroll-behavior: contain; }
-.mm-connections-title { margin: 0 0 var(--space-line); font: var(--type-strong); }
-.mm-connections-note { margin: 0 0 var(--space-block); font: var(--type-fine); color: var(--ink-soft); }
+.mm-connections { position: absolute; inset: 0; overflow: auto; padding: var(--space-row); overscroll-behavior: contain; }
+.mm-connections-title { margin: 0 0 var(--space-tight); font: var(--type-strong); }
+.mm-connections > label, .mm-connections-pager { display: flex; align-items: center; gap: var(--space-line); flex-wrap: wrap; justify-content: space-between; }
+.mm-connections > label select { max-width: 100%; }
+.mm-connections-pager { margin: var(--space-tight) 0; font: var(--type-fine); font-variant-numeric: tabular-nums; }
+.mm-connections-pager button, .mm-connections-back { min-height: var(--size-target); padding: 0 var(--space-tight);
+  font: var(--type-label); background: var(--navy-wash); border: 0; border-radius: var(--radius-pill); color: var(--navy); cursor: pointer; }
+.mm-connections-back { margin-bottom: var(--space-tight); }
+.mm-connections-pager button:disabled { opacity: .55; cursor: default; }
+.mm-connections-pager button:enabled:hover, .mm-connections-back:hover { background: var(--navy); color: var(--on-navy); }
+.mm-connections :focus-visible { outline: var(--border-focus) solid var(--bronze-ink); outline-offset: 2px; }
 .mm-connections ul { list-style: none; padding: 0; margin: 0; }
 .mm-connections li { margin: 0 0 var(--space-group); }
 .mm-connections li > strong { font: var(--type-strong); font-variant-numeric: tabular-nums; }
 .mm-connection-names { display: flex; align-items: center; gap: var(--space-tight); margin-bottom: var(--space-line); }
 .mm-connection-names button, .mm-connection-names a { flex: 1; min-width: 0; min-height: var(--size-target); display: flex; gap: var(--space-tight); align-items: center; background: none; border: none; padding: var(--space-line) 0; font: var(--type-metadata); color: var(--ink); text-align: left; cursor: pointer; overflow-wrap: anywhere; text-decoration: none; }
-.mm-connection-names a span { text-decoration: underline; text-decoration-color: var(--bronze-rule); text-underline-offset: 3px; }
-.mm-connection-names button:focus-visible, .mm-connection-names a:focus-visible { outline: var(--border-focus) solid var(--bronze-ink); outline-offset: 2px; }
+.mm-connection-names > span:not([aria-label]) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mm-connection-source { display: block; margin-top: var(--space-tight); color: var(--ink-soft); font: var(--type-fine); overflow-wrap: anywhere; }
+.mm-connection-names a span, .mm-connection-source { text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 3px; }
 .mm-connection-names i { width: var(--size-party-dot); height: var(--size-party-dot); border-radius: var(--radius-round); flex: none; background: var(--ink-faint); }
 .mm-connection-bar { height: 6px; background: var(--chart-baseline); border-radius: var(--radius-sm); overflow: hidden; margin-top: var(--space-line); }
 .mm-connection-bar span { display: block; height: 100%; background: var(--chart-mark); }
@@ -1277,7 +1286,7 @@ export async function mountMoneyMap(
       if (!applied || pendingFirstPush || destroyed || opts.signal?.aborted || opts.isCurrent?.() === false) return
     } else engine.setData(data)
     syncUrlState()
-    opts.onViewChange?.({ ...raw, nodes: windowNodes, edges: windowEdges }, { ...researchFilters, industry: activeGroup || '' }, { from: yearLo, to: yearHi, cpi: adjustForInflation })
+    opts.onViewChange?.({ ...raw, nodes: windowNodes, edges: windowEdges }, { ...researchFilters, industry: activeGroup || '' }, { from: yearLo, to: yearHi, cpi: adjustForInflation }, receiptMeasure)
     // The fit signature deliberately excludes the year window: refitting the
     // camera on every scrub step would turn the timeline into a fairground
     // ride. Filters and resizes refit; the scrub holds the view still.

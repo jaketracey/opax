@@ -19,9 +19,6 @@ function mountEditionMap(panel) {
     const selection = filters(button);
     handle.setFilters(selection);
     for (const chip of buttons) chip.setAttribute('aria-pressed', String(chip === button));
-    const params = new URLSearchParams({type: selection.type, receipt: 'donations'});
-    if (selection.party) params.set('party', selection.party);
-    fullMap.href = '/money?' + params;
   });
 
   async function start() {
@@ -30,7 +27,7 @@ function mountEditionMap(panel) {
     scene.replaceChildren(Object.assign(document.createElement('p'), {role: 'status', textContent: 'Loading the money map…'}));
     try {
       const [{mountMoneyMap}, graph] = await Promise.all([
-        import('/money-map.js?v=5423132a60'),
+        import('/money-map.js?v=735f062a61'),
         fetch('/graph/money.json', {signal: lifetime.signal}).then(response => {
           if (!response.ok) throw new Error('Map unavailable');
           return response.json();
@@ -41,6 +38,12 @@ function mountEditionMap(panel) {
       const map = await mountMoneyMap(scene, graph, {
         chrome: 'mini', overview: true, pageScroll: true, receiptMeasure: 'donation_only',
         filters: filters(group.querySelector('[aria-pressed="true"]')), signal: lifetime.signal,
+        onViewChange(_view, selection, _years, measure) {
+          const params = new URLSearchParams({type: selection.type});
+          if (measure === 'donation_only') params.set('receipt', 'donations');
+          if (selection.party) params.set('party', selection.party);
+          fullMap.href = '/money?' + params;
+        },
       });
       if (lifetime.signal.aborted) return map.destroy();
       handle = map;

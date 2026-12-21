@@ -1,5 +1,5 @@
-import {donorDisclosure,donorDisplayText} from '../public/donor-disclosure.js'
-import type { MoneyGraph, MoneyMapHandle, MoneyMapOptions, MoneyScene, ReceiptMeasure } from './index.ts'
+import { donorDisclosure } from '../public/donor-disclosure.js'
+import type { MoneyEdge, MoneyGraph, MoneyMapHandle, MoneyMapOptions, MoneyScene, ReceiptMeasure } from './index.ts'
 import { receiptGraphView, receiptMeasureLabel } from './receipt-view.ts'
 import { filterMoneyEdges, readMoneyFilters, type MoneyFilters } from '../public/money-records.js'
 import { formatMoney } from './map-types.ts'
@@ -21,10 +21,15 @@ function selectedRows(data: MoneyGraph, scene?: MoneyScene, group?: string | nul
     .sort((a, b) => b.total - a.total)
 }
 
+const pageSize = 24
+type ReturnView = { scene?: MoneyScene; page: number }
+
 /** A readable, keyboard-accessible graph when this device cannot create WebGL 2. */
 export function mountConnectionFallback(container: HTMLElement, data: MoneyGraph, options: MoneyMapOptions = {}): MoneyMapHandle {
   const root = document.createElement('div')
   root.className = 'mm-connections'
+  root.tabIndex = -1
+  if (options.pageScroll) root.style.overscrollBehaviorY = 'auto'
   root.setAttribute('role', 'region')
   root.setAttribute('aria-label', 'Money connections')
   container.append(root)
@@ -47,11 +52,42 @@ export function mountConnectionFallback(container: HTMLElement, data: MoneyGraph
     parent.append(node)
     return node
   }
-  function render() {
+  function pager(parent: HTMLElement, range: string, page: number, lastPage: number, go: (index: number) => void) {
+    const bar = add('div', parent)
+    bar.className = 'mm-connections-pager'
+    function button(text: string, target: number) {
+      const control = add('button', bar, text) as HTMLButtonElement
+      control.type = 'button'
+      control.disabled = target < 0 || target > lastPage
+      control.setAttribute('aria-label', text + ' page of connections')
+      control.addEventListener('click', () => {
+        options.onInteract?.()
+        go(target)
+      })
+    }
+    button('Previous', page - 1)
+    const status = add('span', bar, range)
+    status.tabIndex = -1
+    button('Next', page + 1)
+    return status
+  }
+  function render(startPage = 0, back?: ReturnView) {
     if (destroyed) return
     root.replaceChildren()
+    root.scrollTop = 0
     add('p', root, 'Connections · 2D view').className = 'mm-connections-title'
-    add('p', root, 'Showing a lighter map for this browser.').className = 'mm-connections-note'
+    if (back) {
+      const clear = add('button', root, 'Back to connections') as HTMLButtonElement
+      clear.type = 'button'
+      clear.className = 'mm-connections-back'
+      clear.addEventListener('click', () => {
+        options.onInteract?.()
+        current = back.scene
+        render(back.page)
+        root.focus({ preventScroll: true })
+        options.onSelect?.(current ? nodes.get(current.focusId) ?? null : null)
+      })
+    }
     const measure: ReceiptMeasure = route.has('receipt') ? route.get('receipt') === 'donations' ? 'donation_only' : 'all_types' : options.receiptMeasure ?? 'all_types'
     if ((data.meta?.receipt_types as { available?: boolean } | undefined)?.available) {
       const label = add('label', root)
@@ -78,45 +114,73 @@ export function mountConnectionFallback(container: HTMLElement, data: MoneyGraph
             history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`)
           }
         }
-        render()
+        render(0, back)
+        root.querySelector('select')?.focus({ preventScroll: true })
       })
     }
     const window = period()
     const bounded = window.from > yearMin || window.to < yearMax
     const windowed = receiptGraphView(data, measure, bounded ? window.from : -Infinity, bounded ? window.to : Infinity, window.cpi)
-    const allRows = filterMoneyEdges({ ...windowed, edges: selectedRows(windowed, current, group) }, filters)
-    const rows=allRows
-    const ids = new Set(allRows.flatMap(e => [e.source, e.target]))
-    options.onViewChange?.({ ...data, nodes: windowed.nodes.filter(n => ids.has(n.id)), edges: allRows }, { ...filters, industry: group || '' }, window)
-    const shown = rows.slice(0, 24)
-    if (!shown.length) add('p', root, 'No recorded connections in this view.')
-    const list = add('ul', root)
-    const maximum = Math.max(1, ...shown.map(edge => edge.total))
+    const rows = filterMoneyEdges({ ...windowed, edges: selectedRows(windowed, current, group) }, filters)
+    const ids = new Set(rows.flatMap(e => [e.source, e.target]))
+    options.onViewChange?.({ ...data, nodes: windowed.nodes.filter(n => ids.has(n.id)), edges: rows }, { ...filters, industry: group || '' }, window, measure)
+    if (!rows.length) {
+      add('p', root, 'No recorded connections in this view.')
+      return
+    }
+
+    // Paging changes only the visible list. Keep the bar scale and the view
+    // used by the map's totals and export tied to the entire filtered result.
+    const maximum = Math.max(1, rows[0]!.total)
+    const results = add('div', root)
+    const lastPage = Math.ceil(rows.length / pageSize) - 1
+    function showPage(index: number, moveFocus = true) {
+      const page = Math.max(0, Math.min(index, lastPage))
+      const start = page * pageSize
+      const shown = rows.slice(start, start + pageSize)
+      results.replaceChildren()
+      const range = [start + 1, start + shown.length, rows.length].map(n => n.toLocaleString('en-AU'))
+      const summary = `${range[0]}–${range[1]} of ${range[2]}`
+      const status = lastPage > 0 ? pager(results, summary, page, lastPage, showPage) : null
+      drawRows(results, shown, maximum, back ?? { scene: current, page })
+      if (lastPage > 0) pager(results, summary, page, lastPage, showPage)
+      root.scrollTop = 0
+      if (moveFocus) status?.focus()
+    }
+    showPage(startPage, false)
+  }
+
+  function drawRows(results: HTMLElement, shown: MoneyEdge[], maximum: number, back: ReturnView) {
+    const list = add('ul', results)
+    list.setAttribute('aria-label', 'Connections, largest first')
     for (const edge of shown) {
       const row = add('li', list)
       const labels = add('div', row)
       labels.className = 'mm-connection-names'
+      let donor: ReturnType<typeof donorDisclosure> | undefined
       for (const [index, id] of [edge.source, edge.target].entries()) {
         if (index) { const arrow = add('span', labels, '→'); arrow.setAttribute('aria-label', 'to') }
         const node = nodes.get(id)!
         // One control per name: a node with a profile page is a link to it;
         // one without is a button that narrows the list to its connections.
-        const donorProfile=node.kind==='donor' ? donorDisclosure(node).href : null
-        const profile = donorProfile || (node.profileUrl && /^\/subject\/(agency|supplier)\//.test(node.profileUrl) ? node.profileUrl : null)
+        const disclosure = node.kind === 'donor' ? donorDisclosure(node) : null
+        if (disclosure) donor = disclosure
+        const profile = disclosure?.href || (node.profileUrl && /^\/subject\/(agency|supplier)\//.test(node.profileUrl) ? node.profileUrl : null)
         const control = add(profile ? 'a' : node.kind==='donor' ? 'span' : 'button', labels) as HTMLAnchorElement | HTMLButtonElement
         const dot = add('i', control)
         dot.setAttribute('aria-hidden', 'true')
         // A node without a colour of its own takes the stylesheet's neutral dot.
         if (/^#[0-9a-f]{6}$/i.test(node.colour ?? '')) dot.style.background = node.colour!
-        add('span', control, node.kind==='donor' ? donorDisplayText(node) : node.label)
+        add('span', control, disclosure?.name ?? node.label)
         if (profile) {
           (control as HTMLAnchorElement).href = profile
-        } else {
+        } else if (node.kind !== 'donor') {
           (control as HTMLButtonElement).type = 'button'
           control.addEventListener('click', () => {
             options.onInteract?.()
-            current = { focusId: id }
-            render()
+            current = { focusId: id, from: current?.from, to: current?.to }
+            render(0, back)
+            root.querySelector<HTMLButtonElement>('.mm-connections-back')?.focus({ preventScroll: true })
             options.onSelect?.(node)
           })
         }
@@ -126,8 +190,16 @@ export function mountConnectionFallback(container: HTMLElement, data: MoneyGraph
       track.className = 'mm-connection-bar'
       track.setAttribute('aria-hidden', 'true')
       add('span', track).style.width = `${100 * edge.total / maximum}%`
+      // Keep the register qualification with the connection, using the full
+      // row width so it never pushes the recipient and amount off a phone.
+      if (donor?.associated && donor.associatedUrl) {
+        const source = add('a', row, donor.associated) as HTMLAnchorElement
+        source.className = 'mm-connection-source'
+        source.href = donor.associatedUrl
+        source.rel = 'external noopener'
+        source.target = '_blank'
+      }
     }
-    if (rows.length > shown.length) add('p', root, `Showing the ${shown.length} largest of ${rows.length} connections. Choose a recipient or tap a name to explore.`)
   }
   render()
   return {
@@ -139,7 +211,6 @@ export function mountConnectionFallback(container: HTMLElement, data: MoneyGraph
       filters = {}
       group = null
       render()
-      root.scrollTop = 0
       return true
     },
     clearScene: () => { route = new URLSearchParams(); current = undefined; group = null; filters = {}; render() },
