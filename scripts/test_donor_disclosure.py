@@ -1,7 +1,23 @@
 """Disclosure spelling and identity evidence through the persistent exporter."""
 import sqlite3
 import unittest
-from scripts.donor_disclosure import attach_donor_disclosures
+from scripts.donor_disclosure import attach_donor_disclosures, grant_recipient_nodes
+
+
+class GrantMapTests(unittest.TestCase):
+    def test_recheck_retained_grant_links_before_aggregating_edges(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE ext_grant_recipients (recipient_id, donor_entity_id, abn);
+            CREATE TABLE ext_donor_entities (entity_id, abn);
+            INSERT INTO ext_donor_entities VALUES ('d', '83 791 724 622');
+            INSERT INTO ext_grant_recipients VALUES
+                ('holder', 'd', '83791724622'), ('other', 'd', '63942912684'),
+                ('name_only', 'd', NULL), ('missing', 'old', '83791724622');
+        """)
+        self.assertEqual(grant_recipient_nodes(db, {'d': 'profile', 'old': 'missing'}),
+                         {'holder': 'profile', 'name_only': 'profile'})
 
 
 def recipient_fixture(db, rows):

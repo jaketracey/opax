@@ -7,7 +7,7 @@ import {partyUrl} from './canonical-urls.js?v=e041a2e548';
 // "Next in the record" (next-steps.js) is optional: asked for as the page loads, and the page is whole without it.
 let nextSteps = null;
 const nextStepsReady = import('./next-steps.js').then(module => { nextSteps = module; }, () => {});
-import { fileKey, formatABN, kindLabel, grantRecipientUrl, donorBlocs, govShare } from './grants.js?v=053054223a';
+import { fileKey, formatABN, kindLabel, grantRecipientUrl, donorBlocs, govShare, noReceiptMatch } from './grants.js?v=40c2e5650e';
 
 const MONEY = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const NUMBER = new Intl.NumberFormat('en-AU');
@@ -247,7 +247,7 @@ export function mountGrantRecipient(container, { jurisdiction, id, onTitle = () 
         }
       }
       donations.append(node('p', 'AEC and state figures are shown separately because AEC returns include state branch receipts. Recorded receipts and grants do not establish influence.', 'grant-recipient-note'));
-    } else donations.append(node('p', data.k === 'individual' ? 'People are never matched to receipt registers by name.' : ['government', 'council', 'university'].includes(data.k) ? 'Public bodies are not matched to receipt registers.' : 'No match was found under this name or ABN. Donations below disclosure thresholds are not reported, so this is not evidence of no donations.'));
+    } else donations.append(node('p', noReceiptMatch(data.k)));
     aside.append(donations);
     if (data.other && JURISDICTIONS[data.other.jur]) {
       const other = section('Other jurisdiction', 'recipient-other');

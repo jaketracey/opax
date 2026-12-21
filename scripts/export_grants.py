@@ -74,6 +74,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.donor_disclosure import conflicting_abns
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -860,7 +861,7 @@ SHARED_FUNCTIONS = (iso_day, grant_coverage, grant_value_caveat, money_total, pr
                     seat_vacant, seat_holder,
                     margin_type_for, months_to_election_bucket, approval_bucket, build_program_file, fy_key,
                     program_index_extras, program_name, build_seat_files, prepare_seat_index, resolve_programs,
-                    unmangle, clean_row, source_title, award_value, split_aliases)
+                    unmangle, clean_row, source_title, award_value, split_aliases, conflicting_abns)
 SHARED_CONSTANTS = ("GENERIC_NAME_WORDS", "LEGAL_NAME_WORDS", "ELECTIONS", "BLOCS", "GOVERNMENT", "BY_ELECTIONS", "PARTY_ALIASES", "PROGRAM_GRANTS_MAX",
                     "PROGRAM_RECIPIENTS_MAX", "SEAT_GRANTS_MAX", "SEAT_BLOCS", "MARGIN_TYPES", "APPROVAL_BUCKETS", "ELECTION_BUCKETS")
 
@@ -1104,6 +1105,12 @@ alias_to_entity = {}
 for r in q("SELECT alias_raw, entity_id, seen_in FROM ext_donor_aliases"):
     alias_to_entity[r["alias_raw"]] = r["entity_id"]
 donor_entities = {r["entity_id"]: dict(r) for r in q("SELECT entity_id, canonical_name, kind, abn FROM ext_donor_entities")}
+# A retained recipient table may predate the ABN check or the latest donor refresh.
+# Clear the local link before computing any subtotals, including program files.
+for rec in recips.values():
+    eid = rec.get("donor_entity_id")
+    if eid and (eid not in donor_entities or conflicting_abns(rec.get("abn"), donor_entities[eid]["abn"])):
+        rec["donor_entity_id"] = None
 needed = {v["donor_entity_id"] for v in recips.values() if v.get("donor_entity_id")}
 donor_money = {}   # eid -> {"aec": {...}, "state": {jur: {...}}}
 def dm(eid):
@@ -1227,12 +1234,12 @@ if FORCE_ABNS:
 listed.sort(key=lambda x: -x[3])
 
 all_years = sorted({g["fy"] for g in grants if g["fy"]}, key=fy_key)
-kinds = defaultdict(lambda: {"t": 0.0, "c": 0, "r": 0, "dt": 0.0, "dr": 0})
+kinds = defaultdict(lambda: {"t": 0.0, "c": 0, "r": 0, "dt": Decimal(0), "dr": 0})
 for rid, rec, gs, t in recipient_rows:
     k = kinds[rec["kind"]]
     k["t"] += t; k["c"] += len(gs); k["r"] += 1
     if rec.get("donor_entity_id"):
-        k["dt"] += t; k["dr"] += 1
+        k["dt"] += money_total(g["v"] for g in gs); k["dr"] += 1
 undisclosed_total = sum(t for rid, rec, gs, t in recipient_rows if rec["kind"] == "undisclosed")
 unresolved = by_rid.get("unresolved", [])
 
@@ -1351,7 +1358,7 @@ for key, p in listed_programs:
                      "adhoc": round(p["adhoc"]), "y0": fys[0] if fys else None, "y1": fys[-1] if fys else None})
 
 # electorates
-el_rows = defaultdict(lambda: {"t": 0.0, "c": 0, "r": set(), "dt": 0.0, "dr": set(), "adhoc": 0.0, "st": Counter()})
+el_rows = defaultdict(lambda: {"t": 0.0, "c": 0, "r": set(), "dt": Decimal(0), "dr": set(), "adhoc": 0.0, "st": Counter()})
 el_known = 0.0
 for g in grants:
     if not g["el"]:
@@ -1365,7 +1372,7 @@ for g in grants:
         e["r"].add(g["rid"])
         rec = recips.get(g["rid"])
         if rec and rec.get("donor_entity_id"):
-            e["dt"] += g["v"]; e["dr"].add(g["rid"])
+            e["dt"] += Decimal(str(g["v"])); e["dr"].add(g["rid"])
     if g["adhoc"]:
         e["adhoc"] += g["v"]
 mps = defaultdict(list)
@@ -1416,10 +1423,10 @@ for g in grants:
         y["adhoc"] += g["v"]
     rec = recips.get(g["rid"]) if g["rid"] else None
     if rec and rec.get("donor_entity_id"):
-        y["dt"] += g["v"]
+        y["dt"] += Decimal(str(g["v"]))
 
-donor_total = sum(t for rid, rec, gs, t in recipient_rows if rec.get("donor_entity_id"))
-donor_count = sum(1 for rid, rec, gs, t in recipient_rows if rec.get("donor_entity_id"))
+donor_total = sum(k["dt"] for k in kinds.values())
+donor_count = len(donor_rids)
 abn_known = sum(g["v"] for g in grants if g["abn"])
 details_fetched = sum(1 for g in grants if JUR == "federal" and g["sel"] is not None)
 sel_mix = Counter()
@@ -1440,7 +1447,7 @@ meta.update({
         "recipients": len(recipient_rows), "recipients_listed": len(index_recipients),
         "top_listed": TOP_RECIPIENTS, "cap_listed": CAP_RECIPIENTS,
         "donor_recipients": donor_count, "donor_dollars": round(donor_total),
-        "donor_share": round(donor_total / total_dollars, 4) if total_dollars else 0,
+        "donor_share": round(float(donor_total) / total_dollars, 4) if total_dollars else 0,
         "undisclosed_dollars": round(undisclosed_total), "unresolved_rows": len(unresolved),
         "abn_known_share": round(abn_known / total_dollars, 4) if total_dollars else 0,
         "electorate_known_share": round(el_known / total_dollars, 4) if total_dollars else 0,
@@ -1451,7 +1458,7 @@ meta.update({
     "selection_mix": {k: round(v) for k, v in sel_mix.most_common()},
     "caveats": [
         grant_value_caveat(JUR),
-        "A recipient counts as a donor when its ABN, or a unique organisation name, matches an entity in the donor register (AEC returns and the exposed state registers). People are never matched by name.",
+        "OPAX matches grant recipients to receipt sources by ABN or a unique organisation name. If both records have an ABN, the numbers must match. People are never matched by name.",
         "AEC donations and state-register gifts are shown side by side and never summed: AEC returns already include state branch receipts.",
         "A donor receiving a grant is a fact about the public record, not a finding: most programs are open and competitive, and the selection process is shown wherever the source records it.",
     ] + ([

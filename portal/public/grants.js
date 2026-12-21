@@ -117,6 +117,12 @@ export function grantRecipientUrl (jurisdiction, id) {
   return `/money/grants/${encodeURIComponent(jurisdiction)}/recipient/${encodeURIComponent(id)}`
 }
 
+export function noReceiptMatch (kind) {
+  if (kind === 'individual') return 'People are never matched to receipt registers by name.'
+  if (kind === 'government') return 'Government bodies are excluded from receipt matching.'
+  return 'No receipt source could be matched to this recipient. Where both records give an ABN, the numbers must agree. This does not rule out donations, including those below disclosure thresholds.'
+}
+
 /** First and last financial year present in the aligned year cells. */
 export function yearSpan (by, years) {
   let y0 = null
@@ -1484,11 +1490,7 @@ export function mountGrants (container, opts = {}) {
         box.appendChild(el('p', 'gr-note', 'AEC and state figures are not summed: AEC returns already include state branch receipts.'))
       }
     } else {
-      box.appendChild(el('p', null, d.k === 'individual'
-        ? 'People are never matched to the receipt registers by name.'
-        : d.k === 'government' || d.k === 'council' || d.k === 'university'
-          ? 'Public bodies are not matched to the receipt registers.'
-          : 'Not found in the receipt registers under this name or ABN. Donations under the disclosure thresholds are never reported, so absence here is not proof of none.'))
+      box.appendChild(el('p', null, noReceiptMatch(d.k)))
     }
     right.appendChild(box)
     if (d.other) {

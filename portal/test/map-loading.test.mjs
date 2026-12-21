@@ -126,6 +126,9 @@ test('/map says who it draws from the file it draws, never a fixed count', () =>
   assert.equal(mapDonorsPhrase({ nodes: graph.nodes, meta }), '3 donors (the 2 largest by lifetime total, and 1 more holding $50,000,000 or more in Commonwealth contracts and grants)');
   // Counts that do not add up to the drawn nodes are not repeated: the drawn count alone.
   assert.equal(mapDonorsPhrase({ nodes: graph.nodes, meta: { ...meta, donors_via_public_money: 4 } }), '3 donors');
+  const corrected = [...graph.nodes, {kind: 'donor', via: 'public_money', publicMoney: 30_000_000}];
+  assert.equal(mapDonorsPhrase({ nodes: corrected, meta: { ...meta, donors_via_public_money: 2 } }),
+    '4 donors (the 2 largest by lifetime total and 2 others selected for Commonwealth contracts and grants)');
   assert.equal(mapDonorsPhrase({ nodes: [] }), 'the largest disclosed donors');
 });
 

@@ -473,12 +473,17 @@ export function homeMapSpan(graph: unknown): string | null {
  * meta.donors_via_public_money, meta.public_money_floor), the two groups.
  * /map's intro carries this in place of a fixed "top 250".
  */
-export function mapDonorsPhrase(graph: {nodes?: {kind?: string}[]; meta?: Record<string, unknown>} | null | undefined): string {
+export function mapDonorsPhrase(graph: {nodes?: {kind?: string; via?: string; publicMoney?: number}[]; meta?: Record<string, unknown>} | null | undefined): string {
   const donors = (graph?.nodes || []).filter(n => n.kind === 'donor').length
   if (!donors) return 'the largest disclosed donors'
   const top = graph?.meta?.donor_nodes_by_total, extra = graph?.meta?.donors_via_public_money, floor = graph?.meta?.public_money_floor
-  if (typeof top === 'number' && typeof extra === 'number' && extra > 0 && top + extra === donors && typeof floor === 'number' && floor > 0)
+  // Keep genuine receipt profiles available when a corrected grant link takes
+  // a previously selected donor below the cut-off for the next map release.
+  if (typeof top === 'number' && typeof extra === 'number' && extra > 0 && top + extra === donors && typeof floor === 'number' && floor > 0) {
+    if (graph?.nodes?.some(n => n.via === 'public_money' && (n.publicMoney ?? 0) < floor))
+      return `${count(donors)} donors (the ${count(top)} largest by lifetime total and ${count(extra)} others selected for Commonwealth contracts and grants)`
     return `${count(donors)} donors (the ${count(top)} largest by lifetime total, and ${count(extra)} more holding ${currency(floor)} or more in Commonwealth contracts and grants)`
+  }
   return `${count(donors)} donors`
 }
 

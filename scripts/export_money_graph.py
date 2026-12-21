@@ -106,10 +106,10 @@ instead of only testing whether a lifetime span overlaps it.
 
 try:
     from scripts.donor_disclosure import (AEC_SOURCE_SQL, attach_donor_disclosures, exact_alias_index,
-                                          own_party_recipients, resolve_alias)
+                                          grant_recipient_nodes, own_party_recipients, resolve_alias)
 except ModuleNotFoundError:
     from donor_disclosure import (AEC_SOURCE_SQL, attach_donor_disclosures, exact_alias_index,
-                                  own_party_recipients, resolve_alias)
+                                  grant_recipient_nodes, own_party_recipients, resolve_alias)
 
 from parli.ingest.money_aec_extras import PARTY_FORMER_NAMES
 
@@ -402,15 +402,10 @@ def grants_layer(db, jur: str, eid_to_node: dict) -> dict | None:
         return None
     have = {r[0] for r in db.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name IN "
-        "('ext_grant_recipients','ext_grant_recipient_keys','ext_grants','ext_grant_details','government_grants')")}
-    if not {"ext_grant_recipients", "ext_grant_recipient_keys"} <= have:
+        "('ext_grant_recipients','ext_grant_recipient_keys','ext_donor_entities','ext_grants','ext_grant_details','government_grants')")}
+    if not {"ext_grant_recipients", "ext_grant_recipient_keys", "ext_donor_entities"} <= have:
         return None
-    rid_to_node = {}
-    for rid, eid in db.execute(
-            "SELECT recipient_id, donor_entity_id FROM ext_grant_recipients WHERE donor_entity_id IS NOT NULL"):
-        node = eid_to_node.get(eid)
-        if node:
-            rid_to_node[rid] = node
+    rid_to_node = grant_recipient_nodes(db, eid_to_node)
     if not rid_to_node:
         return None
     keys = {}
@@ -498,7 +493,8 @@ def grants_nodes_edges(jur: str, per: dict, nodes: list) -> tuple[list, list, di
             "grant_dollars_to_map_donors": round(total["total"]),
             "grants_note": ("Grant flows run from the grantor node out to the donors on this map that the "
                             "grant register resolves to the same entity (parli.ingest.grant_recipients: ABN, "
-                            "then unique name). They are public money going the other way and are never "
+                            "then unique name). If both records have an ABN, the numbers must match. "
+                            "Grants are public money going the other way and are never "
                             "summed with donations; node totals stay donations only. byYear keys are the "
                             "first year of the financial year the grant started.")}
     return [grantor], edges, meta

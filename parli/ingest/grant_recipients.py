@@ -46,6 +46,7 @@ evidence about a "John Smith" who gave to a party):
                 exactly one donor entity owns that key
   abr_name      one of the ABN's registered names (main, business, trading)
                 keys to exactly one donor entity                        (0.8)
+If both records carry an ABN, a name match cannot override a disagreement.
 Government bodies and party units on the donor side are never linked.
 
 Runs on the box that holds parli.db and the ABR index (the package is synced
@@ -260,6 +261,7 @@ class DonorIndex:
 
     def __init__(self, db: sqlite3.Connection):
         self.by_abn: dict[str, list[tuple[str, float]]] = defaultdict(list)
+        self.abn: dict[str, str] = {}
         self.kind: dict[str, str] = {}
         self.name: dict[str, str] = {}
         for eid, name, kind, abn, total in db.execute(
@@ -267,7 +269,8 @@ class DonorIndex:
             self.kind[eid] = kind
             self.name[eid] = name
             if abn:
-                self.by_abn[re.sub(r"\D", "", abn)].append((eid, total))
+                self.abn[eid] = re.sub(r"\D", "", abn)
+                self.by_abn[self.abn[eid]].append((eid, total))
         self.exact: dict[str, set[str]] = defaultdict(set)
         self.rule: dict[str, set[str]] = defaultdict(set)
         for raw, eid in db.execute("SELECT alias_raw, entity_id FROM ext_donor_aliases"):
@@ -299,23 +302,36 @@ class DonorIndex:
         cands.sort(key=lambda x: -x[1])
         return cands[0][0]
 
-    def by_name(self, spellings: list[str]):
+    def by_name(self, spellings: list[str], recipient_abn: str | None = None):
         """(entity_id, method, matched spelling) or None; exact tier first."""
+        # A grant may pair the name of one university with the ABN of another.
+        # Check only after uniqueness, so a conflict never resolves an ambiguity.
+        recipient_abn = re.sub(r"\D", "", recipient_abn or "")
+
+        def unique_match(candidates):
+            ids = {e for e in candidates if self.linkable(e)}
+            if len(ids) != 1:
+                return None
+            eid = next(iter(ids))
+            if recipient_abn and self.abn.get(eid) and self.abn[eid] != recipient_abn:
+                return None
+            return eid
+
         for sp in spellings:
             if looks_like_person(sp):
                 continue
-            ids = {e for e in self.exact.get(norm_exact(sp), ()) if self.linkable(e)}
-            if len(ids) == 1:
-                return next(iter(ids)), "name_exact", sp
+            eid = unique_match(self.exact.get(norm_exact(sp), ()))
+            if eid:
+                return eid, "name_exact", sp
         for sp in spellings:
             if looks_like_person(sp):
                 continue
             rk = norm_rule(sp)
             if len(significant(rk)) < 2:
                 continue
-            ids = {e for e in self.rule.get(rk, ()) if self.linkable(e)}
-            if len(ids) == 1:
-                return next(iter(ids)), "name_rule", sp
+            eid = unique_match(self.rule.get(rk, ()))
+            if eid:
+                return eid, "name_rule", sp
         return None
 
 
@@ -522,7 +538,7 @@ def build(db_path: str, abr_dir: Path, report_only: bool) -> tuple[list, list, d
             spellings = [s for s, _ in r.spellings.most_common()]
             if r.abr and r.abr.get("name"):
                 spellings.append(r.abr["name"])
-            hit = donors.by_name(spellings)
+            hit = donors.by_name(spellings, r.abn)
             if hit:
                 eid, method, on = hit
                 r.donor = (eid, method, 0.95 if method == "name_exact" else 0.85, on)
@@ -530,7 +546,7 @@ def build(db_path: str, abr_dir: Path, report_only: bool) -> tuple[list, list, d
                 # every registered name of the ABN (business / trading names too)
                 regs = [row["name"] for row in idx.db.execute(
                     "SELECT DISTINCT name FROM names WHERE abn = ? AND ntype IN ('MN','BN','TRD','OTN')", (r.abn,))]
-                hit = donors.by_name([x for x in regs if x not in spellings])
+                hit = donors.by_name([x for x in regs if x not in spellings], r.abn)
                 if hit:
                     eid, method, on = hit
                     r.donor = (eid, "abr_name", 0.8, on)

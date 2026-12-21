@@ -30,6 +30,25 @@ AEC_SOURCES = ("aec_annual", "aec_election", "aec_referendum")
 AEC_SOURCE_SQL = "source IN ('aec_annual','aec_election','aec_referendum')"
 
 
+def conflicting_abns(recipient, donor):
+    """A stored name match cannot override two different organisation numbers."""
+    left = re.sub(r"\D", "", recipient or "")
+    right = re.sub(r"\D", "", donor or "")
+    return bool(left and right and left != right)
+
+
+def grant_recipient_nodes(db, eid_to_node):
+    """Recheck old recipient links before any grant contributes to a map edge."""
+    rows = db.execute("""
+        SELECT r.recipient_id, d.entity_id, r.abn, d.abn
+        FROM ext_grant_recipients AS r
+        JOIN ext_donor_entities AS d ON d.entity_id = r.donor_entity_id
+        WHERE r.donor_entity_id IS NOT NULL
+    """)
+    return {rid: eid_to_node[eid] for rid, eid, recipient, donor in rows
+            if eid in eid_to_node and not conflicting_abns(recipient, donor)}
+
+
 def require_current_qld_party_mapping(db):
     """Hold exports if a failed/paused refresh retained the known stale mapping.
 

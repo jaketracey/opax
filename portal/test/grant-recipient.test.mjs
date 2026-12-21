@@ -1,8 +1,48 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { grantRecipientUrl, fileKey } from '../public/grants.js';
+import { grantRecipientUrl, fileKey, noReceiptMatch } from '../public/grants.js';
 import { awardMoney, recipientProgramMatches, recipientSourceUrl } from '../public/grant-recipient.js';
+
+test('a receipt source linked by ABN cannot also identify a different grant ABN', () => {
+  const asset = path => JSON.parse(readFileSync(new URL('../public/' + path, import.meta.url), 'utf8'));
+  const holders = new Map();
+  const links = [];
+  for (const jur of ['federal', 'qld']) {
+    const index = asset('graph/grants.' + jur + '.json');
+    const linked = index.recipients.filter(r => r.d);
+    assert.equal(linked.length, index.meta.counts.donor_recipients);
+    for (const r of linked) {
+      if (!r.id.startsWith('abn:')) continue;
+      if (r.d.m === 'abn') holders.set(r.d.e, r.id);
+      links.push(r);
+    }
+    const map = asset(jur === 'federal' ? 'graph/money.json' : 'graph/money.qld.json');
+    const profiles = new Set(linked.map(r => r.id));
+    const flows = map.edges.filter(e => e.source === 'grantor:' + jur);
+    assert.equal(flows.length, map.meta.donors_with_grants);
+    for (const flow of flows) {
+      const {grants} = map.nodes.find(n => n.id === flow.target);
+      assert.ok(profiles.has(grants.rid), grants.rid);
+      assert.equal(grants.total, flow.total);
+      assert.equal(grants.count, flow.count);
+    }
+    for (const [abn, other] of [['63942912684', '83791724622'], ['78106094461', '28441859157']]) {
+      const recipient = index.recipients.find(r => r.id === 'abn:' + abn);
+      const holder = index.recipients.find(r => r.id === 'abn:' + other);
+      const details = asset(`grants/${jur}/shard-${String(recipient.sh).padStart(2, '0')}.json`)[fileKey(recipient.id)];
+      assert.ok(details.grants.length > 0);
+      assert.equal(holder.d.m, 'abn');
+      assert.notEqual(recipient.d?.e, holder.d.e);
+      assert.notEqual(details.d?.e, holder.d.e);
+    }
+  }
+  for (const r of links) {
+    if (holders.has(r.d.e)) assert.equal(r.id, holders.get(r.d.e), r.d.e);
+  }
+  assert.match(noReceiptMatch('university'), /ABN/);
+  assert.match(noReceiptMatch('individual'), /never matched/);
+});
 
 test('recipient links preserve jurisdiction and round-trip normalized names safely', () => {
   for (const id of ['abn:64062160614', "name:smith & sons (wa)", "person:anne o'brien"]) {
