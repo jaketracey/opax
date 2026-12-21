@@ -85,12 +85,41 @@ test('verified profile metadata starts before the speech read, and unknown scope
     const reads = runInNewContext(app.slice(start,end) + ';({earlyFits,earlyElectorate,earlyMoney})', {
       roster, name:'Fixture Member',
       loadFits:async()=>{calls.push('fits');return {};},
-      loadMoneyData:async()=>{calls.push('money');return {};},
+      loadProfileMoney:async()=>{calls.push('money');return {};},
       loadElectorateModule:async()=>{calls.push('electorate');return {loadIndex:async()=>({}),loadPeople:async()=>({people:[]}),findPerson:()=>null};},
     });
     assert.deepEqual(calls,roster ? ['fits','electorate','money'] : []);
     await Promise.all(Object.values(reads));
   }
+});
+
+test('profiles use the compact federal selection, reuse a warm graph and fall back on missing or invalid files', async () => {
+  const start = app.indexOf('async function loadProfileMoney(');
+  const end = app.indexOf('\n}',start)+2;
+  const compact = {meta:{jurisdiction:'federal',uncapped:true},nodes:[{kind:'party',label:'Labor',by_type_year:{}}]};
+  const full = {nodes:[],edges:[]};
+  let file = compact;
+  const reads = [];
+  const context = {
+    moneyDataPromise:null,
+    donorHelpersReady:{loadMoneyGraph:async path => {
+      reads.push(path);
+      if (!file) throw Error('File missing');
+      return file;
+    }},
+    loadMoneyData:async () => {reads.push('full');return full;},
+  };
+  const load = runInNewContext(app.slice(start,end)+';loadProfileMoney',context);
+  assert.equal(await load(),compact);
+  assert.deepEqual(reads,['/growth/party-money/money-receipts/nodes.json']);
+  assert.equal(context.moneyDataPromise,null);
+  for (file of [null, {...compact,nodes:[]}, {...compact,meta:{jurisdiction:'federal',uncapped:false}}]) {
+    assert.equal(await load(),full);
+  }
+  context.moneyDataPromise = Promise.resolve(full);
+  reads.length = 0;
+  assert.equal(await load(),full);
+  assert.deepEqual(reads,[]);
 });
 
 function tableEntry(pathname, {app = true, votes = false} = {}) {
@@ -173,6 +202,15 @@ test('disclosure helpers load without building the identity index until a consum
   assert.equal(indexes,0,'an unrelated route must not build the donor index');
   const results=await Promise.all([state.ready,state.ready]);
   assert.equal(indexes,1);assert.equal(results[0],index);assert.equal(results[1],index);
+});
+
+test('a missing disclosure helper leaves plain organisation names available to the profile',async()=>{
+  const start=app.indexOf('function lazyReady('),end=app.indexOf('const donorViewKey');
+  const state=runInNewContext(app.slice(start,end).replace(/\bimport\(/g,'load(')+';({ready:donorViewReady,donorLabelHTML})',{
+    load:async()=>{throw Error('Offline fixture');},esc:String,
+  });
+  assert.equal((await state.ready).size,0);
+  assert.equal(state.donorLabelHTML({label:'Fixture Organisation'}),'Fixture Organisation');
 });
 
 test('receipt projection yields before publishing the same cached graph to view consumers',async()=>{

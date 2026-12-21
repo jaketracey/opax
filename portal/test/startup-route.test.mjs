@@ -6,13 +6,18 @@ import {JSDOM} from 'jsdom';
 import {pageMenuHTML} from '../public/page-actions-menu.js';
 const app=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
 const code=app.slice(app.indexOf('function routePrerequisites('),app.indexOf('async function route()'));
-test('the money registers can start while the cross-register donor index is unavailable',async()=>{
+test('the money registers and profiles can start while the cross-register donor index is unavailable',async()=>{
   let requests=0;
   const ready=Promise.resolve();
   const donorViewReady={then(resolve){requests++;resolve();}};
+  const donorHelpersReady=Promise.resolve();
   const prerequisites=runInNewContext(code+';routePrerequisites',{
-    uiLabelsReady:ready,attributionReady:ready,personUrlsReady:ready,donorViewReady,
+    uiLabelsReady:ready,attributionReady:ready,personUrlsReady:ready,donorViewReady,donorHelpersReady,
   });
+  const profile=prerequisites(['subject','person','fixture-member']);
+  assert.ok(profile.includes(donorHelpersReady));
+  await Promise.allSettled(profile);
+  assert.equal(requests,0);
   for(const kind of ['grants','contracts','receipts']){
     const deps=prerequisites(['money',kind]);
     assert.ok(deps.includes(ready),'shared labels are still required');
