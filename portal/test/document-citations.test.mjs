@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { JSDOM } from 'jsdom';
+import * as nextSteps from '../public/next-steps.js';
 
 // Run the actual reader and export formatters on the shapes returned by /api/resource.
 const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
@@ -15,7 +16,7 @@ const functions = ['esc', 'safeUrl', 'fmtDate', 'splitName', 'searchResultHref',
 const panel = app.slice(app.indexOf('function citePanelHTML('), app.indexOf('/* ---- divisions'));
 const render = runInNewContext([
   ...app.match(/^const (?:MONTHS|STATE_NAMES) = .*;$/gm), ...functions.map(declaration), panel, 'citePanelHTML',
-].join('\n'), { corpusVersion: () => 'test', localISODate: () => '2026-12-19', siteUrl: path => 'https://opax.com.au' + path });
+].join('\n'), { nextSteps, corpusVersion: () => 'test', localISODate: () => '2026-12-19', siteUrl: path => 'https://opax.com.au' + path });
 
 function cite(kind, overrides = {}) {
   const doc = { slug: 'example-123', title: 'Record title', metadata: {}, ...overrides,
@@ -118,6 +119,44 @@ test('a source note keeps its publisher and handles absent dates and unsafe sour
   assert.match(citation, /Centre for Public Integrity/);
   assert.equal(fragment.querySelector('a, script'), null);
   assert.doesNotMatch(fragment.textContent, /javascript:|n\.d\.|, ,/);
+});
+
+const sitting = 'https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansards,hansards80%20Date%3A25%2F11%2F2026;rec=0;resCount=Default';
+const speech = { slug: 'speech-1639817', title: 'Matters of urgency', speaker: 'Andrew Bragg', url: '',
+  labels: { kind: 'speech', state: 'federal', chamber: 'senate' },
+  metadata: { date: '2026-11-25', source_url: sitting.replace('https:', 'http:') } };
+
+test('federal speeches retain the HTTPS sitting link alongside the OPAX permalink in both exports', () => {
+  const panel = JSDOM.fragment(render(speech));
+  const link = panel.querySelector('a');
+  assert.equal(link.href, sitting);
+  assert.match(link.textContent, /Senate sitting · Hansard/);
+  const fields = [...panel.querySelectorAll('pre')].map(n => n.textContent);
+  assert.equal(fields.length, 4);
+  assert.match(fields[0], /Parliamentary Debates, Senate, 25 Nov 2026/);
+  for (const field of fields) assert.ok(field.includes('https://opax.com.au/doc/speech-1639817'));
+  for (const field of fields.slice(2)) assert.ok(field.includes('Senate sitting · Hansard: ' + sitting));
+  assert.doesNotMatch(panel.textContent, /Proof|http:\/\//);
+});
+
+test('the reviewed House proof keeps its qualification even without a resource URL', () => {
+  const panel = JSDOM.fragment(render({ slug: 'speech-1635640', title: 'Negative gearing', speaker: 'Henry Pike',
+    labels: { kind: 'speech', state: 'federal', chamber: 'representatives' }, metadata: { date: '2026-11-26' } }));
+  assert.match(panel.querySelector('a').href, /hansardr,hansardr80%20Date%3A26%2F11%2F2026/);
+  assert.equal(panel.textContent.match(/House sitting · Proof Hansard/g).length, 3);
+});
+
+test('missing, unsafe or mismatched sitting links are withheld from the panel and both exports', () => {
+  for (const source_url of ['', 'javascript:alert(1)', 'https://user@parlinfo.aph.gov.au/', sitting.replace('25%', '26%'),
+    sitting.replaceAll('hansards', 'hansardr'), sitting + '#page=4']) {
+    const panel = JSDOM.fragment(render({ ...speech, url: source_url, metadata: { ...speech.metadata, source_url } }));
+    assert.equal(panel.querySelector('a'), null);
+    assert.doesNotMatch(panel.textContent, /parlinfo|javascript:|via the source link/);
+  }
+  const direct = 'https://www.aph.gov.au/Parliamentary_Business/Hansard';
+  const panel = JSDOM.fragment(render({ ...speech, url: direct, metadata: { ...speech.metadata, source_url: 'javascript:alert(1)' } }));
+  assert.equal(panel.querySelector('a').href, direct);
+  assert.doesNotMatch(panel.textContent, /Senate sitting|javascript:/);
 });
 
 test('speech, division and bill text readers retain their existing formats', () => {

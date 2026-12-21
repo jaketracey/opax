@@ -861,6 +861,28 @@ test('member pages open with party totals and keep the full table on demand',asy
   assert.match(full,/id="person-party-money-aec"/);
 });
 
+test('federal speeches have one chamber and date matched sitting link before scripts run', async t => {
+  const cache = globalThis.caches.default;
+  const match = cache.match;
+  t.after(() => { cache.match = match });
+  const sitting = 'https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A26%2F11%2F2026;rec=0;resCount=Default';
+  for (const [slug, speaker, date] of [['speech-1635687', 'Jim Chalmers', '2026-11-26'],
+    ['speech-1635640', 'Henry Pike', '2026-11-26'], ['speech-900043', 'Example', '2026-11-25']]) {
+    cache.match = async req => req.url.includes('resource-body') && req.url.endsWith(slug) ?
+      Response.json({speaker, title:'Debate', labels:{kind:'speech', state:'federal', chamber:'representatives'},
+        metadata:{date, source_url:sitting.replace('https:', 'http:')}}) : undefined;
+    const response = await worker.fetch(new Request(origin + '/doc/' + slug), env, {waitUntil(){}});
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.equal(html.match(/href="https?:\/\/parlinfo\.aph\.gov\.au\//g)?.length || 0, date === '2026-11-26' ? 1 : 0);
+    if (date === '2026-11-26') assert.ok(html.includes('href="' + sitting + '"'));
+    if (speaker === 'Henry Pike') {
+      assert.match(html, /House sitting · Proof Hansard/);
+      assert.match(html, /href="\/explainers\/henry-pike-negative-gearing"/);
+    }
+  }
+});
+
 test('only confirmed short individual speeches lose indexing, with the source retained',async t=>{
   const cache=globalThis.caches.default;
   const match=cache.match;

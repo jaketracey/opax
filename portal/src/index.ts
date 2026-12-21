@@ -46,7 +46,8 @@ import { officialReportsPage } from './official-reports'
 import { REPORT_COLLECTIONS, reportRoot, type ReportIndex } from '../public/official-reports-model.js'
 import type { ReportType } from './report-records'
 import { matchedGiftGuide } from '../public/donor-annual.js'
-import { speechComparison } from '../public/next-steps.js'
+import { federalSpeechSource, speechComparison } from '../public/next-steps.js'
+import { reviewedProof } from './hansard-proof'
 import { readReport, reportPreview, renderReport, reportApiBody, reportTranscriptPage } from './report-records'
 import { vicGiftsPage, vicGiftsReader, vicGiftsPersonBlock, vicGiftsResponse } from './vic-gifts'
 import { stateBillsPage, stateBillsReader } from './state-bills'
@@ -3045,6 +3046,8 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
   const [presentation] = await joinMixedSpeakers([{resource: r.id || '', speaker_type: labels.speaker_type,
     ...speechPresentation(labels.speaker_type, metadata, r.title || slug)}], env.ASSETS)
   if (labels.speaker_type === 'multi_speaker') { delete labels.party; metadata.person_id = null; metadata.electorate = null }
+  if (labels.kind === 'speech' && labels.state === 'federal' && !witness && !outside
+      && metadata.proof == null && reviewedProof(slug, speaker, labels.chamber, metadata)) metadata.proof = true
   const out = json({
     slug,
     title: pressTitle(slug, r.title) ?? slug,
@@ -6229,12 +6232,14 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
   const comparison = speechComparison(slug, r)
   const member = r.speaker && !witness && !committee && !mixed && !isUnattributed(r)
     ? personPath(await loadPeople(env).catch(() => null), r.speaker) : null
-  const official = safeHref(saRestricted ? saOfficialUrl(r) || "" : typeof r.metadata.source_url === 'string' ? r.metadata.source_url : r.url || '')
+  const federalSpeech = r.labels.kind === 'speech' && r.labels.state === 'federal'
+  const source = federalSpeechSource(slug, r)
+  const official = federalSpeech ? source?.href : safeHref(saRestricted ? saOfficialUrl(r) || "" : typeof r.metadata.source_url === 'string' ? r.metadata.source_url : r.url || '')
   const context = [
     r.debate ? `<p>${escHtml(r.debate)}</p>` : '',
     member && member !== '/subject/person' ? `<p><a href="${escHtml(member)}">More from ${escHtml(speaker)}</a></p>` : '',
-    official && /^https?:/.test(official) ? `<p><a href="${escHtml(official)}" rel="noopener">Official parliamentary record</a></p>` : '',
-    comparison ? `<p><a href="${escHtml(comparison.sitting)}">${escHtml(comparison.source)}</a> · <a href="${comparison.href}">${escHtml(comparison.text)}</a></p>` : '',
+    official && /^https?:/.test(official) ? `<p><a href="${escHtml(official)}" rel="noopener">${escHtml(source?.label || 'Official parliamentary record')}</a></p>` : '',
+    comparison ? `<p><a href="${comparison.href}">${escHtml(comparison.text)}</a></p>` : '',
   ].join('')
   const briefTurn = r.labels.kind === 'speech' && !committee && !mixed && !comparison && !r.summary?.trim() && shortTurn(r.metadata.word_count)
   const recordOf = `the official ${r.labels.state === 'federal' ? 'federal' : (r.labels.state ?? '').toUpperCase()} parliamentary record`

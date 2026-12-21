@@ -1,4 +1,5 @@
 import {speechPresentation, joinMixedSpeakers} from '../src/mixed-speakers.ts';
+import {reviewedProof} from '../src/hansard-proof.ts';
 import {pressHeadlineAndText, pressTitle} from '../src/press-title.ts';
 const runInNewContext = (code, context = {}, options) => { context.speechPresentation ??= speechPresentation; context.joinMixedSpeakers ??= joinMixedSpeakers; context.pressHeadlineAndText ??= pressHeadlineAndText; context.pressTitle ??= pressTitle; return baseVM(code, context, options); };
 import * as passageText from '../src/passage-text.ts';
@@ -16,7 +17,7 @@ const handler=source.statements.filter(n=>ts.isFunctionDeclaration(n)&&/^(?:shor
 async function readSource(texts,slug='research-cpi-mlci-2026',overrides={}) {
   const record={title:'Source record',data:{texts},usermetadata:{classifications:[{labelset:'kind',label:'research_report'}]},...overrides};
   const api=runInNewContext(ts.transpile(handler)+'; apiResource',{
-    ...passageText, Response, isPublicSlug, isWitness, belongsToScope, DIVISION_SLUG_RE:/^division-/,
+    ...passageText, Response, isPublicSlug, isWitness, belongsToScope, reviewedProof, DIVISION_SLUG_RE:/^division-/,
     speakerAttribution: async (_env, speaker) => speaker === 'Stewart' ? {state:'qld',chamber:'qld_la'} : null,
     cacheRequest:()=>new Request('https://opax.test/cache'), cacheBypass:()=>true,
     kbFetch:async()=>Response.json(record), json:data=>Response.json(data),
@@ -26,6 +27,22 @@ async function readSource(texts,slug='research-cpi-mlci-2026',overrides={}) {
   return (await api(request,new URL(request.url),slug,{CACHE_EPOCH:'test'},{})).json();
 }
 const field=body=>({value:{body}});
+
+test('Proof status follows a reviewed contribution, never the whole sitting', async () => {
+  const {speeches} = JSON.parse(readFileSync(new URL('../public/social/speeches.json',import.meta.url),'utf8'));
+  for (const {speaker,chamber,recent,earlier} of speeches) for (const {slug,date,excerpt} of [recent,earlier]) {
+    const read = metadata => readSource({body:field('Speech')},slug,{
+      origin:{collaborators:[speaker]}, extra:{metadata},
+      usermetadata:{classifications:Object.entries({kind:'speech',state:'federal',chamber}).map(([labelset,label])=>({labelset,label}))},
+    });
+    const meta={date,gid:excerpt?.gid};
+    const doc=await read(meta);
+    assert.equal(doc.metadata.proof,excerpt?.proof ? true : undefined,slug);
+    assert.equal((await read({...meta,gid:'other'})).metadata.proof,undefined);
+    assert.equal((await read({...meta,proof:false})).metadata.proof,false);
+    assert.equal(reviewedProof(slug,'Another speaker',chamber,meta), false);
+  }
+});
 
 test('mixed resource/native envelope preserves participants without a personal identity',async()=>{
   const result=await readSource({body:field('Original mixed passage.')},'speech-125',{

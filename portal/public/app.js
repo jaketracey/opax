@@ -14345,7 +14345,7 @@ async function exportSearch(format, btn) {
 
 // --- document page ----------------------------------------------------------
 
-function citePanelHTML(doc, details = sourceCitation(doc)) {
+function citePanelHTML(doc, details = sourceCitation(doc), speechSource = documentSpeechSource(doc)) {
   const kind = doc.labels?.kind || doc.kind;
   if (kind === 'bill_text') {
     const citation = [doc.title, doc.metadata?.stage, doc.metadata?.date, safeUrl(doc.url) || opaxUrl(doc.slug)].filter(Boolean).join('. ');
@@ -14356,18 +14356,25 @@ function citePanelHTML(doc, details = sourceCitation(doc)) {
     slug: doc.slug, title: doc.title, speaker: doc.speaker,
     date: doc.metadata?.date || "", sourceUrl: safeUrl(doc.url), ...details?.exportFields,
   };
+  if (kind === 'speech' && doc.labels?.state === 'federal') {
+    src.sourceUrl = speechSource?.href;
+    if (speechSource) src.citationNote = `${speechSource.label}: ${speechSource.href}`;
+  }
   let citation;
   if (!details) {
     const year = src.date.slice(0, 4);
     const { family, given } = splitName(doc.speaker);
     const state = doc.labels?.state;
+    const chamber = kind === 'speech' && state === 'federal' ? doc.labels.chamber : '';
+    const house = chamber === 'senate' ? ', Senate' : chamber === 'representatives' ? ', House of Representatives' : '';
     const chamberBit = state && state !== "federal"
-      ? `Parliament of ${STATE_NAMES[state] || state}` : "Commonwealth, Parliamentary Debates";
+      ? `Parliament of ${STATE_NAMES[state] || state}` : "Commonwealth, Parliamentary Debates" + house;
     const aglc = `${chamberBit}, ${fmtDate(src.date)}${doc.speaker ? ` (${doc.speaker})` : ""} <${url}>.`;
     const apa = `${family}${given ? `, ${given[0]}.` : ""} (${year || "n.d."}). ${doc.title}. Parliamentary record, Australia. OPAX. ${url}`;
     citation = `
       <h3>AGLC-style</h3><pre>${esc(aglc)}</pre>
-      <p class="fineprint">For AGLC-compliant page references, use the official record via the source link. OPAX never invents Hansard page numbers.</p>
+      <p class="fineprint">Check the official record for exact wording and page numbers.${speechSource
+        ? ` <a href="${esc(speechSource.href)}" rel="noopener" target="_blank">${esc(speechSource.label)} ↗︎</a>` : ""}</p>
       <h3>APA 7</h3><pre>${esc(apa)}</pre>`;
   } else {
     citation = `<h3>Source citation</h3><pre>${esc([doc.title || doc.slug, details.description, url].join("\n"))}</pre>
@@ -14377,6 +14384,16 @@ function citePanelHTML(doc, details = sourceCitation(doc)) {
     <h3>BibTeX</h3><pre>${esc(bibtexFor(src))}</pre>
     <h3>RIS</h3><pre>${esc(risFor(src))}</pre>
     <button type="button" class="ui-button" data-doc-close="doc-cite">Close citations</button>`;
+}
+
+function documentSpeechSource(doc) {
+  if (doc.labels?.kind !== 'speech' || doc.labels.state !== 'federal') return null;
+  if (nextSteps?.federalSpeechSource) return nextSteps.federalSpeechSource(doc.slug, doc);
+  // An older cached module may only know the two reviewed comparison links.
+  const comparison = nextSteps?.speechComparison?.(doc.slug, doc);
+  if (comparison) return { href: comparison.sitting, label: comparison.source };
+  const href = safeUrl(doc.url);
+  return href ? { href, label: 'View original Hansard' } : null;
 }
 
 // A sitting date, a list snapshot and a notice publication date mean different
@@ -14780,11 +14797,12 @@ async function openDocPage(slug, manageFocus) {
       // A state house's label already names its parliament; only the bare "assembly"/"council" need it.
       ? (state && state !== "federal" && ["assembly", "council"].includes(chamberCode) ? `${chamber}, ${stateName}` : chamber)
       : (state ? (state === "federal" ? "Federal Parliament" : `Parliament of ${stateName}`) : null);
-    const comparison = nextSteps?.speechComparison?.(slug, doc);
+    const speechSource = documentSpeechSource(doc);
     const citation = sourceCitation(doc);
-    const origin = citation?.sourceUrl || safeUrl(doc.url) || comparison?.sitting;
+    const origin = state === 'federal' && doc.labels?.kind === 'speech'
+      ? speechSource?.href : citation?.sourceUrl || safeUrl(doc.url);
     const recordDate = citation?.date || fmtDate(doc.metadata?.date);
-    const sourceLabel = citation?.linkLabel || comparison?.source || (state === 'federal' && (doc.labels?.kind || doc.kind) === 'speech' ? 'View original Hansard' : 'View original');
+    const sourceLabel = citation?.linkLabel || speechSource?.label || 'View original';
     $("doc-meta").innerHTML = [
       doc.labels?.party ? partyChipHTML(doc.labels.party) : "",
       doc.metadata?.electorate ? `${doc.labels?.chamber === "representatives" || doc.labels?.chamber === "nsw_la" ? "Member for " : ""}${esc(doc.metadata.electorate)}` : "",
@@ -14867,7 +14885,7 @@ async function openDocPage(slug, manageFocus) {
     $("doc-more").hidden = !doc.speaker;
     $('doc-similar').hidden = isBillText;
     $('doc-similar-foot').hidden = isBillText;
-    $("doc-cite-panel").innerHTML = citePanelHTML(doc, citation);
+    $("doc-cite-panel").innerHTML = citePanelHTML(doc, citation, speechSource);
     if (doc.labels?.source === "openaustralia") {
       $("doc-caveat").hidden = false;
       $("doc-caveat").textContent =
