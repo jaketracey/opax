@@ -38,6 +38,7 @@
           page('/declared', 'Declared interests', 'Recent changes in the public registers.'),
         ] },
         { heading: 'Places', links: [
+          page('/nsw-election-2027', 'NSW election 2027', 'Voting dates, district guides and 2023 results.'),
           page('/subject/electorate', 'Electorates', 'Representatives, election timelines and Census context.'),
         ] },
       ] },
@@ -142,7 +143,7 @@
     if (/^\/subject\/(donor|supplier|agency|campaigner)(\/|$)/.test(path)) return 'money';
     if (path === '/explore') return ['ledger','grants','wd'].includes(params.get('game')) ? 'money' : 'research';
     if (/^\/(subject\/topic|official-reports|reports|audit|explore)(\/|$)/.test(path)) return 'research';
-    if (/^\/(subject|declared)(\/|$)/.test(path)) return 'people';
+    if (/^\/(subject|declared|nsw-election-2027)(\/|$)/.test(path)) return 'people';
     if (/^\/(sitting|estimates|bills?|instruments?|video)(\/|$)/.test(path)) return 'parliament';
     if (/^\/(about|methods|stats|expenses|privacy|terms|security|support|community)(\/|$)/.test(path)) return 'about';
     return null;

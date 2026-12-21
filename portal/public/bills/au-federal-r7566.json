@@ -1,0 +1,438 @@
+{
+ "key": "au-federal-r7566",
+ "title": "Treasury Laws Amendment (Tax Reform No. 4) Bill 2026",
+ "short_title": "Treasury Laws Amendment (Tax Reform No. 4) Bill 2026",
+ "aliases": [],
+ "jurisdiction": "federal",
+ "parliament": 48,
+ "introduced": "2026-10-27",
+ "originating_house": "representatives",
+ "sponsor": null,
+ "sponsor_party": null,
+ "sponsor_person_id": null,
+ "sponsors": [],
+ "portfolio": "Treasury",
+ "summary": null,
+ "divisions": [
+  {
+   "key": "federal-representatives-oa-2026-10-29-11",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "ayes": 10,
+   "noes": 84,
+   "question": "The original question was that this bill be now read a second time. To this, the honourable member for Curtin moved, as an amendment that all words after 'That' be omitted with a view to substituting other words. Subsequent amendments have been moved by honourable members. In accordance with the resolution agreed to on 27 October 2026, I will put the questions immediately. The question is that the amendment moved by the honourable member for Kooyong be agreed to.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "negative",
+   "party_splits": {
+    "Labor": {
+     "ayes": 0,
+     "noes": 83
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Independent": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Katter's Australian Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-29.xml",
+   "party_coverage": {
+    "dated": 94,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-10-29-12",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "ayes": 9,
+   "noes": 84,
+   "question": "The question is that the amendment moved by the honourable member for Wentworth be agreed to.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "negative",
+   "party_splits": {
+    "Labor": {
+     "ayes": 0,
+     "noes": 83
+    },
+    "Independent": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Katter's Australian Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-29.xml",
+   "party_coverage": {
+    "dated": 93,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-10-29-13",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "ayes": 10,
+   "noes": 82,
+   "question": "The question is that the amendment moved by the honourable member for Curtin be agreed to.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "negative",
+   "party_splits": {
+    "Labor": {
+     "ayes": 0,
+     "noes": 82
+    },
+    "Independent": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Katter's Australian Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-29.xml",
+   "party_coverage": {
+    "dated": 92,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-10-29-14",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "ayes": 96,
+   "noes": 37,
+   "question": "The question is that the bill be read a second time.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 14
+    },
+    "Labor": {
+     "ayes": 88,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 11
+    },
+    "Independent": {
+     "ayes": 7,
+     "noes": 1
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 8
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-29.xml",
+   "party_coverage": {
+    "dated": 131,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-10-29-15",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "ayes": 9,
+   "noes": 81,
+   "question": "BILLS - Treasury Laws Amendment (Tax Reform No. 4) Bill 2026; Consideration in Detail",
+   "stage": "Consideration in detail",
+   "title": "Consideration in detail",
+   "outcome": "negative",
+   "party_splits": {
+    "Labor": {
+     "ayes": 0,
+     "noes": 81
+    },
+    "Independent": {
+     "ayes": 7,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-29.xml",
+   "party_coverage": {
+    "dated": 90,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-10-29-16",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "ayes": 9,
+   "noes": 70,
+   "question": "The question is the amendment moved by the honourable member for Kooyong be agreed to.",
+   "stage": "Consideration in detail",
+   "title": "Consideration in detail",
+   "outcome": "negative",
+   "party_splits": {
+    "Labor": {
+     "ayes": 0,
+     "noes": 70
+    },
+    "Independent": {
+     "ayes": 7,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-29.xml",
+   "party_coverage": {
+    "dated": 79,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-10-29-17",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "ayes": 96,
+   "noes": 39,
+   "question": "The question is the amendment moved by the honourable member for Kooyong be agreed to.",
+   "stage": "Consideration in detail",
+   "title": "Consideration in detail",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 14
+    },
+    "Labor": {
+     "ayes": 88,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 11
+    },
+    "Independent": {
+     "ayes": 7,
+     "noes": 1
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 9
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Katter's Australian Party": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-29.xml",
+   "party_coverage": {
+    "dated": 133,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-10-29-18",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "ayes": 96,
+   "noes": 38,
+   "question": "The question is that the bill be now read a third time.",
+   "stage": "Third reading",
+   "title": "Third reading",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 14
+    },
+    "Labor": {
+     "ayes": 88,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "Independent": {
+     "ayes": 7,
+     "noes": 1
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 9
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Katter's Australian Party": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-29.xml",
+   "party_coverage": {
+    "dated": 132,
+    "unknown": 2
+   }
+  }
+ ],
+ "speeches": [],
+ "acts": [],
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7566_ems_fff9cfcb-717b-4c00-9ce6-c0ba1345de68%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "billhome",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7566%22",
+   "document_date": "2026-10-27",
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "status": "before_parliament",
+ "status_as_of": "2026-11-16",
+ "key_dates": [
+  {
+   "stage": "introduced",
+   "date": "2026-10-27",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7566%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-27",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7566%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-28",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7566%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7566%22",
+   "event_raw": "Second reading agreed to"
+  },
+  {
+   "stage": "committee",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7566%22",
+   "event_raw": "Consideration in detail debate"
+  },
+  {
+   "stage": "third_reading",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7566%22",
+   "event_raw": "Third reading agreed to"
+  },
+  {
+   "stage": "introduced",
+   "date": "2026-11-16",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7566%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-16",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7566%22",
+   "event_raw": "Second reading moved"
+  }
+ ],
+ "passed_both_houses": null,
+ "passed_both_houses_date": null,
+ "royal_assent": null,
+ "act_number": null
+}

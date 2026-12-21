@@ -12,19 +12,28 @@
  "sponsor_person_id": "10830",
  "portfolio": null,
  "status": "before_parliament",
- "status_as_of": "2025-11-27",
+ "status_as_of": "2026-10-14",
  "key_dates": [
   {
    "stage": "introduced",
    "date": "2025-11-27",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1483%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1483%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2025-11-27",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1483%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1483%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-14",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1483%22",
+   "event_raw": "Second reading debate"
   }
  ],
  "sources": [
@@ -92,5 +101,9 @@
    "brief": "Moved that the Defence commission bill be referred to the Foreign Affairs, Defence and Trade Legislation Committee for inquiry and report by 4 May 2026; the motion was agreed to."
   }
  ],
- "acts": []
+ "acts": [],
+ "passed_both_houses": null,
+ "passed_both_houses_date": null,
+ "royal_assent": null,
+ "act_number": null
 }

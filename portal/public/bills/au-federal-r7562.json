@@ -1,0 +1,61 @@
+{
+ "key": "au-federal-r7562",
+ "title": "Scrap Net Zero (Cheaper Energy) Bill 2026",
+ "short_title": "Scrap Net Zero (Cheaper Energy) Bill 2026",
+ "aliases": [],
+ "jurisdiction": "federal",
+ "parliament": 48,
+ "introduced": "2026-11-23",
+ "originating_house": "representatives",
+ "sponsor": "TEHAN, Dan, MP",
+ "sponsor_party": "Liberal",
+ "sponsor_person_id": "10742",
+ "sponsors": [
+  {
+   "name": "TEHAN, Dan, MP",
+   "person_id": "10742",
+   "party": "Liberal"
+  }
+ ],
+ "portfolio": null,
+ "summary": null,
+ "divisions": [],
+ "speeches": [],
+ "acts": [],
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7562_ems_873d75d3-a30d-43bb-9980-fb3e825b618f%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "billhome",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7562%22",
+   "document_date": "2026-11-23",
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "status": "before_parliament",
+ "status_as_of": "2026-11-23",
+ "key_dates": [
+  {
+   "stage": "introduced",
+   "date": "2026-11-23",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7562%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-23",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7562%22",
+   "event_raw": "Second reading moved"
+  }
+ ],
+ "passed_both_houses": null,
+ "passed_both_houses_date": null,
+ "royal_assent": null,
+ "act_number": null
+}

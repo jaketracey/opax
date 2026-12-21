@@ -15,3 +15,10 @@ export function partyMoneyBucket(folded) {
 }
 /** /graph/money.qld.json, bucket 3 -> /growth/party-money/money.qld/3.json */
 export const partyMoneyBucketPath = (graphPath, bucket) => `/growth/party-money/${graphPath.split('/').pop().replace(/\.json$/, '')}/${bucket}.json`;
+
+/** Profiles display a summary. Keep the full dataset for the party and table queries. */
+export const partyOverviewPath = graphPath => partyMoneyBucketPath(graphPath, 'overview');
+export function partyOverview({rows, label, scope}) {
+  return {label, scope, sources: rows.length, value: rows.reduce((sum,r)=>sum + r.total,0),
+    largest: [...rows].sort((a,b)=>b.total-a.total).slice(0,3).map(({label,href,total})=>({label,href,total}))};
+}

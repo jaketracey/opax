@@ -1,0 +1,118 @@
+{
+ "key": "au-federal-r7565",
+ "title": "Agriculture Legislation Amendment (Biosecurity and Export Control) Bill 2026",
+ "short_title": "Agriculture Legislation Amendment (Biosecurity and Export Control) Bill 2026",
+ "aliases": [],
+ "jurisdiction": "federal",
+ "parliament": 48,
+ "introduced": "2026-10-28",
+ "originating_house": "representatives",
+ "sponsor": null,
+ "sponsor_party": null,
+ "sponsor_person_id": null,
+ "sponsors": [],
+ "portfolio": "Agriculture, Fisheries and Forestry",
+ "summary": null,
+ "divisions": [],
+ "speeches": [],
+ "acts": [],
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7565_ems_f538503e-32b9-4d00-825e-76a9154d7ca2%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "billhome",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7565%22",
+   "document_date": "2026-10-28",
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "status": "before_parliament",
+ "status_as_of": "2026-11-26",
+ "key_dates": [
+  {
+   "stage": "introduced",
+   "date": "2026-10-28",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7565%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-28",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7565%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-24",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7565%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "other",
+   "date": "2026-11-24",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7565%22",
+   "event_raw": "Referred to Federation Chamber"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-25",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7565%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-25",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7565%22",
+   "event_raw": "Second reading agreed to"
+  },
+  {
+   "stage": "committee",
+   "date": "2026-11-25",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7565%22",
+   "event_raw": "Consideration in detail debate"
+  },
+  {
+   "stage": "other",
+   "date": "2026-11-25",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7565%22",
+   "event_raw": "Reported from Federation Chamber"
+  },
+  {
+   "stage": "third_reading",
+   "date": "2026-11-25",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7565%22",
+   "event_raw": "Third reading agreed to"
+  },
+  {
+   "stage": "introduced",
+   "date": "2026-11-26",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7565%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-26",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7565%22",
+   "event_raw": "Second reading moved"
+  }
+ ],
+ "passed_both_houses": null,
+ "passed_both_houses_date": null,
+ "royal_assent": null,
+ "act_number": null
+}

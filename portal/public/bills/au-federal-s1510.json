@@ -11,26 +11,46 @@
  "sponsor_party": "Liberal",
  "sponsor_person_id": "10853",
  "portfolio": null,
- "status": "before_parliament",
- "status_as_of": "2026-09-09",
+ "status": "negatived",
+ "status_as_of": "2026-11-19",
+ "ended": "negatived",
+ "ended_label": "Voted down",
  "key_dates": [
   {
    "stage": "introduced",
    "date": "2026-08-19",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1510%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1510%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-19",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1510%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1510%22",
+   "event_raw": "Second reading moved"
   },
   {
    "stage": "second_reading",
    "date": "2026-09-09",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1510%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1510%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-19",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1510%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-19",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1510%22",
+   "event_raw": "Second reading negatived",
+   "negatived": true
   }
  ],
  "sources": [
@@ -67,7 +87,71 @@
   "model": "deepseek/deepseek-v4-flash",
   "generated_at": "2026-09-04T23:59:30Z"
  },
- "divisions": [],
+ "divisions": [
+  {
+   "key": "federal-senate-oa-2026-11-19-1",
+   "date": "2026-11-19",
+   "house": "senate",
+   "ayes": 23,
+   "noes": 29,
+   "question": "The question is that the second reading be agreed to.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 14,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 8
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 19
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Jacqui Lambie Network": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "One Nation": {
+     "ayes": 3,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 2,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-19.xml",
+   "party_coverage": {
+    "dated": 50,
+    "unknown": 2
+   }
+  }
+ ],
  "speeches": [],
- "acts": []
+ "acts": [],
+ "passed_both_houses": null,
+ "passed_both_houses_date": null,
+ "royal_assent": null,
+ "act_number": null
 }

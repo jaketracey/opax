@@ -1,3 +1,4 @@
+import { displayName as sourceName } from '../public/display-name.js'
 import {financialYear, fy} from '../public/money-scope.js'
 import type {EndedSeat} from './seo-titles'
 import {supplierContractsHTML} from '../public/contracts-table.js'
@@ -26,7 +27,7 @@ import type {Query} from '../public/datatable.js'
 import {personVideos, videoSectionHTML, type VideoRow} from '../public/video-card.js'
 import {agencyTopRows, type AgencyTopRow} from '../public/agency-top-suppliers.js'
 import {recentVotesBucket, recentVotesBucketPath, votesBucketPath, VOTES_NAMES_PATH} from '../public/recent-votes-buckets.js'
-import {partyFold, partyMoneyBucket, partyMoneyBucketPath} from '../public/party-money-buckets.js'
+import {partyFold, partyMoneyBucket, partyMoneyBucketPath, partyOverview, partyOverviewPath} from '../public/party-money-buckets.js'
 import {SUPPLIER_ID_RE, supplierRowsPath, SUPPLIERS_META_PATH} from '../public/supplier-row-buckets.js'
 import {BILL_TITLES_PATH} from '../public/bill-titles.js'
 import {readPartyPages, partyPageCoverage} from '../public/party-page.js'
@@ -320,13 +321,31 @@ export async function renderPersonAnswer(p: Person, read: ReadAsset, slugs: Map<
   }
   body += '<h2>Receipt sources to their party</h2><p>Receipts to a party are not personal payments to this member. An association does not prove influence.</p>'
   const graphs = [['/graph/money-receipts.json','AEC'],['/graph/money.qld.json','ECQ'],['/graph/money.vic.json','VEC']] as const
-  const received = party ? await Promise.all(graphs.map(([path]) => partyReceipts(read,path,party))) : []
+  const received = party ? await Promise.all(graphs.map(async ([path, source]) => {
+    // A deep link into a filtered table still needs every row. For ordinary profiles
+    // the release build has already computed the same figures across the full graph.
+    const full = [...tableParams.keys()].some(k => k.startsWith(`partyMoney${source}.`))
+    if (!full) {
+      const data = await optional<{meta: MoneyGraph['meta']; parties: Record<string,ReturnType<typeof partyOverview>>}>(read,partyOverviewPath(path))
+      const key = partyFold(party)
+      if (data?.meta && data.parties) return Object.hasOwn(data.parties,key) ? {meta:data.meta, ...data.parties[key]} : null
+    }
+    const record = await partyReceipts(read,path,party)
+    if (!record || full) return record
+    return {meta:record.meta, ...partyOverview(record)}
+  })) : []
   for (const [i,found] of received.entries()) {
     const source = graphs[i][1]
     if (!found) continue
-    const {meta, label, rows, scope} = found
-    const config = partyMoneyTableConfig(rows,`person-party-money-${source.toLowerCase()}`,`partyMoney${source}`,'person',{party:label,jurisdiction:({AEC:'federal',ECQ:'qld',VEC:'vic'} as Record<string,string>)[source]})
-    body += `<h3>${escapeHtml(source)} disclosed receipts</h3><p>${escapeHtml(fy(meta.coverage || ''))}</p>${scope ? `<p>${escapeHtml(scope)}</p>` : ''}${registerHTML(config)}`
+    const {meta, label, scope} = found
+    body += `<h3>${escapeHtml(source)} disclosed receipts</h3><p>${escapeHtml(fy(meta.coverage || ''))}</p>${scope ? `<p>${escapeHtml(scope)}</p>` : ''}`
+    if ('rows' in found) {
+      body += registerHTML(partyMoneyTableConfig(found.rows,`person-party-money-${source.toLowerCase()}`,`partyMoney${source}`,'person',{party:label,jurisdiction:({AEC:'federal',ECQ:'qld',VEC:'vic'} as Record<string,string>)[source]}))
+    } else if (found.sources) {
+      body += `<p>${link(partyUrl(label),label)} recorded ${currency(found.value)} from ${count(found.sources)} ${found.sources === 1 ? 'source' : 'sources'}.</p><h4>Largest recorded amounts</h4>`
+      body += '<ul>' + found.largest.map(r => `<li>${r.href ? link(r.href,sourceName(r.label).replace(/\bLTD\b/g,'Ltd')) : escapeHtml(sourceName(r.label))} — ${currency(r.total)}</li>`).join('') + '</ul>'
+      body += `<p>${link(personHref(p,slugs)+'?partyMoney'+source+'.page=1#person-party-money-'+source.toLowerCase(),'View all '+source+' receipt sources')}</p>`
+    }
     body += `<p>Source: ${escapeHtml(meta.sourceShort || meta.source || source)}. Federal and state returns are shown separately and never summed.</p>${original(meta.source_url || (source==='AEC' ? 'https://transparency.aec.gov.au/' : source==='ECQ' ? 'https://disclosures.ecq.qld.gov.au/' : 'https://disclosures.vec.vic.gov.au/'))}`
   }
   const owned = sponsored?.sponsored[p.pid || p.name] || []
@@ -623,7 +642,7 @@ export async function renderDirectory(dir: string, url: URL, read: ReadAsset, pe
   return null
 }
 
-interface Contract { id: string; title?: string; description?: string; agency?: string; amount: number; start_date?: string; published?: string; url?: string; link_scope?: string }
+interface Contract { id: string; end_date?: string; procurement_method?: string; title?: string; description?: string; agency?: string; amount: number; start_date?: string; published?: string; url?: string; link_scope?: string }
 interface SupplierProfile { id: string; name: string; total: number; count: number; agencies: {name:string;total:number;count:number}[]; contracts: Contract[] }
 interface AgencyProfile { id: string; name: string; profile_path: string }
 type AgencySupplier = AgencyTopRow
@@ -655,10 +674,20 @@ export async function renderSupplierAnswer(id: string, read: ReadAsset, params =
   if(!row) return null
   const profile=(await read<{profiles:Record<string,SupplierProfile>}>(row.profile_path)).profiles[id]
   if(!profile) return null
-  const description=`${profile.name}: ${currency(profile.total)} in recorded Commonwealth contract awards across ${count(profile.count)} contracts and ${profile.agencies.length} agencies.`
+  const single = profile.count === 1 ? profile.contracts[0] : undefined
+  const lead = single?.agency || (profile.agencies.length === 1 ? profile.agencies[0].name : '')
+  const work = single?.title && single.title !== single.id ? single.title : ''
+  const description = single
+    ? `AusTender lists one Commonwealth contract for ${profile.name} worth ${currency(profile.total)}${lead ? ' with ' + lead : ''}.${work ? ' ' + work : ''}`
+    : `AusTender lists ${count(profile.count)} Commonwealth ${profile.count === 1 ? 'contract' : 'contracts'} for ${profile.name} worth ${currency(profile.total)}${lead ? ' with ' + lead : profile.agencies.length ? ' across ' + count(profile.agencies.length) + ' agencies' : ''}. See the awards and AusTender notices.`
   let body=`${supplierEvidence(profile.contracts)}<p>Updated ${escapeHtml(indexMeta.generated_at.slice(0,10))}. Source: ${escapeHtml(indexMeta.source)}. Award values are not expenditure. One contract is counted at its latest recorded notice value; amendments are not added together. Coverage is limited to the available notices.</p><h2>Agencies contracted</h2><ul>`
   const matches=profile.agencies.map(a=>({a,record:agencies.agencies.find(r=>r.name===a.name)}))
-  body+=matches.map(({a,record})=>`<li>${record ? link(`/subject/agency/${record.id}`,a.name) : escapeHtml(a.name)} — ${count(a.count)} contracts, ${currency(a.total)}</li>`).join('')+'</ul>'
+  body+=matches.map(({a,record})=>`<li>${record ? link(`/subject/agency/${record.id}`,a.name) : escapeHtml(a.name)} — ${count(a.count)} ${a.count===1?"contract":"contracts"}, ${currency(a.total)}</li>`).join('')+'</ul>'
+  if (single) {
+    const context = [single.description && single.description !== work ? single.description : '', single.procurement_method && 'Procurement method recorded as ' + single.procurement_method,
+      single.start_date && 'Start date ' + shortDate(single.start_date), single.end_date && 'End date ' + shortDate(single.end_date)].filter(Boolean)
+    if (context.length) body += '<h2>What the agency bought</h2><p>' + context.map(v=>escapeHtml(v)).join(' · ') + '</p>'
+  }
   body+=supplierContractsHTML(profile.contracts as unknown as Record<string, unknown>[],id,params)+'<details><summary>Notice details for the largest awards</summary><ol>'
   body+=[...profile.contracts].sort((a,b)=>b.amount-a.amount).slice(0,10).map(c=>{
     const agency=agencies.agencies.find(a=>a.name===c.agency)

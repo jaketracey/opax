@@ -11,68 +11,141 @@
  "sponsor_party": null,
  "sponsor_person_id": null,
  "portfolio": "Health, Disability and Ageing",
- "status": "before_parliament",
- "status_as_of": "2026-08-12",
+ "status": "passed",
+ "status_as_of": "2026-12-02",
  "key_dates": [
   {
    "stage": "introduced",
    "date": "2026-07-02",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2026-07-02",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22"
-  },
-  {
-   "stage": "other",
-   "date": "2026-08-11",
-   "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Second reading moved"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-11",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "other",
+   "date": "2026-08-11",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Referred to Federation Chamber"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-12",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Second reading debate"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-12",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Second reading agreed to"
   },
   {
    "stage": "other",
    "date": "2026-08-12",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Reported from Federation Chamber"
   },
   {
    "stage": "third_reading",
    "date": "2026-08-12",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Third reading agreed to"
   },
   {
    "stage": "introduced",
    "date": "2026-08-12",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-12",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-16",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-16",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Second reading agreed to"
+  },
+  {
+   "stage": "committee",
+   "date": "2026-11-16",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Committee of the Whole debate"
+  },
+  {
+   "stage": "committee",
+   "date": "2026-11-18",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Committee of the Whole debate"
+  },
+  {
+   "stage": "third_reading",
+   "date": "2026-11-19",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Third reading agreed to (Amendment details: 1 Opposition agreed to)"
+  },
+  {
+   "stage": "other",
+   "date": "2026-11-23",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Consideration of Senate message (Details: House disagreed to Senate amendment)"
+  },
+  {
+   "stage": "other",
+   "date": "2026-11-25",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Consideration of House of Reps message (Details: Senate did not insist on its amendment)"
+  },
+  {
+   "stage": "passed",
+   "date": "2026-11-25",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Finally passed both Houses"
+  },
+  {
+   "stage": "royal_assent",
+   "date": "2026-12-02",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7509%22",
+   "event_raw": "Assent (Act no: 118 - Year: 2026)"
   }
  ],
  "sources": [
@@ -111,7 +184,381 @@
   "model": "deepseek/deepseek-v4-flash",
   "generated_at": "2026-09-04T23:03:52Z"
  },
- "divisions": [],
+ "divisions": [
+  {
+   "key": "federal-senate-oa-2026-11-19-22",
+   "date": "2026-11-19",
+   "house": "senate",
+   "ayes": 33,
+   "noes": 21,
+   "question": "I will now deal with the Therapeutic Goods Amendment (Medicines Shortages and Other Measures) Bill 2026 and a related bill. I will first deal with the Committee of the Whole amendment moved by Senator Ruston. The question is that the amendment on sheet 4024 be agreed to.",
+   "stage": "Limitation of debate",
+   "title": "Limitation of debate",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 14,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 7,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 20
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 2,
+     "noes": 1
+    },
+    "Jacqui Lambie Network": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "One Nation": {
+     "ayes": 4,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 2,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-19.xml",
+   "party_coverage": {
+    "dated": 51,
+    "unknown": 3
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-25-11",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 33,
+   "noes": 24,
+   "question": "The question is that the question be put.",
+   "stage": "Consideration of House message",
+   "title": "Consideration of House message",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 13
+    },
+    "Labor": {
+     "ayes": 24,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 1
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 4
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 55,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-25-12",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 33,
+   "noes": 25,
+   "question": "The question is that the question be put.",
+   "stage": "Consideration of House message",
+   "title": "Consideration of House message",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 14
+    },
+    "Labor": {
+     "ayes": 24,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 1
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 4
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 56,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-25-13",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 33,
+   "noes": 24,
+   "question": "The question is that the question be put.",
+   "stage": "Consideration of House message",
+   "title": "Consideration of House message",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 14
+    },
+    "Labor": {
+     "ayes": 24,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 1
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 3
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 55,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-25-14",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 33,
+   "noes": 24,
+   "question": "The question is that the substantive motion be agreed to.",
+   "stage": "Consideration of House message",
+   "title": "Consideration of House message",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 14
+    },
+    "Labor": {
+     "ayes": 24,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 1
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 3
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 55,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-25-15",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 33,
+   "noes": 25,
+   "question": "The question is that closure be agreed to.",
+   "stage": "Consideration of House message",
+   "title": "Consideration of House message",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 14
+    },
+    "Labor": {
+     "ayes": 24,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 1
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 3
+    },
+    "United Australia Party": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 56,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-25-16",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 32,
+   "noes": 25,
+   "question": "The question is that closure be agreed to.",
+   "stage": "Consideration of House message",
+   "title": "Consideration of House message",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 12
+    },
+    "Labor": {
+     "ayes": 23,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 3
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 1
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 4
+    },
+    "United Australia Party": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 55,
+    "unknown": 2
+   }
+  }
+ ],
  "speeches": [
   {
    "slug": "speech-1204660",
@@ -159,5 +606,9 @@
    "brief": "Supported the Therapeutic Goods Amendment (Medicines Shortages and Other Measures) Bill 2026, which would require advance notice of permanent medicine discontinuations, expand information requests, streamline grouped biologicals and clarify clinical trial powers; amendments were negatived, the bill passed its second reading and was reported without amendment."
   }
  ],
- "acts": []
+ "acts": [],
+ "passed_both_houses": true,
+ "passed_both_houses_date": "2026-11-25",
+ "royal_assent": "2026-12-02",
+ "act_number": "118"
 }

@@ -77,11 +77,16 @@ function grantCoreBody(detail, jur, canonical, program = false, dataPath, recipi
     ...detail.r != null ? [["Recipients", number(detail.r)]] : []
   ]);
   if (detail.ag) body += `<p>Agency: ${esc(detail.ag)}</p>`;
+  if (!program && detail.c === 1 && rows.length === 1) {
+    const grant = rows[0];
+    const context = [grant.pr, grant.ag || detail.ag, grant.fy, grant.desc || grant.n].filter(Boolean);
+    if (context.length) body += `<h2>${jur === 'qld' ? 'Expenditure details' : 'What the grant covered'}</h2><p>${[...new Set(context)].map(esc).join(' · ')}</p>`;
+  }
   // Server HTML the caller places above the long list of awards (src/seo-record-content.ts: the recipient's next steps).
   body += lead;
   body += table(program ? 'program' : 'recipient',detail.id,jur === 'qld' ? 'Recorded expenditure' : 'Grant awards',['Record',program ? 'Recipient' : 'Program','Value','Date / financial year','Agency','Source'],grantRows(rows,detail,jur,program,recipientIds));
   const listed = detail.grants?.length || 0;
-  body += `<p>${number(listed)} listed records; ${number(detail.c)} ${countLabel.toLowerCase()} in the total. ${link(localPath(canonical) + "#" + (program ? "program-records" : "recipient-records"), "Explore the full list")}.</p>`;
+  if (detail.c !== 1 || listed !== 1) body += `<p>${number(listed)} listed records; ${number(detail.c)} ${countLabel.toLowerCase()} in the total. ${link(localPath(canonical) + "#" + (program ? "program-records" : "recipient-records"), "Explore the full list")}.</p>`;
   if (dataPath) body += `<p>${link(dataPath, "Read the full exported list (JSON)")}</p>`;
   body += `<p class="source-line">Source: ${link(grantSource(jur), jur === "qld" ? "Queensland Government Investment Portal" : "GrantConnect, Department of Finance")}. ${jur === "qld" ? "A multi-year funding agreement can appear in several financial years; rows are not distinct grants." : "Published award values do not establish payments received."}</p>`;
   return body;

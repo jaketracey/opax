@@ -12,19 +12,49 @@
  "sponsor_person_id": null,
  "portfolio": "Home Affairs",
  "status": "before_parliament",
- "status_as_of": "2026-03-25",
+ "status_as_of": "2026-11-26",
  "key_dates": [
   {
    "stage": "introduced",
    "date": "2026-03-25",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7455%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7455%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2026-03-25",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7455%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7455%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-28",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7455%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "other",
+   "date": "2026-10-28",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7455%22",
+   "event_raw": "Referred to Federation Chamber"
+  },
+  {
+   "stage": "other",
+   "date": "2026-11-24",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7455%22",
+   "event_raw": "Returned to House for further consideration"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7455%22",
+   "event_raw": "Second reading debate"
   }
  ],
  "sources": [
@@ -63,5 +93,9 @@
  },
  "divisions": [],
  "speeches": [],
- "acts": []
+ "acts": [],
+ "passed_both_houses": null,
+ "passed_both_houses_date": null,
+ "royal_assent": null,
+ "act_number": null
 }

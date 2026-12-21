@@ -1,0 +1,68 @@
+{
+ "key": "au-federal-s1519",
+ "title": "Wearable Recording Devices (Import Control) Bill 2026",
+ "short_title": "Wearable Recording Devices (Import Control) Bill 2026",
+ "aliases": [],
+ "jurisdiction": "federal",
+ "parliament": 48,
+ "introduced": "2026-10-14",
+ "originating_house": "senate",
+ "sponsor": "SHOEBRIDGE, Sen David",
+ "sponsor_party": "Greens",
+ "sponsor_person_id": "11010",
+ "sponsors": [
+  {
+   "name": "SHOEBRIDGE, Sen David",
+   "person_id": "11010",
+   "party": "Greens"
+  }
+ ],
+ "portfolio": null,
+ "summary": null,
+ "divisions": [],
+ "speeches": [],
+ "acts": [],
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1519_ems_35199bf4-1614-4b19-bf4d-ee069ce72b1c%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "billhome",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1519%22",
+   "document_date": "2026-10-14",
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "status": "before_parliament",
+ "status_as_of": "2026-11-18",
+ "key_dates": [
+  {
+   "stage": "introduced",
+   "date": "2026-10-14",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1519%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-14",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1519%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-18",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1519%22",
+   "event_raw": "Second reading debate"
+  }
+ ],
+ "passed_both_houses": null,
+ "passed_both_houses_date": null,
+ "royal_assent": null,
+ "act_number": null
+}

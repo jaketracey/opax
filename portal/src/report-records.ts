@@ -1,4 +1,4 @@
-import { FUNDING_SECTIONS } from '../public/official-reports-model.js'
+import { FUNDING_SECTIONS, type ReportIndex } from '../public/official-reports-model.js'
 import type { RecordRow } from './tools/published-records'
 import { machineNoticeHTML } from '../public/party-page.js'
 import { REMUNERATION_FIELD_LABELS, isNilRemunerationCell, parseRemunerationNote, remunerationNotes } from './remuneration-notes.ts'
@@ -587,7 +587,22 @@ function agency(r: ReportDetail, parts: Part[], mainDocument: string): Stat[] {
 }
 
 // ---- the page
-export function renderReport(r: ReportDetail) {
+function relatedReports(r: ReportDetail, index: ReportIndex | null) {
+  if (!index || index.type !== r.report_type || !Array.isArray(index.rows)) return null
+  const row = index.rows.find(x => x.slug === r.slug || (Array.isArray(x.years) && x.years.some(y => y.slug === r.slug)))
+  if (!row) return null
+  const siblings = index.rows.filter(x => x !== row && x.jurisdiction === row.jurisdiction && x.slug)
+  const sameBody = siblings.filter(x => row.body && x.body === row.body)
+  const years = Array.isArray(row.years) ? row.years.filter(y => y.slug !== r.slug) : []
+  const links = years.length ? years.map(y => ({slug:y.slug, title:`${row.title} · ${y.year}`}))
+    : sameBody.length ? sameBody : row.jurisdiction ? siblings : []
+  const items = links.filter(x => x.slug && REPORT_SLUG.test(x.slug)).slice(0, 4)
+  if (!items.length) return null
+  const title = years.length ? 'Other reporting years' : sameBody.length ? 'More from the same body' : `Other records in this collection · ${row.jurisdiction}`
+  return {id:'related-reports', title, html:`<ul>${items.map(x => `<li><a href="/report/${esc(x.slug)}">${esc(x.title)}</a></li>`).join('')}</ul>`}
+}
+
+export function renderReport(r: ReportDetail, index: ReportIndex | null = null) {
   const c = r.record, type = r.report_type, parts: Part[] = []
   const mainDocument = r.citation?.document || ''
   const jurisdiction = String(r.publisher.jurisdiction_name || JURISDICTION[r.jurisdiction] || r.jurisdiction || '')
@@ -696,6 +711,8 @@ export function renderReport(r: ReportDetail) {
     (Array.isArray(r.publisher.gaps) && r.publisher.gaps.length ? `<h3 class="ui-subsection-title">This publisher</h3>${notes(r.publisher.gaps)}` : '') +
     (refs.length ? `<h3 class="ui-subsection-title">Official reference pages</h3><ul class="rr-notes" role="list">${refs.map(x => `<li>${link(x.url, x.title)}</li>`).join('')}</ul>` : '') })
 
+  const related = relatedReports(r, index)
+  if (related) parts.push(related)
   const fundingGuide = ['agency-report-wa-screenwest-australia-limited-2025-26-annual-report', 'agency-report-wa-lotteries-commission-lotterywest-2025-26-annual-report'].includes(r.slug)
     ? '<p><a href="/explainers/screenwest-lotterywest-grant">How two reports describe one $10.8 million grant</a></p>' : ''
   const head = `<section id="prerender" class="wrap rr-head"><div class="ui-page-head"><h1>${esc(r.title)}</h1><p class="ui-page-meta">${metaBits.join(' · ')}</p>${fundingGuide}</div></section>`

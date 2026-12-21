@@ -1,0 +1,265 @@
+{
+ "key": "au-federal-r7569",
+ "title": "National Health Amendment (Cheaper Medicines) Bill 2026",
+ "short_title": "National Health Amendment (Cheaper Medicines) Bill 2026",
+ "aliases": [],
+ "jurisdiction": "federal",
+ "parliament": 48,
+ "introduced": "2026-11-23",
+ "originating_house": "representatives",
+ "sponsor": null,
+ "sponsor_party": null,
+ "sponsor_person_id": null,
+ "sponsors": [],
+ "portfolio": "Health, Disability and Ageing",
+ "summary": null,
+ "divisions": [
+  {
+   "key": "federal-representatives-oa-2026-11-24-2",
+   "date": "2026-11-24",
+   "house": "representatives",
+   "ayes": 44,
+   "noes": 90,
+   "question": "The question is that the amendment moved by the honourable member for Lindsay be agreed to.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 16,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 90
+    },
+    "Nationals": {
+     "ayes": 10,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 7,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 10,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-11-24.xml",
+   "party_coverage": {
+    "dated": 134,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-11-24-3",
+   "date": "2026-11-24",
+   "house": "representatives",
+   "ayes": 7,
+   "noes": 51,
+   "question": "The question is that the amendments be agreed to.",
+   "stage": "Consideration in detail",
+   "title": "Consideration in detail",
+   "outcome": "negative",
+   "party_splits": {
+    "Labor": {
+     "ayes": 0,
+     "noes": 49
+    },
+    "Independent": {
+     "ayes": 6,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-11-24.xml",
+   "party_coverage": {
+    "dated": 58,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-26-1",
+   "date": "2026-11-26",
+   "house": "senate",
+   "ayes": 9,
+   "noes": 28,
+   "question": "The question is that the request for amendment on sheet 4310 and the amendment on sheet 4311 be agreed to.",
+   "stage": "In committee",
+   "title": "In committee",
+   "outcome": "negative",
+   "party_splits": {
+    "Labor": {
+     "ayes": 0,
+     "noes": 24
+    },
+    "Greens": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Unknown": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-26.xml",
+   "party_coverage": {
+    "dated": 36,
+    "unknown": 1
+   }
+  }
+ ],
+ "speeches": [],
+ "acts": [],
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7569_ems_2607c0ce-36a9-4901-a34d-6472fc933012%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "billhome",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7569%22",
+   "document_date": "2026-11-23",
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "status": "passed",
+ "status_as_of": "2026-12-02",
+ "key_dates": [
+  {
+   "stage": "introduced",
+   "date": "2026-11-23",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7569%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-23",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7569%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-24",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7569%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-24",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7569%22",
+   "event_raw": "Second reading agreed to"
+  },
+  {
+   "stage": "committee",
+   "date": "2026-11-24",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7569%22",
+   "event_raw": "Consideration in detail debate"
+  },
+  {
+   "stage": "third_reading",
+   "date": "2026-11-24",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7569%22",
+   "event_raw": "Third reading agreed to"
+  },
+  {
+   "stage": "introduced",
+   "date": "2026-11-26",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7569%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-26",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7569%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-26",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7569%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-26",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7569%22",
+   "event_raw": "Second reading agreed to"
+  },
+  {
+   "stage": "committee",
+   "date": "2026-11-26",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7569%22",
+   "event_raw": "Committee of the Whole debate"
+  },
+  {
+   "stage": "third_reading",
+   "date": "2026-11-26",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7569%22",
+   "event_raw": "Third reading agreed to"
+  },
+  {
+   "stage": "passed",
+   "date": "2026-11-26",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7569%22",
+   "event_raw": "Finally passed both Houses"
+  },
+  {
+   "stage": "royal_assent",
+   "date": "2026-12-02",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7569%22",
+   "event_raw": "Assent (Act no: 115 - Year: 2026)"
+  }
+ ],
+ "passed_both_houses": true,
+ "passed_both_houses_date": "2026-11-26",
+ "royal_assent": "2026-12-02",
+ "act_number": "115"
+}

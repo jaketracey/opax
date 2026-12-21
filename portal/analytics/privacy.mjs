@@ -63,7 +63,7 @@ const CHOICES = {
 // not a page, so it is "/other".
 const STATIC_PAGES = 'ask|chat|search|map|discover|explore|declared|about|methods|stats|expenses|press|today|budget|privacy|support|instruments|terms|security|community|home|connections|mcp';
 // Pages with a record or section in the address; recordTemplate names them.
-const RECORD_PAGES = 'money|subject|doc|bills?|reports?|sitting|estimates|audit|instrument|official-reports|vic-election-2026|video|register|explainers|editions';
+const RECORD_PAGES = 'money|subject|doc|bills?|reports?|sitting|estimates|audit|instrument|official-reports|vic-election-2026|nsw-election-2027|video|register|explainers|editions';
 const KNOWN_PATH = new RegExp(String.raw`^\/(?:$|connections\.html$|(?:${STATIC_PAGES})\/?$|(?:${RECORD_PAGES})(?:\/|$))`);
 // Registers and the one video page have fixed addresses, so they are named.
 const COLLECTIONS = new Set(['royal-commissions', 'integrity', 'annual-reports', 'agency-reports']);
@@ -109,7 +109,7 @@ function recordTemplate(path) {
     return `/money/${second}/[id]`;
   }
   // Hubs and reports: the page names the family, the record is a placeholder.
-  if (first === 'sitting' || first === 'estimates' || first === 'audit' || first === 'vic-election-2026') {
+  if (first === 'sitting' || first === 'estimates' || first === 'audit' || first === 'vic-election-2026' || first === 'nsw-election-2027') {
     if (second === undefined) return `/${first}`;
     return third === undefined ? `/${first}/[id]` : '/other';
   }

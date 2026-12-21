@@ -1,0 +1,61 @@
+{
+ "key": "au-federal-r7550",
+ "title": "Antisemitism in Higher Education Bill 2026",
+ "short_title": "Antisemitism in Higher Education Bill 2026",
+ "aliases": [],
+ "jurisdiction": "federal",
+ "parliament": 48,
+ "introduced": "2026-10-12",
+ "originating_house": "representatives",
+ "sponsor": "LEESER, Julian, MP",
+ "sponsor_party": "Liberal",
+ "sponsor_person_id": "10888",
+ "sponsors": [
+  {
+   "name": "LEESER, Julian, MP",
+   "person_id": "10888",
+   "party": "Liberal"
+  }
+ ],
+ "portfolio": null,
+ "summary": null,
+ "divisions": [],
+ "speeches": [],
+ "acts": [],
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7550_ems_82c9217d-fe2a-4c0a-8bb9-6faaa00866d3%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "billhome",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7550%22",
+   "document_date": "2026-10-12",
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "status": "before_parliament",
+ "status_as_of": "2026-10-12",
+ "key_dates": [
+  {
+   "stage": "introduced",
+   "date": "2026-10-12",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7550%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-12",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7550%22",
+   "event_raw": "Second reading moved"
+  }
+ ],
+ "passed_both_houses": null,
+ "passed_both_houses_date": null,
+ "royal_assent": null,
+ "act_number": null
+}

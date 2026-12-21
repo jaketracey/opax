@@ -103,13 +103,17 @@ test('Liberal and Labor agree across browser, SSR, register API and the actual C
       const expected=numericRows(configFrom(registerTableHTML(browser)).rows);
       for(const useBuckets of [true,false]){
         const person={name:'Fixture Member',party,party_now:party,pid:'fixture',current:true,states:[],chambers:['senate']};
-        const result=await renderPersonAnswer(person,async path=>{
+        const readParty=async path=>{
           if(useBuckets && buckets.has(path))return buckets.get(path);
           if(path==='/graph/money-receipts.json'){
             assert.equal(useBuckets,false,'cached party rows avoid the full graph read');return full;
           }
           throw Error('Missing optional local fixture');
-        },new Map());
+        };
+        const profile=await renderPersonAnswer(person,readParty,new Map());
+        assert.ok(profile.html.includes(total.toLocaleString('en-AU')) && profile.html.includes(count.toLocaleString('en-AU')));
+        assert.ok(profile.html.length<30000 && !profile.html.includes('data-register-config'));
+        const result=await renderPersonAnswer(person,readParty,new Map(),undefined,new URLSearchParams('partyMoneyAEC.page=1'));
         assert.deepEqual(numericRows(configFrom(result.html).rows),expected,'person party table '+party);
       }
       const response=await workerFetch(partyUrl(party),{}, {},{assets:{'/graph/money.json':{meta:{},nodes:[],edges:[]}}});

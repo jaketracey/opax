@@ -145,7 +145,7 @@ test('directory metadata reports real coverage and unavailable status', async ()
   const url = new URL('https://opax.com.au/subject/supplier');
   const meta = await h.context.buildMeta({ kind: 'index', dir: 'supplier' }, url, new Request(url), {}, {});
   assert.equal(meta.status, 200);
-  assert.match(meta.description, /1 suppliers/);
+  assert.match(meta.description, /1 supplier\b/);
   assert.match(meta.description, /Commonwealth/);
   assert.equal(meta.jsonLd['@type'], 'CollectionPage');
   const offline = harness([], () => { throw new Error('offline'); });

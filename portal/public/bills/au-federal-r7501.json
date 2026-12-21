@@ -11,92 +11,155 @@
  "sponsor_party": null,
  "sponsor_person_id": null,
  "portfolio": "Education",
- "status": "before_parliament",
- "status_as_of": "2026-09-17",
+ "status": "passed",
+ "status_as_of": "2026-10-16",
  "key_dates": [
   {
    "stage": "introduced",
    "date": "2026-06-25",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2026-06-25",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Second reading moved"
   },
   {
    "stage": "second_reading",
    "date": "2026-07-02",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Second reading debate"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-13",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Second reading debate"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-17",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Second reading debate"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-19",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Second reading debate"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-19",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Second reading agreed to"
   },
   {
    "stage": "committee",
    "date": "2026-08-20",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Consideration in detail debate (Amendment details: 17 Government agreed to)"
   },
   {
    "stage": "third_reading",
    "date": "2026-08-20",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Third reading agreed to"
   },
   {
    "stage": "introduced",
    "date": "2026-09-07",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2026-09-07",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Second reading moved"
   },
   {
    "stage": "second_reading",
    "date": "2026-09-15",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Second reading debate"
   },
   {
    "stage": "second_reading",
    "date": "2026-09-16",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Second reading debate"
   },
   {
    "stage": "second_reading",
    "date": "2026-09-17",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-12",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Second reading agreed to"
+  },
+  {
+   "stage": "committee",
+   "date": "2026-10-12",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Committee of the Whole debate (Amendment details: 6 Government, 5 Opposition and 32 Australian Greens agreed to)"
+  },
+  {
+   "stage": "third_reading",
+   "date": "2026-10-12",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Third reading agreed to"
+  },
+  {
+   "stage": "other",
+   "date": "2026-10-12",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Consideration of Senate message (Details: House agreed to Senate amendments 1 to 35 and 37 to 43, disagreed to Senate amendment 36 and made an amendment in place thereof)"
+  },
+  {
+   "stage": "other",
+   "date": "2026-10-13",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Consideration of House of Reps message (Details: Senate agreed to House amendment)"
+  },
+  {
+   "stage": "passed",
+   "date": "2026-10-13",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Finally passed both Houses"
+  },
+  {
+   "stage": "royal_assent",
+   "date": "2026-10-16",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7501%22",
+   "event_raw": "Assent (Act no: 97 - Year: 2026)"
   }
  ],
  "sources": [
@@ -210,6 +273,458 @@
    },
    "paired": 0,
    "url": "https://theyvoteforyou.org.au/divisions/representatives/2026-08-20/2"
+  },
+  {
+   "key": "federal-senate-10814",
+   "date": "2026-09-17",
+   "house": "senate",
+   "ayes": 13,
+   "noes": 23,
+   "question": "Sue Lines We have a deferred vote on Senator Faruqi's second reading amendment. We'll deal with that now. The question is that the second reading amendment moved by Senator Faruqi on sheet No. 4109 be agreed to.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "negative",
+   "party_splits": {
+    "Labor": {
+     "ayes": 0,
+     "noes": 20
+    },
+    "Greens": {
+     "ayes": 10,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Australia's Voice": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Jacqui Lambie Network": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://theyvoteforyou.org.au/divisions/senate/2026-09-17/8",
+   "party_coverage": {
+    "dated": 35,
+    "unknown": 1
+   }
+  },
+  {
+   "key": "federal-senate-10815",
+   "date": "2026-09-17",
+   "house": "senate",
+   "ayes": 13,
+   "noes": 23,
+   "question": "David Pocock I move the second reading amendment on sheet 4124: At the end of the motion, add \", but the Senate calls on the Government to: (a) urgently review the Job-ready Graduates Package funding and student contribution settings, including their adequacy, equity, simplicity and effects on student choice and participation; and (b) improve the definition of an eligible equity student and the operation of .needs-based funding so that: (i) disadvantage may be identified using appropriate individual, household and area-based measures, rather than area-based measures alone, (ii) funding reaches students experiencing barriers to access, participation, retention or completion, (iii) in addition to Indigenous and low socioeconomic status students, consideration is given to first-in-family students, students from .non-English speaking backgrounds, students from regional, rural and remote areas, students with disability and other under-represented cohorts, (iv) detailed eligibility criteria are developed following advice from the Australian Tertiary Education Commission and public consultation, and (v) those criteria are prescribed by disallowable legislative instrument\". Sue Lines The question is that the second reading amendment on sheet 4124 moved by Senator David Pocock be agreed to.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "negative",
+   "party_splits": {
+    "Labor": {
+     "ayes": 0,
+     "noes": 20
+    },
+    "Greens": {
+     "ayes": 10,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Australia's Voice": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Jacqui Lambie Network": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://theyvoteforyou.org.au/divisions/senate/2026-09-17/9",
+   "party_coverage": {
+    "dated": 35,
+    "unknown": 1
+   }
+  },
+  {
+   "key": "federal-senate-10816",
+   "date": "2026-09-17",
+   "house": "senate",
+   "ayes": 21,
+   "noes": 32,
+   "question": "Tyron Whitten I move the second reading amendment on sheet 4100: At the end of the motion, add \", but the Senate: (a) notes: (i) the additional cost burden on rural and regional students going to university and the need for additional funding to ensure that they have the same opportunities for higher education as students in metropolitan areas, (ii) that additional funding and payments should be provided based on need and not on immutable characteristics such as race or gender, (iii) that funding should be provided directly to students to address their additional costs, not to the universities, many of which already suffer from bloated administrations, (iv) that the centralisation of university placements in the hands of the bureaucrats of the Australian Tertiary Education Commission is .anti-competitive, will result in a lower standard of education and will create an environment that promotes political favours and lobbying to be awarded more favourable placements, and (v) that this bill continues the Labor Government's aggressive expansion of ministerial powers; and (b) calls on the Government to: (i) provide additional, needs-based funding directly to students to address their own education needs, and (ii) stop centralising control of Australian institutions in the hands of ministers and government bureaucrats\". Sue Lines The question is that the second reading amendment moved by Senator Whitten on sheet 4100 be agreed to.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 13,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 18
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Australia's Voice": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Country Liberal Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Jacqui Lambie Network": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "One Nation": {
+     "ayes": 4,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://theyvoteforyou.org.au/divisions/senate/2026-09-17/10",
+   "party_coverage": {
+    "dated": 52,
+    "unknown": 1
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-10-12-1",
+   "date": "2026-10-12",
+   "house": "senate",
+   "ayes": 23,
+   "noes": 31,
+   "question": "The question is that opposition amendments (1) to (3) on sheet 4025 be agreed to.",
+   "stage": "In committee",
+   "title": "In committee",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 14,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 20
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 9
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 1,
+     "noes": 2
+    },
+    "One Nation": {
+     "ayes": 3,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 2,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-10-12.xml",
+   "party_coverage": {
+    "dated": 51,
+    "unknown": 3
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-10-12-2",
+   "date": "2026-10-12",
+   "house": "senate",
+   "ayes": 24,
+   "noes": 30,
+   "question": "The question is that opposition amendments on sheet 4027 be agreed to.",
+   "stage": "In committee",
+   "title": "In committee",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 13,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 21
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 9
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "One Nation": {
+     "ayes": 4,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 2,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-10-12.xml",
+   "party_coverage": {
+    "dated": 52,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-10-12-3",
+   "date": "2026-10-12",
+   "house": "senate",
+   "ayes": 24,
+   "noes": 30,
+   "question": "The question is that opposition amendments on sheets 4029, 4032, 4033, 4036 and 4107 be agreed to.",
+   "stage": "In committee",
+   "title": "In committee",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 13,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 21
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 9
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "One Nation": {
+     "ayes": 4,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 2,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-10-12.xml",
+   "party_coverage": {
+    "dated": 52,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-10-12-4",
+   "date": "2026-10-12",
+   "house": "senate",
+   "ayes": 24,
+   "noes": 33,
+   "question": "The question is that opposition amendments (1) and (2) on sheet 4037 be agreed to.",
+   "stage": "In committee",
+   "title": "In committee",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 13,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 22
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 9
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Unknown": {
+     "ayes": 1,
+     "noes": 1
+    },
+    "Country Liberal Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Jacqui Lambie Network": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "One Nation": {
+     "ayes": 4,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 2,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-10-12.xml",
+   "party_coverage": {
+    "dated": 55,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-10-12-5",
+   "date": "2026-10-12",
+   "house": "senate",
+   "ayes": 24,
+   "noes": 33,
+   "question": "The question is that One Nation amendments (1) and (2) on sheet 3915 be agreed to.",
+   "stage": "In committee",
+   "title": "In committee",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 13,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 22
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 9
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Unknown": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "Country Liberal Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Jacqui Lambie Network": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "LNP": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "One Nation": {
+     "ayes": 4,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 2,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-10-12.xml",
+   "party_coverage": {
+    "dated": 55,
+    "unknown": 2
+   }
   }
  ],
  "speeches": [
@@ -286,5 +801,9 @@
    "brief": "Introducing the Universities Accord (Opening the Doors of Opportunity) Bill 2026, the seventh piece of legislation implementing the Australian Universities Accord, the speaker said it will deliver around 16,000 additional fully funded Commonwealth supported university places from 2027, rising to 19,000 by 2030, adding roughly 230,000 commencing students over the next decade. She said the bill embeds needs-based funding for disadvantaged, First Nations and regional students and represents an additional $3.6 billion in university funding over ten years, and the bill passed its second reading."
   }
  ],
- "acts": []
+ "acts": [],
+ "passed_both_houses": true,
+ "passed_both_houses_date": "2026-10-13",
+ "royal_assent": "2026-10-16",
+ "act_number": "97"
 }

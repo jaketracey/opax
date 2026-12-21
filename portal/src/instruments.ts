@@ -85,12 +85,20 @@ export async function instrumentPage(id: string | null, url: URL, read: Read, bl
     const chunk = manifest.lookup[id]
     if (!Number.isInteger(chunk) || !manifest.chunks[chunk]) return missing()
     const data = await read<{ records: unknown[] }>(manifest.chunks[chunk].path)
-    const record = data.records.map(v => unpack(v, manifest.schemas, manifest.strings) as { source: Instrument; opax: { canonical_url: string } }).find(r => r.source.id === id)
+    const records = data.records.map(v => unpack(v, manifest.schemas, manifest.strings) as { source: Instrument; opax: { canonical_url: string } })
+    const record = records.find(r => r.source.id === id)
     if (!record) return missing()
     const r = record.source
     const departments = r.administeringDepartments || []
     const sourceVersions = r.versions || []
     const portfolios = [...new Set(departments.map(d => clean(d.portfolio)).filter(Boolean))].join('; ')
+    const names = new Set(departments.map(d => clean(d.name)).filter(Boolean))
+    const related = records.map(item => item.source).filter(item => item.id !== id && FRL_ID.test(item.id)
+      && item.subCollection === r.subCollection && item.administeringDepartments?.some(d => names.has(clean(d.name)))).slice(0, 4)
+    const portfolio = clean(departments[0]?.portfolio)
+    const more = `<section class="ui-section instrument-section"><h2 class="ui-section-title">${related.length ? 'Other instruments administered by the same department' : 'Browse instruments'}</h2>
+      ${related.length ? `<ul>${related.map(item => `<li><a href="/instrument/${item.id}">${esc(item.name)}</a></li>`).join('')}</ul>` : ''}
+      <p>${portfolio ? `<a href="/instruments?portfolio=${encodeURIComponent(portfolio)}">${esc(portfolio)} portfolio</a> · ` : ''}<a href="/instruments">All federal instruments</a></p></section>`
     const kind = words([r.subCollection, r.isPrincipal === true ? 'Principal' : r.isPrincipal === false ? 'Amending' : null].filter(Boolean).join(' · '))
     const status = words(r.status)
     // One meta line under the title: status, type and the making date (principle 3).
@@ -110,6 +118,6 @@ export async function instrumentPage(id: string | null, url: URL, read: Read, bl
       'Registered is the as-made registration date. A version’s start date is not necessarily when the whole instrument commenced. In force can include an instrument made but not yet commenced.',
       'No repeal, supersession or disallowance relationships are inferred.']
     return { title: `${r.name} · OPAX`, description, status: 200,
-      prerender: block(r.name, meta, '', trail('/instruments', r.name)) + `<section class="wrap instrument-content">${dates}<p class="instrument-out"><a href="${esc(authoritative)}" rel="noopener">Authoritative text on the Federal Register of Legislation ↗</a></p>${r.hasCommencedUnincorporatedAmendments ? '<p>The Register records commenced amendments that are not yet incorporated in this text.</p>' : ''}${r.publishComments ? `<section class="ui-section instrument-section"><h2 class="ui-section-title">Publisher comments</h2><p>${esc(r.publishComments)}</p></section>` : ''}<div class="instrument-disclosures">${versions}<details class="ui-disclosure instrument-disclosure"><summary>Source metadata</summary><div class="ui-disclosure-body"><pre>${esc(JSON.stringify(r, null, 2))}</pre></div></details></div>${sourceLine(manifest, [], notes)}</section>` }
+      prerender: block(r.name, meta, '', trail('/instruments', r.name)) + `<section class="wrap instrument-content">${dates}<p class="instrument-out"><a href="${esc(authoritative)}" rel="noopener">Authoritative text on the Federal Register of Legislation ↗</a></p>${r.hasCommencedUnincorporatedAmendments ? '<p>The Register records commenced amendments that are not yet incorporated in this text.</p>' : ''}${r.publishComments ? `<section class="ui-section instrument-section"><h2 class="ui-section-title">Publisher comments</h2><p>${esc(r.publishComments)}</p></section>` : ''}<div class="instrument-disclosures">${versions}<details class="ui-disclosure instrument-disclosure"><summary>Source metadata</summary><div class="ui-disclosure-body"><pre>${esc(JSON.stringify(r, null, 2))}</pre></div></details></div>${more}${sourceLine(manifest, [], notes)}</section>` }
   } catch { return unavailable() }
 }
