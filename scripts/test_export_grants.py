@@ -728,7 +728,7 @@ class RemoteProgramTests(unittest.TestCase):
                             kind TEXT, abn TEXT, donor_entity_id TEXT);
                         INSERT INTO ext_grant_recipients VALUES
                             ('abn:11111111111','Donor recipient','company','11111111111','donor1'),
-                            ('abn:22222222222','Other recipient','company','22222222222',NULL);
+                            ('abn:22222222222','Other recipient','company','22222222222','donor1');
                         CREATE TABLE ext_grant_recipient_keys
                             (source TEXT, key_type TEXT, key_value TEXT, recipient_id TEXT);
                         INSERT INTO ext_grant_recipient_keys VALUES
@@ -742,7 +742,7 @@ class RemoteProgramTests(unittest.TestCase):
                             source_url TEXT, category TEXT, recipient_type TEXT, financial_year TEXT, source TEXT);
                         CREATE TABLE ext_donor_aliases (alias_raw TEXT, entity_id TEXT, seen_in TEXT);
                         CREATE TABLE ext_donor_entities (entity_id TEXT, canonical_name TEXT, kind TEXT, abn TEXT);
-                        INSERT INTO ext_donor_entities VALUES ('donor1','Donor recipient','company','11111111111');
+                        INSERT INTO ext_donor_entities VALUES ('donor1','Donor recipient','company','11 111 111 111');
                         CREATE TABLE donations (donor_name TEXT, recipient_canonical TEXT, amount REAL,
                             financial_year TEXT, donation_type TEXT, source TEXT);
                         CREATE TABLE ext_donations (donor_name TEXT, jurisdiction TEXT, recipient_party TEXT,
@@ -764,6 +764,10 @@ class RemoteProgramTests(unittest.TestCase):
                 # escaped to json.dump as a non-serializable monetary value.
                 payload = json.loads(proc.stdout)
                 index = payload["index"]
+                # A retained name link on the second recipient has a different ABN.
+                self.assertEqual(index["meta"]["counts"]["donor_recipients"], 1)
+                self.assertEqual(index["kinds"]["company"]["dr"], 1)
+                self.assertEqual(index["years"]["2024-25"]["dt"], index["meta"]["counts"]["donor_dollars"])
                 self.assertEqual(len(index["programs"]), 1)
                 entry = index["programs"][0]
                 detail = payload["programs"][entry["key"]]
@@ -780,9 +784,13 @@ class RemoteProgramTests(unittest.TestCase):
                 self.assertEqual(detail["sel_known"], [258782042, 7])
                 self.assertEqual(detail["sel"], {"One-off": [258782040, 6], "Formula or entitlement": [2, 1]})
                 self.assertEqual(detail["recipients"][0][3:5], [258782040, 6])
+                self.assertEqual([r[5] for r in detail["recipients"]], [True, False])
                 for recipient in index["recipients"]:
                     shard = payload["details"][f"shard-{recipient['sh']:02d}"]
                     recipient_detail = shard[recipient["id"].replace(":", "-")]
+                    expected_link = recipient["id"] == "abn:11111111111"
+                    self.assertEqual(bool(recipient.get("d")), expected_link)
+                    self.assertEqual(bool(recipient_detail["d"]), expected_link)
                     self.assertEqual((recipient["t"], recipient["c"]),
                                      (recipient_detail["t"], recipient_detail["c"]))
                 results.append({"index": entry, "detail": {k: detail[k] for k in
