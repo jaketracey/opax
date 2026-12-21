@@ -147,10 +147,15 @@ function attachQuickSearch(input, panel, { idPrefix, beforeGo, source, enterFall
     }
   });
   input.addEventListener("focus", () => { if (items.length) { panel.hidden = false; input.setAttribute("aria-expanded", "true"); } });
-  document.addEventListener("pointerdown", (e) => {
+  const outside = (e) => {
     if ((!panel.hidden || document.activeElement === input) && !panel.contains(e.target) && e.target !== input) close();
-  });
-  return { close, go, invalidate };
+  };
+  document.addEventListener("pointerdown", outside);
+  const destroy = () => {
+    document.removeEventListener("pointerdown", outside);
+    close();
+  };
+  return { close, go, invalidate, destroy };
 }
 
 function disclosure(toggle, panel, input) {

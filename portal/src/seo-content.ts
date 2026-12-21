@@ -3,7 +3,7 @@ import {financialYear, fy} from '../public/money-scope.js'
 import type {EndedSeat} from './seo-titles'
 import {supplierContractsHTML} from '../public/contracts-table.js'
 import {decodeHTMLStrict} from 'entities'
-import {donorDisclosure,donorLabelHTML,receiptGraph,type DonorDisclosureRecord} from '../public/donor-disclosure.js'
+import {receiptGraph} from '../public/donor-disclosure.js'
 import { shortDate, shortMoney } from '../public/format.js'
 import { profileHouses, profileAffiliations, profileLeadHTML, type ProfileLead } from '../public/profile-jurisdictions.js'
 import { askBlockHTML } from '../public/growth-modules.js'
@@ -605,13 +605,20 @@ export async function renderDirectory(dir: string, url: URL, read: ReadAsset, pe
       optional<{index_url: string}>(read,'/electorates/manifest.json').then(m => m ? optional<{electorates: Seat[]}>(read,m.index_url) : null).then(r => r?.electorates),
       optional<{observations: RosterListObservation[]}>(read,ROSTER_LIST_PARTIES_PATH).then(r => r?.observations),
     ])
-    return paginate(url,people.map(p=>({href:personHref(p,slugs),label:p.name,detail:partyLine(p,seats,lists)})),'Parliamentarians','Parliamentarians in the parliamentary record, with speeches, votes and declared interests.')
+    // Match buildPeopleDirectory, including surname tie breaks across a page boundary.
+    const sortName = (p: Person) => {
+      const name = p.name.toLowerCase()
+      return `${name.split(' ').pop()} ${name}`
+    }
+    const ordered = people.slice().sort((a,b) => (b.speeches || 0) - (a.speeches || 0) || sortName(a).localeCompare(sortName(b)))
+    return paginate(url,ordered.map(p=>({href:personHref(p,slugs),label:p.name,detail:partyLine(p,seats,lists)})),'Parliamentarians','Parliamentarians in the parliamentary record, with speeches, votes and declared interests.')
   }
   if (dir==='topic') return paginate(url,Object.entries(topics).map(([slug,name])=>({href:`/subject/topic/${slug}`,label:name})),'Topics','Browse topics in the parliamentary record.')
   if (dir==='electorate') {
     const manifest = await read<{index_url: string}>('/electorates/manifest.json')
     const data = await read<{electorates:Seat[]}>(manifest.index_url)
-    return paginate(url,data.electorates.map(e=>({href:e.url,label:e.name,detail:chamber(e.chamber)})),'Electorates','Electorates, recorded representation and dated sources.')
+    const ordered = data.electorates.slice().sort((a,b) => a.name.localeCompare(b.name))
+    return paginate(url,ordered.map(e=>({href:e.url,label:e.name,detail:chamber(e.chamber)})),'Electorates','Electorates, recorded representation and dated sources.')
   }
   if (dir==='bills') {
     const data = await read<{bills:Bill[]}>('/bills/index.json')
@@ -633,10 +640,8 @@ export async function renderDirectory(dir: string, url: URL, read: ReadAsset, pe
     return paginate(url,pages.map(p=>({href:p.href,label:p.name,detail:partyPageCoverage(p)})),'Parties and independents','Party affiliations in the parliamentary and political receipts records. Coverage differs by affiliation.')
   }
   if (dir==='donor') {
-    const graphs = await Promise.all(['/graph/money.json','/graph/money.qld.json','/graph/money.vic.json'].map(path=>read<MoneyGraph>(path)))
-    const rows = new Map<string,{href:string;label:string;detail?:string}>()
-    for (const graph of graphs) for (const n of graph.nodes) if (n.kind===dir) rows.set(fold(n.label),{href:donorDisclosure(n).href || '',label:n.label})
-    return paginate(url,[...rows.values()],'Disclosed donors','Published political receipts from AEC, ECQ and VEC; federal and state returns remain separate.')
+    const rows = await read<{href:string; label:string; detail?:string}[]>('/graph/receipt-directory.json')
+    return paginate(url,rows,'Receipt sources','Published political receipts from the AEC, ECQ, VEC and TEC. Federal and state returns remain separate. A source reference alone does not establish a donation.')
   }
   const sources: Record<string,[string,string,string]> = {supplier:['/suppliers.json','suppliers','Government suppliers'],agency:['/agencies.json','agencies','Government agencies'],campaigner:['/graph/campaigners.json','entities','Campaigners']}
   const source = sources[dir]

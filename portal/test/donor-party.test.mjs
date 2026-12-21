@@ -1,3 +1,4 @@
+import * as receiptDirectoryReady from '../public/receipt-directory.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -23,7 +24,7 @@ async function donorsDirectory(files, indexRecords) {
   const index = donorLookup(indexRecords);
   const disclosed = name => index.get(foldDonorName(name)) || {label: name};
   const context = {
-    donorViewReady: Promise.resolve(), donorViewIndex: index, receiptGraph, receiptGraphScope, receiptScopeLabel, hasPartyReceipts, DONOR_DECLARED_ONLY, notListedLine,
+    receiptDirectoryReady, donorViewReady: Promise.resolve(), donorViewIndex: index, receiptGraph, receiptGraphScope, receiptScopeLabel, hasPartyReceipts, DONOR_DECLARED_ONLY, notListedLine,
     loadMoneyData: async () => files.federal || null, loadMoneyFile: async jur => files[jur] || null, loadAccess: async () => ({donors: {}}), loadFits: async () => ({}),
     normName: new Function('x', fnSource('normName').replace(/^function normName\(x\) \{|\}$/g, '')),
     byNumDesc: () => () => 0, byName: () => 0, moneyFor: () => 0, STATE_NOT_SUMMED: '', AEC_NOTE: '', esc,

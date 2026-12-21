@@ -55,6 +55,7 @@ portal/public/report-records/
 portal/public/table-index/
 
 # Generated alongside search; deployed from the published export snapshots.
+portal/public/graph/receipt-directory.json
 portal/public/crawl/
 portal/public/hubs/
 portal/public/vic-declarations-2026.json

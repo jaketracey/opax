@@ -58,6 +58,27 @@ for (const kind of kinds) {
   });
 }
 
+// Check ordered profile links, since the count and canonical used to look
+// correct even when the browser replaced the entire page with the first rows.
+for (const [kind, page] of [['person', 7], ['electorate', 3], ['campaigner', 4], ['donor', 20]]) {
+  test(`${kind} page ${page} keeps the server's 50 entries after startup`, {timeout: 25000}, async () => {
+    const { renderDirectory } = await import('../src/seo-content.ts');
+    const { personIndex } = await import('../src/person-slug.ts');
+    const { JSDOM } = await import('jsdom');
+    const read = async path => JSON.parse(readFileSync(new URL('../public' + path, import.meta.url), 'utf8'));
+    const people = kind === 'person' ? (await read('/parliamentarians.json')).people : [];
+    const path = `/subject/${kind}?page=${page}`;
+    const server = await renderDirectory(kind, new URL(path, 'https://opax.com.au'), read, people, personIndex(people).slugOf, {});
+    const result = await render(kind, {path, html:true});
+    assert.deepEqual(result.errors, []);
+    assert.equal(result.rows, 50);
+    assert.equal(result.search, '?page=' + page);
+    assert.equal(server.page, page);
+    const links = (html, selector) => [...JSDOM.fragment(html).querySelectorAll(selector)].map(row => row.querySelector('a')?.getAttribute('href'));
+    assert.deepEqual(links(result.html, '#dir-list > li'), links(server.html, '#prerender ul > li'));
+  });
+}
+
 test('the browser party directory uses every canonical page and explains parliamentary-only coverage', { timeout: 20000 }, async () => {
   const {readPartyPages} = await import('../public/party-page.js');
   const pages = await readPartyPages(async path => JSON.parse(readFileSync(new URL('../public' + path, import.meta.url), 'utf8')));
