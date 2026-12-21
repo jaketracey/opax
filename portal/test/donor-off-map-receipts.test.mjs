@@ -73,7 +73,7 @@ test('live donor pages for Linc and Nimrod show the selected figure and receipt 
     const text = dom.window.document.querySelector('#prerender').textContent;
     assert.ok(text.includes(fmtMoney(pin.total)),text);
     assert.ok(text.includes(pin.line),text);
-    assert.match(text,new RegExp(`${pin.count} receipts`));
+    assert.match(text,new RegExp(`${pin.count} ${pin.count === 1 ? 'receipt' : 'receipts'}\\b`));
     assert.doesNotMatch(text,/671,498|1,000,000|18 records|2 records/);
     dom.window.close();
   }

@@ -11,20 +11,85 @@
  "sponsor_party": null,
  "sponsor_person_id": null,
  "portfolio": "Foreign Affairs and Trade",
- "status": "before_parliament",
- "status_as_of": "2026-07-01",
+ "status": "passed",
+ "status_as_of": "2026-12-02",
  "key_dates": [
   {
    "stage": "introduced",
    "date": "2026-07-01",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1498%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1498%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2026-07-01",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1498%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1498%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-25",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1498%22",
+   "event_raw": "Second reading agreed to"
+  },
+  {
+   "stage": "third_reading",
+   "date": "2026-11-25",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1498%22",
+   "event_raw": "Third reading agreed to (Amendment details: 17 Government agreed to)"
+  },
+  {
+   "stage": "introduced",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1498%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1498%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1498%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1498%22",
+   "event_raw": "Second reading agreed to"
+  },
+  {
+   "stage": "third_reading",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1498%22",
+   "event_raw": "Third reading agreed to"
+  },
+  {
+   "stage": "passed",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1498%22",
+   "event_raw": "Finally passed both Houses"
+  },
+  {
+   "stage": "royal_assent",
+   "date": "2026-12-02",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1498%22",
+   "event_raw": "Assent (Act no: 122 - Year: 2026)"
   }
  ],
  "sources": [
@@ -38,6 +103,18 @@
    "kind": "billhome",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1498%22",
    "document_date": "2026-07-01",
+   "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "em_supp",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1498_ems_7fbbcb34-b003-45f6-8188-0d0094427fd1%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "em_revised",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1498_ems_29bdf062-68e2-4daa-8d34-cd87e60f33a4%22",
+   "document_date": null,
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
@@ -64,7 +141,326 @@
   "model": "deepseek/deepseek-v4-flash",
   "generated_at": "2026-09-05T00:36:21Z"
  },
- "divisions": [],
+ "divisions": [
+  {
+   "key": "federal-senate-oa-2026-11-25-39",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 35,
+   "noes": 24,
+   "question": "I will now deal with the Trade and Investment Agreements (Consultation) Bill 2026. The question is that the bill be now read a second time.",
+   "stage": "Limitation of debate",
+   "title": "Limitation of debate",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 14
+    },
+    "Greens": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Labor": {
+     "ayes": 24,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 2,
+     "noes": 1
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 4
+    },
+    "United Australia Party": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 56,
+    "unknown": 3
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-25-40",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 35,
+   "noes": 24,
+   "question": "The question is that the government's amendments on sheet JF103 be agreed to.",
+   "stage": "Limitation of debate",
+   "title": "Limitation of debate",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 14
+    },
+    "Greens": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Labor": {
+     "ayes": 24,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 2,
+     "noes": 1
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 4
+    },
+    "United Australia Party": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 56,
+    "unknown": 3
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-25-41",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 25,
+   "noes": 34,
+   "question": "I will now deal with the amendment circulated by the opposition. The question is that the amendment on sheet 4320 be agreed to.",
+   "stage": "Limitation of debate",
+   "title": "Limitation of debate",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 14,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 8
+    },
+    "Nationals": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 24
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Unknown": {
+     "ayes": 2,
+     "noes": 1
+    },
+    "LNP": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "One Nation": {
+     "ayes": 4,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 56,
+    "unknown": 3
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-25-42",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 34,
+   "noes": 24,
+   "question": "The question is that the remaining stages of the bill be now agreed to and the bill be now passed.",
+   "stage": "Limitation of debate",
+   "title": "Limitation of debate",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 14
+    },
+    "Greens": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Labor": {
+     "ayes": 23,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 2,
+     "noes": 1
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 4
+    },
+    "United Australia Party": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 55,
+    "unknown": 3
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-11-26-7",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "ayes": 91,
+   "noes": 44,
+   "question": "The question is that the question be put.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 17
+    },
+    "Labor": {
+     "ayes": 91,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 5
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-11-26.xml",
+   "party_coverage": {
+    "dated": 135,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-11-26-8",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "ayes": 98,
+   "noes": 38,
+   "question": "The question is that the bill be read a second time.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 17
+    },
+    "Labor": {
+     "ayes": 91,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "Independent": {
+     "ayes": 6,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-11-26.xml",
+   "party_coverage": {
+    "dated": 136,
+    "unknown": 0
+   }
+  }
+ ],
  "speeches": [],
- "acts": []
+ "acts": [],
+ "passed_both_houses": true,
+ "passed_both_houses_date": "2026-11-26",
+ "royal_assent": "2026-12-02",
+ "act_number": "122"
 }

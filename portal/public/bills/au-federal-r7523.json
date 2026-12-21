@@ -12,37 +12,84 @@
  "sponsor_person_id": null,
  "portfolio": "Home Affairs",
  "status": "before_parliament",
- "status_as_of": "2026-09-10",
+ "status_as_of": "2026-11-26",
  "key_dates": [
   {
    "stage": "introduced",
    "date": "2026-08-12",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-12",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22",
+   "event_raw": "Second reading moved"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-19",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22",
+   "event_raw": "Second reading debate"
   },
   {
    "stage": "other",
    "date": "2026-08-19",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22",
+   "event_raw": "Referred to Federation Chamber"
   },
   {
    "stage": "second_reading",
    "date": "2026-09-10",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "other",
+   "date": "2026-11-23",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22",
+   "event_raw": "Returned to House for further consideration"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-23",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-24",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22",
+   "event_raw": "Second reading agreed to"
+  },
+  {
+   "stage": "third_reading",
+   "date": "2026-11-24",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22",
+   "event_raw": "Third reading agreed to"
+  },
+  {
+   "stage": "introduced",
+   "date": "2026-11-26",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-26",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7523%22",
+   "event_raw": "Second reading moved"
   }
  ],
  "sources": [
@@ -80,7 +127,55 @@
   "model": "GPT-6 (Codex)",
   "generated_at": "2026-09-08T04:37:37.379098+00:00"
  },
- "divisions": [],
+ "divisions": [
+  {
+   "key": "federal-representatives-oa-2026-11-24-1",
+   "date": "2026-11-24",
+   "house": "representatives",
+   "ayes": 93,
+   "noes": 42,
+   "question": "In accordance with standing order 133, I shall now proceed to put the question on the motion moved on the second reading of the Passenger Movement Charge Amendment Bill 2026, on which a Division was called for and deferred in accordance with the standing order. No further debate is allowed. The question is that the bill be now read a second time.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 17
+    },
+    "Labor": {
+     "ayes": 89,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "Independent": {
+     "ayes": 4,
+     "noes": 2
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-11-24.xml",
+   "party_coverage": {
+    "dated": 135,
+    "unknown": 0
+   }
+  }
+ ],
  "speeches": [
   {
    "slug": "speech-1205004",
@@ -101,5 +196,9 @@
    "brief": "Declared that the Combatting Illicit Tobacco Bill 2026, the Australia's Foreign Relations (State and Territory Arrangements) Amendment Bill 2026, the Counter-Terrorism Legislation Amendment Bill 2026 and the Passenger Movement Charge Amendment Bill 2026 stand referred to the Federation Chamber for further consideration."
   }
  ],
- "acts": []
+ "acts": [],
+ "passed_both_houses": null,
+ "passed_both_houses_date": null,
+ "royal_assent": null,
+ "act_number": null
 }

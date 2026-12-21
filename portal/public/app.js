@@ -19,7 +19,7 @@ let receiptGraph = graph => graph, receiptGraphScope = () => '', receiptScopeLab
 // Until donor-views.js loads: a donor with no figure at all is left out, as hasPartyReceipts leaves out
 // a donor the parties' returns list nothing from (donor-disclosure.js).
 let hasPartyReceipts = (x) => Boolean(x?.total || x?.count), DONOR_DECLARED_ONLY = '', notListedLine = () => DONOR_DECLARED_ONLY;
-const donorHelpersReady = import('/donor-views.js?v=75f497c532').then(module => {
+const donorHelpersReady = import('/donor-views.js?v=890db601f8').then(module => {
   ({displayName:sourceDisplayName,fy,moneyScope,industryName:sharedIndustryName,donorRows,donorDisclosure,donorLabelHTML,receiptGraph,receiptGraphScope,receiptScopeLabel,offMapDonorNote,receiptTypeLine,receiptFigures,hasPartyReceipts,DONOR_DECLARED_ONLY,notListedLine}=module);
   return module;
 });
@@ -56,13 +56,13 @@ let divisionAgainst;
 const divisionAgainstReady = lazyReady(() => import("/division-against-party.js").then(module => { divisionAgainst = module; }));
 // The labels and source lines (labels.js); the first render waits for them.
 let growthModules;
-const growthModulesReady = lazyReady(() => import("/growth-modules.js?v=59feb5d9ef").then(module => { growthModules = module; }));
+const growthModulesReady = lazyReady(() => import("/growth-modules.js?v=7517d93628").then(module => { growthModules = module; }));
 // "Next in the record" (next-steps.js): requested once, alongside whatever the page is already
 // waiting on, never ahead of it. A failed load leaves the page whole, without the block.
 let nextSteps = null;
 const nextStepsReady = lazyReady(() => import("/next-steps.js").then(module => { nextSteps = module; }, () => {}));
 let registerTables;
-const registerTablesReady = lazyReady(() => import('/register-tables.js?v=2fbfd78b54').then(module => { registerTables = module; }));
+const registerTablesReady = lazyReady(() => import('/register-tables.js?v=8215455bd1').then(module => { registerTables = module; }));
 let askPerson;
 const askPersonReady = lazyReady(() => import('/ask-person.js?v=b433b1827f').then(module => { askPerson = module; }));
 let uiLabels;
@@ -1766,7 +1766,7 @@ async function openMoneyRecords(kind, params) {
       moneyRecordsHandle = handle;
       return;
     }
-    const mod = await import(grants ? '/grants.js?v=16d01dc811' : '/ledger.js?v=b3c458c84e');
+    const mod = await import(grants ? '/grants.js?v=053054223a' : '/ledger.js?v=e72853037d');
     if (generation !== moneyRecordsGeneration) return;
     body.replaceChildren();
     // Both modules report their shareable state (open file, filters) so the
@@ -1797,7 +1797,7 @@ async function openMoneyExplain(params, manageFocus) {
   $('money-records-head').hidden = true;
   const body = $('money-records-body');
   try {
-    const mod = await import('/money-explain.js?v=e38afb064f');
+    const mod = await import('/money-explain.js?v=8f914308d5');
     if (generation !== moneyRecordsGeneration) return;
     const current = () => generation === moneyRecordsGeneration && location.pathname === '/money/explain';
     moneyRecordsHandle = mod.mountMoneyExplain(body, {
@@ -1816,7 +1816,7 @@ async function openGrantRecipient(jurisdiction, id, manageFocus) {
   const body = $('money-records-body');
   body.innerHTML = '<div class="grant-recipient-page" aria-busy="true"><p class="visually-hidden" role="status">Loading recipient records</p><div class="answer-skeleton grant-recipient-skeleton" aria-hidden="true"><i style="width:62%;height:2.75rem"></i><i style="width:38%"></i><i style="width:100%;height:6rem"></i><i style="width:84%"></i><i style="width:96%"></i><i style="width:74%"></i></div></div>';
   try {
-    const mod = await import('/grant-recipient.js?v=b200b32221');
+    const mod = await import('/grant-recipient.js?v=88a424eebf');
     if (generation !== moneyRecordsGeneration) return;
     moneyRecordsHandle = mod.mountGrantRecipient(body, { jurisdiction, id, manageFocus,
       onTitle(name) {
@@ -1926,7 +1926,7 @@ async function mountMoney(jurParam, industry, params = new URLSearchParams()) {
   root.classList.remove("show-key");
   root.innerHTML = MAP_DRAWING_HTML;
   try {
-    const [{ mountMoneyMap }, data, journeysModule, researchModule, recordsModule] = await Promise.all([import("/money-map.js?v=5423132a60"), loadMoneyFile(jur), import("/money-journeys.js?v=machine-notice-20261116"), import("/map-research.js?v=a8e1d6984d"), import("/money-records.js?v=ia-ux-20260908-2")]);
+    const [{ mountMoneyMap }, data, journeysModule, researchModule, recordsModule] = await Promise.all([import("/money-map.js?v=5423132a60"), loadMoneyFile(jur), import("/money-journeys.js?v=machine-notice-20261116"), import("/map-research.js?v=ace14c5ab3"), import("/money-records.js?v=ia-ux-20260908-2")]);
     if (moneyMapLoading !== jur || generation !== moneyMapGeneration) return; // switched again while loading
     const fine = $("money-fineprint");
     if (fine) fine.innerHTML = moneyFineprintHTML(jur, data?.meta);
@@ -2073,7 +2073,7 @@ async function openSupplierPage(name, params, manageFocus) {
   body.classList.remove("subject-person", "subject-party");
   body.innerHTML = '<p role="status">Loading suppliers…</p>';
   try {
-    const module = await import("/suppliers.js?v=4d28fbf82a");
+    const module = await import("/suppliers.js?v=d221e07913");
     if (generation !== supplierPageGeneration) return;
     const helpers = {
       params,
@@ -3948,7 +3948,7 @@ let moneyReceiptScope = "";
 let moneyDataPromise = null;
 function loadMoneyData() {
   // Factual profiles and Ask share the uncapped parse. Map mounts load their capped file separately.
-  moneyDataPromise ??= import('/donor-views.js?v=75f497c532').then((module) => Promise.all([module.loadMoneyGraph("/graph/money-receipts.json"), donorViewReady]).then(async ([d]) => {
+  moneyDataPromise ??= import('/donor-views.js?v=890db601f8').then((module) => Promise.all([module.loadMoneyGraph("/graph/money-receipts.json"), donorViewReady]).then(async ([d]) => {
     const {donationGraph} = await import("/money-receipts.js");
     moneyDonationReceipts = donationGraph(d);
     moneyDonationScope = module.receiptGraphScope(moneyDonationReceipts).replace(/^All receipt types/, "Donations only");
@@ -6564,7 +6564,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
 
   if (kind === "donor" || kind === "party") {
     const [, fits, annual] = await Promise.all([
-      loadMoneyData(), loadFits(), kind === "donor" ? import("/donor-annual.js?v=4cecd59c5e").catch(() => null) : null,
+      loadMoneyData(), loadFits(), kind === "donor" ? import("/donor-annual.js?v=9bc03e2dbd").catch(() => null) : null,
     ]);
     if (currentSubjectKey !== key) return;
     const node = findMoneyNode(kind, name);
@@ -6667,7 +6667,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
     // Declared only on the donor's own return, or listed only as public funding: the page says
     // which in place of $0 and 0 receipts (notListedLine).
     const reported = isParty || hasPartyReceipts(node);
-    const declaredOnlyLine = notListedLine(node) || "The parties' returns list no receipt from it";
+    const declaredOnlyLine = notListedLine(node) || "No party return lists a matching receipt";
     const donorScope = isParty ? "" : ownScope;
     // Receipt projections walk every year/type cell. Compute each once per
     // ranking, rather than again for every sort comparison. Keep ties stable.
@@ -8107,7 +8107,7 @@ const DIRECTORY_KINDS = {
 };
 let electorateModulePromise;
 function loadElectorateModule() {
-  return electorateModulePromise ??= import("./electorates.js?v=357a60c5c3").catch((e) => { electorateModulePromise = null; throw e; });
+  return electorateModulePromise ??= import("./electorates.js?v=8cc6b548f9").catch((e) => { electorateModulePromise = null; throw e; });
 }
 const DIR_CHUNK = 60;
 
@@ -10549,8 +10549,8 @@ async function openExplain(detail) {
   if (!detail || !["industry", "donor", "party"].includes(detail.kind)) return;
   const jur = MONEY_JURISDICTIONS[detail.jurisdiction] ? detail.jurisdiction : "federal";
   try {
-    const [mod, graph] = await Promise.all([import("/money-explain.js?v=e38afb064f"), loadMoneyFile(jur)]);
-    const { loadDonorViewIndex } = await import("/donor-views.js?v=75f497c532");
+    const [mod, graph] = await Promise.all([import("/money-explain.js?v=8f914308d5"), loadMoneyFile(jur)]);
+    const { loadDonorViewIndex } = await import("/donor-views.js?v=890db601f8");
     goRoute(mod.explainHrefFor({ ...detail, jurisdiction: jur }, graph, await loadDonorViewIndex()) || "/money/explain");
   } catch { goRoute("/money/explain"); }
 }
@@ -10567,11 +10567,11 @@ document.addEventListener("opax:explain", (e) => openExplain(e.detail));
 const GAMES = {
   tm: { name: "Time machine", dialog: "dialog-tm", body: "explore-tm", module: "/timemachine.js?v=747e4d1095", mount: "mountTimeMachine" },
   tide: { name: "The tide", dialog: "dialog-tide", body: "explore-tide", module: "/tide.js", mount: "mountTide" },
-  quiz: { name: "The record quiz", dialog: "dialog-quiz", body: "explore-quiz", module: "/quiz.js?v=c4099b8730", mount: "mountQuiz" },
-  ledger: { name: "The ledger", dialog: "dialog-ledger", body: "explore-ledger", module: "/ledger.js?v=b3c458c84e", mount: "mountLedger" },
-  grants: { name: "Who gets the grants", dialog: "dialog-grants", body: "explore-grants", module: "/grants.js?v=16d01dc811", mount: "mountGrants" },
+  quiz: { name: "The record quiz", dialog: "dialog-quiz", body: "explore-quiz", module: "/quiz.js?v=eecb6a38a7", mount: "mountQuiz" },
+  ledger: { name: "The ledger", dialog: "dialog-ledger", body: "explore-ledger", module: "/ledger.js?v=e72853037d", mount: "mountLedger" },
+  grants: { name: "Who gets the grants", dialog: "dialog-grants", body: "explore-grants", module: "/grants.js?v=053054223a", mount: "mountGrants" },
   matrix: { name: "Who owns which debate", dialog: "dialog-matrix", body: "explore-matrix", module: "/matrix.js?v=56987af450", mount: "mountMatrix" },
-  wd: { name: "Words per dollar", dialog: "dialog-wd", body: "explore-wd", module: "/wordsdollars.js?v=73ab26c144", mount: "mountWordsDollars" },
+  wd: { name: "Words per dollar", dialog: "dialog-wd", body: "explore-wd", module: "/wordsdollars.js?v=65afc0a986", mount: "mountWordsDollars" },
   tvn: { name: "Then vs now", dialog: "dialog-tvn", body: "explore-tvn", module: "/thenvsnow.js?v=cb8c4d971e", mount: "mountThenVsNow" },
 };
 
@@ -16225,7 +16225,7 @@ document.addEventListener("close", (e) => {
 /** Words per dollar for the report's own industry: money beside the debate share, party by party. */
 async function mountReportWords(el, cfg, slug) {
   try {
-    const { mountWordsDollars } = await import("/wordsdollars.js?v=73ab26c144");
+    const { mountWordsDollars } = await import("/wordsdollars.js?v=65afc0a986");
     if (currentReportSlug !== slug || !el.isConnected) return;
     reportWordsHandle = mountWordsDollars(el, { only: [cfg.topic] });
   } catch {

@@ -1,7 +1,7 @@
 import { readMoneyFilters } from './money-records.js?v=ia-ux-20260908-2';
 import {mountDataTable, guardTableURL} from './datatable.js?v=3837f08f77';
-import {prepareMoneyConnectionsConfig} from './money-connections.js?v=6fa61da85e';
-import {receiptScopeLabel} from './donor-disclosure.js?v=d28448a137';
+import {prepareMoneyConnectionsConfig} from './money-connections.js?v=a6617fa52a';
+import {receiptScopeLabel} from './donor-disclosure.js?v=2fc9bfa365';
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /**
  * What the table's receipt figures count, in the party page's words (receiptScopeLabel).

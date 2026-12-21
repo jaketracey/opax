@@ -3,10 +3,10 @@ import {mountContractsTable} from './contracts-table.js?v=f5930a6493';
 /* Supplier entries: recorded procurement, source notices and funding cross-links.
    No dependencies but the shared formats; the host router owns mounting and calls destroy on departure. */
 import { shortDate, shortMoney } from "./format.js";
-import { mountSupplierGrowth, supplierDonations } from "./supplier-growth.js?v=62a35ee4fb";
+import { mountSupplierGrowth, supplierDonations } from "./supplier-growth.js?v=3e01101cfe";
 import { sourceLineHTML } from "./labels.js?v=3d4c26573f";
 import { partyUrl } from "./canonical-urls.js?v=e041a2e548";
-import { receiptGraph, receiptGraphScope } from "./donor-disclosure.js?v=d28448a137";
+import { receiptGraph, receiptGraphScope } from "./donor-disclosure.js?v=2fc9bfa365";
 // "Next in the record" (next-steps.js) is optional: asked for as the page loads, and the page is whole without it.
 let nextSteps = null;
 const nextStepsReady = import("./next-steps.js").then((module) => { nextSteps = module; }, () => {});

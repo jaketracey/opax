@@ -177,3 +177,30 @@ div.hub-coverage { margin-top: var(--space-group); }
   .vic-dates > div { grid-template-columns: 1fr; }
   .vic-facts { gap: var(--space-row); }
 }
+
+/* The NSW ballot calendar and district directory work without client scripts. */
+.hub-page .nsw-head { margin-bottom: var(--space-block); }
+.hub-page .nsw-head ~ .ui-section { margin-top: var(--space-group); }
+.nsw-dates, .nsw-seats {
+  display: grid; gap: var(--space-row) var(--space-block);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  margin: var(--space-block) 0; padding: 0; list-style: none;
+}
+.nsw-dates li { border-top: 3px solid var(--divider-default); padding-top: var(--space-row); }
+.nsw-dates li:last-child { border-color: var(--bronze-ink); }
+.nsw-dates time { font: var(--type-heading); display: block; margin-bottom: var(--space-tight); }
+.nsw-seats { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
+.nsw-seats a { display: block; font: var(--type-strong); padding: var(--space-row) 0; border-top: 1px solid var(--divider-subtle); }
+.nsw-seats span, .nsw-votes span { display: block; color: var(--ink-soft); font: var(--type-metadata); }
+.nsw-votes { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.nsw-votes caption { font: var(--type-subheading); text-align: left; padding-block: var(--space-block); }
+.nsw-votes :is(th, td) { text-align: right; padding: var(--space-row) 0 var(--space-row) var(--space-row); border-bottom: 1px solid var(--divider-subtle); }
+.nsw-votes th:first-child { text-align: left; padding-left: 0; overflow-wrap: anywhere; }
+.nsw-votes strong { color: var(--bronze-ink); font: var(--type-label); }
+.nsw-votes meter::-webkit-meter-optimum-value { background: var(--bronze-ink); }
+.nsw-votes meter::-moz-meter-bar { background: var(--bronze-ink); }
+.nsw-votes meter { width: 9rem; margin-right: var(--space-row); }
+@media (max-width: 42rem) {
+  .nsw-votes meter { display: none; }
+  .nsw-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

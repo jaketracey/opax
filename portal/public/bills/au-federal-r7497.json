@@ -11,74 +11,94 @@
  "sponsor_party": null,
  "sponsor_person_id": null,
  "portfolio": "Health, Disability and Ageing",
- "status": "before_parliament",
- "status_as_of": "2026-09-17",
+ "status": "lapsed",
+ "status_as_of": "2026-10-14",
+ "ended": "discharged",
+ "ended_label": "Discharged from the Notice Paper",
  "key_dates": [
   {
    "stage": "introduced",
    "date": "2026-06-25",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2026-06-25",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22",
+   "event_raw": "Second reading moved"
   },
   {
    "stage": "second_reading",
    "date": "2026-09-10",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22",
+   "event_raw": "Second reading debate"
   },
   {
    "stage": "second_reading",
    "date": "2026-09-14",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22",
+   "event_raw": "Second reading debate"
   },
   {
    "stage": "second_reading",
    "date": "2026-09-15",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22",
+   "event_raw": "Second reading debate"
   },
   {
    "stage": "second_reading",
    "date": "2026-09-16",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22",
+   "event_raw": "Second reading debate"
   },
   {
    "stage": "second_reading",
    "date": "2026-09-16",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22",
+   "event_raw": "Second reading agreed to"
   },
   {
    "stage": "committee",
    "date": "2026-09-16",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22",
+   "event_raw": "Consideration in detail debate"
   },
   {
    "stage": "third_reading",
    "date": "2026-09-16",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22",
+   "event_raw": "Third reading agreed to"
   },
   {
    "stage": "introduced",
    "date": "2026-09-17",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2026-09-17",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "other",
+   "date": "2026-10-14",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7497%22",
+   "event_raw": "Discharged from Notice Paper"
   }
  ],
  "sources": [
@@ -121,7 +141,270 @@
   "model": "GPT-6.1 (Codex)",
   "generated_at": "2026-11-10T09:08:30.002168+00:00"
  },
- "divisions": [],
+ "divisions": [
+  {
+   "key": "federal-representatives-10782",
+   "date": "2026-09-16",
+   "house": "representatives",
+   "ayes": 46,
+   "noes": 86,
+   "question": "Cameron Caldwell I'm in continuation for the next 6½ minutes, so I'll continue from where I left off just before question time, relaying some of the stories of concern that have been sent to me from people in my electorate. Greg, a local at the northern end of the Gold Coast, said: There is every chance that this will backfire on the Labor government, as it may force older Australians, especially pensioners causing them to drop their Health cover and then rely on the Public Health System. Greg summed it up in seven words: Labor is robbing Peter to pay Paul. Liz from Hope Island contacted me with a very direct request. She said: Please confirm you and the liberal party will fight the government on the proposed reduction in health care rebates. Liz, we as a coalition will stand here and fight for you and every older Australian who is being attacked by this Labor government with this decision. She explained what her concern was, saying: We have had health insurance all our lives. And she warned: Premiums continue to rise and the changes to the rebates will force many seniors to reduce their cover or get rid of it all together thereby putting more strain on the public system. They're not members of parliament. They're not the Treasurer. They're not the health minister. They're everyday Australians who can see very clearly what's going to happen here. Even on the government's own modest modelling, they know that people will leave the private health system and will then go into the public health system. This is going to be a cumulative problem for the government in years to come. As we've seen, this is repeated conduct by this government. They don't tell us something before the election and then they stab every Australian after the election with some sort of change that's ripping your hard-earned dollars out of your pocket. They went to the election and they said they weren't going to change capital gains tax. They said they weren't going to change negative gearing. They",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 16,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 85
+    },
+    "Nationals": {
+     "ayes": 10,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 7,
+     "noes": 1
+    },
+    "LNP": {
+     "ayes": 10,
+     "noes": 0
+    },
+    "One Nation": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "Centre Alliance": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://theyvoteforyou.org.au/divisions/representatives/2026-09-16/2",
+   "party_coverage": {
+    "dated": 132,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-10783",
+   "date": "2026-09-16",
+   "house": "representatives",
+   "ayes": 45,
+   "noes": 87,
+   "question": "The question is the amendment moved by the honourable member for Kooyong be agreed to.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 17,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 86
+    },
+    "Nationals": {
+     "ayes": 10,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 7,
+     "noes": 1
+    },
+    "LNP": {
+     "ayes": 10,
+     "noes": 0
+    },
+    "Centre Alliance": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://theyvoteforyou.org.au/divisions/representatives/2026-09-16/3",
+   "party_coverage": {
+    "dated": 132,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-10784",
+   "date": "2026-09-16",
+   "house": "representatives",
+   "ayes": 86,
+   "noes": 47,
+   "question": "The question now is that this bill be read a second time.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 17
+    },
+    "Labor": {
+     "ayes": 85,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 7
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://theyvoteforyou.org.au/divisions/representatives/2026-09-16/4",
+   "party_coverage": {
+    "dated": 133,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-10785",
+   "date": "2026-09-16",
+   "house": "representatives",
+   "ayes": 9,
+   "noes": 85,
+   "question": "Monique Ryan I move the amendment as circulated in my name: (1) Schedule 1, items 1 to 4 (lines 4 to 20), omit the items, substitute: 1 Paragraphs 22-15(1)(a) to (c) Repeal the paragraphs, substitute: (a) in respect of any days in the premium period to which neither of paragraphs (b) or (c) of this subsection apply—30% of the amount of the premium, or of the amount in respect of a premium, paid or payable in respect of those days; and (b) 35% of the amount of the premium, or of the amount in respect of a premium, paid or payable in respect of days in the premium period on which: (i) at least one person insured under the policy was aged 65 years or over; and (ii) no person insured under the policy was aged 70 years or over; and (iii) age pension was payable under Part 2.2 of the _Social Security Act 1991_ to at least one person insured under the policy; and (c) 40% of the amount of the premium, or of the amount in respect of a premium, paid or payable in respect of days in the premium period on which: (i) at least one person insured under the policy was aged 70 years or over; and (ii) age pension was payable under Part 2.2 of the _Social Security Act 1991_ to at least one person insured under the policy. I commissioned an analysis from the Parliamentary Budget Office based on the exact parameters contained in this bill. That analysis shows that about half of the $3 billion in savings under this legislation will come from pensioners. This bill would remove more than $1.5 billion in support from aged pensioners, from people who have worked, who have paid their taxes and raised families, who have contributed to this country for decades. They've made their private insurance contribution for decades in good faith, to have the certainty of being able to retire with that insurance, that back-up, that assurance. This legislation doesn't modernise the private health insurance system. It doesn't even equitably improve settings for retirees. But it does gut financial support fo",
+   "stage": "Consideration in detail",
+   "title": "Consideration in detail",
+   "outcome": "negative",
+   "party_splits": {
+    "Labor": {
+     "ayes": 0,
+     "noes": 84
+    },
+    "Independent": {
+     "ayes": 8,
+     "noes": 1
+    },
+    "Centre Alliance": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://theyvoteforyou.org.au/divisions/representatives/2026-09-16/5",
+   "party_coverage": {
+    "dated": 94,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-10786",
+   "date": "2026-09-16",
+   "house": "representatives",
+   "ayes": 87,
+   "noes": 48,
+   "question": "The question is the bill be agreed to.",
+   "stage": "Consideration in detail",
+   "title": "Consideration in detail",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 17
+    },
+    "Labor": {
+     "ayes": 86,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 8
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://theyvoteforyou.org.au/divisions/representatives/2026-09-16/6",
+   "party_coverage": {
+    "dated": 135,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-10787",
+   "date": "2026-09-16",
+   "house": "representatives",
+   "ayes": 88,
+   "noes": 48,
+   "question": "Mark Butler by leave—I move: That this bill be now read a third time. Milton Dick The question is that the bill be now read a third time.",
+   "stage": "Third reading",
+   "title": "Third reading",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 17
+    },
+    "Labor": {
+     "ayes": 87,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 8
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://theyvoteforyou.org.au/divisions/representatives/2026-09-16/7",
+   "party_coverage": {
+    "dated": 136,
+    "unknown": 0
+   }
+  }
+ ],
  "speeches": [
   {
    "slug": "speech-1203992",
@@ -142,5 +425,9 @@
    "brief": "Presented the Selection of Bills Committee's seventh report and moved its adoption; the report recommended immediate referral of four bills concerning defence, health insurance and tax reform to Senate committees with reporting dates from 13 August to 7 October 2026, while an amendment proposed referring a workplace relations bill by 10 August."
   }
  ],
- "acts": []
+ "acts": [],
+ "passed_both_houses": null,
+ "passed_both_houses_date": null,
+ "royal_assent": null,
+ "act_number": null
 }

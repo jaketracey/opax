@@ -11,20 +11,99 @@
  "sponsor_party": null,
  "sponsor_person_id": null,
  "portfolio": "Infrastructure, Transport, Regional Development, Communications, Sport and the Arts",
- "status": "before_parliament",
- "status_as_of": "2026-09-17",
+ "status": "passed",
+ "status_as_of": "2026-10-26",
  "key_dates": [
   {
    "stage": "introduced",
    "date": "2026-09-17",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7548%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7548%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2026-09-17",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7548%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7548%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-13",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7548%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "other",
+   "date": "2026-10-13",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7548%22",
+   "event_raw": "Referred to Federation Chamber"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-14",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7548%22",
+   "event_raw": "Second reading agreed to"
+  },
+  {
+   "stage": "other",
+   "date": "2026-10-14",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7548%22",
+   "event_raw": "Reported from Federation Chamber"
+  },
+  {
+   "stage": "third_reading",
+   "date": "2026-10-14",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7548%22",
+   "event_raw": "Third reading agreed to"
+  },
+  {
+   "stage": "introduced",
+   "date": "2026-10-15",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7548%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-15",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7548%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-15",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7548%22",
+   "event_raw": "Second reading agreed to"
+  },
+  {
+   "stage": "third_reading",
+   "date": "2026-10-15",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7548%22",
+   "event_raw": "Third reading agreed to"
+  },
+  {
+   "stage": "passed",
+   "date": "2026-10-15",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7548%22",
+   "event_raw": "Finally passed both Houses"
+  },
+  {
+   "stage": "royal_assent",
+   "date": "2026-10-26",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7548%22",
+   "event_raw": "Assent (Act no: 104 - Year: 2026)"
   }
  ],
  "sources": [
@@ -64,5 +143,9 @@
  },
  "divisions": [],
  "speeches": [],
- "acts": []
+ "acts": [],
+ "passed_both_houses": true,
+ "passed_both_houses_date": "2026-10-15",
+ "royal_assent": "2026-10-26",
+ "act_number": "104"
 }

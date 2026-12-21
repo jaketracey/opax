@@ -47,3 +47,22 @@ Input: `outline_text` (EM outline or digest purpose section) plus registry metad
 ## House register
 
 Broadsheet, bronze on paper, hairline rules, Merriweather serif, no uppercase eyebrow labels beyond the existing kicker, 44px targets, mobile first at 390, reduced motion respected. Model text is always marked as such.
+
+## Saved ParlInfo pages
+
+For the 21 December 2026 catch-up, the [48th Parliament listing](https://parlinfo.aph.gov.au/parlInfo/search/summary/summary.w3p;adv=yes;orderBy=date-eFirst;page=0;query=Dataset%3Abillhome%20ParliamentNumber%3A%2248%22;resCount=200)
+contained 334 bill IDs. Firecrawl supplied saved HTML for pages 0 and 1 and 160 individual records.
+Keep raw HTML and any request metadata outside the repository.
+
+1. Save every results page as `listing0.html`, `listing1.html` and so on in a fresh directory.
+2. Run `python3 scripts/bills_registry/import_snapshot.py DIRECTORY --plan` to check the list against the register.
+   Save the listed pages under their printed filenames. Only new bills, open bills and passed bills awaiting assent are needed.
+3. Run the same command without `--plan` to validate a dry run, then with `--apply` to write the public files.
+   Run `python3 scripts/vm/bills_guard.py` and `python3 scripts/vm/validate_data.py bills`. Rebuild the portal search catalogue,
+   cross-links and sitemaps. Check the homepage and the sponsor fixtures against the new register.
+
+The importer requires matching IDs, titles, introduction dates and chamber events. Division headings must name
+the exact bill during its recorded timeline, and member counts must reconcile. Existing summaries and links remain.
+New records link to Parliament and available explanatory memoranda. They have no generated brief or new speech
+and Act joins. This updates the published registry only. The collection database, knowledge box and scheduled
+source settings are unchanged. Reconcile the database against the published files before resuming direct collection.

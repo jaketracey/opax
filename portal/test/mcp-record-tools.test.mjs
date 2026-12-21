@@ -404,7 +404,7 @@ test('bill_search preserves the frozen lapsed scope including defeated bills', a
     items.push(...out.items); cursor = out.next_cursor;
   } while (cursor);
   assert.deepEqual(items.map(b => b.bill_id).sort(), expected.map(b => b.key).sort());
-  assert.equal(items.filter(b => b.status === 'negatived').length, 84);
+  assert.equal(items.filter(b => b.status === 'negatived').length, 85);
   await invalid('bill_search', {status: 'negatived'});
 });
 test('bill_search preserves the lapsed scope with a sponsor filter and pagination', async () => {

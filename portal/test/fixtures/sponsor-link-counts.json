@@ -1,19 +1,19 @@
 {
-  "description": "Published bill snapshot after the December metadata audit: three duplicate bills removed, 20 ALRC sponsors recovered, and 19 linked to sourced full-name profiles. Before/after compare the retained historical summary paths with detail-pid summaries.",
-  "totalBills": 2986,
-  "recordedSponsors": 719,
-  "withoutRecordedSponsor": 2267,
+  "description": "Published bill snapshot after the December metadata audit: three duplicate bills removed, 20 ALRC sponsors recovered, and 19 linked to sourced full-name profiles. Before/after compare the retained historical summary paths with detail-pid summaries. December 21 adds 39 ParlInfo bills with 21 recorded sponsors.",
+  "totalBills": 3025,
+  "recordedSponsors": 740,
+  "withoutRecordedSponsor": 2285,
   "before": {
     "linked": 13,
-    "unlinked": 706,
+    "unlinked": 727,
     "reasons": {
-      "missing-summary": 697,
+      "missing-summary": 718,
       "missing-full-name-profile": 7,
       "missing-pid-for-name-variant": 2
     }
   },
   "after": {
-    "linked": 710,
+    "linked": 731,
     "unlinked": 9,
     "reasons": {
       "missing-summary": 0,

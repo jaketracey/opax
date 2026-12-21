@@ -11,20 +11,31 @@
  "sponsor_party": "Independent",
  "sponsor_person_id": "10883",
  "portfolio": null,
- "status": "before_parliament",
- "status_as_of": "2026-03-23",
+ "status": "lapsed",
+ "status_as_of": "2026-10-13",
+ "ended": "removed",
+ "ended_label": "Removed from the Notice Paper",
  "key_dates": [
   {
    "stage": "introduced",
    "date": "2026-03-23",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7450%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7450%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2026-03-23",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7450%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7450%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "other",
+   "date": "2026-10-13",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7450%22",
+   "event_raw": "Removed from the Notice Paper in accordance with (SO 42)"
   }
  ],
  "sources": [
@@ -73,5 +84,9 @@
    "brief": "Moved the Protecting Australia's Prime Agricultural Land Bill 2026 for second reading, arguing that prime agricultural land should be reserved for agriculture to protect food security. The bill would restrict residential, mining, industrial and other non-agricultural uses, prevent expansion of existing non-agricultural use and require agricultural use to resume when such use ends."
   }
  ],
- "acts": []
+ "acts": [],
+ "passed_both_houses": null,
+ "passed_both_houses_date": null,
+ "royal_assent": null,
+ "act_number": null
 }

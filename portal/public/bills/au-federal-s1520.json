@@ -1,0 +1,61 @@
+{
+ "key": "au-federal-s1520",
+ "title": "Census and Statistics Amendment (Parliamentary Oversight of the Census) Bill 2026",
+ "short_title": "Census and Statistics Amendment (Parliamentary Oversight of the Census) Bill 2026",
+ "aliases": [],
+ "jurisdiction": "federal",
+ "parliament": 48,
+ "introduced": "2026-10-12",
+ "originating_house": "senate",
+ "sponsor": "SMITH, Sen Dean",
+ "sponsor_party": "Liberal",
+ "sponsor_person_id": "10768",
+ "sponsors": [
+  {
+   "name": "SMITH, Sen Dean",
+   "person_id": "10768",
+   "party": "Liberal"
+  }
+ ],
+ "portfolio": null,
+ "summary": null,
+ "divisions": [],
+ "speeches": [],
+ "acts": [],
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1520_ems_670605eb-55db-486e-bdea-9811043e2510%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "billhome",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1520%22",
+   "document_date": "2026-10-12",
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "status": "before_parliament",
+ "status_as_of": "2026-10-12",
+ "key_dates": [
+  {
+   "stage": "introduced",
+   "date": "2026-10-12",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1520%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-12",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1520%22",
+   "event_raw": "Second reading moved"
+  }
+ ],
+ "passed_both_houses": null,
+ "passed_both_houses_date": null,
+ "royal_assent": null,
+ "act_number": null
+}

@@ -1,0 +1,61 @@
+{
+ "key": "au-federal-r7557",
+ "title": "Housing Australia (Prioritising Australian Citizens) Bill 2026",
+ "short_title": "Housing Australia (Prioritising Australian Citizens) Bill 2026",
+ "aliases": [],
+ "jurisdiction": "federal",
+ "parliament": 48,
+ "introduced": "2026-11-23",
+ "originating_house": "representatives",
+ "sponsor": "WILSON, Tim, MP",
+ "sponsor_party": "Liberal",
+ "sponsor_person_id": "10894",
+ "sponsors": [
+  {
+   "name": "WILSON, Tim, MP",
+   "person_id": "10894",
+   "party": "Liberal"
+  }
+ ],
+ "portfolio": null,
+ "summary": null,
+ "divisions": [],
+ "speeches": [],
+ "acts": [],
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7557_ems_a88d623e-e4bc-4e5e-911b-74c674d1b8ce%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "billhome",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7557%22",
+   "document_date": "2026-11-23",
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "status": "before_parliament",
+ "status_as_of": "2026-11-23",
+ "key_dates": [
+  {
+   "stage": "introduced",
+   "date": "2026-11-23",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7557%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-23",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7557%22",
+   "event_raw": "Second reading moved"
+  }
+ ],
+ "passed_both_houses": null,
+ "passed_both_houses_date": null,
+ "royal_assent": null,
+ "act_number": null
+}

@@ -1,0 +1,1131 @@
+{
+ "key": "au-federal-r7554",
+ "title": "Treasury Laws Amendment (Tax Reform No. 3) Bill 2026",
+ "short_title": "Treasury Laws Amendment (Tax Reform No. 3) Bill 2026",
+ "aliases": [],
+ "jurisdiction": "federal",
+ "parliament": 48,
+ "introduced": "2026-10-14",
+ "originating_house": "representatives",
+ "sponsor": null,
+ "sponsor_party": null,
+ "sponsor_person_id": null,
+ "sponsors": [],
+ "portfolio": "Treasury",
+ "summary": null,
+ "divisions": [
+  {
+   "key": "federal-representatives-oa-2026-10-14-1",
+   "date": "2026-10-14",
+   "house": "representatives",
+   "ayes": 46,
+   "noes": 87,
+   "question": "The question is that the motion be agreed to.",
+   "stage": "Bill",
+   "title": "Bill",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 16,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 86
+    },
+    "Nationals": {
+     "ayes": 10,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 7,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 10,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Centre Alliance": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-14.xml",
+   "party_coverage": {
+    "dated": 131,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-10-29-2",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "ayes": 9,
+   "noes": 114,
+   "question": "The question is that the amendment moved by the honourable member for Curtin be agreed to.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 14
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 82
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "Independent": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 8
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-29.xml",
+   "party_coverage": {
+    "dated": 123,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-10-29-3",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "ayes": 42,
+   "noes": 84,
+   "question": "The question is that the amendment moved by the honourable member for Curtin be agreed to.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 14,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 83
+    },
+    "Nationals": {
+     "ayes": 10,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "LNP": {
+     "ayes": 9,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Centre Alliance": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-29.xml",
+   "party_coverage": {
+    "dated": 126,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-10-29-4",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "ayes": 89,
+   "noes": 43,
+   "question": "The question is that the amendment moved by the honourable member for Curtin be agreed to.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 16
+    },
+    "Labor": {
+     "ayes": 84,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "Independent": {
+     "ayes": 4,
+     "noes": 5
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 9
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-29.xml",
+   "party_coverage": {
+    "dated": 130,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-10-29-5",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "ayes": 43,
+   "noes": 91,
+   "question": "The question is that the opposition amendments be agreed to.",
+   "stage": "Consideration in detail",
+   "title": "Consideration in detail",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 16,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 86
+    },
+    "Nationals": {
+     "ayes": 10,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 5,
+     "noes": 4
+    },
+    "LNP": {
+     "ayes": 9,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Centre Alliance": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-29.xml",
+   "party_coverage": {
+    "dated": 132,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-10-29-6",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "ayes": 17,
+   "noes": 79,
+   "question": "Member for Goldstein, I really don't appreciate having to call you up so many times to remind you to listen to what I have to say and to listen to what the member for Curtin has to say. It's very disrespectful behaviour. Whether that will make a difference to your future conduct, I don't know. That's for you to decide. The question is that the amendments circulated by the member for Curtin be agreed to.",
+   "stage": "Consideration in detail",
+   "title": "Consideration in detail",
+   "outcome": "negative",
+   "party_splits": {
+    "Labor": {
+     "ayes": 0,
+     "noes": 79
+    },
+    "Nationals": {
+     "ayes": 3,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Katter's Australian Party": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Centre Alliance": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 3,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-29.xml",
+   "party_coverage": {
+    "dated": 96,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-10-29-7",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "ayes": 91,
+   "noes": 46,
+   "question": "The question is that the bill be agreed to.",
+   "stage": "Consideration in detail",
+   "title": "Consideration in detail",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 17
+    },
+    "Labor": {
+     "ayes": 86,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 11
+    },
+    "Independent": {
+     "ayes": 4,
+     "noes": 5
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 9
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Katter's Australian Party": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-29.xml",
+   "party_coverage": {
+    "dated": 135,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-10-29-8",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "ayes": 91,
+   "noes": 46,
+   "question": "The question is that this bill be now read a third time.",
+   "stage": "Third reading",
+   "title": "Third reading",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 17
+    },
+    "Labor": {
+     "ayes": 86,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 11
+    },
+    "Independent": {
+     "ayes": 4,
+     "noes": 5
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 9
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Katter's Australian Party": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-10-29.xml",
+   "party_coverage": {
+    "dated": 135,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-25-32",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 26,
+   "noes": 33,
+   "question": "Pursuant to the order agreed earlier today, the time allotted for debate on these bills and three other bills has expired. I'll now put the question on the remaining stages of those bills, beginning with the Treasury Laws Amendment (Tax Reform No. 3) Bill 2026 and a related bill. I will first deal with the second reading amendment circulated by the opposition. The question is that the amendment on sheet 4222 be agreed to.",
+   "stage": "Limitation of debate",
+   "title": "Limitation of debate",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 15,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 8
+    },
+    "Nationals": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 23
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 1,
+     "noes": 2
+    },
+    "LNP": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "One Nation": {
+     "ayes": 4,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 56,
+    "unknown": 3
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-25-33",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 33,
+   "noes": 26,
+   "question": "Pursuant to the order agreed earlier today, the time allotted for debate on these bills and three other bills has expired. I'll now put the question on the remaining stages of those bills, beginning with the Treasury Laws Amendment (Tax Reform No. 3) Bill 2026 and a related bill. I will first deal with the second reading amendment circulated by the opposition. The question is that the amendment on sheet 4222 be agreed to.",
+   "stage": "Limitation of debate",
+   "title": "Limitation of debate",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 15
+    },
+    "Greens": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Labor": {
+     "ayes": 23,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Unknown": {
+     "ayes": 2,
+     "noes": 1
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 4
+    },
+    "United Australia Party": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 56,
+    "unknown": 3
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-25-34",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 26,
+   "noes": 34,
+   "question": "The question is that the motion moved by Senator Whitten concerning the division of the Treasury Laws Amendment (Tax Reform No. 3) Bill 2026 be agreed to.",
+   "stage": "Limitation of debate",
+   "title": "Limitation of debate",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 15,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 8
+    },
+    "Nationals": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 24
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 1,
+     "noes": 2
+    },
+    "LNP": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "One Nation": {
+     "ayes": 4,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 57,
+    "unknown": 3
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-25-35",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 34,
+   "noes": 25,
+   "question": "The question is that government amendments on sheet JP121 be agreed to.",
+   "stage": "Limitation of debate",
+   "title": "Limitation of debate",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 14
+    },
+    "Greens": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Labor": {
+     "ayes": 24,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Unknown": {
+     "ayes": 2,
+     "noes": 1
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 4
+    },
+    "United Australia Party": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 56,
+    "unknown": 3
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-25-36",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 25,
+   "noes": 33,
+   "question": "The question is that government amendments on sheet JP121 be agreed to.",
+   "stage": "Limitation of debate",
+   "title": "Limitation of debate",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 14,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 8
+    },
+    "Nationals": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 23
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 1,
+     "noes": 2
+    },
+    "LNP": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "One Nation": {
+     "ayes": 4,
+     "noes": 0
+    },
+    "United Australia Party": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 55,
+    "unknown": 3
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-25-37",
+   "date": "2026-11-25",
+   "house": "senate",
+   "ayes": 32,
+   "noes": 26,
+   "question": "The question is that the remaining stages of the bills be agreed to and the bills be now passed.",
+   "stage": "Limitation of debate",
+   "title": "Limitation of debate",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 15
+    },
+    "Greens": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Labor": {
+     "ayes": 23,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 4
+    },
+    "United Australia Party": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Unknown": {
+     "ayes": 1,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-25.xml",
+   "party_coverage": {
+    "dated": 56,
+    "unknown": 2
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-11-26-1",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "ayes": 96,
+   "noes": 44,
+   "question": "The question is that the amendments be considered immediately.",
+   "stage": "Consideration of Senate message",
+   "title": "Consideration of Senate message",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 18
+    },
+    "Labor": {
+     "ayes": 90,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "Independent": {
+     "ayes": 5,
+     "noes": 3
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-11-26.xml",
+   "party_coverage": {
+    "dated": 140,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-11-26-2",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "ayes": 93,
+   "noes": 45,
+   "question": "The question is that the question be put.",
+   "stage": "Consideration of Senate message",
+   "title": "Consideration of Senate message",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 18
+    },
+    "Labor": {
+     "ayes": 90,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "Independent": {
+     "ayes": 2,
+     "noes": 4
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-11-26.xml",
+   "party_coverage": {
+    "dated": 138,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-11-26-3",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "ayes": 97,
+   "noes": 43,
+   "question": "The question is that the motion be agreed to.",
+   "stage": "Consideration of Senate message",
+   "title": "Consideration of Senate message",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 18
+    },
+    "Labor": {
+     "ayes": 90,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "Independent": {
+     "ayes": 6,
+     "noes": 2
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-11-26.xml",
+   "party_coverage": {
+    "dated": 140,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-11-26-4",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "ayes": 91,
+   "noes": 47,
+   "question": "The question is that the question be put.",
+   "stage": "Consideration of Senate message",
+   "title": "Consideration of Senate message",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 18
+    },
+    "Labor": {
+     "ayes": 90,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 6
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-11-26.xml",
+   "party_coverage": {
+    "dated": 138,
+    "unknown": 0
+   }
+  },
+  {
+   "key": "federal-representatives-oa-2026-11-26-5",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "ayes": 97,
+   "noes": 43,
+   "question": "The question is that the question be put.",
+   "stage": "Consideration of Senate message",
+   "title": "Consideration of Senate message",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 18
+    },
+    "Labor": {
+     "ayes": 90,
+     "noes": 0
+    },
+    "Nationals": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "Independent": {
+     "ayes": 6,
+     "noes": 2
+    },
+    "LNP": {
+     "ayes": 0,
+     "noes": 10
+    },
+    "One Nation": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Greens": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Centre Alliance": {
+     "ayes": 0,
+     "noes": 1
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/representatives_debates/2026-11-26.xml",
+   "party_coverage": {
+    "dated": 140,
+    "unknown": 0
+   }
+  }
+ ],
+ "speeches": [],
+ "acts": [],
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7554_ems_5ddf5ef5-1ba9-465d-8a20-6eedde8537f6%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "em_supp",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7554_ems_8ad42a8e-08bc-4fd4-97cf-e7d7c7c0d2df%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "billhome",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7554%22",
+   "document_date": "2026-10-14",
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "status": "passed",
+ "status_as_of": "2026-12-02",
+ "key_dates": [
+  {
+   "stage": "introduced",
+   "date": "2026-10-14",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7554%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-14",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7554%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-28",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7554%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7554%22",
+   "event_raw": "Second reading agreed to"
+  },
+  {
+   "stage": "committee",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7554%22",
+   "event_raw": "Consideration in detail debate"
+  },
+  {
+   "stage": "third_reading",
+   "date": "2026-10-29",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7554%22",
+   "event_raw": "Third reading agreed to"
+  },
+  {
+   "stage": "introduced",
+   "date": "2026-11-16",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7554%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-16",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7554%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-25",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7554%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-25",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7554%22",
+   "event_raw": "Second reading agreed to"
+  },
+  {
+   "stage": "third_reading",
+   "date": "2026-11-25",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7554%22",
+   "event_raw": "Third reading agreed to (Amendment details: 6 Government agreed to)"
+  },
+  {
+   "stage": "other",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7554%22",
+   "event_raw": "Consideration of Senate message (Details: House agreed to Senate amendments)"
+  },
+  {
+   "stage": "passed",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7554%22",
+   "event_raw": "Finally passed both Houses"
+  },
+  {
+   "stage": "royal_assent",
+   "date": "2026-12-02",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7554%22",
+   "event_raw": "Assent (Act no: 112 - Year: 2026)"
+  }
+ ],
+ "passed_both_houses": true,
+ "passed_both_houses_date": "2026-11-26",
+ "royal_assent": "2026-12-02",
+ "act_number": "112"
+}

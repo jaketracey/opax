@@ -8,13 +8,18 @@ requests and the watchdog share that file. Automated browsers are restricted
 to OPAX UI tests; the demo recorder is paused and its recordings are retained.
 Polite source intervals remain; seconds and HTTP-date Retry-After are honoured.
 
+On 21 December 2026 Jake requested a one-off refresh of the public federal
+bill register via Firecrawl or a browser. The saved ParlInfo results and
+billhome pages supplied the [offline import](BILLS-CONTRACT.md#saved-parlinfo-pages).
+The automated source policy and pending access request continue unchanged.
+
 These sources are paused from this change's first run. Honest requests to the
 parliamentary hosts on 10 October returned HTTP 403. Existing records, caches and published files are
 kept. Permission requested; the outreach tracker is outside this repository.
 
 | Paused source | Data that stops refreshing | Last available evidence | Permission requested from |
 | --- | --- | --- | --- |
-| ParlInfo | Committee transcripts, witness attendance, bills, bill text, explanatory memoranda, digests, indexed releases and reports | Published committee coverage through 2026-10-08; bills export 2026-10-04, latest introduction 2026-09-17. Local attendance snapshot fetched 2026-09-06. | APH / Parliamentary Library: direct access for the identifying agent |
+| ParlInfo | Committee transcripts, witness attendance, bills, bill text, explanatory memoranda, digests, indexed releases and reports | Published committee coverage through 2026-10-08; bill register checked 2026-12-21, latest introduction 2026-11-26, latest assent 2026-12-02. Local attendance snapshot fetched 2026-09-06. | APH / Parliamentary Library: direct access for the identifying agent |
 | APH House register and index | Discovery of changed House statements, including statements linked to the refused APH API | Latest published source date 2026-10-07; interests export 2026-10-09 | APH: direct index and statement access |
 | APH Senate register and detail pages | Senate declarations and alterations | Latest published source date 2026-10-08; interests export 2026-10-09 | APH: direct HTML access |
 | APH member list | The historical APH roster verification snapshot; this was a manual acquisition, not an executable nightly fetcher | Documented member-list snapshot 2026-09-04; roster export 2026-10-04 | APH: direct member-list access |

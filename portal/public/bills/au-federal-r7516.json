@@ -11,74 +11,148 @@
  "sponsor_party": null,
  "sponsor_person_id": null,
  "portfolio": "Attorney-General",
- "status": "before_parliament",
- "status_as_of": "2026-08-20",
+ "status": "passed",
+ "status_as_of": "2026-11-26",
  "key_dates": [
   {
    "stage": "introduced",
    "date": "2026-07-01",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2026-07-01",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Second reading moved"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-17",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Second reading debate"
   },
   {
    "stage": "other",
    "date": "2026-08-17",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Referred to Federation Chamber"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-18",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Second reading debate"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-20",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Second reading debate"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-20",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Second reading agreed to"
   },
   {
    "stage": "other",
    "date": "2026-08-20",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Reported from Federation Chamber"
   },
   {
    "stage": "third_reading",
    "date": "2026-08-20",
    "house": "representatives",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Third reading agreed to"
   },
   {
    "stage": "introduced",
    "date": "2026-08-20",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-20",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-16",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Second reading debate"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-16",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Second reading agreed to"
+  },
+  {
+   "stage": "committee",
+   "date": "2026-11-16",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Committee of the Whole debate (Amendment details: 2 Government agreed to)"
+  },
+  {
+   "stage": "committee",
+   "date": "2026-11-17",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Committee of the Whole debate (Amendment details: 4 Government agreed to)"
+  },
+  {
+   "stage": "committee",
+   "date": "2026-11-18",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Committee of the Whole debate"
+  },
+  {
+   "stage": "third_reading",
+   "date": "2026-11-18",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Third reading agreed to"
+  },
+  {
+   "stage": "other",
+   "date": "2026-11-23",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Consideration of Senate message (Details: House agreed to Senate amendments)"
+  },
+  {
+   "stage": "passed",
+   "date": "2026-11-23",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Finally passed both Houses"
+  },
+  {
+   "stage": "royal_assent",
+   "date": "2026-11-26",
+   "house": "representatives",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
+   "event_raw": "Assent (Act no: 110 - Year: 2026)"
   }
  ],
  "sources": [
@@ -98,6 +172,18 @@
    "kind": "billhome",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/r7516%22",
    "document_date": "2026-07-01",
+   "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "em_supp",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7516_ems_b0ab13f0-1258-465f-bb58-67873491cb16%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "em_supp",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7516_ems_383db3b5-5a69-4d33-bbee-de683096b4de%22",
+   "document_date": null,
    "licence": "CC BY-NC-ND 4.0"
   }
  ],
@@ -122,7 +208,172 @@
   "model": "GPT-6.1 (Codex)",
   "generated_at": "2026-11-10T09:07:36.913689+00:00"
  },
- "divisions": [],
+ "divisions": [
+  {
+   "key": "federal-senate-oa-2026-11-17-3",
+   "date": "2026-11-17",
+   "house": "senate",
+   "ayes": 24,
+   "noes": 11,
+   "question": "The committee is considering the Administrative and Judicial Review Legislation Amendment Bill 2026 and the deferred division on amendments (1) to (4) on sheet IE116. The question is that the amendments be agreed to.",
+   "stage": "In committee",
+   "title": "In committee",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Labor": {
+     "ayes": 22,
+     "noes": 0
+    },
+    "Greens": {
+     "ayes": 0,
+     "noes": 8
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Jacqui Lambie Network": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Liberal": {
+     "ayes": 2,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-17.xml",
+   "party_coverage": {
+    "dated": 34,
+    "unknown": 1
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-17-4",
+   "date": "2026-11-17",
+   "house": "senate",
+   "ayes": 10,
+   "noes": 24,
+   "question": "The question is that amendments (1) to (3) on sheet 4132 be agreed to.",
+   "stage": "In committee",
+   "title": "In committee",
+   "outcome": "negative",
+   "party_splits": {
+    "Labor": {
+     "ayes": 0,
+     "noes": 22
+    },
+    "Greens": {
+     "ayes": 8,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 1,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 2
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-17.xml",
+   "party_coverage": {
+    "dated": 33,
+    "unknown": 1
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-18-4",
+   "date": "2026-11-18",
+   "house": "senate",
+   "ayes": 8,
+   "noes": 23,
+   "question": "The question is that amendments (1) to (3) on sheet 4133 as moved by Senator Shoebridge be agreed to.",
+   "stage": "In committee",
+   "title": "In committee",
+   "outcome": "negative",
+   "party_splits": {
+    "Greens": {
+     "ayes": 7,
+     "noes": 0
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 20
+    },
+    "Liberal": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "Unknown": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-18.xml",
+   "party_coverage": {
+    "dated": 30,
+    "unknown": 1
+   }
+  },
+  {
+   "key": "federal-senate-oa-2026-11-18-5",
+   "date": "2026-11-18",
+   "house": "senate",
+   "ayes": 27,
+   "noes": 10,
+   "question": "The question is that this bill be read a third time.",
+   "stage": "Third reading",
+   "title": "Third reading",
+   "outcome": "affirmative",
+   "party_splits": {
+    "Greens": {
+     "ayes": 0,
+     "noes": 7
+    },
+    "Labor": {
+     "ayes": 20,
+     "noes": 0
+    },
+    "Liberal": {
+     "ayes": 3,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 0,
+     "noes": 2
+    },
+    "Unknown": {
+     "ayes": 0,
+     "noes": 1
+    },
+    "One Nation": {
+     "ayes": 4,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-18.xml",
+   "party_coverage": {
+    "dated": 36,
+    "unknown": 1
+   }
+  }
+ ],
  "speeches": [
   {
    "slug": "speech-1204473",
@@ -170,5 +421,9 @@
    "brief": "Supported the Administrative and Judicial Review Legislation Amendment Bill 2026, describing amendments to give the Administrative Review Tribunal greater flexibility such as delivering reasons for decisions orally, streamlining migration review processes and adding identity-check requirements, and cited a Melbourne constituent whose immigration case took from 2020 to 2025 to resolve; the government opposed the member for Kooyong's second-reading amendment and the bill passed its second reading."
   }
  ],
- "acts": []
+ "acts": [],
+ "passed_both_houses": true,
+ "passed_both_houses_date": "2026-11-23",
+ "royal_assent": "2026-11-26",
+ "act_number": "110"
 }

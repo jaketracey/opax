@@ -43,7 +43,7 @@ import { budgetPage, budgetReader } from './budget'
 import { auditPage, auditReader } from './audit'
 import { explainerPage, explainerPages } from './explainers'
 import { officialReportsPage } from './official-reports'
-import { REPORT_COLLECTIONS, reportRoot } from '../public/official-reports-model.js'
+import { REPORT_COLLECTIONS, reportRoot, type ReportIndex } from '../public/official-reports-model.js'
 import type { ReportType } from './report-records'
 import { matchedGiftGuide } from '../public/donor-annual.js'
 import { speechComparison } from '../public/next-steps.js'
@@ -71,6 +71,7 @@ import { estimatesVideoPage, readHearing } from './estimates-video'
 import { senateVideoPage } from './video-archive'
 import { VIC_DECLARATIONS, declarationFor, declarationText, declarationBody, electorateTitle, vicExpiredPhrase, vicMembersAtExpiry, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence } from '../public/vic-term.js'
 import { vicEndedSeat } from './vic-term-role'
+import { nswElectionPage } from './nsw-election'
 import { vicElectionPage, readVicElection, vicElectionState, type VicElection, type VicElectionState } from './vic-election'
 import { vicElectionEnabled, vicElectionPublicationPath, vicElectionDiscovery, vicElectionLlms, VIC_ELECTION_ASSET, VIC_ELECTION_PATH, VIC_ELECTION_SITEMAP, VIC_ELECTION_CACHE } from '../public/vic-election.js'
 import { AUDIT_ID } from '../public/audit.js'
@@ -169,7 +170,7 @@ import * as storyRender from './og-render'
 import { personRole, personTitle, roleLine, billTitle } from './seo-titles'
 import { navGates, pageTrail, trail } from './nav-model.mjs'
 import { EMPTY_REPORTS_INDEX, REPORTS_INDEX, appUserAgent, reportDataPath, reportsAppData, reportsEnabled, reportsPath } from './reports-gate'
-import { answerBlock, associationCaveat, crumbSteps, printedTrail, headingOf, crumbsHTML, panelPrerender, SERVER_PANELS, type Crumb, renderPersonAnswer, personHeadPrerender, personBootBlocks, homeMapFallbackHTML, homeMapSpan, mapDonorsPhrase, mapSpanPhrase, renderBillAnswer, renderDivisionAnswer, renderDirectory, renderSupplierAnswer, renderMoneyAnswer, agencyTopSuppliers, type AgencyTopSuppliers, type Division, type ReadAsset } from './seo-content'
+import { answerBlock, safeHref, associationCaveat, crumbSteps, printedTrail, headingOf, crumbsHTML, panelPrerender, SERVER_PANELS, type Crumb, renderPersonAnswer, personHeadPrerender, personBootBlocks, homeMapFallbackHTML, homeMapSpan, mapDonorsPhrase, mapSpanPhrase, renderBillAnswer, renderDivisionAnswer, renderDirectory, renderSupplierAnswer, renderMoneyAnswer, agencyTopSuppliers, type AgencyTopSuppliers, type Division, type ReadAsset } from './seo-content'
 import { buildSchemaGraph, serializeSchemaGraph, type PersonSchemaIdentity } from './seo-schema'
 import { AGENCY_TOP_SUPPLIERS_PATH, type AgencyTopRow } from '../public/agency-top-suppliers.js'
 import { SUPPLIER_ID_RE, supplierRowsPath } from '../public/supplier-row-buckets.js'
@@ -4043,7 +4044,7 @@ const STATIC_PAGES: Record<string, { title: string; description: string; query?:
 }
 
 type SeoRoute =
-  | { kind: 'hub'; hub: 'sitting' | 'estimates' | 'vic-election' | 'video' | 'estimates-video' | 'editions'; id: string | null }
+  | { kind: 'hub'; hub: 'sitting' | 'estimates' | 'vic-election' | 'nsw-election' | 'video' | 'estimates-video' | 'editions'; id: string | null }
   | { kind: 'instruments'; id: string | null }
   | { kind: 'budget' }
   | { kind: 'vic-gifts' }
@@ -4119,6 +4120,7 @@ function matchSeoRoute(url: URL): SeoRoute | null {
     catch { return { kind: 'source-report', slug: '' } }
   }
   if (path === '/sitting' || path.startsWith('/sitting/')) return {kind:'hub',hub:'sitting',id:path === '/sitting' ? null : path.slice('/sitting/'.length)}
+  if (path === '/nsw-election-2027' || path.startsWith('/nsw-election-2027/')) return {kind:'hub', hub:'nsw-election', id:path.slice('/nsw-election-2027/'.length) || null}
   if (path === '/vic-election-2026' || path.startsWith('/vic-election-2026/')) return {kind:'hub',hub:'vic-election',id:path === '/vic-election-2026' ? null : path.slice('/vic-election-2026/'.length)}
   if (path === '/estimates' || path.startsWith('/estimates/')) return {kind:'hub',hub:'estimates',id:path === '/estimates' ? null : path.slice('/estimates/'.length)}
   if (path === '/video/estimates' || path.startsWith('/video/estimates/')) return {kind:'hub',hub:'estimates-video',id:path === '/video/estimates' ? null : path.slice('/video/estimates/'.length)}
@@ -4716,7 +4718,8 @@ async function buildRouteMeta(route: SeoRoute, url: URL, request: Request, env: 
           prerender: prerenderBlock('Report not found', 'No report record is available at this address.', '') })
         return base({ title: record.title + ' · OPAX', description: reportPreview(record), ogType: 'article',
           canonical: `${SITE_ORIGIN}/report/${record.slug}`, trail: [{ label: REPORT_COLLECTIONS[record.report_type].title, href: reportRoot(record.report_type) }, { label: record.title }],
-          prerender: renderReport(record) })
+          prerender: renderReport(record, await sharedAssetJson<ReportIndex>(env,
+            `/report-records/index-${record.report_type}.json`).catch(() => null)) })
       } catch {
         return base({ title: 'Report temporarily unavailable · OPAX', description: 'This report record is temporarily unavailable.', status: 503,
           prerender: prerenderBlock('Report temporarily unavailable', 'Please try again shortly.', '') })
@@ -4724,6 +4727,10 @@ async function buildRouteMeta(route: SeoRoute, url: URL, request: Request, env: 
     }
     case 'hub': {
       if (route.hub === 'editions') return base(await editionArchive(env, route.id))
+      if (route.hub === 'nsw-election') {
+        const roster = await loadElectorates(env).catch(() => null)
+        return base(nswElectionPage(route.id, roster?.electorates ?? [], url.searchParams.get('q') || '', env))
+      }
       if (route.hub === 'vic-election') {
         // ?place= is the seat finder: a search result, never indexed; its canonical is the hub.
         const page = await vicElectionPage(route.id,<T>(path: string) => assetJson<T>(env,path),env,url.searchParams.get('place'))
@@ -4859,7 +4866,7 @@ async function buildRouteMeta(route: SeoRoute, url: URL, request: Request, env: 
       } else if (route.dir === 'supplier') {
         const suppliers = await loadSuppliers(env).catch(() => null)
         if (!suppliers) return base({ title: 'Government suppliers · OPAX', description: 'The supplier list is temporarily unavailable. Please try again.', status: 503 })
-        description = clip(`Explore ${num(suppliers.suppliers.length)} suppliers in the recorded Commonwealth contracts: award values, purchasing agencies and source notices. Values are not expenditure.`)
+        description = clip(`Explore ${num(suppliers.suppliers.length)} ${suppliers.suppliers.length === 1 ? "supplier" : "suppliers"} in the recorded Commonwealth contracts: award values, purchasing agencies and source notices. Values are not expenditure.`)
       } else if (route.dir === 'campaigner') {
         const camp = await loadCampaigners(env).catch(() => null)
         // Sized to survive the 158-character clip with the count in place.
@@ -5044,7 +5051,13 @@ async function buildMeta(route: SeoRoute, url: URL, request: Request, env: Env, 
         meta.prerender=renderBillAnswer({...bill,division_titles:titles},people?.people || [],people?.slugOf || new Map(),related.bills,query,proceduralQuery).html;billIdentity={identifier:bill.key,status:bill.status,statusLabel:bill.ended_label}}
     } else if(route.kind==='subject' && route.dir==='supplier') {
       const content=await renderSupplierAnswer(meta.canonical.split('/').at(-1)!,read,url.searchParams,sharedAgencyTopSuppliers(env))
-      if(content) meta.prerender=content.html
+      if(content) {
+        meta.prerender = content.html
+        if (content.description) {
+          meta.description = clip(content.description)
+          if (meta.jsonLd) meta.jsonLd.description = meta.description
+        }
+      }
     } else if(route.kind==='index' && route.dir==='supplier') {
       const params=new URLSearchParams(url.searchParams)
       if(params.has('q')) params.set('t.q',params.get('q')!)
@@ -5195,7 +5208,7 @@ async function billMeta(key: string, env: Env): Promise<PageMeta> {
   // Divided bills keep both vote counts within the description's length budget.
   const tail = counts.length ? (detail?.divisions?.length ? recordLine : `${andList(counts)}: who argued for and against it.`)
     : b.status === 'exposure_draft' ? 'The draft, its consultation and what it would change.'
-    : 'Its progress, the bill text and every speech on it as the debate starts.'
+    : 'Check the recorded stages and original parliamentary sources.'
   const portfolio = b.portfolio ? ` ${b.portfolio} portfolio.` : ''
   const facts = `${name}. ${opening}${portfolio}`.trim()
   // A bill's official name can take 130 characters on its own; the description
@@ -5281,7 +5294,7 @@ async function electorateMeta(name: string, url: URL, env: Env): Promise<PageMet
     ? vicSeatVacantAtExpiry(e) ? vicVacantSentence(e, !!result)
       : `${e.chamber === 'vic_lc' ? 'Members' : 'Member'} ${vicExpiredPhrase(e, !!result)}: ${named(vicMembersAtExpiry(e, data!.electorates))}.`
     : e.representatives.length
-    ? `${named(e.representatives)}. Verified ${e.representation_as_of}.`
+    ? `${named(e.representatives)}.${e.representation_as_of ? ' Parliamentary roster as at ' + longDate(e.representation_as_of) + '.' : ''}`
     : 'No verified representative for this electorate yet.'
   const house = chamberLabel(e.chamber)
   const elected = result ? declarationText(result) : ''
@@ -5289,14 +5302,18 @@ async function electorateMeta(name: string, url: URL, env: Env): Promise<PageMet
   const place = `${e.name}, ${e.jurisdiction === 'federal' ? `Federal ${house || 'Parliament'}` : house || `${STATE_NAMES[e.jurisdiction] ?? 'State parliament'}`}.`
   const facts = result?.chamber === 'vic_lc'
     ? `See the five members elected to the Victorian Legislative Council for ${e.name} on 28 November 2026, in election order, and the official result.`
-    : `${place} ${result ? elected : `${representation} ${count} on record.`}`
+    : `${place} ${result ? elected : representation + (e.election_count ? ` ${count} on record.` : '')}`
+  const nsw = e.chamber === 'nsw_la' && e.slug.startsWith('nsw-nsw-la-nsw-') && !url.searchParams.has('asof')
+  const members = e.representatives.length === 1 ? `Recorded member · ${named(e.representatives)}.` : 'See the parliamentary record for this electorate.'
+  const description = result || vicSeatEnded(e, data!.electorates) ? clip(facts)
+    : withTail(`${place} ${members}`, nsw ? 'Check 2027 voting dates and 2023 results.' : e.election_count ? `Explore ${count} and the source records.` : 'Check representation and sources.')
   const canonical = `${SITE_ORIGIN}${e.url}`
   return {
-    title: electorateTitle(e.name, result), description: clip(facts), canonical, ogType: 'website', status: 200,
-    jsonLd: { '@context': 'https://schema.org', '@type': 'Place', name: e.name, identifier: e.electorate_id, url: canonical, description: facts },
+    title: electorateTitle(e.name, result), description, canonical, ogType: 'website', status: 200,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'Place', name: e.name, identifier: e.electorate_id, url: canonical, description },
     prerender: result
       ? prerenderBlock(e.name, place, `${declarationBody(result, escHtml)}<p>${escHtml(representation)}</p>`)
-      : prerenderBlock(e.name, facts),
+      : prerenderBlock(e.name, facts, nsw ? `<p><a href="/nsw-election-2027/${encodeURIComponent(e.slug.slice('nsw-nsw-la-nsw-'.length))}">NSW election 2027 · Voting dates and 2023 results for ${escHtml(e.name)}</a></p>` + indexLinks() : undefined),
     card: { kicker: 'Electorate', title: e.name, lines: [elected || representation, result ? 'Victorian election 2026' : `${count} · ${e.state_code.toUpperCase()}`] },
   }
 }
@@ -5402,7 +5419,7 @@ async function canonicalRoutePath(url: URL, env: Env): Promise<string> {
   const candidate=new URL(url); candidate.pathname=path
   const route=matchSeoRoute(candidate)
   if(route?.kind==='hub') {
-    if (route.hub === 'editions') return path
+    if (route.hub === 'editions' || route.hub === 'nsw-election') return path
     if(route.hub === 'vic-election') {
       if (!vicElectionEnabled(env.VIC_ELECTION_HUB_ENABLED)) return url.pathname
       const election = await assetJson<VicElection>(env,VIC_ELECTION_ASSET).catch(()=>null)
@@ -5605,10 +5622,13 @@ async function grantRecipientMeta(jurisdiction: 'federal' | 'qld', id: string, u
   }
   const qld = jurisdiction === 'qld'
   const basis = qld ? 'recorded Queensland expenditure' : 'published Commonwealth grant award values'
-  const countBasis = qld ? 'expenditure rows' : 'award records'
+  const countBasis = (qld ? 'expenditure row' : 'award record') + (recipient.c === 1 ? '' : 's')
   const facts = `${recipient.n}: ${money(recipient.t)} in ${basis} across ${num(recipient.c)} ${countBasis}.`
   const caveat = qld ? 'A multi-year funding agreement can appear in several financial years; rows are not distinct grants.' : 'Published award values do not establish payments received.'
-  const description = facts
+  const single = recipient.c === 1 ? detail.grants[0] : undefined
+  const description = single
+    ? clip(`${recipient.n} · ${money(recipient.t)} ${qld ? 'in Queensland expenditure' : 'Commonwealth grant award'}${single.ag ? ' from ' + single.ag : ''}. ${single.n || single.pr || ''}`)
+    : clip(facts)
   return { title: `${recipient.n} · Grant recipient · OPAX`, description, canonical, ogType: 'profile', status: 200,
     jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', name: recipient.n, url: canonical, description,
       mainEntity: { '@type': 'Thing', name: recipient.n, ...(id.startsWith('abn:') ? { identifier: { '@type': 'PropertyValue', propertyID: 'ABN', value: id.slice(4) } } : {}) } },
@@ -5756,7 +5776,7 @@ const divisionFile = (env: Env, slug: string): Promise<Division> => keptAssetJso
 // and people files (also behind loadElectorates), and the interests register index. A person page
 // read each of them twice. Published files never change under a deployment.
 const sharedFileMemo = new Map<string, Promise<unknown>>()
-const SHARED_FILE_RE = /^\/(?:electorates\/(?:manifest\.json|releases\/[^/]+\/(?:index|people)\.json)|interests\/index\.json)$/
+const SHARED_FILE_RE = /^\/(?:electorates\/(?:manifest\.json|releases\/[^/]+\/(?:index|people)\.json)|interests\/index\.json|report-records\/index-[a-z_]+\.json)$/
 
 /**
  * The row a supplier id names, from its bucket of /suppliers.json (public/supplier-row-buckets.js),
@@ -5792,7 +5812,7 @@ async function supplierMeta(name: string, url: URL, env: Env): Promise<PageMeta>
   }
   const canonical = `${SITE_ORIGIN}/subject/supplier/${encodeURIComponent(supplier.id)}`
   const span = years(supplier.first_year, supplier.last_year)
-  const facts = `${supplier.name}: ${money(supplier.total)} in recorded Commonwealth contract award values across ${num(supplier.count)} contracts and ${num(supplier.agency_count)} agencies${span ? `, ${span}` : ''}.`
+  const facts = `${supplier.name}: ${money(supplier.total)} in recorded Commonwealth contract award values across ${num(supplier.count)} ${supplier.count === 1 ? "contract" : "contracts"} and ${num(supplier.agency_count)} ${supplier.agency_count === 1 ? "agency" : "agencies"}${span ? `, ${span}` : ''}.`
   const description = withTail(facts, 'Explore purchasing agencies and source notices.')
   return {
     title: `${clip(supplier.name, 90)} · Government supplier · OPAX`, description, canonical,
@@ -5801,7 +5821,7 @@ async function supplierMeta(name: string, url: URL, env: Env): Promise<PageMeta>
       mainEntity: { '@type': 'Thing', name: supplier.name, ...(supplier.abn ? { identifier: { '@type': 'PropertyValue', propertyID: 'ABN', value: supplier.abn } } : {}) } },
     prerender: prerenderBlock(supplier.name, `${facts} Award values are not expenditure. Coverage is limited to the available notices.`),
     card: { kicker: 'Government supplier', title: supplier.name,
-      lines: [`${money(supplier.total)} in recorded award values`, `${num(supplier.count)} contracts · ${num(supplier.agency_count)} agencies`, 'Recorded awards, not expenditure.'] },
+      lines: [`${money(supplier.total)} in recorded award values`, `${num(supplier.count)} ${supplier.count === 1 ? "contract" : "contracts"} · ${num(supplier.agency_count)} ${supplier.agency_count === 1 ? "agency" : "agencies"}`, 'Recorded awards, not expenditure.'] },
   }
 }
 
@@ -5869,6 +5889,7 @@ async function moneySubjectMeta(dir: 'party' | 'donor', name: string, url: URL, 
   // A party's money figure says what it counts and leaves out (partyReturnScopeLabel).
   let scopeNote = ''
   let tail = ''
+  let receiptHistory = ''
   const ldType = dir==='donor' ? 'Dataset' : independent ? 'CollectionPage' : 'Organization'
   let card: CardSpec
   let memberNames: string[] = []
@@ -5927,20 +5948,27 @@ async function moneySubjectMeta(dir: 'party' | 'donor', name: string, url: URL, 
     // Public Funding only (NSW Efa): listed on the party's return as public funding, never a donor declaration (A35).
     const funding = !reported && publicFundingOnly(node as Parameters<typeof publicFundingOnly>[0])
     const declared = !reported && !funding && node.total > 0
-      ? `its own donor return${node.count === 1 ? ' declares' : 's declare'} $${Math.round(node.total).toLocaleString('en-AU')} across ${num(node.count)} record${node.count === 1 ? '' : 's'}, ${span} (${node.sourceShort})`
+      ? `Donor return${node.count === 1 ? ' declares' : 's declare'} $${Math.round(node.total).toLocaleString('en-AU')} across ${num(node.count)} record${node.count === 1 ? '' : 's'}, ${span} (${node.sourceShort})`
       : ''
-    const figure = reported ? `${money(own.total)} across ${num(own.count)} receipts, ${span} (${node.sourceShort})` : ''
-    facts = reported ? `${display}: disclosed political ${what}, ${figure}.`
+    const receiptCount = own.count === 1 ? 'in 1 receipt' : `across ${num(own.count)} receipts`
+    const figure = reported ? `${money(own.total)} ${receiptCount}${span ? ', ' + span : ''} (${node.sourceShort})` : ''
+    facts = reported ? `${display} · ${figure}.`
       : funding ? `${display}: ${PUBLIC_FUNDING_ONLY}.`
-      : `${display}: disclosed political ${what}. No party return lists a receipt from it${declared ? `; ${declared}` : ''}.`
+      : `${display}: disclosed political ${what}. No party return lists a matching receipt.${declared ? ` ${declared}.` : ''}`
     // An AEC associated entity says so with its figures, the same way for every party (export rule 9).
     const associated = donorDisclosure(node as DonorDisclosureRecord).associated
     if (associated) facts += ` ${associated.charAt(0).toUpperCase()}${associated.slice(1)}.`
-    tail = reported ? 'Which parties disclosed receipts from it.' : ''
+    tail = reported ? 'See which political parties reported the money.' : ''
+    if (reported) {
+      const rows = Object.entries(own.cells).sort(([a], [b]) => b.localeCompare(a))
+      if (own.undated[0] || own.undated[1]) rows.push(['Year not recorded', own.undated])
+      if (rows.length) receiptHistory = `<h2>Receipts by year</h2><ul>${rows.map(([year, [amount, count]]) =>
+        `<li>${escHtml(year)} · ${money(amount)}${count ? ` in ${num(count)} ${count === 1 ? 'receipt' : 'receipts'}` : ''}</li>`).join('')}</ul><p>Source · ${escHtml(node.sourceShort)}</p>`
+    }
     card = {
       kicker: `Donor · ${industryLabel(node.industry)}`,
       title: display,
-      lines: [...(reported ? [figure] : funding ? [PUBLIC_FUNDING_ONLY] : ['No party return lists a receipt from it', ...(declared ? [`${declared.charAt(0).toUpperCase()}${declared.slice(1)}`] : [])]),
+      lines: [...(reported ? [figure] : funding ? [PUBLIC_FUNDING_ONLY] : ['No party return lists a matching receipt', ...(declared ? [`${declared.charAt(0).toUpperCase()}${declared.slice(1)}`] : [])]),
         ...(associated ? [`${associated.charAt(0).toUpperCase()}${associated.slice(1)}`] : [])],
     }
   } else {
@@ -5972,7 +6000,7 @@ async function moneySubjectMeta(dir: 'party' | 'donor', name: string, url: URL, 
     ogType: 'profile',
     status: 200,
     jsonLd: { '@context': 'https://schema.org', '@type': ldType, name: heading, url: canonical, description },
-    prerender: prerenderBlock(heading,sentence,dir==='donor' && disclosureRecord ? `${guide ? guide.evidence + '<h2>All years in the record</h2><p>' + escHtml(facts) + '</p>' : ''}<p>${donorLabelHTML(disclosureRecord)}</p>${node && receiptTypeLine(node) ? `<p class="entry-scope">${escHtml(receiptTypeLine(node))}.</p>` : ''}${donorRecordsHTML(offMapRecords)}${indexLinks()}`
+    prerender: prerenderBlock(heading,sentence,dir==='donor' && disclosureRecord ? `${guide ? guide.evidence + '<h2>All years in the record</h2><p>' + escHtml(facts) + '</p>' : ''}<p>${donorLabelHTML(disclosureRecord)}</p>${node && receiptTypeLine(node) ? `<p class="entry-scope">${escHtml(receiptTypeLine(node))}.</p>` : ''}${receiptHistory}${donorRecordsHTML(offMapRecords)}${indexLinks()}`
       : historyHTML + (memberRows.length ? `<h2>${independent ? 'Parliamentarians' : 'Members'}</h2><ul>${memberRows.slice(0,24).map(({name: n, labels})=>{const href=personPath(people,n),as=recordedAsText(display,labels);return `<li>${href==='/subject/person' ? escHtml(n) : `<a href="${escHtml(href)}">${escHtml(n)}</a>`}${as ? ` (${escHtml(as.charAt(0).toLowerCase()+as.slice(1))})` : ''}</li>`}).join('')}</ul><p>${escHtml(PARTY_MEMBER_SCOPE)}</p>` : dir === 'party' ? `<h2>Members</h2><p>${escHtml(PARTY_NO_MEMBERS)}</p>` : '')
         + (sponsored.length ? `<h2>Bills sponsored</h2><ul>${sponsored.slice(0,24).map(b=>{const as=recordedAsText(display,[b.party ?? ''],'sponsor recorded as');return `<li><a href="/bill/${encodeURIComponent(b.key)}">${escHtml(b.title)}</a>${b.introduced ? `, introduced ${escHtml(dayMonthYear(b.introduced))}` : ''}${as ? `, ${escHtml(as)}` : ''}</li>`}).join('')}</ul>` : '')
         + indexLinks()) + table,
@@ -6099,6 +6127,7 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
     speaker_attribution?: string | null
     debate?: string
     speaker_display?: string
+    url?: string
     labels: Record<string, string>
     metadata: Record<string, unknown>
     summary: string | null
@@ -6198,6 +6227,16 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
   const portraitId = r.speaker && !isUnattributed(r) && !witness ? photoIdFor(photos, r.speaker) : null
   const saRestricted = isSaHansard(r) && !saFullText(env.SA_HANSARD_FULL_TEXT)
   const comparison = speechComparison(slug, r)
+  const member = r.speaker && !witness && !committee && !mixed && !isUnattributed(r)
+    ? personPath(await loadPeople(env).catch(() => null), r.speaker) : null
+  const official = safeHref(saRestricted ? saOfficialUrl(r) || "" : typeof r.metadata.source_url === 'string' ? r.metadata.source_url : r.url || '')
+  const context = [
+    r.debate ? `<p>${escHtml(r.debate)}</p>` : '',
+    member && member !== '/subject/person' ? `<p><a href="${escHtml(member)}">More from ${escHtml(speaker)}</a></p>` : '',
+    official && /^https?:/.test(official) ? `<p><a href="${escHtml(official)}" rel="noopener">Official parliamentary record</a></p>` : '',
+    comparison ? `<p><a href="${escHtml(comparison.sitting)}">${escHtml(comparison.source)}</a> · <a href="${comparison.href}">${escHtml(comparison.text)}</a></p>` : '',
+  ].join('')
+  const briefTurn = r.labels.kind === 'speech' && !committee && !mixed && !comparison && !r.summary?.trim() && shortTurn(r.metadata.word_count)
   const recordOf = `the official ${r.labels.state === 'federal' ? 'federal' : (r.labels.state ?? '').toUpperCase()} parliamentary record`
   const words = typeof r.metadata.word_count === 'number' ? `${num(r.metadata.word_count)} words` : 'a speech'
   const description = clip(
@@ -6208,8 +6247,8 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
     ...generic,
     title: `${speaker}${date ? `, ${longDate(date)}` : ''} · From the record · OPAX`,
     description,
-    ...briefPrerender(`${speaker}${date ? `, ${longDate(date)}` : ''} · From the record`, description, r.summary,
-      comparison ? `<p><a href="${escHtml(comparison.sitting)}">${escHtml(comparison.source)}</a> · <a href="${comparison.href}">${escHtml(comparison.text)}</a></p>` : ''),
+    ...(briefTurn ? {noindex: true} : {}),
+    ...briefPrerender(`${speaker}${date ? `, ${longDate(date)}` : ''} · From the record`, description, r.summary, context),
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'Article',
@@ -6315,7 +6354,7 @@ async function renderSeoPage(route: SeoRoute, url: URL, request: Request, env: E
   // Its renderer owns any future caveat alongside an actual political money pairing.
   // The policy pages (privacy, support, terms, security) name no association between records.
   // Official report records quote a publisher's own document; they pair no records.
-  if (!meta.notFound && route.kind !== 'official-reports' && !(route.kind === 'hub' && route.hub === 'vic-election') && !(route.kind === 'static' && SERVER_PANELS.has(route.page)) && route.kind !== 'source-report')
+  if (!meta.notFound && route.kind !== 'official-reports' && !(route.kind === 'hub' && ['vic-election', 'nsw-election'].includes(route.hub)) && !(route.kind === 'static' && SERVER_PANELS.has(route.page)) && route.kind !== 'source-report')
     meta.prerender=associationCaveat(meta.prerender || '',`${meta.description} ${meta.prerender || ''}`)
   // Every page prints its trail in the server HTML too (readers without
   // scripts, crawlers), from the menus' own list; the app's strip replaces it

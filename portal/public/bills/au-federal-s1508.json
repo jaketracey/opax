@@ -12,19 +12,28 @@
  "sponsor_person_id": "10961",
  "portfolio": null,
  "status": "before_parliament",
- "status_as_of": "2026-08-18",
+ "status_as_of": "2026-10-15",
  "key_dates": [
   {
    "stage": "introduced",
    "date": "2026-08-18",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1508%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1508%22",
+   "event_raw": "Introduced and read a first time"
   },
   {
    "stage": "second_reading",
    "date": "2026-08-18",
    "house": "senate",
-   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1508%22"
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1508%22",
+   "event_raw": "Second reading moved"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-10-15",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1508%22",
+   "event_raw": "Second reading debate"
   }
  ],
  "sources": [
@@ -61,7 +70,47 @@
   "model": "deepseek/deepseek-v4-flash",
   "generated_at": "2026-09-04T23:59:30Z"
  },
- "divisions": [],
+ "divisions": [
+  {
+   "key": "federal-senate-oa-2026-10-15-1",
+   "date": "2026-10-15",
+   "house": "senate",
+   "ayes": 10,
+   "noes": 24,
+   "question": "The question is that the question be now put on the second reading of the bills.",
+   "stage": "Second reading",
+   "title": "Second reading",
+   "outcome": "negative",
+   "party_splits": {
+    "Liberal": {
+     "ayes": 0,
+     "noes": 4
+    },
+    "Labor": {
+     "ayes": 0,
+     "noes": 20
+    },
+    "Greens": {
+     "ayes": 7,
+     "noes": 0
+    },
+    "Independent": {
+     "ayes": 2,
+     "noes": 0
+    },
+    "Unknown": {
+     "ayes": 1,
+     "noes": 0
+    }
+   },
+   "paired": 0,
+   "url": "https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-10-15.xml",
+   "party_coverage": {
+    "dated": 33,
+    "unknown": 1
+   }
+  }
+ ],
  "speeches": [
   {
    "slug": "speech-1205610",
@@ -73,5 +122,9 @@
    "brief": "Moved the Crimes Amendment (Prohibiting the Strip Searching of Children) Bill 2026 for second reading, arguing that strip searching children is ineffective, traumatising, degrading and inconsistent with children's rights. The explanatory memorandum was tabled, leave was granted to incorporate the speech in Hansard, and debate was adjourned."
   }
  ],
- "acts": []
+ "acts": [],
+ "passed_both_houses": null,
+ "passed_both_houses_date": null,
+ "royal_assent": null,
+ "act_number": null
 }

@@ -359,7 +359,7 @@ test('raw division names and links every recorded member, with question/date/tal
 });
 test('directories expose bounded links and canonical pagination with rel prev/next',async()=>{
   for(const path of ['/subject/person','/subject/party','/subject/electorate','/subject/topic','/bills?page=2']){const html=await get(path);checkHtml(html);const main=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];assert.match(main,/<nav class="crumbs prerender-crumbs"/);assert.ok((main.replace(/<nav class="crumbs[\s\S]*?<\/nav>/,'').match(/<li>/g)||[]).length<=50);assert.match(main,/href="\/(subject|bill|money\/grants)\//);if(path.includes('page=2')){assert.match(html,/<link rel="prev"/);assert.match(html,/<link rel="next"/);}}
-  const first=await get('/bills');const second=await get('/bills?page=2');const rows=(await read('/bills/index.json')).bills;assert.ok(first.includes(`/bill/${rows[0].key}`));assert.ok(!second.includes(`/bill/${rows[0].key}`));assert.ok(second.includes(`/bill/${rows[50].key}`));const last=await get('/bills?page=999999');assert.match(last,/rel="canonical" href="https:\/\/opax.com.au\/bills\?page=60"/);
+  const first=await get('/bills');const second=await get('/bills?page=2');const rows=(await read('/bills/index.json')).bills;assert.ok(first.includes(`/bill/${rows[0].key}`));assert.ok(!second.includes(`/bill/${rows[0].key}`));assert.ok(second.includes(`/bill/${rows[50].key}`));const last=await get('/bills?page=999999');assert.ok(last.includes(`rel="canonical" href="https://opax.com.au/bills?page=${Math.ceil(rows.length/50)}"`));
 });
 test('grants server rendering supplies filtered D1 rows, canonical and noindex state', async t=>{
   const rows = Array.from({length: 110}, (_, i) => ({row: {id: `fixture-ssr-award-${i}`, recipient: `fixture-ssr-organisation-${i}`, recipientKind: 'company', agency: 'Fixture agency', program: i % 2 ? 'Fixture filtered program' : 'Fixture other program', jurisdiction: 'federal', amount: 1000 + i, start_date: '2026-01-01', electorate: 'Fixture district'}}));
@@ -816,13 +816,14 @@ test('server pages leave out empty sections, heading and all',async()=>{
 // "$0 across 0 receipts" in its description, prerender and share card. It now says
 // no party return lists a receipt from it, and what its own donor returns declare.
 test('server donor page: a donor no party return lists says so and what its own returns declare, never $0 across 0 receipts',async()=>{
-  for(const [label,declared] of [['Goldman Sachs Australia Pty Ltd','its own donor returns declare $847,340 across 65 records'],['Virgin Australia Airlines Pty Ltd','its own donor returns declare $81,000 across 6 records'],['Ventyx Pty Ltd','its own donor return declares $22,000 across 1 record']]){
+  for(const [label,declared] of [['Goldman Sachs Australia Pty Ltd','Donor returns declare $847,340 across 65 records'],['Virgin Australia Airlines Pty Ltd','Donor returns declare $81,000 across 6 records'],['Ventyx Pty Ltd','Donor return declares $22,000 across 1 record']]){
     const html=await get('/subject/donor/'+encodeURIComponent(label));
     const description=html.match(/<meta name="description" content="([^"]*)"/)[1];
     const main=stripTags(html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1]);
     for(const text of [description,main]){
       assert.doesNotMatch(text,/\$0(?![\d.,])|\b0 receipts\b/,label);
-      assert.ok(text.includes('No party return lists a receipt from it'),`${label}: ${text.slice(0,300)}`);
+      assert.doesNotMatch(text,/receipt from it|its own donor return/i);
+      assert.ok(text.includes('No party return lists a matching receipt'),`${label}: ${text.slice(0,300)}`);
     }
     assert.ok(main.includes(declared),`${label}: ${main.slice(0,400)}`);
   }
@@ -834,7 +835,7 @@ test('server donor page: a donor no party return lists says so and what its own 
   }
   const pratt=await get('/subject/donor/'+encodeURIComponent('Pratt Holdings Pty Ltd'));
   const description=pratt.match(/<meta name="description" content="([^"]*)"/)[1];
-  assert.match(description,/disclosed political .*donor, \$[\d.]+m across [\d,]+ receipts/);
+  assert.match(description,/Pratt Holdings Pty Ltd · \$[\d.]+m across [\d,]+ receipts/);
   assert.doesNotMatch(description,/No party return lists/);
 });
 
@@ -848,4 +849,50 @@ test('a dead bill answer and its related rows state the exact ending, and older 
   assert.match(html,/Third Bill 2018<\/a> — introduced 2018-03-12, lapsed</);
   const {ended,ended_label,...plain}=bill;
   assert.match(renderBillAnswer(plain,[],new Map(),[]).html,/lapsed, as at 2018-06-26\./);
+});
+
+test('member pages open with party totals and keep the full table on demand',async()=>{
+  const path='/subject/person/anthony-albanese';
+  const html=await get(path);
+  assert.ok(Buffer.byteLength(html)<300_000);
+  assert.ok(html.includes(`href="${path}?partyMoneyAEC.page=1#person-party-money-aec"`));
+  assert.doesNotMatch(html,/id="person-party-money-aec"/);
+  const full=await get(path+'?partyMoneyAEC.page=1');
+  assert.match(full,/id="person-party-money-aec"/);
+});
+
+test('only confirmed short individual speeches lose indexing, with the source retained',async t=>{
+  const cache=globalThis.caches.default;
+  const match=cache.match;
+  t.after(()=>{cache.match=match});
+  for (const [i,[words,type,robots]] of [[79,'member','noindex'],[80,'member','all'],[null,'member','all'],[10,'multi_speaker','all'],[12,'witness','all']].entries()) {
+    const slug='speech-'+(900030+i);
+    cache.match=async req=>req.url.includes('resource-body') && req.url.endsWith(slug) ?
+      Response.json({speaker:'Anthony Albanese',title:'Debate',labels:{kind:'speech',state:'federal',chamber:'representatives',speaker_type:type},
+        summary:null,debate:'Budget <debate>',metadata:{date:'2026-01-01',word_count:words,source_url:'https://www.aph.gov.au/'}}) : undefined;
+    const response=await worker.fetch(new Request(origin+'/doc/'+slug),env,{waitUntil(){}});
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('x-robots-tag'),robots,slug);
+    const html=await response.text();
+    assert.match(html,/Budget &lt;debate&gt;/);
+    assert.match(html,/Official parliamentary record/);
+    assert.equal(html.includes('More from Anthony Albanese'),type==='member');
+  }
+});
+
+test('single award pages feature what was bought and who published it',async()=>{
+  const row=(await read('/suppliers.json')).suppliers.find(s=>s.count===1 && s.agency_count===1 && s.name.length<30);
+  const contract=(await read(row.profile_path)).profiles[row.id].contracts[0];
+  const html=await get('/subject/supplier/'+row.id);
+  const description=html.match(/<meta name="description" content="([^"]*)"/)[1];
+  assert.match(description,/one Commonwealth contract/);
+  assert.ok(description.includes(escapeHtml(contract.agency).slice(0,15)),description);
+  assert.match(html,/What the agency bought/);
+  assert.doesNotMatch(description,/1 contracts|1 agencies/);
+  const donor=await get('/subject/donor/Pratt%20Holdings%20Pty%20Ltd');
+  assert.match(donor,/Receipts by year/);
+  assert.doesNotMatch(donor,/receipts from it/);
+  const report=await get('/report/annual-report-aaf-company-2025-26');
+  assert.match(report,/Other reporting years/);
+  assert.match(report,/href="\/report\/annual-report-aaf-company-2024-25"/);
 });

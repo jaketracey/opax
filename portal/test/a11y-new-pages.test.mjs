@@ -16,7 +16,7 @@ globalThis.fetch = async input => { outbound.push(String(input?.url ?? input)); 
 
 const PAGES = [
   '/press', '/money/explain', '/connections', '/map',
-  '/vic-election-2026', '/vic-election-2026/lowan',
+  '/nsw-election-2027', '/nsw-election-2027/albury', '/vic-election-2026', '/vic-election-2026/lowan',
   '/sitting', '/sitting/2026-10-26',
   '/estimates', '/estimates/2026-10',
   '/audit', '/audit/qao-2026-27-1',

@@ -1,0 +1,61 @@
+{
+ "key": "au-federal-s1532",
+ "title": "Electoral Legislation Amendment (Voter Identification) Bill 2026",
+ "short_title": "Electoral Legislation Amendment (Voter Identification) Bill 2026",
+ "aliases": [],
+ "jurisdiction": "federal",
+ "parliament": 48,
+ "introduced": "2026-11-25",
+ "originating_house": "senate",
+ "sponsor": "MCGRATH, Sen James",
+ "sponsor_party": "Liberal",
+ "sponsor_person_id": "10833",
+ "sponsors": [
+  {
+   "name": "MCGRATH, Sen James",
+   "person_id": "10833",
+   "party": "Liberal"
+  }
+ ],
+ "portfolio": null,
+ "summary": null,
+ "divisions": [],
+ "speeches": [],
+ "acts": [],
+ "sources": [
+  {
+   "kind": "em",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1532_ems_41f08d21-37ff-494d-be8c-2a6ab69c1c19%22",
+   "document_date": null,
+   "licence": "CC BY-NC-ND 4.0"
+  },
+  {
+   "kind": "billhome",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1532%22",
+   "document_date": "2026-11-25",
+   "licence": "CC BY-NC-ND 4.0"
+  }
+ ],
+ "status": "before_parliament",
+ "status_as_of": "2026-11-25",
+ "key_dates": [
+  {
+   "stage": "introduced",
+   "date": "2026-11-25",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1532%22",
+   "event_raw": "Introduced and read a first time"
+  },
+  {
+   "stage": "second_reading",
+   "date": "2026-11-25",
+   "house": "senate",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/billhome/s1532%22",
+   "event_raw": "Second reading moved"
+  }
+ ],
+ "passed_both_houses": null,
+ "passed_both_houses_date": null,
+ "royal_assent": null,
+ "act_number": null
+}

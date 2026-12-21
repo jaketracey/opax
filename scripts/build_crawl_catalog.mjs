@@ -217,6 +217,7 @@ export async function buildCrawl(root, {read: sourceRead, reports: published = r
   // Substantive changes to the public pages can postdate their source exports.
   // Keep the review day fixed and let later record updates take precedence.
   const revised = '2026-12-18';
+  const recordContext = '2026-12-21';
   const add = (type,path,date,priority,fallback,revision) => {
     if (!path || path.split('/').some(s => /^(null|undefined)$/i.test(decodeURIComponent(s)))) return;
     let lastmod = exportDate(date);
@@ -226,6 +227,18 @@ export async function buildCrawl(root, {read: sourceRead, reports: published = r
     groups[type].push({path,lastmod,...(priority != null ? {priority} : {})});
   };
   const snapshot = new Map();
+  const districts = JSON.parse(await readFile(new URL('../portal/src/nsw-2023.json', import.meta.url), 'utf8'));
+  const nsw = seats.electorates.filter(s => s.chamber === 'nsw_la');
+  if (nsw.length) {
+    if (nsw.length !== 93 || Object.keys(districts).length !== 93) throw Error('Incomplete NSW district list');
+    const election = '/nsw-election-2027';
+    add('static', election, latestDate(nsw.map(s=>s.representation_as_of),seatManifest.generated), undefined, seatManifest.generated, recordContext);
+    for (const seat of nsw) {
+      const slug = seat.slug.replace(/^nsw-nsw-la-nsw-/, '');
+      if (districts[slug]?.name !== seat.name) throw Error('Unmatched NSW district: '+slug);
+      add('electorates', election+'/'+slug, seat.representation_as_of, undefined, seatManifest.generated, recordContext);
+    }
+  }
   if (hubs) {
     groups.hubs = hubs.pages;
     fallbacks.hubs = 0;
@@ -253,7 +266,7 @@ export async function buildCrawl(root, {read: sourceRead, reports: published = r
     fallbacks.instruments=0;
     for(const entry of groups.instruments) {
       const date=dates.get(entry.path.split('/').at(-1));
-      if(date) entry.lastmod=date; else fallbacks.instruments++;
+      if(date) entry.lastmod=latestDate([date,recordContext]); else fallbacks.instruments++;
     }
     fallbacks.static++; // the instrument directory uses its export snapshot
   }
@@ -305,13 +318,13 @@ export async function buildCrawl(root, {read: sourceRead, reports: published = r
   if (receipts?.nodes.some(n=>n.kind==='donor' && n.label===featured) && !donors.has(fold(featured)))
     donors.set(fold(featured),{label:featured,date:receipts.meta.generated});
   for (const p of donors.values()) if (p.label.length <= 120)
-    add('donors',`/subject/donor/${encodeURIComponent(p.label)}`,null,undefined,p.date,p.label===featured ? revised : null);
+    add('donors',`/subject/donor/${encodeURIComponent(p.label)}`,null,undefined,p.date,recordContext);
   const {config,nominated,currentSource} = await vicDeclarationInputs();
   const declarations = projectDeclarations(currentSource,[...config.districts,...config.regions],nominated);
   for (const s of seats.electorates) {
     const date = latestDate([s.updated_at,s.representation_as_of,s.latest_election,s.abolished,s.established],seatManifest.generated);
     const revision = declarationFor(s,declarations) ? latestDate([revised,declarations.fetched]) : null;
-    add('electorates',s.url,date,undefined,seatManifest.generated,revision);
+    add('electorates',s.url,date,undefined,seatManifest.generated,revision || recordContext);
   }
   const divisions = new Map();
   for (const row of bills.bills) {
@@ -348,7 +361,7 @@ export async function buildCrawl(root, {read: sourceRead, reports: published = r
     }
     for (const r of data.recipients) {
       if (!validId(r.id) || ['individual','person','undisclosed'].includes(r.k)) continue;
-      add('grant-recipients',`/money/grants/${jur}/recipient/${encodeURIComponent(r.id)}`,latestDate((recipientRecords.get(r.id)?.grants || []).flatMap(g=>[g.published,g.updated_at,g.s]),data.meta.generated),undefined,data.meta.generated);
+      add('grant-recipients',`/money/grants/${jur}/recipient/${encodeURIComponent(r.id)}`,latestDate((recipientRecords.get(r.id)?.grants || []).flatMap(g=>[g.published,g.updated_at,g.s]),data.meta.generated),undefined,data.meta.generated,r.c === 1 ? recordContext : null);
     }
     for (const p of data.programs || []) {
       if (!validId(p.id)) continue;
@@ -364,7 +377,7 @@ export async function buildCrawl(root, {read: sourceRead, reports: published = r
   for (const s of suppliers.suppliers) if (validId(s.id) && validId(s.name) && s.profile_path) {
     if(!supplierShards.has(s.profile_path)) supplierShards.set(s.profile_path,await read(s.profile_path));
     const profile=supplierShards.get(s.profile_path).profiles[s.id];
-    add('suppliers',`/subject/supplier/${encodeURIComponent(s.id)}`,latestDate([profile.updated_at,...(profile.contracts || []).flatMap(c=>[c.published,c.start_date])],suppliers.meta.generated_at),0.2,suppliers.meta.generated_at);
+    add('suppliers',`/subject/supplier/${encodeURIComponent(s.id)}`,latestDate([profile.updated_at,...(profile.contracts || []).flatMap(c=>[c.published,c.start_date])],suppliers.meta.generated_at),0.2,suppliers.meta.generated_at,recordContext);
   }
   for (const a of agencies.agencies) if (validId(a.id)) {
     const profile=await read(a.profile_path);
@@ -376,7 +389,7 @@ export async function buildCrawl(root, {read: sourceRead, reports: published = r
     if (!previous || (c.years?.length || 0) > (previous.years?.length || 0)) campaignerNames.set(fold(c.name),c);
   }
   for (const c of campaignerNames.values()) add('campaigners',`/subject/campaigner/${encodeURIComponent(c.name)}`,latestDate([c.updated_at,c.filed_at],campaigners.meta.generated),undefined,campaigners.meta.generated);
-  for (const r of await officialReportCrawlEntries(optional)) add('official-reports',r.path,latestDate([r.updated,r.date],r.snapshot),undefined,r.snapshot);
+  for (const r of await officialReportCrawlEntries(optional)) add('official-reports',r.path,latestDate([r.updated,r.date],r.snapshot),undefined,r.snapshot,recordContext);
   for (const {path,lastmod} of explainerPages) add('topics-reports',path,lastmod);
   // The separate investigations are in the sitemap only while they are published.
   for (const r of published ? reports.reports : []) add('topics-reports',`/reports/${r.slug}`,r.updated,undefined,r.generated_at || corpus.version);
