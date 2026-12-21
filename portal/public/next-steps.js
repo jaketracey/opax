@@ -98,18 +98,53 @@ export function fillNextSteps(root, items = [], empty = '') {
 // Each builder takes the record the page has already loaded and the page's own link
 // helpers, and returns rows. No builder reads anything else.
 
-/** A document: its speaker's page, their other speeches, the same debate on the same day, its bill. */
+// The OpenAustralia link is for a whole sitting. Only label it as such when
+// both the chamber and the calendar date agree with the record.
+function sittingUrl(chamber, date) {
+  const dataset = chamber === 'senate' ? 'hansards' : chamber === 'representatives' ? 'hansardr' : null;
+  if (!dataset || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date))
+      || new Date(date).toISOString().slice(0, 10) !== date) return null;
+  const [year, month, day] = date.split('-');
+  return 'https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3A'
+    + dataset + ',' + dataset + '80%20Date%3A' + encodeURIComponent(`${Number(day)}/${Number(month)}/${year}`) + ';rec=0;resCount=Default';
+}
+
 export function speechComparison(slug, doc) {
   const date = slug === 'speech-1571703' ? '2024-02-12' : slug === 'speech-1635640' ? '2026-11-26' : null;
   if (!date || doc?.speaker !== 'Henry Pike' || doc?.metadata?.date !== date || doc?.labels?.kind !== 'speech'
-      || doc.labels.state !== 'federal' || doc.speaker_attribution === 'unattributed') return null;
-  const [year, month, day] = date.split('-');
-  const sitting = 'https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;adv=yes;orderBy=_fragment_number,doc_date-rev;page=0;query=Dataset%3Ahansardr,hansardr80%20Date%3A'
-    + encodeURIComponent(`${Number(day)}/${Number(month)}/${year}`) + ';rec=0;resCount=Default';
-  return { sitting, source: year === '2026' ? 'House sitting · Proof Hansard' : 'House sitting · Hansard',
+      || doc.labels.state !== 'federal' || (doc.labels.chamber && doc.labels.chamber !== 'representatives')
+      || doc.speaker_attribution === 'unattributed') return null;
+  return { sitting: sittingUrl('representatives', date), source: date === '2026-11-26' ? 'House sitting · Proof Hansard' : 'House sitting · Hansard',
     kind: 'Compare speeches', href: '/explainers/henry-pike-negative-gearing',
     text: 'What Henry Pike said about negative gearing in 2024 and 2026', meta: 'Two House contributions, with Hansard sources' };
 }
+
+/** The same source before and after hydration, and in the citation panel. */
+export function federalSpeechSource(slug, doc) {
+  if (doc?.labels?.kind !== 'speech' || doc.labels.state !== 'federal') return null;
+  const comparison = speechComparison(slug, doc);
+  if (comparison) return { href: comparison.sitting, label: comparison.source };
+  for (const raw of [doc.metadata?.source_url, doc.url]) {
+    if (typeof raw !== 'string' || !/^https?:\/\//i.test(raw) || /[\s\\]/.test(raw)) continue;
+    let url;
+    try { url = new URL(raw); } catch { continue; }
+    if (url.username || url.password) continue;
+    if (url.hostname === 'parlinfo.aph.gov.au') {
+      url.protocol = 'https:';
+      if (/;query=Dataset(?:%3A|:)hansard[rs]/i.test(url.pathname)) {
+        const chamber = doc.labels.chamber;
+        if (url.href !== sittingUrl(chamber, doc.metadata?.date)) continue;
+        const house = chamber === 'senate' ? 'Senate' : 'House';
+        const type = doc.metadata.proof === true ? 'Proof Hansard' : 'Hansard';
+        return { href: url.href, label: `${house} sitting · ${type}` };
+      }
+    }
+    return { href: url.href, label: /(^|\.)aph\.gov\.au$/.test(url.hostname) ? 'Official parliamentary record' : 'View original' };
+  }
+  return null;
+}
+
+/** A document: its speaker's page, their other speeches, the same debate on the same day, its bill. */
 export function docNextSteps(doc, { personHref = () => '', searchHref = () => '', subject = '', attributed = undefined } = {}) {
   const rows = [];
   const comparison = speechComparison(doc?.slug, doc);
