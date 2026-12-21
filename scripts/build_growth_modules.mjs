@@ -12,6 +12,7 @@ import {SUPPLIER_ID_RE,supplierRowsPath,SUPPLIERS_META_PATH} from '../portal/pub
 import {MONEY_GRAPH_PATHS,MONEY_PARTIES_PATH,moneyPartiesFile} from '../portal/public/money-parties.js';
 import {BILL_TITLES_PATH,billTitlesFile,BILLS_DATE_PATH,billsDateFile,DIVISION_BILLS_PATH,divisionBillsFile} from '../portal/public/bill-titles.js';
 import {partyMoneyData} from '../portal/public/register-tables.js';
+import {normName} from '../portal/public/tax-charity.js';
 import {NEWEST_BILLS_PATH,newestBillsFile,RECENT_DIVISIONS_PATH,recentDivisionsFile} from '../portal/public/home-data.js';
 import {TOPIC_NAMES} from '../portal/src/topic-names.mjs';
 /** A money graph's party-receipt buckets as [path, contents] pairs (portal/public/party-money-buckets.js). */
@@ -24,6 +25,19 @@ export function partyMoneyBucketFiles(path,graph){
   if(!(key in bucket))bucket[key]={label:node.label,...partyMoneyData(graph,node.id)}; // rows, and scope when the graph is typed
  }
  return buckets.map((parties,i)=>[partyMoneyBucketPath(path,i),{meta:graph.meta,parties}]);
+}
+// The profile's party figure uses yearly typed cells, not the all-years overview.
+// Ministerial diary links also use the first donor with an exact folded label.
+// Keep those labels in graph order. An alias alone never qualifies a diary link.
+export function profileMoneyNodes(graph,access){
+ const {generated,jurisdiction,uncapped}=graph.meta;
+ const diaryNames=new Set(Object.values(access?.ministers || {}).flatMap(m=>(m.by_org || []).map(([org])=>normName(org))));
+ const nodes=[];
+ for(const {kind,label,aliases,lookup_names,by_type_year} of graph.nodes){
+  if(kind==='party')nodes.push({kind,label,aliases,lookup_names,by_type_year});
+  if(kind==='donor'&&diaryNames.has(normName(label)))nodes.push({kind,label});
+ }
+ return {meta:{generated,jurisdiction,uncapped,diaryGenerated:access?.meta?.generated},nodes};
 }
 export async function buildGrowth(root=fileURLToPath(new URL('../portal/public',import.meta.url)), {read: sourceRead} = {}) {
  const read=async p=>sourceRead ? sourceRead(p) : JSON.parse(await readFile(join(root,p),'utf8'));
@@ -175,6 +189,10 @@ export async function buildGrowth(root=fileURLToPath(new URL('../portal/public',
    for(const [key,party] of Object.entries(data.parties))parties[key]=partyOverview(party);
   }
   await write(partyOverviewPath(path),{meta:graph.meta,parties});
+  if(path==='/graph/money-receipts.json'){
+   const access=await read('access.json').catch(error=>{if(error.code==='ENOENT')return null;throw error});
+   await write(partyMoneyBucketPath(path,'nodes'),profileMoneyNodes(graph,access));
+  }
  }
  // Share cards take a party's colour from the graphs' party nodes, not the four graphs (portal/public/money-parties.js).
  // A missing graph writes no file: the Worker then reads the graphs, as before.

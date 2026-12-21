@@ -22,10 +22,14 @@ let hasPartyReceipts = (x) => Boolean(x?.total || x?.count), DONOR_DECLARED_ONLY
 const donorHelpersReady = import('/donor-views.js?v=890db601f8').then(module => {
   ({displayName:sourceDisplayName,fy,moneyScope,industryName:sharedIndustryName,donorRows,donorDisclosure,donorLabelHTML,receiptGraph,receiptGraphScope,receiptScopeLabel,offMapDonorNote,receiptTypeLine,receiptFigures,hasPartyReceipts,DONOR_DECLARED_ONLY,notListedLine}=module);
   return module;
-});
+}, () => null); // Keep the plain labels above if the optional helper is offline.
 // The disclosure helpers remain available everywhere; only consumers of the
 // identity index pay for downloading, parsing and indexing its records.
-const donorViewReady = lazyReady(() => donorHelpersReady.then(module => module.loadDonorViewIndex()).then(index => (donorViewIndex=index)));
+const donorViewReady = lazyReady(async () => {
+  const module = await donorHelpersReady;
+  if (module) donorViewIndex = await module.loadDonorViewIndex();
+  return donorViewIndex;
+});
 const donorViewKey = name => String(name).normalize('NFKC').replace(/[‘’ʼ`]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
 const disclosedDonor = (name, jurisdiction) => donorViewIndex.get((jurisdiction ? jurisdiction + ':' : '') + donorViewKey(name)) || (jurisdiction ? null : {label:name});
 // The one not-found block (not-found.js), for an in-app link that lands on an empty address.
@@ -2246,10 +2250,14 @@ function routePrerequisites(segs) {
   const needsRecords = ['subject','bill','bills','doc','search','declared','reports','chat'].includes(view) || view === 'ask';
   // The grants and contracts tables use their own endpoints. The receipts ledger
   // resolves names from its selected return, and grant details load their own index.
-  const needsDonorIdentity = view === 'subject' || view === 'reports' ||
+  // A person profile needs the formatting helpers up front. Only a donor
+  // match in their interests or a ministerial diary needs donor identities.
+  const personProfile = view === 'subject' && kind === 'person' && Boolean(segs[2]);
+  const needsDonorIdentity = (view === 'subject' && !personProfile) || view === 'reports' ||
     (view === 'money' && !['grants','contracts','receipts'].includes(kind));
   return [uiLabelsReady,
     ...(needsRecords ? [attributionReady,personUrlsReady] : []),
+    ...(personProfile ? [donorHelpersReady] : []),
     ...(needsDonorIdentity ? [donorViewReady] : []),
     // Historical chat turns are the only client-side SA payload transformation.
     // Fresh Ask/search/resource responses already apply policy in the Worker.
@@ -3970,6 +3978,21 @@ function loadMoneyData() {
   return moneyDataPromise;
 }
 
+// Never publish the small profile file as the full graph used by party pages,
+// donor pages and Ask. loadMoneyGraph shares concurrent reads by file path.
+async function loadProfileMoney() {
+  if (moneyDataPromise) return moneyDataPromise;
+  const helpers = await donorHelpersReady;
+  if (!helpers) return null;
+  try {
+    const graph = await helpers.loadMoneyGraph("/growth/party-money/money-receipts/nodes.json");
+    if (graph?.meta?.jurisdiction === "federal" && graph.meta.uncapped === true &&
+        Array.isArray(graph.nodes) && graph.nodes.some(n => n?.kind === "party") &&
+        graph.nodes.every(n => n?.label && (n.kind === "donor" || (n.kind === "party" && n.by_type_year)))) return graph;
+  } catch { /* Fall back to the same federal selection below. */ }
+  return loadMoneyData();
+}
+
 const MONEY_INTENT = /donat|donor|who (gives|takes|funds|pays)|money|funds?\b|funding|financ(es|ed|ing)|bankroll/i;
 const INDUSTRY_ALIASES = {
   gambling: ["gambling", "pokies", "poker machine", "casino", "wagering", "betting", "bookmaker"],
@@ -4673,6 +4696,10 @@ async function renderPersonInterests(name, personId, sections, onRecord = () => 
   const register = `${REGISTER[data.chamber] || "Register of interests"}${data.parliament ? `, ${ordinal(Number(data.parliament))} Parliament` : ""}${data.as_at ? `, as at ${esc(fmtDate(data.as_at))}` : ""}`;
 
   const ties = growthModules.publicOrganisationTies(Array.isArray(data.ties) ? data.ties : []);
+  if (ties.some(tie => tie.donor_id)) {
+    await donorViewReady;
+    if (currentSubjectKey !== key) return;
+  }
   const tiesByOrg = new Map();
   for (const tie of ties) {
     const org = String(tie.organisation || "").trim();
@@ -4841,11 +4868,11 @@ function normName(x) {
     .replace(/\b(pty|ltd|limited|the|inc|co|holdings)\b/g, "").replace(/\s+/g, " ").trim();
 }
 
-function findMoneyNode(kind, name) {
-  if (!moneyData) return null;
+function findMoneyNode(kind, name, graph = moneyData) {
+  if (!graph) return null;
   const nn = normName(name);
   let best = null, byAlias = null;
-  for (const n of moneyData.nodes) {
+  for (const n of graph.nodes) {
     if (kind && n.kind !== kind) continue;
     const c = normName(n.label);
     if (c === nn) return n;
@@ -4857,7 +4884,7 @@ function findMoneyNode(kind, name) {
   }
   // A party is its exact name or its URL slug, never a prefix: "Liberal
   // Democratic Party" is not the Liberal Party.
-  if (kind === "party") return byAlias || moneyData.nodes.find((n) => n.kind === "party" && personSlug(n.label) === String(name).toLowerCase()) || null;
+  if (kind === "party") return byAlias || graph.nodes.find((n) => n.kind === "party" && personSlug(n.label) === String(name).toLowerCase()) || null;
   return kind === "donor" ? byAlias : byAlias || best;
 }
 
@@ -5786,10 +5813,14 @@ async function renderPersonDiary(name, container, chambers) {
   const m = mkey ? acc.ministers[mkey] : null;
   const states = (chambers || []).map((c) => String(c).toLowerCase());
   if (!m || ((m.surname_key || mkey !== nn) && !states.includes(m.jurisdiction))) { slot.remove(); return; }
-  await loadMoneyData();
+  // Only use the preselected donor labels with the diary release they cover.
+  const [profile] = await Promise.all([loadProfileMoney(), donorViewReady]);
+  if (currentSubjectKey !== key) return;
+  const diaryMoney = profile && (!acc.meta?.generated || profile.meta?.diaryGenerated !== acc.meta.generated)
+    ? await loadMoneyData() : profile;
   if (currentSubjectKey !== key) return;
   const linkTo = (org) => {
-    const node = findMoneyNode("donor", org);
+    const node = findMoneyNode("donor", org, diaryMoney);
     return node && normName(node.label) === normName(org) ? subjectHash("donor", node.label) : searchHash(`"${org}"`, {});
   };
   const recent = (m.recent || []).map((r) => `
@@ -6866,7 +6897,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
   const earlyFits = roster ? loadFits() : null;
   const earlyElectorate = roster ? loadElectorateReference() : null;
   const earlyMoney = roster && (roster.party || roster.representation?.length || /\S\s+\S/.test(String(roster.name || '')))
-    ? loadMoneyData().catch(() => null) : null;
+    ? loadProfileMoney() : null;
   let speeches = [], speechesFailed = false;
   try {
     const data = await api(`/api/search?${new URLSearchParams({ q: speechScope ? '*' : speechSpeaker, speaker: speechSpeaker, top_k: "20", ...(speechScope ? { mode: 'keyword' } : {}), ...(unattributed ? { attribution: 'unattributed' } : {}) })}`);
@@ -6951,14 +6982,14 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
     return;
   }
   const q = encodeURIComponent(name);
-  const [fits, electorateReference, rosterData, , rosterLists] = await Promise.all([
+  const [fits, electorateReference, rosterData, profileMoney, rosterLists] = await Promise.all([
     earlyFits || loadFits(),
     earlyElectorate || loadElectorateReference(),
     loadParliamentarians(),
     // The party receipts row below only points at the party's map entry when
     // the money data has one; an independent's would land on "Not among the
     // top 250 disclosed donors", so they get the map itself instead.
-    party || rosterFallback || listFallback ? earlyMoney || loadMoneyData().catch(() => null) : null,
+    party || rosterFallback || listFallback ? earlyMoney || loadProfileMoney() : null,
     listFallback ? fetch("/data/roster-list-parties.json").then((r) => (r.ok ? r.json() : null)).catch(() => null) : null,
   ]);
   if (currentSubjectKey !== key) return;
@@ -6966,7 +6997,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
     ? electorateReference.module.rosterProfileParty?.(roster, electorateReference.data.electorates, rosterLists?.observations) || null : null;
   if (seatParty) party = seatParty.party;
   if (seatParty && roster?.party && !samePartyLabel(seatParty.party, roster.party)) formerly = roster.party;
-  const partyOnMap = Boolean(party && findMoneyNode("party", party));
+  const partyOnMap = party && findMoneyNode("party", party, profileMoney);
   // The house a sitting member sits in now, from their verified current seats or, without
   // one, an open dated service record (profileHouses). Any other house in the record reads
   // "formerly"; where nothing says which house is current, the houses are left out.
@@ -7106,7 +7137,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
   // person sit side by side carries the association line, once.
   if (party) {
     const money = sections.querySelector("#person-expenses") || sections.querySelector("#person-pay");
-    const latest = partyOnMap ? personPartyFigure(findMoneyNode("party", party), moneyData?.meta) : null;
+    const latest = personPartyFigure(partyOnMap, profileMoney?.meta);
     money?.insertAdjacentHTML("afterend", `<div class="person-party-money"><a href="${partyOnMap ? esc(subjectHash("party", party)) : '/money'}">${
       partyOnMap ? `${esc(party)} party receipts` : 'Party receipts on the money map'}</a>${latest
         ? `<p class="person-party-figure"><b>${esc(fmtMoney(latest.total))}</b> ${esc(latest.scope)}</p>` : ""}
