@@ -388,7 +388,7 @@ const CSS = `
 .mm-connections > label select { max-width: 100%; }
 .mm-connections-pager { margin: var(--space-tight) 0; font: var(--type-fine); font-variant-numeric: tabular-nums; }
 .mm-connections-pager button, .mm-connections-back { min-height: var(--size-target); padding: 0 var(--space-tight);
-  font: var(--type-fine); font-weight: 600; background: var(--navy-wash); border: 0; border-radius: var(--radius-pill); color: var(--navy); cursor: pointer; }
+  font: var(--type-label); background: var(--navy-wash); border: 0; border-radius: var(--radius-pill); color: var(--navy); cursor: pointer; }
 .mm-connections-back { margin-bottom: var(--space-tight); }
 .mm-connections-pager button:disabled { opacity: .55; cursor: default; }
 .mm-connections-pager button:enabled:hover, .mm-connections-back:hover { background: var(--navy); color: var(--on-navy); }

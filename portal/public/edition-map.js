@@ -27,7 +27,7 @@ function mountEditionMap(panel) {
     scene.replaceChildren(Object.assign(document.createElement('p'), {role: 'status', textContent: 'Loading the money map…'}));
     try {
       const [{mountMoneyMap}, graph] = await Promise.all([
-        import('/money-map.js?v=bdd7af415a'),
+        import('/money-map.js?v=735f062a61'),
         fetch('/graph/money.json', {signal: lifetime.signal}).then(response => {
           if (!response.ok) throw new Error('Map unavailable');
           return response.json();
