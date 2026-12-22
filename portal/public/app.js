@@ -60,7 +60,7 @@ let divisionAgainst;
 const divisionAgainstReady = lazyReady(() => import("/division-against-party.js").then(module => { divisionAgainst = module; }));
 // The labels and source lines (labels.js); the first render waits for them.
 let growthModules;
-const growthModulesReady = lazyReady(() => import("/growth-modules.js?v=7517d93628").then(module => { growthModules = module; }));
+const growthModulesReady = lazyReady(() => import("/growth-modules.js?v=07b8d65046").then(module => { growthModules = module; }));
 // "Next in the record" (next-steps.js): requested once, alongside whatever the page is already
 // waiting on, never ahead of it. A failed load leaves the page whole, without the block.
 let nextSteps = null;
@@ -853,7 +853,9 @@ async function askRecord(body, signal, on = {}, trigger = "submit") {
   const from_section = location.pathname.split("/")[1] || "home";
   const interacted = pageInteracted;
   const since = () => Math.round(performance.now() - started);
-  trackOutcome("opax_ask_started", { from_section, page_type: growthModules?.askPageType(location.href) || "ask", trigger, interacted });
+  // A direct chat visit has no reason to load the record-page helpers.
+  const pageType = growthModules?.askPageType(location.href) || (from_section === "chat" ? "chat" : "ask");
+  trackOutcome("opax_ask_started", { from_section, page_type: pageType, trigger, interacted });
   const handlers = {
     ...on,
     checkShown: (check) => trackOutcome("opax_ask_check_shown", { from_section, trigger, interacted, ...check }),
@@ -2077,7 +2079,7 @@ async function openSupplierPage(name, params, manageFocus) {
   body.classList.remove("subject-person", "subject-party");
   body.innerHTML = '<p role="status">Loading suppliers…</p>';
   try {
-    const module = await import("/suppliers.js?v=ef1654d48c");
+    const module = await import("/suppliers.js?v=2cc9602e32");
     if (generation !== supplierPageGeneration) return;
     const helpers = {
       params,

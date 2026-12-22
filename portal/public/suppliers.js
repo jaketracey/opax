@@ -3,7 +3,7 @@ import {mountContractsTable, publicContractQuery, supplierNoticeHTML} from './co
 /* Supplier entries: recorded procurement, source notices and funding cross-links.
    No dependencies but the shared formats; the host router owns mounting and calls destroy on departure. */
 import { shortDate, shortMoney } from "./format.js";
-import { mountSupplierGrowth, supplierDonations } from "./supplier-growth.js?v=3e01101cfe";
+import { mountSupplierGrowth, supplierDonations } from "./supplier-growth.js?v=2c02e505c0";
 import { sourceLineHTML } from "./labels.js?v=3d4c26573f";
 import { partyUrl } from "./canonical-urls.js?v=e041a2e548";
 import { receiptGraph, receiptGraphScope } from "./donor-disclosure.js?v=2fc9bfa365";
