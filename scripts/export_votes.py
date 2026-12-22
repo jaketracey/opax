@@ -488,7 +488,11 @@ def export_state(db, out, names, newest, corrected=None):
             "WHERE jurisdiction != 'federal' AND person_key IS NOT NULL AND vote IN ('aye', 'no')"))
     vote_rows.extend((r["jurisdiction"], r["house"], m["name"].casefold(), m["name"], r["key"], m["vote"],
                       r["date"], None) for r, m in vote_member_evidence.database_recoveries(db))
+    vic_names = vote_member_evidence.vic_name_corrections(db)
     for jur, house, pkey, pname, did, vote, date, party in vote_rows:
+        if jur == "vic" and (did, pname) in vic_names:
+            pname = vic_names[did, pname]
+            pkey = pname.casefold()
         p = people.setdefault((jur, pkey), {"names": Counter(), "houses": Counter(), "parties": Counter(),
                                             "rows": [], "dates": []})
         if pname:

@@ -1,0 +1,91 @@
+{
+  "reviewed": "2026-12-23",
+  "basis": "Remove only the printed page number and, where present, the chamber header from a recorded Victorian aye. Each full name occurs separately in another division of that chamber. The hash covers every name, person ID and vote in the original published roll. No vote, affiliation or person ID is inferred.",
+  "verification": "Where pdf_sha256 is present, the complete roll was also checked against both PDF text layouts. The 21 and 22 December Assembly entries use the published rolls and separate same-chamber name matches only. Those PDFs were not rechecked.",
+  "corrections": [
+    {
+      "division": "vic-la-2026-09-10-6",
+      "source_pdf": "hansard-2145855009-37384.pdf",
+      "old_name": "Meng 3948 Legislative Assembly Heang Tak",
+      "name": "Meng Heang Tak",
+      "other_roll": "vic-la-2026-09-10-1",
+      "roll_sha256": "34bd72235e3f5adf965f2d55a6a03854e4ecbd807baa660d7fded2e63bdf093b",
+      "pdf_sha256": "b9b99245e559618e41e272812c5fa4377f245b3419bd7bfd17d3c6c5a40ca195"
+    },
+    {
+      "division": "vic-la-2026-12-21-1",
+      "source_pdf": "hansard-2145855009-37670.pdf",
+      "old_name": "43 Simmone Cottom",
+      "name": "Simmone Cottom",
+      "other_roll": "vic-la-2026-12-22-1",
+      "roll_sha256": "03ba6a7e5b7d2844436060e460b6b30108b628d42f75fb65319f8aad67d381ad"
+    },
+    {
+      "division": "vic-la-2026-12-22-1",
+      "source_pdf": "hansard-2145855009-37786.pdf",
+      "old_name": "17 Charles Tran",
+      "name": "Charles Tran",
+      "other_roll": "vic-la-2026-12-22-10",
+      "roll_sha256": "1f9a10526619e555ed3fe6236c7dac13bff14e1a2a871a72bb0fb42cc8a9480d"
+    },
+    {
+      "division": "vic-la-2026-12-22-10",
+      "source_pdf": "hansard-2145855009-37786.pdf",
+      "old_name": "99 Nicole Werner",
+      "name": "Nicole Werner",
+      "other_roll": "vic-la-2026-12-22-1",
+      "roll_sha256": "834d9e730200d116af16ff00bfa938992e50d2feae9f9df1e56856445a41df1d"
+    },
+    {
+      "division": "vic-la-2026-12-22-13",
+      "source_pdf": "hansard-2145855009-37786.pdf",
+      "old_name": "Gino 137 Tripodi",
+      "name": "Gino Tripodi",
+      "other_roll": "vic-la-2026-12-22-1",
+      "roll_sha256": "0e029677b89b892254a0da77618a6eaa3481077997cf5f105a1acc2a703a4d7e"
+    },
+    {
+      "division": "vic-la-2026-12-22-2",
+      "source_pdf": "hansard-2145855009-37786.pdf",
+      "old_name": "Theo Zographos 26",
+      "name": "Theo Zographos",
+      "other_roll": "vic-la-2026-12-22-1",
+      "roll_sha256": "d634e253c71080aa87e786a5e254d67361e1234759a740be104e8722c17b8db7"
+    },
+    {
+      "division": "vic-la-2026-12-22-8",
+      "source_pdf": "hansard-2145855009-37786.pdf",
+      "old_name": "David 98 Hutchings",
+      "name": "David Hutchings",
+      "other_roll": "vic-la-2026-12-22-1",
+      "roll_sha256": "be14f0ee55fb2e471becf5988a7d75d71d7d6d9494d187041a83b87566afed54"
+    },
+    {
+      "division": "vic-lc-2026-09-10-2",
+      "source_pdf": "hansard-974425065-37008.pdf",
+      "old_name": "Sheena Watt 4198 Legislative Council",
+      "name": "Sheena Watt",
+      "other_roll": "vic-lc-2026-09-10-10",
+      "roll_sha256": "cad59cd2a843bfb4a70c6cc47e654a23124c1ac4c2d00571017b4277eee1347d",
+      "pdf_sha256": "e6f34ce72484f39d5a54e6eb0360bd9ff609b2651b2117f667287bdfe0526047"
+    },
+    {
+      "division": "vic-lc-2026-09-10-9",
+      "source_pdf": "hansard-974425065-37008.pdf",
+      "old_name": "Sheena Watt 4278 Legislative Council",
+      "name": "Sheena Watt",
+      "other_roll": "vic-lc-2026-09-10-10",
+      "roll_sha256": "155a5a6184aa20506fce763559e29dc89e0608bd30f08154d19117f1440a7f3a",
+      "pdf_sha256": "e6f34ce72484f39d5a54e6eb0360bd9ff609b2651b2117f667287bdfe0526047"
+    },
+    {
+      "division": "vic-lc-2026-12-22-6",
+      "source_pdf": "hansard-974425065-37443.pdf",
+      "old_name": "75 Neil Davison",
+      "name": "Neil Davison",
+      "other_roll": "vic-lc-2026-12-22-1",
+      "roll_sha256": "4d4a57dbc66d21a52ec0fc5fd088b04c6e928baa20e7ff5a451e6ec4d34feeda",
+      "pdf_sha256": "1aa4ce177c44022f7b3cba6c9d50a4a73fe5a141370837a70249f7123012d23c"
+    }
+  ]
+}

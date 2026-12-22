@@ -1,4 +1,4 @@
-"""Recover source-verified names that a Hansard's office-only talker loses.
+"""Review exact Hansard rolls for omitted names or page headers in names.
 
 The NSW TOC identifies its President by id but prints only ``The PRESIDENT``.
 The name normalizer correctly withholds that office, so the ordinary export
@@ -129,19 +129,12 @@ def recover_members(records: dict, entries: list[dict] | None = None) -> list[di
     return applied
 
 
-def database_recoveries(db, entries: list[dict] | None = None) -> list[tuple[dict, dict]]:
-    """The same reviewed votes for person/recent exports, without DB writes.
-
-    Older minimal schemas have no source/tally evidence to validate and supply
-    no recoveries. A now-resolved source name changes the roll hash, so a vote
-    cannot be counted twice after the ingestion source is repaired.
-    """
+def _database_rolls(db, entries):
     required = {"id", "date", "house", "jurisdiction", "source_url", "ayes_count", "noes_count"}
     if not required <= {r[1] for r in db.execute("PRAGMA table_info(ext_divisions)")} \
             or not {"division_id", "person_id", "person_name", "vote"} <= \
             {r[1] for r in db.execute("PRAGMA table_info(ext_votes)")}:
-        return []
-    entries = load_evidence() if entries is None else entries
+        return {}
     records = {}
     for item in entries:
         row = db.execute("SELECT id,date,house,jurisdiction,source_url,ayes_count,noes_count "
@@ -154,6 +147,53 @@ def database_recoveries(db, entries: list[dict] | None = None) -> list[tuple[dic
                                                  "WHERE division_id=? AND person_name IS NOT NULL "
                                                  "AND person_name!=''", (row[0],))]
         records[row[0]] = record
+    return records
+
+
+def vic_hansard_asset(url):
+    """Recognize the official PDF path after Victoria's rotating asset prefix."""
+    match = re.fullmatch(
+        r"https://www\.parliament\.vic\.gov\.au/[0-9a-f]{6}"
+        r"(/globalassets/hansard-daily-pdfs/(hansard-\d+-\d+)/\2\.pdf)", url or "")
+    return match[1] if match else None
+
+
+def vic_name_corrections(db) -> dict[tuple[str, str], str]:
+    """Repair old PDF parses across all three exports until those days are reloaded.
+
+    Match the original complete roll including sides and IDs. A fresh parse
+    already has the clean name and never needs a second correction.
+    """
+    path = ROOT / "scripts/evidence/vic-division-headers.json"
+    entries = json.loads(path.read_text(encoding="utf-8"))["corrections"]
+    records = _database_rolls(db, entries)
+    changes = {}
+    for entry in entries:
+        did, old = entry["division"], entry["old_name"]
+        record = records.get(did)
+        if not record or not any(m["name"] == old for m in record["members"]):
+            continue
+        asset = vic_hansard_asset(record["source_url"])
+        chamber_day = f"{record['house']}-{record['date']}".replace("_", "-")
+        counts = Counter(m["vote"] for m in record["members"])
+        if (record["jurisdiction"] != "vic" or chamber_day != did.rsplit("-", 1)[0]
+                or not asset or not asset.endswith("/" + entry["source_pdf"])
+                or counts["aye"] != record["ayes"] or counts["no"] != record["noes"]
+                or member_roll_hash(record) != entry["roll_sha256"]):
+            raise ValueError(f"Victorian roll changed for {did}; review the page header again")
+        changes[did, old] = entry["name"]
+    return changes
+
+
+def database_recoveries(db, entries: list[dict] | None = None) -> list[tuple[dict, dict]]:
+    """The same reviewed votes for person/recent exports, without DB writes.
+
+    Older minimal schemas have no source/tally evidence to validate and supply
+    no recoveries. A now-resolved source name changes the roll hash, so a vote
+    cannot be counted twice after the ingestion source is repaired.
+    """
+    entries = load_evidence() if entries is None else entries
+    records = _database_rolls(db, entries)
     applied = {r["division"] for r in recover_members(records, entries)}
     return [(records[e["division"]], deepcopy(e["member"])) for e in entries if e["division"] in applied]
 

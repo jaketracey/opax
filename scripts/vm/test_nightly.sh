@@ -77,7 +77,7 @@ new_sandbox() {
            scripts/division_tallies.py scripts/evidence/division-tallies.json \
            scripts/evidence/division-chair-review.json scripts/evidence/division-printed-totals.json \
            scripts/evidence/division-chair-bill-splits.json \
-           scripts/vote_member_evidence.py scripts/division_member_evidence.json \
+           scripts/vote_member_evidence.py scripts/division_member_evidence.json scripts/evidence/vic-division-headers.json \
            scripts/vote_parties.py scripts/general_elections.json scripts/roster_state_evidence.json scripts/roster_service.json \
            scripts/handbook_party_service.json scripts/roster_accept.json \
            parli/ingest/tvfy_refresh.py parli/ingest/honest_http.py parli/ingest/state_rosters.py \
