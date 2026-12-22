@@ -1,0 +1,30 @@
+{
+ "report_id": "vic-australian-criminal-intelligence-commission-2025-26-tabled-paper-10499",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  1
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "applications for warrants",
+   "value_as_published": "No",
+   "value": null,
+   "unit": "count",
+   "period": "1 July 2025 to 30 June 2026",
+   "page": 1,
+   "quote": "No applications for warrants were made by and none were issued to officers of the ACIC"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "applications for emergency authorisations",
+   "value_as_published": "No",
+   "value": null,
+   "unit": "count",
+   "period": "1 July 2025 to 30 June 2026",
+   "page": 1,
+   "quote": "No applications for emergency authorisations were made by and none were given to officers of the ACIC"
+  }
+ ]
+}

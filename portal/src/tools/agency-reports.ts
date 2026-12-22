@@ -112,7 +112,7 @@ function factRow(f: RecordRow): RecordRow {
 }
 /** One plain sentence: who, which report and page, then the quote that holds the figure. */
 function factCite(f: RecordRow): ToolCitation {
-  const what = [extras(f), f.column ? `column "${f.column}"` : '', f.period ? String(f.period) : ''].filter(Boolean).join(', ')
+  const what = [extras(f), !f.counterparty && f.purpose ? clip(f.purpose, 120) : '', f.column ? `column "${f.column}"` : '', f.period ? String(f.period) : ''].filter(Boolean).join(', ')
   const scan = f.extraction ? ' (a scanned page, read by on-device OCR and checked against the page image)' : ''
   return { kind: 'record', url: String(f.source_url), text: clip(`The ${f.agency} (${f.jurisdiction}) ${f.reporting_year} report, page ${f.page}${scan}, prints ${f.value_as_published} (${UNIT[String(f.unit)] ?? f.unit}) under "${clip(f.label, 140)}"${what ? `, ${what}` : ''}: "${f.quote}"`, 800) }
 }

@@ -1,0 +1,34 @@
+{
+ "report_id": "act-chief-minister-treasury-and-economic-development-directorate-2025-26-annual-report-volume-1",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  221
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "staff_fte",
+   "label_as_published": "Total",
+   "value_as_published": "1,396.0",
+   "value": 1396.0,
+   "unit": "fte",
+   "period": "2025–26",
+   "page": 221,
+   "quote": "Total 1,396.0 1,458",
+   "column_as_published": "FTE",
+   "note": "Directorate staff by business area in Table 51."
+  },
+  {
+   "metric": "staff_headcount",
+   "label_as_published": "Total",
+   "value_as_published": "1,458",
+   "value": 1458,
+   "unit": "people",
+   "period": "2025–26",
+   "page": 221,
+   "quote": "Total 1,396.0 1,458",
+   "column_as_published": "Headcount",
+   "note": "Directorate staff by business area in Table 51."
+  }
+ ]
+}

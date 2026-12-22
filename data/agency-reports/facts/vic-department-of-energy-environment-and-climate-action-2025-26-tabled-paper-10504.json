@@ -1,0 +1,58 @@
+{
+ "report_id": "vic-department-of-energy-environment-and-climate-action-2025-26-tabled-paper-10504",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  1
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "Applications",
+   "value_as_published": "Nil",
+   "value": null,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 1,
+   "quote": "Applications - Nil",
+   "note": "Applications for surveillance device warrants, section 30L(1)(a).",
+   "extraction": {
+    "method": "ocr",
+    "engine": "Apple Vision (on device)",
+    "check": "page_image_checked"
+   }
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Warrants issued",
+   "value_as_published": "Nil",
+   "value": null,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 1,
+   "quote": "Warrants issued - Nil",
+   "note": "Surveillance device warrants, section 30L(1)(a).",
+   "extraction": {
+    "method": "ocr",
+    "engine": "Apple Vision (on device)",
+    "check": "page_image_checked"
+   }
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "remote applications for warrants",
+   "value_as_published": "Nil",
+   "value": null,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 1,
+   "quote": "the number of remote applications for warrants by Nil",
+   "note": "Section 30L(1)(c).",
+   "extraction": {
+    "method": "ocr",
+    "engine": "Apple Vision (on device)",
+    "check": "page_image_checked"
+   }
+  }
+ ]
+}

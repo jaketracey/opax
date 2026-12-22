@@ -1,0 +1,14 @@
+{
+ "report_id": "vic-public-interest-monitor-2025-26-tabled-paper-10507",
+ "sha256": "a3c1f0d613f500d645bd0ccde42a6f9599e60d779dc3d258ca9ea648330b97fe",
+ "engine": "Apple Vision VNRecognizeTextRequest (accurate, en-US, no language correction), on device",
+ "dpi": 300,
+ "pages": [
+  {
+   "page": 7,
+   "text": "Nil as no registration applications were notified to the PIM.\n\nThe PIM received no notifications from the Chief Commissioner under s 56 of the emergency registration of a reportable human source.",
+   "rows": ""
+  }
+ ],
+ "scope": "Selected verbatim excerpts from the cited page, whitespace normalised"
+}

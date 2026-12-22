@@ -113,7 +113,32 @@ test('a metric across a jurisdiction, and the no-match path names coverage', asy
   assert.deepEqual(none.rows, []); assert.match(none.notes.join(' '), /does not mean/);
 });
 
-test('editions, companions and unread scans are labelled', async () => {
+test('ACT statements distinguish actual expenditure from budget and identify each annexed entity', async () => {
+  const spend = await call({ view: 'facts', report_id: 'act-digital-canberra-2025-26-annual-report', metric: 'total_expenses' });
+  cited(spend);
+  const [row] = spend.rows;
+  assert.deepEqual([row.column, row.value, row.unit, row.page], ['Actual', 401.2, 'millions_of_dollars', 96]);
+  const results = await call({ view: 'facts', report_id: 'act-chief-minister-treasury-and-economic-development-directorate-2025-26-annual-report-volume-2-2', metric: 'net_result' });
+  cited(results);
+  assert.equal(new Set(results.rows.map(r => r.purpose)).size, 6);
+  for (const r of results.rows) {
+    assert.ok(results.citations.some(c => c.url === r.source_url && c.text.includes(r.purpose)));
+  }
+});
+
+test('scanned Victorian statutory returns preserve the distinction between a printed zero and NIL', async () => {
+  for (const [agency, paper, printed, numeric] of [
+    ['victorian-fisheries-authority', '10508', '0', 0],
+    ['game-management-authority', '10505', 'NIL', null],
+  ]) {
+    const out = await call({ view: 'facts', report_id: `vic-${agency}-2025-26-tabled-paper-${paper}` });
+    cited(out);
+    const row = out.rows.find(r => r.column === '(a)');
+    assert.deepEqual([row.value_as_published, row.value, row.extraction.check], [printed, numeric, 'page_image_checked']);
+  }
+});
+
+test('editions and companions are labelled', async () => {
   const docs = await call({ view: 'documents', agency: 'Independent Broad-based Anti-corruption Commission' });
   cited(docs);
   assert.equal(docs.rows[0].edition, 'prior_edition'); assert.ok(docs.rows[0].integrity_follow_up);

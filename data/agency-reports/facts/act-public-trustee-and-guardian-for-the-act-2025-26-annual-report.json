@@ -1,0 +1,89 @@
+{
+ "report_id": "act-public-trustee-and-guardian-for-the-act-2025-26-annual-report",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  41,
+  63
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "total_income",
+   "label_as_published": "Total Income",
+   "value_as_published": "11,217,686",
+   "value": 11217686,
+   "unit": "dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 63,
+   "quote": "Total Income 11,217,686 9,905,000 10,240,114",
+   "column_as_published": "Actual"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total Expenses",
+   "value_as_published": "10,281,176",
+   "value": 10281176,
+   "unit": "dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 63,
+   "quote": "Total Expenses 10,281,176 10,527,000 10,339,422",
+   "column_as_published": "Actual"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee Expenses",
+   "value_as_published": "8,267,870",
+   "value": 8267870,
+   "unit": "dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 63,
+   "quote": "Employee Expenses 6 8,267,870 8,414,000 8,344,578",
+   "column_as_published": "Actual"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Operating Result",
+   "value_as_published": "936,510",
+   "value": 936510,
+   "unit": "dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 63,
+   "quote": "Operating Result 936,510 (622,000) (99,307)",
+   "column_as_published": "Actual"
+  },
+  {
+   "metric": "staff_fte",
+   "label_as_published": "Total",
+   "value_as_published": "60.2",
+   "value": 60.2,
+   "unit": "fte",
+   "period": "30 June 2026",
+   "page": 41,
+   "quote": "Total 60.2 63",
+   "column_as_published": "FTE"
+  },
+  {
+   "metric": "staff_headcount",
+   "label_as_published": "Total",
+   "value_as_published": "63",
+   "value": 63,
+   "unit": "people",
+   "period": "30 June 2026",
+   "page": 41,
+   "quote": "Total 60.2 63",
+   "column_as_published": "Headcount"
+  },
+  {
+   "metric": "funding_received",
+   "label_as_published": "Grants and Contributions Income",
+   "value_as_published": "1,189,619",
+   "value": 1189619,
+   "unit": "dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 63,
+   "quote": "Grants and Contributions Income 5 1,189,619 64,000 212,308",
+   "column_as_published": "Actual",
+   "note": "Grants and contributions recognised as income in the operating statement. This can include non-cash contributions."
+  }
+ ]
+}

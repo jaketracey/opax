@@ -1,0 +1,44 @@
+{
+ "report_id": "act-act-inspector-of-custodial-services-2025-26-annual-report",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  13,
+  28
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "recommendations_made",
+   "label_as_published": "recommendations",
+   "value_as_published": "30",
+   "value": 30,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 13,
+   "quote": "The review was tabled on 27 November 2025 and made 30 recommendations and 60 findings.",
+   "note": "Healthy Prison Review of the AMC 2025 only."
+  },
+  {
+   "metric": "staff_fte",
+   "label_as_published": "FTE by Gender",
+   "value_as_published": "2.8",
+   "value": 2.8,
+   "unit": "fte",
+   "period": "30 June 2026",
+   "page": 28,
+   "quote": "FTE by Gender 1.8 1 2.8",
+   "column_as_published": "Total"
+  },
+  {
+   "metric": "staff_headcount",
+   "label_as_published": "Headcount by Gender",
+   "value_as_published": "3",
+   "value": 3,
+   "unit": "people",
+   "period": "30 June 2026",
+   "page": 28,
+   "quote": "Headcount by Gender 2 1 3",
+   "column_as_published": "Total"
+  }
+ ]
+}

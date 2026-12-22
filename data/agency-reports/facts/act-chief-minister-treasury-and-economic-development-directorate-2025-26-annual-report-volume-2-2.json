@@ -1,0 +1,94 @@
+{
+ "report_id": "act-chief-minister-treasury-and-economic-development-directorate-2025-26-annual-report-volume-2-2",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  4,
+  19,
+  52,
+  95,
+  144,
+  177,
+  217
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "net_result",
+   "label_as_published": "Operating Result",
+   "value_as_published": "(1,277)",
+   "value": -1277,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 19,
+   "quote": "Operating Result (1,277) (336) 361",
+   "column_as_published": "Actual",
+   "note": "ACT Executive only. Volume 2.2 contains separate statements for six entities.",
+   "purpose": "ACT Executive"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Operating Result",
+   "value_as_published": "5,275",
+   "value": 5275,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 52,
+   "quote": "Operating Result 361 (1,619) 4,914 8,620 5,275 7,001",
+   "column_as_published": "DIF Actual 2026",
+   "note": "Default Insurance Fund only. Volume 2.2 contains separate statements for six entities.",
+   "purpose": "Default Insurance Fund"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Operating Result",
+   "value_as_published": "56,212",
+   "value": 56212,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 95,
+   "quote": "Operating Result 56,212 11,397 38,647",
+   "column_as_published": "Actual",
+   "note": "Lifetime Care and Support Fund only. Volume 2.2 contains separate statements for six entities.",
+   "purpose": "Lifetime Care and Support Fund"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Operating Result",
+   "value_as_published": "792",
+   "value": 792,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 144,
+   "quote": "Operating Result 792 - 981",
+   "column_as_published": "Actual",
+   "note": "Motor Accident Injuries Commission only. Volume 2.2 contains separate statements for six entities.",
+   "purpose": "Motor Accident Injuries Commission"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Operating Result",
+   "value_as_published": "4,216",
+   "value": 4216,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 177,
+   "quote": "Operating Result 4,216 1,765",
+   "column_as_published": "Actual",
+   "note": "Office of the Nominal Defendant of the ACT only. Volume 2.2 contains separate statements for six entities.",
+   "purpose": "Office of the Nominal Defendant of the ACT"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Operating Result",
+   "value_as_published": "2,856",
+   "value": 2856,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 217,
+   "quote": "Operating Result 2,856 10,728 30,983",
+   "column_as_published": "Actual",
+   "note": "Public Sector Workers Compensation Fund only. Volume 2.2 contains separate statements for six entities.",
+   "purpose": "Public Sector Workers Compensation Fund"
+  }
+ ]
+}

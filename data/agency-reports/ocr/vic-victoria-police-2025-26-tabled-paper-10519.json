@@ -1,0 +1,14 @@
+{
+ "report_id": "vic-victoria-police-2025-26-tabled-paper-10519",
+ "sha256": "d5eb2252aabbdb66f99ed371705591bce89c4a82d06f1521202be2d2e72484a7",
+ "engine": "Apple Vision VNRecognizeTextRequest (accurate, en-US, no language correction), on device",
+ "dpi": 300,
+ "pages": [
+  {
+   "page": 2,
+   "text": "Managed 4 active WPP operations\n\nManaged 6 active APA operations\n\nReceived 14 requests for assessment under the Act.",
+   "rows": ""
+  }
+ ],
+ "scope": "Selected verbatim excerpts from the cited page, whitespace normalised"
+}

@@ -1,0 +1,59 @@
+{
+ "report_id": "act-act-insurance-authority-2025-26-annual-report",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  32,
+  55
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee Expenses",
+   "value_as_published": "(4,849)",
+   "value": -4849,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 55,
+   "quote": "Employee Expenses 9 (4,849) (5,043) (4,690)",
+   "column_as_published": "Actual",
+   "note": "The Authority presents expenses and losses in parentheses."
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Operating Result",
+   "value_as_published": "(35,911)",
+   "value": -35911,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 55,
+   "quote": "Operating Result (35,911) 10,624 24,726",
+   "column_as_published": "Actual",
+   "note": "The Authority presents expenses and losses in parentheses."
+  },
+  {
+   "metric": "staff_fte",
+   "label_as_published": "ACT Insurance Authority",
+   "value_as_published": "32.2",
+   "value": 32.2,
+   "unit": "fte",
+   "period": "2025–26",
+   "page": 32,
+   "quote": "ACT Insurance Authority 32.2 34",
+   "column_as_published": "FTE",
+   "note": "Permanent staff only."
+  },
+  {
+   "metric": "staff_headcount",
+   "label_as_published": "ACT Insurance Authority",
+   "value_as_published": "34",
+   "value": 34,
+   "unit": "people",
+   "period": "2025–26",
+   "page": 32,
+   "quote": "ACT Insurance Authority 32.2 34",
+   "column_as_published": "Headcount",
+   "note": "Permanent staff only."
+  }
+ ]
+}

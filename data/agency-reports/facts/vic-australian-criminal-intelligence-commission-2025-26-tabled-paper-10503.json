@@ -1,0 +1,40 @@
+{
+ "report_id": "vic-australian-criminal-intelligence-commission-2025-26-tabled-paper-10503",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  1
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "witness identity protection certificates given",
+   "value_as_published": "no",
+   "value": null,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 1,
+   "quote": "there were no witness identity protection certificates given: 42BI(2)(a)"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "witness identity protection certificates cancelled",
+   "value_as_published": "no",
+   "value": null,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 1,
+   "quote": "there were no witness identity protection certificates cancelled: 42BI(2)(d)"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "permissions given under section 42BG",
+   "value_as_published": "no",
+   "value": null,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 1,
+   "quote": "there were no permissions given under section 42BG: 42BI(2)(e)"
+  }
+ ]
+}

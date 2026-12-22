@@ -1,0 +1,14 @@
+{
+ "report_id": "vic-department-of-energy-environment-and-climate-action-2025-26-tabled-paper-10504",
+ "sha256": "28ce865d79d4acf225404a4dc2170b8f74b4ee198849d2d670369f3dc7ed36a5",
+ "engine": "Apple Vision VNRecognizeTextRequest (accurate, en-US, no language correction), on device",
+ "dpi": 300,
+ "pages": [
+  {
+   "page": 1,
+   "text": "Applications - Nil\n\nWarrants issued - Nil\n\nthe number of remote applications for warrants by Nil",
+   "rows": ""
+  }
+ ],
+ "scope": "Selected verbatim excerpts from the cited page, whitespace normalised"
+}

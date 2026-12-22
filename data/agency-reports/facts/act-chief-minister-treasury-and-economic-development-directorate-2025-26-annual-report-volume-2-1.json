@@ -1,0 +1,70 @@
+{
+ "report_id": "act-chief-minister-treasury-and-economic-development-directorate-2025-26-annual-report-volume-2-1",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  24
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "total_income",
+   "label_as_published": "Total Income",
+   "value_as_published": "424,842",
+   "value": 424842,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 24,
+   "quote": "Total Income 424,842 515,448 755,983",
+   "column_as_published": "Actual",
+   "note": "Consolidated operating statement for the directorate. The column is in thousands of dollars."
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total Expenses",
+   "value_as_published": "431,230",
+   "value": 431230,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 24,
+   "quote": "Total Expenses 431,230 528,266 801,050",
+   "column_as_published": "Actual",
+   "note": "Consolidated operating statement for the directorate. The column is in thousands of dollars."
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee Expenses",
+   "value_as_published": "215,242",
+   "value": 215242,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 24,
+   "quote": "Employee Expenses 7 215,242 204,340 417,086",
+   "column_as_published": "Actual",
+   "note": "Consolidated operating statement for the directorate. The column is in thousands of dollars."
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Operating Result",
+   "value_as_published": "(6,388)",
+   "value": -6388,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 24,
+   "quote": "Operating Result (6,388) (12,818) (45,067)",
+   "column_as_published": "Actual",
+   "note": "Consolidated operating statement for the directorate. The column is in thousands of dollars."
+  },
+  {
+   "metric": "funding_received",
+   "label_as_published": "Grants and Contributions Income",
+   "value_as_published": "30,457",
+   "value": 30457,
+   "unit": "thousands_of_dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 24,
+   "quote": "Grants and Contributions Income 5 30,457 27,534 6,339",
+   "column_as_published": "Actual",
+   "note": "Grants and contributions recognised as income in the operating statement. This can include non-cash contributions."
+  }
+ ]
+}

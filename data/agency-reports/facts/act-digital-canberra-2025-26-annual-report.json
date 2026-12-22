@@ -1,0 +1,58 @@
+{
+ "report_id": "act-digital-canberra-2025-26-annual-report",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  84,
+  85,
+  96
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total Expenditure",
+   "value_as_published": "401.2",
+   "value": 401.2,
+   "unit": "millions_of_dollars",
+   "period": "2025-26",
+   "page": 96,
+   "quote": "Total Expenditure 401.2 402.1",
+   "column_as_published": "Actual",
+   "note": "Table 25 reports actual expenditure in millions of dollars."
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee Expenses",
+   "value_as_published": "147.9",
+   "value": 147.9,
+   "unit": "millions_of_dollars",
+   "period": "2025-26",
+   "page": 96,
+   "quote": "Employee Expenses 147.9 134.2 (13.7)",
+   "column_as_published": "Actual",
+   "note": "Table 26 reports actual expenses in millions of dollars."
+  },
+  {
+   "metric": "staff_fte",
+   "label_as_published": "TOTAL",
+   "value_as_published": "907.4",
+   "value": 907.4,
+   "unit": "fte",
+   "period": "2025–26",
+   "page": 85,
+   "quote": "TOTAL 907.4 918",
+   "note": "Table 15 begins on page 84. The first column gives FTE and the second gives headcount. The report notes legacy organisational arrangements."
+  },
+  {
+   "metric": "staff_headcount",
+   "label_as_published": "TOTAL",
+   "value_as_published": "918",
+   "value": 918,
+   "unit": "people",
+   "period": "2025–26",
+   "page": 85,
+   "quote": "TOTAL 907.4 918",
+   "note": "Table 15 begins on page 84. The first column gives FTE and the second gives headcount. The report notes legacy organisational arrangements."
+  }
+ ]
+}
