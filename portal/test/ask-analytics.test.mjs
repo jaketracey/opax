@@ -500,7 +500,7 @@ test('route() holds a cold question, never a draft, and the box asks it as "dire
   // draft=1 is decided first and never asks; then the rule; then the ask.
   assert.match(app, /if \(draft\) focusEntry\("ask-input"\);\n\s+else if \(askWaitsForTap\(\{ first: firstLoad, navigated, arrivedInSite: askArrival\.inSite, waiting: askDirectWaiting === q \}\)\) holdDirectAsk\(q\);\n\s+else \{ runAsk\(q, askArrivalTrigger\(\)\); askedInPlace = onAskPage; \}/);
   // The flag is set by the app's own navigation and by back and forward, and read once per route.
-  assert.match(app, /history\.pushState\(null, "", to\);\n  routeNavigated = true;\n  route\(\);/);
+  assert.match(app, /history\.pushState\(null, "", to\);\n  routeNavigated = true;\n  route\(options\);/);
   assert.match(app, /addEventListener\("popstate", \(\) => \{ routeNavigated = true; route\(\); \}\);/);
   assert.match(app, /const navigated = routeNavigated;\n  routeNavigated = false;/);
   const hold = between('function holdDirectAsk(q) {', '\n}\n');

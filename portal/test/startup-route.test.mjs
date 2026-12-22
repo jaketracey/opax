@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 import {JSDOM} from 'jsdom';
 import {pageMenuHTML} from '../public/page-actions-menu.js';
 const app=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
-const code=app.slice(app.indexOf('function routePrerequisites('),app.indexOf('async function route()'));
+const code=app.slice(app.indexOf('function routePrerequisites('),app.indexOf('async function route('));
 test('the money registers and profiles can start while the cross-register donor index is unavailable',async()=>{
   let requests=0;
   const ready=Promise.resolve();

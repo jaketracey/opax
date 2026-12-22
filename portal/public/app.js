@@ -2216,7 +2216,7 @@ function replaceRoute(target) {
 }
 
 /** Navigate inside the app: a history entry, then a render. */
-function goRoute(target) {
+function goRoute(target, options) {
   // Somewhere else entirely: leave the app rather than push a foreign URL as a route.
   if (/^https?:\/\//i.test(String(target ?? "")) && !isSiteUrl(String(target))) { location.assign(String(target)); return; }
   const to = pathFor(target);
@@ -2224,7 +2224,7 @@ function goRoute(target) {
   if (['/', '/money/state-contracts'].includes(to.split(/[?#]/)[0])) { location.assign(to); return; }
   if (rawFragment() || to !== `${location.pathname}${location.search}`) history.pushState(null, "", to);
   routeNavigated = true;
-  route();
+  route(options);
 }
 
 function parseHash() {
@@ -2275,7 +2275,7 @@ function warmRouteHelpers(segs) {
   // holding the first panel on an optional renderer. Its own await still owns errors.
   for (const helper of helpers) Promise.resolve(helper).catch(() => {});
 }
-async function route() {
+async function route({ searchPagerFocus = null } = {}) {
   const frag = rawFragment();
   if (frag && !frag.startsWith("/") && !firstRoute) return; // native anchors still need their page rendered on first load
   const { segs, params } = parseHash();
@@ -2377,8 +2377,8 @@ async function route() {
     showPanel("search");
     document.title = TITLES.search;
     setCrumbs(crumbsFor("/ask?view=search"));
-    applySearchParams(params);
-    focusEntry("search-input");
+    applySearchParams(params, searchPagerFocus);
+    if (!searchPagerFocus) focusEntry("search-input");
   } else if (view === "discover" || (view === "money" && segs[1] === "contracts")) {
     // /discover was the contracts page's first address; the Worker forwards it
     // (301) with its query, and an in-app link to it lands here the same way.
@@ -2525,7 +2525,7 @@ async function route() {
   dispatchEvent(new Event("opax:route"));
   // A view change can hide the element that held focus (e.g. a button on the
   // page just left); catch the drop so keyboard users keep a place in the page.
-  if (manageFocus && document.activeElement === document.body) {
+  if (manageFocus && !searchPagerFocus && document.activeElement === document.body) {
     document.querySelector("main").focus();
   }
   // Fresh view, fresh top of page (section deep-links re-scroll themselves).
@@ -13484,7 +13484,7 @@ function askFiltersChanged() {
 
 let searchApplied = null; // guards re-running the same URL state (null: nothing applied yet)
 
-function applySearchParams(params) {
+function applySearchParams(params, searchPagerFocus) {
   const key = params.toString();
   if (key === searchApplied) return;
   searchApplied = key;
@@ -13509,7 +13509,7 @@ function applySearchParams(params) {
   syncSearchDatasetControls();
   renderFilterChips();
   if ($("search-input").value.trim() || $("f-speaker").value.trim()) {
-    runSearch(Number(params.get("page")) || 1);
+    runSearch(Number(params.get("page")) || 1, searchPagerFocus);
   } else {
     // Clear pending ownership too: Back to a blank search must stay blank.
     ++searchSeq;
@@ -13830,9 +13830,6 @@ function pagerSlots(page, pageCount) {
 function renderPagerNumbers(s) {
   const box = $("pager-pages");
   if (!box) return;
-  // Rebuilding drops whatever the keyboard was on, so if the reader paged from
-  // here, hand focus to the number they landed on rather than to the document.
-  const held = box.contains(document.activeElement);
   const frag = document.createDocumentFragment();
   for (const n of pagerSlots(s.page, s.pageCount)) {
     if (!n) {
@@ -13860,16 +13857,17 @@ function renderPagerNumbers(s) {
     frag.append(b);
   }
   box.replaceChildren(frag);
-  // preventScroll because the search flow scrolls to the top of the results
-  // straight after this, and two scrolls read as a flinch.
-  if (held) box.querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
 }
 
-function renderPager() {
+function renderPager(searchPagerFocus) {
   const nav = $("search-pager");
   const s = lastSearch;
   if (!nav) return;
   if (!s.results.length) { nav.hidden = true; return; }
+  // Check before disabling Next/Previous or replacing a numbered button.
+  // A reader who has moved on while the request was in flight keeps their place.
+  const returning = searchPagerFocus === document.activeElement && !$("panel-search").hidden;
+  const heldNumber = $("pager-pages").contains(document.activeElement) && document.activeElement.dataset.page;
   nav.hidden = false;
   // One page still keeps the band: the controls go invisible, not away, so
   // arriving at a short last page never lifts everything below it.
@@ -13885,19 +13883,27 @@ function renderPager() {
   // The numbers say where you are on screen. This says it again for a reader
   // who hears the page turn instead of seeing it.
   $("pager-where").textContent = s.pageCount > 1 ? `Page ${s.page} of ${s.pageCount}` : "";
+  if (!returning && heldNumber) {
+    const button = nav.querySelector(`[data-page="${heldNumber}"]`) || nav.querySelector('[aria-current="page"]');
+    button?.focus({ preventScroll: true });
+  }
+  return returning;
 }
 
-let searchScrollPending = false;
-
-/** Put the reader at the top of the results, not the top of the document.
- *  scrollIntoView honours html { scroll-padding-top }, so the sticky header
- *  does not sit over the first result. */
+/** The list survives a delayed Briefs redraw. Tab enters the first record.
+ *  Keep the range in view unless an open summary or short screen would
+ *  put the focused list below the fold. */
 function scrollToResults() {
-  const anchor = $("results-bar");
-  if (!anchor || anchor.hidden) return;
+  const bar = $("results-bar"), list = $("search-results");
+  if (bar.hidden || !list.getClientRects().length) return;
+  const gap = list.getBoundingClientRect().top - bar.getBoundingClientRect().top;
+  // Leave room for the machine notice when Briefs finishes loading.
+  const notice = list.previousElementSibling?.matches(".search-machine-notice") && list.previousElementSibling;
+  const anchor = gap > window.innerHeight / 3 ? notice || list : bar;
+  list.focus({ preventScroll: true });
   anchor.scrollIntoView({
     block: "start",
-    behavior: matchMedia("(prefers-reduced-motion: no-preference)").matches ? "smooth" : "auto",
+    behavior: !list.matches(":focus-visible") && matchMedia("(prefers-reduced-motion: no-preference)").matches ? "smooth" : "instant",
   });
 }
 
@@ -13905,10 +13911,9 @@ function goToSearchPage(n) {
   const s = lastSearch;
   const target = Math.min(Math.max(1, n), s.pageCount);
   if (target === s.page) return;
-  searchScrollPending = true;
   // A real navigation, so back and forward walk the pages and a copied link
   // opens the page the reader was on.
-  goRoute(searchHash(s.query, s.filters, target, s.sort));
+  goRoute(searchHash(s.query, s.filters, target, s.sort), { searchPagerFocus: document.activeElement });
 }
 
 $("pager-prev")?.addEventListener("click", () => goToSearchPage(lastSearch.page - 1));
@@ -14128,7 +14133,7 @@ let searchSeq = 0;
 // under "No records mention ..."; paging inside it keeps them open.
 let searchMeaningOpen = null;
 
-async function runSearch(page = 1) {
+async function runSearch(page = 1, searchPagerFocus) {
   const q = $("search-input").value.trim();
   // Canonicalize the speaker box before currentFilters() reads it, writing the
   // resolved name back so the user sees what was actually filtered. Covers
@@ -14174,6 +14179,7 @@ async function runSearch(page = 1) {
   $("search-empty").hidden = true;
   if (fresh) searchMeaningOpen = null;
   $("panel-search").classList.remove("is-meaning-closed");
+  let returnToResults = false;
   try {
     // fill=1: the reader's own results page may fill a label-only card from its record (src/passage-fill.ts).
     const data = await api(`/api/search-all?${searchQueryParams(q, f, page, sort)}&fill=1`);
@@ -14222,7 +14228,7 @@ async function runSearch(page = 1) {
       renderSearchDateRuler(lastSearch.years, q, f);
       syncSearchReadBar();
       renderResults(results);
-      renderPager();
+      returnToResults = renderPager(searchPagerFocus);
       loadSearchBriefs(results, mySeq);
       // A stale &page=9 past the end lands on the last real page; correct the
       // URL in place so the link the reader copies is the page they can see.
@@ -14231,7 +14237,6 @@ async function runSearch(page = 1) {
         searchApplied = fixed.replace(/^#\/search\?/, "");
         history.replaceState(null, "", fixed);
       }
-      if (searchScrollPending) scrollToResults();
     }
   } catch (err) {
     if (mySeq !== searchSeq) return;
@@ -14240,7 +14245,11 @@ async function runSearch(page = 1) {
     $("search-status").classList.remove("visually-hidden");
     setStatus($("search-status"), String(err.message || err), true);
   } finally {
-    if (mySeq === searchSeq) { btn.disabled = false; searchScrollPending = false; $("search-results").setAttribute("aria-busy", "false"); }
+    if (mySeq === searchSeq) {
+      btn.disabled = false;
+      $("search-results").setAttribute("aria-busy", "false");
+      if (returnToResults) scrollToResults();
+    }
   }
 }
 
