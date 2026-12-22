@@ -59,6 +59,14 @@ test('DV-OUTC-012: uncertainty instructions do not ask for a member speech; actu
   assert.equal(api.isBillSpeechQuestion('What did David Gillespie say about the Register of Foreign Ownership of Agricultural Land Bill 2015?'), true);
 });
 
+test('explicit requests for bill summaries alongside speeches keep both types of source', () => {
+  const q = 'What did David Pocock propose in the two housing bills he sponsored?';
+  assert.equal(api.isBillSpeechQuestion(q + ' Use the bill summaries and his Senate speeches to explain how they would work.'), false);
+  assert.equal(api.isBillSpeechQuestion(q + ' Cite his speech and the bill text.'), false);
+  assert.equal(api.isBillSpeechQuestion('What did he say about the proposed bill? Use the bill summary and speech.'), true);
+  assert.equal(api.isBillSpeechQuestion('What changes did he propose in his speech on the bill? Use only his speech.'), true);
+});
+
 test('NP-INTR-007: resolve register-only members without substituting a roster surname', async () => {
   const question = saved['NP-INTR-007'].question;
   const roster = await local('/parliamentarians.json');

@@ -311,12 +311,20 @@ export function factSheet(results: ToolResult[]): { facts: Fact[]; notes: string
   return { facts, notes: [...notes] }
 }
 /** Where an answer's source rows lead: each result's whole-selection page, and each counted fact's own records. */
-export interface SourceLinks { lists: string[]; related: Record<string, RelatedCite[]> }
+export interface SourceLinks {
+  lists: string[]
+  related: Record<string, RelatedCite[]>
+  billSummaries?: Record<string, NonNullable<Cite['billSummary']> & { url: string }>
+}
 export function sourceLinks(results: ToolResult[]): SourceLinks {
   const ok = results.filter(r => r.ok)
   const related: Record<string, RelatedCite[]> = {}
-  for (const f of factSheet(ok).facts) if (f.cite?.related?.length) related[f.cite.url] = f.cite.related.slice(0, 12)
-  return { lists: ok.flatMap(r => r.list ? [r.list] : []), related }
+  const billSummaries: NonNullable<SourceLinks['billSummaries']> = {}
+  for (const f of factSheet(ok).facts) {
+    if (f.cite?.related?.length) related[f.cite.url] = f.cite.related.slice(0, 12)
+    if (f.cite?.billSummary) billSummaries[`fact-${f.id}`] = { ...f.cite.billSummary, url: f.cite.url }
+  }
+  return { lists: ok.flatMap(r => r.list ? [r.list] : []), related, ...(Object.keys(billSummaries).length ? { billSummaries } : {}) }
 }
 const NUMBER_WORD = /\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|millions?|billions?|trillions?|hundredth|thousandth|millionth|billionth|trillionth|half|halves|quarter|quarters|dozen|dozens|twice|thrice|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\w+teenth|\w+tieth)\b/i
 /** Connective prose from the planner sits beside the deterministic tool-row templates, which carry every figure: a

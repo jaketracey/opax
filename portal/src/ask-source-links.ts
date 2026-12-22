@@ -40,6 +40,18 @@ export function linkAskSources<T extends Record<string, unknown>>(payload: T, li
     const row: Row = { ...s }
     if (typeof row.title === 'string') row.title = withoutBareUrls(row.title) || row.title
     if (typeof row.snippet === 'string') row.snippet = cleanSnippet(row.snippet)
+    // Preserve the fact ID used by the answer's numbered references. The
+    // bill's permanent ID belongs in downloads, not the answer-local fact ID.
+    const bill = row.resource && links?.billSummaries?.[row.resource]
+    if (bill && bill.url === row.url && !isCoverage(row)) {
+      row.snippet = cleanSnippet(bill.excerpt)
+      row.title = bill.title
+      row.sponsor = bill.sponsor
+      row.slug = 'bill-' + bill.key
+      row.sourceUrl = bill.sourceUrl
+      row.machine = true
+      row.excerpt_label = 'Machine-written bill summary'
+    }
     if (isCoverage(row)) {
       const target = links?.lists[0] ?? (recordUrls.has(row.url) || !row.url ? `${origin}/methods` : row.url)
       if (target !== row.url && typeof row.url === 'string') moved.set(row.url, target)

@@ -486,7 +486,7 @@ async function sha256Hex(text: string): Promise<string> {
 }
 
 /** Bumped when the answer checks change, so stored answers made under the old checks are not served again. */
-const ASK_ANSWER_CACHE_VERSION = 'ask-answers-3-answer-first'
+const ASK_ANSWER_CACHE_VERSION = 'ask-answers-4-bill-citations'
 /** A cache key that can never collide with a real route. */
 const cacheRequest = (kind: string, id: string): Request => new Request(`${CACHE_ORIGIN}/${kind}/${id}`)
 

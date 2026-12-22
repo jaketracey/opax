@@ -22,7 +22,7 @@ async function load(contents, plugins = [], platform = 'browser') {
   const out = await build({ stdin: { contents, resolveDir: new URL('../', import.meta.url).pathname }, bundle: true, write: false, platform, format: 'esm', plugins, external: ['node:*'] });
   return import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 }
-const api = { ...await load("export * from './src/agentic-ask';export * from './src/research-loop';export * from './src/research-credit';export * from './src/agentic-tools';export * from './src/tools/index';", [fakeTables]),
+const api = { ...await load("export * from './src/agentic-ask';export * from './src/research-loop';export * from './src/research-credit';export * from './src/agentic-tools';export * from './src/tools/index';export {linkAskSources} from './src/ask-source-links';", [fakeTables]),
   ...await load("export { communityMcp } from './src/community-mcp';", [fakeTables], 'node') };
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async () => { throw Error('Record tool tests must never call production or generation'); };
@@ -187,7 +187,7 @@ test('a policy proposal gets a cited explanation, even when another point fails 
 });
 
 test('a checked proposal can cite a speech and the published bill together without another rewrite', async () => {
-  const { out, failures, m } = await loop('What has Robin Example proposed about public contracts?', [
+  const { out, failures, m } = await loop('What has Robin Example proposed about public contracts? Use the bill summaries and speeches.', [
     reply([call('sponsored_bills',{person:'Robin Example',query:'contracts'},'a'),call('search',{query:'fixture contracts'},'b')]),
     reply([call('answer',{facts:[1,2],points:[
       {claim:'Robin Example called for contracts to be published in full.',id:passageId,quote:'the fixture contracts must be published in full'},
@@ -199,6 +199,20 @@ test('a checked proposal can cite a speech and the published bill together witho
   assert.match(out.answer,/30% of contracts/);
   assert.ok(out.qualitative.citations[passageId]?.length);
   assert.ok(out.qualitative.sources.some(s=>s.cited && s.resource==='fact-2' && s.kind==='bill' && s.url.endsWith('/bill/au-federal-s1234')));
+  const linked = api.linkAskSources(out.qualitative, out.source_links);
+  const bill = linked.sources.find(s=>s.resource==='fact-2');
+  assert.equal(bill.title,'Public Contracts Bill 2026');
+  assert.equal(bill.slug,'bill-au-federal-s1234');
+  assert.equal(bill.url,'https://opax.com.au/bill/au-federal-s1234');
+  assert.equal(bill.sourceUrl,'https://example.org/original');
+  assert.equal(bill.machine,true);
+  assert.equal(bill.sponsor,'Robin Example');
+  assert.equal(bill.excerpt_label,'Machine-written bill summary');
+  assert.match(bill.snippet,/^The bill would require agencies.*30%/);
+  assert.deepEqual(linked.citations, out.qualitative.citations);
+  assert.ok(linked.sources.some(s=>s.kind==='speech' && !s.machine));
+  const other = { ...bill, title: 'Another record', url: 'https://example.org/other', machine: false };
+  assert.equal(api.linkAskSources({ sources: [other] },out.source_links).sources[0].machine,false);
   assert.equal(m.doGenerateCalls.length,2);
 });
 

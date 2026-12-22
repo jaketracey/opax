@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const app=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
-const source=app.slice(app.indexOf('function searchResultHref'),app.indexOf('function bibtexFor'))+app.slice(app.indexOf('function csvCell'),app.indexOf('/**\n * A small format menu'));
+const source=app.slice(app.indexOf('function searchResultHref'),app.indexOf('/**\n * A small format menu'));
 const downloads=[],outcomes=[];
 const context={siteUrl:p=>'https://opax.com.au'+p,safeUrl:u=>typeof u==='string'&&/^https?:\/\//.test(u)?u:null,corpusVersion:()=> 'test',
  download:(name,mime,text)=>downloads.push({name,mime,text}),trackOutcome:(name,props)=>outcomes.push({name,props}),
- bibtexFor:r=>`@misc{${r.slug}}`,risFor:r=>`TY  - GEN\nID  - ${r.slug}\nER  -`};
+ splitName:()=>({}),localISODate:()=> '2026-12-22'};
 runInNewContext(source,context);
 test('the export menu writes one file per chosen format and ignores anything else',()=>{
  const rows=[{slug:'speech-1',kind:'speech',title:'A speech',href:'/doc/speech-1'}];
@@ -17,8 +17,29 @@ test('the export menu writes one file per chosen format and ignores anything els
  context.exportSources('pdf',rows,[],'opax-search');
  context.exportSources('csv',[],[],'opax-search');
  assert.deepEqual(downloads.map(d=>d.name),['opax-ask-sources.csv','opax-ask-sources.bib','opax-search.ris']);
- assert.match(downloads[0].text,/^# question: test/m);assert.match(downloads[1].text,/@misc\{speech-1\}/);assert.match(downloads[2].text,/ID {2}- speech-1/);
+ assert.match(downloads[0].text,/^# question: test/m);assert.match(downloads[1].text,/@misc\{opax-speech-1,/);assert.match(downloads[2].text,/UR  - https:\/\/opax.com.au\/doc\/speech-1/);
  assert.deepEqual(outcomes.map(o=>o.props.format),['csv','bibtex','ris']);
+});
+test('a machine-written excerpt, its OPAX page and the publisher document stay distinct in each format',()=>{
+ const link='https://opax.com.au/bill/au-federal-s1234', publisher='https://example.org/original';
+ const rows=[{slug:'bill-au-federal-s1234',kind:'bill',title:'Public Contracts Bill 2026',href:link,url:link,
+  snippet:'The bill would require publication.',sourceUrl:publisher,excerpt_label:'Machine-written bill summary',machine:true},
+  {slug:'speech-1',kind:'speech',title:'Contracts',href:'/doc/speech-1',url:'https://opax.com.au/doc/speech-1'}];
+ for(const format of ['csv','bibtex','ris']){
+  context.exportSources(format,rows,[],'opax-ask-sources');
+  const {text}=downloads.at(-1);
+  assert.ok(text.includes(link)&&text.includes(publisher));
+  assert.doesNotMatch(text,/official record: https:\/\/opax\.com\.au/i);
+  assert.equal(text.match(/Machine-written bill summary/g)?.length,1);
+  if(format==='csv')assert.ok(text.includes([link,publisher,'Machine-written bill summary','true'].join(',')));
+ }
+});
+test('BibTeX handles missing or repeated slugs without renaming the linked records',()=>{
+ const rows=[{resource:'fact-2',href:'/bill/a'},{resource:'fact-3',href:'/bill/b'},{slug:'speech-2'},{slug:'speech-2'}];
+ context.exportSources('bibtex',rows,[],'opax-ask-sources');
+ const {text}=downloads.at(-1);
+ assert.deepEqual([...text.matchAll(/@misc\{opax-([^,]+),/g)].map(m=>m[1]),['fact-2','fact-3','speech-2','speech-2-2']);
+ assert.equal(text.match(/\/doc\/speech-2\}/g)?.length,2);
 });
 test('financial result links stay on the current site while exports use canonical URLs',()=>{
  const row={href:'/subject/supplier/s-123?contract=CN42',kind:'contract',slug:'catalog-42',title:'Contract award'};

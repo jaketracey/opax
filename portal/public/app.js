@@ -1202,7 +1202,7 @@ function opaxUrl(slug) {
   return siteUrl(`/doc/${slug}`);
 }
 
-function bibtexFor(s) {
+function bibtexFor(s, key = s.slug) {
   const { family, given } = splitName(s.speaker);
   const year = (s.date || "").slice(0, 4);
   const month = Number((s.date || "").slice(5, 7)) || "";
@@ -1210,7 +1210,7 @@ function bibtexFor(s) {
   const note = s.citationNote ?? (official ? "Official record: " + official : "");
   const fields = [
     s.speaker ? `  author = {${family}, ${given}}` : null,
-    `  title = {${(s.title || s.slug).replace(/[{}]/g, "")}}`,
+    `  title = {${(s.title || s.slug || key).replace(/[{}]/g, "")}}`,
     year ? `  year = {${year}}` : null,
     month ? `  month = {${month}}` : null,
     `  howpublished = {${s.citationType || "Public record"}, via OPAX corpus v${corpusVersion()}}`,
@@ -1218,7 +1218,7 @@ function bibtexFor(s) {
     `  urldate = {${localISODate()}}`,
     note ? "  note = {" + note + "}" : null,
   ].filter(Boolean);
-  return `@misc{opax-${s.slug},\n${fields.join(",\n")}\n}`;
+  return `@misc{opax-${key},\n${fields.join(",\n")}\n}`;
 }
 
 function risFor(s) {
@@ -1226,7 +1226,7 @@ function risFor(s) {
   const lines = ["TY  - " + (s.risType || "GOVDOC")];
   if (s.citationType) lines.push("M3  - " + s.citationType);
   if (s.speaker) lines.push(`AU  - ${family}, ${given}`);
-  lines.push(`TI  - ${s.title || s.slug}`);
+  lines.push(`TI  - ${s.title || s.slug || s.resource || "OPAX record"}`);
   if (s.date) lines.push(`PY  - ${s.date.slice(0, 4)}`, `DA  - ${s.date.slice(0, 10).replace(/-/g, "/")}`);
   lines.push(`UR  - ${searchResultUrl(s)}`);
   const official = s.sourceUrl ?? s.url;
@@ -1260,9 +1260,19 @@ function sourcesCSV(rows, context) {
   const head = "slug,kind,title,speaker,party,state,date,score,snippet,opax_url,source_url,excerpt_label,machine_written";
   const body = rows.map((r) =>
     [r.slug, r.kind || (r.slug || "").split("-")[0], r.title, r.speaker, r.party, r.state, r.date,
-      r.score ?? "", (r.snippet || "").slice(0, 300), searchResultUrl(r), r.url || "", r.excerpt_label || "", r.machine === true ? "true" : "false"].map(csvCell).join(",")
+      r.score ?? "", (r.snippet || "").slice(0, 300), searchResultUrl(r), r.sourceUrl ?? r.url ?? "", r.excerpt_label || "", r.machine === true ? "true" : "false"].map(csvCell).join(",")
   );
   return `${exportHeader(context)}\n${head}\n${body.join("\n")}\n`;
+}
+
+// The page a citation opens can be OPAX's explanation of a record. Only a
+// separate publisher link should be described as the official source.
+function exportReference(row) {
+  const url = safeUrl(row.sourceUrl ?? row.url);
+  const sourceUrl = url && !/^https?:\/\/(?:www\.)?opax\.com\.au(?:[/?#]|$)/i.test(url) ? url : "";
+  const qualification = row.machine === true ? row.excerpt_label || "Machine-written summary" : "";
+  const citationNote = [qualification, row.citationNote ?? (sourceUrl ? `Source: ${sourceUrl}` : "")].filter(Boolean).join(". ");
+  return { ...row, sourceUrl, citationNote };
 }
 
 /** Write the rows out in one of the three formats the export menus offer. */
@@ -1270,12 +1280,23 @@ function exportSources(format, rows, context, baseName) {
   if (!rows.length) return;
   const choice = format === "bib" ? "bibtex" : String(format || "").trim().toLowerCase();
   if (!["csv", "bibtex", "ris"].includes(choice)) return;
+  rows = rows.map(exportReference);
   trackOutcome("opax_export", { format: choice, row_count: rows.length });
   if (choice === "csv") {
     download(`${baseName}.csv`, "text/csv;charset=utf-8", sourcesCSV(rows, context));
   } else if (choice === "bibtex") {
+    // Some research facts have no slug, and different extracts can share one.
+    // Keep their keys distinct without changing the record URLs.
+    const keys = new Set();
+    const entries = rows.map((row, i) => {
+      const base = String(row.slug || row.resource || "").replace(/[^a-z0-9_.:-]+/gi, "-") || `source-${i + 1}`;
+      let key = base;
+      for (let n = 2; keys.has(key); n++) key = `${base}-${n}`;
+      keys.add(key);
+      return bibtexFor(row, key);
+    });
     const txt = `% ${exportHeader(context).replace(/\n/g, "\n% ")}\n\n` +
-      rows.map(bibtexFor).join("\n\n") + "\n";
+      entries.join("\n\n") + "\n";
     download(`${baseName}.bib`, "application/x-bibtex;charset=utf-8", txt);
   } else if (choice === "ris") {
     const txt = rows.map(risFor).join("\n") + "\n";
@@ -3512,7 +3533,9 @@ function sourceItem(s, num, passage = false) {
       if (url && face) face.innerHTML = `<img src="${esc(url)}" alt="" width="40" height="40" loading="lazy">`;
     });
   } else {
-    const meta = receiptCalculation
+    const meta = s.machine === true && s.excerpt_label
+      ? [s.excerpt_label, s.sponsor && `Sponsored by ${s.sponsor}`].filter(Boolean).map(esc).join(" · ")
+      : receiptCalculation
       ? [s.source || "Published political disclosure records", "Calculated by Opax", s.date ? `Data updated ${fmtDate(s.date)}` : ""].filter(Boolean).map(esc).join(" · ")
       : s.resource?.startsWith("USER_CONTEXT_") || /^pay-\d+$/.test(s.resource || "")
       ? [s.source, s.dateLabel || (s.date ? fmtDate(s.date) : "")].filter(Boolean).map(esc).join(" · ")
@@ -11803,7 +11826,7 @@ function trimTurn(m) {
   const sources = Array.isArray(m.sources) ? m.sources : [];
   const kept = [...sources.filter((s) => s?.cited), ...sources.filter((s) => !s?.cited)].slice(0, 30).map((s) => {
     const out = {};
-    for (const [k, v] of Object.entries(s || {})) out[k] = typeof v === "string" && v.length > 240 && k !== "href" && k !== "url" && k !== "source_url" ? `${v.slice(0, 239)}…` : v;
+    for (const [k, v] of Object.entries(s || {})) out[k] = typeof v === "string" && v.length > 240 && k !== "href" && k !== "url" && k !== "source_url" && k !== "sourceUrl" ? `${v.slice(0, 239)}…` : v;
     return out;
   });
   return { ...m, sources: kept };
