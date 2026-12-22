@@ -212,6 +212,24 @@ const catalogue = { photos: {
 }, subjects: {}, kinds: { 'bill:senate': ['senate', 'house'], 'bill:representatives': ['house', 'senate'], bill: ['senate', 'house'] } };
 const pictured = key => { const base = sources(key); return { ...base, asset: async path => path === '/social/photos.json' ? catalogue : base.asset(path) }; };
 
+test('the bill picture keeps the complete affected group or leaves out the optional slide', async () => {
+  const base = pictured('au-federal-x1');
+  const composeWith = affected => composeDailyPost('2026-11-17', { ...base, async asset(path) {
+    const file = await base.asset(path);
+    return path === '/bills/au-federal-x1.json' ? { ...file, summary: { ...file.summary, affected } } : file;
+  } }, 'bill');
+  const affected = 'The change would apply to registered providers and their subcontractors, except those who work only in regional areas.';
+  const post = await composeWith(affected);
+  const picture = post.slides.find(s => s.type === 'picture');
+  assert.equal(picture.title, affected.slice(0, -1));
+  assert.equal(picture.alt, 'Who it touches: ' + affected);
+  for (const overflow of [affected.repeat(10), 'W'.repeat(120)]) {
+    const long = await composeWith(overflow);
+    assert.deepEqual(long.slides.map(s => s.type), ['cover', 'list', 'source']);
+    assert.equal(long.channel_caption, post.channel_caption);
+  }
+});
+
 test('every caption that goes out with a photograph carries its credit paragraph', async () => {
   for (const key of ['au-federal-x1', 'au-federal-x2', 'au-federal-x3']) {
     const post = await composeDailyPost('2026-11-17', pictured(key), 'bill');

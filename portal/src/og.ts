@@ -579,6 +579,27 @@ export function coverTitleFits(title: string): boolean {
   return [140, 128].every(max => fitStoryTitle(text, max, 2).text === text)
 }
 
+/**
+ * A bill's affected group can end in an exception. Keep the whole statement
+ * or let the composer omit this optional slide before it selects a photo.
+ * Both formats have at least 1,017px between masthead and footer. Reserve
+ * the credit, kicker, spacing and (when present) three rows of speech detail.
+ */
+export function fitPictureFact(title: string, hasDetail: boolean) {
+  const text = storyText(title)
+  if (!text) return null
+  const room = hasDetail ? 660 : 815
+  const words = text.split(' ')
+  for (const size of [68, 60, 54, 48, 44, 40]) {
+    // Count a wide, unbroken name separately. wrapLines assumes each word fits.
+    if (words.some(word => word.length * size * 0.6 > P_TEXT_WIDTH)) continue
+    const lines = wrapLines(text, P_TEXT_WIDTH, size, S_HEADLINE_EM)
+    const photoHeight = Math.min(500, room - Math.ceil(lines * size * 1.1))
+    if (photoHeight >= 380 || (size === 40 && photoHeight >= 200)) return { text, size, photoHeight }
+  }
+  return null
+}
+
 // Each renderer closes over an immutable palette. Rendering a second edition concurrently cannot
 // change colours partway through the first. Photography uses navy for its following data slides.
 function storyRenderer(paper: boolean) {
@@ -812,7 +833,8 @@ function storyRenderer(paper: boolean) {
   function pictureSlide(slide: Extract<StorySlide, { type: 'picture' }>, images: StoryImages, g: StoryGeometry): El {
     // The picture is an arch: a bronze hairline around a photograph whose top is a
     // half circle, the frame the engraving register would draw around a plate.
-    const W = P_TEXT_WIDTH, H = 500, R = W / 2
+    const fact = slide.quote ? null : fitPictureFact(slide.title, slide.lines.length > 0)
+    const H = fact?.photoHeight ?? 500, W = Math.round(P_TEXT_WIDTH * H / 500), R = W / 2
     const frame = images.photo
       ? h(
           'div',
@@ -821,7 +843,7 @@ function storyRenderer(paper: boolean) {
         )
       : null
     const credit = images.photo && images.credit
-      ? h('div', { style: { fontFamily: SANS, fontSize: 22, lineHeight: 1.35, color: muted, opacity: 0.85, marginTop: 14, marginBottom: 40, width: W, textAlign: 'center' } }, clipToLines(slideCredit(storyText(images.credit)), W, 22, SANS_EM, 1))
+      ? h('div', { style: { fontFamily: SANS, fontSize: 22, lineHeight: 1.35, color: muted, opacity: 0.85, marginTop: 14, marginBottom: 40, width: fact ? 'auto' : W, textAlign: 'center' } }, clipToLines(slideCredit(storyText(images.credit)), P_TEXT_WIDTH, 22, SANS_EM, 1))
       : h('div', { style: { height: images.photo ? 40 : 0 } })
     const quote = slide.quote ? storyText(slide.quote) : ''
     return storyFrame(g, [
@@ -830,9 +852,10 @@ function storyRenderer(paper: boolean) {
         frame,
         credit,
         storyKicker(slide.kicker, true),
-        storyHeadline(slide.title, 76, 2, true),
+        fact ? h('div', { style: { fontFamily: SANS, fontSize: fact.size, fontWeight: 700, lineHeight: 1.1, letterSpacing: '-0.025em', color: ink, width: P_TEXT_WIDTH, textAlign: 'center' } }, fact.text)
+          : storyHeadline(slide.title, 76, 2, true),
         quote ? h('div', { style: { fontFamily: SANS, fontWeight: 600, fontSize: 46, lineHeight: 1.24, color: ink, marginTop: 26, width: P_TEXT_WIDTH, textAlign: 'center' } }, clipToLines(quote, P_TEXT_WIDTH, 46, SANS_EM, 3)) : null,
-        ...storyLines(slide.lines, true, 2, 26, 36),
+        ...(fact ? storyLines(slide.lines, true, 3, 22, 32) : storyLines(slide.lines, true, 2, 26, 36)),
       ], { centred: true }),
       storyFooter(null, false, slide.authorisation),
     ])

@@ -171,6 +171,11 @@ The slide contract and photo checks live in `src/story.ts`. The composer
 `src/social-publication.ts` handles publication. Existing single-card posts
 still work. The final source address breaks at path or query boundaries.
 
+The optional “Who it touches” slide keeps the bill summary’s full description
+of the affected group. The photo and type shrink to leave room for exceptions
+and any speech reference. If the statement still cannot fit, the composer skips
+that slide. Already stored editions keep their original wording.
+
 Background photographs come only from `public/social/photos.json`, a catalogue a person has
 approved: the file, author, licence, Commons page and the credit line drawn on the
 slide's foot and repeated in the caption. Accepted licences are CC0, public domain,
