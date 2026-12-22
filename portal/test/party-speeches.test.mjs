@@ -111,9 +111,11 @@ test('server: a party page promises what its members said only where the record 
     assert.ok(![...reason.doc.querySelectorAll('a')].some(a => a.textContent.trim() === 'Their speeches'));
     const labor = await page('/subject/party/labor');
     assert.match(labor.description, /speeches in the record/);
-    assert.match(labor.prerender.textContent, /speech count as of 16 Oct 2026/);
+    const {generated,parties} = JSON.parse(readFileSync(new URL('../public/graph/party-speeches.json',import.meta.url),'utf8'));
+    const asOf = new Date(generated).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+    assert.ok(labor.prerender.textContent.includes(`speech count as of ${asOf}`));
     const voice = await page('/subject/party/australias-voice');
-    assert.match(voice.prerender.textContent, /281 speeches in the record \(speech count as of 16 Oct 2026\)/);
+    assert.ok(voice.prerender.textContent.includes(`${parties["Australia's Voice"]} speeches in the record (speech count as of ${asOf})`));
     assert.match(labor.prerender.textContent, /What its members said, and who paid\./);
   } finally { restore(); }
 });

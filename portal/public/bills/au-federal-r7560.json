@@ -12,7 +12,28 @@
  "sponsor_person_id": null,
  "sponsors": [],
  "portfolio": "Industry, Science and Resources",
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as passed",
+  "as_of": "2026-11-26",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:07:03.125504+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as passed; not the record",
+  "source_version": "r7560_aspassed",
+  "source_sha256": "a7e7354467d08df5fd4be8c739953bba035d0fd6ea3ad94380cef2d7e323561a",
+  "sentences": [
+   "The bill would charge a levy on gas export licences in force at any point during a regulated period.",
+   "Licence holders would pay the levy, with regulations setting either the amount or the method for calculating it.",
+   "Those amounts or calculation methods could vary between different groups of licence holders."
+  ],
+  "changes": [
+   "The legislation would start on 1 January 2028 and extend to Australia’s external territories.",
+   "A licence would still count towards the levy while suspended because suspension leaves it in force.",
+   "The Governor-General could make regulations to put the levy into effect."
+  ],
+  "affected": "The levy would affect holders of export licences under the Domestic Gas Reservation Act 2026."
+ },
  "divisions": [
   {
    "key": "federal-senate-oa-2026-11-26-10",
@@ -163,6 +184,12 @@
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7560_aspassed/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-26"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7560_ems_4e2575c1-0634-4d34-8d59-99f2eb29c24f%22",

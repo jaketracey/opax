@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-10-15",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:08:00.811588+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "s1524_first-senate",
+  "source_sha256": "c21538078b0a6400de358bedb7f1d46db52c87d7b7a5fdf678a3c12d4abe848a",
+  "sentences": [
+   "The bill would stop the Commonwealth signing new contracts to buy rights to surface water in the Murray-Darling Basin.",
+   "Purchases under the Murray-Darling Basin Aboriginal Water Entitlements Program would be exempt.",
+   "The department would have to report each year on the number and details of surface water purchase contracts."
+  ],
+  "changes": [
+   "Signing a contract in breach of the ban would not invalidate that contract.",
+   "The minister would have to table the annual report in each house within 15 of its sitting days after receiving it.",
+   "The Minister would have up to 12 months after commencement to make transitional rules relating to the amendments."
+  ],
+  "affected": "The restrictions would apply to the Commonwealth and anyone entering into a covered purchase contract on its behalf."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1524_first-senate/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-10-15"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1524_ems_15ff6764-e00a-458f-b979-6a7b3ee64344%22",

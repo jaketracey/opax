@@ -12,11 +12,38 @@
  "sponsor_person_id": null,
  "sponsors": [],
  "portfolio": "Attorney-General",
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-11-25",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:17:35.996200+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "r7574_first-reps",
+  "source_sha256": "cffaa2e00f18a2647d323dc1de342d714dc1d37524d6e4d698d9ddad46e5676a",
+  "sentences": [
+   "Qualifying electronic records would have the same legal effect as transferable paper documents, such as bills of lading.",
+   "These documents let the holder demand that someone meet an obligation and pass that right on by handing over the document.",
+   "Other examples include warehouse receipts, promissory notes, air waybills and insurance certificates."
+  ],
+  "changes": [
+   "An electronic record would qualify as an electronic transferable record if it contains the required information and uses a reliable method for identification, control and integrity.",
+   "The rules would cover specified trade and commerce, constitutional corporations and dealings overseas or in a territory.",
+   "State and Territory written laws would not be affected by the new Part, and a person could not be required to use an electronic transferable record without their consent."
+  ],
+  "affected": "The changes would affect businesses and individuals using these documents to transfer rights in covered transactions."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7574_first-reps/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-25"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7574_ems_339b9492-0f8c-4887-a345-0a927bcdb2e6%22",

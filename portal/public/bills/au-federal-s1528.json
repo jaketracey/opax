@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-11-16",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:07:38.941576+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "s1528_first-senate",
+  "source_sha256": "9ec7fb6f7a60b07ca75ff5912da84afa1427c732bd470d5afe20e076ad76bc5d",
+  "sentences": [
+   "The bill would change workplace protections during industrial action and set a common objective for Commonwealth purchasing.",
+   "An employer could stand down a worker taking protected industrial action without that counting as adverse action if the employment contract allowed it.",
+   "Federal procurement would have to aim for value for taxpayers, effective purchasing and compliance with Australian law."
+  ],
+  "changes": [
+   "The bill would repeal a set of exemptions from workplace protections in the Fair Work Act.",
+   "The Finance Minister would need to check that new procurement instruments met the objective before making them.",
+   "Existing instruments covered by the change would stay in force for three months after this part began."
+  ],
+  "affected": "These changes would affect workers taking industrial action, their employers and the Finance Minister when setting purchasing rules."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1528_first-senate/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-16"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1528_ems_686b9230-8fa3-41f6-b531-7d4666d07d74%22",

@@ -31,6 +31,21 @@ cut-off dates and estimates hearings are not sittings and are skipped. Any other
 a timed event, a date outside the file's year or a timezone other than Australia/Sydney stops the build.
 All-day events end the day before `DTEND`, as the iCalendar format defines.
 
+## The 2027 calendar
+
+On 22 December 2026 the usual APH file was still unavailable. The
+[Department of the Prime Minister and Cabinet](https://www.pmc.gov.au/resources/parliamentary-sittings)
+published both chambers’ dates on 26 November. The reviewed periods in
+`scripts/hubs/sitting-2027.json` cover 60 House days and 50 Senate days, including
+45 joint dates. The Senate alone sits on 16 August, followed by both chambers on
+17–19 August. Estimates hearings and cut-off dates do not add chamber sittings.
+
+The builder uses these reviewed dates only when the APH file is missing. A refusal
+still stops the build. For this source, `source.published` is the issue date on the
+page and `sha256` identifies the retrieved HTML. The same periods drive the public
+sitting pages, search and the refresh schedule. If either publisher changes the
+calendar, reconcile the periods before releasing the updated file.
+
 ## The file
 
 ```json

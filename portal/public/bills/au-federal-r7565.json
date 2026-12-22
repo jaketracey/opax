@@ -12,11 +12,38 @@
  "sponsor_person_id": null,
  "sponsors": [],
  "portfolio": "Agriculture, Fisheries and Forestry",
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-10-28",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:19:11.517886+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "r7565_first-reps",
+  "source_sha256": "ce3c8def28ca61ff0fc135a20d667438ee38025b69c6b969ac0c9c9ad7f0b888",
+  "sentences": [
+   "People applying for certain biosecurity and export approvals would face more detailed checks on their suitability and that of their associates.",
+   "The checks would cover matters including unresolved charges for specified offences and bankruptcy from which someone has yet to be discharged.",
+   "Some permit and licence holders would also have to report specified changes in their circumstances in writing as soon as practicable."
+  ],
+  "changes": [
+   "Associates could include former business partners and people able to influence the conduct of a business.",
+   "The assessment would consider whether the person or an associate had been a director of a company being wound up within five years.",
+   "During a search, officers could use equipment on site to access remote data they reasonably suspected was evidence."
+  ],
+  "affected": "The measures would affect biosecurity permit holders, export businesses, their associates and officers conducting searches."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7565_first-reps/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-10-28"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7565_ems_f538503e-32b9-4d00-825e-76a9154d7ca2%22",

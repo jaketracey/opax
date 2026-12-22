@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-11-23",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:07:38.941480+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "r7573_first-reps",
+  "source_sha256": "d8e1adbeec1347743cb418871d28aae56b0c63c518c1a3d70e46a53105ca1adc",
+  "sentences": [
+   "The bill would let a minister set price controls for unleaded petrol, diesel or both during a war or similar crisis.",
+   "The minister would have to consult the Prime Minister and be satisfied that the crisis had caused fuel prices to rise in Australia.",
+   "The minister would have to revoke the controls once satisfied that the crisis was over."
+  ],
+  "changes": [
+   "Each price determination would have to say whether following it was mandatory or voluntary.",
+   "The controls would operate under the competition law rules for industry codes.",
+   "The determination could set financial penalties for breaches of its civil penalty provisions."
+  ],
+  "affected": "The controls could cover fuel sales by constitutional corporations or sales falling within the Commonwealth’s trade and commerce powers."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7573_first-reps/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-23"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7573_ems_0ac420e3-2933-4d01-9e63-5e60c1b89dcf%22",

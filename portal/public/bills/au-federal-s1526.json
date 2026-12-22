@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-11-16",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:07:03.125184+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "s1526_first-senate",
+  "source_sha256": "42a025c486902219fd95b45ab7584e1f2d07fa35a6276887e7c8610cd1108cd5",
+  "sentences": [
+   "People paying certain tax debts would have to be given the option of paying by credit card.",
+   "The Commissioner of Taxation would be responsible for setting up the arrangements to accept those payments.",
+   "The change would take effect the day after royal assent."
+  ],
+  "changes": [
+   "The payment option would apply to liabilities covered by section 16A of the Taxation Administration Act 1953.",
+   "The requirement would take priority over the existing payment rule in subsection 16A(2).",
+   "Regulations made under the same section could not override the obligation to arrange for credit card payments."
+  ],
+  "affected": "The change would affect the Commissioner and taxpayers paying a liability covered by that section."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1526_first-senate/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-16"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1526_ems_582230d4-017f-474e-820d-ef8d6e10d3b6%22",

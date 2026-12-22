@@ -8,6 +8,7 @@ import { TOPIC_NAMES } from '../portal/src/topic-names.mjs';
 import { catalogueComplete } from '../portal/public/instruments.js';
 import { clearedStateBills } from '../portal/src/state-bills.ts';
 import { reportsPublished } from './reports_flag.mjs';
+import { sittingCalendar } from './sitting_calendar.mjs';
 import { clearedTaxExpenditures } from '../portal/src/tax-expenditures.ts';
 import { clearedAdvertising } from '../portal/src/gov-advertising.ts';
 import { clearedAggregates } from '../portal/src/budget.ts';
@@ -55,7 +56,7 @@ export async function* pageSearchRecords(read, readConfig, {reports = reportsPub
    `${houseName(d.house)}. ${d.question || ''} Result: ${d.result || 'Not recorded'}. Recorded ayes: ${d.ayes ?? 'Not recorded'}; noes: ${d.noes ?? 'Not recorded'}.`,
    {aliases:[d.key,...(d.bills || []).map(b=>b.title)].filter(Boolean).join(' '),date:d.date,state:d.jurisdiction,source:'Parliamentary division record',record_id:d.key,url:d.source_url});
  }
- const calendar = await readConfig('sitting-2026.json');
+ const calendar = await sittingCalendar(readConfig);
  for(const w of calendar.periods) yield record('sitting:'+w.start,'sitting',`Sitting week ${w.start} to ${w.end}`,'/sitting/'+w.start,
   `${w.houses.map(houseName).join('; ')}. Bills introduced and recorded divisions during this sitting period.`,{date:w.start,state:'federal',aliases:w.houses.map(houseName).join(' '),source:'Parliamentary sitting calendar'});
  const rounds = await readConfig('estimates-rounds.json');

@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-11-23",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:14:13.963127+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "r7563_first-reps",
+  "source_sha256": "8a9ff441ef4f1668fb16a23ee54d79084219c4a710f904d2f4765326ee9b911c",
+  "sentences": [
+   "Customers making an in-person payment within a set limit would have to get a reasonable opportunity to pay in cash.",
+   "The obligation would apply to constitutional corporations supplying goods or services to consumers at Australian premises where in-person payments are ordinarily accepted.",
+   "Small business entities would be exempt, unless they are franchisees of a larger franchisor or trade mark users linked to a larger retailer."
+  ],
+  "changes": [
+   "Commonwealth offices would also have to offer a cash option for qualifying payments they usually take on site.",
+   "An office could refuse cash if accepting it created an unreasonable risk of theft or danger to someone.",
+   "Retailers would have six months to adjust, with an extra year before civil penalty orders could apply to ordinary business entities."
+  ],
+  "affected": "Constitutional corporations supplying goods or services to consumers at Australian retail sites, and Commonwealth entities accepting government payments, would be affected."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7563_first-reps/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-23"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7563_ems_eb3f9e8b-d008-45df-a46e-a76ac0b5a3ea%22",

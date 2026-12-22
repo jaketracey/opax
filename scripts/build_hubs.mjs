@@ -2,13 +2,14 @@
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { sittingCalendar } from './sitting_calendar.mjs';
 import { day, deriveWeek, latest, recentWindow, recentRecords } from '../portal/public/hubs-data.js';
 
 export async function buildHubs(root, configRoot = fileURLToPath(new URL('./hubs/', import.meta.url))) {
   const read = async p => JSON.parse(await readFile(join(root, p.replace(/^\//, '')), 'utf8'));
   const config = async p => JSON.parse(await readFile(join(configRoot, p), 'utf8'));
   const [calendar, estimates, rounds, billsIndex, divisionsIndex, agencies, grants, corpus] = await Promise.all([
-    config('sitting-2026.json'), config('estimates-2026-10.json'), config('estimates-rounds.json'), read('bills/index.json'),
+    sittingCalendar(config), config('estimates-2026-10.json'), config('estimates-rounds.json'), read('bills/index.json'),
     read('divisions/index.json'), read('agencies.json'), read('graph/grants.federal.json'), read('corpus.json'),
   ]);
   const titles = new Map();

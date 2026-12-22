@@ -125,6 +125,18 @@ for (const file of files) {
   assert.ok(doc.speeches.length <= 24, `${where} is inside the 24-speech cap`);
 
   if (doc.summary) {
+    if (doc.summary.source_version) {
+      const { source_version, source_sha256, describes_version, basis, as_of } = doc.summary;
+      const passed = describes_version === "as passed";
+      assert.equal(basis, "text");
+      assert.ok(passed || describes_version === "as introduced");
+      const stage = passed ? "aspassed" : row.originating_house === "senate" ? "first-senate" : "first-reps";
+      assert.equal(source_version, row.key.replace(/^au-federal-/, "") + "_" + stage);
+      assert.equal(as_of, passed ? row.passed_both_houses_date : row.introduced);
+      assert.match(source_sha256, /^[0-9a-f]{64}$/);
+      assert.ok(doc.sources.some(s => s.kind === "text" && s.document_date === as_of &&
+        s.url.includes(`legislation/bills/${source_version}/`) && new URL(s.url).hostname === "parlinfo.aph.gov.au"));
+    }
     assert.equal(doc.summary.sentences.length, 3, `${where} summary has three sentences`);
     assert.ok(doc.summary.changes.length >= 3 && doc.summary.changes.length <= 6,
       `${where} summary has three to six changes`);

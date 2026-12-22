@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-10-12",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:14:13.962901+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "r7551_first-reps",
+  "source_sha256": "fc5390f2cf243102258df79ac7de418ecf214706f67fad7a2f3a37b4920c7881",
+  "sentences": [
+   "The bill would narrow the circumstances in which religious schools could treat staff differently on religious grounds.",
+   "A school could consider religion in good faith when hiring for work that involves teaching or practising its faith.",
+   "Where sex discrimination law protects a person, the same protection would extend to their associates in those circumstances."
+  ],
+  "changes": [
+   "Religious schools could no longer rely on the general exemption for certain acts by religious bodies.",
+   "For promotions, the exception would cover religious leadership positions such as principal, chaplain or religious education teacher.",
+   "The Fair Work Act would be amended so that terms requiring compliance with personal-belief codes at religious schools are treated as objectionable terms."
+  ],
+  "affected": "The changes would affect religious schools, their staff, job applicants, students and associates such as spouses and carers."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7551_first-reps/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-10-12"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7551_ems_ee9584ab-ca85-4826-a804-76543a50770f%22",

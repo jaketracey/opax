@@ -66,6 +66,7 @@ def build_profile_links(csv_text, roster, photos, credits, corrections=None):
             continue
         sources[str(10000 + int(number))] = {"aphMpid": aph_id, "name": names[0], "names": names}
     people, by_name, rejected = {}, {}, 0
+    ambiguous = set()
     for person in roster["people"]:
         names = [person["name"], person.get("full") or person["name"]]
         pid = str(person.get("pid") or "")
@@ -78,14 +79,23 @@ def build_profile_links(csv_text, roster, photos, credits, corrections=None):
                 people[pid] = record.copy()
             else:
                 rejected += 1
-        for name in names:
-            photo = photos.get(name.strip().lower(), "")
+        for name in set(names):
+            key = name.strip().lower()
+            # A verified full name does not make a bare surname a safe alias.
+            # This also applies to unverified photo-based Wikidata links.
+            if len(key.split()) < 2 or len(name_key(name).split()) < 2 or key in ambiguous:
+                continue
+            photo = photos.get(key, "")
             qid = credits.get(photo, {}).get("wikidata") or (photo[3:] if photo.startswith("wd-") else "")
             known = dict(record)
             if re.fullmatch(r"Q[1-9][0-9]*", qid):
                 known["wikidata"] = qid
-            if known:
-                by_name[name.strip().lower()] = known
+            if key in by_name and by_name[key] != known:
+                ambiguous.add(key)
+                del by_name[key]
+            else:
+                by_name[key] = known
+    by_name = {name: record for name, record in by_name.items() if record}
     damaged = sorted(pid for pid, record in people.items() if suspect(record["aphMpid"]))
     if damaged:
         # A spreadsheet-exponent id the corrections do not explain links to a profile APH does not have.
@@ -120,7 +130,7 @@ def main():
     public = ROOT / "portal/public"
     read = lambda path: json.loads((public / path).read_text())
     result = build_profile_links(csv_text, read("parliamentarians.json"), read("photos/people.json"), read("photos/credits.json"))
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    args.output.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n")
     print(f"Exported {result['meta']['aph_people']} verified APH identities and {result['meta']['named_profiles']} named profiles.")
 
 

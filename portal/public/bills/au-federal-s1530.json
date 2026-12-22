@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-11-18",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:17:35.996912+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "s1530_first-senate",
+  "source_sha256": "4da4242902238fc690052c0c9103be253edc8fd4cc07481ade7a61f1d8b735a4",
+  "sentences": [
+   "The Minister would have to publish a register of investigations into possible breaches of education rules by non-government schools.",
+   "The register would include findings, actions taken, and details of any varied or revoked approvals for the school or its authority.",
+   "Each school’s approved authority would have to report annually on matters including serious incidents, student suspensions and cash reserves."
+  ],
+  "changes": [
+   "The Minister would have to consider specified factors, including patterns of unethical behaviour, when assessing whether a person is fit and proper.",
+   "The Minister would have to publish a policy explaining how to check and correct information on the register.",
+   "Annual reports would be available online and could identify individuals only where the information was already public."
+  ],
+  "affected": "The changes would affect non-government schools, the authorities responsible for them and families who want access to school reports."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1530_first-senate/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-18"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1530_ems_2be83cba-5e6f-4b2e-ba91-75faf5f2e9c8%22",

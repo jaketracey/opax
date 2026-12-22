@@ -12,7 +12,28 @@
  "sponsor_person_id": null,
  "sponsors": [],
  "portfolio": "Health, Disability and Ageing",
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as passed",
+  "as_of": "2026-11-25",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:07:38.941736+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as passed; not the record",
+  "source_version": "r7564_aspassed",
+  "source_sha256": "b61f8cba482193cd4dfd9313cd3828502639eff088e982108c832dd47e6d66d7",
+  "sentences": [
+   "The bill would change how the private health insurance rebate is calculated when someone covered by a policy qualifies for the age pension.",
+   "Generally, the pension rule would apply from the first fortnight in the financial year for which a pension was paid or payable.",
+   "The changes would apply to premiums paid from 1 April 2027 for cover on or after that date."
+  ],
+  "changes": [
+   "Some people who would receive the pension except for specific social security rules would also qualify.",
+   "If the pension rule applied on the final day of a financial year, it would carry over to the following year.",
+   "Days outside the specified categories would use the same percentage calculation as the first category in the rebate rules."
+  ],
+  "affected": "The change would affect people insured under policies covering at least one person who meets the pension conditions."
+ },
  "divisions": [
   {
    "key": "federal-representatives-oa-2026-11-25-2",
@@ -273,6 +294,12 @@
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7564_aspassed/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-25"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7564_ems_f6c3dfdd-63a3-4320-aad9-21455548f4b1%22",

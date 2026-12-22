@@ -24,8 +24,7 @@ function flatSheet() {
   return out.join('\n');
 }
 
-// The page as openBill() draws it: the head, the Ask block, In short, the bill
-// text slot, then How it moved and the record's sections.
+// Match the reading order in openBill().
 const page = (sheet) => new JSDOM(`<!doctype html><html><head><style>${sheet}</style></head><body>
   <main id="main" class="compact"><div class="wrap"><section id="panel-bill" class="panel"><div id="bill-body">
     <div class="ui-page-head bill-head">
@@ -36,7 +35,6 @@ const page = (sheet) => new JSDOM(`<!doctype html><html><head><style>${sheet}</s
       <p class="ui-page-meta bill-related">Builds on <a href="/bill/x">an earlier bill</a></p>
       <div class="page-actions bill-actions"></div>
     </div>
-    <section class="growth-ask"></section>
     <section class="ui-section bill-section bill-summary" data-accent="bills">
       <div class="ui-section-head bill-section-head"><h2 class="ui-section-title">In short</h2></div>
       <div class="bill-sentences"><p>One sentence.</p></div>
@@ -44,6 +42,7 @@ const page = (sheet) => new JSDOM(`<!doctype html><html><head><style>${sheet}</s
       <p class="bill-affected">Everyone.</p>
     </section>
     <div id="bill-text-slot"></div>
+    <section class="growth-ask"></section>
     <section class="ui-section bill-section" data-accent="bills">
       <h2 class="ui-section-title">How it moved</h2>
       <svg class="bill-ruler" width="100%" height="52"></svg>

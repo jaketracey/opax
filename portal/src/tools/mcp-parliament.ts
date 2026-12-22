@@ -251,7 +251,7 @@ export const billDetail: ToolDefinition = {
       ...(life.status ? [`Status ${stageName(life.status)}${life.status_as_of ? ' as observed on ' + life.status_as_of : ''}. status_as_of is not an introduction, passage or assent date.`] : []),
       ...(life.sponsors.length ? [] : ['No sponsor is recorded. Government bills often carry no sponsor name.']),
       ...(full(args) && divisions.length > 40 ? [`Showing 40 of ${divisions.length} linked divisions. Use division_votes with bill for the rest.`] : []),
-      ...(full(args) && bill.summary ? ['summary is written by a model from the explanatory memorandum. Quote the stages and the source documents, not the summary, as the record.'] : [])] })
+      ...(full(args) && bill.summary ? ['summary is written by a model. Use the dated stages and original source documents for the parliamentary record.'] : [])] })
   },
 }
 

@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-11-23",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:17:35.997319+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "r7562_first-reps",
+  "source_sha256": "540ba9d100f364c5d59a96988b7ed9aaac8ab45d5174a304748131bc773f9172",
+  "sentences": [
+   "The bill would repeal both the Climate Change Act 2022 and the 2024 law setting efficiency standards for new vehicles.",
+   "It would remove the safeguard mechanism from greenhouse reporting law by repealing Parts 3G and 3H and many related definitions.",
+   "It would also revoke four declarations made in 2023 and 2024 designating areas for offshore wind farms."
+  ],
+  "changes": [
+   "A new renewable energy code would cover community consultation and protections for regional communities, farmland and habitats.",
+   "Renewable energy projects receiving funding from the Australian Renewable Energy Agency or Clean Energy Finance Corporation would have to meet the code.",
+   "The bill would add nuclear technology and carbon capture and storage to the Australian Renewable Energy Agency’s definition of renewable energy technologies."
+  ],
+  "affected": "The changes would affect renewable energy developers and the public bodies that fund their projects."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7562_first-reps/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-23"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7562_ems_873d75d3-a30d-43bb-9980-fb3e825b618f%22",

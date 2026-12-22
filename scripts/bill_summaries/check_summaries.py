@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import re
 import sys
@@ -29,6 +30,7 @@ ALLOWED_MODELS = {
     ("GPT-6.1 (Codex)", "OpenAI"),
     ("GPT-6 (Codex)", "OpenAI"),
 }
+LOCAL_TEXT_MODEL = ("Qwen4-35B-A3B-oQ6e-mtp", "oMLX (local)")
 DESCRIBES = {
     "em": "original",
     "digest": "original",
@@ -76,13 +78,28 @@ def check_one(key: str, root: Path, out: Path) -> dict:
         fails.append("bill_key does not match the file name")
     if doc.get("basis") != src["basis"]:
         fails.append(f"basis {doc.get('basis')!r} != source basis {src['basis']!r}")
+    model = doc.get("model"), doc.get("provider")
+    expected_stage = DESCRIBES.get(src["basis"])
+    if src["basis"] == "text" and src["source"].get("stage") == "aspassed":
+        expected_stage = "as passed"
     if not doc.get("describes_version"):
         fails.append("describes_version missing")
-    elif doc.get("describes_version") != DESCRIBES.get(src["basis"]):
-        warns.append(f"describes_version {doc.get('describes_version')!r}; expected {DESCRIBES.get(src['basis'])!r}")
+    elif doc.get("describes_version") != expected_stage:
+        (fails if model == LOCAL_TEXT_MODEL else warns).append(
+            f"describes_version {doc.get('describes_version')!r}; expected {expected_stage!r}")
     if doc.get("as_of") != src.get("as_of"):
         fails.append(f"as_of {doc.get('as_of')!r} != source as_of {src.get('as_of')!r}")
-    if (doc.get("model"), doc.get("provider")) not in ALLOWED_MODELS:
+    if model == LOCAL_TEXT_MODEL:
+        stage = src["source"].get("stage")
+        version = f"{key.removeprefix('au-federal-')}_{stage}"
+        if (src["basis"] != "text" or stage not in ("aspassed", "first-reps", "first-senate")
+                or src["source"].get("kind") != "text" or src["source"].get("id") != version):
+            fails.append("local bill summaries require the matching introduced or passed text")
+        if not src.get("as_of") or src["source"].get("date") != src["as_of"]:
+            fails.append("local bill summary requires a dated text version")
+        if src["source"].get("review_text_sha256") != hashlib.sha256(text.encode()).hexdigest():
+            fails.append("local bill summary source digest mismatch")
+    elif model not in ALLOWED_MODELS:
         fails.append(f"model/provider {doc.get('model')!r}/{doc.get('provider')!r} not in the allowed set")
     if doc.get("prompt_version") != PROMPT_VERSION:
         fails.append(f"prompt_version must be {PROMPT_VERSION}")

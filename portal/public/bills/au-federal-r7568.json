@@ -12,7 +12,28 @@
  "sponsor_person_id": null,
  "sponsors": [],
  "portfolio": "Defence",
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as passed",
+  "as_of": "2026-11-23",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:25:21.798972+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as passed; not the record",
+  "source_version": "r7568_aspassed",
+  "source_sha256": "c6c7cf9d87c0e3d0c8916d8377b442e1ab0c8a29e1472602d77f155a38a53c52",
+  "sentences": [
+   "The Minister could change how certain federal, state and territory laws apply to activities such as building or testing defence equipment.",
+   "A declaration would have to identify the activity, the conduct it covered, who could carry it out and which laws it affected.",
+   "Separate security zones could cover defence sites, vehicles, ships and aircraft, with penalties for entering without permission."
+  ],
+  "changes": [
+   "Temporary declarations would generally last up to twelve months, with a six-month limit for electronic declarations.",
+   "Declarations could not authorise the use or threat of force within Australia under these powers.",
+   "Officials could exercise search and detention powers in security zones and take measures against risks from uncrewed devices."
+  ],
+  "affected": "The changes would affect people carrying out defence work, security officers and anyone entering a defence security zone."
+ },
  "divisions": [
   {
    "key": "federal-senate-oa-2026-11-19-14",
@@ -234,6 +255,12 @@
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7568_aspassed/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-23"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7568_ems_5432aa65-d85d-4075-994f-08d22348fb59%22",

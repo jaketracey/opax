@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-11-24",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:17:35.997028+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "s1531_first-senate",
+  "source_sha256": "dd6bd8cde6bff126336cf6942b76319fa77fdef5a373105333ad583e9d48dacf",
+  "sentences": [
+   "A one-person commission would investigate how three Australian soldiers were arrested, tried and sentenced during the Anglo-Boer War.",
+   "It would advise the Attorney-General whether any of the three should receive a posthumous pardon.",
+   "It would report within six months of commencement, with each house of Parliament receiving the report within 15 of its sitting days."
+  ],
+  "changes": [
+   "The commission would examine whether the three soldiers were denied procedural fairness during their arrest, investigation, trial and sentencing.",
+   "It would consider whether restrictions on appeals and formal grievances complied with British military law at the time.",
+   "The commission would look into whether the soldiers were prevented from contacting the Australian Government or their relatives to seek assistance."
+  ],
+  "affected": "The bill concerns the historical cases of Lieutenant Harry Morant, Lieutenant Peter Handcock and Lieutenant George Witton."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1531_first-senate/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-24"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1531_ems_93c553c9-4046-4469-9372-934f54e1b753%22",

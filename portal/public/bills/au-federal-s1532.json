@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-11-25",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:17:35.997203+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "s1532_first-senate",
+  "source_sha256": "adc82691197718a76c178abbf563186560f8547364686f5351febce13024701c",
+  "sentences": [
+   "People voting in person at federal elections and referendums would be asked to show proof of identity.",
+   "A voter without suitable identification could ask another enrolled person at the polling place to show identification and vouch for them in writing.",
+   "Voters unable to satisfy the check could still cast a provisional vote or a pre-poll declaration vote."
+  ],
+  "changes": [
+   "Acceptable documents would include a driver’s licence, a passport, a Medicare card, a birth certificate or a bank statement.",
+   "Polling officials could not copy, scan, keep or make a record of the identity document presented.",
+   "The bill would also limit when regulations could require proof of identity for certain other voting arrangements."
+  ],
+  "affected": "The proposed rules would affect voters, the people who vouch for them and officials at polling places."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1532_first-senate/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-25"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1532_ems_41f08d21-37ff-494d-be8c-2a6ab69c1c19%22",

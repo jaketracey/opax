@@ -67,7 +67,7 @@ test('SSR week uses the validated sponsor, dated Machine-written label and 2D ti
 });
 test('empty week retains calendar facts and a zero-row division table',()=>{
   const week = deriveWeek(period,[],[],calendar.updated);
-  const page = renderSittingWeek({...data,weeks:[week]},week,[],new Map(),'2026-10-10');
+  const page = renderSittingWeek({...data,weeks:[week]},week,[],new Map(),'2026-10-16');
   for (const fact of ['12 Oct 2026','15 Oct 2026','House of Representatives','Senate','14 Oct 2026',"Bill details update when Parliament's site allows our crawler"]) assert.ok(page.html.includes(fact),fact);
   assert.doesNotMatch(page.html,/loading|opening|<h2[^>]*>Bills introduced|<h2[^>]*>Divisions held|<ul class="[^"]*hub-records[^"]*"/i);
   assert.match(page.html,/data-vote-table/);
@@ -107,9 +107,16 @@ test('every hub and hub 404 omits the pending correction contact and response co
     await hubPage('sitting','bad-week',async()=>index,[],new Map()),await estimatesPage('unknown',async()=>rounds,'2026-11-04',async()=>null,async()=>null)];
   for (const page of pages) assert.doesNotMatch(page.html,/Report a correction|48 hours|authorisation-corrections/);
 });
-test('calendar is the bills guard source of truth for the four remaining periods',()=>{
+test('the bills guard and public calendar use both reviewed years',async()=>{
+  const next = JSON.parse(await readFile(new URL('../../scripts/hubs/sitting-2027.json',import.meta.url),'utf8'));
   const result = execFileSync('python3',['-c','import sys,json; sys.path.insert(0,"../scripts/vm"); import bills_guard; print(json.dumps(bills_guard.SITTING_RANGES))'],{encoding:'utf8'});
-  assert.deepEqual(JSON.parse(result),calendar.periods.filter(w => w.refresh_bills).map(w => [w.start,w.end]));
+  assert.deepEqual(JSON.parse(result),[...calendar.periods,...next.periods].filter(w => w.refresh_bills).map(w => [w.start,w.end]));
+  const hub = await json('hubs/index.json');
+  const first = orderedWeeks(hub.weeks,'2026-12-22')[0];
+  assert.equal(first.start,'2027-02-02');
+  const page = renderSittingWeek(hub,first,[],new Map(),'2026-12-22');
+  assert.match(page.html,/www\.pmc\.gov\.au\/resources\/parliamentary-sittings/);
+  assert.doesNotMatch(page.html,/data-vote-table|allows our crawler/);
   assert.deepEqual(calendar.periods.filter(w => w.refresh_bills).map(w => w.houses),[['representatives','senate'],['representatives'],['senate'],['representatives','senate']]);
   assert.deepEqual(calendar.periods.map(w => w.senate_cutoff).filter(Boolean),['2026-10-14','2026-11-24']);
   for (const w of calendar.periods) assert.equal(new Date(w.start+'T00:00:00Z').getUTCDay(),1);

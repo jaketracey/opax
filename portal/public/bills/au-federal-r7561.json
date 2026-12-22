@@ -12,7 +12,28 @@
  "sponsor_person_id": null,
  "sponsors": [],
  "portfolio": "Industry, Science and Resources",
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as passed",
+  "as_of": "2026-11-27",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:14:13.963058+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as passed; not the record",
+  "source_version": "r7561_aspassed",
+  "source_sha256": "68e2802fcd2e3031ac6f64c3697344f0c67d27cff1f57ab3bcb891edd3995af2",
+  "sentences": [
+   "The bill would change the rules for selling gas in Australia as part of a domestic gas reservation scheme.",
+   "It would set conditions for producers to count uncontracted gas they had tried to sell towards their obligations.",
+   "It would also change competition law and the controls on gas exports under customs regulations."
+  ],
+  "changes": [
+   "The Australian Energy Regulator would determine gas production baselines for natural gas producers and approve quantities of gas as additional gas.",
+   "The Energy Minister would be able to determine additional gas quantities by legislative instrument, subject to agreement from relevant Ministers.",
+   "The previous export rules would continue to apply to domestic shortfall quarters that ended before the change took effect."
+  ],
+  "affected": "Natural gas producers, licence holders, gas market participants, the Australian Energy Regulator, and the Energy Minister would be affected."
+ },
  "divisions": [
   {
    "key": "federal-senate-oa-2026-11-26-10",
@@ -163,6 +184,12 @@
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7561_aspassed/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-27"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7561_ems_f95cbf95-7727-4169-97ef-b741e2004808%22",

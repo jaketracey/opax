@@ -66,3 +66,17 @@ the exact bill during its recorded timeline, and member counts must reconcile. E
 New records link to Parliament and available explanatory memoranda. They have no generated brief or new speech
 and Act joins. This updates the published registry only. The collection database, knowledge box and scheduled
 source settings are unchanged. Reconcile the database against the published files before resuming direct collection.
+
+### December text and summary follow-up
+
+The 22 December pass covers the 39 newly listed bills. Each summary identifies
+the text version and SHA-256 of the UTF-8 text in the reader. Its `as_of` date
+matches that version. Eleven use the text as passed and 28 use the introduced
+text. Drafts came from local Qwen4 with a separate review against the saved
+ParlInfo passages. The private review pack stays outside the repository.
+
+After a saved register import, compare `export_division_pages.bill_projection`
+against both the division index and detail files. Keep the recorded members and
+tallies intact. Run `scripts/build_on_this_day.py` and check the three bill facts
+in `corpus.json` against `update_corpus_manifest.bill_facts`. A register refresh
+alone does not update the text reader or add reviewed summaries to search.

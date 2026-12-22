@@ -1,12 +1,12 @@
 {
  "schema_version": 1,
- "published": "2026-11-13",
+ "published": "2026-12-22",
  "timezone": "Australia/Sydney",
  "coverage": {
   "first": "2026-01-01",
-  "last": "2026-12-31"
+  "last": "2027-12-31"
  },
- "expires": "2026-12-31",
+ "expires": "2027-12-31",
  "note": "Dates are calendar days in Australia/Sydney. A date inside coverage that is not listed in days is a day neither house sits. Outside coverage, or after expires, sitting is unknown. The Parliament can change its calendar; this file is rebuilt from the published calendar.",
  "years": [
   {
@@ -23,15 +23,27 @@
     "url": "https://static.aph.gov.au/-/media/05_About_Parliament/58_Sitting_Calendars/2026/Parliamentary_Sittings_2026.ics",
     "page": "https://www.aph.gov.au/About_Parliament/Sitting_Calendar",
     "published": "2026-09-14",
-    "retrieved": "2026-11-13",
+    "retrieved": "2026-12-22",
     "sha256": "8a70acf67467c5069b38596d43b24ecad0e30b4e002b7c7fbf4de39f5dd49a03"
    }
   },
   {
    "year": 2027,
-   "status": "not_published",
-   "checked": "2026-11-13",
-   "url": "https://static.aph.gov.au/-/media/05_About_Parliament/58_Sitting_Calendars/2027/Parliamentary_Sittings_2027.ics"
+   "status": "published",
+   "sitting_days": {
+    "house": 60,
+    "senate": 50,
+    "either": 65
+   },
+   "source": {
+    "publisher": "Department of the Prime Minister and Cabinet",
+    "title": "Parliamentary sittings 2027",
+    "url": "https://www.pmc.gov.au/resources/parliamentary-sittings",
+    "page": "https://www.pmc.gov.au/resources/parliamentary-sittings",
+    "published": "2026-11-26",
+    "retrieved": "2026-12-22",
+    "sha256": "06d963987b032c4a932067e915073306cc096792c37a3742e36cb546cb4eabad"
+   }
   }
  ],
  "days": [
@@ -392,6 +404,331 @@
   },
   {
    "date": "2026-11-26",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-02-02",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-02-03",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-02-04",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-02-08",
+   "house": true,
+   "senate": false
+  },
+  {
+   "date": "2027-02-09",
+   "house": true,
+   "senate": false
+  },
+  {
+   "date": "2027-02-10",
+   "house": true,
+   "senate": false
+  },
+  {
+   "date": "2027-02-11",
+   "house": true,
+   "senate": false
+  },
+  {
+   "date": "2027-03-09",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-03-10",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-03-11",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-03-22",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-03-23",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-03-24",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-04-06",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-04-07",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-04-08",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-05-11",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-05-12",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-05-13",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-05-24",
+   "house": true,
+   "senate": false
+  },
+  {
+   "date": "2027-05-25",
+   "house": true,
+   "senate": false
+  },
+  {
+   "date": "2027-05-26",
+   "house": true,
+   "senate": false
+  },
+  {
+   "date": "2027-05-27",
+   "house": true,
+   "senate": false
+  },
+  {
+   "date": "2027-06-01",
+   "house": true,
+   "senate": false
+  },
+  {
+   "date": "2027-06-02",
+   "house": true,
+   "senate": false
+  },
+  {
+   "date": "2027-06-03",
+   "house": true,
+   "senate": false
+  },
+  {
+   "date": "2027-06-21",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-06-22",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-06-23",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-06-24",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-06-28",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-06-29",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-06-30",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-07-01",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-08-16",
+   "house": false,
+   "senate": true
+  },
+  {
+   "date": "2027-08-17",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-08-18",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-08-19",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-08-23",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-08-24",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-08-25",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-08-26",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-09-13",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-09-14",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-09-15",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-09-16",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-10-05",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-10-06",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-10-07",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-10-11",
+   "house": true,
+   "senate": false
+  },
+  {
+   "date": "2027-10-12",
+   "house": true,
+   "senate": false
+  },
+  {
+   "date": "2027-10-13",
+   "house": true,
+   "senate": false
+  },
+  {
+   "date": "2027-10-14",
+   "house": true,
+   "senate": false
+  },
+  {
+   "date": "2027-11-08",
+   "house": false,
+   "senate": true
+  },
+  {
+   "date": "2027-11-09",
+   "house": false,
+   "senate": true
+  },
+  {
+   "date": "2027-11-10",
+   "house": false,
+   "senate": true
+  },
+  {
+   "date": "2027-11-11",
+   "house": false,
+   "senate": true
+  },
+  {
+   "date": "2027-11-15",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-11-16",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-11-17",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-11-18",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-11-29",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-11-30",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-12-01",
+   "house": true,
+   "senate": true
+  },
+  {
+   "date": "2027-12-02",
    "house": true,
    "senate": true
   }

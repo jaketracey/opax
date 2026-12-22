@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-10-14",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:07:03.125268+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "s1525_first-senate",
+  "source_sha256": "d40d0b8a2340cd383d0a34818aa1ba7f41c083c8470c24f91faae3a03eac0ceb",
+  "sentences": [
+   "This bill would make the Commonwealth pay the reasonable costs of other parties in certain freedom of information appeals it starts.",
+   "The obligation would apply to appeals brought by the Commonwealth itself or by someone acting on its behalf.",
+   "It would cover appeals already under way if they remained undecided when the new rules began."
+  ],
+  "changes": [
+   "One change would cover appeals under the Administrative Review Tribunal Act concerning reviews of freedom of information decisions.",
+   "The same costs rule would apply to appeals under section 56 of the Freedom of Information Act.",
+   "The changes would start the day after royal assent and cover appeals brought from then on."
+  ],
+  "affected": "The Commonwealth and the other parties to those appeals would be affected."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1525_first-senate/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-10-14"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1525_ems_234074ef-1cea-4646-a720-21b606405777%22",

@@ -12,7 +12,28 @@
  "sponsor_person_id": null,
  "sponsors": [],
  "portfolio": "Finance",
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as passed",
+  "as_of": "2026-11-25",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:17:35.996791+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as passed; not the record",
+  "source_version": "s1529_aspassed",
+  "source_sha256": "eccd3129721aad0385c513453484e508fb520e18ec98613ed7ea64af15c8ecef",
+  "sentences": [
+   "The bill would restrict how political parties and other participants in federal elections use money in their federal accounts.",
+   "Permitted investments would have to be in the beneficiary’s name and could include Australian property and loans to eligible borrowers.",
+   "Income and sale proceeds would generally have to go back into the account promptly unless reinvested in another permitted investment."
+  ],
+  "changes": [
+   "A new Division would set out permitted uses of federal administrative accounts and require withdrawal of impermissible amounts within six weeks of becoming aware.",
+   "Certain small contributions at organised in-person events would be excluded when calculating gift caps and disclosure thresholds.",
+   "Candidates who are also sitting members of Parliament in the same calendar year would be able to provide a single combined return covering both roles."
+  ],
+  "affected": "The measures would affect political parties, candidates and other groups that maintain federal electoral accounts."
+ },
  "divisions": [
   {
    "key": "federal-senate-oa-2026-11-19-24",
@@ -166,6 +187,12 @@
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1529_aspassed/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-25"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1529_ems_cf7352aa-939c-49f1-9261-05e0c8f33a98%22",

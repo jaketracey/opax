@@ -12,11 +12,38 @@
  "sponsor_person_id": null,
  "sponsors": [],
  "portfolio": "Education",
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-11-26",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:19:11.517689+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "r7576_first-reps",
+  "source_sha256": "8212fdc573f66f1996814afc063ea4532282e8e6a49849bbab9ef2d9ddf17b01",
+  "sentences": [
+   "The higher education regulator could give a registered provider a written direction to fix a breach of its registration conditions.",
+   "It would have to give the provider a reasonable time to comply and could publish details of enforcement action.",
+   "The bill would also change oversight at the Australian National University and establish an Academic Board."
+  ],
+  "changes": [
+   "Some penalties for breaches of higher education law would rise from 300 to 1,500 penalty units.",
+   "The Minister would have to publish the skills needed by the regulator and require public advertising for its chief executive role.",
+   "The university council would have to arrange independent reviews at least every five years, including consultation with staff and students."
+  ],
+  "affected": "The changes would affect registered higher education providers, regulatory commissioners and members of the university council."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7576_first-reps/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-26"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7576_ems_ec121915-db19-45a9-be01-25119bf21085%22",

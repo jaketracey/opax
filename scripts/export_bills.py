@@ -1309,10 +1309,20 @@ def load_summaries(db: sqlite3.Connection) -> dict[str, dict]:
         changes = payload.get("changes") or []
         if len(sentences) != 3 or not (3 <= len(changes) <= 6):
             continue  # the contract's shape, or it does not ship
+        attribution = ATTRIBUTION.get(row.get("basis"), ATTRIBUTION["em"])
+        version_source = {}
+        if row.get("basis") == "text":
+            if row.get("describes_version") == "as passed":
+                attribution = "Written by a model from the bill text as passed; not the record"
+            source = payload.get("source") or {}
+            stage = source.get("stage")
+            if stage in ("first-reps", "first-senate", "aspassed") and source.get("id") and source.get("review_text_sha256"):
+                version_source = {"source_version": source["id"], "source_sha256": source["review_text_sha256"]}
         out[row["bill_key"]] = {
             "version": row.get("version"),
             "basis": row.get("basis"),
-            "attribution": ATTRIBUTION.get(row.get("basis"), ATTRIBUTION["em"]),
+            "attribution": attribution,
+            **version_source,
             "describes_version": row.get("describes_version"),
             "as_of": row.get("as_of"),
             "sentences": sentences,
