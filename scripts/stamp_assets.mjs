@@ -171,7 +171,7 @@ export const MODULE_STAMPS = [
   ['act-invoices-table.js', 'datatable.js'], ['act-invoices.js', 'datatable.js'], ['act-invoices.js', 'act-invoices-table.js'],
   ['sa-grants-table.js', 'datatable.js'], ['sa-grants.js', 'datatable.js'], ['sa-grants.js', 'sa-grants-table.js'],
   ['sa-budget-table.js', 'datatable.js'], ['sa-budget.js', 'datatable.js'], ['sa-budget.js', 'sa-budget-table.js'],
-  ['growth-modules.js', 'donor-entity.js'], ['growth-modules.js', 'labels.js'], ['growth-modules.js', 'sponsor-person.js'],
+  ['growth-modules.js', 'bill-questions.js'], ['growth-modules.js', 'donor-entity.js'], ['growth-modules.js', 'labels.js'], ['growth-modules.js', 'sponsor-person.js'],
   ['supplier-growth.js', 'growth-modules.js'], ['supplier-growth.js', 'labels.js'],
 
   ['money-connections.js', 'donor-disclosure.js'], ['money-connections.js', 'canonical-urls.js'], ['money-connections.js', 'datatable.js'],
@@ -327,7 +327,7 @@ const HEADER_RULE_LIMIT = 100
 // Stamped so a changed file is a new URL, but left on the default module cache:
 // _headers is at the 100 rules Workers Assets allows, and an immutable rule each
 // would pass it. A small module that is cheap to revalidate belongs here.
-const STAMPED_DEFAULT_CACHE = new Set(['donor-annual.js', 'receipt-directory.js', 'profile-jurisdictions.js', 'vic-term.js', 'transcript-note.js', 'machine-notice.js'])
+const STAMPED_DEFAULT_CACHE = new Set(['bill-questions.js', 'donor-annual.js', 'receipt-directory.js', 'profile-jurisdictions.js', 'vic-term.js', 'transcript-note.js', 'machine-notice.js'])
 const DEV_ONLY = /(?:^|\/)(?:[a-z]+-test\.html|ui-workbench\.[a-z]+|datatable-workbench[\w.-]*)$/
 
 const walkFiles = (dir) => readdirSync(dir, { withFileTypes: true })

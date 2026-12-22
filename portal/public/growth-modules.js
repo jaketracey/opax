@@ -1,6 +1,7 @@
 import {donorDisclosure,donorLabelHTML} from './donor-disclosure.js?v=2fc9bfa365';
 /* Record-based landing modules. No generated answers or guessed identities. */
 import { shortDate } from './format.js';
+import { billTopics } from './bill-questions.js?v=fd88bb5e4d';
 import { isOrganisationDonor } from './donor-entity.js?v=3fd3e51b56';
 export { isOrganisationDonor };
 import { sourceLineHTML } from './labels.js?v=3d4c26573f';
@@ -14,10 +15,12 @@ export const ASSOCIATION_NOTE = 'An association does not prove influence.';
 export const correctionHTML = () => '<p class="growth-correction">Seen a mistake? <a href="/support#support-report">Tell us</a>. We answer within two days.</p>';
 export const associationHTML = () => `<p class="growth-association">${ASSOCIATION_NOTE}</p>`;
 export const moduleAttrs = (module, pageType, position) => `data-module="${esc(module)}" data-page-type="${esc(pageType)}" data-module-position="${position}"`;
-export function askEntry(question, pageType, record = {}) {
-  const scoped = pageType==='bill' && text(record.title) && text(record.key)
+function recordQuestion(question, pageType, record = {}) {
+  return pageType==='bill' && text(record.title) && text(record.key)
     ? `${question}\nBill: ${record.title} (${record.key}).` : question;
-  return `/ask?${new URLSearchParams({q:scoped,from:pageType})}`;
+}
+export function askEntry(question, pageType, record) {
+  return `/ask?${new URLSearchParams({q:recordQuestion(question,pageType,record),from:pageType})}`;
 }
 export async function growthSummaryPath(kind, identity) {
   const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(identity));
@@ -65,14 +68,43 @@ export function personQuestions({name, topics = [], votes = [], bills = [], inte
 export function billQuestions(bill = {}, people = []) {
   const name = text(bill.title) || text(bill.short_title);
   if (!name) return [];
-  const short = text(bill.short_title) || name;
   const questions = [];
-  if ((bill.divisions || []).length) questions.push(suggestion(`How did each party vote on the ${name}?`,`How did each party vote on the ${short}?`));
+  // Link to Ask with the same bill context as a typed question. The short label
+  // stays readable even for long titles or bills reintroduced in another year.
+  const add = (label, question = label) => questions.push(suggestion(recordQuestion(question,'bill',{title:name,key:bill.key}),label));
+  if (bill.key) {
+    const topics = billTopics.get(bill.key);
+    if (topics) {
+      for (const label of topics) add(label);
+    } else if (bill.status === 'exposure_draft') {
+      add('Who would the draft cover?');
+      add('What would it require?');
+      add('How could people have their say?');
+    } else if (approvedBillSummary(bill.summary)) {
+      const ended = ['lapsed','negatived'].includes(bill.status);
+      add(ended ? 'Who would have been affected?' : 'Who would be affected, and how?');
+      add('How would this work in practice?', 'How would this proposal work in practice? Give a simple before-and-after example based on the bill.');
+    } else {
+      if (bill.sponsor) add('Who introduced it?');
+      if (bill.introduced) add('When was it introduced?');
+    }
+    if (questions.length < 3 && !bill.divisions?.length) {
+      if (bill.status === 'passed') add('Did it become law?');
+      else if (bill.status === 'lapsed') add('When did it lapse?');
+      else if (bill.status === 'negatived') add('Where was it voted down?');
+      else add('What stage has it reached?');
+    }
+  }
+  if (bill.divisions?.length) add('How did each party vote?',bill.key
+    ? 'How did each party vote? Distinguish votes on passing the bill from amendments and procedural votes.'
+    : `How did each party vote on the ${name}?`);
   const sponsor = sponsorPerson(bill.sponsor,bill.sponsor_person_id,people);
   if (sponsor && (bill.speeches || []).some(s=>text(s.slug) && [sponsor.name,sponsor.full].filter(Boolean).some(n=>sponsorKey(n)===sponsorKey(s.speaker)))) {
-    questions.push(suggestion(`What has ${sponsor.name} said about the ${name}?`,`What has ${sponsor.name} said about the ${short}?`));
+    add(`What did ${sponsor.name} say?`,bill.key
+      ? `What did ${sponsor.name} say about this proposal? Quote the speech and give its date.`
+      : `What has ${sponsor.name} said about the ${name}?`);
   }
-  return questions.slice(0,2);
+  return questions;
 }
 /** Only the drawn label is shortened; Ask receives the complete question. */
 export function questionLabel(value, limit = 100) {

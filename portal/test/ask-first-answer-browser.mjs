@@ -69,6 +69,9 @@ try{
   await page.evaluate(()=>scrollTo(0,0));
   assert.equal(await page.locator('.chat-turn-answer .chat-next-btn').count(),4);
   assert.equal(await page.locator('.chat-turn-answer > .ui-machine').count(),1);
+  const gap = await page.locator('.chat-turn-answer > .ui-machine').evaluate(pill =>
+    pill.nextElementSibling.getBoundingClientRect().top - pill.getBoundingClientRect().bottom);
+  assert.ok(gap >= 10 && gap <= 16, `Unexpected gap below the chat label at ${width}px: ${gap}px`);
   assert.equal(await page.locator('#chat-person-context .ui-machine-pill').count(),1);
   assert.equal(await page.locator('.chat-turn-answer .chat-next h3').count(),0);
   const panel=await page.locator('#chat-person-context').evaluate(el=>({display:getComputedStyle(el).display,width:el.getBoundingClientRect().width}));
