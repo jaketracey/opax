@@ -4324,6 +4324,7 @@ html[data-panel="chat"] footer { display: none; }
    it, then ui-sections beside an On this page rail (ui-toc). The directories
    keep their own rows below. */
 .supplier-head > .ui-stats { margin: var(--space-block) 0 0; }
+[data-contract-notice] { overflow-wrap: anywhere; text-wrap: pretty; }
 .supplier-page .ui-section:empty { display: none; }
 .supplier-growth > .ui-section:first-child { margin-top: var(--space-section); }
 .supplier-profile-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: var(--sp-40); align-items: start; }

@@ -19,7 +19,7 @@ export interface SearchGuide {
 export interface DataTableConfig { searchGuide?: SearchGuide; id: string; caption: string; columns: Column[]; rows?: Row[]; source?: { endpoint: string; params?: Record<string, string> }; pageSize?: number; defaultSort?: Query['sort']; primaryLink?: (row: Row) => string | null; primaryLinkCaption?: (row: Row, link: string) => string; actions?: Action[]; export?: { filename: string; endpoint?: string } | false; urlKey?: string; density?: 'comfortable' | 'compact'; columnsVisible?: string[]; pageType: string; initialRejected?: boolean; initialQuery?: Query; initialQueryKeys?: string[]; loadingLabel?: string; phone?: PhoneLayout | false }
 export function guardTableURL(config: DataTableConfig, input: string | URL): {url: URL; query: Query; rejected: boolean};
 export function dataTableHTML(config: DataTableConfig, page: Page, requestURL?: string | URL): string;
-export function mountDataTable(el: Element, config: DataTableConfig): { destroy(): void };
+export function mountDataTable(el: Element, config: DataTableConfig, options?: {onSearch?: (search: string) => void}): { destroy(): void };
 export function pendingPage(config: DataTableConfig): Page;
 export function mountTableLoaders(root: ParentNode | null | undefined): void;
 export function applyQuery(rows: Row[], config: DataTableConfig, query: Query): Page;

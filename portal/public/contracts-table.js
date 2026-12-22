@@ -1,4 +1,5 @@
-import { applyQuery, dataTableHTML, mountDataTable, mountTableLoaders, parseQuery, pendingPage, serializeQuery } from './datatable.js?v=3837f08f77';
+import { applyQuery, dataTableHTML, mountDataTable, mountTableLoaders, parseQuery, pendingPage, serializeQuery } from './datatable.js?v=656ab0e92a';
+import { shortDate } from './format.js';
 /** The contracts page's note under its title (index.html carries it word for
  *  word; the Worker prints it before scripts). From suppliers.json meta: AusTender
  *  notices, one per contract at its latest amendment ("Amendments are not added
@@ -31,6 +32,29 @@ export function ausTenderURL(row) {
     } catch {}
   }
   return `https://www.tenders.gov.au/Search/KeywordSearch?keyword=${encodeURIComponent(row.id)}`;
+}
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+const noticeDate = date => /^\d{4}-\d{2}-\d{2}/.test(date) && Number(date.slice(0, 4)) > 1900 ? shortDate(date) : '';
+// The table also finds partial matches. Only an exact notice on this supplier's
+// profile can replace the largest award in the page introduction.
+export function supplierNoticeHTML(contracts, search) {
+  const id = search?.trim().toUpperCase();
+  if (!/^CN\d+(?:-[A-Z0-9]+)?$/.test(id)) return '';
+  const award = contracts.find(c => c.id === id && !placeholderContract(c));
+  if (!award) return '<p class="ui-lede">No exact match for this contract number in OPAX’s records for this supplier.</p>';
+  const url = ausTenderURL(award);
+  const action = new URL(url).pathname.toLowerCase().startsWith('/search/') ? 'Find' : 'Read notice';
+  const start = noticeDate(award.start_date), end = noticeDate(award.end_date);
+  const term = start && end ? `${start} to ${end}` : start ? 'Start date ' + start : end ? 'End date ' + end : '';
+  const value = Number.isFinite(award.amount) ? award.amount.toLocaleString('en-AU', {
+    style: 'currency', currency: 'AUD', minimumFractionDigits: Number.isInteger(award.amount) ? 0 : 2,
+  }) : 'Not recorded';
+  return `<section class="ui-lede ui-card" data-contract-notice>
+    <h2 class="ui-card-title">${esc(contractTitle(award))}</h2>
+    <p class="ui-card-text">${esc([award.agency, term].filter(Boolean).join(' · '))}</p>
+    <p class="ui-card-text">Recorded award value <strong>${value}</strong>. Actual payments can differ.</p>
+    <p class="ui-card-text"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${action} ${id} on AusTender</a></p>
+  </section>`;
 }
 /** Procurement projection uses the source identity and readable title. */
 export function contractRows(contracts) {
@@ -74,7 +98,7 @@ export function contractsTableConfig({supplierId, rows, count = rows?.length || 
 }
 export function publicContractQuery(params) {
   const query = parseQuery(params, 't');
-  if (params.get('contract') && !query.q) query.q = params.get('contract');
+  if (params.get('contract') && !params.has('t.q')) query.q = params.get('contract');
   return query;
 }
 const json = value => JSON.stringify(value).replace(/</g, '\\u003c');
@@ -93,7 +117,7 @@ export function contractsTableHTML(config, page, {supplierId, count, url} = {}) 
   const seed = {supplierId: supplierId || null, count, rows: config.rows, page};
   return `<div data-contracts-table>${supplierId ? '':contractGuide}${dataTableHTML(config, page, url)}<script type="application/json" data-contracts-seed>${json(seed)}</script></div>`;
 }
-export async function mountContractsTable(el, {supplierId, count, seed, signal, params} = {}) {
+export async function mountContractsTable(el, {supplierId, count, seed, signal, params, onSearch} = {}) {
   if (seed) {
     const node = el.ownerDocument.querySelector('#prerender [data-contracts-seed]');
     if (node && JSON.parse(node.textContent).supplierId === (supplierId || null)) node.closest('[data-contracts-table]')?.remove();
@@ -133,5 +157,5 @@ export async function mountContractsTable(el, {supplierId, count, seed, signal, 
   if (signal?.aborted) return {destroy() {}};
   const config = contractsTableConfig({supplierId, rows: seed.rows, count});
   el.innerHTML = dataTableHTML(config, seed.page || pendingPage(config), location.href);
-  return mountDataTable(el.querySelector('[data-datatable]'), config);
+  return mountDataTable(el.querySelector('[data-datatable]'), config, {onSearch});
 }

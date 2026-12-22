@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {readFileSync} from 'node:fs';
 import {contractsFixture} from './contracts-table-fixture.mjs';
-import {contractTitle, contractRows, placeholderContract, ausTenderURL, contractsTableConfig, contractsHubHTML, supplierContractsHTML, publicContractQuery} from '../public/contracts-table.js';
+import {mountDataTable} from '../public/datatable.js';
+import {contractTitle, contractRows, placeholderContract, ausTenderURL, contractsTableConfig, contractsHubHTML, supplierContractsHTML, publicContractQuery, supplierNoticeHTML} from '../public/contracts-table.js';
 import {offline, loadWorker} from './worker-harness.mjs';
 
 const pub = new URL('../public/', import.meta.url).pathname;
@@ -87,6 +88,49 @@ test('the fixture searches CN ids, combines facets with ranges, pages, and expor
   const second=await (await fixture(base)).json();assert.equal(second.page,2);assert.notEqual(second.rows[0].id,first.rows[0].id);
 });
 
+test('supplier introductions match exact notices only and use the public record for every field', () => {
+  const award = {id:'CN12', title:'AB1234', description:'Goods & <services>', agency:'A & B', amount:129.5,
+    start_date:'1900-01-01', end_date:'2026-09-17', url:'https://www.tenders.gov.au/Cn/Show/123'};
+  const records = [{...award,id:'CN123',amount:700}, award, {id:'CN13',amount:0}];
+  const html = supplierNoticeHTML(records, ' cn12 ');
+  assert.match(html,/Goods &amp; &lt;services&gt;/);
+  assert.match(html,/A &amp; B · End date 17 Sep 2026/);
+  assert.match(html,/\$129\.50/);
+  assert.match(html,/Show\/123".*Read notice CN12 on AusTender/);
+  assert.doesNotMatch(html,/1900|CN123|AB1234/);
+  assert.match(supplierNoticeHTML([{...award,url:'https://example.org/'}], 'CN12'), /KeywordSearch\?keyword=CN12".*Find CN12/);
+  for (const q of ['CN1', 'CN13', 'CN14']) {
+    const missing = supplierNoticeHTML(records, q);
+    assert.match(missing, /No exact match/);
+    assert.doesNotMatch(missing, /href=|\$/);
+  }
+  for (const q of [undefined,'','A & B','CN12<script>']) assert.equal(supplierNoticeHTML(records,q),'');
+  assert.equal(publicContractQuery(new URLSearchParams('t.q=CN12&contract=CN123')).q,'CN12');
+  assert.equal(publicContractQuery(new URLSearchParams('t.q=&contract=CN123')).q,undefined);
+});
+
+test('the supplier introduction follows the table search through edits and Clear all', () => {
+  const contracts = [{id:'CN1',amount:10,title:'First notice'}, {id:'CN2',amount:20,title:'Second notice'}];
+  const params = new URLSearchParams('t.q=CN1');
+  const dom = new JSDOM(supplierContractsHTML(contracts, 's-fixture', params), {url:'https://opax.test/supplier?' + params});
+  const root = dom.window.document.querySelector('[data-datatable]');
+  const config = contractsTableConfig({supplierId:'s-fixture', rows:contractRows(contracts)});
+  let intro;
+  const table = mountDataTable(root, config, {onSearch: q => { intro = supplierNoticeHTML(contracts, q); }});
+  try {
+    assert.match(intro, /First notice/);
+    const input = root.querySelector('[data-search]');
+    input.value = 'CN2';
+    input.dispatchEvent(new dom.window.Event('input', {bubbles:true}));
+    input.form.dispatchEvent(new dom.window.Event('submit', {bubbles:true,cancelable:true}));
+    assert.match(intro, /Second notice/);
+    assert.equal(dom.window.location.search, '?t.q=CN2');
+    root.querySelector('[data-clear]').click();
+    assert.equal(intro, '');
+    assert.equal(dom.window.location.search, '');
+  } finally { table.destroy(); dom.window.close(); }
+});
+
 test('supplier SSR preserves facts, renders a real first page, and ignores table state in its canonical', async () => {
   const restore=offline();
   try {
@@ -102,6 +146,22 @@ test('supplier SSR preserves facts, renders a real first page, and ignores table
     assert.doesNotMatch(html,/Loading contracts|Opening the contract/);
     const payload=JSON.parse(html.match(/<script type="application\/json" data-contracts-seed>(.*?)<\/script>/s)[1]);
     assert.equal(payload.supplierId,supplier.id);assert.ok(payload.rows.length<=2000);
+    assert.match(html,/Largest listed contract/);
+    const largest = Math.max(...payload.rows.map(row => row.amount));
+    const award = payload.rows.find(c => c.amount > 0 && c.amount < largest);
+    for (const key of ['contract', 't.q']) {
+      const linked = await worker.fetch(path + '?' + key + '=' + award.id);
+      assert.equal(linked.headers.get('x-robots-tag'),'noindex');
+      const doc = new JSDOM(await linked.text()).window.document;
+      const first = doc.querySelector('#prerender a[href*="tenders.gov.au"]');
+      assert.equal(first?.href, ausTenderURL(award));
+      assert.ok(first.textContent.includes(award.id));
+      assert.doesNotMatch(doc.querySelector('#prerender').textContent, /Largest listed contract/);
+      const record = doc.querySelector('[data-contract-notice]');
+      assert.equal(record.querySelector('h2').textContent, award.title);
+      assert.ok(record.textContent.includes(award.agency));
+      assert.match(record.textContent, /[Aa]ward value.*[Pp]ayments/);
+    }
     const guarded=supplierContractsHTML([{id:'CN1',title:'</script><script>bad()</script>',amount:10,start_date:'2026-01-01'}],supplier.id,new URLSearchParams());
     assert.doesNotMatch(guarded,/<script>bad\(\)/);
   } finally {restore();}
