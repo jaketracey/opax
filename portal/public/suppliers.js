@@ -1,5 +1,5 @@
-import {mountSuppliersTable} from './suppliers-table.js?v=ae80986c6f';
-import {mountContractsTable} from './contracts-table.js?v=f5930a6493';
+import {mountSuppliersTable} from './suppliers-table.js?v=62ecb227fc';
+import {mountContractsTable, publicContractQuery, supplierNoticeHTML} from './contracts-table.js?v=dedde39ce1';
 /* Supplier entries: recorded procurement, source notices and funding cross-links.
    No dependencies but the shared formats; the host router owns mounting and calls destroy on departure. */
 import { shortDate, shortMoney } from "./format.js";
@@ -243,11 +243,20 @@ async function renderProfile(root, profile, meta, helpers, life, suppliers) {
   ]);
   const seedNode = document.querySelector('#prerender [data-contracts-seed]');
   const seed = seedNode ? JSON.parse(seedNode.textContent) : null;
-  // The head: the name, one meta line, the lede and the three figures (ui-stats).
+  const overview = `<p class="ui-lede supplier-lede">${top ? `${esc(top.name)} accounts for ${percent(share)} of the recorded contract value.` : "No agency breakdown for this supplier."}</p>
+    ${nextSteps?.supplierEvidence?.(profile.contracts) || ''}`;
+  const initial = publicContractQuery(helpers.params || new URLSearchParams());
+  let notice = supplierNoticeHTML(profile.contracts, initial.q);
+  // Keep the source in sync with the shareable table search, including Clear all.
+  function onSearch(value) {
+    const next = supplierNoticeHTML(profile.contracts, value);
+    if (next === notice || !life.alive()) return;
+    notice = next;
+    root.querySelector('[data-supplier-intro]').innerHTML = notice || overview;
+  }
   root.innerHTML = `<div class="supplier-page supplier-entry"><div class="ui-page-head supplier-head"><h1 id="subject-title" tabindex="-1">${esc(profile.name)}</h1><p class="ui-page-meta">Commonwealth supplier${profile.abn ? ` · ABN ${esc(profile.abn)}` : ""}</p>
-    <p class="ui-lede supplier-lede">${top ? `${esc(top.name)} accounts for ${percent(share)} of the recorded contract value.` : "No agency breakdown for this supplier."}</p>
-    ${nextSteps?.supplierEvidence?.(profile.contracts) || ''}
-    ${statsHTML([[shortMoney(profile.total), "Recorded contract value", currency(profile.total)], [number(profile.count), "Contracts"], [number(agencies.length), "Agencies"]])}</div>
+    <div data-supplier-intro>${notice || overview}</div>
+    ${statsHTML([[shortMoney(profile.total), "All recorded awards", currency(profile.total)], [number(profile.count), "Contracts"], [number(agencies.length), "Agencies"]])}</div>
     <div class="supplier-profile-grid"><div class="supplier-profile-main">${agencyChart(agencies, Number(profile.total), ids, meta)}${nextSteps ? nextSteps.nextStepsHTML(nextSteps.supplierNextSteps(profile, { agencyHref: (name) => agencyUrl(name, ids), suppliers: suppliers || [], contractTitle }), { pageType: "supplier", id: "supplier-next" }) : ""}<section class="ui-section supplier-section" id="supplier-connections"><h2 class="ui-section-title">Agency connections</h2><p class="ui-section-note">Explore the agencies awarding contracts to this supplier.</p><div class="supplier-money-map supplier-agency-map"></div></section>${yearChart(years, profile.undated)}<div class="supplier-growth"></div><section class="ui-section supplier-section supplier-funding" id="supplier-funding" hidden></section><section class="ui-section supplier-section supplier-evidence" hidden></section><section class="ui-section supplier-section supplier-taxcharity" hidden></section><section class="ui-section supplier-section supplier-mentions"></section>
       <section class="ui-section supplier-section" id="supplier-contracts"><div data-contracts-table></div>${procurementSourceHTML(meta, profile.caveats || [])}</section>
       ${withheldHTML(profile.withheld, ids)}
@@ -292,7 +301,7 @@ async function renderProfile(root, profile, meta, helpers, life, suppliers) {
   life.cleanup(settle);
   try {
     const handle = await mountContractsTable(table, {supplierId: profile.id, count: profile.contracts.length,
-      seed: seeded ? seed : undefined, signal: wait.signal, params: helpers.params});
+      seed: seeded ? seed : undefined, signal: wait.signal, params: helpers.params, onSearch});
     settle();
     if (life.alive()) life.cleanup(() => handle.destroy()); else handle.destroy();
   } catch {settle(); if (life.alive()) table.innerHTML = '<p role="alert">The contract records could not be loaded.</p>';}

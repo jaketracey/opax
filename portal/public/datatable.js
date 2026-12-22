@@ -475,7 +475,7 @@ function setRobots(doc, root, active) {
   }
 }
 
-export function mountDataTable(el, config) {
+export function mountDataTable(el, config, {onSearch} = {}) {
   const root = el.matches?.('[data-datatable]') ? el : el.matches?.('table') ? el.closest('[data-datatable]') : el;
   if (!root) throw new Error('Mount the SSR table or its container');
   const doc = root.ownerDocument, win = doc.defaultView;
@@ -642,6 +642,7 @@ export function mountDataTable(el, config) {
     const encoded = serializeQuery(state,config.urlKey);
     for (const [key,value] of new URLSearchParams(encoded)) url.searchParams.set(key,value);
     replaceURL(url);
+    onSearch?.(state.q || '');
     const tableState=[...url.searchParams.keys()].some(key=>/^(?:.+\.)?(?:q|sort|page|pageSize|f\..+)$/.test(key));
     setRobots(doc,root,view.rejected || Boolean(encoded) || tableState);
     scrubHead();

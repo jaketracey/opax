@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { shortDate, shortMoney } from '../public/format.js';
+import { publicContractQuery, supplierNoticeHTML } from '../public/contracts-table.js';
 import { sourceLineHTML } from '../public/labels.js';
 import { partyUrl } from '../public/canonical-urls.js';
 import { receiptGraph, receiptGraphScope } from '../public/donor-disclosure.js';
@@ -30,7 +31,7 @@ function node() {
 }
 function setup(fetch, mount = async () => ({ destroy() {}, setPaused() {} })) {
   const context = { document: {querySelector:()=>null}, mountSuppliersTable:async()=>({destroy(){}}), mountContractsTable:async()=>({destroy(){}}), fetch, AbortController, URLSearchParams, setTimeout, clearTimeout, history: { replaceState() {} }, shortDate, shortMoney, partyUrl,
-    mountSupplierGrowth: () => {}, supplierDonations: async () => ({html: "", links: []}), sourceLineHTML, receiptGraph, receiptGraphScope,
+    mountSupplierGrowth: () => {}, supplierDonations: async () => ({html: "", links: []}), sourceLineHTML, receiptGraph, receiptGraphScope, publicContractQuery, supplierNoticeHTML,
     loadMapModule: async () => ({ mountMoneyMap: mount }) };
   runInNewContext(source, context);
   return context;
@@ -172,6 +173,14 @@ test('a legacy contract search link reaches the shared supplier table', async ()
   assert.equal(options.count, 1);
   assert.equal(options.params.get('contract'), 'CN1');
   assert.match(root.innerHTML, /data-contracts-table/);
+  assert.match(root.innerHTML, /Example award.*Find CN1 on AusTender/s);
+  const intro = root.querySelector('[data-supplier-intro]');
+  options.onSearch('CN2');
+  assert.match(intro.innerHTML, /No exact match/);
+  options.onSearch('');
+  assert.match(intro.innerHTML, /accounts for 100%/);
+  options.onSearch('cn1');
+  assert.match(intro.innerHTML, /Find CN1 on AusTender/);
 });
 
 test('supplier entry: h1 title, h2 sections, and no Identity filler when the register has nothing', async () => {
