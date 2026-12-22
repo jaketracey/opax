@@ -120,20 +120,25 @@ def database_projection(db, published):
             "_meta": {"member_coverage": "recorded", "source": "parli.db-ext-divisions", "schema": 1},
         }
     seen = {}
+    corrections = vote_member_evidence.vic_name_corrections(db)
     for row in db.execute(
             "SELECT division_id, person_id, person_name, vote, party FROM ext_votes "
             "ORDER BY division_id, person_name, person_id"):
         division = divisions.get(row["division_id"])
         if not division or not row["person_name"]:
             continue
+        name = corrections.get((row["division_id"], row["person_name"]), row["person_name"])
         member = rules.publishable_member(
-            {"name": row["person_name"], "person_id": row["person_id"],
-             "person_slug": person_slug(row["person_name"]), "vote": row["vote"],
+            {"name": name, "person_id": row["person_id"],
+             "person_slug": person_slug(name), "vote": row["vote"],
              **({"party": row["party"]} if row["party"] else {})})
         identity = (member["name"], member["person_id"])
         if identity not in seen.setdefault(row["division_id"], set()):
             division["members"].append(member)
             seen[row["division_id"]].add(identity)
+    # The database ordered these rows by their old names, sometimes by page number.
+    for did, _ in corrections:
+        divisions[did]["members"].sort(key=lambda member: member["name"])
     label_coverage(divisions)
     return divisions
 

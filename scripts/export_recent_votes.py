@@ -62,14 +62,6 @@ def vote_order(row):
     return row["date"], re.sub(r"\d+", lambda m: m[0].zfill(20), row["division_id"])
 
 
-def vic_hansard_asset(url):
-    """Recognize the official PDF path after Victoria's rotating asset prefix."""
-    match = re.fullmatch(
-        r"https://www\.parliament\.vic\.gov\.au/[0-9a-f]{6}"
-        r"(/globalassets/hansard-daily-pdfs/(hansard-\d+-\d+)/\2\.pdf)", url or "")
-    return match[1] if match else None
-
-
 def retain_source_urls(data, previous, corrections=None):
     """Keep published citations for otherwise identical Victorian vote rows.
 
@@ -88,8 +80,8 @@ def retain_source_urls(data, previous, corrections=None):
             row = rows.get(old["division_id"])
             if not row or row.get("jur") != "vic" or row == old:
                 continue
-            old_asset = vic_hansard_asset(old.get("source_url"))
-            if not old_asset or old_asset != vic_hansard_asset(row.get("source_url")):
+            old_asset = vote_member_evidence.vic_hansard_asset(old.get("source_url"))
+            if not old_asset or old_asset != vote_member_evidence.vic_hansard_asset(row.get("source_url")):
                 continue
             if not same_reviewed_row(
                     {k: v for k, v in row.items() if k != "source_url"},
@@ -122,7 +114,11 @@ def projection(db, identities, corrections=None):
             "WHERE vote IN ('aye','no','paired','abstain','abstention')"))
     vote_rows.extend((r["jurisdiction"], m.get("person_id"), m["name"].casefold(), m["name"], r["key"], m["vote"])
                      for r, m in vote_member_evidence.database_recoveries(db))
+    vic_names = vote_member_evidence.vic_name_corrections(db)
     for jur, pid, pkey, name, did, vote in vote_rows:
+        if jur == "vic" and (did, name) in vic_names:
+            name = vic_names[did, name]
+            pkey = name.casefold()
         division = divisions.get(did)
         if not division or not re.fullmatch(r"[a-zA-Z0-9_-]{1,180}", did or "") \
                 or jur != division[5] or not re.fullmatch(r"\d{4}-\d\d-\d\d", (division[3] or "")[:10]) \

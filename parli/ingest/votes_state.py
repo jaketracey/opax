@@ -524,6 +524,9 @@ def run_nsw(args) -> tuple[list[Division], list[Vote], dict]:
 
 VIC_DIVIDED_RE = re.compile(r"^\s*(Assembly|Council) divided on ([a-z][^:]*):?\s*$")
 VIC_SIDE_RE = re.compile(r"^\s*(Ayes|Noes|Pairs?)\s*\((\d+)\)\s*:\s*(.*)$")
+# pdfminer can put the page number, chamber and date on separate lines
+# in the middle of a vote list, even between a given name and surname.
+VIC_ROLL_HEADER_RE = re.compile(r"\d+|Legislative (?:Assembly|Council)(?:\s+\d+)?")
 VIC_FURNITURE_RE = re.compile(
     r"^\s*(\d+\s+Legislative (?:Assembly|Council)\b|.*Legislative (?:Assembly|Council)\s+[–-]\s|[A-Z][A-Z ,'’]{3,}$|"
     r"(?:Mon|Tues|Wednes|Thurs|Fri)day,? \d{1,2} \w+ \d{4}\s*$)"
@@ -632,7 +635,7 @@ def vic_parse_text(text: str, day: dict) -> tuple[list[Division], list[Vote]]:
                 cur = {"Ayes": "aye", "Noes": "no", "Pair": "paired", "Pairs": "paired"}[sm.group(1)]
                 sides[cur] = [int(sm.group(2)), sm.group(3)]
                 continue
-            if VIC_FURNITURE_RE.match(ln) or BILL_RE.search(ln):
+            if VIC_ROLL_HEADER_RE.fullmatch(ln) or VIC_FURNITURE_RE.match(ln) or BILL_RE.search(ln):
                 continue
             rm = VIC_RESULT_RE.match(ln)
             if rm and cur:

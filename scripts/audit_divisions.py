@@ -41,6 +41,8 @@ def audit(public: Path) -> dict:
             finding('recorded_house_roll_contains_presiding_member', key)
         counts["member_rows"] += len(members)
         for member in members:
+            if row["jurisdiction"] == "vic" and re.search(r"\d|Legislative (Assembly|Council)", member.get("name") or ""):
+                finding("possible_vic_page_header", key, name=member["name"])
             party = member.get("party")
             if rules.office_code(party):
                 finding("office_as_party", key, name=member.get("name"), party=party)
