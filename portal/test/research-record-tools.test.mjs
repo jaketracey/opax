@@ -186,6 +186,22 @@ test('a policy proposal gets a cited explanation, even when another point fails 
   assert.ok(out.qualitative.citations[passageId]?.length);
 });
 
+test('a checked proposal can cite a speech and the published bill together without another rewrite', async () => {
+  const { out, failures, m } = await loop('What has Robin Example proposed about public contracts?', [
+    reply([call('sponsored_bills',{person:'Robin Example',query:'contracts'},'a'),call('search',{query:'fixture contracts'},'b')]),
+    reply([call('answer',{facts:[1,2],points:[
+      {claim:'Robin Example called for contracts to be published in full.',id:passageId,quote:'the fixture contracts must be published in full'},
+      {claim:'The bill would apply to 30% of contracts.',id:'fact-2',quote:'30% of contracts'},
+    ]},'c')]),
+  ]);
+  assert.deepEqual(failures,[]);
+  assert.match(out.answer,/published in full/);
+  assert.match(out.answer,/30% of contracts/);
+  assert.ok(out.qualitative.citations[passageId]?.length);
+  assert.ok(out.qualitative.sources.some(s=>s.cited && s.resource==='fact-2' && s.kind==='bill' && s.url.endsWith('/bill/au-federal-s1234')));
+  assert.equal(m.doGenerateCalls.length,2);
+});
+
 test('a register-only finish for a proposal is prompted to explain the measure, with the summary retained if writing stops',async()=>{
   const question = 'What has Robin Example proposed about public contracts?';
   const {out} = await loop(question,[

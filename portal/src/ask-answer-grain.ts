@@ -36,7 +36,8 @@ export function asksForProposals(question: string): boolean {
 }
 
 export function personOverviewHint(question: string, people: readonly string[], billSpeech = false): string {
-  if (!billSpeech && asksForProposals(question)) return 'Lead with what would change, how it would work and who would be affected. Give concrete measures from speeches and bills, using short topic words in sponsored_bills. Cite each measure with its own passage or fact ID. ' +
+  if (!billSpeech && asksForProposals(question)) return 'Lead with what would change, how it would work and who would be affected. Give concrete measures from speeches and bills, using short topic words in sponsored_bills. Prefer 3 to 5 concise points when available unless the reader specifies a number. ' +
+    'Give each distinct action its own point, with the passage or fact ID supporting it. Never merge two speeches or dates into a point with one citation. Use only details present in that point’s own source. ' +
     'Distinguish proposals from enacted law. Only attribute sponsorship when the register confirms it. Seconding, moving a motion and arguing in favour are different actions. Treat OPAX bill summaries as secondary explanations, never quotations from a speaker. Omit register counts, status codes and sponsorship lists unless requested. '
   return people.length === 1 && !billSpeech && /^what\b.*\b(?:said|say|spoken)\b/i.test(question)
     ? 'For this named-person topic overview give 4 to 6 dated points from different verified speeches when available. Name the speaker and anchor each point in a short verbatim phrase. Keep each point under 40 words and omit details absent from its own passage. ' : ''

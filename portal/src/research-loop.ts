@@ -467,7 +467,16 @@ export function createResearch(options: ResearchOptions): Research {
     const squash = (v: string) => v.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase()
     const factPassages = (): Map<string, Passage> => {
       const { all, tools, coverage } = recordFacts(), out = new Map<string, Passage>()
-      for (const f of all) if (tools.has(f.id) && !coverage.has(f.id) && f.cite.url) out.set(`fact-${f.id}`, { id: `fact-${f.id}`, resource: `fact-${f.id}`, slug: '', title: f.cite.label, text: f.text, url: f.cite.url, kind: f.cite.kind, ...(f.cite.remuneration?{remuneration:f.cite.remuneration}:{}) })
+      for (const f of all) {
+        const tool = tools.get(f.id)
+        if (!tool || coverage.has(f.id) || !f.cite.url) continue
+        // A point grounded in the published bill can stand alongside checked
+        // speeches. Keep register counts and external metadata as record facts.
+        const bill = explainProposals && tool === 'sponsored_bills' && f.cite.kind === 'record' && /\/bill\/au-federal-/.test(f.cite.url)
+        const id = `fact-${f.id}`
+        out.set(id, { id, resource: id, slug: '', title: f.cite.label, text: f.text, url: f.cite.url,
+          kind: bill ? 'bill' : f.cite.kind, ...(f.cite.remuneration ? { remuneration: f.cite.remuneration } : {}) })
+      }
       return out
     }
     const citeRecordFacts = (points: unknown[], facts: Map<string, Passage>): unknown[] => points.map(raw => {
