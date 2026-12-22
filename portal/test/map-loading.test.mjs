@@ -197,7 +197,9 @@ test('content replacing a skeleton fades in over the standard duration, and not 
   assert.ok(at > 0);
   const block = style.lastIndexOf('@media', at);
   assert.equal(style.slice(block, style.indexOf('{', block)).trim(), '@media (prefers-reduced-motion: no-preference)');
-  assert.match(style.slice(block, at + 80), /:not\(\.answer-skeleton, \.subject-skel, :has\(\.answer-skeleton\)\) \{\s*animation: settle-in var\(--duration-standard\) var\(--ease-standard\) both;/);
+  // backwards, never both or forwards: a held end keyframe keeps each block a
+  // stacking context, and the next block then paints over the head's open ⋯ menu.
+  assert.match(style.slice(block, at + 80), /:not\(\.answer-skeleton, \.subject-skel, :has\(\.answer-skeleton\)\) \{\s*animation: settle-in var\(--duration-standard\) var\(--ease-standard\) backwards;/);
   assert.match(style, /--duration-standard: 200ms;/);
   // The drawing field's fade-out is gated the same way; app.js removes it at once under reduced motion.
   assert.match(style, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.map-drawing \{ transition: opacity var\(--duration-standard\)/);

@@ -1648,10 +1648,14 @@ button.link.result-title:hover { color: var(--bronze-ink); }
 /* Content that takes a skeleton's place fades in over the standard duration
    rather than snapping in: each block a page appends where its bars stood
    runs this once, as it is inserted. The bars themselves, and any block still
-   holding one, do not. Nothing moves under reduced motion. */
+   holding one, do not. Nothing moves under reduced motion.
+   The fill is backwards, not both: a fill that holds the end keyframe keeps an
+   opacity animation applied, so each block stays its own stacking context and
+   a later block (the Ask box under a bill's head) paints over the head's open
+   ⋯ menu whatever the menu's z-index. Opacity 1 is the resting value anyway. */
 @media (prefers-reduced-motion: no-preference) {
   :is(#bill-body, #subject-sections, #subject-infobox, #bill-text-slot) > :not(.answer-skeleton, .subject-skel, :has(.answer-skeleton)) {
-    animation: settle-in var(--duration-standard) var(--ease-standard) both;
+    animation: settle-in var(--duration-standard) var(--ease-standard) backwards;
   }
 }
 @keyframes settle-in { from { opacity: 0; } to { opacity: 1; } }
