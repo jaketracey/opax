@@ -49,8 +49,9 @@ export const STORY_MAX_SLIDES = 10
  *  5: a cover whose line is a summary sentence carries a small "Machine-written summary" line under it.
  *  6: a bill's cover says "Passed" with the day it passed, or "Royal Assent" with that day; never the one as the other.
  *  7: Public Sans slides, dated covers, typographic grant awards and edition palettes.
- *  8: full award ledgers leave room for the disclosure above the rows. */
-export const STORY_VERSION = 8
+ *  8: full award ledgers leave room for the disclosure above the rows.
+ *  9: bill picture slides keep the full affected group in view. */
+export const STORY_VERSION = 9
 
 /** Where a slide is drawn: the feed carousel at 4:5, or a story frame at 9:16. */
 export type StoryFormat = 'feed' | 'story'

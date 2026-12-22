@@ -13,7 +13,7 @@ import { reportsEnabled, reportsPath } from './reports-gate'
 import { shortMoney as compactMoney } from '../public/format.js'
 import { MACHINE_SUMMARY_WORDS, MACHINE_SUMMARY_PREFIX, MACHINE_SUMMARY_LABEL } from './machine-notice'
 import { ACCEPTED_LICENCE, photosFor, photoFor, billPhotosFor, validStory, type PhotoCatalogue, type StorySlide, type StoryPhoto } from './story'
-import { coverTitleFits } from './og'
+import { coverTitleFits, fitPictureFact } from './og'
 import { PROCEDURAL_TITLES_PATH } from '../public/vote-tables.js'
 import { decidingDivision, type BillReading, type DivisionOutcomeWord } from '../public/bill-division.js'
 
@@ -816,8 +816,9 @@ async function billSlides(sources: DailyPostSources, bill: BillIndexItem, record
   const speeches = record?.speeches ?? []
   const first = speeches.filter(sp => sp.speaker && sp.date).sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))[0]
   // A second photograph of the same chamber if the catalogue has one; otherwise the cover's again, never the other chamber.
-  const secondPhoto = affected ? (ids.length > 1 ? takePhoto(billPhotos, ids, 1) : cover.photo) : null
-  const touches: StorySlide | null = affected && secondPhoto ? { type: 'picture', kicker: 'Who it touches', title: clip(affected.replace(/\.$/, ''), 96), photo: secondPhoto, quote: null,
+  const impact = affected.replace(/\.$/, '')
+  const secondPhoto = fitPictureFact(impact, speeches.length > 0) ? (ids.length > 1 ? takePhoto(billPhotos, ids, 1) : cover.photo) : null
+  const touches: StorySlide | null = affected && secondPhoto ? { type: 'picture', kicker: 'Who it touches', title: impact, photo: secondPhoto, quote: null,
     lines: [speeches.length ? `Speeches in the record: ${formatNumber(speeches.length)}${first ? `, beginning with ${first.speaker} on ${formatDate(first.date)}` : ''}.` : ''].filter(Boolean),
     alt: `Who it touches: ${affected}${speeches.length ? ` Speeches in the record: ${speeches.length}.` : ''}` } : null
   const rows = [...new Map((record?.sources ?? []).filter(src => src.kind && SOURCE_LABELS[src.kind]).map(src => [SOURCE_LABELS[src.kind as string], `${SOURCE_LABELS[src.kind as string]}${src.licence ? `, ${src.licence}` : ''}`])).values()].slice(0, 3)

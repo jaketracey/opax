@@ -166,6 +166,41 @@ test('the engraving cover with a note holds every row of words at its height: a 
   assert.ok(!walk(storySlideTree(tall, { photo, credit })).some(n => n.props?.style?.flexShrink === 0));
 });
 
+// The renderer emits separate text nodes for words, currency signs and punctuation.
+async function renderedRows(tree, format) {
+  const height = format === 'feed' ? 1350 : 1920;
+  const svg = await satori(tree, {width: 1080, height, fonts, embedFont: false});
+  const rows = [];
+  for (const [, attrs, text] of svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)) {
+    const y = Number(/\by="([^"]+)"/.exec(attrs)?.[1]);
+    if (rows.at(-1)?.y === y) rows.at(-1).text += text;
+    else rows.push({y, text});
+  }
+  return rows;
+}
+
+test('the bill picture shows the entire affected group between the credit and the footer', async () => {
+  const message = 'The levy would affect holders of export licences under the Domestic Gas Reservation Act 2026';
+  const detail = 'Speeches in the record: 12, beginning with Example Member on 17 Sep 2026.';
+  const long = 'The amendment would affect registered providers, their staff and the organisations responsible for monitoring compliance with the new requirements, except providers already covered by a state scheme';
+  const longest = long + ', employers and employees of approved organisations, education providers in rural and remote areas, members of the review panel and the bodies responsible for assessing applications';
+  for (const [title, lines] of [[message, []], [long, [detail]], [longest, [detail]]]) {
+    for (const format of ['feed', 'story']) {
+      const slide = { ...slides.picture, kicker: 'Who it touches', title, lines, quote: null };
+      const tree = storySlideTree(slide, {photo, credit}, format);
+      assert.ok(texts(tree).includes(title), 'keep the last words visible');
+      const rows = await renderedRows(tree, format);
+      const label = rows.findIndex(r => r.text === 'WHO IT TOUCHES');
+      const footer = rows.findIndex(r => r.text === 'OPAX.COM.AU');
+      assert.ok(label > 0 && footer > label + 1);
+      assert.match(rows[label - 1].text, /CC BY-SA 3.0/);
+      assert.equal(rows.slice(label + 1, footer).map(r => r.text.trim()).join(' '), [title, ...lines].join(' '));
+      assert.ok(rows[footer].y - rows[footer - 1].y >= 60, 'leave room above the footer');
+      assert.ok(rows.every((r, i) => !i || r.y - rows[i-1].y >= 30), 'text lines stay separate');
+    }
+  }
+});
+
 test('a full awards ledger keeps the disclosure between the headline and the first row', async () => {
   const reference = 'Disclosed donor: University of Example Australia, AEC annual return · 2023-24 · https://transparency.aec.gov.au/';
   const slide = {
@@ -178,14 +213,7 @@ test('a full awards ledger keeps the disclosure between the headline and the fir
   for (const format of ['feed', 'story']) {
     const tree = storySlideTree(slide, {}, format);
     assert.ok(texts(tree).includes('Autonomous learning for decision making in…'));
-    const svg = await satori(tree, {width: 1080, height: format === 'feed' ? 1350 : 1920, fonts, embedFont: false});
-    // The renderer emits separate text nodes for words, currency signs and punctuation.
-    const parts = [];
-    for (const [, attrs, text] of svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)) {
-      const y = Number(/\by="([^"]+)"/.exec(attrs)?.[1]);
-      if (parts.at(-1)?.y === y) parts.at(-1).text += text;
-      else parts.push({y, text});
-    }
+    const parts = await renderedRows(tree, format);
     const start = parts.findIndex(p => p.text.startsWith('Disclosed'));
     const end = parts.findIndex(p => p.text.startsWith(slide.rows[0].c1));
     const disclosure = parts.slice(start, end);
@@ -239,7 +267,7 @@ test('the closing slide is the page address alone: no path line under it, no wor
 
 test('the Victorian CTA keeps the address-only design and the exact small authorisation outside its clipped body', () => {
   const line = 'Authorised by Jake Tracey, Noice Pty Ltd, Level 6, 608/343 Little Collins Street, Melbourne VIC 3000.';
-  assert.equal(STORY_VERSION, 8, 'the new social artwork has its own cache key');
+  assert.equal(STORY_VERSION, 9, 'the new social artwork has its own cache key');
   const slide = {...slides.source, path: 'legacy path must not be drawn', authorisation: line};
   for (const format of ['feed', 'story']) {
     const tree = storySlideTree(slide, {}, format);
