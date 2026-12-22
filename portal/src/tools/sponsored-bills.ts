@@ -67,6 +67,7 @@ export const tool: ToolDefinition = {
         const proposal = proposalText(raw)
         const title = `${person.name} sponsored the ${b.title}.`
         citations.push({ kind: 'record', url: proposal ? url : source_url ?? url,
+          ...(proposal ? { billSummary: { key: String(b.key), title: String(b.title), sponsor: person.name, excerpt: proposal, sourceUrl: source_url } } : {}),
           text: proposal ? `${title} OPAX’s machine-written summary explains the proposal. ${proposal}` : title })
       } else {
         citations.push({ kind: 'record', url: source_url ?? url, text: clip(`${person.name} is the recorded sponsor of ${b.title}; introduced ${b.introduced ?? 'date not recorded'}${b.originating_house ? ' in ' + b.originating_house : ''}; status ${raw.status ?? 'not recorded'}${ending(raw).ended_label ? ` (${ending(raw).ended_label})` : ''}${raw.status_as_of ? ' as at ' + raw.status_as_of : ''}.` + (lifecycle ? ` Recorded stages: ${lifecycle.key_dates.map(s => `${s.date ?? 'undated'} ${s.stage} (${s.house ?? 'house not recorded'})`).join('; ')}.` : ''), 2200) })

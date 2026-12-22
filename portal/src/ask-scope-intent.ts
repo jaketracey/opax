@@ -1,3 +1,5 @@
+import { asksForProposals } from './ask-answer-grain.ts'
+
 /** Interpret common record-word spelling slips consistently, without changing quoted source titles. */
 export const recordIntentText = (question: string): string => question.toLowerCase()
   .replace(/\b(?:bils|bilks)\b/g, 'bills').replace(/\bdivisoons?\b/g, word => word.endsWith('s') ? 'divisions' : 'division')
@@ -43,6 +45,12 @@ export function offScopeQuestion(question: string): boolean {
 export function isBillSpeechQuestion(question: string): boolean {
   // Reader instructions about uncertainty do not ask for a member's words.
   question = question.replace(/\bsay\s+(?:so|if\b[^.!?]*)/gi, '')
+  // A request to use both kinds of evidence shouldn't turn a question
+  // about a proposal into a request for Hansard alone.
+  if (asksForProposals(question) && !/\b(?:say|said|quote|only|without|not)\b/i.test(question)) {
+    const instruction = question.match(/\b(?:use|using|cite|include|draw on|based on)\b[^.!?]*/i)?.[0] ?? ''
+    if (/\bbill (?:summar(?:y|ies)|texts?)\b/i.test(instruction) && /\bspeech(?:es)?\b/i.test(instruction)) return false
+  }
   return /\bbill\b/i.test(question) && /\b(?:say|said|think|thought|r(?:e)?ckon|speak\w*|speeches|speech|spoke|spoken|statements?|remarks?)\b/i.test(question) &&
     !/\b(?:when|who)\b.{0,180}\b(?:introduc\w*|sponsor\w*|assent|first come in)\b/i.test(question)
 }
