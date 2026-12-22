@@ -1,18 +1,17 @@
 /* The Senate video card (video-card.js): the video's YouTube thumbnail under a
    navy scrim, with a play glyph, the title, the date and the source, until
    pressed; then the Senate's player at 16:9. Without the image (blocked, or
-   slow) it is the plain navy poster. The poster
-   holds 16:9 as a minimum (aspect-ratio with min-height auto), so a long title
-   or large text grows the card instead of clipping the glyph. */
+   slow) it is the plain navy poster. Use the frame width for a 16:9 minimum
+   so wrapped titles and sources can make the poster taller than the player. */
 .video-section .video-note { font: var(--type-fine); color: var(--ink-soft); margin: 0 0 var(--space-group); max-width: 46rem; }
 .video-section > .ui-section-title + .video-cards { margin-top: var(--space-group); }
 .video-cards { display: grid; gap: var(--space-group); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); max-width: 60rem; }
 .video-card { margin: 0; min-width: 0; }
-.video-frame { background: var(--navy); border-radius: var(--radius-md); }
+.video-frame { container-type: inline-size; background: var(--navy); border-radius: var(--radius-md); }
 .video-frame > iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: inherit; }
 .video-facade {
   display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
-  gap: var(--space-row); width: 100%; aspect-ratio: 16 / 9; margin: 0; padding: var(--sp-16);
+  gap: var(--space-row); width: 100%; min-height: calc(100cqi * 9 / 16); margin: 0; padding: var(--sp-16);
   border: 0; border-radius: inherit; background: var(--navy); color: var(--on-navy); text-align: left; cursor: pointer;
   font: inherit; transition: background-color var(--duration-quick) var(--ease-standard);
   position: relative; overflow: hidden; isolation: isolate;
@@ -31,9 +30,9 @@
 .video-play circle { fill: none; stroke: var(--bronze-bright); stroke-width: 1.5; }
 .video-play path { fill: var(--on-navy); }
 .video-facade:hover .video-play circle { fill: var(--bronze-bright); fill-opacity: 0.16; }
-.video-text { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
-.video-title { font: var(--type-strong); color: var(--on-navy); overflow-wrap: anywhere; }
-.video-meta { font: var(--type-fine); color: var(--on-navy-soft); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.video-text { display: flex; flex-direction: column; gap: var(--sp-4); align-self: stretch; overflow-wrap: anywhere; }
+.video-title { font: var(--type-strong); color: var(--on-navy); }
+.video-meta { font: var(--type-fine); color: var(--on-navy-soft); text-wrap: balance; }
 .video-caption { margin-top: var(--space-tight); font: var(--type-metadata); }
 .video-caption a { display: inline-flex; align-items: center; min-height: var(--size-target); }
 /* "More Senate video", "All first speeches": the way on to /video/senate under a block of cards. */

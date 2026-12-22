@@ -7,6 +7,7 @@
  * driven over CDP with audio muted, and every request off the local origin is failed
  * and recorded: the page must ask for nothing from YouTube before a press.
  * Ports: 9008 (preview), 9009 (Chrome DevTools). Chrome is stopped by its own PID. */
+import assert from 'node:assert/strict';
 import {readFile, mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {resolve, dirname} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -92,6 +93,22 @@ try {
     overflow: document.documentElement.scrollWidth > innerWidth, years: [...document.querySelectorAll(".video-year")].map(s => s.id),
     chips: [...document.querySelectorAll(".video-kinds a")].map(a => a.textContent + (a.getAttribute("aria-current") ? " (current)" : "")),
     others: document.querySelectorAll(".video-others li").length, height: document.documentElement.scrollHeight})`;
+  // A page can fit the viewport while the poster clips a long title or its source.
+  await viewport(320);
+  await go('/video/senate');
+  assert.ok(await until('!!document.querySelector(".video-facade")'));
+  for (const size of [100, 200]) {
+    const clipped = await evaluate(`(async () => {
+      document.documentElement.style.fontSize = '${size}%';
+      // Include years that would otherwise skip layout below the fold.
+      document.querySelectorAll('.video-year').forEach(year => year.style.contentVisibility = 'visible');
+      await document.fonts.ready;
+      return [...document.querySelectorAll('.video-facade, .video-title, .video-meta')]
+        .filter(el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
+        .map(el => el.closest('.video-facade').dataset.videoId);
+    })()`);
+    assert.deepEqual(clipped, [], `Clipped Senate video cards at 320px with ${size}% text`);
+  }
   for (const width of [1440, 390]) {
     await viewport(width);
     await go('/video/senate');
