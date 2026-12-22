@@ -42,7 +42,7 @@ import { recordAnswerLines, payOnlyQuestion } from './research-record-answer'
 import {markRemunerationFacts, remunerationWritingInput, PUBLIC_SERVANT_SCOPE_RULE} from './research-pay-facts'
 import { withRecordedChambers } from './ask-chamber-phrases'
 import { broadAbsenceQuestion, verifiedAbsenceCount, absenceClaim } from './research-absence'
-import { broadTopicOverview, overviewResearchHint, overviewContextOnly, overviewSearchPlan, personOverviewHint } from './ask-answer-grain'
+import { asksForProposals, broadTopicOverview, overviewResearchHint, overviewContextOnly, overviewSearchPlan, personOverviewHint } from './ask-answer-grain'
 import { modelProse, usableProse } from './research-text-answer'
 import { generateResearchText, answerEntryScanner, researchPreviewGuard } from './research-generation'
 import { interruptedResearchAnswer } from './research-sentence-stream'
@@ -143,6 +143,7 @@ export function createResearch(options: ResearchOptions): Research {
     const calculated=context.named.inferredPartyModelOnly?null:await federalPartyMoneyAnswer({...options.input,question},assets)
     if(calculated)return {steps:[],results:[],selected:[],rounds:0,tokens:{input:0,output:0},costUsd:0,qualitative:publicPartyMoneyAnswer(calculated) as unknown as QualitativeAnswer}
     const qualitativeRun = !classifyAgentic(question).shape || classifyAgentic(question).rule === 'electorate-data'
+    const explainProposals = qualitativeRun && asksForProposals(question) && !isBillSpeechQuestion(question)
     let constraints = extractAskConstraints(question, context.period, context.named, options.input as Record<string, unknown> ?? {})
     context.constraints = constraints
     const overviewSearches = overviewSearchPlan(question, constraints.dated, constraints.jurisdiction)
@@ -248,6 +249,7 @@ export function createResearch(options: ResearchOptions): Research {
             return errorResult(step.tool, 'invalid tool arguments')
           }
           const scopedDeps = { ...deps, signal: controller.signal, ...(deps.withSignal?.(controller.signal) ?? {}) }
+          if (explainProposals && step.tool === 'sponsored_bills') scopedDeps.toolEnv = { ...deps.toolEnv, explainProposals: true }
           const raw = await (action ? action(scopedDeps, step.args) : TOOL_SPECS.find(t => t.name === step.tool)!.run(scopedDeps, step.args))
           return terminal ? raw : guardToolPeriod(guardExactLookupResult(raw, constraints), step, constraints)
         }, controller.signal)
@@ -429,7 +431,7 @@ export function createResearch(options: ResearchOptions): Research {
     }
     // The listed bill records themselves (count_records include_records), not a bare count.
     const billRecordsHeld = () => results.some(r => r.ok && r.tool === 'count_records' && Array.isArray(r.data?.records) && (r.data!.records as unknown[]).length > 0)
-    let stringPointsFed = false, coverageFinishFed = false
+    let stringPointsFed = false, coverageFinishFed = false, proposalFeedback = false
     // A list of introduced bills names only bills among the records fetched: each "… Bill 2024" in the points is a held title.
     const plainTitle = (v: unknown) => String(v ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
     const unlistedBill = (points: unknown): boolean => {
@@ -453,6 +455,7 @@ export function createResearch(options: ResearchOptions): Research {
         const fact = all.find(f => f.id === id), tool = tools.get(id)
         if (tool === 'count_records' && !/\b(?:bills?|legislation|divisions?|vot(?:e|ed|es|ing))\b/i.test(recordIntentText(question)) && !isRecordCountQuestion(question)) { why(`fact ${id}: count does not answer what was debated; use source passages`); return [] }
         if (!fact || !tool) { why(`fact ${id}: not a record fact`); return [] }
+        if (explainProposals && tool === 'sponsored_bills' && fact.cite.kind === 'count') return []
         if (constraints.identityPerson && !sourceAboutPerson({title:fact.cite.label,snippet:fact.text,remuneration:fact.cite.remuneration},constraints.identityPerson,true)) { why(`fact ${id}: outside full-name identity`); return [] }
         if (required.length && ['count_speeches', 'speech_trend', 'member_votes'].includes(tool) && !fact.entities?.some(e => required.includes(e))) { why(`fact ${id}: outside_named_scope`); return [] }
         return [{ fact, tool,coverage:coverage.has(id) }]
@@ -568,15 +571,42 @@ export function createResearch(options: ResearchOptions): Research {
       const tally = stats.answer = emptyTally()
       const { named } = context
       const recordPassages = factPassages(), citable = new Map([...recordPassages, ...passages])
-      const written = hearing ? null : modelPoints ? verifyResearchPoints(citeRecordFacts(overview ? (args.points as unknown[]).slice(0,8-facts.length) : args.points as unknown[], recordPassages), citable, question, named, options.positionQuery, roster, why, tally)
+      const proposed = modelPoints && !hearing ? citeRecordFacts(overview ? (args.points as unknown[]).slice(0,8-facts.length) : args.points as unknown[], recordPassages) : []
+      let written = hearing ? null : modelPoints ? verifyResearchPoints(proposed, citable, question, named, options.positionQuery, roster, why, tally)
         : typeof args.text === 'string' && args.text.trim() ? verifyResearchAnswer({ text: args.text, citations: Array.isArray(args.citations) ? args.citations as AnswerDraft['citations'] : [] }, citable, question, named) : null
       // A chamber named for a cited speaker is the one their passage records (ask-chamber-phrases.ts).
       const proofFacts=recordFacts().all.map(f=>({text:f.text,source:{resource:`fact-${f.id}`,slug:'',title:f.cite.label,href:f.cite.url,url:f.cite.url,snippet:f.text,cited:true,kind:f.cite.kind,...(f.cite.remuneration?{remuneration:f.cite.remuneration}:{}),...(f.receipt?{receipt:f.receipt}:{})}}))
       const passageFacts=[...passages.values()].map(p=>({text:p.text,source:{resource:p.resource,slug:p.slug,title:p.title,href:p.url,url:p.url,snippet:p.text,cited:true,kind:p.kind,speaker:p.speaker,date:p.date}}))
-      const figureProblem = written && recordPassages.size && unsupportedRecordFigures(question,written,[...proofFacts,...passageFacts])
+      const evidence = [...proofFacts,...passageFacts]
+      let figureProblem = written && recordPassages.size && unsupportedRecordFigures(question,written,evidence)
+      // Independent proposal points can stand on their own. If a figure in
+      // one fails, rebuild from the cited points that pass and check again.
+      if (figureProblem && explainProposals && proposed.length > 1) {
+        const safe = proposed.slice(0, 15).filter(point => {
+          const one = verifyResearchPoints([point], citable, question, named, options.positionQuery, roster)
+          return one?.sources.length && !unsupportedRecordFigures(question,one,evidence)
+        })
+        const kept = emptyTally()
+        const partial = verifyResearchPoints(safe, citable, question, named, options.positionQuery, roster, why, kept)
+        if (partial && !unsupportedRecordFigures(question,partial,evidence)) {
+          Object.assign(tally, kept, { points_in: proposed.length, drops: { unsupported: proposed.length - safe.length } })
+          written = partial
+          figureProblem = false
+        }
+      }
       if(figureProblem)why('Use the exact figures, owners and periods in the cited record facts')
       const points = written && !figureProblem ? withRecordedChambers(written, id => { const p = passages.get(id); return p ? { chamber: p.chamber ?? null, speaker: p.speaker } : undefined }) : null
       const speech = !hearing && isBillSpeechQuestion(question)
+      if (explainProposals && facts.some(f => f.tool === 'sponsored_bills')) {
+        // Cited points already carry their bill and speech sources. Appending
+        // the register rows would send a complete answer through another rewrite.
+        if (points?.sources.length) facts = facts.filter(f => f.tool !== 'sponsored_bills' && !overviewContextOnly(f.fact.text))
+        else if (!lastChance && !proposalFeedback && stats.rounds < limits.rounds) {
+          proposalFeedback = true
+          why('Explain what the measures would do using points with the supporting speech or bill fact IDs. Sponsor names and dates alone do not explain a proposal.')
+          return null
+        }
+      }
       if (speech && !points) { why('Bill metadata does not establish what a member said; search their Hansard speeches using the title, short title and second-reading debate'); return null }
       if (!points && facts.length) tally.mode = 'facts'
       if (!facts.length && !points) return null
@@ -624,9 +654,11 @@ export function createResearch(options: ResearchOptions): Research {
         // Outside the ranking and trend shapes, finish is an answer made only of record facts.
         if (qualitativeRun) {
           if (isBillSpeechQuestion(question)) return errorResult('finish', 'Use answer with the member\'s verified Hansard points; bill metadata does not establish what was said')
-          if (hearingEvidenceQuestion(question)) {
-            const answer = draftAnswer(args, null, () => {})
-            if (!answer) return errorResult('finish', 'Use hearing transcript passages, not parliamentary discussion or catalogue metadata')
+          const proposal = explainProposals && args.facts.some(id => tools.get(id) === 'sponsored_bills')
+          if (proposal || hearingEvidenceQuestion(question)) {
+            const reasons: string[] = []
+            const answer = draftAnswer(args, null, reason => reasons.push(reason))
+            if (!answer) return errorResult('finish', proposal ? reasons.join(' ') || 'Give cited points explaining the proposals.' : 'Use hearing transcript passages, not parliamentary discussion or catalogue metadata')
             qualitative = answer; finished = true
             return { tool: 'finish', ok: true, data: { facts: args.facts }, cite: [], notes: [] }
           }

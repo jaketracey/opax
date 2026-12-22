@@ -71,10 +71,11 @@ export function atomsFromText(text: string, evidenceId: string, source: {speaker
   if(/^\d{4}$/.test(entity)){period.since=entity+'-01-01';period.until=entity+'-12-31'}
   const chamber=/\bsenat(?:e|or)\b/i.test(text)?'senate':/House of Representatives/i.test(text)?'representatives':/committee/i.test(text)?'committee':/federal|Prime Minister|a year as/i.test(text)?'federal':''
   const out:ClaimAtom[]=[]
-  for(const m of text.matchAll(/\$\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?%?/g)) {
+  for(const m of text.matchAll(/\$\d+(?:,\d+)*(?:\.\d+)?|\b\d+(?:,\d+)*(?:\.\d+)?%?/g)) {
     const at=m.index!, value=m[0]
-    if(dated.some(d=>at>=d.index!&&at<d.index!+d[0].length)||/^\d{4}$/.test(value)||/\d(?:st|nd|rd|th)\b/.test(text.slice(at,at+7)))continue
+    if(dated.some(d=>at>=d.index!&&at<d.index!+d[0].length)||/^(?:19|20)\d{2}$/.test(value)||/\d(?:st|nd|rd|th)\b/.test(text.slice(at,at+7)))continue
     let unit=value.startsWith('$')?(rate||current||/\b(?:annual|a year|per year)\b/i.test(text)?'AUD/year':/per week|weekly/i.test(text)?'AUD/week':/per month|monthly/i.test(text)?'AUD/month':'AUD'):value.endsWith('%')?'%':'count'
+    if(unit==='count'&&/^\s*per\s*cent\b/i.test(text.slice(at+value.length)))unit='%'
     let metric=metricAt(text,at,unit)
     if(field&&metric.startsWith('field:')&&!value.startsWith('$')&&!value.endsWith('%'))unit=field[4].trim()||'count'
     if(rate)metric=value===rate[2]?'salary':value===rate[6]?'base_salary':'loading'

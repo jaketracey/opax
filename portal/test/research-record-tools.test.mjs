@@ -30,6 +30,9 @@ test.after(() => { globalThis.fetch = originalFetch; });
 
 // Invented people, agencies and suppliers only.
 const assets = {
+  '/bills/index.json': { bills: [{ key:'au-federal-s1234', title:'Public Contracts Bill 2026', sponsor:'EXAMPLE, Robin', introduced:'2026-07-02', status:'before_parliament' }] },
+  '/bills/au-federal-s1234.json': { key:'au-federal-s1234', title:'Public Contracts Bill 2026', sponsor:'EXAMPLE, Robin', introduced:'2026-07-02', status:'before_parliament',
+    summary:{sentences:['The bill would require agencies to publish contracts.', 'It would apply to 30% of contracts.']}, sources:[{url:'https://example.org/original'}] },
   '/expenses.json': {meta:{from:'2025Q01',to:'2025Q04',quarters:4},names:{'robin example':'P1'},people:{P1:{name:'Robin Example',total:999999,by_year:[[2025,123456]]}}},
   '/pay.json': { meta: { as_of: '2026-10-04', sources: [{ id: 'mp-determination', url: 'https://www.remtribunal.gov.au/fixture' }] }, base: [{ amount: 200000 }],
     offices: { cabinet: { label: 'Cabinet Minister', kind: 'ministerial', pct: 72.5 }, treasurer: { label: 'Treasurer', kind: 'ministerial', pct: 87.5 } },
@@ -160,6 +163,41 @@ function loop(question, responses, scope = { people: [], parties: [], bills: [],
     research: api.createResearch({ model: m, modelBudgetSpent: async () => false, dailyBudget: { reserve: async () => ({ settle: async () => {} }) }, creditCooldown: api.createResearchCreditCooldown(), readRecord: async () => ({ text: passageText, speaker: 'Robin Example' }) }) };
   return api.runAgentic(question, deps, async () => {}, 40_000, api.inferPeriod(question), {}, scope).then(out => ({ out, failures, m }));
 }
+
+test('a policy proposal gets a cited explanation, even when another point fails its figure check', async () => {
+  const question = 'What has Robin Example proposed about public contracts?';
+  const args = { person:'Robin Example', query:'contracts' };
+  const result = await api.TOOL_SPECS.find(t=>t.name==='sponsored_bills').run({...env,toolEnv:{explainProposals:true}},args);
+  assert.match(result.cite[1].label,/publish contracts.*30%/);
+  assert.equal(result.cite[1].url,'https://opax.com.au/bill/au-federal-s1234');
+  const original = await tool('sponsored_bills').handler(env,args);
+  assert.equal(original.citations[1].url,'https://example.org/original');
+  assert.doesNotMatch(original.citations[1].text,/30%/);
+  const { out, failures } = await loop(question, [
+    reply([call('sponsored_bills',args,'a'),call('search',{query:'fixture contracts'},'b')]),
+    reply([call('answer',{facts:[1,2],points:[
+      {claim:'Robin Example called for contracts to be published in full.',id:passageId,quote:'the fixture contracts must be published in full'},
+      {claim:'The bill would apply to 99% of contracts.',id:'fact-2',quote:'of contracts'},
+    ]},'c')]),
+  ]);
+  assert.deepEqual(failures,[]);
+  assert.match(out.answer,/published in full/);
+  assert.doesNotMatch(out.answer,/99%|before_parliament|recorded sponsor|attributable sponsored/);
+  assert.ok(out.qualitative.citations[passageId]?.length);
+});
+
+test('a register-only finish for a proposal is prompted to explain the measure, with the summary retained if writing stops',async()=>{
+  const question = 'What has Robin Example proposed about public contracts?';
+  const {out} = await loop(question,[
+    reply([call('sponsored_bills',{person:'Robin Example',query:'contracts'},'lookup')]),
+    reply([call('finish',{facts:[1,2]},'titles')]),
+    reply([call('finish',{facts:[1,2]},'again')]),
+  ]);
+  assert.ok(out.answered);
+  assert.match(out.answer,/publish contracts/);
+  assert.doesNotMatch(out.answer,/before_parliament|attributable sponsored|recorded sponsor/);
+  assert.ok(out.qualitative.sources.some(s=>s.cited&&s.url.endsWith('/bill/au-federal-s1234')));
+});
 
 test('a qualitative rewrite answers from record facts and the checked point once, each cited', async () => {
   const { out, failures, m } = await loop('Which suppliers got the Department of Fixtures contracts, and what was said about them?', [

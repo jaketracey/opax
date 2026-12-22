@@ -172,6 +172,19 @@ function figureRules(input,sentences){
   return api.recordFigureFailures(input.question,{answer,citations,sources:input.facts.map(f=>f.source)},input.facts).map(f=>f.rule)
 }
 
+test('a bill year followed by punctuation is not a count, and a speech can discuss different decades',()=>{
+  const question='What has Robin Example proposed about housing?'
+  const input=one(question,'A program ended in 1996. In 2022 rental assistance reached 12% of households. At least 30% of new homes should be affordable.',{kind:'speech',speaker:'Robin Example',date:'2026-07-02'})
+  const rules=text=>figureRules(input,[{text,facts:[1]}])
+  assert.deepEqual(rules('Robin Example proposed the Housing Bill 2026, with 30 per cent affordable homes.'),[])
+  assert.deepEqual(rules('In 2022 assistance reached 12 percent of households.'),[])
+  assert.ok(rules('In 2026 assistance reached 12% of households.').length)
+  assert.ok(rules('Robin Example proposed 31 per cent affordable homes.').length)
+  assert.ok(rules('Robin Example proposed 30 homes.').length)
+  const words=one(question,'A share of 30 per cent of homes.',{kind:'speech'})
+  assert.deepEqual(figureRules(words,[{text:'A share of 30% of homes.',facts:[1]}]),[])
+})
+
 for(const [label,input,sentences,rule] of reject)test('rejected: '+label,async()=>{
   const {out,calls}=await write(input,sentences)
   assert.equal(out.coherence?.fallback,true,out.answer)

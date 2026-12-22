@@ -57,12 +57,14 @@ function quantities(text:string):Quantity[]{
  }
  const counts=new RegExp(String.raw`\b\d[\d,]*(?:\.\d+)?%?|\b(?:${numberWords})(?:[ -]+(?:${numberWords}|hundred|thousand|million|billion|and))*\b`,'gi')
  for(const m of text.matchAll(counts)){
-  const at=m.index!,raw=m[0],end=at+raw.length
+  // A comma after a bill year is punctuation. Keep the commas inside a count.
+  const at=m.index!,raw=trimTrailingSeparators(m[0]),end=at+raw.length
   if(out.some(q=>q.at<=at&&q.end>at)||dates.some(d=>at>=d.at&&at<d.end)||/^(?:19|20)\d{2}$/.test(raw))continue
   if(/\b(?:s(?:ection)?\.?|page|item|article|chapter|table|note|record|fact|row)[ -]*$/i.test(text.slice(Math.max(0,at-25),at))||/^one$/i.test(raw)&&/^\s+of\b/i.test(text.slice(end)))continue
   // Number words in idioms and coverage qualifications are prose, rather than record counts.
   if(!/^\d/.test(raw)&&!/^\s+(?:(?:chamber|recorded|federal)\s+)?(?:bodies|speeches|bills?|divisions?|ayes?|noes?|donations?|receipts?|contracts?|grants?|people|persons?|executives?)\b/i.test(text.slice(end)))continue
-  out.push({value:/^\d/.test(raw)?Number(raw.replace(/[,%]/g,'')):wordNumber(raw),unit:raw.endsWith('%')?'%':'count',at,end,raw})
+  const percent=raw.endsWith('%') || /^\s*per\s*cent\b/i.test(text.slice(end))
+  out.push({value:/^\d/.test(raw)?Number(raw.replace(/[,%]/g,'')):wordNumber(raw),unit:percent?'%':'count',at,end,raw})
  }
  return out.sort((a,b)=>a.at-b.at)
 }
@@ -79,7 +81,21 @@ function boundFacts(facts:EvidenceFact[]):Bound[]{
    return ['ayes','noes'].map(side=>({fact:f,value:side==='ayes'?division.ayes:division.noes,metric:'division',unit:'count',entity:'',period:{label:division.date},division,side}))
   }
   const periods=/reporting years/i.test(f.text)?[...f.text.matchAll(/\b(?:19|20)\d{2}-\d{2}\b/g)].map(m=>m[0]):undefined
-  return (f.atoms??atomsFromText(f.text,f.evidenceId??f.source.resource,f.source)).map(a=>({fact:f,value:Number(a.value),metric:f.source.kind==='pay'&&a.unit.startsWith('AUD')?'salary':a.metric,unit:a.unit.startsWith('AUD')?'AUD':a.unit,entity:a.entity,period:a.period,periods}))
+  const id=f.evidenceId??f.source.resource
+  const atoms=f.atoms??atomsFromText(f.text,id,f.source)
+  // A Hansard excerpt can cover decades. The year in its first line need
+  // not be the year of a proposal several paragraphs later. Bind shares
+  // to their own sentence, with the speech date for an undated proposal.
+  const localShares=f.source.kind==='speech'&&atoms.some(a=>a.unit==='%')
+  const bound=localShares?atoms.filter(a=>a.unit!=='%'):atoms
+  if(localShares)for(const part of sentenceParts(f.text)){
+   for(const a of atomsFromText(part.text,id,f.source)){
+    if(a.unit!=='%')continue
+    if(!a.period.label&&!a.period.since&&f.source.date)a.period={since:f.source.date,until:f.source.date}
+    bound.push(a)
+   }
+  }
+  return bound.map(a=>({fact:f,value:Number(a.value),metric:f.source.kind==='pay'&&a.unit.startsWith('AUD')?'salary':a.metric,unit:a.unit.startsWith('AUD')?'AUD':a.unit,entity:a.entity,period:a.period,periods}))
  })
 }
 function periodMatches(text:string,b:Bound):boolean{

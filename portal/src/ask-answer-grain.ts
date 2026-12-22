@@ -28,7 +28,16 @@ export function overviewSearchPlan(question: string, dated = false, jurisdiction
   ]
 }
 
+/** A request for the substance of a proposal, as distinct from its sponsor or progress. */
+export function asksForProposals(question: string): boolean {
+  if (/\b(?:who (?:sponsored|introduced)|how many|when (?:was|were)|which bills|what bills|status of|vote[ds]? on)\b/i.test(question)) return false
+  return /\b(?:what|which|how|explain|outline|summarise|describe)\b/i.test(question) &&
+    /\b(?:propos(?:e[ds]?|als?|ing)|advocat(?:e[ds]?|ing)|call(?:ed|ing|s)? for|push(?:ed|ing|es)? for|plans? (?:for|to)|put forward)\b/i.test(question)
+}
+
 export function personOverviewHint(question: string, people: readonly string[], billSpeech = false): string {
+  if (!billSpeech && asksForProposals(question)) return 'Lead with what would change, how it would work and who would be affected. Give concrete measures from speeches and bills, using short topic words in sponsored_bills. Cite each measure with its own passage or fact ID. ' +
+    'Distinguish proposals from enacted law. Only attribute sponsorship when the register confirms it. Seconding, moving a motion and arguing in favour are different actions. Treat OPAX bill summaries as secondary explanations, never quotations from a speaker. Omit register counts, status codes and sponsorship lists unless requested. '
   return people.length === 1 && !billSpeech && /^what\b.*\b(?:said|say|spoken)\b/i.test(question)
     ? 'For this named-person topic overview give 4 to 6 dated points from different verified speeches when available. Name the speaker and anchor each point in a short verbatim phrase. Keep each point under 40 words and omit details absent from its own passage. ' : ''
 }
