@@ -12,11 +12,38 @@
  "sponsor_person_id": null,
  "sponsors": [],
  "portfolio": "Climate Change, Energy, the Environment and Water",
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-10-28",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:14:13.962982+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "r7556_first-reps",
+  "source_sha256": "0453623b26d64887a684a7e469d25e7e2c988f10cc5aa0a6724a677465c939a2",
+  "sentences": [
+   "The Australian Energy Regulator could hold formal inquiries into the supply of energy and related goods and services.",
+   "The Energy Minister could require the regulator to conduct an energy market inquiry or approve one on the regulator's own initiative.",
+   "The regulator would have to finish and report by the deadline set for the inquiry, unless the Minister extended it."
+  ],
+  "changes": [
+   "Unless the Minister directed otherwise, the public could inspect the report after a 28-day waiting period.",
+   "The Energy Minister could direct that the regulator's inquiry report not be made available for public inspection.",
+   "The competition regulator would have to share certain non-personal information on request if satisfied the energy regulator needed it for its work."
+  ],
+  "affected": "Energy suppliers, retailers and wholesalers involved in the supply of gas, electricity or fuels required for energy supply would be covered."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7556_first-reps/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-10-28"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7556_ems_e0060f82-3a9a-4621-8ba3-45a58bc16719%22",

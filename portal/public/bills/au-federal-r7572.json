@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-11-23",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:14:13.963200+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "r7572_first-reps",
+  "source_sha256": "c3e661fee7dca3c4044459da6f038b86c543bdc119b24260ff69e7b2b950dd54",
+  "sentences": [
+   "The bill would require people covered by its lobbying rules to register or be listed under a registered lobbyist before lobbying government representatives.",
+   "For certain organisations, staff who lobby or direct lobbying for at least eight hours a month in three qualifying months would be covered.",
+   "Former Ministers and senior Government advisers would face a 3-year restriction on lobbying for financial or commercial advantage about matters they dealt with while in office."
+  ],
+  "changes": [
+   "Lobbying without the required registration or listing would be an offence carrying a penalty of 100 penalty units.",
+   "The rules would restrict gifts to low-value tokens or promotional items and hospitality to low-value refreshments consumed at in-person gatherings.",
+   "The Commissioner would check quarterly returns against ministers’ diaries and publish material discrepancies within four months of each quarter’s end."
+  ],
+  "affected": "Professional lobbyists, in-house lobbyists at qualifying entities, former Ministers, senior Government advisers, senior Ministerial staffers and Government representatives would be directly affected."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7572_first-reps/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-23"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7572_ems_daa1c14d-2006-4221-89f7-e48a4f8a3d42%22",

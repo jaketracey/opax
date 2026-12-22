@@ -12,7 +12,28 @@
  "sponsor_person_id": null,
  "sponsors": [],
  "portfolio": "Treasury",
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as passed",
+  "as_of": "2026-11-26",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:20:49.385731+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as passed; not the record",
+  "source_version": "r7554_aspassed",
+  "source_sha256": "3d224bbcc07f9272743f9ffc2cee84df6dfd05d21836c09a1e39bf61c04eaca2",
+  "sentences": [
+   "Trustees of certain discretionary trusts would face a minimum tax on qualifying income for income years starting from 1 July 2028.",
+   "Eligible beneficiaries could offset 30% of their share of that income against tax, without receiving a refund for unused amounts.",
+   "The bill also changes capital gains calculations, negative gearing rules and the treatment of some contributions to superannuation."
+  ],
+  "changes": [
+   "Qualifying trusts could get temporary tax relief for restructures involving asset transfers between 1 July 2027 and 30 June 2030.",
+   "For some capital gains, time spent as a foreign or temporary resident would affect how much indexation an individual could use.",
+   "Certain July 2026 super contributions could be disregarded to the extent they would push someone over the annual concessional cap."
+  ],
+  "affected": "Trustees, beneficiaries, residential property investors and people receiving eligible superannuation contributions would be affected."
+ },
  "divisions": [
   {
    "key": "federal-representatives-oa-2026-10-14-1",
@@ -1003,6 +1024,12 @@
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7554_aspassed/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-26"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7554_ems_5ddf5ef5-1ba9-465d-8a20-6eedde8537f6%22",

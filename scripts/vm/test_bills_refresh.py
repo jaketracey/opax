@@ -31,6 +31,8 @@ CADENCE_TABLE = (
     ("2026-11-26", "after-sitting"), ("2026-11-27", "after-sitting"), ("2026-11-28", "skip"),
     ("2026-10-11", "weekly"), ("2026-10-18", "weekly"), ("2026-11-01", "weekly"),
     ("2026-11-22", "weekly"), ("2026-11-29", "weekly"),
+    ("2027-02-02", "skip"), ("2027-02-03", "after-sitting"), ("2027-02-05", "after-sitting"),
+    ("2027-02-13", "skip"), ("2027-08-17", "after-sitting"), ("2027-12-03", "after-sitting"),
 )
 
 STUB = r'''

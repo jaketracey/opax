@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-10-14",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:07:03.125646+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "s1522_first-senate",
+  "source_sha256": "7f8f1d81b9542fb22ac466379c5a5410b0076edd6e15c179d47d208e8ec6a326",
+  "sentences": [
+   "The bill would amend the Lands Acquisition Act 1989 to restrict how defence estate land can be disposed of to private persons or bodies.",
+   "Before a minister could authorise a covered transfer to a private buyer, the land would have to be listed in a legislative instrument.",
+   "The Minister for Defence would first have to be satisfied that the proposed disposal served the national interest."
+  ],
+  "changes": [
+   "Defence land would include land under Defence control and land specified in regulations.",
+   "A significant lease interest would mean a lease granted for a term of more than 50 years, including a crown lease.",
+   "The Defence Minister would have to explain the decision to each house of Parliament within two sitting days of the instrument being tabled there."
+  ],
+  "affected": "The rules would affect acquiring authorities holding defence land and private parties seeking freehold or long lease interests."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1522_first-senate/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-10-14"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1522_ems_e745c437-6ee2-4c5a-9d42-41b41baeb63e%22",

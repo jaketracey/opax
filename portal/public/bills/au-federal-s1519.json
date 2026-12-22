@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-10-14",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:07:38.941659+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "s1519_first-senate",
+  "source_sha256": "7befcc91eefc126520e3851a8074342ebb393d320f1b818820348e14fc1c8098",
+  "sentences": [
+   "The bill would temporarily require written permission to import wearable devices that can film people without looking like cameras.",
+   "The rule would cover devices such as smart glasses if an ordinary person could not easily tell they could record images.",
+   "The import restriction would expire 12 months after it started."
+  ],
+  "changes": [
+   "Decision makers would have to consider whether the importer intended the device to be used as a disability aid.",
+   "Permission could come with conditions to be met before or after the goods entered Australia.",
+   "The minister or an authorised official could revoke permission in writing if the holder failed to meet a condition."
+  ],
+  "affected": "Importers of these devices and officials assessing applications for permission would be directly affected."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1519_first-senate/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-10-14"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1519_ems_35199bf4-1614-4b19-bf4d-ee069ce72b1c%22",

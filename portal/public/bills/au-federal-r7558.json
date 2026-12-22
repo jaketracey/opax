@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-11-23",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:19:11.517423+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "r7558_first-reps",
+  "source_sha256": "c8f020912067ca0faa7b4b293f2f32e73f4bfa6bc8c5089962dc2d190d3e1237",
+  "sentences": [
+   "The bill would ban political donations from corporations involved in exploring for, developing or extracting fossil fuels.",
+   "It would also cover their close associates and industry bodies where most members are fossil fuel businesses.",
+   "People could face penalties for accepting these donations or making them on behalf of a prohibited donor."
+  ],
+  "changes": [
+   "Criminal offences would carry up to two years in prison, a fine of 400 penalty units or both.",
+   "The Commonwealth could recover unlawful donations as debts, and civil penalties could reach three times the donation’s value or more.",
+   "People could ask the Electoral Commission for a ruling that a donor is presumed eligible, lasting 12 months unless revoked earlier."
+  ],
+  "affected": "The rules would affect donors and recipients including political parties, federal parliamentarians and associated entities."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7558_first-reps/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-23"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7558_ems_47bf8665-05e9-4af7-ab14-8078c2a541d8%22",

@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-11-23",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:07:38.941276+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "r7571_first-reps",
+  "source_sha256": "39f8c1f4f32c444a55118bca473bcdb3e7a417ad8522f7a1977586d85fd01b56",
+  "sentences": [
+   "The bill would bar major banks from using policies that deny or limit banking services because of a business’s lawful industry, activities or technology.",
+   "Banks could still assess creditworthiness and profitability, but reputational risk and their own emissions targets would not count as ordinary commercial considerations.",
+   "A bank would generally have to give at least 90 days’ written notice before restricting or withdrawing an existing service."
+  ],
+  "changes": [
+   "Exceptions to the notice rule would include suspected fraud on reasonable grounds, breaches of service terms and safety concerns.",
+   "Business customers would have 28 days to ask for reasons, with banks generally required to reply in writing within 10 business days.",
+   "People denied banking services for a business with fewer than 100 employees could take their complaint to the Australian Financial Complaints Authority."
+  ],
+  "affected": "The rules would cover customers of institutions subject to the major bank levy and others named in regulations."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7571_first-reps/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-23"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7571_ems_a87e816e-ad6c-4917-9341-6046fb7d842e%22",

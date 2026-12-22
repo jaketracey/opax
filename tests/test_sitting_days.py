@@ -222,17 +222,34 @@ class PublishedFileTests(unittest.TestCase):
         self.assertEqual(int(doc["coverage"]["last"][:4]), published[-1]["year"])
         for year in doc["years"]:
             self.assertIn(year["status"], {"published", "not_published"})
-            self.assertTrue(year["url"].startswith("https://static.aph.gov.au/") if "url" in year
-                            else year["source"]["url"].startswith("https://static.aph.gov.au/"))
+            if "url" in year:
+                self.assertTrue(year["url"].startswith("https://static.aph.gov.au/"))
         for year in published:
             source = year["source"]
-            self.assertEqual(source["publisher"], "Parliament of Australia")
+            if source["url"] == "https://www.pmc.gov.au/resources/parliamentary-sittings":
+                self.assertEqual(source["publisher"], "Department of the Prime Minister and Cabinet")
+                self.assertEqual(source["sha256"], S.reviewed_year(year["year"], date.max)["source"]["sha256"])
+            else:
+                self.assertTrue(source["url"].startswith("https://static.aph.gov.au/"))
+                self.assertEqual(source["publisher"], "Parliament of Australia")
             self.assertRegex(source["published"], r"^\d{4}-\d{2}-\d{2}$")
             self.assertRegex(source["sha256"], r"^[0-9a-f]{64}$")
             days = [d for d in doc["days"] if d["date"].startswith(str(year["year"]))]
             self.assertEqual(year["sitting_days"], {"house": sum(d["house"] for d in days),
                                                     "senate": sum(d["senate"] for d in days),
                                                     "either": len(days)})
+
+    def test_2027_chambers_and_estimates(self):
+        self.assertIsNone(S.reviewed_year(2026, date.max))
+        self.assertIsNone(S.reviewed_year(2027, date(2026, 11, 13)))
+        days = S.reviewed_year(2027, date.max)["days"]
+        self.assertEqual(len(days), 65)
+        self.assertEqual(days["2027-02-02"], BOTH)
+        self.assertEqual(days["2027-02-08"], {"house": True, "senate": False})
+        self.assertNotIn("2027-02-12", days)
+        self.assertEqual(days["2027-08-16"], {"house": False, "senate": True})
+        self.assertEqual(days["2027-08-17"], BOTH)
+        self.assertEqual(days["2027-12-02"], BOTH)
 
     def test_agrees_with_the_reviewed_hub_calendar(self):
         """scripts/hubs/sitting-2026.json drives the bills/divisions cadence; the two must not drift."""

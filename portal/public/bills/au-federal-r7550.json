@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-10-12",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:14:13.962764+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "r7550_first-reps",
+  "source_sha256": "ae38178e6d0addb89623f3f472d1242cf776519ddb2264c07f39df3c693d088d",
+  "sentences": [
+   "The bill would tie university registration and research funding to new requirements for dealing with antisemitism.",
+   "Registered higher education providers would need to adopt a statutory definition of antisemitism and take steps to prevent, combat and respond to it.",
+   "Australian Research Council funding approvals would need conditions requiring organisations and researchers not to promote, enable or amplify antisemitism."
+  ],
+  "changes": [
+   "It would use the International Holocaust Remembrance Alliance’s working definition of antisemitism and its eleven examples.",
+   "Existing Australian Research Council approvals would lapse after six months unless updated to include the conditions.",
+   "The registration standards would have to spell out how to assess a provider’s compliance with the new condition."
+  ],
+  "affected": "Registered higher education providers and organisations receiving Australian Research Council funding would be directly affected."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7550_first-reps/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-10-12"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7550_ems_82c9217d-fe2a-4c0a-8bb9-6faaa00866d3%22",

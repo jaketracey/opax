@@ -9237,7 +9237,7 @@ async function openBillText(bill) {
   const generation = billTextGeneration;
   const slot = $('bill-text-slot');
   try {
-    const module = await import('/bill-text.js?v=p3f-20261116');
+    const module = await import('/bill-text.js?v=20261222');
     if (generation !== billTextGeneration || billView !== `bill:${bill.key}` || !slot?.isConnected) return;
     const handle = billTextHandle = module.mountBillText(slot, { bill,
       // The error notice under the model's overview of a version, in the shared wording (labels.js).
@@ -9508,8 +9508,8 @@ function billRowHTML(b) {
 
 const BILLS_FINEPRINT =
   `Bills, their dates and their divisions come from the parliamentary record; each bill page links the
-   official source it was read from. Summaries are written by a model from the explanatory memorandum or
-   the Bills Digest, are marked as such wherever they appear, and are not the record. A bill missing from
+   official source it was read from. Each machine-written summary identifies its source, such as the bill text, an
+   explanatory memorandum or a Bills Digest. Check the original for the parliamentary record. A bill missing from
    this list is not evidence it does not exist: the register is still being built. Each division record
    counted here is one division of the house, and the bill's page shows every one of them.`;
 
@@ -10074,7 +10074,9 @@ function billSummaryHTML(bill) {
   const changes = (s.changes || []).filter(Boolean);
   const attribution = `${s.attribution || "Written by a model from the explanatory memorandum; not the record"}.`;
   const note = `${attribution}${s.describes_version ? ` Describes the bill ${s.describes_version}.` : ""}`;
-  const basis = BILL_SOURCE_NAMES[s.basis] || "Explanatory memorandum";
+  const basis = s.basis === "text" && s.source_version && s.describes_version
+    ? `Bill text ${s.describes_version}`
+    : BILL_SOURCE_NAMES[s.basis] || "Explanatory memorandum";
   return `<section class="ui-section bill-section bill-summary" data-accent="bills" aria-labelledby="bill-summary-head">
     <div class="ui-section-head bill-section-head">
       <h2 class="ui-section-title" id="bill-summary-head">In short</h2>
@@ -10218,13 +10220,13 @@ async function openBill(key, manageFocus) {
       ${billRelatedHTML(bill)}
       ${actions}
     </div>
+    ${billSummaryHTML(bill)}
+    <div id="bill-text-slot"><div class="answer-skeleton bill-text-skeleton" aria-hidden="true"><i style="width:65%"></i><i style="width:95%"></i><i style="width:78%"></i></div><p class="visually-hidden" role="status">Checking published bill text</p></div>
     ${growthModules.askBlockHTML({bill, pageType: "bill", questions: growthModules.billQuestions(bill,[]),})}
     ${nextSteps?.nextStepsHTML(nextSteps.billNextSteps(bill, {
       divisions: voteTables.divisionRows(bill.divisions || [], true).filter((d) => !d.procedural),
       sponsor: !bill.sponsor && members?.length === 1 ? { name: members[0].name, href: subjectHash("person", members[0].name) || "" } : null,
     }), { pageType: "bill", id: "bill-next" }) || ""}
-    ${billSummaryHTML(bill)}
-    <div id="bill-text-slot"><div class="answer-skeleton bill-text-skeleton" aria-hidden="true"><i style="width:65%"></i><i style="width:95%"></i><i style="width:78%"></i></div><p class="visually-hidden" role="status">Checking published bill text</p></div>
     ${billTimelineHTML(bill)}
     ${billDivisionsHTML(bill)}
     ${billSpeechesHTML(bill)}

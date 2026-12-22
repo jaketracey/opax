@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-10-14",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:17:35.996691+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "s1523_first-senate",
+  "source_sha256": "cd6de219b4b239b20d96b0d57847f42ef26c361494f157513e4675fda515079a",
+  "sentences": [
+   "The bill would set minimum staffing entitlements for independents, minority parties and the Opposition in federal Parliament.",
+   "Independents and members of parties with fewer than five parliamentarians could each hire four personal staff, including one senior adviser.",
+   "For larger minority parties and the Opposition, leaders would decide how to share staff across the group."
+  ],
+  "changes": [
+   "A minority party with five or more parliamentarians could hire at least 20 staff or 5% of government staffing, whichever was higher.",
+   "The Opposition’s allocation would be at least 110 staff or 25% of government staffing, whichever was higher.",
+   "Prime Ministerial determinations could increase these allocations but could not reduce them below the guaranteed minimums set by the bill."
+  ],
+  "affected": "The bill would affect independent parliamentarians, members of minority parties, Opposition members and their personal staff."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1523_first-senate/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-10-14"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1523_ems_b775b27e-6bde-40a3-a781-47d894b8884c%22",

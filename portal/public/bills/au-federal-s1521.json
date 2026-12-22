@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-10-14",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:07:03.125424+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "s1521_first-senate",
+  "source_sha256": "f24678ee117d8dc6278f834e1ec95820014971c37f1ca8137d6fb542a0274010",
+  "sentences": [
+   "The bill would remove two emissions definitions from the Corporations Act, covering financed emissions and scope 3 greenhouse gas emissions.",
+   "It would also change the tests that use an entity’s revenue, assets and employee numbers, including those of entities it controls.",
+   "For entities starting on 1 January or 1 July 2025, a single transition period would run until 30 June 2026."
+  ],
+  "changes": [
+   "The staffing test would count whether the group had at least 250 employees at the end of the financial year.",
+   "The revenue test would use the full financial year, while the asset test would use the position at year end.",
+   "The replacement timing rule in section 1707B would refer to financial years starting from 1 July 2026."
+  ],
+  "affected": "The changes would affect entities subject to these corporate reporting tests and the groups they control."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1521_first-senate/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-10-14"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1521_ems_eeb83914-0a41-4777-9b7f-440ca17b366a%22",

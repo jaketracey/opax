@@ -188,6 +188,8 @@ test('profile export maps verified OpenAustralia ids to actual APH ids and keeps
   assert.equal(links.people['11010'].aphMpid, '169119');
   assert.equal(links.people['11003'].aphMpid, '300706');
   assert.ok(links.by_name['catherine king'].aphMpid);
+  assert.equal(links.people['10650'].aphMpid, '7E4');
+  assert.ok(Object.keys(links.by_name).every(name => name.trim().includes(' ')));
   for (const record of Object.values(links.people)) {
     assert.equal(record.aphProfileUrl, `https://www.aph.gov.au/Senators_and_Members/Parliamentarian?MPID=${record.aphMpid}`);
     assert.match(record.aphMpid, /^[a-z0-9]+$/i);

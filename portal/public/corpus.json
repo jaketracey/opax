@@ -155,9 +155,9 @@
   "refresh": {
     "checked_at": "2026-12-20T18:21:06+00:00",
     "news_resources": 0,
-    "bills_registry": 2985,
-    "current_parliament_bills": 295,
-    "latest_bill_introduced": "2026-09-17",
+    "bills_registry": 3024,
+    "current_parliament_bills": 334,
+    "latest_bill_introduced": "2026-11-26",
     "latest_nsw_release": "2026-12-20",
     "source_limitations": [
       "SA Hansard refresh blocked by source HTTP 403; stored coverage ends 2024-11-12.",

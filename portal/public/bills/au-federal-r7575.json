@@ -12,11 +12,38 @@
  "sponsor_person_id": null,
  "sponsors": [],
  "portfolio": "Treasury",
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-11-26",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:17:35.996434+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "r7575_first-reps",
+  "source_sha256": "0209d2bf45b1a97ee825d681c213c32f527b6cc6278ac48f6f8e2c2cd5df660d",
+  "sentences": [
+   "The bill would change how super funds handle advice costs and give people longer to respond to bankruptcy notices.",
+   "Trustees could provide advice under written arrangements, with limits on when they could charge other members for it.",
+   "The statutory period for bankruptcy would rise from 21 to 28 days, and the minimum amount would be indexed from July 2028."
+  ],
+  "changes": [
+   "It would add or extend tax deductions for eligible gifts to organisations including the Council of First Nations and Sydney Harbour Foundation.",
+   "Providers of certain virtual asset services would have to report qualifying transactions for financial years beginning from July 2027.",
+   "When assessing compliance, digital asset platform operators could be held responsible even for an agent’s unauthorised or fraudulent conduct."
+  ],
+  "affected": "The changes would affect super fund members, trustees, creditors, debtors, donors and businesses that handle digital assets."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7575_first-reps/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-26"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7575_ems_d8997101-d0ce-4a3a-a2e1-af914c039de1%22",

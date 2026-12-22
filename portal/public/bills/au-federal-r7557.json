@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-11-23",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:07:03.125712+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "r7557_first-reps",
+  "source_sha256": "797b42687d4bac161e092132db4edccfa44bf4700f6eb609380a7c7d36466992",
+  "sentences": [
+   "The bill would limit Housing Australia’s First Home Guarantee to loans made to Australian citizens.",
+   "A permanent resident who was not an Australian citizen would be ineligible for a guaranteed loan under the scheme.",
+   "The bill would take effect on the day after Royal Assent and apply to all functions Housing Australia performs from that day onward."
+  ],
+  "changes": [
+   "The restriction would cover guarantees issued under the existing scheme and other kinds of guarantee specified by rules.",
+   "Conflicting ministerial directions and Housing Australia policies would cease to apply to the extent of the conflict.",
+   "The restriction would take precedence even over directions or policies made before the change took effect."
+  ],
+  "affected": "The changes would affect Housing Australia and people seeking a home loan backed by its guarantee."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7557_first-reps/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-23"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7557_ems_a88d623e-e4bc-4e5e-911b-74c674d1b8ce%22",

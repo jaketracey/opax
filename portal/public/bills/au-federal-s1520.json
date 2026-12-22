@@ -18,11 +18,38 @@
   }
  ],
  "portfolio": null,
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-10-12",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:17:35.996568+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "s1520_first-senate",
+  "source_sha256": "00e1afe0cb1e00334aae6fd393b7a49f756193e0c9b1f13be54bbb9bf11d4d7e",
+  "sentences": [
+   "The bill would create a Parliamentary Joint Committee on the Census to oversee preparations for each Census and review its conduct and outcomes.",
+   "Five senators and six lower house members would serve on the committee, with ministers and presiding officers excluded.",
+   "The Australian Statistician would have six months after Census day to give a review to the Minister and committee."
+  ],
+  "changes": [
+   "The committee would need to start a post-Census inquiry within 6 months of Census day and report to both Houses within 18 months.",
+   "Both houses could agree to extend the reporting deadline by up to six months, and dissolution would not end an inquiry.",
+   "The post-Census oversight provisions would apply to the most recent Census as well as future Censuses, with adjusted deadlines for the first inquiry."
+  ],
+  "affected": "The Statistician, the Australian Bureau of Statistics, the Minister, members of Parliament and the new committee would be directly affected."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/s1520_first-senate/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-10-12"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/s1520_ems_670605eb-55db-486e-bdea-9811043e2510%22",

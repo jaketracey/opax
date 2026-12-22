@@ -12,11 +12,38 @@
  "sponsor_person_id": null,
  "sponsors": [],
  "portfolio": "Health, Disability and Ageing",
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as introduced",
+  "as_of": "2026-10-28",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:22:47.749794+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as introduced; not the record",
+  "source_version": "r7567_first-reps",
+  "source_sha256": "0f12b17c2e9236499fb4389c6ad888cfd601bc5a571c7640e6f090802d67e935",
+  "sentences": [
+   "The bill would change penalties, record keeping and recovery of overpayments across Medicare, dental benefits and subsidised medicines.",
+   "Specialists would have to keep referrals for five years after providing a service, and similar rules would cover certain pathology requests.",
+   "The Chief Executive Medicare could request relevant records in writing and require them to be produced within 14 days."
+  ],
+  "changes": [
+   "In some cases, a pathology authority would have to keep the request after the practitioner left its employment.",
+   "Knowingly putting materially false concession details on a subsidised prescription could carry up to two years in prison.",
+   "The Commonwealth could recover an incorrect pharmaceutical payment from the recipient or someone whose actions caused the overpayment."
+  ],
+  "affected": "The changes would affect medical specialists, pathology providers, people supplying prescription details and recipients of pharmaceutical payments."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7567_first-reps/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-10-28"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7567_ems_70924fd7-798c-4764-95dd-97ea2597b457%22",

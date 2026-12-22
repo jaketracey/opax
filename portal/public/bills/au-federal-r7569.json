@@ -12,7 +12,28 @@
  "sponsor_person_id": null,
  "sponsors": [],
  "portfolio": "Health, Disability and Ageing",
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as passed",
+  "as_of": "2026-11-26",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:07:03.125350+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as passed; not the record",
+  "source_version": "r7569_aspassed",
+  "source_sha256": "281e41edae441533f8c4f9f8b255b5f90a132d43b2d4927cedf74e179b833c0a",
+  "sentences": [
+   "The bill would suspend automatic increases to the general patient charge for medicines on four specified dates.",
+   "It would switch off indexation on 1 January in 2026, 2027, 2028 and 2029.",
+   "The change would take effect the day after royal assent."
+  ],
+  "changes": [
+   "The National Health Act would list each date on which the usual indexation rule would be set aside.",
+   "The note defining the general patient charge would describe adjustments as periodic, removing the reference to an annual change.",
+   "The note in section 87AA would use the same wording about how often the charge is adjusted."
+  ],
+  "affected": "The measure concerns people who pay the general patient charge for medicines."
+ },
  "divisions": [
   {
    "key": "federal-representatives-oa-2026-11-24-2",
@@ -143,6 +164,12 @@
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7569_aspassed/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-26"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7569_ems_2607c0ce-36a9-4901-a34d-6472fc933012%22",

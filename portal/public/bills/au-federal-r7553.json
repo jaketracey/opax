@@ -12,7 +12,28 @@
  "sponsor_person_id": null,
  "sponsors": [],
  "portfolio": "Infrastructure, Transport, Regional Development, Communications, Sport and the Arts",
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as passed",
+  "as_of": "2026-11-25",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:20:49.385491+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as passed; not the record",
+  "source_version": "r7553_aspassed",
+  "source_sha256": "081629ba2936b5b7744e678a4c31879bcab389e7c756a539bb743e03e8d6003b",
+  "sentences": [
+   "Those responsible for online services would have a duty to identify and reduce risks of serious harm to people in Australia.",
+   "Children would have extra protections against harmful content, behaviour and features built into the design of an online service.",
+   "An individual who suffered loss because a covered provider breached its duty could seek compensation through the courts."
+  ],
+  "changes": [
+   "Providers would assess risks at least annually and before major changes that could introduce new risks.",
+   "They would keep assessments for at least six years and supply them within 30 days of a request from the Commissioner.",
+   "Where children could foreseeably encounter pornography, covered services would generally have to offer two age checks where feasible and practicable."
+  ],
+  "affected": "The changes would affect online service providers, including social media companies, and users in Australia, especially children."
+ },
  "divisions": [
   {
    "key": "federal-representatives-oa-2026-10-28-1",
@@ -1113,6 +1134,12 @@
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7553_aspassed/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-11-25"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7553_ems_646770dc-4740-4989-9e2e-e1e129e42251%22",

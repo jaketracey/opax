@@ -1,0 +1,198 @@
+{
+  "year": 2027,
+  "updated": "2026-12-22",
+  "published": "2026-11-26",
+  "sha256": "06d963987b032c4a932067e915073306cc096792c37a3742e36cb546cb4eabad",
+  "sources": [
+    {
+      "label": "PM&C parliamentary sittings 2027",
+      "url": "https://www.pmc.gov.au/resources/parliamentary-sittings"
+    }
+  ],
+  "periods": [
+    {
+      "start": "2027-02-02",
+      "end": "2027-02-04",
+      "houses": [
+        "representatives",
+        "senate"
+      ],
+      "senate_cutoff": "2027-02-03",
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-02-08",
+      "end": "2027-02-11",
+      "houses": [
+        "representatives"
+      ],
+      "senate_cutoff": null,
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-03-09",
+      "end": "2027-03-11",
+      "houses": [
+        "representatives",
+        "senate"
+      ],
+      "senate_cutoff": null,
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-03-22",
+      "end": "2027-03-24",
+      "houses": [
+        "representatives",
+        "senate"
+      ],
+      "senate_cutoff": "2027-03-24",
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-04-06",
+      "end": "2027-04-08",
+      "houses": [
+        "representatives",
+        "senate"
+      ],
+      "senate_cutoff": null,
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-05-11",
+      "end": "2027-05-13",
+      "houses": [
+        "representatives",
+        "senate"
+      ],
+      "senate_cutoff": "2027-05-12",
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-05-24",
+      "end": "2027-05-27",
+      "houses": [
+        "representatives"
+      ],
+      "senate_cutoff": null,
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-06-01",
+      "end": "2027-06-03",
+      "houses": [
+        "representatives"
+      ],
+      "senate_cutoff": null,
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-06-21",
+      "end": "2027-06-24",
+      "houses": [
+        "representatives",
+        "senate"
+      ],
+      "senate_cutoff": null,
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-06-28",
+      "end": "2027-07-01",
+      "houses": [
+        "representatives",
+        "senate"
+      ],
+      "senate_cutoff": "2027-06-29",
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-08-16",
+      "end": "2027-08-16",
+      "houses": [
+        "senate"
+      ],
+      "senate_cutoff": null,
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-08-17",
+      "end": "2027-08-19",
+      "houses": [
+        "representatives",
+        "senate"
+      ],
+      "senate_cutoff": null,
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-08-23",
+      "end": "2027-08-26",
+      "houses": [
+        "representatives",
+        "senate"
+      ],
+      "senate_cutoff": null,
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-09-13",
+      "end": "2027-09-16",
+      "houses": [
+        "representatives",
+        "senate"
+      ],
+      "senate_cutoff": "2027-09-14",
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-10-05",
+      "end": "2027-10-07",
+      "houses": [
+        "representatives",
+        "senate"
+      ],
+      "senate_cutoff": null,
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-10-11",
+      "end": "2027-10-14",
+      "houses": [
+        "representatives"
+      ],
+      "senate_cutoff": null,
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-11-08",
+      "end": "2027-11-11",
+      "houses": [
+        "senate"
+      ],
+      "senate_cutoff": null,
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-11-15",
+      "end": "2027-11-18",
+      "houses": [
+        "representatives",
+        "senate"
+      ],
+      "senate_cutoff": "2027-11-18",
+      "refresh_bills": true
+    },
+    {
+      "start": "2027-11-29",
+      "end": "2027-12-02",
+      "houses": [
+        "representatives",
+        "senate"
+      ],
+      "senate_cutoff": null,
+      "refresh_bills": true
+    }
+  ]
+}

@@ -117,6 +117,9 @@ export function mountBillText(container, { bill, requestedVersion = null, open =
       const complete = document.complete === true && version.status === 'complete'; loadedComplete = complete;
       const provenance = element('p', complete ? 'Published bill text, transcribed from the original document. Check the original for authoritative formatting.' : 'This is an incomplete extraction. Missing or unreadable material may include provisions or schedules. Use the original document for the full bill.', complete ? 'fineprint bill-text-provenance' : 'bill-text-warning');
       if (!complete) provenance.setAttribute('role', 'status'); content.append(provenance);
+      if (/送\s*\d/u.test(document.text)) {
+        content.append(element('p', 'Some amounts appear with “送” in the published text. Check the original document for the currency and amount.', 'bill-text-warning'));
+      }
       const enrichment = complete && document.enrichment;
       if (enrichment && typeof enrichment.brief === 'string') {
         const overview = element('aside', null, 'bill-text-overview');

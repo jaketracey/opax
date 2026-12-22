@@ -25,12 +25,12 @@ LINK_CORRECTIONS = SCRIPTS / "corrections/bill_links.json"
 SYDNEY = ZoneInfo("Australia/Sydney")
 MAX_HELD = 5
 MAX_HELD_PERCENT = 2
-# Store actual sitting days, not refresh dates. Extend before the 2027 sittings;
-# unknown dates retain the Sunday cadence without requesting APH's calendar.
-SITTING_CALENDAR = Path(__file__).resolve().parents[1] / "hubs/sitting-2026.json"
+# Reviewed sitting dates only. Unknown dates retain the Sunday cadence.
+HUBS = Path(__file__).resolve().parents[1] / "hubs"
 SITTING_RANGES = tuple(
     (period["start"], period["end"])
-    for period in json.loads(SITTING_CALENDAR.read_text())["periods"]
+    for calendar in sorted(HUBS.glob("sitting-????.json"))
+    for period in json.loads(calendar.read_text())["periods"]
     if period.get("refresh_bills")
 )
 

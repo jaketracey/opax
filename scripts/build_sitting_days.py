@@ -3,7 +3,8 @@
 
 Writes portal/public/parliament/sitting-days.json from the Parliament of Australia's
 published sitting calendars (one iCalendar file per year on static.aph.gov.au), for the
-current and the next calendar year in Sydney. A year whose calendar is not yet published
+current and the next calendar year in Sydney. Use a reviewed PM&C calendar when
+the corresponding APH file is not published. A year whose calendar is not yet published
 is recorded as such and left out of the coverage; nothing is guessed. See
 docs/DATA-SITTING-DAYS.md.
 
@@ -160,6 +161,34 @@ def fetch_year(session, year: int, url: str) -> dict:
             "last_modified": http_date(response.headers.get("Last-Modified"))}
 
 
+def reviewed_year(year: int, today: date) -> dict | None:
+    """Full-year PM&C data only. Never fill a year from a partial hub calendar."""
+    path = ROOT / f"scripts/hubs/sitting-{year}.json"
+    if not path.is_file():
+        return None
+    doc = json.loads(path.read_text())
+    if not doc.get("published") or doc["updated"] > today.isoformat():
+        return None
+    url = doc["sources"][0]["url"]
+    if doc["year"] != year or url != "https://www.pmc.gov.au/resources/parliamentary-sittings":
+        raise CalendarError("invalid PM&C calendar source")
+    days = {}
+    for period in doc["periods"]:
+        day, end = date.fromisoformat(period["start"]), date.fromisoformat(period["end"])
+        chambers = set(period["houses"])
+        if not chambers or chambers - {"representatives", "senate"} or day > end:
+            raise CalendarError(f"invalid sitting period starting {day}")
+        while day <= end:
+            if day.year != year or day.weekday() >= 5 or day.isoformat() in days:
+                raise CalendarError(f"invalid or duplicate sitting date {day}")
+            days[day.isoformat()] = {"house": "representatives" in chambers, "senate": "senate" in chambers}
+            day += timedelta(days=1)
+    return {"status": "published", "days": days, "source": {
+        "publisher": "Department of the Prime Minister and Cabinet", "title": f"Parliamentary sittings {year}",
+        "url": url, "page": url, "published": doc["published"], "retrieved": doc["updated"],
+        "sha256": doc["sha256"]}}
+
+
 def build(years: dict[int, dict], today: date, min_days: int = MIN_SITTING_DAYS) -> dict:
     """years: {year: {'status', 'url', 'body'?, 'last_modified'?}} -> the published document."""
     ordered = sorted(years)
@@ -173,8 +202,14 @@ def build(years: dict[int, dict], today: date, min_days: int = MIN_SITTING_DAYS)
             continue
         if covered and covered[-1] != year - 1:
             raise CalendarError(f"{year} is published but {year - 1} is not; coverage must be continuous")
-        body: bytes = item["body"]
-        parsed = parse_calendar(body.decode("utf-8-sig"), year)
+        if "days" in item:
+            parsed, source = item["days"], item["source"]
+        else:
+            body: bytes = item["body"]
+            parsed = parse_calendar(body.decode("utf-8-sig"), year)
+            source = {"publisher": PUBLISHER, "title": f"Parliamentary Sittings {year}",
+                      "url": item["url"], "page": CALENDAR_PAGE, "published": item.get("last_modified"),
+                      "retrieved": today.isoformat(), "sha256": hashlib.sha256(body).hexdigest()}
         if len(parsed) < min_days:
             raise CalendarError(f"{year}: only {len(parsed)} sitting days parsed (minimum {min_days})")
         days.update(parsed)
@@ -184,11 +219,7 @@ def build(years: dict[int, dict], today: date, min_days: int = MIN_SITTING_DAYS)
             "sitting_days": {"house": sum(d["house"] for d in parsed.values()),
                              "senate": sum(d["senate"] for d in parsed.values()),
                              "either": len(parsed)},
-            "source": {"publisher": PUBLISHER, "title": f"Parliamentary Sittings {year}",
-                       "url": item["url"], "page": CALENDAR_PAGE,
-                       "published": item.get("last_modified"),
-                       "retrieved": today.isoformat(),
-                       "sha256": hashlib.sha256(body).hexdigest()},
+            "source": source,
         })
     last = date(covered[-1], 12, 31).isoformat()
     return {
@@ -266,6 +297,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{year}: {years[year]['status']} ({url})", flush=True)
 
     try:
+        for year, item in years.items():
+            if item["status"] == "not_published" and (reviewed := reviewed_year(year, today)):
+                years[year] = reviewed
+                print(f"{year}: using reviewed PM&C calendar")
         document = build(years, today)
         previous = json.loads(args.out.read_text()) if args.out.exists() else None
         if not args.allow_shrink:

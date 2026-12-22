@@ -12,11 +12,38 @@
  "sponsor_person_id": null,
  "sponsors": [],
  "portfolio": "Foreign Affairs and Trade",
- "summary": null,
+ "summary": {
+  "basis": "text",
+  "describes_version": "as passed",
+  "as_of": "2026-10-15",
+  "model": "Qwen4-35B-A3B-oQ6e-mtp",
+  "generated_at": "2026-12-22T09:07:03.125578+00:00",
+  "version": 1,
+  "attribution": "Written by a model from the bill text as passed; not the record",
+  "source_version": "r7552_aspassed",
+  "source_sha256": "95219d27a3c65b088e5a99ee53bc1a2b6cdfb14dea74e8b4069161015716c1c8",
+  "sentences": [
+   "The bill would give retrospective effect to certain Australian sanctions on imports and exports where a missing registration prevented enforcement.",
+   "It would treat the relevant sanctions instrument as registered at the time, but only if non-registration was the sole problem.",
+   "This could validate past actions even where doing so affected rights that someone had already acquired."
+  ],
+  "changes": [
+   "The rule would cover ministerial instruments identifying sanctioned goods for a country or part of one.",
+   "An instrument could qualify even if it had since expired or been revoked.",
+   "The provision would extend to both civil and criminal cases, including those already decided."
+  ],
+  "affected": "The measure would affect people whose actions or rights depended on whether the sanctions were enforceable."
+ },
  "divisions": [],
  "speeches": [],
  "acts": [],
  "sources": [
+  {
+   "kind": "text",
+   "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/bills/r7552_aspassed/0000%22",
+   "licence": "CC BY-NC-ND 4.0",
+   "document_date": "2026-10-15"
+  },
   {
    "kind": "em",
    "url": "https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22legislation/ems/r7552_ems_7d577076-db9a-4e2b-8dc8-f0e326475e4e%22",
