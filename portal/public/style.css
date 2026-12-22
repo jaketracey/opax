@@ -3598,6 +3598,11 @@ body:has(#search-options-pop[open]) { overflow: hidden; }
 /* The meta line flows as one sentence, so a long source wraps after the kind
    rather than leaving it alone on a line; the kind link reaches 44 unseen. */
 #panel-search #search-results .ui-row-meta { display: block; margin: 0; }
+/* Show the keyboard landing point on the first record, within the viewport. */
+#search-results:focus-visible > li:first-child {
+  outline: var(--border-focus) solid var(--bronze-ink);
+  outline-offset: 2px;
+}
 #panel-search #search-results .ui-row-meta a { position: relative; }
 /* The kind link's hit area reaches up to the row's edge and down only into
    the gap above the title, never over the title's own 44. */

@@ -47,5 +47,5 @@ test('a hidden quote card never takes the clicks meant for the people list under
   const css = readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
   assert.match(css, /\.quote-card:not\(\.shown\)\s*\{\s*pointer-events:\s*none;\s*\}/);
   const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /function goRoute\(target\) \{\s*\/\/[^\n]*\n\s*if \(\/\^https\?:/);
+  assert.match(app, /function goRoute\(target, options\) \{\s*\/\/[^\n]*\n\s*if \(\/\^https\?:/);
 });
