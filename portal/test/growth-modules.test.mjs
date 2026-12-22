@@ -5,6 +5,7 @@ import {runInNewContext} from 'node:vm';
 import {latestBillVotes,recentSittingSpeeches,otherSponsorBills,askPageType,noDivisionsHeading,ASSOCIATION_NOTE} from '../public/growth-modules.js';
 import {agencySuppliers,publishedSupplierIndex,agencyGrants,agencyGrantsHTML} from '../public/supplier-growth.js';
 import * as core from '../public/growth-modules.js';
+import {billTopics} from '../public/bill-questions.js';
 import {divisionRows,billDivisionTablesHTML} from '../public/vote-tables.js';
 import {cleanEvent} from '../analytics/privacy.mjs';
 const read = f=>readFileSync(new URL(f,import.meta.url),'utf8');
@@ -27,7 +28,7 @@ test('person questions require counted topics, dated bill votes and actual inter
  assert.deepEqual(personQuestions({}),[]);
  assert.equal(personQuestions({name,interests:{total:2,buckets:{}}}).length,0);
 });
-test('bill questions need divisions or the resolved sponsor’s linked speeches, including zero',()=>{
+test('vote and sponsor suggestions require divisions or the resolved sponsor’s linked speeches',()=>{
  const roster=[{name:'Andrew Gee',pid:'1',speeches:10}];
  const bill={title:'A Bill',sponsor:'GEE, Andrew, MP'};
  assert.deepEqual(billQuestions(bill,roster),[]);
@@ -41,6 +42,37 @@ test('bill questions need divisions or the resolved sponsor’s linked speeches,
  }
  assert.deepEqual(billQuestions({...complete,sponsor:'Gee'},roster).map(q=>q.question),['How did each party vote on the A Bill?']);
  assert.deepEqual(billQuestions({...complete,sponsor_person_id:'wrong'},roster).map(q=>q.question),['How did each party vote on the A Bill?']);
+});
+test('recent bill chips address the proposal even with no votes and link to its exact record',()=>{
+ const bank=JSON.parse(read('../public/bills/au-federal-r7571.json'));
+ const questions=billQuestions({...bank,divisions:[],speeches:[]});
+ assert.deepEqual(questions.map(q=>q.label),['When could a bank refuse service?', 'How much notice would I get?', 'How could I challenge a refusal?']);
+ const html=askBlockHTML({bill:bank,pageType:'bill',questions});
+ assert.ok(html.indexOf('</form>') < html.indexOf(questions[0].label));
+ const links=[...html.matchAll(/<a href="([^"]+)"/g)].map(m=>new URL(m[1].replaceAll('&amp;','&'),'https://local.test'));
+ assert.equal(links.length,3);
+ for (const [i,url] of links.entries()) {
+  assert.equal(url.pathname,'/ask');
+  assert.equal(url.searchParams.get('from'),'bill');
+  assert.equal(url.searchParams.get('q'),`${questions[i].label}\nBill: ${bank.title} (${bank.key}).`);
+ }
+ for(const [key,topics] of billTopics) {
+  const bill=JSON.parse(read(`../public/bills/${key}.json`));
+  assert.equal(bill.key,key);
+  assert.equal(new Set(topics).size,topics.length);
+  assert.ok(topics.every(label=>label.endsWith('?') && label.length<60));
+  assert.ok(billQuestions(bill).every(q=>q.question.includes(bill.key) && q.question.includes(bill.title)));
+ }
+});
+test('bill prompts follow the available evidence and status, without borrowing another bill’s questions',()=>{
+ const record={key:'au-federal-fixture',title:'Banks Stick to Banking Bill 2026',summary:{sentences:['Summary.']}};
+ const labels=extra=>billQuestions({...record,...extra}).map(q=>q.label);
+ assert.deepEqual(labels({status:'before_parliament'}),['Who would be affected, and how?', 'How would this work in practice?', 'What stage has it reached?']);
+ assert.ok(labels({status:'passed'}).includes('Did it become law?'));
+ assert.ok(labels({status:'lapsed'}).includes('When did it lapse?'));
+ assert.ok(labels({status:'exposure_draft'}).includes('Who would the draft cover?'));
+ assert.ok(labels({divisions:[{date:'2026-11-24'}]}).includes('How did each party vote?'));
+ assert.deepEqual(labels({summary:null, status:'before_parliament'}),['What stage has it reached?']);
 });
 test('short vote labels use exact bill exports while Ask keeps the complete name',()=>{
  const full='The Extremely Long Official Name of a Bill About Housing and Other Matters Including Funding Across the Nation Bill 2026';

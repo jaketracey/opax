@@ -1203,6 +1203,7 @@ details summary { cursor: pointer; color: var(--ink-soft); font-size: var(--text
   font-size: var(--text-17); line-height: var(--leading-normal);
 }
 .chat-turn-answer { margin: 0 0 var(--sp-8); }
+.chat-turn-answer > .ui-machine { display: block; margin-bottom: var(--sp-12); }
 .chat-turn-answer .answer { font-size: var(--text-17); }
 .result-meta { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--sp-4); }
 .source-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-4); }
@@ -5512,9 +5513,14 @@ html[data-panel="search"] .research-app main.compact .hero-intro { display: bloc
   .growth-ask-form { flex-wrap: wrap; }
   .growth-ask-form textarea { flex-basis: calc(100% - 6rem); }
 }
-/* A phone's first screen keeps the composer and one suggestion; the record follows. */
+/* Keep the profile composer compact. Bill questions sit lower in the record. */
 @media (max-width: 600px) {
-  .growth-questions li + li { display: none; }
+  .growth-ask[data-page-type="person"] .growth-questions li + li { display: none; }
+}
+.growth-ask[data-page-type="bill"] .growth-questions a {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 @media (forced-colors: active) {
   .growth-ask { border-color: CanvasText; }
