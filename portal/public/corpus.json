@@ -1,12 +1,15 @@
 {
-  "version": "2026-12-21",
-  "expected_resources": 1008576,
+  "version": "2026-12-22",
+  "expected_resources": 1008698,
   "expected_resources_breakdown": {
-    "live_index_before_refresh": 1008531,
-    "new_division_resources": 42,
-    "new_press_release_resources": 3
+    "live_index_before_refresh": 1008576,
+    "new_bill_resources": 39,
+    "new_bill_text_resources": 69,
+    "new_division_resources": 1,
+    "new_press_release_resources": 10,
+    "new_speech_resources": 3
   },
-  "collected_speeches": 968952,
+  "collected_speeches": 968955,
   "sources": [
     {
       "name": "Federal Hansard: House of Representatives (zenodo)",
@@ -25,7 +28,7 @@
     },
     {
       "name": "Victorian Parliament",
-      "docs": 50744,
+      "docs": 50745,
       "coverage": "2018–2026"
     },
     {
@@ -55,12 +58,12 @@
     },
     {
       "name": "ACT Legislative Assembly",
-      "docs": 10527,
+      "docs": 10529,
       "coverage": "2024–2026"
     },
     {
       "name": "Recorded divisions (TheyVoteForYou + state Hansard)",
-      "docs": 14477,
+      "docs": 14478,
       "coverage": "1998–2026"
     },
     {
@@ -70,7 +73,7 @@
     },
     {
       "name": "NSW Government ministerial releases",
-      "docs": 5812,
+      "docs": 5818,
       "coverage": "2024–2026"
     },
     {
@@ -105,18 +108,18 @@
     },
     {
       "name": "Queensland Government ministerial statements",
-      "docs": 470,
-      "coverage": "7–21 Sep 2026"
+      "docs": 474,
+      "coverage": "31 Aug 2026 – 21 Dec 2026"
     },
     {
       "name": "Victorian Premier releases",
       "docs": 273,
-      "coverage": "7–21 Sep 2026"
+      "coverage": "31 Aug 2026 – 18 Dec 2026"
     },
     {
       "name": "Australian Treasury ministerial releases",
       "docs": 295,
-      "coverage": "7–21 Sep 2026"
+      "coverage": "31 Aug 2026 – 16 Dec 2026"
     },
     {
       "name": "GrantConnect award notices (recent window)",
@@ -125,12 +128,12 @@
     },
     {
       "name": "Federal bill records",
-      "docs": 2994,
+      "docs": 3033,
       "coverage": "Registry records; source versions counted separately"
     },
     {
       "name": "Original federal bill text versions",
-      "docs": 4747,
+      "docs": 4816,
       "coverage": "Complete source versions, checked against the originals"
     }
   ],
@@ -153,12 +156,12 @@
     "SA Hansard stops at November 2024: hansardsearch.parliament.sa.gov.au now sits behind a WAF that challenges every non-browser request, so the source cannot be fetched."
   ],
   "refresh": {
-    "checked_at": "2026-12-20T18:21:06+00:00",
+    "checked_at": "2026-12-22T09:50:29+00:00",
     "news_resources": 0,
     "bills_registry": 3024,
     "current_parliament_bills": 334,
     "latest_bill_introduced": "2026-11-26",
-    "latest_nsw_release": "2026-12-20",
+    "latest_nsw_release": "2026-12-21",
     "source_limitations": [
       "SA Hansard refresh blocked by source HTTP 403; stored coverage ends 2024-11-12.",
       "Federal Hansard is current to 2026-11-26 (no sittings since); NSW Parliament to 2026-11-19; Victoria to 2026-09-24; QLD to 2026-09-16; ACT to 2026-12-03. Federal committee hearings (Senate, House and Joint) are current to 2026-10-29.",
@@ -191,16 +194,16 @@
       }
     },
     "resource_counts": {
-      "bill": 2994,
-      "bill_text": 4747,
-      "division": 14477,
+      "bill": 3033,
+      "bill_text": 4816,
+      "division": 14478,
       "election_baseline": 150,
       "grant_award": 8354,
       "grant_invitation": 227,
       "parliamentary_profile": 995,
-      "press_release": 7645,
+      "press_release": 7655,
       "research_report": 35,
-      "speech": 968952
+      "speech": 968955
     },
     "raw_source_updates": {
       "federal_speeches": 0,
@@ -225,11 +228,11 @@
       "priority": "New records first; completed and claimed work preserved."
     },
     "bill_text_backfill": {
-      "acquired_complete_versions": 4747,
-      "published_at_snapshot": 4747,
+      "acquired_complete_versions": 4816,
+      "published_at_snapshot": 4816,
       "status": "complete",
       "note": "All acquired source versions are present and source-verified. Existing reviewed notes are retained. All versions have completed search processing.",
-      "processed_at_snapshot": 4747,
+      "processed_at_snapshot": 4816,
       "pending_processing_at_snapshot": 0
     },
     "enrichment_completed": {

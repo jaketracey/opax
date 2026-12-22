@@ -1,0 +1,55 @@
+{
+ "report_id": "act-cultural-facilities-corporation-2025-26-annual-report",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  48,
+  92
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "funding_received",
+   "label_as_published": "operations",
+   "value_as_published": "$11.442 million",
+   "value": 11.442,
+   "unit": "millions_of_dollars",
+   "period": "2025-26",
+   "page": 48,
+   "quote": "The Government provided $11.442 million in 2025-26 to CFC for its operations and $4.099 million for capital works projects.",
+   "note": "Government funding reported by the corporation for operations."
+  },
+  {
+   "metric": "funding_received",
+   "label_as_published": "capital works projects",
+   "value_as_published": "$4.099 million",
+   "value": 4.099,
+   "unit": "millions_of_dollars",
+   "period": "2025-26",
+   "page": 48,
+   "quote": "The Government provided $11.442 million in 2025-26 to CFC for its operations and $4.099 million for capital works projects.",
+   "note": "Government funding reported by the corporation for capital works projects."
+  },
+  {
+   "metric": "staff_fte",
+   "label_as_published": "Cultural Facilities Corporation",
+   "value_as_published": "109.2",
+   "value": 109.2,
+   "unit": "fte",
+   "period": "29 June 2026",
+   "page": 92,
+   "quote": "Cultural Facilities Corporation 109.2 245",
+   "column_as_published": "FTE"
+  },
+  {
+   "metric": "staff_headcount",
+   "label_as_published": "Cultural Facilities Corporation",
+   "value_as_published": "245",
+   "value": 245,
+   "unit": "people",
+   "period": "29 June 2026",
+   "page": 92,
+   "quote": "Cultural Facilities Corporation 109.2 245",
+   "column_as_published": "HEADCOUNT"
+  }
+ ]
+}

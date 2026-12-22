@@ -1,0 +1,42 @@
+{
+ "report_id": "vic-public-interest-monitor-2025-26-tabled-paper-10507",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  7
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "registration applications",
+   "value_as_published": "Nil",
+   "value": null,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 7,
+   "quote": "Nil as no registration applications were notified to the PIM.",
+   "note": "Applications notified to the Public Interest Monitor.",
+   "extraction": {
+    "method": "ocr",
+    "engine": "Apple Vision (on device)",
+    "check": "page_image_checked"
+   }
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "notifications from the Chief Commissioner",
+   "value_as_published": "no",
+   "value": null,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 7,
+   "quote": "The PIM received no notifications from the Chief Commissioner under s 56 of the emergency registration of a reportable human source.",
+   "note": "Emergency registrations under section 56.",
+   "extraction": {
+    "method": "ocr",
+    "engine": "Apple Vision (on device)",
+    "check": "page_image_checked"
+   }
+  }
+ ]
+}

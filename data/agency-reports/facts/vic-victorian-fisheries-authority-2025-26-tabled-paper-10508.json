@@ -1,0 +1,78 @@
+{
+ "report_id": "vic-victorian-fisheries-authority-2025-26-tabled-paper-10508",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  1
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "applications for warrants by and the number of warrants issued",
+   "value_as_published": "0",
+   "value": 0,
+   "unit": "count",
+   "period": "1 July 2025 to 30 June 2026",
+   "page": 1,
+   "quote": "(a) the number of applications for warrants by and the number of warrants issued to law enforcement officers of the agency during that year; and 0",
+   "column_as_published": "(a)",
+   "note": "Surveillance Devices Act 1999 return, section 30L.",
+   "extraction": {
+    "method": "ocr",
+    "engine": "Tesseract 5.5.5 (on device, by column)",
+    "check": "page_image_checked"
+   }
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "applications for extensions of warrants",
+   "value_as_published": "0",
+   "value": 0,
+   "unit": "count",
+   "period": "1 July 2025 to 30 June 2026",
+   "page": 1,
+   "quote": "(e) the number of applications for extensions of warrants by law enforcement officers of the agency during that year, the number of extensions granted or refused and the reasons why they were granted or refused; and 0",
+   "column_as_published": "(e)",
+   "note": "Surveillance Devices Act 1999 return, section 30L.",
+   "extraction": {
+    "method": "ocr",
+    "engine": "Tesseract 5.5.5 (on device, by column)",
+    "check": "page_image_checked"
+   }
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "arrests made by law enforcement officers",
+   "value_as_published": "0",
+   "value": 0,
+   "unit": "count",
+   "period": "1 July 2025 to 30 June 2026",
+   "page": 1,
+   "quote": "(f) the number of arrests made by law enforcement officers of the agency during that year on the basis (wholly or partly) of information obtained by the use of surveillance device under a warrant or emergency authorisation; and 0",
+   "column_as_published": "(f)",
+   "note": "Surveillance Devices Act 1999 return, section 30L.",
+   "extraction": {
+    "method": "ocr",
+    "engine": "Tesseract 5.5.5 (on device, by column)",
+    "check": "page_image_checked"
+   }
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "prosecutions that were commenced",
+   "value_as_published": "0",
+   "value": 0,
+   "unit": "count",
+   "period": "1 July 2025 to 30 June 2026",
+   "page": 1,
+   "quote": "(g) the number of prosecutions that were commenced in this jurisdiction during that year in which information obtained by the use of a surveillance device under a warrant or emergency authorisation was given in evidence and the number of those prosecutions which a person was found guilty 0",
+   "column_as_published": "(g)",
+   "note": "Surveillance Devices Act 1999 return, section 30L.",
+   "extraction": {
+    "method": "ocr",
+    "engine": "Tesseract 5.5.5 (on device, by column)",
+    "check": "page_image_checked"
+   }
+  }
+ ]
+}

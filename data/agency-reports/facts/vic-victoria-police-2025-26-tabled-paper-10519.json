@@ -1,0 +1,58 @@
+{
+ "report_id": "vic-victoria-police-2025-26-tabled-paper-10519",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  2
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "active WPP operations",
+   "value_as_published": "4",
+   "value": 4,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 2,
+   "quote": "Managed 4 active WPP operations",
+   "note": "Witness Protection Program.",
+   "extraction": {
+    "method": "ocr",
+    "engine": "Apple Vision (on device)",
+    "check": "page_image_checked"
+   }
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "active APA operations",
+   "value_as_published": "6",
+   "value": 6,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 2,
+   "quote": "Managed 6 active APA operations",
+   "note": "Alternative Protection Arrangements.",
+   "extraction": {
+    "method": "ocr",
+    "engine": "Apple Vision (on device)",
+    "check": "page_image_checked"
+   }
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "requests for assessment",
+   "value_as_published": "14",
+   "value": 14,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 2,
+   "quote": "Received 14 requests for assessment under the Act.",
+   "note": "Requests under the Witness Protection Act 1991.",
+   "extraction": {
+    "method": "ocr",
+    "engine": "Apple Vision (on device)",
+    "check": "page_image_checked"
+   }
+  }
+ ]
+}

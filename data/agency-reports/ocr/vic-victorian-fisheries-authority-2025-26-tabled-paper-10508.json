@@ -1,0 +1,39 @@
+{
+ "report_id": "vic-victorian-fisheries-authority-2025-26-tabled-paper-10508",
+ "sha256": "9806da6434ba48e42ce6278574fcd010700172a7bc5e21e7972a837716ec8f72",
+ "engine": "Tesseract 5.5.5 (on device, English, --psm 6), selected columns",
+ "dpi": 300,
+ "pages": [
+  {
+   "page": 1,
+   "text": "(a) the number of\napplications for warrants by\nand the number of\nwarrants issued to law\nenforcement officers of the\nagency during that year;\nand\n\n0\n\n(e) the number of\napplications for\nextensions of warrants\nby law enforcement\nofficers of the agency\nduring that year, the\nnumber of extensions\ngranted or refused and\nthe reasons why they\nwere granted or\nrefused; and\n\n0\n\n(f) the number of\narrests made by law\nenforcement officers\nof the agency during\nthat year on the\nbasis (wholly or\npartly) of\ninformation\nobtained by the use\nof surveillance\ndevice under a\nwarrant or\nemergency\nauthorisation; and\n0\n\n(g) the number of\nprosecutions that were\ncommenced in this\njurisdiction during that\nyear in which\ninformation obtained by\nthe use of a surveillance\ndevice under a warrant\nor emergency\nauthorisation was given\nin evidence and the\nnumber of those\nprosecutions which a\nperson was found guilty\n0",
+   "rows": "",
+   "columns_xywh": [
+    [
+     398,
+     610,
+     495,
+     1161
+    ],
+    [
+     2078,
+     610,
+     444,
+     1161
+    ],
+    [
+     2539,
+     610,
+     385,
+     1161
+    ],
+    [
+     2949,
+     610,
+     418,
+     1161
+    ]
+   ]
+  }
+ ]
+}

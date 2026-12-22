@@ -140,6 +140,24 @@ OPAX publishes figures, short verbatim quotes and links, not the PDFs. Each docu
 the rights or attribution note the intake recorded (for example the Northern Territory's
 reserved reproduction and Territory Stories attribution).
 
+## Figures added on 22 December 2026
+
+OPAX now has 4,698 page-cited figures across all 318 held PDFs. The 268 South
+Australian catalogue entries still have tabling details only. The source snapshot
+remains 18 December. This pass read selected pages in 26 documents already on file.
+
+* The 16 ACT documents contributed 67 figures. Volume 2.1 of the Chief Minister,
+  Treasury and Economic Development Directorate report contains the directorate's
+  consolidated statement. Volume 2.2 reports six separate operating results.
+  Each names the entity it covers. Keep these results separate.
+* Ten Victorian statutory returns contributed 26 figures. Seven were scans.
+  Their OCR files retain excerpts of the cited pages. For the two wide tables
+  where the reader lost individual cells or mixed columns, Tesseract read each
+  cited column separately. Column rectangles use pixels from the top left of
+  a 300 dpi rendering. Every figure from a scan was checked against its image.
+  A printed zero remains numeric. Words such as “Nil” retain the printed text
+  and a null numeric value.
+
 ## South Australian catalogue, 18 December 2026
 
 The [South Australian House of Assembly catalogue](https://tabled-papers.parliament.sa.gov.au/)

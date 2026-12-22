@@ -1,0 +1,40 @@
+{
+ "report_id": "vic-australian-criminal-intelligence-commission-2025-26-tabled-paper-10501",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  1
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "authorities were granted",
+   "value_as_published": "No",
+   "value": null,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 1,
+   "quote": "No authorities were granted during the year."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "applications for authorities were refused",
+   "value_as_published": "No",
+   "value": null,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 1,
+   "quote": "No applications for authorities were refused during the year."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "activities were undertaken",
+   "value_as_published": "No",
+   "value": null,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 1,
+   "quote": "No activities were undertaken by authorised persons when using assumed identities under this Act."
+  }
+ ]
+}

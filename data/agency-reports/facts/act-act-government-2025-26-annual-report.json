@@ -1,0 +1,32 @@
+{
+ "report_id": "act-act-government-2025-26-annual-report",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  79
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "staff_fte",
+   "label_as_published": "FTE",
+   "value_as_published": "28,690.1",
+   "value": 28690.1,
+   "unit": "fte",
+   "period": "June 2026",
+   "page": 79,
+   "quote": "FTE 18,304.3 10,335.2 50.7 28,690.1",
+   "column_as_published": "ACTPS"
+  },
+  {
+   "metric": "staff_headcount",
+   "label_as_published": "Headcount",
+   "value_as_published": "32,357",
+   "value": 32357,
+   "unit": "people",
+   "period": "June 2026",
+   "page": 79,
+   "quote": "Headcount 20,957 11,343 57 32,357",
+   "column_as_published": "ACTPS"
+  }
+ ]
+}

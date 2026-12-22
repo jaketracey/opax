@@ -1,0 +1,32 @@
+{
+ "report_id": "act-official-visitor-scheme-2025-26-annual-report",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  25
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total Expenses",
+   "value_as_published": "$668,701.46",
+   "value": 668701.46,
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 25,
+   "quote": "Total Expenses $668,701.46",
+   "note": "Territorial expenses only. The statement excludes departmental funding to the Human Rights Commission."
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Operating Result",
+   "value_as_published": "($6,701.46)",
+   "value": -6701.46,
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 25,
+   "quote": "Operating Result ($6,701.46)",
+   "note": "Territorial expenses only. The statement excludes departmental funding to the Human Rights Commission."
+  }
+ ]
+}

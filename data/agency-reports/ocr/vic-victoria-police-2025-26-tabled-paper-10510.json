@@ -1,0 +1,14 @@
+{
+ "report_id": "vic-victoria-police-2025-26-tabled-paper-10510",
+ "sha256": "8291aea2ed4333ee43651d509164ba95bc6c6921f9de2a47ea2b8b0c5cfccd70",
+ "engine": "Apple Vision VNRecognizeTextRequest (accurate, en-US, no language correction), on device",
+ "dpi": 300,
+ "pages": [
+  {
+   "page": 2,
+   "text": "There were two authorisations made by the Supreme Court under section 21B of the Act during the 2025-2026 financial year.",
+   "rows": ""
+  }
+ ],
+ "scope": "Selected verbatim excerpts from the cited page, whitespace normalised"
+}

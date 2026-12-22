@@ -1,0 +1,32 @@
+{
+ "report_id": "act-director-of-public-prosecutions-2025-26-annual-report",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  137
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "staff_fte",
+   "label_as_published": "Director of Public Prosecutions",
+   "value_as_published": "95.9",
+   "value": 95.9,
+   "unit": "fte",
+   "period": "2025–26",
+   "page": 137,
+   "quote": "Director of Public Prosecutions 95.9 101",
+   "column_as_published": "FTE"
+  },
+  {
+   "metric": "staff_headcount",
+   "label_as_published": "Director of Public Prosecutions",
+   "value_as_published": "101",
+   "value": 101,
+   "unit": "people",
+   "period": "2025–26",
+   "page": 137,
+   "quote": "Director of Public Prosecutions 95.9 101",
+   "column_as_published": "Headcount"
+  }
+ ]
+}

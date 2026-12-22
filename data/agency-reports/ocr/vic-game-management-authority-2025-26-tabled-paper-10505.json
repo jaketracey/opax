@@ -1,0 +1,39 @@
+{
+ "report_id": "vic-game-management-authority-2025-26-tabled-paper-10505",
+ "sha256": "62f233aedc1b0e3f5f682266a33574787ea0be1006e39e603e210e774bb41617",
+ "engine": "Tesseract 5.5.5 (on device, English, --psm 6), selected columns",
+ "dpi": 300,
+ "pages": [
+  {
+   "page": 1,
+   "text": "(a) the number of\napplications for\nwarrants by and the\nnumber of warrants\nissued to law\nenforcement officers\nof the agency during\nthat year; and\nNIL\n\n(e) the number of\napplications for\nextensions of\nwarrants by law\nenforcement\nofficers of the\nagency during that\nyear, the number of\nextensions granted\nor refused and the\nreasons why they\nwere granted or\nrefused; and\nNIL\n\n(f) the number of\narrests made by law\nenforcement officers\nof the agency during\nthat year on the basis\n(wholly or partly) of\ninformation obtained\n\nby the use of\nsurveillance devices\nunder a warrant or\nemergency\nauthorisation; and\nNIL\n\n(g) the number of\nprosecutions that were\ncommenced in this\njurisdiction during that\nyear in which\ninformation obtained\nby the use of a\nsurveillance device\nunder a warrant or\nemergency\nauthorisation was\ngiven in evidence and\nthe number of\nprosecutions which a\nperson was found\nguilty\nNIL",
+   "rows": "",
+   "columns_xywh": [
+    [
+     567,
+     778,
+     402,
+     1020
+    ],
+    [
+     2158,
+     778,
+     351,
+     1020
+    ],
+    [
+     2543,
+     778,
+     380,
+     1020
+    ],
+    [
+     2947,
+     778,
+     395,
+     1020
+    ]
+   ]
+  }
+ ]
+}

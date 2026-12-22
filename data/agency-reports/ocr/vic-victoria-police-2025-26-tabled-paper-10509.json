@@ -1,0 +1,14 @@
+{
+ "report_id": "vic-victoria-police-2025-26-tabled-paper-10509",
+ "sha256": "dfaff5b488a58ecd50912a1e3b69d230a00c16e2da72c0e46b1159f4a8e4021c",
+ "engine": "Apple Vision VNRecognizeTextRequest (accurate, en-US, no language correction), on device",
+ "dpi": 300,
+ "pages": [
+  {
+   "page": 1,
+   "text": "I can advise that no witness identity protection certificates were issued by the Chief Commissioner under section 42BB of the Act during the 2025-26 financial year.",
+   "rows": ""
+  }
+ ],
+ "scope": "Selected verbatim excerpts from the cited page, whitespace normalised"
+}

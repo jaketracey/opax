@@ -1,0 +1,67 @@
+{
+ "report_id": "act-act-human-rights-commission-2025-26-annual-report",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  18,
+  69,
+  109
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "total expenditure for FAS",
+   "value_as_published": "$4,914,666",
+   "value": 4914666,
+   "unit": "dollars",
+   "period": "2025–26",
+   "page": 69,
+   "quote": "In 2025–26, the total expenditure for FAS was $4,914,666, including",
+   "note": "Financial Assistance Scheme expenditure as published by the Commission."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "individual payments",
+   "value_as_published": "1,073",
+   "value": 1073,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 69,
+   "quote": "During the year, 1,073 individual payments were made under the scheme, including 280 immediate needs payments.",
+   "note": "Financial Assistance Scheme payments."
+  },
+  {
+   "metric": "matters_received",
+   "label_as_published": "complaints",
+   "value_as_published": "2,068",
+   "value": 2068,
+   "unit": "count",
+   "period": "2025–26",
+   "page": 18,
+   "quote": "we received 2,068 complaints, up 21 per cent from 2024–25, and finalised 1,840 complaints",
+   "note": "Complaints received by the Commission’s complaints team."
+  },
+  {
+   "metric": "staff_fte",
+   "label_as_published": "TOTAL",
+   "value_as_published": "123.12",
+   "value": 123.12,
+   "unit": "fte",
+   "period": "2025–26",
+   "page": 109,
+   "quote": "TOTAL 123.12 135",
+   "column_as_published": "FTE"
+  },
+  {
+   "metric": "staff_headcount",
+   "label_as_published": "TOTAL",
+   "value_as_published": "135",
+   "value": 135,
+   "unit": "people",
+   "period": "2025–26",
+   "page": 109,
+   "quote": "TOTAL 123.12 135",
+   "column_as_published": "Headcount"
+  }
+ ]
+}

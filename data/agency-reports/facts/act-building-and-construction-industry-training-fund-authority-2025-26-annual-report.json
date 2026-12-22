@@ -1,0 +1,77 @@
+{
+ "report_id": "act-building-and-construction-industry-training-fund-authority-2025-26-annual-report",
+ "read_by": "Codex, 22 December 2026",
+ "pages_read": [
+  33,
+  48
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "total_income",
+   "label_as_published": "Total Income",
+   "value_as_published": "4,152,311",
+   "value": 4152311,
+   "unit": "dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 48,
+   "quote": "Total Income 4,152,311 3,730,000 3,595,602",
+   "column_as_published": "Actual"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total Expenses",
+   "value_as_published": "2,466,128",
+   "value": 2466128,
+   "unit": "dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 48,
+   "quote": "Total Expenses 2,466,128 3,522,000 3,562,749",
+   "column_as_published": "Actual"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee Expenses",
+   "value_as_published": "355,806",
+   "value": 355806,
+   "unit": "dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 48,
+   "quote": "Employee Expenses 6 355,806 337,000 403,864",
+   "column_as_published": "Actual"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Operating Result",
+   "value_as_published": "1,686,183",
+   "value": 1686183,
+   "unit": "dollars",
+   "period": "Year ended 30 June 2026",
+   "page": 48,
+   "quote": "Operating Result 1,686,183 208,000 32,853",
+   "column_as_published": "Actual"
+  },
+  {
+   "metric": "staff_fte",
+   "label_as_published": "FTE by Gender",
+   "value_as_published": "2",
+   "value": 2,
+   "unit": "fte",
+   "period": "2025-26",
+   "page": 33,
+   "quote": "FTE by Gender 1 1 2",
+   "column_as_published": "Total"
+  },
+  {
+   "metric": "staff_headcount",
+   "label_as_published": "Headcount by Gender",
+   "value_as_published": "2",
+   "value": 2,
+   "unit": "people",
+   "period": "2025-26",
+   "page": 33,
+   "quote": "Headcount by Gender 1 1 2",
+   "column_as_published": "Total"
+  }
+ ]
+}
