@@ -5,6 +5,19 @@ import { memberResolutionNotes, resolveMember } from './member-records'
 import { boundedValue, inWindow, object, publishedResult, records, sourceUrl, validWindow, wordsMatch, type RecordRow } from './published-records'
 import { readToolAsset, type ToolCitation, type ToolDefinition } from './types'
 
+// A published explanation is secondary evidence. Cite the OPAX page that
+// carries it, keeping the original link in the row for checking the bill.
+function proposalText(raw: RecordRow): string {
+  const summary = object(raw.summary)
+  if (!Array.isArray(summary.sentences)) return ''
+  const sentences: string[] = []
+  for (const value of summary.sentences.slice(0, 2)) {
+    if (typeof value !== 'string' || !value.trim() || [...sentences, value].join(' ').length > 720) break
+    sentences.push(value.trim())
+  }
+  return sentences.join(' ')
+}
+
 export const tool: ToolDefinition = {
   name: 'sponsored_bills',
   description: 'List and count the federal bills attributed to a member as sponsor in the complete published bill index. Filter introduction dates with since/until, title keywords with query, status or originating chamber. Counts cover all matching attributable index entries before pagination. Sponsor metadata is often missing for government bills: report the scope and completeness of sponsor metadata beside a matching count. Copy bill_id for full lifecycle detail; use division with bill=bill_id for linked votes. Sponsoring, speaking on a bill, passage, assent and commencement are distinct.',
@@ -50,7 +63,14 @@ export const tool: ToolDefinition = {
         source_url, source_status: source_url ? 'original bill source' : 'original URL not recorded; cite published OPAX bill', url, full_record_url: url,
         follow_up: { person: person.name, bill_id: b.key },
         ...(lifecycle ? { lifecycle: boundedValue(lifecycle), lifecycle_truncated: lifecycle.key_dates.length > 20 || lifecycle.acts.length > 20 } : {}) })
-      citations.push({ kind: 'record', url: source_url ?? url, text: clip(`${person.name} is the recorded sponsor of ${b.title}; introduced ${b.introduced ?? 'date not recorded'}${b.originating_house ? ' in ' + b.originating_house : ''}; status ${raw.status ?? 'not recorded'}${ending(raw).ended_label ? ` (${ending(raw).ended_label})` : ''}${raw.status_as_of ? ' as at ' + raw.status_as_of : ''}.` + (lifecycle ? ` Recorded stages: ${lifecycle.key_dates.map(s => `${s.date ?? 'undated'} ${s.stage} (${s.house ?? 'house not recorded'})`).join('; ')}.` : ''), 2200) })
+      if (env.ask && env.explainProposals) {
+        const proposal = proposalText(raw)
+        const title = `${person.name} sponsored the ${b.title}.`
+        citations.push({ kind: 'record', url: proposal ? url : source_url ?? url,
+          text: proposal ? `${title} OPAX’s machine-written summary explains the proposal. ${proposal}` : title })
+      } else {
+        citations.push({ kind: 'record', url: source_url ?? url, text: clip(`${person.name} is the recorded sponsor of ${b.title}; introduced ${b.introduced ?? 'date not recorded'}${b.originating_house ? ' in ' + b.originating_house : ''}; status ${raw.status ?? 'not recorded'}${ending(raw).ended_label ? ` (${ending(raw).ended_label})` : ''}${raw.status_as_of ? ' as at ' + raw.status_as_of : ''}.` + (lifecycle ? ` Recorded stages: ${lifecycle.key_dates.map(s => `${s.date ?? 'undated'} ${s.stage} (${s.house ?? 'house not recorded'})`).join('; ')}.` : ''), 2200) })
+      }
     }
     const countCitation: ToolCitation = { kind: 'count', url: siteUrl(env, '/bills/index.json'), value: matches.length, text: `${person.name}: ${matches.length} attributable sponsored federal bills in the published index${args.since ? ' introduced since ' + args.since : ''}${args.until ? ' introduced until ' + args.until : ''}${args.query ? ' with title words ' + args.query : ''}${args.status ? ' with status ' + args.status : ''}${args.chamber ? ' originating in ' + args.chamber : ''}. Missing sponsor metadata can undercount introductions.` }
     return publishedResult(rows, [countCitation, ...citations], { total: matches.length, count: matches.length, count_complete_for_index: true, person: person.name,

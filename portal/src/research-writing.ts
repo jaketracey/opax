@@ -23,7 +23,7 @@ import {isRecordCountQuestion} from './ask-scope-intent'
 import {researchSentences} from './research-sentences'
 import {remunerationWritingInput, remunerationScope, PUBLIC_SERVANT_SCOPE_RULE} from './research-pay-facts'
 
-export const ANSWER_WRITING_VERSION = 'written-answer-34-bound-records'
+export const ANSWER_WRITING_VERSION = 'written-answer-35-proposal-evidence'
 export interface WritingFact { evidenceId?: string; id: number; text: string; source: QualitativeAnswer['sources'][number]; coverage?: boolean; metadata?: boolean; atoms?: ClaimAtom[]; transcript?: TranscriptTurn }
 export interface WritingInput { question: string; hearing?: string; period: Period; facts: WritingFact[]; calculatedAnswer?:QualitativeAnswer; constraints?: QualitativeAnswer['answer_scope']
   /** The model's checked draft points for a complete rewrite, or recovery if rewriting fails. */
