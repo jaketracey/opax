@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-17",
+  "reviewed": "2026-12-23",
   "accepted": [
     {
       "package": "braces",
@@ -90,6 +90,54 @@
       "advisory": "GHSA-c859-jr93-m5j4",
       "exposure": "tooling",
       "reason": "Expo fingerprinting, glob 13 and the TypeScript ESLint parser use minimatch 10 for project paths. No app input enters those tools. Both mobile production graphs omit it and Metro blocks it. Recheck on Expo and lint upgrades."
+    },
+    {
+      "package": "domutils",
+      "advisory": "GHSA-42h4-gpjh-8xhf",
+      "exposure": "unbundled",
+      "reason": "Only the optional react-native-svg CSS path through css-select depends on domutils 3.2.2. OPAX draws native shapes. Both production source maps omit domutils and the release block list excludes it. Recheck on SVG upgrades."
+    },
+    {
+      "package": "domutils",
+      "advisory": "GHSA-qx47-vpjg-465w",
+      "exposure": "unbundled",
+      "reason": "Only the optional react-native-svg CSS path through css-select depends on domutils 3.2.2. OPAX draws native shapes. Both production source maps omit domutils and the release block list excludes it. Recheck on SVG upgrades."
+    },
+    {
+      "package": "domutils",
+      "advisory": "GHSA-f3vc-4w2g-4762",
+      "exposure": "unbundled",
+      "reason": "Only the optional react-native-svg CSS path through css-select depends on domutils 3.2.2. OPAX draws native shapes. Both production source maps omit domutils and the release block list excludes it. Recheck on SVG upgrades."
+    },
+    {
+      "package": "domutils",
+      "advisory": "GHSA-5pwf-qwq7-cwxj",
+      "exposure": "unbundled",
+      "reason": "Only the optional react-native-svg CSS path through css-select depends on domutils 3.2.2. OPAX draws native shapes. Both production source maps omit domutils and the release block list excludes it. Recheck on SVG upgrades."
+    },
+    {
+      "package": "domutils",
+      "advisory": "GHSA-pvqx-4ghw-x6gp",
+      "exposure": "unbundled",
+      "reason": "Only the optional react-native-svg CSS path through css-select depends on domutils 3.2.2. OPAX draws native shapes. Both production source maps omit domutils and the release block list excludes it. Recheck on SVG upgrades."
+    },
+    {
+      "package": "domutils",
+      "advisory": "GHSA-67qx-9g9r-35qr",
+      "exposure": "unbundled",
+      "reason": "Only the optional react-native-svg CSS path through css-select depends on domutils 3.2.2. OPAX draws native shapes. Both production source maps omit domutils and the release block list excludes it. Recheck on SVG upgrades."
+    },
+    {
+      "package": "parse5",
+      "advisory": "GHSA-wp8c-jm64-5g84",
+      "exposure": "tooling",
+      "reason": "Only jest-expo through jsdom and its type definitions uses parse5 7.3.0 for test fixtures. Both production source maps omit it and the release block list excludes it. Recheck when upgrading jest-expo."
+    },
+    {
+      "package": "plist",
+      "advisory": "GHSA-rwwr-mcmf-whxp",
+      "exposure": "tooling",
+      "reason": "The Xcode config plugin uses simple-plist for local project files. It calls plist 3.1.1 for XML and a separate bplist-parser for binary files. Both production source maps omit plist and the release block list excludes it. Recheck on Expo upgrades."
     }
   ]
 }
