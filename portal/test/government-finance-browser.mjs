@@ -65,6 +65,12 @@ try{
  if(await page.locator('select[name="sector"]').inputValue()!=='General government')throw Error('National sector did not reset');
  if(await page.locator('.gfs-figures > div').count()!==1 || await page.locator('.gfs-figures dt').textContent()!=='Net debt (L2)')throw Error('National card includes absent measures');
  if(JSON.parse(await page.locator('[data-register-table="government-finance-table"] [data-dt-page]').textContent()).total!==1)throw Error('National selector rendered an empty combination');
+ await page.goBack();
+ await page.waitForSelector('#gfs-headlines');
+ if(await page.locator('#gfs-headlines').textContent()!=='Commonwealth government' || await page.locator('select[name="level"]').inputValue()!=='Commonwealth')throw Error('Back restored the next form selection over the previous figures');
+ await page.goForward();
+ await page.waitForSelector('#gfs-headlines');
+ if(await page.locator('#gfs-headlines').textContent()!=='National general government' || await page.locator('select[name="level"]').inputValue()!=='National')throw Error('Forward restored a different level from the figures');
  const staticContext=await browser.newContext({javaScriptEnabled:false});
  await staticContext.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
  const staticPage=await staticContext.newPage();await staticPage.setViewportSize({width:390,height:1000});await staticPage.goto(base+'/register/government-finance');

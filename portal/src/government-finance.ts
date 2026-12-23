@@ -268,7 +268,8 @@ export async function governmentFinancePage(url:URL,read:Read,block:Block){
     ).join('')
     return `<label class="ui-field"><span>${label}</span><select class="ui-input" name="${name}">${options}</select></label>`
   }
-  const filters=`<form class="gfs-filters" action="/register/government-finance" method="get" aria-label="Choose a government">
+  // History navigation must restore the URL's figures and filters together.
+  const filters=`<form class="gfs-filters" autocomplete="off" action="/register/government-finance" method="get" aria-label="Choose a government">
     ${releases.length>1?field('Release','release',{value:release,options:releases.map(value=>({value,label:value}))}):`<input type="hidden" name="release" value="${esc(release)}">`}
     ${field('Level of government','level',fields.level)}
     ${field('Sector','sector',fields.sector)}
