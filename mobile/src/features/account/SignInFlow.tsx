@@ -49,6 +49,7 @@ export function EmailStep({
     Platform.OS === 'ios' && onSignedIn ? voice.AppleButton : null;
   const theme = useColorTheme();
   const [appleBusy, setAppleBusy] = useState(false);
+  const [appleHint, setAppleHint] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,13 +68,20 @@ export function EmailStep({
     Keyboard.dismiss();
     inFlight.current = true;
     setAppleBusy(true);
+    setAppleHint(null);
     setError(null);
     const result = await voice.signInWithApple();
     inFlight.current = false;
     setAppleBusy(false);
     if (!result.ok) {
-      if (result.error !== 'cancelled')
-        setError('Couldn’t sign in with Apple. Try again or use your email.');
+      if (active.current && result.error !== 'cancelled') {
+        const hint =
+          result.error === 'unavailable'
+            ? 'Check that you’re signed in to your Apple Account in Settings, or use email below.'
+            : 'Couldn’t sign in with Apple. Try again or use email below.';
+        setAppleHint(hint);
+        AccessibilityInfo.announceForAccessibility(hint);
+      }
       return;
     }
     const value = result.value;
@@ -88,6 +96,7 @@ export function EmailStep({
 
   async function send() {
     if (inFlight.current) return;
+    setAppleHint(null);
     const address = email.trim();
     if (!isEmailAddress(address)) return setError(refusalCopy.invalidEmail);
     Keyboard.dismiss();
@@ -119,9 +128,15 @@ export function EmailStep({
               testID="account-apple"
             />
           )}
-          <Text wordSafe variant="footnote" tone="inkSoft" style={styles.hint}>
-            Already have an OPAX account? Share the same email with OPAX to keep
-            using it.
+          <Text
+            wordSafe
+            variant="footnote"
+            tone="inkSoft"
+            style={styles.hint}
+            testID={appleHint ? 'account-apple-hint' : undefined}
+          >
+            {appleHint ??
+              'Already have an OPAX account? Share the same email with OPAX to keep using it.'}
           </Text>
           <Text
             wordSafe
@@ -140,6 +155,7 @@ export function EmailStep({
           value={email}
           onChangeText={(text) => {
             setEmail(text);
+            setAppleHint(null);
             setError(null);
           }}
           testID="account-email"

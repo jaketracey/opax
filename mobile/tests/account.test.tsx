@@ -741,6 +741,7 @@ describe('Sign in with Apple', () => {
   test('Apple cancellation stays quiet, failure keeps email available, and a retry returns to Account', async () => {
     mocked.signInWithApple
       .mockResolvedValueOnce({ ok: false, error: 'cancelled' })
+      .mockResolvedValueOnce({ ok: false, error: 'unavailable' })
       .mockResolvedValueOnce({ ok: false, error: 'network' })
       .mockResolvedValueOnce({
         ok: true,
@@ -748,9 +749,13 @@ describe('Sign in with Apple', () => {
       });
     const renderer = await render(<SignInScreen />);
     await activate(renderer);
+    expect(has(renderer, 'account-apple-hint')).toBe(false);
+    await activate(renderer);
+    expect(shows(renderer, 'Apple Account in Settings')).toBe(true);
     expect(has(renderer, 'account-email-error')).toBe(false);
     await activate(renderer);
-    expect(has(renderer, 'account-email-error')).toBe(true);
+    expect(shows(renderer, 'Couldn’t sign in with Apple')).toBe(true);
+    expect(has(renderer, 'account-email-error')).toBe(false);
     expect(has(renderer, 'account-send-code')).toBe(true);
     expect(router.dismissTo).not.toHaveBeenCalled();
     await activate(renderer);
