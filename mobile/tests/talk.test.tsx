@@ -298,7 +298,7 @@ test.each(['android', 'ios'] as const)(
       await act(async () => {
         starting = call.startConsented();
       });
-      expect(mockVoice.start).toHaveBeenCalledTimes(os === 'android' ? 0 : 1);
+      expect(mockVoice.start).not.toHaveBeenCalled();
       await act(async () => {
         pending.resolve({ ok: true, value: status });
         await starting;
@@ -313,6 +313,23 @@ test.each(['android', 'ios'] as const)(
     }
   },
 );
+test('a later Talk visit cannot start a call from a pending consent action', async () => {
+  await mount();
+  const pending = deferred<voice.VoiceResult<VoiceStatus>>();
+  mockVoice.status.mockReturnValueOnce(pending.promise);
+  mockBridge.readConsent.mockResolvedValue(true);
+  let starting!: Promise<void>;
+  await act(async () => {
+    mockFocus.cleanup = mockFocus.effect?.();
+    starting = call.startConsented();
+  });
+  await act(async () => {
+    mockFocus.cleanup = mockFocus.effect?.();
+    pending.resolve({ ok: true, value: status });
+    await starting;
+  });
+  expect(mockVoice.start).not.toHaveBeenCalled();
+});
 test('inactive does not end; background delegates a specific reason; foreground refreshes and recovers', async () => {
   let lifecycle!: (state: AppStateStatus) => void;
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_name, fn) => {
