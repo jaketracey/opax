@@ -1267,9 +1267,20 @@ function sourcesCSV(rows, context) {
 
 // The page a citation opens can be OPAX's explanation of a record. Only a
 // separate publisher link should be described as the official source.
+function publisherUrl(row) {
+  // Ask can set sourceUrl explicitly (including an intentional empty string).
+  // Search carries source_url separately from its link to the OPAX record.
+  const href = safeUrl(row.sourceUrl ?? row.source_url ?? row.citation?.url ?? row.url);
+  if (!href) return "";
+  try {
+    const url = new URL(href);
+    if (url.username || url.password || /(^|\.)opax\.com\.au\.?$/i.test(url.hostname)) return "";
+    return href;
+  } catch { return ""; }
+}
+
 function exportReference(row) {
-  const url = safeUrl(row.sourceUrl ?? row.url);
-  const sourceUrl = url && !/^https?:\/\/(?:www\.)?opax\.com\.au(?:[/?#]|$)/i.test(url) ? url : "";
+  const sourceUrl = publisherUrl(row);
   const qualification = row.machine === true ? row.excerpt_label || "Machine-written summary" : "";
   const citationNote = [qualification, row.citationNote ?? (sourceUrl ? `Source: ${sourceUrl}` : "")].filter(Boolean).join(". ");
   return { ...row, sourceUrl, citationNote };
@@ -13660,6 +13671,17 @@ async function loadSearchBriefs(results, mySeq) {
   if (searchReadMode === "briefs") renderResults(results);
 }
 
+function reportSourceLink(row, href) {
+  // The catalogue may cite a listing, a document or a particular page.
+  // Use the supplied destination verbatim, including any page fragment.
+  const pdf = /\.pdf(?:[?#]|$)/i.test(href);
+  const page = /#page=(\d+)$/i.exec(href)?.[1];
+  const detail = [pdf && "PDF", page && `page ${page}`].filter(Boolean).join(", ");
+  const label = detail ? `View source (${detail})` : "View source";
+  return `<div><a class="ui-source-link" href="${esc(href)}" target="_blank" rel="noopener"
+    aria-label="${esc(label)} for ${esc(row.title)} (opens in a new tab)">${esc(label)} <span aria-hidden="true">↗</span></a></div>`;
+}
+
 // Sorting is the Worker's job now. It orders every retrieved match before it
 // slices the page, so "newest first" means newest of the whole result set and
 // not merely newest of the twenty in hand. Passages remain the default; Briefs
@@ -13669,14 +13691,22 @@ function renderResults(results) {
     ...results.map((r, index) => {
       const li = document.createElement("li");
       if (Object.hasOwn(r, "href")) {
+        const source = r.kind === "report" ? publisherUrl(r) : "";
+        // Some report entries use the title as their entire snippet. Highlight
+        // the match once in the heading and leave real extracts in place.
+        const titleOnly = source && r.snippet === r.title;
+        const title = titleOnly
+          ? `<span>${highlightHTML(r.title, lastSearch.query)}</span>`
+          : esc(r.href && isMultiSpeaker(r) ? displayTitle(r) : r.title);
         // A row whose text a model wrote (a bill's summary) says so with the
         // machine label above that text, not with a phrase in its meta line.
         li.innerHTML = `<div class="ui-row-meta">${r.source_note ? "Source reference" : recordTypeLink(r.kind, lastSearch.query, lastSearch.filters, r.href)}${r.dateLabel ? ` · ${esc(r.dateLabel)}` : r.date ? ` · ${esc(fmtDate(r.date))}` : ""}${r.source ? ` · ${esc(r.source)}` : ""}</div>
-          <h3 class="ui-row-title search-result-heading">${r.href ? `<a class="result-title" href="${esc(searchResultHref(r))}">${esc(isMultiSpeaker(r) ? displayTitle(r) : r.title)}</a>` : `<span class="result-title">${esc(r.title)}</span>`}</h3>
+          <h3 class="ui-row-title search-result-heading">${r.href ? `<a class="result-title" href="${esc(searchResultHref(r))}">${title}</a>` : `<span class="result-title">${title}</span>`}</h3>
           ${r.kind === "speech" ? `<div class="result-byline">${speechIdentityHTML(r)}</div>` : ""}
           ${r.machine ? machineLabelHTML({ className: "search-result-machine", note: "The summary sentences in this row were written by a model from the bill's explanatory material. They are not the record: open the bill for its own documents." }) : ""}
-          <p id="search-passage-${index}" class="search-result-text snippet" data-full="catalog">${highlightHTML(cleanPassage(r.snippet), lastSearch.query)}</p>
-          <button type="button" class="search-passage-more" hidden aria-controls="search-passage-${index}" aria-expanded="false">Read more</button>${excerptNoticeHTML(r)}`;
+          ${titleOnly ? "" : `<p id="search-passage-${index}" class="search-result-text snippet" data-full="catalog">${highlightHTML(cleanPassage(r.snippet), lastSearch.query)}</p>
+          <button type="button" class="search-passage-more" hidden aria-controls="search-passage-${index}" aria-expanded="false">Read more</button>`}${excerptNoticeHTML(r)}
+          ${source ? reportSourceLink(r, source) : ""}`;
         return li;
       }
       const brief = lastSearch.briefs[r.resource];
