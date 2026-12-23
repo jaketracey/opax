@@ -22,7 +22,7 @@ function harness(fetch) {
   // This unit harness covers the ordinary SPA path. server-html.test.mjs runs
   // the real imported adoption helper and DOM against server-rendered pages.
   const context = { hydrateRecordCore: () => false, fetch, AbortController, URLSearchParams, setTimeout, clearTimeout, history: { replaceState() {} }, procurementGraph, shortDate, shortMoney, sourceLineHTML };
-  runInNewContext(`Object.assign(this, (() => { ${shared}; return { json, lifecycle, coverageHTML, yearChart, contractHTML, mountYearChart, placeholderContract, plural, procurementSourceHTML, procurementRailHTML, slowNotice, statsHTML, withheldHTML }; })());`, context);
+  runInNewContext(`Object.assign(this, (() => { ${shared}; return { json, lifecycle, coverageHTML, yearChart, contractHTML, mountYearChart, placeholderContract, plural, procurementSourceHTML, procurementRailHTML, slowNotice, statsHTML, withheldHTML, mountWithheld }; })());`, context);
   runInNewContext(source, context); return context;
 }
 const id = 'a-0123456789abcdef0123';
@@ -177,6 +177,7 @@ test('contracts left out of totals are listed with their reason and never summed
   ];
   const { html } = await rendered({ ...profile, contracts: [contract(1)], withheld });
   assert.match(html, /id="agency-withheld"/);
+  assert.match(html, /href="#agency-withheld"/);
   assert.match(html, /Listed but not counted/);
   assert.match(html, /These 2 contracts are left out of the totals above/);
   assert.match(html, /<strong>Value held for review\.<\/strong> AusTender notice CN7-A7/);

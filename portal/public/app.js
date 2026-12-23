@@ -2111,7 +2111,7 @@ async function openSupplierPage(name, params, manageFocus) {
   body.classList.remove("subject-person", "subject-party");
   body.innerHTML = '<p role="status">Loading suppliers…</p>';
   try {
-    const module = await import("/suppliers.js?v=2cc9602e32");
+    const module = await import("/suppliers.js?v=c683957e0c");
     if (generation !== supplierPageGeneration) return;
     const helpers = {
       params,
@@ -2178,7 +2178,7 @@ async function openAgencyPage(name, params, manageFocus) {
   body.classList.remove("subject-person", "subject-party");
   body.innerHTML = '<p role="status">Loading agencies…</p>';
   try {
-    const module = await import("/agencies.js?v=agency-identity-20261112");
+    const module = await import("/agencies.js?v=agency-notices-20261224");
     if (generation !== supplierPageGeneration) return;
     const helpers = {
       params,

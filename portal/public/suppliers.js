@@ -211,11 +211,84 @@ export function contractHTML(contract, ids) {
 }
 
 const WITHHELD_HEADINGS = { cancelled_at_source: "Cancelled at source", value_under_review: "Value held for review", suspect_value: "Value held for review" };
-/** Contracts listed but left out of every total (cancelled at source, or a value held for review), each with its reason. */
+const NOTICE_PAGE = 20;
+const validNotices = rows => Array.isArray(rows) ? rows.filter(row => row?.id) : [];
+const noticeReason = row => WITHHELD_HEADINGS[row.status] || "Not counted";
+
+function noticeRows(rows, ids) {
+  return rows.map(row => `<div class="supplier-withheld-row"><p class="ui-row-meta"><strong>${esc(noticeReason(row))}.</strong> ${esc(row.caveat || "")}</p>${contractHTML(row, ids)}</div>`).join("");
+}
+
+function noticeRange(start, count) {
+  if (!count) return "No excluded notices match this filter.";
+  if (count <= NOTICE_PAGE) return plural(count, "matching notice");
+  const end = Math.min(start + NOTICE_PAGE, count);
+  const range = start + 1 === end ? number(end) : `${number(start + 1)}–${number(end)}`;
+  return `${range} of ${number(count)}`;
+}
+
+/** Excluded notices keep their own reasons, search and paging, separate from counted contracts. */
 export function withheldHTML(rows, ids, sectionId = "supplier-withheld") {
-  const list = (Array.isArray(rows) ? rows : []).filter((row) => row && row.id);
+  const list = validNotices(rows);
   if (!list.length) return "";
-  return `<section class="ui-section supplier-section" id="${esc(sectionId)}"><h2 class="ui-section-title">Listed but not counted</h2><p class="ui-section-note supplier-section-note">${list.length === 1 ? "This contract is" : `These ${number(list.length)} contracts are`} left out of the totals above, for the reason shown.</p>${list.map((row) => `<div class="supplier-withheld-row"><p class="ui-row-meta"><strong>${esc(WITHHELD_HEADINGS[row.status] || "Not counted")}.</strong> ${esc(row.caveat || "")}</p>${contractHTML(row, ids)}</div>`).join("")}</section>`;
+  const paged = list.length > NOTICE_PAGE;
+  const pager = top => `<div class="record-core-pages withheld-pages">
+    <button class="ui-button" type="button" aria-label="Previous page of excluded notices" data-withheld-previous disabled>Previous</button>
+    <span class="ui-filter-count" ${top ? 'role="status"' : 'aria-hidden="true"'}>${noticeRange(0, list.length)}</span>
+    <button class="ui-button" type="button" aria-label="Next page of excluded notices" data-withheld-next>Next</button>
+  </div>`;
+  return `<section class="ui-section supplier-section" id="${esc(sectionId)}" aria-labelledby="${esc(sectionId)}-heading">
+    <h2 class="ui-section-title" id="${esc(sectionId)}-heading">Listed but not counted</h2>
+    <p class="ui-section-note supplier-section-note">${list.length === 1 ? "This contract is" : `These ${number(list.length)} contracts are`} left out of the totals above, for the reason shown.</p>
+    ${paged ? `<label class="ui-field">Find an excluded notice<input class="ui-input" type="search" placeholder="Reference, name or reason"></label>${pager(true)}` : ""}
+    <div class="withheld-list">${noticeRows(list.slice(0, NOTICE_PAGE), ids)}</div>
+    ${paged ? pager(false) : ""}
+  </section>`;
+}
+
+export function mountWithheld(root, rows, ids) {
+  if (!Array.isArray(rows) || rows.length <= NOTICE_PAGE) return;
+  const list = validNotices(rows);
+  if (list.length <= NOTICE_PAGE) return;
+  const results = root.querySelector(".withheld-list");
+  const section = results.parentElement;
+  const input = section.querySelector("input");
+  const pagers = [...section.querySelectorAll(".withheld-pages")];
+  let matches = list, start = 0;
+
+  function paint() {
+    results.innerHTML = noticeRows(matches.slice(start, start + NOTICE_PAGE), ids);
+    for (const pager of pagers) {
+      pager.querySelector("span").textContent = noticeRange(start, matches.length);
+      const previous = pager.querySelector("[data-withheld-previous]");
+      const next = pager.querySelector("[data-withheld-next]");
+      previous.disabled = start === 0;
+      next.disabled = start + NOTICE_PAGE >= matches.length;
+      previous.hidden = next.hidden = matches.length <= NOTICE_PAGE;
+    }
+    pagers[1].hidden = matches.length <= NOTICE_PAGE;
+  }
+
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    matches = q ? list.filter(row => [row.id, row.title, row.description, row.agency, row.supplier, row.reported_supplier, noticeReason(row), row.caveat]
+      .some(field => field && String(field).toLowerCase().includes(q))) : list;
+    start = 0;
+    paint();
+  });
+  for (const pager of pagers) {
+    pager.addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button || button.disabled) return;
+      const next = button.hasAttribute("data-withheld-next");
+      start += next ? NOTICE_PAGE : -NOTICE_PAGE;
+      paint();
+      // Keep keyboard focus on a usable control, even at the first or last page.
+      const target = pagers[0].querySelector(next ? "[data-withheld-next]" : "[data-withheld-previous]");
+      (target.disabled ? pagers[0].querySelector("button:enabled") : target).focus({preventScroll: true});
+      if (pager !== pagers[0]) pagers[0].scrollIntoView({block: "start"});
+    });
+  }
 }
 
 async function renderProfile(root, profile, meta, helpers, life, suppliers) {
@@ -234,9 +307,11 @@ async function renderProfile(root, profile, meta, helpers, life, suppliers) {
     profile.identity?.status ? `<dt>ABN status</dt><dd>${esc(profile.identity.status === "ACT" ? "Active" : profile.identity.status === "CAN" ? "Cancelled" : profile.identity.status)}</dd>` : "",
   ].join("");
   const aliases = (profile.aliases || []).length > 1 ? `<details class="ui-disclosure supplier-aliases"><summary>Names in the source records</summary><ul class="ui-list ui-disclosure-body" data-density="compact" role="list">${profile.aliases.map((name) => `<li>${esc(name)}</li>`).join("")}</ul></details>` : "";
+  const excluded = withheldHTML(profile.withheld, ids);
   const rail = procurementRailHTML([
     ["supplier-agencies", "Who awards the contracts"], ["supplier-connections", "Agency connections"], ...(years.length ? [["procurement-years", "Contract value over time"]] : []),
-    ["supplier-contracts", "The contract record"], ...(identity || aliases ? [["supplier-identity", "Identity"]] : []),
+    ["supplier-contracts", "The contract record"], ...(excluded ? [["supplier-withheld", "Listed but not counted"]] : []),
+    ...(identity || aliases ? [["supplier-identity", "Identity"]] : []),
   ], [
     [`/ask?view=search&kind=speech&q=${encodeURIComponent(`"${profile.name}"`)}`, "Find mentions in parliament", "Results may include organisations with similar names."],
     ["/subject/supplier", "Browse all suppliers"],
@@ -259,9 +334,10 @@ async function renderProfile(root, profile, meta, helpers, life, suppliers) {
     ${statsHTML([[shortMoney(profile.total), "All recorded awards", currency(profile.total)], [number(profile.count), "Contracts"], [number(agencies.length), "Agencies"]])}</div>
     <div class="supplier-profile-grid"><div class="supplier-profile-main">${agencyChart(agencies, Number(profile.total), ids, meta)}${nextSteps ? nextSteps.nextStepsHTML(nextSteps.supplierNextSteps(profile, { agencyHref: (name) => agencyUrl(name, ids), suppliers: suppliers || [], contractTitle }), { pageType: "supplier", id: "supplier-next" }) : ""}<section class="ui-section supplier-section" id="supplier-connections"><h2 class="ui-section-title">Agency connections</h2><p class="ui-section-note">Explore the agencies awarding contracts to this supplier.</p><div class="supplier-money-map supplier-agency-map"></div></section>${yearChart(years, profile.undated)}<div class="supplier-growth"></div><section class="ui-section supplier-section supplier-funding" id="supplier-funding" hidden></section><section class="ui-section supplier-section supplier-evidence" hidden></section><section class="ui-section supplier-section supplier-taxcharity" hidden></section><section class="ui-section supplier-section supplier-mentions"></section>
       <section class="ui-section supplier-section" id="supplier-contracts"><div data-contracts-table></div>${procurementSourceHTML(meta, profile.caveats || [])}</section>
-      ${withheldHTML(profile.withheld, ids)}
+      ${excluded}
       ${identity || aliases ? `<section class="ui-section supplier-section" id="supplier-identity"><h2 class="ui-section-title">Identity</h2>${identity ? `<dl class="ui-kv supplier-identity">${identity}</dl>` : ""}${aliases}</section>` : ""}
     </div>${rail}</div></div>`;
+  mountWithheld(root, profile.withheld, ids);
   mountSupplierGrowth(root.querySelector(".supplier-growth"), profile, meta, life, suppliers);
   import('/agencies.js?v=agency-withheld-20261110').then(({ mountProcurementPreview }) => {
     if (life.alive()) return mountProcurementPreview(root.querySelector('.supplier-agency-map'), profile, 'supplier', life);

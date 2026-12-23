@@ -66,3 +66,11 @@
   .supplier-contract.ui-disclosure > summary > .ui-row-figure { grid-column: 1; margin: var(--space-line) 0 0; text-align: left; }
   .supplier-contract.ui-disclosure > summary::after { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 }
+
+/* Keep the reason and notice together, with a rule between notices. */
+.supplier-withheld-row + .supplier-withheld-row { border-top: var(--border-hairline) solid var(--divider-subtle); padding-top: var(--space-row); }
+.withheld-pages { margin-block: var(--space-row); gap: var(--space-tight); }
+.withheld-pages .ui-filter-count { margin: 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 359px) {
+  .withheld-pages .ui-filter-count { order: -1; flex-basis: 100%; }
+}
