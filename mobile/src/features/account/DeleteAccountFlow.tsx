@@ -1,7 +1,7 @@
 import { RouteOptions } from '../../navigation/preview';
 import { router } from 'expo-router';
 import { useNavigation, usePreventRemove } from 'expo-router/react-navigation';
-import { useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
   AccessibilityInfo,
   Keyboard,
@@ -67,6 +67,35 @@ export function DeleteIntro() {
   const [signedOut, setSignedOut] = useState(false);
   const inFlight = useRef(false);
 
+  const [apple, setApple] = useState(false);
+  useEffect(() => {
+    if (Platform.OS === 'ios' && voice.AppleButton)
+      void voice.hasAppleSession().then(setApple);
+  }, []);
+
+  async function removeWithApple() {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    setError(null);
+    const result = await voice.deleteWithApple();
+    if (!result.ok) {
+      inFlight.current = false;
+      setBusy(false);
+      if (result.error !== 'cancelled')
+        setError(
+          'Couldn’t confirm deletion with Apple. Try again or use email.',
+        );
+      return;
+    }
+    const cleared = await clearAskConversations().then(
+      () => true,
+      () => false,
+    );
+    accountDeleted(cleared, true);
+    router.dismissTo('/account');
+  }
+
   async function request() {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -116,6 +145,36 @@ export function DeleteIntro() {
         />
       </InsetGroup>
       <View style={styles.action}>
+        {apple && !signedOut ? (
+          <>
+            <InsetGroup>
+              <SettingsRow
+                title="Delete account using Apple"
+                tone="danger"
+                busy={busy}
+                testID="account-delete-apple"
+                onPress={() =>
+                  confirmAction(
+                    accountCopy.confirmDeleteTitle,
+                    [
+                      {
+                        title: accountCopy.deleteAccount,
+                        destructive: true,
+                        onPress: () => void removeWithApple(),
+                      },
+                    ],
+                    undefined,
+                    'Confirm with Apple to permanently delete your OPAX account. This can’t be undone.',
+                  )
+                }
+              />
+            </InsetGroup>
+            <Text wordSafe variant="footnote" tone="inkSoft">
+              After deletion, you can also disconnect OPAX in Settings under
+              your name, then Sign in with Apple.
+            </Text>
+          </>
+        ) : null}
         {signedOut ? (
           <Button
             variant="primary"

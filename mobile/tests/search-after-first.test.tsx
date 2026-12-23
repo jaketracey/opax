@@ -204,7 +204,10 @@ test('clearing a search shows the idle list from its top', async () => {
   await act(async () => renderer.unmount());
 });
 
-test('a Try title clamps to two lines', async () => {
+test('a Try title clamps to two lines at standard size', async () => {
+  act(() =>
+    Dimensions.set({ window: { ...Dimensions.get('window'), fontScale: 1 } }),
+  );
   expect(TRY_TITLE_LINES).toBe(2);
   const renderer = await mount();
   const tries = renderer.root
@@ -224,6 +227,12 @@ describe('Try titles at large text', () => {
       }),
     );
     const renderer = await mount();
+    const people = renderer.root
+      .findAllByType(LinkRow)
+      .find((row) => row.props.testID === 'search-browse-person');
+    expect(people?.props.title).toBe(
+      os === 'ios' && fontScale >= 1.786 ? 'MPs and senators' : 'Parliamentarians',
+    );
     const lines = renderer.root
       .findAllByType(LinkRow)
       .filter((row) => String(row.props.testID).startsWith('search-try-'))
@@ -243,12 +252,15 @@ describe('Try titles at large text', () => {
     for (const n of lines) expect(n).toBe(TRY_TITLE_LINES_ANDROID_LARGE);
     expect(TRY_TITLE_LINES_ANDROID_LARGE).toBeGreaterThan(TRY_TITLE_LINES);
   });
-  test('Android at 1.0 and iOS at 2.0 and 3.0 keep the two-line clamp', async () => {
-    for (const lines of [
-      await scaled('android', 1),
-      await scaled('ios', 2),
-      await scaled('ios', 3),
-    ])
+  test('iOS accessibility sizes make space for a suggestion and use shorter words for the people directory', async () => {
+    for (const scale of [1.786, 2, 3, 3.571]) {
+      const lines = await scaled('ios', scale);
+      expect(lines.length).toBeGreaterThan(0);
+      for (const n of lines) expect(n).toBe(4);
+    }
+  });
+  test('standard iOS and Android sizes keep the two-line clamp', async () => {
+    for (const lines of [await scaled('android', 1), await scaled('ios', 1)])
       for (const n of lines) expect(n).toBe(TRY_TITLE_LINES);
     expect(tryTitleLines('android', 1.3)).toBe(2);
   });

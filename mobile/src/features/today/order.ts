@@ -98,11 +98,14 @@ export function todayOrder({
   seat,
   invitation,
   launchCase: kase,
+  briefingFirst = false,
   today,
 }: {
   seat: boolean;
   invitation: InvitationDates;
   launchCase: LaunchCase;
+  /** iOS: reserve the lead for the briefing before a first seat invitation. */
+  briefingFirst?: boolean;
   today: SydneyDate;
 }): TodayOrder {
   const place = seat ? null : invitationPlace(invitation, today);
@@ -118,7 +121,9 @@ export function todayOrder({
         : ['edition', ...lead]
       : kase === 'B'
         ? [...lead, 'pair']
-        : [...lead, 'edition', 'pair'];
+        : briefingFirst && !seat
+          ? ['edition', ...lead, 'pair']
+          : [...lead, 'edition', 'pair'];
   const slots: TodaySlot[] = [
     ...top,
     'following',

@@ -1047,7 +1047,7 @@ test.each([402, 414, 420])(
       width < 414 ? 16 : 20,
     );
     expect(flat(scroll.props.contentContainerStyle).paddingBottom).toBe(36);
-    expect(flat(scroll.props.style).backgroundColor).toEqual(colors.sunken);
+    expect(flat(scroll.props.style).backgroundColor).toEqual(colors.paper);
     expect(
       root
         .findAllByType(View)
@@ -1593,7 +1593,7 @@ test.each([undefined, 'Anne'])(
       );
       expect(
         setOptions.mock.calls.some(
-          ([options]) => options.headerStyle?.backgroundColor === colors.sunken,
+          ([options]) => options.headerStyle?.backgroundColor === colors.paper,
         ),
       ).toBe(true);
     } finally {
@@ -1604,8 +1604,8 @@ test.each([undefined, 'Anne'])(
 
 test.each([
   ['18.4', true, 'transparent'],
-  ['18.4', false, colors.sunken],
-  ['26.3', true, colors.sunken],
+  ['18.4', false, colors.paper],
+  ['26.3', true, colors.paper],
 ] as const)(
   'iOS %s, art under the title %s: the expanded large-title bar is %s',
   (version, art, expected) => {
@@ -1638,7 +1638,7 @@ test.each([
         ...setOptions.mock.calls.map(([options]) => options),
       );
       expect(merged.headerLargeStyle?.backgroundColor).toBe(expected);
-      expect(merged.headerStyle?.backgroundColor).toBe(colors.sunken);
+      expect(merged.headerStyle?.backgroundColor).toBe(colors.paper);
     } finally {
       os.restore();
       Object.defineProperty(Platform, 'Version', descriptor);

@@ -43,38 +43,40 @@ describe('contrast of every pair the components draw', () => {
       ),
     ).toEqual([]);
   });
-  test('the pairs IOS-UX forbids really fail', () => {
-    for (const pair of forbiddenPairs)
-      expect(
-        contrastRatio(pair.foreground, light[pair.background]),
-      ).toBeLessThan(requiredRatio.text);
+  test('the new washes clear AA even for faint text and gold remains decorative', () => {
+    for (const pair of forbiddenPairs) {
+      const value = contrastRatio(pair.foreground, light[pair.background]);
+      if (pair.foregroundRole === 'inkFaint')
+        expect(value).toBeGreaterThanOrEqual(requiredRatio.text);
+      else expect(value).toBeLessThan(requiredRatio.text);
+    }
   });
 });
 
-describe('ratios recorded in IOS-UX section 5', () => {
+describe('Daily Brief contrast ratios', () => {
   test('text tokens', () => {
-    expect(ratio(light.ink, light.paper)).toBeCloseTo(14.44, 1);
-    expect(ratio(light.ink, light.raised)).toBeCloseTo(15.2, 1);
-    expect(ratio(light.ink, light.sunken)).toBeCloseTo(13.21, 1);
-    expect(ratio(light.inkSoft, light.paper)).toBeCloseTo(6.52, 1);
-    expect(ratio(light.inkSoft, light.sunken)).toBeCloseTo(5.97, 1);
-    expect(ratio(light.inkFaint, light.paper)).toBeCloseTo(4.56, 1);
-    expect(ratio(light.inkFaint, light.raised)).toBeCloseTo(4.8, 1);
-    expect(ratio(light.inkFaint, light.sunken)).toBeCloseTo(4.17, 1);
-    expect(ratio(light.bronzeInk, light.paper)).toBeCloseTo(5.62, 1);
-    expect(ratio(light.bronzeInk, light.bronzeWash)).toBeCloseTo(4.67, 1);
-    expect(ratio(light.bronze, light.paper)).toBeCloseTo(3.91, 1);
-    expect(ratio(light.danger, light.paper)).toBeCloseTo(6.9, 1);
+    expect(ratio(light.ink, light.paper)).toBeCloseTo(13.96, 1);
+    expect(ratio(light.ink, light.raised)).toBeCloseTo(13.96, 1);
+    expect(ratio(light.ink, light.sunken)).toBeCloseTo(12.49, 1);
+    expect(ratio(light.inkSoft, light.paper)).toBeCloseTo(6.65, 1);
+    expect(ratio(light.inkSoft, light.sunken)).toBeCloseTo(5.95, 1);
+    expect(ratio(light.inkFaint, light.paper)).toBeCloseTo(5.24, 1);
+    expect(ratio(light.inkFaint, light.raised)).toBeCloseTo(5.24, 1);
+    expect(ratio(light.inkFaint, light.sunken)).toBeCloseTo(4.68, 1);
+    expect(ratio(light.bronzeInk, light.paper)).toBeCloseTo(7.43, 1);
+    expect(ratio(light.bronzeInk, light.bronzeWash)).toBeCloseTo(6.41, 1);
+    expect(ratio(light.bronze, light.paper)).toBeCloseTo(4.12, 1);
+    expect(ratio(light.danger, light.paper)).toBeCloseTo(7.26, 1);
     expect(ratio(light.onNavy, light.navy)).toBeCloseTo(14.56, 1);
     expect(ratio(light.onNavySoft, light.navy)).toBeCloseTo(8.39, 1);
     expect(ratio(light.bronzeBright, light.navy)).toBeCloseTo(6.69, 1);
-    expect(ratio(light.lineControl, light.paper)).toBeCloseTo(3.33, 1);
+    expect(ratio(light.lineControl, light.paper)).toBeCloseTo(3.52, 1);
   });
   test('party dots clear 3:1 on paper', () => {
     for (const hex of Object.values(partyColors))
       expect(contrastRatio(hex, light.paper)).toBeGreaterThanOrEqual(3);
-    expect(ratio(partyColors.lnp, light.paper)).toBeCloseTo(3.17, 1);
-    expect(ratio(partyColors.nationals, light.paper)).toBeCloseTo(4.53, 1);
+    expect(ratio(partyColors.lnp, light.paper)).toBeCloseTo(3.34, 1);
+    expect(ratio(partyColors.nationals, light.paper)).toBeCloseTo(4.77, 1);
   });
 });
 

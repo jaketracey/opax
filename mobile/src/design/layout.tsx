@@ -669,7 +669,10 @@ export function Screen({
   // scroll view's. No current iPhone differs: its two landscape insets are
   // equal, so nativeSides is off.
   const gutter = content.paddingLeft ?? content.paddingHorizontal;
-  const ground = grouped && designFlags.groupedSurfaces ? 'sunken' : 'paper';
+  // On iOS the briefing uses white paper with hairline-edged groups.
+  // Preserve the group context for row insets and card clipping.
+  const surface = grouped && designFlags.groupedSurfaces ? 'sunken' : 'paper';
+  const ground = Platform.OS === 'ios' ? 'paper' : surface;
   const clearance = useFloatingBarClearance();
   const androidScroll = useRef<ScrollView>(null);
   // iOS, for a page that passes no `scrollRef` of its own.
@@ -1079,14 +1082,14 @@ export function Screen({
                   ]}
                 >
                   <RegionProvider value={inner}>
-                    <SurfaceContext.Provider value={ground}>
+                    <SurfaceContext.Provider value={surface}>
                       {pinned}
                     </SurfaceContext.Provider>
                   </RegionProvider>
                 </View>
               ) : null}
               <RegionProvider value={inner}>
-                <SurfaceContext.Provider value={ground}>
+                <SurfaceContext.Provider value={surface}>
                   <TitleAnchorContext.Provider value={setContentAnchor}>
                     <TitleHeadingContext.Provider
                       value={{
@@ -1377,7 +1380,7 @@ export function SectionHeader({
         pressed ? { backgroundColor: colors.sunken } : null,
       ]}
     >
-      <Text wordSafe variant="strong" tone="navy">
+      <Text wordSafe variant="strong" tone="link">
         {action.label ?? 'See all'}
       </Text>
     </Pressable>
@@ -1771,8 +1774,7 @@ const useStyles = makeStyles((colors) =>
       borderRadius: radii.container,
       borderCurve: 'continuous',
       overflow: 'hidden',
-      // The card's dark edge (card.tsx `outline`): the role is clear in
-      // light, and an outline takes no room, so nothing moves.
+      // An inset outline separates white cards from paper without moving rows.
       outlineWidth: hairline,
       outlineOffset: -hairline,
       outlineStyle: 'solid',

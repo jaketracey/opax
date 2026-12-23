@@ -536,8 +536,8 @@ describe('the launch order', () => {
     mock.todayEdition.mockImplementation(() => new Promise(() => {}));
     const r = await render(<Today />);
     expect(blocks(r.root).slice(0, 3)).toEqual([
-      'today-invitation',
       'today-edition-loading',
+      'today-invitation',
       'today-pair',
     ]);
   });
@@ -807,7 +807,7 @@ describe('the page', () => {
     expect(strings(card)).not.toContain('Represents you in federal parliament');
     expect(strings(card)).not.toMatch(/authoris/i);
   });
-  test('the featured edition has its heading, in the heading style the representatives and the election share', async () => {
+  test('the briefing has an editorial headline above the card and distinct from the representatives', async () => {
     setUp({ seat: true, cached: { date: today }, edition: editionAged(0) });
     const r = await render(<Today />);
     const heading = (id: string) =>
@@ -815,19 +815,13 @@ describe('the page', () => {
     const edition = heading('today-edition-heading');
     const reps = heading('today-reps-heading');
     expect(strings(edition.parent!)).toContain(EDITION_HEADING);
-    expect(EDITION_HEADING).toBe('Daily edition');
+    expect(EDITION_HEADING).toBe('The daily briefing');
     expect(edition.props.accessibilityRole).toBe('header');
-    // One text style for both, so side by side they share a baseline.
-    expect(StyleSheet.flatten(edition.props.style)).toEqual(
-      StyleSheet.flatten(reps.props.style),
-    );
     expect(StyleSheet.flatten(edition.props.style)).toMatchObject({
-      fontSize: StyleSheet.flatten(
-        r.root.findAll(
-          (n) => n.type === 'Text' && n.props.accessibilityRole === 'header',
-        )[0]!.props.style,
-      ).fontSize,
+      fontFamily: 'Merriweather-Bold',
+      fontSize: 28,
     });
+    expect(StyleSheet.flatten(reps.props.style).fontSize).toBe(22);
     // The heading is over the card, in the card's own block.
     const block = r.root.findAll(
       (n) =>
@@ -1949,7 +1943,7 @@ describe('since your last visit', () => {
     );
     expect(source.props.accessibilityHint).toBe('Opens Just added');
     const name = source.findAll(
-      (n) => n.type === Text && n.props.tone === 'navy',
+      (n) => n.type === Text && n.props.tone === 'link',
     );
     expect(name).toHaveLength(1);
     expect(name[0]!.props.children).toBe('OPAX collection coverage record');

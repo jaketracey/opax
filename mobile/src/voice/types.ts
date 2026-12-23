@@ -107,7 +107,7 @@ export type VoiceEvent =
   | { type: 'sources'; sources: VoiceSource[] }
   | { type: 'remainingTime'; seconds: number }
   | { type: 'error'; error: VoiceFailure }
-  | { type: 'status'; status: VoiceStatus | null };
+  | { type: 'status'; status: VoiceStatus | null; sessionEnded?: true };
 
 export type VoiceSnapshot = {
   state: CallState;

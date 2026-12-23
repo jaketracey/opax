@@ -17,7 +17,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { Platform, RefreshControl, StyleSheet, View } from 'react-native';
 import type { Block, EditionView, Electorate } from '../api/catalogs';
 import { apiClient, catalogs } from '../api/runtime';
 import { useOffline } from '../api/useOffline';
@@ -26,6 +26,7 @@ import { Screen } from '../design/layout';
 import { ContentUnavailable } from '../design/states';
 import { rhythm } from '../design/tokens';
 import { useColors } from '../design/use-colors';
+import { glassBar } from '../navigation/chrome';
 import { releaseSplash } from '../launch/splash';
 import {
   useWelcomeDeclinedAt,
@@ -603,6 +604,7 @@ export default function Today() {
           seat: seated,
           invitation: launch.invitation,
           launchCase: launch.launchCase,
+          briefingFirst: Platform.OS === 'ios',
           today: launch.today,
         })
       : null;
@@ -722,7 +724,7 @@ export default function Today() {
               {launch?.featured ? (
                 <FeaturedHeading />
               ) : (
-                <TodayHeading testID="today-edition-heading">
+                <TodayHeading editorial testID="today-edition-heading">
                   {EDITION_HEADING}
                 </TodayHeading>
               )}
@@ -739,7 +741,7 @@ export default function Today() {
                 the card standing alone draws this one (`heading`). */}
             {edition.block.status === 'ready' &&
             edition.block.data?.kind === 'politician' ? null : (
-              <TodayHeading testID={`today-${name}-heading`}>
+              <TodayHeading editorial testID={`today-${name}-heading`}>
                 {EDITION_HEADING}
               </TodayHeading>
             )}
@@ -747,7 +749,7 @@ export default function Today() {
               heading={
                 edition.block.status === 'ready' &&
                 edition.block.data?.kind === 'politician' ? (
-                  <TodayHeading testID={`today-${name}-heading`}>
+                  <TodayHeading editorial testID={`today-${name}-heading`}>
                     {EDITION_HEADING}
                   </TodayHeading>
                 ) : null
@@ -866,15 +868,16 @@ export default function Today() {
           />
         }
         since={<SinceLine since={since} />}
-        // From the first frame, neutral until the seat read answers, so the
-        // map's clearance never moves the date (sweep 3, item 1).
+        // The compact brand bar needs no clearance for large-title artwork.
         mark={
-          <AustraliaDots
-            state={electorateDotState(home)}
-            neutral={seat.status === 'loading'}
-            scroll={dots.scroll}
-            expandedHeader={dots.expandedHeader}
-          />
+          Platform.OS === 'ios' && glassBar() ? null : (
+            <AustraliaDots
+              state={electorateDotState(home)}
+              neutral={seat.status === 'loading'}
+              scroll={dots.scroll}
+              expandedHeader={dots.expandedHeader}
+            />
+          )
         }
       />
       <TodayReports value={reports}>
@@ -942,7 +945,8 @@ function useEditionRead(attempt: number) {
  * the "OPAX daily edition"; an edition stays on Today for a few days, so
  * the heading never says "today's".
  */
-export const EDITION_HEADING = 'Daily edition';
+export const EDITION_HEADING =
+  Platform.OS === 'ios' ? 'The daily briefing' : 'Daily edition';
 
 const styles = StyleSheet.create({
   // A heading to its card, as the Victorian election block: tight (8).

@@ -5,15 +5,20 @@ import Security
 public struct SessionCredential: Sendable, CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable, Equatable {
     let token: String
     let expiresAt: Date
+    let appleUser: String?
     public init(token: String, expiresAt: Date) throws {
+        try self.init(token: token, expiresAt: expiresAt, appleUser: nil)
+    }
+    init(token: String, expiresAt: Date, appleUser: String?) throws {
+        self.appleUser = appleUser
         guard token.utf8.count == 43, token.range(of: "^[A-Za-z0-9_-]{43}$", options: .regularExpression) != nil else { throw VoiceFailure.invalidResponse }
         self.token = token; self.expiresAt = expiresAt
     }
-    private struct Stored: Codable { let token: String; let expiresAt: Date }
-    func storageData() throws -> Data { try JSONEncoder().encode(Stored(token: token, expiresAt: expiresAt)) }
+    private struct Stored: Codable { let token: String; let expiresAt: Date; let appleUser: String? }
+    func storageData() throws -> Data { try JSONEncoder().encode(Stored(token: token, expiresAt: expiresAt, appleUser: appleUser)) }
     static func fromStorage(_ data: Data) throws -> Self {
         let stored = try JSONDecoder().decode(Stored.self, from: data)
-        return try Self(token: stored.token, expiresAt: stored.expiresAt)
+        return try Self(token: stored.token, expiresAt: stored.expiresAt, appleUser: stored.appleUser)
     }
     public var description: String { "SessionCredential([redacted])" }
     public var debugDescription: String { description }

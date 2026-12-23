@@ -166,6 +166,6 @@ test('the compiled native methods and paths are exactly the build policy', () =>
     (match) => `${methods.get(match[1]!) ?? defaultMethod} ${match[2]}`,
   );
   expect(routes.sort()).toEqual([...policy.routes].sort());
-  expect(policy.routes).toHaveLength(10);
+  expect(policy.routes).toHaveLength(14);
   expect(policy.consentDefault).toBe(false);
 });

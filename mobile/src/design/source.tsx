@@ -472,7 +472,7 @@ export function SourceAffordance({
             wordSafe={fixed}
             variant="footnote"
             // A bare name ("View original") is one run in the link colour.
-            tone={name && !date && !rest.length ? 'navy' : undefined}
+            tone={name && !date && !rest.length ? 'link' : undefined}
             accessible={false}
             style={styles.shrink}
             onTextLayout={(event) => {
@@ -517,7 +517,7 @@ function lineChildren(
   if (!date && !rest.length) return name;
   return [
     date ? `${date}${dateSeparator}` : '',
-    <Text key="name" variant="footnote" tone="navy">
+    <Text key="name" variant="footnote" tone="link">
       {name}
     </Text>,
     rest.length ? ` · ${rest.join(' · ')}` : '',

@@ -919,7 +919,7 @@ test('the phone keeps wrappers in the first native scroll descendant chain', asy
     .find(
       (node) =>
         node.props.onLayout &&
-        StyleSheet.flatten(node.props.style)?.backgroundColor === colors.sunken,
+        StyleSheet.flatten(node.props.style)?.backgroundColor === colors.paper,
     )!;
   expect(measuring.props.collapsable).toBe(false);
 });
@@ -1387,7 +1387,7 @@ test('Ask stands on the grouped ground, so its inset groups read as raised', asy
     .findAllByType(ScrollView)
     .find((n) => n.props.testID === 'ask-screen')!;
   expect(StyleSheet.flatten(scroll.props.style).backgroundColor).toBe(
-    colors.sunken,
+    colors.paper,
   );
 });
 test('starters follow Sydney’s day: 9:30 am on 10 Nov is 10 Nov, not UTC’s 9 Nov', async () => {
@@ -4017,7 +4017,7 @@ test('on a dark Android the dock draws no shadow: the raised step and its outlin
       backgroundColor: palette.light.raised,
       outlineColor: palette.light.raisedOutline,
     });
-    expect(palette.light.raisedOutline).toBe('rgba(0,0,0,0)');
+    expect(palette.light.raisedOutline).toBe(palette.light.dividerSubtle);
     scheme.mockReturnValue('dark');
     system.mockReturnValue('dark');
     act(() => dock.update(<AskDock {...props} />));

@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useColorScheme, View } from 'react-native';
 import type { Boundary } from '../../api/electorate-geometry';
 import { SizedCanvas } from '../../design/canvas';
-import { dark, light } from '../../design/tokens.generated';
+import { dark, light } from '../../design/palette';
 import { locatorFor } from './locator';
 
 export const LOCATOR_SIZE = 72;

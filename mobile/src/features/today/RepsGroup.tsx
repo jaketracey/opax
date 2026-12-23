@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { useAccessibilitySize } from '../../design/accessibility';
 import { Icon } from '../../design/icon';
 import { InsetGroup } from '../../design/layout';
@@ -33,15 +33,18 @@ export const REPS_HEADING = 'Your representatives';
  */
 export function TodayHeading({
   children,
+  editorial = false,
   testID,
 }: {
   children: string;
+  editorial?: boolean;
   testID?: string;
 }) {
+  const briefing = editorial && Platform.OS === 'ios';
   return (
     <Text
       wordSafe
-      variant="sectionTitle"
+      variant={briefing ? 'recordTitle' : 'sectionTitle'}
       accessibilityRole="header"
       testID={testID}
     >

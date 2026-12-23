@@ -1,4 +1,4 @@
-import { StyleSheet, View, useColorScheme } from 'react-native';
+import { Platform, StyleSheet, View, useColorScheme } from 'react-native';
 import type { Block, EditionView } from '../../api/selectors';
 import { useAccessibilitySize } from '../../design/accessibility';
 import { Card } from '../../design/card';
@@ -181,8 +181,16 @@ export function EditionCard({
             <View style={styles.body}>
               {edition.machineWritten ? (
                 <View style={styles.machine} testID="today-edition-machine">
-                  <Icon name={symbols.machine} size={12} tone="navy" />
-                  <Text wordSafe variant="capsule" tone="navy">
+                  <Icon
+                    name={symbols.machine}
+                    size={12}
+                    tone={Platform.OS === 'ios' ? 'billsInk' : 'navy'}
+                  />
+                  <Text
+                    wordSafe
+                    variant="capsule"
+                    tone={Platform.OS === 'ios' ? 'billsInk' : 'navy'}
+                  >
                     Machine-written
                   </Text>
                 </View>
@@ -211,7 +219,7 @@ const useStyles = makeStyles((colors) =>
       borderCurve: 'continuous',
       overflow: 'hidden',
     },
-    // Dark: the card's edge is the raisedOutline hairline (clear in light),
+    // The card's edge is the raisedOutline hairline,
     // drawn here around the whole card, source line included. The link
     // inside takes the raised ground by name so it draws no outline of its
     // own part-way down the card.
@@ -232,7 +240,8 @@ const useStyles = makeStyles((colors) =>
     machine: {
       flexDirection: 'row',
       gap: 4,
-      backgroundColor: colors.navyWash,
+      backgroundColor:
+        Platform.OS === 'ios' ? colors.billsWash : colors.navyWash,
       borderRadius: radii.capsule,
       borderCurve: 'continuous',
       paddingHorizontal: 8,

@@ -1,3 +1,4 @@
+import { askGround } from './ground';
 import { RouteOptions } from '../../navigation/preview';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Platform, RefreshControl, StyleSheet, View } from 'react-native';
@@ -396,7 +397,7 @@ function Footer({ text, signIn }: { text: string; signIn?: () => void }) {
 
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
-    fill: { flex: 1, backgroundColor: colors.sunken },
+    fill: { flex: 1, backgroundColor: colors[askGround()] },
     notice: { paddingHorizontal: rhythm.screen, paddingTop: rhythm.group },
     footer: { gap: rhythm.group },
   }),

@@ -155,7 +155,7 @@ def verify_voice_info(info, enabled):
                 "approved microphone purpose string, no unshipped permissions")
         require(info.get("OPAXProductionVoiceEnabled") is True and
                 info.get("OPAXVoiceConsentDefault") is False and
-                info.get("OPAXVoiceAllowedRoutes") == VOICE_POLICY["routes"],
+                info.get("OPAXVoiceAllowedRoutes") == VOICE_POLICY["routes"] + VOICE_POLICY["iosRoutes"],
                 "production voice route allow-list and denied consent default")
     else:
         require(not permissions and not any(k in info for k in (
@@ -768,6 +768,10 @@ def verify_app(app, args):
     domains = "com.apple.developer.associated-domains"
     allowed = {"application-identifier", "com.apple.developer.team-identifier",
                "keychain-access-groups", "get-task-allow", "beta-reports-active", domains}
+    apple_signin = "com.apple.developer.applesignin"
+    if voice_enabled:
+        allowed.add(apple_signin)
+        check(entitlements.get(apple_signin) == ["Default"], "Sign in with Apple for OPAX only")
     embedded_bundles = nested_entitlements(app)
     check(set(entitlements) <= allowed, "every bundle checked: no special app entitlements or embedded entitlements")
     check(entitlements.get(domains) == ["applinks:opax.com.au"],

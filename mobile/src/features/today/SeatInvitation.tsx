@@ -10,7 +10,7 @@ import { confirmAction } from '../../design/menu';
 import { symbols } from '../../design/symbols';
 import { Text } from '../../design/text';
 import { rhythm } from '../../design/tokens';
-import { dark, light } from '../../design/tokens.generated';
+import { dark, light } from '../../design/palette';
 import { seatRoute } from '../../navigation/routes';
 import { seatCopy } from '../seat/seat-model';
 import { migratedSeat, useSeat } from '../your-mp/useSeat';

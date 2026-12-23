@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { askGround } from '../../features/ask/ground';
 import { currentColors } from '../../design/use-colors';
 import {
   askHeaderItems,
@@ -29,14 +30,14 @@ export function askScreens(
   return [
     screen('ask', 'Ask', {
       ...(segment === '(ask)'
-        ? largeTitleBar(colors.sunken)
+        ? largeTitleBar(colors[askGround()])
         : // Pushed outside its tab Ask is laid out below its bar. Where
           // pushed pages are clear, that bar is Ask's ground with no
           // hairline, as theirs has none.
           underBar === 'plain'
-          ? groundBar(colors.sunken)
-          : opaqueBar(colors.sunken)),
-      contentStyle: { backgroundColor: colors.sunken },
+          ? groundBar(colors[askGround()])
+          : opaqueBar(colors[askGround()])),
+      contentStyle: { backgroundColor: colors[askGround()] },
       headerLargeTitleEnabled: segment === '(ask)',
       headerTransparent: segment === '(ask)' && glassBar(),
       ...askHeaderItems({
@@ -52,7 +53,7 @@ export function askScreens(
       ...sheetOptions,
       sheetAllowedDetents: 'fitToContents',
       sheetGrabberVisible: true,
-      contentStyle: { backgroundColor: colors.sunken },
+      contentStyle: { backgroundColor: colors[askGround()] },
       unstable_headerRightItems: () => [],
       headerBackVisible: false,
     }),

@@ -296,9 +296,16 @@ test('switch-on production resolves the real Account entry and permits its flows
   expect(blocked(list, 'src/app/voice-bridge-test.tsx')).toBe(true);
 });
 
-test('release bundles exclude build globs and the unused SVG CSS parser', () => {
+test('release bundles exclude build tools, test parsers and unused SVG CSS dependencies', () => {
   const list = blockList('production', '1');
-  for (const name of ['glob', 'minimatch', 'css-what']) {
+  for (const name of [
+    'glob',
+    'minimatch',
+    'css-what',
+    'domutils',
+    'parse5',
+    'plist',
+  ]) {
     expect(blocked(list, `node_modules/${name}/index.js`)).toBe(true);
     expect(
       blocked(list, `node_modules/tool/node_modules/${name}/lib/index.js`),

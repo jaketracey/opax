@@ -2297,7 +2297,9 @@ const useStyles = makeStyles((colors) =>
       justifyContent: 'center',
     },
     send: { alignItems: 'center', justifyContent: 'center' },
-    inputFocused: { borderColor: colors.navy },
+    inputFocused: {
+      borderColor: Platform.OS === 'ios' ? colors.link : colors.navy,
+    },
     inputError: { borderColor: colors.danger },
     error: {
       flexDirection: 'row',

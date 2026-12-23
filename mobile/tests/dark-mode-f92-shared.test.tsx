@@ -179,8 +179,8 @@ describe('raised surfaces keep an edge on dark', () => {
       expect(surface(draw(element), light.raised)).toMatchObject(
         edge(light.raisedOutline),
       );
-      // Clear in light, so the light drawing is unchanged.
-      expect(light.raisedOutline).toBe('rgba(0,0,0,0)');
+      // Hairline between white surfaces on the briefing palette.
+      expect(light.raisedOutline).toBe(light.dividerSubtle);
     },
   );
 
@@ -199,7 +199,7 @@ describe('raised surfaces keep an edge on dark', () => {
     scheme = 'light';
     expect(
       surface(draw(<StatusCapsule status="Passed" />), light.sunken),
-    ).toMatchObject(edge('rgba(0,0,0,0)', 1));
+    ).toMatchObject(edge(light.dividerSubtle, 1));
   });
 });
 

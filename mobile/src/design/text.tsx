@@ -85,7 +85,7 @@ export interface OpaxTextProps extends TextProps {
  * scheme's, with the stronger roles while High contrast text is on.
  */
 export function roleColour(tone: Role | 'link', colors: Colors) {
-  return colors[tone === 'link' ? 'navy' : tone];
+  return colors[tone];
 }
 
 /**
@@ -1057,6 +1057,10 @@ export function Text({
       style={[
         {
           color: roleColour(tone ?? role.color, colors),
+          ...(Platform.OS === 'ios' &&
+          (variant === 'recordTitle' || variant === 'pageTitle')
+            ? { letterSpacing: -0.45 }
+            : {}),
           ...(drawnFamily !== undefined ? { fontFamily: drawnFamily } : {}),
           fontWeight: weight,
           fontSize: role.fontSize * capScale,

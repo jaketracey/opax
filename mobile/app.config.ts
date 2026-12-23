@@ -149,7 +149,7 @@ const webOrigin = variant === 'e2e' ? 'https://opax.invalid' : origin;
 // The one app version: the store version, the API User-Agent
 // (extra.appVersion) and analytics' app_version all read it, so they cannot
 // drift apart again (extra.appVersion was a stale '1.0.0' until 1.1.0).
-const appVersion = '1.1.9';
+const appVersion = '1.2.0';
 const config: ExpoConfig = {
   name: 'OPAX',
   slug: 'opax',
@@ -191,6 +191,9 @@ const config: ExpoConfig = {
   },
   ios: {
     bundleIdentifier: 'au.com.opax.app',
+    ...(!androidBuild && (productionVoice || variant === 'development')
+      ? { entitlements: { 'com.apple.developer.applesignin': ['Default'] } }
+      : {}),
     icon: {
       light: './assets/icon/icon.png',
       dark: './assets/icon/icon-dark.png',

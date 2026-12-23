@@ -46,10 +46,10 @@ exports[`iOS design at font scale 1 BarSeries retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#A9AEA2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#575C52",
+                    "dark": "#B5C8DB",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#455F77",
                   },
                 },
                 "flexShrink": 1,
@@ -89,10 +89,10 @@ exports[`iOS design at font scale 1 BarSeries retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#A9AEA2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#575C52",
+                    "dark": "#B5C8DB",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#455F77",
                   },
                 },
                 "flexShrink": 1,
@@ -136,10 +136,10 @@ exports[`iOS design at font scale 1 BarSeries retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#A9AEA2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#575C52",
+                    "dark": "#B5C8DB",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#455F77",
                   },
                 },
                 "flexShrink": 1,
@@ -192,10 +192,10 @@ exports[`iOS design at font scale 1 BarSeries retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               },
               "flexShrink": 1,
@@ -239,10 +239,10 @@ exports[`iOS design at font scale 1 BarSeries retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               },
               "flexShrink": 1,
@@ -332,10 +332,10 @@ exports[`iOS design at font scale 1 BarSeries retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#A9AEA2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#575C52",
+                "dark": "#B5C8DB",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#455F77",
               },
             },
             "flexShrink": 1,
@@ -455,8 +455,8 @@ exports[`iOS design at font scale 1 BarSeries retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#9CB9DB",
-                    "highContrastDark": "#9CB9DB",
+                    "dark": "#ADCAEF",
+                    "highContrastDark": "#ADCAEF",
                     "highContrastLight": "#142A43",
                     "light": "#142A43",
                   },
@@ -586,20 +586,20 @@ exports[`iOS design at font scale 1 BarSeries retains its iOS output 1`] = `
             tint={
               {
                 "dynamic": {
-                  "dark": 4289310370,
-                  "highContrastDark": 4293716706,
-                  "highContrastLight": 4280493855,
-                  "light": 4283915346,
+                  "dark": 4290103515,
+                  "highContrastDark": 4294113277,
+                  "highContrastLight": 4279250503,
+                  "light": 4282736503,
                 },
               }
             }
             tintColor={
               {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               }
             }
@@ -620,10 +620,10 @@ exports[`iOS design at font scale 1 BarSeries retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#A9AEA2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#575C52",
+                    "dark": "#B5C8DB",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#455F77",
                   },
                 },
                 "flexShrink": 1,
@@ -654,10 +654,10 @@ exports[`iOS design at font scale 1 BarSeries retains its iOS output 1`] = `
                 {
                   "color": {
                     "dynamic": {
-                      "dark": "#9CB9DB",
-                      "highContrastDark": "#9CB9DB",
-                      "highContrastLight": "#142A43",
-                      "light": "#142A43",
+                      "dark": "#A4C4FF",
+                      "highContrastDark": "#C1DAFF",
+                      "highContrastLight": "#103897",
+                      "light": "#1748CB",
                     },
                   },
                   "flexShrink": 1,
@@ -780,8 +780,8 @@ exports[`iOS design at font scale 1 BillRow retains its iOS output 1`] = `
                 "dynamic": {
                   "dark": "#1B2D30",
                   "highContrastDark": "#1B2D30",
-                  "highContrastLight": "#E4EAE8",
-                  "light": "#E4EAE8",
+                  "highContrastLight": "#E4EEEF",
+                  "light": "#E4EEEF",
                 },
               },
             },
@@ -839,10 +839,10 @@ exports[`iOS design at font scale 1 BillRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
@@ -887,20 +887,20 @@ exports[`iOS design at font scale 1 BillRow retains its iOS output 1`] = `
     tint={
       {
         "dynamic": {
-          "dark": 4289310370,
-          "highContrastDark": 4293716706,
-          "highContrastLight": 4280493855,
-          "light": 4283915346,
+          "dark": 4290103515,
+          "highContrastDark": 4294113277,
+          "highContrastLight": 4279250503,
+          "light": 4282736503,
         },
       }
     }
     tintColor={
       {
         "dynamic": {
-          "dark": "#A9AEA2",
-          "highContrastDark": "#ECEAE2",
-          "highContrastLight": "#23271F",
-          "light": "#575C52",
+          "dark": "#B5C8DB",
+          "highContrastDark": "#F2F7FD",
+          "highContrastLight": "#102E47",
+          "light": "#455F77",
         },
       }
     }
@@ -968,8 +968,8 @@ exports[`iOS design at font scale 1 Button retains its iOS output 1`] = `
         {
           "backgroundColor": {
             "dynamic": {
-              "dark": "#9CB9DB",
-              "highContrastDark": "#9CB9DB",
+              "dark": "#ADCAEF",
+              "highContrastDark": "#ADCAEF",
               "highContrastLight": "#142A43",
               "light": "#142A43",
             },
@@ -992,8 +992,8 @@ exports[`iOS design at font scale 1 Button retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
+                "dark": "#ADCAEF",
+                "highContrastDark": "#ADCAEF",
                 "highContrastLight": "#142A43",
                 "light": "#142A43",
               },
@@ -1102,10 +1102,10 @@ exports[`iOS design at font scale 1 Button retains its iOS output 1`] = `
         {
           "backgroundColor": {
             "dynamic": {
-              "dark": "#0E100D",
-              "highContrastDark": "#0E100D",
-              "highContrastLight": "#F1EFE8",
-              "light": "#F1EFE8",
+              "dark": "#081421",
+              "highContrastDark": "#081421",
+              "highContrastLight": "#EDF3F8",
+              "light": "#EDF3F8",
             },
           },
           "borderColor": "transparent",
@@ -1126,10 +1126,10 @@ exports[`iOS design at font scale 1 Button retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#0E100D",
-                "highContrastDark": "#0E100D",
-                "highContrastLight": "#F1EFE8",
-                "light": "#F1EFE8",
+                "dark": "#081421",
+                "highContrastDark": "#081421",
+                "highContrastLight": "#EDF3F8",
+                "light": "#EDF3F8",
               },
             },
             "borderCurve": "continuous",
@@ -1154,10 +1154,10 @@ exports[`iOS design at font scale 1 Button retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               },
               "flexShrink": 1,
@@ -1253,10 +1253,10 @@ exports[`iOS design at font scale 1 Button retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#25303D",
-                "highContrastDark": "#2E3C4C",
-                "highContrastLight": "#D3D9DF",
-                "light": "#E4E6E7",
+                "dark": "#1D3655",
+                "highContrastDark": "#213D5B",
+                "highContrastLight": "#D8E7FF",
+                "light": "#E5EFFF",
               },
             },
             "borderCurve": "continuous",
@@ -1281,8 +1281,8 @@ exports[`iOS design at font scale 1 Button retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#9CB9DB",
-                  "highContrastDark": "#9CB9DB",
+                  "dark": "#ADCAEF",
+                  "highContrastDark": "#ADCAEF",
                   "highContrastLight": "#142A43",
                   "light": "#142A43",
                 },
@@ -1380,10 +1380,10 @@ exports[`iOS design at font scale 1 Button retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#0E100D",
-                "highContrastDark": "#0E100D",
-                "highContrastLight": "#F1EFE8",
-                "light": "#F1EFE8",
+                "dark": "#081421",
+                "highContrastDark": "#081421",
+                "highContrastLight": "#EDF3F8",
+                "light": "#EDF3F8",
               },
             },
             "borderCurve": "continuous",
@@ -1408,10 +1408,10 @@ exports[`iOS design at font scale 1 Button retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               },
               "flexShrink": 1,
@@ -1530,8 +1530,8 @@ exports[`iOS design at font scale 1 Button retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#9CB9DB",
-                  "highContrastDark": "#9CB9DB",
+                  "dark": "#ADCAEF",
+                  "highContrastDark": "#ADCAEF",
                   "highContrastLight": "#142A43",
                   "light": "#142A43",
                 },
@@ -1652,10 +1652,10 @@ exports[`iOS design at font scale 1 Button retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               },
               "flexShrink": 1,
@@ -1875,10 +1875,10 @@ exports[`iOS design at font scale 1 Button retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#0E100D",
-                "highContrastDark": "#0E100D",
-                "highContrastLight": "#F1EFE8",
-                "light": "#F1EFE8",
+                "dark": "#081421",
+                "highContrastDark": "#081421",
+                "highContrastLight": "#EDF3F8",
+                "light": "#EDF3F8",
               },
             },
             "borderCurve": "continuous",
@@ -1903,10 +1903,10 @@ exports[`iOS design at font scale 1 Button retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               },
               "flexShrink": 1,
@@ -1971,8 +1971,8 @@ exports[`iOS design at font scale 1 Card retains its iOS output 1`] = `
       {
         "backgroundColor": {
           "dynamic": {
-            "dark": "#20241E",
-            "highContrastDark": "#20241E",
+            "dark": "#15283B",
+            "highContrastDark": "#15283B",
             "highContrastLight": "#FFFFFF",
             "light": "#FFFFFF",
           },
@@ -1984,10 +1984,10 @@ exports[`iOS design at font scale 1 Card retains its iOS output 1`] = `
       {
         "outlineColor": {
           "dynamic": {
-            "dark": "#3A3F36",
-            "highContrastDark": "#7E8378",
-            "highContrastLight": "rgba(0,0,0,0)",
-            "light": "rgba(0,0,0,0)",
+            "dark": "#3A526B",
+            "highContrastDark": "#849AB0",
+            "highContrastLight": "#A9BFD0",
+            "light": "#D4E0EA",
           },
         },
         "outlineOffset": -1,
@@ -2014,16 +2014,16 @@ exports[`iOS design at font scale 1 Card retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "flexShrink": 1,
           "fontSize": 17,
           "fontWeight": "400",
-          "lineHeight": 22.00100300902708,
+          "lineHeight": 25.00100300902708,
         },
         null,
         null,
@@ -2125,8 +2125,8 @@ exports[`iOS design at font scale 1 Composer retains its iOS output 1`] = `
       {
         "backgroundColor": {
           "dynamic": {
-            "dark": "#20241E",
-            "highContrastDark": "#20241E",
+            "dark": "#15283B",
+            "highContrastDark": "#15283B",
             "highContrastLight": "#FFFFFF",
             "light": "#FFFFFF",
           },
@@ -2153,10 +2153,10 @@ exports[`iOS design at font scale 1 Composer retains its iOS output 1`] = `
             "backgroundColor": "transparent",
             "borderColor": {
               "dynamic": {
-                "dark": "#7E8378",
-                "highContrastDark": "#7E8378",
-                "highContrastLight": "#8D897B",
-                "light": "#8D897B",
+                "dark": "#849AB0",
+                "highContrastDark": "#849AB0",
+                "highContrastLight": "#778B9E",
+                "light": "#778B9E",
               },
             },
             "borderCurve": "continuous",
@@ -2180,10 +2180,10 @@ exports[`iOS design at font scale 1 Composer retains its iOS output 1`] = `
           placeholderTextColor={
             {
               "dynamic": {
-                "dark": "#8A8F84",
-                "highContrastDark": "#A9AEA2",
-                "highContrastLight": "#575C52",
-                "light": "#6F7468",
+                "dark": "#94ABC1",
+                "highContrastDark": "#B5C8DB",
+                "highContrastLight": "#455F77",
+                "light": "#586F82",
               },
             }
           }
@@ -2193,10 +2193,10 @@ exports[`iOS design at font scale 1 Composer retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#ECEAE2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#23271F",
+                    "dark": "#F2F7FD",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#102E47",
                   },
                 },
                 "flex": 1,
@@ -2293,8 +2293,8 @@ exports[`iOS design at font scale 1 Composer retains its iOS output 1`] = `
             tint={
               {
                 "dynamic": {
-                  "dark": 4288461275,
-                  "highContrastDark": 4288461275,
+                  "dark": 4289579759,
+                  "highContrastDark": 4289579759,
                   "highContrastLight": 4279511619,
                   "light": 4279511619,
                 },
@@ -2303,8 +2303,8 @@ exports[`iOS design at font scale 1 Composer retains its iOS output 1`] = `
             tintColor={
               {
                 "dynamic": {
-                  "dark": "#9CB9DB",
-                  "highContrastDark": "#9CB9DB",
+                  "dark": "#ADCAEF",
+                  "highContrastDark": "#ADCAEF",
                   "highContrastLight": "#142A43",
                   "light": "#142A43",
                 },
@@ -2386,16 +2386,16 @@ exports[`iOS design at font scale 1 ContextMenu retains its iOS output 1`] = `
                 {
                   "color": {
                     "dynamic": {
-                      "dark": "#ECEAE2",
-                      "highContrastDark": "#ECEAE2",
-                      "highContrastLight": "#23271F",
-                      "light": "#23271F",
+                      "dark": "#F2F7FD",
+                      "highContrastDark": "#F2F7FD",
+                      "highContrastLight": "#102E47",
+                      "light": "#102E47",
                     },
                   },
                   "flexShrink": 1,
                   "fontSize": 17,
                   "fontWeight": "400",
-                  "lineHeight": 22.00100300902708,
+                  "lineHeight": 25.00100300902708,
                 },
                 null,
                 null,
@@ -2508,10 +2508,10 @@ exports[`iOS design at font scale 1 Disclosure retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#ECEAE2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#23271F",
+                    "dark": "#F2F7FD",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#102E47",
                   },
                 },
                 "flexShrink": 1,
@@ -2568,20 +2568,20 @@ exports[`iOS design at font scale 1 Disclosure retains its iOS output 1`] = `
         tint={
           {
             "dynamic": {
-              "dark": 4287270788,
-              "highContrastDark": 4289310370,
-              "highContrastLight": 4283915346,
-              "light": 4285494376,
+              "dark": 4287933377,
+              "highContrastDark": 4290103515,
+              "highContrastLight": 4282736503,
+              "light": 4283985794,
             },
           }
         }
         tintColor={
           {
             "dynamic": {
-              "dark": "#8A8F84",
-              "highContrastDark": "#A9AEA2",
-              "highContrastLight": "#575C52",
-              "light": "#6F7468",
+              "dark": "#94ABC1",
+              "highContrastDark": "#B5C8DB",
+              "highContrastLight": "#455F77",
+              "light": "#586F82",
             },
           }
         }
@@ -2626,16 +2626,16 @@ exports[`iOS design at font scale 1 Disclosure retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#ECEAE2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#23271F",
+                    "dark": "#F2F7FD",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#102E47",
                   },
                 },
                 "flexShrink": 1,
                 "fontSize": 17,
                 "fontWeight": "400",
-                "lineHeight": 22.00100300902708,
+                "lineHeight": 25.00100300902708,
               },
               null,
               null,
@@ -2730,10 +2730,10 @@ exports[`iOS design at font scale 1 DivisionRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
@@ -2765,10 +2765,10 @@ exports[`iOS design at font scale 1 DivisionRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#A9AEA2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#575C52",
+                "dark": "#B5C8DB",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#455F77",
               },
             },
             "flexShrink": 1,
@@ -2808,20 +2808,20 @@ exports[`iOS design at font scale 1 DivisionRow retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#0E100D",
-                "highContrastDark": "#0E100D",
-                "highContrastLight": "#F1EFE8",
-                "light": "#F1EFE8",
+                "dark": "#081421",
+                "highContrastDark": "#081421",
+                "highContrastLight": "#EDF3F8",
+                "light": "#EDF3F8",
               },
             },
           },
           {
             "outlineColor": {
               "dynamic": {
-                "dark": "#3A3F36",
-                "highContrastDark": "#7E8378",
-                "highContrastLight": "rgba(0,0,0,0)",
-                "light": "rgba(0,0,0,0)",
+                "dark": "#3A526B",
+                "highContrastDark": "#849AB0",
+                "highContrastLight": "#A9BFD0",
+                "light": "#D4E0EA",
               },
             },
             "outlineOffset": -1,
@@ -2843,10 +2843,10 @@ exports[`iOS design at font scale 1 DivisionRow retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               },
               "flexShrink": 1,
@@ -2886,10 +2886,10 @@ exports[`iOS design at font scale 1 DivisionRow retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flex": 76,
@@ -2901,10 +2901,10 @@ exports[`iOS design at font scale 1 DivisionRow retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#8A8F84",
-                "highContrastDark": "#A9AEA2",
-                "highContrastLight": "#575C52",
-                "light": "#6F7468",
+                "dark": "#94ABC1",
+                "highContrastDark": "#B5C8DB",
+                "highContrastLight": "#455F77",
+                "light": "#586F82",
               },
             },
             "flex": 55,
@@ -2924,10 +2924,10 @@ exports[`iOS design at font scale 1 DivisionRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#A9AEA2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#575C52",
+                "dark": "#B5C8DB",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#455F77",
               },
             },
             "flexShrink": 1,
@@ -2971,20 +2971,20 @@ exports[`iOS design at font scale 1 DivisionRow retains its iOS output 1`] = `
     tint={
       {
         "dynamic": {
-          "dark": 4289310370,
-          "highContrastDark": 4293716706,
-          "highContrastLight": 4280493855,
-          "light": 4283915346,
+          "dark": 4290103515,
+          "highContrastDark": 4294113277,
+          "highContrastLight": 4279250503,
+          "light": 4282736503,
         },
       }
     }
     tintColor={
       {
         "dynamic": {
-          "dark": "#A9AEA2",
-          "highContrastDark": "#ECEAE2",
-          "highContrastLight": "#23271F",
-          "light": "#575C52",
+          "dark": "#B5C8DB",
+          "highContrastDark": "#F2F7FD",
+          "highContrastLight": "#102E47",
+          "light": "#455F77",
         },
       }
     }
@@ -3018,10 +3018,10 @@ exports[`iOS design at font scale 1 Field retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#A9AEA2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#575C52",
+              "dark": "#B5C8DB",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#455F77",
             },
           },
           "flexShrink": 1,
@@ -3052,10 +3052,10 @@ exports[`iOS design at font scale 1 Field retains its iOS output 1`] = `
     placeholderTextColor={
       {
         "dynamic": {
-          "dark": "#8A8F84",
-          "highContrastDark": "#A9AEA2",
-          "highContrastLight": "#575C52",
-          "light": "#6F7468",
+          "dark": "#94ABC1",
+          "highContrastDark": "#B5C8DB",
+          "highContrastLight": "#455F77",
+          "light": "#586F82",
         },
       }
     }
@@ -3064,18 +3064,18 @@ exports[`iOS design at font scale 1 Field retains its iOS output 1`] = `
         {
           "backgroundColor": {
             "dynamic": {
-              "dark": "#20241E",
-              "highContrastDark": "#20241E",
+              "dark": "#15283B",
+              "highContrastDark": "#15283B",
               "highContrastLight": "#FFFFFF",
               "light": "#FFFFFF",
             },
           },
           "borderColor": {
             "dynamic": {
-              "dark": "#7E8378",
-              "highContrastDark": "#7E8378",
-              "highContrastLight": "#8D897B",
-              "light": "#8D897B",
+              "dark": "#849AB0",
+              "highContrastDark": "#849AB0",
+              "highContrastLight": "#778B9E",
+              "light": "#778B9E",
             },
           },
           "borderCurve": "continuous",
@@ -3083,10 +3083,10 @@ exports[`iOS design at font scale 1 Field retains its iOS output 1`] = `
           "borderWidth": 1,
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "fontFamily": undefined,
@@ -3116,10 +3116,10 @@ exports[`iOS design at font scale 1 Field retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#A9AEA2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#575C52",
+              "dark": "#B5C8DB",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#455F77",
             },
           },
           "flexShrink": 1,
@@ -3199,10 +3199,10 @@ exports[`iOS design at font scale 1 FilterChip retains its iOS output 1`] = `
       {
         "backgroundColor": {
           "dynamic": {
-            "dark": "#25303D",
-            "highContrastDark": "#2E3C4C",
-            "highContrastLight": "#D3D9DF",
-            "light": "#E4E6E7",
+            "dark": "#1D3655",
+            "highContrastDark": "#213D5B",
+            "highContrastLight": "#D8E7FF",
+            "light": "#E5EFFF",
           },
         },
       },
@@ -3221,10 +3221,10 @@ exports[`iOS design at font scale 1 FilterChip retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#A9AEA2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#575C52",
+              "dark": "#B5C8DB",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#455F77",
             },
           },
           "flexShrink": 1,
@@ -3254,10 +3254,10 @@ exports[`iOS design at font scale 1 FilterChip retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#A9AEA2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#575C52",
+                "dark": "#B5C8DB",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#455F77",
               },
             },
             "flexShrink": 1,
@@ -3288,10 +3288,10 @@ exports[`iOS design at font scale 1 FilterChip retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
@@ -3337,20 +3337,20 @@ exports[`iOS design at font scale 1 FilterChip retains its iOS output 1`] = `
     tint={
       {
         "dynamic": {
-          "dark": 4293716706,
-          "highContrastDark": 4293716706,
-          "highContrastLight": 4280493855,
-          "light": 4280493855,
+          "dark": 4294113277,
+          "highContrastDark": 4294113277,
+          "highContrastLight": 4279250503,
+          "light": 4279250503,
         },
       }
     }
     tintColor={
       {
         "dynamic": {
-          "dark": "#ECEAE2",
-          "highContrastDark": "#ECEAE2",
-          "highContrastLight": "#23271F",
-          "light": "#23271F",
+          "dark": "#F2F7FD",
+          "highContrastDark": "#F2F7FD",
+          "highContrastLight": "#102E47",
+          "light": "#102E47",
         },
       }
     }
@@ -3437,10 +3437,10 @@ exports[`iOS design at font scale 1 FollowButton retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#25303D",
-                "highContrastDark": "#2E3C4C",
-                "highContrastLight": "#D3D9DF",
-                "light": "#E4E6E7",
+                "dark": "#1D3655",
+                "highContrastDark": "#213D5B",
+                "highContrastLight": "#D8E7FF",
+                "light": "#E5EFFF",
               },
             },
             "borderCurve": "continuous",
@@ -3477,8 +3477,8 @@ exports[`iOS design at font scale 1 FollowButton retains its iOS output 1`] = `
         tint={
           {
             "dynamic": {
-              "dark": 4288461275,
-              "highContrastDark": 4288461275,
+              "dark": 4289579759,
+              "highContrastDark": 4289579759,
               "highContrastLight": 4279511619,
               "light": 4279511619,
             },
@@ -3487,8 +3487,8 @@ exports[`iOS design at font scale 1 FollowButton retains its iOS output 1`] = `
         tintColor={
           {
             "dynamic": {
-              "dark": "#9CB9DB",
-              "highContrastDark": "#9CB9DB",
+              "dark": "#ADCAEF",
+              "highContrastDark": "#ADCAEF",
               "highContrastLight": "#142A43",
               "light": "#142A43",
             },
@@ -3509,8 +3509,8 @@ exports[`iOS design at font scale 1 FollowButton retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#9CB9DB",
-                  "highContrastDark": "#9CB9DB",
+                  "dark": "#ADCAEF",
+                  "highContrastDark": "#ADCAEF",
                   "highContrastLight": "#142A43",
                   "light": "#142A43",
                 },
@@ -3563,8 +3563,8 @@ exports[`iOS design at font scale 1 Icon retains its iOS output 1`] = `
   tint={
     {
       "dynamic": {
-        "dark": 4288461275,
-        "highContrastDark": 4288461275,
+        "dark": 4289579759,
+        "highContrastDark": 4289579759,
         "highContrastLight": 4279511619,
         "light": 4279511619,
       },
@@ -3573,8 +3573,8 @@ exports[`iOS design at font scale 1 Icon retains its iOS output 1`] = `
   tintColor={
     {
       "dynamic": {
-        "dark": "#9CB9DB",
-        "highContrastDark": "#9CB9DB",
+        "dark": "#ADCAEF",
+        "highContrastDark": "#ADCAEF",
         "highContrastLight": "#142A43",
         "light": "#142A43",
       },
@@ -3664,8 +3664,8 @@ exports[`iOS design at font scale 1 IconButton retains its iOS output 1`] = `
     tint={
       {
         "dynamic": {
-          "dark": 4288461275,
-          "highContrastDark": 4288461275,
+          "dark": 4289579759,
+          "highContrastDark": 4289579759,
           "highContrastLight": 4279511619,
           "light": 4279511619,
         },
@@ -3674,8 +3674,8 @@ exports[`iOS design at font scale 1 IconButton retains its iOS output 1`] = `
     tintColor={
       {
         "dynamic": {
-          "dark": "#9CB9DB",
-          "highContrastDark": "#9CB9DB",
+          "dark": "#ADCAEF",
+          "highContrastDark": "#ADCAEF",
           "highContrastLight": "#142A43",
           "light": "#142A43",
         },
@@ -3732,6 +3732,7 @@ exports[`iOS design at font scale 1 LinkRow retains its iOS output 1`] = `
       null,
       undefined,
       null,
+      null,
     ]
   }
 >
@@ -3776,16 +3777,16 @@ exports[`iOS design at font scale 1 LinkRow retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#ECEAE2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#23271F",
+                    "dark": "#F2F7FD",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#102E47",
                   },
                 },
                 "flexShrink": 1,
                 "fontSize": 17,
                 "fontWeight": "400",
-                "lineHeight": 22.00100300902708,
+                "lineHeight": 25.00100300902708,
               },
               null,
               null,
@@ -3826,20 +3827,20 @@ exports[`iOS design at font scale 1 LinkRow retains its iOS output 1`] = `
       tint={
         {
           "dynamic": {
-            "dark": 4289310370,
-            "highContrastDark": 4293716706,
-            "highContrastLight": 4280493855,
-            "light": 4283915346,
+            "dark": 4290103515,
+            "highContrastDark": 4294113277,
+            "highContrastLight": 4279250503,
+            "light": 4282736503,
           },
         }
       }
       tintColor={
         {
           "dynamic": {
-            "dark": "#A9AEA2",
-            "highContrastDark": "#ECEAE2",
-            "highContrastLight": "#23271F",
-            "light": "#575C52",
+            "dark": "#B5C8DB",
+            "highContrastDark": "#F2F7FD",
+            "highContrastLight": "#102E47",
+            "light": "#455F77",
           },
         }
       }
@@ -3916,10 +3917,10 @@ exports[`iOS design at font scale 1 MachinePill retains its iOS output 1`] = `
         {
           "backgroundColor": {
             "dynamic": {
-              "dark": "#25303D",
-              "highContrastDark": "#2E3C4C",
-              "highContrastLight": "#D3D9DF",
-              "light": "#E4E6E7",
+              "dark": "#1D3655",
+              "highContrastDark": "#213D5B",
+              "highContrastLight": "#D8E7FF",
+              "light": "#E5EFFF",
             },
           },
         },
@@ -3950,8 +3951,8 @@ exports[`iOS design at font scale 1 MachinePill retains its iOS output 1`] = `
       tint={
         {
           "dynamic": {
-            "dark": 4288461275,
-            "highContrastDark": 4288461275,
+            "dark": 4289579759,
+            "highContrastDark": 4289579759,
             "highContrastLight": 4279511619,
             "light": 4279511619,
           },
@@ -3960,8 +3961,8 @@ exports[`iOS design at font scale 1 MachinePill retains its iOS output 1`] = `
       tintColor={
         {
           "dynamic": {
-            "dark": "#9CB9DB",
-            "highContrastDark": "#9CB9DB",
+            "dark": "#ADCAEF",
+            "highContrastDark": "#ADCAEF",
             "highContrastLight": "#142A43",
             "light": "#142A43",
           },
@@ -3982,8 +3983,8 @@ exports[`iOS design at font scale 1 MachinePill retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
+                "dark": "#ADCAEF",
+                "highContrastDark": "#ADCAEF",
                 "highContrastLight": "#142A43",
                 "light": "#142A43",
               },
@@ -4088,6 +4089,7 @@ exports[`iOS design at font scale 1 MoneyRow retains its iOS output 1`] = `
             null,
             undefined,
             null,
+            null,
           ]
         }
       >
@@ -4132,16 +4134,16 @@ exports[`iOS design at font scale 1 MoneyRow retains its iOS output 1`] = `
                     {
                       "color": {
                         "dynamic": {
-                          "dark": "#ECEAE2",
-                          "highContrastDark": "#ECEAE2",
-                          "highContrastLight": "#23271F",
-                          "light": "#23271F",
+                          "dark": "#F2F7FD",
+                          "highContrastDark": "#F2F7FD",
+                          "highContrastLight": "#102E47",
+                          "light": "#102E47",
                         },
                       },
                       "flexShrink": 1,
                       "fontSize": 17,
                       "fontWeight": "400",
-                      "lineHeight": 22.00100300902708,
+                      "lineHeight": 25.00100300902708,
                     },
                     null,
                     null,
@@ -4168,10 +4170,10 @@ exports[`iOS design at font scale 1 MoneyRow retains its iOS output 1`] = `
                 {
                   "color": {
                     "dynamic": {
-                      "dark": "#ECEAE2",
-                      "highContrastDark": "#ECEAE2",
-                      "highContrastLight": "#23271F",
-                      "light": "#23271F",
+                      "dark": "#F2F7FD",
+                      "highContrastDark": "#F2F7FD",
+                      "highContrastLight": "#102E47",
+                      "light": "#102E47",
                     },
                   },
                   "flexShrink": 1,
@@ -4222,20 +4224,20 @@ exports[`iOS design at font scale 1 MoneyRow retains its iOS output 1`] = `
             tint={
               {
                 "dynamic": {
-                  "dark": 4289310370,
-                  "highContrastDark": 4293716706,
-                  "highContrastLight": 4280493855,
-                  "light": 4283915346,
+                  "dark": 4290103515,
+                  "highContrastDark": 4294113277,
+                  "highContrastLight": 4279250503,
+                  "light": 4282736503,
                 },
               }
             }
             tintColor={
               {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               }
             }
@@ -4339,8 +4341,8 @@ exports[`iOS design at font scale 1 MonthPager retains its iOS output 1`] = `
       tint={
         {
           "dynamic": {
-            "dark": 4288461275,
-            "highContrastDark": 4288461275,
+            "dark": 4289579759,
+            "highContrastDark": 4289579759,
             "highContrastLight": 4279511619,
             "light": 4279511619,
           },
@@ -4349,8 +4351,8 @@ exports[`iOS design at font scale 1 MonthPager retains its iOS output 1`] = `
       tintColor={
         {
           "dynamic": {
-            "dark": "#9CB9DB",
-            "highContrastDark": "#9CB9DB",
+            "dark": "#ADCAEF",
+            "highContrastDark": "#ADCAEF",
             "highContrastLight": "#142A43",
             "light": "#142A43",
           },
@@ -4372,10 +4374,10 @@ exports[`iOS design at font scale 1 MonthPager retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "flexShrink": 1,
@@ -4474,20 +4476,20 @@ exports[`iOS design at font scale 1 MonthPager retains its iOS output 1`] = `
       tint={
         {
           "dynamic": {
-            "dark": 4289310370,
-            "highContrastDark": 4293716706,
-            "highContrastLight": 4280493855,
-            "light": 4283915346,
+            "dark": 4290103515,
+            "highContrastDark": 4294113277,
+            "highContrastLight": 4279250503,
+            "light": 4282736503,
           },
         }
       }
       tintColor={
         {
           "dynamic": {
-            "dark": "#A9AEA2",
-            "highContrastDark": "#ECEAE2",
-            "highContrastLight": "#23271F",
-            "light": "#575C52",
+            "dark": "#B5C8DB",
+            "highContrastDark": "#F2F7FD",
+            "highContrastLight": "#102E47",
+            "light": "#455F77",
           },
         }
       }
@@ -4512,10 +4514,10 @@ exports[`iOS design at font scale 1 PageFoot retains its iOS output 1`] = `
       {
         "backgroundColor": {
           "dynamic": {
-            "dark": "#30342D",
-            "highContrastDark": "#4C5047",
-            "highContrastLight": "#B8B4A8",
-            "light": "#DFDCD2",
+            "dark": "#30485F",
+            "highContrastDark": "#4E6881",
+            "highContrastLight": "#A9BFD0",
+            "light": "#D4E0EA",
           },
         },
         "height": 1,
@@ -4534,10 +4536,10 @@ exports[`iOS design at font scale 1 PageFoot retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#A9AEA2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#575C52",
+              "dark": "#B5C8DB",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#455F77",
             },
           },
           "flexShrink": 1,
@@ -4610,8 +4612,8 @@ exports[`iOS design at font scale 1 PageFoot retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
+                "dark": "#ADCAEF",
+                "highContrastDark": "#ADCAEF",
                 "highContrastLight": "#142A43",
                 "light": "#142A43",
               },
@@ -4643,8 +4645,8 @@ exports[`iOS design at font scale 1 PageFoot retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
+                "dark": "#ADCAEF",
+                "highContrastDark": "#ADCAEF",
                 "highContrastLight": "#142A43",
                 "light": "#142A43",
               },
@@ -4731,8 +4733,8 @@ exports[`iOS design at font scale 1 PartyLabel retains its iOS output 1`] = `
         {
           "borderColor": {
             "dynamic": {
-              "dark": "#20241E",
-              "highContrastDark": "#20241E",
+              "dark": "#15283B",
+              "highContrastDark": "#15283B",
               "highContrastLight": "#FFFFFF",
               "light": "#FFFFFF",
             },
@@ -4761,10 +4763,10 @@ exports[`iOS design at font scale 1 PartyLabel retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#A9AEA2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#575C52",
+              "dark": "#B5C8DB",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#455F77",
             },
           },
           "flexShrink": 1,
@@ -4868,18 +4870,18 @@ exports[`iOS design at font scale 1 PersonRow retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#454A41",
-                "highContrastDark": "#454A41",
-                "highContrastLight": "#F1EFE8",
-                "light": "#F1EFE8",
+                "dark": "#30485F",
+                "highContrastDark": "#30485F",
+                "highContrastLight": "#EDF3F8",
+                "light": "#EDF3F8",
               },
             },
             "borderColor": {
               "dynamic": {
-                "dark": "#30342D",
-                "highContrastDark": "#4C5047",
-                "highContrastLight": "#B8B4A8",
-                "light": "#DFDCD2",
+                "dark": "#30485F",
+                "highContrastDark": "#4E6881",
+                "highContrastLight": "#A9BFD0",
+                "light": "#D4E0EA",
               },
             },
             "borderWidth": 1,
@@ -4927,20 +4929,20 @@ exports[`iOS design at font scale 1 PersonRow retains its iOS output 1`] = `
           tint={
             {
               "dynamic": {
-                "dark": 4289310370,
-                "highContrastDark": 4293716706,
-                "highContrastLight": 4280493855,
-                "light": 4283915346,
+                "dark": 4290103515,
+                "highContrastDark": 4294113277,
+                "highContrastLight": 4279250503,
+                "light": 4282736503,
               },
             }
           }
           tintColor={
             {
               "dynamic": {
-                "dark": "#A9AEA2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#575C52",
+                "dark": "#B5C8DB",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#455F77",
               },
             }
           }
@@ -4974,10 +4976,10 @@ exports[`iOS design at font scale 1 PersonRow retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#ECEAE2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#23271F",
+                  "dark": "#F2F7FD",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#102E47",
                 },
               },
               "flexShrink": 1,
@@ -5072,8 +5074,8 @@ exports[`iOS design at font scale 1 PersonRow retains its iOS output 1`] = `
                 {
                   "borderColor": {
                     "dynamic": {
-                      "dark": "#20241E",
-                      "highContrastDark": "#20241E",
+                      "dark": "#15283B",
+                      "highContrastDark": "#15283B",
                       "highContrastLight": "#FFFFFF",
                       "light": "#FFFFFF",
                     },
@@ -5105,10 +5107,10 @@ exports[`iOS design at font scale 1 PersonRow retains its iOS output 1`] = `
                 {
                   "color": {
                     "dynamic": {
-                      "dark": "#9CB9DB",
-                      "highContrastDark": "#9CB9DB",
-                      "highContrastLight": "#142A43",
-                      "light": "#142A43",
+                      "dark": "#A4C4FF",
+                      "highContrastDark": "#C1DAFF",
+                      "highContrastLight": "#103897",
+                      "light": "#1748CB",
                     },
                   },
                   "flexShrink": 1,
@@ -5158,20 +5160,20 @@ exports[`iOS design at font scale 1 PersonRow retains its iOS output 1`] = `
     tint={
       {
         "dynamic": {
-          "dark": 4289310370,
-          "highContrastDark": 4293716706,
-          "highContrastLight": 4280493855,
-          "light": 4283915346,
+          "dark": 4290103515,
+          "highContrastDark": 4294113277,
+          "highContrastLight": 4279250503,
+          "light": 4282736503,
         },
       }
     }
     tintColor={
       {
         "dynamic": {
-          "dark": "#A9AEA2",
-          "highContrastDark": "#ECEAE2",
-          "highContrastLight": "#23271F",
-          "light": "#575C52",
+          "dark": "#B5C8DB",
+          "highContrastDark": "#F2F7FD",
+          "highContrastLight": "#102E47",
+          "light": "#455F77",
         },
       }
     }
@@ -5226,8 +5228,8 @@ exports[`iOS design at font scale 1 PopUpButton retains its iOS output 1`] = `
             "tint": {
               "color": {
                 "dynamic": {
-                  "dark": "#9CB9DB",
-                  "highContrastDark": "#9CB9DB",
+                  "dark": "#ADCAEF",
+                  "highContrastDark": "#ADCAEF",
                   "highContrastLight": "#142A43",
                   "light": "#142A43",
                 },
@@ -5389,10 +5391,10 @@ exports[`iOS design at font scale 1 RecordRow retains its iOS output 1`] = `
                   {
                     "color": {
                       "dynamic": {
-                        "dark": "#A9AEA2",
-                        "highContrastDark": "#ECEAE2",
-                        "highContrastLight": "#23271F",
-                        "light": "#575C52",
+                        "dark": "#B5C8DB",
+                        "highContrastDark": "#F2F7FD",
+                        "highContrastLight": "#102E47",
+                        "light": "#455F77",
                       },
                     },
                     "flexShrink": 1,
@@ -5423,10 +5425,10 @@ exports[`iOS design at font scale 1 RecordRow retains its iOS output 1`] = `
                   {
                     "color": {
                       "dynamic": {
-                        "dark": "#ECEAE2",
-                        "highContrastDark": "#ECEAE2",
-                        "highContrastLight": "#23271F",
-                        "light": "#23271F",
+                        "dark": "#F2F7FD",
+                        "highContrastDark": "#F2F7FD",
+                        "highContrastLight": "#102E47",
+                        "light": "#102E47",
                       },
                     },
                     "flexShrink": 1,
@@ -5472,20 +5474,20 @@ exports[`iOS design at font scale 1 RecordRow retains its iOS output 1`] = `
           tint={
             {
               "dynamic": {
-                "dark": 4289310370,
-                "highContrastDark": 4293716706,
-                "highContrastLight": 4280493855,
-                "light": 4283915346,
+                "dark": 4290103515,
+                "highContrastDark": 4294113277,
+                "highContrastLight": 4279250503,
+                "light": 4282736503,
               },
             }
           }
           tintColor={
             {
               "dynamic": {
-                "dark": "#A9AEA2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#575C52",
+                "dark": "#B5C8DB",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#455F77",
               },
             }
           }
@@ -5524,10 +5526,10 @@ exports[`iOS design at font scale 1 SectionHeader retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "flexShrink": 1,
@@ -5610,10 +5612,10 @@ exports[`iOS design at font scale 1 SectionHeader retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
-                "highContrastLight": "#142A43",
-                "light": "#142A43",
+                "dark": "#A4C4FF",
+                "highContrastDark": "#C1DAFF",
+                "highContrastLight": "#103897",
+                "light": "#1748CB",
               },
             },
             "flexShrink": 1,
@@ -5643,18 +5645,18 @@ exports[`iOS design at font scale 1 SegmentedControl retains its iOS output 1`] 
       {
         "backgroundColor": {
           "dynamic": {
-            "dark": "#0E100D",
-            "highContrastDark": "#0E100D",
-            "highContrastLight": "#F1EFE8",
-            "light": "#F1EFE8",
+            "dark": "#081421",
+            "highContrastDark": "#081421",
+            "highContrastLight": "#EDF3F8",
+            "light": "#EDF3F8",
           },
         },
         "borderColor": {
           "dynamic": {
-            "dark": "#0E100D",
-            "highContrastDark": "#0E100D",
-            "highContrastLight": "#F1EFE8",
-            "light": "#F1EFE8",
+            "dark": "#081421",
+            "highContrastDark": "#081421",
+            "highContrastLight": "#EDF3F8",
+            "light": "#EDF3F8",
           },
         },
         "borderCurve": "continuous",
@@ -5734,8 +5736,8 @@ exports[`iOS design at font scale 1 SegmentedControl retains its iOS output 1`] 
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#20241E",
-                "highContrastDark": "#20241E",
+                "dark": "#15283B",
+                "highContrastDark": "#15283B",
                 "highContrastLight": "#FFFFFF",
                 "light": "#FFFFFF",
               },
@@ -5756,10 +5758,10 @@ exports[`iOS design at font scale 1 SegmentedControl retains its iOS output 1`] 
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
@@ -5860,10 +5862,10 @@ exports[`iOS design at font scale 1 SegmentedControl retains its iOS output 1`] 
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
@@ -6054,20 +6056,20 @@ exports[`iOS design at font scale 1 SourceAffordance retains its iOS output 1`] 
         tint={
           {
             "dynamic": {
-              "dark": 4289310370,
-              "highContrastDark": 4293716706,
-              "highContrastLight": 4280493855,
-              "light": 4283915346,
+              "dark": 4290103515,
+              "highContrastDark": 4294113277,
+              "highContrastLight": 4279250503,
+              "light": 4282736503,
             },
           }
         }
         tintColor={
           {
             "dynamic": {
-              "dark": "#A9AEA2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#575C52",
+              "dark": "#B5C8DB",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#455F77",
             },
           }
         }
@@ -6088,10 +6090,10 @@ exports[`iOS design at font scale 1 SourceAffordance retains its iOS output 1`] 
           {
             "color": {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
-                "highContrastLight": "#142A43",
-                "light": "#142A43",
+                "dark": "#A4C4FF",
+                "highContrastDark": "#C1DAFF",
+                "highContrastLight": "#103897",
+                "light": "#1748CB",
               },
             },
             "flexShrink": 1,
@@ -6171,10 +6173,10 @@ exports[`iOS design at font scale 1 StatTile retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "flexShrink": 1,
@@ -6209,10 +6211,10 @@ exports[`iOS design at font scale 1 StatTile retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#A9AEA2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#575C52",
+              "dark": "#B5C8DB",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#455F77",
             },
           },
           "flexShrink": 1,
@@ -6255,20 +6257,20 @@ exports[`iOS design at font scale 1 StatTile retains its iOS output 1`] = `
       tint={
         {
           "dynamic": {
-            "dark": 4287270788,
-            "highContrastDark": 4289310370,
-            "highContrastLight": 4283915346,
-            "light": 4285494376,
+            "dark": 4287933377,
+            "highContrastDark": 4290103515,
+            "highContrastLight": 4282736503,
+            "light": 4283985794,
           },
         }
       }
       tintColor={
         {
           "dynamic": {
-            "dark": "#8A8F84",
-            "highContrastDark": "#A9AEA2",
-            "highContrastLight": "#575C52",
-            "light": "#6F7468",
+            "dark": "#94ABC1",
+            "highContrastDark": "#B5C8DB",
+            "highContrastLight": "#455F77",
+            "light": "#586F82",
           },
         }
       }
@@ -6363,10 +6365,10 @@ exports[`iOS design at font scale 1 StepButtons retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#25303D",
-                "highContrastDark": "#2E3C4C",
-                "highContrastLight": "#D3D9DF",
-                "light": "#E4E6E7",
+                "dark": "#1D3655",
+                "highContrastDark": "#213D5B",
+                "highContrastLight": "#D8E7FF",
+                "light": "#E5EFFF",
               },
             },
             "borderCurve": "continuous",
@@ -6403,8 +6405,8 @@ exports[`iOS design at font scale 1 StepButtons retains its iOS output 1`] = `
         tint={
           {
             "dynamic": {
-              "dark": 4288461275,
-              "highContrastDark": 4288461275,
+              "dark": 4289579759,
+              "highContrastDark": 4289579759,
               "highContrastLight": 4279511619,
               "light": 4279511619,
             },
@@ -6413,8 +6415,8 @@ exports[`iOS design at font scale 1 StepButtons retains its iOS output 1`] = `
         tintColor={
           {
             "dynamic": {
-              "dark": "#9CB9DB",
-              "highContrastDark": "#9CB9DB",
+              "dark": "#ADCAEF",
+              "highContrastDark": "#ADCAEF",
               "highContrastLight": "#142A43",
               "light": "#142A43",
             },
@@ -6435,8 +6437,8 @@ exports[`iOS design at font scale 1 StepButtons retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#9CB9DB",
-                  "highContrastDark": "#9CB9DB",
+                  "dark": "#ADCAEF",
+                  "highContrastDark": "#ADCAEF",
                   "highContrastLight": "#142A43",
                   "light": "#142A43",
                 },
@@ -6534,10 +6536,10 @@ exports[`iOS design at font scale 1 StepButtons retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#25303D",
-                "highContrastDark": "#2E3C4C",
-                "highContrastLight": "#D3D9DF",
-                "light": "#E4E6E7",
+                "dark": "#1D3655",
+                "highContrastDark": "#213D5B",
+                "highContrastLight": "#D8E7FF",
+                "light": "#E5EFFF",
               },
             },
             "borderCurve": "continuous",
@@ -6562,8 +6564,8 @@ exports[`iOS design at font scale 1 StepButtons retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#9CB9DB",
-                  "highContrastDark": "#9CB9DB",
+                  "dark": "#ADCAEF",
+                  "highContrastDark": "#ADCAEF",
                   "highContrastLight": "#142A43",
                   "light": "#142A43",
                 },
@@ -6610,8 +6612,8 @@ exports[`iOS design at font scale 1 StepButtons retains its iOS output 1`] = `
         tint={
           {
             "dynamic": {
-              "dark": 4288461275,
-              "highContrastDark": 4288461275,
+              "dark": 4289579759,
+              "highContrastDark": 4289579759,
               "highContrastLight": 4279511619,
               "light": 4279511619,
             },
@@ -6620,8 +6622,8 @@ exports[`iOS design at font scale 1 StepButtons retains its iOS output 1`] = `
         tintColor={
           {
             "dynamic": {
-              "dark": "#9CB9DB",
-              "highContrastDark": "#9CB9DB",
+              "dark": "#ADCAEF",
+              "highContrastDark": "#ADCAEF",
               "highContrastLight": "#142A43",
               "light": "#142A43",
             },
@@ -6719,20 +6721,20 @@ exports[`iOS design at font scale 1 SuggestionRow retains its iOS output 1`] = `
       tint={
         {
           "dynamic": {
-            "dark": 4289310370,
-            "highContrastDark": 4293716706,
-            "highContrastLight": 4280493855,
-            "light": 4283915346,
+            "dark": 4290103515,
+            "highContrastDark": 4294113277,
+            "highContrastLight": 4279250503,
+            "light": 4282736503,
           },
         }
       }
       tintColor={
         {
           "dynamic": {
-            "dark": "#A9AEA2",
-            "highContrastDark": "#ECEAE2",
-            "highContrastLight": "#23271F",
-            "light": "#575C52",
+            "dark": "#B5C8DB",
+            "highContrastDark": "#F2F7FD",
+            "highContrastLight": "#102E47",
+            "light": "#455F77",
           },
         }
       }
@@ -6760,16 +6762,16 @@ exports[`iOS design at font scale 1 SuggestionRow retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#ECEAE2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#23271F",
+                  "dark": "#F2F7FD",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#102E47",
                 },
               },
               "flexShrink": 1,
               "fontSize": 17,
               "fontWeight": "400",
-              "lineHeight": 22.00100300902708,
+              "lineHeight": 25.00100300902708,
             },
             null,
             null,
@@ -6855,10 +6857,10 @@ exports[`iOS design at font scale 1 SwitchRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
@@ -6889,10 +6891,10 @@ exports[`iOS design at font scale 1 SwitchRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#A9AEA2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#575C52",
+                "dark": "#B5C8DB",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#455F77",
               },
             },
             "flexShrink": 1,
@@ -6926,8 +6928,8 @@ exports[`iOS design at font scale 1 SwitchRow retains its iOS output 1`] = `
       onTintColor={
         {
           "dynamic": {
-            "dark": "#9CB9DB",
-            "highContrastDark": "#9CB9DB",
+            "dark": "#ADCAEF",
+            "highContrastDark": "#ADCAEF",
             "highContrastLight": "#142A43",
             "light": "#142A43",
           },
@@ -6941,10 +6943,10 @@ exports[`iOS design at font scale 1 SwitchRow retains its iOS output 1`] = `
       tintColor={
         {
           "dynamic": {
-            "dark": "#7E8378",
-            "highContrastDark": "#7E8378",
-            "highContrastLight": "#8D897B",
-            "light": "#8D897B",
+            "dark": "#849AB0",
+            "highContrastDark": "#849AB0",
+            "highContrastLight": "#778B9E",
+            "light": "#778B9E",
           },
         }
       }
@@ -7007,10 +7009,10 @@ exports[`iOS design at font scale 1 Tag retains its iOS output 1`] = `
           "alignItems": "center",
           "backgroundColor": {
             "dynamic": {
-              "dark": "#25303D",
-              "highContrastDark": "#2E3C4C",
-              "highContrastLight": "#D3D9DF",
-              "light": "#E4E6E7",
+              "dark": "#1D3655",
+              "highContrastDark": "#213D5B",
+              "highContrastLight": "#D8E7FF",
+              "light": "#E5EFFF",
             },
           },
           "borderCurve": "continuous",
@@ -7040,8 +7042,8 @@ exports[`iOS design at font scale 1 Tag retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
+                "dark": "#ADCAEF",
+                "highContrastDark": "#ADCAEF",
                 "highContrastLight": "#142A43",
                 "light": "#142A43",
               },
@@ -7083,15 +7085,16 @@ exports[`iOS design at font scale 1 Text retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "flexShrink": 1,
           "fontSize": 28,
           "fontWeight": "700",
+          "letterSpacing": -0.45,
           "lineHeight": 34.00100300902708,
         },
         null,
@@ -7116,10 +7119,10 @@ exports[`iOS design at font scale 1 Text retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "flexShrink": 1,
@@ -7154,16 +7157,16 @@ exports[`iOS design at font scale 1 Text retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "flexShrink": 1,
           "fontSize": 17,
           "fontWeight": "400",
-          "lineHeight": 22.00100300902708,
+          "lineHeight": 25.00100300902708,
         },
         null,
         null,
@@ -7249,8 +7252,8 @@ exports[`iOS design at font scale 1 Tile retains its iOS output 1`] = `
             {
               "backgroundColor": {
                 "dynamic": {
-                  "dark": "#20241E",
-                  "highContrastDark": "#20241E",
+                  "dark": "#15283B",
+                  "highContrastDark": "#15283B",
                   "highContrastLight": "#FFFFFF",
                   "light": "#FFFFFF",
                 },
@@ -7265,10 +7268,10 @@ exports[`iOS design at font scale 1 Tile retains its iOS output 1`] = `
             {
               "outlineColor": {
                 "dynamic": {
-                  "dark": "#3A3F36",
-                  "highContrastDark": "#7E8378",
-                  "highContrastLight": "rgba(0,0,0,0)",
-                  "light": "rgba(0,0,0,0)",
+                  "dark": "#3A526B",
+                  "highContrastDark": "#849AB0",
+                  "highContrastLight": "#A9BFD0",
+                  "light": "#D4E0EA",
                 },
               },
               "outlineOffset": -1,
@@ -7304,8 +7307,8 @@ exports[`iOS design at font scale 1 Tile retains its iOS output 1`] = `
           tint={
             {
               "dynamic": {
-                "dark": 4288461275,
-                "highContrastDark": 4288461275,
+                "dark": 4289579759,
+                "highContrastDark": 4289579759,
                 "highContrastLight": 4279511619,
                 "light": 4279511619,
               },
@@ -7314,8 +7317,8 @@ exports[`iOS design at font scale 1 Tile retains its iOS output 1`] = `
           tintColor={
             {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
+                "dark": "#ADCAEF",
+                "highContrastDark": "#ADCAEF",
                 "highContrastLight": "#142A43",
                 "light": "#142A43",
               },
@@ -7354,10 +7357,10 @@ exports[`iOS design at font scale 1 Tile retains its iOS output 1`] = `
                   {
                     "color": {
                       "dynamic": {
-                        "dark": "#ECEAE2",
-                        "highContrastDark": "#ECEAE2",
-                        "highContrastLight": "#23271F",
-                        "light": "#23271F",
+                        "dark": "#F2F7FD",
+                        "highContrastDark": "#F2F7FD",
+                        "highContrastLight": "#102E47",
+                        "light": "#102E47",
                       },
                     },
                     "flexShrink": 1,
@@ -7410,20 +7413,20 @@ exports[`iOS design at font scale 1 Tile retains its iOS output 1`] = `
                 tint={
                   {
                     "dynamic": {
-                      "dark": 4287270788,
-                      "highContrastDark": 4289310370,
-                      "highContrastLight": 4283915346,
-                      "light": 4285494376,
+                      "dark": 4287933377,
+                      "highContrastDark": 4290103515,
+                      "highContrastLight": 4282736503,
+                      "light": 4283985794,
                     },
                   }
                 }
                 tintColor={
                   {
                     "dynamic": {
-                      "dark": "#8A8F84",
-                      "highContrastDark": "#A9AEA2",
-                      "highContrastLight": "#575C52",
-                      "light": "#6F7468",
+                      "dark": "#94ABC1",
+                      "highContrastDark": "#B5C8DB",
+                      "highContrastLight": "#455F77",
+                      "light": "#586F82",
                     },
                   }
                 }
@@ -7444,10 +7447,10 @@ exports[`iOS design at font scale 1 Tile retains its iOS output 1`] = `
                 {
                   "color": {
                     "dynamic": {
-                      "dark": "#A9AEA2",
-                      "highContrastDark": "#ECEAE2",
-                      "highContrastLight": "#23271F",
-                      "light": "#575C52",
+                      "dark": "#B5C8DB",
+                      "highContrastDark": "#F2F7FD",
+                      "highContrastLight": "#102E47",
+                      "light": "#455F77",
                     },
                   },
                   "flexShrink": 1,
@@ -7503,16 +7506,16 @@ exports[`iOS design at font scale 1 TileGrid retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
             "fontSize": 17,
             "fontWeight": "400",
-            "lineHeight": 22.00100300902708,
+            "lineHeight": 25.00100300902708,
           },
           null,
           null,
@@ -7544,16 +7547,16 @@ exports[`iOS design at font scale 1 TileGrid retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
             "fontSize": 17,
             "fontWeight": "400",
-            "lineHeight": 22.00100300902708,
+            "lineHeight": 25.00100300902708,
           },
           null,
           null,
@@ -7614,16 +7617,16 @@ exports[`iOS design at font scale 1 ValueRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
             "fontSize": 17,
             "fontWeight": "400",
-            "lineHeight": 22.00100300902708,
+            "lineHeight": 25.00100300902708,
           },
           null,
           null,
@@ -7653,10 +7656,10 @@ exports[`iOS design at font scale 1 ValueRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
@@ -7732,10 +7735,10 @@ exports[`iOS design at font scale 2 BarSeries retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#A9AEA2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#575C52",
+                    "dark": "#B5C8DB",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#455F77",
                   },
                 },
                 "flexShrink": 1,
@@ -7775,10 +7778,10 @@ exports[`iOS design at font scale 2 BarSeries retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#A9AEA2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#575C52",
+                    "dark": "#B5C8DB",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#455F77",
                   },
                 },
                 "flexShrink": 1,
@@ -7822,10 +7825,10 @@ exports[`iOS design at font scale 2 BarSeries retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#A9AEA2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#575C52",
+                    "dark": "#B5C8DB",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#455F77",
                   },
                 },
                 "flexShrink": 1,
@@ -7878,10 +7881,10 @@ exports[`iOS design at font scale 2 BarSeries retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               },
               "flexShrink": 1,
@@ -7925,10 +7928,10 @@ exports[`iOS design at font scale 2 BarSeries retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               },
               "flexShrink": 1,
@@ -8018,10 +8021,10 @@ exports[`iOS design at font scale 2 BarSeries retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#A9AEA2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#575C52",
+                "dark": "#B5C8DB",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#455F77",
               },
             },
             "flexShrink": 1,
@@ -8146,8 +8149,8 @@ exports[`iOS design at font scale 2 BarSeries retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#9CB9DB",
-                    "highContrastDark": "#9CB9DB",
+                    "dark": "#ADCAEF",
+                    "highContrastDark": "#ADCAEF",
                     "highContrastLight": "#142A43",
                     "light": "#142A43",
                   },
@@ -8277,20 +8280,20 @@ exports[`iOS design at font scale 2 BarSeries retains its iOS output 1`] = `
             tint={
               {
                 "dynamic": {
-                  "dark": 4289310370,
-                  "highContrastDark": 4293716706,
-                  "highContrastLight": 4280493855,
-                  "light": 4283915346,
+                  "dark": 4290103515,
+                  "highContrastDark": 4294113277,
+                  "highContrastLight": 4279250503,
+                  "light": 4282736503,
                 },
               }
             }
             tintColor={
               {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               }
             }
@@ -8311,10 +8314,10 @@ exports[`iOS design at font scale 2 BarSeries retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#A9AEA2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#575C52",
+                    "dark": "#B5C8DB",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#455F77",
                   },
                 },
                 "flexShrink": 1,
@@ -8345,10 +8348,10 @@ exports[`iOS design at font scale 2 BarSeries retains its iOS output 1`] = `
                 {
                   "color": {
                     "dynamic": {
-                      "dark": "#9CB9DB",
-                      "highContrastDark": "#9CB9DB",
-                      "highContrastLight": "#142A43",
-                      "light": "#142A43",
+                      "dark": "#A4C4FF",
+                      "highContrastDark": "#C1DAFF",
+                      "highContrastLight": "#103897",
+                      "light": "#1748CB",
                     },
                   },
                   "flexShrink": 1,
@@ -8475,8 +8478,8 @@ exports[`iOS design at font scale 2 BillRow retains its iOS output 1`] = `
                 "dynamic": {
                   "dark": "#1B2D30",
                   "highContrastDark": "#1B2D30",
-                  "highContrastLight": "#E4EAE8",
-                  "light": "#E4EAE8",
+                  "highContrastLight": "#E4EEEF",
+                  "light": "#E4EEEF",
                 },
               },
             },
@@ -8534,10 +8537,10 @@ exports[`iOS design at font scale 2 BillRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
@@ -8582,20 +8585,20 @@ exports[`iOS design at font scale 2 BillRow retains its iOS output 1`] = `
     tint={
       {
         "dynamic": {
-          "dark": 4289310370,
-          "highContrastDark": 4293716706,
-          "highContrastLight": 4280493855,
-          "light": 4283915346,
+          "dark": 4290103515,
+          "highContrastDark": 4294113277,
+          "highContrastLight": 4279250503,
+          "light": 4282736503,
         },
       }
     }
     tintColor={
       {
         "dynamic": {
-          "dark": "#A9AEA2",
-          "highContrastDark": "#ECEAE2",
-          "highContrastLight": "#23271F",
-          "light": "#575C52",
+          "dark": "#B5C8DB",
+          "highContrastDark": "#F2F7FD",
+          "highContrastLight": "#102E47",
+          "light": "#455F77",
         },
       }
     }
@@ -8666,8 +8669,8 @@ exports[`iOS design at font scale 2 Button retains its iOS output 1`] = `
         {
           "backgroundColor": {
             "dynamic": {
-              "dark": "#9CB9DB",
-              "highContrastDark": "#9CB9DB",
+              "dark": "#ADCAEF",
+              "highContrastDark": "#ADCAEF",
               "highContrastLight": "#142A43",
               "light": "#142A43",
             },
@@ -8690,8 +8693,8 @@ exports[`iOS design at font scale 2 Button retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
+                "dark": "#ADCAEF",
+                "highContrastDark": "#ADCAEF",
                 "highContrastLight": "#142A43",
                 "light": "#142A43",
               },
@@ -8808,10 +8811,10 @@ exports[`iOS design at font scale 2 Button retains its iOS output 1`] = `
         {
           "backgroundColor": {
             "dynamic": {
-              "dark": "#0E100D",
-              "highContrastDark": "#0E100D",
-              "highContrastLight": "#F1EFE8",
-              "light": "#F1EFE8",
+              "dark": "#081421",
+              "highContrastDark": "#081421",
+              "highContrastLight": "#EDF3F8",
+              "light": "#EDF3F8",
             },
           },
           "borderColor": "transparent",
@@ -8832,10 +8835,10 @@ exports[`iOS design at font scale 2 Button retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#0E100D",
-                "highContrastDark": "#0E100D",
-                "highContrastLight": "#F1EFE8",
-                "light": "#F1EFE8",
+                "dark": "#081421",
+                "highContrastDark": "#081421",
+                "highContrastLight": "#EDF3F8",
+                "light": "#EDF3F8",
               },
             },
             "borderCurve": "continuous",
@@ -8860,10 +8863,10 @@ exports[`iOS design at font scale 2 Button retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               },
               "flexShrink": 1,
@@ -8969,10 +8972,10 @@ exports[`iOS design at font scale 2 Button retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#25303D",
-                "highContrastDark": "#2E3C4C",
-                "highContrastLight": "#D3D9DF",
-                "light": "#E4E6E7",
+                "dark": "#1D3655",
+                "highContrastDark": "#213D5B",
+                "highContrastLight": "#D8E7FF",
+                "light": "#E5EFFF",
               },
             },
             "borderCurve": "continuous",
@@ -8997,8 +9000,8 @@ exports[`iOS design at font scale 2 Button retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#9CB9DB",
-                  "highContrastDark": "#9CB9DB",
+                  "dark": "#ADCAEF",
+                  "highContrastDark": "#ADCAEF",
                   "highContrastLight": "#142A43",
                   "light": "#142A43",
                 },
@@ -9101,10 +9104,10 @@ exports[`iOS design at font scale 2 Button retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#0E100D",
-                "highContrastDark": "#0E100D",
-                "highContrastLight": "#F1EFE8",
-                "light": "#F1EFE8",
+                "dark": "#081421",
+                "highContrastDark": "#081421",
+                "highContrastLight": "#EDF3F8",
+                "light": "#EDF3F8",
               },
             },
             "borderCurve": "continuous",
@@ -9129,10 +9132,10 @@ exports[`iOS design at font scale 2 Button retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               },
               "flexShrink": 1,
@@ -9256,8 +9259,8 @@ exports[`iOS design at font scale 2 Button retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#9CB9DB",
-                  "highContrastDark": "#9CB9DB",
+                  "dark": "#ADCAEF",
+                  "highContrastDark": "#ADCAEF",
                   "highContrastLight": "#142A43",
                   "light": "#142A43",
                 },
@@ -9383,10 +9386,10 @@ exports[`iOS design at font scale 2 Button retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               },
               "flexShrink": 1,
@@ -9616,10 +9619,10 @@ exports[`iOS design at font scale 2 Button retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#0E100D",
-                "highContrastDark": "#0E100D",
-                "highContrastLight": "#F1EFE8",
-                "light": "#F1EFE8",
+                "dark": "#081421",
+                "highContrastDark": "#081421",
+                "highContrastLight": "#EDF3F8",
+                "light": "#EDF3F8",
               },
             },
             "borderCurve": "continuous",
@@ -9644,10 +9647,10 @@ exports[`iOS design at font scale 2 Button retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               },
               "flexShrink": 1,
@@ -9712,8 +9715,8 @@ exports[`iOS design at font scale 2 Card retains its iOS output 1`] = `
       {
         "backgroundColor": {
           "dynamic": {
-            "dark": "#20241E",
-            "highContrastDark": "#20241E",
+            "dark": "#15283B",
+            "highContrastDark": "#15283B",
             "highContrastLight": "#FFFFFF",
             "light": "#FFFFFF",
           },
@@ -9725,10 +9728,10 @@ exports[`iOS design at font scale 2 Card retains its iOS output 1`] = `
       {
         "outlineColor": {
           "dynamic": {
-            "dark": "#3A3F36",
-            "highContrastDark": "#7E8378",
-            "highContrastLight": "rgba(0,0,0,0)",
-            "light": "rgba(0,0,0,0)",
+            "dark": "#3A526B",
+            "highContrastDark": "#849AB0",
+            "highContrastLight": "#A9BFD0",
+            "light": "#D4E0EA",
           },
         },
         "outlineOffset": -1,
@@ -9755,16 +9758,16 @@ exports[`iOS design at font scale 2 Card retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "flexShrink": 1,
           "fontSize": 17,
           "fontWeight": "400",
-          "lineHeight": 22.00100300902708,
+          "lineHeight": 25.00100300902708,
         },
         null,
         null,
@@ -9825,16 +9828,16 @@ exports[`iOS design at font scale 2 ChoiceChips retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
             "fontSize": 17,
             "fontWeight": "400",
-            "lineHeight": 22.00100300902708,
+            "lineHeight": 25.00100300902708,
           },
           null,
           null,
@@ -9890,8 +9893,8 @@ exports[`iOS design at font scale 2 ChoiceChips retains its iOS output 1`] = `
                 "tint": {
                   "color": {
                     "dynamic": {
-                      "dark": "#9CB9DB",
-                      "highContrastDark": "#9CB9DB",
+                      "dark": "#ADCAEF",
+                      "highContrastDark": "#ADCAEF",
                       "highContrastLight": "#142A43",
                       "light": "#142A43",
                     },
@@ -9964,8 +9967,8 @@ exports[`iOS design at font scale 2 Composer retains its iOS output 1`] = `
       {
         "backgroundColor": {
           "dynamic": {
-            "dark": "#20241E",
-            "highContrastDark": "#20241E",
+            "dark": "#15283B",
+            "highContrastDark": "#15283B",
             "highContrastLight": "#FFFFFF",
             "light": "#FFFFFF",
           },
@@ -9992,10 +9995,10 @@ exports[`iOS design at font scale 2 Composer retains its iOS output 1`] = `
             "backgroundColor": "transparent",
             "borderColor": {
               "dynamic": {
-                "dark": "#7E8378",
-                "highContrastDark": "#7E8378",
-                "highContrastLight": "#8D897B",
-                "light": "#8D897B",
+                "dark": "#849AB0",
+                "highContrastDark": "#849AB0",
+                "highContrastLight": "#778B9E",
+                "light": "#778B9E",
               },
             },
             "borderCurve": "continuous",
@@ -10019,10 +10022,10 @@ exports[`iOS design at font scale 2 Composer retains its iOS output 1`] = `
           placeholderTextColor={
             {
               "dynamic": {
-                "dark": "#8A8F84",
-                "highContrastDark": "#A9AEA2",
-                "highContrastLight": "#575C52",
-                "light": "#6F7468",
+                "dark": "#94ABC1",
+                "highContrastDark": "#B5C8DB",
+                "highContrastLight": "#455F77",
+                "light": "#586F82",
               },
             }
           }
@@ -10032,10 +10035,10 @@ exports[`iOS design at font scale 2 Composer retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#ECEAE2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#23271F",
+                    "dark": "#F2F7FD",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#102E47",
                   },
                 },
                 "flex": 1,
@@ -10132,8 +10135,8 @@ exports[`iOS design at font scale 2 Composer retains its iOS output 1`] = `
             tint={
               {
                 "dynamic": {
-                  "dark": 4288461275,
-                  "highContrastDark": 4288461275,
+                  "dark": 4289579759,
+                  "highContrastDark": 4289579759,
                   "highContrastLight": 4279511619,
                   "light": 4279511619,
                 },
@@ -10142,8 +10145,8 @@ exports[`iOS design at font scale 2 Composer retains its iOS output 1`] = `
             tintColor={
               {
                 "dynamic": {
-                  "dark": "#9CB9DB",
-                  "highContrastDark": "#9CB9DB",
+                  "dark": "#ADCAEF",
+                  "highContrastDark": "#ADCAEF",
                   "highContrastLight": "#142A43",
                   "light": "#142A43",
                 },
@@ -10225,16 +10228,16 @@ exports[`iOS design at font scale 2 ContextMenu retains its iOS output 1`] = `
                 {
                   "color": {
                     "dynamic": {
-                      "dark": "#ECEAE2",
-                      "highContrastDark": "#ECEAE2",
-                      "highContrastLight": "#23271F",
-                      "light": "#23271F",
+                      "dark": "#F2F7FD",
+                      "highContrastDark": "#F2F7FD",
+                      "highContrastLight": "#102E47",
+                      "light": "#102E47",
                     },
                   },
                   "flexShrink": 1,
                   "fontSize": 17,
                   "fontWeight": "400",
-                  "lineHeight": 22.00100300902708,
+                  "lineHeight": 25.00100300902708,
                 },
                 null,
                 null,
@@ -10351,10 +10354,10 @@ exports[`iOS design at font scale 2 Disclosure retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#ECEAE2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#23271F",
+                    "dark": "#F2F7FD",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#102E47",
                   },
                 },
                 "flexShrink": 1,
@@ -10411,20 +10414,20 @@ exports[`iOS design at font scale 2 Disclosure retains its iOS output 1`] = `
         tint={
           {
             "dynamic": {
-              "dark": 4287270788,
-              "highContrastDark": 4289310370,
-              "highContrastLight": 4283915346,
-              "light": 4285494376,
+              "dark": 4287933377,
+              "highContrastDark": 4290103515,
+              "highContrastLight": 4282736503,
+              "light": 4283985794,
             },
           }
         }
         tintColor={
           {
             "dynamic": {
-              "dark": "#8A8F84",
-              "highContrastDark": "#A9AEA2",
-              "highContrastLight": "#575C52",
-              "light": "#6F7468",
+              "dark": "#94ABC1",
+              "highContrastDark": "#B5C8DB",
+              "highContrastLight": "#455F77",
+              "light": "#586F82",
             },
           }
         }
@@ -10469,16 +10472,16 @@ exports[`iOS design at font scale 2 Disclosure retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#ECEAE2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#23271F",
+                    "dark": "#F2F7FD",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#102E47",
                   },
                 },
                 "flexShrink": 1,
                 "fontSize": 17,
                 "fontWeight": "400",
-                "lineHeight": 22.00100300902708,
+                "lineHeight": 25.00100300902708,
               },
               null,
               null,
@@ -10573,10 +10576,10 @@ exports[`iOS design at font scale 2 DivisionRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
@@ -10608,10 +10611,10 @@ exports[`iOS design at font scale 2 DivisionRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#A9AEA2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#575C52",
+                "dark": "#B5C8DB",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#455F77",
               },
             },
             "flexShrink": 1,
@@ -10651,20 +10654,20 @@ exports[`iOS design at font scale 2 DivisionRow retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#0E100D",
-                "highContrastDark": "#0E100D",
-                "highContrastLight": "#F1EFE8",
-                "light": "#F1EFE8",
+                "dark": "#081421",
+                "highContrastDark": "#081421",
+                "highContrastLight": "#EDF3F8",
+                "light": "#EDF3F8",
               },
             },
           },
           {
             "outlineColor": {
               "dynamic": {
-                "dark": "#3A3F36",
-                "highContrastDark": "#7E8378",
-                "highContrastLight": "rgba(0,0,0,0)",
-                "light": "rgba(0,0,0,0)",
+                "dark": "#3A526B",
+                "highContrastDark": "#849AB0",
+                "highContrastLight": "#A9BFD0",
+                "light": "#D4E0EA",
               },
             },
             "outlineOffset": -1,
@@ -10686,10 +10689,10 @@ exports[`iOS design at font scale 2 DivisionRow retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               },
               "flexShrink": 1,
@@ -10729,10 +10732,10 @@ exports[`iOS design at font scale 2 DivisionRow retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flex": 76,
@@ -10744,10 +10747,10 @@ exports[`iOS design at font scale 2 DivisionRow retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#8A8F84",
-                "highContrastDark": "#A9AEA2",
-                "highContrastLight": "#575C52",
-                "light": "#6F7468",
+                "dark": "#94ABC1",
+                "highContrastDark": "#B5C8DB",
+                "highContrastLight": "#455F77",
+                "light": "#586F82",
               },
             },
             "flex": 55,
@@ -10767,10 +10770,10 @@ exports[`iOS design at font scale 2 DivisionRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#A9AEA2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#575C52",
+                "dark": "#B5C8DB",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#455F77",
               },
             },
             "flexShrink": 1,
@@ -10814,20 +10817,20 @@ exports[`iOS design at font scale 2 DivisionRow retains its iOS output 1`] = `
     tint={
       {
         "dynamic": {
-          "dark": 4289310370,
-          "highContrastDark": 4293716706,
-          "highContrastLight": 4280493855,
-          "light": 4283915346,
+          "dark": 4290103515,
+          "highContrastDark": 4294113277,
+          "highContrastLight": 4279250503,
+          "light": 4282736503,
         },
       }
     }
     tintColor={
       {
         "dynamic": {
-          "dark": "#A9AEA2",
-          "highContrastDark": "#ECEAE2",
-          "highContrastLight": "#23271F",
-          "light": "#575C52",
+          "dark": "#B5C8DB",
+          "highContrastDark": "#F2F7FD",
+          "highContrastLight": "#102E47",
+          "light": "#455F77",
         },
       }
     }
@@ -10861,10 +10864,10 @@ exports[`iOS design at font scale 2 Field retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#A9AEA2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#575C52",
+              "dark": "#B5C8DB",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#455F77",
             },
           },
           "flexShrink": 1,
@@ -10895,10 +10898,10 @@ exports[`iOS design at font scale 2 Field retains its iOS output 1`] = `
     placeholderTextColor={
       {
         "dynamic": {
-          "dark": "#8A8F84",
-          "highContrastDark": "#A9AEA2",
-          "highContrastLight": "#575C52",
-          "light": "#6F7468",
+          "dark": "#94ABC1",
+          "highContrastDark": "#B5C8DB",
+          "highContrastLight": "#455F77",
+          "light": "#586F82",
         },
       }
     }
@@ -10907,18 +10910,18 @@ exports[`iOS design at font scale 2 Field retains its iOS output 1`] = `
         {
           "backgroundColor": {
             "dynamic": {
-              "dark": "#20241E",
-              "highContrastDark": "#20241E",
+              "dark": "#15283B",
+              "highContrastDark": "#15283B",
               "highContrastLight": "#FFFFFF",
               "light": "#FFFFFF",
             },
           },
           "borderColor": {
             "dynamic": {
-              "dark": "#7E8378",
-              "highContrastDark": "#7E8378",
-              "highContrastLight": "#8D897B",
-              "light": "#8D897B",
+              "dark": "#849AB0",
+              "highContrastDark": "#849AB0",
+              "highContrastLight": "#778B9E",
+              "light": "#778B9E",
             },
           },
           "borderCurve": "continuous",
@@ -10926,10 +10929,10 @@ exports[`iOS design at font scale 2 Field retains its iOS output 1`] = `
           "borderWidth": 1,
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "fontFamily": undefined,
@@ -10959,10 +10962,10 @@ exports[`iOS design at font scale 2 Field retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#A9AEA2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#575C52",
+              "dark": "#B5C8DB",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#455F77",
             },
           },
           "flexShrink": 1,
@@ -11046,10 +11049,10 @@ exports[`iOS design at font scale 2 FilterChip retains its iOS output 1`] = `
       {
         "backgroundColor": {
           "dynamic": {
-            "dark": "#25303D",
-            "highContrastDark": "#2E3C4C",
-            "highContrastLight": "#D3D9DF",
-            "light": "#E4E6E7",
+            "dark": "#1D3655",
+            "highContrastDark": "#213D5B",
+            "highContrastLight": "#D8E7FF",
+            "light": "#E5EFFF",
           },
         },
       },
@@ -11068,10 +11071,10 @@ exports[`iOS design at font scale 2 FilterChip retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#A9AEA2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#575C52",
+              "dark": "#B5C8DB",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#455F77",
             },
           },
           "flexShrink": 1,
@@ -11101,10 +11104,10 @@ exports[`iOS design at font scale 2 FilterChip retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#A9AEA2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#575C52",
+                "dark": "#B5C8DB",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#455F77",
               },
             },
             "flexShrink": 1,
@@ -11135,10 +11138,10 @@ exports[`iOS design at font scale 2 FilterChip retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
@@ -11184,20 +11187,20 @@ exports[`iOS design at font scale 2 FilterChip retains its iOS output 1`] = `
     tint={
       {
         "dynamic": {
-          "dark": 4293716706,
-          "highContrastDark": 4293716706,
-          "highContrastLight": 4280493855,
-          "light": 4280493855,
+          "dark": 4294113277,
+          "highContrastDark": 4294113277,
+          "highContrastLight": 4279250503,
+          "light": 4279250503,
         },
       }
     }
     tintColor={
       {
         "dynamic": {
-          "dark": "#ECEAE2",
-          "highContrastDark": "#ECEAE2",
-          "highContrastLight": "#23271F",
-          "light": "#23271F",
+          "dark": "#F2F7FD",
+          "highContrastDark": "#F2F7FD",
+          "highContrastLight": "#102E47",
+          "light": "#102E47",
         },
       }
     }
@@ -11289,10 +11292,10 @@ exports[`iOS design at font scale 2 FollowButton retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#25303D",
-                "highContrastDark": "#2E3C4C",
-                "highContrastLight": "#D3D9DF",
-                "light": "#E4E6E7",
+                "dark": "#1D3655",
+                "highContrastDark": "#213D5B",
+                "highContrastLight": "#D8E7FF",
+                "light": "#E5EFFF",
               },
             },
             "borderCurve": "continuous",
@@ -11329,8 +11332,8 @@ exports[`iOS design at font scale 2 FollowButton retains its iOS output 1`] = `
         tint={
           {
             "dynamic": {
-              "dark": 4288461275,
-              "highContrastDark": 4288461275,
+              "dark": 4289579759,
+              "highContrastDark": 4289579759,
               "highContrastLight": 4279511619,
               "light": 4279511619,
             },
@@ -11339,8 +11342,8 @@ exports[`iOS design at font scale 2 FollowButton retains its iOS output 1`] = `
         tintColor={
           {
             "dynamic": {
-              "dark": "#9CB9DB",
-              "highContrastDark": "#9CB9DB",
+              "dark": "#ADCAEF",
+              "highContrastDark": "#ADCAEF",
               "highContrastLight": "#142A43",
               "light": "#142A43",
             },
@@ -11361,8 +11364,8 @@ exports[`iOS design at font scale 2 FollowButton retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#9CB9DB",
-                  "highContrastDark": "#9CB9DB",
+                  "dark": "#ADCAEF",
+                  "highContrastDark": "#ADCAEF",
                   "highContrastLight": "#142A43",
                   "light": "#142A43",
                 },
@@ -11415,8 +11418,8 @@ exports[`iOS design at font scale 2 Icon retains its iOS output 1`] = `
   tint={
     {
       "dynamic": {
-        "dark": 4288461275,
-        "highContrastDark": 4288461275,
+        "dark": 4289579759,
+        "highContrastDark": 4289579759,
         "highContrastLight": 4279511619,
         "light": 4279511619,
       },
@@ -11425,8 +11428,8 @@ exports[`iOS design at font scale 2 Icon retains its iOS output 1`] = `
   tintColor={
     {
       "dynamic": {
-        "dark": "#9CB9DB",
-        "highContrastDark": "#9CB9DB",
+        "dark": "#ADCAEF",
+        "highContrastDark": "#ADCAEF",
         "highContrastLight": "#142A43",
         "light": "#142A43",
       },
@@ -11516,8 +11519,8 @@ exports[`iOS design at font scale 2 IconButton retains its iOS output 1`] = `
     tint={
       {
         "dynamic": {
-          "dark": 4288461275,
-          "highContrastDark": 4288461275,
+          "dark": 4289579759,
+          "highContrastDark": 4289579759,
           "highContrastLight": 4279511619,
           "light": 4279511619,
         },
@@ -11526,8 +11529,8 @@ exports[`iOS design at font scale 2 IconButton retains its iOS output 1`] = `
     tintColor={
       {
         "dynamic": {
-          "dark": "#9CB9DB",
-          "highContrastDark": "#9CB9DB",
+          "dark": "#ADCAEF",
+          "highContrastDark": "#ADCAEF",
           "highContrastLight": "#142A43",
           "light": "#142A43",
         },
@@ -11584,6 +11587,7 @@ exports[`iOS design at font scale 2 LinkRow retains its iOS output 1`] = `
       null,
       undefined,
       null,
+      null,
     ]
   }
 >
@@ -11627,16 +11631,16 @@ exports[`iOS design at font scale 2 LinkRow retains its iOS output 1`] = `
               {
                 "color": {
                   "dynamic": {
-                    "dark": "#ECEAE2",
-                    "highContrastDark": "#ECEAE2",
-                    "highContrastLight": "#23271F",
-                    "light": "#23271F",
+                    "dark": "#F2F7FD",
+                    "highContrastDark": "#F2F7FD",
+                    "highContrastLight": "#102E47",
+                    "light": "#102E47",
                   },
                 },
                 "flexShrink": 1,
                 "fontSize": 17,
                 "fontWeight": "400",
-                "lineHeight": 22.00100300902708,
+                "lineHeight": 25.00100300902708,
               },
               null,
               null,
@@ -11677,20 +11681,20 @@ exports[`iOS design at font scale 2 LinkRow retains its iOS output 1`] = `
       tint={
         {
           "dynamic": {
-            "dark": 4289310370,
-            "highContrastDark": 4293716706,
-            "highContrastLight": 4280493855,
-            "light": 4283915346,
+            "dark": 4290103515,
+            "highContrastDark": 4294113277,
+            "highContrastLight": 4279250503,
+            "light": 4282736503,
           },
         }
       }
       tintColor={
         {
           "dynamic": {
-            "dark": "#A9AEA2",
-            "highContrastDark": "#ECEAE2",
-            "highContrastLight": "#23271F",
-            "light": "#575C52",
+            "dark": "#B5C8DB",
+            "highContrastDark": "#F2F7FD",
+            "highContrastLight": "#102E47",
+            "light": "#455F77",
           },
         }
       }
@@ -11767,10 +11771,10 @@ exports[`iOS design at font scale 2 MachinePill retains its iOS output 1`] = `
         {
           "backgroundColor": {
             "dynamic": {
-              "dark": "#25303D",
-              "highContrastDark": "#2E3C4C",
-              "highContrastLight": "#D3D9DF",
-              "light": "#E4E6E7",
+              "dark": "#1D3655",
+              "highContrastDark": "#213D5B",
+              "highContrastLight": "#D8E7FF",
+              "light": "#E5EFFF",
             },
           },
         },
@@ -11801,8 +11805,8 @@ exports[`iOS design at font scale 2 MachinePill retains its iOS output 1`] = `
       tint={
         {
           "dynamic": {
-            "dark": 4288461275,
-            "highContrastDark": 4288461275,
+            "dark": 4289579759,
+            "highContrastDark": 4289579759,
             "highContrastLight": 4279511619,
             "light": 4279511619,
           },
@@ -11811,8 +11815,8 @@ exports[`iOS design at font scale 2 MachinePill retains its iOS output 1`] = `
       tintColor={
         {
           "dynamic": {
-            "dark": "#9CB9DB",
-            "highContrastDark": "#9CB9DB",
+            "dark": "#ADCAEF",
+            "highContrastDark": "#ADCAEF",
             "highContrastLight": "#142A43",
             "light": "#142A43",
           },
@@ -11833,8 +11837,8 @@ exports[`iOS design at font scale 2 MachinePill retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
+                "dark": "#ADCAEF",
+                "highContrastDark": "#ADCAEF",
                 "highContrastLight": "#142A43",
                 "light": "#142A43",
               },
@@ -11939,6 +11943,7 @@ exports[`iOS design at font scale 2 MoneyRow retains its iOS output 1`] = `
             null,
             undefined,
             null,
+            null,
           ]
         }
       >
@@ -11982,16 +11987,16 @@ exports[`iOS design at font scale 2 MoneyRow retains its iOS output 1`] = `
                     {
                       "color": {
                         "dynamic": {
-                          "dark": "#ECEAE2",
-                          "highContrastDark": "#ECEAE2",
-                          "highContrastLight": "#23271F",
-                          "light": "#23271F",
+                          "dark": "#F2F7FD",
+                          "highContrastDark": "#F2F7FD",
+                          "highContrastLight": "#102E47",
+                          "light": "#102E47",
                         },
                       },
                       "flexShrink": 1,
                       "fontSize": 17,
                       "fontWeight": "400",
-                      "lineHeight": 22.00100300902708,
+                      "lineHeight": 25.00100300902708,
                     },
                     null,
                     null,
@@ -12018,10 +12023,10 @@ exports[`iOS design at font scale 2 MoneyRow retains its iOS output 1`] = `
                 {
                   "color": {
                     "dynamic": {
-                      "dark": "#ECEAE2",
-                      "highContrastDark": "#ECEAE2",
-                      "highContrastLight": "#23271F",
-                      "light": "#23271F",
+                      "dark": "#F2F7FD",
+                      "highContrastDark": "#F2F7FD",
+                      "highContrastLight": "#102E47",
+                      "light": "#102E47",
                     },
                   },
                   "flexShrink": 1,
@@ -12073,20 +12078,20 @@ exports[`iOS design at font scale 2 MoneyRow retains its iOS output 1`] = `
             tint={
               {
                 "dynamic": {
-                  "dark": 4289310370,
-                  "highContrastDark": 4293716706,
-                  "highContrastLight": 4280493855,
-                  "light": 4283915346,
+                  "dark": 4290103515,
+                  "highContrastDark": 4294113277,
+                  "highContrastLight": 4279250503,
+                  "light": 4282736503,
                 },
               }
             }
             tintColor={
               {
                 "dynamic": {
-                  "dark": "#A9AEA2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#575C52",
+                  "dark": "#B5C8DB",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#455F77",
                 },
               }
             }
@@ -12190,8 +12195,8 @@ exports[`iOS design at font scale 2 MonthPager retains its iOS output 1`] = `
       tint={
         {
           "dynamic": {
-            "dark": 4288461275,
-            "highContrastDark": 4288461275,
+            "dark": 4289579759,
+            "highContrastDark": 4289579759,
             "highContrastLight": 4279511619,
             "light": 4279511619,
           },
@@ -12200,8 +12205,8 @@ exports[`iOS design at font scale 2 MonthPager retains its iOS output 1`] = `
       tintColor={
         {
           "dynamic": {
-            "dark": "#9CB9DB",
-            "highContrastDark": "#9CB9DB",
+            "dark": "#ADCAEF",
+            "highContrastDark": "#ADCAEF",
             "highContrastLight": "#142A43",
             "light": "#142A43",
           },
@@ -12223,10 +12228,10 @@ exports[`iOS design at font scale 2 MonthPager retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "flexShrink": 1,
@@ -12325,20 +12330,20 @@ exports[`iOS design at font scale 2 MonthPager retains its iOS output 1`] = `
       tint={
         {
           "dynamic": {
-            "dark": 4289310370,
-            "highContrastDark": 4293716706,
-            "highContrastLight": 4280493855,
-            "light": 4283915346,
+            "dark": 4290103515,
+            "highContrastDark": 4294113277,
+            "highContrastLight": 4279250503,
+            "light": 4282736503,
           },
         }
       }
       tintColor={
         {
           "dynamic": {
-            "dark": "#A9AEA2",
-            "highContrastDark": "#ECEAE2",
-            "highContrastLight": "#23271F",
-            "light": "#575C52",
+            "dark": "#B5C8DB",
+            "highContrastDark": "#F2F7FD",
+            "highContrastLight": "#102E47",
+            "light": "#455F77",
           },
         }
       }
@@ -12363,10 +12368,10 @@ exports[`iOS design at font scale 2 PageFoot retains its iOS output 1`] = `
       {
         "backgroundColor": {
           "dynamic": {
-            "dark": "#30342D",
-            "highContrastDark": "#4C5047",
-            "highContrastLight": "#B8B4A8",
-            "light": "#DFDCD2",
+            "dark": "#30485F",
+            "highContrastDark": "#4E6881",
+            "highContrastLight": "#A9BFD0",
+            "light": "#D4E0EA",
           },
         },
         "height": 1,
@@ -12385,10 +12390,10 @@ exports[`iOS design at font scale 2 PageFoot retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#A9AEA2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#575C52",
+              "dark": "#B5C8DB",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#455F77",
             },
           },
           "flexShrink": 1,
@@ -12461,8 +12466,8 @@ exports[`iOS design at font scale 2 PageFoot retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
+                "dark": "#ADCAEF",
+                "highContrastDark": "#ADCAEF",
                 "highContrastLight": "#142A43",
                 "light": "#142A43",
               },
@@ -12494,8 +12499,8 @@ exports[`iOS design at font scale 2 PageFoot retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
+                "dark": "#ADCAEF",
+                "highContrastDark": "#ADCAEF",
                 "highContrastLight": "#142A43",
                 "light": "#142A43",
               },
@@ -12583,8 +12588,8 @@ exports[`iOS design at font scale 2 PartyLabel retains its iOS output 1`] = `
         {
           "borderColor": {
             "dynamic": {
-              "dark": "#20241E",
-              "highContrastDark": "#20241E",
+              "dark": "#15283B",
+              "highContrastDark": "#15283B",
               "highContrastLight": "#FFFFFF",
               "light": "#FFFFFF",
             },
@@ -12614,10 +12619,10 @@ exports[`iOS design at font scale 2 PartyLabel retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#A9AEA2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#575C52",
+              "dark": "#B5C8DB",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#455F77",
             },
           },
           "flexShrink": 1,
@@ -12725,18 +12730,18 @@ exports[`iOS design at font scale 2 PersonRow retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#454A41",
-                "highContrastDark": "#454A41",
-                "highContrastLight": "#F1EFE8",
-                "light": "#F1EFE8",
+                "dark": "#30485F",
+                "highContrastDark": "#30485F",
+                "highContrastLight": "#EDF3F8",
+                "light": "#EDF3F8",
               },
             },
             "borderColor": {
               "dynamic": {
-                "dark": "#30342D",
-                "highContrastDark": "#4C5047",
-                "highContrastLight": "#B8B4A8",
-                "light": "#DFDCD2",
+                "dark": "#30485F",
+                "highContrastDark": "#4E6881",
+                "highContrastLight": "#A9BFD0",
+                "light": "#D4E0EA",
               },
             },
             "borderWidth": 1,
@@ -12784,20 +12789,20 @@ exports[`iOS design at font scale 2 PersonRow retains its iOS output 1`] = `
           tint={
             {
               "dynamic": {
-                "dark": 4289310370,
-                "highContrastDark": 4293716706,
-                "highContrastLight": 4280493855,
-                "light": 4283915346,
+                "dark": 4290103515,
+                "highContrastDark": 4294113277,
+                "highContrastLight": 4279250503,
+                "light": 4282736503,
               },
             }
           }
           tintColor={
             {
               "dynamic": {
-                "dark": "#A9AEA2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#575C52",
+                "dark": "#B5C8DB",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#455F77",
               },
             }
           }
@@ -12829,10 +12834,10 @@ exports[`iOS design at font scale 2 PersonRow retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#ECEAE2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#23271F",
+                  "dark": "#F2F7FD",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#102E47",
                 },
               },
               "flexShrink": 1,
@@ -12928,8 +12933,8 @@ exports[`iOS design at font scale 2 PersonRow retains its iOS output 1`] = `
                 {
                   "borderColor": {
                     "dynamic": {
-                      "dark": "#20241E",
-                      "highContrastDark": "#20241E",
+                      "dark": "#15283B",
+                      "highContrastDark": "#15283B",
                       "highContrastLight": "#FFFFFF",
                       "light": "#FFFFFF",
                     },
@@ -12962,10 +12967,10 @@ exports[`iOS design at font scale 2 PersonRow retains its iOS output 1`] = `
                 {
                   "color": {
                     "dynamic": {
-                      "dark": "#9CB9DB",
-                      "highContrastDark": "#9CB9DB",
-                      "highContrastLight": "#142A43",
-                      "light": "#142A43",
+                      "dark": "#A4C4FF",
+                      "highContrastDark": "#C1DAFF",
+                      "highContrastLight": "#103897",
+                      "light": "#1748CB",
                     },
                   },
                   "flexShrink": 1,
@@ -13015,20 +13020,20 @@ exports[`iOS design at font scale 2 PersonRow retains its iOS output 1`] = `
     tint={
       {
         "dynamic": {
-          "dark": 4289310370,
-          "highContrastDark": 4293716706,
-          "highContrastLight": 4280493855,
-          "light": 4283915346,
+          "dark": 4290103515,
+          "highContrastDark": 4294113277,
+          "highContrastLight": 4279250503,
+          "light": 4282736503,
         },
       }
     }
     tintColor={
       {
         "dynamic": {
-          "dark": "#A9AEA2",
-          "highContrastDark": "#ECEAE2",
-          "highContrastLight": "#23271F",
-          "light": "#575C52",
+          "dark": "#B5C8DB",
+          "highContrastDark": "#F2F7FD",
+          "highContrastLight": "#102E47",
+          "light": "#455F77",
         },
       }
     }
@@ -13083,8 +13088,8 @@ exports[`iOS design at font scale 2 PopUpButton retains its iOS output 1`] = `
             "tint": {
               "color": {
                 "dynamic": {
-                  "dark": "#9CB9DB",
-                  "highContrastDark": "#9CB9DB",
+                  "dark": "#ADCAEF",
+                  "highContrastDark": "#ADCAEF",
                   "highContrastLight": "#142A43",
                   "light": "#142A43",
                 },
@@ -13246,10 +13251,10 @@ exports[`iOS design at font scale 2 RecordRow retains its iOS output 1`] = `
                   {
                     "color": {
                       "dynamic": {
-                        "dark": "#A9AEA2",
-                        "highContrastDark": "#ECEAE2",
-                        "highContrastLight": "#23271F",
-                        "light": "#575C52",
+                        "dark": "#B5C8DB",
+                        "highContrastDark": "#F2F7FD",
+                        "highContrastLight": "#102E47",
+                        "light": "#455F77",
                       },
                     },
                     "flexShrink": 1,
@@ -13280,10 +13285,10 @@ exports[`iOS design at font scale 2 RecordRow retains its iOS output 1`] = `
                   {
                     "color": {
                       "dynamic": {
-                        "dark": "#ECEAE2",
-                        "highContrastDark": "#ECEAE2",
-                        "highContrastLight": "#23271F",
-                        "light": "#23271F",
+                        "dark": "#F2F7FD",
+                        "highContrastDark": "#F2F7FD",
+                        "highContrastLight": "#102E47",
+                        "light": "#102E47",
                       },
                     },
                     "flexShrink": 1,
@@ -13329,20 +13334,20 @@ exports[`iOS design at font scale 2 RecordRow retains its iOS output 1`] = `
           tint={
             {
               "dynamic": {
-                "dark": 4289310370,
-                "highContrastDark": 4293716706,
-                "highContrastLight": 4280493855,
-                "light": 4283915346,
+                "dark": 4290103515,
+                "highContrastDark": 4294113277,
+                "highContrastLight": 4279250503,
+                "light": 4282736503,
               },
             }
           }
           tintColor={
             {
               "dynamic": {
-                "dark": "#A9AEA2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#575C52",
+                "dark": "#B5C8DB",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#455F77",
               },
             }
           }
@@ -13382,10 +13387,10 @@ exports[`iOS design at font scale 2 SectionHeader retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "flexShrink": 1,
@@ -13468,10 +13473,10 @@ exports[`iOS design at font scale 2 SectionHeader retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
-                "highContrastLight": "#142A43",
-                "light": "#142A43",
+                "dark": "#A4C4FF",
+                "highContrastDark": "#C1DAFF",
+                "highContrastLight": "#103897",
+                "light": "#1748CB",
               },
             },
             "flexShrink": 1,
@@ -13501,18 +13506,18 @@ exports[`iOS design at font scale 2 SegmentedControl retains its iOS output 1`] 
       {
         "backgroundColor": {
           "dynamic": {
-            "dark": "#0E100D",
-            "highContrastDark": "#0E100D",
-            "highContrastLight": "#F1EFE8",
-            "light": "#F1EFE8",
+            "dark": "#081421",
+            "highContrastDark": "#081421",
+            "highContrastLight": "#EDF3F8",
+            "light": "#EDF3F8",
           },
         },
         "borderColor": {
           "dynamic": {
-            "dark": "#0E100D",
-            "highContrastDark": "#0E100D",
-            "highContrastLight": "#F1EFE8",
-            "light": "#F1EFE8",
+            "dark": "#081421",
+            "highContrastDark": "#081421",
+            "highContrastLight": "#EDF3F8",
+            "light": "#EDF3F8",
           },
         },
         "borderCurve": "continuous",
@@ -13593,8 +13598,8 @@ exports[`iOS design at font scale 2 SegmentedControl retains its iOS output 1`] 
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#20241E",
-                "highContrastDark": "#20241E",
+                "dark": "#15283B",
+                "highContrastDark": "#15283B",
                 "highContrastLight": "#FFFFFF",
                 "light": "#FFFFFF",
               },
@@ -13615,10 +13620,10 @@ exports[`iOS design at font scale 2 SegmentedControl retains its iOS output 1`] 
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
@@ -13716,10 +13721,10 @@ exports[`iOS design at font scale 2 SegmentedControl retains its iOS output 1`] 
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
@@ -13779,16 +13784,16 @@ exports[`iOS design at font scale 2 SegmentedPicker retains its iOS output 1`] =
         {
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "flexShrink": 1,
           "fontSize": 17,
           "fontWeight": "400",
-          "lineHeight": 22.00100300902708,
+          "lineHeight": 25.00100300902708,
         },
         null,
         null,
@@ -13844,8 +13849,8 @@ exports[`iOS design at font scale 2 SegmentedPicker retains its iOS output 1`] =
               "tint": {
                 "color": {
                   "dynamic": {
-                    "dark": "#9CB9DB",
-                    "highContrastDark": "#9CB9DB",
+                    "dark": "#ADCAEF",
+                    "highContrastDark": "#ADCAEF",
                     "highContrastLight": "#142A43",
                     "light": "#142A43",
                   },
@@ -14008,20 +14013,20 @@ exports[`iOS design at font scale 2 SourceAffordance retains its iOS output 1`] 
         tint={
           {
             "dynamic": {
-              "dark": 4289310370,
-              "highContrastDark": 4293716706,
-              "highContrastLight": 4280493855,
-              "light": 4283915346,
+              "dark": 4290103515,
+              "highContrastDark": 4294113277,
+              "highContrastLight": 4279250503,
+              "light": 4282736503,
             },
           }
         }
         tintColor={
           {
             "dynamic": {
-              "dark": "#A9AEA2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#575C52",
+              "dark": "#B5C8DB",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#455F77",
             },
           }
         }
@@ -14042,10 +14047,10 @@ exports[`iOS design at font scale 2 SourceAffordance retains its iOS output 1`] 
           {
             "color": {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
-                "highContrastLight": "#142A43",
-                "light": "#142A43",
+                "dark": "#A4C4FF",
+                "highContrastDark": "#C1DAFF",
+                "highContrastLight": "#103897",
+                "light": "#1748CB",
               },
             },
             "flexShrink": 1,
@@ -14125,10 +14130,10 @@ exports[`iOS design at font scale 2 StatTile retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "flexShrink": 1,
@@ -14163,10 +14168,10 @@ exports[`iOS design at font scale 2 StatTile retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#A9AEA2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#575C52",
+              "dark": "#B5C8DB",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#455F77",
             },
           },
           "flexShrink": 1,
@@ -14209,20 +14214,20 @@ exports[`iOS design at font scale 2 StatTile retains its iOS output 1`] = `
       tint={
         {
           "dynamic": {
-            "dark": 4287270788,
-            "highContrastDark": 4289310370,
-            "highContrastLight": 4283915346,
-            "light": 4285494376,
+            "dark": 4287933377,
+            "highContrastDark": 4290103515,
+            "highContrastLight": 4282736503,
+            "light": 4283985794,
           },
         }
       }
       tintColor={
         {
           "dynamic": {
-            "dark": "#8A8F84",
-            "highContrastDark": "#A9AEA2",
-            "highContrastLight": "#575C52",
-            "light": "#6F7468",
+            "dark": "#94ABC1",
+            "highContrastDark": "#B5C8DB",
+            "highContrastLight": "#455F77",
+            "light": "#586F82",
           },
         }
       }
@@ -14319,10 +14324,10 @@ exports[`iOS design at font scale 2 StepButtons retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#25303D",
-                "highContrastDark": "#2E3C4C",
-                "highContrastLight": "#D3D9DF",
-                "light": "#E4E6E7",
+                "dark": "#1D3655",
+                "highContrastDark": "#213D5B",
+                "highContrastLight": "#D8E7FF",
+                "light": "#E5EFFF",
               },
             },
             "borderCurve": "continuous",
@@ -14359,8 +14364,8 @@ exports[`iOS design at font scale 2 StepButtons retains its iOS output 1`] = `
         tint={
           {
             "dynamic": {
-              "dark": 4288461275,
-              "highContrastDark": 4288461275,
+              "dark": 4289579759,
+              "highContrastDark": 4289579759,
               "highContrastLight": 4279511619,
               "light": 4279511619,
             },
@@ -14369,8 +14374,8 @@ exports[`iOS design at font scale 2 StepButtons retains its iOS output 1`] = `
         tintColor={
           {
             "dynamic": {
-              "dark": "#9CB9DB",
-              "highContrastDark": "#9CB9DB",
+              "dark": "#ADCAEF",
+              "highContrastDark": "#ADCAEF",
               "highContrastLight": "#142A43",
               "light": "#142A43",
             },
@@ -14391,8 +14396,8 @@ exports[`iOS design at font scale 2 StepButtons retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#9CB9DB",
-                  "highContrastDark": "#9CB9DB",
+                  "dark": "#ADCAEF",
+                  "highContrastDark": "#ADCAEF",
                   "highContrastLight": "#142A43",
                   "light": "#142A43",
                 },
@@ -14495,10 +14500,10 @@ exports[`iOS design at font scale 2 StepButtons retains its iOS output 1`] = `
           {
             "backgroundColor": {
               "dynamic": {
-                "dark": "#25303D",
-                "highContrastDark": "#2E3C4C",
-                "highContrastLight": "#D3D9DF",
-                "light": "#E4E6E7",
+                "dark": "#1D3655",
+                "highContrastDark": "#213D5B",
+                "highContrastLight": "#D8E7FF",
+                "light": "#E5EFFF",
               },
             },
             "borderCurve": "continuous",
@@ -14523,8 +14528,8 @@ exports[`iOS design at font scale 2 StepButtons retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#9CB9DB",
-                  "highContrastDark": "#9CB9DB",
+                  "dark": "#ADCAEF",
+                  "highContrastDark": "#ADCAEF",
                   "highContrastLight": "#142A43",
                   "light": "#142A43",
                 },
@@ -14571,8 +14576,8 @@ exports[`iOS design at font scale 2 StepButtons retains its iOS output 1`] = `
         tint={
           {
             "dynamic": {
-              "dark": 4288461275,
-              "highContrastDark": 4288461275,
+              "dark": 4289579759,
+              "highContrastDark": 4289579759,
               "highContrastLight": 4279511619,
               "light": 4279511619,
             },
@@ -14581,8 +14586,8 @@ exports[`iOS design at font scale 2 StepButtons retains its iOS output 1`] = `
         tintColor={
           {
             "dynamic": {
-              "dark": "#9CB9DB",
-              "highContrastDark": "#9CB9DB",
+              "dark": "#ADCAEF",
+              "highContrastDark": "#ADCAEF",
               "highContrastLight": "#142A43",
               "light": "#142A43",
             },
@@ -14684,20 +14689,20 @@ exports[`iOS design at font scale 2 SuggestionRow retains its iOS output 1`] = `
       tint={
         {
           "dynamic": {
-            "dark": 4289310370,
-            "highContrastDark": 4293716706,
-            "highContrastLight": 4280493855,
-            "light": 4283915346,
+            "dark": 4290103515,
+            "highContrastDark": 4294113277,
+            "highContrastLight": 4279250503,
+            "light": 4282736503,
           },
         }
       }
       tintColor={
         {
           "dynamic": {
-            "dark": "#A9AEA2",
-            "highContrastDark": "#ECEAE2",
-            "highContrastLight": "#23271F",
-            "light": "#575C52",
+            "dark": "#B5C8DB",
+            "highContrastDark": "#F2F7FD",
+            "highContrastLight": "#102E47",
+            "light": "#455F77",
           },
         }
       }
@@ -14725,16 +14730,16 @@ exports[`iOS design at font scale 2 SuggestionRow retains its iOS output 1`] = `
             {
               "color": {
                 "dynamic": {
-                  "dark": "#ECEAE2",
-                  "highContrastDark": "#ECEAE2",
-                  "highContrastLight": "#23271F",
-                  "light": "#23271F",
+                  "dark": "#F2F7FD",
+                  "highContrastDark": "#F2F7FD",
+                  "highContrastLight": "#102E47",
+                  "light": "#102E47",
                 },
               },
               "flexShrink": 1,
               "fontSize": 17,
               "fontWeight": "400",
-              "lineHeight": 22.00100300902708,
+              "lineHeight": 25.00100300902708,
             },
             null,
             null,
@@ -14823,10 +14828,10 @@ exports[`iOS design at font scale 2 SwitchRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
@@ -14857,10 +14862,10 @@ exports[`iOS design at font scale 2 SwitchRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#A9AEA2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#575C52",
+                "dark": "#B5C8DB",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#455F77",
               },
             },
             "flexShrink": 1,
@@ -14894,8 +14899,8 @@ exports[`iOS design at font scale 2 SwitchRow retains its iOS output 1`] = `
       onTintColor={
         {
           "dynamic": {
-            "dark": "#9CB9DB",
-            "highContrastDark": "#9CB9DB",
+            "dark": "#ADCAEF",
+            "highContrastDark": "#ADCAEF",
             "highContrastLight": "#142A43",
             "light": "#142A43",
           },
@@ -14909,10 +14914,10 @@ exports[`iOS design at font scale 2 SwitchRow retains its iOS output 1`] = `
       tintColor={
         {
           "dynamic": {
-            "dark": "#7E8378",
-            "highContrastDark": "#7E8378",
-            "highContrastLight": "#8D897B",
-            "light": "#8D897B",
+            "dark": "#849AB0",
+            "highContrastDark": "#849AB0",
+            "highContrastLight": "#778B9E",
+            "light": "#778B9E",
           },
         }
       }
@@ -14975,10 +14980,10 @@ exports[`iOS design at font scale 2 Tag retains its iOS output 1`] = `
           "alignItems": "center",
           "backgroundColor": {
             "dynamic": {
-              "dark": "#25303D",
-              "highContrastDark": "#2E3C4C",
-              "highContrastLight": "#D3D9DF",
-              "light": "#E4E6E7",
+              "dark": "#1D3655",
+              "highContrastDark": "#213D5B",
+              "highContrastLight": "#D8E7FF",
+              "light": "#E5EFFF",
             },
           },
           "borderCurve": "continuous",
@@ -15009,8 +15014,8 @@ exports[`iOS design at font scale 2 Tag retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
+                "dark": "#ADCAEF",
+                "highContrastDark": "#ADCAEF",
                 "highContrastLight": "#142A43",
                 "light": "#142A43",
               },
@@ -15052,15 +15057,16 @@ exports[`iOS design at font scale 2 Text retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "flexShrink": 1,
           "fontSize": 28,
           "fontWeight": "700",
+          "letterSpacing": -0.45,
           "lineHeight": 34.00100300902708,
         },
         null,
@@ -15085,10 +15091,10 @@ exports[`iOS design at font scale 2 Text retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "flexShrink": 1,
@@ -15123,16 +15129,16 @@ exports[`iOS design at font scale 2 Text retains its iOS output 1`] = `
         {
           "color": {
             "dynamic": {
-              "dark": "#ECEAE2",
-              "highContrastDark": "#ECEAE2",
-              "highContrastLight": "#23271F",
-              "light": "#23271F",
+              "dark": "#F2F7FD",
+              "highContrastDark": "#F2F7FD",
+              "highContrastLight": "#102E47",
+              "light": "#102E47",
             },
           },
           "flexShrink": 1,
           "fontSize": 17,
           "fontWeight": "400",
-          "lineHeight": 22.00100300902708,
+          "lineHeight": 25.00100300902708,
         },
         null,
         null,
@@ -15218,8 +15224,8 @@ exports[`iOS design at font scale 2 Tile retains its iOS output 1`] = `
             {
               "backgroundColor": {
                 "dynamic": {
-                  "dark": "#20241E",
-                  "highContrastDark": "#20241E",
+                  "dark": "#15283B",
+                  "highContrastDark": "#15283B",
                   "highContrastLight": "#FFFFFF",
                   "light": "#FFFFFF",
                 },
@@ -15234,10 +15240,10 @@ exports[`iOS design at font scale 2 Tile retains its iOS output 1`] = `
             {
               "outlineColor": {
                 "dynamic": {
-                  "dark": "#3A3F36",
-                  "highContrastDark": "#7E8378",
-                  "highContrastLight": "rgba(0,0,0,0)",
-                  "light": "rgba(0,0,0,0)",
+                  "dark": "#3A526B",
+                  "highContrastDark": "#849AB0",
+                  "highContrastLight": "#A9BFD0",
+                  "light": "#D4E0EA",
                 },
               },
               "outlineOffset": -1,
@@ -15273,8 +15279,8 @@ exports[`iOS design at font scale 2 Tile retains its iOS output 1`] = `
           tint={
             {
               "dynamic": {
-                "dark": 4288461275,
-                "highContrastDark": 4288461275,
+                "dark": 4289579759,
+                "highContrastDark": 4289579759,
                 "highContrastLight": 4279511619,
                 "light": 4279511619,
               },
@@ -15283,8 +15289,8 @@ exports[`iOS design at font scale 2 Tile retains its iOS output 1`] = `
           tintColor={
             {
               "dynamic": {
-                "dark": "#9CB9DB",
-                "highContrastDark": "#9CB9DB",
+                "dark": "#ADCAEF",
+                "highContrastDark": "#ADCAEF",
                 "highContrastLight": "#142A43",
                 "light": "#142A43",
               },
@@ -15323,10 +15329,10 @@ exports[`iOS design at font scale 2 Tile retains its iOS output 1`] = `
                   {
                     "color": {
                       "dynamic": {
-                        "dark": "#ECEAE2",
-                        "highContrastDark": "#ECEAE2",
-                        "highContrastLight": "#23271F",
-                        "light": "#23271F",
+                        "dark": "#F2F7FD",
+                        "highContrastDark": "#F2F7FD",
+                        "highContrastLight": "#102E47",
+                        "light": "#102E47",
                       },
                     },
                     "flexShrink": 1,
@@ -15379,20 +15385,20 @@ exports[`iOS design at font scale 2 Tile retains its iOS output 1`] = `
                 tint={
                   {
                     "dynamic": {
-                      "dark": 4287270788,
-                      "highContrastDark": 4289310370,
-                      "highContrastLight": 4283915346,
-                      "light": 4285494376,
+                      "dark": 4287933377,
+                      "highContrastDark": 4290103515,
+                      "highContrastLight": 4282736503,
+                      "light": 4283985794,
                     },
                   }
                 }
                 tintColor={
                   {
                     "dynamic": {
-                      "dark": "#8A8F84",
-                      "highContrastDark": "#A9AEA2",
-                      "highContrastLight": "#575C52",
-                      "light": "#6F7468",
+                      "dark": "#94ABC1",
+                      "highContrastDark": "#B5C8DB",
+                      "highContrastLight": "#455F77",
+                      "light": "#586F82",
                     },
                   }
                 }
@@ -15413,10 +15419,10 @@ exports[`iOS design at font scale 2 Tile retains its iOS output 1`] = `
                 {
                   "color": {
                     "dynamic": {
-                      "dark": "#A9AEA2",
-                      "highContrastDark": "#ECEAE2",
-                      "highContrastLight": "#23271F",
-                      "light": "#575C52",
+                      "dark": "#B5C8DB",
+                      "highContrastDark": "#F2F7FD",
+                      "highContrastLight": "#102E47",
+                      "light": "#455F77",
                     },
                   },
                   "flexShrink": 1,
@@ -15472,16 +15478,16 @@ exports[`iOS design at font scale 2 TileGrid retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
             "fontSize": 17,
             "fontWeight": "400",
-            "lineHeight": 22.00100300902708,
+            "lineHeight": 25.00100300902708,
           },
           null,
           null,
@@ -15513,16 +15519,16 @@ exports[`iOS design at font scale 2 TileGrid retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
             "fontSize": 17,
             "fontWeight": "400",
-            "lineHeight": 22.00100300902708,
+            "lineHeight": 25.00100300902708,
           },
           null,
           null,
@@ -15584,16 +15590,16 @@ exports[`iOS design at font scale 2 ValueRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,
             "fontSize": 17,
             "fontWeight": "400",
-            "lineHeight": 22.00100300902708,
+            "lineHeight": 25.00100300902708,
           },
           null,
           null,
@@ -15618,10 +15624,10 @@ exports[`iOS design at font scale 2 ValueRow retains its iOS output 1`] = `
           {
             "color": {
               "dynamic": {
-                "dark": "#ECEAE2",
-                "highContrastDark": "#ECEAE2",
-                "highContrastLight": "#23271F",
-                "light": "#23271F",
+                "dark": "#F2F7FD",
+                "highContrastDark": "#F2F7FD",
+                "highContrastLight": "#102E47",
+                "light": "#102E47",
               },
             },
             "flexShrink": 1,

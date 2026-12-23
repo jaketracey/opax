@@ -1,5 +1,6 @@
 import native from '../../modules/opax-voice';
 import {
+  mapAppleSignIn,
   mapChallenge,
   mapDeletion,
   mapEvent,
@@ -26,6 +27,20 @@ const empty = (value: unknown): void => {
 };
 export const snapshot = () => invoke(() => native!.snapshot(), mapSnapshot);
 export const status = () => invoke(() => native!.status(), mapStatus);
+export { AppleButton } from '../../modules/opax-voice';
+export const signInWithApple = () =>
+  invoke(() => native!.authorizeApple!(false), mapAppleSignIn);
+export const resendAppleCode = (id: string) =>
+  invoke(() => native!.resendAppleCode!(id), mapChallenge);
+export const hasAppleSession = async () => {
+  try {
+    return (await native?.hasAppleSession?.()) === true;
+  } catch {
+    return false;
+  }
+};
+export const deleteWithApple = () =>
+  invoke(() => native!.authorizeApple!(true), mapDeletion);
 export const requestCode = (email: string) =>
   invoke(() => native!.requestCode(email), mapChallenge);
 export const consumeCode = (challengeId: string, code: string) =>

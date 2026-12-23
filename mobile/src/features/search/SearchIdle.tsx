@@ -18,7 +18,7 @@ import {
   type SFSymbol,
 } from '../../design/primitives';
 import { symbols } from '../../design/symbols';
-import { rhythm } from '../../design/tokens';
+import { isAccessibilityCategory, rhythm } from '../../design/tokens';
 import { useColors } from '../../design/use-colors';
 import { divisionHistoryRoute } from '../../navigation/routes/bills';
 import { directoryRoute } from '../../navigation/routes/people';
@@ -31,19 +31,22 @@ import { tryRows } from './try';
 
 type Browse = {
   title: string;
+  largeTextTitle?: string;
   symbol: SFSymbol;
   href: Parameters<typeof LinkRow>[0]['href'];
   testID: string;
 };
-/** A Try row's title clamps here at every text size. */
+/** A Try row at standard text sizes. */
 export const TRY_TITLE_LINES = 2;
 /**
  * Android's largest text sizes stop at 2.0, so a bill title there wraps
- * further instead of ending in "L.." against the chevron. iOS keeps the
- * two-line clamp at every size (its AX sizes run to nine lines).
+ * further instead of ending in "L.." against the chevron. On iOS allow
+ * four lines at accessibility sizes so a suggestion keeps its subject
+ * while leaving the Browse links within a short scroll.
  */
 export const TRY_TITLE_LINES_ANDROID_LARGE = 6;
 export function tryTitleLines(os: string, fontScale: number): number {
+  if (os === 'ios' && isAccessibilityCategory(fontScale)) return 4;
   return os === 'android' && fontScale > 1.3
     ? TRY_TITLE_LINES_ANDROID_LARGE
     : TRY_TITLE_LINES;
@@ -53,6 +56,8 @@ export function tryTitleLines(os: string, fontScale: number): number {
 export const browseRows: readonly Browse[] = [
   {
     title: 'Parliamentarians',
+    // At AX sizes the directory name splits mid-word in the iPad sidebar.
+    largeTextTitle: 'MPs and senators',
     symbol: 'person.crop.circle',
     href: directoryRoute('person'),
     testID: 'search-browse-person',
@@ -190,6 +195,7 @@ export function SearchIdle({
 
   const recent = useRecentSearches();
   const { fontScale } = useWindowDimensions();
+  const largeText = Platform.OS === 'ios' && isAccessibilityCategory(fontScale);
   const member = useContext(MyMemberContext) ?? null;
   const inputs = useTryInputs(bills, billsSettled, visited);
   const tries = useMemo(
@@ -290,7 +296,7 @@ export function SearchIdle({
         {browseRows.map((row) => (
           <LinkRow
             key={row.testID}
-            title={row.title}
+            title={largeText && row.largeTextTitle ? row.largeTextTitle : row.title}
             symbol={row.symbol}
             href={row.href}
             testID={row.testID}

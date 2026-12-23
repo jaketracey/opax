@@ -286,8 +286,9 @@ export function useRootBarAppearance(
       largeTitleEnabled && !verticalBar
         ? {
             ...largeTitleBar(colour, solid, hardEdge),
-            // Override the stack's inline default for legacy callers too.
-            headerLargeTitleEnabled: true,
+            // Keep the compact OPAX lockup when the page refreshes its bar.
+            // Restoring the large Today title here draws a second heading.
+            headerLargeTitleEnabled: name !== 'index',
             unstable_nativeProps: { testID: identifier },
           }
         : {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import * as voice from '../../voice';
 import type { EndReason, VoiceFailure } from '../../voice';
@@ -276,10 +276,17 @@ export function useTalk() {
   async function startConsented() {
     showConsent(true);
     setConsentLoaded(true);
-    // Refocusing from Android's consent route also starts a status read.
-    // Kotlin refuses Start while that read is in flight.
-    if (Platform.OS === 'android') await focusRead.current;
-    if (!mounted.current || AppState.currentState === 'background') return;
+    // Refocusing after the consent sheet starts a fresh status read. Both
+    // native controllers refuse Start while it is in flight. Wait for this
+    // visit only, so an old consent action cannot start a later visit.
+    const generation = focusGeneration.current;
+    await focusRead.current;
+    if (
+      !mounted.current ||
+      generation !== focusGeneration.current ||
+      AppState.currentState === 'background'
+    )
+      return;
     await begin();
   }
   async function agreeAndStart() {

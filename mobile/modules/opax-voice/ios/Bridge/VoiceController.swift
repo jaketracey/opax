@@ -1,3 +1,4 @@
+import AuthenticationServices
 import Foundation
 import OpaxVoiceCore
 
@@ -69,6 +70,49 @@ actor VoiceController {
     func status() async -> [String: Any] {
         do { return VoiceBridgeValue.success(VoiceBridgeValue.status(try await call.refreshStatus())) }
         catch { return VoiceBridgeValue.failure(error) }
+    }
+    private var appleBusy = false
+    func hasAppleSession() async -> Bool { await http.hasAppleSession() }
+    func checkAppleSession(onRevoked: @Sendable () -> Void) async {
+        let revoked = await http.checkAppleSession(onRevoked: onRevoked) { user in
+            // An offline or inconclusive check must not discard a good session.
+            // The callback can deliver .notFound together with an error.
+            return await withCheckedContinuation { result in
+                ASAuthorizationAppleIDProvider().getCredentialState(forUserID: user) { state, _ in
+                    result.resume(returning: state == .revoked || state == .notFound || state == .transferred)
+                }
+            }
+        }
+        if revoked {
+            await call.end()
+            _ = try? await call.refreshStatus()
+        }
+    }
+    func authorizeApple(deleting: Bool, present: @MainActor (AppleChallenge) async throws -> AppleProof) async -> [String: Any] {
+        guard !appleBusy else { return VoiceBridgeValue.failure(VoiceFailure.unavailable) }
+        appleBusy = true
+        defer { appleBusy = false }
+        do {
+            let challenge = try await http.appleChallenge(deleting: deleting)
+            let proof = try await present(challenge)
+            if deleting {
+                let result = try await call.deleteAccount(apple: proof)
+                return VoiceBridgeValue.success(["deleted": result.deleted, "signedOut": result.signedOut])
+            }
+            switch try await http.signInWithApple(proof) {
+            case .signedIn(let email):
+                let status = try await call.refreshStatus()
+                return VoiceBridgeValue.success(["email": email, "status": VoiceBridgeValue.status(status)])
+            case .confirmEmail(let email, let id):
+                return VoiceBridgeValue.success(["email": email, "challengeId": id])
+            }
+        } catch { return VoiceBridgeValue.failure(error) }
+    }
+    func resendAppleCode(_ id: String) async -> [String: Any] {
+        do {
+            let result = try await http.resendAppleCode(challengeID: id)
+            return VoiceBridgeValue.success(["sent": result.sent, "challengeId": result.challengeID])
+        } catch { return VoiceBridgeValue.failure(error) }
     }
     func requestCode(_ email: String) async -> [String: Any] {
         do {

@@ -407,9 +407,15 @@ public actor VoiceCallController {
         do { return try await http.requestDeletionCode() } catch { throw Self.failure(error) }
     }
     public func deleteAccount(challengeID: String, code: String) async throws(VoiceFailure) -> AccountDeletion {
+        try await delete { try await self.http.deleteAccount(challengeID: challengeID, code: code) }
+    }
+    public func deleteAccount(apple proof: AppleProof) async throws(VoiceFailure) -> AccountDeletion {
+        try await delete { try await self.http.deleteWithApple(proof) }
+    }
+    private func delete(_ action: () async throws -> AccountDeletion) async throws(VoiceFailure) -> AccountDeletion {
         await end() // finish/close before deleting; never infer a budget refund
         do {
-            let result = try await http.deleteAccount(challengeID: challengeID, code: code)
+            let result = try await action()
             evidence = EvidenceModel(); clearStatus()
             continuation.yield(.transcript([])); continuation.yield(.sources([]))
             _ = try? await refreshStatus(); return result

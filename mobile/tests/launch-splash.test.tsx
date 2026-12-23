@@ -341,7 +341,7 @@ describe('the launch cover', () => {
       backgroundColor: '#142A43',
     });
     expect(style('launch-handoff-line-0-letter')).toMatchObject({
-      color: '#FAF9F6',
+      color: '#FFFFFF',
       fontFamily: 'PublicSans-Bold',
       fontSize: 30,
     });

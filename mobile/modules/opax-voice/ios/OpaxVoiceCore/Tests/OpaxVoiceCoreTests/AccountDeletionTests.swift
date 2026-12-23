@@ -227,6 +227,6 @@ private func deletionResponse(_ name: String) throws -> HTTPResponse {
         do { _ = try await rig.controller.requestDeletionCode(); XCTFail() } catch { XCTAssertEqual(error, .invalidResponse) }
         await rig.http.setResponse(.deleteAccount, try deletionResponse("delete400"))
         do { _ = try await rig.controller.deleteAccount(challengeID: "bad", code: "bad"); XCTFail() } catch { XCTAssertEqual(error, .deletionVerificationFailed) }
-        XCTAssertEqual(AuthRoute.allCases.count, 10); await rig.close()
+        XCTAssertEqual(AuthRoute.allCases.count, 14); await rig.close()
     }
 }

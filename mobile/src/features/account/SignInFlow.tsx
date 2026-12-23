@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
   AccessibilityInfo,
+  ActivityIndicator,
   Keyboard,
   Platform,
   StyleSheet,
@@ -14,6 +15,7 @@ import {
   LinkRow,
   Text,
 } from '../../design/primitives';
+import { useColorTheme } from '../../design/use-colors';
 import { rhythm } from '../../design/tokens';
 import { openOnWeb } from '../../navigation/external';
 import type { VoiceStatus } from '../../voice';
@@ -38,16 +40,63 @@ export type SignInOutcome = 'signedIn' | 'unavailable';
  */
 export function EmailStep({
   onSent,
+  onSignedIn,
 }: {
+  onSignedIn?: () => void;
   onSent: (email: string, challenge: string) => void;
 }) {
+  const AppleButton =
+    Platform.OS === 'ios' && onSignedIn ? voice.AppleButton : null;
+  const theme = useColorTheme();
+  const [appleBusy, setAppleBusy] = useState(false);
+  const [appleHint, setAppleHint] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inFlight = useRef(false);
 
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
+
+  async function apple() {
+    if (inFlight.current) return;
+    Keyboard.dismiss();
+    inFlight.current = true;
+    setAppleBusy(true);
+    setAppleHint(null);
+    setError(null);
+    const result = await voice.signInWithApple();
+    inFlight.current = false;
+    setAppleBusy(false);
+    if (!result.ok) {
+      if (active.current && result.error !== 'cancelled') {
+        const hint =
+          result.error === 'unavailable'
+            ? 'Check that you’re signed in to your Apple Account in Settings, or use email below.'
+            : 'Couldn’t sign in with Apple. Try again or use email below.';
+        setAppleHint(hint);
+        AccessibilityInfo.announceForAccessibility(hint);
+      }
+      return;
+    }
+    const value = result.value;
+    if (value.kind === 'link') {
+      if (active.current)
+        onSent(value.email, issueChallenge(value.challengeId, true));
+      return;
+    }
+    codeAccepted(value.email, value.status);
+    if (active.current) onSignedIn?.();
+  }
+
   async function send() {
     if (inFlight.current) return;
+    setAppleHint(null);
     const address = email.trim();
     if (!isEmailAddress(address)) return setError(refusalCopy.invalidEmail);
     Keyboard.dismiss();
@@ -63,6 +112,42 @@ export function EmailStep({
 
   return (
     <View style={styles.step} testID="account-email-step">
+      {AppleButton ? (
+        <View style={styles.group}>
+          {appleBusy ? (
+            <ActivityIndicator
+              style={styles.apple}
+              accessibilityLabel="Signing in with Apple"
+            />
+          ) : (
+            <AppleButton
+              style={styles.apple}
+              lightButton={theme.startsWith('dark')}
+              onActivate={() => void apple()}
+              pointerEvents={busy ? 'none' : 'auto'}
+              testID="account-apple"
+            />
+          )}
+          <Text
+            wordSafe
+            variant="footnote"
+            tone="inkSoft"
+            style={styles.hint}
+            testID={appleHint ? 'account-apple-hint' : undefined}
+          >
+            {appleHint ??
+              'Already have an OPAX account? Share the same email with OPAX to keep using it.'}
+          </Text>
+          <Text
+            wordSafe
+            variant="footnote"
+            tone="inkSoft"
+            style={styles.alternative}
+          >
+            Or continue with email
+          </Text>
+        </View>
+      ) : null}
       <View style={styles.group}>
         <Field
           grouped
@@ -70,6 +155,7 @@ export function EmailStep({
           value={email}
           onChangeText={(text) => {
             setEmail(text);
+            setAppleHint(null);
             setError(null);
           }}
           testID="account-email"
@@ -79,7 +165,7 @@ export function EmailStep({
           autoCapitalize="none"
           autoCorrect={false}
           spellCheck={false}
-          autoFocus
+          autoFocus={!AppleButton}
           returnKeyType="send"
           onSubmitEditing={() => void send()}
         />
@@ -106,6 +192,7 @@ export function EmailStep({
         fullWidth
         label={accountCopy.sendCode}
         loading={busy}
+        disabled={appleBusy}
         onPress={() => void send()}
         testID="account-send-code"
       />
@@ -180,7 +267,9 @@ export function CodeStep({
     inFlight.current = true;
     setBusy('resend');
     setError(null);
-    const result = await voice.requestCode(email);
+    const result = challenge.challenge?.linkingApple
+      ? await voice.resendAppleCode(challenge.challenge.id)
+      : await voice.requestCode(email);
     inFlight.current = false;
     setBusy(null);
     if (!result.ok) return setError(requestRefusal(result.error));
@@ -248,6 +337,9 @@ export function CodeStep({
           testID={resent ? 'account-code-notice' : 'account-code-sent'}
           style={styles.footer}
         >
+          {challenge.challenge?.linkingApple
+            ? 'Enter the code once to connect Apple to your existing OPAX account. '
+            : ''}
           {resent
             ? accountCopy.newCodeSent(email)
             : accountCopy.codeSent(email)}
@@ -281,6 +373,9 @@ export function CodeStep({
 }
 
 const styles = StyleSheet.create({
+  apple: { height: 52, width: '100%' },
+  hint: { paddingHorizontal: rhythm.block },
+  alternative: { textAlign: 'center', marginTop: rhythm.tight },
   step: { gap: rhythm.block },
   group: { gap: rhythm.tight },
   footer: { gap: rhythm.line, paddingHorizontal: rhythm.block },

@@ -28,6 +28,7 @@ export function SignInScreen({ base = 'account' }: { base?: Base }) {
         </Heading>
       ) : null}
       <EmailStep
+        onSignedIn={() => finishSignIn(to)}
         onSent={(email, challenge) =>
           router.push(
             base === 'talk'

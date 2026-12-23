@@ -181,7 +181,7 @@ test.each(
     });
     act(() => input().props.onFocus({ nativeEvent: {} }));
     expect(onFocus).toHaveBeenCalledTimes(1);
-    expect(style()).toMatchObject({ ...boundary, borderColor: colors.navy });
+    expect(style()).toMatchObject({ ...boundary, borderColor: colors.link });
     act(() => r.update(field('Check this value.')));
     expect(style()).toMatchObject({ ...boundary, borderColor: colors.danger });
     act(() => input().props.onBlur({ nativeEvent: {} }));

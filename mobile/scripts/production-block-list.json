@@ -13,5 +13,5 @@
   "[/\\\\]src[/\\\\]perf[/\\\\]probe\\.e2e\\.ts$",
   "[/\\\\]src[/\\\\]app[/\\\\]community[/\\\\].*",
   "[/\\\\]src[/\\\\]features[/\\\\]community[/\\\\](?!entry\\.production\\.ts$).*",
-  "[/\\\\]node_modules[/\\\\](?:css-what|glob|minimatch)(?:[/\\\\].*|$)"
+  "[/\\\\]node_modules[/\\\\](?:css-what|domutils|glob|minimatch|parse5|plist)(?:[/\\\\].*|$)"
 ]

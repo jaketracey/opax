@@ -177,7 +177,8 @@ function ProgramRecord({ params }: { params: ProgramParams }) {
   );
   const titleRef = useRef<View>(null);
   const name = program?.name ?? routeName ?? '';
-  const title = useTitleOnScroll(titleRef, name, { trailing: 1 });
+  // Reserve both trailing buttons. UIKit adds Search alongside More.
+  const title = useTitleOnScroll(titleRef, name);
   const openAsk = useOpenAsk();
   const seatGrants = useMemo(
     () =>
