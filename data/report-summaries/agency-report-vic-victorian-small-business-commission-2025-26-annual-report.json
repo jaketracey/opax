@@ -1,0 +1,80 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-victorian-small-business-commission-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Victorian Small Business Commission 2025-26 annual report",
+ "body": "Victorian Small Business Commission",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b02f5/globalassets/tabled-paper-documents/tabled-paper-10817/vsbc_annual-report_2025-26.pdf",
+  "document": "annual report",
+  "sha256": "13740f876f6894b1a5633f91dce3d4cf55f68818f1ae8be5eb4e96123b767b7f",
+  "pages": 42,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Applications for dispute resolution services and certificates rose 19% to 1,918.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f5/globalassets/tabled-paper-documents/tabled-paper-10817/vsbc_annual-report_2025-26.pdf",
+      "document": "annual report",
+      "page": 12
+     }
+    ]
+   },
+   {
+    "text": "Applicants waited an average of 18.5 weeks for work to start on their file.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f5/globalassets/tabled-paper-documents/tabled-paper-10817/vsbc_annual-report_2025-26.pdf",
+      "document": "annual report",
+      "page": 12
+     }
+    ]
+   },
+   {
+    "text": "The commission resolved 28% of matters before mediation, beating its target of 25%.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f5/globalassets/tabled-paper-documents/tabled-paper-10817/vsbc_annual-report_2025-26.pdf",
+      "document": "annual report",
+      "page": 11
+     }
+    ]
+   },
+   {
+    "text": "The detailed outcomes section reports a 71% success rate across 326 mediated matters, while the overview separately lists 335 mediations.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f5/globalassets/tabled-paper-documents/tabled-paper-10817/vsbc_annual-report_2025-26.pdf",
+      "document": "annual report",
+      "page": 11
+     },
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f5/globalassets/tabled-paper-documents/tabled-paper-10817/vsbc_annual-report_2025-26.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

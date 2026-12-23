@@ -1,0 +1,98 @@
+{
+ "report_id": "vic-department-of-the-legislative-assembly-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  10,
+  27,
+  55
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "sitting days",
+   "value": 52,
+   "value_as_published": "52",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 10,
+   "quote": "52 sitting days"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "divisions",
+   "value": 94,
+   "value_as_published": "94",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 10,
+   "quote": "94 divisions"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "questions on notice",
+   "value": 1763,
+   "value_as_published": "1,763",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 10,
+   "quote": "1,763 questions on notice"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "statements by members",
+   "value": 1068,
+   "value_as_published": "1,068",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 10,
+   "quote": "1,068 statements by members"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "documents tabled",
+   "value": 1230,
+   "value_as_published": "1,230",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 10,
+   "quote": "1,230 documents tabled"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Parliament school tour",
+   "value": 12534,
+   "value_as_published": "12,534",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 27,
+   "quote": "Parliament school tour 501 482 456 12,534 11,979 11,178",
+   "note": "Participants in school tours.",
+   "column_as_published": "2025‒26"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "TOTAL EXPENDITURE",
+   "value": 47043764,
+   "value_as_published": "47,043,764",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 55,
+   "quote": "TOTAL EXPENDITURE 50,536,204 47,043,764 44,668,637",
+   "note": "Actual spending including special appropriations.",
+   "column_as_published": "2025‒26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Total — Department",
+   "value": 6104100,
+   "value_as_published": "6,104,100",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 55,
+   "quote": "Total — Department 7,209,713 6,104,100",
+   "note": "Actual departmental expenditure.",
+   "column_as_published": "2025‒26"
+  }
+ ]
+}

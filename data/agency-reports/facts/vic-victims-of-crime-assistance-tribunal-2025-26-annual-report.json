@@ -1,0 +1,81 @@
+{
+ "report_id": "vic-victims-of-crime-assistance-tribunal-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  6,
+  10
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "Total",
+   "value": 98,
+   "value_as_published": "98",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 10,
+   "quote": "Total 6,106 100% 5,757 100% 98 100%",
+   "note": "Awards on final determination.",
+   "column_as_published": "2025/26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Primary victim award",
+   "value": 58,
+   "value_as_published": "58",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 10,
+   "quote": "Primary victim award 5,501 90.1% 4,875 84.7% 58",
+   "column_as_published": "2025/26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Related victim award",
+   "value": 33,
+   "value_as_published": "33",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 10,
+   "quote": "Related victim award 214 3.5% 436 7.6% 33",
+   "column_as_published": "2025/26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "financial assistance",
+   "value": 2261984,
+   "value_as_published": "$2,261,984",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 10,
+   "quote": "Financial assistance $79,363,243 90.9% $79,287,832 87.9% $2,261,984 92.5%",
+   "note": "Assistance awarded, excluding legal costs.",
+   "column_as_published": "2025/26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Legal costs",
+   "value": 183486,
+   "value_as_published": "$183,486",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 10,
+   "quote": "Legal costs $7,922,278 9.1% $10,948,974 12.1% $183,486 7.5%",
+   "note": "Costs ordered.",
+   "column_as_published": "2025/26"
+  },
+  {
+   "metric": "funding_approved_total",
+   "label_as_published": "Total",
+   "value": 2445470,
+   "value_as_published": "$2,445,470",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 10,
+   "quote": "Total $87,285,520 100% $90,236,806 100% $2,445,470 100%",
+   "note": "Assistance awarded and legal costs ordered by the tribunal. Includes future expenses, not a cash payment total.",
+   "column_as_published": "2025/26"
+  }
+ ]
+}

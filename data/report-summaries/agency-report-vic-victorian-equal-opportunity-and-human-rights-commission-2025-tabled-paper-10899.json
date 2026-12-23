@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-victorian-equal-opportunity-and-human-rights-commission-2025-tabled-paper-10899",
+ "report_type": "agency_report",
+ "subtype": "Annual Report on the Operation of the Charter of Human Rights and Responsibilities 2006 (Vic)",
+ "title": "Victorian Equal Opportunity and Human Rights Commission 2025 Annual Report on the Operation of the Charter of Human Rights and Responsibilities 2006 (Vic)",
+ "body": "Victorian Equal Opportunity and Human Rights Commission",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b0318/globalassets/tabled-paper-documents/tabled-paper-10899/charter-report-veohrc-2025-26-annual-report.pdf",
+  "document": "Annual Report on the Operation of the Charter of Human Rights and Responsibilities 2006 (Vic)",
+  "sha256": "72884aaea1396f9b421a9b9b5b1a68916ca3b13f1d82cd9cf908a2dfa0df270b",
+  "pages": 14,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The commission identified 156 cases where the Charter came up in 2025, including interstate decisions and cases that mentioned it only briefly.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0318/globalassets/tabled-paper-documents/tabled-paper-10899/charter-report-veohrc-2025-26-annual-report.pdf",
+      "document": "Annual Report on the Operation of the Charter of Human Rights and Responsibilities 2006 (Vic)",
+      "page": 4
+     }
+    ]
+   },
+   {
+    "text": "The Supreme Court of Victoria made no declaration of inconsistent interpretation, and there were no overrides under section 31.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0318/globalassets/tabled-paper-documents/tabled-paper-10899/charter-report-veohrc-2025-26-annual-report.pdf",
+      "document": "Annual Report on the Operation of the Charter of Human Rights and Responsibilities 2006 (Vic)",
+      "page": 4
+     }
+    ]
+   },
+   {
+    "text": "In an inquest where the commission intervened, the coroner concluded that the Coroners Court could make findings about breaches of the Charter.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0318/globalassets/tabled-paper-documents/tabled-paper-10899/charter-report-veohrc-2025-26-annual-report.pdf",
+      "document": "Annual Report on the Operation of the Charter of Human Rights and Responsibilities 2006 (Vic)",
+      "page": 4
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

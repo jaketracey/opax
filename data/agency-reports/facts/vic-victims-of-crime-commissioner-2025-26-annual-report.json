@@ -1,0 +1,53 @@
+{
+ "report_id": "vic-victims-of-crime-commissioner-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  14,
+  15
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "matters_received",
+   "label_as_published": "complaints and enquiries",
+   "value": 474,
+   "value_as_published": "474",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 14,
+   "quote": "474 complaints and enquiries"
+  },
+  {
+   "metric": "investigations_commenced",
+   "label_as_published": "complaints progressed to an investigation",
+   "value": 14,
+   "value_as_published": "14",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 14,
+   "quote": "14 complaints progressed to an investigation",
+   "note": "Complaints progressing to investigation."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "people",
+   "value": 75,
+   "value_as_published": "75",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 15,
+   "quote": "The LEEN is a panel of 75 people",
+   "note": "Members of the Lived Experience Experts Network."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "victim survivors joined the LEEN",
+   "value": 12,
+   "value_as_published": "12",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 15,
+   "quote": "12 victim survivors joined the LEEN"
+  }
+ ]
+}

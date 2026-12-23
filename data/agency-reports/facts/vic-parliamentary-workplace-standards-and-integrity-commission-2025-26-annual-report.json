@@ -1,0 +1,110 @@
+{
+ "report_id": "vic-parliamentary-workplace-standards-and-integrity-commission-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  8,
+  10,
+  21,
+  30
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "matters_received",
+   "label_as_published": "referrals received",
+   "value": 39,
+   "value_as_published": "39",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 8,
+   "quote": "referrals received in the financial year 39"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "referrals dismissed",
+   "value": 35,
+   "value_as_published": "35",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 8,
+   "quote": "referrals dismissed in the financial year 35"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "referrals withdrawn",
+   "value": 1,
+   "value_as_published": "1",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 8,
+   "quote": "1 0 the number of referrals withdrawn"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "approaches",
+   "value": 31,
+   "value_as_published": "31",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 10,
+   "quote": "31 approaches that fell outside its legislative remit",
+   "note": "Outside remit."
+  },
+  {
+   "metric": "funding_received",
+   "label_as_published": "Grant income",
+   "value": 2374,
+   "value_as_published": "2,374",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 21,
+   "quote": "Grant income 2 2,374",
+   "note": "Grant income recognised in the operating statement.",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Total income from transactions",
+   "value": 2374,
+   "value_as_published": "2,374",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 21,
+   "quote": "Total income from transactions 2,374",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total expenses from transactions",
+   "value": -2291,
+   "value_as_published": "(2,291)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 21,
+   "quote": "Total expenses from transactions (2,291)",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Net result",
+   "value": 103,
+   "value_as_published": "103",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 21,
+   "quote": "Net result 103 (225)",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee expenses",
+   "value": 1746,
+   "value_as_published": "1,746",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 30,
+   "quote": "Employee expenses 1,746",
+   "column_as_published": "2026"
+  }
+ ]
+}

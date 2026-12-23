@@ -1,0 +1,103 @@
+{
+ "report_id": "vic-regional-development-victoria-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  5,
+  33,
+  59
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "cross border anomaly enquiries",
+   "value": 454,
+   "value_as_published": "454",
+   "unit": "count",
+   "period": "since program inception",
+   "page": 33,
+   "quote": "454 cross border anomaly enquiries",
+   "note": "Cumulative since program inception."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "resolution rate",
+   "value": 73,
+   "value_as_published": "73%",
+   "unit": "percent",
+   "period": "as of June 2026",
+   "page": 33,
+   "quote": "454 cross border anomaly enquiries since program inception, with a 73% resolution rate as of June 2026",
+   "note": "Cross border enquiries since inception."
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Total income from transactions",
+   "value": 212311,
+   "value_as_published": "212,311",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 59,
+   "quote": "Total income from transactions 212,311",
+   "column_as_published": "2026 (FY)"
+  },
+  {
+   "metric": "funding_received",
+   "label_as_published": "Grants",
+   "value": 10005,
+   "value_as_published": "10,005",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 59,
+   "quote": "Grants 10,005",
+   "note": "Grant income recognised in the income and expenditure report.",
+   "column_as_published": "2026 (FY)"
+  },
+  {
+   "metric": "grant_expenditure",
+   "label_as_published": "Grants and other transfers",
+   "value": -130629,
+   "value_as_published": "(130,629)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 59,
+   "quote": "Grants and other transfers (130,629)",
+   "note": "Expenses from transactions, including other transfers. Parentheses denote expenses in this statement.",
+   "column_as_published": "2026 (FY)"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee expenses",
+   "value": -26961,
+   "value_as_published": "(26,961)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 59,
+   "quote": "Employee expenses (26,961)",
+   "column_as_published": "2026 (FY)"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total expenses from transactions",
+   "value": -219865,
+   "value_as_published": "(219,865)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 59,
+   "quote": "Total expenses from transactions (219,865)",
+   "column_as_published": "2026 (FY)"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Net result from transactions",
+   "value": -7554,
+   "value_as_published": "(7,554)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 59,
+   "quote": "Net result from transactions (net operating balance) (7,554)",
+   "note": "Net operating balance.",
+   "column_as_published": "2026 (FY)"
+  }
+ ]
+}

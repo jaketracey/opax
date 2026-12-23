@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-parliamentary-budget-officer-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Parliamentary Budget Officer 2025-26 annual report",
+ "body": "Parliamentary Budget Officer",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b02f4/globalassets/tabled-paper-documents/tabled-paper-10816/pbo-annual-report-2025-26.pdf",
+  "document": "annual report",
+  "sha256": "f8fc6f0445f61bdaf5b3d9951065f73079ddb22d69201543f0b00ad6bc260255",
+  "pages": 62,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Members of parliament made 312 requests covering 546 individual components.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f4/globalassets/tabled-paper-documents/tabled-paper-10816/pbo-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ]
+   },
+   {
+    "text": "The office provided 351 responses, including 95 election policy costings and 120 replies giving advice.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f4/globalassets/tabled-paper-documents/tabled-paper-10816/pbo-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ]
+   },
+   {
+    "text": "The office met the due date for 95% of responses.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f4/globalassets/tabled-paper-documents/tabled-paper-10816/pbo-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

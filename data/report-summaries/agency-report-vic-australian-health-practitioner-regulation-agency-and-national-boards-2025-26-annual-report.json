@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-australian-health-practitioner-regulation-agency-and-national-boards-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Australian Health Practitioner Regulation Agency and National Boards 2025-26 annual report",
+ "body": "Australian Health Practitioner Regulation Agency and National Boards",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b0308/globalassets/tabled-paper-documents/tabled-paper-10888/australian-health-pracitioner-regulation-agency-and-national-boards-annual-report-2025-26.pdf",
+  "document": "annual report",
+  "sha256": "6f6b3dd0d69014fed116eaea5d730bffe2a66d1a65867c258af089f36bd798e7",
+  "pages": 128,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Nationally, 999,105 health practitioners held registration at 30 June, up 4.1% on the previous year.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0308/globalassets/tabled-paper-documents/tabled-paper-10888/australian-health-pracitioner-regulation-agency-and-national-boards-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 52
+     }
+    ]
+   },
+   {
+    "text": "The Victorian figure reached 257,615, while the national count included 47,134 practitioners without a principal place of practice, some based overseas.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0308/globalassets/tabled-paper-documents/tabled-paper-10888/australian-health-pracitioner-regulation-agency-and-national-boards-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 52
+     }
+    ]
+   },
+   {
+    "text": "Regulatory fees provided most of the agency’s income and employee costs were its largest expense.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0308/globalassets/tabled-paper-documents/tabled-paper-10888/australian-health-pracitioner-regulation-agency-and-national-boards-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 100
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

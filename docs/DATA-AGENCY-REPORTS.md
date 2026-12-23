@@ -140,6 +140,33 @@ OPAX publishes figures, short verbatim quotes and links, not the PDFs. Each docu
 the rights or attribution note the intake recorded (for example the Northern Territory's
 reserved reproduction and Territory Stories attribution).
 
+## Victorian papers checked on 24 December 2026
+
+The [21 December](https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-974425065-37330),
+[22 December](https://www.parliament.vic.gov.au/4b0395/globalassets/hansard-daily-pdfs/hansard-974425065-37443/hansard-974425065-37443.pdf#page=6)
+and [23 December](https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-974425065-37455)
+papers lists and the [tabled documents database](https://www.parliament.vic.gov.au/tabled-documents-database)
+identified 36 additional PDFs covering 2,489 pages. The intake adds 235 selected
+figures and a Codex summary with page citations for each report. The collection
+now covers 354 PDFs with 4,933 figures, plus 268 South Australian catalogue entries.
+
+* Check both calendar years and both dash styles in the catalogue. The 2025
+  Alpine Resorts report was released in September and tabled on 21 December.
+  The Charter report covers 2025 despite the catalogue year. The Heritage
+  Council and Surveyors Registration Board entries on 23 December acknowledge
+  receipt. Neither entry supplies the annual report.
+* The Victorian Collaborative Centre for Mental Health and Wellbeing, IBAC
+  and the Treaty Authority each have a newer standalone report. Their 2024–25
+  editions remain available. For VCCMHW, the department’s consolidated
+  accounts and the centre’s own report cover different questions.
+* The Public Interest Monitor’s application count has incompatible dates on
+  pages 1 and 10. Keep it out of annual figures. The scanned report retains
+  OCR excerpts from the four cited pages, checked against the images.
+* The small business report counts mediations on page 8 and matters mediated
+  on page 11. Use the latter for the outcomes table. The victims’ assistance
+  scheme distinguishes awards covering future costs from payments during the
+  year. Those amounts overlap.
+
 ## Figures added on 22 December 2026
 
 OPAX now has 4,698 page-cited figures across all 318 held PDFs. The 268 South

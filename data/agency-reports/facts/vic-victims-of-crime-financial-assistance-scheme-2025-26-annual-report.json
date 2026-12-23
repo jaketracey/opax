@@ -1,0 +1,84 @@
+{
+ "report_id": "vic-victims-of-crime-financial-assistance-scheme-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  21,
+  23
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "Applications for financial assistance",
+   "value": 4129,
+   "value_as_published": "4,129",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 21,
+   "quote": "the FAS finalised 4,129 applications for financial assistance",
+   "note": "Finalised."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "approved or partially approved",
+   "value": 3860,
+   "value_as_published": "3,860",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 21,
+   "quote": "3,860 were approved or partially approved"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "refused",
+   "value": 269,
+   "value_as_published": "269",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 21,
+   "quote": "3,860 were approved or partially approved and 269 were refused"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "applications were withdrawn",
+   "value": 544,
+   "value_as_published": "544",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 21,
+   "quote": "544 applications were withdrawn"
+  },
+  {
+   "metric": "funding_approved_total",
+   "label_as_published": "total amount awarded",
+   "value": 89974500,
+   "value_as_published": "$89,974,500",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 23,
+   "quote": "Including legal costs, the total amount awarded was $89,974,500",
+   "note": "Awards include legal costs, reimbursements and authorised future expenses. These are approvals."
+  },
+  {
+   "metric": "funding_distributed_total",
+   "label_as_published": "Financial assistance paid",
+   "value": 77869471,
+   "value_as_published": "$77,869,471",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 23,
+   "quote": "the FAS paid $77,869,471 in financial assistance during the reporting period",
+   "note": "Payments during the year including legal costs and VOCAT amounts. Awards and payments can fall in different years."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "paid in legal costs",
+   "value": 2965873,
+   "value_as_published": "$2,965,873",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 23,
+   "quote": "$2,965,873 was paid in legal costs"
+  }
+ ]
+}

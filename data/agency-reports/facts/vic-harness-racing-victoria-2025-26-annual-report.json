@@ -1,0 +1,83 @@
+{
+ "report_id": "vic-harness-racing-victoria-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  9,
+  19
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "total_income",
+   "label_as_published": "Total revenue and income from transactions",
+   "value": 84117,
+   "value_as_published": "84,117",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 19,
+   "quote": "Total revenue and income from transactions 2 84,117",
+   "note": "Consolidated group.",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total expenses from transactions",
+   "value": -87187,
+   "value_as_published": "(87,187)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 19,
+   "quote": "Total expenses from transactions (87,187)",
+   "note": "Consolidated group.",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee expenses",
+   "value": -18550,
+   "value_as_published": "(18,550)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 19,
+   "quote": "Employee expenses 3.2.1 (18,550)",
+   "note": "Consolidated group.",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Net result from continuing operations",
+   "value": -3176,
+   "value_as_published": "(3,176)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 19,
+   "quote": "Net result from continuing operations (3,176)",
+   "note": "Consolidated group.",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Stakemoney expense",
+   "value": -33672,
+   "value_as_published": "(33,672)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 19,
+   "quote": "Stakemoney expense 3.1.1 (33,672)",
+   "note": "Consolidated group.",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "TABCORP income",
+   "value": 20683,
+   "value_as_published": "20,683",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 19,
+   "quote": "TABCORP income 2.1.1 20,683",
+   "note": "Consolidated group.",
+   "column_as_published": "2026"
+  }
+ ]
+}

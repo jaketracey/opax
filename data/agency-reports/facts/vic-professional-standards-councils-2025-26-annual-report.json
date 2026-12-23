@@ -1,0 +1,81 @@
+{
+ "report_id": "vic-professional-standards-councils-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  7,
+  20,
+  25
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "associations with approved schemes",
+   "value": 19,
+   "value_as_published": "19",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 7,
+   "quote": "associations with approved schemes to 19"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "APIV Property Valuers",
+   "value": 4197,
+   "value_as_published": "4,197",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 25,
+   "quote": "APIV Property Valuers 4,197",
+   "note": "Participants in the Victoria table.",
+   "column_as_published": "Participants"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "IPA Accountants",
+   "value": 5300,
+   "value_as_published": "5,300",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 25,
+   "quote": "IPA Accountants 5,300",
+   "note": "Participants in the Victoria table.",
+   "column_as_published": "Participants"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "LIV Lawyers",
+   "value": 7184,
+   "value_as_published": "7,184",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 25,
+   "quote": "LIV Lawyers 7,184",
+   "note": "Participants in the Victoria table.",
+   "column_as_published": "Participants"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Vic Bar Barristers",
+   "value": 1729,
+   "value_as_published": "1,729",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 25,
+   "quote": "Vic Bar Barristers 1,729",
+   "note": "Participants in the Victoria table.",
+   "column_as_published": "Participants"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "associations on scheme applications",
+   "value": 14,
+   "value_as_published": "14",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 20,
+   "quote": "engaged with 14 associations on scheme applications",
+   "note": "Associations engaged on scheme applications."
+  }
+ ]
+}

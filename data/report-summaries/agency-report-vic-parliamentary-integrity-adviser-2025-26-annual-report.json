@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-parliamentary-integrity-adviser-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Parliamentary Integrity Adviser 2025-26 annual report",
+ "body": "Parliamentary Integrity Adviser",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b02d0/globalassets/tabled-paper-documents/tabled-paper-10793/pia-annual-report-2025-26-final.pdf",
+  "document": "annual report",
+  "sha256": "1d150c0f0c63204e9fe1939ed763586d871fd644b6df4fdcf4085768df395eb1",
+  "pages": 7,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The adviser heard from 14 people seeking advice and gave 13 confidential written responses.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02d0/globalassets/tabled-paper-documents/tabled-paper-10793/pia-annual-report-2025-26-final.pdf",
+      "document": "annual report",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "text": "The adviser prefers to put advice in writing so members can check exactly what was said.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02d0/globalassets/tabled-paper-documents/tabled-paper-10793/pia-annual-report-2025-26-final.pdf",
+      "document": "annual report",
+      "page": 3
+     }
+    ]
+   },
+   {
+    "text": "Of the 3 training sessions during the year, two were for MPs and one was for ministers.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02d0/globalassets/tabled-paper-documents/tabled-paper-10793/pia-annual-report-2025-26-final.pdf",
+      "document": "annual report",
+      "page": 7
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

@@ -1,0 +1,137 @@
+{
+ "report_id": "vic-parliamentary-budget-officer-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  8,
+  44,
+  51
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "staff_fte",
+   "label_as_published": "full time equivalents",
+   "value": 17.0,
+   "value_as_published": "17.0",
+   "unit": "fte",
+   "period": "2025-26",
+   "page": 8,
+   "quote": "Average 17.0 full time equivalents",
+   "note": "Annual average."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Client responses",
+   "value": 351,
+   "value_as_published": "351",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 8,
+   "quote": "Client responses 351 overall"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "policy costings",
+   "value": 115,
+   "value_as_published": "115",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 8,
+   "quote": "115 policy costings"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "election policy costings",
+   "value": 95,
+   "value_as_published": "95",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 8,
+   "quote": "95 election policy costings"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "advice responses",
+   "value": 120,
+   "value_as_published": "120",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 8,
+   "quote": "120 advice responses"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "member requests",
+   "value": 312,
+   "value_as_published": "312",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 8,
+   "quote": "312 member requests"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "member request components",
+   "value": 546,
+   "value_as_published": "546",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 8,
+   "quote": "546 member request components"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Response by due date",
+   "value": 95,
+   "value_as_published": "95%",
+   "unit": "percent",
+   "period": "2025-26",
+   "page": 8,
+   "quote": "Response by due date 95%"
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Total revenue and income from transactions",
+   "value": 3608,
+   "value_as_published": "3,608",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 44,
+   "quote": "Total revenue and income from transactions 3,608",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Net result",
+   "value": -212,
+   "value_as_published": "(212)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 44,
+   "quote": "Net result (212) 22",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee expenses",
+   "value": 3042,
+   "value_as_published": "3,042",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 51,
+   "quote": "Employee expenses 3.2 3,042",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total expenses",
+   "value": 3820,
+   "value_as_published": "3,820",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 51,
+   "quote": "Total expenses 3,820",
+   "column_as_published": "2026"
+  }
+ ]
+}

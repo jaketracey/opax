@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-court-services-victoria-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Court Services Victoria 2025-26 annual report",
+ "body": "Court Services Victoria",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b030d/globalassets/tabled-paper-documents/tabled-paper-10892/court-services-victoria-2025-26-annual-report.pdf",
+  "document": "annual report",
+  "sha256": "619e385870dcdd3300a9b5fb420980e713ff5a4104a53fa13d4bcd9f78b694d8",
+  "pages": 154,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Court Services Victoria managed 78 premises, with the state owning 57 and leasing 21.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030d/globalassets/tabled-paper-documents/tabled-paper-10892/court-services-victoria-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 16
+     }
+    ]
+   },
+   {
+    "text": "Staff supported over 115,000 virtual hearings and interpreter services helped with 24,552 sessions.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030d/globalassets/tabled-paper-documents/tabled-paper-10892/court-services-victoria-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 16
+     }
+    ]
+   },
+   {
+    "text": "The operating balance moved from a surplus in 2024–25 to a deficit in 2025–26 as income fell and expenses rose.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030d/globalassets/tabled-paper-documents/tabled-paper-10892/court-services-victoria-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 30
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

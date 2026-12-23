@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-department-of-the-legislative-assembly-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Department of the Legislative Assembly 2025-26 annual report",
+ "body": "Department of the Legislative Assembly",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b0303/globalassets/tabled-paper-documents/tabled-paper-10873/dla-annual-report-2025-26.pdf",
+  "document": "annual report",
+  "sha256": "7434a3278d1b45cb8dd2dfdafa578b3fbe88ad557d27e35d88b9b0847699bcd1",
+  "pages": 68,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The Assembly sat for 52 days and recorded 94 divisions.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0303/globalassets/tabled-paper-documents/tabled-paper-10873/dla-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 10
+     }
+    ]
+   },
+   {
+    "text": "Members made 1,068 statements, and the chamber recorded 1,763 questions on notice.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0303/globalassets/tabled-paper-documents/tabled-paper-10873/dla-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 10
+     }
+    ]
+   },
+   {
+    "text": "The department ran 501 school tours of Parliament for 12,534 participants.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0303/globalassets/tabled-paper-documents/tabled-paper-10873/dla-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 27
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

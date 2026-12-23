@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-mental-health-and-wellbeing-commission-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Mental Health and Wellbeing Commission 2025-26 annual report",
+ "body": "Mental Health and Wellbeing Commission",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b02fd/globalassets/tabled-paper-documents/tabled-paper-10843/mental-health-and-wellbeing-commission-annual-report-2025-26.pdf",
+  "document": "annual report",
+  "sha256": "b4a146ae8c6f723fd2456e27a19fa388b1dc4e8f0ddeee880cd8884f64f47be2",
+  "pages": 76,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The commission received 2,807 complaints, enquiries and referrals concerning mental health and wellbeing services.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02fd/globalassets/tabled-paper-documents/tabled-paper-10843/mental-health-and-wellbeing-commission-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 29
+     }
+    ]
+   },
+   {
+    "text": "It assessed 1,667 complaints as falling within its remit.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02fd/globalassets/tabled-paper-documents/tabled-paper-10843/mental-health-and-wellbeing-commission-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 30
+     }
+    ]
+   },
+   {
+    "text": "Of 1,643 cases closed within its remit, 650 reached a full or partial resolution that satisfied the complainant and 75 remained unresolved.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02fd/globalassets/tabled-paper-documents/tabled-paper-10843/mental-health-and-wellbeing-commission-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 35
+     }
+    ]
+   },
+   {
+    "text": "For 918 complaints, the report records no resolution outcome or says it did not apply.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02fd/globalassets/tabled-paper-documents/tabled-paper-10843/mental-health-and-wellbeing-commission-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 35
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

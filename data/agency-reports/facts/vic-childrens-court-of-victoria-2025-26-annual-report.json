@@ -1,0 +1,79 @@
+{
+ "report_id": "vic-childrens-court-of-victoria-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  5,
+  9
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "cases",
+   "value": 30443,
+   "value_as_published": "30,443",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "finalised a total of 30,443 cases",
+   "note": "All cases finalised."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Child Protection",
+   "value": 16772,
+   "value_as_published": "16,772",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "Child Protection: 16,772",
+   "note": "Cases finalised."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Crime",
+   "value": 9097,
+   "value_as_published": "9,097",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "Crime: 9,097",
+   "note": "Cases finalised."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Intervention Orders",
+   "value": 3018,
+   "value_as_published": "3,018",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "Intervention Orders: 3,018",
+   "note": "Cases finalised."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Primary applications filed",
+   "value": 4670,
+   "value_as_published": "4,670",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 9,
+   "quote": "Primary applications filed 4,227 4,664 4,670",
+   "note": "Child protection.",
+   "column_as_published": "2025‑26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Secondary applications filed",
+   "value": 12427,
+   "value_as_published": "12,427",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 9,
+   "quote": "Secondary applications filed 11,844 11,479 12,427",
+   "note": "Child protection.",
+   "column_as_published": "2025‑26"
+  }
+ ]
+}

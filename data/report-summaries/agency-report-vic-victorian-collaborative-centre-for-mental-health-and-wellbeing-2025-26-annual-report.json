@@ -1,0 +1,85 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-victorian-collaborative-centre-for-mental-health-and-wellbeing-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Victorian Collaborative Centre for Mental Health and Wellbeing 2025-26 annual report",
+ "body": "Victorian Collaborative Centre for Mental Health and Wellbeing",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b02f8/globalassets/tabled-paper-documents/tabled-paper-10819/victorian-collaborative-centre-for-mental-health-and-wellbeing-annual-report-2025-26.pdf",
+  "document": "annual report",
+  "sha256": "2b622010e92f0d1407c28d22a40566bddf13b4120884c2cec1cbccd9ae52e629",
+  "pages": 80,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "People with lived experience gained a formal role in the centre’s governance when the board approved a new subcommittee on 28 October 2025.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f8/globalassets/tabled-paper-documents/tabled-paper-10819/victorian-collaborative-centre-for-mental-health-and-wellbeing-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 17
+     }
+    ]
+   },
+   {
+    "text": "The centre used more than 1,300 survey responses and 13 focus groups to identify training needs in mental health and wellbeing services.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f8/globalassets/tabled-paper-documents/tabled-paper-10819/victorian-collaborative-centre-for-mental-health-and-wellbeing-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 62
+     }
+    ]
+   },
+   {
+    "text": "The centre worked with hospital and university partners to model how people move through emergency care and identify where delays can arise.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f8/globalassets/tabled-paper-documents/tabled-paper-10819/victorian-collaborative-centre-for-mental-health-and-wellbeing-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 54
+     }
+    ]
+   },
+   {
+    "text": "More than 2,900 people attended the centre’s 44 workforce events.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f8/globalassets/tabled-paper-documents/tabled-paper-10819/victorian-collaborative-centre-for-mental-health-and-wellbeing-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 67
+     }
+    ]
+   },
+   {
+    "text": "The centre invested $213,000 in 13 initiatives scheduled for the 2026–27 training calendar.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f8/globalassets/tabled-paper-documents/tabled-paper-10819/victorian-collaborative-centre-for-mental-health-and-wellbeing-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 29
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

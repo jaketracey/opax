@@ -16,7 +16,7 @@ import { reportsPublished } from './reports_flag.mjs';
 import { pageSearchRecords } from './search_catalog_pages.mjs';
 import { stateContractHref } from '../portal/public/state-contracts-table.js';
 import { stateContractSnapshot } from './state_contract_snapshot.mjs';
-import { buildReportCatalog } from './build_report_catalog.mjs';
+import { abbreviate, buildReportCatalog } from './build_report_catalog.mjs';
 import {programKey, resolveProgram} from '../portal/public/facts/grant-programs.js';
 import {recipientSourceUrl} from '../portal/public/grant-recipient.js';
 export {programKey};
@@ -304,9 +304,16 @@ async function main() {
  // Append official reports after existing records: their IDs and tie order stay stable.
  // Detail JSON is projected offline, not parsed from every dataset by a request.
  const reportNames=Object.create(null);
- for(const {row,aliases,state,year} of await buildReportCatalog(root)) {
+ const reports=await buildReportCatalog(root);
+ // A department can also cover an agency with its own reports. Keep those
+ // mentions searchable without giving the parent an exact publisher match.
+ const bodies=new Set(reports.filter(r=>r.row.report_type==='agency_report').flatMap(({row})=>[row.body,abbreviate(row.body)]));
+ for(const {row,aliases:names,detail,state,year} of reports) {
   const id=docs.length;
-  add('official-report:'+row.slug,'report',row.title,row.href,row.snippet,
+  const related=row.report_type==='agency_report' ? detail.record.related_bodies || [] : [];
+  const mentions=related.filter(name=>bodies.has(name) && name!==row.body && name!==abbreviate(row.body));
+  const aliases=names.filter(name=>!mentions.includes(name));
+  add('official-report:'+row.slug,'report',row.title,row.href,[row.snippet,...mentions].join(' '),
    {...row,aliases:aliases.join(' '),state,from:year,to:year});
   for(const name of [row.title,...aliases.filter(a=>typeof a==='string' && !/^\d/.test(a))]) {
    const key=tokens(name).sort().join(' ');

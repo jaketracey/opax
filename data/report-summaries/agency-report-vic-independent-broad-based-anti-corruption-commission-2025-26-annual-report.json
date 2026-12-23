@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-independent-broad-based-anti-corruption-commission-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Independent Broad-based Anti-corruption Commission 2025-26 annual report",
+ "body": "Independent Broad-based Anti-corruption Commission",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b02f6/globalassets/tabled-paper-documents/tabled-paper-10818/ibac-annual-report-2025-26.pdf",
+  "document": "annual report",
+  "sha256": "13e75dc5c815d20ebf7924a48b777939142357d68aa37fa57806888c9643d46b",
+  "pages": 136,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "IBAC received 2,164 cases about Victoria Police, of which 2,070 were complaints and 94 were notifications.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f6/globalassets/tabled-paper-documents/tabled-paper-10818/ibac-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 36
+     }
+    ]
+   },
+   {
+    "text": "The public sector category included 1,237 complaints and 427 notifications, making up 1,664 cases.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f6/globalassets/tabled-paper-documents/tabled-paper-10818/ibac-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 38
+     }
+    ]
+   },
+   {
+    "text": "Income and expenses from transactions balanced for the year, with employee expenses the largest cost.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f6/globalassets/tabled-paper-documents/tabled-paper-10818/ibac-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 69
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

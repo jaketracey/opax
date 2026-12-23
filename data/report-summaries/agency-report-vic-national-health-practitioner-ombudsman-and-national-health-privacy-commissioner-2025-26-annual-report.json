@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-national-health-practitioner-ombudsman-and-national-health-privacy-commissioner-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "National Health Practitioner Ombudsman and National Health Privacy Commissioner 2025-26 annual report",
+ "body": "National Health Practitioner Ombudsman and National Health Privacy Commissioner",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b031f/globalassets/tabled-paper-documents/tabled-paper-10885/national-health-practitioner-ombudsman-and-national-health-privacy-commissioner-annual-report-2025-26.pdf",
+  "document": "annual report",
+  "sha256": "dfaa9a2a989daeb8d5d3c4981a529556d7dbb8e04181e9846d73c47e9a752234",
+  "pages": 112,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Complaints to the national Ombudsman fell from 980 to 873.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b031f/globalassets/tabled-paper-documents/tabled-paper-10885/national-health-practitioner-ombudsman-and-national-health-privacy-commissioner-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 14
+     }
+    ]
+   },
+   {
+    "text": "People raised 1,116 issues in 492 complaints about how notifications were handled.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b031f/globalassets/tabled-paper-documents/tabled-paper-10885/national-health-practitioner-ombudsman-and-national-health-privacy-commissioner-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 49
+     }
+    ]
+   },
+   {
+    "text": "The Ombudsman also received 248 complaints about registration, down from 355 the previous year.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b031f/globalassets/tabled-paper-documents/tabled-paper-10885/national-health-practitioner-ombudsman-and-national-health-privacy-commissioner-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 57
+     }
+    ]
+   },
+   {
+    "text": "The Commissioner received 28 complaints, up from 16 a year earlier.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b031f/globalassets/tabled-paper-documents/tabled-paper-10885/national-health-practitioner-ombudsman-and-national-health-privacy-commissioner-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 15
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

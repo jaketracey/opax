@@ -1,0 +1,750 @@
+{
+ "as_of": "2026-12-24",
+ "source": "Parliament of Victoria tabled documents database",
+ "scope": "Victorian annual reports tabled 21–23 December 2026, including the previously released Alpine Resorts Victoria calendar year report. The Charter report is indexed by its printed year. Ministerial receipt letters and copies already indexed are excluded.",
+ "reporting_body_roster": {
+  "source_url": "https://www.parliament.vic.gov.au/api/search/tabledpapers",
+  "as_at": "2026-12-24",
+  "use": "Tabled papers search, not a full roster."
+ },
+ "catalogues": [
+  {
+   "jurisdiction": "VIC",
+   "primary": "https://www.parliament.vic.gov.au/tabled-documents-database",
+   "format": "Parliament tabled originals"
+  }
+ ],
+ "reports": [
+  {
+   "report_id": "vic-alpine-resorts-victoria-2025-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Alpine Resorts Victoria",
+   "reporting_year": "2025",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4ab0fa/globalassets/tabled-paper-documents/tabled-paper-10547/arv-2025-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10547",
+   "sha256": "81ee170c6f09fc4b53a9fddc3fecfc63df093dc427f367a3ffa5b1fb633b3e3c",
+   "bytes": 8381785,
+   "pages": 82,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-09-30",
+    "basis": "released",
+    "paper_id": 10547
+   },
+   "file_note": "Calendar year report released on 30 September 2026 and tabled on 21 December 2026."
+  },
+  {
+   "report_id": "vic-parliamentary-integrity-adviser-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Parliamentary Integrity Adviser",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b02d0/globalassets/tabled-paper-documents/tabled-paper-10793/pia-annual-report-2025-26-final.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10793",
+   "sha256": "1d150c0f0c63204e9fe1939ed763586d871fd644b6df4fdcf4085768df395eb1",
+   "bytes": 162426,
+   "pages": 7,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10793
+   }
+  },
+  {
+   "report_id": "vic-parliamentary-budget-officer-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Parliamentary Budget Officer",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b02f4/globalassets/tabled-paper-documents/tabled-paper-10816/pbo-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10816",
+   "sha256": "f8fc6f0445f61bdaf5b3d9951065f73079ddb22d69201543f0b00ad6bc260255",
+   "bytes": 6127086,
+   "pages": 62,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10816
+   }
+  },
+  {
+   "report_id": "vic-victorian-small-business-commission-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Victorian Small Business Commission",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b02f5/globalassets/tabled-paper-documents/tabled-paper-10817/vsbc_annual-report_2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10817",
+   "sha256": "13740f876f6894b1a5633f91dce3d4cf55f68818f1ae8be5eb4e96123b767b7f",
+   "bytes": 1933876,
+   "pages": 42,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10817
+   },
+   "file_note": "The overview on PDF page 8 lists 335 mediations. The outcomes section on PDF page 11 reports 326 matters mediated. The figure records the page 11 measure."
+  },
+  {
+   "report_id": "vic-independent-broad-based-anti-corruption-commission-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Independent Broad-based Anti-corruption Commission",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b02f6/globalassets/tabled-paper-documents/tabled-paper-10818/ibac-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10818",
+   "sha256": "13e75dc5c815d20ebf7924a48b777939142357d68aa37fa57806888c9643d46b",
+   "bytes": 1357563,
+   "pages": 136,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10818
+   },
+   "integrity_body": "vic_ibac"
+  },
+  {
+   "report_id": "vic-victorian-collaborative-centre-for-mental-health-and-wellbeing-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Victorian Collaborative Centre for Mental Health and Wellbeing",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b02f8/globalassets/tabled-paper-documents/tabled-paper-10819/victorian-collaborative-centre-for-mental-health-and-wellbeing-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10819",
+   "sha256": "2b622010e92f0d1407c28d22a40566bddf13b4120884c2cec1cbccd9ae52e629",
+   "bytes": 6710910,
+   "pages": 80,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10819
+   }
+  },
+  {
+   "report_id": "vic-department-of-the-legislative-council-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Department of the Legislative Council",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b02d9/globalassets/tabled-paper-documents/tabled-paper-10821/dlc-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10821",
+   "sha256": "de181ddae0bdef2689420bbcfe50699b71051d6e599f0c5e487775915ab64154",
+   "bytes": 14736817,
+   "pages": 84,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10821
+   }
+  },
+  {
+   "report_id": "vic-regional-development-victoria-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Regional Development Victoria",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b02f4/globalassets/tabled-paper-documents/tabled-paper-10836/final-version-sent-for-tabling_web-publishing---regional-development-victoria-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10836",
+   "sha256": "b1e391e8bfd920f1f958a355db5a46cf063a85ebe776158d1b7e1a5fb3846ab2",
+   "bytes": 6862542,
+   "pages": 60,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10836
+   }
+  },
+  {
+   "report_id": "vic-public-record-office-victoria-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Public Record Office Victoria",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b02f8/globalassets/tabled-paper-documents/tabled-paper-10837/prov-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10837",
+   "sha256": "667047817854dec1d545151bc06c266fbd149f3bf1dc1974f6c86c2a4131aaba",
+   "bytes": 9285771,
+   "pages": 33,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10837
+   }
+  },
+  {
+   "report_id": "vic-mental-health-and-wellbeing-commission-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Mental Health and Wellbeing Commission",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b02fd/globalassets/tabled-paper-documents/tabled-paper-10843/mental-health-and-wellbeing-commission-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10843",
+   "sha256": "b4a146ae8c6f723fd2456e27a19fa388b1dc4e8f0ddeee880cd8884f64f47be2",
+   "bytes": 6077540,
+   "pages": 76,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10843
+   }
+  },
+  {
+   "report_id": "vic-department-of-the-legislative-assembly-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Department of the Legislative Assembly",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b0303/globalassets/tabled-paper-documents/tabled-paper-10873/dla-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10873",
+   "sha256": "7434a3278d1b45cb8dd2dfdafa578b3fbe88ad557d27e35d88b9b0847699bcd1",
+   "bytes": 10297821,
+   "pages": 68,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10873
+   }
+  },
+  {
+   "report_id": "vic-parliamentary-workplace-standards-and-integrity-commission-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Parliamentary Workplace Standards and Integrity Commission",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b0304/globalassets/tabled-paper-documents/tabled-paper-10874/pwsic-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10874",
+   "sha256": "0aca16df477d720e0094cd683f389e22fd90cfd659a6252d856ce8d03c7b154c",
+   "bytes": 2252249,
+   "pages": 55,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10874
+   }
+  },
+  {
+   "report_id": "vic-magistrates-court-of-victoria-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Magistrates' Court of Victoria",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b0308/globalassets/tabled-paper-documents/tabled-paper-10875/magistrates-court-of-victoria-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10875",
+   "sha256": "5256fc27bace9576354d64ed87afbfab1f4afdb74f4d71a05f055fe6f1c31800",
+   "bytes": 10947429,
+   "pages": 32,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10875
+   }
+  },
+  {
+   "report_id": "vic-professional-standards-councils-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Professional Standards Councils",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b030a/globalassets/tabled-paper-documents/tabled-paper-10876/victorian-professional-standards-councils-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10876",
+   "sha256": "d84e3006886c5b60a672d6d7ae4d23a7a900afc1fcbcc5b6d6f400061f142ebe",
+   "bytes": 4469486,
+   "pages": 72,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10876
+   },
+   "file_note": "Joint report for the Australian councils, tabled in Victoria. National figures include other jurisdictions."
+  },
+  {
+   "report_id": "vic-county-court-of-victoria-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "County Court of Victoria",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b030b/globalassets/tabled-paper-documents/tabled-paper-10877/county-court-of-victoria-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10877",
+   "sha256": "df47892cb0f28e39bb51f33ea45e06c697d344ef3b3f0250df7adf860fbd6583",
+   "bytes": 4879166,
+   "pages": 74,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10877
+   }
+  },
+  {
+   "report_id": "vic-victims-of-crime-financial-assistance-scheme-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Victims of Crime Financial Assistance Scheme",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b030c/globalassets/tabled-paper-documents/tabled-paper-10878/victims-of-crime-financial-assistance-scheme-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10878",
+   "sha256": "62627ebb918fdcc9843ee6b7de091daee58e540a2c6fc32cd8c75970be6ce0fb",
+   "bytes": 1976899,
+   "pages": 59,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10878
+   }
+  },
+  {
+   "report_id": "vic-harness-racing-victoria-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Harness Racing Victoria",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b0315/globalassets/tabled-paper-documents/tabled-paper-10881/harness-racing-victoria-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10881",
+   "sha256": "0f459f20d40b32703901132f7f84c1ddc94bc0f3296c57f4d8f2abea98ee45a9",
+   "bytes": 18836035,
+   "pages": 48,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10881
+   }
+  },
+  {
+   "report_id": "vic-police-registration-and-services-board-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Police Registration and Services Board",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b0315/globalassets/tabled-paper-documents/tabled-paper-10882/police-registration-and-services-board-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10882",
+   "sha256": "bb1bfe0f87fe5f3970b38463079c4ce721cfe8d6373fe9a12d67efe5ba99287b",
+   "bytes": 1476902,
+   "pages": 33,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10882
+   }
+  },
+  {
+   "report_id": "vic-department-of-parliamentary-services-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Department of Parliamentary Services",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b0319/globalassets/tabled-paper-documents/tabled-paper-10883/dps-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10883",
+   "sha256": "ae0b7f5740273eda283103cb47a805882ba8c94816570a1e7979286f5bfe4a87",
+   "bytes": 8336862,
+   "pages": 116,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10883
+   }
+  },
+  {
+   "report_id": "vic-victorian-civil-and-administrative-tribunal-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Victorian Civil and Administrative Tribunal",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b031d/globalassets/tabled-paper-documents/tabled-paper-10884/victorian-civil-and-administrative-tribunal-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10884",
+   "sha256": "6df480568dc743eb005449fdbf149c913dcb9085e168e419d5665efe9ad939c3",
+   "bytes": 13349905,
+   "pages": 132,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10884
+   }
+  },
+  {
+   "report_id": "vic-national-health-practitioner-ombudsman-and-national-health-privacy-commissioner-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "National Health Practitioner Ombudsman and National Health Privacy Commissioner",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b031f/globalassets/tabled-paper-documents/tabled-paper-10885/national-health-practitioner-ombudsman-and-national-health-privacy-commissioner-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10885",
+   "sha256": "dfaa9a2a989daeb8d5d3c4981a529556d7dbb8e04181e9846d73c47e9a752234",
+   "bytes": 3165476,
+   "pages": 112,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10885
+   },
+   "file_note": "National report tabled in Victoria. The Ombudsman and the Privacy Commissioner report complaints separately."
+  },
+  {
+   "report_id": "vic-victims-of-crime-commissioner-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Victims of Crime Commissioner",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b0320/globalassets/tabled-paper-documents/tabled-paper-10886/victims-of-crime-commissioner-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10886",
+   "sha256": "197a10b7f9a4e5bd4a5f402b7b5ee130d10a2142f77a91ea4b2facc48f67d42d",
+   "bytes": 837639,
+   "pages": 29,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10886
+   }
+  },
+  {
+   "report_id": "vic-national-health-funding-pool-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "National Health Funding Pool",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b0328/globalassets/tabled-paper-documents/tabled-paper-10887/national-health-funding-pool-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10887",
+   "sha256": "bb10b5830f5822f151badbaa33c74960c63d4d844e3cb74b49c4edc0388bf311",
+   "bytes": 25077238,
+   "pages": 276,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10887
+   },
+   "file_note": "National report tabled in Victoria. The report distinguishes each jurisdiction and covers hospital funding administered through several channels."
+  },
+  {
+   "report_id": "vic-australian-health-practitioner-regulation-agency-and-national-boards-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Australian Health Practitioner Regulation Agency and National Boards",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b0308/globalassets/tabled-paper-documents/tabled-paper-10888/australian-health-pracitioner-regulation-agency-and-national-boards-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10888",
+   "sha256": "6f6b3dd0d69014fed116eaea5d730bffe2a66d1a65867c258af089f36bd798e7",
+   "bytes": 14245379,
+   "pages": 128,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10888
+   },
+   "file_note": "National report tabled in Victoria. Figures cover Australia unless otherwise stated."
+  },
+  {
+   "report_id": "vic-victims-of-crime-assistance-tribunal-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Victims of Crime Assistance Tribunal",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b030b/globalassets/tabled-paper-documents/tabled-paper-10889/victims-of-crime-assistance-tribunal-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10889",
+   "sha256": "1050d7a1d9ff341ffa5cb9c2cbd22be983b50836679b7928510c2a033cfabd13",
+   "bytes": 8275761,
+   "pages": 20,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10889
+   }
+  },
+  {
+   "report_id": "vic-asset-confiscation-operations-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Asset Confiscation Operations",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b030b/globalassets/tabled-paper-documents/tabled-paper-10890/asset-confiscation-operations-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10890",
+   "sha256": "29765809b2f5236b5832fd8aa05bbce237f0d6cd52bc8b403dc9766279848e93",
+   "bytes": 357210,
+   "pages": 7,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10890
+   }
+  },
+  {
+   "report_id": "vic-radiation-advisory-committee-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Radiation Advisory Committee",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b030c/globalassets/tabled-paper-documents/tabled-paper-10891/radiation-advisory-committee-annual-report-2025-2026.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10891",
+   "sha256": "250f46bee5e3998631ff0d7344f6f3019255d4aecb03b3cbec967eb294848d4d",
+   "bytes": 282339,
+   "pages": 10,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10891
+   }
+  },
+  {
+   "report_id": "vic-court-services-victoria-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Court Services Victoria",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b030d/globalassets/tabled-paper-documents/tabled-paper-10892/court-services-victoria-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10892",
+   "sha256": "619e385870dcdd3300a9b5fb420980e713ff5a4104a53fa13d4bcd9f78b694d8",
+   "bytes": 1708174,
+   "pages": 154,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10892
+   }
+  },
+  {
+   "report_id": "vic-public-interest-monitor-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Public Interest Monitor",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b030f/globalassets/tabled-paper-documents/tabled-paper-10893/public-interest-monitor-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10893",
+   "sha256": "81ca38c463e5378fa3be5c2ff1e07e1e338ea941c740f2b94bed703fb74fd8e4",
+   "bytes": 7167865,
+   "pages": 12,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10893
+   },
+   "file_note": "Scanned document. The reporting period on the cover ends on 30 June 2026. Section 8.1 instead specifies the year ending 30 June 2027. Application counts are excluded from the structured figures."
+  },
+  {
+   "report_id": "vic-judicial-commission-of-victoria-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Judicial Commission of Victoria",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b0312/globalassets/tabled-paper-documents/tabled-paper-10894/judicial-commission-of-victoria-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10894",
+   "sha256": "1b13f5f992a83635e9ce738cfc9832e64c9cc32e7e8ae3cf3237b6c839fa963b",
+   "bytes": 5757961,
+   "pages": 142,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-21",
+    "basis": "released",
+    "paper_id": 10894
+   }
+  },
+  {
+   "report_id": "vic-childrens-court-of-victoria-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Children's Court of Victoria",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b0316/globalassets/tabled-paper-documents/tabled-paper-10897/childrens-court-of-victoria-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10897",
+   "sha256": "5fe53c1195cacf0216e86065e12b9e47aba599d49b51b9569d1fcdaa5055ca99",
+   "bytes": 366747,
+   "pages": 18,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-22",
+    "basis": "released",
+    "paper_id": 10897
+   }
+  },
+  {
+   "report_id": "vic-legal-services-council-and-commissioner-for-uniform-legal-services-regulation-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Legal Services Council and Commissioner for Uniform Legal Services Regulation",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b0317/globalassets/tabled-paper-documents/tabled-paper-10898/legal-services-council-and-commissioner-for-uniform-legal-services-regulation-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10898",
+   "sha256": "5ad6fdf28675f7693c6c879cc8c0687fec9cfe2b0162ff44b142d66cf2e1bac6",
+   "bytes": 3071277,
+   "pages": 72,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-22",
+    "basis": "released",
+    "paper_id": 10898
+   },
+   "file_note": "Joint report covering New South Wales, Victoria and Western Australia. Jurisdiction totals and overall counts overlap."
+  },
+  {
+   "report_id": "vic-victorian-equal-opportunity-and-human-rights-commission-2025-tabled-paper-10899",
+   "jurisdiction": "VIC",
+   "agency": "Victorian Equal Opportunity and Human Rights Commission",
+   "reporting_year": "2025",
+   "document_kind": "Annual Report on the Operation of the Charter of Human Rights and Responsibilities 2006 (Vic)",
+   "edition": "statutory_return",
+   "source_url": "https://www.parliament.vic.gov.au/4b0318/globalassets/tabled-paper-documents/tabled-paper-10899/charter-report-veohrc-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10899",
+   "sha256": "72884aaea1396f9b421a9b9b5b1a68916ca3b13f1d82cd9cf908a2dfa0df270b",
+   "bytes": 388808,
+   "pages": 14,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-22",
+    "basis": "released",
+    "paper_id": 10899
+   },
+   "file_note": "The cover and letter identify this as the 2025 Charter report. Parliament files it under 2025-26."
+  },
+  {
+   "report_id": "vic-treaty-authority-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Treaty Authority",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b031b/globalassets/tabled-paper-documents/tabled-paper-10901/treaty-authority-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10901",
+   "sha256": "066efa3eac6c0c2611213571ec8597a649e22baa335a55c491fd7522b3148bfc",
+   "bytes": 10634120,
+   "pages": 60,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-23",
+    "basis": "released",
+    "paper_id": 10901
+   },
+   "file_note": "Parliament published a separate explanation for the delay in tabling. This record covers the annual report."
+  },
+  {
+   "report_id": "vic-firefighters-registration-board-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Firefighters Registration Board",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b031d/globalassets/tabled-paper-documents/tabled-paper-10902/firefighters-registration-board-annual-report-2025-26.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10902",
+   "sha256": "725d5758cc2a91f2796e6c94daf268398d4d1e11776d484cb0b46e129d418c28",
+   "bytes": 227257,
+   "pages": 6,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-23",
+    "basis": "released",
+    "paper_id": 10902
+   }
+  },
+  {
+   "report_id": "vic-community-visitors-office-of-the-public-advocate-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Community Visitors (Office of the Public Advocate)",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b0321/globalassets/tabled-paper-documents/tabled-paper-10904/community-visitors-annual-report-2025-2026.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10904",
+   "sha256": "d51d690f09136e55cf484728b99fb387d879ce4e1a85659c9e6dc36a96b2a15c",
+   "bytes": 11019975,
+   "pages": 78,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "date": "2026-12-23",
+    "basis": "released",
+    "paper_id": 10904
+   }
+  }
+ ]
+}

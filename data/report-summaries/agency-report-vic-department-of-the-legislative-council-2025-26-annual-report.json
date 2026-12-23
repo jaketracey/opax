@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-department-of-the-legislative-council-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Department of the Legislative Council 2025-26 annual report",
+ "body": "Department of the Legislative Council",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b02d9/globalassets/tabled-paper-documents/tabled-paper-10821/dlc-annual-report-2025-26.pdf",
+  "document": "annual report",
+  "sha256": "de181ddae0bdef2689420bbcfe50699b71051d6e599f0c5e487775915ab64154",
+  "pages": 84,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "All 58 government bills introduced in the Council came from the Assembly.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02d9/globalassets/tabled-paper-documents/tabled-paper-10821/dlc-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 22
+     }
+    ]
+   },
+   {
+    "text": "Members spoke 646 times in second reading debates and examined 50 bills in committee.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02d9/globalassets/tabled-paper-documents/tabled-paper-10821/dlc-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 22
+     }
+    ]
+   },
+   {
+    "text": "Members outside government moved 116 motions, accounting for 67 per cent of the total.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02d9/globalassets/tabled-paper-documents/tabled-paper-10821/dlc-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 24
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

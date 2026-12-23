@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-harness-racing-victoria-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Harness Racing Victoria 2025-26 annual report",
+ "body": "Harness Racing Victoria",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b0315/globalassets/tabled-paper-documents/tabled-paper-10881/harness-racing-victoria-2025-26-annual-report.pdf",
+  "document": "annual report",
+  "sha256": "0f459f20d40b32703901132f7f84c1ddc94bc0f3296c57f4d8f2abea98ee45a9",
+  "pages": 48,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Before depreciation the group made a profit of $0.8 million, an improvement of $8.8 million on the previous year.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0315/globalassets/tabled-paper-documents/tabled-paper-10881/harness-racing-victoria-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 9
+     }
+    ]
+   },
+   {
+    "text": "The consolidated accounts show a loss from continuing operations after depreciation and other costs.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0315/globalassets/tabled-paper-documents/tabled-paper-10881/harness-racing-victoria-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 19
+     }
+    ]
+   },
+   {
+    "text": "The report attributes a $4.3 million rise in racing industry distributions to a full year under the new Tabcorp licence.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0315/globalassets/tabled-paper-documents/tabled-paper-10881/harness-racing-victoria-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 9
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

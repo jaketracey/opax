@@ -91,6 +91,18 @@ test('Department of Defence returns annual report rows, one per body and year', 
   const year = await find('Department of Defence 2024-25');
   assert.ok(year.results.some(r => r.body === 'Department of Defence' && r.year === '2024-25'));
 });
+test('VCCMHW finds the latest standalone report ahead of archived copies and departmental coverage', async () => {
+  const body = 'Victorian Collaborative Centre for Mental Health and Wellbeing';
+  for (const q of ['VCCMHW', body, 'VCCMHW 2025-26']) {
+    const { results } = await find(q);
+    assert.equal(results[0].body, body);
+    assert.equal(results[0].year, '2025-26');
+    assert.ok(results.some(r => r.slug === 'agency-report-vic-department-of-health-2025-26-annual-report'));
+  }
+  const earlier = await find('VCCMHW 2024-25');
+  assert.equal(earlier.results[0].year, '2024-25');
+});
+
 test('every official report search row has its own citation and a verbatim snippet', async () => {
   assert.ok(projected.length > 2000);
   assert.deepEqual([...new Set(projected.map(r => r.row.report_type))].sort(), ['agency_report', 'annual_report', 'integrity_report', 'royal_commission']);

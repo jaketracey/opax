@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-judicial-commission-of-victoria-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Judicial Commission of Victoria 2025-26 annual report",
+ "body": "Judicial Commission of Victoria",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b0312/globalassets/tabled-paper-documents/tabled-paper-10894/judicial-commission-of-victoria-2025-26-annual-report.pdf",
+  "document": "annual report",
+  "sha256": "1b13f5f992a83635e9ce738cfc9832e64c9cc32e7e8ae3cf3237b6c839fa963b",
+  "pages": 142,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The commission received 301 complaints concerning judicial officers and members of VCAT.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0312/globalassets/tabled-paper-documents/tabled-paper-10894/judicial-commission-of-victoria-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "text": "It finished 275 complaint investigations, the most it has completed in a year.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0312/globalassets/tabled-paper-documents/tabled-paper-10894/judicial-commission-of-victoria-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "text": "The commission reported 269 dismissals and 6 were referrals to the head of a jurisdiction.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0312/globalassets/tabled-paper-documents/tabled-paper-10894/judicial-commission-of-victoria-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 23
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-public-record-office-victoria-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Public Record Office Victoria 2025-26 annual report",
+ "body": "Public Record Office Victoria",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b02f8/globalassets/tabled-paper-documents/tabled-paper-10837/prov-annual-report-2025-26.pdf",
+  "document": "annual report",
+  "sha256": "667047817854dec1d545151bc06c266fbd149f3bf1dc1974f6c86c2a4131aaba",
+  "pages": 33,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The office opened Cabinet records to the public for the first time as access restrictions expired.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f8/globalassets/tabled-paper-documents/tabled-paper-10837/prov-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 16
+     }
+    ]
+   },
+   {
+    "text": "Those records fill 332 archive boxes and include 2 electronic databases covering material such as submissions and decisions.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f8/globalassets/tabled-paper-documents/tabled-paper-10837/prov-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 16
+     }
+    ]
+   },
+   {
+    "text": "The collection grew by 316,927 digital records and 215,415 physical items.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b02f8/globalassets/tabled-paper-documents/tabled-paper-10837/prov-annual-report-2025-26.pdf",
+      "document": "annual report",
+      "page": 25
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

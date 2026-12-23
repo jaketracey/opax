@@ -1,0 +1,77 @@
+{
+ "report_id": "vic-national-health-practitioner-ombudsman-and-national-health-privacy-commissioner-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  14,
+  15,
+  38,
+  49,
+  57
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "matters_received",
+   "label_as_published": "complaints to the Ombudsman",
+   "value": 873,
+   "value_as_published": "873",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 14,
+   "quote": "873 complaints to the Ombudsman"
+  },
+  {
+   "metric": "matters_received",
+   "label_as_published": "complaints to the Commissioner",
+   "value": 28,
+   "value_as_published": "28",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 15,
+   "quote": "28 complaints to the Commissioner"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "people",
+   "value": 600,
+   "value_as_published": "600",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 38,
+   "quote": "873 complaints to the Ombudsman. These complaints were made by 600 people",
+   "note": "People who complained to the Ombudsman nationally."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "complaints",
+   "value": 492,
+   "value_as_published": "492",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 49,
+   "quote": "492 complaints we received in 2025–26 about how a notification was handled",
+   "note": "Notification handling."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "issues",
+   "value": 1116,
+   "value_as_published": "1,116",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 49,
+   "quote": "1,116 issues across the 492 complaints",
+   "note": "Issues across notification complaints."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "registration-related complaints",
+   "value": 248,
+   "value_as_published": "248",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 57,
+   "quote": "248 registration-related complaints"
+  }
+ ]
+}

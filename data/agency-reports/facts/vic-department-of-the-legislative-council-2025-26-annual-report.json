@@ -1,0 +1,98 @@
+{
+ "report_id": "vic-department-of-the-legislative-council-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  22,
+  24,
+  73
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "Government bills",
+   "value": 58,
+   "value_as_published": "58",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 22,
+   "quote": "Government bills A total of 58"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "contributions to second reading debates",
+   "value": 646,
+   "value_as_published": "646",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 22,
+   "quote": "646 contributions to second reading debates"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "bills were considered in Committee of the whole",
+   "value": 50,
+   "value_as_published": "50",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 22,
+   "quote": "50 bills were considered in Committee of the whole"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "motions",
+   "value": 143,
+   "value_as_published": "143",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 24,
+   "quote": "Of the motions considered by the Council, 143 were agreed to as moved",
+   "note": "Agreed as moved."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "motions",
+   "value": 116,
+   "value_as_published": "116",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 24,
+   "quote": "members moved 116 of these motions",
+   "note": "Moved by non-government members."
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "TOTAL EXPENDITURE",
+   "value": 24628717,
+   "value_as_published": "24,628,717",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 73,
+   "quote": "TOTAL EXPENDITURE 26,351,026 24,628,717 23,572,442",
+   "note": "Includes departmental and member expenditure.",
+   "column_as_published": "2025‒26 Actual"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Departmental operations",
+   "value": 4682116,
+   "value_as_published": "4,682,116",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 73,
+   "quote": "Departmental operations 4,996,249 4,682,116",
+   "column_as_published": "2025‒26 Actual"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Legislative Council Standing Committees",
+   "value": 1962411,
+   "value_as_published": "1,962,411",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 73,
+   "quote": "Legislative Council Standing Committees 2,133,340 1,962,411",
+   "column_as_published": "2025‒26 Actual"
+  }
+ ]
+}

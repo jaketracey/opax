@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-victims-of-crime-commissioner-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Victims of Crime Commissioner 2025-26 annual report",
+ "body": "Victims of Crime Commissioner",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b0320/globalassets/tabled-paper-documents/tabled-paper-10886/victims-of-crime-commissioner-2025-26-annual-report.pdf",
+  "document": "annual report",
+  "sha256": "197a10b7f9a4e5bd4a5f402b7b5ee130d10a2142f77a91ea4b2facc48f67d42d",
+  "pages": 29,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Complaints and enquiries to the commissioner rose by 56 per cent to 474.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0320/globalassets/tabled-paper-documents/tabled-paper-10886/victims-of-crime-commissioner-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 14
+     }
+    ]
+   },
+   {
+    "text": "The commissioner investigated 14 complaints and made recommendations to agencies about compliance with the charter.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0320/globalassets/tabled-paper-documents/tabled-paper-10886/victims-of-crime-commissioner-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 14
+     }
+    ]
+   },
+   {
+    "text": "A further 12 victim survivors joined the 75-person panel that advises on how services could improve.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0320/globalassets/tabled-paper-documents/tabled-paper-10886/victims-of-crime-commissioner-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 15
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

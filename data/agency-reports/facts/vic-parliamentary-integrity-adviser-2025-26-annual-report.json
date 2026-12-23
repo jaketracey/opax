@@ -1,0 +1,64 @@
+{
+ "report_id": "vic-parliamentary-integrity-adviser-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  3,
+  7
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "persons who requested confidential written advice",
+   "value": 14,
+   "value_as_published": "14",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 7,
+   "quote": "persons who requested confidential written advice from the Parliamentary Integrity Adviser in the financial year; Answer: 14",
+   "note": "Most asked for advice without specifying a written reply."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "MLAs",
+   "value": 8,
+   "value_as_published": "8",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 7,
+   "quote": "14 (8 MLAs and 6 MLCs)",
+   "note": "Members seeking advice."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "MLCs",
+   "value": 6,
+   "value_as_published": "6",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 7,
+   "quote": "14 (8 MLAs and 6 MLCs)",
+   "note": "Members seeking advice."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "confidential written advices given",
+   "value": 13,
+   "value_as_published": "13",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 7,
+   "quote": "confidential written advices given in the financial year. Answer: 13"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "training sessions provided",
+   "value": 3,
+   "value_as_published": "3",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 7,
+   "quote": "training sessions provided in the financial year. Answer 3"
+  }
+ ]
+}

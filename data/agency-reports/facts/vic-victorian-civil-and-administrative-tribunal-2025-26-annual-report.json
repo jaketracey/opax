@@ -1,0 +1,87 @@
+{
+ "report_id": "vic-victorian-civil-and-administrative-tribunal-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  62,
+  64
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "matters_received",
+   "label_as_published": "Initiated",
+   "value": 82955,
+   "value_as_published": "82,955",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 62,
+   "quote": "Initiated 78,554 78,162 82,955",
+   "column_as_published": "2025-26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Finalised",
+   "value": 77993,
+   "value_as_published": "77,993",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 62,
+   "quote": "Finalised 89,510 79,716 77,993",
+   "column_as_published": "2025-26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "pending",
+   "value": 28036,
+   "value_as_published": "28,036",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 62,
+   "quote": "Pending 24,927 22,971 28,036",
+   "column_as_published": "2025-26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "clearance rate",
+   "value": 94,
+   "value_as_published": "94%",
+   "unit": "percent",
+   "period": "2025-26",
+   "page": 62,
+   "quote": "94% clearance rate"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Finalised within 12 months",
+   "value": 90,
+   "value_as_published": "90%",
+   "unit": "percent",
+   "period": "2025-26",
+   "page": 62,
+   "quote": "Finalised within 12 months 78% 89% 90%",
+   "column_as_published": "2025-26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "combined initiations",
+   "value": 53780,
+   "value_as_published": "53,780",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 64,
+   "quote": "Residential tenancies Now part of the Consumer Division 53,780 combined initiations",
+   "note": "Residential tenancies including RDRV."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "of all VCAT initiations",
+   "value": 64.8,
+   "value_as_published": "64.8%",
+   "unit": "percent",
+   "period": "2025-26",
+   "page": 64,
+   "quote": "64.8% of all VCAT initiations",
+   "note": "Residential tenancies including RDRV."
+  }
+ ]
+}

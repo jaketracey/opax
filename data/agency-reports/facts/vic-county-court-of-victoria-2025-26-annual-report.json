@@ -1,0 +1,103 @@
+{
+ "report_id": "vic-county-court-of-victoria-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  12,
+  36,
+  71
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "Initiations",
+   "value": 12511,
+   "value_as_published": "12,511",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 12,
+   "quote": "Initiations 11,794 12,511",
+   "note": "All County Court cases.",
+   "column_as_published": "2025–26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Finalised",
+   "value": 11680,
+   "value_as_published": "11,680",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 12,
+   "quote": "Finalised 11,168 11,680",
+   "note": "All County Court cases.",
+   "column_as_published": "2025–26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Pending",
+   "value": 13394,
+   "value_as_published": "13,394",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 12,
+   "quote": "Pending 12,934 13,394 +3.6%",
+   "note": "All County Court cases.",
+   "column_as_published": "2025–26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Overall County Court clearance ratio",
+   "value": 93.4,
+   "value_as_published": "93.4%",
+   "unit": "percent",
+   "period": "2025-26",
+   "page": 12,
+   "quote": "Overall County Court clearance ratio (%) 94.7% 93.4%",
+   "column_as_published": "2025–26"
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Total income from transactions",
+   "value": 91897,
+   "value_as_published": "91,897",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 71,
+   "quote": "Total income from transactions 91,897",
+   "column_as_published": "2026 Actuals"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee expenses and judicial officer remuneration",
+   "value": 79048,
+   "value_as_published": "79,048",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 71,
+   "quote": "Employee expenses and judicial officer remuneration 2 79,048",
+   "column_as_published": "2026 Actuals"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total expenses from transactions",
+   "value": 91923,
+   "value_as_published": "91,923",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 71,
+   "quote": "Total expenses from transactions 91,923",
+   "column_as_published": "2026 Actuals"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Net result",
+   "value": 471,
+   "value_as_published": "471",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 71,
+   "quote": "Net result 471",
+   "column_as_published": "2026 Actuals"
+  }
+ ]
+}

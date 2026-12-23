@@ -1,0 +1,76 @@
+{
+ "report_id": "vic-victorian-small-business-commission-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  6,
+  8,
+  10,
+  11,
+  12
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "matters_received",
+   "label_as_published": "Applications",
+   "value": 1918,
+   "value_as_published": "1,918",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 12,
+   "quote": "The VSBC received 1,918 applications for its alternative dispute resolution services and certificates"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "enquiries",
+   "value": 5801,
+   "value_as_published": "5,801",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 10,
+   "quote": "The VSBC contact centre answered 5,801 enquiries from Victorians by phone or email"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "matters",
+   "value": 28,
+   "value_as_published": "28%",
+   "unit": "percent",
+   "period": "2025-26",
+   "page": 11,
+   "quote": "resolved 28% of matters without requiring formal mediation",
+   "note": "Resolved before mediation."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "matters were mediated",
+   "value": 326,
+   "value_as_published": "326",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 11,
+   "quote": "326 matters were mediated"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "successfully resolved",
+   "value": 71,
+   "value_as_published": "71%",
+   "unit": "percent",
+   "period": "2025-26",
+   "page": 11,
+   "quote": "326 matters were mediated during the financial year, 71% of which were successfully resolved",
+   "note": "Mediated matters, page 11."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "client satisfaction rating",
+   "value": 95,
+   "value_as_published": "95%",
+   "unit": "percent",
+   "period": "2025-26",
+   "page": 6,
+   "quote": "95% client satisfaction rating"
+  }
+ ]
+}
