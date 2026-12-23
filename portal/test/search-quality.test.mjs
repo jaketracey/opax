@@ -94,14 +94,14 @@ test('the turns of one hearing collapse into its best-ranked card, with a count'
 
 // The page's own functions, run on fixture rows.
 const source = ts.createSourceFile('app.js', appText, ts.ScriptTarget.Latest, true);
-const wanted = ['renderResults', 'refreshSearchPassageFolds', 'highlightHTML', 'cleanPassage', 'committeeShortTitle', 'committeeResultTitle', 'committeeHouse'];
+const wanted = ['renderResults', 'publisherUrl', 'reportSourceLink', 'safeUrl', 'refreshSearchPassageFolds', 'highlightHTML', 'cleanPassage', 'committeeShortTitle', 'committeeResultTitle', 'committeeHouse'];
 const labelBlock = (text) => text.slice(text.indexOf('// speaker-label:begin'), text.indexOf('// speaker-label:end'));
 const declarations = labelBlock(appText) + '\n' + source.statements.filter((n) => ts.isFunctionDeclaration(n) && wanted.includes(n.name?.text)).map((n) => n.getText(source)).join('\n');
 function page(rows, overrides = {}) {
   const document = new JSDOM('<ul id="search-results"></ul>').window.document;
   const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
   const titleSubject = (r) => String(r.title).split(' — ').slice(1, -1).join(' — ');
-  const ctx = { document, esc, $: (id) => document.getElementById(id), entityHrefAttr: (href) => `href="${href}"`,
+  const ctx = { URL, document, esc, $: (id) => document.getElementById(id), entityHrefAttr: (href) => `href="${href}"`,
     isCommitteeChamber: (chamber) => /committee/.test(String(chamber || '').toLowerCase()),
     subjectHash: (_kind, name) => '/subject/' + name, STATE_NAMES: { federal: 'Federal' }, TOPICS: {},
     titleSubject, displayTitle: (r) => titleSubject(r) || r.title, isMultiSpeaker: () => false, isUnattributed: () => false,
@@ -282,4 +282,30 @@ test('clamped briefs, limited excerpts and catalogue rows only unfold their own 
     assert.equal(b.previousElementSibling.classList.contains('is-collapsed'), true);
   }
   assert.deepEqual(calls, []);
+});
+
+test('report results link to the cited page, keep evidence and avoid repeating a title as a passage', () => {
+  const title = 'Agency annual report', href = '/report/annual-report-example';
+  const report = { kind: 'report', title, href, snippet: title, source_url: 'https://agency.gov.au/publications?year=2026&edition=2' };
+  const quote = 'The commission received 2,428 referrals.';
+  const pdf = 'https://agency.gov.au/report.PDF#page=51';
+  const { document } = page([
+    report,
+    { ...report, snippet: quote, source_url: pdf, citation: { url: pdf, page: 51 } },
+    { ...report, source_url: 'https://opax.com.au/report/example' },
+    { ...report, source_url: 'javascript:invalid' },
+  ], { lastSearch: { query: 'agency', filters: {} } });
+  const [listing, cited, self, invalid] = document.querySelectorAll('#search-results > li');
+  assert.equal(listing.querySelector('a.result-title').getAttribute('href'), href);
+  assert.equal(listing.querySelector('.result-title mark').textContent, 'Agency');
+  assert.equal(listing.querySelector('.snippet, .search-passage-more'), null);
+  assert.equal(listing.querySelector('.ui-source-link').href, report.source_url);
+  assert.equal(cited.querySelector('.snippet').textContent, quote);
+  const source = cited.querySelector('.ui-source-link');
+  assert.equal(source.href, pdf);
+  assert.match(source.textContent, /PDF.*page 51/);
+  assert.ok(source.getAttribute('aria-label').includes(title));
+  assert.equal(source.target, '_blank');
+  assert.ok(source.relList.contains('noopener'));
+  for (const row of [self, invalid]) assert.equal(row.querySelector('.ui-source-link'), null);
 });

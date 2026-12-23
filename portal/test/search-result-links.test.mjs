@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 const app=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
 const source=app.slice(app.indexOf('function searchResultHref'),app.indexOf('/**\n * A small format menu'));
 const downloads=[],outcomes=[];
-const context={siteUrl:p=>'https://opax.com.au'+p,safeUrl:u=>typeof u==='string'&&/^https?:\/\//.test(u)?u:null,corpusVersion:()=> 'test',
+const context={URL,siteUrl:p=>'https://opax.com.au'+p,safeUrl:u=>typeof u==='string'&&/^https?:\/\//.test(u)?u:null,corpusVersion:()=> 'test',
  download:(name,mime,text)=>downloads.push({name,mime,text}),trackOutcome:(name,props)=>outcomes.push({name,props}),
  splitName:()=>({}),localISODate:()=> '2026-12-22'};
 runInNewContext(source,context);
@@ -66,4 +66,35 @@ test('official external links retain their origin and unsafe links are rejected'
 test('financial exports escape source text and spreadsheet formulas',()=>{
  const csv=context.sourcesCSV([{slug:'catalog-1',href:'/money',kind:'receipt',title:'=HYPERLINK("bad")',snippet:'one,two\nthree'}],[]);
  assert.match(csv,/'=HYPERLINK/);assert.match(csv,/"one,two\nthree"/);
+});
+
+test('search and Ask downloads retain publisher URLs and exact page anchors beside the OPAX record', () => {
+  const page = 'https://agency.gov.au/report.pdf#page=51';
+  const record = 'https://opax.com.au/report/example';
+  const rows = [
+    { kind: 'report', slug: 'example', title: 'Report', href: '/report/example', source_url: page, citation: { url: page, page: 51 } },
+    { kind: 'speech', slug: 'speech-1', href: '/doc/speech-1', url: 'https://opax.com.au/doc/speech-1',
+      source_url: 'https://parliament.example/sitting', excerpt_label: 'Excerpt only' },
+  ];
+  for (const format of ['csv', 'bibtex', 'ris']) {
+    context.exportSources(format, rows, [], 'opax-search');
+    const { text } = downloads.at(-1);
+    assert.ok(text.includes(record));
+    assert.ok(text.includes(page));
+    assert.ok(text.includes('https://parliament.example/sitting'));
+    if (format === 'csv') assert.ok(text.includes([record, page].join(',')));
+  }
+});
+
+test('explicit source choices survive and a missing or unsafe source never becomes a publisher', () => {
+  const url = 'https://agency.gov.au/index';
+  const sourceUrl = 'https://agency.gov.au/original';
+  assert.equal(context.exportReference({ sourceUrl, source_url: url }).sourceUrl, sourceUrl);
+  assert.equal(context.exportReference({ sourceUrl: '', url }).sourceUrl, '');
+  assert.equal(context.exportReference({ citation: { url } }).sourceUrl, url);
+  for (const source_url of ['https://opax.com.au/doc/1', 'https://www.opax.com.au:443/report/x', 'javascript:x', '/report/x', 'https://', 'https://user@example.org']) {
+    const row = context.exportReference({ source_url });
+    assert.equal(row.sourceUrl, '');
+    assert.equal(row.citationNote, '');
+  }
 });
