@@ -72,8 +72,13 @@ import type { VoiceEvent, VoiceStatus } from '../src/voice';
 import * as voice from '../src/voice';
 
 jest.mock('../src/voice', () => ({
+  __esModule: true,
   status: jest.fn(),
   requestCode: jest.fn(),
+  AppleButton: null,
+  signInWithApple: jest.fn(),
+  hasAppleSession: jest.fn(async () => false),
+  deleteWithApple: jest.fn(),
   consumeCode: jest.fn(),
   logout: jest.fn(),
   requestDeletionCode: jest.fn(),
@@ -701,6 +706,107 @@ describe('Voice consent page', () => {
     expect(setConsent).toHaveBeenCalledWith(false);
     expect(has(renderer, 'account-withdraw-consent')).toBe(false);
     expect(shows(renderer, accountCopy.consentNotGivenFooter)).toBe(true);
+  });
+});
+
+describe('Sign in with Apple', () => {
+  const email = 'example@privaterelay.appleid.com';
+  beforeEach(() => {
+    Object.assign(voice, { AppleButton: 'NativeAppleButton' });
+  });
+  afterEach(() => {
+    Object.assign(voice, { AppleButton: null });
+  });
+  const activate = async (renderer: Renderer) => {
+    await act(async () => {
+      renderer.root.findByProps({ testID: 'account-apple' }).props.onActivate();
+    });
+  };
+
+  test('returns to Talk without an email round trip and remembers the confirmed relay address', async () => {
+    mocked.signInWithApple.mockResolvedValueOnce({
+      ok: true,
+      value: { kind: 'signedIn', email, status: status() },
+    });
+    const renderer = await render(<TalkSignInScreen />);
+    expect(
+      renderer.root.findByProps({ testID: 'account-email' }).props.autoFocus,
+    ).toBe(false);
+    await activate(renderer);
+    expect(mocked.requestCode).not.toHaveBeenCalled();
+    expect(remembered()).toBe(email);
+    expect(router.dismissTo).toHaveBeenCalledWith('/talk');
+    expect(takeConsentAfterSignIn()).toBe(true);
+  });
+  test('Apple cancellation stays quiet, failure keeps email available, and a retry returns to Account', async () => {
+    mocked.signInWithApple
+      .mockResolvedValueOnce({ ok: false, error: 'cancelled' })
+      .mockResolvedValueOnce({ ok: false, error: 'network' })
+      .mockResolvedValueOnce({
+        ok: true,
+        value: { kind: 'signedIn', email, status: status() },
+      });
+    const renderer = await render(<SignInScreen />);
+    await activate(renderer);
+    expect(has(renderer, 'account-email-error')).toBe(false);
+    await activate(renderer);
+    expect(has(renderer, 'account-email-error')).toBe(true);
+    expect(has(renderer, 'account-send-code')).toBe(true);
+    expect(router.dismissTo).not.toHaveBeenCalled();
+    await activate(renderer);
+    expect(router.dismissTo).toHaveBeenCalledWith('/account');
+  });
+  test('requires the normal code for a matching account before accepting a session', async () => {
+    mocked.signInWithApple.mockResolvedValueOnce({
+      ok: true,
+      value: { kind: 'link', email, challengeId },
+    });
+    const renderer = await render(<SignInScreen />);
+    await activate(renderer);
+    expect(router.dismissTo).not.toHaveBeenCalled();
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/account/sign-in/code',
+      params: { email, challenge: challengeId, return: 'account' },
+    });
+    const code = await render(
+      <CodeStep email={email} challenge={challengeId} onSignedIn={jest.fn()} />,
+    );
+    expect(shows(code, 'connect Apple to your existing OPAX account')).toBe(
+      true,
+    );
+    expect(remembered()).toBeFalsy();
+  });
+  test('revocation clears the account immediately even before a network refresh', async () => {
+    let listener!: (event: VoiceEvent) => void;
+    mocked.subscribe.mockImplementation((value) => {
+      listener = value;
+      return () => {};
+    });
+    mocked.status.mockResolvedValue({ ok: true, value: status() });
+    await render(<AccountGroups />);
+    await act(async () => {
+      codeAccepted(email, status());
+    });
+    expect(remembered()).toBe(email);
+    await act(async () =>
+      listener({ type: 'status', status: null, sessionEnded: true }),
+    );
+    expect(remembered()).toBeFalsy();
+  });
+  test('Apple deletion asks first and cancellation preserves the session', async () => {
+    mocked.hasAppleSession.mockResolvedValueOnce(true);
+    mocked.deleteWithApple.mockResolvedValueOnce({
+      ok: false,
+      error: 'cancelled',
+    });
+    codeAccepted(email, status());
+    const renderer = await render(<DeleteIntro />);
+    await press(renderer, 'account-delete-apple');
+    expect(mocked.deleteWithApple).not.toHaveBeenCalled();
+    await confirmLast();
+    expect(mocked.deleteWithApple).toHaveBeenCalledTimes(1);
+    expect(remembered()).toBe(email);
+    expect(has(renderer, 'account-delete-error')).toBe(false);
   });
 });
 

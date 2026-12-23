@@ -62,7 +62,13 @@ and end calls on background (the core already handles lifecycle).
 
 The native production gate compares the embedded method/path list with `AuthRoute`
 before any I/O. Credentials remain in the origin-scoped this-device-only Keychain;
-Cookie and Origin are attached only to those ten routes, never to catalog data,
+iOS adds four Apple challenge and proof routes to the ten common routes. The
+native system sheet only requests email. Apple tokens and pending link proofs
+stay native. Matching a pre-existing address requires the normal email code once.
+A hidden relay address can create a separate account. To delete an Apple account
+link, the user can reauthenticate with Apple and delete the OPAX account, then
+remove the authorisation in Apple Settings. OPAX holds no Apple refresh token.
+Cookie and Origin are attached only to approved routes, never to catalog data,
 provider hosts or a browser. Redirects and ambient cookie jars remain disabled.
 
 `report-answer.ts` exposes `reportAnswer(recordPath)` for Talk. It uses the shared

@@ -5,6 +5,8 @@ public enum AuthRoute: String, CaseIterable, Sendable {
     case voiceConnect = "/api/voice/connect", voiceFinish = "/api/voice/finish"
     case communityStatus = "/api/community/status"
     case requestCode = "/api/community/auth/request", consumeCode = "/api/community/auth/consume-code"
+    case appleChallenge = "/api/community/auth/apple/challenge", appleSignIn = "/api/community/auth/apple"
+    case appleDeletionChallenge = "/api/community/account/apple/challenge", appleDelete = "/api/community/account/apple/delete"
     case logout = "/api/community/auth/logout"
     case deletionCode = "/api/community/account/deletion-code", deleteAccount = "/api/community/account/delete"
     public var method: String {
@@ -118,6 +120,7 @@ public actor VoiceHTTPClient {
     private let store: any CredentialStore
     private let transport: any HTTPTransport
     private let clock: any VoiceClock
+    private var appleLink: (id: String, user: String, proof: String, email: String)?
     private var revokedCredentials: [SessionCredential] = []
     public init(policy: RoutePolicy = RoutePolicy(), store: any CredentialStore,
                 transport: any HTTPTransport, clock: any VoiceClock = SystemVoiceClock()) {
@@ -259,26 +262,92 @@ public actor VoiceHTTPClient {
         return result
     }
     public func requestCode(email: String) async throws -> CodeChallenge {
+        appleLink = nil
+        return try await sendCode(email: email)
+    }
+    public func resendAppleCode(challengeID: String) async throws -> CodeChallenge {
+        guard let pending = appleLink, pending.id == challengeID else { throw VoiceFailure.invalidResponse }
+        let code = try await sendCode(email: pending.email)
+        guard appleLink?.id == challengeID else { throw VoiceFailure.invalidResponse }
+        appleLink?.id = code.challengeID
+        return code
+    }
+    private func sendCode(email: String) async throws -> CodeChallenge {
         struct Body: Encodable { let email: String; let client = "ios" }
-        return try JSONDecoder().decode(CodeChallenge.self, from: await request(.requestCode, body: JSONEncoder().encode(Body(email: email))).body)
+        let result = try JSONDecoder().decode(CodeChallenge.self, from: await request(.requestCode, body: JSONEncoder().encode(Body(email: email))).body)
+        return result
     }
     public func consumeCode(challengeID: String, code: String) async throws {
         guard code.range(of: "^[0-9]{8}$", options: .regularExpression) != nil else { throw VoiceFailure.invalidResponse }
-        struct Body: Encodable { let challenge_id: String; let code: String }
-        let (response, sent) = try await perform(.consumeCode, body: JSONEncoder().encode(Body(challenge_id: challengeID, code: code)))
+        struct Body: Encodable { let challenge_id: String; let code: String; let apple_link: String? }
+        let link = appleLink?.id == challengeID ? appleLink : nil
+        let (response, sent) = try await perform(.consumeCode, body: JSONEncoder().encode(Body(challenge_id: challengeID, code: code, apple_link: link?.proof)))
         struct Result: Decodable { let signed_in: Bool }
         guard try JSONDecoder().decode(Result.self, from: response.body).signed_in else {
             try await clearCredential(sent); throw VoiceFailure.signedOut
         }
+        try await storeSession(response, user: link?.user)
+    }
+    private func storeSession(_ response: HTTPResponse, user: String?) async throws {
         guard let header = response.header("Set-Cookie") else { throw VoiceFailure.invalidResponse }
-        try await store.write(SessionCookie.parse(header, now: await clock.now()))
+        let cookie = try SessionCookie.parse(header, now: await clock.now())
+        try await store.write(SessionCredential(token: cookie.token, expiresAt: cookie.expiresAt, appleUser: user))
+        appleLink = nil
     }
     public func logout(everywhere: Bool = false) async throws {
+        appleLink = nil
         struct Body: Encodable { let everywhere: Bool }
         let prepared = try await prepare(.logout, body: JSONEncoder().encode(Body(everywhere: everywhere)))
         do { _ = try await execute(prepared, route: .logout) }
         catch { try await clearCredential(prepared.credential); throw error }
         try await clearCredential(prepared.credential)
+    }
+    public func appleChallenge(deleting: Bool) async throws -> AppleChallenge {
+        let route: AuthRoute = deleting ? .appleDeletionChallenge : .appleChallenge
+        let sent = try await credential()
+        guard deleting ? sent?.appleUser != nil : sent == nil else { throw VoiceFailure.forbidden }
+        let request = preparedRequest(route, body: Data("{}".utf8), credential: sent)
+        let response = try await execute(request, route: route)
+        let value = try JSONDecoder().decode(AppleChallenge.self, from: response.body)
+        guard value.challenge.utf8.count == 43, value.nonce.utf8.count == 64 else { throw VoiceFailure.invalidResponse }
+        return value
+    }
+    public func signInWithApple(_ proof: AppleProof) async throws -> AppleResult {
+        struct Result: Decodable { let signed_in: Bool; let email: String; let apple_link: String? }
+        guard try await credential() == nil else { throw VoiceFailure.forbidden }
+        let request = preparedRequest(.appleSignIn, body: try JSONEncoder().encode(proof), credential: nil)
+        let response = try await execute(request, route: .appleSignIn)
+        let result = try JSONDecoder().decode(Result.self, from: response.body)
+        guard result.email.contains("@"), result.email.count <= 254, try await credential() == nil else {
+            throw VoiceFailure.invalidResponse
+        }
+        if result.signed_in {
+            try await storeSession(response, user: proof.user)
+            return .signedIn(result.email)
+        }
+        guard let link = result.apple_link, link.utf8.count == 43 else { throw VoiceFailure.invalidResponse }
+        let code = try await requestCode(email: result.email)
+        appleLink = (code.challengeID, proof.user, link, result.email)
+        return .confirmEmail(result.email, code.challengeID)
+    }
+    public func hasAppleSession() async -> Bool { (try? await credential())?.appleUser != nil }
+    public func checkAppleSession(onRevoked: @Sendable () -> Void = {}, _ revoked: @Sendable (String) async -> Bool) async -> Bool {
+        guard let sent = try? await credential(), let user = sent.appleUser, await revoked(user),
+              let current = try? await credential(), current == sent else { return false }
+        try? await clearCredential(sent)
+        onRevoked()
+        let request = preparedRequest(.logout, body: Data("{}".utf8), credential: sent)
+        _ = try? await execute(request, route: .logout)
+        return true
+    }
+    func deleteWithApple(_ proof: AppleProof) async throws -> AccountDeletion {
+        guard let sent = try await credential(), sent.appleUser == proof.user else { throw VoiceFailure.forbidden }
+        let request = preparedRequest(.appleDelete, body: try JSONEncoder().encode(proof), credential: sent)
+        let response = try await execute(request, route: .appleDelete)
+        let result = try JSONDecoder().decode(AccountDeletion.self, from: response.body)
+        guard result.deleted, result.signedOut else { throw VoiceFailure.invalidResponse }
+        try await clearCredential(sent)
+        return result
     }
     func start() async throws -> Reservation {
         let response = try await request(.voiceStart, body: Data("{}".utf8))

@@ -14,6 +14,12 @@
     "POST /api/community/account/deletion-code",
     "POST /api/community/account/delete"
   ],
+  "iosRoutes": [
+    "POST /api/community/auth/apple/challenge",
+    "POST /api/community/auth/apple",
+    "POST /api/community/account/apple/challenge",
+    "POST /api/community/account/apple/delete"
+  ],
   "linkedDataTypes": [
     "EmailAddress",
     "UserID",

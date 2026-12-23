@@ -1196,7 +1196,12 @@ class ProductionVoiceTests(unittest.TestCase):
     def info(self):
         return {"NSMicrophoneUsageDescription": verify.VOICE_POLICY["microphonePurpose"],
                 "OPAXProductionVoiceEnabled": True, "OPAXVoiceConsentDefault": False,
-                "OPAXVoiceAllowedRoutes": verify.VOICE_POLICY["routes"]}
+                "OPAXVoiceAllowedRoutes": verify.VOICE_POLICY["routes"] + verify.VOICE_POLICY["iosRoutes"]}
+
+    def test_ios_requires_apple_routes_and_disallows_extras(self):
+        for routes in (verify.VOICE_POLICY["routes"], self.info()["OPAXVoiceAllowedRoutes"] + ["POST /other"]):
+            with self.assertRaises(ReleaseError):
+                verify.verify_voice_info({**self.info(), "OPAXVoiceAllowedRoutes": routes}, True)
 
     def manifest(self):
         # The voice label's linked App Functionality types; Product Interaction

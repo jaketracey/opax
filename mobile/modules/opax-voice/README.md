@@ -220,7 +220,7 @@ Jake alone checks echo cancellation on physical hardware, Siri/calls/alarms, Blu
 | Nullable Worker status, unknown open states, disabled priority, ID-free bridge status | [Models.swift:39](ios/OpaxVoiceCore/Sources/OpaxVoiceCore/Models.swift#L39)                                    |
 | Opaque credential and storage DTO                                                     | [Credentials.swift:5](ios/OpaxVoiceCore/Sources/OpaxVoiceCore/Credentials.swift#L5)                            |
 | Origin-scoped Keychain and atomic compare-and-clear                                   | [Credentials.swift:29](ios/OpaxVoiceCore/Sources/OpaxVoiceCore/Credentials.swift#L29)                          |
-| Ten exact routes/methods and scoped Cookie/Origin                                     | [HTTPClient.swift:3](ios/OpaxVoiceCore/Sources/OpaxVoiceCore/HTTPClient.swift#L3)                              |
+| Ten shared routes plus four iOS Apple routes and scoped Cookie/Origin                                     | [HTTPClient.swift:3](ios/OpaxVoiceCore/Sources/OpaxVoiceCore/HTTPClient.swift#L3)                              |
 | Request snapshot, fresh 403 classification, code exchange and logout                  | [HTTPClient.swift:97](ios/OpaxVoiceCore/Sources/OpaxVoiceCore/HTTPClient.swift#L97)                            |
 | Malformed start cleanup and no device-clock reservation veto                          | [HTTPClient.swift:222](ios/OpaxVoiceCore/Sources/OpaxVoiceCore/HTTPClient.swift#L222)                          |
 | Cookie-free session and redirect refusal                                              | [HTTPClient.swift:319](ios/OpaxVoiceCore/Sources/OpaxVoiceCore/HTTPClient.swift#L319)                          |

@@ -1,4 +1,6 @@
-const policy = require('../voice-production-policy.json');
+const common = require('../voice-production-policy.json');
+// Android reads the common routes directly from the same JSON in Gradle.
+const policy = { ...common, routes: [...common.routes, ...common.iosRoutes] };
 
 // One build-time switch; production ships the reviewed Talk and Account UI. No OTA
 // or runtime override can add the pods, permission or production compile gate.
@@ -30,7 +32,8 @@ function voicePrivacyManifest(existing = {}) {
   );
   for (const entry of types) {
     const same = merged.find(
-      (row) => row.NSPrivacyCollectedDataType === entry.NSPrivacyCollectedDataType,
+      (row) =>
+        row.NSPrivacyCollectedDataType === entry.NSPrivacyCollectedDataType,
     );
     if (!same) {
       merged.push(entry);

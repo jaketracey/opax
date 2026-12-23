@@ -191,6 +191,9 @@ const config: ExpoConfig = {
   },
   ios: {
     bundleIdentifier: 'au.com.opax.app',
+    ...(!androidBuild && (productionVoice || variant === 'development')
+      ? { entitlements: { 'com.apple.developer.applesignin': ['Default'] } }
+      : {}),
     icon: {
       light: './assets/icon/icon.png',
       dark: './assets/icon/icon-dark.png',

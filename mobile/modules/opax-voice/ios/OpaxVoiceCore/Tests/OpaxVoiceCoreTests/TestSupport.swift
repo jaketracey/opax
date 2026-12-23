@@ -92,7 +92,7 @@ actor FixtureHTTP: HTTPTransport {
         case .requestCode: return HTTPResponse(status: 200, body: json(["sent": true, "challenge_id": "fixture-challenge"]))
         case .consumeCode: return HTTPResponse(status: 200, headers: ["Set-Cookie": "__Host-opax_session=\(fixtureToken); Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000"], body: json(["signed_in": true]))
         case .logout: statusBody = signedStatus(signedIn: false); return HTTPResponse(status: 200, body: json(["signed_out": true]))
-        case .deletionCode, .deleteAccount: throw VoiceFailure.invalidResponse // explicit Worker fixture required
+        case .deletionCode, .deleteAccount, .appleChallenge, .appleSignIn, .appleDeletionChallenge, .appleDelete: throw VoiceFailure.invalidResponse // explicit Worker fixture required
         case .voiceConnect: throw VoiceFailure.forbidden
         }
     }

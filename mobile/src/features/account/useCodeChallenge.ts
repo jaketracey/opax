@@ -7,8 +7,13 @@ import { codeGate, resendWait, type Challenge } from './code';
 const issued = new Map<string, Challenge>();
 
 /** Records a challenge the Worker has just issued; returns its id. */
-export function issueChallenge(id: string): string {
-  issued.set(id, { id, sentAt: Date.now(), attempts: 0 });
+export function issueChallenge(id: string, linkingApple = false): string {
+  issued.set(id, {
+    id,
+    sentAt: Date.now(),
+    attempts: 0,
+    ...(linkingApple ? { linkingApple } : {}),
+  });
   return id;
 }
 
@@ -41,7 +46,7 @@ export function useCodeChallenge(initialId: string | null = null) {
     /** The same, in the 10-second steps VoiceOver hears. */
     spokenWait: spokenWait(wait),
     issued(next: string) {
-      issueChallenge(next);
+      issueChallenge(next, challenge?.linkingApple);
       setNow(Date.now());
       setId(next);
       setChallenge(issued.get(next)!);

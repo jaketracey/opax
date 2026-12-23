@@ -9,7 +9,11 @@ import { accountSessionChanged } from './session-change';
 // native Keychain. The address is remembered in the app's own storage while
 // signed in (specs/account.md 2.6), so the sheet still says whose account it
 // is after a relaunch; it is never sent anywhere or logged.
-export type AccountNotice = 'signedOut' | 'deleted' | 'localChatsError';
+export type AccountNotice =
+  | 'signedOut'
+  | 'deleted'
+  | 'appleDeleted'
+  | 'localChatsError';
 export type AccountState = {
   status: VoiceStatus | null;
   error: VoiceFailure | null;
@@ -109,9 +113,12 @@ export function accountSignedIn(value: AccountState): boolean {
 export const noticeText = (notice: AccountNotice) =>
   notice === 'signedOut'
     ? accountCopy.signedOutNotice
-    : notice === 'deleted'
-      ? accountCopy.deletedNotice
-      : accountCopy.localChatsError;
+    : notice === 'appleDeleted'
+      ? accountCopy.deletedNotice +
+        ' To disconnect Apple too, open Settings, tap your name, then Sign in with Apple and select OPAX.'
+      : notice === 'deleted'
+        ? accountCopy.deletedNotice
+        : accountCopy.localChatsError;
 
 /** A fresh status read; the latest request wins. */
 export async function refreshAccount(): Promise<void> {
@@ -161,13 +168,17 @@ export async function signOut(): Promise<void> {
 }
 
 /** Deleted on the server: signed out, with the deletion notice (6.5). */
-export function accountDeleted(localChatsCleared = true) {
+export function accountDeleted(localChatsCleared = true, withApple = false) {
   accountSessionChanged();
   forget();
   update({
     status: null,
     email: null,
-    notice: localChatsCleared ? 'deleted' : 'localChatsError',
+    notice: localChatsCleared
+      ? withApple
+        ? 'appleDeleted'
+        : 'deleted'
+      : 'localChatsError',
   });
   void refreshAccount();
 }
@@ -209,6 +220,14 @@ export function useAccount(): AccountState {
       // A failed refresh also clears it, so a cleared status never starts
       // another read: Try again does.
       if (event.type !== 'status') return;
+      if (event.sessionEnded && (state.email || held(state.status))) {
+        // Revocation is final even if the next network status read fails.
+        request++;
+        accountSessionChanged();
+        forget();
+        update({ status: null, email: null, checking: false, cleared: true });
+        return;
+      }
       if (event.status)
         update({ status: event.status, error: null, cleared: false });
       else update({ status: null, cleared: true });

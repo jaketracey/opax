@@ -11,6 +11,7 @@ export const RESEND_COOLDOWN_SECONDS = 60;
 export const CODE_LENGTH = 8;
 
 export type Challenge = {
+  linkingApple?: boolean;
   id: string;
   /** Device time the code was sent, in milliseconds. */
   sentAt: number;

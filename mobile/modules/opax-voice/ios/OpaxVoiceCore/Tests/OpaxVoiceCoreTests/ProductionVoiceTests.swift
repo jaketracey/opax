@@ -22,7 +22,7 @@ import XCTest
         let policy = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .appendingPathComponent("../../../../../../voice-production-policy.json").standardized
         let json = try JSONSerialization.jsonObject(with: Data(contentsOf: policy)) as! [String: Any]
-        let routes = try XCTUnwrap(json["routes"] as? [String])
+        let routes = try XCTUnwrap(json["routes"] as? [String]) + XCTUnwrap(json["iosRoutes"] as? [String])
         XCTAssertEqual(routes.sorted(), AuthRoute.allCases.map { $0.method + " " + $0.rawValue }.sorted())
     }
     func testFreshConsentIsDeniedUntilExplicitGrantAndWithdrawalPersists() async {

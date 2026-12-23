@@ -79,6 +79,21 @@ export function mapChallenge(value: unknown): CodeChallenge {
     return invalid();
   return { sent: true, challengeId };
 }
+export function mapAppleSignIn(value: unknown) {
+  const v = object(value);
+  const email = string(v.email, 254);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return invalid();
+  if (v.challengeId !== undefined) {
+    const { challengeId } = mapChallenge({
+      sent: true,
+      challengeId: v.challengeId,
+    });
+    return { kind: 'link' as const, email, challengeId };
+  }
+  const status = mapStatus(v.status);
+  if (!status.signedIn && !status.accountHeld) return invalid();
+  return { kind: 'signedIn' as const, email, status };
+}
 export function mapDeletion(value: unknown): AccountDeletion {
   const v = object(value);
   if (v.deleted !== true || v.signedOut !== true) return invalid();
@@ -122,6 +137,8 @@ export function mapEvent(value: unknown): VoiceEvent | null {
       case 'error':
         return { type: 'error', error: member(v.error, failures) };
       case 'status':
+        if (v.status === null && v.sessionEnded === true)
+          return { type: 'status', status: null, sessionEnded: true };
         return { type: 'status', status: nullable(v.status, mapStatus) };
       case 'transcript': {
         if (!Array.isArray(v.turns) || v.turns.length > 80) return invalid();
