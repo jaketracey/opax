@@ -57,7 +57,10 @@ try{
  await page.waitForURL(/level=Commonwealth/);await page.waitForSelector('.gfs-overview[data-gfs-group]');
  if(await page.locator('.gfs-compare').count()!==0)throw Error('Commonwealth selector mixed jurisdictions');
  if(await page.locator('select[name="jurisdiction"]').inputValue()!=='Australia')throw Error('Stale NSW jurisdiction did not reset');
- await page.selectOption('select[name="level"]','National');await page.selectOption('select[name="sector"]','Total public sector');await page.locator('.gfs-filters button').click();
+ await page.selectOption('select[name="sector"]','Total public sector');
+ await page.selectOption('select[name="level"]','National');
+ if(await page.locator('select[name="sector"] option').count()!==1 || await page.locator('select[name="sector"]').inputValue()!=='General government')throw Error('National still offers unavailable sectors before submit');
+ await page.locator('.gfs-filters button').click();
  await page.waitForURL(/level=National/);await page.waitForSelector('.gfs-figures');
  if(await page.locator('select[name="sector"]').inputValue()!=='General government')throw Error('National sector did not reset');
  if(await page.locator('.gfs-figures > div').count()!==1 || await page.locator('.gfs-figures dt').textContent()!=='Net debt (L2)')throw Error('National card includes absent measures');

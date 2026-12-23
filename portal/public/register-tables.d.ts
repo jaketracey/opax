@@ -15,6 +15,8 @@ export function interestTableConfig(rows: Row[]): DataTableConfig;
 export function vicGiftsTableConfig(params?:Record<string,string>,populatedFields?:string[]): DataTableConfig;
 export function vicGiftsQuery(rows:Row[],config:DataTableConfig,query?:Query): import('./datatable.js').Page;
 export function stateBillsTableConfig(rows:Row[]): DataTableConfig;
+export type FinanceScope = {release:string;level:string;sector:string;jurisdiction:string};
+export function governmentFinanceSelection(scopes:FinanceScope[], selection:FinanceScope): Record<'level'|'sector'|'jurisdiction',{options:{value:string;label:string}[];value:string}>;
 export function governmentFinanceTableConfig(rows:Row[]): DataTableConfig;
 export function governmentFunctionTableConfig(rows:Row[]): DataTableConfig;
 export function taxExpendituresTableConfig(rows:Row[]): DataTableConfig;

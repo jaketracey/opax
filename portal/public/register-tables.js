@@ -208,6 +208,61 @@ export function taxExpendituresTableConfig(rows) {
       {key:'licence',label:'Licence',type:'text'},{key:'licence_url',label:'Licence URL',type:'text'}],primaryLink:()=>null};
 }
 
+// Each scope is a unique combination from a cleared ABS workbook. Use the
+// same cascade for a bookmarked URL and for edits before "Show figures".
+export function governmentFinanceSelection(scopes, {release, level, sector, jurisdiction}) {
+  const select = (rows, key, requested) => {
+    const values = [...new Set(rows.map(row => row[key]))].sort();
+    const options = values.map(value => ({value, label:financeLabel(value)}));
+    if (key === 'jurisdiction') {
+      options.unshift({value:'', label:values.length > 1 ? 'Compare all areas' : 'All published areas'});
+    }
+    const value = options.some(o => o.value === requested) ? requested : values[0];
+    return {options, value};
+  };
+  const released = scopes.filter(s => s.release === release);
+  const government = select(released, 'level', level);
+  const atLevel = released.filter(s => s.level === government.value);
+  const group = select(atLevel, 'sector', sector);
+  const area = select(atLevel.filter(s => s.sector === group.value), 'jurisdiction', jurisdiction);
+  return {level:government, sector:group, jurisdiction:area};
+}
+
+function financeLabel(value) {
+  if (value === 'Control n.f.d.') return 'Level unspecified (Control n.f.d.)';
+  return value === 'State' ? 'State and territory' : value;
+}
+
+function hydrateFinanceFilters(script) {
+  const form = script.closest('form');
+  const scopes = JSON.parse(script.textContent);
+  script.remove();
+  const {release, level, sector, jurisdiction} = form.elements;
+  const refresh = () => {
+    const selected = governmentFinanceSelection(scopes, {
+      release:release.value, level:level.value, sector:sector.value, jurisdiction:jurisdiction.value,
+    });
+    const updates = [];
+    for (const field of [level, sector, jurisdiction]) {
+      const {options, value} = selected[field.name];
+      // Keep the active native picker and its keyboard position intact.
+      if (field.options.length === options.length && options.every((o,i) => field.options[i].value === o.value)) continue;
+      const changed = field.value !== value;
+      field.replaceChildren(...options.map(o => {
+        const option = form.ownerDocument.createElement('option');
+        option.value = o.value;
+        option.textContent = o.label;
+        return option;
+      }));
+      field.value = value;
+      if (changed) updates.push(field.labels[0].querySelector('span').textContent + ' changed to ' + financeLabel(value) + '.');
+    }
+    form.querySelector('[role=status]').textContent = updates.join(' ');
+  };
+  form.addEventListener('change', refresh);
+  refresh();
+}
+
 export function governmentFinanceTableConfig(rows) {
   return {id:'government-finance-table',caption:'ABS published annual figures',pageType:'government-finance',urlKey:'gfs',pageSize:25,rows,phone:false,
     defaultSort:{key:'reference_year',dir:'desc'},export:{filename:'government-finance.csv'},
@@ -370,6 +425,7 @@ export function mountRegisterTable(el, config) {
 }
 
 export function hydrateRegisterTables(root = document) {
+  for (const script of root.querySelectorAll('form script[data-gfs-scopes]')) hydrateFinanceFilters(script);
   for (const el of root.querySelectorAll('[data-register-table]')) {
     const script = el.querySelector('[data-register-config]');
     if (!script) continue;
