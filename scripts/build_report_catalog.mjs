@@ -11,7 +11,7 @@ const apiUrl = codename => codename ? `https://previewapi.transparency.gov.au/de
 const slugPart = value => String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const short = value => String(value).slice(0, 240); // A verbatim prefix, without an inserted ellipsis.
 const codes = { Cth: 'federal', NSW: 'nsw', Vic: 'vic', Qld: 'qld', WA: 'wa', SA: 'sa', Tas: 'tas', ACT: 'act', NT: 'nt' };
-const abbreviate = name => String(name).split(/\s+/).filter(w => !/^(of|and|the|for|new|south|wales)$/i.test(w)).map(w => w[0]).join('');
+export const abbreviate = name => String(name).split(/\s+/).filter(w => !/^(of|and|the|for|new|south|wales)$/i.test(w)).map(w => w[0]).join('');
 const cite = (url, document, extra = {}) => official(url) ? { url, document, ...extra } : null;
 
 /** An integrity report whose case has public hearing transcripts carries them as `transcripts.items` (additive),
@@ -105,7 +105,12 @@ export async function projectReports(read) {
       facts.get(f.report_id).push(f);
     }
   }
-  for (const d of agency.documents) {
+  // Search breaks equal scores by catalogue position. Put the latest reporting
+  // year first, with the annual report ahead of separate returns in that year.
+  const current = d => Number(d.edition === 'current' || d.edition === 'current_corrected');
+  const agencies = [...agency.documents].sort((a, b) =>
+    b.reporting_year.localeCompare(a.reporting_year) || current(b) - current(a));
+  for (const d of agencies) {
     const held = facts.get(d.id) || [];
     const title = `${d.agency} ${d.reporting_year} ${d.kind}`;
     add('agency_report', d.id, title, d.agency, d.jurisdiction, d.tabled?.date, d.tabled?.basis, d.reporting_year,

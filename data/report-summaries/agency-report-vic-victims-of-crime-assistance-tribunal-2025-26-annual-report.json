@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-victims-of-crime-assistance-tribunal-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Victims of Crime Assistance Tribunal 2025-26 annual report",
+ "body": "Victims of Crime Assistance Tribunal",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b030b/globalassets/tabled-paper-documents/tabled-paper-10889/victims-of-crime-assistance-tribunal-2025-26-annual-report.pdf",
+  "document": "annual report",
+  "sha256": "1050d7a1d9ff341ffa5cb9c2cbd22be983b50836679b7928510c2a033cfabd13",
+  "pages": 20,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The tribunal largely closed on 30 September 2025 after 28 years, with the Financial Assistance Scheme taking its place.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030b/globalassets/tabled-paper-documents/tabled-paper-10889/victims-of-crime-assistance-tribunal-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 6
+     }
+    ]
+   },
+   {
+    "text": "Its final determinations produced 98 awards, including 58 for primary victims.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030b/globalassets/tabled-paper-documents/tabled-paper-10889/victims-of-crime-assistance-tribunal-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 10
+     }
+    ]
+   },
+   {
+    "text": "The tribunal awarded $2,261,984 in assistance and ordered $183,486 in legal costs.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030b/globalassets/tabled-paper-documents/tabled-paper-10889/victims-of-crime-assistance-tribunal-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 10
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

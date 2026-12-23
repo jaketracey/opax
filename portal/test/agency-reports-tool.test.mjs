@@ -138,10 +138,29 @@ test('scanned Victorian statutory returns preserve the distinction between a pri
   }
 });
 
+test('VCCMHW opens on the latest annual report and links its workforce figures to the PDF', async () => {
+  const docs = await call({ view: 'documents', agency: 'VCCMHW', limit: 1 });
+  cited(docs);
+  const [current] = docs.rows;
+  assert.equal(current.reporting_year, '2025-26');
+  assert.equal(current.edition, 'current');
+  assert.match(current.source_url, /tabled-paper-10819\//);
+  const facts = await call({ view: 'facts', agency: 'VCCMHW', query: 'workforce development events' });
+  cited(facts);
+  assert.ok(facts.rows.some(f => f.report_id === current.report_id && f.value === 44 && f.source_url === current.source_url + '#page=67'));
+  const prior = await call({ view: 'documents', agency: 'VCCMHW', year: '2024-25' });
+  assert.equal(prior.rows[0].edition, 'archived');
+});
+
 test('editions and companions are labelled', async () => {
   const docs = await call({ view: 'documents', agency: 'Independent Broad-based Anti-corruption Commission' });
   cited(docs);
-  assert.equal(docs.rows[0].edition, 'prior_edition'); assert.ok(docs.rows[0].integrity_follow_up);
+  const annual = docs.rows.find(r => r.reporting_year === '2025-26' && r.kind === 'annual report');
+  assert.equal(annual.edition, 'current');
+  assert.equal(docs.rows[0].report_id, annual.report_id);
+  const previous = docs.rows.find(r => r.reporting_year === '2024-25');
+  assert.equal(previous.edition, 'archived');
+  assert.ok(previous.integrity_follow_up);
   const sa = await call({ view: 'documents', jurisdiction: 'SA', agency: 'Independent Commission Against Corruption' });
   assert.ok(sa.rows.some(r => r.companion_of)); assert.ok(sa.rows.some(r => r.companions));
 });

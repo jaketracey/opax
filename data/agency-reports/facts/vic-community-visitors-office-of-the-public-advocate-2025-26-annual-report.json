@@ -1,0 +1,77 @@
+{
+ "report_id": "vic-community-visitors-office-of-the-public-advocate-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  4,
+  36,
+  38
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "appointed Community Visitors",
+   "value": 235,
+   "value_as_published": "235",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 4,
+   "quote": "235 appointed Community Visitors"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "visits",
+   "value": 2523,
+   "value_as_published": "2523",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 4,
+   "quote": "These volunteers conducted 2523 visits to 991 facilities",
+   "note": "All services."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "facilities",
+   "value": 991,
+   "value_as_published": "991",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 4,
+   "quote": "These volunteers conducted 2523 visits to 991 facilities",
+   "note": "All services."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Disability Services",
+   "value": 1448,
+   "value_as_published": "1448",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 4,
+   "quote": "Disability Services volunteers conducted 1448",
+   "note": "Visits."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Mental Health volunteers",
+   "value": 606,
+   "value_as_published": "606",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 4,
+   "quote": "Mental Health volunteers conducted 606",
+   "note": "Visits."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Residential Services volunteers",
+   "value": 469,
+   "value_as_published": "469",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 4,
+   "quote": "Residential Services volunteers conducted 469",
+   "note": "Visits."
+  }
+ ]
+}

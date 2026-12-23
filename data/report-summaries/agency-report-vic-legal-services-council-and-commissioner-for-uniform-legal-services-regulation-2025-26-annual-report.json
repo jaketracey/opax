@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-legal-services-council-and-commissioner-for-uniform-legal-services-regulation-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Legal Services Council and Commissioner for Uniform Legal Services Regulation 2025-26 annual report",
+ "body": "Legal Services Council and Commissioner for Uniform Legal Services Regulation",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b0317/globalassets/tabled-paper-documents/tabled-paper-10898/legal-services-council-and-commissioner-for-uniform-legal-services-regulation-2025-26-annual-report.pdf",
+  "document": "annual report",
+  "sha256": "5ad6fdf28675f7693c6c879cc8c0687fec9cfe2b0162ff44b142d66cf2e1bac6",
+  "pages": 72,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "New complaints across New South Wales, Victoria and Western Australia rose 20.5% to 6,481.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0317/globalassets/tabled-paper-documents/tabled-paper-10898/legal-services-council-and-commissioner-for-uniform-legal-services-regulation-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 38
+     }
+    ]
+   },
+   {
+    "text": "Victoria recorded 1,208 of the complaints, including 714 disciplinary matters and 173 consumer disputes over costs.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0317/globalassets/tabled-paper-documents/tabled-paper-10898/legal-services-council-and-commissioner-for-uniform-legal-services-regulation-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 39
+     }
+    ]
+   },
+   {
+    "text": "Across the three states, consumer matters accounted for 40.5% of new complaints.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0317/globalassets/tabled-paper-documents/tabled-paper-10898/legal-services-council-and-commissioner-for-uniform-legal-services-regulation-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 39
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

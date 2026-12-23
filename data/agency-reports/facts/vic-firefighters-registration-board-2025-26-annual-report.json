@@ -1,0 +1,32 @@
+{
+ "report_id": "vic-firefighters-registration-board-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  5
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "applications",
+   "value": null,
+   "value_as_published": "three",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "the FRV processed three applications within 28 days within 2025-26",
+   "note": "Processed by FRV."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "applications",
+   "value": 28,
+   "value_as_published": "28",
+   "unit": "days",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "the FRV processed three applications within 28 days within 2025-26",
+   "note": "Upper bound for processing the three applications described, not an average."
+  }
+ ]
+}

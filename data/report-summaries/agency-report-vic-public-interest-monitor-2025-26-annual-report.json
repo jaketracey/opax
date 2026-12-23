@@ -1,0 +1,71 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-public-interest-monitor-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Public Interest Monitor 2025-26 annual report",
+ "body": "Public Interest Monitor",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b030f/globalassets/tabled-paper-documents/tabled-paper-10893/public-interest-monitor-2025-26-annual-report.pdf",
+  "document": "annual report",
+  "sha256": "81ca38c463e5378fa3be5c2ff1e07e1e338ea941c740f2b94bed703fb74fd8e4",
+  "pages": 12,
+  "rights": null,
+  "text": "ocr"
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The monitor aims to respond to applications under the TIA Act and the SD Act on the same day or within 24 hours.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030f/globalassets/tabled-paper-documents/tabled-paper-10893/public-interest-monitor-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 7
+     }
+    ]
+   },
+   {
+    "text": "The monitor made recommendations on all seven scheduled decisions notified under the WP Act.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030f/globalassets/tabled-paper-documents/tabled-paper-10893/public-interest-monitor-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 11
+     }
+    ]
+   },
+   {
+    "text": "The cover gives the year ending 30 June 2026, but section 8.1 assigns 222 applications to the year ending 30 June 2027, leaving the period uncertain.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030f/globalassets/tabled-paper-documents/tabled-paper-10893/public-interest-monitor-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 10
+     },
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030f/globalassets/tabled-paper-documents/tabled-paper-10893/public-interest-monitor-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 1
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

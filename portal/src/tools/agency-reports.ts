@@ -68,6 +68,12 @@ function matchDocuments(ix: Index, args: Record<string, unknown>): RecordRow[] {
   return named(scoped(jur), q).filter(d => !place || jur || d.jurisdiction === place[1] || norm(d.agency).split(' ').some(w => place[0].test(w)))
 }
 
+// The export is oldest first. Keep the annual report ahead of separate returns for the same year.
+function newestReport(a: RecordRow, b: RecordRow) {
+  const current = (d: RecordRow) => Number(d.edition === 'current' || d.edition === 'current_corrected')
+  return String(b.reporting_year).localeCompare(String(a.reporting_year)) || current(b) - current(a)
+}
+
 /** The reporting years the returned figures cover, as dates: 2025-26 is 1 July 2025 to 30 June 2026; a calendar-year report is that year. */
 function reportingPeriod(rows: RecordRow[], snapshot: unknown) {
   const spans = rows.map(r => /^(\d{4})(-\d{2})?$/.exec(String(r.reporting_year))).filter((m): m is RegExpExecArray => !!m)
@@ -79,7 +85,8 @@ const docTitle = (d: RecordRow) => `${d.agency} (${d.jurisdiction}) ${d.reportin
 function docRow(env: ToolEnv, d: RecordRow): RecordRow {
   return { report_id: d.id, agency: d.agency, jurisdiction: d.jurisdiction, reporting_year: d.reporting_year, kind: d.kind, edition: d.edition, edition_label: EDITION[String(d.edition)] ?? d.edition,
     ...(d.edition_note ? { edition_note: d.edition_note } : {}), status: d.status, facts: d.facts, not_found: d.not_found, pages: d.pages,
-    ...(d.status === 'catalogue_only' ? { tabled: d.tabled } : {}),
+    ...(d.tabled ? { tabled: d.tabled } : {}),
+    ...(d.file_note ? { file_note: clip(d.file_note, 400) } : {}),
     source_url: sourceUrl(d.source_url), catalogue_url: sourceUrl(d.catalogue_url), ...(d.text_source ? { text_source: d.text_source } : {}),
     ...(d.companion_of ? { companion_of: d.companion_of } : {}), ...(Array.isArray(d.companions) && d.companions.length ? { companions: d.companions } : {}),
     ...(d.integrity_record ? { integrity_record: d.integrity_record, integrity_follow_up: { tool: 'integrity_reports', view: 'report', record_id: object(d.integrity_record).record_id } } : {}),
@@ -211,7 +218,9 @@ export const tool: ToolDefinition = {
       return { rows: [], citations: [{ kind: 'export', url: indexUrl, text: clip(text, 900) }], notes: ['No matching document. This does not mean the agency publishes no annual report: OPAX holds a growing set (view=coverage lists it).', ...(jurisdictionCode(args.jurisdiction) === 'Cth' || !args.jurisdiction ? [cthHint] : [])], total: 0, snapshot }
     }
 
+    const singleAgency = args.agency && docs.every(d => d.agency === docs[0].agency && d.jurisdiction === docs[0].jurisdiction)
     if (args.view === 'documents') {
+      if (singleAgency) docs.sort(newestReport)
       const rows = docs.slice(offset, offset + limit).map(d => docRow(env, d))
       const cites: ToolCitation[] = [{ kind: 'count', url: indexUrl, text: `OPAX indexes ${docs.length} matching agency annual report ${docs.length === 1 ? 'record' : 'records'} (intake as at ${snapshot}).` }, ...docs.slice(offset, offset + limit).map(docCite)]
       const notes = [NOTE]
@@ -243,6 +252,7 @@ export const tool: ToolDefinition = {
     for (let i = all.length - 1; i >= 0; i--) if (all[i].metric === 'named_remuneration' && headKeys.has(`${all[i].report_id}|${all[i].page}|${all[i].value_as_published}`)) all.splice(i, 1)
     const order = (m: unknown) => (METRICS as readonly string[]).indexOf(String(m))
     all.sort((a, b) => order(a.metric) - order(b.metric) || String(a.agency).localeCompare(String(b.agency)) || Number(a.page) - Number(b.page))
+    if (singleAgency && !args.rank) all.sort(newestReport)
     // A ranking compares like with like: numeric values in one base unit, largest or smallest first; bands and words go last.
     if (args.rank) {
       // A printed band ("$640,000–$649,999") is placed by its lower bound.

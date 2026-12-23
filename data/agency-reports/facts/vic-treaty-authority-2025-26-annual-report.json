@@ -1,0 +1,78 @@
+{
+ "report_id": "vic-treaty-authority-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  7,
+  42
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "funding_received",
+   "label_as_published": "Special appropriations",
+   "value": 15303390,
+   "value_as_published": "15,303,390",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 42,
+   "quote": "Special appropriations 3 15,303,390",
+   "note": "Appropriation income in the statement of profit or loss.",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Total income",
+   "value": 15438450,
+   "value_as_published": "15,438,450",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 42,
+   "quote": "Total income 15,438,450",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee benefits expenses",
+   "value": -9643923,
+   "value_as_published": "(9,643,923)",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 42,
+   "quote": "Employee benefits expenses 4 (9,643,923)",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total expenses",
+   "value": -14938069,
+   "value_as_published": "(14,938,069)",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 42,
+   "quote": "Total expenses (14,938,069)",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Surplus for the year",
+   "value": 500381,
+   "value_as_published": "500,381",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 42,
+   "quote": "Surplus for the year 14 500,381",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Professional fees",
+   "value": -2528355,
+   "value_as_published": "(2,528,355)",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 42,
+   "quote": "Professional fees (2,528,355)",
+   "column_as_published": "2026"
+  }
+ ]
+}

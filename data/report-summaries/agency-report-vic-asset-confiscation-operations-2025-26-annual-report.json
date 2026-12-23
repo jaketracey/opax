@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-asset-confiscation-operations-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Asset Confiscation Operations 2025-26 annual report",
+ "body": "Asset Confiscation Operations",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b030b/globalassets/tabled-paper-documents/tabled-paper-10890/asset-confiscation-operations-2025-26-annual-report.pdf",
+  "document": "annual report",
+  "sha256": "29765809b2f5236b5832fd8aa05bbce237f0d6cd52bc8b403dc9766279848e93",
+  "pages": 7,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The state’s Consolidated Fund received net proceeds of $156,121,209.74 from confiscation regimes.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030b/globalassets/tabled-paper-documents/tabled-paper-10890/asset-confiscation-operations-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 6
+     }
+    ]
+   },
+   {
+    "text": "Automatic forfeiture accounted for $140,683,861.88 across 55 cases.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030b/globalassets/tabled-paper-documents/tabled-paper-10890/asset-confiscation-operations-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 6
+     }
+    ]
+   },
+   {
+    "text": "The office issued 271 information notices, obtained 9 search and inspection warrants and executed 3.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030b/globalassets/tabled-paper-documents/tabled-paper-10890/asset-confiscation-operations-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 4
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "report_id": "vic-public-interest-monitor-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  1,
+  7,
+  10,
+  11
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "scheduled decisions",
+   "value": null,
+   "value_as_published": "seven",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 11,
+   "quote": "The PIM received notifications of seven scheduled decisions under the WP Act",
+   "note": "Notifications under the WP Act. The separate applications total on page 10 carries conflicting dates and is excluded.",
+   "extraction": {
+    "method": "ocr",
+    "engine": "Apple Vision",
+    "check": "page_image_checked"
+   }
+  }
+ ]
+}

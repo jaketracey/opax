@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-police-registration-and-services-board-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Police Registration and Services Board 2025-26 annual report",
+ "body": "Police Registration and Services Board",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b0315/globalassets/tabled-paper-documents/tabled-paper-10882/police-registration-and-services-board-2025-26-annual-report.pdf",
+  "document": "annual report",
+  "sha256": "bb1bfe0f87fe5f3970b38463079c4ce721cfe8d6373fe9a12d67efe5ba99287b",
+  "pages": 33,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The board recorded 63 first-time applications for registration during the year.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0315/globalassets/tabled-paper-documents/tabled-paper-10882/police-registration-and-services-board-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 17
+     }
+    ]
+   },
+   {
+    "text": "Police lodged 59 appeals about transfers and 51 about promotions.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0315/globalassets/tabled-paper-documents/tabled-paper-10882/police-registration-and-services-board-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 23
+     }
+    ]
+   },
+   {
+    "text": "The board finalised 58 transfer appeals and 45 promotion appeals, leaving 7 open in each category.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0315/globalassets/tabled-paper-documents/tabled-paper-10882/police-registration-and-services-board-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 23
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

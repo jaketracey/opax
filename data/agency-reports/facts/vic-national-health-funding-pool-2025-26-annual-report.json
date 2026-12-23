@@ -1,0 +1,71 @@
+{
+ "report_id": "vic-national-health-funding-pool-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  4,
+  12,
+  64,
+  65
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "Local Hospital Networks",
+   "value": 138,
+   "value_as_published": "138",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 4,
+   "quote": "138 Local Hospital Networks",
+   "note": "Australia-wide."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "public hospitals",
+   "value": 704,
+   "value_as_published": "704",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 4,
+   "quote": "704 public hospitals",
+   "note": "Australia-wide."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Victoria",
+   "value": 19249911,
+   "value_as_published": "19,249,911",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 64,
+   "quote": "Victoria 19,249,911 604,484 150,961 20,005,356",
+   "note": "State Pool Account payments to Victorian local hospital networks. Excludes transfers to the state managed fund.",
+   "column_as_published": "Local Hospital Networks"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Victoria",
+   "value": 20005356,
+   "value_as_published": "20,005,356",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 64,
+   "quote": "Victoria 19,249,911 604,484 150,961 20,005,356",
+   "note": "State Pool Account payments including transfers to the state managed fund. Do not add to payments from that fund.",
+   "column_as_published": "TOTAL"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Victoria",
+   "value": 1251425,
+   "value_as_published": "1,251,425",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 65,
+   "quote": "Victoria 1,251,425 39,366 1,290,791",
+   "note": "Separate State Managed Fund payments to Victorian local hospital networks.",
+   "column_as_published": "Local Hospital Networks"
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "report_id": "vic-magistrates-court-of-victoria-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  15,
+  16
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "criminal cases ﬁnalised",
+   "value": 145748,
+   "value_as_published": "145,748",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 15,
+   "quote": "145,748 criminal cases ﬁnalised"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "criminal cases pending",
+   "value": 71577,
+   "value_as_published": "71,577",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 15,
+   "quote": "71,577 criminal cases pending"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "civil claims ﬁnalised",
+   "value": 31963,
+   "value_as_published": "31,963",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 15,
+   "quote": "31,963 civil claims ﬁnalised"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "family violence intervention order matters ﬁnalised",
+   "value": 39093,
+   "value_as_published": "39,093",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 15,
+   "quote": "39,093 family violence intervention order matters ﬁnalised"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "personal safety intervention order matters ﬁnalised",
+   "value": 11613,
+   "value_as_published": "11,613",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 15,
+   "quote": "11,613 personal safety intervention order matters ﬁnalised"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "total listings",
+   "value": 963157,
+   "value_as_published": "963,157",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 15,
+   "quote": "963,157 total listings"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "applications where bail was granted, refused or revoked",
+   "value": 44694,
+   "value_as_published": "44,694",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 15,
+   "quote": "44,694 applications where bail was granted, refused or revoked"
+  }
+ ]
+}

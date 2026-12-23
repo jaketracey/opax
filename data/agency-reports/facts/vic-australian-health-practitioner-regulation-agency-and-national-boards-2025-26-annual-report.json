@@ -1,0 +1,93 @@
+{
+ "report_id": "vic-australian-health-practitioner-regulation-agency-and-national-boards-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  52,
+  100
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "registered health practitioners",
+   "value": 999105,
+   "value_as_published": "999,105",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 52,
+   "quote": "999,105 registered health practitioners",
+   "note": "National registrations.",
+   "column_as_published": "at 30 June"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "in Vic",
+   "value": 257615,
+   "value_as_published": "257,615",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 52,
+   "quote": "257,615 in Vic 4.1% on last year",
+   "note": "Registered health practitioners."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "registered health practitioners have no principal place of practice",
+   "value": 47134,
+   "value_as_published": "47,134",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 52,
+   "quote": "47,134 registered health practitioners have no principal place of practice",
+   "note": "Includes overseas-based registrants."
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Total revenue and income from transactions",
+   "value": 378495,
+   "value_as_published": "378,495",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 100,
+   "quote": "Total revenue and income from transactions 378,495",
+   "note": "National agency.",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee costs",
+   "value": 253669,
+   "value_as_published": "253,669",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 100,
+   "quote": "Employee costs B1.1 253,669",
+   "note": "National agency.",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total expenses from transactions",
+   "value": 392125,
+   "value_as_published": "392,125",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 100,
+   "quote": "Total expenses from transactions 392,125",
+   "note": "National agency.",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Net result for the financial year",
+   "value": -14217,
+   "value_as_published": "(14,217)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 100,
+   "quote": "Net result for the financial year (14,217)",
+   "note": "National agency.",
+   "column_as_published": "2026"
+  }
+ ]
+}

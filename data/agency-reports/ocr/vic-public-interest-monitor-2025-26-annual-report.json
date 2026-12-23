@@ -1,0 +1,29 @@
+{
+ "report_id": "vic-public-interest-monitor-2025-26-annual-report",
+ "sha256": "81ca38c463e5378fa3be5c2ff1e07e1e338ea941c740f2b94bed703fb74fd8e4",
+ "engine": "Apple Vision VNRecognizeTextRequest (accurate, en-US, no language correction), on device",
+ "dpi": 300,
+ "pages": [
+  {
+   "page": 1,
+   "text": "Public Interest Monitor Annual Report 2025-2026 Reporting Period: 1 July 2025 - 30 June 2026",
+   "rows": ""
+  },
+  {
+   "page": 7,
+   "text": "the PIM strive to respond to all applications to be made under the TIA Act and the SD Act either on the same day or within 24 hours.",
+   "rows": ""
+  },
+  {
+   "page": 10,
+   "text": "8.1 Total Number of Relevant Applications Public Interest Monitor Annual Report 2025-26 In the period from 1 July 2026 to 30 June 2027 the total number of relevant applications was 222.",
+   "rows": ""
+  },
+  {
+   "page": 11,
+   "text": "The PIM received notifications of seven scheduled decisions under the WP Act and, as at the date of this statement, has made recommendations in relation to each of those scheduled decisions.",
+   "rows": ""
+  }
+ ],
+ "scope": "Selected verbatim excerpts from the four cited pages, whitespace normalised. Checked against the page images."
+}

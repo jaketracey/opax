@@ -1,0 +1,78 @@
+{
+ "report_id": "vic-asset-confiscation-operations-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  4,
+  6
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "information notices",
+   "value": 271,
+   "value_as_published": "271",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 4,
+   "quote": "271 information notices"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "applications for search and inspection warrants",
+   "value": 9,
+   "value_as_published": "9",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 4,
+   "quote": "9 applications for search and inspection warrants"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "search and inspection warrants",
+   "value": 3,
+   "value_as_published": "3",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 4,
+   "quote": "executed 3 search and inspection warrants",
+   "note": "Warrants executed."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Totals",
+   "value": 156121209.74,
+   "value_as_published": "$156,121,209.74",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 6,
+   "quote": "Totals $156,121,209.74 100",
+   "note": "Net proceeds paid to the Consolidated Fund, table 3.",
+   "column_as_published": "Aggregate Net Value"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "automatic forfeiture",
+   "value": 140683861.88,
+   "value_as_published": "$140,683,861.88",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 6,
+   "quote": "Automatic Forfeiture 55 $140,683,861.88 90.1",
+   "note": "Net proceeds paid to the Consolidated Fund.",
+   "column_as_published": "Aggregate Net Value"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "discretionary forfeiture",
+   "value": 9160575.2,
+   "value_as_published": "$9,160,575.20",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 6,
+   "quote": "Discretionary Forfeiture 1,338 $9,160,575.20 5.9",
+   "note": "Net proceeds paid to the Consolidated Fund.",
+   "column_as_published": "Aggregate Net Value"
+  }
+ ]
+}

@@ -1,0 +1,118 @@
+{
+ "report_id": "vic-victorian-collaborative-centre-for-mental-health-and-wellbeing-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  17,
+  29,
+  35,
+  54,
+  62,
+  67
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "workforce development events",
+   "value": 44,
+   "value_as_published": "44",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 67,
+   "quote": "the Collaborative Centre delivered 44 workforce development events attended by more than 2,900 people"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "focus groups",
+   "value": 13,
+   "value_as_published": "13",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 62,
+   "quote": "13 focus groups involving 62 participants"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "participants",
+   "value": 62,
+   "value_as_published": "62",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 62,
+   "quote": "13 focus groups involving 62 participants"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "partner events",
+   "value": 33,
+   "value_as_published": "33",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 35,
+   "quote": "33 partner events were hosted at 205 Queensberry Street"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "page views",
+   "value": 146341,
+   "value_as_published": "146,341",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 35,
+   "quote": "146,341 page views"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "active email subscribers",
+   "value": 3269,
+   "value_as_published": "3,269",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 35,
+   "quote": "3,269 active email subscribers"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "development opportunities",
+   "value": 198,
+   "value_as_published": "198",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 67,
+   "quote": "198 development opportunities offered by external providers"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Panel and then the Committee met",
+   "value": 8,
+   "value_as_published": "8",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 17,
+   "quote": "Across the reporting period, the Panel and then the Committee met 8 times.",
+   "note": "Combined meetings of the former panel and the committee."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Collaborative Centre invested",
+   "value": 213000,
+   "value_as_published": "$213,000",
+   "unit": "dollars",
+   "period": "2025-26",
+   "page": 29,
+   "quote": "the Collaborative Centre invested $213,000 in 13 initiatives",
+   "note": "Workforce initiatives scheduled for delivery in 2026–27. The report describes an investment."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "initiatives",
+   "value": 13,
+   "value_as_published": "13",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 29,
+   "quote": "the Collaborative Centre invested $213,000 in 13 initiatives",
+   "note": "Workforce initiatives scheduled for delivery in 2026–27."
+  }
+ ]
+}

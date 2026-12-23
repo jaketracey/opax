@@ -1,0 +1,109 @@
+{
+ "report_id": "vic-court-services-victoria-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  16,
+  30,
+  88
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "premises across the state",
+   "value": 78,
+   "value_as_published": "78",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 16,
+   "quote": "78 premises across the state"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "transcripts of court hearings completed",
+   "value": 394419,
+   "value_as_published": "394,419",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 16,
+   "quote": "394,419 transcripts of court hearings completed"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "court users passed through entry screening",
+   "value": 96490,
+   "value_as_published": "96,490",
+   "unit": "count",
+   "period": "November 2025 to June 2026",
+   "page": 16,
+   "quote": "96,490 court users passed through entry screening",
+   "note": "Wyndham Law Courts, entries through screening."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "sessions supported by interpreter services",
+   "value": 24552,
+   "value_as_published": "24,552",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 16,
+   "quote": "24,552 sessions supported by interpreter services"
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Total income from transactions",
+   "value": 878716,
+   "value_as_published": "878,716",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 88,
+   "quote": "Total income from transactions 878,716",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total expenses from transactions",
+   "value": 890722,
+   "value_as_published": "890,722",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 88,
+   "quote": "Total expenses from transactions 890,722",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee expenses and Judicial Officer remuneration",
+   "value": 541220,
+   "value_as_published": "541,220",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 88,
+   "quote": "Employee expenses and Judicial Officer remuneration 3.1 541,220",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "funding_received",
+   "label_as_published": "Grants",
+   "value": 61128,
+   "value_as_published": "61,128",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 88,
+   "quote": "Grants 2.1 61,128",
+   "note": "Grant income recognised in the operating statement.",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Net result",
+   "value": -9167,
+   "value_as_published": "(9,167)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 88,
+   "quote": "Net result (9,167) 16,147",
+   "column_as_published": "2026"
+  }
+ ]
+}

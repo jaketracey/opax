@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-magistrates-court-of-victoria-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Magistrates' Court of Victoria 2025-26 annual report",
+ "body": "Magistrates' Court of Victoria",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b0308/globalassets/tabled-paper-documents/tabled-paper-10875/magistrates-court-of-victoria-2025-26-annual-report.pdf",
+  "document": "annual report",
+  "sha256": "5256fc27bace9576354d64ed87afbfab1f4afdb74f4d71a05f055fe6f1c31800",
+  "pages": 32,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The court finished 145,748 criminal cases and recorded 71,577 still pending.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0308/globalassets/tabled-paper-documents/tabled-paper-10875/magistrates-court-of-victoria-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 15
+     }
+    ]
+   },
+   {
+    "text": "It also finalised 39,093 matters involving family violence intervention orders and 11,613 involving personal safety orders.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0308/globalassets/tabled-paper-documents/tabled-paper-10875/magistrates-court-of-victoria-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 15
+     }
+    ]
+   },
+   {
+    "text": "The Remote Custody Court pilot heard more than 4,500 matters, freeing up over 2,060 sitting hours across six court locations.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b0308/globalassets/tabled-paper-documents/tabled-paper-10875/magistrates-court-of-victoria-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 16
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "report_id": "vic-public-record-office-victoria-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  16,
+  25
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "series",
+   "value": 22,
+   "value_as_published": "22",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 16,
+   "quote": "The records span 22 series, 332 archival boxes and 2 electronic databases",
+   "note": "Cabinet records opened."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "archival boxes",
+   "value": 332,
+   "value_as_published": "332",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 16,
+   "quote": "332 archival boxes",
+   "note": "Cabinet records opened."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Series registered",
+   "value": 1168,
+   "value_as_published": "1,168",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 25,
+   "quote": "Series registered Number 1,168",
+   "column_as_published": "2025–26 actual"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Digital records accessioned",
+   "value": 316927,
+   "value_as_published": "316,927",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 25,
+   "quote": "Digital records accessioned Number 316,927",
+   "column_as_published": "2025–26 actual"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Physical items accessioned",
+   "value": 215415,
+   "value_as_published": "215,415",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 25,
+   "quote": "Physical items accessioned Number 215,415",
+   "column_as_published": "2025–26 actual"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Items digitised on demand",
+   "value": 6506,
+   "value_as_published": "6,506",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 25,
+   "quote": "Items digitised on demand Number 6,506"
+  }
+ ]
+}

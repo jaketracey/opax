@@ -1,0 +1,129 @@
+{
+ "report_id": "vic-judicial-commission-of-victoria-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  7,
+  22,
+  23,
+  111
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "matters_received",
+   "label_as_published": "Complaints",
+   "value": 301,
+   "value_as_published": "301",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 7,
+   "quote": "301 complaints about the conduct and capacity of judicial officers and VCAT members"
+  },
+  {
+   "metric": "investigations_finalised",
+   "label_as_published": "complaint investigations",
+   "value": 275,
+   "value_as_published": "275",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 7,
+   "quote": "The Commission finalised 275 complaint investigations"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "complaints dismissed",
+   "value": 269,
+   "value_as_published": "269",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 23,
+   "quote": "269 complaints dismissed"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "complaints referred to a head of jurisdiction",
+   "value": 6,
+   "value_as_published": "6",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 23,
+   "quote": "6 complaints referred to a head of jurisdiction"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "phone enquiries",
+   "value": 343,
+   "value_as_published": "343",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 22,
+   "quote": "343 phone enquiries"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "email enquiries",
+   "value": 259,
+   "value_as_published": "259",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 22,
+   "quote": "259 email enquiries"
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Total income from transactions",
+   "value": 2674,
+   "value_as_published": "2,674",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 111,
+   "quote": "Total income from transactions 2,674",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "funding_received",
+   "label_as_published": "Grants",
+   "value": 2674,
+   "value_as_published": "2,674",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 111,
+   "quote": "Grants 2.1 2,674",
+   "note": "Grant income recognised in the operating statement.",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee expenses",
+   "value": 2196,
+   "value_as_published": "2,196",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 111,
+   "quote": "Employee expenses 3.1 2,196",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total expenses from transactions",
+   "value": 2622,
+   "value_as_published": "2,622",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 111,
+   "quote": "Total expenses from transactions 2,622",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Net result",
+   "value": 78,
+   "value_as_published": "78",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 111,
+   "quote": "Net result 78 16",
+   "column_as_published": "2026"
+  }
+ ]
+}

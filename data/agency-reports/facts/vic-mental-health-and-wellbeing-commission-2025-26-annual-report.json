@@ -1,0 +1,75 @@
+{
+ "report_id": "vic-mental-health-and-wellbeing-commission-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  29,
+  30,
+  35
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "matters_received",
+   "label_as_published": "new complaints, enquiries and referrals",
+   "value": 2807,
+   "value_as_published": "2,807",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 29,
+   "quote": "2,807 new complaints, enquiries and referrals"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "complaints",
+   "value": 1667,
+   "value_as_published": "1,667",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 30,
+   "quote": "1,667 complaints that were assessed to be in-jurisdiction",
+   "note": "Within jurisdiction."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "in-jurisdiction complaints were closed",
+   "value": 1643,
+   "value_as_published": "1,643",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 35,
+   "quote": "1,643 in-jurisdiction complaints were closed"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "fully or partially resolved",
+   "value": 650,
+   "value_as_published": "650",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 35,
+   "quote": "650 that were either fully or partially resolved to the satisfaction of the complainant"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "were not resolved",
+   "value": 75,
+   "value_as_published": "75",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 35,
+   "quote": "75 were not resolved",
+   "note": "Closed complaints."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "complaints",
+   "value": 918,
+   "value_as_published": "918",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 35,
+   "quote": "For 918 complaints a resolution was not applicable/ reported",
+   "note": "Resolution not applicable or not reported."
+  }
+ ]
+}

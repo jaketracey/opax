@@ -1,0 +1,116 @@
+{
+ "report_id": "vic-legal-services-council-and-commissioner-for-uniform-legal-services-regulation-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  38,
+  39,
+  56
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "matters_received",
+   "label_as_published": "Total",
+   "value": 6481,
+   "value_as_published": "6,481",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 39,
+   "quote": "Total 4,131 1,208 1,142 6,481",
+   "note": "Complaints opened across NSW, Victoria and Western Australia.",
+   "column_as_published": "Total"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Total",
+   "value": 1208,
+   "value_as_published": "1,208",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 39,
+   "quote": "Total 4,131 1,208 1,142 6,481",
+   "note": "Complaints opened in Victoria.",
+   "column_as_published": "VIC"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Disciplinary matters",
+   "value": 714,
+   "value_as_published": "714",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 39,
+   "quote": "Disciplinary matters 2,194 714",
+   "note": "Victorian complaints.",
+   "column_as_published": "VIC"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Consumer matters – costs disputes",
+   "value": 173,
+   "value_as_published": "173",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 39,
+   "quote": "Consumer matters – costs disputes 790 173",
+   "note": "Victorian complaints.",
+   "column_as_published": "VIC"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Personnel services expenses",
+   "value": 1468,
+   "value_as_published": "1,468",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 56,
+   "quote": "Personnel services expenses 2(a) 1,468",
+   "column_as_published": "Actual 2026"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total expenses excluding losses",
+   "value": 2164,
+   "value_as_published": "2,164",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 56,
+   "quote": "Total expenses excluding losses 2,164",
+   "column_as_published": "Actual 2026"
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Total revenue",
+   "value": 2103,
+   "value_as_published": "2,103",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 56,
+   "quote": "Total revenue 2,103",
+   "column_as_published": "Actual 2026"
+  },
+  {
+   "metric": "funding_received",
+   "label_as_published": "Grants and contributions",
+   "value": 2025,
+   "value_as_published": "2,025",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 56,
+   "quote": "Grants and contributions 3(a) 2,025",
+   "note": "Grants and contributions recognised as revenue.",
+   "column_as_published": "Actual 2026"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Net result",
+   "value": -61,
+   "value_as_published": "(61)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 56,
+   "quote": "Net result (61)",
+   "column_as_published": "Actual 2026"
+  }
+ ]
+}

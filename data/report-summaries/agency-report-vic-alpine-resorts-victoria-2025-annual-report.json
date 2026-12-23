@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-alpine-resorts-victoria-2025-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Alpine Resorts Victoria 2025 annual report",
+ "body": "Alpine Resorts Victoria",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4ab0fa/globalassets/tabled-paper-documents/tabled-paper-10547/arv-2025-annual-report.pdf",
+  "document": "annual report",
+  "sha256": "81ee170c6f09fc4b53a9fddc3fecfc63df093dc427f367a3ffa5b1fb633b3e3c",
+  "pages": 82,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The resorts recorded 899,348 visitors during the winter season, compared with a previous ten-year average of 663,006.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ab0fa/globalassets/tabled-paper-documents/tabled-paper-10547/arv-2025-annual-report.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ]
+   },
+   {
+    "text": "Mt Buller had the most winter visitors at 359,719 and recorded 571,242 visitor days.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ab0fa/globalassets/tabled-paper-documents/tabled-paper-10547/arv-2025-annual-report.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ]
+   },
+   {
+    "text": "The resorts earned more from sales of goods and services than from site rent and service charges in 2025.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4ab0fa/globalassets/tabled-paper-documents/tabled-paper-10547/arv-2025-annual-report.pdf",
+      "document": "annual report",
+      "page": 47
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

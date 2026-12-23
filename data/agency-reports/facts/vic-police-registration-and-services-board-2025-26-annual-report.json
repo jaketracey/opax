@@ -1,0 +1,70 @@
+{
+ "report_id": "vic-police-registration-and-services-board-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  17,
+  23
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "matters_received",
+   "label_as_published": "first-time applications",
+   "value": 63,
+   "value_as_published": "63",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 17,
+   "quote": "63 first-time applications",
+   "note": "Registration."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Received",
+   "value": 59,
+   "value_as_published": "59",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 23,
+   "quote": "Received 45 47 31 45 59",
+   "note": "Transfer appeals.",
+   "column_as_published": "2025-26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Received",
+   "value": 51,
+   "value_as_published": "51",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 23,
+   "quote": "Received 64 54 57 42 51",
+   "note": "Promotion appeals.",
+   "column_as_published": "2025-26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "TOTAL FINALISED",
+   "value": 58,
+   "value_as_published": "58",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 23,
+   "quote": "TOTAL FINALISED 44 50 31 39 58",
+   "note": "Transfer appeals.",
+   "column_as_published": "2025-26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "TOTAL FINALISED",
+   "value": 45,
+   "value_as_published": "45",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 23,
+   "quote": "TOTAL FINALISED 65 54 58 41 45",
+   "note": "Promotion appeals.",
+   "column_as_published": "2025-26"
+  }
+ ]
+}

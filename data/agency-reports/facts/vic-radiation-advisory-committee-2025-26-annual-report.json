@@ -1,0 +1,22 @@
+{
+ "report_id": "vic-radiation-advisory-committee-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  5,
+  6
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "at least 5 members",
+   "value": 5,
+   "value_as_published": "5",
+   "unit": "people",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "The Committee must consist of at least 5 members",
+   "note": "Minimum required membership, not the number serving."
+  }
+ ]
+}

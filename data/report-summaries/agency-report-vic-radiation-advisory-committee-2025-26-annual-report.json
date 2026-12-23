@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-radiation-advisory-committee-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Radiation Advisory Committee 2025-26 annual report",
+ "body": "Radiation Advisory Committee",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b030c/globalassets/tabled-paper-documents/tabled-paper-10891/radiation-advisory-committee-annual-report-2025-2026.pdf",
+  "document": "annual report",
+  "sha256": "250f46bee5e3998631ff0d7344f6f3019255d4aecb03b3cbec967eb294848d4d",
+  "pages": 10,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The committee met in April and June during the reporting year.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030c/globalassets/tabled-paper-documents/tabled-paper-10891/radiation-advisory-committee-annual-report-2025-2026.pdf",
+      "document": "annual report",
+      "page": 5
+     }
+    ]
+   },
+   {
+    "text": "Neither the health minister nor the department secretary formally referred a matter for advice.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030c/globalassets/tabled-paper-documents/tabled-paper-10891/radiation-advisory-committee-annual-report-2025-2026.pdf",
+      "document": "annual report",
+      "page": 6
+     }
+    ]
+   },
+   {
+    "text": "Members nevertheless advised on the review of regulations due to expire in August 2027 and considered how to assess radiation training courses.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b030c/globalassets/tabled-paper-documents/tabled-paper-10891/radiation-advisory-committee-annual-report-2025-2026.pdf",
+      "document": "annual report",
+      "page": 6
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-23T22:07:14+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-tabled-20261224"
+ }
+}

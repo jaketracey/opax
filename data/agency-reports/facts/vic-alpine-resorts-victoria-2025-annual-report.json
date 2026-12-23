@@ -1,0 +1,103 @@
+{
+ "report_id": "vic-alpine-resorts-victoria-2025-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  8,
+  47
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "All Resorts",
+   "value": 899348,
+   "value_as_published": "899,348",
+   "unit": "people",
+   "period": "2025",
+   "page": 8,
+   "quote": "All Resorts 899,348 1,608,502",
+   "note": "Winter visitors, 7 June to 5 October.",
+   "column_as_published": "Visitors"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "All Resorts",
+   "value": 1608502,
+   "value_as_published": "1,608,502",
+   "unit": "count",
+   "period": "2025",
+   "page": 8,
+   "quote": "All Resorts 899,348 1,608,502",
+   "note": "Winter visitor days, 7 June to 5 October.",
+   "column_as_published": "Visitor days"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Mt Buller",
+   "value": 359719,
+   "value_as_published": "359,719",
+   "unit": "people",
+   "period": "2025",
+   "page": 8,
+   "quote": "Mt Buller 359,719 571,242",
+   "note": "Winter visitors.",
+   "column_as_published": "Visitors"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee benefits",
+   "value": 27663,
+   "value_as_published": "27,663",
+   "unit": "thousands_of_dollars",
+   "period": "2025",
+   "page": 47,
+   "quote": "Employee benefits 3.2 27,663",
+   "column_as_published": "2025"
+  },
+  {
+   "metric": "funding_received",
+   "label_as_published": "Grant funding",
+   "value": 20200,
+   "value_as_published": "20,200",
+   "unit": "thousands_of_dollars",
+   "period": "2025",
+   "page": 47,
+   "quote": "Grant funding 2.4 20,200",
+   "note": "Grant income recognised in the operating statement for the calendar year.",
+   "column_as_published": "2025"
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Total income from transactions",
+   "value": 80832,
+   "value_as_published": "80,832",
+   "unit": "thousands_of_dollars",
+   "period": "2025",
+   "page": 47,
+   "quote": "Total income from transactions 80,832",
+   "column_as_published": "2025"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total expenses from transactions",
+   "value": 73293,
+   "value_as_published": "73,293",
+   "unit": "thousands_of_dollars",
+   "period": "2025",
+   "page": 47,
+   "quote": "Total expenses from transactions 73,293",
+   "column_as_published": "2025"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Net result from continuing operations",
+   "value": 13182,
+   "value_as_published": "13,182",
+   "unit": "thousands_of_dollars",
+   "period": "2025",
+   "page": 47,
+   "quote": "Net result from continuing operations 13,182",
+   "column_as_published": "2025"
+  }
+ ]
+}

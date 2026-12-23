@@ -1,0 +1,120 @@
+{
+ "report_id": "vic-independent-broad-based-anti-corruption-commission-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  36,
+  38,
+  69
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "matters_received",
+   "label_as_published": "cases relating to Victoria Police",
+   "value": 2164,
+   "value_as_published": "2,164",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 36,
+   "quote": "2,164 cases relating to Victoria Police"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "complaints",
+   "value": 2070,
+   "value_as_published": "2,070",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 36,
+   "quote": "2,164 cases relating to Victoria Police. Of these cases, 2,070 were complaints and 94 were notifications",
+   "note": "Victoria Police cases."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "notifications",
+   "value": 94,
+   "value_as_published": "94",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 36,
+   "quote": "2,164 cases relating to Victoria Police. Of these cases, 2,070 were complaints and 94 were notifications",
+   "note": "Victoria Police cases."
+  },
+  {
+   "metric": "matters_received",
+   "label_as_published": "cases relating to the public sector",
+   "value": 1664,
+   "value_as_published": "1,664",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 38,
+   "quote": "1,664 cases relating to the public sector"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "complaints",
+   "value": 1237,
+   "value_as_published": "1,237",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 38,
+   "quote": "1,664 cases relating to the public sector. Of these cases, 1,237 were complaints and 427 were notifications",
+   "note": "Public sector cases."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "notifications",
+   "value": 427,
+   "value_as_published": "427",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 38,
+   "quote": "1,664 cases relating to the public sector. Of these cases, 1,237 were complaints and 427 were notifications",
+   "note": "Public sector cases."
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Total income from transactions",
+   "value": 64307,
+   "value_as_published": "64,307",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 69,
+   "quote": "Total income from transactions 64,307",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total expenses from transactions",
+   "value": 64307,
+   "value_as_published": "64,307",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 69,
+   "quote": "Total expenses from transactions 64,307",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee expenses",
+   "value": 49278,
+   "value_as_published": "49,278",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 69,
+   "quote": "Employee expenses 3.1.1 49,278",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Net result",
+   "value": 148,
+   "value_as_published": "148",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 69,
+   "quote": "net result 148 206",
+   "column_as_published": "2026"
+  }
+ ]
+}
