@@ -1,3 +1,4 @@
+import {appleChallenge,appleProof} from './community-apple'
 import {body,CommunityError,digest,json,limit,now,randomToken,sameOrigin,type Member} from './community-core'
 import {macHex,matchesSignInCode,randomSignInCode,requireSignInCodeSecret,signInCodeMac} from './community-signin-code'
 import {REVIEWER_EMAILS,reviewerLoginEnabled} from './community-auth'
@@ -29,7 +30,7 @@ async function requireDeletionSchema(env:Env) {
 }
 
 export async function deletionRoute(req:Request,env:Env,path:string):Promise<Response|null> {
- if(!['/api/community/account/deletion-code','/api/community/account/delete'].includes(path))return null
+ if(!['/api/community/account/deletion-code','/api/community/account/delete','/api/community/account/apple/challenge','/api/community/account/apple/delete'].includes(path))return null
  if(req.method!=='POST')return json({error:'Use POST for account deletion.'},405,{allow:'POST'})
  sameOrigin(req,env)
  const m=await deletionMember(req,env)
@@ -37,6 +38,21 @@ export async function deletionRoute(req:Request,env:Env,path:string):Promise<Res
  await requireDeletionSchema(env)
  const issuing=path.endsWith('/deletion-code'),reviewer=REVIEWER_EMAILS.includes(m.email)
  try{
+  const session=req.headers.get('cookie')!.split(';').map(s=>s.trim()).find(s=>s.startsWith('__Host-opax_session='))!.slice(20)
+  const sessionHash=await digest(session)
+  if(path.endsWith('/apple/challenge'))return await appleChallenge(req,env,sessionHash)
+  if(path.endsWith('/apple/delete')){
+   await limit(env,'consume:'+(req.headers.get('cf-connecting-ip')||'local'),30,900)
+   const {subject}=await appleProof(env,await body(req),sessionHash)
+   // Fresh, session-bound Apple proof replaces the emailed code, including
+   // when private relay forwarding is off. Use the same guarded deletion.
+   const id=randomToken(),t=now()
+   const admitted=await env.COMMUNITY_DB.prepare(`INSERT INTO community_deletion_challenges(challenge_id,member_id,code_mac,created_at,expires_at)
+    SELECT ?,member_id,?,?,? FROM apple_identities WHERE subject_hash=? AND member_id=?`)
+    .bind(id,await digest(randomToken()),t,t+60,subject,m.id).run()
+   if(!admitted.meta.changes)throw new CommunityError(400,FAILURE)
+   return await finishDeletion(req,env,m,id,sessionHash,false)
+  }
   if(issuing){
    await body(req,2000)
    await limit(env,'login-ip:'+(req.headers.get('cf-connecting-ip')||'local'),15,3600)
@@ -68,18 +84,21 @@ export async function deletionRoute(req:Request,env:Env,path:string):Promise<Res
   // live reviewer binding as well, so disabling or rotating it revokes old proofs.
   if(reviewer&&(!reviewerLoginEnabled(env)||!crypto.subtle.timingSafeEqual(encoder.encode(data.code),encoder.encode(env.REVIEWER_LOGIN_CODE!))))throw new CommunityError(400,FAILURE)
   if(!await matchesSignInCode(env,challengeId!,data.code,admitted.code_mac,m.id))throw new CommunityError(400,FAILURE)
-  const session=req.headers.get('cookie')!.split(';').map(s=>s.trim()).find(s=>s.startsWith('__Host-opax_session='))!.slice(20)
-  const sessionHash=await digest(session),limitKeys=await accountLimitKeys(m,now()),t=now()
-  // Connected clients arrive with migration 0019; deletion must keep working on a database that has not had it yet.
-  const connections=await env.COMMUNITY_DB.prepare('SELECT 1 FROM oauth_grants g,oauth_codes c,oauth_tokens k LIMIT 0').first().then(()=>true,()=>false)
-  const results=await env.COMMUNITY_DB.batch(deletionBatch(env,m,challengeId!,sessionHash,t,limitKeys,connections))
-  if(!results[0].meta.changes)throw new CommunityError(400,FAILURE)
-  if(reviewer)console.log(JSON.stringify({event:'community_reviewer_deletion',timestamp:new Date().toISOString(),colo:req.cf?.colo??null}))
-  return json({deleted:true,signed_out:true,message:'Your account and authored content have been deleted.'},200,{'set-cookie':'__Host-opax_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'})
+  return await finishDeletion(req,env,m,challengeId!,sessionHash,reviewer)
  }catch(e){
   if(e instanceof CommunityError)throw new CommunityError(e.status===503?503:400,e.status===503?UNAVAILABLE:FAILURE)
   throw e
  }
+}
+
+async function finishDeletion(req:Request,env:Env,m:Member,challengeId:string,sessionHash:string,reviewer:boolean){
+  const limitKeys=await accountLimitKeys(m,now()),t=now()
+  // Connected clients arrive with migration 0019; deletion must keep working on a database that has not had it yet.
+  const connections=await env.COMMUNITY_DB.prepare('SELECT 1 FROM oauth_grants g,oauth_codes c,oauth_tokens k LIMIT 0').first().then(()=>true,()=>false)
+  const results=await env.COMMUNITY_DB.batch(deletionBatch(env,m,challengeId,sessionHash,t,limitKeys,connections))
+  if(!results[0].meta.changes)throw new CommunityError(400,FAILURE)
+  if(reviewer)console.log(JSON.stringify({event:'community_reviewer_deletion',timestamp:new Date().toISOString(),colo:req.cf?.colo??null}))
+  return json({deleted:true,signed_out:true,message:'Your account and authored content have been deleted.'},200,{'set-cookie':'__Host-opax_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'})
 }
 
 /** Redemption and every scope mutation share one transaction and winner guard. */

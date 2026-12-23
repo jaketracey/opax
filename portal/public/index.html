@@ -1496,7 +1496,7 @@
     <section id="panel-privacy" class="panel policy-page" hidden aria-labelledby="privacy-title">
       <div class="ui-page-head">
       <h1 id="privacy-title">What OPAX collects and who receives it</h1>
-      <p class="ui-page-meta">Last updated 16 November 2026. This page covers the OPAX website and the
+      <p class="ui-page-meta">Last updated 24 December 2026. This page covers the OPAX website and the
       OPAX app for iPhone, iPad and Android.</p>
       <p class="ui-lede">The Open Parliamentary Accountability Exchange (OPAX) publishes the public
       record of Australian politics. Reading it needs no account. This page sets out what the OPAX
@@ -1836,7 +1836,13 @@
       discussions while you are signed in.</p>
 
       <h3>Signing in</h3>
-      <p>OPAX emails you a sign-in link and, when you sign in from the app, an eight-digit code
+      <p>On iPhone and iPad, where Continue with Apple is available, Apple gives OPAX an
+      identifier for your account and a verified email address. You can use Hide My Email.
+      OPAX checks Apple’s signed proof and stores a hash of your Apple identifier to recognise
+      you next time. The app keeps the identifier with your session in the Keychain. If your
+      address already belongs to an OPAX account, confirm the link once by email. Choosing a
+      different address can create a separate account.</p>
+      <p>For email sign-in, OPAX emails you a sign-in link and, when you sign in from the app, an eight-digit code
       as well. Each expires after
       15 minutes and works once. OPAX stores only a hash of the link and a keyed hash of the
       code, with your email address, and deletes them a day or more after they expire, during
@@ -1934,10 +1940,10 @@
       <h2 id="privacy-deletion">Deleting your account</h2>
       <p>On the website, open <a href="/community?view=delete-account">Delete your account</a>
       from your account page. In the app, tap the person icon (Account and about), then Delete
-      account. OPAX emails you a
-      fresh code, and entering it removes the account from OPAX's live database at once.
-      Deletion cannot be undone. Anyone who can receive the account's email can do it, since
-      both signing in and the deletion code go to that address.</p>
+      account. Confirm with a fresh code sent to your email address or, if you signed in
+      with Apple on this device, confirm with Apple. Deletion removes the account and any Apple
+      link from OPAX's live database at once. It cannot be undone. Anyone who can receive
+      the account's email can sign in and request a deletion code.</p>
       <h3>What is deleted</h3>
       <ul class="about-list">
         <li>Your email address, display name, bio and settings, and any voice access OPAX gave
@@ -2126,7 +2132,7 @@
         on the website, to take part in the community; everything else works without one. Accounts and voice are for
         people aged 16 and over. On the website, enter your email address and OPAX emails you a
         sign-in link. In the app, tap the person icon (Account and about), then Sign in for
-        voice, enter your email address and tap Send code; OPAX emails you an eight-digit code,
+        voice. Choose Continue with Apple where available, or enter your email address and tap Send code; OPAX emails you an eight-digit code,
         with a link that works on the website. Codes and links work once and expire after 15
         minutes. If nothing arrives, check your spam folder, then send a new one. Signing in for
         the first time creates your account.</li>
@@ -2153,6 +2159,9 @@
         code to the address on your account.</li>
         <li>Enter the 8-digit deletion code and tap Delete account.</li>
       </ol>
+      <p>If you signed in with Apple, you can choose Delete account using Apple instead of
+      a code. To withdraw Apple’s permission afterwards, open Settings, tap your name, then
+      Sign in with Apple, OPAX and Delete.</p>
       <p>Account deleted confirms it, and the device is signed out. Everything public in the app
       keeps working.</p>
       <h3>On the website</h3>
@@ -2385,7 +2394,7 @@
 <!-- defer: never block the parser (Lighthouse counted this as render-blocking).
      Deferred scripts still run before DOMContentLoaded, so nothing changes for
      app.js's boot. ?v= is content-hash stamped by scripts/stamp_assets.mjs. -->
-<script src="/spa-shell.js?v=5c5b80b960" defer></script>
+<script src="/spa-shell.js?v=8a024134ff" defer></script>
 <script src="/navigation.js?v=cef369d3a8" defer></script>
 <script src="/quick-search.js?v=214fcd5477" defer></script>
 <script src="/ui-source.js?v=d594622c13" defer></script>

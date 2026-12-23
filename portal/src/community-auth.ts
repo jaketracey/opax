@@ -1,3 +1,4 @@
+import {appleChallenge,confirmAppleLink,signInWithApple} from './community-apple'
 import {body,CommunityError,digest,json,limit,member,now,randomToken,sameOrigin,text} from './community-core'
 import {signInEmail} from './community-email'
 import {macHex,matchesSignInCode,randomSignInCode,requireSignInCodeSecret,signInCodeMac} from './community-signin-code'
@@ -12,6 +13,12 @@ export function reviewerLoginEnabled(env:Env):boolean {
  return typeof code==='string'&&code.length===8&&/^\d{8}$/.test(code)
 }
 export async function authRoute(req:Request,env:Env,path:string):Promise<Response|null>{
+ if(path==='/api/community/auth/apple/challenge'&&req.method==='POST')return appleChallenge(req,env)
+ if(path==='/api/community/auth/apple'&&req.method==='POST'){
+  const result=await signInWithApple(req,env,REVIEWER_EMAILS)
+  if(!result.session)return json({signed_in:false,email:result.email,apple_link:result.link})
+  return signedIn(result.session,{email:result.email})
+ }
  if(path==='/api/community/auth/request'&&req.method==='POST'){
   const started=performance.now()
   sameOrigin(req,env);const data=await body(req);const email=text(data.email,3,254,'Email').toLowerCase()
@@ -76,6 +83,10 @@ export async function authRoute(req:Request,env:Env,path:string):Promise<Respons
    // This write competes with link consumption and rechecks expiry and supersession.
    const redeemed=await env.COMMUNITY_DB.prepare("UPDATE login_links SET used_at=? WHERE challenge_id=? AND client='ios' AND used_at IS NULL AND superseded_at IS NULL AND expires_at>? RETURNING email,token_hash").bind(now(),challengeId,now()).first<{email:string,token_hash:string}>()
    if(!redeemed)throw new CommunityError(400,CODE_FAILURE)
+   if(data.apple_link!==undefined){
+    if(reviewer)throw new CommunityError(400,CODE_FAILURE)
+    await confirmAppleLink(env,data.apple_link,redeemed.email)
+   }
    const response=await issueSession(env,redeemed.email,now(),'ios',redeemed.token_hash)
    if(reviewer)console.log(JSON.stringify({event:'community_reviewer_signin',timestamp:new Date().toISOString(),email:link.email,colo:req.cf?.colo??null}))
    return response
@@ -101,7 +112,11 @@ async function issueSession(env:Env,email:string,t:number,client:'web'|'ios',pro
    'INSERT INTO member_sessions(token_hash,member_id,expires_at,created_at) SELECT ?,m.id,?,? FROM members m WHERE m.email=? AND m.disabled=0 AND EXISTS(SELECT 1 FROM login_links WHERE token_hash=? AND email=m.email AND used_at IS NOT NULL)').bind(hash,t+30*86400,t,email,proofHash)
  ])
  if(!results[1].meta.changes)throw new CommunityError(403,'This account is unavailable.')
- return json({signed_in:true},200,{'set-cookie':`${COOKIE}=${session}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${30*86400}`})
+ return signedIn(session)
+}
+
+function signedIn(session:string,extra:Record<string,string>={}):Response {
+ return json({signed_in:true,...extra},200,{'set-cookie':`${COOKIE}=${session}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${30*86400}`})
 }
 
 async function requireNativeSignIn(env:Env):Promise<void> {
