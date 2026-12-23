@@ -196,7 +196,8 @@ export const scrollBar = (
 
 /** Initial tab grounds, also used by roots with their own scrolling view. */
 export const tabRootGround = (name: string) =>
-  name === 'ask' || (name !== 'bills' && designFlags.groupedSurfaces)
+  Platform.OS !== 'ios' &&
+  (name === 'ask' || (name !== 'bills' && designFlags.groupedSurfaces))
     ? currentColors().sunken
     : currentColors().paper;
 
@@ -530,7 +531,7 @@ export function rootHeaderItems(props?: {
     type: 'button',
     label: 'Talk',
     accessibilityLabel: 'Talk to OPAX',
-    tintColor: colors.navy,
+    tintColor: colors.link,
     icon: { type: 'sfSymbol', name: 'waveform' },
     onPress: openTalk,
   };
@@ -541,7 +542,7 @@ export function rootHeaderItems(props?: {
       accessibilityLabel: 'Account',
       testID: 'header-account',
       identifier: 'header-account',
-      tintColor: colors.navy,
+      tintColor: colors.link,
       icon: {
         type: 'sfSymbol',
         name: signedIn ? 'person.crop.circle.fill' : 'person.crop.circle',
@@ -584,7 +585,7 @@ export function askBackItem(props: {
     accessibilityLabel: `Back to ${props.name}`,
     testID: 'ask-back',
     identifier: 'ask-back',
-    tintColor: colors.navy,
+    tintColor: colors.link,
     ...(labelled
       ? {}
       : {
@@ -1071,7 +1072,7 @@ export function closeSheetItem(): NativeStackHeaderItem {
     type: 'button',
     label: 'Done',
     variant: 'plain',
-    tintColor: colors.navy,
+    tintColor: colors.link,
     accessibilityLabel: 'Done',
     onPress: () => (router.canGoBack() ? router.back() : router.replace('/')),
   };

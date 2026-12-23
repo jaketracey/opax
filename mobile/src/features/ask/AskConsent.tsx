@@ -1,3 +1,4 @@
+import { askGround } from './ground';
 import { useEffect, useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -113,7 +114,7 @@ export default function AskConsent() {
 }
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
-    screen: { backgroundColor: colors.sunken },
+    screen: { backgroundColor: colors[askGround()] },
     content: { gap: rhythm.group, paddingTop: rhythm.block },
     lead: { gap: rhythm.tight },
     actions: { gap: rhythm.tight },

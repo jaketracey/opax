@@ -1,3 +1,4 @@
+import { askGround } from './ground';
 import { RouteOptions } from '../../navigation/preview';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -124,7 +125,7 @@ export default function ReportSheet() {
         options={{
           title: 'Report this answer',
           headerTitleStyle: textStyles.inlineTitle,
-          contentStyle: { backgroundColor: colors.sunken },
+          contentStyle: { backgroundColor: colors[askGround()] },
           ...headerItems(found ? () => [send] : () => [cancel]),
           unstable_headerLeftItems: () => (found ? [cancel] : []),
           ...(Platform.OS === 'android' && found
@@ -228,7 +229,7 @@ export default function ReportSheet() {
 }
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.sunken },
+    screen: { flex: 1, backgroundColor: colors[askGround()] },
     content: { paddingTop: rhythm.group, gap: rhythm.group },
     note: {
       ...textStyles.body,

@@ -12,7 +12,7 @@ import { ReservedRegionArea, useReservedRegions } from '../../design/fold-area';
 import { jurisdictionName } from '../../design/parliament';
 import { SourceLine } from '../../design/source';
 import { radii } from '../../design/tokens';
-import { dark, light } from '../../design/tokens.generated';
+import { dark, light } from '../../design/palette';
 import { useOutlineProbe } from './outline-probe';
 import { mapRegions } from '../money/map/regions';
 

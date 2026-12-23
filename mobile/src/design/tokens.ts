@@ -101,10 +101,10 @@ export function currentChromeColours() {
   const palette = paletteFor(
     Appearance.getColorScheme() === 'dark' ? 'dark' : 'light',
   );
-  return { tint: palette.navy, inactive: palette.inkSoft, title: palette.ink };
+  return { tint: palette.link, inactive: palette.inkSoft, title: palette.ink };
 }
 export const chromeColours = {
-  tint: colors.navy,
+  tint: colors.link,
   inactive: colors.inkSoft,
   title: colors.ink,
 };
@@ -112,7 +112,7 @@ export const chromeColours = {
 export function useChromeColours() {
   const scheme = useColorScheme();
   const palette = scheme === 'dark' ? dark : light;
-  return { tint: palette.navy, inactive: palette.inkSoft, title: palette.ink };
+  return { tint: palette.link, inactive: palette.inkSoft, title: palette.ink };
 }
 
 export type HeadingFace = 'system' | 'serif';
@@ -295,7 +295,10 @@ export function textStylesFor(
           fontFamily: interfaceFonts[font],
           fontWeight: role.fontWeight,
           fontSize: role.fontSize,
-          lineHeight: role.lineHeight,
+          // Give parliamentary prose the room it has on the web. Keep
+          // compact labels and fixed-height controls on their native ramp.
+          lineHeight:
+            Platform.OS === 'ios' && name === 'body' ? 25 : role.lineHeight,
           dynamicTypeRamp: role.dynamicTypeRamp,
           color: role.color,
           ...('tabular' in role ? { tabular: role.tabular } : {}),

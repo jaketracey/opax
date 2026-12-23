@@ -167,7 +167,7 @@ describe('elevation in dark', () => {
     expect(card.borderWidth).toBeUndefined();
   });
 
-  test('in light the same outline is clear, so the card draws as before', () => {
+  test('the briefing uses a subtle outline between white cards and paper', () => {
     system('android', 'light');
     const card = face(
       draw(
@@ -177,7 +177,7 @@ describe('elevation in dark', () => {
       ),
     );
     expect(card.backgroundColor).toBe(light.raised);
-    expect(card.outlineColor).toBe('rgba(0,0,0,0)');
+    expect(card.outlineColor).toBe(light.dividerSubtle);
   });
 
   test('a card on its own ground has its own edge and takes no outline', () => {
@@ -205,7 +205,7 @@ describe('the sheet scrim', () => {
     ) as { backgroundColor: string; opacity?: number };
 
   test.each([
-    ['light', 'rgba(35,39,31,0.4)'],
+    ['light', 'rgba(16,46,71,0.4)'],
     ['dark', 'rgba(0,0,0,0.6)'],
   ] as const)('%s: %s, a role and not ink plus opacity', (scheme, expected) => {
     system('android', scheme);

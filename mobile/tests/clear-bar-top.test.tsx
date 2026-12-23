@@ -542,9 +542,9 @@ describe('no bar colour or hairline under the clear rail bar', () => {
   test.each([
     // iPhone and iPad, below a solid bar (a search field holds it): the
     // glossary's paper bar is the one it had.
-    ['unspecified', false, glossary, [colors.paper, colors.sunken]],
+    ['unspecified', false, glossary, [colors.paper]],
     // The same page in a sheet beside the rail keeps its opaque bar.
-    ['trailing', false, glossary, [colors.paper, colors.sunken]],
+    ['trailing', false, glossary, [colors.paper]],
   ] as const)(
     'beside a %s bar with headerTransparent %s the bar keeps its colour and hairline',
     (edge, transparent, content, grounds) => {
@@ -641,7 +641,7 @@ test('a page’s own bar colour is backed in that colour under the solid rail ba
         (call) =>
           (call.headerStyle as { backgroundColor: unknown }).backgroundColor,
       ),
-    ).toEqual(expect.arrayContaining([colors.paper, colors.sunken]));
+    ).toEqual(expect.arrayContaining([colors.paper]));
     // The page's own paper bar is set last, backed in paper.
     expect(
       (coloured.at(-1)!.headerStyle as { backgroundColor: unknown })
@@ -662,7 +662,7 @@ test('a page’s own bar colour is backed in that colour under the solid rail ba
 // own ground instead.
 test.each([
   ['trailing', false, colors.paper, true],
-  ['leading', true, colors.sunken, true],
+  ['leading', true, colors.paper, true],
   // iPhone, iPad and the unfolded Duo: Screen sets what it set before.
   ['unspecified', false, colors.paper, false],
 ] as const)(
@@ -930,7 +930,7 @@ describe('a pushed page with a search field beside the rail', () => {
       </>,
     );
     expect(options.headerTransparent).toBe(false);
-    expect(backing(options)).toBe(colors.sunken);
+    expect(backing(options)).toBe(colors.paper);
   });
 
   // iPhone and iPad run pushed pages under a clear bar too, and there the

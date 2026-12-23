@@ -111,7 +111,7 @@ test('Dark on a light phone is the dark hex set', () => {
   act(() => setAppearance('dark'));
   const colors = mount().at(-1)!;
   expect(colors).toBe(dark);
-  expect(colors.raisedOutline).toBe('#3A3F36');
+  expect(colors.raisedOutline).toBe('#3A526B');
   expect(currentColors()).toBe(dark);
 });
 

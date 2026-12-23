@@ -89,7 +89,7 @@ export default function TabsLayout() {
     <NativeTabs
       sidebarAdaptable={isPad}
       minimizeBehavior="never"
-      tintColor={colors.navy}
+      tintColor={colors.link}
     >
       <NativeTabs.Trigger
         disableAutomaticContentInsets

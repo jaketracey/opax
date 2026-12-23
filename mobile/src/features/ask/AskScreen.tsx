@@ -66,7 +66,7 @@ import { AskThread } from './AskThread';
 import { streamStarted } from './AskProgress';
 import { useStreamFollow } from './stream-follow';
 import { useAskStageAnnouncer } from './AskStatus';
-import { askGround } from './ground';
+import { askGround, askSurface } from './ground';
 import type { Followup } from './model';
 import { useReturnFromAsk } from './open';
 import { openAskOptions, topics } from './Options';
@@ -586,7 +586,7 @@ export default function AskScreen() {
     </ScrollView>
   );
   return (
-    <SurfaceContext.Provider value={ground}>
+    <SurfaceContext.Provider value={askSurface()}>
       <View ref={root} style={[styles.fill, groundStyle]} collapsable={false}>
         <RouteOptions
           options={{

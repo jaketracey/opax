@@ -266,6 +266,8 @@ describe('the hub', () => {
       'sources-portraits',
       'sources-photos',
       'sources-fonts',
+      'sources-briefing-photo',
+      'sources-briefing-licence',
       'sources-code',
     ]);
     expect(row(hub, 'sources-datasets').props.href).toEqual(datasetsRoute);
@@ -277,6 +279,8 @@ describe('the hub', () => {
     );
     expect(row(hub, 'sources-photos').props.value).toBe('1');
     expect(row(hub, 'sources-fonts').props.value).toBe('2');
+    expect(row(hub, 'sources-briefing-photo').props.external.url).toContain('commons.wikimedia.org/wiki/File:Exterior_of_Parliament_House');
+    expect(row(hub, 'sources-briefing-licence').props.external.url).toBe('https://creativecommons.org/licenses/by-sa/4.0/');
     expect(row(hub, 'sources-code').props.detail).toBe('AGPL-3.0');
     expect(row(hub, 'sources-code').props.external).toBeTruthy();
   });

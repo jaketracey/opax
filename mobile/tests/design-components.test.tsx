@@ -660,7 +660,7 @@ describe('SourceLine and SourceSheet', () => {
     const [outer, name] = nativeTexts(root);
     expect(outer!.props.children[0]).toBe('Updated 4 Oct 2026\u00a0· ');
     expect(name!.props.children).toBe('AEC annual returns');
-    expect(hex(flat(name!.props.style).color)).toBe(light.navy);
+    expect(hex(flat(name!.props.style).color)).toBe(light.link);
     expect(hex(flat(outer!.props.style).color)).toBe(light.inkSoft);
     // 32pt drawn, 44pt to touch.
     expect(pressedStyle(line, false).minHeight).toBe(
@@ -1017,7 +1017,7 @@ describe('Increase Contrast and Android high-contrast text', () => {
       lightHighContrast.inkSoft,
     );
     expect(strongHex(flat(name!.props.style).color)).toBe(
-      lightHighContrast.navy ?? light.navy,
+      lightHighContrast.link ?? light.link,
     );
   });
   test('Android: High contrast text takes the same stronger roles', () => {
@@ -1026,8 +1026,8 @@ describe('Increase Contrast and Android high-contrast text', () => {
     expect(roleColour('billsInk', strong)).toBe(lightHighContrast.billsInk);
     // Roles with no stronger value keep their own.
     expect(roleColour('ink', strong)).toBe(light.ink);
-    // A link is the navy role, in whichever colours are on screen.
-    expect(roleColour('link', dark)).toBe(dark.navy);
+    // Links use the active appearance’s interactive ink.
+    expect(roleColour('link', dark)).toBe(dark.link);
     const os = Platform.OS;
     Platform.OS = 'android';
     mockHighText = true;

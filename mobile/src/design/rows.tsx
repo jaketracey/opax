@@ -74,6 +74,7 @@ export interface LinkRowProps extends Navigation {
   title: ReactNode;
   titleLines?: number;
   detailLines?: number;
+  tinted?: boolean;
   titleRole?: import('./tokens').TextVariant;
   secondary?: ReactNode;
   /** Metadata above a full-width title, rather than beside its first line. */
@@ -103,6 +104,7 @@ export interface LinkRowProps extends Navigation {
 }
 export function LinkRow({
   title,
+  tinted,
   titleRole = 'body',
   titleLines,
   detailLines,
@@ -178,6 +180,7 @@ export function LinkRow({
         styles.row,
         split ? splitBleed : null,
         cellStyle,
+        tinted ? { backgroundColor: colors.navyWash } : null,
         !disabled && split && selected
           ? selectedWash(colors)
           : (pressed || highlighted || hovered) &&

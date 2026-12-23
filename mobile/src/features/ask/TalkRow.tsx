@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { Platform } from 'react-native';
 import { designFlags } from '../../design/flags';
 import { LinkRow } from '../../design/rows';
 import { symbols } from '../../design/symbols';
@@ -14,6 +15,8 @@ export function TalkRow({ rowID }: { rowID: string }) {
   return (
     <LinkRow
       title="Talk to OPAX"
+      tinted={Platform.OS === 'ios'}
+      titleRole={Platform.OS === 'ios' ? 'strong' : undefined}
       detail={
         signedOut
           ? 'Sign in to ask by voice about votes, speeches and spending.'

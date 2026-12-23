@@ -1,6 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
+import {
+  light as sharedLight,
+  lightHighContrast as sharedHighContrast,
+} from '../src/design/tokens.generated';
 import { contrastRatio } from '../src/design/contrast';
 import {
   dark,
@@ -111,7 +115,7 @@ const TYPE_TABLE = {
   name: ['sans', '600', 17, 22, 'headline', 'ink'],
   rowRecord: ['serif', '700', 17, 23, 'body', 'ink'],
   recordText: ['serif', '400', 17, 26, 'body', 'ink'],
-  body: ['sans', '400', 17, 22, 'body', 'ink'],
+  body: ['sans', '400', 17, 25, 'body', 'ink'],
   strong: ['sans', '600', 17, 22, 'body', 'ink'],
   secondary: ['sans', '400', 15, 20, 'subheadline', 'inkSoft'],
   footnote: ['sans', '400', 13, 18, 'footnote', 'inkSoft'],
@@ -120,18 +124,18 @@ const TYPE_TABLE = {
   tileFigure: ['sans', '600', 22, 28, 'title2', 'ink', true],
 } as const satisfies Record<CurrentTextVariant, readonly unknown[]>;
 
-describe('every name from before the token source keeps its value', () => {
+describe('shared roles and iOS briefing overrides', () => {
   test('colour roles', () => {
     const kept = Object.fromEntries(
       Object.keys(BEFORE_LIGHT).map((role) => [
         role,
-        light[role as keyof typeof light],
+        sharedLight[role as keyof typeof sharedLight],
       ]),
     );
     expect(kept).toEqual(BEFORE_LIGHT);
     // The one change: `line` is now an alias of dividerSubtle, so under
     // Increase Contrast it steps to the default divider as dividerSubtle does.
-    expect(lightHighContrast).toMatchObject({
+    expect(sharedHighContrast).toMatchObject({
       ...BEFORE_HIGH_CONTRAST,
     });
     expect(partyColors).toEqual({
@@ -154,10 +158,19 @@ describe('every name from before the token source keeps its value', () => {
       independent: '#E3E6E7',
       other: '#EBE7EA',
     });
+    expect(light).toMatchObject({
+      paper: '#FFFFFF',
+      raised: '#FFFFFF',
+      sunken: '#EDF3F8',
+      ink: '#102E47',
+      inkSoft: '#455F77',
+      link: '#1748CB',
+      navyWash: '#E5EFFF',
+    });
     expect(currentChromeColours()).toEqual({
-      tint: '#142A43',
-      inactive: '#575C52',
-      title: '#23271F',
+      tint: '#1748CB',
+      inactive: '#455F77',
+      title: '#102E47',
     });
   });
   test.each(['system', 'serif'] as const)(
@@ -269,6 +282,14 @@ describe('promised colour pairs pass in every theme', () => {
         );
     };
     check(contrastRules.text, 4.5);
+    for (const surface of ['paper', 'raised', 'sunken', 'navyWash'] as const)
+      need(
+        palette.link,
+        palette[surface],
+        theme.endsWith('HighContrast') ? 7 : 4.5,
+        `link on ${surface}`,
+      );
+    need(light.bronzeBright, light.navy, 4.5, 'briefing kicker');
     check(contrastRules.nonText, 3);
     if (theme.endsWith('HighContrast')) check(contrastRules.strong, 7);
     const isDark = theme.startsWith('dark');
@@ -284,7 +305,7 @@ describe('promised colour pairs pass in every theme', () => {
   });
   test('the forbidden pairs really fail in light', () => {
     for (const { fg, bg } of contrastRules.forbidden)
-      expect(contrastRatio(light[fg], light[bg])).toBeLessThan(4.5);
+      expect(contrastRatio(sharedLight[fg], sharedLight[bg])).toBeLessThan(4.5);
   });
 });
 
@@ -297,16 +318,16 @@ describe('dark mode roles', () => {
 
   test('the sheet scrim dims in both appearances: ink at 40% in light, black at 60% in dark', () => {
     // Ink is pale in dark, so ink plus opacity made a pale veil there.
-    expect(light.scrim).toBe('rgba(35,39,31,0.4)');
-    expect(light.ink).toBe('#23271F');
+    expect(light.scrim).toBe('rgba(16,46,71,0.4)');
+    expect(light.ink).toBe('#102E47');
     expect(dark.scrim).toBe('rgba(0,0,0,0.6)');
     expect(lightHighContrast.scrim).toBeUndefined();
     expect(darkHighContrast.scrim).toBeUndefined();
   });
 
-  test('the raised outline is clear in light and a visible hairline in dark', () => {
-    expect(light.raisedOutline).toBe('rgba(0,0,0,0)');
-    expect(lightHighContrast.raisedOutline).toBe('rgba(0,0,0,0)');
+  test('the raised outline separates cards from both briefing backgrounds', () => {
+    expect(light.raisedOutline).toBe(light.dividerSubtle);
+    expect(lightHighContrast.raisedOutline).toBe(light.dividerDefault);
     // Stronger than the raised step it stands in for (1.13:1 from paper).
     for (const ground of [dark.paper, dark.raised])
       expect(contrastRatio(dark.raisedOutline, ground)).toBeGreaterThan(1.4);

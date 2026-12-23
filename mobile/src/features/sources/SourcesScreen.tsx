@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { RefreshControl } from 'react-native';
+import { Platform, RefreshControl } from 'react-native';
 import { portraits } from '../../api/runtime';
 import { formatCount } from '../../design/format';
 import { InsetGroup, LinkRow, Screen, Text } from '../../design/primitives';
@@ -104,6 +104,27 @@ export function SourcesScreen() {
           testID="sources-fonts"
         />
       </InsetGroup>
+      {Platform.OS === 'ios' ? (
+        <InsetGroup>
+          <LinkRow
+            title="Daily briefing photograph"
+            detail="Parliament House, Canberra, by Kgbo via Wikimedia Commons. Cropped with a navy overlay."
+            external={{
+              url: 'https://commons.wikimedia.org/wiki/File:Exterior_of_Parliament_House,_Canberra,_2022,_04.jpg',
+              label: 'Original photograph',
+            }}
+            testID="sources-briefing-photo"
+          />
+          <LinkRow
+            title="Photo licence · CC BY-SA 4.0"
+            external={{
+              url: 'https://creativecommons.org/licenses/by-sa/4.0/',
+              label: 'Creative Commons Attribution-ShareAlike 4.0',
+            }}
+            testID="sources-briefing-licence"
+          />
+        </InsetGroup>
+      ) : null}
       <InsetGroup>
         <LinkRow
           title={code.title}

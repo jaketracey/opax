@@ -80,8 +80,13 @@ test('Android takes the palette for the scheme', () => {
   scheme.mockReturnValue('dark');
   const seen = read();
   expect(seen.colors).toBe(dark);
-  expect(seen.colors.paper).toBe('#161915');
-  expect(seen.colors.navy).toBe('#9CB9DB');
+  // Platform is switched after import here. Verify both native module
+  // variants separately so a cached module cannot mask palette leakage.
+  const defaults = jest.requireActual('../src/design/appearance-overrides.ts').default;
+  const shared = jest.requireActual('../src/design/tokens.generated');
+  expect({ ...shared.dark, ...defaults.dark }).toEqual(shared.dark);
+  expect(shared.dark.paper).toBe('#161915');
+  expect(shared.dark.navy).toBe('#9CB9DB');
 });
 
 test('Android High contrast text lays the Increase Contrast set over the scheme', () => {

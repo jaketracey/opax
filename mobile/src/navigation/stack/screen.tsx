@@ -1,5 +1,6 @@
 import { Stack, type NativeStackNavigationOptions } from 'expo-router';
 import { Platform } from 'react-native';
+import { BriefingBrand } from '../../design/BriefingBrand';
 import { AndroidReadingHeader } from '../AndroidReadingHeader';
 import {
   closeSheetItem,
@@ -298,7 +299,9 @@ export function tabRootScreen(
     ? [
         screen(name, title, {
           ...largeTitleBar(tabRootGround(name)),
-          headerLargeTitleEnabled: true,
+          ...(Platform.OS === 'ios' && name === 'index' && glassBar()
+            ? { headerLargeTitleEnabled: false, headerTitle: BriefingBrand }
+            : { headerLargeTitleEnabled: true }),
           // Translucent for the native large-title collapse on iOS 26 and
           // later only; iOS 18.4 to 25 keeps the opaque bar (shell.md 2.3).
           headerTransparent: glassBar() || artUnderTitle(name),

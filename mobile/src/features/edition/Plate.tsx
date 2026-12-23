@@ -1,6 +1,12 @@
 import { useEffect, useState, type Ref } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
-import { Image, Text as NativeText, StyleSheet, View } from 'react-native';
+import {
+  Image,
+  Platform,
+  Text as NativeText,
+  StyleSheet,
+  View,
+} from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -21,6 +27,7 @@ import {
 import { VoteSplit } from '../../design/charts';
 import { formatDate, spokenFigures } from '../../design/format';
 import { Icon } from '../../design/icon';
+import { paletteFor } from '../../design/palette';
 import { Portrait } from '../../design/people';
 import { Text } from '../../design/text';
 import {
@@ -38,6 +45,7 @@ import {
   plateLine,
   type EditionTier,
 } from './model';
+import { BriefingCover } from './BriefingCover';
 import { timelineKey, timelineMayDraw, timelineShown } from './timeline-draw';
 
 export function Plate({
@@ -94,6 +102,9 @@ export function Plate({
           .format(new Date(`${edition.date}T12:00:00Z`))
           .replace(',', '')
       : formatDate(edition.date, 'short');
+  // Keep people and archival pictures as the lead image on their own days.
+  const cover =
+    Platform.OS === 'ios' && edition.kind !== 'politician' && !photograph;
   const title = story ? edition.title : edition.cardTitle;
   const role =
     edition.kind === 'politician'
@@ -109,14 +120,17 @@ export function Plate({
         testID={`${testID}-title`}
         accessibilityRole="header"
         allowFontScaling={false}
-        style={styles.fixedTitle}
+        style={[styles.fixedTitle, cover && styles.coverTitle]}
       >
         {title}
       </NativeText>
     ) : (
       <Text
         wordSafe
-        variant={role}
+        variant={
+          cover ? (role === 'recordTitle' ? 'pageTitle' : 'sectionTitle') : role
+        }
+        style={cover && styles.coverTitle}
         tone="onBand"
         accessibilityRole="header"
         // The story's plate holds six lines from AX1, so its detail line
@@ -133,8 +147,13 @@ export function Plate({
   return (
     <View
       testID={story ? testID : `${testID}-plate`}
-      style={[styles.plate, { backgroundColor: band }, story && styles.rounded]}
+      style={[
+        styles.plate,
+        cover ? styles.cover : { backgroundColor: band },
+        story && styles.rounded,
+      ]}
     >
+      {cover ? <BriefingCover /> : null}
       <View style={styles.kicker}>
         <Icon
           name={editionSymbol(edition)}
@@ -146,7 +165,7 @@ export function Plate({
           wordSafe
           variant="footnote"
           tone="onBandSoft"
-          style={styles.kickerText}
+          style={[styles.kickerText, cover && styles.coverKicker]}
           maxFontSizeMultiplier={1.353}
           testID={`${testID}-kicker`}
         >
@@ -560,6 +579,13 @@ export function ArchivePhotograph({
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
     plate: { padding: 20, gap: rhythm.line },
+    cover: {
+      backgroundColor: paletteFor('light').navy,
+      paddingTop: 138,
+      overflow: 'hidden',
+    },
+    coverTitle: { fontWeight: '800' },
+    coverKicker: { color: paletteFor('light').bronzeBright, fontWeight: '700' },
     rounded: { borderRadius: radii.container, borderCurve: 'continuous' },
     kicker: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
     kickerText: { flex: 1, fontWeight: '600' },

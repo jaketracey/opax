@@ -116,15 +116,15 @@ describe('the blank portrait circle', () => {
     const value = (hex: string) => parseInt(hex.slice(1), 16);
     for (const ground of [dark.paper, dark.raised, dark.sunken])
       expect(value(dark.portraitBlank)).toBeGreaterThan(value(ground));
-    expect(contrastRatio(dark.portraitBlank, dark.raised)).toBeCloseTo(1.73, 2);
-    expect(contrastRatio(dark.portraitBlank, dark.paper)).toBeCloseTo(1.95, 2);
+    expect(contrastRatio(dark.portraitBlank, dark.raised)).toBeCloseTo(1.59, 2);
+    expect(contrastRatio(dark.portraitBlank, dark.paper)).toBeCloseTo(1.82, 2);
   });
 
-  test.each(blanks)('in light, %s is drawn as before', (_name, element) => {
+  test.each(blanks)('in light, %s uses the subdued briefing surface', (_name, element) => {
     Platform.OS = 'android';
     for (const circle of circles(draw(element())))
       expect(circle).toMatchObject({
-        backgroundColor: '#F1EFE8',
+        backgroundColor: '#EDF3F8',
         borderColor: light.dividerSubtle,
       });
     expect(light.portraitBlank).toBe(light.sunken);

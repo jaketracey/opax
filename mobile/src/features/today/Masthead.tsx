@@ -106,6 +106,7 @@ export function Masthead({
     <Text
       wordSafe
       variant="secondary"
+      style={Platform.OS === 'ios' && styles.date}
       maxFontSizeMultiplier={1.353}
       testID="today-screen-message"
     >
@@ -139,7 +140,12 @@ export function Masthead({
 }
 
 const styles = StyleSheet.create({
-  masthead: { gap: rhythm.tight },
+  masthead: {
+    gap: rhythm.tight,
+    // Bind the dateline to the first story, leaving room for sitting dates.
+    marginBottom: Platform.OS === 'ios' ? rhythm.line + rhythm.tight - rhythm.section : 0,
+  },
+  date: { fontWeight: '600' },
   // The search field's dropdown hangs over the blocks under the masthead.
   overBlocks: { zIndex: 1 },
   androidDate: {

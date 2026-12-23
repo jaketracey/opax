@@ -37,7 +37,7 @@ import {
   selectCitation,
 } from './citation-state';
 import { CitationContent, citationCopy } from './CitationContent';
-import { askGround } from './ground';
+import { askGround, askSurface } from './ground';
 import { turnKey, type Turn } from './model';
 import type { AskPerson } from './people';
 import { groupedOrder } from './source-groups';
@@ -244,7 +244,7 @@ function SourcesPane({
   };
   const below = stack.length > 1 ? stack.at(-2)! : null;
   return (
-    <SurfaceContext.Provider value={ground}>
+    <SurfaceContext.Provider value={askSurface()}>
       <View
         style={[
           styles.pane,

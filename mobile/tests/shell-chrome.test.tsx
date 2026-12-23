@@ -701,7 +701,7 @@ test('tab roots are translucent on iOS 26 and opaque on iOS 18.4 to 25, but for 
     });
     expect(glassBar()).toBe(true);
     for (const options of rootOptions()) {
-      expect(options.headerLargeTitleEnabled).toBe(true);
+      expect(options.headerLargeTitleEnabled).toBe(options.title !== 'Today');
       expect(options.headerTransparent).toBe(true);
       expect(options.headerStyle).not.toHaveProperty('backgroundColor');
       expect(options).not.toHaveProperty('headerBlurEffect');
@@ -712,10 +712,11 @@ test('tab roots are translucent on iOS 26 and opaque on iOS 18.4 to 25, but for 
         bottom: 'soft',
       });
       expect(options.contentStyle?.backgroundColor).toEqual(
-        options.title === 'Bills' ? colors.paper : colors.sunken,
+        colors.paper,
       );
       expect(options.title).toMatch(/^(Today|Your MP|Bills|Search|Ask)$/);
-      expect(options.headerTitle).toBeUndefined();
+      if (options.title === 'Today') expect(options.headerTitle).toEqual(expect.any(Function));
+      else expect(options.headerTitle).toBeUndefined();
     }
     Object.defineProperty(Platform, 'Version', {
       configurable: true,
@@ -1750,11 +1751,7 @@ function fadePage(
       : {}),
     ...extraOptions,
   };
-  const ground = explicit
-    ? screenOwner
-      ? colors.sunken
-      : colors.paper
-    : tabRootGround(name);
+  const ground = explicit ? colors.paper : tabRootGround(name);
   const page = (height: number, grouped = name !== 'bills') => (
     <NavigationContext.Provider value={navigation as never}>
       <NavigationRouteContext.Provider value={route}>
@@ -1815,7 +1812,7 @@ test.each(fadeCases)(
         expect(navigation.setOptions).toHaveBeenCalledWith(
           expect.objectContaining({
             ...largeTitleBar(ground),
-            headerLargeTitleEnabled: true,
+            headerLargeTitleEnabled: name !== 'index',
           }),
         );
         navigation.setOptions.mockClear();
@@ -1948,7 +1945,7 @@ test.each([
         act(() => Dimensions.set({ window: { ...window, fontScale } }));
         const clear = expect.objectContaining({
           ...largeTitleBar(ground),
-          headerLargeTitleEnabled: true,
+          headerLargeTitleEnabled: false,
         });
         expect(appearance()).toEqual(clear);
         expect(appearance().scrollEdgeEffects.top).toBe('soft');
@@ -2126,7 +2123,7 @@ test.each([
   ['AX3', 2.643],
   ['AX5', 3.571],
 ])(
-  'iPad Today with a large title at %s keeps its glass chrome',
+  'iPad Today with the compact brand at %s keeps its glass chrome',
   (_size, fontScale) =>
     withGlass(() => {
       const isPad = jest.spyOn(Platform, 'isPad', 'get').mockReturnValue(true);
@@ -2138,7 +2135,7 @@ test.each([
         expect(navigation.setOptions).toHaveBeenLastCalledWith(
           expect.objectContaining({
             ...largeTitleBar(ground),
-            headerLargeTitleEnabled: true,
+            headerLargeTitleEnabled: false,
           }),
         );
         scrollTo(renderer, 400);
@@ -2178,7 +2175,7 @@ test.each([41, 52, 85])(
 );
 
 test.each(tabCases)(
-  '%s %s has a solid accessibility backing once scrolled, across scroll and focus; at rest its large title is left uncovered',
+  '%s %s has a solid accessibility backing once scrolled, across scroll and focus; at rest its title is left uncovered',
   (segment, name) =>
     withGlass(() => {
       mockSolidBar = true;
@@ -2191,7 +2188,7 @@ test.each(tabCases)(
         expect(navigation.setOptions).toHaveBeenCalledWith(
           expect.objectContaining({
             ...largeTitleBar(ground, true),
-            headerLargeTitleEnabled: true,
+            headerLargeTitleEnabled: name !== 'index',
           }),
         );
         // A root whose scrolling view reports where it is (a Screen) has
@@ -2285,7 +2282,7 @@ function searchOwnerPage(split: boolean) {
 function expectSolidSearch(
   navigation: ReturnType<typeof searchOwnerPage>['navigation'],
   split: boolean,
-  ground = colors.sunken,
+  ground = colors.paper,
 ) {
   expect(RootBar!.remove).not.toHaveBeenCalled();
   const resolved = Object.assign(
@@ -2464,7 +2461,7 @@ test.each(['pushed screen', 'sheet'])(
     try {
       for (const height of [120, 90, 44, 120]) {
         act(() => renderer.update(page(height)));
-        expect(setOptions).toHaveBeenLastCalledWith(opaqueBar(colors.sunken));
+        expect(setOptions).toHaveBeenLastCalledWith(opaqueBar(colors.paper));
       }
     } finally {
       act(() => renderer.unmount());
@@ -2661,7 +2658,7 @@ test.each([18, 26, 27])(
     );
     try {
       expect(navigation.setOptions).toHaveBeenLastCalledWith(
-        opaqueBar(colors.sunken),
+        opaqueBar(colors.paper),
       );
       const resolved = Object.assign(
         {},
@@ -2669,7 +2666,7 @@ test.each([18, 26, 27])(
         ...navigation.setOptions.mock.calls.map(([options]) => options),
       );
       expect(resolved).toMatchObject({
-        ...opaqueBar(colors.sunken),
+        ...opaqueBar(colors.paper),
         headerTransparent: version >= 26,
       });
     } finally {
@@ -2899,7 +2896,7 @@ describe('scroll edges on every bar shape', () => {
   // paper: a paper strip over the darker page at rest. The page's Screen
   // shares its ground with the bar's owner.
   test.each(['leading', 'trailing'] as const)(
-    'Leads beside a %s rail backs its solid bar in the page ground, not paper',
+    'Leads beside a %s rail backs its solid bar in the briefing paper',
     (edge) =>
       withGlass(() => {
         mockBarEdge = edge;
@@ -2910,7 +2907,7 @@ describe('scroll edges on every bar shape', () => {
           true,
           true,
         );
-        expect(ground).toBe(colors.sunken);
+        expect(ground).toBe(colors.paper);
         const renderer = tree(page(82));
         try {
           const resolved = Object.assign(
@@ -2918,13 +2915,13 @@ describe('scroll edges on every bar shape', () => {
             ...navigation.setOptions.mock.calls.map(([options]) => options),
           );
           expect(resolved).toMatchObject({
-            ...opaqueBar(colors.sunken),
+            ...opaqueBar(colors.paper),
             headerTransparent: false,
           });
           const backing = resolved.headerBackground() as React.ReactElement<{
             style: { backgroundColor: unknown };
           }>;
-          expect(backing.props.style.backgroundColor).toBe(colors.sunken);
+          expect(backing.props.style.backgroundColor).toBe(colors.paper);
         } finally {
           act(() => renderer.unmount());
         }

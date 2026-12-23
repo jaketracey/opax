@@ -204,6 +204,9 @@ export const componentPairs: ColourPair[] = [
 
   pair('Field boundary', 'disabled', 'lineControl', 'paper', 'non-text'),
 
+  ...(['paper', 'raised', 'sunken', 'navyWash'] as const).map((bg) =>
+    pair('Inline links and sources', 'rest', 'link', bg),
+  ),
   // PersonRow: pressed is raised, so every party dot keeps 3:1.
   pair('PersonRow name', 'rest', 'ink', 'paper'),
   pair('PersonRow place, detail, chevron', 'rest', 'inkSoft', 'paper'),
