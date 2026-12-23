@@ -122,7 +122,26 @@ globalThis.fetch = (request, init) => {
   if (url.hostname !== 'openrouter.ai' && !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) throw new Error('Local-data evaluation blocked a non-model remote request');
   return modelFetch(request, init);
 };` : ''}
+// Count this local Worker's outbound requests to the knowledge base (they reach the production account), by operation.
+// Read them at /__harness/counts. Counts only: no request content is kept.
+const harnessCounts = {kb: 0, kb_by_operation: {}, kb_generative_models: {}, model: 0, model_hosts: {}};
+const countedFetch = globalThis.fetch.bind(globalThis);
+globalThis.fetch = (request, init) => {
+  try {
+    const target = new URL(typeof request === 'string' || request instanceof URL ? request : request.url);
+    const headers = init?.headers ?? (request instanceof Request ? request.headers : undefined);
+    const kb = headers instanceof Headers ? headers.has('x-nuclia-serviceaccount') : Boolean(headers && Object.keys(headers).some(k => k.toLowerCase() === 'x-nuclia-serviceaccount'));
+    if (kb) { harnessCounts.kb++; const parts = target.pathname.split('/'); const op = parts[parts.indexOf('kb') + 2] || 'other'; harnessCounts.kb_by_operation[op] = (harnessCounts.kb_by_operation[op] || 0) + 1;
+      // Which model slot a knowledge-base request names (the slot name only), so a run can show none but the configured one was used.
+      let named; try { named = typeof init?.body === 'string' ? JSON.parse(init.body)?.generative_model : undefined; } catch {}
+      if (typeof named === 'string' && named) harnessCounts.kb_generative_models[named.slice(0, 80)] = (harnessCounts.kb_generative_models[named.slice(0, 80)] || 0) + 1; }
+    else if (target.hostname === 'openrouter.ai') harnessCounts.model++;
+    else if (['chat/completions', '/completions', '/messages', '/responses', 'generateContent'].some(part => target.pathname.includes(part))) harnessCounts.model_hosts[target.hostname] = (harnessCounts.model_hosts[target.hostname] || 0) + 1;
+  } catch {}
+  return countedFetch(request, init);
+};
 export default { ...worker, fetch(request, env, ctx) {
+  if (new URL(request.url).pathname === '/__harness/counts') return Response.json(harnessCounts);
   const assets = env.ASSETS; env.ASSETS = {fetch(request) {const url = new URL(request.url); return ${BULK_PREFIX}.test(url.pathname) ? fetch(new URL(url.pathname, ${JSON.stringify(assetOrigin)})) : assets.fetch(request);}};
   for (const key of ${JSON.stringify((cfg.kv_namespaces || []).map(k => k.binding))}) { const binding = env[key]; if (binding) env[key] = { get: binding.get.bind(binding), getWithMetadata: binding.getWithMetadata?.bind(binding), list: binding.list?.bind(binding), put: async () => {}, delete: async () => {} }; }
   return worker.fetch(request, env, ctx);
@@ -139,6 +158,10 @@ export default { ...worker, fetch(request, env, ctx) {
   const {files} = slimAssets();
   console.error(`Research asset folder: ${files} files.`);
   cfg.vars = {...cfg.vars, INDEXNOW_ENABLED: 'false', INDEXNOW_DRY_RUN: 'true'};
+  // Eval runs ask far faster than a reader. OPAX_LOCAL_RATE_LIMIT raises the per-minute caps on Asks and model calls
+  // in this generated local config only (the simulated limiters hold no production state); the committed config is untouched.
+  const localLimit = Number(process.env.OPAX_LOCAL_RATE_LIMIT);
+  if (localLimit > 0) cfg.ratelimits = (cfg.ratelimits || []).map(r => ['ASK_LIMITER', 'MODEL_LIMITER'].includes(r.name) ? {...r, simple: {...r.simple, limit: localLimit}} : r);
   cfg.assets = {...cfg.assets, directory: './.research-assets'};
   // Lives in portal/ (gitignored) so relative paths and .dev.vars resolve as for the real config.
   const path = portal + 'research-local.wrangler.jsonc';
