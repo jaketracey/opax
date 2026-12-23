@@ -79,10 +79,20 @@ test('search and Ask downloads retain publisher URLs and exact page anchors besi
   for (const format of ['csv', 'bibtex', 'ris']) {
     context.exportSources(format, rows, [], 'opax-search');
     const { text } = downloads.at(-1);
-    assert.ok(text.includes(record));
-    assert.ok(text.includes(page));
-    assert.ok(text.includes('https://parliament.example/sitting'));
-    if (format === 'csv') assert.ok(text.includes([record, page].join(',')));
+    // Compare whole fields in order so an OPAX URL or a source nested inside
+    // another URL cannot count as a match. Neither CSV fixture needs quoting.
+    const lines = text.trimEnd().split('\n');
+    let urls;
+    if (format === 'csv') {
+      const [header, ...records] = lines.filter(line => !line.startsWith('#'));
+      const fields = header.split(',');
+      urls = records.flatMap(line => ['opax_url', 'source_url'].map(field => line.split(',')[fields.indexOf(field)]));
+    } else if (format === 'bibtex') {
+      urls = [...text.matchAll(/^  (?:url|note) = \{(?:Source: )?([^{}\n]+)\},?$/gm)].map(match => match[1]);
+    } else {
+      urls = [...text.matchAll(/^(?:UR  - |N1  - Via OPAX corpus vtest; Source: )(.+)$/gm)].map(match => match[1]);
+    }
+    assert.deepEqual(urls, [record, page, 'https://opax.com.au/doc/speech-1', 'https://parliament.example/sitting']);
   }
 });
 
