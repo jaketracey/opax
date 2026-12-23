@@ -1904,7 +1904,7 @@ export function Composer({
             ? [
                 styles.composer,
                 {
-                  borderColor: inputFocused ? colors.link : colors.lineControl,
+                  borderColor: inputFocused ? colors.navy : colors.lineControl,
                   borderWidth: inputFocused ? 2 : 1,
                   paddingLeft: rhythm.block - (inputFocused ? 1 : 0),
                   paddingRight: rhythm.line - (inputFocused ? 1 : 0),
@@ -1929,8 +1929,8 @@ export function Composer({
           {...(Platform.OS === 'android'
             ? {
                 underlineColorAndroid: 'transparent',
-                selectionColor: colors.link,
-                cursorColor: colors.link,
+                selectionColor: colors.navy,
+                cursorColor: colors.navy,
                 onFocus: (
                   event: Parameters<NonNullable<TextInputProps['onFocus']>>[0],
                 ) => {
@@ -2297,7 +2297,9 @@ const useStyles = makeStyles((colors) =>
       justifyContent: 'center',
     },
     send: { alignItems: 'center', justifyContent: 'center' },
-    inputFocused: { borderColor: colors.link },
+    inputFocused: {
+      borderColor: Platform.OS === 'ios' ? colors.link : colors.navy,
+    },
     inputError: { borderColor: colors.danger },
     error: {
       flexDirection: 'row',
