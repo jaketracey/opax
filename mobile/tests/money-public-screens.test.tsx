@@ -708,7 +708,6 @@ test.each([
       expect(options.headerBackTitle).toBe('Grants');
       expect(options.headerBackButtonMenuEnabled).toBe(true);
       expect(inline().props.backTitle).toBe('Grants');
-      expect(inline().props.trailing).toBe(1);
       expect(options.headerSearchBarOptions).toMatchObject({
         placement: 'integratedButton',
         allowToolbarIntegration: false,
@@ -721,6 +720,8 @@ test.each([
       )();
       expect(items).toHaveLength(1);
       expect(items[0]!.label).toBe('More');
+      // The native integrated Search button is separate from the menu.
+      expect(inline().props.trailing).toBe(items.length + 1);
       expect(items[0]!.menu!.items.map((item) => item.label)).toContain(
         'Share',
       );
