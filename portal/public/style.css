@@ -320,6 +320,7 @@
 /* On a phone the routed page sits under its crumb line (nav.css): no top
    padding, and a small margin over the portrait. The boot head does the same. */
 @media (width < 700px) {
+  .spa-booting.spa-boot-compact:not(.spa-boot-search):not(.spa-routed) #main:has(> #prerender[data-record-core]),
   .spa-booting.spa-boot-compact:not(.spa-boot-search):not(.spa-routed) #main:has(> #prerender > .subject-head) { padding-top: 0; }
   .spa-booting.spa-boot-compact:not(.spa-boot-search):not(.spa-routed) #prerender > .subject-head > .subject-portrait { margin-top: var(--sp-8); }
 }
