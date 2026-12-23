@@ -40,6 +40,9 @@ function attachQuickSearch(input, panel, { idPrefix, beforeGo, source, enterFall
   let seq = 0;
   let debounce = null;
   let pending = null;
+  // Dismissal can cancel the debounce or fetch while leaving the query in place.
+  // Only a completed lookup for the current input and scope is reusable.
+  let needsSuggestions = false;
   const prefix = idPrefix || "ms";
   const setActive = index => {
     const previous = panel.children[active];
@@ -69,7 +72,7 @@ function attachQuickSearch(input, panel, { idPrefix, beforeGo, source, enterFall
   };
   const go = (href) => {
     close();
-    if (clearOnGo) { input.value = ""; items = []; panel.replaceChildren(); }
+    if (clearOnGo) { input.value = ""; needsSuggestions = false; items = []; panel.replaceChildren(); }
     input.blur();
     beforeGo?.();
     navigate(href);
@@ -102,13 +105,14 @@ function attachQuickSearch(input, panel, { idPrefix, beforeGo, source, enterFall
   const suggest = async () => {
     const q = input.value.trim();
     const my = ++seq;
-    if (q.length < 2) { items = []; render(); return; }
+    if (q.length < 2) { needsSuggestions = false; items = []; render(); return; }
     pending?.abort();
     pending = new AbortController();
     if (source === siteSuggestions) { items = initialSuggestions(q); render(); }
     let out;
     try { out = await source(q, pending.signal); } catch { out = []; }
     if (my !== seq) return;
+    needsSuggestions = false;
     items = (out || []).slice(0, 10);
     render();
   };
@@ -118,13 +122,14 @@ function attachQuickSearch(input, panel, { idPrefix, beforeGo, source, enterFall
     close();
     items = [];
     panel.replaceChildren();
+    needsSuggestions = true;
     if (document.activeElement === input) suggest();
-    else input.addEventListener("focus", suggest, { once: true });
   };
   input.addEventListener("input", () => {
     clearTimeout(debounce);
     seq++;
     pending?.abort();
+    needsSuggestions = true;
     items = []; render();
     debounce = setTimeout(suggest, 120);
   });
@@ -146,12 +151,22 @@ function attachQuickSearch(input, panel, { idPrefix, beforeGo, source, enterFall
       close();
     }
   });
-  input.addEventListener("focus", () => { if (items.length) { panel.hidden = false; input.setAttribute("aria-expanded", "true"); } });
+  const onFocus = () => {
+    if (needsSuggestions) {
+      clearTimeout(debounce);
+      suggest();
+    } else if (items.length) {
+      panel.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    }
+  };
+  input.addEventListener("focus", onFocus);
   const outside = (e) => {
     if ((!panel.hidden || document.activeElement === input) && !panel.contains(e.target) && e.target !== input) close();
   };
   document.addEventListener("pointerdown", outside);
   const destroy = () => {
+    input.removeEventListener("focus", onFocus);
     document.removeEventListener("pointerdown", outside);
     close();
   };
