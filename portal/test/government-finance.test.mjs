@@ -74,6 +74,47 @@ test('SSR and hydrated register table use the same rows without remote calls',as
  }finally{dom.window.document.body.replaceChildren();await new Promise(setImmediate);globalThis.MutationObserver=original;dom.window.close();}
 });
 
+test('changing government or sector offers just the published areas before submitting',async()=>{
+ const hub=JSON.parse(readFileSync(new URL('../public/government-finance/data.json',import.meta.url),'utf8'));
+ const path='?level=State&sector=Total+public+sector&jurisdiction=New+South+Wales';
+ const dom=new JSDOM((await page(hub,path)).prerender,{url:'https://opax.test/register/government-finance'+path});
+ const {document}=dom.window,form=document.querySelector('.gfs-filters');
+ const {level,sector,jurisdiction}=form.elements;
+ const change=(select,value)=>{
+  select.value=value;
+  assert.equal(select.value,value);
+  select.dispatchEvent(new dom.window.Event('change',{bubbles:true}));
+ };
+ const values=select=>[...select.options].map(o=>o.value);
+ const original=globalThis.MutationObserver;globalThis.MutationObserver=dom.window.MutationObserver;
+ try{
+  hydrateRegisterTables(document);
+  change(level,'National');
+  assert.deepEqual(values(sector),['General government']);
+  assert.deepEqual(values(jurisdiction),['','Australia']);
+  assert.equal(jurisdiction.value,'Australia');
+  assert.match(form.querySelector('[role=status]').textContent,/General government.*Australia/);
+  // Keep the displayed figures unchanged until the reader submits the form.
+  assert.equal(document.querySelector('#gfs-headlines').textContent,'New South Wales');
+  change(level,'State');
+  assert.ok(values(sector).includes('Total public sector'));
+  change(jurisdiction,'New South Wales');
+  change(level,'Local');
+  assert.equal(jurisdiction.value,'New South Wales');
+  assert.ok(!values(sector).includes('Public financial corporations'));
+  change(sector,'Total public sector');
+  assert.deepEqual(values(jurisdiction),['','Australia']);
+  change(sector,'General government');
+  change(jurisdiction,'New South Wales');
+  const next=await page(hub,'?'+new URLSearchParams(new dom.window.FormData(form)));
+  assert.equal(next.status,200);
+  const doc=new JSDOM(next.prerender).window.document;
+  assert.equal(doc.querySelector('#gfs-headlines').textContent,'New South Wales');
+  assert.match(doc.querySelector('.gfs-kicker').textContent,/Local .*General government .*New South Wales/);
+  assert.doesNotMatch(doc.querySelector('.gfs-lede').textContent,/combination isn’t available/);
+ }finally{document.body.replaceChildren();await new Promise(setImmediate);globalThis.MutationObserver=original;dom.window.close();}
+});
+
 test('invalid and repeated selectors fail closed',async()=>{
  for(const query of ['?level=Invented','?level=State&level=Local','?sector=Private','?jurisdiction=Unknown','?gfs.q=a&gfs.q=b'])assert.equal((await page(fixture(),query)).status,400);
 });
@@ -83,6 +124,7 @@ test('changing NSW to Commonwealth resets the stale jurisdiction to its first pu
  const result=await page(hub,'?level=Commonwealth&sector=General%20government&jurisdiction=New%20South%20Wales');
  assert.equal(result.status,200);
  const doc=new JSDOM(result.prerender).window.document;
+ assert.match(doc.querySelector('.gfs-lede .money-context').textContent,/combination isn’t available.*Commonwealth.*Australia/);
  assert.equal(doc.querySelector('[name="level"]').value,'Commonwealth');
  assert.equal(doc.querySelector('[name="jurisdiction"]').value,'Australia');
  assert.deepEqual([...doc.querySelectorAll('[name="jurisdiction"] option')].map(o=>o.value),['','Australia']);

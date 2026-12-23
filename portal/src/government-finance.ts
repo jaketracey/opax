@@ -1,6 +1,6 @@
 import {moneyLabel} from './money-guide.ts'
 import {formatCell, guardTableURL, type Row} from '../public/datatable.js'
-import {governmentFinanceTableConfig, registerTableHTML} from '../public/register-tables.js'
+import {governmentFinanceSelection, governmentFinanceTableConfig, registerTableHTML, type FinanceScope} from '../public/register-tables.js'
 import {clearedGovernmentFunctions, spendingByFunction, type GFSFunctionRow} from './government-finance-functions.ts'
 import {governmentFinanceGroupHeading} from './government-finance-groups.ts'
 import {sourceLineHTML} from '../public/party-page.js'
@@ -238,17 +238,22 @@ export async function governmentFinancePage(url:URL,read:Read,block:Block){
     || url.searchParams.has('level') && !choices(all,'level_of_government').includes(requestedLevel)
     || url.searchParams.has('sector') && !choices(all,'sector').includes(requestedSector)
     || requestedJurisdiction && !choices(all,'jurisdiction').includes(requestedJurisdiction))return error(400,'Choose a published release, government level, jurisdiction and sector.')
-  // Higher-level choices take priority. A previously published lower-level
-  // selection can become stale after a release/level change; reset it in order.
-  const released=all.filter(r=>r.release===release),levels=choices(released,'level_of_government')
-  const level=levels.includes(requestedLevel)?requestedLevel:levels[0]
-  const levelRows=released.filter(r=>r.level_of_government===level),sectors=choices(levelRows,'sector')
-  const sector=sectors.includes(requestedSector)?requestedSector:sectors[0]
-  const sectorRows=levelRows.filter(r=>r.sector===sector),jurisdictions=choices(sectorRows,'jurisdiction')
-  const jurisdiction=!requestedJurisdiction?'':jurisdictions.includes(requestedJurisdiction)?requestedJurisdiction:jurisdictions[0]
-  if(level!==requestedLevel)url.searchParams.set('level',level)
-  if(sector!==requestedSector)url.searchParams.set('sector',sector)
-  if(jurisdiction!==requestedJurisdiction)url.searchParams.set('jurisdiction',jurisdiction)
+  // Only the distinct choices travel with the form, never the full dataset.
+  const scopes=new Map<string,FinanceScope>()
+  for(const {release,level_of_government:level,sector,jurisdiction} of all){
+    const key=JSON.stringify([release,level,sector,jurisdiction])
+    if(!scopes.has(key))scopes.set(key,{release,level,sector,jurisdiction})
+  }
+  const available=[...scopes.values()]
+  const fields=governmentFinanceSelection(available,{release,level:requestedLevel,sector:requestedSector,jurisdiction:requestedJurisdiction})
+  const level=fields.level.value,sector=fields.sector.value,jurisdiction=fields.jurisdiction.value
+  // Bookmarks and non-scripted form submissions can carry stale choices.
+  let adjusted=false
+  for(const [key,{value}] of Object.entries(fields)){
+    if(!url.searchParams.has(key) || url.searchParams.get(key)===value)continue
+    adjusted=true
+    url.searchParams.set(key,value)
+  }
   const selected=headlines.filter(r=>r.release===release && r.level_of_government===level && r.sector===sector && (!jurisdiction || r.jurisdiction===jurisdiction))
   const latest=[...new Set(selected.map(r=>r.reference_year))].sort().at(-1)
   const latestRows=selected.filter(r=>r.reference_year===latest)
@@ -257,17 +262,21 @@ export async function governmentFinancePage(url:URL,read:Read,block:Block){
     originals:[{href:h.release_url,label:'ABS release'},{href:'https://www.abs.gov.au/how-cite-abs-sources',label:'ABS citation guidance'}],
     facts:[['Publisher','Australian Bureau of Statistics'],['Released',esc(shortDate(releaseDate))+` <span class="dt-sr">(${esc(releaseDate)})</span>`],['Snapshot',`${esc(h.generated_at.slice(0,10))} UTC`],['Units','AUD, current prices, original series']],
     notes:extra.map(esc),licence:`<a href="${CC}">CC BY 4.0</a>`})
-  const options=(values:string[],selectedValue:string)=>values.map(v=>{
-    const label=v==='Control n.f.d.'?'Level unspecified (Control n.f.d.)':v==='State'?'State and territory':v
-    return `<option value="${esc(v)}"${v===selectedValue?' selected':''}>${esc(label)}</option>`
-  }).join('')
-  const field=(label:string,name:string,body:string)=>`<label class="ui-field"><span>${label}</span><select class="ui-input" name="${name}">${body}</select></label>`
-  const filters=`<form class="gfs-filters" action="/register/government-finance" method="get" aria-label="Choose a government">
-    ${field('Level of government','level',options(levels,level))}
-    ${field('Area','jurisdiction',`<option value="">${jurisdictions.length>1?'Compare all areas':'All published areas'}</option>${options(jurisdictions,jurisdiction)}`)}
-    ${field('Sector','sector',options(sectors,sector))}
-    ${releases.length>1?field('Release','release',options(releases,release)):`<input type="hidden" name="release" value="${esc(release)}">`}
+  const field=(label:string,name:string,selection:typeof fields.level)=>{
+    const options=selection.options.map(({value,label})=>
+      `<option value="${esc(value)}"${value===selection.value?' selected':''}>${esc(label)}</option>`
+    ).join('')
+    return `<label class="ui-field"><span>${label}</span><select class="ui-input" name="${name}">${options}</select></label>`
+  }
+  // History navigation must restore the URL's figures and filters together.
+  const filters=`<form class="gfs-filters" autocomplete="off" action="/register/government-finance" method="get" aria-label="Choose a government">
+    ${releases.length>1?field('Release','release',{value:release,options:releases.map(value=>({value,label:value}))}):`<input type="hidden" name="release" value="${esc(release)}">`}
+    ${field('Level of government','level',fields.level)}
+    ${field('Sector','sector',fields.sector)}
+    ${field('Area','jurisdiction',fields.jurisdiction)}
     <button class="ui-button" data-variant="primary" type="submit">Show figures</button>
+    <span class="dt-sr" role="status"></span>
+    <script type="application/json" data-gfs-scopes>${JSON.stringify(available).replace(/</g,'\\u003c')}</script>
   </form>`
   const groups=[...new Set(latestRows.map(r=>r.jurisdiction))].sort()
   const lead=jurisdiction||(groups.includes('Australia')?'Australia':groups[0])
@@ -289,8 +298,9 @@ export async function governmentFinancePage(url:URL,read:Read,block:Block){
     +(compare?'':leadRows.length?cellsHTML(leadRows,level):'')
     +source(['Australian dollars, current prices, original series. Each figure links to its original workbook cell.'])+'</section>'
   const compareSection=compare?`<section class="ui-section gfs-section" data-accent="money" aria-labelledby="gfs-compare"><h2 id="gfs-compare" class="ui-section-title">Compare jurisdictions</h2><p class="ui-section-note">${esc(fy(latest!))}, ${esc(level.toLowerCase())} ${esc(sectorName(sector))}, with revenue and expenses on the same scale. The ABS removes transfers within each group. Use its published total instead of adding the rows.</p>${compare}${cellsHTML(latestRows,level)}${source(['Negative net lending / borrowing means net borrowing.'])}</section>`:''
+  const correction=adjusted?`<p class="money-context">That combination isn’t available in this release. Showing ${esc(scope)} instead.</p>`:''
   const html=block('Government finance',description,'',[{label:'Government finance'}])+`<section class="wrap gfs-content" aria-label="Government finance figures"><div class="money-guide gfs-lede">
-      <div>${financeAnswer(leadRows,level,lead,sector)}</div>
+      <div>${correction}${financeAnswer(leadRows,level,lead,sector)}</div>
       ${filters}
     </div>
     <nav class="money-paths" aria-label="On this page">${jump.map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')}</nav>`
