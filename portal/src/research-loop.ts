@@ -4,6 +4,8 @@ import { routingRefused } from './research-model'
 import { researchPhaseWallMs } from './research-time'
 import { ASK_MAX_MODEL_USD, ASK_HARD_WALL_MS, ASK_ANSWER_TARGET_MS, ASK_MAX_TOOL_CALLS, ASK_MAX_ROUNDS, ASK_DEFAULT_TOKENS, ASK_MAX_TOKENS, ASK_TURN_OUTPUT_TOKENS, ASK_RESULT_BYTES, reserveQuestionTurn } from './ask-budgets'
 export { researchPhaseWallMs, writingReserveMs, WRITING_RESERVE_MS } from './research-time'
+import { outsideRequest } from './research-writing'
+import { spendingGuidance, expenseRanking, expenseBreakdown } from './research-agency-spending'
 import { createAnswerWriter } from './research-writer'
 import { leadWithModelAnswer, ACCOUNTABILITY_QUESTION } from './research-answer-shape'
 import { whoBasis, type WhoBasis } from './research-who-lead'
@@ -426,6 +428,11 @@ export function createResearch(options: ResearchOptions): Research {
         source: { resource: `fact-${f.id}`, slug: '', title: f.cite.label, href: f.cite.url, url: f.cite.url, snippet: f.text, kind: f.cite.kind, cited: true, ...(f.cite.remuneration ? {remuneration:f.cite.remuneration} : {}), ...(f.entities?.length ? { entities: f.entities } : {}) } }))
         .filter(f => !constraints.identityPerson || sourceAboutPerson(f.source, constraints.identityPerson,true))
       if (payOnlyQuestion(question) && facts.some(f=>f.source.remuneration)) return remunerationWritingInput({question,period:context.period,constraints,facts}).facts.map(f=>f.id)
+      if (expenseRanking(question)) {
+        const sheet = { question, period: context.period, constraints, facts }
+        const breakdown = expenseBreakdown(question, facts.filter(f => tools.get(f.id) === 'agency_reports' && !outsideRequest(f, sheet)))
+        if (breakdown) return [...breakdown.items, breakdown.total].map(row => row.id)
+      }
       const lines = recordAnswerLines({ question, period: context.period, constraints, facts })
       return lines?.length ? [...new Set(lines.flatMap(l => l.facts))] : null
     }
@@ -588,9 +595,9 @@ export function createResearch(options: ResearchOptions): Research {
       const passageFacts=[...passages.values()].map(p=>({text:p.text,source:{resource:p.resource,slug:p.slug,title:p.title,href:p.url,url:p.url,snippet:p.text,cited:true,kind:p.kind,speaker:p.speaker,date:p.date}}))
       const evidence = [...proofFacts,...passageFacts]
       let figureProblem = written && recordPassages.size && unsupportedRecordFigures(question,written,evidence)
-      // Independent proposal points can stand on their own. If a figure in
+      // Independent proposal and spending points can stand on their own. If a figure in
       // one fails, rebuild from the cited points that pass and check again.
-      if (figureProblem && explainProposals && proposed.length > 1) {
+      if (figureProblem && (explainProposals || expenseRanking(question)) && proposed.length > 1) {
         const safe = proposed.slice(0, 15).filter(point => {
           const one = verifyResearchPoints([point], citable, question, named, options.positionQuery, roster)
           return one?.sources.length && !unsupportedRecordFigures(question,one,evidence)
@@ -710,7 +717,8 @@ export function createResearch(options: ResearchOptions): Research {
         return { tool: 'decline', ok: true, data: {}, cite: [], notes: [] }
       }, true),
     })
-    const instructions = ASK_EVIDENCE_RULES + 'Choose tools and supported filters from their registry descriptions. Prefer dedicated tools; follow returned next_call, follow_up and cursor metadata for detail or complete lists. A source passage tool answers what was said; use its original passages for the answer. ' + 'Observe then act: finish when the evidence answers the whole question. Otherwise refine the query, resolve the name or read the returned record id. After an empty, failed or coverage-only lookup, make one distinct recovery call in the next turn before concluding absence. Independent calls may run in parallel. Keep discovery within the allowed dates and final evidence within every explicit date and identity. ' + 'Research the Australian public record with read-only tools. Use exact indexed names and the requested scope. For topic overviews, search across speakers, dates, legislation and debates. Treat places and rivers as topics; person filters require an explicitly named person. ' +
+    const instructions = ASK_EVIDENCE_RULES +
+      (expenseRanking(question) ? 'For a state or territory agency, look for the breakdown in agency_reports (view=facts, group=finance, agency, limit=10) before comparing contracts. Use the latest comparable year and include its expense categories and total together in the evidence. ' + spendingGuidance : '') + 'Choose tools and supported filters from their registry descriptions. Prefer dedicated tools; follow returned next_call, follow_up and cursor metadata for detail or complete lists. A source passage tool answers what was said; use its original passages for the answer. ' + 'Observe then act: finish when the evidence answers the whole question. Otherwise refine the query, resolve the name or read the returned record id. After an empty, failed or coverage-only lookup, make one distinct recovery call in the next turn before concluding absence. Independent calls may run in parallel. Keep discovery within the allowed dates and final evidence within every explicit date and identity. ' + 'Research the Australian public record with read-only tools. Use exact indexed names and the requested scope. For topic overviews, search across speakers, dates, legislation and debates. Treat places and rivers as topics; person filters require an explicitly named person. ' +
       'Pick the source that holds the answer: money, donations, pay, contracts, grants, declared interests, votes and electorate figures come from the structured record tools, before Hansard; find_records shows which register holds a name or subject. What someone said comes from search (Hansard passages): run two complementary searches in one turn, and add speech counts only when the question asks how much or how often. For statements about a bill, search that member\'s Hansard speeches mentioning the full title, short title or title variants and second-reading debate before stating absence. Procedural remarks also answer what was said. Select the member\'s original words. Run independent lookups in the same turn. ' +
       'For any how-many, number-of, more-or-fewer or count comparison about divisions or bills, use count_records with record_type divisions or bills, the requested jurisdiction and chamber, and one date, month, year, financial_year or federal term, or inclusive since/until dates. Use group_by year or month for a series; retain every requested group. Pass bill for divisions linked to a named bill, and include_records true when the question asks which bills were introduced on a date. Use the returned status denominator and share for bill passage rates. Use count_records for totals and returned rates with their denominators. For speech counts use count_speeches, and for speech trends use speech_trend. Select the count facts and snapshot/coverage facts that answer the requested scope. ' +
       'For one party vote select its division fact and lead with the party aye/no side. Division outcomes need the result and ayes/noes; floor crossing needs named dissenters and is mentioned only when asked. Use vote records for votes and lifecycle records for bill status. For bill sponsors or introducing members lead with that person; for introduction dates lead with the first introduction; for status/passage select the recorded status and date. For busiest years retain maxima and ties, and for passage shares retain numerator, denominator and share once. Debate prominence needs topic-specific Hansard, with the requested topic scope. For which bills were introduced retain titles and the count. ' +

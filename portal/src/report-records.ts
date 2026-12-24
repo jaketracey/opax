@@ -508,7 +508,7 @@ function annual(r: ReportDetail, parts: Part[]): Stat[] {
 const EDITION: Record<string, string> = { current: 'current edition', current_corrected: 'current edition, corrected copy', prior_edition: 'earlier edition (latest verified)', archived: 'archived edition', statutory_companion: 'statutory companion document', statutory_return: 'statutory return' }
 const READING: Record<string, string> = { read: 'Read by OPAX', not_read: 'Not read by OPAX', not_read_no_text: 'Not read: the file is a scan without a text layer' }
 const FAMILIES: [string, string, string[]][] = [
-  ['finances', 'Finances', ['total_income', 'total_expenses', 'employee_expenses', 'net_result']],
+  ['finances', 'Finances', ['total_income', 'total_expenses', 'employee_expenses', 'expense_category', 'net_result']],
   ['staff', 'Staff', ['staff_headcount', 'staff_fte']],
   ['executives', 'Executives and remuneration', ['head_remuneration', 'named_remuneration', 'executive_count', 'executive_band', 'executive_remuneration_total', 'executive_average_remuneration']],
   ['consultancies', 'Consultancies', ['consultancy_total', 'consultancy']],

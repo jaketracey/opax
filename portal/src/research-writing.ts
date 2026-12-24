@@ -1,3 +1,4 @@
+import { expenseRanking, reportAmount, reportEvidence, spendingFallback, spendingGuidance } from './research-agency-spending'
 import {ASK_ATTRIBUTION_RULE,ASK_EVIDENCE_RULES} from './ask-writing-rules'
 import {RECEIPTS_WRITING_RULE,industryModifier} from './receipt-copy'
 /** Tools supply evidence; only checked, newly written prose reaches an Ask reader. */
@@ -23,13 +24,13 @@ import {isRecordCountQuestion} from './ask-scope-intent'
 import {researchSentences} from './research-sentences'
 import {remunerationWritingInput, remunerationScope, PUBLIC_SERVANT_SCOPE_RULE} from './research-pay-facts'
 
-export const ANSWER_WRITING_VERSION = 'written-answer-35-proposal-evidence'
+export const ANSWER_WRITING_VERSION = 'written-answer-36-cited-prose'
 export interface WritingFact { evidenceId?: string; id: number; text: string; source: QualitativeAnswer['sources'][number]; coverage?: boolean; metadata?: boolean; atoms?: ClaimAtom[]; transcript?: TranscriptTurn }
 export interface WritingInput { question: string; hearing?: string; period: Period; facts: WritingFact[]; calculatedAnswer?:QualitativeAnswer; constraints?: QualitativeAnswer['answer_scope']
   /** The model's checked draft points for a complete rewrite, or recovery if rewriting fails. */
   said?: string[] }
 /** Added to the writer's contract only when checked draft points are available. */
-export const EACH_FACT_ONCE_RULE = ' The sentences in "said" are a checked draft to draw on. Write the complete answer from the facts, including the relevant points in that draft. Each fact appears once in your answer.'
+export const EACH_FACT_ONCE_RULE = ' The sentences in "said" are a checked draft to draw on. Write the complete answer from the facts, including the relevant points in that draft. Each fact appears once at most. Omit details that would distract from the answer.'
 export interface WrittenSentence { text: string; facts: number[]; coverage?: boolean }
 const clean = (s: string) => s.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim()
 const key = (s: string) => clean(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
@@ -423,6 +424,11 @@ function factsProse(input: WritingInput): QualitativeAnswer {
   // A page pointer under an order is not a listing or a quotation to paste into prose.
   const restricted = input.facts.filter(f => f.text.includes(TRANSCRIPT_LABEL) && /Not quoted:/i.test(f.text))
   if (restricted.length) return { ...assemble([{ text: 'The matching hearing transcript pages are not quoted because the published transcript records a non-publication order, a direction not to publish or a pseudonymous witness.', facts: restricted.map(f => f.id) }], input), answer_decision: 'limitation' }
+  const spending=spendingFallback(input.question,foundFacts(input))
+  if(spending){
+    const coverage=coverageSentence(input)
+    return assemble([...spending,...(coverage?[coverage]:[])],input)
+  }
   const recordLines=recordAnswerLines(input)
   if(recordLines){const coverage=coverageSentence(input);return assemble([...recordLines,...(coverage?[coverage]:[])],input)}
   const money=moneyWritingLines(input,foundFacts(input))
@@ -655,20 +661,31 @@ export function verifyWrittenAnswer(raw: unknown, input: WritingInput): Qualitat
   const headlineCandidates=/\b(?:who|which (?:federal )?(?:politicians?|parliamentarians?|person|party|senators?|MPs|members))\b/i.test(input.question)?primaries.filter(p=>p.atom.entity&&!/^\d{4}$/.test(p.atom.entity)):primaries
   const primary=/highest|most.*paid|paid.*most/i.test(input.question)&&headlineCandidates.some(p=>p.atom.metric==='salary')?headlineCandidates.filter(p=>p.atom.metric==='salary').sort((a,b)=>Number(b.atom.value)-Number(a.atom.value))[0]:headlineCandidates[0]
   const containsHeadline=(line:WrittenSentence)=>!!primary&&!line.coverage&&tokens(line.text).includes(primary.atom.value)&&(!primary.atom.entity||line.text.includes(primary.atom.entity))
-  if(primary&&!containsHeadline(lines[0])){const found=lines.findIndex(containsHeadline);if(found>0)lines.unshift(...lines.splice(found,1))}
+  if(primary&&!expenseRanking(input.question)&&!containsHeadline(lines[0])){const found=lines.findIndex(containsHeadline);if(found>0)lines.unshift(...lines.splice(found,1))}
   if(input.facts.some(f=>/2021 Census \(ABS\)/.test(f.text))&&!lines.some(l=>l.text.includes('2021 Census (ABS)')))lines.push({text:'The figures come from the 2021 Census (ABS).',facts:input.facts.filter(f=>/2021 Census \(ABS\)/.test(f.text)).map(f=>f.id)})
   if (!coverage) {const limit=coverageSentence(input);if(limit)lines.push(limit)}
   return {...assemble(lines,input),answer_decision:declared??'answer',machine_written:true}
 }
 export function writingPrompt(input: WritingInput): string {
   input=remunerationWritingInput(input)
-  return JSON.stringify({scope:remunerationScope(input),question:input.question,period:input.period,facts:input.facts.map(f=>({...f,source:undefined,speaker:f.source.speaker,...(f.source.remuneration?{remuneration:f.source.remuneration}:{}),...(f.source.chamber?{chamber:f.source.chamber}:{}),...(f.source.receipt?{receipt:f.source.receipt}:{}),atoms:f.atoms??atomsFromText(f.text,f.evidenceId??f.source.resource,f.source)})),contract: ASK_EVIDENCE_RULES + RECEIPTS_WRITING_RULE + ' ' + PUBLIC_SERVANT_SCOPE_RULE +
-    (input.hearing ? 'Answer only from the supplied Hansard turns for ' + input.hearing + '. Attribute claims to the speaker. Do not use outside knowledge or imply that these excerpts cover every exchange. If unsupported, say so. ' : 'Answer the question directly and fully from these facts, and use general knowledge for context. ') +
+  // An expense breakdown needs the selected cells and their periods. Pay,
+  // election, debate and hearing instructions only distract from that task.
+  const expenses=expenseRanking(input.question) && !input.hearing && !input.calculatedAnswer &&
+    input.facts.some(f=>reportAmount(f.text)) && input.facts.every(f=>f.source.kind==='record'||f.source.kind==='count'||f.coverage)
+  const instructions=expenses ?
+    ASK_EVIDENCE_RULES + spendingGuidance +
+    'Answer like a person explaining the result. Use the past tense for historical figures. For a simple question aim for two sentences: lead with the category, amount and year, then give a useful comparison. Put the supporting fact ids on each sentence. Skip search steps, unrelated figures and other years unless needed to explain a gap. ' :
+    ASK_EVIDENCE_RULES + RECEIPTS_WRITING_RULE + ' ' + PUBLIC_SERVANT_SCOPE_RULE +
+    (input.hearing ? 'Answer only from the supplied Hansard turns for ' + input.hearing + '. Attribute claims to the speaker. Do not use outside knowledge or imply that these excerpts cover every exchange. If unsupported, say so. ' : 'Answer directly from the relevant facts. Use general knowledge only when it helps explain a finding. ') +
+    'Write as if explaining the answer to a reader in conversation. Use the records as evidence. Synthesize the finding in your own words, then give only the details that help explain it. Leave source wording, labels and references in the citations unless the reader asks for them. Group related findings and use the full organisation name just once. ' +
     'The first sentence must answer the question with the requested name, figure, date or outcome. Answer the exact question in your first sentence. For a who question, name the people and their roles, then what the inquiry or record found about each; for why, give the reason; for what happened, give the outcome. Then the supporting detail. Say each point once. Describe sources as the public record describes them (\"the Royal Commission\'s report found …\"), never how OPAX loaded or stored them. ' + ASK_ATTRIBUTION_RULE + 'Name the chamber a fact records in its chamber field (senate is the Senate, representatives the House of Representatives). Describe a money record by the name on the record ("a donor named X gave $5,600 in 2021-22"), and link it to a politician only when the record itself says it is them. Use complete sentences in your own words. For counts, start with the count, what was counted, chamber and period. For comparisons, retain every side, named term, value and supported direction. Keep every requested year or month group and its count; record totals retain their snapshot date. Each claim keeps its structured entity, metric, unit, chamber, period and supporting fact id together. Equal values belonging to different entities remain distinct claims. ' +
     'Receipt aggregates use their stated financial-year coverage once in the lead. Annual-return references are example sources within that coverage. Describe uncertainty and the measure in plain language. Give supported figures with their recorded scope. Source-coverage notes go once after the findings with coverage:true. ' +
     'Hearing excerpts give the hearing day/date and transcript page, with a short literal quotation and fact id. An excerpt that names no speaker is attributed to the transcript, never to a named person, a witness or counsel. Identify the material once as hearing evidence; licence details belong in the source card. ' +
     'For division outcomes, state whether the motion passed or was defeated and its ayes/noes first, then the requested person or party vote. For floor crossers lead with the recorded names. Retain party labels and partial member-list qualifications. Bill passage uses its separately documented lifecycle result. ' +
-    'State each fact once in the complete answer. Each figure has one supporting fact id. Rounded money may use money words, must be within 0.5% of its bound amount, and must also give the cited exact amount in the same answer, retaining the same person, body, metric and period. For pay rankings, compare each person’s latest plausible reporting year or the requested year, use executive roles for executive questions, and explain flagged source figures briefly when relevant. Keep every requested year for a named person’s pay history. Keep salary components for questions asking for them. Quote literal source text. Relevant coverage belongs once in coverage.note after the answer. Return a JSON object with answer_decision answer and sentences: {"answer_decision":"answer","sentences":[{"text":"One complete sentence.","facts":[1],"coverage":false}]}. A sentence of context from general knowledge may use an empty facts list. Use plain sentence text, under 180 words unless a requested annual or monthly series needs more.' + (input.said?.length ? EACH_FACT_ONCE_RULE : ''), ...(input.said?.length ? { said: input.said } : {}) })
+    'Include only facts relevant to the question. State each fact once in the complete answer. Each figure has one supporting fact id. Rounded money may use money words, must be within 0.5% of its bound amount, and must also give the cited exact amount in the same answer, retaining the same person, body, metric and period. For pay rankings, compare each person’s latest plausible reporting year or the requested year, use executive roles for executive questions, and explain flagged source figures briefly when relevant. Keep every requested year for a named person’s pay history. Keep salary components for questions asking for them. Only use quotation marks for exact source wording. Relevant coverage belongs once in coverage.note after the answer. '
+  return JSON.stringify({scope:remunerationScope(input),question:input.question,period:input.period,facts:input.facts.map(f=>({...f,text:reportEvidence(f.text),source:undefined,speaker:f.source.speaker,...(f.source.remuneration?{remuneration:f.source.remuneration}:{}),...(f.source.chamber?{chamber:f.source.chamber}:{}),...(f.source.receipt?{receipt:f.source.receipt}:{}),atoms:f.atoms??atomsFromText(f.text,f.evidenceId??f.source.resource,f.source)})),contract:instructions +
+    'Return a JSON object with answer_decision answer and sentences: {"answer_decision":"answer","sentences":[{"text":"One complete sentence.","facts":[1],"coverage":false}]}. A sentence of context from general knowledge may use an empty facts list. Use plain sentence text, under 180 words unless a requested annual or monthly series needs more.' + (input.said?.length ? EACH_FACT_ONCE_RULE : ''),
+    ...(input.said?.length ? { said: input.said } : {}) })
 }
 
 /** Keep already checked passage points (including loose uncited survivors) beside the written record answer. */
