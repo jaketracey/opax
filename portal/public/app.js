@@ -2498,10 +2498,17 @@ async function route({ searchPagerFocus = null } = {}) {
     if (target && $("panel-methods").contains(target)) requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
   } else if (view === "stats") {
     showPanel("stats");
+    setupCollectionFilter();
+    renderSearchInventory();
     loadLiveStats();
     renderEvidenceStats();
     document.title = TITLES.stats;
     setCrumbs(crumbsFor("/stats"));
+    const anchor = pendingAnchor || location.hash.slice(1);
+    pendingAnchor = "";
+    if (anchor === "stats-sources-title" || anchor === "stats-live-title" || anchor === "stats-annual") {
+      requestAnimationFrame(() => $(anchor)?.scrollIntoView({block: "start"}));
+    }
   } else if (view === "expenses") {
     showPanel("expenses");
     document.title = TITLES.expenses;
@@ -16736,27 +16743,50 @@ function countUp(el, value, { duration = 1300 } = {}) {
   requestAnimationFrame(step);
 }
 
-// Figures count up only once the reader can see them: hidden panels are not
-// intersecting, so a tile rendered at boot waits for its page to open.
-const countUpWatchers = new WeakMap();
-function countUpWhenVisible(el, value) {
-  if (!el) return;
-  el.dataset.count = String(value);
-  if (!("IntersectionObserver" in window)) { countUp(el, value); return; }
-  let io = countUpWatchers.get(el);
-  if (!io) {
-    io = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      countUp(el, Number(el.dataset.count));
-    }, { threshold: 0.2 });
-    countUpWatchers.set(el, io);
-    io.observe(el);
-  } else if (el.getClientRects().length && el.closest(".panel:not([hidden])")) {
-    countUp(el, value); // already in view: count on from what shows
+// The directory is part of the server HTML. Index its text once on first visit,
+// including source notes inside closed disclosures.
+function setupCollectionFilter() {
+  const input = $("collection-query");
+  if (!input || input.dataset.ready) return;
+  const category = $("collection-group");
+  const clear = $("collection-clear");
+  const normalize = text => text.toLowerCase().replace(/[–—]/g, "-").replace(/\s+/g, " ");
+  const groups = Array.from($("panel-stats").querySelectorAll(".collection-group"), group => ({
+    group, name: group.querySelector("h3").textContent,
+    entries: Array.from(group.querySelectorAll("[data-coverage]"), row => ({
+      row, text: normalize(row.textContent),
+    })),
+  }));
+  const total = groups.reduce((n, group) => n + group.entries.length, 0);
+  function filter() {
+    const words = normalize(input.value.trim()).split(" ");
+    let shown = 0;
+    for (const {group, name, entries} of groups) {
+      const include = !category.value || category.value === name;
+      const before = shown;
+      for (const {row, text} of entries) {
+        row.hidden = !include || !words.every(word => text.includes(word));
+        if (!row.hidden) shown++;
+      }
+      group.hidden = before === shown;
+    }
+    clear.disabled = !input.value && !category.value;
+    $("collection-results").textContent = shown
+      ? `Showing ${shown} of ${total} entries`
+      : "No matching collections. Try another name or clear the filters.";
   }
+  input.addEventListener("input", filter);
+  category.addEventListener("change", filter);
+  clear.addEventListener("click", () => {
+    input.value = category.value = "";
+    filter();
+    input.focus();
+  });
+  input.dataset.ready = "true";
+  input.closest(".collection-controls").hidden = false;
+  filter();
 }
 
-// --- the stats page: manifest figures first, the live index over them -------
 async function renderEvidenceStats() {
   const slot = $("stats-connections");
   if (!slot || slot.dataset.loaded) return;
@@ -16776,67 +16806,45 @@ const STATS_PARLIAMENTS = [
   ["federal", "Federal Parliament"], ["nsw", "NSW Parliament"], ["vic", "Victorian Parliament"],
   ["qld", "Queensland Parliament"], ["sa", "South Australian Parliament"], ["act", "ACT Legislative Assembly"],
 ];
-const STATS_KINDS = [["speech", "Speeches"], ["division", "Recorded divisions"], ["bill", "Bills"], ["press_release", "Government transcripts and releases"], ["legal", "Legislation"], ["grant_invitation", "Grant invitations"], ["grant_award", "Grant award records"], ["election_baseline", "Election baselines"], ["parliamentary_profile", "Recorded representation"], ["research_report", "Research source notes"]];
+const STATS_KINDS = [["speech", "Speeches"], ["division", "Recorded divisions"], ["bill", "Bills"], ["bill_text", "Bill text versions"], ["press_release", "Government transcripts and releases"], ["legal", "Legislation"], ["grant_invitation", "Grant invitations"], ["grant_award", "Grant award records"], ["election_baseline", "Election baselines"], ["parliamentary_profile", "Recorded representation"], ["research_report", "Research source notes"]];
 
-/** Set when /api/stats fails: the live tiles and the live tables stand down and
- *  one sentence says so, rather than dots and "Counting…" that never resolve. */
 let liveStatsUnavailable = false;
 
-/** One hero tile per key; the figure element is kept so a live update counts on in place. */
-function renderStatsHero() {
-  const hero = $("stats-hero");
-  if (!hero) return;
-  const m = corpusManifest || {};
+// Keep the snapshot separate from live counts. A partial response may have
+// document totals but no breakdown, or a breakdown for just one table.
+function renderSearchInventory() {
   const live = liveStats || {};
-  const donations = (m.sources || []).find((s) => s.name.startsWith("AEC donations"));
-  const tiles = [
-    { key: "speeches", value: live.kinds?.speech ?? m.collected_speeches, label: "speeches in the record", live: live.kinds?.speech != null },
-    { key: "documents", value: live.resources, label: "documents in the record", live: true },
-    { key: "passages", value: live.paragraphs, label: "searchable passages", live: true },
-    { key: "parliaments", value: STATS_PARLIAMENTS.length, label: "parliaments" },
-    donations ? { key: "donations", value: donations.docs, label: "donations classified" } : null,
-    donations ? { key: "coverage", text: donations.coverage, label: "coverage" } : null,
-  ].filter(Boolean);
-  // Every tile is made on the first render, in this order, so a live figure
-  // that arrives later counts up in its own place rather than joining the end.
-  for (const t of tiles) {
-    let tile = hero.querySelector(`[data-stat="${t.key}"]`);
-    if (!tile) {
-      tile = document.createElement("div");
-      tile.className = "ui-stat";
-      tile.dataset.stat = t.key;
-      tile.innerHTML = `<span class="ui-stat-value"></span><span class="ui-stat-label"></span>`;
-      hero.appendChild(tile);
-    }
-    const figure = tile.querySelector(".ui-stat-value");
-    const label = tile.querySelector(".ui-stat-label");
-    const waiting = t.value == null && !t.text;
-    // A live figure the index cannot give stands down; one still on its way
-    // holds its place with a still skeleton, never dots.
-    tile.hidden = waiting && liveStatsUnavailable;
-    label.textContent = t.label;
-    if (t.live && !waiting) label.insertAdjacentHTML("beforeend", '<i class="stat-live" title="Counted live, refreshed every five minutes">Live</i>');
-    if (t.text) figure.textContent = t.text;
-    else if (waiting) figure.innerHTML = '<span class="ui-skeleton" aria-hidden="true"></span><span class="visually-hidden">Loading</span>';
-    else countUpWhenVisible(figure, t.value);
+  if (Number.isSafeInteger(live.resources) && Number.isSafeInteger(live.paragraphs)) {
+    $("stats-intro").textContent = `Live search covers ${live.resources.toLocaleString("en-AU")} documents and ${live.paragraphs.toLocaleString("en-AU")} passages.`;
   }
-}
-
-/** The two live tables: speeches by parliament, documents by kind. */
-function renderStatsLiveTables() {
-  const live = liveStats || {};
-  const fill = (body, rows, counts) => {
-    if (!body) return;
-    if (!counts) { body.innerHTML = `<tr><td colspan="2">Live figures are unavailable right now.</td></tr>`; return; }
-    body.replaceChildren(...rows.filter(([k]) => counts[k] != null).map(([k, name]) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${esc(name)}</td><td class="stat-cell"><span class="stat-count"></span></td>`;
-      countUpWhenVisible(tr.querySelector(".stat-count"), counts[k]);
-      return tr;
-    }));
+  const snapshot = corpusManifest?.refresh?.resource_counts;
+  const date = fmtDate(corpusManifest?.version);
+  const kinds = live.kinds || snapshot;
+  const stats = [
+    [live.resources, "Documents"],
+    [live.paragraphs, "Searchable passages"],
+    [live.kinds?.speech, "Speeches"],
+    [live.speeches_by_state && Object.keys(live.speeches_by_state).length, "Parliaments"],
+  ];
+  $("stats-hero").innerHTML = stats.filter(([value]) => Number.isSafeInteger(value))
+    .map(([value, label]) => `<div class="ui-stat"><span class="ui-stat-value">${value.toLocaleString("en-AU")}</span><span class="ui-stat-label">${label}</span></div>`).join("");
+  const fill = (body, labels, counts) => {
+    const names = new Map(labels);
+    // Never silently drop a new kind or parliament added by the nightly index.
+    const rows = Object.entries(counts || {}).filter(([,n]) => Number.isSafeInteger(n))
+      .sort((a, b) => b[1] - a[1]);
+    body.innerHTML = rows.map(([key, n]) =>
+      `<tr><th scope="row">${esc(names.get(key) || key.replaceAll("_", " "))}</th><td>${n.toLocaleString("en-AU")}</td></tr>`
+    ).join("") || '<tr><td colspan="2">Breakdown unavailable.</td></tr>';
   };
   fill($("stats-parliaments"), STATS_PARLIAMENTS, live.speeches_by_state);
-  fill($("stats-kinds"), STATS_KINDS, live.kinds);
+  fill($("stats-kinds"), STATS_KINDS, kinds);
+  $("stats-kinds").closest("table").caption.textContent = live.kinds || !snapshot
+    ? "Documents by type" : `Documents by type · ${date} snapshot`;
+  $("stats-live").textContent = liveStatsUnavailable
+    ? "Some live counts are unavailable. You can still browse the published snapshots."
+    : liveStats ? "Live counts are refreshed every five minutes." : "Checking live totals…";
+  $("stats-live-index").hidden = !kinds && !live.speeches_by_state;
 }
 
 // The footer's one coverage line, the same as the home page's (labels.js).
@@ -16850,8 +16858,7 @@ fetch("/corpus.json").then((r) => r.json()).then((m) => {
   corpusManifest = m;
   paintCoverageLine(m);
   renderCorpusMeter();
-  renderStatsHero();
-  if (m.version) $("stats-version").textContent = `Corpus version ${m.version}.`;
+  if (liveStatsStarted) renderSearchInventory();
   // The coverage tables are generated from all published snapshots at release.
   // Only the live index tiles and tables above them change in this session.
   const defects = $("methods-defects");
@@ -16860,8 +16867,7 @@ fetch("/corpus.json").then((r) => r.json()).then((m) => {
   }
 }).catch(() => {
   paintCoverageLine(null);
-  $("stats-version").textContent = "Corpus manifest unavailable. Collection snapshots are listed below.";
-  renderStatsHero();
+  if (liveStatsStarted) renderSearchInventory();
 });
 
 fetch("/suggestions.json").then((r) => r.json()).then((s) => {
@@ -16871,11 +16877,7 @@ fetch("/suggestions.json").then((r) => r.json()).then((s) => {
   if (!chatThread.length) renderChatThread(); // the assistant's opening waits on these
 }).catch(() => {});
 
-// The endpoint is cached five minutes at the edge and in the browser, so a
-// payload without the facet counts (from before a deploy, or a facet that
-// failed) is asked for again a minute later, under a fresh query so the
-// browser does not answer from its own copy. The tables say "Counting…" in
-// the meantime rather than "unavailable".
+// Fetch only on /stats. Keep any usable counts on screen while retrying a partial response.
 let liveStatsStarted = false;
 function loadLiveStats(attempt = 0) {
   if (!attempt && liveStatsStarted) return;
@@ -16884,24 +16886,14 @@ function loadLiveStats(attempt = 0) {
     .then((s) => {
       liveStats = s;
       liveStatsUnavailable = false;
-      if ($("stats-live-index")) $("stats-live-index").hidden = false;
-      $("stats-live").textContent = "Figures marked live are counted from the record and refresh every five minutes; the rest are updated less often.";
       renderCorpusMeter();
-      renderStatsHero();
-      if (s.kinds && s.speeches_by_state) renderStatsLiveTables();
-      else if (attempt < 6) setTimeout(() => loadLiveStats(attempt + 1), 60000);
-      else renderStatsLiveTables();
+      renderSearchInventory();
+      if ((!s.kinds || !s.speeches_by_state) && attempt < 6) setTimeout(() => loadLiveStats(attempt + 1), 60000);
     })
-    .catch((err) => {
-      // A failed or stalled counter says nothing rather than "loading" for ever
-      // (web chrome). On /stats the live tiles and tables stand down behind one
-      // sentence; a later retry that answers brings them back.
-      $("stats-live").textContent = err?.timedOut ? "Live index figures are updating." : "Live index figures are unavailable right now.";
+    .catch(() => {
       liveStatsUnavailable = true;
-      if ($("stats-live-index")) $("stats-live-index").hidden = true;
-      renderStatsHero();
+      renderSearchInventory();
       if (attempt < 3) setTimeout(() => loadLiveStats(attempt + 1), 30000);
-      else renderStatsLiveTables();
     });
 }
 
@@ -16956,7 +16948,7 @@ const VIEW_DESCRIPTIONS = {
   chat: "Follow-up questions on an answer from the parliamentary record, each reply cited to its sources.",
   about: "What OPAX is, what you can do here, and how answers are produced.",
   methods: "How OPAX collects the record, its known limits, and how to cite an answer or a speech.",
-  stats: "Live counts for every collection in OPAX.",
+  stats: "Collection sizes, dates, publishers and live search counts.",
   expenses: "What each category in the Independent Parliamentary Expenses Authority's quarterly reports covers.",
   privacy: "What the OPAX website and app collect, which companies receive it, how long it is kept and how to delete your account.",
   support: "How to report a wrong record or answer, and help with signing in and deleting an OPAX account.",

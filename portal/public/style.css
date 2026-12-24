@@ -2635,12 +2635,6 @@ article.mx-page .mx-section { margin-top: var(--space-section); }
 @media (max-width: 700px) { .stats-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-heading); } }
 #stats-connections .ui-disclosure { max-width: var(--size-readable); }
 @media (max-width: 360px) { .stats-figures { grid-template-columns: minmax(0, 1fr); } }
-#stats-hero .ui-skeleton { width: 5em; }
-/* The coverage tile is a span of years, not a count: proportional digits keep it on one line in a phone column. */
-#stats-hero [data-stat="coverage"] .ui-stat-value { font-variant-numeric: proportional-nums; }
-#panel-stats > .ui-status-line { margin-top: 0; max-width: var(--size-readable); }
-
-.table-scroll { overflow-x: auto; }
 .about-table { border-collapse: collapse; width: 100%; font: var(--type-metadata); }
 .about-table th, .about-table td { text-align: left; padding: var(--space-tight) var(--space-block) var(--space-tight) 0; }
 /* Rows are read by their alignment; the header alone takes a rule. */
@@ -2661,17 +2655,165 @@ article.mx-page .mx-section { margin-top: var(--space-section); }
 .answer .answer-recipients tr > :first-child {
   position: sticky; left: 0; background: var(--paper); z-index: 1;
 }
-.coverage-table { table-layout: fixed; }
-.coverage-table th, .coverage-table td { vertical-align: top; overflow-wrap: anywhere; }
+/* The coverage page uses the same book face as the daily briefing. The photo
+   is a background so visiting other panels never downloads the cover. */
+@font-face {
+  font-family: "Newsreader"; font-weight: 200 800; font-style: normal;
+  src: url("/fonts/Newsreader-latin.woff2") format("woff2"); font-display: swap;
+}
+.collection-cover, .collection-totals, .report-overview, .collection-directory, .search-inventory {
+  --collection-face: "Newsreader", var(--serif);
+  --collection-title: clamp(var(--sp-40), 5vw, var(--sp-64));
+  --collection-number: clamp(var(--text-28), 3.4vw, var(--sp-48));
+}
+.collection-cover {
+  position: relative; isolation: isolate; padding: var(--sp-48);
+  background: var(--navy); border-radius: var(--sp-16); color: var(--on-navy); overflow: hidden;
+}
+.collection-cover::before {
+  content: ""; position: absolute; inset: 0 0 0 auto; z-index: -1; width: 52%;
+  background: linear-gradient(90deg, var(--navy), transparent 66%),
+    url("/social/photos/parliament-house-flagpole.jpg") center 12% / cover;
+}
+.collection-cover h1 {
+  color: inherit; margin: 0; font: var(--weight-bold) var(--collection-title)/var(--leading-none) var(--collection-face);
+  letter-spacing: -.04em; max-width: 65%; text-wrap: balance;
+}
+.collection-cover p { margin: var(--sp-12) 0 0; font: var(--type-body); max-width: min(48ch, 55%); }
+.collection-cover nav { display: flex; flex-wrap: wrap; gap: 0 var(--sp-24); margin-top: var(--sp-20); }
+.collection-cover a { color: inherit; text-decoration-color: currentColor; }
+.collection-cover nav a {
+  display: inline-flex; align-items: center; gap: var(--sp-8); min-height: var(--size-target);
+  font: var(--type-strong); text-decoration: none;
+}
+.collection-cover nav span { color: var(--bronze-bright); font-size: var(--text-22); }
+.collection-cover a:focus-visible { outline-color: var(--bronze-bright); }
+.collection-cover small {
+  position: absolute; right: 0; bottom: 0; background: var(--navy); font: var(--type-fine);
+  border-top-left-radius: var(--sp-8); padding: var(--sp-4) var(--sp-12);
+}
+.collection-totals {
+  list-style: none; padding: var(--sp-32) 0; margin: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: var(--sp-24);
+  border-bottom: var(--border-hairline) solid var(--divider-default);
+}
+.collection-totals li { display: flex; flex-direction: column; min-width: 0; padding-inline: var(--sp-24); border-left: var(--border-hairline) solid var(--divider-subtle); }
+.collection-totals li:first-child { border: 0; padding-left: 0; }
+.collection-totals li:last-child { padding-right: 0; }
+.collection-totals a { display: block; flex: 1; text-wrap: balance; color: var(--ink); font: var(--type-strong); text-decoration: none; }
+.collection-totals strong {
+  display: block; margin-bottom: var(--sp-8); font-size: var(--collection-number); overflow-wrap: anywhere;
+  line-height: var(--leading-tight); font-variant-numeric: tabular-nums;
+}
+.collection-totals span span, .annual-pair a { color: var(--bronze-ink); }
+.collection-totals small { display: block; margin-top: var(--sp-4); color: var(--ink-soft); font: var(--type-fine); }
+:is(.collection-cover nav, .annual-pair, .coverage-table th) > a:hover, .collection-totals a:hover > span {
+  text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: .18em;
+}
+:is(.report-overview, .collection-directory, .search-inventory) > h2 {
+  margin: var(--sp-32) 0 var(--sp-8); font: var(--weight-bold) var(--text-34)/var(--leading-tight) var(--collection-face);
+  text-wrap: balance;
+}
+:is(.report-overview, .collection-directory, .search-inventory) > p {
+  margin: var(--sp-8) 0; max-width: 76ch; color: var(--ink-soft); font: var(--type-body);
+}
+.annual-pair, #stats-live-index { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--sp-24); }
+.annual-pair { margin: var(--sp-24) 0 var(--sp-48); }
+.annual-pair section {
+  container-type: inline-size; display: flex; flex-direction: column; padding: var(--sp-24);
+  border-radius: var(--sp-12); background: var(--paper-sunken);
+}
+.annual-pair section + section { background: var(--navy-wash); }
+.annual-pair h3 { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-12); align-items: baseline; margin: 0; font: var(--type-heading); }
+.annual-pair strong { font: var(--type-display); }
+.annual-pair p { margin: var(--sp-12) 0; font: var(--type-metadata); color: var(--ink-soft); }
+.annual-pair a { align-self: start; margin-top: auto; padding-top: var(--sp-20); font: var(--type-strong); text-decoration: none; }
+.annual-pair figure { margin: 0; }
+.annual-years {
+  list-style: none; display: flex; gap: var(--sp-8); padding: 0; margin: var(--sp-8) 0 0;
+  font: var(--type-fine); font-variant-numeric: tabular-nums;
+}
+.annual-years li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); justify-content: end; }
+.annual-years i { display: block; height: calc(var(--bar-size) * 4.5rem); width: 70%; border-radius: var(--sp-4) var(--sp-4) 0 0; background: var(--bronze-ink); }
+.annual-years li:last-child i { background: var(--navy); }
+.annual-years span { order: 1; white-space: nowrap; color: var(--ink-soft); }
+.annual-split { margin: var(--sp-16) 0; height: var(--sp-16); background: var(--bronze-bright); overflow: hidden; border-radius: var(--sp-4); }
+.annual-split i { display: block; height: 100%; background: var(--bronze-ink); }
+.annual-key { margin: 0; font: var(--type-body); }
+.annual-key div { display: flex; align-items: baseline; gap: var(--sp-12); padding-block: var(--sp-4); }
+.annual-key dt::before { content: ""; display: inline-block; width: var(--sp-12); height: var(--sp-12); margin-right: var(--sp-8); background: var(--bronze-ink); }
+.annual-key div + div dt::before { background: var(--bronze-bright); }
+.annual-key dd { margin-left: auto; font: var(--type-heading); font-variant-numeric: tabular-nums; }
+.collection-directory, .search-inventory { border-top: var(--border-hairline) solid var(--divider-default); }
+.collection-controls { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-12); margin: var(--sp-24) 0 var(--sp-12); }
+.collection-controls label { display: grid; gap: var(--sp-8); font: var(--type-label); flex: 1 1 17rem; min-width: 0; }
+.collection-controls label:first-child { flex-grow: 2; }
+.collection-controls :is(input,select,button) { color: var(--ink); min-height: var(--size-target); border-radius: var(--sp-8); }
+.collection-controls :is(input,select) { width: 100%; min-width: 0; background: var(--paper); border: var(--border-hairline) solid var(--line-control); padding: var(--sp-8) var(--sp-12); font: var(--type-body); }
+.collection-controls button { border: 0; font: var(--type-label); background: var(--navy-wash); padding: var(--sp-8) var(--sp-16); cursor: pointer; }
+.collection-controls button:disabled { color: var(--ink-soft); background: var(--paper-sunken); cursor: default; }
+.collection-directory #collection-results, .search-inventory #stats-live { font: var(--type-metadata); }
+.collection-group { margin: var(--sp-32) 0; }
+.collection-group h3 { font: var(--type-heading); margin: 0 0 var(--sp-12); }
+.coverage-table, .stats-live-table { width: 100%; border-collapse: collapse; table-layout: fixed; font: var(--type-metadata); }
+.coverage-table :is(th,td), .stats-live-table :is(th,td) {
+  text-align: left; padding: var(--sp-12) var(--sp-16); overflow-wrap: anywhere;
+  border-bottom: var(--border-hairline) solid var(--divider-subtle); font-weight: inherit; vertical-align: top;
+}
+.coverage-table thead th { background: var(--paper-sunken); font: var(--type-strong); }
+.coverage-table tr > :first-child { width: 49%; }
+.coverage-table tr > :last-child { width: 18%; text-align: right; }
+.coverage-table tbody td { color: var(--ink-soft); }
+.coverage-table th > a { font: var(--type-subheading); color: var(--bronze-ink); text-decoration: none; }
+.coverage-table td b { display: block; color: var(--ink); font: var(--type-subheading); font-variant-numeric: tabular-nums; }
+.coverage-table details { color: var(--ink-soft); }
+.coverage-table summary { width: fit-content; cursor: pointer; padding-block: var(--sp-4); }
+.coverage-table summary:hover { color: var(--bronze-ink); }
+.coverage-table p { margin: var(--sp-8) 0; font: var(--type-metadata); }
+.coverage-table details a { text-decoration-color: currentColor; }
 .coverage-label { display: none; }
-/* Full coverage notes stack on a phone; explicit table roles keep the column
-   relationships available to assistive technology at either width. */
-@media (max-width: 700px) {
-  .coverage-table, .coverage-table tbody, .coverage-table tr, .coverage-table th, .coverage-table td { display: block; width: auto; }
+#stats-live-index { align-items: start; }
+.stats-live-table caption { text-align: left; font: var(--type-heading); padding: var(--sp-12) 0; }
+.stats-live-table th { width: 72%; padding-left: 0; }
+.stats-live-table td { text-align: right; font-variant-numeric: tabular-nums; font-weight: var(--weight-bold); padding-right: 0; }
+#stats-hero { margin-top: var(--sp-24); }
+@container (max-width: 32rem) {
+  .annual-years { display: grid; gap: var(--sp-4); }
+  .annual-years li { display: grid; grid-template-columns: 4rem 1fr 2.5rem; align-items: center; }
+  .annual-years span { order: 0; }
+  .annual-years b { order: 1; text-align: right; }
+  .annual-years i { width: calc(var(--bar-size) * 100%); height: var(--sp-8); border-radius: 0 var(--sp-4) var(--sp-4) 0; }
+}
+@media (max-width: 900px) {
+  .collection-totals li { padding-inline: var(--sp-12); }
+  .collection-totals { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .collection-totals li:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .collection-totals li:nth-child(even) { padding-right: 0; }
+  .collection-controls label:first-child { flex-basis: 100%; }
+}
+@media (max-width: 760px) {
+  .collection-cover { padding: var(--sp-24) var(--sp-16) var(--sp-32); }
+  .collection-cover h1 { max-width: 76%; }
+  .collection-cover p { max-width: none; }
+  .collection-cover nav a, .collection-totals a { font: var(--type-metadata); font-weight: var(--weight-strong); }
+  .collection-cover::before { width: 56%; background-position: center, center top; mask-image: linear-gradient(transparent, black 5%, transparent 51%); }
+  .collection-cover nav { margin-top: var(--sp-8); gap: 0 var(--sp-16); }
+  .collection-cover small { font-size: var(--text-13); }
+  .annual-pair, #stats-live-index { grid-template-columns: minmax(0,1fr); gap: var(--sp-16); }
+  .annual-pair { margin-bottom: var(--sp-32); }
+  .stats-figures .ui-stat-value { font-size: var(--text-28); }
+  .coverage-table, .coverage-table tbody, .coverage-table tr, .coverage-table th, .coverage-table td { display: block; }
   .coverage-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .coverage-table tr { padding-block: var(--space-row); border-bottom: var(--border-hairline) solid var(--divider-default); }
-  .coverage-table th, .coverage-table td { padding: var(--space-tight) 0; border: 0; }
-  .coverage-label { display: block; margin-bottom: var(--space-tight); font: var(--type-label); color: var(--ink-soft); }
+  .coverage-table tbody tr { border-bottom: var(--border-hairline) solid var(--divider-subtle); padding: var(--sp-16) 0; }
+  .coverage-table tbody tr > :is(th,td) { padding: 0; width: auto; border: 0; text-align: left; }
+  .coverage-table :is(td b, .coverage-label) { display: inline; }
+  .coverage-table tr td:last-child { margin-top: var(--sp-4); font: var(--type-fine); }
+  .coverage-table summary { padding-block: var(--sp-8); }
+  .collection-controls label { flex-basis: 100%; }
+}
+@media (max-width: 365px) {
+  .collection-cover { --collection-title: var(--text-34); }
+  .collection-totals strong { font: var(--type-tile-figure); }
 }
 #mcp-docs pre { max-width: var(--size-readable); margin-block: var(--space-row); white-space: pre-wrap; overflow-wrap: anywhere; }
 
@@ -4232,8 +4374,6 @@ html[data-panel="chat"] footer { display: none; }
 
 /* ==== stats page: live figures ==== */
 .stat-live { margin-left: var(--sp-8); }
-.stats-live-table thead + tbody + thead th { padding-top: var(--sp-20); }
-.stats-live-table .stat-cell, .stats-live-table th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Discovery: compare an agency's suppliers at a glance. */
 .discovery-view-control { display:flex; align-items:center; gap:var(--sp-12); margin:0 0 var(--sp-24); }
