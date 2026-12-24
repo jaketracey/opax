@@ -3,22 +3,22 @@
   "jurisdiction": "tas",
   "scope": "Annual indexes 2024–2026; published Parliament/session identifiers retained. Current 52nd and previous 51st Parliament; no complete historical-series claim.",
   "counts": {
-    "bills": 157,
+    "bills": 170,
     "parliaments": {
-      "52": 77,
+      "52": 90,
       "51": 80
     },
     "statuses": {
       "before_parliament": 34,
-      "passed": 7,
-      "assented": 82,
-      "negatived": 6,
+      "negatived": 8,
+      "assented": 99,
+      "passed": 1,
       "lapsed": 27,
       "unknown": 1
     },
-    "events": 1323,
-    "document_links": 703,
-    "held_bodies": 703,
+    "events": 1477,
+    "document_links": 764,
+    "held_bodies": 764,
     "linked_sponsors": 0,
     "missing_sponsors": 0,
     "gaps": 0
@@ -29,8 +29,8 @@
     "policy_url": "https://www.parliament.tas.gov.au/",
     "policy_receipt": {
       "source_url": "https://www.parliament.tas.gov.au/",
-      "snapshot": "2026-10-14T01:34:28.013129+00:00",
-      "sha256": "0dbeae7ac2df668ae011955f8331506b229d7c5c04d3d971c2699629d8db5f2d"
+      "snapshot": "2026-12-24T07:46:29.347097+00:00",
+      "sha256": "c20d5fc8750fb207f10b1a0b595be48af90e0329ce76aa710bf643781f285c0b"
     },
     "text_allowed": false,
     "metadata_basis": "Public registry facts and original document links; no summaries or document bodies reproduced",
@@ -39,813 +39,878 @@
   "source_pages": [
     {
       "source_url": "https://www.parliament.tas.gov.au/",
-      "snapshot": "2026-10-14T01:34:28.013129+00:00",
-      "sha256": "0dbeae7ac2df668ae011955f8331506b229d7c5c04d3d971c2699629d8db5f2d"
+      "snapshot": "2026-12-24T07:46:29.347097+00:00",
+      "sha256": "c20d5fc8750fb207f10b1a0b595be48af90e0329ce76aa710bf643781f285c0b"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills",
-      "snapshot": "2026-10-14T01:34:50.873859+00:00",
-      "sha256": "a72618902da619db2329da2aac5c15933944e595b8c0f38ae9326652deeb4a82"
-    },
-    {
-      "source_url": "https://www.parliament.tas.gov.au/bills/bills-introduced-into-parliament-2026",
-      "snapshot": "2026-10-14T01:35:23.279837+00:00",
-      "sha256": "3245bde8dfcb96a20bf68423dc1466e2b7a52b42c7f126629f5f8186719808bd"
-    },
-    {
-      "source_url": "https://www.parliament.tas.gov.au/bills/bills-introduced-into-parliament-2025",
-      "snapshot": "2026-10-14T01:35:25.890099+00:00",
-      "sha256": "a0a63bdaf515b01922a7a59801d728b4f240f3bf54cec3bfa3722d7f70ce978c"
+      "snapshot": "2026-12-24T07:46:33.844021+00:00",
+      "sha256": "77dd03ae269690cd719bf1ce29685ba2450b3783b261c85c0f8f9bc5c23a6470"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills-introduced-into-parliament-2024",
-      "snapshot": "2026-10-14T01:35:28.918474+00:00",
-      "sha256": "61d7d8c589d776cdff3bcf7c0aaa6cde61b78780a967e434edf391b8fdcde138"
+      "snapshot": "2026-12-24T07:46:37.026391+00:00",
+      "sha256": "b998a84ee24ced09f629b9a3afbadef89457220683c08ec2f7637f5c3b407345"
+    },
+    {
+      "source_url": "https://www.parliament.tas.gov.au/bills/bills-introduced-into-parliament-2025",
+      "snapshot": "2026-12-24T07:46:40.519746+00:00",
+      "sha256": "4e3243d8af5f9650064324b0f045e0e38311a8920ceac0e4c85fdec79285dc38"
+    },
+    {
+      "source_url": "https://www.parliament.tas.gov.au/bills/bills-introduced-into-parliament-2026",
+      "snapshot": "2026-12-24T07:46:43.117104+00:00",
+      "sha256": "a383ae8c4cfa3f7e6755d24f4695b30cfb467ca065ccc27bfdf486370b047574"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/appropriation-bill-no.1-2024",
-      "snapshot": "2026-10-14T01:35:51.182037+00:00",
-      "sha256": "b8aa98028841185b07de7283a7302d7618a814b7e511313e5238efd781dcf28b"
+      "snapshot": "2026-12-24T07:46:46.723433+00:00",
+      "sha256": "592ae5a5421adc8475db4cb3df97ebe915749888ab36959737cbe0679e0489f7"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/appropriation-bill-no.2-2024-40-of-2024",
-      "snapshot": "2026-10-14T01:35:54.184602+00:00",
-      "sha256": "45f271d36fd6d16deba9a86adbd08a8a63a24449a957959a8a5190299fadbab4"
+      "snapshot": "2026-12-24T07:46:49.321259+00:00",
+      "sha256": "77a8e2d6ef8c084f7c61f8905130291d6856bba8b1eed30ca3b67f587bf0e5b1"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/appropriation-further-supplementary-appropriation-for-2023-24-bill-2024-",
-      "snapshot": "2026-10-14T01:35:57.185644+00:00",
-      "sha256": "7fa795570315458827cac82d809c4e4024fc1947f964a5e41bf697db6f05fa68"
+      "snapshot": "2026-12-24T07:46:52.915915+00:00",
+      "sha256": "ce40210b2646bc695bc252fe5d4b853995299f7c3273d495084a2637f0bbfac1"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/asbestos-related-diseases-occupational-exposure-compensation-bill-2024-21-of-2024",
-      "snapshot": "2026-10-14T01:36:01.044114+00:00",
-      "sha256": "72f22acd91c2181d06976e86c96abdde397b6335f6c16e0b2ed550c1ef16f024"
+      "snapshot": "2026-12-24T07:46:55.401174+00:00",
+      "sha256": "8194beb6346a5d7750fab8e6835c3fef9563baf03605e4b20fc59a6afbb6d2fe"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/charities-and-associations-law-miscellaneous-amendment-bill-2024-43-of-2024",
-      "snapshot": "2026-10-14T01:36:03.641869+00:00",
-      "sha256": "4fc056092e0523d918ceeb08c01c7021340e998be8b0308c1bac2a9d5f2000d6"
+      "snapshot": "2026-12-24T07:46:59.018843+00:00",
+      "sha256": "dc155abfd8f13e501ae8ec180ea6f480ba49240b0767c1afc8f3719c012742e6"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/child-safety-reform-implementation-monitor-bill-2024-14-of-2024",
-      "snapshot": "2026-10-14T01:36:06.854374+00:00",
-      "sha256": "3bb09a4cb36c99e3c32b038057e5a4df957a2337ed6df0e67f81102de504fa09"
+      "snapshot": "2026-12-24T07:47:03.157917+00:00",
+      "sha256": "91018d6fb0027153faef12cb572a6837e260aecb08e9b2cba3ac50e7a73ea26f"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/community-protection-offender-reporting-amendment-bill-2024-56-of-2024",
-      "snapshot": "2026-10-14T01:36:09.665428+00:00",
-      "sha256": "1c948c9d7fd0ecb4c37c415dec9a48230b4bc58accf0d52b964b5ee3f86a9e74"
+      "snapshot": "2026-12-24T07:47:05.342241+00:00",
+      "sha256": "bf6d18f373c779a42b7a83eee9d2c719ea9eb5854d8ab247f7a1bd140952d43a"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/defamation-amendment-bill-2024-42-of-2024",
-      "snapshot": "2026-10-14T01:36:12.797123+00:00",
-      "sha256": "c3843f9994925a5d742dfea7ef47b4be7e97e01d40d2b0da884fd197d02bccb7"
+      "snapshot": "2026-12-24T07:47:07.945015+00:00",
+      "sha256": "04806a47d34cb7ec5c2f1d9cb4915f486baee429842aead11e942843b7f5797a"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/disability-inclusion-and-safeguarding-bill-2024-29-of-2024",
-      "snapshot": "2026-10-14T01:36:16.462295+00:00",
-      "sha256": "2651d6c3f8f68c3019a59135a6b1c92333e8d4e9617f3faea3bdae6c4ada3272"
+      "snapshot": "2026-12-24T07:47:11.499338+00:00",
+      "sha256": "1dbbd5959c306de3fff6dbae9b3a87bf76cffdda84b3d5ca227161bdb7400ce4"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/electoral-amendment-bill-202425-of-2024",
-      "snapshot": "2026-10-14T01:36:19.027982+00:00",
-      "sha256": "eef635699fdd4baa7d50d2a4476400f310b0fa4e97895378144e0bde384ee5a6"
+      "snapshot": "2026-12-24T07:47:14.147649+00:00",
+      "sha256": "8952d7ecb6fe47108cfc8b09739aa10d64626eec496fb3da2912b67091353a13"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/electoral-disclosure-and-funding-amendment-bill-2024-9-of-2024",
-      "snapshot": "2026-10-14T01:36:22.270851+00:00",
-      "sha256": "793ef7edabf1156fbec2038f9ecc83693bbb3e311986ff3ee112c3ddfc0f7541"
+      "snapshot": "2026-12-24T07:47:17.606165+00:00",
+      "sha256": "973aac90066def5db493a39fa0243ba79f38b7287d6da3bccbb2df89c0c1c6c3"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/electoral-disclosure-and-funding-donation-disclosure-amendment-bill-2024-55-of-2024",
-      "snapshot": "2026-10-14T01:36:25.989891+00:00",
-      "sha256": "e23f1e70151ba954d7677969e887eac457fc7ada2997236ddc72daee3500fe0a"
+      "snapshot": "2026-12-24T07:47:20.398576+00:00",
+      "sha256": "b549b7c70d10b714b2786b957d4874f5a57c09ab2876f9af5ba3751e7c5fa0f7"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/evidence-children-and-special-witnesses-amendment-bill-2024-28-of-2024",
-      "snapshot": "2026-10-14T01:36:28.324335+00:00",
-      "sha256": "42d7044676429445dce9faf46667cbd59c9d0f4bda86147566f948f3ad92b123"
+      "snapshot": "2026-12-24T07:47:23.876190+00:00",
+      "sha256": "507bb0fa5cfd255a45e9db736dc0fee5a537bb56988fdfd99a74787b676fecc5"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/expungement-of-historic-offences-amendment-bill-2024",
-      "snapshot": "2026-10-14T01:36:31.391547+00:00",
-      "sha256": "039a1c4e75504ec0b42332fec9c73f3726992305edf79f6ce545fb120976e4bd"
+      "snapshot": "2026-12-24T07:47:27.137213+00:00",
+      "sha256": "0a14fce21e2dc5616810f6613c633b1ae52ca6743566f8b2df79b825236c4f09"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/family-violence-amendment-bill-2024-51-of-2024",
-      "snapshot": "2026-10-14T01:36:34.901662+00:00",
-      "sha256": "268f5f101a4d7cd64567d8888cb439f594f03ab8cea41ad772a8783c5ea3ff39"
+      "snapshot": "2026-12-24T07:47:30.139359+00:00",
+      "sha256": "db83dc0cf8867efaa3d75b098b91977a6af04886788fca2f03a7517262634378"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/family-violence-amendment-protecting-people-and-their-pets-bill-2024-38-of-2024",
-      "snapshot": "2026-10-14T01:36:37.596615+00:00",
-      "sha256": "23acf268a46357f42198c93dbcd94e765fbee2d192c692d49049313b6a5b7200"
+      "snapshot": "2026-12-24T07:47:33.292654+00:00",
+      "sha256": "cd9fe0089aa3e2a3ea9b28bc800bf97e8ac8c8f8720a7bfc5e9950fdc1f0d1fe"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/farm-debt-mediation-bill-2024-33-of-2024",
-      "snapshot": "2026-10-14T01:36:41.404747+00:00",
-      "sha256": "ef5289d75abf05e7d0bd2d0235d2153993afcc01ea85ce1580d92fee61e26664"
+      "snapshot": "2026-12-24T07:47:36.305018+00:00",
+      "sha256": "81e2ef461a7892ac9b908445eb3d3af2a87b1afce8567a0296ed8d5d1ec594ef"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/forestry-miscellaneous-amendments-bill-2024-20-of-2024",
-      "snapshot": "2026-10-14T01:36:43.793898+00:00",
-      "sha256": "05150f1f7e7dbbe28a0baa341831e7e757fcebd0380b0f784e9f6f2e2e5efcaf"
+      "snapshot": "2026-12-24T07:47:39.589733+00:00",
+      "sha256": "c1957bf3f5eaaf3e5ed36f43780cb3dd515d2f0234d6b3212ea2276ceb94cfb7"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/health-miscellaneous-bill-2024-48-of-2024",
-      "snapshot": "2026-10-14T01:36:47.077055+00:00",
-      "sha256": "fb17aaab3c65d60a73f10da57c1c593365347ac771ad16ec7bd5dc4831f3e51f"
+      "snapshot": "2026-12-24T07:47:42.602437+00:00",
+      "sha256": "24d7b00a2eff15fa61a6e9c00b55a04e6343e656a4a293d3dace676ae28bb31d"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/historic-cultural-heritage-amendment-bill-2024-32-of-2024",
-      "snapshot": "2026-10-14T01:36:50.003264+00:00",
-      "sha256": "e2f7c5df9838777c3f03f3dffc257deb41bed7bd002f054956e61eb545af2405"
+      "snapshot": "2026-12-24T07:47:45.464676+00:00",
+      "sha256": "92d5226ad5c057019dc67011f927328e48795f68984ab2630a60ac3680fa9659"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/hobart-cenotaph-bill-2024-50-of-2024",
-      "snapshot": "2026-10-14T01:36:53.487098+00:00",
-      "sha256": "e76e063035ef7f507abceb87442d6a645f9840ea59466cda342b65e45496fcca"
+      "snapshot": "2026-12-24T07:47:48.513928+00:00",
+      "sha256": "0ae68b96c288ba1a6c6ff86c58bec954498a31f782bb9c6b1d632725b9726604"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/human-tissue-amendment-bill-2024-18-of-2024",
-      "snapshot": "2026-10-14T01:36:56.183334+00:00",
-      "sha256": "ab40219ac24081a05a955f73ba7020c3f9e0f080863d516f6a26d4486886ca4e"
+      "snapshot": "2026-12-24T07:47:51.928690+00:00",
+      "sha256": "0c584bc1a0cbdc950ac6ead09e69558a30a887dafa566eff4c40adcd143ff9b3"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/industrial-hemp-amendment-bill-2024-17-of-2024",
-      "snapshot": "2026-10-14T01:36:59.200840+00:00",
-      "sha256": "7d16e3239e403f9d5845b7a3079eecb17db7a884e42aca23f6ff836daa6f2563"
+      "snapshot": "2026-12-24T07:47:54.524220+00:00",
+      "sha256": "2c565a013f9ef933b7441069e7dffb02324c5d073b3dec074a3d1dfc2e9ba28c"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/judicial-commissions-bill-2024-41-of-2024",
-      "snapshot": "2026-10-14T01:37:04.570434+00:00",
-      "sha256": "87bd08cb585b854efebc8f06c1d2312e231c5b8d7aa038751a6ad53344ac60e1"
+      "snapshot": "2026-12-24T07:47:58.046920+00:00",
+      "sha256": "cd730e33867ec0a4cc006818bdedb53a021c04209d599bde13acae5427664584"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/justice-and-related-legislation-miscellaneous-amendments-bill-2024-19of-2024",
-      "snapshot": "2026-10-14T01:37:06.910342+00:00",
-      "sha256": "b800aed3a851557f77291ee5e269eb99b0d3784333b4c2e0417cbf8ceb28e39b"
+      "snapshot": "2026-12-24T07:48:01.665170+00:00",
+      "sha256": "30bf2a0dd75e21ea1e771912030356d7be03adff7fa69c9b25e93c41e0b46468"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/justice-and-related-legislation-miscellaneous-amendments-bill-no.2-2024-45-of-2024",
-      "snapshot": "2026-10-14T01:37:09.394133+00:00",
-      "sha256": "c41dd79b6297a5e668660cbf7f4b99bd9d22ba989fe3524c9ca69af28f80000a"
+      "snapshot": "2026-12-24T07:48:04.247034+00:00",
+      "sha256": "58ed0b6387517072db04c0cdad92dc00c8081dc3d36e13c4e320bc3a4c3ad7ce"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/justice-miscellaneous-administrative-review-tribunal-bill-2024-36-of-2024",
-      "snapshot": "2026-10-14T01:37:12.965276+00:00",
-      "sha256": "95f69ca93dcccdc0851a3d2dc5cbafd5247cf253a264216e8459fe8ee0ff15f6"
+      "snapshot": "2026-12-24T07:48:07.076289+00:00",
+      "sha256": "0d7d54a7d4bb6d9b4d8e7c3bc207beaf5d33573e179a96b683bd23fc48bf8eb3"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/justice-miscellaneous-commission-of-inquiry-bill-2024-26-of-2024",
-      "snapshot": "2026-10-14T01:37:15.629215+00:00",
-      "sha256": "ba9dc54b915b8c873b73f960109511c47f24592d18bead2e67c762636c952889"
+      "snapshot": "2026-12-24T07:48:10.369876+00:00",
+      "sha256": "0a92d4728e75dc8efaa8cb20dbb9099b9539dd2c0e9d204aaa02e1abb0195ef2"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/land-use-planning-and-approvals-amendment-development-assessment-panels-bill-2024-53-of-2024",
-      "snapshot": "2026-10-14T01:37:19.243546+00:00",
-      "sha256": "4b492edc0b9c307ef3e16e2c39068325908cf6658fc25b5849bb180100fe67bd"
+      "snapshot": "2026-12-24T07:48:13.157797+00:00",
+      "sha256": "d6b5ad3ff3263807da199489353f952c96febc6f01af412e59c9aae9760ec297"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/land-use-planning-and-approvals-stony-rise-development-approval-bill-2024-52-of-2024",
-      "snapshot": "2026-10-14T01:37:22.319859+00:00",
-      "sha256": "5e9232271027614051768395cb90cd77b2afdc6d74f15fb0a463e58cec617eac"
+      "snapshot": "2026-12-24T07:48:16.834687+00:00",
+      "sha256": "1e0817d5e168c25753ca7f1061045c63ba80703c27b246b0c40a29c0b8bab267"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/nature-conservation-amendment-brushy-creek-conservation-area-bill-2024-44-of-2024",
-      "snapshot": "2026-10-14T01:37:25.361675+00:00",
-      "sha256": "c6cb537e938592cb30331a83920d881cfb6ee8f6f895ac63c2d22342f4b93808"
+      "snapshot": "2026-12-24T07:48:19.802687+00:00",
+      "sha256": "839e98b084519093feeb9d469947c7c0000a563f907bd6f3ec912972273a9cf1"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/police-offences-amendment-begging-repeal-bill-2024-16-of-2024",
-      "snapshot": "2026-10-14T01:37:27.965536+00:00",
-      "sha256": "c98a7c793ec5b920e86ed677053e855bbba8ac40104e522cec178050fe79f34f"
+      "snapshot": "2026-12-24T07:48:22.441999+00:00",
+      "sha256": "e673aabcdd42634d3629cd52fd1ba042063933e8e05f77c7bc52cc68961691f7"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/public-health-amendment-vaping-bill-2024-47-of-2024",
-      "snapshot": "2026-10-14T01:37:31.084557+00:00",
-      "sha256": "9262ad265e3844505abd52f3fe5c8c0abc89af574fcda57e343849c3dfcd2cfd"
+      "snapshot": "2026-12-24T07:48:26.023774+00:00",
+      "sha256": "aa0a9112b687094193654e74c7d2041a8521e92c1633566b09b228362d36183d"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/racing-regulation-and-integrity-bill-2024-10-of-2024",
-      "snapshot": "2026-10-14T01:37:34.475628+00:00",
-      "sha256": "1e7e23f23af34c4ffd7434d068f4cb0b82ef5d93830dd226d3553fdc890914aa"
+      "snapshot": "2026-12-24T07:48:28.891964+00:00",
+      "sha256": "be831bf7b5e74a390ad257c3a7acd3526e5ee742564a34071b906ac1d49dd518"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/racing-regulation-and-integrity-consequential-amendments-bill-2024-11-of-2024",
-      "snapshot": "2026-10-14T01:37:37.698537+00:00",
-      "sha256": "8fecf6c8d599096f759890e8bc85050607dfe53896da6255c5b6776e9edcb40a"
+      "snapshot": "2026-12-24T07:48:32.290343+00:00",
+      "sha256": "01e5789bdf352f32900f33bc823cadbdd8f0389c14ac407fffe32fadd2c513fb"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/residential-tenancy-amendment-bill-2024-27-of-2024",
-      "snapshot": "2026-10-14T01:37:40.445174+00:00",
-      "sha256": "33ce544ca0e87ddea1591d033152b4b7bb5f78c9d0da82a2ee4b16fdd2f64bbc"
+      "snapshot": "2026-12-24T07:48:35.446755+00:00",
+      "sha256": "7ae8d557a3f89b55806ea1d9bee0ed04169c8c2ac9a08016fe332a70e9486320"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/safer-workplaces-bill-24-of-2024",
-      "snapshot": "2026-10-14T01:37:43.629756+00:00",
-      "sha256": "873c76ba781edce4bc4f207c2d3534a3dc33cc6e20176417ac50d7e93113b3c1"
+      "snapshot": "2026-12-24T07:48:38.594449+00:00",
+      "sha256": "62b3067840985d3e2d5290a06943d3b79a4f9b7d07b8f9c364b4bfd007a7520d"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/second-reading-speech-land-use-planning-and-approvals-amendment-supporting-development-bill-2024-49-of-2024",
-      "snapshot": "2026-10-14T01:37:47.189231+00:00",
-      "sha256": "f6c177e49d0a67464ce2ddd96b3c44f1c8b3fe2046796a13bbfb1b0a9f7c403f"
+      "snapshot": "2026-12-24T07:48:41.464440+00:00",
+      "sha256": "e8c1b45854a28da854280a5126e4d9c18f34d46ae432e8e372cbd3c04e0c32cb"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/sentencing-amendment-alcohol-treatment-order-bill-2024-7-of-2024",
-      "snapshot": "2026-10-14T01:37:50.203269+00:00",
-      "sha256": "cb20a8dbb175c3d2727a30d9f889efaca3797c190d93ae70f045b5e14bf8488c"
+      "snapshot": "2026-12-24T07:48:44.358855+00:00",
+      "sha256": "de8de9afde342aee4e0d818d4df457d4e6e993466abe46a05a5b1765a3dbc96b"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/sentencing-amendment-presumption-of-mandatory-sentencing-bill-2024-30-of-2024",
-      "snapshot": "2026-10-14T01:37:53.237292+00:00",
-      "sha256": "7876ab923ea44c49d92cdcdc637434e10e27abac992e8651ae02099c31d080e3"
+      "snapshot": "2026-12-24T07:48:47.611693+00:00",
+      "sha256": "89db15d605102c4e4bac4bb006728a4647e8fd91acd89d2dff6312bcc5d19b59"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/sentencing-amendment-presumptive-senetencing-for-assaults-on-frontline-workers-bill-2024-23-of-2024",
-      "snapshot": "2026-10-14T01:37:56.492134+00:00",
-      "sha256": "79c447e219f6752a2e5e73f41713ff773193d1029ee8b7d0049237f8cd3ede30"
+      "snapshot": "2026-12-24T07:48:50.911808+00:00",
+      "sha256": "5086775936f04829ac89548d451ca84d3934119e794d26f4873c9697aa49f3fc"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/state-litigator-consequential-amendments-bill-2024-8-of-2024",
-      "snapshot": "2026-10-14T01:37:59.750315+00:00",
-      "sha256": "cd5242df11b733bb0c4150df7f781902232b39dfb5641fc4ced1631733995698"
+      "snapshot": "2026-12-24T07:48:54.016931+00:00",
+      "sha256": "8dc9bc9d8499965e815cdf84320546b67fcbfa2c362555be38f591c5982f29d1"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/supply-bill-no.-1-2024",
-      "snapshot": "2026-10-14T01:38:03.087619+00:00",
-      "sha256": "40a0c462d639309ebd216967f3d6e7e56b99ae249addad1ff1f17af7461b9fde"
+      "snapshot": "2026-12-24T07:48:57.163509+00:00",
+      "sha256": "f806d7392a4872a0c679fc8a2378e596c262cf7ead759371e43c1f55e3561c6f"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/supply-bill-no.-2-2024-5-of-2024",
-      "snapshot": "2026-10-14T01:38:05.324769+00:00",
-      "sha256": "55780eec9dc65703e7da2062074a26edc67ca4a53adcb4f54b608f0651b870da"
+      "snapshot": "2026-12-24T07:49:01.391636+00:00",
+      "sha256": "31db099d115b97f7f3bf5608a7347ed0099418abd456031d2daefad637bb37c9"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/surveyors-amendment-bill-2024-12-of-2024",
-      "snapshot": "2026-10-14T01:38:08.260141+00:00",
-      "sha256": "af014c221d520333b591a0e6323c63e4e93c3df2f669baf71b49633f44f9ace2"
+      "snapshot": "2026-12-24T07:49:03.506111+00:00",
+      "sha256": "480fc66988586a726a544a3c238337c8da58abc5b901177dec4d226efc3f82e4"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/tasmanian-civil-and-administrative-tribunal-additional-jurisdictions-bill-2024-46-of-2024",
-      "snapshot": "2026-10-14T01:38:11.769703+00:00",
-      "sha256": "d5988892b28116831843631e8fd567c35bfa43dc95ccf2e908b8b262ea986d7d"
+      "snapshot": "2026-12-24T07:49:06.911721+00:00",
+      "sha256": "0b2cea41606d6a100598210ca8796a072ebda8b6052d5e7e0a012e6bf57892f1"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/tasmanian-community-fund-amendment-bill-2024-54-of-2024",
-      "snapshot": "2026-10-14T01:38:14.817188+00:00",
-      "sha256": "f6bc6e0ebdf629e395b79feee8d88271b138ab70a46954f5072589bc2946d671"
+      "snapshot": "2026-12-24T07:49:09.629177+00:00",
+      "sha256": "9e514df48c9455473882e6d369884dbe37f2f04742647afc03667fbded70a478"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/tasmanian-development-amendment-bill-2024-34-of-2024",
-      "snapshot": "2026-10-14T01:38:17.583622+00:00",
-      "sha256": "920b4ce74e5b32d426f61b81e16a227c2e02939e1c24efbbbc0c986dc8e02ee8"
+      "snapshot": "2026-12-24T07:49:12.270086+00:00",
+      "sha256": "86f91cf3dc39f741380525c7631a1cb422145fc9c360fb69145fe026fa746b14"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/taxation-legislation-affordable-housing-and-employment-support-bill-13-of-2024",
-      "snapshot": "2026-10-14T01:38:20.959526+00:00",
-      "sha256": "0b80ffafe2cacdd551c404c1b6eb668a469436d95642f643ff1d76c88bad0b31"
+      "snapshot": "2026-12-24T07:49:15.772359+00:00",
+      "sha256": "c378266753a8162dd02d2d14361848ac266010993e393bb348e5de88226cad6f"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/taxation-legislation-miscellaneous-amendments-bill-2024-22-of-2024",
-      "snapshot": "2026-10-14T01:38:24.125768+00:00",
-      "sha256": "cfb74bb8cb956202f52cd96a973548869ca0a0569ca805afbec9ad9365896713"
+      "snapshot": "2026-12-24T07:49:18.379796+00:00",
+      "sha256": "7240e5b0dddc405295222b42dacd30739bbfc54ff61a7ec4ac4c57daf711e015"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/university-of-tasmania-protection-of-land-bill-2024-31-of-2024",
-      "snapshot": "2026-10-14T01:38:26.889095+00:00",
-      "sha256": "b85427e7c6a2a6a0e8a47f5ff6ea8b08bb151d13598599d7976377f4e24ebda1"
+      "snapshot": "2026-12-24T07:49:22.122640+00:00",
+      "sha256": "15a10db05d9fadc4523cd14e09ae818473a61ebaf8929c7fe89898308dd8dfef"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/validation-state-coastal-policy-bill-2024-37-of-2024",
-      "snapshot": "2026-10-14T01:38:30.009104+00:00",
-      "sha256": "7a36484a2c215003870c24230c96658c27587700bd5f71358ddf134a4a7698e9"
+      "snapshot": "2026-12-24T07:49:24.982369+00:00",
+      "sha256": "3b56a4a1588f7012cf716b10780444be9617a722f9e480e638cfbacefe45192e"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2024/work-health-and-safety-amendment-industrial-manslaughter-bill-2024-15-of-2024",
-      "snapshot": "2026-10-14T01:38:33.031815+00:00",
-      "sha256": "2e4268cd034dc77d3ce595d2a5e3cb7c5bb6d5c67e96855f24842fcf6d45686f"
+      "snapshot": "2026-12-24T07:49:27.778438+00:00",
+      "sha256": "611fee135a034c0d69f58149396ea2b06107891d358e7ac8d2fccf6c03248f4c"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/appropriation-bill-no.-1-2025-bill-26-of-2025",
-      "snapshot": "2026-10-14T01:38:36.367880+00:00",
-      "sha256": "23c087d2b60455ab0eb4b63ba245886fcb7f5055a638b032c6eafaf5efbf0b94"
+      "snapshot": "2026-12-24T07:49:31.035955+00:00",
+      "sha256": "71844246063eabffe7be77b31e478bcb9966577f5b547f454cd0235a1e79c052"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/appropriation-bill-no.-1-2025-bill-63-of-2025",
-      "snapshot": "2026-10-14T01:38:39.422803+00:00",
-      "sha256": "0c378a4f5f5c1935648fabc50a8c46f0e110539af49c5aa1016494837c34c4de"
+      "snapshot": "2026-12-24T07:49:34.424934+00:00",
+      "sha256": "1b6292deb3778081bbfc4354be411d97b5d69adbd6d68d0332ddcd32eff50103"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/appropriation-bill-no.-2-2025-bill-27-of-2025",
-      "snapshot": "2026-10-14T01:38:42.101896+00:00",
-      "sha256": "f5a26244209526129f8027a761f6cd29bc74008d1341ffd4b025baccfd4b756c"
+      "snapshot": "2026-12-24T07:49:37.324390+00:00",
+      "sha256": "208f04368f6ca02e34f5cacd31296a1530af516605edda77c40996e3860faabc"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/appropriation-bill-no.-2-2025-bill-63-of-2025",
-      "snapshot": "2026-10-14T01:38:45.812930+00:00",
-      "sha256": "3d3dc784a81d022e774d39012c6ca1c345798160158cc96e96091bd2481fab58"
+      "snapshot": "2026-12-24T07:49:40.699757+00:00",
+      "sha256": "6541df07ea9530c04c383f105a340b400b5bdccc26a320fa38590dc83928a319"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/appropriation-supplementary-appropriation-for-2024-25-bill-2025-1-of-2025",
-      "snapshot": "2026-10-14T01:38:48.835148+00:00",
-      "sha256": "8aede7be113000fecbaa91759704cd469187518a4dda2895614302c5710829dc"
+      "snapshot": "2026-12-24T07:49:43.863951+00:00",
+      "sha256": "d37bc8cc7bb0b9ed7bd235940836315542faacab64026a0288ea9513e77b94ca"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/budget-accountability-and-oversight-committee-bill-2025-57-of-2025",
-      "snapshot": "2026-10-14T01:38:51.621662+00:00",
-      "sha256": "177360402ef290d07725b39e496641a10a4828361c133618dd47587e25d2505f"
+      "snapshot": "2026-12-24T07:49:46.862896+00:00",
+      "sha256": "4da307a07f857aa09c032051bf0415523b9716c8a6e8bf354b72e18a4fd49ff0"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/charities-and-associations-law-miscellaneous-amendment-bill-2025-65-of-2025",
-      "snapshot": "2026-10-14T01:38:54.756107+00:00",
-      "sha256": "8a2c87119fe3b9a16077f997d31b05293212c62ccdd47c72ad5abb2ba1078920"
+      "snapshot": "2026-12-24T07:49:49.361846+00:00",
+      "sha256": "69c94f857bb7b9db7b8593e1c9a439bd48aa7198a5832dd683456a13b750f683"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/charter-of-budget-responsibility-amendment-bill-2025-bill-23-of-2025",
-      "snapshot": "2026-10-14T01:38:57.774371+00:00",
-      "sha256": "45a050c32d02d6c0965b29ffa6120a696a3e750b451df3d006a4ac34881728f6"
+      "snapshot": "2026-12-24T07:49:53.467848+00:00",
+      "sha256": "4a318cbbadfc61da064505d44426a12027b9068c0ec62e5fc6124473e36c000e"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/commission-for-children-and-young-people-bill-2025-54-of-2025",
-      "snapshot": "2026-10-14T01:39:02.021758+00:00",
-      "sha256": "0c78ec16e34bef6571a959e9245c1fabe258b29a159bb4ed3ece9dc4db3e14dc"
+      "snapshot": "2026-12-24T07:49:55.719976+00:00",
+      "sha256": "3cb853528c07c947c89bc3c844cc25f0d08ac10898daeb28bdc77c850223bba3"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/commissions-of-inquiry-amendment-private-sessions-information-bill-2025-28-of-2025",
-      "snapshot": "2026-10-14T01:39:04.069082+00:00",
-      "sha256": "646e1f6cae318e8d7bac348bae71749fda9ff39811bbb94fb5a40fe686be29b5"
+      "snapshot": "2026-12-24T07:49:59.299676+00:00",
+      "sha256": "572eb119f250a7e453440d83a4203a55ca4a9a727eb74bdc6f643519fb8447f4"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/commissions-of-inquiry-amendment-private-sessions-information-bill-2025-37-of-2025",
-      "snapshot": "2026-10-14T01:39:07.323461+00:00",
-      "sha256": "34e270a473d008fd52ef9c2d99196e4c03d57a9a24a001f31fa6ac01f37c5dd2"
+      "snapshot": "2026-12-24T07:50:03.826070+00:00",
+      "sha256": "5fd7f1fa2de3b2d4559b9f0655b44880575dfdb914c7611dc9e61549d9131d9e"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/community-protection-offender-reporting-amendment-bill-2025-61-of-2025",
-      "snapshot": "2026-10-14T01:39:09.873612+00:00",
-      "sha256": "176213cfab5c00cfbfdf4c47a2b7bad02946b66fe44dc788ec44d7ad08e35d97"
+      "snapshot": "2026-12-24T07:50:05.581636+00:00",
+      "sha256": "35fabf086f03ad352d3188ce076ea51d8cc9c0b223dd60cb1c4cd22e6576703b"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/custodial-inspector-amendment-protection-from-reprisal-bill-2025",
-      "snapshot": "2026-10-14T01:39:13.753318+00:00",
-      "sha256": "5cccac80b4c3686fbfd3dcecb98fdef91da8ddbbaf422f7d23472a5338feff27"
+      "snapshot": "2026-12-24T07:50:08.501908+00:00",
+      "sha256": "a0f12bf184c160561fd3d3496e9802694ae25e42ece0b1ac90e2cda3a85b634d"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/custodial-inspector-amendment-protection-from-reprisal-bill-2025-bill-9",
-      "snapshot": "2026-10-14T01:39:16.615529+00:00",
-      "sha256": "9d56b997414e549c05360130f58dfb48b88b35f9528ad6963c966d92ee9905cf"
+      "snapshot": "2026-12-24T07:50:11.969460+00:00",
+      "sha256": "72389cf7faf3f6e49dbe8e7ae267559d8594f2d72b035443008bb7d13777e198"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/dangerous-criminals-and-high-risk-offenders-amendment-bill-2025-25-of-2025",
-      "snapshot": "2026-10-14T01:39:19.386000+00:00",
-      "sha256": "dce9d7c50acdf5ccc920dc3add038d615a0c819c572d342503051c6438fc1882"
+      "snapshot": "2026-12-24T07:50:14.631185+00:00",
+      "sha256": "d5342d046428ce8c846a25d55c69708f944fee1b959a0b4a05df06948753b4fa"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/dangerous-criminals-and-high-risk-offenders-amendment-bill-2025-46-of-2025",
-      "snapshot": "2026-10-14T01:39:22.533314+00:00",
-      "sha256": "47a5c10a499dd221299ec16b1989a36215feb4c9e51b1333fab3b329c0c5126c"
+      "snapshot": "2026-12-24T07:50:18.204580+00:00",
+      "sha256": "b47bba271ed5f84a15f41928d3eb51cabd1e2c58a50fdbf0e532e5090682bea4"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/disability-rights,-inclusion-and-safeguarding-transitional-and-consequential-provisions-bill-2025",
-      "snapshot": "2026-10-14T01:39:25.865813+00:00",
-      "sha256": "f4de3bb95ce69d285e4cde640cc3a00f0d119441f271d1928a8d1d8d788b4c80"
+      "snapshot": "2026-12-24T07:50:21.410905+00:00",
+      "sha256": "04bd3d239ff2546e746b3bad634f6edb3950b6b7daf37fb8fbae91a468204e82"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/electoral-amendment-alternative-voting-procedures-bill-2025",
-      "snapshot": "2026-10-14T01:39:28.916150+00:00",
-      "sha256": "177168b543f2f7e51454794961c920a6ce4dd6bf0868d68815ef1d25a749f576"
+      "snapshot": "2026-12-24T07:50:23.911478+00:00",
+      "sha256": "311661c723b3bd74148b0e62185a519a97b63371751af95dba4c3f6534537dd7"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/electoral-amendment-bill-2025-62-of-2025",
-      "snapshot": "2026-10-14T01:39:31.800596+00:00",
-      "sha256": "950cd537d9849948e5b197700351be2409a366f9c3a81278a371ef73102664e4"
+      "snapshot": "2026-12-24T07:50:27.364183+00:00",
+      "sha256": "7edaf9436687f6dce989e8b68c304d47bd45f1d418b8c922fcbd0d1a93a26823"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/environmental-management-and-pollution-control-amendment-bill-2025-48-of-2025",
-      "snapshot": "2026-10-14T01:39:34.942823+00:00",
-      "sha256": "b3d4c987698451a1afb5022f8f2633a3baf1173c2b36db317cb52bc88dcd3cd7"
+      "snapshot": "2026-12-24T07:50:30.001718+00:00",
+      "sha256": "2d92485b12b12cca57fc9fe511da77158b1dbcfff83dcfde96e0115433d72594"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/evidence-children-and-special-witnesses-amendment-bill-2025-15-of-2025",
-      "snapshot": "2026-10-14T01:39:37.871480+00:00",
-      "sha256": "f07bff514da9cb73b67d645f14eb218a14d3796e471d4405f07a9320b986b3b0"
+      "snapshot": "2026-12-24T07:50:33.939028+00:00",
+      "sha256": "9f7a537a4370441009845769d9fa79308731878cffbe5899be30883163924672"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/expungement-of-historical-offences-amendment-bill-2025-51-of-2025",
-      "snapshot": "2026-10-14T01:39:40.938703+00:00",
-      "sha256": "f229253d464c2319f215896379c4e0c25e8fb769a8d0c67d2d90229590929811"
+      "snapshot": "2026-12-24T07:50:36.332410+00:00",
+      "sha256": "e0b7b255f23abb91f55720598faa755e16ae561a1b6c19265de91db59cf7c9aa"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/financial-management-amendment-fiscal-responsibility-measures-bill-2025-29-of-2025",
-      "snapshot": "2026-10-14T01:39:44.619749+00:00",
-      "sha256": "88fcd1456425181033d91b3ea10d2c4b0da3b0b59c54bf9fa67d73f3c3d81ddd"
+      "snapshot": "2026-12-24T07:50:40.010396+00:00",
+      "sha256": "d6fdefe6c64df6bef490b2d8c039ff8a97d6a2cf3f210836c64223edc7f65ec4"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/gaming-control-amendment-dealing-with-stolen-money-bill-2025",
-      "snapshot": "2026-10-14T01:39:47.362740+00:00",
-      "sha256": "7ad7a180dd324525351bcb8620f566b4ff40314994b93e7bfdae884a920b9381"
+      "snapshot": "2026-12-24T07:50:42.965858+00:00",
+      "sha256": "1bfcd2bf2b18ce085e98b5dcc088ae05d24d3f1348e449df71e37beceda07b6a"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/gaming-control-amendment-dealing-with-stolen-money-bill-2026",
-      "snapshot": "2026-10-14T01:39:50.669812+00:00",
-      "sha256": "c6d4da23d7b24758207173dce33d1d70287f1517b91a3b27fd571b11e83e33da"
+      "snapshot": "2026-12-24T07:50:46.022247+00:00",
+      "sha256": "c40532007768a0aa680516be9900d4dcbdaf47626207b2ad860366e608a4576b"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/government-business-governance-reforms-bill-2025-36-of-2025",
-      "snapshot": "2026-10-14T01:39:53.850875+00:00",
-      "sha256": "61936e2dfa618b0330615d0b9c49eb3f074d74f6f84f75a8ade6ad27594e84be"
+      "snapshot": "2026-12-24T07:50:48.959379+00:00",
+      "sha256": "79c057914476b39f2823a3c81f4ed521e645c7fe9b31332025f6467027d1772d"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/government-business-governance-reforms-bill-2025-bill-22-of-2025",
-      "snapshot": "2026-10-14T01:39:56.664666+00:00",
-      "sha256": "cdba7566dc8b46eb41767d77cbddea1a6b677a3634c6bcffea5cdff01b4a2f61"
+      "snapshot": "2026-12-24T07:50:52.345045+00:00",
+      "sha256": "b6333ce8edddea963bd4ab51f040f7de3c43576ffbf7313716854c74c7b6a946"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/government-business-sale-reforms-bill-2025-42-of-2025",
-      "snapshot": "2026-10-14T01:39:59.868120+00:00",
-      "sha256": "ea590756db2bc65f3fdee878ba79170f6ad6ff2e5ddbca37cdb48edef51c74d8"
+      "snapshot": "2026-12-24T07:50:55.130879+00:00",
+      "sha256": "06fe8cb29951f032e9e4bdbc8ee9e1c37019e9ea7c0f714a4ab14d1b7b0f2894"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/greyhound-racing-legislation-amendments-phasing-out-reform-bill-2025-66-of-2025",
-      "snapshot": "2026-10-14T01:40:04.816098+00:00",
-      "sha256": "388da9fa972111ee16121f8972deb56fc77f0742a5f1426a4bd18cad16fb81c2"
+      "snapshot": "2026-12-24T07:50:58.073311+00:00",
+      "sha256": "0c0ba39574910f16a34dfb3027c14b925beb64a04df5041a85afbb174b3e9290"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/integrity-commission-amendment-mandatory-notifications-bill-2025",
-      "snapshot": "2026-10-14T01:40:06.804918+00:00",
-      "sha256": "2c82b8dd4b049503f5167547b0a8a837332c21534c43fbe96a2a7b48444402b5"
+      "snapshot": "2026-12-24T07:51:02.504037+00:00",
+      "sha256": "c621f6529b7e5d287b6814b68cff54bf6365f13f7a333861fb31a78f114dd14d"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/justice-and-related-legislation-miscellaneous-amendments-bill-2025-14-of-2025",
-      "snapshot": "2026-10-14T01:40:09.523885+00:00",
-      "sha256": "a665e35768188536708fb064fe7c96db6155f73dc7d0fd91fe58aebd87ce3844"
+      "snapshot": "2026-12-24T07:51:04.812906+00:00",
+      "sha256": "19338dd5edfd464d6b129fa3e25fdbdc38831ee9df21e73de767d7656d1c49a4"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/justice-and-related-legislation-miscellaneous-amendments-bill-2025-38-of-2025",
-      "snapshot": "2026-10-14T01:40:12.677663+00:00",
-      "sha256": "5ea64b6c3e9ed43efc32defa4f533eeeea74d7f60230b0b16d26b4463cb28a25"
+      "snapshot": "2026-12-24T07:51:07.417563+00:00",
+      "sha256": "d9dcafa9a63aaff4c9126cf0301b87253ab1918a456949d7c917b366ca161fd9"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/justice-and-related-legislation-miscellaneous-amendments-bill-no.-2-2025-39-of-2025",
-      "snapshot": "2026-10-14T01:40:16.017183+00:00",
-      "sha256": "ae51e206c03c86a7608c2cad3b459825cb2ec12ed9d5fb8631c773046222583d"
+      "snapshot": "2026-12-24T07:51:10.446746+00:00",
+      "sha256": "ba583c8be6f03cda4d238eb6399fd2768663bf423e6f637418127807a4c974b1"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/justice-miscellaneous-explosives-offences-bill-2025",
-      "snapshot": "2026-10-14T01:40:18.839222+00:00",
-      "sha256": "45f9af233b1e7146a120994320394117e5e9b79ebd14911fdc8ce083dcdd4fb7"
+      "snapshot": "2026-12-24T07:51:14.158120+00:00",
+      "sha256": "fa5f3cc8d021b9f6466e6862ca182cf52bc351ae6f48cf04951f0bb8856ce057"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/justice-miscellaneous-explosives-offences-bill-2025-bill-20-of-2025",
-      "snapshot": "2026-10-14T01:40:21.933001+00:00",
-      "sha256": "57f2f66a85ba5086297755cb35aa495c6770c60df68f770f3881846a5609b4d3"
+      "snapshot": "2026-12-24T07:51:16.768621+00:00",
+      "sha256": "dc6fbbf72eb266ba27176e8e86178b67f39c720cd940a4db013d4bac4b69893c"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/justice-miscellaneous-reporting-procedures-bill-2025-10-of-2025",
-      "snapshot": "2026-10-14T01:40:25.500927+00:00",
-      "sha256": "af555b888cad50d6a8e8f74d1b3a1d0ff4754f06a905920a3d5252049b6befd5"
+      "snapshot": "2026-12-24T07:51:20.101566+00:00",
+      "sha256": "1d1b1b56f4da698915c26ae12945abb5484d72e94659da97098eb596cf20d347"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/land-use-planning-and-approvals-amendment-sensitive-disclosures-bill-2025-12-of-2025",
-      "snapshot": "2026-10-14T01:40:27.947611+00:00",
-      "sha256": "82221456d4ef63eab49a90d48b689ecfc234f735e5b98d7bebc32f78bc786231"
+      "snapshot": "2026-12-24T07:51:23.481105+00:00",
+      "sha256": "aa3edb64d23376e461c04edb9185d126e80e99bf59641b350fe1af6204a6a68a"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/macquarie-point-planning-permit-bill-31-of-2025",
-      "snapshot": "2026-10-14T01:40:31.330015+00:00",
-      "sha256": "72d51004747b8f941519b76a65837224cacc815a3fced84edb7120f3fccd6bef"
+      "snapshot": "2026-12-24T07:51:26.286097+00:00",
+      "sha256": "2c135fd8740bbeeb1ccb750999043b7b0d60e78901b49aed8e0ad3e95c70c039"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/mt-lyell-acid-drainage-reduction-repeal-bill-2025-53-of-2025",
-      "snapshot": "2026-10-14T01:40:34.109380+00:00",
-      "sha256": "63671b4c889d7f57eb788dca4aca79281ee482897eddd82215c6243c3bfd727f"
+      "snapshot": "2026-12-24T07:51:29.593687+00:00",
+      "sha256": "f18385317b8561cdc4eba5906569c865d1d7b89d2f2e2663b53f85bd353aa3a1"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/nature-conservation-amendment-brushy-creek-conservation-area-bill-2025-5-of-2025",
-      "snapshot": "2026-10-14T01:40:37.856666+00:00",
-      "sha256": "3d07b0db1cd8e2c6439e2b198620d0ca9f6f5d7b3ba128d5e7c0e3f14693f925"
+      "snapshot": "2026-12-24T07:51:32.712015+00:00",
+      "sha256": "5926c4025ed1d065e576f13ddcf1606011d76c4d5667fe52967c42e61a2cddf9"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/poisons-amendment-interstate-prescriptions-bill-2025-45-of-2025",
-      "snapshot": "2026-10-14T01:40:40.889804+00:00",
-      "sha256": "e774a2ee86913fa8f70b85f37c69ea0a3c15c1878d649f65a5a92da27aad6f44"
+      "snapshot": "2026-12-24T07:51:35.313023+00:00",
+      "sha256": "0a875d49123729b2a44922377fa2ea48f838c018ba4956dccc941c5b997b25d5"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/police-offences-amendment-bill-2025-50-of-2025",
-      "snapshot": "2026-10-14T01:40:43.686815+00:00",
-      "sha256": "b40f365c313fc79c036b0395d4189279181110ab6c1da283daa38f0f8a7e2c3c"
+      "snapshot": "2026-12-24T07:51:38.678938+00:00",
+      "sha256": "f2f3d791e9673938f86fa32afcb1325cdf18b2c3da2d4d0786a76d2b3c594efb"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/police-offences-amendment-bill-2025-7-of-2025",
-      "snapshot": "2026-10-14T01:40:46.829038+00:00",
-      "sha256": "17c16cbb9951b5182ace819760fa6562f87503c088bc915a821cb710b99385a9"
+      "snapshot": "2026-12-24T07:51:42.152475+00:00",
+      "sha256": "72ba47e6151a47b8f6d101c566d87f78e32a988131c006c0f7550a983d3dd05a"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/police-offences-amendment-knives-and-other-weapons-bill-2025-3-of-2025",
-      "snapshot": "2026-10-14T01:40:49.708360+00:00",
-      "sha256": "dfe41becebf9ff8ca343f537c5334a48a707aeb1d1d79efb9ab3a0a71f5e1fb3"
+      "snapshot": "2026-12-24T07:51:45.013770+00:00",
+      "sha256": "40a529f8d060c5bf6f2aa538d55cf85e0506146fecb87bbfa0efbe71eb49f8c7"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/public-accounts-committee-amendment-bill-2025-49-of-2025",
-      "snapshot": "2026-10-14T01:40:52.839225+00:00",
-      "sha256": "5e6282eacaeef91e98977649a44743fc48d9e6b83aa6509ce7e48b336213256c"
+      "snapshot": "2026-12-24T07:51:47.936024+00:00",
+      "sha256": "1269b668c8abf01cbc942ae7de0c7a10a5b75beb4c2e850e85ba10cf91447dd4"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/registration-to-work-with-vulnerable-people-amendment-bill-2025-60-of-2025",
-      "snapshot": "2026-10-14T01:40:56.137007+00:00",
-      "sha256": "b8a9610eef9e5b271144251cd8af731fae9aac06c236b2fe38f60732aa8566d9"
+      "snapshot": "2026-12-24T07:51:51.335507+00:00",
+      "sha256": "2a5b0a8e8cd421a2a34a6a3d51b4b5e07349eb8c67363c66326d9d94a8c889bc"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/residential-tenancy-amendment-pets-bill-2025-40-of-2025",
-      "snapshot": "2026-10-14T01:40:58.919411+00:00",
-      "sha256": "2a96d7a34fd58a476a8cd4a2b781fcfeae2afbaef8efaf7d05d3a8d11e2c32b7"
+      "snapshot": "2026-12-24T07:51:54.532178+00:00",
+      "sha256": "abe5c997c47c96ccdca49d19015916ec60bf6dc099bd347ded8e347f82379890"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/residential-tenancy-amendment-safety-modifications-bill-2025-59-of-2025",
-      "snapshot": "2026-10-14T01:41:04.171905+00:00",
-      "sha256": "72c96a5d8d48ea93802640400d946ba3c362de951f9eaeebfa200ebb0148a76a"
+      "snapshot": "2026-12-24T07:51:57.330463+00:00",
+      "sha256": "ed5a1d991c96e84ef1cc3917b0ba16fbd37a03f2df352408eb0be1b1d0d19b39"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/residential-tenancy-no-cause-evictions-amendment-bill-2025-13-of-2025",
-      "snapshot": "2026-10-14T01:41:06.174484+00:00",
-      "sha256": "63a82ca55afcb6128c1d4180a21c5da08f0c3b6d659cf8ee4b5c45467a29950a"
+      "snapshot": "2026-12-24T07:52:00.975744+00:00",
+      "sha256": "0c2b073f512844ec94625e984b79f1a1dda7a5db24b9c5fa155f981607368dff"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/sentencing-amendment-aggravating-factors-bill-2025-bill-18-of-2025",
-      "snapshot": "2026-10-14T01:41:08.905700+00:00",
-      "sha256": "0584a6c886d8309f96ee29fcb3a0de316bc47a8cc9ce3c058c31e5c786a2f0a5"
+      "snapshot": "2026-12-24T07:52:04.470946+00:00",
+      "sha256": "e5ef1c9c3e100d14781b8312fd9d616668d3988aa4862ffbc37323f0f3a858f1"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/sentencing-amendment-aggravating-factors-bill-2025-bill-41-of-2025",
-      "snapshot": "2026-10-14T01:41:12.335889+00:00",
-      "sha256": "15a9cc73094cfd3941253f744124b091720254df0ac47c704193dd491dadf4fc"
+      "snapshot": "2026-12-24T07:52:07.218534+00:00",
+      "sha256": "c268d098443e07f47fa089e77a09da7469f560816175370df7be75a6118c82f1"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/superannuation-liability-gst-windfall-fund-bill-2025-70-of-2025",
-      "snapshot": "2026-10-14T01:41:15.352995+00:00",
-      "sha256": "770368760306b94f59c6e7a1fbfb86c7e8e422d163df6c9c44bbd5473e72bf50"
+      "snapshot": "2026-12-24T07:52:09.471591+00:00",
+      "sha256": "547ce5df1faa558cb89bc795dfe865ea494e179513b2ca4998ac72fbe10da1e4"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/superannuation-liability-gst-windfall-fund-bill-2025-bill-17-of-2025",
-      "snapshot": "2026-10-14T01:41:18.761920+00:00",
-      "sha256": "a46a8653dea9c9f1372d199120884bce736fa2926ec2540c5f2dee149ee9c233"
+      "snapshot": "2026-12-24T07:52:12.779183+00:00",
+      "sha256": "09b4015557f3fc504f055e0f783cd5968d7f369dbb085c87ceca31bb7012fa34"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/supply-bill-no.-1-2025-32-of-2025",
-      "snapshot": "2026-10-14T01:41:21.643577+00:00",
-      "sha256": "5f6d5f32299ac7b59e9dd81eb65a00e6a13b294213de882f03cd1e49d95c92a9"
+      "snapshot": "2026-12-24T07:52:16.082262+00:00",
+      "sha256": "891f549e7ca764f126af969e7294a2316e25802300a6e293a39b484c53615d9c"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/supply-bill-no.-2-2025-33-of-2025",
-      "snapshot": "2026-10-14T01:41:24.416265+00:00",
-      "sha256": "286f12169de01c7be025292036500f0431b5ae7620c3f465d9a27d8e4e27120e"
+      "snapshot": "2026-12-24T07:52:19.036099+00:00",
+      "sha256": "298ea0bcb8c7881c54fb25ec3a0754d8d3ce20042f792b79c1f273c57418dea5"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/tasmanian-community-fund-amendment-bill-2025-55-of-2025",
-      "snapshot": "2026-10-14T01:41:27.419980+00:00",
-      "sha256": "51a3fd7fb1474b025a4860c282eef3f095ed67a12b2ff9549fe5b60e0db4380e"
+      "snapshot": "2026-12-24T07:52:22.388257+00:00",
+      "sha256": "611795464a8bdf449d85f866404293097157981fe7c7e0215af57a956bf4dfff"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/taxation-and-related-legislation-first-home-owner-and-payroll-relief-bill-2025-43-of-2025",
-      "snapshot": "2026-10-14T01:41:30.549477+00:00",
-      "sha256": "d357a8f56720fae67ba61c2b88f22beae1e13fc2a6d963373479cda013d52b82"
+      "snapshot": "2026-12-24T07:52:25.557294+00:00",
+      "sha256": "119eb70b0932157ab58bf26df71197d06e9d55868b33307da5fde309f3971a28"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/terrorism-legislation-extension-bill-2025-52-of-2025",
-      "snapshot": "2026-10-14T01:41:33.644315+00:00",
-      "sha256": "ff07ae126ba7ddcbf286c14dd422069a0dfbd4a579b14202823e8299d92a55a3"
+      "snapshot": "2026-12-24T07:52:28.806704+00:00",
+      "sha256": "26ab5d0b6bc52bcb2bbfefab6b4c9df3bf2b205d9636dfee109a79b95e0aaea6"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/university-of-tasmania-protection-of-land-bill-2025-58-of-2025",
-      "snapshot": "2026-10-14T01:41:36.833973+00:00",
-      "sha256": "172c56939dc0faa5064b06320c33a9a10123ce16db39ae89cb216b076a9365d4"
+      "snapshot": "2026-12-24T07:52:31.502085+00:00",
+      "sha256": "268803ac3e76eadc4351f8c13fb6b3146317ab084186019f1d1beee9ab3a1cb2"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2025/youth-justice-facility-development-bill-2025-bill-19-of-2025",
-      "snapshot": "2026-10-14T01:41:40.365481+00:00",
-      "sha256": "887689923aa38e7e08484db05159bac7d825e751d6a0a232c24cf99a1b2a347e"
+      "snapshot": "2026-12-24T07:52:34.487904+00:00",
+      "sha256": "94cbb5bf5dea6b1b382c94b96a9bd26d77ad3308b2c757abdf4ed3f035b123dc"
+    },
+    {
+      "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/aboriginal-heritage-bill-2026-56-of-2026",
+      "snapshot": "2026-12-24T07:52:37.925817+00:00",
+      "sha256": "317c56315fa2fd0441e463d70ce9f6a5a6602b174569552f660d21dc7a2c8703"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/appropriation-bill-no.-1-2026-18-of-2026",
-      "snapshot": "2026-10-14T01:41:42.816831+00:00",
-      "sha256": "d1f4296a0d5d58159ba133aabdf441597104f5dbf546e254728f0e7a9f30b1bf"
+      "snapshot": "2026-12-24T07:52:40.773496+00:00",
+      "sha256": "90ee285e8e59dfd09711e146f20ffb62a86d5b507d1415774bf23fce8e5f8790"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/appropriation-bill-no.-2-2026-19-of-2026",
-      "snapshot": "2026-10-14T01:41:46.180091+00:00",
-      "sha256": "122ad63321110c412117f930ee4a3bee80bd464f2cdf05294fa2eff870a60d67"
+      "snapshot": "2026-12-24T07:52:43.842449+00:00",
+      "sha256": "af7e64aa8f8d4e8ee7c8574b278c1d0c0a043cb9bc4c26d3aae4869be1a5695a"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/building-amendment-bill-2026-1-of-2026",
-      "snapshot": "2026-10-14T01:41:49.386817+00:00",
-      "sha256": "e952b3bab63195c35fcdb9826f0ed4580c720929e86506ed9cf481a73db5ed5a"
+      "snapshot": "2026-12-24T07:52:47.362148+00:00",
+      "sha256": "db2c1173874e151b7f585396d62f3cf6ce1cea3246b379127e35eb454fc37301"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/commission-of-inquiry-miscellaneous-amendments-bill-2026-25-of-2026",
-      "snapshot": "2026-10-14T01:41:51.938525+00:00",
-      "sha256": "7c9bb368271d9c30049ad6d421696d0909b68a2d176e969e5a2463eefb14c1b8"
+      "snapshot": "2026-12-24T07:52:49.983046+00:00",
+      "sha256": "765b7832ad4433c1ab726d6a8a16ba8289823b056f976bf6e207eee5357376bc"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/conversion-practices-prohibition-bill-2026-45-of-2026",
-      "snapshot": "2026-10-14T01:41:55.437487+00:00",
-      "sha256": "3733103cf7859eff759937e24259e1f70a3071a333534aeca636cf57203ba5e9"
+      "snapshot": "2026-12-24T07:52:51.744110+00:00",
+      "sha256": "dcb50a029972237699643868993f8d3e55743a29505676e04c7319688a375181"
+    },
+    {
+      "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/crown-lands-miscellaneous-amendments-bill-2026-46-of-2026",
+      "snapshot": "2026-12-24T07:52:56.388877+00:00",
+      "sha256": "ec88f3aae3895609fe513e416f7ee33b08e9736477f0622e93b9819625438f69"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/crown-lands-treasury-complex-bill-2026-17-of-2026",
-      "snapshot": "2026-10-14T01:41:58.824512+00:00",
-      "sha256": "f4bc83d69f2cdfaaf0bb0e0c3273d7f58099a8b08be71d4eac564d2eae6c2b41"
+      "snapshot": "2026-12-24T07:52:59.405310+00:00",
+      "sha256": "5815a98113d096943e2d1347ad49f6bf87b48ea7470870e97ef0275c0e8857a8"
+    },
+    {
+      "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/data-centre-safeguards-bill-2026-54-of-2026",
+      "snapshot": "2026-12-24T07:53:02.935737+00:00",
+      "sha256": "7d6440422d6207bce1f0b2356aeb66bc3bf8884b8b3bf3861c5f2ccf2ab50259"
+    },
+    {
+      "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/dog-control-amendment-bill-2026-59-of-2026",
+      "snapshot": "2026-12-24T07:53:05.520281+00:00",
+      "sha256": "e2141344a5ed20f64fb75083404bbb4b25a01f3eb59f00d67335813061d81264"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/education-and-care-services-national-law-application-amendment-bill-2026-7-of-2026",
-      "snapshot": "2026-10-14T01:42:02.833987+00:00",
-      "sha256": "28a1c3fd635b16b4888fe662f51951904dcf4ab4bd080ac0e3f8974a64ebf2e5"
+      "snapshot": "2026-12-24T07:53:09.632008+00:00",
+      "sha256": "654769870963f1c5863ab9b4e1e422ef3e6ca903e1efe94ee375370add71fbbc"
+    },
+    {
+      "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/electoral-disclosure-and-funding-amendment-bill-2026",
+      "snapshot": "2026-12-24T07:53:11.766152+00:00",
+      "sha256": "5403d5dc9b56d86feb23b18b4de5f461fa2831628f531085dce4ad3af307b68f"
+    },
+    {
+      "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/electoral-disclosure-and-funding-amendment-spending-limits-bill-2026-49-of-2026",
+      "snapshot": "2026-12-24T07:53:15.218993+00:00",
+      "sha256": "85bf5752afe6c7f6982e7454daa6f7ca30b20d1a2993bcbfb5b2aed68ba19638"
+    },
+    {
+      "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/family-violence-reforms-bill-2026-57-of-2026",
+      "snapshot": "2026-12-24T07:53:17.783408+00:00",
+      "sha256": "f3c9ad7d1502a6d311efb87216bef090bf1f2aab7d456076c15bdf5a9fd45b8c"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/firearms-amendment-strengthening-firearms-security-bill-2026-30-of-2026",
-      "snapshot": "2026-10-14T01:42:04.643218+00:00",
-      "sha256": "84fa45a3b8fda7735f3151025c33b2af673052c8b980cf91147730d612e9c9a3"
+      "snapshot": "2026-12-24T07:53:21.535692+00:00",
+      "sha256": "25b1b3d1fcaae294fd75ad8f73bb57753d87658dc32f655a55e2290015463ed8"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/first-home-owner-grant-amendment-bill-2026-20-of-2026",
-      "snapshot": "2026-10-14T01:42:08.319163+00:00",
-      "sha256": "aae7ca98fc9cb26810bc76dc9c46bd430a61f4ba61fa3cd56d4a955cdafa9d1d"
+      "snapshot": "2026-12-24T07:53:24.166423+00:00",
+      "sha256": "4c782a285dab16b0bed26ad4ab68575bde0a674ee858c6c235c1b384a4632577"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/forest-practices-amendment-bill-2026-41-of-2026",
-      "snapshot": "2026-10-14T01:42:10.766861+00:00",
-      "sha256": "cddb8f893936c1ea6ea4910db4f0827b2893b36f7dc5d4f25bd5d13964a54445"
+      "snapshot": "2026-12-24T07:53:27.204323+00:00",
+      "sha256": "69be2bdd89ced4b7bf3ededfc7362d62157545c41c2baa6301e6a68bc6eda17d"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/government-business-governance-reforms-bill-2026-44-of-2026",
-      "snapshot": "2026-10-14T01:42:12.526397+00:00",
-      "sha256": "61f340e72ea6c6a05ef63e6dd7e0b48d4d6e27b5823930459aa1243eef8a3a1d"
+      "snapshot": "2026-12-24T07:53:30.361623+00:00",
+      "sha256": "099c2cbd87e53485b7ba35d130965495c74dff750bb2fa77ea2429c4b6f401fa"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/grange-resources-tasmania-pty-ltd-alternative-application-period-bill-2026-3-of-2026",
-      "snapshot": "2026-10-14T01:42:17.118019+00:00",
-      "sha256": "8ea972490b5b4aa15e09385b00f884646710ef62b7e6d60fa07b273984f41292"
+      "snapshot": "2026-12-24T07:53:33.588211+00:00",
+      "sha256": "3ca1fd0f4b7fbf8d19e1f66b9756082401e7cc86981502308769fbe37b7b8bc6"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/help-to-buy-commonwealth-powers-bill-2026-9-of-2026",
-      "snapshot": "2026-10-14T01:42:20.547124+00:00",
-      "sha256": "4d51b2c4b20801337dea22371f214853e022c1335eb23cfd1d139336b7b18ed9"
+      "snapshot": "2026-12-24T07:53:36.869543+00:00",
+      "sha256": "696d544b3a3ecc70ac457cd7e4dd9b58d0c7687d4c12ef766a0b61b9c6e10926"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/housing-land-supply-miscellaneous-amendments-bill-2026-15-of-2026",
-      "snapshot": "2026-10-14T01:42:23.435051+00:00",
-      "sha256": "0f6c6e2254feb98f71094eb35ba9cbe0562fc89589b3531b1da5c490fc807a1e"
+      "snapshot": "2026-12-24T07:53:39.570266+00:00",
+      "sha256": "f184aa4592cf9a7acdaff44b9655ac8edf1b62622633e6814ba4b54e4e769f7b"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/integrity-commission-amendment-bill-2026-23-of-2026",
-      "snapshot": "2026-10-14T01:42:26.126398+00:00",
-      "sha256": "ab1257fda7c52b6db52fe4cee114d93c8ff30bdee054ff3521ffcc64037916c0"
+      "snapshot": "2026-12-24T07:53:43.052595+00:00",
+      "sha256": "e0cf51970de50a58b89ba19543c8792066ca7cce8cb9a9ee80ff47f39894eb60"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/justice-and-related-legislation-miscellaneous-amendments-bill-2026-12-of-2026",
-      "snapshot": "2026-10-14T01:42:29.681987+00:00",
-      "sha256": "3356b3e5a08d66411547bd0f690cf4927ccac3e5d4785639d7f438af0a039e88"
+      "snapshot": "2026-12-24T07:53:46.275017+00:00",
+      "sha256": "aca3c48e70c7b77d6149d522046dbb7875187883a9388b78150d518b9bc0fcae"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/justice-miscellaneous-prohibited-symbols-and-protection-of-worship-bill-2026-42-of-2026",
-      "snapshot": "2026-10-14T01:42:32.498963+00:00",
-      "sha256": "0baedba9fe4b06098e9363ae248077aedafab294c51ee742ba3958563ccb5ca1"
+      "snapshot": "2026-12-24T07:53:49.339778+00:00",
+      "sha256": "407d369f2cbf412a1c3c448a5b0f803ed44efba61229d4bd1583a0bb74b3e8b3"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/land-use-planning-and-approvals-miscellaneous-amendments-bill-2026-22-of-2026",
-      "snapshot": "2026-10-14T01:42:35.546944+00:00",
-      "sha256": "197dc01e5fd097adac1ee6bb0e5e5d0f272824dfd3daba410e57f9759faa4f2e"
+      "snapshot": "2026-12-24T07:53:52.360113+00:00",
+      "sha256": "743591104f837d13f0c811507bc66cdf3a1025b4da02f3d0f02ff61a9874e6a4"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/legislation-and-regulatory-review-building-tasmania-bill-2026-39-of-2026",
-      "snapshot": "2026-10-14T01:42:39.042106+00:00",
-      "sha256": "ac30b497130262689dfcfbd29bfb9fe79964677bf00ee2c4684336e9dc14977b"
+      "snapshot": "2026-12-24T07:53:55.185985+00:00",
+      "sha256": "ca71f6f2e0192e5c9deaa5d35b3f850ccbae75add87025b254926427b5fb970b"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/legislation-and-regulatory-review-education-bill-2026-38-of-2026",
-      "snapshot": "2026-10-14T01:42:41.738859+00:00",
-      "sha256": "619bff4f6331d5ef7559bb910b23acd3036d83eb72d0f58a8aa23ea3c42df2b6"
+      "snapshot": "2026-12-24T07:53:58.423673+00:00",
+      "sha256": "16dd86efd791153248a4cdd66d51aa806e0d9b187835c1d14a3e4dc4c1d33f3f"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/legislation-and-regulatory-review-health-bill-2026-37-of-2026",
-      "snapshot": "2026-10-14T01:42:45.249153+00:00",
-      "sha256": "a0818ed2951a3322a056bbeec5907172a79f7990357a4cd0668e77f41d40416d"
+      "snapshot": "2026-12-24T07:54:02.337312+00:00",
+      "sha256": "4bba1e8afaff5edfe013e7c15e7c8149ed989158dd9778ec80ca7ae22663b78e"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/legislation-and-regulatory-review-justice-bill-2026-35-of-2026",
-      "snapshot": "2026-10-14T01:42:47.955710+00:00",
-      "sha256": "0a638d54d0d75cf4cacb283a60354e7d91261317b0ebdcf212d4bbf2de68387d"
+      "snapshot": "2026-12-24T07:54:04.728198+00:00",
+      "sha256": "ffb879bf23e60707695b01735975d9c2899c7ce0a94810cf729f4b366ad9c287"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/legislation-and-regulatory-review-natural-resources-and-environment-tasmania-bill-2026-34-of-2026",
-      "snapshot": "2026-10-14T01:42:51.461494+00:00",
-      "sha256": "ac9ad7038084df0da897dbebd0d459aa33ec6cfb8f3617ed267d0cf050a3a07f"
+      "snapshot": "2026-12-24T07:54:07.882745+00:00",
+      "sha256": "2a3cdb2a2649a27eadf9c6578f35ee49f511e53380b48ce745cb148fd77ef257"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/legislation-and-regulatory-review-premier-and-cabinet-bill-2026-40-of-2026",
-      "snapshot": "2026-10-14T01:42:54.337710+00:00",
-      "sha256": "18f19a44e031f7f289404b67dece676da736c63046a47e51cfc1266979a31c68"
+      "snapshot": "2026-12-24T07:54:11.381776+00:00",
+      "sha256": "a634023dcba90151f5d82c4450a281e09ae152faef6b390041530b69ee3ced5d"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/legislation-and-regulatory-review-treasury-bill-2026-36-of-2026",
-      "snapshot": "2026-10-14T01:42:57.238892+00:00",
-      "sha256": "3e1fc2ca162b882685de2a2d1ea55731cb412f69a42e3ca0291ff8dd8554d5b9"
+      "snapshot": "2026-12-24T07:54:13.942609+00:00",
+      "sha256": "f279993a460644c606e51502b5af68817af73c66652ef9e53b8ec1b995d3065e"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/local-government-amendment-electoral-reforms-bill-2026-33-of-2026",
-      "snapshot": "2026-10-14T01:43:00.319548+00:00",
-      "sha256": "cb8103f6dc1f3e8ec7246d7d6b2a3f622e6f6d3e478bfa109bcc4b087a5164b9"
+      "snapshot": "2026-12-24T07:54:17.141240+00:00",
+      "sha256": "3b5faf2ea57afd2b08e7603ac96fd2679d9b16f02097553a198d6c9e76a1b59b"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/local-government-amendment-targeted-reform-bill-2026-10-of-2026",
-      "snapshot": "2026-10-14T01:43:02.186212+00:00",
-      "sha256": "d676c8c08a963579f366c6207fd81a27b187f0af7fabe169d1cb30c61a3899ad"
+      "snapshot": "2026-12-24T07:54:20.169635+00:00",
+      "sha256": "3a2abb4a6d07fd29bda1c1c9c250d0cdc81f2067a9a289948425e8608e901557"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/local-government-electoral-bill-2026-32-of-2026",
-      "snapshot": "2026-10-14T01:43:06.648877+00:00",
-      "sha256": "3d5d7ac2ccbc5ec7bdd5e1798de38991a491535ef6a9bf61770d4c6ff58a1506"
+      "snapshot": "2026-12-24T07:54:23.312281+00:00",
+      "sha256": "5e2187491e6b6dbf6791718af7bf442b36b8eccc5737f9fce1d5f6a5145b694f"
+    },
+    {
+      "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/macquarie-point-development-corporation-amendment-bill-2026",
+      "snapshot": "2026-12-24T07:54:26.149251+00:00",
+      "sha256": "a49819a5b07a44f30295eebf7bcff6a7300f65672d68d6a3f553cb33001de9d0"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/mineral-resources-legislation-ban-on-fracking-bill-2026",
-      "snapshot": "2026-10-14T01:43:09.630866+00:00",
-      "sha256": "3c1b09795443644e23435606f648daa18a441642432fe2853dfe42aaa00725e4"
+      "snapshot": "2026-12-24T07:54:29.709241+00:00",
+      "sha256": "516df8ea4ef8463f197ea11ce930a043f077e6adb357f1b9b27a363086eee1b0"
+    },
+    {
+      "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/modular-housing-finance-guarantee-bill-2026-47-of-2026",
+      "snapshot": "2026-12-24T07:54:32.869314+00:00",
+      "sha256": "007ef0254b5dbbd81d5aef994b028facbea260f381a0f2396bb6e1e269173880"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/monetary-penalties-enforcement-amendment-bill-2026-16-of-2026",
-      "snapshot": "2026-10-14T01:43:13.328606+00:00",
-      "sha256": "5ace2fa15556489e6147ff4802263aca3c7a61ff43f8a35f893ceaf61041b931"
+      "snapshot": "2026-12-24T07:54:35.613390+00:00",
+      "sha256": "3c50a16dedda68619c9a1de1f46d6bf5a3ea9bb58fcaa72155b75f0fcd4c609d"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/neighbourhood-disputes-about-plants-amendment-bill-2026-26-of-2026",
-      "snapshot": "2026-10-14T01:43:16.036692+00:00",
-      "sha256": "26a0f6e2b3c64f0718bfa07c8d60810cc3c97228c867f4dd2be620a41936c15f"
+      "snapshot": "2026-12-24T07:54:39.072046+00:00",
+      "sha256": "d0e17e134607781c1919125c4422d0f11c3d9edc7172a420c1fef359dc81d0d1"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/occupational-licensing-amendment-bill-2026-6-of-2026",
-      "snapshot": "2026-10-14T01:43:19.235701+00:00",
-      "sha256": "8f88c8f0bca148e3ef34dedcce7f05a69fa1e4f2a48d1fc3f9a7cc98c9b709ea"
+      "snapshot": "2026-12-24T07:54:41.699201+00:00",
+      "sha256": "465e41181db3493f8dbeccfb0a092a4c617c695e015c65596aae132d7c775240"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/petroleum-reporting-miscellaneous-amendments-bill-2026-11-of-2026",
-      "snapshot": "2026-10-14T01:43:21.996731+00:00",
-      "sha256": "0d91a1d53c69fb2a2cec65bdbf9a2c9a5f8dacad261787e64e7af7643cc4cf3d"
+      "snapshot": "2026-12-24T07:54:45.458227+00:00",
+      "sha256": "84eecf98342a6ece1e65fb0aadbb58001bda85ee50db9f6136d1a53c1f0d9026"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/police-offences-amendment-increased-penalties-for-damage-to-tasmanian-war-memorials-bill-2026-5-of-2026",
-      "snapshot": "2026-10-14T01:43:25.500744+00:00",
-      "sha256": "c8813aeb8667e807cc467626ad3b0246a0945580b6942e67bf7558cd85a1ec43"
+      "snapshot": "2026-12-24T07:54:48.456116+00:00",
+      "sha256": "d0c8203a0efd9080a13771d7127c91d0ca0138ff92a4affc859b8e35868d9873"
+    },
+    {
+      "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/police-offences-amendment-knives-and-prohibited-weapons-bill-2026-51-of-2026",
+      "snapshot": "2026-12-24T07:54:51.405345+00:00",
+      "sha256": "3eaee75b16f8080c8712b3e1961f83aa499d95caf7e645d9a96511d3aa0bd3a2"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/public-health-amendment-emergency-powers-bill-2026-31-of-2026",
-      "snapshot": "2026-10-14T01:43:28.666852+00:00",
-      "sha256": "2cf5ac593311df0dc15a434de641eb8381cfab570e5fe9ea19db10fa0f114ccf"
+      "snapshot": "2026-12-24T07:54:54.522874+00:00",
+      "sha256": "9f54df85246d7ad1c7a690f23129f54e1983bce68e7a3ed6119a30f57e13606c"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/public-health-amendment-prohibited-tobacco-and-other-products-bill-2026",
-      "snapshot": "2026-10-14T01:43:32.088969+00:00",
-      "sha256": "5644f8928c880f038d430ea19eb9de28a6ae1ee1935a48e8b3fa15af978f8169"
+      "snapshot": "2026-12-24T07:54:57.906032+00:00",
+      "sha256": "40cc8e1c91179caba651b2a11ea34e6868e94688a2f11421088cf6a6b9e0303c"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/residential-parks-bill-2026-2-of-2026",
-      "snapshot": "2026-10-14T01:43:34.652441+00:00",
-      "sha256": "07f36596607b6c322922ccd3bbe3e04549826a39801b785334dc662a9f005f2d"
+      "snapshot": "2026-12-24T07:55:01.066426+00:00",
+      "sha256": "88846fa90970c478500a3343cd847d20299a67db6b1b14ef2457f20830c383a2"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/sentencing-amendment-good-character-bill-2026-28-of-2026",
-      "snapshot": "2026-10-14T01:43:37.354901+00:00",
-      "sha256": "1d2088657086750a3f4a6a1c839fc3e814e999ba4ee5ab216f1fbee0d25c476a"
+      "snapshot": "2026-12-24T07:55:03.949032+00:00",
+      "sha256": "20c2f680123f935f007b957ba4d65f5eb98584618f162d064cff0b08252f2233"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/sentencing-amendment-publication-of-criminal-activity-bill-2026-29-of-2026",
-      "snapshot": "2026-10-14T01:43:40.719994+00:00",
-      "sha256": "a739866665a9a963414d10c109d95f96f7137d6c34fa221c71697d254d66364b"
+      "snapshot": "2026-12-24T07:55:07.351651+00:00",
+      "sha256": "e464fa4383cd554ef88d37871b87255e4be254f5f8982499b2999c0f5ae72c2c"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/short-stay-levy-bill-2026-13-of-2026",
-      "snapshot": "2026-10-14T01:43:43.705084+00:00",
-      "sha256": "fa594f108e8a04109a5fcd0f07480d94b882f120c6723016f24d996d954657f0"
+      "snapshot": "2026-12-24T07:55:09.972756+00:00",
+      "sha256": "06b967a9ffe1beafe08483dffc921492ed0e2cd193d0e9d42f682b8840e2462d"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/statutory-holidays-amendment-bill-2026-14-of-2026",
-      "snapshot": "2026-10-14T01:43:47.173583+00:00",
-      "sha256": "92b36eae73ae0010c320e032c6fbbff36d8f2d0058c0a382d2b9fcde31a2de28"
+      "snapshot": "2026-12-24T07:55:12.815940+00:00",
+      "sha256": "efd75eba4cd4c3294e482653334406361e7206fac71df74fc53e21a4f9f54bd9"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/statutory-holidays-amendment-central-coast-municipality-bill-2026-24-of-2026",
-      "snapshot": "2026-10-14T01:43:49.951974+00:00",
-      "sha256": "8fbce08f2bf97d910cbcae5306b3394e0708d89f1258964c1e3bc121cf3809c7"
+      "snapshot": "2026-12-24T07:55:16.460462+00:00",
+      "sha256": "fbed91e41e37c7d6ee50319021641b95396260bf8aa3f3906327a8757314e06e"
+    },
+    {
+      "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/subordinate-legislation-bill-2026",
+      "snapshot": "2026-12-24T07:55:19.277964+00:00",
+      "sha256": "a2173617805464a22089bd8ef2b0673c90ef731269605e684be6a038f361c3fa"
+    },
+    {
+      "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/tasmanian-homes-and-housing-bill-2026-48-of-2026",
+      "snapshot": "2026-12-24T07:55:22.274218+00:00",
+      "sha256": "c25d2bbe7b9998367385ebb596329140fb4053d62535fcdeac91f6ff92b90cda"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/taxation-and-related-legislation-miscellaneous-amendments-bill-2026-21-0f-2026",
-      "snapshot": "2026-10-14T01:43:52.996280+00:00",
-      "sha256": "d9d1b53ea58941cae496362d095b4ddfbda09e082c310fa2d0eef6feed13b5e1"
+      "snapshot": "2026-12-24T07:55:25.734739+00:00",
+      "sha256": "1c7240ea6ad9790b6cae67b738e8f585330d6c35d56aa187f427275ca6ec455b"
     },
     {
       "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/teachers-registration-bill-2026-27-of-2026",
-      "snapshot": "2026-10-14T01:43:54.824351+00:00",
-      "sha256": "9d57cbe608887e0b74dd728e1b5d05e965444ecd95cdfad921773643e51bf3a3"
+      "snapshot": "2026-12-24T07:55:28.383247+00:00",
+      "sha256": "9194aa1d43f3a9aee1b7e3ae2b75caa955f72d10c26979138ec36d44c522a27b"
+    },
+    {
+      "source_url": "https://www.parliament.tas.gov.au/bills/bills2026/workplace-protection-order-bill-2026-53-of-2026",
+      "snapshot": "2026-12-24T07:55:31.464644+00:00",
+      "sha256": "7f210b4c9ea8a7f185a068a2eb1f65ba5eb1270e9150e32adaffa0fe92402490"
     }
   ],
   "gaps": []
