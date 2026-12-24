@@ -2,8 +2,8 @@
   "schema": 1,
   "as_of": "2026-12-24",
   "count": 106404,
-  "bytes": 9489341,
-  "sha256": "e540d207b702442dc5b48f1638fb372dc873d8c6715d41cac44981e47854528f",
+  "bytes": 9505839,
+  "sha256": "3e1dbf36d9d84f55da56ca66551d1c381c139a046c86ab7b7cf335bd3116d84c",
   "sources": {
     "QLD": {
       "name": "Queensland Open Data Portal",
@@ -2411,5 +2411,5 @@
       "amounts_missing": 33
     }
   },
-  "detail_inputs_sha256": "3fe556d915994db0990de42f6752e70234f1de46e1c79c29d21256c0d330300f"
+  "detail_inputs_sha256": "5e41a81922ab890b2aedcc25ba9614c27df3a804da1ec907cddf2de1ff223965"
 }
