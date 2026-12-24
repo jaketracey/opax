@@ -98,6 +98,7 @@ export function BarFade({
   ramp = BAR_FADE_RAMP,
   hidden = 0,
   cover = 0,
+  whole = cover > 0,
   restTop,
 }: {
   y: Animated.Value;
@@ -120,6 +121,8 @@ export function BarFade({
    * still comes up from the same point of scroll, and is clear at rest.
    */
   cover?: number;
+  /** The page hides the native edge, so once scrolled this ground is opaque. */
+  whole?: boolean;
   /** A hidden title on the rail lets the heading rest closer to the top. */
   restTop?: number;
 }) {
@@ -138,14 +141,14 @@ export function BarFade({
         // A light tint over UIKit's soft blur keeps moving text visible
         // through the glass. The open Ask thread hides that native edge
         // and supplies its own full cover instead.
-        outputRange: [0, cover > 0 ? 1 : 0.42],
+        outputRange: [0, whole ? 1 : 0.42],
         extrapolate: 'clamp',
       }),
       transform: [
         { translateY: Animated.add(header, cover + tail - BAR_FADE_HEIGHT) },
       ],
     };
-  }, [y, measured, fallback, hidden, tail, ramp, cover, restTop]);
+  }, [y, measured, fallback, hidden, tail, ramp, cover, whole, restTop]);
   // Loaded on first use, not with every page: the fade module reads an
   // accessibility setting as it loads, and Screen imports this file.
   const { GroundFade } =

@@ -44,14 +44,16 @@ function parseStep(value: unknown): AskStep | 'review' | null {
   )
     return null;
   // The research loop checks a proposed answer, selection or decline and
-  // can ask for another draft. Those attempts aren't source lookups. Older
-  // streams only have the Worker's fixed labels, so prefer the tool when sent.
+  // can ask for another draft. Those attempts aren't source lookups. Either
+  // the tool or the Worker's label is enough: older streams send no tool, and
+  // a tool renamed on the Worker still carries its label.
   if (
-    typeof tool === 'string'
-      ? tool === 'answer' || tool === 'finish' || tool === 'decline'
-      : label === 'Checking the answer' ||
-        label === 'Selecting record facts' ||
-        label === 'Checking record coverage'
+    tool === 'answer' ||
+    tool === 'finish' ||
+    tool === 'decline' ||
+    label === 'Checking the answer' ||
+    label === 'Selecting record facts' ||
+    label === 'Checking record coverage'
   )
     return 'review';
   return {

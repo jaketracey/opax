@@ -102,7 +102,10 @@ const announce = (text: string) =>
  * under the conversation, beside its sources). After a cold launch Ask opens
  * idle; within a session it keeps what was on screen.
  */
-/** The bar's glass buttons end about this far below its reported foot. */
+/**
+ * On its side the bar's glass buttons end about this far below its estimated
+ * foot (`useHeaderBottom`). Upright the foot is the buttons' own.
+ */
 const OWN_FADE_COVER = 16;
 
 export default function AskScreen() {
@@ -132,7 +135,7 @@ export default function AskScreen() {
   const params =
     useLocalSearchParams<Partial<Record<keyof AskScope | 'entry', string>>>();
   const reduceMotion = useReduceMotion();
-  const { height: windowHeight } = useWindowDimensions();
+  const { height: windowHeight, width: windowWidth } = useWindowDimensions();
   const [readFailed, setReadFailed] = useState(false);
   const [inputError, setInputError] = useState('');
   const [profiles, setProfiles] = useState<Map<string, AskPerson>>(new Map());
@@ -331,7 +334,7 @@ export default function AskScreen() {
   useEffect(() => {
     wasBusy.current = s.busy;
   }, [s.busy]);
-  const pinClear = ownFade ? OWN_FADE_COVER : 0;
+  const pinClear = ownFade && windowWidth > windowHeight ? OWN_FADE_COVER : 0;
   // The new question goes just under the bar once its turn is laid out.
   const reveal = useCallback(
     (laidOut = true) => {
@@ -656,7 +659,8 @@ export default function AskScreen() {
                 y={fadeScroll.y}
                 bottom={headerBottom}
                 hidden={hiddenBand}
-                cover={ownFade ? OWN_FADE_COVER : 0}
+                cover={pinClear}
+                whole={ownFade}
                 // No tail below that: a follow-up is pinned just under the
                 // bar, and must sit whole below the fade too.
                 tail={ownFade ? 0 : undefined}

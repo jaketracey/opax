@@ -223,6 +223,29 @@ test('an open Ask thread: the fade ends at the bar on screen, not at the hidden 
   }
 });
 
+test('an upright Ask thread: opaque once scrolled, and it ends at the bar itself', () => {
+  // The bar's foot is measured now, so nothing is added below it. The page
+  // has no native edge, so a light tint would let text show behind the bar.
+  const y = new Animated.Value(-116);
+  let renderer!: TestRenderer.ReactTestRenderer;
+  act(() => {
+    renderer = TestRenderer.create(
+      <AnimatedHeaderHeightContext.Provider
+        value={new Animated.Value(168) as never}
+      >
+        <BarFade y={y} bottom={116} hidden={52} cover={0} whole tail={0} />
+      </AnimatedHeaderHeightContext.Provider>,
+    );
+  });
+  try {
+    expect(shown(renderer)).toEqual({ opacity: 0, foot: 116 });
+    act(() => y.setValue(-116 + BAR_FADE_RAMP));
+    expect(shown(renderer).opacity).toBe(1);
+  } finally {
+    act(() => renderer.unmount());
+  }
+});
+
 test("the stack's own provider is the context the fade reads", () => {
   // A deep import with no exports map behind it: if a router bump moved the
   // context, the fade would fall back to the debounced height in silence.

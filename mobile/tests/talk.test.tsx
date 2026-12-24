@@ -271,6 +271,70 @@ test('a push inside Talk keeps the call: blur neither ends nor unsubscribes, and
   expect(mockVoice.start).toHaveBeenCalledTimes(1);
   expect(mockVoice.end).not.toHaveBeenCalled();
 });
+// TestFlight 120: signed in with Apple from Talk, the sheet still said Sign in
+// until it was closed. Native's own check after the sign-in can still read as
+// "checking" here when Talk is shown again, because events trail the result.
+describe('back in Talk after signing in there', () => {
+  const signedOut: VoiceStatus = { ...status, signedIn: false };
+  async function mountSignedOut() {
+    mockVoice.status.mockImplementationOnce(async () => {
+      listener({ type: 'status', status: signedOut });
+      listener({ type: 'state', state: 'unavailable', reason: null });
+      listener({ type: 'error', error: 'signedOut' });
+      return { ok: true, value: signedOut };
+    });
+    mockVoice.snapshot.mockResolvedValueOnce({
+      ok: true,
+      value: { ...ready, state: 'unavailable', status: signedOut },
+    });
+    await mount();
+    expect(call.error).toBe('signedOut');
+    act(() => mockFocus.cleanup?.());
+    mockVoice.status.mockClear();
+  }
+  test('a status check still under way does not count as a call, so Talk reads the account again', async () => {
+    await mountSignedOut();
+    act(() => listener({ type: 'state', state: 'checking', reason: null }));
+    await act(async () => {
+      mockFocus.cleanup = mockFocus.effect?.();
+    });
+    expect(mockVoice.status).toHaveBeenCalledTimes(1);
+    expect(call.error).toBeNull();
+    expect(call.snapshot.status?.signedIn).toBe(true);
+  });
+  test('a signed-in status clears the signed-out message, whenever it arrives', async () => {
+    await mountSignedOut();
+    act(() => listener({ type: 'status', status }));
+    expect(call.error).toBeNull();
+  });
+  test('a signed-in status leaves every other message alone', async () => {
+    await mount();
+    act(() => listener({ type: 'error', error: 'microphoneDenied' }));
+    act(() => listener({ type: 'status', status }));
+    expect(call.error).toBe('microphoneDenied');
+  });
+  test('a call being started is still a call: Talk does not check over it', async () => {
+    mockBridge.readConsent.mockResolvedValue(true);
+    await mount();
+    const pending = deferred<voice.VoiceResult<void>>();
+    mockVoice.start.mockReturnValueOnce(pending.promise);
+    let starting!: Promise<void>;
+    act(() => {
+      starting = call.start();
+    });
+    act(() => listener({ type: 'state', state: 'checking', reason: null }));
+    mockVoice.status.mockClear();
+    act(() => mockFocus.cleanup?.());
+    await act(async () => {
+      mockFocus.cleanup = mockFocus.effect?.();
+    });
+    expect(mockVoice.status).not.toHaveBeenCalled();
+    await act(async () => {
+      pending.resolve(ok);
+      await starting;
+    });
+  });
+});
 test('consent stored by the sheet starts the call without asking again', async () => {
   await mount();
   expect(call.consent).toBe(false);

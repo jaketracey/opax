@@ -31,7 +31,7 @@ name: 21b Talk sources, a source record, mute, end, consent withdrawn and declin
       id: talk-status
     direction: UP
 - extendedWaitUntil:
-    visible: Listening|OPAX is speaking
+    visible: Listening|Thinking|OPAX is speaking
     timeout: 15000
 # Sources appear as a badge on the call controls and open in a sheet.
 - scrollUntilVisible:

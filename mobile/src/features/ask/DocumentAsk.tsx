@@ -12,9 +12,14 @@ import { topics } from './topics';
 export function documentQuestion(doc: DocumentRecord) {
   const trim = (value: string, max: number) => {
     const text = value.replace(/\s+/g, ' ').trim();
-    return text.length > max
-      ? `${text.slice(0, max).replace(/\s+\S*$/, '')}…`
-      : text;
+    if (text.length <= max) return text;
+    const cut = text.slice(0, max).replace(/\s+\S*$/, '');
+    // Cut at a dash, what is left is a whole title: "… Bill 2026 - Second
+    // reading and …" asks about "… Bill 2026", not "… Bill 2026 -…".
+    const whole = cut.replace(/\s+[-–\u2014]$/, '');
+    return whole === cut && !/^\s+[-–\u2014]\s/.test(text.slice(cut.length))
+      ? `${cut}…`
+      : whole;
   };
   const topicSlug = doc.topics.find((topic) => topics[topic]);
   const generic =

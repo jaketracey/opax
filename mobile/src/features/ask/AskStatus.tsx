@@ -25,7 +25,11 @@ import type { AskStage, AskStep } from './stream';
 import { askStatusText } from './status';
 
 export const STATUS_HOLD_MS = 600;
-export const STAGE_ANNOUNCEMENT_MS = 2000;
+/**
+ * Spoken lines queue behind each other, and a lookup's line can take several
+ * seconds to say. A shorter gap leaves VoiceOver reading finished lookups.
+ */
+export const STAGE_ANNOUNCEMENT_MS = 6000;
 
 /** Holds the current value for a full interval; only the latest waits. */
 export function useHeldLine(text: string, interval: number) {
@@ -63,7 +67,7 @@ export function useHeldLine(text: string, interval: number) {
 }
 
 /**
- * The current lookup or stage spoken at most every two seconds. A pending
+ * The current lookup or stage spoken at most every six seconds. A pending
  * stage is dropped, never spoken late, when the answer ends (the answer's
  * own announcement follows) and when `drop` is called: the tail row under
  * the streamed text has taken VoiceOver's focus and reads the same words.

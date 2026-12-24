@@ -74,6 +74,36 @@ test.each([
   expect(documentQuestion(doc)).toBe(webQuestion(doc, debate, false));
 });
 
+// Build 120: a speech's debate was cut at "… Bill 2026 - Second", and the
+// question ended "… Bill 2026 -…?".
+test.each([
+  [
+    'at its dash asks about the whole title',
+    '-',
+    'Second reading and other',
+    '',
+  ],
+  ['at an en dash does too', '–', 'Second reading and other', ''],
+  [
+    'inside a word group keeps its ellipsis',
+    'and',
+    'Second reading and other',
+    '…',
+  ],
+] as const)('a long debate cut %s', (_case, join, rest, end) => {
+  const title =
+    'Justice Legislation Amendment (Adult Crime, Adult Time) Bill 2026';
+  const question = documentQuestion({
+    ...speech,
+    topics: [],
+    speaker: 'A Member',
+    metadata: { ...speech.metadata, topic: `${title} ${join} ${rest}` },
+  });
+  expect(question).toBe(
+    `What did A Member say about the ${title}${end && ` ${join}${end}`}?`,
+  );
+});
+
 test('mount does nothing; tapping opens a draft without submitting or creating a speaker profile', async () => {
   let view!: TestRenderer.ReactTestRenderer;
   await act(async () => {

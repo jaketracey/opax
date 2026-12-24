@@ -6,6 +6,12 @@ import {
 import { Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useVerticalBarEdge } from '../../modules/opax-root-bar';
+import { liquidGlass } from './glass';
+
+// From iOS 26 the iPhone's portrait bar is 54 pt below the safe area. The
+// library still answers with the older 44 pt bar less the Dynamic Island's
+// overlap, which put a new question 7 pt under the bar's buttons.
+const TALL_BAR = 54;
 
 /**
  * Where the native header ends, in window points: status bar, bar and (while
@@ -33,11 +39,11 @@ export function useHeaderBottom(inline = false): number {
     // Native-stack reports large-title heights asynchronously (and debounces
     // them). Use its compact root-bar calculation in the send render, before
     // the first turn layout or fallback frame can consume the expanded height.
-    const compact = getDefaultHeaderHeight(
-      frame,
-      false,
-      frame.width > frame.height ? 0 : top,
-    );
+    const landscape = frame.width > frame.height;
+    const compact =
+      !landscape && liquidGlass()
+        ? top + TALL_BAR
+        : getDefaultHeaderHeight(frame, false, landscape ? 0 : top);
     return Math.min(header || compact, compact);
   }
   return header || top + 44;
