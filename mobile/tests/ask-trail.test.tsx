@@ -280,3 +280,87 @@ test('the controller keeps the round’s finished lookups through writing and dr
   controller.cancel();
   await pending.catch(() => undefined);
 });
+
+test('research heartbeats and rejected drafts never replace the live lookup or crowd out the sources', async () => {
+  let on!: StreamHandlers;
+  const controller = new AskController({
+    post: async (_path, _body, signal, given) => {
+      on = given!;
+      return new Promise((_resolve, reject) =>
+        signal.addEventListener('abort', () => reject(new Error('cancelled'))),
+      );
+    },
+    read: () => ({ v: 1, active: null, chats: [] }),
+    save: async () => {},
+    id: () => 'fixture',
+    now: () => 0,
+  });
+  const pending = controller.submit('What did they say about housing supply?');
+  const progress = jest.fn();
+  const stream = new AskStream({ ...on, progress });
+  const status = () => {
+    const { stage, steps } = controller.snapshot();
+    return askStatusText(stage, steps);
+  };
+  const push = (step: object) => stream.push(frame({ phase: 'step', step }));
+  stream.push(frame({ phase: 'searching' }));
+  stream.push(frame({ phase: 'reading' }));
+  expect(status()).toBe('Searching the record');
+  const source = {
+    id: 8,
+    tool: 'search',
+    label: 'Reading source passages',
+    arg: 'housing supply',
+  };
+  push({ ...source, state: 'running' });
+  stream.push(frame({ phase: 'reading' }));
+  stream.push('event: delta\ndata: {"text":" "}\n\n');
+  expect(status()).toBe('Reading source passages: housing supply');
+  progress.mockClear();
+  for (const id of [9, 10, 11]) {
+    const check = { id, label: 'Checking the answer', tool: 'answer' };
+    push({ ...check, state: 'running' });
+    push({ ...check, state: 'failed' });
+    stream.push(frame({ phase: 'reading' }));
+  }
+  expect(progress).toHaveBeenCalledTimes(9);
+  expect(status()).toBe('Reading source passages: housing supply');
+  push({ ...source, state: 'done', results: 5 });
+  expect(status()).toBe('Reviewing the evidence');
+  push({ id: 12, label: 'Checking the answer', state: 'failed' });
+  push({
+    id: 13,
+    tool: 'finish',
+    label: 'Selecting record facts',
+    state: 'done',
+    results: 1,
+  });
+  push({
+    id: 14,
+    tool: 'decline',
+    label: 'Checking record coverage',
+    state: 'error',
+  });
+  const { trail } = controller.snapshot();
+  expect(trail).toHaveLength(1);
+  expect(trailLabel(trail, 0)).toBe(
+    'Reading source passages: housing supply, 5 found. 5 results from 1 lookup',
+  );
+  stream.push(frame({ phase: 'writing' }));
+  stream.push(frame({ phase: 'reading', words: 20 }));
+  expect(status()).toBe('Writing the answer');
+  push({ id: 15, label: 'Reading a bill', state: 'running' });
+  expect(status()).toBe('Reading a bill');
+  push({ id: 15, label: 'Reading a bill', state: 'error', results: 99 });
+  expect(trailLabel(controller.snapshot().trail, 0)).toContain(
+    'Reading a bill, not available. 5 results from 1 lookup',
+  );
+  stream.push('event: delta\ndata: {"text":"Here"}\n\n');
+  stream.push(frame({ phase: 'searching' }));
+  expect(status()).toBe('Writing the answer');
+  expect(() => stream.push('event: error\ndata: {}\n\n')).toThrow(
+    'The answer stream failed',
+  );
+  controller.cancel();
+  await pending.catch(() => undefined);
+});

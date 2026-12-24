@@ -2,6 +2,7 @@
 export type AskStage =
   | 'Reading your question'
   | 'Searching the record'
+  | 'Reviewing the evidence'
   | 'Writing the answer'
   | 'Searching again';
 export type AskStep = {
@@ -23,9 +24,9 @@ export type StreamHandlers = {
   reading?: (count: number) => void;
 };
 
-function parseStep(value: unknown): AskStep | null {
+function parseStep(value: unknown): AskStep | 'review' | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  const { label, arg, state, results } = value as Record<string, unknown>;
+  const { label, arg, state, results, tool } = value as Record<string, unknown>;
   // The Worker numbers its lookups (1, 2, 3); older fixtures name them.
   const raw = (value as Record<string, unknown>).id;
   const id =
@@ -42,6 +43,17 @@ function parseStep(value: unknown): AskStep | null {
     !['running', 'done', 'failed', 'error'].includes(state)
   )
     return null;
+  // The research loop checks a proposed answer, selection or decline and
+  // can ask for another draft. Those attempts aren't source lookups. Older
+  // streams only have the Worker's fixed labels, so prefer the tool when sent.
+  if (
+    typeof tool === 'string'
+      ? tool === 'answer' || tool === 'finish' || tool === 'decline'
+      : label === 'Checking the answer' ||
+        label === 'Selecting record facts' ||
+        label === 'Checking record coverage'
+  )
+    return 'review';
   return {
     id,
     label,
@@ -167,28 +179,35 @@ export class AskStream {
         const step = parseStep(v.step);
         if (step) {
           this.on.progress?.();
-          this.on.step?.(step);
+          if (this.shown) return;
+          if (step === 'review') this.on.stage('Reviewing the evidence');
+          else this.on.step?.(step);
         }
-      } else if (v.phase === 'searching') {
+      } else if (v.phase === 'reading') {
+        // A heartbeat on every research turn, even before the first tool.
+        // Keep the stall timer alive without moving the visible stage.
         this.on.progress?.();
-        this.on.stage('Searching the record');
-      } else if (
-        v.phase === 'retrieved' ||
-        v.phase === 'writing' ||
-        v.phase === 'reading'
-      ) {
+      } else if (v.phase === 'searching' || v.phase === 'writing') {
         this.on.progress?.();
-        this.on.stage('Writing the answer');
-      }
-      // `sources` is a short preview; `total` is how many were retrieved.
-      if (v.phase === 'retrieved' && Array.isArray(v.sources))
-        this.on.reading?.(
+        if (!this.shown)
+          this.on.stage(
+            v.phase === 'writing'
+              ? 'Writing the answer'
+              : 'Searching the record',
+          );
+      } else if (v.phase === 'retrieved') {
+        this.on.progress?.();
+        if (this.shown || !Array.isArray(v.sources)) return;
+        // `sources` is a short preview; `total` is how many were retrieved.
+        const count =
           typeof v.total === 'number' &&
-            Number.isSafeInteger(v.total) &&
-            v.total >= v.sources.length
+          Number.isSafeInteger(v.total) &&
+          v.total >= v.sources.length
             ? v.total
-            : v.sources.length,
-        );
+            : v.sources.length;
+        this.on.reading?.(count);
+        if (count > 0) this.on.stage('Reviewing the evidence');
+      }
     }
   }
   result() {

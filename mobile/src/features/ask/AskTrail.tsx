@@ -1,4 +1,6 @@
 import { StyleSheet, View } from 'react-native';
+import { Icon } from '../../design/icon';
+import { symbols } from '../../design/symbols';
 import { Text } from '../../design/text';
 import { rhythm } from '../../design/tokens';
 import type { AskStep } from './stream';
@@ -52,15 +54,27 @@ export function AskTrail({
         </Text>
       ) : null}
       {shown.map((step) => (
-        <Text
-          key={step.id}
-          wordSafe
-          variant="footnote"
-          tone="inkSoft"
-          testID={`ask-trail-step-${step.id}`}
-        >
-          {trailLine(step)}
-        </Text>
+        <View key={step.id} style={styles.lookup}>
+          <Icon
+            name={
+              step.state === 'done'
+                ? symbols.selected
+                : symbols.exclamationmarkCircle
+            }
+            tone={step.state === 'done' ? 'link' : 'inkSoft'}
+            size={14}
+            weight="semibold"
+          />
+          <Text
+            wordSafe
+            variant="footnote"
+            tone="inkSoft"
+            style={styles.description}
+            testID={`ask-trail-step-${step.id}`}
+          >
+            {trailLine(step)}
+          </Text>
+        </View>
       ))}
       {found ? (
         <Text wordSafe variant="footnote" testID="ask-trail-found">
@@ -73,4 +87,6 @@ export function AskTrail({
 
 const styles = StyleSheet.create({
   trail: { gap: rhythm.line },
+  lookup: { flexDirection: 'row', alignItems: 'center', gap: rhythm.tight },
+  description: { flexShrink: 1 },
 });

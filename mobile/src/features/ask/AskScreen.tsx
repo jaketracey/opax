@@ -66,6 +66,7 @@ import { AskThread } from './AskThread';
 import { streamStarted } from './AskProgress';
 import { useStreamFollow } from './stream-follow';
 import { useAskStageAnnouncer } from './AskStatus';
+import { askStatusText } from './status';
 import { askGround, askSurface } from './ground';
 import type { Followup } from './model';
 import { useReturnFromAsk } from './open';
@@ -296,7 +297,7 @@ export default function AskScreen() {
   }, [params.entry]);
   const { announcement: statusAnnouncement, drop: dropStageAnnouncement } =
     useAskStageAnnouncer(
-      s.stage,
+      s.stage && askStatusText(s.stage, s.steps),
       s.stage !== null && !streamStarted(s.streaming),
     );
   async function loadNames() {
@@ -359,6 +360,10 @@ export default function AskScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [topRequest]);
   const pinTurn = () => {
+    // Starting from the idle page unmounted the previous turn. Its old
+    // offset can scroll a fast first reply or error completely off screen
+    // before the new thread has reported its layout.
+    if (idle) turnY.current = 0;
     pin.current = true;
     // These frames may beat layout and still have the previous turn's y.
     // Keep the measured reveal pending so it wins in either order.

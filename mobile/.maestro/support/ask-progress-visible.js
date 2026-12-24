@@ -17,13 +17,25 @@
       ? Math.min(
           ask.scrollFrame.y + ask.scrollFrame.height,
           ask.askDock.y,
-          measured(ask.tab) ? ask.tab.y : ask.windowHeight,
+          ask.windowHeight,
           ask.windowHeight - ask.keyboardHeight,
         )
       : NaN;
   function readable(frame) {
+    // On Duo the tab rail starts at y=0 beside the scroll view. It only
+    // covers a row if their horizontal spans overlap. Missing x positions
+    // keep the conservative bottom-bar check.
+    const clearOfTabs =
+      !measured(ask.tab) ||
+      (measured(frame) &&
+        (frame.y + frame.height <= ask.tab.y ||
+          frame.x + frame.width <= ask.tab.x ||
+          ask.tab.x + ask.tab.width <= frame.x));
     return (
-      measured(frame) && frame.y >= top && frame.y + frame.height <= bottom
+      clearOfTabs &&
+      measured(frame) &&
+      frame.y >= top &&
+      frame.y + frame.height <= bottom
     );
   }
   output.askVisible =
