@@ -142,13 +142,22 @@ reserved reproduction and Territory Stories attribution).
 
 ## Victorian papers checked on 24 December 2026
 
+The afternoon check of the Victorian catalogue added the annual reports released
+on 24 December for the Country Fire Authority, Adult Parole Board of Victoria,
+Post Sentence Authority and Coroners Court of Victoria. The four reports contain
+282 PDF pages. OPAX added 29 page-checked figures and four Codex summaries.
+The catalogue check matches Victorian paper IDs first, using agency and year
+only for older annual report intakes without a paper ID. A release date alone
+does not establish when a paper was tabled.
+
 The [21 December](https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-974425065-37330),
 [22 December](https://www.parliament.vic.gov.au/4b0395/globalassets/hansard-daily-pdfs/hansard-974425065-37443/hansard-974425065-37443.pdf#page=6)
 and [23 December](https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-974425065-37455)
 papers lists and the [tabled documents database](https://www.parliament.vic.gov.au/tabled-documents-database)
 identified 36 additional PDFs covering 2,489 pages. The intake adds 235 selected
-figures and a Codex summary with page citations for each report. The collection
-now covers 354 PDFs with 4,933 figures, plus 268 South Australian catalogue entries.
+figures and a Codex summary with page citations for each report. After both
+checks and the additional expense lines, the collection covers 358 PDFs with
+4,966 figures, plus 268 South Australian catalogue entries.
 
 * Check both calendar years and both dash styles in the catalogue. The 2025
   Alpine Resorts report was released in September and tabled on 21 December.

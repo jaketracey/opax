@@ -1,0 +1,75 @@
+{
+ "report_id": "vic-post-sentence-authority-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  5,
+  21,
+  33
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "post sentence orders",
+   "value": 113,
+   "value_as_published": "113",
+   "unit": "people",
+   "period": "as at 30 June 2026",
+   "page": 21,
+   "quote": "As at 30 June 2026, 113 people were subject to post sentence orders."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "INTERVIEWS CONDUCTED",
+   "value": 95,
+   "value_as_published": "95",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "95 INTERVIEWS CONDUCTED WITH 80 PEOPLE ON ORDERS"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "DIRECTIONS ISSUED OR REVOKED FOR PEOPLE ON ORDERS",
+   "value": 1097,
+   "value_as_published": "1,097",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "1,097 DIRECTIONS ISSUED OR REVOKED FOR PEOPLE ON ORDERS"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Coordinated Services Plans",
+   "value": 299,
+   "value_as_published": "299",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 33,
+   "quote": "The Authority received 299 Coordinated Services Plans in 2025-26 and convened 82 hearings during which 287 Coordinated Services Plans were reviewed.",
+   "note": "Plans received."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "hearings",
+   "value": 82,
+   "value_as_published": "82",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 33,
+   "quote": "The Authority received 299 Coordinated Services Plans in 2025-26 and convened 82 hearings during which 287 Coordinated Services Plans were reviewed.",
+   "note": "Hearings to review coordinated services plans."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Coordinated Services Plans",
+   "value": 287,
+   "value_as_published": "287",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 33,
+   "quote": "The Authority received 299 Coordinated Services Plans in 2025-26 and convened 82 hearings during which 287 Coordinated Services Plans were reviewed.",
+   "note": "Plans reviewed."
+  }
+ ]
+}

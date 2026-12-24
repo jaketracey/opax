@@ -1,0 +1,130 @@
+{
+ "report_id": "vic-country-fire-authority-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  8,
+  12,
+  98
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "incidents in Victoria",
+   "value": 41285,
+   "value_as_published": "41,285",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 8,
+   "quote": "CFA volunteers attended 41,285 incidents in Victoria, with a total of 666,373 volunteer hours devoted to attending incidents across 77,360 brigade responses."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "brigade responses",
+   "value": 77360,
+   "value_as_published": "77,360",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 8,
+   "quote": "CFA volunteers attended 41,285 incidents in Victoria, with a total of 666,373 volunteer hours devoted to attending incidents across 77,360 brigade responses."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "fire investigations",
+   "value": 489,
+   "value_as_published": "489",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 8,
+   "quote": "CFA conducted 489 fire investigations and attended 646 medical response incidents."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "medical response incidents",
+   "value": 646,
+   "value_as_published": "646",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 8,
+   "quote": "CFA conducted 489 fire investigations and attended 646 medical response incidents."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "volunteer brigades",
+   "value": 1208,
+   "value_as_published": "1,208",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 12,
+   "quote": "CFA’s 1,208 volunteer brigades protect more than 2.2 million people"
+  },
+  {
+   "metric": "funding_received",
+   "label_as_published": "Grants",
+   "value": 389060,
+   "value_as_published": "389,060",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 98,
+   "quote": "Grants 2.2.1 389,060 361,285",
+   "column_as_published": "2026",
+   "note": "Grant revenue recognised in the operating statement."
+  },
+  {
+   "metric": "total_income",
+   "label_as_published": "Total revenue and income from transactions",
+   "value": 508134,
+   "value_as_published": "508,134",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 98,
+   "quote": "Total revenue and income from transactions 508,134 477,405",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "employee_expenses",
+   "label_as_published": "Employee expenses",
+   "value": 156245,
+   "value_as_published": "156,245",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 98,
+   "quote": "Employee expenses 3.1.1 156,245 143,071",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "expense_category",
+   "label_as_published": "Other operating expenses",
+   "value": 166157,
+   "value_as_published": "166,157",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 98,
+   "quote": "Other operating expenses 3.3 166,157 151,977",
+   "column_as_published": "2026"
+  },
+  {
+   "metric": "total_expenses",
+   "label_as_published": "Total expenses from transactions",
+   "value": 470386,
+   "value_as_published": "470,386",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 98,
+   "quote": "Total expenses from transactions 470,386 442,701",
+   "column_as_published": "2026",
+   "note": "The statement shows depreciation and amortisation separately below this subtotal."
+  },
+  {
+   "metric": "net_result",
+   "label_as_published": "Net result",
+   "value": -50331,
+   "value_as_published": "(50,331)",
+   "unit": "thousands_of_dollars",
+   "period": "2025-26",
+   "page": 98,
+   "quote": "Net result (50,331) (51,795)",
+   "column_as_published": "2026"
+  }
+ ]
+}

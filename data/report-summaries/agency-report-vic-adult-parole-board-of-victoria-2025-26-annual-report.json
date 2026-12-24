@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-adult-parole-board-of-victoria-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Adult Parole Board of Victoria 2025-26 annual report",
+ "body": "Adult Parole Board of Victoria",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b03be/globalassets/tabled-paper-documents/tabled-paper-10910/adult-parole-board-2025-26-annual-report.pdf",
+  "document": "annual report",
+  "sha256": "1cb74ab218c6f7f4c6f7800b736aebc36ec6fc0341120e399a5c1c8acfcf0c4d",
+  "pages": 33,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "Parole applications rose 11% to 1,283.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b03be/globalassets/tabled-paper-documents/tabled-paper-10910/adult-parole-board-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 22
+     }
+    ]
+   },
+   {
+    "text": "Across 712 hearings, the board considered 5,399 matters.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b03be/globalassets/tabled-paper-documents/tabled-paper-10910/adult-parole-board-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 10
+     }
+    ]
+   },
+   {
+    "text": "Of the 535 parole orders that ended during the year, 404 were completed successfully.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b03be/globalassets/tabled-paper-documents/tabled-paper-10910/adult-parole-board-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 25
+     }
+    ]
+   },
+   {
+    "text": "The share completed successfully fell from 80% to 76%.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b03be/globalassets/tabled-paper-documents/tabled-paper-10910/adult-parole-board-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 25
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-24T07:35:34+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-released-20261224"
+ }
+}

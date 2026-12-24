@@ -1,0 +1,99 @@
+{
+ "as_of": "2026-12-24",
+ "source": "Parliament of Victoria tabled documents database",
+ "scope": "Annual reports released by the Parliament of Victoria on 24 December 2026. Tabling letters excluded.",
+ "reporting_body_roster": {
+  "source_url": "https://www.parliament.vic.gov.au/api/search/tabledpapers",
+  "as_at": "2026-12-24",
+  "use": "Tabled papers search, not a full roster."
+ },
+ "catalogues": [
+  {
+   "jurisdiction": "VIC",
+   "primary": "https://www.parliament.vic.gov.au/tabled-documents-database",
+   "format": "Parliament tabled originals"
+  }
+ ],
+ "reports": [
+  {
+   "report_id": "vic-country-fire-authority-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Country Fire Authority",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b03c0/globalassets/tabled-paper-documents/tabled-paper-10911/country-fire-authority-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10911",
+   "sha256": "6c0d43a98235fdd5faf8693228f469febfbeaed834b9b9cdc26a7387a27846ff",
+   "bytes": 6818669,
+   "pages": 156,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "paper_id": 10911,
+    "date": "2026-12-24",
+    "basis": "released"
+   }
+  },
+  {
+   "report_id": "vic-adult-parole-board-of-victoria-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Adult Parole Board of Victoria",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b03be/globalassets/tabled-paper-documents/tabled-paper-10910/adult-parole-board-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10910",
+   "sha256": "1cb74ab218c6f7f4c6f7800b736aebc36ec6fc0341120e399a5c1c8acfcf0c4d",
+   "bytes": 3451133,
+   "pages": 33,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "paper_id": 10910,
+    "date": "2026-12-24",
+    "basis": "released"
+   }
+  },
+  {
+   "report_id": "vic-post-sentence-authority-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Post Sentence Authority",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b03bc/globalassets/tabled-paper-documents/tabled-paper-10909/post-sentence-authority-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10909",
+   "sha256": "1c9fa2d8637aa6c508d49dc7483b049eeb6fd9564a48b87b637d30270d7a6cf7",
+   "bytes": 1789129,
+   "pages": 43,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "paper_id": 10909,
+    "date": "2026-12-24",
+    "basis": "released"
+   }
+  },
+  {
+   "report_id": "vic-coroners-court-of-victoria-2025-26-annual-report",
+   "jurisdiction": "VIC",
+   "agency": "Coroners Court of Victoria",
+   "reporting_year": "2025-26",
+   "document_kind": "annual report",
+   "edition": "current",
+   "source_url": "https://www.parliament.vic.gov.au/4b03bb/globalassets/tabled-paper-documents/tabled-paper-10908/coroners-court-of-victoria-2025-26-annual-report.pdf",
+   "catalogue_url": "https://www.parliament.vic.gov.au/parliamentary-activity/tabled-documents-database/tabled-document-details/10908",
+   "sha256": "592716172f2530d841b4aee67feb58bf2dc6f51d20200550fe0612d543732c5d",
+   "bytes": 16493266,
+   "pages": 50,
+   "acquisition": "OPAXBot fetch",
+   "intake": "2026-12-24",
+   "tabled": {
+    "paper_id": 10908,
+    "date": "2026-12-24",
+    "basis": "released"
+   }
+  }
+ ]
+}

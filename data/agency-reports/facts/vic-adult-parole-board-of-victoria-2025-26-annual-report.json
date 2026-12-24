@@ -1,0 +1,75 @@
+{
+ "report_id": "vic-adult-parole-board-of-victoria-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  10,
+  22,
+  25,
+  29
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "operational_other",
+   "label_as_published": "matters",
+   "value": 5399,
+   "value_as_published": "5,399",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 10,
+   "quote": "During 2025-26, the Board considered 5,399 matters across 712 hearings over 262 days."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "hearings",
+   "value": 712,
+   "value_as_published": "712",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 10,
+   "quote": "During 2025-26, the Board considered 5,399 matters across 712 hearings over 262 days."
+  },
+  {
+   "metric": "matters_received",
+   "label_as_published": "parole applications",
+   "value": 1283,
+   "value_as_published": "1,283",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 22,
+   "quote": "In 2025–26, the Board received 1,283 parole applications, an 11% increase from 1,155 applications in 2024–25."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "Parole orders granted",
+   "value": 504,
+   "value_as_published": "504",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 29,
+   "quote": "Parole orders granted 504 581 583 619 673 -13%",
+   "column_as_published": "2025–26"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "parole orders",
+   "value": 535,
+   "value_as_published": "535",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 25,
+   "quote": "535 parole orders were discharged by CCS, with 404 of these being successful.",
+   "note": "Orders discharged during the reporting year."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "successful completion rate",
+   "value": 76,
+   "value_as_published": "76%",
+   "unit": "percent",
+   "period": "2025-26",
+   "page": 25,
+   "quote": "successful completion rate of 76%, down from 80% the previous reporting year."
+  }
+ ]
+}

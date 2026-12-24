@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from parli.ingest.qao_reports import Held, ID, INDEX, LICENCE, COPYRIGHT, SAFE_MARKUP, guard_count, local_path, public_body, source_url
 from parli.ingest.qao_bodies import explicit_recommendations, response_body_name
+from scripts.report_agencies import report_agencies
 
 CHUNK_ROWS = 100
 SOURCE = "Source: Queensland Audit Office, CC BY 4.0"
@@ -150,7 +151,7 @@ def export(snapshot_path, out):
     guard_count(snapshot["count"], snapshot["listed"], old.get("count", 0))
     if snapshot.get('phase') == 2 and not set(old.get('lookup', {})).issubset({r['id'] for r in snapshot['reports']}):
         raise Held('Audit export would lose an accepted report')
-    agency_index = json.loads((ROOT / "portal/public/agencies.json").read_text())
+    agency_index = report_agencies(ROOT)
     jurisdiction = {"Commonwealth": "federal", "Queensland": "qld"}.get(agency_index.get("meta", {}).get("scope"))
     agencies = [{**a, "jurisdiction": a.get("jurisdiction", jurisdiction)} for a in agency_index["agencies"]]
     payloads, manifest = plan_export(snapshot, agencies)

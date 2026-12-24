@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from parli.ingest.transparency_portal import CACHE, LICENCE_NCE, LICENCE_OWN, SITE, number, clean, footnote_free_name, projected_publication_date  # noqa: E402
 from parli.ingest.transparency_legacy import DATASETS_PAGE, SNAPSHOT as LEGACY_SNAPSHOT  # noqa: E402
+from scripts.report_agencies import report_agencies  # noqa: E402
 from parli.ingest.remuneration_values import normalize_values, component_checks, table_relationship_checks, canonical_row, supplier_number  # noqa: E402
 
 OUT = ROOT / "portal" / "public" / "annual-reports"
@@ -258,7 +259,7 @@ def main(argv=None):
     out = Path(args.out)
     stamp = re.sub(r"\D", "", snap["fetched_at"])[:8]
 
-    agencies = json.loads((ROOT / "portal" / "public" / "agencies.json").read_text())["agencies"]
+    agencies = report_agencies(ROOT)["agencies"]
     agency_by_name = {norm_name(a["name"]): a["id"] for a in agencies}
 
     bodies = {}

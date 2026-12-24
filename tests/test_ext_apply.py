@@ -10,6 +10,7 @@ import io
 import json
 import os
 import sqlite3
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -441,6 +442,14 @@ class CliTests(ApplyBase):
             usage = ea.main(["donations", "--db", str(self.live), "--stage", str(self.dir / "nope.sqlite")])
         self.assertEqual(rc, ea.EXIT_REFUSED)
         self.assertEqual(usage, ea.EXIT_USAGE)
+
+        # Match the nightly's merged log with stdout buffered as a pipe.
+        run = subprocess.run([sys.executable, str(ROOT / "scripts/ext_apply.py"), "donations",
+                              "--db", str(self.live), "--stage-dir", str(d), "--source", "qld_ecq",
+                              "--archive-dir", str(self.archive)], stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, text=True)
+        self.assertEqual(run.returncode, ea.EXIT_REFUSED)
+        self.assertIn("ext_apply: REFUSED qld_ecq:", run.stdout.splitlines()[-1])
 
 
 if __name__ == "__main__":

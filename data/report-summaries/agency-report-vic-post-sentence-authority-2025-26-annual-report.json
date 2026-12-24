@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-post-sentence-authority-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Post Sentence Authority 2025-26 annual report",
+ "body": "Post Sentence Authority",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b03bc/globalassets/tabled-paper-documents/tabled-paper-10909/post-sentence-authority-2025-26-annual-report.pdf",
+  "document": "annual report",
+  "sha256": "1c9fa2d8637aa6c508d49dc7483b049eeb6fd9564a48b87b637d30270d7a6cf7",
+  "pages": 43,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "At the end of June 2026, 113 people were on post sentence orders.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b03bc/globalassets/tabled-paper-documents/tabled-paper-10909/post-sentence-authority-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 21
+     }
+    ]
+   },
+   {
+    "text": "The authority held 95 interviews with 80 people on orders.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b03bc/globalassets/tabled-paper-documents/tabled-paper-10909/post-sentence-authority-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 5
+     }
+    ]
+   },
+   {
+    "text": "It held 82 hearings to review 287 coordinated services plans.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b03bc/globalassets/tabled-paper-documents/tabled-paper-10909/post-sentence-authority-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 33
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-24T07:35:34+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-released-20261224"
+ }
+}

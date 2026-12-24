@@ -522,7 +522,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"ext_apply: {e}", file=sys.stderr)
         return EXIT_USAGE
     text = json.dumps(report, indent=2, ensure_ascii=False, default=str)
-    print(text)
+    # Nightly combines both streams and retains the tail. Write the JSON
+    # before stderr diagnostics so the source refusal survives buffering.
+    print(text, flush=True)
     if args.report:
         Path(args.report).expanduser().write_text(text)
     for s, e in report["sources"].items():

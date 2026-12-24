@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "slug": "agency-report-vic-country-fire-authority-2025-26-annual-report",
+ "report_type": "agency_report",
+ "subtype": "annual report",
+ "title": "Country Fire Authority 2025-26 annual report",
+ "body": "Country Fire Authority",
+ "source": {
+  "url": "https://www.parliament.vic.gov.au/4b03c0/globalassets/tabled-paper-documents/tabled-paper-10911/country-fire-authority-2025-26-annual-report.pdf",
+  "document": "annual report",
+  "sha256": "6c0d43a98235fdd5faf8693228f469febfbeaed834b9b9cdc26a7387a27846ff",
+  "pages": 156,
+  "rights": null
+ },
+ "own_summary": null,
+ "summary": {
+  "status": "ready",
+  "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
+  "sentences": [
+   {
+    "text": "The Country Fire Authority has 1,208 volunteer brigades serving more than 2.2 million people.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b03c0/globalassets/tabled-paper-documents/tabled-paper-10911/country-fire-authority-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 12
+     }
+    ]
+   },
+   {
+    "text": "Volunteers spent 666,373 hours responding to 41,285 incidents across Victoria.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b03c0/globalassets/tabled-paper-documents/tabled-paper-10911/country-fire-authority-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ]
+   },
+   {
+    "text": "The CFA also responded to 646 medical incidents.",
+    "cites": [
+     {
+      "url": "https://www.parliament.vic.gov.au/4b03c0/globalassets/tabled-paper-documents/tabled-paper-10911/country-fire-authority-2025-26-annual-report.pdf",
+      "document": "annual report",
+      "page": 8
+     }
+    ]
+   }
+  ]
+ },
+ "findings": {
+  "label": "In the body's own words",
+  "source": "quoted verbatim and checked",
+  "items": []
+ },
+ "gate": {
+  "checked_at": "2026-12-24T07:35:34+00:00",
+  "dropped": []
+ },
+ "generation": {
+  "engine": "Codex",
+  "lane": "vic-released-20261224"
+ }
+}

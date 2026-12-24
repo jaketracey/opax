@@ -45,6 +45,33 @@ def test_separate_papers_and_volumes_are_preserved():
     assert [v["document_kind"] for v in volumes] == ["Annual report volume " + x for x in ("1", "2.1", "2.2")]
 
 
+def test_vic_catalogue_matches_paper_despite_parent_body_name(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from parli.ingest import agency_catalogue as catalogue
+
+    class Client:
+        count = 1
+
+        def get(self, url, kind):
+            def paper(pid, agency, suffix=""):
+                return {"id": f"paper_{pid}", "content": {"title": "Report 2025-26" + suffix,
+                        "context": "Released: 23 December 2026", "subtitle": agency}}
+            return json.dumps({"result": {"totalMatching": 4, "hits": [
+                paper(10904, "Office of the Public Advocate"),
+                paper(20003, "Community Visitors"),
+                paper(20001, "Legacy Agency"), paper(20002, "Legacy Agency", " under s 30L")]}})
+
+    monkeypatch.setattr(catalogue.common, "Client", lambda *a, **kw: Client())
+    monkeypatch.setattr(ar, "intake_rows", lambda: {
+        "a": dict(jurisdiction="VIC", agency="Community Visitors", reporting_year="2025-26",
+                  edition="current", tabled={"paper_id": 10904}),
+        "b": dict(jurisdiction="VIC", agency="Legacy Agency", reporting_year="2025-26", edition="current")})
+    args = SimpleNamespace(max_pages=1, year="2025-26", since="2026-07-01", until="2026-12-24", out=tmp_path / "vic.json")
+    catalogue.vic(args)
+    assert {r["paper_id"]: r["held"] for r in json.loads(args.out.read_text())["rows"]} == {
+        10904: True, 20001: True, 20002: False, 20003: False}
+
+
 def test_sa_catalogue_skips_existing_pdfs_and_keeps_distinct_papers():
     from parli.ingest.agency_catalogue import sa_listings
     import pytest
