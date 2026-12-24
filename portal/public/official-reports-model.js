@@ -21,7 +21,9 @@ export function reportSearchHref(type, query) {
   const q = query?.slice(0, REPORT_QUERY_LIMIT).trim();
   return q ? path + '?' + new URLSearchParams({ q }) : path;
 }
-export const jurisdictionName = value => ({ Cth: 'Commonwealth', NSW: 'New South Wales', Vic: 'Victoria', Qld: 'Queensland', WA: 'Western Australia', SA: 'South Australia', Tas: 'Tasmania', ACT: 'Australian Capital Territory', NT: 'Northern Territory' }[value] || value);
+const jurisdictions = { Cth: 'Commonwealth', NSW: 'New South Wales', Vic: 'Victoria', Qld: 'Queensland', WA: 'Western Australia', SA: 'South Australia', Tas: 'Tasmania', ACT: 'Australian Capital Territory', NT: 'Northern Territory' };
+const jurisdictionCodes = new Set(Object.keys(jurisdictions).map(code => code.toLowerCase()));
+export const jurisdictionName = value => jurisdictions[value] || value;
 export const escapeReportHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const esc = escapeReportHTML;
 const fold = value => String(value ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[–—]/g, '-').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -42,33 +44,53 @@ export function reportOptions(index, key) {
   return [...new Set(values)].sort((a, b) => key === 'year' ? b.localeCompare(a) : a.localeCompare(b));
 }
 const dateKey = row => row.years && Array.isArray(row.years) ? row.years.map(y => y.year + (y.date || '')).sort().at(-1) || '' : row.date || row.year || '';
-// Both reporting-year indexes use YYYY-YY. Keep date and inquiry searches in
-// the other collections literal, and only shorten consecutive year pairs.
-function reportSearchText(type, query = '') {
-  if (type !== 'annual_report' && type !== 'agency_report') return query;
-  const yearPair = /\b(?:fy\s*|financial\s+year\s+)?(\d{4})\s*[-–—/]\s*(\d{4}|\d{2})\b(?![-/]\d)/gi;
-  const text = query.replace(yearPair, (match, start, end) => {
-    const next = String(Number(start) + 1);
-    return end === next || end === next.slice(-2) ? start + '-' + next.slice(-2) : match;
-  });
-  // The compact annual index groups reports by body, omitting this title phrase.
-  return type === 'annual_report' ? text.replace(/\bannual\s+reports?\b/gi, ' ') : text;
+function reportTerms(type, query = '') {
+  let text = query;
+  const years = [];
+  let annualOnly = false;
+  if (type === 'annual_report' || type === 'agency_report') {
+    // Match a financial year as one field. Separate tokens can match a
+    // calendar-year report and the date it was tabled the following year.
+    const yearPair = /\b(?:fy\s*|financial\s+year\s+)?(\d{4})\s*[-–—/]\s*(\d{4}|\d{2})\b(?![-/]\d)/gi;
+    text = text.replace(yearPair, (match, start, end) => {
+      const next = String(Number(start) + 1);
+      if (end !== next && end !== next.slice(-2)) return match;
+      years.push(start + '-' + next.slice(-2));
+      return ' ';
+    });
+    // Agency records also include statutory returns. Commonwealth rows
+    // already represent annual reports, often without the phrase in the title.
+    annualOnly = type === 'agency_report' && /\bannual\s+reports?\b/i.test(text);
+    text = text.replace(/\bannual\s+reports?\b/gi, ' ');
+  }
+  const terms = words(text);
+  const needles = [...new Set(terms.filter(w => !jurisdictionCodes.has(w)))];
+  // Codes are jurisdictions, never fragments of "department" or "water".
+  // Keep literal title phrases like "Highways Act" or "Aboriginal Investment NT"
+  // without treating a search for "ACT police" as a match for "Police Act".
+  const codes = terms.flatMap((code, i) => jurisdictionCodes.has(code)
+    ? [{ code, phrase: i ? ' ' + terms[i - 1] + ' ' + code + ' ' : null }] : []);
+  const matchesMetadata = (place, year, title) => years.every(y => y === year)
+    && (!annualOnly || /\bannual\s+report\b/i.test(title))
+    && codes.every(({ code, phrase }) => code === place?.toLowerCase()
+      || (phrase && (' ' + fold(title) + ' ').includes(phrase)));
+  return { needles, matchesMetadata, invalid: query.trim() && !fold(query) };
 }
 export function queryReports(index, state) {
-  const text = reportSearchText(index.type, state.q);
-  const needles = [...new Set(words(text))];
+  const { needles, matchesMetadata, invalid } = reportTerms(index.type, state.q);
   const annual = index.type === 'annual_report';
   // Only the overview ranks exact published titles ahead of newer hits.
   // Collection pages always honour the selected chronological or name sort.
   const titleQuery = annual && state.sort === 'relevance' && fold(state.q);
   const exact = new Set();
   // A query made up of punctuation alone must not match every record.
-  const rows = text.trim() && !needles.length ? [] : index.rows.flatMap(row => {
+  const rows = invalid ? [] : index.rows.flatMap(row => {
     let r = row;
     if (annual) {
       if (state.body_type && row.body_type !== state.body_type) return [];
       const years = row.years.filter(y => {
         if ((state.year && y.year !== state.year) || (state.portfolio && y.portfolio !== state.portfolio)) return false;
+        if (!matchesMetadata('Cth', y.year, y.title || row.title)) return false;
         if (!needles.length) return true;
         const haystack = fold([row.title, ...row.aliases, row.body_type, y.year, y.portfolio, y.title].join(' '));
         return needles.every(w => haystack.includes(w));
@@ -82,6 +104,7 @@ export function queryReports(index, state) {
       r = { ...row, years };
     } else {
       if (REPORT_COLLECTIONS[index.type].filters.some(([key]) => key !== 'funding' && state[key] && row[key] !== state[key])) return [];
+      if (!matchesMetadata(row.jurisdiction, row.year, row.title)) return [];
       const haystack = fold([row.title, row.body, ...row.aliases, row.year, row.years, row.date, jurisdictionName(row.jurisdiction), row.operation].join(' '));
       const extra = needles.filter(w => !haystack.includes(w));
       if (index.type === 'agency_report' && (extra.length || state.funding)) {
