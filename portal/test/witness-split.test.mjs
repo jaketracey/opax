@@ -136,9 +136,11 @@ test('Ask scope and topic catalog use the same partition; prior citations cannot
   await api.apiPersonTopics(new URL('https://local.test/api/person-topics?name=Stewart'), {});
   assert.equal(calls.length, 4);
   for (const call of calls) assert.match(JSON.stringify(call.filter_expression), /qld_la/);
+  // "Topics in N speeches" counts speeches: not the divisions they voted in, nor a minister's releases.
+  for (const call of calls) assert.deepEqual(plain(call.filter_expression.resource.and.filter(c => c.labelset === 'kind')), [{ prop: 'label', labelset: 'kind', label: 'speech' }]);
   // Division records carry voters' names: a member known only from a seat is counted in their own parliament.
   await api.apiPersonTopics(new URL('https://local.test/api/person-topics?name=Steve%20Martin'), {});
-  for (const call of calls.splice(4)) assert.match(JSON.stringify(call.filter_expression), /"labelset":"state","label":"vic"/);
+  for (const call of calls.splice(4)) assert.match(JSON.stringify(call.filter_expression), /"labelset":"kind","label":"speech".*"labelset":"state","label":"vic"/);
   assert.match(keys.at(-1), /&states=vic$/);assert.doesNotMatch(keys[0], /states=/);
   const fallback=await api.reasonedPositionAnswer({speaker:'Stewart',question:'Why?'},{scope:{speaker:'Stewart'}},{});
   assert.equal(fallback.answer_status,'reasoned');
