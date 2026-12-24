@@ -102,8 +102,7 @@ class StateBillsTests(unittest.TestCase):
         lapsed=[b for b in hub['bills'] if b['status']=='lapsed']
         self.assertEqual(len(lapsed),8)
         self.assertTrue(all(b['last_action']['date']=='2024-10-19' and b['stage']=='Lapsed on expiry of Assembly' for b in lapsed))
-        # 941 before the committee table's repeated Introduced events were merged.
-        self.assertEqual(hub['counts']['events'],866)
+        self.assertEqual(hub['counts']['events'],911)
 
     def act(self, volume, summary, tables):
         r={**RECEIPT,'url':'https://www.parliament.act.gov.au/bills/example'}
@@ -226,7 +225,7 @@ class StateBillsTests(unittest.TestCase):
         presented=[d for d in by['au-act-10-39000bfe24fb34ae']['sources'] if d['label']=='As presented']
         self.assertEqual(act_bill_id(presented[0]['url']),'db_65320')
         self.assertEqual(presented[0]['correction']['finding'],'state-datasets-005')
-        self.assertEqual((hub['counts']['bills'],hub['counts']['gaps'],hub['counts']['statuses'].get('unknown',0)),(261,11,0))
+        self.assertEqual((hub['counts']['bills'],hub['counts']['gaps'],hub['counts']['statuses'].get('unknown',0)),(276,26,0))
         ids=[b['source_id'] for b in hub['bills'] if b['source_id']]
         self.assertEqual(len(ids),len(set(ids)))
         for b in hub['bills']:
@@ -238,6 +237,10 @@ class StateBillsTests(unittest.TestCase):
         hub,_=build('tas')
         by={b['key']:b for b in hub['bills']}
         self.assertEqual(by['au-tas-2024-53']['stage'],'Negatived')
+        homes=by['au-tas-2026-48']
+        self.assertEqual((homes['introduced_date'],homes['status'],homes['last_action']['date']),
+                         ('2026-10-27','assented','2026-12-18'))
+        self.assertEqual(len(homes['sources']),6)
         for b in hub['bills']:
             rank={}
             for i,v in enumerate(b['stage_values']):

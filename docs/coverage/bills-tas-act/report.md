@@ -1,5 +1,29 @@
 # Tasmania and ACT bill registries
 
+## 24 December 2026 refresh
+
+Both registers were collected into fresh staging directories and checked against
+the preceding release. All 418 existing bill keys, IDs and dated events returned.
+The new snapshot has 446 entries, including 28 new bills and 26 changes of status.
+
+| Parliament | Bills | Current and previous terms | Dated events | Document links |
+| --- | ---: | --- | ---: | ---: |
+| Tasmania | 170 | 90 in the 52nd, 80 in the 51st | 1,477 | 764 |
+| ACT | 276 | 94 in the 11th, 182 in the 10th | 911 | 1,804 |
+
+The 11th Assembly status list is dated 11 December. Across the two ACT terms,
+26 entries lack matches in the version index. The detail view links to the ACT
+Legislation Register where the Assembly supplied an HTTPS link with the same
+bill identifier. Passing a bill and receiving assent remain separate statuses.
+Tasmania replaced four document links across bills 5, 28 and 38 of 2026.
+All 2,568 document links remain link-only.
+
+The 176 Tasmanian and 11 ACT receipts were checked against the exact Git bytes.
+The ACT requests were at least 20 seconds apart. The pacing note below and in
+the ACT acquisition notes belongs to the October collection.
+
+## Original collection
+
 Snapshot: **14 October 2026 Sydney / UTC**. Branch `coverage/bills-tas-act` was
 created from `origin/main` (`738392374d15a3a611796862b105973725427716`). No production
 DB/KB writes, push or deploy. Local public assets are generated only by the
