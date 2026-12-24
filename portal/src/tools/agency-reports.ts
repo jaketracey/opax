@@ -9,12 +9,12 @@ const HOUSE: Record<string, string> = { federal: 'Cth', cth: 'Cth', commonwealth
 const jurisdictionCode = (v: unknown): string | undefined => v == null || v === '' ? undefined : HOUSE[String(v).toLowerCase()] ?? String(v)
 // pay, then workforce, then money, then operations; single consultancies last
 const METRICS = ['head_remuneration', 'named_remuneration', 'executive_count', 'executive_band', 'executive_remuneration_total', 'executive_average_remuneration',
-  'staff_headcount', 'staff_fte', 'total_expenses', 'total_income', 'employee_expenses', 'net_result', 'consultancy_total', 'funding_received', 'funding_approved', 'funding_approved_total', 'grant_expenditure', 'funding_distributed_total', 'funding_distributed',
+  'staff_headcount', 'staff_fte', 'total_expenses', 'total_income', 'employee_expenses', 'expense_category', 'net_result', 'consultancy_total', 'funding_received', 'funding_approved', 'funding_approved_total', 'grant_expenditure', 'funding_distributed_total', 'funding_distributed',
   'matters_received', 'investigations_commenced', 'investigations_finalised', 'public_hearings', 'referrals_to_prosecution', 'recommendations_made', 'operational_other', 'consultancy'] as const
 const GROUPS: Record<string, readonly string[]> = {
   pay: ['head_remuneration', 'named_remuneration', 'executive_count', 'executive_band', 'executive_remuneration_total', 'executive_average_remuneration'],
   staff: ['staff_headcount', 'staff_fte'],
-  finance: ['total_expenses', 'total_income', 'employee_expenses', 'net_result', 'consultancy_total', 'consultancy', 'funding_received', 'funding_approved', 'funding_approved_total', 'grant_expenditure', 'funding_distributed_total', 'funding_distributed'],
+  finance: ['total_expenses', 'total_income', 'employee_expenses', 'expense_category', 'net_result', 'consultancy_total', 'consultancy', 'funding_received', 'funding_approved', 'funding_approved_total', 'grant_expenditure', 'funding_distributed_total', 'funding_distributed'],
   operations: ['matters_received', 'investigations_commenced', 'investigations_finalised', 'public_hearings', 'referrals_to_prosecution', 'recommendations_made', 'operational_other'],
 }
 const UNIT: Record<string, string> = { dollars: 'dollars', thousands_of_dollars: "$'000", millions_of_dollars: '$ million', people: 'people', fte: 'full-time equivalent', count: 'count', percent: 'per cent', days: 'days' }
@@ -119,7 +119,8 @@ function factRow(f: RecordRow): RecordRow {
 }
 /** One plain sentence: who, which report and page, then the quote that holds the figure. */
 function factCite(f: RecordRow): ToolCitation {
-  const what = [extras(f), !f.counterparty && f.purpose ? clip(f.purpose, 120) : '', f.column ? `column "${f.column}"` : '', f.period ? String(f.period) : ''].filter(Boolean).join(', ')
+  const category = f.metric === 'employee_expenses' || f.metric === 'expense_category'
+  const what = [category ? 'expense category' : '', extras(f), !f.counterparty && f.purpose ? clip(f.purpose, 120) : '', f.column ? `column "${f.column}"` : '', f.period ? String(f.period) : ''].filter(Boolean).join(', ')
   const scan = f.extraction ? ' (a scanned page, read by on-device OCR and checked against the page image)' : ''
   return { kind: 'record', url: String(f.source_url), text: clip(`The ${f.agency} (${f.jurisdiction}) ${f.reporting_year} report, page ${f.page}${scan}, prints ${f.value_as_published} (${UNIT[String(f.unit)] ?? f.unit}) under "${clip(f.label, 140)}"${what ? `, ${what}` : ''}: "${f.quote}"`, 800) }
 }

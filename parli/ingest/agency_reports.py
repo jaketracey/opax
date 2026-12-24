@@ -75,6 +75,7 @@ METRICS = {
     # money
     "total_expenses": "Total expenses",
     "total_income": "Total income or revenue",
+    "expense_category": "An individual expense category in the statement of expenses, excluding totals and employee expenses",
     "employee_expenses": "Employee benefits or employee-related expenses",
     "net_result": "Net result, surplus or deficit",
     "consultancy_total": "Total consultancy spend",
@@ -97,7 +98,7 @@ METRICS = {
 # Pay, workforce and finance figures the Transparency Portal already publishes for a linked Commonwealth body.
 PORTAL_METRICS = {"head_remuneration", "named_remuneration", "executive_band", "executive_count", "executive_remuneration_total",
                   "executive_average_remuneration", "staff_fte", "staff_headcount", "total_expenses", "total_income",
-                  "employee_expenses", "net_result", "consultancy_total", "consultancy", "funding_approved", "funding_approved_total", "funding_received", "grant_expenditure", "funding_distributed_total", "funding_distributed"}
+                  "employee_expenses", "expense_category", "net_result", "consultancy_total", "consultancy", "funding_approved", "funding_approved_total", "funding_received", "grant_expenditure", "funding_distributed_total", "funding_distributed"}
 UNITS = {"dollars", "thousands_of_dollars", "millions_of_dollars", "people", "fte", "count", "percent", "days"}
 QUOTE_MAX = 320
 # thousands grouped by commas or single spaces ("470 967", as some statements print them), or plain digits

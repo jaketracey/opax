@@ -1,6 +1,6 @@
 {
   "report_id": "vic-victorian-collaborative-centre-for-mental-health-and-wellbeing-2023-24-annual-report",
-  "read_by": "Codex, 2026-12-04",
+  "read_by": "Codex, 2026-12-04 and 2026-12-24",
   "pages_read": "all",
   "not_found": [
     "consultancy",
@@ -140,6 +140,50 @@
       "period": "2023-24",
       "page": 45,
       "quote": "total information and communication technology (ICT) expenditure of $208,170"
+    },
+    {
+      "metric": "expense_category",
+      "label_as_published": "Other operating expenses",
+      "value": 4436527,
+      "value_as_published": "4,436,527",
+      "unit": "dollars",
+      "period": "2023-24",
+      "page": 40,
+      "quote": "Other operating expenses 4,436,527",
+      "column_as_published": "2023-24 Actual"
+    },
+    {
+      "metric": "expense_category",
+      "label_as_published": "Grants and other transfers",
+      "value": 2168555,
+      "value_as_published": "2,168,555",
+      "unit": "dollars",
+      "period": "2023-24",
+      "page": 40,
+      "quote": "Grants and other transfers 2,168,555",
+      "column_as_published": "2023-24 Actual"
+    },
+    {
+      "metric": "expense_category",
+      "label_as_published": "Depreciation and amortisation",
+      "value": 189866,
+      "value_as_published": "189,866",
+      "unit": "dollars",
+      "period": "2023-24",
+      "page": 40,
+      "quote": "Depreciation and amortisation 189,866",
+      "column_as_published": "2023-24 Actual"
+    },
+    {
+      "metric": "expense_category",
+      "label_as_published": "Interest expenses",
+      "value": 46900,
+      "value_as_published": "46,900",
+      "unit": "dollars",
+      "period": "2023-24",
+      "page": 40,
+      "quote": "Interest expenses 46,900",
+      "column_as_published": "2023-24 Actual"
     }
   ]
 }

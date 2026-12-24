@@ -12,7 +12,7 @@ import {build} from 'esbuild'
 import {MockLanguageModelV4} from 'ai/test'
 import {importBundle} from './fixtures/import-bundle.mjs'
 
-const built=await build({stdin:{contents:"export {createAnswerWriter} from './src/research-writer';export {recordFigureFailures} from './src/research-record-figures';export {writingFacts} from './src/research-writing';export {groundAnswerPayload} from './src/research-grounding';export {moneySentenceEdits} from './src/research-claim-audit.mjs'",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,write:false,platform:'browser',format:'esm'})
+const built=await build({stdin:{contents:"export {createAnswerWriter} from './src/research-writer';export {recordFigureFailures} from './src/research-record-figures';export {writingFacts,writingPrompt,proseFallback} from './src/research-writing';export {expenseBreakdown} from './src/research-agency-spending';export {tool as agencyReports} from './src/tools/agency-reports';export {groundAnswerPayload} from './src/research-grounding';export {moneySentenceEdits} from './src/research-claim-audit.mjs'",resolveDir:new URL('../',import.meta.url).pathname},bundle:true,write:false,platform:'browser',format:'esm'})
 const api=await importBundle(built.outputFiles[0].text,'ask-figure-check-narrow')
 
 const url='https://opax.test/record'
@@ -237,4 +237,85 @@ test('a model-written row for the wrong party is still removed',()=>{
 test('a record line that holds a figure is not an owner to substitute into another sentence',()=>{
   for(const edit of api.moneySentenceEdits(prattPayload({})))assert.ok(!/has \$7,923,343 recorded in donations[ ,|]/.test(edit.replacement.replace(head,'')),JSON.stringify(edit))
   assert.deepEqual(api.moneySentenceEdits(prattPayload({})),[])
+})
+
+const spending = 'what is the vccmhw spending the most money on'
+const centre = 'Victorian Collaborative Centre for Mental Health and Wellbeing'
+function recordInput(snippets,question=spending){
+  return {question,period:{kind:'all',label:''},facts:facts(snippets.map((snippet,i)=>({
+    resource:'fact-'+(i+1),slug:'',title:'Public record',snippet,cited:true,kind:'record',url,href:url
+  })))}
+}
+const employee = 'The '+centre+' (Vic) 2023-24 report, page 40, prints 2,788,627 (dollars) under "Employee benefits", column "2023-24 Actual", 2023-24: "Employee benefits 2,788,627 1,251,321".'
+const mixed = recordInput([
+  centre+' disclosed $3,500,000 for "Carlton Accommodation" (Published total contract value, Contract start 18 Mar 2025, reference VCCMHW-2025-2).',
+  centre+' disclosed $267,784 for "Principal Consultant (Architect)" (Published total contract value, Contract start 3 May 2024, reference RFT-VCCMHW-2024-01).',
+  employee
+])
+test('a report cell binds to dollars and its own period, without importing its neighbouring column',()=>{
+  assert.deepEqual(figureRules(mixed,[S('Employee benefits were $2,788,627 in 2023–24.',[3])]),[])
+  assert.ok(figureRules(mixed,[S('Employee benefits were $1,251,321 in 2023–24.',[3])]).includes('figure_unbound'))
+  assert.ok(figureRules(mixed,[S('Employee benefits were $2,788,627 in 2025–26.',[3])]).includes('period_mismatch'))
+  assert.ok(figureRules(mixed,[S('Employee benefits were $2,788,627 in 2023–24.',[1])]).length)
+  const prompt=JSON.parse(api.writingPrompt(mixed))
+  assert.match(prompt.facts[2].text,/\$2,788,627/)
+  assert.doesNotMatch(prompt.facts[2].text,/1,251,321/)
+  assert.match(mixed.facts[2].source.snippet,/1,251,321/)
+})
+test('scaled agency finance cells are checked in dollars',()=>{
+  for(const [unit,expected] of [["$'000",'$12,500'],['$ million','$12,500,000']]){
+    const input=recordInput([employee.replace('2,788,627 (dollars)',()=>'12.5 ('+unit+')')])
+    assert.deepEqual(figureRules(input,[S('Employee benefits were '+expected+' in 2023-24.')]),[])
+    assert.ok(figureRules(input,[S('Employee benefits were $12.50 in 2023-24.')]).length)
+  }
+})
+test('a failed revision keeps the independently cited model opening and drops the bad supporting figure',async()=>{
+  const lead='The largest disclosed contract I found was $3.5 million for accommodation in Carlton.'
+  const {out,calls}=await write(mixed,[S(lead),S('Employee benefits were $9,000,000 in 2023-24.',[3])])
+  assert.equal(calls,2)
+  assert.equal(out.machine_written,true)
+  assert.equal(out.answer,lead)
+  assert.equal(out.sources.filter(s=>s.cited).length,1)
+  assert.deepEqual(Object.values(out.citations),[[[0,Array.from(lead).length]]])
+})
+test('recover cited prose beyond agency spending, without promoting a bad lead',async()=>{
+  const input=recordInput(['The program supported 34 projects.'],'What did the program achieve?')
+  const good=S('The program supported 34 projects.'),bad=S('It reached 987 people.')
+  assert.equal((await write(input,[good,bad])).out.machine_written,true)
+  const invalid=(await write(input,[bad,good])).out
+  assert.equal(invalid.machine_written,false)
+  assert.doesNotMatch(invalid.answer,/987/)
+})
+test('when the writer is unavailable the largest award stays scoped to contracts',()=>{
+  const out=api.proseFallback(mixed)
+  assert.equal(out.machine_written,false)
+  assert.match(out.answer,/largest disclosed contract.*Carlton Accommodation.*\$3,500,000/)
+  assert.match(out.answer,/annual spending/)
+  assert.doesNotMatch(out.answer,/page 40|reference|column|prints/)
+})
+test('the published VCCMHW finance tool, writer and recovery all agree on the expense breakdown',async()=>{
+  const {readFile}=await import('node:fs/promises')
+  const asset=async path=>JSON.parse(await readFile(new URL('../public'+path,import.meta.url),'utf8'))
+  const result=await api.agencyReports.handler({asset,origin:'https://opax.test'},{view:'facts',agency:'vccmhw',year:'2023-24',group:'finance',limit:10})
+  const input=recordInput(result.citations.slice(1).map(c=>c.text))
+  const find=label=>input.facts.find(f=>f.text.includes('under "'+label+'"'))
+  const other=find('Other operating expenses'),total=find('Total expenses from transactions')
+  assert.ok(other&&total)
+  const ranking=api.expenseBreakdown(spending,[...input.facts].reverse().concat(other))
+  assert.deepEqual(ranking.items.map(row=>row.amount),[4436527,2788627,2168555,189866,46900])
+  assert.equal(ranking.total.amount,9630475)
+  const changedYear=input.facts.map(f=>f===other?{...f,text:f.text.replaceAll('2023-24','2024-25')}:f)
+  assert.equal(api.expenseBreakdown(spending,changedYear),undefined)
+  const lead='In 2023–24, VCCMHW spent the most on other operating expenses, at $4,436,527.'
+  const {out,calls}=await write(input,[S(lead,[other.id]),S('Total expenses were $9,630,475 that year.',[total.id])])
+  assert.equal(calls,1)
+  assert.equal(out.machine_written,true)
+  assert.ok(out.answer.startsWith(lead),out.answer)
+  assert.equal(Object.keys(out.citations).length,2)
+  const fallback=api.proseFallback(input)
+  assert.match(fallback.answer,/largest expense category.*Other operating expenses.*\$4,436,527/)
+  assert.doesNotMatch(fallback.answer,/prints|column|Net operating balance/)
+  const partial=api.proseFallback({...input,facts:input.facts.filter(f=>f!==find('Interest expenses'))})
+  assert.match(partial.answer,/don’t establish the largest expense category/)
+  assert.doesNotMatch(partial.answer,/prints|column|largest expense category was/)
 })

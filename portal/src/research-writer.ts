@@ -29,7 +29,7 @@ export function createAnswerWriter(options: ResearchOptions) {
       failures.forEach(f=>reasons.add(f.rule))
       stats.coherence={...stats.coherence,reasons:[...reasons]}
       logWriterRejection(stage,failures,input.question)
-      if(!['admission','generation'].includes(stage)){releasedDraft=undefined;lastDraft=null}
+      if(!['admission','generation'].includes(stage))releasedDraft=undefined
     }
     const stop=(rule:string)=>reject('admission',[{rule,claim:'',sentence:0,facts:[]}])
     // Every check sees all the facts handed in, not just those a draft happened to cite.
@@ -42,13 +42,13 @@ export function createAnswerWriter(options: ResearchOptions) {
     // declared debt. A draft that uses a lending word outside the facts' own text gives way to the facts-only version.
     const lendingWord=/\b(?:lent|lends?|lending|loan(?:s|ed)?|borrow(?:s|ed|ing)?)\b/i
     const saysLent=(answer:string)=>input.facts.some(f=>f.source.receipt)&&lendingWord.test(input.facts.reduce((rest,f)=>rest.split(f.text).join(' '),answer))
-    let lastDraft:QualitativeAnswer|null=null
+    let checkedLead:QualitativeAnswer|undefined
     // A stopped writer keeps what it wrote; with nothing written, the facts are rendered as recorded.
     const fallback=(reason?:string):QualitativeAnswer=>{
       if(reason)stop(reason)
       stats.coherence={...stats.coherence,fallback:true}
       if(releasedDraft)return coherent(releasedDraft,true)
-      if(lastDraft&&lastDraft.answer.trim()&&!saysLent(lastDraft.answer))return coherent(ground(lastDraft),true)
+      if(checkedLead)return coherent(checkedLead,true)
       const facts=input.calculatedAnswer??proseFallback(input)
       return coherent(ground({...facts,machine_written:false}),true)
     }, credits=options.creditCooldown ?? researchCreditCooldown
@@ -92,6 +92,29 @@ export function createAnswerWriter(options: ResearchOptions) {
       return [...(!keepsHeadline(checked.answer)?[failure('headline_missing')]:[]),
         ...(voteFacts.length&&keepsVotes(required.answer)&&!keepsVotes(checked.answer)?[failure('vote_split_missing')]:[]),
         ...(saysLent(checked.answer)&&!saysLent(required.answer)?[failure('receipt_lending')]:[])]
+    }
+    // One suspect supporting figure should trigger a revision, not erase a
+    // separately cited answer. Save only a continuous, verified opening.
+    // Calculations, rankings and multi-part comparisons must stay complete.
+    const rememberOpening=(raw:unknown)=>{
+      if(input.calculatedAnswer||voteFacts.length||input.facts.some(f=>f.source.receipt||f.source.remuneration)||
+         /\b(?:top\s+\w+|list|compare|comparison|versus|vs|each|both|trend|by year|over time|rank\w*)\b/i.test(input.question))return
+      const draft=raw as {sentences?:{text?:string;facts?:number[];coverage?:boolean}[];answer_decision?:string}
+      if(!Array.isArray(draft.sentences)||draft.sentences.length<2||draft.answer_decision&&draft.answer_decision!=='answer')return
+      const accepted: typeof draft.sentences=[]
+      for(const line of draft.sentences.slice(0,16)){
+        if(!Array.isArray(line?.facts)||!line.facts.length||line.coverage||typeof line.text!=='string'||rawToolEcho(line.text))break
+        const one=verifyWrittenAnswer({sentences:[line]},input)
+        if(!one?.answer.trim()||!Object.keys(one.citations).length||unsupportedRecordFigures(input.question,one,input.facts))break
+        accepted.push(line)
+      }
+      if(!accepted.length||accepted.length===draft.sentences.length)return
+      const partial=verifyWrittenAnswer({sentences:accepted},input)
+      if(!partial||requiredFailures(partial).length||unsupportedRecordFigures(input.question,partial,input.facts))return
+      const checked=ground(partial)
+      if(!checked.answer.trim()||!Object.keys(checked.citations).length||requiredFailures(checked).length||
+         unsupportedRecordFigures(input.question,checked,input.facts))return
+      if(!checkedLead||checkedLead.answer.length<checked.answer.length)checkedLead=checked
     }
     const activeInput=input
     let prompt=writingPrompt(input)
@@ -161,9 +184,10 @@ export function createAnswerWriter(options: ResearchOptions) {
             researchTrace('writer.audit',{counts:audit.counts})
             const checked=ground(verified)
             stage='grounding';failures=[...recordFigureFailures(input.question,checked,activeInput.facts),...requiredFailures(checked)]
-            if(!failures.length){lastDraft=checked;stats.coherence={...stats.coherence,fallback:false};return coherent(checked,false,pass===1)}
+            if(!failures.length){stats.coherence={...stats.coherence,fallback:false};return coherent(checked,false,pass===1)}
           }
         }
+        if(stage==='binding'&&failures.every(f=>['figure_unbound','figure_uncited','period_mismatch'].includes(f.rule)))rememberOpening(raw)
         reject(stage,failures)
         if(pass===0&&deadline-Date.now()>=500){
           prompt=writerRevisionPrompt(input,writingPrompt(input),raw??result.text,failures)
