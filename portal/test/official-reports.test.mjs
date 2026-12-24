@@ -169,6 +169,70 @@ test('published annual titles and financial year variants open the same report f
   assert.ok(agency.rows.some(row => row.year === '2025-26' && row.title.includes('Victoria Police')));
 });
 
+test('jurisdiction codes find the same records as the jurisdiction selector without substring hits', () => {
+  for (const type of ['agency_report', 'integrity_report', 'royal_commission']) {
+    const index = indexes[type];
+    for (const jurisdiction of reportOptions(index, 'jurisdiction')) {
+      const expected = queryReports(index, { jurisdiction });
+      for (const q of [jurisdiction.toLowerCase(), jurisdiction.toUpperCase()]) {
+        const actual = queryReports(index, { q });
+        assert.equal(actual.total, expected.total, type + ' ' + q);
+        assert.deepEqual(actual.rows, expected.rows);
+      }
+    }
+  }
+  assert.equal(queryReports(indexes.annual_report, { q: 'Cth annual reports' }).reports, indexes.annual_report.count);
+  assert.equal(queryReports(indexes.annual_report, { q: 'NT annual reports' }).reports, 0);
+  assert.equal(queryReports(indexes.agency_report, { q: 'QLD', jurisdiction: 'Vic' }).total, 0);
+  const payer = queryReports(indexes.agency_report, { q: 'WA Screenwest', funding: 'Grant expenses' });
+  assert.ok(payer.rows.some(r => r.body.includes('Lotterywest') && r.jurisdiction === 'WA'));
+  assert.deepEqual(payer.rows, queryReports(indexes.agency_report, { q: 'Screenwest', jurisdiction: 'WA', funding: 'Grant expenses' }).rows);
+});
+
+test('a jurisdiction search preserves legislation and named bodies in report titles', () => {
+  for (const q of ['ACT police', 'ACT annual reports 2025']) {
+    const hits = queryReports(indexes.agency_report, { q });
+    assert.ok(hits.rows.every(r => r.jurisdiction === 'ACT'), q);
+  }
+  for (const q of ['Highways Act 1926', 'highways act', 'SA Highways Act 1926']) {
+    const hits = queryReports(indexes.agency_report, { q });
+    assert.ok(hits.rows.some(r => r.jurisdiction === 'SA' && r.title.includes('Highways Act 1926')), q);
+  }
+  const title = 'Aboriginal Investment NT Annual Report 2025-26';
+  assert.ok(queryReports(indexes.annual_report, { q: title }).rows.some(r => r.years.some(y => y.title === title)));
+});
+
+test('agency annual reports match the requested reporting period, not a publication date or separate statutory return', () => {
+  const index = indexes.agency_report, year = '2025-26';
+  for (const q of ['SA annual reports FY2025/26', 'annual report 2025–2026 SA', 'sa annual reports financial year 2025 - 26', 'SA annual reports (2025/26)']) {
+    const result = queryReports(index, { q });
+    const expected = index.rows.filter(r => r.year === year && r.jurisdiction === 'SA' && /annual report/i.test(r.title));
+    assert.ok(expected.length);
+    assert.equal(result.total, expected.length, q);
+    assert.ok(result.rows.every(r => expected.includes(r)));
+  }
+  assert.equal(queryReports(index, { q: 'annual reports 2025/26', year: '2025' }).total, 0);
+  assert.equal(queryReports(index, { q: 'annual report 2025-26' }).total,
+    index.rows.filter(r => r.year === year && /annual report/i.test(r.title)).length);
+  const vcc = queryReports(index, { q: 'VCCMHW annual reports 2025/26' });
+  assert.ok(vcc.rows.some(r => r.body.includes('Victorian Collaborative Centre') && r.year === year));
+});
+
+test('the reports overview and enhanced agency finder agree on NT annual reports', async () => {
+  const q = 'NT annual reports';
+  const page = await officialReportsPage(null, new URL('https://opax.com.au/official-reports?' + new URLSearchParams({ q })), assets);
+  const doc = new JSDOM(page.prerender).window.document;
+  const expected = queryReports(indexes.agency_report, { jurisdiction: 'NT', q: 'annual report' });
+  assert.equal(doc.querySelector('h2').textContent, expected.total + ' matching records in 1 collection');
+  const {dom, w, input, form} = await browserPage({type:'agency_report'});
+  input.value = q;
+  form.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  await tick(20);
+  assert.deepEqual([...w.document.querySelectorAll('.or-row h3 a')].map(a => a.pathname), expected.rows.map(r => '/report/' + r.slug));
+  assert.equal(new URL(w.location).searchParams.get('q'), q);
+  dom.window.close();
+});
+
 test('a distinctive annual title belongs only to the year that published it', () => {
   const result = queryReports(indexes.annual_report, { q: 'Connected by creativity' });
   assert.equal(result.reports, 1);
