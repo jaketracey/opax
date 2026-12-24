@@ -135,3 +135,53 @@ test('coverage displays en-dash financial years while preserving source scope an
  const text=new JSDOM(coverageHTML([row])).window.document.body.textContent;
  assert.match(text,/1998–99/);assert.doesNotMatch(text,/1998-99/);
 });
+
+test('annual report charts count report entries, editions and read status separately', () => {
+  const commonwealth = read('annual-reports/index.json');
+  const agencies = read('agency-reports/index.json');
+  const yearly = commonwealth.meta.counts.years.map(year => commonwealth.bodies.filter(b => Object.hasOwn(b.reports, year)).length);
+  const doc = new JSDOM(panelPrerender(html, 'stats')).window.document;
+  const numeric = el => Number(el.textContent.replaceAll(',', ''));
+  assert.deepEqual(Array.from(doc.querySelectorAll('.annual-years b'), numeric), yearly);
+  assert.equal(yearly.reduce((n,c) => n+c, 0), commonwealth.meta.counts.reports);
+  const annual = agencies.documents.filter(d => /\bannual report\b/i.test(d.kind));
+  assert.deepEqual(Array.from(doc.querySelectorAll('.annual-pair strong'), numeric), [commonwealth.meta.counts.reports, annual.length]);
+  assert.deepEqual(Array.from(doc.querySelectorAll('.annual-key dd'), numeric),
+    ['read','catalogue_only'].map(status => annual.filter(d => d.status === status).length));
+  assert.match(doc.querySelector('.report-overview').textContent, /overlap/);
+  const changed = coverageCollections(path => {
+    const data = read(path);
+    if (path === 'agency-reports/index.json') {
+      data.documents.push({kind:'Annual Report', reporting_year:'2026-27', status:'catalogue_only'},
+        {kind:'Audited financial statements companion', reporting_year:'2026-27', status:'read'});
+    }
+    return data;
+  });
+  const entry = changed.find(r => r.id === 'agency-annual');
+  assert.equal(entry.count, annual.length + 1);
+  assert.equal(entry.annual.readReports, annual.filter(d => d.status === 'read').length);
+});
+
+test('headline snapshots and state contracts reconcile to published register counts', () => {
+  const state = read('state-contracts/manifest.json');
+  const byId = new Map(rows.map(r => [r.id,r]));
+  assert.equal(byId.size, rows.length);
+  assert.equal(byId.get('state-contracts').count, state.count);
+  assert.equal(byId.get('agency-funding').count, read('agency-reports/funding.json').facts.length);
+  assert.equal(byId.get('selected-receipts').count, read('graph/money-receipts.json').edges.reduce((n,r) => n+r.count,0));
+  for (const [jur, source] of Object.entries(state.sources)) {
+    const row = byId.get('contracts-' + jur.toLowerCase());
+    assert.equal(row.count, source.count);
+    assert.equal(row.scope, source.coverage);
+    assert.deepEqual(JSON.parse(new URL(row.href, 'https://opax.com.au').searchParams.get('t.f.jurisdiction')), [jur]);
+  }
+  const doc = new JSDOM(panelPrerender(html,'stats')).window.document;
+  const headlines = [...doc.querySelectorAll('.collection-totals li')];
+  for (const [i,id] of ['speeches','grants-federal','contracts','state-contracts'].entries()) {
+    const r = byId.get(id);
+    assert.equal(headlines[i].querySelector('a').getAttribute('href'), r.href);
+    assert.equal(headlines[i].querySelector('time').dateTime, r.snapshot.slice(0,10));
+    assert.equal(headlines[i].querySelector('strong').textContent, r.count.toLocaleString('en-AU'));
+  }
+  assert.equal(byId.get('speeches').count, read('corpus.json').collected_speeches);
+});
