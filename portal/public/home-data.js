@@ -1,4 +1,4 @@
-import {subjectUrl} from './canonical-urls.js?v=e041a2e548';
+import {subjectUrl} from './canonical-urls.js?v=3248d0175f';
 /* Homepage adapters: source exports, never editorial selections. Each block's
    figures carry the date of the export they came from, in its source line. */
 import {shortDate, shortMoney} from './format.js';

@@ -12,9 +12,10 @@ import {VIC_VACANT_AT_EXPIRY,vicIsMember,vicTermEnd,vicMembersAtExpiry,vicSeatEn
 import {personRole,personTitle,roleLine,TITLE_MAX} from '../src/seo-titles.ts';
 import {vicEndedSeat} from '../src/vic-term-role.ts';
 import {personHeadPrerender} from '../src/seo-content.ts';
+import {outgoingManifest} from './fixtures/outgoing-vic.mjs';
 
 const json=async path=>JSON.parse(await readFile(new URL(path,import.meta.url),'utf8'));
-const manifest=await json('../public/electorates/manifest.json');
+const manifest=outgoingManifest;
 const rows=(await json('../public'+manifest.index_url)).electorates;
 const reference=(await json('../public'+manifest.people_url)).people;
 const roster=(await json('../public/parliamentarians.json')).people;

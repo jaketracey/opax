@@ -1,4 +1,4 @@
-import { vicTermEnd, vicExpiredPhrase, vicMemberRole, vicMembersAtExpiry, vicTermEndDay, vicIsMember, type VicTermRow } from '../public/vic-term.js'
+import { vicTermEnd, vicLeft, vicFormerRole, vicExpiredPhrase, vicMemberRole, vicMembersAtExpiry, vicTermEndDay, vicIsMember, type VicTermRow } from '../public/vic-term.js'
 import { vacatedSeat } from '../public/seat-vacancy.js'
 import type { EndedSeat } from './seo-titles'
 
@@ -10,6 +10,11 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
  *  19 September 2026", instead of as a former member with no dates. */
 export function vicEndedSeat(p: Parameters<typeof vicTermEnd>[0], rows: VicTermRow[] | null | undefined, people: readonly { name: string; aliases?: string[] }[] | null = null): EndedSeat {
   const end = vicTermEnd(p, rows)
+  // The new parliament's roster is in and does not name them: a former member, however recent their last speech.
+  if (!end && vicLeft(p, rows)) {
+    const former = vicFormerRole(p, rows)
+    return { jurisdiction: 'vic', member: null, ...(former ? { former: former.word + former.seat } : {}) }
+  }
   if (!end || !p) return null
   if (!end.row) {
     const matches = (people ?? []).filter(x => [x.name, ...(x.aliases || [])].includes(p.name))

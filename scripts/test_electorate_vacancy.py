@@ -130,12 +130,11 @@ def test_the_published_release_carries_the_reviewed_records_and_changes_no_other
     assembly = [r for r in index.values() if r["chamber"] == "vic_la"]
     council = [r for r in index.values() if r["chamber"] == "vic_lc"]
     assert len(assembly) == 88 and len(council) == 8
-    # Every Victorian seat but the vacant one has its full roster; the vacant one has nobody.
+    # The 61st Parliament's roster supersedes the vacancy: every Victorian seat has all its members.
     for row in assembly + council:
-        key = (row["jurisdiction"], row["chamber"], row["name"])
         assert row["representation_status"] == "verified"
-        assert len(row["representatives"]) == (0 if key in vacant else row["capacity"]), row["name"]
-    assert sum(len(r["representatives"]) for r in assembly) == 87 and sum(len(r["representatives"]) for r in council) == 40
+        assert len(row["representatives"]) == row["capacity"], row["name"]
+    assert sum(len(r["representatives"]) for r in assembly) == 88 and sum(len(r["representatives"]) for r in council) == 40
     # Against the release before the record: only the vacant seat, later official-list
     # rosters and Vanessa Bleyer's reviewed provisional-id correction may differ.
     before = PUBLIC / "releases" / "449ad8b79adf8b91"
@@ -143,7 +142,7 @@ def test_the_published_release_carries_the_reviewed_records_and_changes_no_other
     listed = set(json.loads((PUBLIC.parents[2] / "scripts/roster_state_evidence.json").read_text())["current_lists"])
     changed = [index[eid]["name"] for eid in index if index[eid] != old.get(eid) and index[eid]["chamber"] not in listed]
     assert set(old) == set(index)  # Person rekeying must never move an electorate id.
-    assert changed == ["Tasmania", "Brunswick"]
+    assert changed == ["Tasmania"]
     # OpenAustralia people.csv row 1065,25813,Vanessa Bleyer proves pid 11065
     # (scripts/corrections/member-ids.json, members-electorates-012). This is an
     # identity correction, not another membership/party/seat change. Check every
@@ -160,17 +159,16 @@ def test_the_published_release_carries_the_reviewed_records_and_changes_no_other
     assert index[tasmania] == expected
     for eid, now in index.items():
         if now["chamber"] in listed:
-            assert {k for k in now if now[k] != old[eid][k]} <= {"representatives", "representation_as_of", "representation_status"}, now["name"]
+            assert {k for k in now if now[k] != old[eid][k]} <= {"representatives", "representation_as_of", "representation_status", "dissolved_for", "history_count"}, now["name"]
     row = next(r for r in assembly if r["name"] == "Brunswick")
-    assert {k: v for k, v in row.items() if v != old[row["electorate_id"]][k]} == {
-        "representatives": [], "representation_as_of": "2026-11-03", "history_count": 1}
-    # No person is current in the seat; the last member's dated record is the one the parliament's page gives.
+    # One person is current in the seat; the last member before it fell vacant keeps the dated record the parliament's page gives.
     people = read("people.json")["people"]
-    holders = [(p["name"], e["current"], e["periods"]) for p in people for e in p["electorates"] if e["electorate_id"] == row["electorate_id"]]
-    assert holders == [("Tim Read", False, [{"start": "2018-11-24", "end": "2026-09-19"}])]
+    holders = {p["name"]: (e["current"], e["periods"]) for p in people for e in p["electorates"] if e["electorate_id"] == row["electorate_id"]}
+    assert holders.pop("Tim Read") == (False, [{"start": "2018-11-24", "end": "2026-09-19"}])
+    assert [name for name, (current, _) in holders.items() if current] == [r["person"]["name"] for r in row["representatives"]]
     old_people = {p["person_id"]: p for p in json.loads((before / "people.json").read_text().replace("449ad8b79adf8b91", manifest["release_id"]))["people"]}
     states = {c.split("_")[0] for c in listed}
-    assert [p["name"] for p in people if p != old_people.get(p["person_id"]) and p.get("jurisdiction") not in states] == ["Vanessa Bleyer", "Tim Read"]
+    assert [p["name"] for p in people if p != old_people.get(p["person_id"]) and p.get("jurisdiction") not in states] == ["Vanessa Bleyer"]
     expected_person = dict(old_people[provisional], person_id=canonical_person, legacy_person_id="11065")
     assert next(p for p in people if p["person_id"] == canonical_person) == expected_person
     assert all(p["person_id"] != provisional for p in people)

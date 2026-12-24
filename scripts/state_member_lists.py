@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Dated official member lists of state lower houses, as reviewed snapshots.
+"""Dated official member lists of state houses, as reviewed snapshots.
 
 scripts/roster_state_evidence.json holds each chamber's official list as a
 snapshot: its date, its source, the file's checksum and every member's name,
-seat and party as the list prints them. This script reads two lists that had no
-snapshot and writes theirs:
+seat and party as the list prints them. This script reads three parliaments'
+lists and writes theirs:
 
   nsw_la  the Legislative Assembly's numbered "List of Members" PDF (surname,
           seat and party on the list's own date), with the preferred given
@@ -12,9 +12,12 @@ snapshot and writes theirs:
           differs between the two is refused, never guessed.
   sa_ha   the House of Assembly members feed behind the parliament's members
           page (the same feed the sa_lc snapshot was read from).
+  vic_la, vic_lc  the member directory behind the parliament's member search,
+          one feed for both houses (the 61st Parliament, opened 21 December 2026).
 
   python3 scripts/state_member_lists.py --fetch        # 1 request a second, cached, stops on any refusal
   python3 scripts/state_member_lists.py --write        # parse the cache into the evidence file
+  ... --only vic                                       # one parliament (nsw, sa or vic)
 
 The cache is portal/private/state-member-lists (git-ignored). --write needs
 pdftotext (poppler) and openpyxl; it changes nothing when a list will not
@@ -32,6 +35,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -48,6 +52,9 @@ NSW_LA_NAMES = re.compile(r'href="(https://www\.parliament\.nsw\.gov\.au/_media/
 NSW_LICENCE = "© State of New South Wales through the Parliament of New South Wales"
 SA_HA_PAGE = "https://www.parliament.sa.gov.au/en/House-of-Assembly/Members"
 SA_HA_FEED = "https://contact-details-api.parliament.sa.gov.au/api/HAMembersDetails"
+VIC_PAGE = "https://www.parliament.vic.gov.au/members/"
+VIC_FEED = "https://www.parliament.vic.gov.au/api/search/members?member-status=current&page={page}&pageSize=100&sortType=2"
+VIC_PAGES = 2
 
 # The party column of each list, as printed, to the corpus label. A label not
 # here stops the parse: a new party is a person's decision, not a guess.
@@ -57,9 +64,14 @@ NSW_SHEET_PARTIES = {"Australian Labor Party": "Labor", "Liberal Party": "Libera
 SA_PARTIES = {"ALP": "Labor", "Liberal": "Liberal", "Independent": "Independent",
               "Pauline Hanson's One Nation": "One Nation", "Greens SA": "Greens", "Family First Party": "Family First",
               "SA-Best": "SA-Best", "The Nationals": "Nationals"}
+VIC_PARTIES = {"Australian Labor Party": "Labor", "Liberal Party": "Liberal", "The Nationals": "Nationals",
+               "The Australian Greens - Victoria": "Greens", "One Nation Victoria": "One Nation"}
+VIC_HOUSES = {"Legislative Assembly": "vic_la", "Legislative Council": "vic_lc"}
 MONTHS = {m: i for i, m in enumerate(("January February March April May June July August September October "
                                       "November December").split(), 1)}
-SEATS = {"nsw_la": 93, "sa_ha": 47}
+# Members in each house, and how many each of its seats returns.
+SEATS = {"nsw_la": 93, "sa_ha": 47, "vic_la": 88, "vic_lc": 40}
+PER_SEAT = {"vic_lc": 5}
 
 
 class ListError(ValueError):
@@ -86,6 +98,25 @@ def sa_members(feed: dict) -> list[dict]:
         out.append({"name": name, "aliases": [full] if full != name else [],
                     "electorate": squash(m["electorateName"]), "party": SA_PARTIES[label]})
     return sorted(out, key=lambda m: (m["name"].split()[-1], m["name"]))
+
+
+def vic_members(pages: list[dict]) -> dict[str, list[dict]]:
+    """Members of both Victorian houses from the directory's pages: name, seat or region, and party."""
+    hits = [h for page in pages for h in page["result"]["hits"]]
+    total = {page["result"]["totalMatching"] for page in pages}
+    if total != {len(hits)} or len({h["id"] for h in hits}) != len(hits):
+        raise ListError(f"the directory counts {sorted(total)} members and its pages hold {len(hits)}")
+    out: dict[str, list[dict]] = {chamber: [] for chamber in VIC_HOUSES.values()}
+    for h in hits:
+        name = squash(h["title"])
+        fields = {m["title"]: [squash(d) for d in m["details"]] for m in h["memberships"]}
+        house, seat, party = (fields.get(k, []) for k in ("House", "Member for", "Party"))
+        if not name or len(house) != 1 or house[0] not in VIC_HOUSES or len(seat) != 1 or not seat[0]:
+            raise ListError(f"the directory gives {name or 'a member'} no single house and seat")
+        if len(party) != 1 or party[0] not in VIC_PARTIES:
+            raise ListError(f"unreviewed party label {party!r} for {name}")
+        out[VIC_HOUSES[house[0]]].append({"name": name, "electorate": seat[0], "party": VIC_PARTIES[party[0]]})
+    return {chamber: sorted(members, key=lambda m: (m["name"].split()[-1], m["name"])) for chamber, members in out.items()}
 
 
 def nsw_la_list(text: str) -> tuple[str, str, dict]:
@@ -135,9 +166,9 @@ def nsw_la_members(text: str, sheet: list[dict]) -> tuple[str, str, list[dict]]:
 
 
 def check(chamber: str, members: list[dict]) -> None:
-    seats = [m["electorate"] for m in members]
-    if len(members) != SEATS[chamber] or len(set(seats)) != len(seats) or len({m["name"] for m in members}) != len(members):
-        raise ListError(f"{chamber}: {len(members)} members over {len(set(seats))} seats, not a full house of {SEATS[chamber]}")
+    seats = Counter(m["electorate"] for m in members)
+    if len(members) != SEATS[chamber] or set(seats.values()) != {PER_SEAT.get(chamber, 1)} or len({m["name"] for m in members}) != len(members):
+        raise ListError(f"{chamber}: {len(members)} members over {len(seats)} seats, not a full house of {SEATS[chamber]}")
 
 
 def snapshot_text(snapshot: dict) -> str:
@@ -190,13 +221,21 @@ def fetch(url: str, cache: Path = CACHE) -> None:
     Path(str(path) + ".url").write_text(f"{url}\n{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}\n{kind}")
 
 
-def fetch_all(cache: Path = CACHE) -> None:
+def fetch_nsw(cache: Path = CACHE) -> None:
     fetch(NSW_LA_PAGE, cache)
     page = cached(NSW_LA_PAGE, cache)[0].decode("utf-8", "replace")
     for pattern in (NSW_LA_LIST, NSW_LA_NAMES):
         fetch(pattern.search(page).group(1), cache)
+
+
+def fetch_sa(cache: Path = CACHE) -> None:
     fetch(SA_HA_PAGE, cache)
     fetch(SA_HA_FEED, cache)
+
+
+def fetch_vic(cache: Path = CACHE) -> None:
+    for page in range(1, VIC_PAGES + 1):
+        fetch(VIC_FEED.format(page=page), cache)
 
 
 def nsw_la_snapshot(cache: Path = CACHE) -> dict:
@@ -238,18 +277,43 @@ def sa_ha_snapshot(cache: Path = CACHE) -> dict:
             "members": members}
 
 
+def vic_snapshot(chamber: str, cache: Path = CACHE) -> dict:
+    raw = [cached(VIC_FEED.format(page=page), cache) for page in range(1, VIC_PAGES + 1)]
+    members = vic_members([json.loads(body) for body, _ in raw])[chamber]
+    check(chamber, members)
+    fetched = min(when for _, when in raw)[:10]
+    day = datetime.strptime(fetched, "%Y-%m-%d")
+    house = next(name for name, key in VIC_HOUSES.items() if key == chamber)
+    return {"source_url": VIC_PAGE, "data_url": VIC_FEED.format(page=1),
+            "source_label": f"{house} members, 61st Parliament of Victoria, fetched {day.day} {day.strftime('%B %Y')}",
+            "sha256": hashlib.sha256(b"".join(body for body, _ in raw)).hexdigest(), "as_of": fetched,
+            "jurisdiction": "vic", "chamber": chamber,
+            "note": "Names, seats and parties as the parliament's member directory prints them (Australian Labor Party is "
+                    "Labor, Liberal Party is Liberal, The Nationals is Nationals, The Australian Greens - Victoria is "
+                    "Greens, One Nation Victoria is One Nation). The checksum covers the feed's two pages in order.",
+            "members": members}
+
+
+# Each parliament's fetcher and the snapshots it writes.
+LISTS = {"nsw": (fetch_nsw, [nsw_la_snapshot]), "sa": (fetch_sa, [sa_ha_snapshot]),
+         "vic": (fetch_vic, [lambda cache: vic_snapshot("vic_la", cache), lambda cache: vic_snapshot("vic_lc", cache)])}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--fetch", action="store_true", help="fetch the lists into the cache (1 request a second)")
     ap.add_argument("--write", action="store_true", help="write the parsed snapshots into the evidence file")
+    ap.add_argument("--only", choices=sorted(LISTS), action="append", help="one parliament; repeat for more (default: all)")
     ap.add_argument("--cache", type=Path, default=CACHE)
     ap.add_argument("--evidence", type=Path, default=EVIDENCE)
     a = ap.parse_args(argv)
+    chosen = a.only or sorted(LISTS)
     if a.fetch:
-        fetch_all(a.cache)
+        for name in chosen:
+            LISTS[name][0](a.cache)
     if a.write:
         text = a.evidence.read_text(encoding="utf-8")
-        for build in (nsw_la_snapshot, sa_ha_snapshot):
+        for build in [build for name in chosen for build in LISTS[name][1]]:
             snapshot = build(a.cache)
             text = upsert(text, snapshot)
             print(f"{snapshot['chamber']}: {len(snapshot['members'])} members as at {snapshot['as_of']}")

@@ -24,6 +24,7 @@ import { clearedStateBills } from '../portal/src/state-bills.ts';
 import { REPORT_COLLECTIONS, reportRoot } from '../portal/public/official-reports-model.js';
 import { reportsPublished } from './reports_flag.mjs';
 import { readPartyPages } from '../portal/public/party-page.js';
+import { formerReferencePeople } from '../portal/public/roster-party.js';
 import { officialReportCrawlEntries } from './official_report_crawl.mjs';
 
 export const ORIGIN = 'https://opax.com.au';
@@ -209,6 +210,9 @@ export async function buildCrawl(root, {read: sourceRead, reports: published = r
     people.push({name:p.name,pid:p.legacy_person_id || p.person_id,speeches:0,party:current[0].party || null,states:[...new Set(current.map(e=>e.jurisdiction))],chambers:[...new Set(current.map(e=>e.chamber))],first:null,last:null,rosterOnly:{asOf:current[0].as_of,seats:current.map(e=>e.name)}});
     known.add(personNameKey(p.name));
   }
+  // A former member with no roster row keeps their page (the Worker's loadPeople lists them the same way).
+  for (const {person:p,seats} of formerReferencePeople(people, seatPeople.people))
+    people.push({name:p.name,pid:p.legacy_person_id || p.person_id,speeches:0,party:null,states:[...new Set(seats.map(e=>e.jurisdiction))],chambers:[...new Set(seats.map(e=>e.chamber))],first:null,last:null,rosterOnly:{seats:seats.map(e=>e.name)}});
   const {same_person: samePerson} = JSON.parse(await readFile(new URL('./person_identity.json', import.meta.url), 'utf8'));
   await writeFile(join(root,'person-paths.js'), '// Generated from the roster and reviewed aliases by build:crawl.\nexport const PERSON_PATHS = '+JSON.stringify(personPaths(people, votes, samePerson))+';\n');
   const groups = Object.fromEntries(['people','parties','electorates','bills','divisions','grant-programs','grant-recipients','official-reports','topics-reports','static','suppliers','donors','campaigners','agencies'].map(t=>[t,[]]));

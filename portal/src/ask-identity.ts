@@ -2,8 +2,8 @@ import { findPeople, type ToolDeps } from './agentic-tools'
 import { identityRequest, historicalIdentityQuestion } from './ask-identity-intent'
 import type { RecordQuestion } from './ask-records'
 
-import { vicTermEnd, vicExpiredPhrase, vicMemberRole, vicTermEndDay, type VicTermRow } from '../public/vic-term.js'
-interface Representation { electorate: string; jurisdiction: string; chamber: string; state?: string | null }
+import { vicTermEnd, vicLeft, vicExpiredPhrase, vicMemberRole, vicTermEndDay, type VicTermRow } from '../public/vic-term.js'
+interface Representation { electorate: string; jurisdiction: string; chamber: string; state?: string | null; end?: string | null }
 interface IdentityPerson {
   name: string; party: string | null; current: boolean | null; chambers: string[]
   representation?: Representation[]; confidence?: number
@@ -67,7 +67,7 @@ export async function identityAnswer(input: RecordQuestion, deps: ToolDeps): Pro
     out.citations[`${resource}/t/identity`] = [range]
     out.sources.push({ resource, title: best.name, kind: 'person', href: url, url, snippet: text, cited: true, answer_ranges: [range] })
   }
-  const representations = (best.representation ?? []).filter(r => (!input.chamber || r.chamber === input.chamber) && (!input.state || r.jurisdiction === input.state))
+  const representations = (best.representation ?? []).filter(r => !r.end && (!input.chamber || r.chamber === input.chamber) && (!input.state || r.jurisdiction === input.state))
   const dated = /\b(?:19|20)\d{2}\b/.test(question) || !!(input.since || input.until || input.from || input.to)
   const periodLimit = dated ? '; this roster does not establish their representation for the requested period' : ''
   if (request.fields.includes('party')) {
@@ -105,7 +105,7 @@ export async function identityAnswer(input: RecordQuestion, deps: ToolDeps): Pro
     const unknown = victorian && !Array.isArray(index?.electorates)
     const term = vicTermEnd(best, index?.electorates)
     const endedSeat = (s: ServiceSeat) => s.jurisdiction === 'vic' && (!!term || unknown)
-    let current: boolean | null = unknown ? null : term ? false : best.current
+    let current: boolean | null = unknown ? null : term || best.current !== true && vicLeft(best, index?.electorates) ? false : best.current
     if (!unknown && !term && current !== true && selected.length) current = selected.some(s => s.current)
     let pay: PayData | null = null
     let paid: PayPerson | undefined

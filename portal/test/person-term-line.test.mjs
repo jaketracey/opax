@@ -8,9 +8,10 @@ import {personTermLineHTML} from '../public/electorates.js';
 import {vicTermEnd} from '../public/vic-term.js';
 import {personHeadPrerender} from '../src/seo-content.ts';
 import {vicEndedSeat} from '../src/vic-term-role.ts';
+import {outgoingManifest} from './fixtures/outgoing-vic.mjs';
 
 const json=async path=>JSON.parse(await readFile(new URL(path,import.meta.url),'utf8'));
-const manifest=await json('../public/electorates/manifest.json');
+const manifest=outgoingManifest;
 const rows=(await json('../public'+manifest.index_url)).electorates;
 const roster=(await json('../public/parliamentarians.json')).people;
 const text=html=>new JSDOM(`<p>${html}</p>`).window.document.body.textContent;

@@ -24,7 +24,8 @@ const STATE_TAGS: Record<string, string> = {
 
 const TERRITORIES: Record<string, string> = { 'Australian Capital Territory': 'the ACT', 'Northern Territory': 'the NT' }
 
-export interface RoleSeat { electorate: string; jurisdiction: string; chamber: string; state?: string | null }
+/** `end`: the day a seat they have left for another ended (roster representation only). */
+export interface RoleSeat { electorate: string; jurisdiction: string; chamber: string; state?: string | null; end?: string | null }
 export interface RolePerson {
   name: string
   party: string | null
@@ -53,7 +54,8 @@ export interface PersonRole {
 }
 export interface TermEnd { phrase: string; title: string; short: string }
 /** What a reviewed record says of a person and a house whose term has ended (public/vic-term.js). */
-export type EndedSeat = { jurisdiction: string; member: { role: string; until: TermEnd; party?: string | null } | null } | null
+/** `former`: the page head's words for a member the new parliament's roster does not name ("former Member for Bendigo East"). */
+export type EndedSeat = { jurisdiction: string; member: { role: string; until: TermEnd; party?: string | null } | null; former?: string } | null
 
 /**
  * The seat a person is best known by and whether they still hold it. Federal
@@ -69,7 +71,8 @@ export type EndedSeat = { jurisdiction: string; member: { role: string; until: T
  * in that house, who is no sitting member either. Null: it has nothing to say.
  */
 export function personRole(p: RolePerson, year: number, ended: EndedSeat = null): PersonRole | null {
-  const seats = p.representation ?? []
+  const recorded = p.representation ?? [], open = recorded.filter(s => !s.end)
+  const seats = open.length ? open : recorded
   if (!seats.length) return null
   const federalSeat = seats.find(s => s.jurisdiction === 'federal')
   const stateSeat = seats.find(s => s.jurisdiction !== 'federal')
@@ -83,7 +86,9 @@ export function personRole(p: RolePerson, year: number, ended: EndedSeat = null)
   const closed = ended && seat.jurisdiction === ended.jurisdiction ? ended : null
   const term = closed?.member ?? null
   const sitting = closed ? !!term : datedSeat ? !!p.current : federal ? !!p.current : stateSitting
-  const party = term?.party ?? (sitting ? (datedSeat ? service?.party : null) ?? p.party_now : null) ?? p.party ?? ''
+  // A member the new parliament does not name: the page dates their party from the last roster that did, and the
+  // speeches' party can be an earlier one (Darren Cheeseman, Labor to Independent), so the title names none.
+  const party = closed?.former ? '' : term?.party ?? (sitting ? (datedSeat ? service?.party : null) ?? p.party_now : null) ?? p.party ?? ''
   const senate = federal && seat.chamber === 'senate'
   // Some state rosters append the member's portfolios ("Williamstown – Minister for Ports").
   const place = seat.electorate.split(/\s+[–—-]\s+/)[0].trim().replace(/^Legislative Council district of /, '')

@@ -93,6 +93,21 @@ def pinned_reference(public=PUBLIC):
     return json.loads(path.read_text())
 
 
+def as_exported(reference,reviewed,exported,state_evidence=None):
+    """The evidence without the lists of a parliament elected after the speech roster was exported.
+
+    Such a list cannot say who gave the speeches that export counts: the new parliament's member with an old
+    member's surname (Megan Read, Ripon, elected 28 November 2026) is not a second reading of "Read" in an export
+    of 23 November. The term windows in roster_service.json say when each chamber's parliament was elected.
+    """
+    if state_evidence is None:state_evidence=json.loads(STATE_EVIDENCE.read_text())
+    later={c:w['start'] for c,w in reviewed.get('snapshot_party_windows',{}).items() if w['start']>exported}
+    chambers={e['electorate_id']:e['chamber'] for e in reference.get('electorates',[])}
+    old=lambda chamber,as_of:chamber not in later or str(as_of or '')<later[chamber]
+    return (dict(reference,rosters=[r for r in reference.get('rosters',[]) if old(chambers.get(r['electorate_id']),r.get('as_of'))]),
+            dict(state_evidence,snapshots=[s for s in state_evidence.get('snapshots',[]) if old(s['chamber'],s['as_of'])]))
+
+
 def dated_records(reference,reviewed,state_evidence=None):
     """Independent seat/party evidence: dated service terms and dated official rosters.
 
@@ -107,6 +122,8 @@ def dated_records(reference,reviewed,state_evidence=None):
     # A roster the release publishes from a reviewed list below (scripts/state_list_rosters.py) is that list:
     # it is read once, as the snapshot, never as a second observation of the same day.
     listed=state_evidence.get('current_lists',{})
+    # The other way round, a list the release already holds as its own reading is not read again as the snapshot.
+    held=set()
     for t in reference.get('terms',[]):
         if not t.get('start'):continue
         p,e=people[t['person_id']],seats[t['electorate_id']]
@@ -122,6 +139,7 @@ def dated_records(reference,reviewed,state_evidence=None):
         if not roster.get('as_of') or not official:continue
         e=seats[roster['electorate_id']]
         if listed.get(e['chamber'])==roster['as_of']:continue
+        held.add((e['chamber'],roster['as_of']))
         for m in roster.get('members',[]):
             p=people[m['person_id']]
             records.append({'name':p['name'],'aliases':p.get('aliases',[]),'identity':p['person_id'],'jurisdiction':e['jurisdiction'],
@@ -133,6 +151,7 @@ def dated_records(reference,reviewed,state_evidence=None):
     # These reviewed extracts carry their own dates, URLs and document hashes.
     # They are snapshots, not invented open-ended terms or copied member stubs.
     for snapshot in state_evidence.get('snapshots',[]):
+        if (snapshot['chamber'],snapshot['as_of']) in held:continue
         for m in snapshot['members']:
             date=m.get('as_of',snapshot['as_of'])
             records.append(dict(m,identity='state:'+key(m['name']),
@@ -415,7 +434,7 @@ def split_party(service, last_date):
                  if p['start'] <= last_date <= p['end']), service['party'])
 
 
-def repair(people,reference,reviewed):
+def repair(people,reference,reviewed,exported=None):
     """Repair only unsupported joins in place, leaving transcript counts and scopes intact.
 
     Full names may cross chambers on dated evidence. Weak prints retain a unique
@@ -423,7 +442,9 @@ def repair(people,reference,reviewed):
     Existing valid historical seats are not rejected just because a
     current boundary catalog no longer contains them.
     """
-    records=dated_records(reference,reviewed)
+    state_evidence=None
+    if exported:reference,state_evidence=as_exported(reference,reviewed,exported)
+    records=dated_records(reference,reviewed,state_evidence)
     prints=defaultdict(list)
     for p in people:
         if usable_alias(p['name']):prints[parts(p['name'])[-1]].append(p)
@@ -592,7 +613,7 @@ def main():
     a=p.parse_args();data=json.loads(a.directory.read_text())
     reference=pinned_reference();reviewed=json.loads(REVIEWED.read_text())
     if a.pinned:
-        changes=repair(data['people'],reference,reviewed)
+        changes=repair(data['people'],reference,reviewed,data['meta'].get('generated'))
         for name,before,after in changes:
             fields=[k for k in before.keys()|after.keys() if before.get(k)!=after.get(k)]
             print(f'[roster] {name}: {", ".join(sorted(fields))}',file=sys.stderr)

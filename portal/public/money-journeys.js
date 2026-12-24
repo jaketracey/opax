@@ -1,4 +1,4 @@
-import {partyUrl} from './canonical-urls.js?v=e041a2e548';
+import {partyUrl} from './canonical-urls.js?v=3248d0175f';
 import { buildMoneyJourneys } from './money-journeys-data.js?v=story-3';
 import { shortMoney } from './format.js';
 

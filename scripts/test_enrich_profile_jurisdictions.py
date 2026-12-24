@@ -126,16 +126,36 @@ class PinnedServiceTests(unittest.TestCase):
         self.assertEqual([r['electorate'] for r in stitt['representation']], ['Western Metropolitan'])
 
     def test_pinned_repair_is_idempotent_and_the_whole_shipped_roster_passes(self):
-        rows = json.loads((profiles.PUBLIC/'parliamentarians.json').read_text())['people']
-        self.assertEqual(self.repair(copy.deepcopy(rows)), [])
+        shipped = json.loads((profiles.PUBLIC/'parliamentarians.json').read_text())
+        rows, exported = shipped['people'], shipped['meta']['generated']
+        self.assertEqual(profiles.repair(copy.deepcopy(rows), self.reference, self.reviewed, exported=exported), [])
+        reference, evidence = profiles.as_exported(self.reference, self.reviewed, exported)
+        records = profiles.dated_records(reference, self.reviewed, evidence)
         for p in rows:
             if identity.weak(p['name']) and len(p.get('states',[]))>1:
-                own = profiles.print_identity(p, profiles.dated_records(self.reference, self.reviewed), self.reference)
-                if not own and not profiles.consistent_career(p,
-                        profiles.dated_records(self.reference,self.reviewed),self.reference,self.reviewed):
+                own = profiles.print_identity(p, records, reference)
+                if not own and not profiles.consistent_career(p, records, reference, self.reviewed):
                     for field in ('pid', 'full', 'party', 'parties', 'current', 'party_now'):
                         self.assertNotIn(field, p, p['name'])
                     self.assertFalse(p.get('representation'), p['name'])
+
+    def test_a_parliament_elected_after_the_export_does_not_read_its_surnames(self):
+        # Megan Read (Ripon) was elected on 28 November 2026: an export of 23 November counts only Tim Read's speeches.
+        def reads(day):
+            reference, evidence = profiles.as_exported(self.reference, self.reviewed, day)
+            return {(r['name'], r['jurisdiction']) for r in profiles.dated_records(reference, self.reviewed, evidence)
+                    if r['name'].split()[-1] == 'Read' and r['chamber'] == 'vic_la'}
+        self.assertEqual(reads('2026-11-23'), {('Tim Read', 'vic')})
+        self.assertEqual(reads('2026-11-28'), {('Tim Read', 'vic'), ('Megan Read', 'vic')})
+        # Only that parliament's own lists wait: every other chamber's evidence is the same on both days.
+        def others(day):
+            reference, evidence = profiles.as_exported(self.reference, self.reviewed, day)
+            return [r for r in profiles.dated_records(reference, self.reviewed, evidence) if r['jurisdiction'] != 'vic']
+        self.assertEqual(others('2026-11-23'), others('2026-11-28'))
+        # A list is one observation however many files carry it.
+        records = profiles.dated_records(self.reference, self.reviewed)
+        lists = [(r['name'], r['chamber'], r['as_of']) for r in records if r.get('as_of') and r['jurisdiction'] == 'vic']
+        self.assertEqual(len(lists), len(set(lists)))
 
     def test_legitimate_spelling_changes_and_seat_moves_keep_their_records(self):
         rows = json.loads((profiles.PUBLIC/'parliamentarians.json').read_text())['people']

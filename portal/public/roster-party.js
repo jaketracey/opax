@@ -107,14 +107,20 @@ export function rosterListParty(person, observations) {
 }
 
 /** A dated seat roster can supersede a speech-derived historical party.
- * An explicit party_now remains authoritative. Chamber-list fallback only fills
- * omissions: it does not establish that an undated historical label is stale.
+ * An explicit party_now remains authoritative. Chamber-list fallback fills
+ * omissions, and corrects an undated speech label only when the list is dated in
+ * the year of their last recorded speech or later (Darren Cheeseman, elected as
+ * Labor, sat as an Independent to the end); an older list proves nothing stale.
  * Matching/ambiguity checks remain those of rosterSeatParty/rosterListParty.
  * This is presentation evidence, never a party on an earlier speech or vote.
  */
 export function rosterProfileParty(person, electorates, observations) {
   if (!person || person.party_now) return null;
-  const dated = rosterSeatParty(person, electorates) || (!person.party ? rosterListParty(person, observations) : null);
+  const listed = () => {
+    const list = rosterListParty(person, observations);
+    return list && (!person.party || (person.last && Number(list.as_of.slice(0, 4)) >= person.last)) ? list : null;
+  };
+  const dated = rosterSeatParty(person, electorates) || listed();
   return dated && (!person.party || rosterFold(dated.party) !== rosterFold(person.party)) ? dated : null;
 }
 
@@ -130,6 +136,22 @@ export function rosterProfileParty(person, electorates, observations) {
  * @param {{name: string, aliases?: string[], electorates?: {current?: boolean}[]}[]} referencePeople
  */
 export function referenceOnlyPeople(rosterPeople, referencePeople) {
+  return seatOnly(rosterPeople, referencePeople, (person) => (person.electorates || []).filter((e) => e.current));
+}
+
+/**
+ * The same people once their term is over: a state member an official list seated who left without a speech
+ * row (Maree Edwards, Speaker until the 2026 Victorian election). They keep their page, as a former member.
+ * Federal seat records are not read here: most of those names are a roster row's full legal name.
+ */
+export function formerReferencePeople(rosterPeople, referencePeople) {
+  return seatOnly(rosterPeople, referencePeople, (person) => {
+    const seats = person.electorates || [];
+    return seats.some((e) => e.current || e.jurisdiction === 'federal') ? [] : seats.filter((e) => isoDate(e.as_of));
+  });
+}
+
+function seatOnly(rosterPeople, referencePeople, seatsOf) {
   // The roster names a row's speeches sit under: the same set as speech-attribution.js splitSpeakers,
   // plus the prints of rows folded into it (docs/ROSTER-FOLDS.md), so a folded twin is never a seat-only person.
   const spoken = (p) => [p.name, ...(p.speech_scope && p.full ? [p.full === 'Craig Crawford' ? 'Cd Crawford' : p.full, p.full] : []), ...(Array.isArray(p.prints) ? p.prints : [])];
@@ -137,7 +159,7 @@ export function referenceOnlyPeople(rosterPeople, referencePeople) {
   const out = [];
   for (const person of referencePeople || []) {
     if ([person.name, ...(person.aliases || [])].some((n) => names.has(rosterFold(n)))) continue;
-    const seats = (person.electorates || []).filter((e) => e.current);
+    const seats = seatsOf(person);
     if (!seats.length) continue;
     out.push({ person, seats });
     names.add(rosterFold(person.name));

@@ -10,6 +10,7 @@ import {JSDOM} from 'jsdom';
 import {VIC_ASSEMBLY_EXPIRED_AT,VIC_ELECTION_ASSET,vicAssemblyEnded,vicAssemblyExpiredPhrase,vicCouncilEnded,vicCouncilExpiredPhrase} from '../public/vic-election.js';
 import {profileHTML} from '../public/electorates.js';
 import {personRole,personTitle,roleLine} from '../src/seo-titles.ts';
+import {outgoingManifest} from './fixtures/outgoing-vic.mjs';
 
 async function compile(entry) {
   const result=await build({entryPoints:[new URL(entry,import.meta.url).pathname],bundle:true,platform:'browser',format:'esm',write:false});
@@ -87,7 +88,7 @@ test('the page reads the electorates index, and renders without it',async()=>{
 });
 
 test('an electorate profile has no current member while the Assembly is ended',async()=>{
-  const manifest=await json('../public/electorates/manifest.json'),rows=(await json('../public'+manifest.index_url)).electorates;
+  const manifest=outgoingManifest,rows=(await json('../public'+manifest.index_url)).electorates;
   const row=rows.find(e=>e.chamber==='vic_la'),detail=await json('../public'+row.detail_url);
   assert.equal(vicAssemblyEnded(detail),true);
   const title=html=>JSDOM.fragment(html).querySelector('#el-held h2').textContent;
@@ -157,7 +158,7 @@ test('no region line or link presents the ended Council’s people as its member
 
 test('the pinned hub read with the post-result index never presents a last member as current',async()=>{
   // The real post-result export keeps the key and writes dissolved_for: null on every district.
-  const manifest=await json('../public/electorates/manifest.json'),rows=(await json('../public'+manifest.index_url)).electorates;
+  const manifest=outgoingManifest,rows=(await json('../public'+manifest.index_url)).electorates;
   const seated=rows.map(e=>'dissolved_for' in e?{...e,dissolved_for:null}:e);
   assert.ok(seated.some(e=>e.chamber==='vic_la'&&e.dissolved_for===null));
   const idx=await readAssemblyIndex(async path=>path==='/electorates/manifest.json'?manifest:{electorates:seated});
@@ -172,7 +173,7 @@ test('the pinned hub read with the post-result index never presents a last membe
 });
 
 test('a Council region’s electorate profile has no current members while the Assembly’s rows say the house has ended',async()=>{
-  const manifest=await json('../public/electorates/manifest.json'),rows=(await json('../public'+manifest.index_url)).electorates;
+  const manifest=outgoingManifest,rows=(await json('../public'+manifest.index_url)).electorates;
   const detail=await json('../public'+rows.find(e=>e.chamber==='vic_lc').detail_url);
   const title=html=>JSDOM.fragment(html).querySelector('#el-held h2').textContent;
   assert.equal(vicCouncilEnded(rows),true);

@@ -53,7 +53,7 @@ function harness({upstream, timeout = AbortSignal.timeout.bind(AbortSignal)} = {
     // (their reads are covered by estimates-browse.test.mjs); the counts below stay exact.
     assetJson: async () => {throw new Error('no asset fixture');},
     MAX_SPEAKER_CHARS: 160, NAME_RE: /^[\w ]+$/,
-    canonicalSpeaker: name => name, speakerAttribution: async () => null, speakerPrints: async () => null,
+    canonicalSpeaker: name => name, foldName: name => name.toLowerCase(), loadPeople: async () => ({byFold: new Map()}), speakerAttribution: async () => null, speakerPrints: async () => null,
   };
   runInNewContext(code, context);
   const ctx = {waitUntil(promise) {waits.push(promise);}};

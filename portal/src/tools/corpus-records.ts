@@ -1,6 +1,5 @@
 /** Read-only corpus search, checked source excerpts and bounded record detail. */
 import { firstSpeechTurn } from '../position-evidence'
-import { resolvePersonName } from '../person-name-matching'
 import { searchPartyLabels } from '../party-labels'
 import { belongsToScope, isUnattributed, personScope, printSpeakers, splitSpeakers } from '../../public/speech-attribution.js'
 import { isSaHansard, saExcerpt, saOfficialUrl } from '../../public/sa-hansard.js'
@@ -10,6 +9,7 @@ import { readToolAsset, type ToolDefinition, type ToolEnv } from './types'
 import { pressHeadlineAndText, pressTitle } from '../press-title'
 import { joinedSourceName } from '../source-text-fidelity'
 import { titledSpeaker } from '../ask-member-label'
+import { resolveRosterName } from './reference-people'
 
 const SLUG = /^(?:speech-\d+|press-(?:pmt|nsw|qld|vic|tre)-[a-z0-9-]+)$/
 const COMMITTEES = ['senate_committee', 'joint_committee', 'house_committee']
@@ -100,13 +100,21 @@ export const tool: ToolDefinition = {
     if (!env.kb) throw new Error('Corpus adapter unavailable')
     const parties = args.party ? searchPartyLabels(String(args.party)) : undefined
     if (parties === null) return { rows: [], citations: [], notes: [], error: 'Unknown party.' }
-    let person: (RecordRow & { name: string }) | undefined, aliases: string[] = []
+    let person: (RecordRow & { name: string }) | undefined, aliases: string[] = [], unlisted = false
     if (args.speaker && args.kind === 'speech') {
       const roster = object(await readToolAsset(env, '/parliamentarians.json')), people = records(roster.people).filter((p): p is RecordRow & { name: string } => typeof p.name === 'string')
-      const resolved = resolvePersonName(String(args.speaker), people)
-      if (resolved.status !== 'matched') return { rows: [], citations: [], notes: ['No unambiguous parliamentarian matches. Use an exact full roster name.'], candidates: resolved.candidates.slice(0, 5).map(c => c.person.name) }
-      person = resolved.candidates[0].person
-      aliases = [...new Set([String(person.name), ...splitSpeakers(person), ...printSpeakers(person)])]
+      const resolved = await resolveRosterName({ asset: path => readToolAsset(env, path), signal: env.signal }, String(args.speaker), people)
+      if (resolved.status === 'matched') {
+        person = resolved.candidates[0].person as RecordRow & { name: string }
+        aliases = [...new Set([String(person.name), ...splitSpeakers(person), ...printSpeakers(person)])]
+      } else {
+        // A full name the roster has nobody close to may be a member it does not list yet: Hansard attributes
+        // speeches by name from their first day. The search below still accepts only that exact speaker.
+        const printed = String(args.speaker).replace(/\s+/g, ' ').trim()
+        if (resolved.status !== 'no_match' || resolved.candidates.length || !/^\p{Lu}\S*(?: \S+)+$/u.test(printed))
+          return { rows: [], citations: [], notes: ['No unambiguous parliamentarian matches. Use an exact full roster name.'], candidates: resolved.candidates.slice(0, 5).map(c => c.person.name) }
+        aliases = [printed]; unlisted = true
+      }
     } else if (args.speaker) aliases = [String(args.speaker)]
     // exclude is for other tools that page this search (records already examined); it is not in the public schema.
     const skip = new Set(Array.isArray(args.exclude) ? args.exclude.map(String) : [])
@@ -172,8 +180,9 @@ export const tool: ToolDefinition = {
         ...(sa ? { excerpt_policy: 'SA Hansard: maximum 120 words; open the official record for full text.' } : {}) })
       if (rows.length >= (args.record_id ? 1 : Number(args.limit) || 3)) break
     }
+    if (unlisted && !rows.length) return { rows: [], citations: [], notes: ['No unambiguous parliamentarian matches. Use an exact full roster name.'], candidates: [] }
     return publishedResult(rows, rows.map(r => ({ kind: 'record', url: sourceUrl(r.source_url) ?? String(r.url), text: clip(`${r.speaker ?? 'Source record'}, ${r.date ?? 'undated'}: ${r.title}. ${r.excerpt}`, args.record_id ? 4200 : 1000) })), {
-      notes: [note, ...(rows.length ? [] : ['No source passage could be verified for this selection. This does not establish that no such statement exists.']), ...(failures ? ['Some original records were unavailable; the returned sample is incomplete.'] : [])],
+      notes: [note, ...(unlisted ? ['The roster does not list this speaker yet. These are the speeches the parliamentary record attributes to exactly this name.'] : []), ...(rows.length ? [] : ['No source passage could be verified for this selection. This does not establish that no such statement exists.']), ...(failures ? ['Some original records were unavailable; the returned sample is incomplete.'] : [])],
       checked_records: seen.size, ...(args.exclude === undefined ? {} : { checked_ids: [...seen] }), partial: failures > 0, truncated: !args.record_id && candidates.length > rows.length,
     })
   },

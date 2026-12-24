@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext as baseVM } from 'node:vm';
 import ts from 'typescript';
 import { personSpeechCount } from '../../scripts/build_search_catalog.mjs';
-import { referenceOnlyPeople } from '../public/roster-party.js';
+import { formerReferencePeople, referenceOnlyPeople } from '../public/roster-party.js';
 import { isWitness, isUnattributed, belongsToScope, scopeFilter, speakerHref, splitSpeakers, splitPerson, personScope, scopedCollaborators } from '../public/speech-attribution.js';
 import { collapseHearings, passageTerms, pickPassage } from '../src/search-passages.ts';
 
@@ -117,15 +117,15 @@ test('real answer source cards preserve own-house attribution and clear testimon
 });
 
 test('Ask scope and topic catalog use the same partition; prior citations cannot reintroduce witnesses', async () => {
-  const calls = [];
+  const calls = [], keys = [];
   const api = scopedContext(ts.transpile(select(['scopeSpeakerBody', 'reasonedPositionAnswer', 'apiPersonTopics', 'aggregateFetch', 'AGGREGATE_UPSTREAM_TIMEOUT_MS', 'speakerAttribution', 'foldName', 'canonicalSpeaker', 'TOPIC_SLUGS'])) + ';({scopeSpeakerBody,reasonedPositionAnswer,apiPersonTopics})', {
     URL, Response, AbortSignal, scopeFilter, personScope, scopedCollaborators, MAX_SPEAKER_CHARS: 160, NAME_RE: /^[\w ]+$/, TOPIC_FILTER_PREFIX: '/classification.labels/topic', ASK_SYNC_TIMEOUT_MS:1000,
     buildAskBody:()=>({rag_strategies:[{name:'prequeries'}]}),isRefusal:()=>false,hasUnsupportedQuotes:()=>false,
     askPayload:()=>({answer:'Grounded answer.',citations:{p:[[0,1]]},sources:[]}),
     // The 16 Oct loosening's guards, as identities: this test is about the speaker partition.
     looseAnswer:p=>p,withoutSaLabel:p=>p,isEvidenceGap:()=>false,repairQuotes:t=>t,
-    loadPeople: async () => ({ byFold: new Map([['stewart', { speech_scope: scope }]]) }),
-    cachedJson: async (_key, fn) => fn(), json: x => Response.json(x),
+    loadPeople: async () => ({ byFold: new Map([['stewart', { speech_scope: scope }], ['steve martin', { rosterOnly: { seats: ['Benambra'] }, states: ['vic'] }]]) }),
+    speakerPrints: async () => null, cachedJson: async (key, fn) => { keys.push(key); return fn(); }, json: x => Response.json(x),
     kbFetch: async (_env, _path, {body}) => { calls.push(body); return Response.json({ fulltext: { total: 0, facets: {} } }); },
   });
   const body = { filter_expression: { field: { prop: 'origin_collaborator', collaborator: 'Stewart' } },
@@ -136,6 +136,10 @@ test('Ask scope and topic catalog use the same partition; prior citations cannot
   await api.apiPersonTopics(new URL('https://local.test/api/person-topics?name=Stewart'), {});
   assert.equal(calls.length, 4);
   for (const call of calls) assert.match(JSON.stringify(call.filter_expression), /qld_la/);
+  // Division records carry voters' names: a member known only from a seat is counted in their own parliament.
+  await api.apiPersonTopics(new URL('https://local.test/api/person-topics?name=Steve%20Martin'), {});
+  for (const call of calls.splice(4)) assert.match(JSON.stringify(call.filter_expression), /"labelset":"state","label":"vic"/);
+  assert.match(keys.at(-1), /&states=vic$/);assert.doesNotMatch(keys[0], /states=/);
   const fallback=await api.reasonedPositionAnswer({speaker:'Stewart',question:'Why?'},{scope:{speaker:'Stewart'}},{});
   assert.equal(fallback.answer_status,'reasoned');
   assert.match(JSON.stringify(calls[4].filter_expression), /qld_la/);
@@ -216,7 +220,7 @@ test('full-name and reviewed KB aliases resolve to one scoped print, including P
 test('full-name routing merges roster-only Pugh, keeps clean pages, and redirects to the print canonical', async () => {
   const reference = { people: [{ name: 'Jess Pugh', aliases: [], electorates: [{ current: true, name: 'Mount Ommaney' }] }] };
   const data = scopedContext(ts.transpile(select(['loadPeople', 'personAt', 'canonicalRoutePath', 'personPath', 'matchSeoRoute', 'foldName'])) + ';({loadPeople,personAt,canonicalRoutePath})', {
-    peopleMemo: null, splitSpeakers, referenceOnlyPeople, Response, URL, missingEntitySlug:()=>false,
+    peopleMemo: null, splitSpeakers, referenceOnlyPeople, formerReferencePeople, Response, URL, missingEntitySlug:()=>false,
     assetJson: async () => structuredClone(roster), loadElectorates: async () => reference,
     slugIndex: people => ({ slugOf: new Map(people.map(p => [p.name, p.name.toLowerCase()])), bySlug: new Map(people.map(p => [p.name.toLowerCase(), p])) }),
   });

@@ -10,7 +10,7 @@ import { receiptYearWindow } from './receipt-period'
 import { exactRecordLookup, prependLookupCorrection } from './ask-exact-lookup'
 import { isRecordCountQuestion } from './ask-scope-intent'
 import { requestedPersonSlot } from './ask-person-slot'
-import { resolvePersonName } from './person-name-matching'
+import { resolveRosterName } from './tools/reference-people'
 import { serviceText, type ServicePeriod } from './person-service'
 import { speechRankingGrain } from './ask-answer-grain'
 import {logWriterRejection} from './research-writer-diagnostics'
@@ -496,10 +496,12 @@ export async function resolveNamedScope(question: string, deps: ToolDeps, ms = 4
     const [roster, bills, interests] = await Promise.all([assets.asset('/parliamentarians.json'), assets.asset('/bills/index.json'), /\b(?:declare\w*|interests?|real estate|shareholdings|directorships)\b/i.test(question) ? assets.asset('/interests/index.json').catch(() => null) : null])
     const register = Object.values((interests as { people?: Record<string, { name: string }> } | null)?.people ?? {})
     const people = [...register, ...((roster as { people?: { name: string }[] } | null)?.people ?? [])]
-    const combined = { people: [...new Map(people.map(p => [p.name, p])).values()] }
+    const combined: { people: { name: string }[] } = { people: [...new Map(people.map(p => [p.name, p])).values()] }
     signal.throwIfAborted()
     const slot = requestedPersonSlot(question)
-    const resolution = slot ? resolvePersonName(slot, combined.people) : null
+    const resolution = slot ? await resolveRosterName({ asset: path => assets.asset(path), signal }, slot, combined.people) : null
+    // A member only the seat catalogue lists is a known name for the rest of this scope too.
+    if (resolution?.status === 'matched' && !combined.people.some(p => p.name === resolution.candidates[0].person.name)) combined.people.push({ name: resolution.candidates[0].person.name })
     const corrected = slot && resolution?.status === 'matched' ? question.replace(slot, resolution.candidates[0].person.name) : question
     const scope = extractNamedScope(corrected + (filters.speaker ? ` speeches by ${filters.speaker}` : ''), combined, bills)
     if (resolution?.status === 'matched') { scope.people = [resolution.candidates[0].person.name]; scope.ambiguous = false; scope.unresolved = false }

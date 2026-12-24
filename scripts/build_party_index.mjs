@@ -28,6 +28,7 @@ import {readFileSync,readdirSync,writeFileSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {referenceOnlyPeople,rosterFold,rosterProfileParty} from '../portal/public/roster-party.js';
+import {personUrl} from '../portal/public/canonical-urls.js';
 const SCRIPTS=dirname(fileURLToPath(import.meta.url));
 const PUBLIC=join(SCRIPTS,'..','portal','public');
 export const PARTY_INDEX='/graph/party-members.json';
@@ -117,6 +118,38 @@ export function officialListMembers(people,observations,windows={},elections={},
   return sorted;
 }
 
+/** The members a chamber's last list before its current parliament named, who sit in neither house of the new one:
+ *  added to `out` with that list's date and the election that followed it, so a defeated or retired member stays on
+ *  their party's page, on the roster of that date and never as sitting. The chamber needs a reviewed term window
+ *  (snapshot_party_windows) and a list inside it; without the new list nobody is known to have left. Matching is
+ *  officialListMembers': an exact full name or listed alias, in a chamber the row sat in, one party and one seat. */
+export function departedMembers(people,observations,windows={},elections={},reference=[],out={}) {
+  const lists=(observations || []).filter(o=>o?.basis==='official list' && ISO_DAY.test(String(o.as_of || '')) && typeof o.party==='string' && o.party.trim());
+  const names=o=>[o.name,...(o.aliases || [])].map(rosterFold);
+  const seated=new Set(Object.values(out).flat().map(m=>`${rosterFold(m.name)}|${m.jurisdiction}`));
+  for(const [chamber,window] of Object.entries(windows)){
+    const own=lists.filter(o=>o.chamber===chamber),start=window?.start;
+    if(!ISO_DAY.test(String(start || '')) || !own.some(o=>o.as_of>=start))continue;
+    const date=own.map(o=>o.as_of).filter(d=>d<start).sort().at(-1);
+    const before=own.filter(o=>o.as_of===date),now=new Set(lists.filter(o=>o.as_of>=start && o.jurisdiction===before[0]?.jurisdiction).flatMap(names));
+    for(const o of before){
+      const mine=names(o),party=o.party.trim();
+      if(mine.some(n=>now.has(n) || seated.has(`${n}|${o.jurisdiction}`)) || before.filter(x=>names(x).some(n=>mine.includes(n))).length!==1)continue;
+      const rows=(people || []).filter(p=>rosterFold(p.name).includes(' ') && (p.chambers || []).includes(chamber) && mine.includes(rosterFold(p.name)));
+      const known=rows.length ? rows : (reference || []).filter(p=>[p.name,...(p.aliases || [])].some(n=>mine.includes(rosterFold(n))) &&
+        (p.electorates || []).some(e=>e.chamber===chamber));
+      if(known.length!==1)continue;
+      const p=known[0],next=(elections[o.jurisdiction] || []).filter(d=>ISO_DAY.test(d) && d>date).sort()[0] || start;
+      (out[party] ||= []).push({name:p.name,pid:(rows.length ? p.pid : p.legacy_person_id || p.person_id) || null,jurisdiction:o.jurisdiction,chamber,
+        electorate:o.electorate || null,as_of:date,next_election:next,...(rows.length ? {} : {reference:true})});
+    }
+  }
+  const sorted={};
+  for(const party of Object.keys(out).sort((a,b)=>a.localeCompare(b)))
+    sorted[party]=out[party].sort((a,b)=>a.name.localeCompare(b.name) || String(a.chamber).localeCompare(String(b.chamber)));
+  return sorted;
+}
+
 /** Jurisdiction -> election days the repository records: the electorate release's coverage, and each
  *  committed election hub config (scripts/hubs/vic-election-2026.json: election_day). */
 export function recordedElections(manifest,hubsDir=join(SCRIPTS,'hubs')) {
@@ -146,15 +179,29 @@ export function withEndedHouses(seats,ended=ENDED_HOUSES) {
   return out;
 }
 
+/** A division row whose address is a seat-only member's (`reference`), from a parliament that member has not sat in, is
+ *  another person of the same name: Senator Steve Martin's votes of 2018 and 2019 are not those of Steve Martin, elected
+ *  for Benambra in 2026. It is marked `namesake`, and the party pages keep it apart (party-page.js partyMembers). */
+export function markNamesakes(rows,parliamentsOf,seats) {
+  const own=new Map();
+  for(const m of Object.values(seats).flat())if(m.reference)own.set(personUrl(m.name),(own.get(personUrl(m.name)) || new Set()).add(m.jurisdiction));
+  for(const row of rows){
+    const theirs=row.slug && own.get(`/subject/person/${row.slug}`);
+    if(theirs && ![...(parliamentsOf(row) || [])].some(j=>theirs.has(j)))row.namesake=true;
+  }
+  return rows;
+}
+
 function seatRosters(publicRoot) {
   const people=JSON.parse(readFileSync(join(publicRoot,'parliamentarians.json'),'utf8')).people;
   const manifest=JSON.parse(readFileSync(join(publicRoot,'electorates','manifest.json'),'utf8'));
   const asset=url=>JSON.parse(readFileSync(join(publicRoot,...String(url).split('/').filter(Boolean)),'utf8'));
   const elections=recordedElections(manifest);
   const windows=JSON.parse(readFileSync(join(SCRIPTS,'roster_service.json'),'utf8')).snapshot_party_windows;
-  const seats=seatRosterMembers(people,asset(manifest.index_url).electorates,elections,asset(manifest.people_url).people,windows);
+  const reference=asset(manifest.people_url).people;
+  const seats=seatRosterMembers(people,asset(manifest.index_url).electorates,elections,reference,windows);
   const lists=JSON.parse(readFileSync(join(publicRoot,'data','roster-list-parties.json'),'utf8')).observations;
-  return withEndedHouses(officialListMembers(people,lists,windows,elections,seats));
+  return withEndedHouses(departedMembers(people,lists,windows,elections,reference,officialListMembers(people,lists,windows,elections,seats)));
 }
 
 /** Party -> the bills the federal bills register records a sponsor of that party for, newest first: key, title,
@@ -176,7 +223,7 @@ export function sponsoredBills(bills,accepted) {
 
 export function partyIndexFile(publicRoot=PUBLIC) {
   const dir=join(publicRoot,'divisions');
-  const parties=new Map();
+  const parties=new Map(),parliaments=new Map();
   for(const file of readdirSync(dir).filter(f=>/^division-.+\.json$/.test(f)).sort()){
     const division=JSON.parse(readFileSync(join(dir,file),'utf8'));
     const date=String(division.date || '');
@@ -188,6 +235,7 @@ export function partyIndexFile(publicRoot=PUBLIC) {
       const key=m.person_slug || name.toLowerCase();
       const row=members.get(key) || {name,slug:m.person_slug || null,last:date,divisions:0};
       row.divisions++;
+      parliaments.set(row,(parliaments.get(row) || new Set()).add(division.jurisdiction));
       if(date>row.last)row.last=date;
       members.set(key,row);
     }
@@ -196,8 +244,10 @@ export function partyIndexFile(publicRoot=PUBLIC) {
   for(const [party,members] of [...parties].sort((a,b)=>a[0].localeCompare(b[0])))
     out[party]=[...members.values()].sort((a,b)=>b.last.localeCompare(a.last) || a.name.localeCompare(b.name));
   const read=path=>JSON.parse(readFileSync(join(publicRoot,...path.split('/')),'utf8')),index=read('bills/index.json');
+  const seat_rosters=seatRosters(publicRoot);
+  markNamesakes([...parties.values()].flatMap(m=>[...m.values()]),row=>parliaments.get(row),seat_rosters);
   return {version:1,source:'Recorded divisions (They Vote For You and the parliamentary division records); verified electorate rosters; the federal bills register',
-    parties:out,seat_rosters:seatRosters(publicRoot),bills:sponsoredBills(index.bills,read('facts/sponsor-parties.json')),
+    parties:out,seat_rosters,bills:sponsoredBills(index.bills,read('facts/sponsor-parties.json')),
     bills_generated_at:typeof index.generated_at==='string' ? index.generated_at : null};
 }
 

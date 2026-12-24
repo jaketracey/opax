@@ -1,5 +1,5 @@
 import { VIC_ELECTION_POLLS_CLOSE, vicAssemblyEnded, vicCouncilEnded } from './vic-election.js?v=7e7ebc4ef3';
-import { personUrl, partyUrl } from './canonical-urls.js?v=e041a2e548';
+import { personUrl, partyUrl } from './canonical-urls.js?v=3248d0175f';
 /* Electorate reference pages. Independently loadable; no funding-data dependency. */
 import { shortDate } from './format.js';
 import { renderNotFound } from './not-found.js';
@@ -9,8 +9,8 @@ export const nextStepsReady = import('./next-steps.js').then((module) => { nextS
 import { partyLabelHTML, statusLabelHTML, sourceLineHTML } from './labels.js?v=3d4c26573f';
 import { pageMenuHTML as moreMenuHTML } from './page-actions-menu.js?v=8640c3d1ca';
 // The person page reads its verified-roster and dated official-list party fallbacks through this module (roster-party.js).
-export { rosterSeatParty, rosterListParty, rosterProfileParty } from './roster-party.js';
-import { VIC_DECLARATIONS, declarationFor, declarationBody, electorateTitle, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicExpiredPhrase } from './vic-term.js?v=3ad71ca73a';
+export { rosterSeatParty, rosterListParty, rosterProfileParty, formerReferencePeople } from './roster-party.js';
+import { VIC_DECLARATIONS, declarationFor, declarationBody, electorateTitle, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicFormerRole, vicExpiredPhrase } from './vic-term.js?v=d7d7243d34';
 // A vacancy recorded in the release itself, and its last member, are read and worded in one module.
 import { seatVacancy, vacatedSeat, lastMemberText, servedText } from './seat-vacancy.js';
 export { seatVacancy, vacatedSeat };
@@ -70,10 +70,13 @@ export function recordedRepresentationHTML(representation, electorates) {
   return name + (representation.state && representation.chamber !== 'senate' && !statewide ? `, ${esc(representation.state)}` : '');
 }
 /** The person header's seat line for a member of a Victorian house whose term has ended, in the words the
- *  server's head prints: "Member for Richmond until the Assembly expired on 3 November", the seat linked.
+ *  server's head prints: "Member for Richmond until the Assembly expired on 3 November", the seat linked. Once
+ *  the new parliament's roster is in, a member it does not name is "former Member for Bendigo East".
  *  Empty for anyone a seat's row does not name (public/vic-term.js), who keeps the plain seat line. */
 export function personTermLineHTML(person, electorates = []) {
   const row = person ? vicTermEnd(person, electorates)?.row : null;
+  const former = row ? null : vicFormerRole(person, electorates);
+  if (former) return former.word + (former.row?.url ? `<a href="${esc(former.row.url)}">${esc(former.seat)}</a>` : esc(former.seat));
   if (!row) return '';
   const seat = row.url ? `<a href="${esc(row.url)}">${esc(row.name)}</a>` : esc(row.name);
   return `Member for ${seat}${row.chamber === 'vic_lc' ? ' Region' : ''} ${esc(vicExpiredPhrase(row))}`;

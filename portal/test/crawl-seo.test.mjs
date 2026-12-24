@@ -98,10 +98,12 @@ test('the server page shows the same parliamentarian count as the browser page',
   // 3 December 2026 (scripts/state_list_rosters.py): Labor +43, Liberal +24, Greens +3. The same people, by
   // their existing full-name profiles; none is added as a second, seat-only person. Three of the Liberals
   // (Davies, Henskens, Taylor) recorded only their seat before the 2023 redistribution; the list's seat was added.
-  assert.equal(shown.Labor, 540);
+  // The 61st Parliament of Victoria (lists of 24 December 2026) adds its members with no speeches yet: Labor +1,
+  // Liberal +52, Greens +12. The 80 members who left stay, on the roster of 9 September 2026.
+  assert.equal(shown.Labor, 541);
   // The separately identified Dickson member adds one former Liberal.
-  assert.equal(shown.Liberal, 372);
-  assert.equal(shown.Greens, 54);
+  assert.equal(shown.Liberal, 424);
+  assert.equal(shown.Greens, 66);
 });
 
 test('an SA Council list-only profile is a sitting MLC with no speeches attributed yet', async () => {

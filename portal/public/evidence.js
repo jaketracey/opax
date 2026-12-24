@@ -1,4 +1,4 @@
-import { personUrl, partyUrl } from './canonical-urls.js?v=e041a2e548';
+import { personUrl, partyUrl } from './canonical-urls.js?v=3248d0175f';
 /* Source-backed connections. Only unambiguous identities are displayed. */
 import {shortDate} from './format.js';
 import { evidenceDateHTML } from './evidence-date.js';

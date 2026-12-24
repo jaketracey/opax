@@ -10,6 +10,7 @@ import {seatVacancy, vacatedSeat, vacancyText, lastMemberText, servedText} from 
 import {profileHTML, personElectorateLinksHTML, personRepresentationRows, directorySpec} from '../public/electorates.js';
 import {VIC_ELECTION_ASSET, VIC_ELECTION_PLACES} from '../public/vic-election.js';
 import {loadWorker, offline} from './worker-harness.mjs';
+import {outgoingManifest} from './fixtures/outgoing-vic.mjs';
 
 beforeEach(t => t.mock.timers.enable({apis: ['Date'], now: Date.parse('2026-11-16T10:00:00+11:00')}));
 const publicRoot = new URL('../public/', import.meta.url);
@@ -22,7 +23,7 @@ const compile = async entry => {
 const {renderVicElection, findSeats, recorded, rosterDate} = await compile('../src/vic-election.ts');
 const {validateVicElection} = await compile('../src/vic-election-data.ts');
 
-const manifest = json('electorates/manifest.json');
+const manifest = outgoingManifest;
 const index = json(manifest.index_url);
 const people = json(manifest.people_url).people;
 const hub = json(VIC_ELECTION_ASSET);
@@ -168,7 +169,7 @@ test('the electorate page says vacant with the last member, and the directory ro
   assert.ok(otherHeld.textContent.includes(other.representatives[0].person.name));
   // The directory: one Vacant row, no member named on it.
   const realFetch = globalThis.fetch;
-  globalThis.fetch = async url => Response.json(json(String(url)));
+  globalThis.fetch = async url => Response.json(String(url) === '/electorates/manifest.json' ? outgoingManifest : json(String(url)));
   try {
     const spec = await directorySpec();
     const rows = spec.items.filter(e => e.jurisdiction === 'vic').map(e => [e.name, e.chamber, new JSDOM(spec.row(e)).window.document.querySelector('.el-holders').textContent]);
@@ -202,6 +203,9 @@ test('his person page gives the seat with the dates of his service and never rea
 const restore = offline();
 after(restore);
 const worker = await loadWorker(new URL('../src/index.ts', import.meta.url).pathname, publicRoot.pathname);
+// The Worker reads the outgoing parliament's release, as it did until the 61st Parliament's roster was published.
+const published = worker.env.ASSETS.fetch;
+worker.env.ASSETS.fetch = async req => new URL(req.url).pathname === '/electorates/manifest.json' ? Response.json(outgoingManifest) : published(req);
 Object.assign(worker.env, {VIC_ELECTION_HUB_ENABLED: 'true', VIC_ELECTION_APP_ENABLED: 'true'});
 const page = async path => {
   const response = await worker.fetch(path);

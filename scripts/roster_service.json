@@ -137,6 +137,18 @@
     "D O’Brien"
   ],
   "snapshot_party_windows": {
+    "vic_la": {
+      "start": "2026-11-28",
+      "end": "2030-11-30",
+      "source_url": "https://www.legislation.vic.gov.au/in-force/acts/constitution-act-1975",
+      "note": "The 61st Parliament's Assembly: elected 28 November 2026; the next general election is on the last Saturday in November 2030, 30 November 2030 (Constitution Act 1975 (Vic) s 38; Electoral Act 2002 (Vic)). The Assembly's dated member list says who sits only until then."
+    },
+    "vic_lc": {
+      "start": "2026-11-28",
+      "end": "2030-11-30",
+      "source_url": "https://www.legislation.vic.gov.au/in-force/acts/constitution-act-1975",
+      "note": "The 61st Parliament's Council: elected 28 November 2026; the next general election is on the last Saturday in November 2030, 30 November 2030 (Constitution Act 1975 (Vic) s 38; Electoral Act 2002 (Vic)). The Council's dated member list says who sits only until then."
+    },
     "nsw_la": {
       "start": "2023-03-25",
       "end": "2027-03-27",

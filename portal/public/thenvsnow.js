@@ -27,7 +27,7 @@
  * never innerHTML.
  */
 import { machineLabelHTML } from './labels.js?v=3d4c26573f'
-import {personUrl} from './canonical-urls.js?v=e041a2e548';
+import {personUrl} from './canonical-urls.js?v=3248d0175f';
 import {isMultiSpeaker, isUnattributed, speakerLabel, resolvedParticipants, groupAvatarHTML} from './speech-attribution.js?v=1350457c5d';
 
 const ASK_URL = '/api/ask'

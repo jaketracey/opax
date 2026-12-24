@@ -22,7 +22,7 @@ import {partyReturnFigures, industryName} from './register-tables.js?v=7254383d1
 // Styles: money-explain.css, loaded with the module.
 
 import { sourceLineHTML, partyLabelHTML } from './labels.js?v=3d4c26573f';
-import { subjectUrl } from './canonical-urls.js?v=e041a2e548';
+import { subjectUrl } from './canonical-urls.js?v=3248d0175f';
 import { shortMoney, shortDate } from './format.js?v=9fcab43d8d';
 
 const STYLE_HREF = '/money-explain.css?v=98bb42435e';

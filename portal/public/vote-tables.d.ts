@@ -11,7 +11,8 @@ export function billDivisionTablesHTML(divisions?: object[], titles?: Record<str
 export function divisionTableConfig(params?: Record<string,string>, caption?: string, pageType?: string): DataTableConfig;
 export function voteScopeLine(shown: number, total: number, recorded?: boolean): string;
 export function voteTableConfig(person: string | string[], caption?: string): DataTableConfig;
-export function personVoteKeys(name: string, personId?: string, votes?: Record<string,unknown> | null): string[];
+export function personVoteKeys(name: string, personId?: string, votes?: Record<string,unknown> | null, states?: string[] | null): string[];
+export function namesakeVotesLine(name: string, votes?: Record<string,unknown> | null, states?: string[] | null): string;
 export function personVoteRecords(keys?: string[], votes?: Record<string,unknown> | null, recentData?: object | null): {rows: object[]; recorded: boolean};
 export function divisionIdentity(division?: object | null): string;
 export function divisionRows(divisions?: object[], deduplicate?: boolean, titles?: Record<string,string>): Row[];

@@ -1,5 +1,5 @@
 import {donorDisclosure} from './donor-disclosure.js?v=2fc9bfa365';
-import {subjectUrl} from './canonical-urls.js?v=e041a2e548';
+import {subjectUrl} from './canonical-urls.js?v=3248d0175f';
 import {moneyFlowType, filterMoneyEdges, readMoneyFilters} from './money-records.js?v=ia-ux-20260908-2';
 
 const labels={receipts:'Political receipts',contracts:'Contract values',grants:'Grant awards'};
