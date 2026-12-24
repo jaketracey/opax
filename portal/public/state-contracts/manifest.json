@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "as_of": "2026-12-18",
+  "as_of": "2026-12-24",
   "count": 106404,
-  "bytes": 8713643,
-  "sha256": "06ec90d5d9e08eeeba96f5583ca9c25f9bbbfd4e6cdc1d5459c0102615f8be1c",
+  "bytes": 9489341,
+  "sha256": "e540d207b702442dc5b48f1638fb372dc873d8c6715d41cac44981e47854528f",
   "sources": {
     "QLD": {
       "name": "Queensland Open Data Portal",
@@ -136,7 +136,7 @@
     "VIC": {
       "name": "Buying for Victoria contract register and public audit reports",
       "url": "https://www.tenders.vic.gov.au/contract/buyerIndex",
-      "coverage": "Victoria includes 443 contract listing pages from 315 agency listings and selected audited contracts. Listing dates are contract commencement dates. Supplier fields are blank in the listing extract.",
+      "coverage": "Victoria includes 443 contract listing pages from 315 agency listings and selected audited contracts. Listing dates are contract commencement dates. Supplier names come from matched notices or the October 2026 Victorian contracts extract where indicated.",
       "inputs": [
         {
           "url": "https://www.audit.vic.gov.au/report/modernising-myki",
@@ -1939,7 +1939,7 @@
     "WA": {
       "name": "Tenders WA, preserved by the Internet Archive",
       "url": "https://web.archive.org/web/*/https://www.tenders.wa.gov.au/watenders/contract/list.action*",
-      "coverage": "Western Australia includes awards from 29 archived Tenders WA listing captures and selected WA Government announcements. Archived lists publish award dates and whole-dollar contract values. Supplier fields are blank in the listing extract.",
+      "coverage": "Western Australia includes awards from 29 archived Tenders WA listing captures and selected WA Government announcements. Archived lists publish award dates and whole-dollar contract values. Supplier names are available for some records from archived contract details.",
       "inputs": [
         {
           "url": "https://www.wa.gov.au/government/media-statements/Cook%20Labor%20Government/Port-of-Bunbury-towage-contract-awarded-to-new-operator-20261112",
@@ -2410,5 +2410,6 @@
       "latest": "2026-10-16",
       "amounts_missing": 33
     }
-  }
+  },
+  "detail_inputs_sha256": "3fe556d915994db0990de42f6752e70234f1de46e1c79c29d21256c0d330300f"
 }

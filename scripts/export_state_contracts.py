@@ -54,6 +54,7 @@ def qld_rows(path):
             yield {
                 "id": "qld:" + entry["row_key"], "jurisdiction": "QLD",
                 "title": entry["description"] or entry["reference"] or "Queensland contract disclosure",
+                "start_date": entry.get("start_date"), "end_date": entry.get("end_date"),
                 "supplier": entry["supplier_name"], "supplier_abn": entry["supplier_abn"],
                 "agency": entry["agency"], "award_date": day, "financial_year": entry["financial_year"],
                 "amount": amount(entry["amount"]), "reference": entry["reference"] or None,
@@ -71,6 +72,9 @@ def act_rows(path):
                 basis += " · GST " + entry["Gst"].lower()
             yield {
                 "id": f"act:pfs5-8d64:{line}", "jurisdiction": "ACT", "title": entry["Contract Title"],
+                "end_date": parse_date(entry.get("Expiry Date"), "%d %B %Y"),
+                "contract_type": entry["Contract Type"].replace("_", " ").capitalize() or None,
+                "unspsc": entry.get("UNSPSC Classification") or None,
                 "supplier": entry["Contractor Name"] or None, "supplier_abn": entry["Abn"] or None,
                 "agency": entry["Directorate"], "award_date": day, "financial_year": financial_year(day),
                 "amount": amount(entry["Contract Amount"]), "reference": entry["Contract Number"],
@@ -78,6 +82,39 @@ def act_rows(path):
                 "description": entry["Brief Description Of Contract"] or None,
                 "value_basis": basis, "url": ACT_URL,
             }
+
+
+def published_end(start, end):
+    # Some historical notices have inverted terms or a stray millennium.
+    # Never repair by swapping fields or guessing the intended year.
+    if not end or not 1901 <= date.fromisoformat(end).year <= 2150 or (start and start > end):
+        return None
+    return end
+
+
+def submissions(value):
+    value = str(value).strip()
+    return int(value) if re.fullmatch(r"[0-9]{1,8}", value) else None
+
+
+def tas_period(labels):
+    # Options to extend are separate from the published term.
+    period = re.match(r"From (\d{2}/\d{2}/\d{4}) to (\d{2}/\d{2}/\d{4})\b",
+                      labels.get("Period of the Contract", ""))
+    if not period:
+        return None, None
+    return tuple(parse_date(day, "%d/%m/%Y") for day in period.groups())
+
+
+def tas_suppliers(section):
+    # Other tables include invited businesses and the contract superintendent.
+    for table in section.select("table"):
+        label = table.find_previous("label")
+        if label and label.get_text(" ", strip=True).rstrip("*").strip() == "Successful Supplier(s)":
+            for row in table.select("tr"):
+                cells = row.find_all("td", recursive=False)
+                if cells:
+                    yield cells[0].get_text(" ", strip=True)
 
 
 def tas_rows(directory):
@@ -96,12 +133,8 @@ def tas_rows(directory):
         if labels["Status"] != "Awarded":
             raise ValueError(f"Expected awarded notice {notice_id}")
         day = parse_date(labels["Awarded Date"], "%d/%m/%Y")
-        suppliers = []
-        for table in section.select("table"):
-            if "Allocated Amount" not in table.get_text(" ", strip=True):
-                continue
-            suppliers.extend(cells[0].get_text(" ", strip=True) for row in table.select("tr")
-                             if (cells := row.find_all("td", recursive=False)))
+        start, end = tas_period(labels)
+        suppliers = tas_suppliers(section)
         total = labels.get("Total Contract Value", "")
         matched = re.fullmatch(
             r"\$\s*([\d,.]+)(\s+This is an estimated value\.)?(\s+\(This does not include the value of the option to extend\.\))?",
@@ -115,6 +148,9 @@ def tas_rows(directory):
         yield {
             "id": f"tas:{notice_id}", "jurisdiction": "TAS", "title": labels["Procurement Title"],
             "supplier": " · ".join(dict.fromkeys(suppliers)) or None, "supplier_abn": None,
+            "start_date": start, "end_date": end,
+            "unspsc": labels.get("UNSPSC Category") or None,
+            "submissions": submissions(labels.get("Total Number of Bids Received")),
             "agency": section.select_one('ul[name="Agency"] li').get_text(" ", strip=True),
             "award_date": day, "financial_year": financial_year(day),
             "amount": amount(matched[1].replace(",", "")) if matched else None,
@@ -133,6 +169,47 @@ SNAPSHOT = Path("data/promoted/state-contracts/contracts.ndjson.gz")
 MANIFEST = Path("portal/public/state-contracts/manifest.json")
 
 
+DETAIL_FIELDS = ("start_date", "end_date", "detail_url", "detail_captured", "contract_type", "unspsc",
+                 "price_type", "published_status", "status_date", "submissions")
+
+
+def with_details(row):
+    """Normalise pre-detail extracts without conflating award and commencement."""
+    if row["id"].startswith(("vic:buying-for-victoria:", "nsw:homes:")):
+        row["start_date"] = row["award_date"]
+    for field in DETAIL_FIELDS:
+        row.setdefault(field, None)
+    if row["submissions"] is not None and (type(row["submissions"]) is not int or row["submissions"] < 0):
+        raise ValueError(f"Invalid submissions for {row['id']}")
+    if bool(row["published_status"]) != bool(row["status_date"]):
+        raise ValueError(f"Undated status for {row['id']}")
+    for field in ("start_date", "end_date", "detail_captured", "status_date"):
+        day = row[field]
+        if day is not None and (date.fromisoformat(day).isoformat() != day or not 1901 <= int(day[:4]) <= 2150):
+            raise ValueError(f"Invalid {field} for {row['id']}")
+    if row["start_date"] and row["end_date"] and row["end_date"] < row["start_date"]:
+        raise ValueError(f"Reversed contract term for {row['id']}")
+    if row["detail_url"] and not row["detail_url"].startswith("https://"):
+        raise ValueError(f"Invalid detail source for {row['id']}")
+    return row
+
+
+def retain_details(row, previous):
+    """A sparse re-export of an unchanged listing must not erase reviewed facts."""
+    if not previous or any(row.get(key) != previous.get(key) for key in (
+            "id", "url", "agency", "title", "reference", "award_date", "amount", "value_basis")):
+        return row
+    for key in ("supplier", "supplier_abn", "start_date", "end_date"):
+        if row.get(key) and previous.get(key) and row[key] != previous[key]:
+            return row
+    for key in ("supplier", "supplier_abn", "procurement_method", *DETAIL_FIELDS):
+        if row.get(key) is None and previous.get(key) is not None:
+            row[key] = previous[key]
+    if row["id"].startswith("vic:buying-for-victoria:") and not row.get("description"):
+        row["description"] = previous.get("description")
+    return with_details(row)
+
+
 def reviewed_additions(root, base_root, append=False):
     """Replace or supplement jurisdictions in a verified snapshot using reviewed local extracts."""
     compressed = (base_root / SNAPSHOT).read_bytes()
@@ -149,10 +226,10 @@ def reviewed_additions(root, base_root, append=False):
 
     sources = json.loads((root / "reviewed-sources.json").read_text())
     groups = {jur: [] for jur in sources}
-    fields = base[0].keys()
+    fields = with_details(base[0].copy()).keys()
     with (root / "reviewed-awards.ndjson").open() as stream:
         for line in stream:
-            row = json.loads(line)
+            row = with_details(json.loads(line))
             jurisdiction = row["jurisdiction"]
             day = row["award_date"]
             if (
@@ -178,6 +255,8 @@ def reviewed_additions(root, base_root, append=False):
     additions = []
     for jurisdiction, rows in groups.items():
         source = sources[jurisdiction]
+        for row in rows:
+            retain_details(row, base_by_id.get(row["id"]))
         inputs = source["inputs"]
         if not inputs or any(
             urlsplit(item["url"]).scheme != "https" or not re.fullmatch(r"[0-9a-f]{64}", item["sha256"])
@@ -192,7 +271,7 @@ def reviewed_additions(root, base_root, append=False):
                 previous = base_by_id.get(row["id"])
                 if previous is None:
                     additions.append(row)
-                elif previous != row:
+                elif with_details(previous.copy()) != row:
                     raise ValueError(f"Append would change existing award {row['id']}")
             rows = [row for row in retained if row["jurisdiction"] == jurisdiction] + [
                 row for row in rows if row["id"] not in base_by_id
@@ -218,13 +297,16 @@ def write_snapshot(root, as_of, rows, sources, retained=(), prefix=b""):
     compressed = prefix
     if encoded:
         compressed += gzip.compress(
-            "".join(json.dumps(r, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
+            "".join(json.dumps(with_details(r), ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
                     for r in encoded).encode(), mtime=0,
         )
     receipt = {
         "schema": 1, "as_of": as_of.isoformat(), "count": count, "bytes": len(compressed),
         "sha256": hashlib.sha256(compressed).hexdigest(), "sources": sources,
     }
+    details = root / SNAPSHOT.with_name("detail-inputs.ndjson")
+    if details.exists():
+        receipt["detail_inputs_sha256"] = digest(details)
     (root / SNAPSHOT).write_bytes(compressed)
     (root / MANIFEST).write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({jur: source["count"] for jur, source in sources.items()}))

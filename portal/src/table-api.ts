@@ -185,7 +185,7 @@ export async function tableApi(request: Request, env: TableEnv, ctx?: ExecutionC
     const csv=url.searchParams.get('format')==='csv'
     if ((url.searchParams.getAll('format').length>1 || url.searchParams.has('format') && !csv)) return errorResponse(400,'invalid_query')
     const key=stateKey(query,csv)
-    const digest=await tableQueryHash([name==='state-contracts' ? 'table-v4' : 'table-v3',version,env.CACHE_EPOCH || '',name,key].join('|'))
+    const digest=await tableQueryHash([name==='state-contracts' ? 'table-v5' : 'table-v3',version,env.CACHE_EPOCH || '',name,key].join('|'))
     const headers=new Headers({'cache-control':'public, max-age=60, s-maxage=60','etag':`"${digest}"`})
     headers.set('content-location','/api/table/'+name+'?'+key)
     if (url.searchParams.size || csv || name==='act-invoices') headers.set('x-robots-tag','noindex')

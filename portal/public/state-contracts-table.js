@@ -26,14 +26,24 @@ export const stateContractColumns = [
   facet('jurisdiction', 'Jurisdiction'),
   { key: 'amount', label: 'Disclosed value', type: 'money', facet: 'range' },
   { key: 'award_date', label: 'Record date', type: 'date', basisKey: 'date_basis' },
+  { key: 'start_date', label: 'Contract start', type: 'date' },
+  { key: 'end_date', label: 'End date', type: 'date' },
   facet('financial_year', 'Financial year'),
   text('contract_number', 'Contract number'),
   text('value_basis', 'Value basis'),
   text('procurement_method', 'Procurement method'),
+  text('contract_type', 'Contract type'),
+  text('unspsc', 'UNSPSC category'),
+  text('price_type', 'Price type'),
+  text('published_status', 'Published status'),
+  { key: 'status_date', label: 'Status as at', type: 'date' },
+  { key: 'submissions', label: 'Submissions received', type: 'count' },
   text('supplier_abn', 'Published ABN'),
   text('description', 'Description'),
   { ...text('id', 'Record ID'), sortable: false },
   { ...text('url', 'Source'), sortable: false },
+  { key: 'detail_captured', label: 'Detail archive date', type: 'date', sortable: false },
+  { ...text('detail_url', 'Additional source'), sortable: false },
   { ...text('date_basis', 'Date basis'), sortable: false, computed: true },
 ];
 
@@ -41,7 +51,7 @@ export const stateContractsTableConfig = (jurisdictions = []) => ({
   id: 'state-contracts-table', caption: 'State and territory contract disclosures', pageType: 'state-contracts',
   // Keep a valid jurisdiction selected even if a search has no matches there.
   columns: stateContractColumns.map(c => c.key === 'jurisdiction' ? { ...c, facetOptions: jurisdictions } : c),
-  columnsVisible: ['title', 'supplier', 'agency', 'jurisdiction', 'amount', 'value_basis', 'award_date', 'contract_number'],
+  columnsVisible: ['title', 'supplier', 'agency', 'jurisdiction', 'amount', 'value_basis', 'award_date', 'end_date', 'contract_number'],
   source: { endpoint: STATE_CONTRACTS_ENDPOINT }, defaultSort: { key: 'award_date', dir: 'desc' },
   pageSize: 50, urlKey: 't',
   searchGuide: {hint:'Supplier, ABN or contract', nouns:['contract record','contract records']},
@@ -51,7 +61,7 @@ export const stateContractsTableConfig = (jurisdictions = []) => ({
     { icon: '↗', label: 'Open publisher source', href: row => typeof row.url === 'string' ? row.url : null },
   ],
   export: { filename: 'state-contracts.csv' },
-  phone: { figure: ['amount'], meta: ['supplier', 'agency', 'jurisdiction', 'award_date', {key:'value_basis', omit:['Disclosed value']}] },
+  phone: { figure: ['amount'], meta: ['supplier', 'agency', 'jurisdiction', 'award_date', {key:'end_date', label:'End date'}, {key:'value_basis', omit:['Disclosed value']}] },
 });
 
 // Each record belongs to one jurisdiction. The table's jurisdiction facet counts

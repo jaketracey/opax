@@ -17,6 +17,9 @@ const readReceipt = (env: Env) => env.ASSETS.fetch(new Request('https://local.in
 type Disclosure = {
   id: string; jurisdiction: string; title: string; agency: string; supplier: string | null; supplier_abn: string | null
   amount: number | null; value_basis: string; award_date: string | null; financial_year: string | null
+  start_date: string | null; end_date: string | null; detail_url: string | null; detail_captured: string | null
+  contract_type: string | null; unspsc: string | null; price_type: string | null
+  published_status: string | null; status_date: string | null; submissions: number | null
   contract_number: string | null; procurement_method: string | null; description: string | null; url: string
 }
 
@@ -34,7 +37,8 @@ async function contractRecord(url: URL, env: Env, block: Block, origin: string) 
   if (!env.TABLE_DB) return error(503)
   const result = await Promise.all([
     env.TABLE_DB.prepare(`SELECT id, jurisdiction, title, agency, supplier, supplier_abn, amount, value_basis,
-      award_date, financial_year, contract_number, procurement_method, description, url
+      award_date, start_date, end_date, detail_url, detail_captured, financial_year, contract_number, procurement_method, description, url,
+      contract_type, unspsc, price_type, published_status, status_date, submissions
       FROM table_state_contracts WHERE id = ?`).bind(ids[0]).first<Disclosure>(),
     readReceipt(env).then(res => res.ok ? res.json<Manifest>() : null),
   ]).catch(() => null)
@@ -52,18 +56,30 @@ async function contractRecord(url: URL, env: Env, block: Block, origin: string) 
   const byAbn = abn && STATE_CONTRACTS_PATH + '?' + serializeQuery({q:'ABN ' + abn}, 't')
   const facts = [
     ['Supplier', row.supplier || 'Not recorded'], ['Published ABN', abn || row.supplier_abn, byAbn],
+    ['Contract start', row.start_date && stateContractDateBasis(row.id) !== 'Contract start' ? shortDate(row.start_date) : null],
+    ['End date', row.end_date && shortDate(row.end_date)],
     ['Contract number', row.contract_number], ['Financial year', row.financial_year],
+    ['Status', row.published_status && row.status_date && `${row.published_status} as at ${shortDate(row.status_date)}`],
+    ['Contract type', row.contract_type], ['Price type', row.price_type],
     ['Procurement method', row.procurement_method],
+    ['Submissions received', row.submissions == null ? null : String(row.submissions)],
+    ['UNSPSC category', row.unspsc],
   ].filter(([,v]) => v).map(([label,v,href]) => {
     const link = href ? ` · <a href="${escapeHtml(href)}">Search this ABN</a>` : ''
     return `<div><dt>${label}</dt><dd>${escapeHtml(v)}${link}</dd></div>`
   }).join('')
   const browse = STATE_CONTRACTS_PATH + '?' + serializeQuery({filters:{jurisdiction:[row.jurisdiction]}}, 't')
+  const additional = row.detail_url?.startsWith('https://deangelis.com.au/')
+    ? `<p>Supplier from the <a href="${escapeHtml(row.detail_url)}">October 2026 Victorian contracts extract (CSV)</a> compiled by Matthew De Angelis. Check the original register for changes.</p>`
+    : row.detail_captured
+      ? `<p>Additional details from an archived register entry captured on ${escapeHtml(shortDate(row.detail_captured))}.</p>`
+      : ''
   const notes = sourceLineHTML({ updated:manifest.as_of, dateLabel:'Snapshot', source:source.name,
     originals:[{href:source.url,label:'Publisher register'}, ...(source.licence ? [{href:source.licence,label:'Licence'}] : [])],
     notes:[escapeHtml(source.coverage)], facts:[['OPAX record ID',escapeHtml(row.id)]] })
   const body = `<div class="state-contract-record">
     <dl><div><dt>Disclosed value</dt><dd><strong>${escapeHtml(value)}</strong> ${escapeHtml(row.value_basis)}</dd></div>${facts}</dl>
+    ${additional}
     ${row.description ? `<p>${escapeHtml(row.description)}</p>` : ''}
     <p class="record-core-pages"><a class="ui-button" data-variant="primary" href="${escapeHtml(row.url)}">Open publisher source</a>
     <a href="${escapeHtml(browse)}">Browse ${escapeHtml(row.jurisdiction)} contracts</a></p>
@@ -117,7 +133,7 @@ export async function stateContractsPage(url: URL, env: Env, block: Block, origi
       <nav class="ui-filter-bar state-contract-scopes" aria-label="Matching contracts by jurisdiction">${scopes}</nav>
       ${coverage}
       <details class="ui-disclosure"><summary>Sources · ${escapeHtml(shortDate(manifest.as_of))}</summary>
-        <div class="ui-disclosure-body"><p>Search by supplier, ABN, agency, contract number or subject. Reporting periods and disclosure rules vary. Each publisher defines the contract value. A blank value means no amount was recorded.</p><ul>${sources}</ul>${links}</div>
+        <div class="ui-disclosure-body"><p>Search by supplier, ABN, agency, contract number or subject. Reporting periods and disclosure rules vary. Each publisher defines the contract value. A blank value means no amount was recorded. End dates are the published terms and may change with extensions. A blank end date means OPAX has no verified date.</p><ul>${sources}</ul>${links}</div>
       </details>
       ${url.search ? '' : `<p>${hospitalGuide}</p>`}
       <div data-state-contracts-table>${dataTableHTML(config, page, url)}</div>

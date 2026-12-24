@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
-from export_state_contracts import amount, digest, financial_year
+from export_state_contracts import amount, digest, financial_year, published_end
 from prepare_state_contracts import clean, contract
 
 
@@ -59,10 +59,13 @@ def read_page(path):
 def victoria_rows(page, source):
     expected = ["Contract Number", "Title", "Status", "Start Date", "Expiry Date", "Total Value"]
     table = page.select_one("table.contract-table")
+    # Mobile tables repeat headings within every data cell after hydration.
+    for label in page.select("table.contract-table .tablesaw-cell-label"):
+        label.decompose()
     if table is None or [text(label) for label in table.select("thead th")] != expected:
         raise ValueError("Unexpected Buying for Victoria contract listing format")
     for line in table.select('tr[id^="contractRow"]'):
-        code, title, status, start, _, value = line.find_all("td", recursive=False)
+        code, title, status, start, expiry, value = line.find_all("td", recursive=False)
         if text(status) not in {"Current", "Expired"}:
             continue
         link = title.select_one("a[href]")
@@ -74,6 +77,8 @@ def victoria_rows(page, source):
         yield contract(
             "VIC", f"buying-for-victoria:{number}", text(link), None, source["agency"],
             "Published total contract value", original, reference=text(code),
+            published_status=text(status) if source.get("captured") else None, status_date=source.get("captured"),
+            start_date=day, end_date=published_end(day, local_date(text(expiry), "%d %b %Y", "%d %B %Y")),
             award_date=day, financial_year=financial_year(day), amount=disclosed_amount(text(value)),
         )
 
@@ -99,7 +104,7 @@ def wa_rows(page, capture):
     for line in table.select("tbody tr"):
         if line.select_one("td[colspan]"):
             continue
-        _, reference, title, agency, date, _, value, _ = line.find_all("td", recursive=False)
+        _, reference, title, agency, date, expiry, value, _ = line.find_all("td", recursive=False)
         link = title.select_one("a[href]")
         if link is None:
             continue
@@ -114,6 +119,7 @@ def wa_rows(page, capture):
             "WA", f"tenders-wa:{number}", text(link), None, text(agency),
             "Published contract value", original, reference=text(reference),
             award_date=day, financial_year=financial_year(day), amount=disclosed_amount(text(value)),
+            end_date=published_end(None, local_date(text(expiry), "%Y-%m-%d", "%d/%m/%Y", "%d %b, %Y")),
             description=f"Source listing captured by the Internet Archive on {captured.isoformat()}.",
         )
 
