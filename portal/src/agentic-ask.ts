@@ -29,6 +29,7 @@ import {logWriterRejection} from './research-writer-diagnostics'
 import { TOOL_SPECS, TOPICS, STATES, CHAMBERS, TERMS, runTool, validToolArgs, AGENTIC_TOOLS_VERSION, type ToolDeps, type ToolResult, type Cite, type RelatedCite } from './agentic-tools'
 import { isElectorateDataQuestion, electoratePlan } from './agentic-tool-electorates'
 import { getAskTool } from './tools'
+import { seatText, type NamedSeat } from './tools/speech-data'
 import type { AnswerTally } from './research-evidence'
 import { ResearchError, researchSources, type Research, type ResearchPayload, type QualitativeAnswer, type ReceiptFact, type RemunerationRecord, type ResearchResult, type ResearchStats } from './research-types'
 
@@ -303,6 +304,11 @@ export function factSheet(results: ToolResult[]): { facts: Fact[]; notes: string
       for (const period of p?.service ?? []) {
         const text = serviceText(p.name, period)
         add(text, { kind: 'record', label: text, url: period.url }, [`person:${p.name}`])
+      }
+      // Who holds a seat now, from the dated official list behind its electorate page.
+      for (const seat of (d.seats as NamedSeat[] | undefined) ?? []) {
+        const text = seatText(seat)
+        add(text, { kind: 'record', label: text, url: seat.url }, seat.members.map(m => `person:${m.name}`))
       }
     } else if (r.tool === 'find_quotes') {
       ;(d.passages as { title: string; text: string }[]).slice(0, 3).forEach((p, i) => add(`Passage from ${p.title}: "${p.text.slice(0, 400)}"`, { ...r.cite[i], kind: 'speech' }))
