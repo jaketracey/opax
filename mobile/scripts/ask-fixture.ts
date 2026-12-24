@@ -52,8 +52,32 @@ async function slowStream(res: ServerResponse, mode: string) {
   ).answer;
   // Headers go first, alone: the app shows its first stage before any event.
   await wait(3000);
-  await send(searching!, 9000);
-  await send(retrieved!, 7000);
+  if (mode === 'fixture slow stream') {
+    // As in a research-loop response, a heartbeat precedes the first
+    // lookup. Rejected drafts are interleaved with more reading.
+    const step = (data: object, ms = 0) =>
+      send(event('status', { phase: 'step', step: data }), ms);
+    await send(searching!, 1000);
+    await send(event('status', { phase: 'reading' }), 1000);
+    const lookup = {
+      id: 1,
+      tool: 'search',
+      label: 'Reading source passages',
+      arg: 'housing supply',
+    };
+    await step({ ...lookup, state: 'running' }, 6500);
+    await step({ ...lookup, state: 'done', results: 5 });
+    for (const id of [2, 3, 4]) {
+      const check = { id, tool: 'answer', label: 'Checking the answer' };
+      await step({ ...check, state: 'running' });
+      await step({ ...check, state: 'failed' });
+      await send(event('status', { phase: 'reading' }), 500);
+    }
+    await send(event('status', { phase: 'reading' }), 6000);
+  } else {
+    await send(searching!, 9000);
+    await send(retrieved!, 7000);
+  }
   await send(writing!, 5000);
   if (mode === 'fixture stages only')
     // The model is still thinking: stage events only, for a long while.

@@ -59,7 +59,7 @@ test('step frames retain start and finish order across chunk boundaries and para
   expect(handlers.stage).not.toHaveBeenCalled();
   stream.push(frame({ phase: 'retrieved', sources: [{}, {}] }));
   expect(handlers.reading).toHaveBeenCalledWith(2);
-  expect(handlers.stage).toHaveBeenCalledWith('Writing the answer');
+  expect(handlers.stage.mock.calls).toEqual([['Reviewing the evidence']]);
   expect(() =>
     new AskStream({ ...handlers, step: undefined }).push(text),
   ).not.toThrow();

@@ -3,7 +3,7 @@
 set +x
 set -euo pipefail
 # The store version; keep in step with appVersion in app.config.ts.
-VERSION=1.2.0
+VERSION=1.2.1
 umask 077
 cd "$(dirname "$0")/.."
 UPLOAD=0

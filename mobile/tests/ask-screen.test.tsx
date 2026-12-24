@@ -2314,6 +2314,19 @@ test.each(['before', 'after'] as const)(
       scrollTo.mockClear();
       await fallback();
       expect(scrollTo).not.toHaveBeenCalled();
+
+      // A fast rejection can reach the screen before the new turn lays
+      // out. Never animate to the previous conversation's last turn.
+      jest
+        .mocked(client.askPost)
+        .mockRejectedValueOnce(new AskFailure('rate-limited', 'Busy'));
+      await type('First question in a new chat?');
+      await press('ask-submit');
+      await fallback();
+      expect(byId('ask-error-rate-limited')).not.toEqual([]);
+      expect(scrollTo).toHaveBeenLastCalledWith(
+        expect.objectContaining({ y: -44 }),
+      );
     } finally {
       frame.mockRestore();
       reset.mockRestore();

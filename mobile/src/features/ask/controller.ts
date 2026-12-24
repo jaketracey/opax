@@ -199,8 +199,8 @@ export class AskController {
     // outstanding lookups, including any whose terminal event never arrived.
     this.state = {
       ...this.state,
-      ...p,
       ...(p.stage !== undefined ? { steps: [] } : {}),
+      ...p,
     };
     for (const f of this.listeners) f();
   }
@@ -505,11 +505,21 @@ export class AskController {
           abort.signal,
           {
             stage: (stage) => {
-              if (mine === this.sequence) this.update({ stage });
+              if (mine !== this.sequence) return;
+              // Several drafts can be checked during the same round, even
+              // while a parallel lookup is still returning evidence.
+              if (stage === 'Reviewing the evidence') {
+                if (this.state.stage !== stage)
+                  this.update({ stage, steps: this.state.steps });
+              } else this.update({ stage });
             },
             step: (step) => {
               if (mine === this.sequence)
                 this.update({
+                  ...(step.state === 'running' &&
+                  this.state.stage === 'Writing the answer'
+                    ? { stage: 'Searching the record' as const }
+                    : {}),
                   steps: runningSteps(this.state.steps, step),
                   trail: finishedSteps(this.state.trail, step),
                 });
@@ -518,8 +528,9 @@ export class AskController {
               if (mine === this.sequence)
                 this.update({
                   streaming: this.state.streaming + text,
-                  ...(this.state.stage !== 'Writing the answer' ||
-                  this.state.steps.length
+                  ...(text.trim() &&
+                  (this.state.stage !== 'Writing the answer' ||
+                    this.state.steps.length)
                     ? { stage: 'Writing the answer' as const }
                     : {}),
                   // A recovery's rewrite keeps the first arrival.

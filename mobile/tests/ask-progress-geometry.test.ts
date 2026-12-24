@@ -59,6 +59,18 @@ test('the actual keyboard and tab bar cover content, even when the scroll insets
   expect(visible({ tab: {} })).toBe(true);
 });
 
+test('Duo side tabs only obstruct rows extending into the rail', () => {
+  const tab = { ...frame(0, 678), x: 397, width: 69 };
+  const askProgress = { ...frame(148, 69), x: 16 };
+  expect(visible({ tab, askProgress })).toBe(true);
+  expect(visible({ tab, askProgress: { ...askProgress, width: 390 } })).toBe(
+    false,
+  );
+  expect(visible({ tab, askQuestion: { ...frame(120, 45), width: 420 } })).toBe(
+    false,
+  );
+});
+
 test('an error is measured as a whole block and missing progress never falls back to the question', () => {
   expect(visible({ askProgress: {}, askError: frame(180, 110) })).toBe(true);
   expect(visible({ askProgress: {}, askError: frame(600, 110) })).toBe(false);

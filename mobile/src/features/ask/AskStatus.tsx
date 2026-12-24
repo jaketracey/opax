@@ -63,17 +63,17 @@ export function useHeldLine(text: string, interval: number) {
 }
 
 /**
- * The stage spoken at most every two seconds, kept at screen scope. A pending
+ * The current lookup or stage spoken at most every two seconds. A pending
  * stage is dropped, never spoken late, when the answer ends (the answer's
  * own announcement follows) and when `drop` is called: the tail row under
  * the streamed text has taken VoiceOver's focus and reads the same words.
  */
 export function useAskStageAnnouncer(
-  stage: AskStage | null,
+  stage: string | null,
   /** False once streamed text has replaced the status row. */
   rowShown = stage !== null,
 ) {
-  const [announced, setAnnounced] = useState<AskStage>('Reading your question');
+  const [announced, setAnnounced] = useState('Reading your question');
   const row = useRef(false);
   useEffect(() => {
     row.current = rowShown;
@@ -81,7 +81,7 @@ export function useAskStageAnnouncer(
   const last = useRef<string | null>(null);
   const at = useRef(-Infinity);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const waiting = useRef<AskStage | null>(null);
+  const waiting = useRef<string | null>(null);
   const cancel = useCallback(() => {
     if (timer.current !== null) clearTimeout(timer.current);
     timer.current = null;

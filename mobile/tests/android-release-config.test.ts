@@ -211,6 +211,10 @@ test.each(variants)(
         'POST /api/community/account/apple/delete',
       ]);
     }
+    // 1.2.1 only changes the version relative to the Apple sign-in build.
+    expect(inspected.version).toBe('1.2.1');
+    expect(inspected.extra.appVersion).toBe(inspected.version);
+    inspected.version = inspected.extra.appVersion = '1.2.0';
     const normalised = JSON.stringify(inspected);
     expect(createHash('sha256').update(normalised).digest('hex')).toBe(
       iosPrebuildHashes[variant],

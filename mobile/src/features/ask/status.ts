@@ -70,7 +70,9 @@ export function foundText(
 ): string | null {
   if (reading > 0)
     return `${number(reading)} ${reading === 1 ? 'record' : 'records'} found so far`;
-  const counted = trail.filter((step) => step.results !== undefined);
+  const counted = trail.filter(
+    (step) => step.state === 'done' && step.results !== undefined,
+  );
   const results = counted.reduce((sum, step) => sum + (step.results ?? 0), 0);
   if (!results) return null;
   return `${number(results)} ${results === 1 ? 'result' : 'results'} from ${counted.length} ${counted.length === 1 ? 'lookup' : 'lookups'}`;
