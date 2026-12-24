@@ -3768,11 +3768,13 @@ async function apiPersonTopics(url: URL, env: Env, ctx: ExecutionContext): Promi
   // Division records carry their voters' names, so a member known only from a seat roster is counted in their own
   // parliament: the Senate's 2018 and 2019 divisions are another Steve Martin's, not the Member for Benambra's.
   const person = (await loadPeople(env).catch(() => null))?.byFold.get(foldName(name)), states = person?.rosterOnly ? person.states : null
-  return cachedJson(`/api/person-topics?name=${encodeURIComponent(name)}&scope=split-speakers-v3${states?.length ? `&states=${states.join(',')}` : ''}`, async () => {
+  return cachedJson(`/api/person-topics?name=${encodeURIComponent(name)}&scope=speeches-only-v4${states?.length ? `&states=${states.join(',')}` : ''}`, async () => {
     const collaborator = { prop: 'origin_collaborator', collaborator: name }
     const attribution = await speakerAttribution(env, name)
     const prints = attribution ? null : await speakerPrints(env, name)
-    const speakerClauses = [attribution ? scopedCollaborators(collaborator, attribution) as Record<string, unknown>
+    // A division record names everyone who voted and a release names its minister: neither is a speech, and the page
+    // calls every record counted here one.
+    const speakerClauses = [{ prop: 'label', labelset: 'kind', label: 'speech' }, attribution ? scopedCollaborators(collaborator, attribution) as Record<string, unknown>
       : prints ? scopedCollaborators(collaborator, { speakers: prints }) as Record<string, unknown> : collaborator,
       ...(attribution ? [scopeFilter(attribution)] : []),
       ...(states?.length ? [states.length === 1 ? { prop: 'label', labelset: 'state', label: states[0] }
