@@ -1,11 +1,11 @@
 {
   "status": "approved",
-  "reviewed_commit": "055145c7bfae780bc028bff7c64d3842b022188a",
-  "review_basis": "Codex lane review of retained source bytes, metadata-only licence scope and projection; local promotion explicitly authorised by coverage/bills-tas-act. ACT discovery pacing exception retained and disclosed; unused incomplete overview receipt excluded from projection. All document bodies and source summaries held. Data cleanup wave 1 (10 Nov 2026, finding state-datasets-010): same-day stages kept in source row order, originating house first; projection re-derived from the same retained source bytes, no new acquisition or body publication.",
+  "reviewed_commit": "3b9989723b0e3aa4a36140b921b4bfb94de75b84",
+  "review_basis": "Codex review on 24 December 2026. Replayed the metadata projection and verified each receipt against the staged Git bytes. Checked continuity of IDs, stages and links against the previous release. All linked document bodies and summaries remain held. 176 receipts, 170 bills, 16 changed statuses. Reviewed replacement links on 2026 bills 5, 28 and 38 against the new Parliament pages. One unresolved status retained.",
   "inputs": {
-    "inventory.json": "602754cc1be29cdb486d0eeec6eba4b4bceec4c221d557ca9613bb43b20609e2",
-    "receipts.json": "e49bcbaad7efad0e759097737144548f77b51f32f3e56179a7ba4cced37ca7fe",
-    "hub.json": "1a3078591741e2e8e187d9e5aa04bd9df6316b1ed5e56ae352e3d795faabd78b",
+    "inventory.json": "2a9b5dd3c507707950d4266aac662c6a05aaab95a57b3f90c7008167b89b9d75",
+    "receipts.json": "8e45f5f9260685179b72eefca734300716ecc860eb2c780167f0d33ae5e4693c",
+    "hub.json": "536224e8b66fa2c95aac09e4f1f1ad36372af8f9dd828e3f42136ba7829f733b",
     "acquisition-notes.json": "4bbaa97258b22830a5e110764975ce8aae48b5805fff1049997cc7250d90606a"
   }
 }

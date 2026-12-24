@@ -1,11 +1,11 @@
 {
   "status": "approved",
-  "reviewed_commit": "055145c7bfae780bc028bff7c64d3842b022188a",
-  "review_basis": "Codex lane review of retained source bytes, metadata-only licence scope and projection; local promotion explicitly authorised by coverage/bills-tas-act. ACT discovery pacing exception retained and disclosed; unused incomplete overview receipt excluded from projection. All document bodies and source summaries held. Fix round 1: source-derived dated expiry events from the retained version index, publisher attribution and shared table surface reviewed; no new acquisition or body publication. Data cleanup wave 1 (10 Nov 2026, findings state-datasets-004/-005/-006/-007): summary headings joined by register identifier (Civil Law sponsors, Remuneration Tribunal and Workplace (No 2)/(No 3) identifiers), one logged register-evidenced correction (scripts/corrections/bills-act.json), Revenue 2023 [No 2] alias, duplicate committee-table events merged; projection re-derived from the same retained source bytes, no new acquisition or body publication.",
+  "reviewed_commit": "3b9989723b0e3aa4a36140b921b4bfb94de75b84",
+  "review_basis": "Codex review on 24 December 2026. Replayed the metadata projection and verified each receipt against the staged Git bytes. Checked continuity of IDs, stages and links against the previous release. All linked document bodies and summaries remain held. 11 new receipts with requests spaced over 20 seconds apart. October discovery exception retained separately in acquisition notes. 276 bills, 10 changed statuses, 26 absent from the version index, no invented versions. The 11th Assembly status list is dated 11 December.",
   "inputs": {
-    "inventory.json": "12639762594f20b1e8d5e86a7c0897389b61179fb39d385815e5b67125b256e5",
-    "receipts.json": "72f89db4f48ba09a9cee411e11acadb94ad2f5225ae42b428e19aaa42e519a26",
-    "hub.json": "590f2240a65b24d510dd835980fc7851f6c04a4da56f56e06c5e3a9c2eb2a285",
+    "inventory.json": "8e7385ae88ddf95437956d5c43a3da1ed1d21b8ad422dbade16aab03990a1205",
+    "receipts.json": "d86ef74597afd63ac9489c3486925b597a293fad74a3ea2b50d16020130cfad9",
+    "hub.json": "7c6d3566b0485103d48852b5e6c96376e67c96c05bcba5c0daf4f18e0f22bcba",
     "acquisition-notes.json": "5ca11504fa063d3d62057c71ae5e099fe1736994e6c865c901c43a17267b8601"
   }
 }

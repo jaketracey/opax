@@ -8,7 +8,7 @@ type Event=Receipt & {stage:string;date:string;house:string|null}
 export type StateBill=Receipt & {key:string;jurisdiction:'tas'|'act';source_id:string|null;title:string;parliament:number|null;sponsor_name:string|null;
   introduced_date:string|null;introduction_basis:string;status:string;status_as_of:string;source_updated_date:string|null;stage:string|null;last_action:Event|null;
   events:Event[];sources:{kind:string;label:string;url:string;document_date:string|null;body_status:string}[];licence:Licence;
-  official:{name:string;href:string}|null;source_notes?:string[];metadata_receipts?:Receipt[];version_index_missing?:boolean}
+  official:{name:string;href:string}|null;source_notes?:string[];metadata_receipts?:Receipt[];version_index_missing?:boolean;bill_url?:string|null}
 export type StateBillsHub={schema:number;jurisdiction:'tas'|'act';generated_at:string;scope:string;licence:Licence;bills:StateBill[]}
 export type StateBillsRead=(jurisdiction:'tas'|'act')=>Promise<StateBillsHub>
 const origins={tas:'https://www.parliament.tas.gov.au',act:'https://www.parliament.act.gov.au'}
@@ -41,7 +41,12 @@ const sponsor=(b:StateBill)=>b.official?`<a href="${esc(b.official.href)}">${esc
 const dateLabel=(d:string|null)=>d||'Not published'
 function billHTML(b:StateBill){
   const events=`<h3>Published stages</h3>${b.jurisdiction==='tas'?'<p>The publisher marks second-reading dates as speech dates. Undated amendment flags do not establish event dates.</p>':''}${b.events.length?`<ol class="state-bills-events">${b.events.map(e=>`<li><time>${esc(e.date)}</time> · ${esc(e.stage)}${e.house?' · '+esc(e.house):''}</li>`).join('')}</ol>`:'<p>No dated stages published in the matched register.</p>'}`
-  const documents=`<h3>Versions and explanatory material</h3><p>Read these materials at the publisher. ${esc(b.licence.hold_reason)}.</p>${b.sources.length?`<ul>${b.sources.map(d=>`<li><a href="${esc(d.url)}">${esc(d.label)}</a> <span>· ${esc(d.kind)} · ${d.document_date?esc(d.document_date):'Version date not published'}</span></li>`).join('')}</ul>`:'<p>No document links in the matched version index.</p>'}`
+  // The ACT status list can precede the document index. Only surface an exact
+  // Assembly-supplied register URL for the same bill, never an inferred version.
+  const register=b.jurisdiction==='act' && b.version_index_missing && b.source_id && /^db_\d+$/.test(b.source_id)
+    && b.bill_url===`https://www.legislation.act.gov.au/b/${b.source_id}`
+    ? `<p><a href="${esc(b.bill_url)}">View this bill on the ACT Legislation Register</a></p>` : ''
+  const documents=`<h3>Versions and explanatory material</h3><p>Read these materials at the publisher. ${esc(b.licence.hold_reason)}.</p>${register}${b.sources.length?`<ul>${b.sources.map(d=>`<li><a href="${esc(d.url)}">${esc(d.label)}</a> <span>· ${esc(d.kind)} · ${d.document_date?esc(d.document_date):'Version date not published'}</span></li>`).join('')}</ul>`:'<p>No document links in the matched version index.</p>'}`
   return `<article class="state-bill"><p class="state-bills-kicker">${names[b.jurisdiction]} · ${b.parliament?`${b.jurisdiction==='act'?'Assembly':'Parliament'} ${b.parliament}`:'Parliament not published'} · ${esc(b.source_id||'Publisher bill ID not supplied')}</p><h2>${esc(b.title)}</h2><p class="state-bills-status">${esc(statuses[b.status])} <span>· ${b.jurisdiction==='act'?'Status list dated':'Observed'} ${esc(b.status_as_of)}</span></p><dl><div><dt>Introduced</dt><dd>${esc(dateLabel(b.introduced_date))}</dd></div><div><dt>Sponsor as published</dt><dd>${sponsor(b)}</dd></div><div><dt>Last dated action</dt><dd>${b.last_action?`${esc(b.last_action.date)} · ${esc(b.last_action.stage)}${b.last_action.house?' · '+esc(b.last_action.house):''}`:'Not published'}</dd></div></dl><p>${esc(b.introduction_basis)}. Source-page update: ${esc(dateLabel(b.source_updated_date))}.</p>${(b.source_notes||[]).map(note=>`<p class="state-bills-note">${esc(note)}</p>`).join('')}${b.version_index_missing?'<p class="state-bills-note">This bill is in the status list but absent from the matched version index.</p>':''}${events}${documents}${receipt(b,b.licence)}${b.metadata_receipts?.length?`<details><summary>Metadata sources</summary>${b.metadata_receipts.map(r=>receipt(r,b.licence,'Metadata component')).join('')}</details>`:''}</article>`
 }
 /** Explicit metadata columns keep held bodies outside hydration and CSV too. */

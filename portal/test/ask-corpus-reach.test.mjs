@@ -242,7 +242,10 @@ test('bills, state: legislation reads the ACT and Tasmanian bill registers', asy
   const vad = await reach('legislation', { kind: 'state_bill', jurisdiction: 'act', query: 'voluntary assisted dying' });
   assert.match(vad.rows[0].title, /Voluntary Assisted Dying Bill 2023/); assert.equal(vad.rows[0].introduced_date, '2023-10-31');
   const stadium = await reach('legislation', { kind: 'state_bill', jurisdiction: 'tas', query: 'Macquarie Point' });
-  assert.match(stadium.rows[0].title, /Macquarie Point Planning Permit Bill 2025/);
+  // The newer amendment also matches. Check both titles against their stable IDs.
+  const titles = new Map(stadium.rows.map(row => [row.record_id, row.title]));
+  assert.match(titles.get('au-tas-2025-31'), /Macquarie Point Planning Permit Bill 2025/);
+  assert.match(titles.get('au-tas-2026-58'), /Macquarie Point Development Corporation Amendment Bill 2026/);
 });
 
 test('divisions and votes: count_records counts a chamber year from the complete index', async () => {
