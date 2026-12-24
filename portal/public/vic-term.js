@@ -71,6 +71,41 @@ export function vicTermEnd(person, rows) {
   return ended ? { row: null } : null;
 }
 
+/** Whether both houses of a new parliament are seated: every Victorian row is verified on a roster dated after the
+ *  last term ended, and none is still marked ended. */
+export const vicSeated = (rows) => {
+  const all = Array.isArray(rows) ? rows.filter((row) => victorian(row) && (row.status ?? 'current') === 'current') : [];
+  return ['vic_la', 'vic_lc'].every((chamber) => all.some((row) => row.chamber === chamber)) && !all.some(vicAssemblyEnded) &&
+    all.every((row) => row.representation_status === 'verified' && String(row.representation_as_of || '') > VIC_ASSEMBLY_EXPIRED_AT.slice(0, 10));
+};
+/**
+ * Whether a person with a recorded Victorian seat is out of the new parliament: both houses are seated and no
+ * seat's row names them. A recent speech does not make them a sitting member. A surname print ("McLeish") cannot be
+ * matched to a row, so it is out only when nobody of that surname holds the seat recorded for it.
+ */
+export function vicLeft(person, rows) {
+  const seats = (person?.representation || []).filter(victorian);
+  if (!person?.name || !seats.length || !vicSeated(rows)) return false;
+  const seated = rows.filter(victorian);
+  if (seated.some((row) => (row.representatives || []).some((rep) => vicIsMember(rep, person)))) return false;
+  if (/\s/.test(person.name.trim())) return true;
+  const surname = rosterFold(person.name);
+  return !seats.some((seat) => seated.some((row) => row.chamber === seat.chamber && rosterFold(row.name) === rosterFold(seat.electorate) &&
+    (row.representatives || []).some((rep) => rosterFold(rep.person?.name).endsWith(' ' + surname))));
+}
+/**
+ * "former Member for Bendigo East" for someone out of the new parliament, with the seat's row where the index has one;
+ * null for anyone else, and for a person who sits in another parliament or whose record names another state's.
+ */
+export function vicFormerRole(person, rows) {
+  const recorded = person?.representation || [], seats = recorded.filter(victorian);
+  if (person?.current === true || person?.speech_scope || !seats.length || !recorded.every((r) => victorian(r) || r.jurisdiction === 'federal') || !vicLeft(person, rows)) return null;
+  // Some rosters append portfolios ("Williamstown – Minister for Ports").
+  const { chamber, electorate } = seats.find((r) => !r.end) || seats[0], seat = electorate.split(/\s+[–—-]\s+/)[0].trim();
+  return { word: chamber === 'vic_lc' ? 'former MLC for ' : 'former Member for ', seat,
+    row: rows.find((row) => victorian(row) && row.chamber === chamber && rosterFold(row.name) === rosterFold(seat)) || null };
+}
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** The day the term ended, as a title dates it: "3 November 2026", or "3 Nov 2026" where room is short. */
 export function vicTermEndDay() {

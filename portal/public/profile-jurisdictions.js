@@ -3,8 +3,16 @@ const houses = {representatives:'House of Representatives',senate:'Senate',assem
 export function profileJurisdictions(person) {
   const jurisdictions = [...new Set(person?.states || [])].map(id=>({id,label:parliaments[id]||id}));
   const chambers = [...new Set((person?.chambers || []).filter(c=>!c.includes('committee')))].map(c=>houses[c]||c.replaceAll('_',' '));
-  const representations = (person?.representation || []).filter(r=>person.states.includes(r.jurisdiction)&&person.chambers.includes(r.chamber)&&r.electorate);
-  return {jurisdictions,chambers,representations};
+  const seats = (person?.representation || []).filter(r=>person.states.includes(r.jurisdiction)&&person.chambers.includes(r.chamber)&&r.electorate);
+  // A recorded seat with an end date is one they have left for another (Ryan Batchelor, Southern Metropolitan to
+  // North-Eastern Metropolitan): named as earlier, never beside the seat they hold.
+  return {jurisdictions,chambers,representations:seats.filter(r=>!r.end),earlier:seats.filter(r=>r.end)};
+}
+
+/** The seats left for another in a house they still sit in: a house they have left says "formerly" itself (profileHouses). */
+export function earlierSeats(person) {
+  const {representations,earlier} = profileJurisdictions({states:[],chambers:[],...person});
+  return earlier.filter(r=>representations.some(s=>s.chamber===r.chamber)).map(r=>r.electorate);
 }
 
 /** Each house in the record as one fact with its parliament ("Senate, Federal"),
@@ -26,12 +34,15 @@ export function profileHouses(person, seatsNow = []) {
   const seats = sitting ? seatsNow.filter(s => s?.chamber) : [];
   const open = sitting && !seats.length ? profileAffiliations(person).filter(r => !r.end) : [];
   const now = new Set([...seats, ...open].map(s => s.chamber));
+  // With nothing else dated, a house whose every recorded seat has ended is one they have left.
+  const recorded = person?.representation || [];
+  const left = chamber => recorded.some(r => r.chamber === chamber) && recorded.every(r => r.chamber !== chamber || r.end) && recorded.some(r => !r.end);
   const ids = [...new Set([...seats.map(s => s.chamber), ...(person?.chambers || [])].filter(c => !c.includes('committee')))];
   const rows = ids.map(chamber => {
     const jurisdiction = seats.find(s => s.chamber === chamber)?.jurisdiction || parliamentOf(chamber);
     const house = houses[chamber] || chamber.replaceAll('_', ' ');
     return {chamber, jurisdiction, house, label: jurisdiction ? `${house}, ${parliaments[jurisdiction] || jurisdiction}` : house,
-      status: now.size ? (now.has(chamber) ? 'current' : 'former') : sitting && ids.length > 1 ? 'unknown' : ''};
+      status: now.size ? (now.has(chamber) ? 'current' : 'former') : left(chamber) ? 'former' : sitting && ids.length > 1 ? 'unknown' : ''};
   });
   const order = {current: 0, '': 0, unknown: 0, former: 1};
   rows.sort((a, b) => order[a.status] - order[b.status]);

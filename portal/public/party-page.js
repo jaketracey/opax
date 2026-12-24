@@ -7,7 +7,7 @@ import {fy} from './money-scope.js';
    Pure functions; app.js passes in its helpers. */
 
 import { PARTY_MAP, PARTY_NAMES, PARTY_RENAMES } from './labels.js?v=3d4c26573f';
-import { partyUrl, personUrl, PERSON_PATHS } from './canonical-urls.js?v=e041a2e548';
+import { partyUrl, personUrl, PERSON_PATHS } from './canonical-urls.js?v=3248d0175f';
 // sponsor-party-aliases:begin
 // Generated from scripts/export_bills.py SPONSOR_PARTY_TOKENS.
 const SPONSOR_PARTY_ALIASES = {
@@ -57,7 +57,7 @@ const SPONSOR_PARTY_ALIASES = {
 // Server consumers use these re-exports too, keeping the stamped browser
 // dependencies and their identity tables to one copy in the Worker bundle.
 export * from './labels.js?v=3d4c26573f';
-export * from './canonical-urls.js?v=e041a2e548';
+export * from './canonical-urls.js?v=3248d0175f';
 
 const fold = value => String(value ?? '').normalize('NFKC').replace(/[‘’ʼ`]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
 /** The party URL's last segment; the same spelling as canonical-urls.js entitySlug. */
@@ -197,11 +197,13 @@ export function partyMembers(label, {roster = null, divisions = null, same = (a,
   for (const [party, members] of Object.entries(divisions?.parties || {})) {
     if (!same(party, label)) continue;
     for (const m of members) {
-      const id = m.slug
+      // `namesake`: another person of a sitting member's name (scripts/build_party_index.mjs markNamesakes).
+      const id = m.namesake ? `namesake:${m.slug}` : m.slug
         ? byAddress.get(personAddresses.get(m.slug) || `/subject/person/${m.slug}`) || `slug:${m.slug}`
         : byName.get(fold(m.name)) || `name:${fold(m.name)}`;
       const r = row(id, {name: m.name, last: Number(String(m.last || '').slice(0, 4)) || 0});
       r.divisions += m.divisions || 0;
+      if (m.namesake) r.namesake = true;
       recordedAs(r, party);
     }
   }
@@ -270,11 +272,12 @@ export function partyMembersHTML(label, members, h, {speechesHref = '', speechSu
   const former = members.former.filter(m => !m.seat_roster?.stale && !m.roster?.current && recordedEnd(m.roster));
   const undated = members.former.filter(m => !m.seat_roster?.stale && (m.roster?.current || !recordedEnd(m.roster)));
   const row = m => {
-    const photo = h.photoUrlFor(m.name);
+    const photo = m.namesake ? null : h.photoUrlFor(m.name);
     const portrait = photo
       ? `<span class="dir-portrait"><img src="${h.esc(photo)}" alt="" width="64" height="64" loading="lazy"></span>`
       : '<span class="dir-mono" aria-hidden="true"></span>';
-    const href = h.personUrl(m.name);
+    // Their name's address is the other person's page.
+    const href = m.namesake ? '' : h.personUrl(m.name);
     const name = href && href !== '/subject/person' ? `<a class="source-title dir-name" href="${h.esc(href)}">${h.esc(m.name)}</a>` : `<span class="source-title dir-name">${h.esc(m.name)}</span>`;
     const p = m.roster || {};
     // Only a sitting member's party is "now"; a former member's roster party is the label their speeches carry.

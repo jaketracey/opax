@@ -4,7 +4,8 @@ import { personUrl } from '../../public/party-page.js'
 import { VIC_ELECTION_ASSET, VIC_ELECTION_PLACES } from '../../public/vic-election.js'
 import { findSeats, type VicPlaces } from '../vic-election'
 import { validateVicElection, validateVicPlaces } from '../vic-election-data'
-import { findPeople, peopleWithReference } from './speech-data'
+import { findPeople } from './speech-data'
+import { peopleWithReference } from './reference-people'
 import { tool as declaredInterests } from './interests'
 import { clip, fold, siteUrl } from './record-common'
 import { object, records, sourceUrl, validWindow, type RecordRow } from './published-records'
@@ -30,7 +31,7 @@ async function memberItem(env: ToolEnv, name: string, detailed: boolean) {
   const known = String(person.name), years = Array.isArray(person.years) ? person.years : [null, null]
   const item = { type: 'member', name: known, slug: slugOf(known), url: personLink(env, known), party: person.party ?? null, current: person.current === true ? true : null,
     jurisdictions: person.states ?? [], chambers: person.chambers ?? [],
-    seats: records(person.representation).map(seat => ({ jurisdiction: seat.jurisdiction ?? null, chamber: seat.chamber ?? null, electorate: seat.electorate ?? null, state: seat.state ?? null })),
+    seats: records(person.representation).map(seat => ({ jurisdiction: seat.jurisdiction ?? null, chamber: seat.chamber ?? null, electorate: seat.electorate ?? null, state: seat.state ?? null, ...(text(seat.end) ? { ended: seat.end } : {}) })),
     speech_years: { first: years[0] ?? null, last: years[1] ?? null }, speeches_indexed: person.speeches_indexed ?? null,
     ...(detailed ? { service: records(person.service).map(s => ({ jurisdiction: s.jurisdiction, chamber: s.chamber, electorate: s.electorate ?? null, start: s.start, end: s.end ?? null, ongoing: s.ongoing ?? null, as_of: s.as_of ?? null, source: s.source, url: s.url })),
       next: { voting_record: { tool: 'member_voting_record', arguments: { person: known } }, interests: { tool: 'member_interests', arguments: { person: known } }, hansard: { tool: 'hansard_search', arguments: { speaker: known } }, sponsored_bills: { tool: 'bill_search', arguments: { sponsor: known } } } } : {}) }

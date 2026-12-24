@@ -21,6 +21,7 @@ import { getAskTool } from './tools'
 import { chamberCovers } from './tools/corpus-records'
 import { searchPartyLabels } from './party-labels'
 import { rosterPerson } from './roster-person'
+import { cataloguePerson } from './tools/reference-people'
 import { classifyAgentic, factSheet, resolveArgs, type PlanStep } from './agentic-ask'
 import { firstSpeechTurn } from './position-evidence'
 import type { ResearchContext } from './research-types'
@@ -372,7 +373,7 @@ export function createResearch(options: ResearchOptions): Research {
       inputSchema: jsonSchema<{ person: string; topic: string; limit?: number }>({ type: 'object', properties: { person: { type: 'string', minLength: 2, maxLength: 120, description: 'Their name, e.g. "Penny Wong".' }, topic: { type: 'string', minLength: 2, maxLength: 200 }, limit: { type: 'integer', minimum: 1, maximum: 8 } }, required: ['person', 'topic'], additionalProperties: false }),
       execute: args => invoke({ tool: 'person_quotes', args }, async deps => {
         if (typeof args.person !== 'string' || typeof args.topic !== 'string' || args.person.trim().length < 2 || args.topic.trim().length < 2 || args.limit != null && (!Number.isInteger(args.limit) || args.limit < 1 || args.limit > 8)) return errorResult('person_quotes', 'invalid tool arguments')
-        const person = rosterPerson(await deps.asset('/parliamentarians.json'), args.person)
+        const person = await cataloguePerson(deps, args.person, rosterPerson(await deps.asset('/parliamentarians.json'), args.person))
         if (!person) return errorResult('person_quotes', `no parliamentarian named "${args.person.slice(0, 60)}" in the roster; try find_people`)
         const limit = Math.min(args.limit ?? 5, 6)
         const found = await deps.kb('/find', options.searchBody?.(args.topic, 12, context, { speaker: person }) ?? { query: args.topic, top_k: 12, features: ['keyword', 'semantic'], reranker: 'predict', show: ['basic', 'origin', 'extra'] })

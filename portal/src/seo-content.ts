@@ -5,7 +5,7 @@ import {publicContractQuery, supplierContractsHTML, supplierNoticeHTML} from '..
 import {decodeHTMLStrict} from 'entities'
 import {receiptGraph} from '../public/donor-disclosure.js'
 import { shortDate, shortMoney } from '../public/format.js'
-import { profileHouses, profileAffiliations, profileLeadHTML, type ProfileLead } from '../public/profile-jurisdictions.js'
+import { profileHouses, earlierSeats, profileAffiliations, profileLeadHTML, type ProfileLead } from '../public/profile-jurisdictions.js'
 import { askBlockHTML } from '../public/growth-modules.js'
 import { nextStepsHTML, supplierEvidence, memberNextSteps, memberVoteSteps } from '../public/next-steps.js'
 import { sourceLineHTML } from '../public/party-page.js' // labels.js, through its stamped re-export: one copy in the bundle
@@ -14,6 +14,7 @@ import { receiptHeadline } from '../public/money-explain.js'
 import { personUrl, partyUrl } from '../public/party-page.js'
 import {sponsorPerson} from '../public/sponsor-person.js'
 import sponsorParties from '../public/facts/sponsor-parties.json' with {type:'json'}
+import {vicFormerRole, type VicTermRow} from '../public/vic-term.js'
 import {rosterProfileParty, type RosterSeatParty, type RosterListObservation} from '../public/roster-party.js'
 import {currentSittingPath, sydneyDay} from '../public/hubs-data.js'
 import {renderDivisionMarkdown, divisionPlain, billNoteRepair, billStripTitle, billStripStage} from '../public/division-markdown.js'
@@ -22,7 +23,7 @@ import {guardTableURL,parseQuery,serializeQuery,type DataTableConfig} from '../p
 import {interestTableData,interestTableConfig,partyMoneyData,partyMoneyTableConfig,registerTableHTML} from '../public/register-tables.js'
 import {chamberLabel, machineLabelHTML, machineNoticeHTML, partyLabelHTML} from '../public/party-page.js'
 import {heldBackTranscriptsHTML, chairRoleTranscriptsHTML, noHansardHeldHTML} from '../public/held-back-transcripts.js'
-import {voteTableConfig, personVoteKeys, personVoteRecords, votingRows, voteTablePage, voteTableHTML, billDivisionTablesHTML, voteScopeLine} from '../public/vote-tables.js'
+import {voteTableConfig, personVoteKeys, namesakeVotesLine, personVoteRecords, votingRows, voteTablePage, voteTableHTML, billDivisionTablesHTML, voteScopeLine} from '../public/vote-tables.js'
 import type {Query} from '../public/datatable.js'
 import {personVideos, videoSectionHTML, type VideoRow} from '../public/video-card.js'
 import {agencyTopRows, type AgencyTopRow} from '../public/agency-top-suppliers.js'
@@ -41,7 +42,10 @@ interface Person {
   speech_scope?: unknown;
   /** A list-only profile: no speeches attributed (public/held-back-transcripts.js noHansardHeldHTML). */
   roster_only?: boolean;
-  representation?: { electorate: string; jurisdiction: string; chamber: string }[];
+  /** Known only from a seat roster (src/index.ts loadPeople): no verified vote, pay or interests id. */
+  rosterOnly?: { asOf?: string; seats: string[] };
+  /** `end`: the day a seat they have left for another ended. */
+  representation?: { electorate: string; jurisdiction: string; chamber: string; end?: string }[];
 }
 interface Seat {
   slug: string; name: string; url: string; jurisdiction: string; chamber: string
@@ -236,15 +240,16 @@ type VoteData = Record<string, Votes | Record<string,string[]>>
  * A member's vote keys and the votes.json records under them: votes.json's name index and the
  * member's buckets (public/recent-votes-buckets.js), or the whole file when any is unreadable.
  */
-async function personVotesFor(read: ReadAsset, p: Person): Promise<{keys: string[]; voteData: VoteData | null}> {
+async function personVotesFor(read: ReadAsset, p: Person): Promise<{keys: string[]; voteData: VoteData | null; namesake: string}> {
+  const states = p.rosterOnly ? p.states : null
   const names = await optional<{_names: Record<string,string[]>}>(read,VOTES_NAMES_PATH)
   if (names?._names) {
-    const keys = personVoteKeys(p.name,p.pid,names)
+    const keys = personVoteKeys(p.name,p.pid,names,states), namesake = namesakeVotesLine(p.name,names,states)
     const parts = await Promise.all([...new Set(keys.map(recentVotesBucket))].map(bucket => optional<{people: VoteData}>(read,votesBucketPath(bucket))))
-    if (parts.every(part => part?.people)) return {keys, voteData: Object.fromEntries(parts.flatMap(part => Object.entries(part!.people)))}
+    if (parts.every(part => part?.people)) return {keys, namesake, voteData: Object.fromEntries(parts.flatMap(part => Object.entries(part!.people)))}
   }
   const voteData = await optional<VoteData>(read,'/votes.json')
-  return {keys: personVoteKeys(p.name,p.pid,voteData), voteData}
+  return {keys: personVoteKeys(p.name,p.pid,voteData,states), voteData, namesake: namesakeVotesLine(p.name,voteData,states)}
 }
 /**
  * The recorded votes for these person keys: their buckets of /seo/recent-votes.json
@@ -275,13 +280,15 @@ export async function renderPersonAnswer(p: Person, read: ReadAsset, slugs: Map<
   const lists = rosterLists?.observations
   const display = p.full && p.speech_scope ? p.full : p.name
   const seatList = seats?.electorates || null
-  const description = `${display}. ${partyLine(p,seatList,lists)}. ${(p.representation || []).map(r=>`${r.electorate}, ${chamber(r.chamber)}`).join('; ') || p.chambers.map(chamber).join(', ')}.`
+  // A seat they have left, for another or at the 2026 Victorian election, is never listed as if they held it.
+  const left = !!vicFormerRole(p,seatList as VicTermRow[] | null), seatHeld = (r: {end?: string}) => !r.end && !left
+  const description = `${display}. ${partyLine(p,seatList,lists)}. ${[...(p.representation || [])].sort((a,b)=>Number(!!a.end)-Number(!!b.end)).map((r,i)=>`${seatHeld(r) ? '' : i ? 'formerly ' : 'Formerly '}${r.electorate}, ${chamber(r.chamber)}`).join('; ') || p.chambers.map(chamber).join(', ')}.`
   let body = '<h2>Party and representation</h2><ul>'
   const party = personParty(p,seatList,lists)?.party
   body += `<li>${party ? link(partyUrl(party),partyLine(p,seatList,lists)) : 'Party not recorded'}</li>`
   for (const r of p.representation || []) {
     const seat = seats?.electorates.find(e=>fold(e.name)===fold(r.electorate) && e.jurisdiction===r.jurisdiction && e.chamber===r.chamber)
-    body += `<li>${seat ? link(seat.url,r.electorate) : escapeHtml(r.electorate)} — ${escapeHtml(chamber(r.chamber))}</li>`
+    body += `<li>${seat ? link(seat.url,r.electorate) : escapeHtml(r.electorate)} — ${escapeHtml(chamber(r.chamber))}${seatHeld(r) ? '' : ' (former)'}</li>`
   }
   body += `</ul>${original(profileUrl)}<p>${link('/parliamentarians.json','Parliamentarian data (JSON)')}. Recorded representation can include historical seats; affiliation with no current-roster flag is not verified as current or former.</p>`
   // The notes on what the speech count leaves out sit with the speeches, never in the head.
@@ -291,7 +298,7 @@ export async function renderPersonAnswer(p: Person, read: ReadAsset, slugs: Map<
   // The rows "Next in the record" takes its latest votes from (personBootBlocks); none read for a scoped speaker.
   let voteRows: ReturnType<typeof votingRows> | undefined
   if (!p.speech_scope) {
-    const {keys, voteData} = await personVotesFor(read,p)
+    const {keys, voteData, namesake} = await personVotesFor(read,p)
     const {rows, recorded: hasRecent} = personVoteRecords(keys,voteData,await recentVotesFor(read,keys))
     const votes = (rows as Vote[]).sort((a,b)=>String(b.date || '').localeCompare(String(a.date || '')))
     voteRows = votingRows(votes,bills?.bills || [])
@@ -304,7 +311,9 @@ export async function renderPersonAnswer(p: Person, read: ReadAsset, slugs: Map<
       body += '<p>This list covers the votes in OPAX’s published data. Only formal divisions leave a per-member record. Party position is shown only when the vote source records it.</p>'
       body += `<p>Source: ${hasRecent ? link('/seo/recent-votes.json','OPAX recorded-vote data') : `${link('/votes.json','OPAX bill-vote data')} (They Vote For You and state Hansard)`}.</p>`
     }
-    const id = p.pid && interests?.people[p.pid] ? p.pid : interests?._by_name[fold(p.name)]
+    if (namesake) body += `<p class="votes-scope">${escapeHtml(namesake)}</p>`
+    // The federal register is by name for a person with no id in it, so never for a state member known only from a seat.
+    const id = p.pid && interests?.people[p.pid] ? p.pid : p.rosterOnly && !p.states.includes('federal') ? undefined : interests?._by_name[fold(p.name)]
     const register = id && /^[\w-]+$/.test(id) ? await optional<Interest>(read,`/interests/${id}.json`) : null
     if (register) {
       body += '<h2>Declared interests</h2>'
@@ -372,7 +381,7 @@ export function personHeadPrerender(html: string, p: Pick<Person,'name'|'full'|'
   // without them only an open dated service record does.
   const held = profileHouses(p, opts.seatsNow ? [...opts.seatsNow] : undefined)
   const nowHouses = held.rows.filter(r => r.status === 'current')
-  const recorded = (p.representation || []).filter(r => !nowHouses.length || nowHouses.some(h => h.chamber === r.chamber))
+  const recorded = (p.representation || []).filter(r => !r.end).filter(r => !nowHouses.length || nowHouses.some(h => h.chamber === r.chamber))
   const seats = [...new Set(recorded.map(r => r.electorate).filter(Boolean))]
   const house = nowHouses.length ? (nowHouses.length === 1 ? nowHouses[0].house : '') : p.chambers.length === 1 ? chamberLabel(p.chambers[0]) : ''
   // A member of a house whose term has ended is named as its member until then, never as a sitting one.
@@ -380,12 +389,12 @@ export function personHeadPrerender(html: string, p: Pick<Person,'name'|'full'|'
   const word = opts.ended ? '' : p.current && seats.length ? (house === 'Senate' ? 'Senator for ' : /council/i.test(house) ? 'MLC for ' : /representatives|assembly/i.test(house) ? 'Member for ' : '') : ''
   const parts = [
     opts.party ? partyLabelHTML(opts.party, {full: true}) : '',
-    term ? `<span>${escapeHtml(`${term.role} ${term.until.phrase}`)}</span>` : seats.length ? `<span>${escapeHtml(word + seats.join(', '))}</span>` : '',
+    term ? `<span>${escapeHtml(`${term.role} ${term.until.phrase}`)}</span>` : opts.ended?.former ? `<span>${escapeHtml(opts.ended.former)}</span>` : seats.length ? `<span>${escapeHtml(word + seats.join(', '))}</span>` : '',
     // Each house with its parliament as one part, as the app writes them.
     ...held.rows.filter(r => r.status === 'current' || r.status === '').map(r => `<span>${escapeHtml(r.label)}</span>`),
     // A parliament with no house shown, unless the seat already names it (a senator's state).
     ...held.parliamentsOnly.filter(label => !seats.includes(label)).map(label => `<span>${escapeHtml(label)}</span>`),
-    ...held.rows.filter(r => r.status === 'former').map(r => `<span>formerly ${escapeHtml(r.label)}</span>`),
+    ...[...earlierSeats(p), ...held.rows.filter(r => r.status === 'former').map(r => r.label)].map(label => `<span>formerly ${escapeHtml(label)}</span>`),
   ].filter(Boolean)
   const tag = parts.map((part, i) => i ? `<span class="subject-tag-next">${part}</span>` : part).join('') || '<span>From the parliamentary record</span>'
   const head = `<div class="subject-head">${portrait}<h1>${escapeHtml(display)}</h1><p class="subject-tag">${tag}</p>${opts.source || ''}</div>`

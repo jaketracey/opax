@@ -5,7 +5,7 @@ import {mountContractsTable, publicContractQuery, supplierNoticeHTML} from './co
 import { shortDate, shortMoney } from "./format.js";
 import { mountSupplierGrowth, supplierDonations } from "./supplier-growth.js?v=2c02e505c0";
 import { sourceLineHTML } from "./labels.js?v=3d4c26573f";
-import { partyUrl } from "./canonical-urls.js?v=e041a2e548";
+import { partyUrl } from "./canonical-urls.js?v=3248d0175f";
 import { receiptGraph, receiptGraphScope } from "./donor-disclosure.js?v=2fc9bfa365";
 // "Next in the record" (next-steps.js) is optional: asked for as the page loads, and the page is whole without it.
 let nextSteps = null;

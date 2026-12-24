@@ -282,7 +282,10 @@ class ShippedIdentityReplayTests(unittest.TestCase):
                 self.assertEqual({field: (ambrosio.get(field), by['D’Ambrosio'].get(field))
                                   for field in IDENTITY_FIELDS if ambrosio.get(field) != by['D’Ambrosio'].get(field)},
                                  {'full': ("Lily D'Ambrosio", None)})
-                self.assertEqual(set(changes),{'Blandthorn','McDermott','Robinson','Crawford','D’Ambrosio'} | pending)
+                # 'Read' was Tim Read (Brunswick, to September 2026) alone until Megan Read (Ripon) was elected on
+                # 28 November 2026. An export made since cannot say whose the surname print is, so the raw review
+                # path gives it no name; the normal publication above keeps the shipped one.
+                self.assertEqual(set(changes),{'Blandthorn','McDermott','Robinson','Crawford','D’Ambrosio','Read'} | pending)
                 # 'Tollner' now ships as a print of the person holding its verified id (fold_ids), on both sides.
                 holder = next(p for p in shipped if 'Tollner' in (p.get('prints') or []))
                 self.assertIs(by['Tollner'], by[holder['name']])

@@ -106,9 +106,22 @@ export function voteTableConfig(person, caption = 'Voting record') {
 }
 
 const nameKey = name => String(name || '').normalize('NFKC').replace(/[‘’ʼ`]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
-/** @returns {string[]} */
-export function personVoteKeys(name, personId, votes = {}) {
-  return [...new Set([personId, ...(votes?._names?.[nameKey(name)] || [])].filter(Boolean))];
+// The index keeps some names with the apostrophe the record prints ("danny o’brien").
+const namedKeys = (name, votes) => votes?._names?.[nameKey(name)] || votes?._names?.[String(name || '').trim().toLowerCase()] || [];
+const keyParliament = key => /^([a-z]+):/.exec(String(key))?.[1] || 'federal';
+/** The vote records of a person: their own id's and those under their name. `states` is given for a person known
+ *  only from a seat roster, who has no verified vote id: then only their own parliament's records are theirs
+ *  (Steve Martin, Benambra, is not the senator of that name, 2018 to 2019).
+ * @returns {string[]} */
+export function personVoteKeys(name, personId, votes = {}, states = null) {
+  const named = namedKeys(name, votes);
+  return [...new Set([personId, ...(states ? named.filter(key => states.includes(keyParliament(key))) : named)].filter(Boolean))];
+}
+const PARLIAMENT_NAMES = {federal:'federal', nsw:'New South Wales', vic:'Victorian', qld:'Queensland', sa:'South Australian', wa:'Western Australian', tas:'Tasmanian', act:'ACT', nt:'Northern Territory'};
+/** What that page says of another person's votes under the same name; '' when there are none. */
+export function namesakeVotesLine(name, votes = {}, states = null) {
+  const others = states ? [...new Set(namedKeys(name, votes).map(keyParliament).filter(id => !states.includes(id)))] : [];
+  return others.length ? `Another ${name} voted in the ${others.map(id => PARLIAMENT_NAMES[id] || id).join(' and ')} parliament${others.length > 1 ? 's' : ''}. Those votes are not shown here.` : '';
 }
 
 /**

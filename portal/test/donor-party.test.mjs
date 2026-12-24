@@ -316,7 +316,8 @@ test('real Liberal and Greens page lists count each person once and agree with t
   // The Dickson and Casey members now count as separate people.
   // NSW Assembly list (No. 49, 3 Dec 2026), published as dated seat rosters: Liberal +24, Greens +3. Each is an
   // existing full-name profile that recorded no party; none is added as a second person.
-  for (const [slug, expected] of [['liberal', 372], ['greens', 54]]) {
+  // The 61st Parliament of Victoria (lists of 24 Dec 2026): Liberal +52, Greens +12, members with no speeches yet.
+  for (const [slug, expected] of [['liberal', 424], ['greens', 66]]) {
     const row = doc.querySelector(`a[href="/subject/party/${slug}"]`).closest('li');
     const figure = [...row.querySelectorAll('.dir-fig')].find(n => n.textContent.includes('parliamentarians in the record'));
     assert.equal(figure.querySelector('b').textContent, String(expected));

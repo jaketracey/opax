@@ -261,8 +261,8 @@ test('on the published data NSW members answer with their party as at the Assemb
   const asset = async path => JSON.parse(await readFile(new URL('../public' + path, import.meta.url), 'utf8'));
   const live = { origin: 'https://fixture.invalid', asset, kb: async () => { throw new Error('roster only'); } };
   for (const [name, party, date] of [['Chris Minns', 'Labor', '2026-12-03'], ['Tanya Davies', 'Liberal', '2026-12-03'],
-    ['Tania Mihailuk', 'Independent', '2026-09-25'], ['Jacinta Allan', 'Labor', '2026-09-09'], ['Georgie Crozier', 'Liberal', '2026-09-09'],
-    ['Bev McArthur', 'Liberal', '2026-09-09'], ['Melina Bath', 'Nationals', '2026-09-09'], ['Sheena Watt', 'Labor', '2026-09-09']]) {
+    ['Tania Mihailuk', 'Independent', '2026-09-25'], ['Jacinta Allan', 'Labor', '2026-09-09'], ['Georgie Crozier', 'Liberal', '2026-12-24'],
+    ['Bev McArthur', 'Liberal', '2026-12-24'], ['Melina Bath', 'Nationals', '2026-12-24'], ['Sheena Watt', 'Labor', '2026-12-24']]) {
     const hit = (await findPeople(live, { name })).data.people[0];
     assert.deepEqual([hit.name, hit.party, hit.party_as_of], [name, party, date], name);
   }

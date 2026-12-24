@@ -1,6 +1,6 @@
 import {industryName} from './money-scope.js';
 import {donorDisclosure,donorLookup,donorDisplayText,receiptGraph,receiptGraphScope} from './donor-disclosure.js?v=2fc9bfa365';
-import {subjectUrl} from './canonical-urls.js?v=e041a2e548';
+import {subjectUrl} from './canonical-urls.js?v=3248d0175f';
 import { filterMoneyEdges } from "./money-records.js?v=ia-ux-20260908-2";
 import { sourceLineHTML } from './labels.js?v=3d4c26573f';
 /**

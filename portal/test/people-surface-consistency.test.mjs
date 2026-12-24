@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 
-const built = await build({ stdin: { contents: "export { findPeople, peopleWithReference } from './src/tools/speech-data'; export { memberProfile } from './src/tools/mcp-people';", resolveDir: new URL('../', import.meta.url).pathname }, bundle: true, write: false, platform: 'node', format: 'esm' });
-const { findPeople, peopleWithReference, memberProfile } = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
+const built = await build({ stdin: { contents: "export { findPeople } from './src/tools/speech-data'; export { peopleWithReference, resolveRosterName } from './src/tools/reference-people'; export { memberProfile } from './src/tools/mcp-people';", resolveDir: new URL('../', import.meta.url).pathname }, bundle: true, write: false, platform: 'node', format: 'esm' });
+const { findPeople, peopleWithReference, resolveRosterName, memberProfile } = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
 const asset = async path => readFile(new URL('../public' + path, import.meta.url), 'utf8').then(JSON.parse);
 const deps = { asset, kb: async () => { throw Error('No corpus read needed'); }, origin: 'https://opax.com.au' };
 
@@ -24,8 +24,18 @@ test('catalogue-only names resolve without splitting an existing verified speech
   const maree = (await findPeople(deps, { name: 'Maree Edwards' })).data.people[0];
   assert.equal(maree.name, 'Maree Edwards');
   assert.equal(maree.speeches_indexed, null, 'no speech count is invented from a service record');
-  assert.equal(maree.current, false, 'the September roster does not establish a seat after the Victorian term ended');
+  assert.equal(maree.current, false, 'a former member: the seat catalogue gives Bendigo West to the member elected in November 2026');
   assert.deepEqual([maree.party, maree.party_as_of], ['Labor', '2026-09-09']);
+});
+
+test('a member elected in November 2026 is a sitting member with a dated party, and a close roster name never stands in for them', async () => {
+  const adams = (await findPeople(deps, { name: 'Natalie Adams' })).data.people[0];
+  assert.deepEqual([adams.name, adams.current, adams.party, adams.party_as_of, adams.speeches_indexed], ['Natalie Adams', true, 'One Nation', '2026-12-24', null]);
+  assert.deepEqual(adams.chambers, ['vic_lc']);
+  // "Natalie Adam" is one letter away on the roster; the exact catalogue name wins.
+  const near = [{ name: 'Natalie Adam', speeches: 5 }];
+  assert.equal((await resolveRosterName(deps, 'Natalie Adams', near)).candidates[0].person.name, 'Natalie Adams');
+  assert.equal((await resolveRosterName(deps, 'Natalie Adam', near)).candidates[0].person.name, 'Natalie Adam');
 });
 
 test('MCP name and slug lookups agree for the people also published on the person pages', async () => {
@@ -43,7 +53,7 @@ test('MCP name and slug lookups agree for the people also published on the perso
 });
 
 test('MCP retains the dated party provenance Ask and the person page publish', async () => {
-  for (const [name, party, date] of [['Sheena Watt', 'Labor', '2026-09-09'], ['Tania Mihailuk', 'Independent', '2026-09-25'], ['Darren Cheeseman', 'Independent', '2026-09-09']]) {
+  for (const [name, party, date] of [['Sheena Watt', 'Labor', '2026-12-24'], ['Tania Mihailuk', 'Independent', '2026-09-25'], ['Darren Cheeseman', 'Independent', '2026-09-09']]) {
     const ask = (await findPeople(deps, { name })).data.people[0];
     const mcp = await memberProfile.handler(deps, { name });
     assert.deepEqual([ask.party, ask.party_as_of], [party, date]);

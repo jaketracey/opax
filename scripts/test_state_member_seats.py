@@ -71,6 +71,28 @@ def test_the_sa_feed_names_members_by_preferred_name_with_the_legal_name_as_alia
         members.sa_members(feed)
 
 
+def vic_hit(name, house, seat, party):
+    return {"id": name, "title": name, "memberships": [
+        {"title": "House", "details": [house]}, {"title": "Member for", "details": [seat]}, {"title": "Party", "details": [party]}]}
+
+
+def test_the_victorian_directory_gives_each_member_one_house_seat_and_party_across_its_pages():
+    hits = [vic_hit("Jenny Citizen", "Legislative Assembly", "Example Bay", "Australian Labor Party"),
+            vic_hit("Sam  Sample", "Legislative Council", "Example Region", "The Nationals")]
+    page = lambda *rows: {"result": {"totalMatching": 2, "hits": list(rows)}}  # noqa: E731
+    assert members.vic_members([page(hits[0]), page(hits[1])]) == {
+        "vic_la": [{"name": "Jenny Citizen", "electorate": "Example Bay", "party": "Labor"}],
+        "vic_lc": [{"name": "Sam Sample", "electorate": "Example Region", "party": "Nationals"}]}
+    # A page that did not load, or the same page twice, is not a full list.
+    for short in ([page(hits[0])], [page(hits[0]), page(hits[0])]):
+        with pytest.raises(members.ListError, match="its pages hold"):
+            members.vic_members(short)
+    with pytest.raises(members.ListError, match="unreviewed party label"):
+        members.vic_members([page(hits[0], vic_hit("Sam Sample", "Legislative Council", "Example Region", "A New Party"))])
+    with pytest.raises(members.ListError, match="no single house and seat"):
+        members.vic_members([page(hits[0], vic_hit("Sam Sample", "Both Houses", "Example Region", "The Nationals"))])
+
+
 def test_a_snapshot_is_added_in_the_evidence_files_layout_and_only_once():
     text = ('{\n  "reviewed": "2026-10-06",\n  "snapshots": [\n    {"source_url": "https://example.org/a", "as_of": "2026-01-01", '
             '"chamber": "sa_lc", "members": [\n      {"name": "Jane Citizen"}\n    ]}\n  ]\n}\n')
@@ -191,8 +213,10 @@ def published():
 @pytest.mark.parametrize("name, party, seat, as_of", [
     ("Chris Minns", "Labor", "Kogarah", "2026-12-03"), ("Tina Ayyad", "Liberal", "Holsworthy", "2026-12-03"),
     ("Dave Layzell", "Nationals", "Upper Hunter", "2026-12-03"), ("Penny Sharpe", "Labor", "New South Wales", "2026-09-25"),
-    ("Jacinta Allan", "Labor", "Bendigo East", "2026-09-09"), ("Bev McArthur", "Liberal", "Western Victoria", "2026-09-09"),
-    ("Melina Bath", "Nationals", "Eastern Victoria", "2026-09-09"), ("Georgie Crozier", "Liberal", "Southern Metropolitan", "2026-09-09")])
+    ("Bev McArthur", "Liberal", "Western Victoria", "2026-12-24"), ("Melina Bath", "Nationals", "Eastern Victoria", "2026-12-24"),
+    ("Georgie Crozier", "Liberal", "Southern Metropolitan", "2026-12-24"),
+    # Moved seat or house at the 28 November 2026 election: one current seat, the new one.
+    ("Nick McGowan", "Liberal", "Ringwood", "2026-12-24"), ("Ryan Batchelor", "Labor", "North-Eastern Metropolitan", "2026-12-24")])
 def test_named_state_members_have_their_dated_party_and_seat_in_the_catalogue(name, party, seat, as_of):
     """The roster profile keeps no party of its own (docs/reports/2026-11-12-state-party-gaps.md); every reader
     takes the dated one from the release, by the person's exact name."""
@@ -207,6 +231,15 @@ def test_named_state_members_have_their_dated_party_and_seat_in_the_catalogue(na
     assert len(profile) == 1 and not profile[0].get("party_now")
 
 
+def test_a_member_first_elected_in_november_2026_is_in_the_catalogue_and_a_defeated_one_holds_no_seat():
+    _roster, _manifest, people = published()
+    [adams] = [p for p in people if p["name"] == "Natalie Adams"]
+    assert [(s["name"], s["chamber"], s["party"], s["as_of"]) for s in adams["electorates"] if s["current"]] == [
+        ("North-Eastern Metropolitan", "vic_lc", "One Nation", "2026-12-24")]
+    allan = [p for p in people if p["name"] == "Jacinta Allan"]
+    assert allan and not any(s["current"] for p in allan for s in p["electorates"])
+
+
 def test_the_catalogue_holds_the_listed_houses_and_no_canonical_id_is_a_roster_pid():
     roster, manifest, people = published()
     current = {}
@@ -215,8 +248,8 @@ def test_the_catalogue_holds_the_listed_houses_and_no_canonical_id_is_a_roster_p
             if seat["current"]:
                 current[seat["chamber"]] = current.get(seat["chamber"], 0) + 1
                 assert seat["party"] and seat["as_of"]
-    assert {c: current.get(c) for c in ("nsw_la", "nsw_lc", "qld_la", "sa_ha", "sa_lc", "act_la")} == {
-        "nsw_la": 93, "nsw_lc": 41, "qld_la": None, "sa_ha": None, "sa_lc": None, "act_la": None}
+    assert {c: current.get(c) for c in ("nsw_la", "nsw_lc", "vic_la", "vic_lc", "qld_la", "sa_ha", "sa_lc", "act_la")} == {
+        "nsw_la": 93, "nsw_lc": 41, "vic_la": 88, "vic_lc": 40, "qld_la": None, "sa_ha": None, "sa_lc": None, "act_la": None}
     for jurisdiction in ("nsw", "vic"):
         row = manifest["coverage"]["jurisdictions"][jurisdiction]
         seated = sum(1 for p in people for s in p["electorates"] if s["current"] and s["jurisdiction"] == jurisdiction)
@@ -224,6 +257,29 @@ def test_the_catalogue_holds_the_listed_houses_and_no_canonical_id_is_a_roster_p
     names = [p["name"] for p in people if p.get("jurisdiction") == "nsw"]
     assert len(names) == 134 and len(set(names)) == 134  # one catalogue person per member, whatever legacy ids exist
     assert not [p["name"] for p in roster if str(p.get("pid") or "").startswith("person_")]
+
+
+def test_a_returned_member_keeps_the_id_their_earlier_roster_names():
+    people = [{"person_id": "person_a", "legacy_person_id": "vic_david_southwick", "name": "David Southwick", "aliases": [], "jurisdiction": "vic"},
+              {"person_id": "person_b", "legacy_person_id": "vic_southwick", "name": "David Southwick", "aliases": [], "jurisdiction": "vic"}]
+    member = {"name": "David Southwick", "aliases": [], "electorate": "Caulfield", "party": "Liberal"}
+    assert lists.pick_person(member, "vic", people)["person_id"] == "person_a"
+    assert lists.pick_person(member, "vic", people, {"person_b"})["person_id"] == "person_b"
+    old = {"electorates": [{"electorate_id": "s", "jurisdiction": "vic"}, {"electorate_id": "n", "jurisdiction": "nsw"}],
+           "rosters": [{"electorate_id": "s", "as_of": "2026-09-09", "members": [{"person_id": "person_b"}]},
+                       {"electorate_id": "s", "as_of": "2026-12-24", "members": [{"person_id": "person_a"}]},
+                       {"electorate_id": "n", "as_of": "2026-09-09", "members": [{"person_id": "person_c"}]}]}
+    assert lists.held_before(old, "vic", "2026-12-24") == {"person_b"}
+
+
+def test_nobody_is_two_people_in_one_victorian_seat():
+    _, _, people = published()
+    seen: dict = {}
+    for person in people:
+        for seat in person["electorates"]:
+            if seat["jurisdiction"] == "vic":
+                seen.setdefault((person["name"].casefold().replace("’", "'"), seat["chamber"], seat["name"]), set()).add(person["person_id"])
+    assert {key: ids for key, ids in seen.items() if len(ids) > 1} == {}
 
 
 def test_every_listed_assembly_member_with_a_party_less_profile_is_found_by_their_recorded_seat():

@@ -21,7 +21,7 @@ const fold = (name: string) => name.normalize('NFKD').replace(/[̀-ͯ]/g, '').to
 const date = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
 
 /** Enrich resolved names only. Speech years and roster observation dates are never service dates. */
-export async function personService(deps: ToolDeps, people: { name: string; pid?: string; person_id?: string; chambers?: string[] }[]): Promise<ServicePeriod[][]> {
+export async function personService(deps: ToolDeps, people: { name: string; pid?: string; person_id?: string; chambers?: string[]; roster_only?: boolean; states?: string[] }[]): Promise<ServicePeriod[][]> {
   if (!people.length) return []
   const [electorates, pay] = await Promise.allSettled([
     (async () => {
@@ -49,7 +49,9 @@ export async function personService(deps: ToolDeps, people: { name: string; pid?
     })))
     // Senate history is not in the electorate export. The pay export carries dated Handbook service,
     // separately from salary spells and their later start dates.
-    const senators = Object.values(payData?.people ?? {}).filter(p => p.chamber === 'senate' && (person.pid && p.pid === person.pid || fold(p.name) === fold(person.name)))
+    const senators = Object.values(payData?.people ?? {}).filter(p => p.chamber === 'senate' && (person.pid && p.pid === person.pid ||
+      // A state member known only from a seat roster is not the senator of the same name (Steve Martin, 2018 to 2019).
+      !(person.roster_only && person.states && !person.states.includes('federal')) && fold(p.name) === fold(person.name)))
     if (!periods.some(p => p.jurisdiction === 'federal' && p.chamber === 'senate') && senators.length === 1) {
       const senator = senators[0], senateSeats = seats.filter(s => s.jurisdiction === 'federal' && s.chamber === 'senate')
       // The export clips older careers at its coverage start and merges service across chambers.

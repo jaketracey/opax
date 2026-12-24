@@ -185,10 +185,29 @@ test('unavailable originals and missing provenance are explicit, and unknown spe
   fixture.record.origin.url = null;
   const noUrl = await api.callTool(fixture.env, 'corpus_records', { kind: 'speech', query: 'housing' }); cited(noUrl);
   assert.equal(noUrl.rows[0].source_url, null); assert.match(noUrl.rows[0].source_status, /not recorded/);
-  const before = fixture.requests.length;
+  // A full name nobody close to is on the roster: only speeches attributed to exactly that name are asked for,
+  // and a record by anyone else is refused. A single unknown word is not a name and reads nothing.
   const unknown = await api.callTool(fixture.env, 'corpus_records', { kind: 'speech', query: 'housing', speaker: 'Zqx Unknown Person' });
-  assert.deepEqual(unknown.rows, []); assert.equal(fixture.requests.length, before);
+  assert.deepEqual(unknown.rows, []); assert.deepEqual(unknown.citations, []); assert.match(unknown.notes.join(' '), /No unambiguous parliamentarian/);
+  assert.deepEqual(collaborators(fixture.requests), ['Zqx Unknown Person']);
+  const before = fixture.requests.length;
+  await api.callTool(fixture.env, 'corpus_records', { kind: 'speech', query: 'housing', speaker: 'Zqxunknown' });
+  assert.equal(fixture.requests.length, before);
   await invalid('corpus_records', { kind: 'speech', query: 'housing', text_offset: 0 });
+});
+const collaborators = requests => requests.filter(r => r.path === '/find').at(-1).body.filter_expression.field.and
+  .flatMap(c => c.or ?? []).filter(c => c.prop === 'origin_collaborator').map(c => c.collaborator);
+test('a newly elected member is found by name before the speech roster lists them', async () => {
+  // Natalie Adams: elected 28 November 2026, on the seat catalogue, with no row in parliamentarians.json.
+  const fixture = corpusFixture({ state: 'vic', chamber: 'vic_lc', speaker: 'Natalie Adams' });
+  const out = await api.callTool(fixture.env, 'corpus_records', { kind: 'speech', query: 'housing', speaker: 'natalie adams' }); cited(out);
+  assert.equal(out.rows[0].speaker, 'Natalie Adams');
+  assert.deepEqual(collaborators(fixture.requests), ['Natalie Adams']);
+  assert.ok(!out.notes.some(n => /does not list this speaker/.test(n)));
+  // A speaker on neither list is still read under their exact printed name, and the answer says so.
+  const other = corpusFixture({ state: 'vic', chamber: 'vic_lc', speaker: 'Zqx Unknown Person' });
+  const found = await api.callTool(other.env, 'corpus_records', { kind: 'speech', query: 'housing', speaker: 'Zqx Unknown Person' }); cited(found);
+  assert.match(found.notes.join(' '), /roster does not list this speaker yet/);
 });
 test('unavailable and revoked public snapshots cannot become uncited facts', async () => {
   const missing = await api.callTool({ asset: async () => null }, 'public_finances', { dataset: 'sa_budget' });

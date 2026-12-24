@@ -51,7 +51,7 @@ const donorNameHTML = (name, record) => donorLabelHTML(record || disclosedDonor(
 
 "use strict";
 let voteTables;
-const voteTablesReady = lazyReady(() => import("/vote-tables.js?v=c4f92482cd").then(module => { voteTables = module; }));
+const voteTablesReady = lazyReady(() => import("/vote-tables.js?v=2615dcfd10").then(module => { voteTables = module; }));
 let divisionMarkdown;
 const divisionMarkdownReady = import('/division-markdown.js?v=9914870fea').then(module => { divisionMarkdown = module; });
 // Who voted differently from most of their party: the rule and words the Worker page, the app and Ask share.
@@ -1804,7 +1804,7 @@ async function openMoneyRecords(kind, params) {
       moneyRecordsHandle = handle;
       return;
     }
-    const mod = await import(grants ? '/grants.js?v=40c2e5650e' : '/ledger.js?v=e72853037d');
+    const mod = await import(grants ? '/grants.js?v=665e1b5617' : '/ledger.js?v=c5ed6ccf09');
     if (generation !== moneyRecordsGeneration) return;
     body.replaceChildren();
     // Both modules report their shareable state (open file, filters) so the
@@ -1835,7 +1835,7 @@ async function openMoneyExplain(params, manageFocus) {
   $('money-records-head').hidden = true;
   const body = $('money-records-body');
   try {
-    const mod = await import('/money-explain.js?v=35520b4e62');
+    const mod = await import('/money-explain.js?v=c385a600df');
     if (generation !== moneyRecordsGeneration) return;
     const current = () => generation === moneyRecordsGeneration && location.pathname === '/money/explain';
     moneyRecordsHandle = mod.mountMoneyExplain(body, {
@@ -1854,7 +1854,7 @@ async function openGrantRecipient(jurisdiction, id, manageFocus) {
   const body = $('money-records-body');
   body.innerHTML = '<div class="grant-recipient-page" aria-busy="true"><p class="visually-hidden" role="status">Loading recipient records</p><div class="answer-skeleton grant-recipient-skeleton" aria-hidden="true"><i style="width:62%;height:2.75rem"></i><i style="width:38%"></i><i style="width:100%;height:6rem"></i><i style="width:84%"></i><i style="width:96%"></i><i style="width:74%"></i></div></div>';
   try {
-    const mod = await import('/grant-recipient.js?v=543a2f578c');
+    const mod = await import('/grant-recipient.js?v=9d52b1db9d');
     if (generation !== moneyRecordsGeneration) return;
     moneyRecordsHandle = mod.mountGrantRecipient(body, { jurisdiction, id, manageFocus,
       onTitle(name) {
@@ -1964,7 +1964,7 @@ async function mountMoney(jurParam, industry, params = new URLSearchParams()) {
   root.classList.remove("show-key");
   root.innerHTML = MAP_DRAWING_HTML;
   try {
-    const [{ mountMoneyMap }, data, journeysModule, researchModule, recordsModule] = await Promise.all([import("/money-map.js?v=735f062a61"), loadMoneyFile(jur), import("/money-journeys.js?v=machine-notice-20261116"), import("/map-research.js?v=b9cc841ed8"), import("/money-records.js?v=ia-ux-20260908-2")]);
+    const [{ mountMoneyMap }, data, journeysModule, researchModule, recordsModule] = await Promise.all([import("/money-map.js?v=735f062a61"), loadMoneyFile(jur), import("/money-journeys.js?v=machine-notice-20261116"), import("/map-research.js?v=b638936a03"), import("/money-records.js?v=ia-ux-20260908-2")]);
     if (moneyMapLoading !== jur || generation !== moneyMapGeneration) return; // switched again while loading
     const fine = $("money-fineprint");
     if (fine) fine.innerHTML = moneyFineprintHTML(jur, data?.meta);
@@ -2111,7 +2111,7 @@ async function openSupplierPage(name, params, manageFocus) {
   body.classList.remove("subject-person", "subject-party");
   body.innerHTML = '<p role="status">Loading suppliers…</p>';
   try {
-    const module = await import("/suppliers.js?v=c683957e0c");
+    const module = await import("/suppliers.js?v=f406922a61");
     if (generation !== supplierPageGeneration) return;
     const helpers = {
       params,
@@ -4372,7 +4372,7 @@ function votesFor(name, pid) {
 
 let personUrls = null;
 const personUrl = name => personUrls?.personUrl(name) || '/subject/person';
-const personUrlsReady = import('/canonical-urls.js?v=e041a2e548').then(module => { personUrls = module; });
+const personUrlsReady = import('/canonical-urls.js?v=3248d0175f').then(module => { personUrls = module; });
 
 function subjectHash(kind, label) {
   // Person links use the roster's verified slugs and reviewed name aliases.
@@ -5910,7 +5910,7 @@ function loadPartySpeeches() {
   return partySpeechesPromise;
 }
 let partyPagePromise = null;
-const loadPartyPage = () => (partyPagePromise ??= import('/party-page.js?v=402dc74b9a'));
+const loadPartyPage = () => (partyPagePromise ??= import('/party-page.js?v=c0eef159c5'));
 
 let aecExtrasPromise = null;
 function loadAecExtras() {
@@ -6282,11 +6282,11 @@ const VOTE_BUCKETS_MODULE = "/recent-votes-buckets.js?v=1";
 let voteBucketsPromise = null;
 const voteBuckets = () => (voteBucketsPromise ??= import(VOTE_BUCKETS_MODULE).catch((error) => { voteBucketsPromise = null; throw error; }));
 const readVoteJson = (init) => (path) => fetch(path, init).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-async function loadPersonVotes(name, personId) {
+async function loadPersonVotes(name, personId, states) {
   if (votesData) return votesData;
   try {
     const [buckets] = await Promise.all([voteBuckets(), voteTablesReady]);
-    const slice = await buckets.votesSlice(readVoteJson({ cache: "no-cache" }), (names) => voteTables.personVoteKeys(name, personId, names));
+    const slice = await buckets.votesSlice(readVoteJson({ cache: "no-cache" }), (names) => voteTables.personVoteKeys(name, personId, names, states));
     if (slice) return slice;
   } catch {}
   await loadVotes();
@@ -6300,14 +6300,17 @@ async function loadPersonRecentVotes(keys) {
   return fetch("/seo/recent-votes.json").then(r => r.ok ? r.json() : null).catch(() => null);
 }
 
-async function renderPersonVotes(name, personId, sections, onRecord = () => {}) {
+/** `states` is given for a person known only from a seat roster: another member of the same name can hold the other records. */
+async function renderPersonVotes(name, personId, sections, onRecord = () => {}, states = null) {
   const key = currentSubjectKey;
   sections.insertAdjacentHTML("beforeend", `<div id="subject-votes"></div>`);
-  const votes = await loadPersonVotes(name, personId);
+  const votes = await loadPersonVotes(name, personId, states);
   if (currentSubjectKey !== key) return;
   const slot = $("subject-votes");
   if (!slot) return;
-  const keys = voteTables.personVoteKeys(name, personId, votes);
+  const namesake = voteTables.namesakeVotesLine(name, votes, states);
+  if (namesake) slot.insertAdjacentHTML("afterend", `<p class="votes-scope">${esc(namesake)}</p>`);
+  const keys = voteTables.personVoteKeys(name, personId, votes, states);
   const recs = keys.map((k) => votes?.[k]).filter((r) => r && typeof r === "object");
   if (!recs.length) { slot.remove(); return; }
   const sum = (field) => recs.reduce((a, r) => a + (Number(r[field]) || 0), 0);
@@ -6956,15 +6959,17 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
   // party they spoke for, so a defector reads "One Nation · formerly Nationals".
   if (currentSubjectKey !== key) return;
   const partyNow = roster?.party_now || null;
-  const { profileJurisdictions, profileAffiliations, profileHouses, profileLead, profileLeadHTML } = await import('/profile-jurisdictions.js?v=0a2cb19fb7');
+  const { profileJurisdictions, earlierSeats, profileAffiliations, profileHouses, profileLead, profileLeadHTML } = await import('/profile-jurisdictions.js?v=48f25b127f');
   if (currentSubjectKey !== key) return;
   const representation = profileJurisdictions(roster);
   let party = partyNow || roster?.party || spokeAs;
   // A verified dated seat roster can supersede a historical speech party.
   const rosterFallback = !partyNow && Boolean(roster?.representation?.length);
   // Else a full-name profile may take the latest dated official chamber list's party
-  // (public/data/roster-list-parties.json); never a single-name print.
-  const listFallback = !partyNow && !roster?.party && /\S\s+\S/.test(String(roster?.name || ""));
+  // (public/data/roster-list-parties.json); never a single-name print. A state member's speech
+  // label can be older than that list (rosterProfileParty decides), as the server's answer reads it.
+  const listFallback = !partyNow && /\S\s+\S/.test(String(roster?.name || "")) &&
+    (!roster?.party || Boolean(roster?.representation?.some((r) => r.jurisdiction !== "federal")));
   let formerly = partyNow && spokeAs && !samePartyLabel(partyNow, spokeAs) ? spokeAs : null;
   const dates = speeches.map((r) => r.date).filter(Boolean).sort();
   const chambers = [...new Set(speeches.map((r) => STATE_NAMES[r.state] || r.state).filter(Boolean))];
@@ -7075,7 +7080,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
     // house says so and comes last.
     ...housesHeld.rows.filter((r) => r.status === "current" || r.status === "").map((r) => `<span>${esc(r.label)}</span>`),
     ...housesHeld.parliamentsOnly.map((label) => `<span>${esc(label)}</span>`),
-    ...housesHeld.rows.filter((r) => r.status === "former").map((r) => `<span>formerly ${esc(r.label)}</span>`),
+    ...[...earlierSeats(roster), ...housesHeld.rows.filter((r) => r.status === "former").map((r) => r.label)].map((label) => `<span>formerly ${esc(label)}</span>`),
   ]) || "<span>From the parliamentary record</span>";
   const electorateRows = electorateReference
     ? electorateReference.module.personRepresentationRows(electorateReference.person, representation.representations, electorateReference.data.electorates)
@@ -7099,7 +7104,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
       ...profileAffiliations(roster).map((r) => r.source_url && { label: `${r.jurisdictionLabel} service record`, href: r.source_url }),
     ].filter(Boolean),
     facts: [
-      ["Status", esc(roster?.current ? "Sitting parliamentarian" : "Parliamentarian")],
+      ["Status", esc(roster?.current ? "Sitting parliamentarian" : termLine.startsWith("former ") ? "Former parliamentarian" : "Parliamentarian")],
       // A roster party is said of the roster's date, not of the whole career.
       seatParty && ["Party", esc(`${seatParty.party} (parliamentary roster as at ${fmtDate(seatParty.as_of)})`)],
       ...electorateRows,
@@ -7148,10 +7153,13 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
   // space, so slower topic requests never hold back votes or other records.
   const topicQuestions = renderPersonTopics(name, sections, updateQuestions, { first: roster?.first, last: roster?.last }).then(() => refreshEntryRail(sections));
   // Records by the roster's verified pid (none for a print that holds more than one person).
-  const voteQuestions = renderPersonVotes(name, roster?.pid ?? null, sections, updateQuestions).then(() => refreshEntryRail(sections));
+  const voteQuestions = renderPersonVotes(name, roster?.pid ?? null, sections, updateQuestions, roster?.seat_only ? roster.states : null).then(() => refreshEntryRail(sections));
   // Every way the votes can end (none held, a failed read) settles the two rows held for them.
   voteQuestions.catch(() => {}).then(() => { if (currentSubjectKey === key) nextSteps?.fillNextSteps($("person-next"), [], "No votes on bills in the record for this member."); });
-  const interestQuestions = renderPersonInterests(name, roster?.pid ?? null, sections, updateQuestions).then(() => refreshEntryRail(sections));
+  // The federal interests, pay and expenses records are found by name: a state member known only from a seat
+  // roster has none, and another person of the same name can (Steve Martin, a senator to 2019).
+  const federalByName = !roster?.seat_only || roster.states.includes("federal");
+  const interestQuestions = !federalByName ? Promise.resolve() : renderPersonInterests(name, roster?.pid ?? null, sections, updateQuestions).then(() => refreshEntryRail(sections));
   renderPersonVicGifts(name, sections, roster).then(() => refreshEntryRail(sections));
   Promise.allSettled([topicQuestions, voteQuestions, interestQuestions]).then(() => {
     if (currentSubjectKey !== key) return;
@@ -7168,10 +7176,10 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
   await subjectNews(name, news);
   if (currentSubjectKey !== key) return;
   if (!news.querySelector(".news-list")) news.remove();
-  await renderPersonPay(name, sections);
+  if (federalByName) await renderPersonPay(name, sections);
   if (currentSubjectKey !== key) return;
   refreshEntryRail(sections);
-  await renderPersonExpenses(name, roster?.pid ?? null, sections);
+  if (federalByName) await renderPersonExpenses(name, roster?.pid ?? null, sections);
   if (currentSubjectKey !== key) return;
   // The party's money is a row under the money block, its caveat beside it:
   // the receipts are the party's disclosures, not this person's finances. It
@@ -8186,7 +8194,7 @@ const DIRECTORY_KINDS = {
 };
 let electorateModulePromise;
 function loadElectorateModule() {
-  return electorateModulePromise ??= import("./electorates.js?v=8cc6b548f9").catch((e) => { electorateModulePromise = null; throw e; });
+  return electorateModulePromise ??= import("./electorates.js?v=fc365f851e").catch((e) => { electorateModulePromise = null; throw e; });
 }
 const DIR_CHUNK = 50;
 
@@ -8297,9 +8305,15 @@ function loadParliamentarians() {
           data.people.push({ name: p.name, pid: p.legacy_person_id || p.person_id, speeches: 0,
             states: [...new Set(current.map((e) => e.jurisdiction))], chambers: [...new Set(current.map((e) => e.chamber))],
             party: current[0].party, party_now: current[0].party, current: true, first: null, last: null,
-            representation_as_of: current[0].as_of, roster_only: true });
+            representation_as_of: current[0].as_of, roster_only: true, seat_only: true });
           names.add(nameKey(p.name));
         }
+        // Someone who held a seat until the last election and has no speech row (a Speaker Hansard prints only by
+        // office): the same people the server's pages add (src/index.ts loadPeople).
+        for (const { person: p, seats } of module.formerReferencePeople?.(data.people, reference.people) || [])
+          data.people.push({ name: p.name, pid: p.legacy_person_id || p.person_id, speeches: 0, states: [...new Set(seats.map((e) => e.jurisdiction))],
+            chambers: [...new Set(seats.map((e) => e.chamber))], party: null, current: false, first: null, last: null,
+            representation: seats.map((e) => ({ electorate: e.name, jurisdiction: e.jurisdiction, chamber: e.chamber })), roster_only: true, seat_only: true });
       } catch { /* A missing foundation release does not remove the speech directory. */ }
       return data;
     }).catch(() => null)
@@ -10593,7 +10607,7 @@ async function openExplain(detail) {
   if (!detail || !["industry", "donor", "party"].includes(detail.kind)) return;
   const jur = MONEY_JURISDICTIONS[detail.jurisdiction] ? detail.jurisdiction : "federal";
   try {
-    const [mod, graph] = await Promise.all([import("/money-explain.js?v=35520b4e62"), loadMoneyFile(jur)]);
+    const [mod, graph] = await Promise.all([import("/money-explain.js?v=c385a600df"), loadMoneyFile(jur)]);
     const { loadDonorViewIndex } = await import("/donor-views.js?v=890db601f8");
     goRoute(mod.explainHrefFor({ ...detail, jurisdiction: jur }, graph, await loadDonorViewIndex()) || "/money/explain");
   } catch { goRoute("/money/explain"); }
@@ -10609,14 +10623,14 @@ document.addEventListener("click", (e) => {
 document.addEventListener("opax:explain", (e) => openExplain(e.detail));
 
 const GAMES = {
-  tm: { name: "Time machine", dialog: "dialog-tm", body: "explore-tm", module: "/timemachine.js?v=747e4d1095", mount: "mountTimeMachine" },
+  tm: { name: "Time machine", dialog: "dialog-tm", body: "explore-tm", module: "/timemachine.js?v=bf3678b42e", mount: "mountTimeMachine" },
   tide: { name: "The tide", dialog: "dialog-tide", body: "explore-tide", module: "/tide.js", mount: "mountTide" },
-  quiz: { name: "The record quiz", dialog: "dialog-quiz", body: "explore-quiz", module: "/quiz.js?v=eecb6a38a7", mount: "mountQuiz" },
-  ledger: { name: "The ledger", dialog: "dialog-ledger", body: "explore-ledger", module: "/ledger.js?v=e72853037d", mount: "mountLedger" },
-  grants: { name: "Who gets the grants", dialog: "dialog-grants", body: "explore-grants", module: "/grants.js?v=40c2e5650e", mount: "mountGrants" },
+  quiz: { name: "The record quiz", dialog: "dialog-quiz", body: "explore-quiz", module: "/quiz.js?v=360271a5be", mount: "mountQuiz" },
+  ledger: { name: "The ledger", dialog: "dialog-ledger", body: "explore-ledger", module: "/ledger.js?v=c5ed6ccf09", mount: "mountLedger" },
+  grants: { name: "Who gets the grants", dialog: "dialog-grants", body: "explore-grants", module: "/grants.js?v=665e1b5617", mount: "mountGrants" },
   matrix: { name: "Who owns which debate", dialog: "dialog-matrix", body: "explore-matrix", module: "/matrix.js?v=56987af450", mount: "mountMatrix" },
   wd: { name: "Words per dollar", dialog: "dialog-wd", body: "explore-wd", module: "/wordsdollars.js?v=65afc0a986", mount: "mountWordsDollars" },
-  tvn: { name: "Then vs now", dialog: "dialog-tvn", body: "explore-tvn", module: "/thenvsnow.js?v=cb8c4d971e", mount: "mountThenVsNow" },
+  tvn: { name: "Then vs now", dialog: "dialog-tvn", body: "explore-tvn", module: "/thenvsnow.js?v=8f22f9cbf0", mount: "mountThenVsNow" },
 };
 
 async function openGame(which, params = null) {
@@ -15024,7 +15038,11 @@ async function openDocPage(slug, manageFocus) {
 function docAskQuestion(doc, debate, isRecord) {
   const trim = (value, max) => {
     const text = String(value || "").replace(/\s+/g, " ").trim();
-    return text.length > max ? `${text.slice(0, max).replace(/\s+\S*$/, "")}…` : text;
+    if (text.length <= max) return text;
+    const cut = text.slice(0, max).replace(/\s+\S*$/, "");
+    // Cut at a dash, what is left is a whole title: "… Bill 2026", never "… Bill 2026 -…".
+    const whole = cut.replace(/\s+[-–\u2014]$/, "");
+    return whole === cut && !/^\s+[-–\u2014]\s/.test(text.slice(cut.length)) ? `${cut}…` : whole;
   };
   const topicSlug = (Array.isArray(doc.topics) ? doc.topics : []).find((t) => TOPICS[t]);
   // A title that is only the speaker and the date names no subject at all, and

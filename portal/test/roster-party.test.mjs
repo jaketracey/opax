@@ -18,14 +18,15 @@ const person = (over = {}) => ({
   name: 'Alex Example', states: ['vic'], chambers: ['vic_la'],
   representation: [{jurisdiction: 'vic', chamber: 'vic_la', electorate: 'Fixtureton'}], ...over,
 });
-const reader = (electorates) => async (path) => {
+const reader = (electorates, observations) => async (path) => {
+  if (observations && path === '/data/roster-list-parties.json') return {observations};
   if (path === '/electorates/manifest.json') return {index_url: '/electorates/releases/x/index.json'};
   // null: the release index cannot be read.
   if (path === '/electorates/releases/x/index.json' && electorates) return {electorates};
   throw new Error('missing ' + path);
 };
 const descriptionOf = async (p, electorates) => (await renderPersonAnswer(p, reader(electorates), new Map())).description;
-const partyItemOf = async (p, electorates) => /<h2>Party and representation<\/h2><ul><li>([\s\S]*?)<\/li>/.exec((await renderPersonAnswer(p, reader(electorates), new Map())).html)?.[1];
+const partyItemOf = async (p, electorates, observations) => /<h2>Party and representation<\/h2><ul><li>([\s\S]*?)<\/li>/.exec((await renderPersonAnswer(p, reader(electorates, observations), new Map())).html)?.[1];
 
 test('published state affiliation reaches the profile without inventing speech-date party evidence', async () => {
   const roster = JSON.parse(readFileSync(new URL('../public/parliamentarians.json', import.meta.url), 'utf8'));
@@ -103,11 +104,14 @@ test('Darren Cheeseman retains historical Labor speeches and shows the dated Ind
   const roster = JSON.parse(readFileSync(new URL('../public/parliamentarians.json', import.meta.url), 'utf8'));
   const manifest = JSON.parse(readFileSync(new URL('../public/electorates/manifest.json', import.meta.url), 'utf8'));
   const index = JSON.parse(readFileSync(new URL('../public' + manifest.index_url, import.meta.url), 'utf8'));
+  const {observations} = JSON.parse(readFileSync(new URL('../public/data/roster-list-parties.json', import.meta.url), 'utf8'));
   const member = roster.people.find(p => p.name === 'Darren Cheeseman');
   assert.equal(member.party, 'Labor');
   assert.equal(member.party_now, undefined, 'the historical party must not become a current membership');
-  assert.equal(partyLine(member, index.electorates), 'Independent (parliamentary roster as at 9 Sep 2026); formerly Labor');
-  assert.match(await partyItemOf(member, index.electorates), /href="\/subject\/party\/independent"/);
+  // He left at the November 2026 election: no seat names him now, and the last list that did keeps his party.
+  assert.ok(!index.electorates.some(e => (e.representatives || []).some(r => r.person.name === member.name)));
+  assert.equal(partyLine(member, index.electorates, observations), 'Independent (parliamentary roster as at 9 Sep 2026); formerly Labor');
+  assert.match(await partyItemOf(member, index.electorates, observations), /href="\/subject\/party\/independent"/);
   assert.equal(datedAffiliationParty({kind: 'speech', state: 'vic', chamber: 'vic_la', date: '2020-01-01'}, member), null);
 });
 
@@ -124,9 +128,9 @@ test('the person page uses the shared dated party precedence and retains its pro
   assert.match(app, /electorateReference\.module\.rosterProfileParty\?\.\(roster, electorateReference\.data\.electorates, rosterLists\?\.observations\)/);
   assert.match(app, /if \(seatParty\) party = seatParty\.party;/);
   const electorates = readFileSync(new URL('../public/electorates.js', import.meta.url), 'utf8');
-  assert.match(electorates, /export \{ rosterSeatParty, rosterListParty, rosterProfileParty \} from '\.\/roster-party\.js/);
+  assert.match(electorates, /export \{ rosterSeatParty, rosterListParty, rosterProfileParty, formerReferencePeople \} from '\.\/roster-party\.js/);
   // The dated official-list fallback: a full name only, never a single-name print, dated on the page.
-  assert.match(app, /const listFallback = !partyNow && !roster\?\.party && \/\\S\\s\+\\S\/\.test\(String\(roster\?\.name \|\| ""\)\);/);
+  assert.match(app, /const listFallback = !partyNow && \/\\S\\s\+\\S\/\.test\(String\(roster\?\.name \|\| ""\)\) &&\s+\(!roster\?\.party \|\| Boolean\(roster\?\.representation\?\.some\(\(r\) => r\.jurisdiction !== "federal"\)\)\);/);
   // The chip in the meta line is dated too, not only the source-details panel.
   assert.match(app, /seatParty \? `<span>parliamentary roster as at \$\{esc\(fmtDate\(seatParty\.as_of\)\)\}<\/span>` : "",/);
   assert.match(app, /\["Party", esc\(`\$\{seatParty\.party\} \(parliamentary roster as at \$\{fmtDate\(seatParty\.as_of\)\}\)`\)\]/);
@@ -151,10 +155,11 @@ test('Moira Deeming retains the date on the pinned Victorian roster affiliation'
  const roster=JSON.parse(readFileSync(new URL('../public/parliamentarians.json',import.meta.url),'utf8'));
  const manifest=JSON.parse(readFileSync(new URL('../public/electorates/manifest.json',import.meta.url),'utf8'));
  const index=JSON.parse(readFileSync(new URL('../public'+manifest.index_url,import.meta.url),'utf8'));
+ const {observations}=JSON.parse(readFileSync(new URL('../public/data/roster-list-parties.json',import.meta.url),'utf8'));
  const member=roster.people.find(p=>p.name==='Moira Deeming');
  assert.equal(member.party,undefined);
- assert.equal(partyLine(member,index.electorates),'Independent (parliamentary roster as at 9 Sep 2026)');
- assert.match(await partyItemOf(member,index.electorates),/Independent \(parliamentary roster as at 9 Sep 2026\)/);
+ assert.equal(partyLine(member,index.electorates,observations),'Independent (parliamentary roster as at 9 Sep 2026)');
+ assert.match(await partyItemOf(member,index.electorates,observations),/Independent \(parliamentary roster as at 9 Sep 2026\)/);
 });
 
 // Dated official chamber lists (public/data/roster-list-parties.json) for full-name

@@ -103,7 +103,7 @@ import { reviewerLoginEnabled } from './community-auth'
 import { operatorAuthorized } from './operator-auth'
 import { deliverReplyEmails, REPLY_EMAIL_CRON } from './community-notifications'
 import { partyUrl, personUrl, personNameKey } from '../public/party-page.js'
-import { referenceOnlyPeople, rosterSeatParty, rosterListParty, type RosterListObservation } from '../public/roster-party.js'
+import { formerReferencePeople, referenceOnlyPeople, rosterSeatParty, rosterListParty, type RosterListObservation } from '../public/roster-party.js'
 import { findPerson } from '../public/member-seats.js'
 import { profileLead } from '../public/profile-jurisdictions.js'
 import { NO_HANSARD_HELD } from '../public/held-back-transcripts.js'
@@ -3765,13 +3765,18 @@ async function apiPersonTopics(url: URL, env: Env, ctx: ExecutionContext): Promi
     return json({ error: 'bad name' }, 400)
   }
   const name = canonicalSpeaker(raw)
-  return cachedJson(`/api/person-topics?name=${encodeURIComponent(name)}&scope=split-speakers-v3`, async () => {
+  // Division records carry their voters' names, so a member known only from a seat roster is counted in their own
+  // parliament: the Senate's 2018 and 2019 divisions are another Steve Martin's, not the Member for Benambra's.
+  const person = (await loadPeople(env).catch(() => null))?.byFold.get(foldName(name)), states = person?.rosterOnly ? person.states : null
+  return cachedJson(`/api/person-topics?name=${encodeURIComponent(name)}&scope=split-speakers-v3${states?.length ? `&states=${states.join(',')}` : ''}`, async () => {
     const collaborator = { prop: 'origin_collaborator', collaborator: name }
     const attribution = await speakerAttribution(env, name)
     const prints = attribution ? null : await speakerPrints(env, name)
     const speakerClauses = [attribution ? scopedCollaborators(collaborator, attribution) as Record<string, unknown>
       : prints ? scopedCollaborators(collaborator, { speakers: prints }) as Record<string, unknown> : collaborator,
-      ...(attribution ? [scopeFilter(attribution)] : [])]
+      ...(attribution ? [scopeFilter(attribution)] : []),
+      ...(states?.length ? [states.length === 1 ? { prop: 'label', labelset: 'state', label: states[0] }
+        : { or: states.map(label => ({ prop: 'label', labelset: 'state', label })) }] : [])]
     const topic = { prop: 'label', labelset: 'topic' }
     const catalog = (clauses: Record<string, unknown>[], faceted = true) => aggregateFetch(env, '/catalog', {
       body: {
@@ -4214,7 +4219,8 @@ interface Person {
   /** On the current APH roster (federal only), with the party they sit with now. */
   current?: boolean
   party_now?: string
-  representation?: { electorate: string; jurisdiction: string; chamber: string; state?: string | null }[]
+  /** `end`: the day a seat they have left for another ended. */
+  representation?: { electorate: string; jurisdiction: string; chamber: string; state?: string | null; end?: string }[]
   rosterOnly?: { asOf?: string; seats: string[] }
 }
 interface PeopleData { generated: string; rosterUpdated: string; people: Person[]; byName: Map<string, Person>; byFold: Map<string, Person>; addresses: Map<string, Person>; bySlug: Map<string, Person>; slugOf: Map<string, string>; formerSlugs: Map<string, Person> }
@@ -4365,6 +4371,12 @@ function loadPeople(env: Env): Promise<PeopleData> {
           representation: seats.map(e=>({electorate:e.name,jurisdiction:e.jurisdiction,chamber:e.chamber})), states: [...new Set(seats.map((e) => e.jurisdiction))],
           chambers: [...new Set(seats.map((e) => e.chamber))], first: null, last: null,
           rosterOnly: { asOf: seats[0].as_of, seats: seats.map((e) => e.name) } })
+      }
+      for (const { person: p, seats } of formerReferencePeople(raw.people, reference?.people)) {
+        raw.people.push({ name: p.name, pid: p.legacy_person_id || p.person_id, speeches: 0, party: null, current: false,
+          representation: seats.map(e=>({electorate:e.name,jurisdiction:e.jurisdiction,chamber:e.chamber})), states: [...new Set(seats.map((e) => e.jurisdiction))],
+          chambers: [...new Set(seats.map((e) => e.chamber))], first: null, last: null,
+          rosterOnly: { seats: seats.map((e) => e.name) } })
       }
       return { generated: raw.meta?.generated ?? '', rosterUpdated: raw.meta?.representation?.updated || raw.meta?.generated || '', people: raw.people, ...personIndex(raw.people) }
     })
@@ -5018,7 +5030,7 @@ async function buildMeta(route: SeoRoute, url: URL, request: Request, env: Env, 
       const p = people && personAt(people,route.name)
       if (p) {
         const profiles=await read<{people:Record<string,PersonSchemaIdentity>;by_name:Record<string,PersonSchemaIdentity>}>('/profile-links.json').catch(()=>null)
-        const identity={...profiles?.by_name[foldName(p.name)],...profiles?.people[p.pid || '']}
+        const identity={...(p.rosterOnly && !p.states.includes('federal') ? {} : profiles?.by_name[foldName(p.name)]),...profiles?.people[p.pid || '']}
           const query = guardTableURL(voteTableConfig(p.pid || ''),url).query
         const content = await timed('person-render', () => renderPersonAnswer(p,read,people.slugOf,identity.aphProfileUrl || undefined,url.searchParams))
         const photos=await loadPhotos(env).catch(()=>null)
@@ -5526,14 +5538,15 @@ async function personMeta(name: string, url: URL, env: Env): Promise<PageMeta> {
   const where = p.chambers.length === 1 && CHAMBER_NAMES[p.chambers[0]]
     ? `${p.states.length === 1 && p.states[0] !== 'federal' ? `${STATE_NAMES[p.states[0]]?.replace(' parliament', '') ?? p.states[0]} ` : ''}${CHAMBER_NAMES[p.chambers[0]]}`
     : p.states.map((s) => STATE_NAMES[s] ?? s).join(' and ')
-  const represented = [...new Set((p.representation ?? []).map(r => r.electorate))].join(', ')
+  const represented = [...new Set((p.representation ?? []).filter(r => !r.end).map(r => r.electorate))].join(', ')
   const who = [p.party, where, represented ? `recorded representation: ${represented}` : ''].filter(Boolean).join(', ')
   const vicData = p.representation?.some(r => r.jurisdiction === 'vic') ? await loadElectorates(env).catch(() => null) : null
   const vicRows = vicData?.electorates ?? null
   const vicEnded = vicEndedSeat(p, vicRows, vicData?.people ?? null)
   if (p.rosterOnly) {
-    const description = clip(vicEnded
-      ? `${display}, ${vicEnded.member ? `${vicEnded.member.role} ${vicEnded.member.until.phrase}` : `former representative for ${p.rosterOnly.seats.join(', ')}`}${p.party ? ` (${p.party})` : ''}. No speech count for them yet.`
+    if (vicEnded?.former) title = personTitle(display, personRole(p, new Date().getUTCFullYear(), vicEnded), 'Parliamentary record')
+    const description = clip(vicEnded || p.current === false
+      ? `${display}, ${vicEnded?.member ? `${vicEnded.member.role} ${vicEnded.member.until.phrase}` : `former representative for ${p.rosterOnly.seats.join(', ')}`}${p.party ? ` (${p.party})` : ''}. No speech count for them yet.`
       : `${display}, representative for ${p.rosterOnly.seats.join(', ')}${p.party ? ` (${p.party})` : ''}. Verified ${p.rosterOnly.asOf || 'in the parliamentary roster'}. No speech count for them yet.`)
     return { title, description, canonical, ogType: 'profile', status: 200,
       jsonLd: { '@context': 'https://schema.org', '@type': 'Person', name: display, url: canonical, jobTitle: 'Parliamentarian' },

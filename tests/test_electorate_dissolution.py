@@ -155,13 +155,15 @@ def test_the_reviewed_record_takes_its_election_day_from_the_election_file_and_m
     records = load_dissolutions(DISSOLUTIONS)
     election = json.loads((ROOT / "scripts/hubs/vic-election-2026.json").read_text())
     assert records == [{"jurisdiction": "vic", "chamber": "vic_la", "dissolved_on": "2026-11-03",
-                        "election_day": election["election_day"], "source_url": election["sources"]["caretaker"]}]
+                        "election_day": election["election_day"], "source_url": election["sources"]["caretaker"],
+                        "seated_on": "2026-12-21"}]  # the 61st Parliament opened (parliament.vic.gov.au/news)
     # The hub's own caretaker date (the instant the Assembly is dissolved) is the same day.
     hub = (ROOT / "portal/src/vic-election.ts").read_text()
     assert re.search(r"id:'caretaker'[^}]*passes_at:VIC_ASSEMBLY_EXPIRED_AT", hub)
     shared = (ROOT / "portal/public/vic-election.js").read_text()
     caretaker = re.search(r"export const VIC_ASSEMBLY_EXPIRED_AT = '(\d{4}-\d{2}-\d{2})T", shared).group(1)
     assert records[0]["dissolved_on"] == caretaker
+    assert records[0]["seated_on"] > election["election_day"]
     # No date is typed in the exporter or the rule.
     for path in ("parli/electorates.py", "scripts/export_electorates.py"):
         assert not re.search(r"2026-1[12]-\d\d", (ROOT / path).read_text()), path
@@ -232,7 +234,7 @@ def test_seated_on_alone_or_a_refetch_before_it_keeps_the_field():
     assert seated("2026-12-16", None) == DAY
     # Before the reviewed day itself, even with a later-dated roster in hand.
     assert seated("2026-12-14", roster("2026-12-15")) == DAY
-    # No seated_on (as shipped today): a post-election roster alone never clears.
+    # No seated_on: a post-election roster alone never clears.
     assert seated("2027-03-01", roster("2026-12-20"), record=RECORD) == DAY
     assert seated("2027-03-01", roster("2026-12-20"), record=dict(RECORD, seated_on=None)) == DAY
 
@@ -246,10 +248,15 @@ def test_seated_on_is_validated_and_read_from_the_reviewed_file(bundle, tmp_path
             validate({**bundle, "dissolutions": [bad]})
     validate({**bundle, "dissolutions": [SEATED]})
     validate({**bundle, "dissolutions": [dict(SEATED, seated_on="2026-11-29")]})  # the day after is the earliest
-    # The shipped record has it unset, so it is not carried and the published release is unchanged.
-    assert all("seated_on" not in record for record in load_dissolutions(DISSOLUTIONS))
+    # Unset, it is not carried.
     reviewed = json.loads(DISSOLUTIONS.read_text())
-    assert reviewed["dissolutions"][0]["seated_on"] is None
+    reviewed["dissolutions"][0]["seated_on"] = None
+    unset = tmp_path / "unset"
+    unset.mkdir()
+    (unset / "electorate-dissolutions.json").write_text(json.dumps(reviewed))
+    for name in {row["election"] for row in reviewed["dissolutions"]}:
+        (unset / name).write_text((DISSOLUTIONS.parent / name).read_text())
+    assert all("seated_on" not in record for record in load_dissolutions(unset / "electorate-dissolutions.json"))
     # Set by hand, it is carried into the bundle.
     reviewed["dissolutions"][0]["seated_on"] = "2026-12-15"
     path = tmp_path / "electorate-dissolutions.json"
@@ -259,10 +266,10 @@ def test_seated_on_is_validated_and_read_from_the_reviewed_file(bundle, tmp_path
     assert [record["seated_on"] for record in load_dissolutions(path)] == ["2026-12-15"]
 
 
-def test_the_published_victorian_bundle_can_clear():
+def test_the_published_victorian_bundle_is_clear_by_the_reviewed_record_alone():
     """The real release: no Victorian contests or terms, so the result path can never clear it.
 
-    With the reviewed seated_on and the post-result roster exported, every Assembly district clears."""
+    With the reviewed seated_on and the post-result roster exported, every Assembly district is clear."""
     manifest = json.loads((ROOT / "portal/public/electorates/manifest.json").read_text())
     release = ROOT / "portal/public/electorates/releases" / manifest["release_id"]
     published = json.loads((release / "reference.json").read_text())
@@ -270,18 +277,12 @@ def test_the_published_victorian_bundle_can_clear():
     assert len(districts) == 88
     # Why the result path is closed for Victoria: the bundle holds no contest for any district.
     assert not [c for c in published.get("contests", []) if c["electorate_id"] in districts]
-    record = dict(load_dissolutions(DISSOLUTIONS)[0], seated_on="2026-12-15")
-    # The post-result reload: the hand export writes each district a complete roster dated after seated_on.
-    reloaded = copy.deepcopy(published)
-    for held in reloaded["rosters"]:
-        if held["electorate_id"] in districts:
-            held["as_of"] = "2026-12-16"
-    reloaded["dissolutions"] = [record]
-    cleared = expected_dissolved_for(reloaded, "2026-12-17")
-    assert set(cleared) == districts and set(cleared.values()) == {None}
-    # The record alone, with the published (pre-election) roster, clears nothing.
-    waiting = expected_dissolved_for({**published, "dissolutions": [record]}, "2026-12-17")
-    assert set(waiting.values()) == {DAY}
+    assert set(expected_dissolved_for(published, manifest["generated"]).values()) == {None}
+    # The roster alone, without the reviewed day, clears nothing; nor does the day with the old roster.
+    record = {k: v for k, v in published["dissolutions"][0].items() if k != "seated_on"}
+    assert set(expected_dissolved_for({**published, "dissolutions": [record]}, "2026-12-27").values()) == {DAY}
+    old = {**published, "rosters": [r for r in published["rosters"] if r["electorate_id"] not in districts or r["as_of"] < DAY]}
+    assert set(expected_dissolved_for(old, "2026-12-27").values()) == {DAY}
 
 
 def test_republish_clears_on_the_night_the_seated_on_roster_is_in_the_bundle(bundle, tmp_path):
@@ -326,11 +327,18 @@ def test_overdue_stops_once_the_field_clears_and_never_speaks_for_other_houses(b
     assert overdue_dissolutions(other, "2027-06-01") == []
 
 
-def test_overdue_on_the_published_release_and_from_the_command_line(capsys, monkeypatch):
-    out = ROOT / "portal/public/electorates"
+def test_overdue_on_a_real_release_and_from_the_command_line(capsys, monkeypatch, tmp_path):
+    # The last release before the 61st Parliament's roster is still on disk: it owes the reload.
+    release = ROOT / "portal/public/electorates/releases/818d9784805d1103"
+    out = tmp_path / "before"
+    (out / "releases").mkdir(parents=True)
+    (out / "releases" / release.name).symlink_to(release)
+    (out / "manifest.json").write_text(json.dumps({"release_id": release.name, "index_url": f"/electorates/releases/{release.name}/index.json"}))
     assert overdue_dissolutions(out, "2026-12-26") == []
     late = overdue_dissolutions(out, "2027-01-10")
     assert len(late) == 1 and late[0].startswith("88 seats of vic_la are still published as dissolved 43 days")
+    # The published release owes nothing.
+    assert overdue_dissolutions(ROOT / "portal/public/electorates", "2027-01-10") == []
     # The nightly reads the lines from --overdue: one a line, and nothing (exit 0) when none is late.
     from scripts import export_electorates
     for night, count in (("2026-12-01", 0), ("2027-01-10", 1)):

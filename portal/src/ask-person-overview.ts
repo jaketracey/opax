@@ -85,7 +85,7 @@ const topThemes = (counts: Record<string, number>) => Object.entries(counts).fil
 /** Catalogue totals are whole-record facets, never a nearest-chunk count.
  * Dates come from speech metadata, never catalogue created/index time. */
 export async function buildPersonOverview(
-  person: { name: string; party?: string | null; party_now?: string; party_as_of?: string; representation?: { electorate: string }[] },
+  person: { name: string; party?: string | null; party_now?: string; party_as_of?: string; representation?: { electorate: string; end?: string }[] },
   asOf: string, profile: string, deps: OverviewDependencies, scoped = false, parent?: AbortSignal | AskDeadline, saFullTextFlag?: string,
 ): Promise<OverviewPack> {
   const deadline = parent instanceof AskDeadline ? parent : new AskDeadline(OVERVIEW_RETRIEVAL_MS, parent)
@@ -128,7 +128,7 @@ export async function buildPersonOverview(
         recent_count: complete ? speeches.filter(s => s.topics.includes(slug) && s.date >= recentFrom && s.date <= asOf).length : null }))
     const context: PersonContext = { name: person.name, party: person.party_now || person.party || null,
       ...(person.party_as_of && !person.party_now ? { party_as_of: person.party_as_of } : {}),
-      electorate: [...new Set((person.representation || []).map(r => r.electorate))].join(', '),
+      electorate: [...new Set((person.representation || []).filter(r => !r.end).map(r => r.electorate))].join(', '),
       speeches: scoped ? speeches.length : first.total, topics, recent_from: recentFrom, as_of: asOf, complete,
       enumeration_complete:enumerationComplete,dates_complete:datesComplete,classifications_complete:classificationsComplete,
       profile, votes: profile + '#subject-votes', interests: '/declared?' + new URLSearchParams({person: person.name}) }

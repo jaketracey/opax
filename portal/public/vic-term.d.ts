@@ -7,6 +7,9 @@ export function vicExpiredPhrase(row?: {chamber?: string} | null, withYear?: boo
 export function vicMemberRole(row: {name: string; chamber: string}): string;
 export function vicVacantSentence(row?: {chamber?: string} | null, withYear?: boolean): string;
 export function vicTermEnd<T extends VicTermRow>(person: {name: string; pid?: string | null; representation?: {electorate: string; jurisdiction: string; chamber: string}[] | null} | null | undefined, rows: T[] | null | undefined): {row: T | null} | null;
+export function vicSeated(rows: VicTermRow[] | null | undefined): boolean;
+export function vicLeft(person: {name: string; pid?: string | null; representation?: {electorate: string; jurisdiction: string; chamber: string}[] | null} | null | undefined, rows: VicTermRow[] | null | undefined): boolean;
+export function vicFormerRole(person: {name: string; pid?: string | null; current?: boolean; speech_scope?: unknown; representation?: {electorate: string; jurisdiction: string; chamber: string; end?: string | null}[] | null} | null | undefined, rows: VicTermRow[] | null | undefined): {word: string; seat: string; row: VicTermRow | null} | null;
 export function vicTermEndDay(): {long: string; short: string};
 export function vicIsMember(rep: NonNullable<VicTermRow['representatives']>[number], person: {name: string; pid?: string | null}): boolean;
 

@@ -5,10 +5,11 @@
 
 export const CHAMBERS = { representatives: 'House of Representatives', senate: 'Senate', nsw_la: 'NSW Legislative Assembly', nsw_lc: 'NSW Legislative Council', vic_la: 'Victorian Legislative Assembly', vic_lc: 'Victorian Legislative Council', qld_la: 'Queensland Legislative Assembly', sa_ha: 'SA House of Assembly', sa_lc: 'SA Legislative Council', wa_la: 'WA Legislative Assembly', wa_lc: 'WA Legislative Council', tas_ha: 'Tasmanian House of Assembly', tas_lc: 'Tasmanian Legislative Council', nt_la: 'NT Legislative Assembly', act_la: 'ACT Legislative Assembly' };
 
-/** The one electorate-file person with this name or alias; none when two share it. */
+const nameKey = (name) => String(name).replace(/[‘’ʼ`]/g, "'").toLocaleLowerCase();
+/** The one electorate-file person with this name or alias, however its apostrophe is typed; none when two share it. */
 export function findPerson(people, name) {
-  const key = String(name).toLocaleLowerCase();
-  const matches = people.filter((p) => [p.name, ...(p.aliases || [])].some((n) => n.toLocaleLowerCase() === key));
+  const key = nameKey(name);
+  const matches = people.filter((p) => [p.name, ...(p.aliases || [])].some((n) => nameKey(n) === key));
   return matches.length === 1 ? matches[0] : null;
 }
 

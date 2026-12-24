@@ -96,17 +96,24 @@ def list_source(snapshot: dict) -> dict:
     return row
 
 
-def pick_person(member: dict, jurisdiction: str, people: list[dict]) -> dict | None:
+def held_before(bundle: dict, jurisdiction: str, as_of: str) -> set[str]:
+    """The people a roster of this parliament dated before `as_of` names."""
+    seats = {e["electorate_id"] for e in bundle["electorates"] if e["jurisdiction"] == jurisdiction}
+    return {m["person_id"] for r in bundle.get("rosters", []) if r["electorate_id"] in seats and r["as_of"] < as_of for m in r["members"]}
+
+
+def pick_person(member: dict, jurisdiction: str, people: list[dict], held: set[str] = frozenset()) -> dict | None:
     """The existing catalogue person a listed member is, or None. Legacy rows that share the member's name in
-    the same state are one person under several ids (a surname stub that was later named): the full-name id is
-    preferred, then the lowest id, so the choice never moves between builds."""
+    the same state are one person under several ids (a surname stub that was later named): the id an earlier
+    roster of this parliament names is preferred (`held`), so a member returned at an election stays one person,
+    then the full-name id, then the lowest id, so the choice never moves between builds."""
     names = {fold(member["name"]), *map(fold, member.get("aliases", []))}
     hits = [p for p in people if p.get("jurisdiction") == jurisdiction
             and names & {fold(p["name"]), *map(fold, p.get("aliases", []))}]
     if not hits:
         return None
     full = f"{jurisdiction}_{slug(member['name'])}"
-    return sorted(hits, key=lambda p: (str(p.get("legacy_person_id") or "") != full, p["person_id"]))[0]
+    return sorted(hits, key=lambda p: (p["person_id"] not in held, str(p.get("legacy_person_id") or "") != full, p["person_id"]))[0]
 
 
 def add_list(bundle: dict, snapshot: dict) -> dict:
@@ -118,12 +125,13 @@ def add_list(bundle: dict, snapshot: dict) -> dict:
     source = list_source(snapshot)
     out["sources"] = [s for s in out["sources"] if s["source_id"] != source["source_id"]] + [source]
     by_id = {p["person_id"]: p for p in out["people"]}
+    held = held_before(bundle, jurisdiction, as_of)
     grouped: dict[str, list] = {}
     for member in snapshot["members"]:
         seat = seats.get(fold(member["electorate"]))
         if seat is None:
             raise ValueError(f"{chamber}: the release holds no current seat named {member['electorate']!r}")
-        person = pick_person(member, jurisdiction, out["people"])
+        person = pick_person(member, jurisdiction, out["people"], held)
         if person is None:
             person = {"person_id": stable_id("person", f"official-list:{chamber}:{fold(member['name'])}"),
                       "name": member["name"], "aliases": [], "jurisdiction": jurisdiction, "sources": [],
@@ -194,6 +202,10 @@ def publish(out_dir: Path, evidence: dict, as_of: str) -> dict | None:
     current = add_lists(bundle, evidence)
     if rows(current) == rows(bundle):
         return None
+    # Read afresh, as a republish does: a new parliament's opening day (seated_on) and its list go out together.
+    dissolutions = export.load_dissolutions(export.DISSOLUTIONS) if export.DISSOLUTIONS.is_file() else []
+    if dissolutions:
+        current = {**current, "dissolutions": dissolutions}
     export.report_corrections(*export.correct_rosters(current))
     vacancies = export.load_vacancies(export.VACANCIES) if export.VACANCIES.is_file() else []
     new = export.export_bundle(export.apply_vacancies(current, vacancies), out_dir, generated=as_of)

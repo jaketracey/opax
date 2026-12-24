@@ -1,6 +1,7 @@
 // "Next in the record" (public/next-steps.js): every row is a fact the page's record holds and
 // a real address; rows keep one height so a reserved row never moves the page; no row is model
 // text or a ranking; and each template that draws the block draws it from its own record.
+import { outgoingManifest } from './fixtures/outgoing-vic.mjs';
 import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -210,8 +211,7 @@ test('the electorate profile names a member only of today: not at a past date or
 });
 
 test('a Victorian electorate names a member only when that member\'s own service is recorded from after the 2026 poll, in either house', () => {
-  const manifest = json('../public/electorates/manifest.json');
-  const index = json(`../public${manifest.index_url}`);
+  const index = json(`../public${outgoingManifest.index_url}`);
   const silent = (html, why) => {
     assert.equal(blockPeople(html), 0, why);
     assert.ok(!blockKinds(html).some((k) => /Member|represents/.test(k)), why);
@@ -221,7 +221,7 @@ test('a Victorian electorate names a member only when that member\'s own service
     const row = index.electorates.find((e) => e.chamber === chamber && e.representatives?.length);
     const detail = json(`../public${row.detail_url}`);
     assert.ok(detail.representation_as_of < '2026-11-28', 'the published roster is the old parliament\'s');
-    // The old roster, as published today (the Council carries no dissolved_for at all).
+    // The old roster, as published until 24 December 2026 (the Council carries no dissolved_for at all).
     silent(profileHTML(detail), `${chamber}: old roster`);
     // The rule reads the record, not the clock: the same old roster is silent before and after 6 pm on 28 November.
     for (const now of ['2026-11-28T17:59:59+11:00', '2026-11-28T18:00:00+11:00', '2026-12-20T09:00:00+11:00']) {
@@ -257,6 +257,14 @@ test('a Victorian electorate names a member only when that member\'s own service
       const mixed = profileHTML({ ...refreshed, terms: [term(reps[0], '2026-12-15'), term(reps[1], '2022-11-26')] });
       assert.equal(blockPeople(mixed), 1, `${chamber}: one new member among the old`);
     }
+  }
+  // The 61st Parliament's roster, as published: the page names its members, and the block still waits for a
+  // recorded start of service, member by member.
+  const now = json(`../public${json('../public/electorates/manifest.json').index_url}`).electorates;
+  for (const [name, chamber, member] of [['Ringwood', 'vic_la', 'Nick McGowan'], ['North-Eastern Metropolitan', 'vic_lc', 'Natalie Adams']]) {
+    const html = profileHTML(json(`../public${now.find((e) => e.chamber === chamber && e.name === name).detail_url}`));
+    assert.ok(dom(html).getElementById('el-held').textContent.includes(member), `${name} names ${member}`);
+    silent(html, `${name}: no start of service on record`);
   }
 });
 
