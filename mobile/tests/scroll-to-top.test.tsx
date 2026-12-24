@@ -168,8 +168,8 @@ test('Android resets to zero without measuring', () => {
 });
 
 test.each([
-  ['iPhone portrait', 'ios', false, 390, 844, 47, 91],
-  ['Dynamic Island iPhone', 'ios', false, 402, 874, 62, 62 - 5 - 1 / 3 + 44],
+  ['iPhone portrait', 'ios', false, 390, 844, 47, 101],
+  ['Dynamic Island iPhone', 'ios', false, 402, 874, 62, 116],
   ['iPhone landscape', 'ios', false, 844, 390, 47, 32],
   ['iPad', 'ios', true, 1024, 1366, 24, 143],
   ['Android', 'android', false, 402, 874, 24, 143],

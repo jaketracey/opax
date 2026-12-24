@@ -265,7 +265,7 @@ describe('status rendering', () => {
 function StageProbe({ stage }: { stage: AskStage | null }) {
   return <View accessibilityLabel={useAskStageAnnouncement(stage)} />;
 }
-test('polite stage announcements coalesce to two seconds from actual speech, including final writing after completion', () => {
+test('polite stage announcements coalesce to six seconds from actual speech, so none queue up, including final writing after completion', () => {
   act(() => {
     view = create(<StageProbe stage={null} />);
   });
@@ -280,7 +280,7 @@ test('polite stage announcements coalesce to two seconds from actual speech, inc
   advance(100);
   act(() => view.update(<StageProbe stage="Searching again" />));
   act(() => view.update(<StageProbe stage="Writing the answer" />));
-  advance(1899);
+  advance(5899);
   expect(announce).toHaveBeenCalledTimes(1);
   advance(1);
   expect(announce.mock.calls.map(([label]) => label)).toEqual([
@@ -350,7 +350,7 @@ test('Android speaks a pending stage itself once streamed text has replaced the 
     act(() => view.update(<RowProbe stage="Writing the answer" row />));
     // The first text takes the row's place before the stage is due.
     act(() => view.update(<RowProbe stage="Writing the answer" row={false} />));
-    advance(1999);
+    advance(5999);
     expect(announce).not.toHaveBeenCalled();
     advance(1);
     expect(announce.mock.calls.map(([label]) => label)).toEqual([

@@ -102,6 +102,10 @@ export function useTalk() {
         setError(eventFailure(event.error, current.current.state));
         measure.refused(event.error);
       }
+      // Signing in never sends its own "all clear", so the refusal it answers
+      // lapses with the first status that holds an account.
+      if (event.type === 'status' && event.status?.signedIn)
+        setError((shown) => (shown === 'signedOut' ? null : shown));
       if (event.type === 'state') {
         // "Already in a call" is about the call under way, so it lapses when
         // that call moves on; it must not outlive it as the screen's message.
@@ -131,7 +135,11 @@ export function useTalk() {
   useFocusEffect(
     useCallback(() => {
       const generation = ++focusGeneration.current;
-      const calling = isCallActive(current.current.state);
+      // "Checking" without a Start is a status read, not a call. The read a
+      // sign-in makes can still show here when Talk is shown again.
+      const calling =
+        isCallActive(current.current.state) &&
+        (current.current.state !== 'checking' || dispatching.current);
       if (!calling) setMicrophone(null);
       focusRead.current = (async () => {
         if (!calling) {

@@ -59,7 +59,11 @@ import { reconcileChats, syncSubmittedChat } from '../src/features/ask/sync';
 import { chatsSnapshot, loadChats } from '../src/features/ask/store';
 import { openAskOptions } from '../src/features/ask/Options';
 import { AskFailure, type StreamHandlers } from '../src/features/ask/stream';
-import { STATUS_HOLD_MS } from '../src/features/ask/AskStatus';
+import {
+  STAGE_ANNOUNCEMENT_MS,
+  STATUS_HOLD_MS,
+} from '../src/features/ask/AskStatus';
+import { useHeaderBottom } from '../src/design/useHeaderBottom';
 import * as palette from '../src/design/palette';
 import { colors, hairline, rhythm, textStyles } from '../src/design/tokens';
 import { chromeTextScaleCap } from '../src/design/text-scale';
@@ -393,9 +397,9 @@ test("an open thread's inset drops the hidden large-title band: its question sit
     .mocked(client.askPost)
     .mockResolvedValueOnce(answer)
     .mockResolvedValueOnce({ questions: [] });
-  // A 47 pt status area and 44 pt inline bar; UIKit keeps the bar's 52 pt
+  // A 47 pt status area and 54 pt inline bar; UIKit keeps the bar's 52 pt
   // large-title frame once the title goes inline, and reports it.
-  const compact = 91;
+  const compact = 101;
   const expanded = compact + 52;
   await mount(
     <SafeAreaInsetsContext.Provider
@@ -424,6 +428,56 @@ test("an open thread's inset drops the hidden large-title band: its question sit
   ).toBe(rhythm.heading);
 });
 
+// iPhone 18 Pro on iOS 27.2: the bar's buttons end 116 pt down, 54 pt below
+// the 62 pt safe area. The library's older estimate, 101, left a new question
+// 7 pt under them (1.2.1 build 120).
+test.each([
+  ['27.2', 62, 116],
+  ['26.0', 47, 101],
+  ['18.4', 47, 91],
+])(
+  'on iOS %s the conversation clears the whole bar below a %i pt safe area',
+  async (version, top, foot) => {
+    const os = jest.replaceProperty(Platform, 'OS', 'ios');
+    const release = Object.getOwnPropertyDescriptor(Platform, 'Version')!;
+    Object.defineProperty(Platform, 'Version', {
+      configurable: true,
+      get: () => version,
+    });
+    let bottom = 0;
+    function Probe() {
+      bottom = useHeaderBottom(true);
+      return null;
+    }
+    const at = (header: number) =>
+      act(() =>
+        view!.update(
+          <SafeAreaInsetsContext.Provider
+            value={{ top, bottom: 34, left: 0, right: 0 }}
+          >
+            <HeaderHeightContext.Provider value={header}>
+              <Probe />
+            </HeaderHeightContext.Provider>
+          </SafeAreaInsetsContext.Provider>,
+        ),
+      );
+    try {
+      await mount(<Probe />);
+      // The large title's height is still being reported, then the bar's own.
+      at(foot + 52);
+      expect(bottom).toBeCloseTo(foot);
+      at(foot);
+      expect(bottom).toBeCloseTo(foot);
+      // A bar shorter than the estimate wins once native reports it.
+      at(foot - 6);
+      expect(bottom).toBeCloseTo(foot - 6);
+    } finally {
+      Object.defineProperty(Platform, 'Version', release);
+      os.restore();
+    }
+  },
+);
+
 // b64 on the Duo's outer display (466 x 678 pt): the status bar sits on the
 // side rail, so the top inset is 0, yet UIKit sets the bar below the top edge
 // (back pill about 23-72 pt) and shows no large title. Ask's inline geometry
@@ -432,10 +486,10 @@ test("an open thread's inset drops the hidden large-title band: its question sit
 test.each([
   // device, bar edge, window, insets, measured header, real compact bar
   ['Duo outer, side rail', 'trailing', 466, 678, 0, 60, 76, 76],
-  // A 62 pt Dynamic Island inset (56.5 pt status area), 44 pt bar, and the
+  // A 62 pt Dynamic Island inset, 54 pt bar (both as iOS 27.2 has them), and the
   // 52 pt large-title frame UIKit keeps once the title goes inline (sweep 1,
   // 7.1).
-  ['standard iPhone', 'unspecified', 402, 874, 62, 0, 152.5, 100.5],
+  ['standard iPhone', 'unspecified', 402, 874, 62, 0, 168, 116],
 ] as const)(
   'the %s thread starts its question below the measured bar, at rest and when pinned',
   async (_device, edge, width, height, top, right, measured, bar) => {
@@ -510,9 +564,9 @@ test.each([
 
 // iOS 27.0, Reduce Transparency on: a thread's bar is opaque and the page
 // is laid out below it, so the scroll view's top edge is the bar's bottom
-// edge. Ask still allowed for a bar over the page: it took 13.5 pt (the
-// measured 114 pt bar less its 100.5 pt estimate) off the inset as a
-// "hidden band", and the bar cut the top of the question; a new question
+// edge. Ask still allowed for a bar over the page: it took the difference
+// between the measured bar and its own figure off the inset as a "hidden
+// band", and the bar cut the top of the question; a new question
 // was pinned a bar's height down the page.
 test.each([
   ['Reduce Transparency or Increase Contrast on', true],
@@ -543,8 +597,8 @@ test.each([
       .mocked(client.askPost)
       .mockResolvedValueOnce(answer)
       .mockResolvedValueOnce({ questions: [] });
-    const measured = 114;
-    const estimate = 100.5;
+    const measured = 168;
+    const estimate = 116;
     try {
       await mount(
         <NavigationContext.Provider value={navigation as never}>
@@ -586,8 +640,8 @@ test.each([
           top: estimate - measured,
         });
         // A new question is pinned with the thread scrolled, so the fade is
-        // up: it rests below the fade's foot (16 pt under the bar's), whole.
-        expect(400 - pinned.y).toBe(estimate + rhythm.heading + 16);
+        // up: it rests below the fade's foot, which upright is the bar's.
+        expect(400 - pinned.y).toBe(estimate + rhythm.heading);
       }
     } finally {
       solidBar.mockRestore();
@@ -834,9 +888,9 @@ test.each(['before', 'after'] as const)(
       await runFrame();
       await runFrame();
     };
-    // A 47 pt status area, 44 pt inline bar and 52 pt large-title region.
+    // A 47 pt status area, 54 pt inline bar and 52 pt large-title region.
     // The context deliberately keeps the expanded height through the pin.
-    const compact = 91;
+    const compact = 101;
     const expanded = compact + 52;
     let setHeader!: (height: number) => void;
     function HeaderFrame() {
@@ -2297,7 +2351,7 @@ test.each(['before', 'after'] as const)(
         // The fallback can also produce -44, without a New question reset.
         expect(reset).not.toHaveBeenCalled();
         expect(scrollTo).toHaveBeenLastCalledWith(
-          expect.objectContaining({ y: y - 44 - rhythm.heading }),
+          expect.objectContaining({ y: y - 54 - rhythm.heading }),
         );
         expect(scrollTo).toHaveBeenCalledTimes(frameOrder === 'before' ? 2 : 1);
       }
@@ -2325,7 +2379,7 @@ test.each(['before', 'after'] as const)(
       await fallback();
       expect(byId('ask-error-rate-limited')).not.toEqual([]);
       expect(scrollTo).toHaveBeenLastCalledWith(
-        expect.objectContaining({ y: -44 }),
+        expect.objectContaining({ y: -54 }),
       );
     } finally {
       frame.mockRestore();
@@ -2371,12 +2425,12 @@ async function sentQuestion() {
   expect(byId('ask-submit')).toEqual([]);
   expect(one('ask-question').props.value).toBe('');
   // The reveal uses the turn's own layout and clears the native header
-  // (no navigator here: 44pt), never the raw content y behind the bar.
+  // (no navigator here: 54pt), never the raw content y behind the bar.
   await act(async () => {
     turn.props.onLayout({ nativeEvent: { layout: { y: 400 } } });
   });
   expect(scrollTo).toHaveBeenLastCalledWith(
-    expect.objectContaining({ y: 400 - 44 - rhythm.heading }),
+    expect.objectContaining({ y: 400 - 54 - rhythm.heading }),
   );
   await act(async () => {
     on!.stage('Searching the record');
@@ -2590,7 +2644,7 @@ describe('streamed text and VoiceOver', () => {
     // platform, and this screen was drawn for iOS).
     const platform = jest.replaceProperty(Platform, 'OS', 'android');
     try {
-      await wait(2200);
+      await wait(STAGE_ANNOUNCEMENT_MS + 200);
     } finally {
       platform.restore();
     }
@@ -4482,7 +4536,8 @@ test.each([
       // native top edge, so its own fade is the only one: clear at rest,
       // and its ground whole to the foot of the bar's buttons once scrolled.
       expect(edges().at(-1)).toBe('hidden');
-      expect(view!.root.findByType(BarFade).props.cover).toBe(16);
+      expect(view!.root.findByType(BarFade).props.cover).toBe(0);
+      expect(view!.root.findByType(BarFade).props.whole).toBe(true);
       // The fade ends there, so a pinned follow-up is whole below it.
       expect(view!.root.findByType(BarFade).props.tail).toBe(0);
       scrollTo(-68);

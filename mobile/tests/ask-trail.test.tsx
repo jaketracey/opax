@@ -328,6 +328,19 @@ test('research heartbeats and rejected drafts never replace the live lookup or c
   push({ ...source, state: 'done', results: 5 });
   expect(status()).toBe('Reviewing the evidence');
   push({ id: 12, label: 'Checking the answer', state: 'failed' });
+  // Either name is enough: a new label on a known check, or a new tool name.
+  push({
+    id: 15,
+    tool: 'answer',
+    label: 'Checking the draft',
+    state: 'failed',
+  });
+  push({
+    id: 16,
+    tool: 'compose',
+    label: 'Checking the answer',
+    state: 'failed',
+  });
   push({
     id: 13,
     tool: 'finish',
