@@ -150,6 +150,50 @@ identifies what it describes. Only a confirmed award date populates `award_date`
 Buying for Victoria listings and Homes NSW disclosures use `start_date` instead.
 An undated record keeps its published reporting year where available.
 
+`start_date` and `end_date` carry the contract term independently of that
+record date. An empty end date means OPAX has no verified end date. An option
+to extend, an initial expiry, a reporting year and an award date are insufficient
+to infer the final term. A dated status records what the register displayed at
+capture. It is never inferred from today's date. Submissions are the count
+reported by the buyer. One bidder can make more than one submission.
+
+The historical NSW eTendering file encodes the date-only contract boundaries
+at fixed UTC+11, including June. For example, the waste disposal standing order
+whose title gives 1 July 2024 to 30 June 2025 ends at 29 June 2025 13:00Z in
+the feed. Notice timestamps continue to use Australia/Sydney. Dates outside
+1901–2150 are left out of this projection. Queensland dates require the retained
+disclosure key, source file and matching reference. Tasmania uses the successful
+supplier table only. ACT panels can have no named contractor. South Australia's
+annual files contain award values without terms.
+
+The Victorian supplier supplement is the [October 2026 register extract](https://deangelis.com.au/victorian-government-contracts/)
+by Matthew De Angelis. OPAX matches the official URL, register ID, title and start
+date, skips placeholders and never takes values from the supplement. Some names
+are transcriptions that the compiler did not recheck in October. These records
+identify the supplementary CSV separately. Archived details include a capture
+date. An archived listing and a detail capture can be from different days.
+
+To backfill an existing verified snapshot from saved disclosures run
+`PYTHONPATH=. python scripts/enrich_state_contracts.py PATH --as-of YYYY-MM-DD`
+in the repository root. Only supply reviewed files. All input groups are optional.
+The script reads the existing receipt, retains every ID and value and writes the
+compressed register and its new receipt. `detail-inputs.ndjson` holds the hashes
+of contributing files, including canonical URLs and archive timestamps without
+transient URL parameters. `reviewed-details.json` holds manually checked public
+fields keyed by notice. Keep private contact and account details out of both.
+
+- `nsw-awards.jsonl.gz` must match the original receipt. `act.csv` uses the ACT
+  Open Data machine field names. `qld/` holds cached portal resources keyed as in
+  the Queensland importer. `vic-review.csv` is the October extract.
+- `tas/<notice>.html`, `vic-register-pages/*.html` and `contract-details/*.html`
+  use same-stem JSON with `url` and `sha256`. A dated Victorian listing can add
+  `captured` as an ISO day. Only use permitted exports or individually reviewed
+  detail pages.
+- `captures/*.html` takes same-stem JSON with `sha256`, `timestamp` (14 digits),
+  `id` (`vic`, `wa` for lists, `wadeets` for WA detail, or `nt`) and `key` (the
+  publisher ID or the list timestamp). WA contract URLs are reconstructed from
+  the public ID. Only captured final expiry dates are used.
+
 The data receipt is `portal/public/state-contracts/manifest.json`. It pins the
 compressed projection in `data/promoted/state-contracts`, with original source
 links and acquisition hashes. `scripts/prepare_state_contracts.py` normalises the

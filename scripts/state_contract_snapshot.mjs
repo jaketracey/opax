@@ -14,6 +14,11 @@ export async function stateContractSnapshot() {
       createHash('sha256').update(compressed).digest('hex') !== receipt.sha256) {
     throw new Error('The state contracts snapshot differs from its receipt');
   }
+  if (receipt.detail_inputs_sha256) {
+    const details = await readFile(new URL('detail-inputs.ndjson', source));
+    if (createHash('sha256').update(details).digest('hex') !== receipt.detail_inputs_sha256)
+      throw new Error('Contract detail sources differ from their receipt');
+  }
   const counts = new Map();
   const ids = new Set();
   const rows = gunzipSync(compressed).toString('utf8').trim().split('\n').map(line => {
@@ -22,6 +27,16 @@ export async function stateContractSnapshot() {
         (row.amount !== null && !Number.isFinite(row.amount)) || !/^https:\/\//.test(row.url)) {
       throw new Error('Invalid state contract record');
     }
+    for (const day of [row.start_date, row.end_date, row.detail_captured, row.status_date]) {
+      if (day != null && (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < '1901' || day >= '2151' || !Number.isFinite(Date.parse(day)) ||
+          new Date(day).toISOString().slice(0, 10) !== day))
+        throw new Error('Invalid contract date for ' + row.id);
+    }
+    if ((row.start_date && row.end_date && row.start_date > row.end_date) ||
+        (row.submissions != null && (!Number.isSafeInteger(row.submissions) || row.submissions < 0)) ||
+        (!!row.status_date !== !!row.published_status) ||
+        (row.detail_url && !row.detail_url.startsWith('https://')))
+      throw new Error('Invalid contract details for ' + row.id);
     ids.add(row.id);
     counts.set(row.jurisdiction, (counts.get(row.jurisdiction) ?? 0) + 1);
     return { row: { ...row, contract_number: reference } };

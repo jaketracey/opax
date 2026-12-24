@@ -67,6 +67,8 @@ async function stateAwards(env: ToolEnv, args: Record<string, unknown>, limit: n
     readToolAsset(env, '/state-contracts/manifest.json') as Promise<{ sources?: Record<string, { coverage?: string }> } | null>,
   ])
   const notes = ['Agency and supplier arguments search for words in the record. Values describe the published award or contract arrangement.']
+  if (page.rows.some(row => row.submissions != null))
+    notes.push('The number of submissions is the published total. It does not identify unsuccessful bidders or count distinct suppliers.')
   const coverage = receipt?.sources?.[jurisdiction]?.coverage
   if (coverage) notes.push(coverage)
   const citations: ToolCitation[] = [{ kind: 'count', url: list,
@@ -76,13 +78,29 @@ async function stateAwards(env: ToolEnv, args: Record<string, unknown>, limit: n
     const amount = typeof row.amount === 'number' ? row.amount : null
     const date = typeof row.award_date === 'string' ? row.award_date : null
     const basis = date && typeof row.date_basis === 'string' ? row.date_basis : null
-    const qualifiers = [row.value_basis, date && basis && `${basis} ${shortDate(date)}`, row.contract_number ? `reference ${row.contract_number}` : null].filter(Boolean).join(', ')
+    const start = typeof row.start_date === 'string' ? row.start_date : basis === 'Contract start' ? date : null
+    const end = typeof row.end_date === 'string' ? row.end_date : null
+    const extra = typeof row.detail_url === 'string' ? row.detail_url : null
+    const qualifiers = [row.value_basis, date && basis && `${basis} ${shortDate(date)}`,
+      start && basis !== 'Contract start' ? `Contract start ${shortDate(start)}` : null,
+      end ? `End date ${shortDate(end)}` : null,
+      extra?.startsWith('https://deangelis.com.au/') ? 'supplier from the October 2026 Victorian contracts extract' : null,
+      typeof row.submissions === 'number' ? `submissions received ${row.submissions}` : null,
+      row.contract_number ? `reference ${row.contract_number}` : null].filter(Boolean).join(', ')
     citations.push({ kind: 'record', url: typeof row.url === 'string' ? row.url : list,
       ...(amount === null ? {} : { value: amount }),
       text: `${row.agency} disclosed ${amount === null ? 'a contract without an amount in this record' : aud(amount)} for "${clip(row.title, 120)}"${supplier ? ` with ${supplier}` : ''}${qualifiers ? ` (${qualifiers})` : ''}.` })
     return { jurisdiction, agency: row.agency, supplier, amount_aud: amount, value_basis: row.value_basis, title: clip(row.title, 120),
       record_date: date, date_basis: basis, award_date: basis === 'Award date' ? date : null,
-      ...(basis === 'Contract start' ? { start_date: date } : {}),
+      start_date: start, end_date: end, supplier_abn: row.supplier_abn ?? null,
+      ...(row.contract_type ? { contract_type: row.contract_type } : {}),
+      ...(row.unspsc ? { unspsc: row.unspsc } : {}),
+      ...(row.price_type ? { price_type: row.price_type } : {}),
+      ...(row.procurement_method ? { procurement_method: row.procurement_method } : {}),
+      ...(row.published_status ? { published_status: row.published_status, status_date: row.status_date } : {}),
+      ...(row.submissions == null ? {} : { submissions: row.submissions }),
+      ...(extra ? { detail_url: extra } : {}),
+      ...(row.detail_captured ? { detail_captured: row.detail_captured } : {}),
       reference: row.contract_number, source_url: row.url,
       full_record_url: siteUrl(env, stateContractHref(String(row.id))) }
   })
@@ -168,11 +186,11 @@ export const tool: ToolDefinition = {
       }
       citations.push({ kind: 'record', value: Number(top.total), url: siteUrl(env, `/subject/supplier/${top.id}`), text: `${top.name}: ${aud(top.total)} across ${Number(top.count).toLocaleString('en-AU')} Commonwealth contracts with ${top.agency_count} agencies${span(top.first_year as number | null, top.last_year as number | null, '–')}` })
       const contracts = await tableRows(env, 'contracts', { 'f.supplier_id': JSON.stringify([top.id]), sort: 'amount:desc', pageSize: String(limit) })
-      for (const r of contracts.rows) { citations.push(contractCite(env, r)); rows.push({ reference: r.id, supplier: r.supplier, amount_aud: r.amount, title: clip(r.title, 90), agency: r.agency, start: r.start_date, opax_url: siteUrl(env, '/money/contracts?t.q=' + encodeURIComponent(String(r.id))) }) }
+      for (const r of contracts.rows) { citations.push(contractCite(env, r)); rows.push({ reference: r.id, supplier: r.supplier, amount_aud: r.amount, title: clip(r.title, 90), agency: r.agency, start: r.start_date, end: r.end_date, opax_url: siteUrl(env, '/money/contracts?t.q=' + encodeURIComponent(String(r.id))) }) }
       return { rows, citations, notes }
     }
     const page = await tableRows(env, 'contracts', { q: [query, supplier].filter(Boolean).join(' ') || undefined, ...(agency ? { 'f.agency': JSON.stringify([agency.name]) } : {}), sort: 'amount:desc', pageSize: String(limit) })
-    for (const r of page.rows) { citations.push(contractCite(env, r)); rows.push({ reference: r.id, supplier: r.supplier, amount_aud: r.amount, title: clip(r.title, 90), agency: r.agency, start: r.start_date, opax_url: siteUrl(env, '/money/contracts?t.q=' + encodeURIComponent(String(r.id))) }) }
+    for (const r of page.rows) { citations.push(contractCite(env, r)); rows.push({ reference: r.id, supplier: r.supplier, amount_aud: r.amount, title: clip(r.title, 90), agency: r.agency, start: r.start_date, end: r.end_date, opax_url: siteUrl(env, '/money/contracts?t.q=' + encodeURIComponent(String(r.id))) }) }
     if (!rows.length) notes.unshift('No published contract matches.')
     return { rows, total: page.total, citations, notes }
   },

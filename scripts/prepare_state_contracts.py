@@ -2,7 +2,7 @@
 import argparse
 from collections import Counter
 import csv
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import gzip
 import json
 from pathlib import Path
@@ -33,6 +33,25 @@ def contract(jurisdiction, key, title, supplier, agency, basis, url, **fields):
     }
 
 
+def nsw_period_date(value):
+    """The historical eTendering export encoded date-only fields at fixed UTC+11,
+    including winter (e.g. the 30 June 2025 waste disposal contracts use 29 June
+    13:00Z). This rule only applies to its contractPeriod, never publication times.
+    """
+    if not value:
+        return None
+    dt = datetime.fromisoformat(value)
+    # Quarantine impossible centuries and placeholders. Some land leases
+    # genuinely run into the 2110s, so a 2099 cut-off would lose real terms.
+    if not 1901 <= dt.year <= 2150:
+        return None
+    if dt.tzinfo is None:
+        return dt.date().isoformat()
+    if value.endswith("T13:00:00Z"):
+        return dt.astimezone(timezone(timedelta(hours=11))).date().isoformat()
+    return dt.astimezone(ZoneInfo("Australia/Sydney")).date().isoformat()
+
+
 def nsw_rows(path):
     sydney = ZoneInfo("Australia/Sydney")
     with gzip.open(path, "rt", encoding="utf-8") as stream:
@@ -41,6 +60,9 @@ def nsw_rows(path):
                 if award.get("status") != "active" or award.get("isRevenueContract") == "Y":
                     continue
                 day = datetime.fromisoformat(award["date"]).astimezone(sydney).date().isoformat()
+                period = award.get("contractPeriod") or {}
+                categories = [(item.get("classification") or {}) for item in award.get("items") or []]
+                unspsc = dict.fromkeys(clean(c.get("description")) for c in categories if c.get("scheme") == "UNSPSC")
                 vendors = award["suppliers"]
                 supplier = " / ".join(dict.fromkeys(clean(vendor["name"]) for vendor in vendors))
                 abn = (vendors[0].get("identifier") or {}).get("id") if len(vendors) == 1 else None
@@ -52,6 +74,8 @@ def nsw_rows(path):
                     "NSW", "etendering:" + award["CNUUID"].lower(), clean(award["title"]), supplier,
                     clean(award["buyer"]["name"]), "Disclosed award notice value", NSW_ARCHIVE,
                     supplier_abn=abn if re.fullmatch(r"\d{11}", abn) else None, award_date=day,
+                    unspsc=" · ".join(filter(None, unspsc)) or None,
+                    start_date=nsw_period_date(period.get("startDate")), end_date=nsw_period_date(period.get("endDate")),
                     financial_year=financial_year(day), amount=amount(value.get("amount")),
                     reference=clean(award["id"]), procurement_method=clean(award.get("eTenderProcurementMethod")),
                 )

@@ -331,3 +331,44 @@ test('reviewed large award cards match the promoted contract value, party, date 
     assert.equal(a.reference,row.contract_number);
   }
 });
+
+test('V/Line disclosure 802007 retains the unregistered supplier, ABN and term through D1, CSV, the site and Ask', async t => {
+  const id = 'vic:buying-for-victoria:233510';
+  const selected = awards.filter(({row}) => row.id === id);
+  assert.equal(selected.length, 1);
+  const local = await tableDatabase({memorySQL:true, datasets:{'state-contracts':selected}});
+  t.after(() => local.close());
+  const env = {TABLE_DB:local.db, ASSETS:{fetch:async () => Response.json(receipt)}};
+  const endpoint = 'https://opax.com.au/api/table/state-contracts';
+  for (const q of ['802007', 'Devotion Digital', 'ABN 15 137 478 730']) {
+    const {rows, total} = await (await tableApi(new Request(endpoint + '?' + new URLSearchParams({q})), env)).json();
+    assert.equal(total, 1);
+    const row = rows[0];
+    assert.equal(row.amount, 137500);
+    assert.equal(row.supplier, 'Devotion Digital Pty Ltd');
+    assert.equal(row.supplier_abn, '15137478730');
+    assert.equal(row.start_date, '2026-09-01');
+    assert.equal(row.end_date, '2026-12-20');
+  }
+  const csv = await (await tableApi(new Request(endpoint + '?format=csv&q=802007'), env)).text();
+  assert.match(csv, /Contract start.*End date/);
+  assert.match(csv, /Devotion Digital Pty Ltd.*2026-09-01.*2026-12-20/);
+  const block = (_title, intro, body) => intro + body;
+  const list = await stateContractsPage(new URL('https://opax.com.au/money/state-contracts?t.q=802007'), env, block);
+  const doc = new JSDOM(list.prerender).window.document;
+  assert.match(doc.querySelector('tbody [data-label="End date"]').textContent, /20 Dec 2026/);
+  assert.match(doc.querySelector('tbody .dt-phone-meta').textContent, /End date\s+20 Dec 2026/);
+  const tool = await contracts.handler(env, {jurisdiction:'vic', query:'802007'});
+  assert.equal(tool.rows[0].award_date, null);
+  assert.equal(tool.rows[0].supplier_abn, '15137478730');
+  assert.equal(tool.rows[0].end_date, '2026-12-20');
+  assert.equal(tool.rows[0].published_status, 'Expired');
+  assert.equal(tool.rows[0].price_type, 'Fixed');
+  assert.equal(tool.rows[0].unspsc, 'Web page creation and editing software');
+  assert.match(tool.citations[1].text, /Contract start 1 Sep 2026, End date 20 Dec 2026/);
+  const page = await stateContractsPage(new URL(tool.rows[0].full_record_url), env, block);
+  assert.match(page.prerender, /Devotion Digital Pty Ltd/);
+  assert.match(page.prerender, /15 137 478 730/);
+  assert.match(page.prerender, /Contract start 1 Sep 2026/);
+  assert.match(page.prerender, /End date<\/dt><dd>20 Dec 2026/);
+});
