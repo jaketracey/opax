@@ -164,6 +164,40 @@ test('a new member is found by their own name, not a similar one', async () => {
   assert.equal(await cataloguePerson(deps, 'Nobody Ofthatname', null), null);
 });
 
+test('Ask names who holds a seat now, not whoever an older speech calls its member', async () => {
+  const load = async entry => { const out = await build({entryPoints: [new URL(entry, import.meta.url).pathname], bundle: true, platform: 'node', format: 'esm', write: false});
+    return import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64')); };
+  const [{findPeople}, {factSheet}] = await Promise.all([load('../src/agentic-tools.ts'), load('../src/agentic-ask.ts')]);
+  const deps = {origin: 'https://example.test', kb: async () => { throw Error('no search'); }, asset: async path => json(path)};
+  const holder = rows.find(e => e.jurisdiction === 'vic' && e.name === 'Bendigo West').representatives[0];
+  assert.notEqual(holder.person.name, 'Maree Edwards');
+  for (const name of ['Bendigo West', 'bendigo west', 'Member for Bendigo West', 'the member for Bendigo West?', 'electorate of Bendigo West']) {
+    const result = await findPeople(deps, {name});
+    assert.deepEqual(result.data.seats.map(s => s.members), [[{name: holder.person.name, party: holder.party}]], name);
+    assert.deepEqual(result.data.people, []);
+    const fact = factSheet([result]).facts.find(f => f.cite.url.includes('/subject/electorate/'));
+    assert.equal(fact.text, `The member for Bendigo West in the Legislative Assembly (Victoria) is ${holder.person.name} (${holder.party}), on the parliamentary roster of 24 December 2026`);
+    assert.equal(fact.cite.kind, 'record');
+    assert.match(result.notes[0], /is an electorate: use these current members/);
+  }
+  const region = (await findPeople(deps, {name: 'North-Eastern Metropolitan'})).data.seats;
+  assert.equal(region.length, 1); assert.equal(region[0].members.length, 5); assert.ok(region[0].members.some(m => m.name === 'Natalie Adams'));
+  // A one-word seat, and a seat name two parliaments share, each with its own house.
+  assert.equal((await findPeople(deps, {name: 'Grayndler'})).data.seats[0].members[0].name, 'Anthony Albanese');
+  const shared = rows.filter(e => e.status === 'current' && e.name === 'Melbourne').map(e => e.chamber).sort();
+  assert.ok(shared.length > 1);
+  assert.deepEqual((await findPeople(deps, {name: 'Member for Melbourne'})).data.seats.map(s => s.chamber).sort(), shared);
+  // A surname that is also a seat still asks which person; the seat is offered second.
+  const cook = await findPeople(deps, {name: 'Cook'});
+  assert.ok(cook.data.seats.length); assert.equal(cook.data.match_status, 'ambiguous');
+  assert.match(cook.notes[0], /Ask the clarification question/); assert.match(cook.notes.at(-1), /only if the question is about the electorate of Cook/);
+  // A person stays a person, and a name on no list stays unknown.
+  for (const name of ['Penny Wong', 'Natalie Adams', 'Nobody Ofthatname']) assert.equal((await findPeople(deps, {name})).data.seats, undefined, name);
+  // A Victorian seat whose parliament has ended names nobody as current.
+  const old = {...deps, asset: async path => path === '/electorates/manifest.json' ? outgoingManifest : json(path)};
+  assert.equal((await findPeople(old, {name: 'Bendigo West'})).data.seats, undefined);
+});
+
 test('the browser holds the same members as the server, the outgoing Speaker included', async () => {
   const app = ts.createSourceFile('app.js', readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true);
   const loader = app.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === 'loadParliamentarians').getText(app);

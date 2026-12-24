@@ -110,7 +110,7 @@ export async function billFields(env: ToolEnv, key: string | null): Promise<Bill
 }
 
 const houseName = (house: string | null) => house === 'representatives' ? 'House of Representatives' : house === 'senate' ? 'Senate' : house
-const displayDate = (date: string) => new Date(date + 'T00:00:00Z').toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+export const displayDate = (date: string) => new Date(date + 'T00:00:00Z').toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const titleCaseName = (raw: string) => raw.toLocaleLowerCase('en-AU')
   .replace(/(^|[\s'’-])(\p{Ll})/gu, (_, separator: string, letter: string) => separator + letter.toLocaleUpperCase('en-AU'))
   .replace(/\bMc(\p{Ll})/gu, (_, letter: string) => 'Mc' + letter.toLocaleUpperCase('en-AU'))

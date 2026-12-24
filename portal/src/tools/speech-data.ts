@@ -25,11 +25,14 @@ import { lendingLines } from './declared-debts'
 import { industryModifier } from '../receipt-copy'
 import { resolvePersonName } from '../person-name-matching'
 import { rosterProfileParty, type RosterListObservation } from '../../public/roster-party.js'
+import { chamberLabel } from '../../public/labels.js'
+import { vicSeatEnded, type VicTermRow } from '../../public/vic-term.js'
 import { peopleWithReference, type RosterPerson as Person } from './reference-people'
 import { tool as memberDivisionTool } from './member-divisions'
 import { tool as divisionTool } from './division'
 import { tool as corpusTool } from './corpus-records'
 import { validWindow } from './published-records'
+import { displayDate } from './record-common'
 import { personService } from '../person-service'
 import { countedMember, type CountedMember } from '../ask-member-label'
 
@@ -322,6 +325,23 @@ async function datedParties(deps: ToolDeps): Promise<DatedParties | null> {
   }
 }
 const fold = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[‘’ʼ`]/g, "'").toLowerCase().replace(/\s+/g, ' ').trim()
+/** A seat's current members, when the words given are an electorate's name ("Bendigo West", "the member for Kew"). */
+export interface NamedSeat { electorate: string; jurisdiction: string; chamber: string; house: string; as_of: string | null; url: string; members: { name: string; party: string | null }[] }
+const SEAT_ASK = /^(?:(?:who is|the|current|sitting|federal|state)\s+)*(?:member|mp|representatives?|members)\s+(?:for|of)\s+(?:the\s+)?/i
+async function namedSeats(deps: ToolDeps, asked: string): Promise<NamedSeat[]> {
+  const want = fold(asked.replace(SEAT_ASK, '').replace(/^(?:the\s+)?(?:electorate|seat|district|division|region)\s+of\s+/i, '').replace(/\s+(?:electorate|region|district)$|[?.!]+$/gi, ''))
+  const seats = (await datedParties(deps))?.seats as (VicTermRow & { status?: string; url?: string; representation_as_of?: string | null; representatives?: { party?: string | null; person?: { name?: string } }[] })[] | undefined
+  if (!want || !seats) return []
+  return seats.filter(s => s.status === 'current' && fold(String(s.name)) === want && !vicSeatEnded(s, seats) && /^\/subject\/electorate\/[a-z0-9-]+$/.test(String(s.url)))
+    .map(s => ({ electorate: String(s.name), jurisdiction: String(s.jurisdiction), chamber: String(s.chamber), house: chamberLabel(String(s.chamber)), as_of: s.representation_as_of ?? null, url: (deps.origin ?? 'https://opax.com.au') + s.url,
+      members: (s.representatives ?? []).flatMap(r => r.person?.name ? [{ name: r.person.name, party: r.party ?? null }] : []) }))
+    .filter(s => s.members.length)
+}
+/** One seat's members in a sentence, dated by the official list they come from. */
+export const seatText = (s: NamedSeat) => {
+  const who = s.members.map(m => m.name + (m.party ? ` (${m.party})` : '')), dated = s.as_of ? `, on the parliamentary roster of ${displayDate(s.as_of)}` : ''
+  return s.members.length === 1 ? `The member for ${s.electorate} in the ${s.house} is ${who[0]}${dated}` : `The members for ${s.electorate} in the ${s.house} are ${who.slice(0, -1).join(', ')} and ${who.at(-1)}${dated}`
+}
 export async function findPeople(deps: ToolDeps, input: { name: string; limit?: number }): Promise<ToolResult> {
   const origin = deps.origin ?? 'https://opax.com.au'
   const name = String(input.name ?? '').trim()
@@ -353,15 +373,19 @@ export async function findPeople(deps: ToolDeps, input: { name: string; limit?: 
   const service = await personService(deps, resolved ? [{ ...resolved, chambers: [...new Set(people
     .filter(p => p === resolved || resolved.pid && p.pid === resolved.pid).flatMap(p => p.chambers ?? []))] }] : [])
   const enriched = hits.map((person, i) => ({ ...person, service: service[i] }))
+  // A seat's name is not a person's. Say who holds it now, rather than leave it to whoever once spoke for it.
+  const seats = !hits.length || !name.includes(' ') || SEAT_ASK.test(name) ? await namedSeats(deps, name) : []
   const tied = candidates.filter(candidate => candidate.confidence === candidates[0]?.confidence)
   const clarification = resolution.status === 'ambiguous' ? `Which person do you mean: ${tied.map(p => `${p.name}${p.states.length ? ` (${p.states.join(', ')})` : ''}`).join(' or ')}?` : undefined
   return {
-    tool: 'find_people', ok: true, data: { people: enriched, candidates, match_status: resolution.status, ...(clarification ? { clarification } : {}) }, query: { name },
+    tool: 'find_people', ok: true, data: { people: enriched, candidates, match_status: resolution.status, ...(clarification ? { clarification } : {}), ...(seats.length ? { seats } : {}) }, query: { name },
     cite: hits.map((h) => ({ kind: 'record' as const, label: h.name, url: `${origin}/subject/person/${encodeURIComponent(h.name)}` })),
-    notes: hits.length ? [resolved?.roster_only ? 'Recorded parliamentary service identifies this person; no speech total is published for this profile.' : 'Use the name exactly as returned in speaker filters: it is the name the record indexes speeches under.',
+    notes: [...(hits.length ? [resolved?.roster_only ? 'Recorded parliamentary service identifies this person; no speech total is published for this profile.' : 'Use the name exactly as returned in speaker filters: it is the name the record indexes speeches under.',
         ...('party_as_of' in hits[0] ? [`The party is the one the ${hits[0].party_basis} records (${hits[0].party_as_of}): give it with that date.`] : [])]
       : clarification ? ['Multiple real people match equally. Ask the clarification question before using a person in another tool.']
-      : [`OPAX has no record of a parliamentarian named "${name}" in this roster. Do not substitute someone who matches only part of the supplied name.`],
+      : seats.length ? [] : [`OPAX has no record of a parliamentarian named "${name}" in this roster. Do not substitute someone who matches only part of the supplied name.`]),
+      // Some seats share a surname (Cook, Page, Reid): the person asked about, or the question of which one, comes first.
+      ...seats.map(s => `${seatText(s)}. ${hits.length || clarification ? `Use this only if the question is about the electorate of ${s.electorate}, not a person.` : `"${s.electorate}" is an electorate: use these current members, not whoever is called its member in an older speech.`}`)],
   }
 }
 
@@ -570,7 +594,7 @@ const filterProps: Json = {
 const dataSpecs: ToolSpec[] = [
   { name: 'count_speeches', description: 'Count speeches exactly, optionally ranked by speaker or party. Use for "who speaks most", "which party mentions X most", "how many speeches". Returns counts from the record index, the method, and coverage notes that must be stated.', input: { type: 'object', properties: { ...filterProps, group_by: { type: 'string', enum: ['speaker', 'party', 'none'] }, limit: { type: 'integer', minimum: 1, maximum: 15 } } }, run: (d, a) => countSpeeches(d, a as CountInput) },
   { name: 'speech_trend', description: 'Speech counts over time (by year, decade or federal term) with each period\'s share of topic-labelled speeches. Use for "is X debated more", "how has X changed".', input: { type: 'object', properties: { ...filterProps, by: { type: 'string', enum: ['year', 'decade', 'term'] }, from_year: { type: 'integer' }, to_year: { type: 'integer' } } }, run: (d, a) => speechTrend(d, a as TrendInput) },
-  { name: 'find_people', description: 'Resolve a politician name, including typos, surname-first order, titles and common nicknames, to the indexed name, party, parliaments and years. Returns confidence-ranked candidates and one clear match in people. Equal matches require the returned clarification question; no_match means no person by that name is recorded. Dated service is returned per chamber and seat. Use service.start and service.end for first elected, entered, left or years served; years are speech coverage only. Empty service means dates are unavailable.', input: { type: 'object', properties: { name: { type: 'string', minLength: 2, maxLength: 120 } }, required: ['name'] }, run: (d, a) => findPeople(d, a as unknown as { name: string }) },
+  { name: 'find_people', description: 'Resolve a politician name, including typos, surname-first order, titles and common nicknames, to the indexed name, party, parliaments and years. Returns confidence-ranked candidates and one clear match in people. Equal matches require the returned clarification question; no_match means no person by that name is recorded. Given an electorate name instead ("Bendigo West"), seats lists who represents it now, with party and roster date. Dated service is returned per chamber and seat. Use service.start and service.end for first elected, entered, left or years served; years are speech coverage only. Empty service means dates are unavailable.', input: { type: 'object', properties: { name: { type: 'string', minLength: 2, maxLength: 120 } }, required: ['name'] }, run: (d, a) => findPeople(d, a as unknown as { name: string }) },
   { name: 'member_votes', description: 'Compatibility alias: a member\'s votes across divisions by title keyword (member_divisions) or a party\'s vote on a title (division). Prefer those dedicated tools and follow their continuation metadata.', input: { type: 'object', properties: { keyword: { type: 'string' }, person: { type: 'string' }, party: { type: 'string' }, since: { type: 'string' }, until: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 80 } }, required: ['keyword'] }, run: (d, a) => memberVotes(d, a as unknown as { keyword: string }) },
   { name: 'party_receipts', description: 'Donor breakdown of disclosed receipts to a federal party, or receipt totals by party for one source industry (e.g. gambling, mining). measure=donations (the default) ranks only AEC Donation Received, for who gives, donates, funds or is a donor; other receipt types come back as separate labelled lines (other_receipts), described as other receipts. measure=all_types ranks every receipt type with its breakdown, for money from, receipts or paid. Public funding is listed apart from donors. Use money_totals for a party or donor total, rankings by total, or annual receipt trends. Only complete financial years are supported; from_year/to_year are FY starting years. Names follow source disclosure spelling; uncertain identity matches have no profile link.', input: { type: 'object', properties: { party: { type: 'string' }, industry: { type: 'string' }, from_year: { type: 'integer' }, to_year: { type: 'integer' }, since: { type: 'string' }, until: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 15 }, measure: { type: 'string', enum: ['donations', 'all_types'] }, lending: { type: 'boolean', description: "Set true for a question about loans, lending, borrowing or debts: the answer adds what the party's own returns declare as debts, beside the receipts." } } }, run: (d, a) => partyDonations(d, a as { party?: string }) },
   { name: 'find_quotes', description: 'Compatibility alias for corpus_records with kind speech. Prefer corpus_records for original verified speech or release excerpts, detail and paging. A ranked sample of original excerpts; count with the complete speech-count tools.', input: { type: 'object', properties: { ...filterProps, query: { type: 'string', minLength: 2, maxLength: 250 }, limit: { type: 'integer', minimum: 1, maximum: 5 } }, required: ['query'] }, run: (d, a) => findQuotes(d, a as unknown as SpeechFilter & { query: string }) },

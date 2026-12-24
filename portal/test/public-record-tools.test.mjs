@@ -209,6 +209,37 @@ test('a newly elected member is found by name before the speech roster lists the
   const found = await api.callTool(other.env, 'corpus_records', { kind: 'speech', query: 'housing', speaker: 'Zqx Unknown Person' }); cited(found);
   assert.match(found.notes.join(' '), /roster does not list this speaker yet/);
 });
+test('a named member\'s part in a bill\'s debate is found by the debate\'s title when their words never name the bill', async () => {
+  const words = 'Just a quick clarification, please. Is a stolen e-scooter a motor vehicle for this purpose?';
+  const title = 'Natalie Adams — Justice Legislation Amendment (Adult Crime, Adult Time) Bill 2026 - Second reading - Committee — 2026-12-23';
+  const make = ({ found = {}, named = true } = {}) => {
+    const fixture = corpusFixture({ state: 'vic', chamber: 'vic_lc', speaker: 'Natalie Adams', text: words });
+    fixture.record.title = title;
+    const kb = async (path, body) => { fixture.requests.push({ path, body }); return path === '/find' ? { resources: found } : path === '/catalog' ? { resources: named ? { b: fixture.record } : {} } : fixture.record; };
+    return { ...fixture, env: { ...env, kb } };
+  };
+  const ask = { kind: 'speech', query: 'Justice Legislation Amendment (Adult Crime, Adult Time) Bill 2026', speaker: 'Natalie Adams' };
+  const fixture = make(), out = await api.callTool(fixture.env, 'corpus_records', ask); cited(out);
+  assert.equal(out.rows[0].excerpt, words); assert.match(out.notes.join(' '), /title of the debate/);
+  // The title search keeps every limit of the search it stands beside, and only this member's own speeches.
+  const sent = fixture.requests.find(r => r.path === '/catalog').body;
+  assert.equal(sent.query.match, 'words');
+  assert.ok(sent.filter_expression.resource.and.some(c => c.or?.some(o => o.collaborator === 'Natalie Adams')));
+  assert.ok(!sent.filter_expression.resource.and.some(c => c.prop === 'field'));
+  // Without a bill named, titles are read only when nothing they said uses the words.
+  const plain = make(); const second = await api.callTool(plain.env, 'corpus_records', { ...ask, query: 'adult crime adult time' }); cited(second);
+  assert.equal(second.rows[0].excerpt, words);
+  assert.deepEqual(plain.requests.map(r => r.path).slice(0, 2), ['/find', '/catalog']);
+  const body = corpusFixture(); await api.callTool(body.env, 'corpus_records', { kind: 'speech', query: 'housing', speaker: 'David Shoebridge' });
+  assert.ok(!body.requests.some(r => r.path === '/catalog'), 'a search their own words answer reads no titles');
+  // No match either way is still an honest nothing, and a search without a speaker never reads titles.
+  const none = make({ named: false }); assert.deepEqual((await api.callTool(none.env, 'corpus_records', ask)).rows, []);
+  const open = make(); await api.callTool(open.env, 'corpus_records', { kind: 'speech', query: ask.query });
+  assert.ok(!open.requests.some(r => r.path === '/catalog'));
+  // A failed title search leaves the ordinary search as it was.
+  const down = corpusFixture(), kb = async (path, body) => { if (path === '/catalog') throw Error('Upstream down'); return down.env.kb(path, body); };
+  assert.equal((await api.callTool({ ...down.env, kb }, 'corpus_records', { kind: 'speech', query: 'housing bill', speaker: 'David Shoebridge' })).rows.length, 1);
+});
 test('unavailable and revoked public snapshots cannot become uncited facts', async () => {
   const missing = await api.callTool({ asset: async () => null }, 'public_finances', { dataset: 'sa_budget' });
   assert.ok(missing.error); assert.deepEqual(missing.rows, []); assert.deepEqual(missing.citations, []);

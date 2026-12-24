@@ -163,7 +163,7 @@ export function createResearch(options: ResearchOptions): Research {
     const observations: { step: PlanStep; result: ToolResult; round: number }[] = []
     const zeroCount = (r: ToolResult) => r.ok && r.data?.total === 0 && r.cite.some(c => c.kind === 'count' && c.value === 0)
     // A donations lookup with no donation rows but labelled other receipts (A34) answers the question: not empty.
-    const emptyLookup = (r: ToolResult) => r.ok && (zeroCount(r) || r.data?.coverage_only === true || !(typeof r.data?.total === 'number' && r.data.total > 0) && !(Array.isArray(r.data?.other_receipts) && r.data.other_receipts.length) && ['rows', 'people', 'passages'].some(key => Array.isArray(r.data?.[key]) && !(r.data![key] as unknown[]).length)) || !r.ok
+    const emptyLookup = (r: ToolResult) => r.ok && (zeroCount(r) || r.data?.coverage_only === true || !(typeof r.data?.total === 'number' && r.data.total > 0) && !(Array.isArray(r.data?.other_receipts) && r.data.other_receipts.length) && !(Array.isArray(r.data?.seats) && r.data.seats.length) && ['rows', 'people', 'passages'].some(key => Array.isArray(r.data?.[key]) && !(r.data![key] as unknown[]).length)) || !r.ok
     // A different call in a later turn proves the model observed the miss before recovering.
     const recoveryTried = () => observations.some((first, i) => emptyLookup(first.result) && observations.slice(i + 1).some(next => next.round > first.round && stable(next.step) !== stable(first.step)))
     const recoveryOwed = () => observations.some(o => emptyLookup(o.result)) && !recoveryTried()
