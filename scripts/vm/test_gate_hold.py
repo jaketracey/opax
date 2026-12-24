@@ -9,7 +9,10 @@ from the exporters' source: every script a refresh step runs for a group, search
 of the other groups.
 """
 import datetime
+import json
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -142,6 +145,34 @@ class GateHoldList(unittest.TestCase):
         leaks = {group: sorted(others & self.held) for group, others in found.items()
                  if group not in self.held and others & self.held}
         self.assertEqual(leaks, {}, "these groups read held files: hold them too (or fix the cause and lift the hold)")
+
+    def test_report_links_use_only_the_accepted_agencies_during_a_supplier_hold(self):
+        from scripts.report_agencies import report_agencies
+
+        for group in ("audit", "annual-reports"):
+            scripts, _ = exporters(self.groups)[group]
+            self.assertTrue(any("report_agencies(ROOT)" in (ROOT / s).read_text() for s in scripts))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            index = root / "portal/public/agencies.json"
+            index.parent.mkdir(parents=True)
+            gate = root / "scripts/vm/gate_hold.txt"
+            gate.parent.mkdir(parents=True)
+            gate.write_text("  suppliers 2026-01-01 expired holds also restore HEAD\n")
+            published = {"agencies": [{"id": "accepted"}]}
+            candidate = {"agencies": [{"id": "unreviewed"}]}
+            index.write_text(json.dumps(published))
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            with self.assertRaisesRegex(ValueError, "published agency directory"):
+                report_agencies(root)
+            subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                            "-c", "commit.gpgsign=false", "commit", "-qm", "accepted"], cwd=root, check=True)
+            index.write_text(json.dumps(candidate))
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            self.assertEqual(report_agencies(root), published)
+            gate.write_text("# suppliers hold lifted\n")
+            self.assertEqual(report_agencies(root), candidate)
 
     def test_nightly_applies_the_list_before_validation_and_fails_on_an_expired_hold(self):
         nightly = (VM / "nightly.sh").read_text()

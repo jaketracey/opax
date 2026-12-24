@@ -1,0 +1,74 @@
+{
+ "report_id": "vic-coroners-court-of-victoria-2025-26-annual-report",
+ "read_by": "Codex, 2026-12-24",
+ "pages_read": [
+  3,
+  5,
+  26
+ ],
+ "not_found": [],
+ "facts": [
+  {
+   "metric": "investigations_commenced",
+   "label_as_published": "new investigations opened",
+   "value": 7901,
+   "value_as_published": "7901",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "In 2025–26, our workload increased, with 7901 new investigations opened compared to 7585 last year."
+  },
+  {
+   "metric": "investigations_finalised",
+   "label_as_published": "investigations",
+   "value": 7751,
+   "value_as_published": "7751",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "We finalised 7751 investigations and made 289 recommendations over 104 findings."
+  },
+  {
+   "metric": "recommendations_made",
+   "label_as_published": "recommendations",
+   "value": 289,
+   "value_as_published": "289",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "We finalised 7751 investigations and made 289 recommendations over 104 findings."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "findings",
+   "value": 104,
+   "value_as_published": "104",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 5,
+   "quote": "We finalised 7751 investigations and made 289 recommendations over 104 findings.",
+   "note": "Findings with recommendations."
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "inquests finalised",
+   "value": 53,
+   "value_as_published": "53",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 3,
+   "quote": "53 inquests finalised"
+  },
+  {
+   "metric": "operational_other",
+   "label_as_published": "accepted in full or in part",
+   "value": 135,
+   "value_as_published": "135",
+   "unit": "count",
+   "period": "2025-26",
+   "page": 26,
+   "quote": "135 of the 289 recommendations made by coroners were accepted in full or in part for implementation",
+   "note": "Recommendations accepted in full or in part for implementation."
+  }
+ ]
+}

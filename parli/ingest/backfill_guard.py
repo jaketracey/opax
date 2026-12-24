@@ -283,6 +283,11 @@ class Guard:
             with self.request_scope():
                 counters = kb.counters()
             sample = {key: counters[key] for key in ('index_size', 'resources')}
+            # The counters service also serialises whole byte counts as JSON
+            # floats. Only convert exact, safe integers, never round growth.
+            size = sample['index_size']
+            if type(size) is float and 0 <= size < 2**53 and size.is_integer():
+                sample['index_size'] = int(size)
             if any(type(v) is not int or v < 0 for v in sample.values()):
                 raise ValueError('invalid counters')
             sample.update(at=_now(), stage=stage)

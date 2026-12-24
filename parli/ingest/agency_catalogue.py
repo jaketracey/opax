@@ -73,7 +73,7 @@ def reporting_year(title):
 
 def held_keys():
     return {(r["jurisdiction"], ar.slug(r["agency"]), r["reporting_year"]) for r in ar.intake_rows().values()
-            if r["edition"] not in {"statutory_return", "statutory_companion"}}
+            if r["edition"] not in {"statutory_return", "statutory_companion"} and not (r.get("tabled") or {}).get("paper_id")}
 
 
 def sa_listings(catalogue, intake):
@@ -169,7 +169,9 @@ def vic(args):
                      "date_basis": (c.get("context") or "").split(":")[0].strip().lower() or None,
                      "act": common.clean(c.get("description")) or None, "detail_url": DETAIL + str(pid),
                      "pdf_urls": [f["path"] for f in files], "pdf_bytes": [int(f.get("size") or 0) for f in files],
-                     "held": pid in papers if kind == "statutory_report" else bool(agency and year and ("VIC", ar.slug(agency), year) in held)})
+                     # The publisher can name a parent body instead of the reporting unit.
+                     # Only annual reports may also match older intakes without a paper ID by name.
+                     "held": pid in papers or bool(kind == "annual_report" and agency and year and ("VIC", ar.slug(agency), year) in held)})
     rows.sort(key=lambda r: (r["date"], r["paper_id"]), reverse=True)
     out = args.out or ar.DATA / f"catalogue-vic-{args.until}.json"
     common.atomic_json(out, {"source": SEARCH, "filter": {"tabled-type": "49 (annual reports)", "term": args.year}, "window": [args.since, args.until], "fetched_at": now(),

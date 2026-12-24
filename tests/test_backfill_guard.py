@@ -150,6 +150,41 @@ def test_ordinary_progress_refusal_stops_repairs_without_reclassifying_ordinary_
     assert (G.state_dir() / 'backfill.STOP').exists()
 
 
+def test_whole_float_index_bytes_keep_integer_ledger_and_spend_ceiling():
+    kb, guard = KB(), G.Guard()
+    kb.size = 41_281_282_048.0
+    guard.check(kb, 'senate')
+    kb.size += G.BYTE_CEILING
+    kb.resources += 100_000
+    guard.check(kb, 'nsw')
+    saved = guard.read()
+    assert type(saved['baseline']['index_size']) is int
+    assert type(saved['bytes_added']) is int
+    assert saved['bytes_added'] == G.BYTE_CEILING
+    kb.size += 1.0
+    with pytest.raises(G.Stopped, match='5.5 GB'):
+        guard.check(kb, 'senate')
+    assert (guard.root / 'backfill.STOP').exists()
+
+
+@pytest.mark.parametrize('size', [True, '41281282048', None, -1.0, 1.25, float('nan'),
+                                  float('inf'), float('-inf'), float(2**53)])
+def test_invalid_index_bytes_still_hold_closed(size):
+    kb, guard = KB(), G.Guard()
+    kb.size = size
+    with pytest.raises(G.Stopped, match='counters unavailable'):
+        guard.check(kb, 'senate')
+    assert (guard.root / 'backfill.STOP').exists()
+    assert not (guard.root / 'backfill-ledger.json').exists()
+
+
+def test_float_resource_count_still_holds_closed():
+    kb = KB()
+    kb.resources = 1000.0
+    with pytest.raises(G.Stopped, match='counters unavailable'):
+        G.Guard().check(kb, 'nsw')
+
+
 def test_counters_unavailable_or_corrupt_ledger_holds_closed():
     class Broken(KB):
         def counters(self):

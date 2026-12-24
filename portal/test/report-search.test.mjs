@@ -103,6 +103,23 @@ test('VCCMHW finds the latest standalone report ahead of archived copies and dep
   assert.equal(earlier.results[0].year, '2024-25');
 });
 
+test('24 December Victorian releases keep the publication basis, figures and summary citations', async () => {
+  for (const [name, paper, count] of [
+    ['Country Fire Authority', 10911, 11], ['Adult Parole Board of Victoria', 10910, 6],
+    ['Post Sentence Authority', 10909, 6], ['Coroners Court of Victoria', 10908, 6],
+  ]) {
+    const result = (await find(name + ' 2025-26')).results.find(row => row.date === '2026-12-24');
+    assert.ok(result, name);
+    const detail = await read('/report-records/' + result.slug + '.json');
+    assert.deepEqual(detail.record.tabled, { paper_id: paper, date: '2026-12-24', basis: 'released' });
+    assert.ok(detail.facts.length >= count);
+    assert.ok(detail.facts.every(f => f.source_url === detail.record.source_url + '#page=' + f.page));
+    const sentences = detail.summary.generated.sentences;
+    assert.ok(sentences.length >= 3);
+    assert.ok(sentences.every(s => s.cites.some(c => c.url === detail.record.source_url && c.page > 0)));
+  }
+});
+
 test('every official report search row has its own citation and a verbatim snippet', async () => {
   assert.ok(projected.length > 2000);
   assert.deepEqual([...new Set(projected.map(r => r.row.report_type))].sort(), ['agency_report', 'annual_report', 'integrity_report', 'royal_commission']);
