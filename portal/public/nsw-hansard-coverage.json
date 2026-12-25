@@ -2,7 +2,9 @@
   "schema": 1,
   "source": "nsw_hansard",
   "discovery": "complete",
-  "checked_at": "2026-11-14T11:10:00+11:00",
+  "checked_at": "2026-12-25T16:51:39.298475+00:00",
+  "acquisition_enabled": true,
+  "publication_enabled": true,
   "start": "2023-01-01",
   "end": "2025-02-28",
   "gaps": [
@@ -12,8 +14,6 @@
       "year": 2023,
       "expected_days": 39,
       "missing_dates": [
-        "2023-05-09",
-        "2023-05-10",
         "2023-05-11",
         "2023-05-23",
         "2023-05-24",
@@ -52,7 +52,6 @@
         "2023-11-29",
         "2023-11-30"
       ],
-      "status": "known, incomplete",
       "incomplete_dates": [
         "2023-05-09",
         "2023-05-10",
@@ -94,10 +93,11 @@
         "2023-11-29",
         "2023-11-30"
       ],
-      "held_turns": 0,
-      "publication_pending": 0,
+      "held_turns": 97,
+      "publication_pending": 328,
       "publication_failed": 0,
-      "stage_errors": 0
+      "stage_errors": 0,
+      "status": "known, incomplete"
     },
     {
       "source": "nsw_hansard",
@@ -147,9 +147,15 @@
         "2024-10-18",
         "2024-10-22",
         "2024-10-23",
-        "2024-10-24"
+        "2024-10-24",
+        "2024-11-12",
+        "2024-11-13",
+        "2024-11-14",
+        "2024-11-15",
+        "2024-11-19",
+        "2024-11-20",
+        "2024-11-21"
       ],
-      "status": "known, incomplete",
       "incomplete_dates": [
         "2024-02-06",
         "2024-02-07",
@@ -193,12 +199,20 @@
         "2024-10-18",
         "2024-10-22",
         "2024-10-23",
-        "2024-10-24"
+        "2024-10-24",
+        "2024-11-12",
+        "2024-11-13",
+        "2024-11-14",
+        "2024-11-15",
+        "2024-11-19",
+        "2024-11-20",
+        "2024-11-21"
       ],
       "held_turns": 0,
       "publication_pending": 0,
       "publication_failed": 0,
-      "stage_errors": 0
+      "stage_errors": 0,
+      "status": "known, incomplete"
     },
     {
       "source": "nsw_hansard",
@@ -206,8 +220,6 @@
       "year": 2023,
       "expected_days": 39,
       "missing_dates": [
-        "2023-05-09",
-        "2023-05-10",
         "2023-05-11",
         "2023-05-23",
         "2023-05-24",
@@ -246,7 +258,6 @@
         "2023-11-29",
         "2023-11-30"
       ],
-      "status": "known, incomplete",
       "incomplete_dates": [
         "2023-05-09",
         "2023-05-10",
@@ -288,10 +299,11 @@
         "2023-11-29",
         "2023-11-30"
       ],
-      "held_turns": 0,
-      "publication_pending": 0,
+      "held_turns": 151,
+      "publication_pending": 156,
       "publication_failed": 0,
-      "stage_errors": 0
+      "stage_errors": 0,
+      "status": "known, incomplete"
     },
     {
       "source": "nsw_hansard",
@@ -338,9 +350,14 @@
         "2024-10-17",
         "2024-10-22",
         "2024-10-23",
-        "2024-10-24"
+        "2024-10-24",
+        "2024-11-12",
+        "2024-11-13",
+        "2024-11-14",
+        "2024-11-19",
+        "2024-11-20",
+        "2024-11-21"
       ],
-      "status": "known, incomplete",
       "incomplete_dates": [
         "2024-02-06",
         "2024-02-07",
@@ -381,15 +398,19 @@
         "2024-10-17",
         "2024-10-22",
         "2024-10-23",
-        "2024-10-24"
+        "2024-10-24",
+        "2024-11-12",
+        "2024-11-13",
+        "2024-11-14",
+        "2024-11-19",
+        "2024-11-20",
+        "2024-11-21"
       ],
       "held_turns": 0,
       "publication_pending": 0,
       "publication_failed": 0,
-      "stage_errors": 0
+      "stage_errors": 0,
+      "status": "known, incomplete"
     }
-  ],
-  "basis": "Live search observation supplied by the owner: 2023 empty in both chambers; 2024 has November only. Missing dates use the NSW API calendar.",
-  "acquisition_enabled": true,
-  "publication_enabled": true
+  ]
 }
