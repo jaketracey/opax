@@ -325,11 +325,16 @@ export function suggestionList(
   return {
     top,
     groups: groups
-      .map((g) => ({
-        ...g,
-        total: g.rows.length - (top && g.kind === top.kind ? 1 : 0),
-        rows: g.rows.filter((row) => row !== top).slice(0, perGroup),
-      }))
+      .map((g) => {
+        const remaining = g.rows.filter((row) => row !== top);
+        return {
+          ...g,
+          // The full list includes the promoted row, even though the preview omits it.
+          total: g.rows.length,
+          hasMore: remaining.length > perGroup,
+          rows: remaining.slice(0, perGroup),
+        };
+      })
       .filter((g) => g.rows.length)
       .slice(0, maxGroups),
   };

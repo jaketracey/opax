@@ -20,7 +20,12 @@ import {
 import { resultsRoute } from '../../navigation/routes/search';
 import { isGrantProgram } from './eligibility';
 import { InterestRow } from './InterestRow';
-import { EmptyResults, type RecoveryHandlers } from './EmptyResults';
+import {
+  canContinue,
+  EmptyResults,
+  FilteredPage,
+  type RecoveryHandlers,
+} from './EmptyResults';
 import {
   openSearchPath,
   openSearchPerson,
@@ -270,8 +275,17 @@ export function GroupResults({
       />
     );
   const rows = list.rows ?? [];
+  if (!rows.length && canContinue(list))
+    return <FilteredPage list={list} noun={noun} />;
   if (!rows.length)
-    return <EmptyResults where={group} q={q} recover={recover} />;
+    return (
+      <EmptyResults
+        where={group}
+        q={q}
+        recover={recover}
+        unavailable={list.first.result.data.total > 0}
+      />
+    );
   return (
     <Group gap={rhythm.block}>
       {group === 'pay' ? (

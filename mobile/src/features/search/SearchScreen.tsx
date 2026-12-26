@@ -22,6 +22,7 @@ import type { SearchBarCommands } from 'react-native-screens';
 import { useAccessibilitySize } from '../../design/accessibility';
 import { Screen } from '../../design/primitives';
 import { useLayout } from '../../design/adaptive';
+import { ActiveSearchActions } from './ActiveSearchActions';
 import { cutsAtSafeTop } from './cut';
 import { searchTabRole, useFocusRequest } from '../../design/keyboard';
 import { useListSearchBar } from '../../design/search-bar';
@@ -287,6 +288,16 @@ function SearchContent({
     else router.push(resultsRoute(group, { group, q: words }));
   };
   const items = phase === 'results' ? controls.items() : [];
+  const barHidden = cutsAtSafeTop({
+    fieldActive,
+    tabBarField: searchBarPlacement() === 'automatic',
+    pad: Platform.OS === 'ios' && Platform.isPad,
+    regular,
+  });
+  const actions = headerItems(() => [
+    ...rootHeaderItems({ segment: '(search)', signedIn }),
+    ...items,
+  ]);
   // iPhone: the scope control stays under the search field while results
   // scroll, so the reader can see what they searched (sweep 1, item 1).
   const pinScopes =
@@ -305,10 +316,7 @@ function SearchContent({
                 },
               }
             : {}),
-          ...headerItems(() => [
-            ...rootHeaderItems({ segment: '(search)', signedIn }),
-            ...items,
-          ]),
+          ...actions,
         }}
       />
       <Screen
@@ -322,12 +330,7 @@ function SearchContent({
         // scroll up through the status bar, above the pinned scope control.
         // Results opened without the field (a link, a Try row, after Cancel)
         // keep the bar, and are not cut.
-        clipAboveSafeTop={cutsAtSafeTop({
-          fieldActive,
-          tabBarField: searchBarPlacement() === 'automatic',
-          pad: Platform.OS === 'ios' && Platform.isPad,
-          regular,
-        })}
+        clipAboveSafeTop={barHidden}
         grouped={phase === 'idle'}
         scrollRef={scroll}
         scrollToOverflowEnabled
@@ -351,6 +354,11 @@ function SearchContent({
             onChangeText={type}
             onSubmitEditing={() => submit(text, 'all')}
             testID="search-input"
+          />
+        ) : null}
+        {barHidden && phase === 'results' ? (
+          <ActiveSearchActions
+            items={actions.unstable_headerRightItems?.() ?? []}
           />
         ) : null}
         {phase === 'idle' ? (

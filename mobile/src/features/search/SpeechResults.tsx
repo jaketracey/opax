@@ -18,8 +18,12 @@ import { personRoute } from '../../navigation/routes/people';
 import { SpeakerPortrait } from '../records/speaker';
 import { openSource } from '../../navigation/external';
 import type { SearchRecord } from './decoders';
-import type { RecoveryHandlers } from './EmptyResults';
-import { EmptyResults } from './EmptyResults';
+import {
+  canContinue,
+  EmptyResults,
+  FilteredPage,
+  type RecoveryHandlers,
+} from './EmptyResults';
 import { excerptFor } from './Excerpt';
 import { filtersKey, type SpeechFilters } from './filters';
 import { InterestRow } from './InterestRow';
@@ -219,10 +223,13 @@ export function SpeechResults({
     );
   }
   const rows = list.rows ?? [];
+  if (!rows.length && canContinue(list))
+    return <FilteredPage list={list} noun={noun} />;
   if (!rows.length)
     return variant === 'group' ? null : (
       <EmptyResults
         where="speeches"
+        unavailable={list.total > 0}
         q={q}
         filters={filters}
         recover={recover}

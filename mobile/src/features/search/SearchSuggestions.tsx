@@ -92,7 +92,7 @@ export function SearchSuggestions({
                   variant="suggestion"
                 />
               ))}
-              {ax3 && group.total > group.rows.length ? (
+              {ax3 && group.hasMore ? (
                 <LinkRow
                   title={`See all ${formatCount(group.total)} ${group.label.toLowerCase()}`}
                   onPress={() => onSeeAll(group.kind)}

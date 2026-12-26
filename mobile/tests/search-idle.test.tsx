@@ -1,7 +1,10 @@
+import { expectPublicSiteAction } from './more-menu-web';
 import { withNavigationOptions } from './navigation-options';
 // TestFlight build 32 (10 Oct): "App froze on this screen" on the idle Search
 // tab, and Browse showed placeholder rows that "disappear without loading
 // anything". Both came from the suggestion catalogs Search loads on focus.
+import { Menu, Button as SwiftButton } from '@expo/ui/swift-ui';
+import { router } from 'expo-router';
 import { act } from 'react';
 import {
   Platform,
@@ -13,8 +16,9 @@ import {
 import TestRenderer from 'react-test-renderer';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Search from '../src/features/Search';
-import { catalogs } from '../src/api/runtime';
+import { catalogs, recordSearch } from '../src/api/runtime';
 import { memberSuggestionRoster } from '../src/api/catalog-search';
+import { Button, IconButton } from '../src/design/controls';
 import { Skeleton, Screen } from '../src/design/primitives';
 import { useScreenReady } from '../src/analytics/timing';
 import { bills, index, roster, people, manifest, slugs } from './pinned';
@@ -371,6 +375,81 @@ describe('Search scroll region on iOS', () => {
       mockTabBarField = false;
       if (renderer) act(() => renderer.unmount());
       if (version) Object.defineProperty(Platform, 'Version', version);
+    }
+  });
+
+  test('a compact iPhone keeps Filters and Sort reachable until Cancel restores the bar', async () => {
+    mockTabBarField = true;
+    jest.mocked(recordSearch.search).mockReturnValue(new Promise(() => {}));
+    let renderer!: TestRenderer.ReactTestRenderer;
+    try {
+      renderer = await renderSearch();
+      const bar = () => mockBar.options!.headerSearchBarOptions;
+      const results = () => renderer.root.findByType(ResultsView);
+      await act(async () => bar().onFocus());
+      await type('rent pressures');
+      expect(ids(renderer)).not.toContain('search-active-actions');
+      await act(async () =>
+        renderer.root.findByType(SearchSuggestions).props.onSeeAll('people'),
+      );
+      expect(ids(renderer)).toContain('search-active-actions');
+      expect(ids(renderer)).not.toContain('search-active-filters');
+      expect(
+        renderer.root
+          .findAllByType(IconButton)
+          .map((b) => b.props.accessibilityLabel),
+      ).toEqual(expect.arrayContaining(['Account', 'Share Search on OPAX']));
+
+      await act(async () => results().props.onScope('speeches'));
+      const filters = renderer.root
+        .findAllByType(Button)
+        .find((b) => b.props.testID === 'search-active-filters')!;
+      await act(async () => filters.props.onPress());
+      expect(router.push).toHaveBeenCalledWith({
+        pathname: '/filters/[list]',
+        params: { list: 'search', owner: 'search-root' },
+      });
+      const more = () =>
+        renderer.root
+          .findAllByType(Menu)
+          .find((m) => m.props.label === 'More')!;
+      const sort = () =>
+        more()
+          .findAllByType(Menu)
+          .find((m) => m.props.label === 'Sort')!;
+      const newest = () =>
+        sort()
+          .findAllByType(SwiftButton)
+          .find((b) => b.props.label === 'Newest first')!;
+      await act(async () => newest().props.onPress());
+      expect(results().props.sort).toBe('newest');
+      expect(newest().props.systemImage).toBe('checkmark');
+      expect(recordSearch.search).toHaveBeenCalledWith(
+        'rent pressures',
+        expect.objectContaining({ kind: 'speech' }),
+        1,
+        'newest',
+      );
+      const actions = more()
+        .findAllByType(SwiftButton)
+        .map((b) => b.props as { label: string; onPress?: () => void });
+      expect(actions).toContainEqual(
+        expect.objectContaining({ label: 'Share' }),
+      );
+      expectPublicSiteAction(actions, '/');
+
+      await act(async () => bar().onCancelButtonPress());
+      expect(ids(renderer)).not.toContain('search-active-actions');
+      expect(mockBar.options!.unstable_headerRightItems()).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ label: 'Filters' }),
+          expect.objectContaining({ label: 'More' }),
+        ]),
+      );
+    } finally {
+      mockTabBarField = false;
+      jest.mocked(recordSearch.search).mockReset();
+      if (renderer) act(() => renderer.unmount());
     }
   });
 

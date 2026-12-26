@@ -1,9 +1,9 @@
 appId: au.com.opax.app
 name: 34 Speeches, filters, sort, cited summary and the results' sources
 ---
-# Speeches is the one scope with Filters and More (Sort, Share) in the bar
-# (journeys/search.md 3.5). A change in the Filters sheet is one request and
-# shows as one filter line with Clear; Summarise is tap only and cited.
+# Speeches offers Filters and More (Sort, Share) in the bar or below the
+# scope control when the iPhone search field hides that bar. The applied
+# filters appear on one line with Clear. Summarise is tap only and cited.
 - launchApp:
     clearState: true
     permissions: {}
@@ -35,49 +35,100 @@ name: 34 Speeches, filters, sort, cited summary and the results' sources
       id: filters-screen
     timeout: 10000
 - takeScreenshot: ${EVIDENCE}/34-filters
-- scrollUntilVisible:
-    element:
+# Years opens a separate page. From lists every year since 1993 in ascending
+# order. Swipe inside the trailing pop-up until the required year is visible.
+- tapOn:
+    id: filters-row-years
+- extendedWaitUntil:
+    visible:
       id: filters-years-from
-    centerElement: true
-    timeout: 90000
+    timeout: 10000
 - tapOn:
     id: filters-years-from
+- waitForAnimationToEnd
+- repeat:
+    times: 8
+    while:
+      notVisible: ^2025$
+    commands:
+      - swipe:
+          start: 75%, 65%
+          end: 75%, 30%
+          duration: 400
+      - waitForAnimationToEnd
 - tapOn: ^2025$
 - tapOn:
     id: filters-years-to
 - tapOn: ^2026$
+- waitForAnimationToEnd
+# Done on a facet closes the whole sheet. Back keeps these live changes and
+# returns to the other filters.
+- tapOn: { id: BackButton }
+- waitForAnimationToEnd
+# Android may consume the first Back dismissing the native year menu.
+- runFlow:
+    when:
+      platform: Android
+      visible:
+        id: filters-years-to
+    commands:
+      - back
+- extendedWaitUntil:
+    visible:
+      id: filters-row-years
+      text: .*2025 to 2026.*
+    timeout: 10000
+# Search combines parties and speakers in the row labelled Person.
 - scrollUntilVisible:
     element:
-      id: filters-row-party
-    direction: UP
-    centerElement: true
-    timeout: 90000
+      id: filters-row-speaker
+    direction: DOWN
+    timeout: 30000
 - tapOn:
-    id: filters-row-party
+    id: filters-row-speaker
 - extendedWaitUntil:
     visible:
       id: filters-facet-screen
     timeout: 10000
-- scrollUntilVisible:
-    element:
-      id: filters-choice-Labor
-    centerElement: true
-    timeout: 90000
+# On iPhone the half-height sheet leaves the results behind it scrollable.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: Name or electorate
+      - inputText: Labor
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: filters-choice-party:Labor
+          direction: DOWN
+          speed: 20
+          timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: filters-choice-party:Labor
+      text: ^Labor$
+    timeout: 10000
 - takeScreenshot: ${EVIDENCE}/34-party-choices
-# A single choice goes back to the sheet by itself.
+# A single choice returns to the sheet. Search shows the applied values on
+# their rows, without the result count used in the Bills filter sheet.
 - tapOn:
-    id: filters-choice-Labor
+    id: filters-choice-party:Labor
 - extendedWaitUntil:
     visible:
       id: filters-screen
     timeout: 10000
-- scrollUntilVisible:
-    element:
-      id: filters-result
-    centerElement: true
-    timeout: 90000
+- assertVisible:
+    id: filters-row-speaker
+    text: .*Labor.*
+- assertVisible:
+    id: filters-row-years
+    text: .*2025 to 2026.*
 - takeScreenshot: ${EVIDENCE}/34-filters-set
-- tapOn: Done
+- tapOn: ^Done$
 - extendedWaitUntil:
     notVisible:
       id: filters-screen
@@ -88,6 +139,9 @@ name: 34 Speeches, filters, sort, cited summary and the results' sources
     direction: UP
     centerElement: true
     timeout: 90000
+- assertVisible:
+    id: results-filter-summary
+    text: .*Labor.*2025 to 2026.*
 - takeScreenshot: ${EVIDENCE}/34-applied-filters
 # All's Speeches group shows the same filtered rows, so it carries the same
 # line (specs/search.md 2.6.3 item 3, 2.16). Back to Speeches for Sort.
@@ -103,15 +157,18 @@ name: 34 Speeches, filters, sort, cited summary and the results' sources
     timeout: 90000
 - assertVisible:
     id: search-group-speeches-filters
-    text: .*Labor.*
+    text: .*Labor.*2025 to 2026.*
 - takeScreenshot: ${EVIDENCE}/34-all-speeches-filters
 - runFlow:
     file: support/search-scope.yaml
     env:
       SCOPE: Speeches
-# Sort lives in the bar's More menu on Speeches.
-- tapOn: More
-- tapOn: Sort
+# The active iPhone menu says More. The app bar names the current results.
+- tapOn: ^More( for these results)?$
+- tapOn: ^Sort$
+- assertVisible: ^Most relevant$
+- assertVisible: ^Newest first$
+- assertVisible: ^Oldest first$
 - takeScreenshot: ${EVIDENCE}/34-sorts
 - tapOn: Newest first
 - scrollUntilVisible:
@@ -156,6 +213,7 @@ name: 34 Speeches, filters, sort, cited summary and the results' sources
     timeout: 90000
 - assertVisible:
     id: summary-scope-line
+    text: .*housing.*
 - takeScreenshot: ${EVIDENCE}/34-summary
 - scrollUntilVisible:
     element:
@@ -170,14 +228,16 @@ name: 34 Speeches, filters, sort, cited summary and the results' sources
     visible:
       id: doc-title
     timeout: 20000
+- assertVisible:
+    id: doc-reader
 - takeScreenshot: ${EVIDENCE}/34-citation-native-record
 - tapOn: { id: BackButton }
 - extendedWaitUntil:
     notVisible:
       id: doc-reader
     timeout: 10000
-# The results' one source line is the count line: the notes, coverage and
-# originals open from it.
+# The count opens a source sheet. Its first record is an original when
+# the result has a source URL, or a citation such as Hansard otherwise.
 - scrollUntilVisible:
     element:
       id: search-count
@@ -188,15 +248,17 @@ name: 34 Speeches, filters, sort, cited summary and the results' sources
     id: search-count
 - extendedWaitUntil:
     visible:
-      id: search-sources
+      id: search-sources-sheet
     timeout: 10000
+- assertVisible:
+    id: search-sources-sheet-(original|citation)-0
 - takeScreenshot: ${EVIDENCE}/34-result-notes
 - tapOn:
     text: Done
     retryTapIfNoChange: false
 - extendedWaitUntil:
     notVisible:
-      id: search-sources
+      id: search-sources-sheet
     timeout: 10000
 # Clear on the filter line goes back to the unfiltered list, from the
 # session cache.

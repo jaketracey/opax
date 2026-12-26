@@ -16,8 +16,7 @@ name: 12 Local suggestions, the four scopes and the register lists
       PREFIX: 12
 # The keyboard stays up: the Search key below submits. iOS visibility checks
 # can see rows behind the keyboard, which is enough to prove they are drawn.
-# A full name has one match: the person is the top suggestion and in no
-# People group (journey 61 has the group row, for a surname).
+# The person is the top suggestion. That row is not repeated in its group.
 - extendedWaitUntil:
     visible:
       id: search-top-suggestion

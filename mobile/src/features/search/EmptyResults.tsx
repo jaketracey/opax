@@ -4,6 +4,8 @@ import {
   InlineError,
   InsetGroup,
   LinkRow,
+  Skeleton,
+  Text,
 } from '../../design/primitives';
 import { rhythm } from '../../design/tokens';
 import { hasFilters, type SpeechFilters } from './filters';
@@ -44,12 +46,15 @@ export function EmptyResults({
   filters,
   recover,
   recovery,
+  unavailable = false,
 }: {
   where: Scope | ListGroup;
   q: string;
   filters?: SpeechFilters;
   recover: RecoveryHandlers;
   recovery?: Recovery;
+  /** The catalogue found matches, but none are eligible in the app. */
+  unavailable?: boolean;
 }) {
   const state =
     recovery ??
@@ -72,8 +77,16 @@ export function EmptyResults({
       <ContentUnavailable
         inline
         symbol="magnifyingglass"
-        title={state.title ?? 'No results'}
-        body={state.body}
+        title={
+          unavailable
+            ? 'Matches unavailable in the app'
+            : (state.title ?? 'No results')
+        }
+        body={
+          unavailable
+            ? 'None of the matching records can be shown here. Try a broader search.'
+            : state.body
+        }
         action={
           first
             ? {
@@ -116,5 +129,52 @@ export function SourcesError({
       onRetry={onRetry}
       testID="search-sources-error"
     />
+  );
+}
+
+type Paging = {
+  next: { status: 'loading' | 'error' | 'ready' } | null;
+  more: boolean;
+  retry: () => void;
+  loadMore: () => void;
+};
+
+/** A page of excluded records does not mean the catalogue is exhausted.
+ * While the next page loads (or needs a retry), `more` is false. */
+export function canContinue(list: Paging) {
+  return (
+    list.more ||
+    list.next?.status === 'loading' ||
+    list.next?.status === 'error'
+  );
+}
+
+/** Don't promise a number of rows before the next eligibility check. */
+export function FilteredPage({ list, noun }: { list: Paging; noun: string }) {
+  if (list.next?.status === 'loading')
+    return <Skeleton shape="rows" count={1} label={`Loading more ${noun}`} />;
+  if (list.next?.status === 'error')
+    return (
+      <InlineError
+        subject={`More ${noun}`}
+        message={`More ${noun} couldn’t load.`}
+        onRetry={list.retry}
+        testID="results-more-error"
+      />
+    );
+  return (
+    <Group gap={rhythm.heading}>
+      <Text variant="footnote" tone="inkSoft">
+        None of the matches on this page can be shown in the app.
+      </Text>
+      <InsetGroup>
+        <LinkRow
+          title={`Check next page of ${noun}`}
+          accessory="none"
+          onPress={list.loadMore}
+          testID="results-more"
+        />
+      </InsetGroup>
+    </Group>
   );
 }
