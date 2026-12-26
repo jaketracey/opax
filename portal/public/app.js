@@ -14723,13 +14723,6 @@ function divisionHeading(d, entry) {
   return { title: recorded || stage || motion || "Division", house: billHouse(d.house) || "Parliament" };
 }
 
-/** What the division was on, in one sentence: the motion put ("The question is
- *  that ...") where the record states it, else the record's first sentence. */
-function divisionQuestionLead(d, entry, bill) {
-  const put = /\bThe question (?:is|being|was) that\b[^.?!]*[.?!]/.exec(billFlat(billNoteRepair(d.question || "")))?.[0];
-  return put || billQuestionParts({ question: d.question, stage: entry?.stage }, bill).head;
-}
-
 /** The bills a division was on, as one line: the first by name, the rest behind "and N related bills". */
 function divisionBillsHTML(bills) {
   if (!bills.length) return "";
@@ -14772,10 +14765,10 @@ function renderDivisionDoc({ d, entry, bills }, slug, manageFocus) {
     esc(house), d.date ? esc(fmtDate(d.date)).replace(/ /g, "\u00a0") : "",
   ].filter(Boolean).join(" ·\u00a0");
   const question = billQuestion(d.question || d.name || "");
-  // The question leads, under the title; the whole of it is one tap away.
-  const lead = d.question ? divisionQuestionLead(d, entry, bills[0]) : "";
-  const questionHTML = `${lead ? `<p class="division-lead">${esc(lead)}</p>` : ""}${question && billFlat(question) !== lead
-    ? `<details class="ui-disclosure division-question"><summary>${lead ? "Read the full question" : "The question"}</summary><div class="ui-disclosure-body division-markdown">${billNoteHTML(question)}</div></details>` : ""}`;
+  // The whole question, always open under the title. A record with only a name shows it
+  // when the heading has not already said it.
+  const questionHTML = question && (d.question || billFlat(question) !== title)
+    ? `<div class="division-question division-markdown">${billNoteHTML(d.question || d.name)}</div>` : "";
   const ask = askHash(bills[0]?.title ? `How did parliament vote on the ${bills[0].title}?` : `What was the ${house} division of ${fmtDate(d.date)} about?`);
   $("doc-bill").innerHTML = `
     ${questionHTML}
