@@ -27,7 +27,8 @@ def validate_record(row, *, public=False):
     if not ID.fullmatch(row["id"]) or not row["title"] or row["id"] != f"qao-{row['year']}-{row['number']}":
         raise Held("Invalid report identity")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", row["tabled_date"]): raise Held("Missing tabled date")
-    if not source_url(row["canonical_url"]).startswith("https://www.qao.qld.gov.au/reports-resources/"): raise Held("Missing authoritative report URL")
+    if not source_url(row["canonical_url"]).startswith((INDEX + "/", "https://www.qao.qld.gov.au/reports-resources/")):
+        raise Held("Missing authoritative report URL")
     if row.get("pdf_url"): source_url(row["pdf_url"])
     licence = row["licence"]
     if licence.get("checked") is not True or licence.get("licence_url") != LICENCE:

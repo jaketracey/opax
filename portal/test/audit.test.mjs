@@ -75,6 +75,18 @@ test('audit detail preserves alphabetic source markers and leaves unpublished nu
  const unsafe=await render(record);assert.doesNotMatch(unsafe.prerender,/onclick|Changed\./);assert.ok(unsafe.prerender.includes('Keep Jane Citizen’s redaction.'));
 });
 
+test('QAO report details recognise the new official path and still reject unrelated URLs', async () => {
+ const row = structuredClone(fixture.reports[0]);
+ const render = canonical_url => auditPage(row.id, new URL('https://opax.com.au/audit/' + row.id),
+  async path => path.includes('reports-') ? {records: [{...row, canonical_url}]} : read(path), block);
+ const url = 'https://www.qao.qld.gov.au/reports-parliament/water-2026';
+ const page = await render(url);
+ assert.equal(page.status, 200);
+ assert.ok(page.prerender.includes(url));
+ for (const other of ['https://www.qao.qld.gov.au/news/report','https://example.org/reports-parliament/report'])
+  assert.equal((await render(other)).status, 404);
+});
+
 test('QAO bullet and alphabetic fixture layouts retain their exported markers',async()=> {
  // Synthetic words exercise the accepted source layouts without adding held text.
  for(const list of ['<ul style="list-style-type:disc"><li>Fixture subpoint.</li></ul>',

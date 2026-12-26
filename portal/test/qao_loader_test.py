@@ -16,7 +16,7 @@ from unittest.mock import patch
 def card(number=1, title="Example audit", subtitle=False, date="2 January 2026"):
     field = "subtitle" if subtitle else "report-version"
     return f'''<div class="views-row"><div class="field--name-field-{field}">Report {number}: 2025–26</div>
-    <div class="field--name-node-title"><a href="/reports-resources/reports-parliament/example-{number}">{title}</a></div>
+    <div class="field--name-node-title"><a href="/reports-parliament/example-{number}">{title}</a></div>
     <div class="field--name-field-tabled-date"><time datetime="2026-01-01T23:30:00Z">Tabled date: {date}</time></div>
     <div class="field--name-field-sectors"><div class="field__item">Health</div></div></div>'''
 
@@ -53,6 +53,24 @@ class Session:
 
 
 class Tests(unittest.TestCase):
+    def test_moved_report_index_and_search_pager(self):
+        self.assertEqual(INDEX, SITE + '/reports-parliament')
+        row = card(10, 'Water 2026', date='16 December 2026').replace(
+            '/reports-parliament/example-10', '/reports-parliament/water-2026'
+        ).replace('2025–26', '2026–27')
+        page = f'''<main><div class="view-search-api view-display-id-block_news">{card(1)}</div>
+        <div class="view view-search-api view-display-id-block_reports">
+        {row}<a rel="next" href="?page=1">Next page</a>
+        <a class="page-link" href="?page=30" title="Go to last page">Last page</a>
+        </div></main>'''
+        rows, nxt, last = parse_index(page, INDEX)
+        self.assertEqual([r['id'] for r in rows], ['qao-2026-27-10'])
+        self.assertEqual(rows[0]['canonical_url'], INDEX + '/water-2026')
+        self.assertEqual(rows[0]['tabled_date'], '2026-12-16')
+        self.assertEqual((nxt, last), (INDEX + '?page=1', 30))
+        with self.assertRaises(Held):
+            parse_index(page.replace('block_reports', 'block_news'), INDEX)
+
     def temp(self):
         state = ROOT / 'scripts/state/qao'; state.mkdir(parents=True, exist_ok=True)
         tmp = tempfile.TemporaryDirectory(dir=state); self.addCleanup(tmp.cleanup)
@@ -265,7 +283,7 @@ class Tests(unittest.TestCase):
         client = Client(session, sleep=lambda _: None); client.policies()
         with self.assertRaisesRegex(Held, 'challenge'): client.get(INDEX)
         self.assertEqual(session.calls.count(INDEX), 1)
-        session = Session(); session.responses[SITE+'/robots.txt'] = Response('User-agent: *\nDisallow: /reports-resources/\n')
+        session = Session(); session.responses[SITE+'/robots.txt'] = Response('User-agent: *\nDisallow: /reports-parliament\n')
         client = Client(session, sleep=lambda _: None); client.policies()
         with self.assertRaisesRegex(Held, 'disallows'): client.get(INDEX)
         self.assertNotIn(INDEX, session.calls)
