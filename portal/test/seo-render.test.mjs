@@ -925,3 +925,13 @@ test('single award pages feature what was bought and who published it',async()=>
   assert.match(report,/Other reporting years/);
   assert.match(report,/href="\/report\/annual-report-aaf-company-2024-25"/);
 });
+
+test('standalone test pages keep sample records out of search indexes', () => {
+  const publicDir = new URL('../public/', import.meta.url);
+  const tools = readdirSync(publicDir).filter(name => name.endsWith('-test.html') || name === 'datatable-workbench.html');
+  assert.ok(tools.includes('qz-test.html'));
+  for (const name of tools) {
+    const html = readFileSync(new URL(name, publicDir), 'utf8');
+    assert.match(html, /<meta name="robots" content="noindex, nofollow">/, name);
+  }
+});
