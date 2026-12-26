@@ -50,19 +50,20 @@ function partyTable(y: DonationYear, before?: DonationYear) {
   return `<section class="ui-section" id="parties"><h2 class="ui-section-title">Which parties received the most</h2>
     <table class="nsw-votes"><caption>Donations reported by each party</caption>
     <thead><tr><th scope="col">Party</th><th scope="col">${label(y.year)}</th>${before ? `<th scope="col">${label(before.year)}</th>` : ''}</tr></thead>
-    <tbody>${y.parties.map(p => `<tr><th scope="row">${link(p.page && partyUrl(p.page), p.name)}<span>${p.donors.toLocaleString('en-AU')} ${p.donors === 1 ? 'donor' : 'donors'}${p.lodged_as ? `. The return was lodged as ${esc(p.lodged_as)}` : ''}</span></th>
+    <tbody>${y.parties.map(p => `<tr><th scope="row">${link(p.page && partyUrl(p.page), p.name)}<span>${p.donors.toLocaleString('en-AU')} ${p.donors === 1 ? 'donor' : 'donors'}${p.lodged_as ? `. The AEC file lists this party as ${esc(p.lodged_as)}` : ''}</span></th>
       <td>${dollars(p.total)}</td>${before ? `<td>${was.has(p.name) ? dollars(was.get(p.name)!) : 'None listed'}</td>` : ''}</tr>`).join('')}</tbody></table>
     <p class="hub-meta">A party’s state and federal branches are added together. Most names are the ones the electoral commission uses now, so an older year can show a later name. The Liberal National Party of Queensland is listed separately.</p></section>`
 }
 
-function donorTable(y: DonationYear) {
+function donorTable(y: DonationYear, snapshot: string) {
   const shown = y.donors.slice(0, SHOWN)
   return `<section class="ui-section" id="donors"><h2 class="ui-section-title">Who gave the most</h2>
     <table class="nsw-votes"><caption>${shown.length < y.donor_count ? `The ${shown.length} largest donors` : 'Every donor listed'}</caption>
     <thead><tr><th scope="col">Donor and party</th><th scope="col">Amount</th></tr></thead>
     <tbody>${shown.map(d => `<tr><th scope="row">${link(d.href, d.name)}<span>${d.to.length === 1 ? esc(d.to[0][0]) : d.to.map(([p, v]) => `${esc(p)} ${dollars(v)}`).join(', ')}${d.associated === 'all' ? '. Registered with the AEC as an associated entity' : d.associated ? '. Includes a body registered with the AEC as an associated entity' : ''}</span></th>
       <td>${dollars(d.total)}</td></tr>`).join('')}</tbody></table>
-    <p><a href="${csv(y.year)}" download>Download all ${y.count.toLocaleString('en-AU')} donations for ${label(y.year)} (CSV)</a></p></section>`
+    <p><a href="${csv(y.year)}" download aria-describedby="donation-rows">Download all ${y.count.toLocaleString('en-AU')} donations for ${label(y.year)} (CSV)</a></p>
+    <p class="hub-meta" id="donation-rows">The last column gives the row in Detailed Receipts.csv from the AEC file dated ${esc(snapshot)}, counting the header as row 1. The AEC can revise returns and reorder rows. In a later file, compare the financial year, names on the return and amount. Identical entries can represent separate donations.</p></section>`
 }
 
 export function politicalDonationsPage(id: string | null, data: DonationsFile | null, config: HubFooterConfig) {
@@ -74,6 +75,14 @@ export function politicalDonationsPage(id: string | null, data: DonationsFile | 
   const y = data.years[at], before = data.years[at + 1]
   const [top, second] = y.donors
   const when = label(y.year)
+  // The exporter reads the archive timestamp. It cannot tell when OPAX downloaded the file.
+  const snapshot = shortDate(data.downloaded)
+  // The 22 Dec archive includes amendment 1 of return 84097. Replaying the annual
+  // exporter changed the selected total by $23,000. Retire this comparison on refresh.
+  const amendment = data.downloaded === '2026-09-14' && y.year === '2024-25'
+    && y.total === 116_639_571 && y.count === 1_692 && y.donor_count === 891
+    ? `<p class="hub-meta">The AEC file dated 22 Dec 2026 includes <a href="https://transparency.aec.gov.au/AnnualPoliticalParty/ReturnDetail?returnId=84097">South Australian Labor’s amended return</a>. Using the same counting rules, party-reported donations for 2024–25 total $116,662,571, a net increase of $23,000 over the figures in these tables and the CSV.</p>`
+    : ''
   const path = yearPath(y.year, at)
   const title = `Political donations in Australia, ${when}`
   // A receipt whose type was left blank can outrank the donors the lede names (2008-09, 2011-12), so the lede says it is left out.
@@ -84,8 +93,9 @@ export function politicalDonationsPage(id: string | null, data: DonationsFile | 
   const body = `<header class="ui-page-head"><h1>${title}</h1>
     ${yearPicker(data.years, at)}
     <p class="ui-lede">Parties registered federally reported ${rough(y.total)} in donations from ${y.donor_count.toLocaleString('en-AU')} donors. ${esc(top.name)} gave the most, ${rough(top.total)} to ${esc(list(top.to.map(([p]) => p)))}${second ? `. ${esc(second.name)} was next with ${rough(second.total)}` : ''}.${blank ? ` That ranking leaves out ${rough(blank.largest)} from ${esc(blank.from)} to ${esc(blank.to)}, because the return doesn’t say what type of payment it was.` : ''}</p>
-    <p class="hub-meta">Australian Electoral Commission annual returns, downloaded ${shortDate(data.downloaded)}${at === 0 && y.year < NEXT_RETURNS.year ? `. The ${label(NEXT_RETURNS.year)} returns will be published on ${NEXT_RETURNS.on}` : ''}.</p></header>
-    ${donorTable(y)}${partyTable(y, before)}
+    <p class="hub-meta">Australian Electoral Commission annual returns, file dated ${esc(snapshot)}${at === 0 && y.year < NEXT_RETURNS.year ? `. The ${label(NEXT_RETURNS.year)} returns will be published on ${NEXT_RETURNS.on}` : ''}.</p>
+    ${amendment}</header>
+    ${donorTable(y, snapshot)}${partyTable(y, before)}
     <section class="ui-section" id="counting"><h2 class="ui-section-title">What these figures leave out</h2>
     <p>The figures cover payments that a party’s own return calls a donation. Parties file other income, such as public funding, investments and many fundraising payments, as “other receipts”. You can see those in <a href="/money/receipts">political receipts</a>.</p>
     <p>${threshold ? `Parties only had to name donors who gave more than ${threshold} in ${when}. ` : 'Parties only have to name donors who give more than a set amount each year. '}Smaller gifts are missing unless the party chose to list them.</p>
@@ -95,13 +105,13 @@ export function politicalDonationsPage(id: string | null, data: DonationsFile | 
     ${y.returned ? `<p>Donations of ${dollars(y.returned)} marked as returned are left out.</p>` : ''}
     <p>Donors lodge their own returns, which can give a different figure from the party’s. This page uses the party’s.</p>
     <p>Different spellings of a donor’s name are joined only where the match is clear, so a donor can appear more than once. A union that has merged or changed its name can appear under a later one. The download keeps the name written on each return.</p>
-    <p><a href="${esc(data.source_url)}">Original returns from the AEC (ZIP)</a></p></section>
+    <p><a href="${esc(data.source_url)}">Latest annual returns from the AEC (ZIP)</a></p></section>
     <section class="ui-section" id="years"><h2 class="ui-section-title">Other years</h2>
     <table class="nsw-votes"><caption>Donations and the largest donor in each year</caption>
     <thead><tr><th scope="col">Year</th><th scope="col">Total</th></tr></thead>
     <tbody>${data.years.map((o, i) => `<tr><th scope="row">${i === at ? `<strong aria-current="page">${label(o.year)}</strong>` : link(yearPath(o.year, i), label(o.year))}<span>${esc(o.donors[0].name)}, ${dollars(o.donors[0].total)}</span></th><td>${dollars(o.total)}</td></tr>`).join('')}</tbody></table></section>
     <section class="ui-section" id="cite"><h2 class="ui-section-title">Cite this page</h2>
-    <p>OPAX, “${title}”, https://opax.com.au${donationsRoot}/${y.year}. Source: Australian Electoral Commission annual returns, downloaded ${shortDate(data.downloaded)}.</p></section>`
+    <p>OPAX, “${title}”, https://opax.com.au${donationsRoot}/${y.year}. Source: Australian Electoral Commission annual returns, file dated ${esc(snapshot)}.</p></section>`
   return { status: 200, title: title + ' · OPAX', description, canonical: 'https://opax.com.au' + path,
     prerender: hubShell(body, config, trail(donationsRoot, ...(at ? [when] : []))),
     jsonLd: { '@type': 'Dataset', name: title, description, url: 'https://opax.com.au' + path, temporalCoverage: `${y.year.slice(0, 4)}-07-01/${Number(y.year.slice(0, 4)) + 1}-06-30`,

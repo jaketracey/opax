@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
+import {build} from 'esbuild';
 import {workerFetch} from './helpers/worker-fetch.mjs';
+import {shortDate} from '../public/format.js';
 
 const root = '/money/political-donations';
 const file = name => readFileSync(new URL('../public/graph/'+name, import.meta.url), 'utf8');
@@ -41,6 +43,50 @@ test('a year has its own page, and the newest year points at the main page', asy
   assert.equal((await page(`${root}/${last.year}`)).doc.querySelector('link[rel=canonical]').href, `https://opax.com.au${root}/${last.year}`);
   assert.equal((await page(`${root}/${now.year}`)).doc.querySelector('link[rel=canonical]').href, 'https://opax.com.au'+root);
   assert.equal((await page(root+'/1999-00')).response.status, 404);
+});
+
+test('CSV row references belong to the dated export even when the AEC replaces the ZIP', async () => {
+  const stamp = shortDate(data.downloaded);
+  for (const path of [root, root + '/' + data.years.at(-1).year]) {
+    const {doc} = await page(path);
+    const download = doc.querySelector('#donors a[download]');
+    const note = doc.getElementById(download.getAttribute('aria-describedby')).textContent;
+    assert.ok(note.includes('Detailed Receipts.csv') && note.includes(stamp));
+    assert.match(note, /header as row 1/);
+    assert.match(note, /revise returns and reorder rows/);
+    assert.match(note, /separate donations/);
+    const source = doc.querySelector('#counting a[href="' + data.source_url + '"]');
+    assert.match(source.textContent, /Latest annual returns/);
+    assert.ok(doc.querySelector('#cite').textContent.includes('file dated ' + stamp));
+  }
+});
+
+test('the AEC amendment belongs only to the reviewed 2024–25 snapshot', async () => {
+  // Render different snapshots directly because the Worker caches its annual file.
+  const built = await build({entryPoints: [new URL('../src/political-donations.ts', import.meta.url).pathname],
+    bundle: true, format: 'esm', write: false});
+  const {politicalDonationsPage} = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].contents).toString('base64'));
+  const year = {...data.years.find(y => y.year === '2024-25'), total: 116639571, count: 1692, donor_count: 891};
+  const render = (overrides = {}, downloaded = '2026-09-14') => politicalDonationsPage(null,
+    {...data, downloaded, years: [{...year, ...overrides}]}, {}).prerender;
+  const doc = new JSDOM(render()).window.document;
+  const note = doc.querySelector('.ui-page-head a[href="https://transparency.aec.gov.au/AnnualPoliticalParty/ReturnDetail?returnId=84097"]').closest('p');
+  assert.match(note.textContent, /22 Dec 2026.*amended return/);
+  assert.match(note.textContent, /party-reported donations.*\$116,662,571, a net increase of \$23,000/);
+  assert.ok(doc.querySelector('#years').textContent.includes('$116,639,571'));
+  assert.doesNotMatch(render({}, '2026-12-22'), /returnId=84097/);
+  for (const change of [{year:'2023-24'}, {total:116662571}, {count:1693}, {donor_count:892}]) {
+    assert.doesNotMatch(render(change), /returnId=84097/);
+  }
+});
+
+test('a name in the bulk file is distinguished from the name on the original return', async () => {
+  const {doc} = await page(root + '/2024-25');
+  const parties = doc.querySelector('#parties').textContent;
+  assert.doesNotMatch(parties, /return was lodged as/);
+  for (const p of data.years.find(y => y.year === '2024-25').parties) {
+    if (p.lodged_as) assert.ok(parties.includes('The AEC file lists this party as ' + p.lodged_as));
+  }
 });
 
 test('a year whose largest receipt has no type says so beside the ranking', async () => {

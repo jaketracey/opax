@@ -90,6 +90,9 @@ function divisionPage() {
 
 test('a state division is headed by its motion, with its chamber by name in the meta line', () => {
   const ctx = divisionPage();
+  // Community links preserve the division slug, including any raw chamber code.
+  // Test the copy and accessible labels separately from those destinations.
+  const copy = id => ctx.$(id).innerHTML.replace(/ href="\/community\?[^"]*"/g, '') + ctx.$(id).textContent;
   for (const code of CODES) {
     const d = { house: code, jurisdiction: code === 'senate' || code === 'representatives' ? 'federal' : code.split('_')[0],
       date: '2026-09-10', ayes: 27, noes: 52, result: 'negative', name: MOTION, question: MOTION, members: [],
@@ -103,7 +106,7 @@ test('a state division is headed by its motion, with its chamber by name in the 
     assert.doesNotMatch(heading, /division$/, code);
     assert.ok(meta.includes(ctx.esc(chamberLabel(code))), `${code}: the meta line names the chamber`);
     for (const id of ['doc-title', 'doc-meta', 'doc-bill', 'doc-text']) {
-      assert.doesNotMatch(ctx.$(id).innerHTML + ctx.$(id).textContent, RAW, `${code} ${id}`);
+      assert.doesNotMatch(copy(id), RAW, `${code} ${id}`);
       assert.doesNotMatch(ctx.$(id).innerHTML, /<h1\b/, `${code} ${id}: the page keeps one h1`);
     }
     // The motion leads under the title, before the party and member blocks.
@@ -121,7 +124,7 @@ test('a state division is headed by its motion, with its chamber by name in the 
       source_url: `https://data.openaustralia.org.au/scrapedxml/${house}_debates/2026-10-15.xml` };
     assert.equal(ctx.divisionHeading(d, null).house, name);
     ctx.renderDivisionDoc({ d, entry: null, bills: [] }, `division-${d.key}`, false);
-    const text = ['doc-title', 'doc-meta', 'doc-bill', 'doc-text'].map((id) => ctx.$(id).innerHTML + ctx.$(id).textContent).join(' ');
+    const text = ['doc-title', 'doc-meta', 'doc-bill', 'doc-text'].map(copy).join(' ');
     assert.ok(ctx.$('doc-meta').innerHTML.includes(name), `${house}: the meta line names the chamber`);
     assert.ok(ctx.$('doc-meta').innerHTML.includes(`href="${d.source_url}"`), 'the original count is linked alongside the result');
     assert.doesNotMatch(text, /\b(?:representatives|senate)[_-]oa\b|They Vote For You/, house);
@@ -167,4 +170,20 @@ test('a division shows its whole question once, open, past an abbreviation such 
   assert.ok(bill.includes(question), 'the whole question is on the page');
   assert.equal(bill.split('The question is that').length - 1, 1, 'and only once');
   assert.doesNotMatch(bill, /<details|<summary/);
+});
+
+test('a division can be saved or discussed with its own source after moving between votes', () => {
+  const ctx = divisionPage();
+  for (const key of ['federal-representatives-10620', 'federal-senate-10178']) {
+    const slug = 'division-' + key;
+    const d = JSON.parse(readFileSync(new URL('../public/divisions/' + slug + '.json', import.meta.url), 'utf8'));
+    ctx.renderDivisionDoc({ d, entry: null, bills: [] }, slug, false);
+    const html = ctx.$('doc-bill').innerHTML;
+    for (const action of ['lists','new-thread']) {
+      assert.ok(html.includes('/community?view=' + action + '&source=' + encodeURIComponent('/doc/' + slug)));
+    }
+    assert.ok(html.includes(d.source_url));
+    assert.ok(html.includes('Copy link'));
+    if (key === 'federal-representatives-10620') assert.match(html,/OPAX shows up to 2,000 characters/);
+  }
 });

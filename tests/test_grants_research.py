@@ -48,9 +48,11 @@ class GrantsResearchTests(unittest.TestCase):
         # 12 Nov 2026: +11 state representation profiles inside the reviewed term guard.
         # 13 Nov 2026: -6, rows sharing one verified person id fold into one person (docs/ROSTER-FOLDS.md): the 6 folded
         # spellings that held a seat retire.
-        self.assertEqual(len(rows),1469)
-        self.assertEqual(len({r['slug'] for r in rows}),1469)
-        self.assertEqual(sum(r['slug'].startswith('roster-profile-') for r in rows),1001)
+        # 13–16 Nov: 7 additions and 2 newly verified seats. 6 Dec: 3 represented
+        # variants folded into surviving profiles (711fc5767). The 468 other rows remain.
+        self.assertEqual(len(rows),1475)
+        self.assertEqual(len({r['slug'] for r in rows}),1475)
+        self.assertEqual(sum(r['slug'].startswith('roster-profile-') for r in rows),1007)
         for r in rows:
             self.assertTrue(r['origin']['url'].startswith('https://'))
             self.assertEqual(r['origin']['source_id'],'opax-grants-research')
@@ -71,7 +73,9 @@ class GrantsResearchTests(unittest.TestCase):
         directory=json.loads((ROOT/'portal/public/parliamentarians.json').read_text())
         counts=Counter(kind for kind,_,_ in tasks(data,directory))
         self.assertEqual(counts,{'project_location':226,'invitation_award_match':89,
-            'representation_review':558,  # 11 missing state seats pass the reviewed term guard; 13 Nov: -54 seatless prints folded by id
+            # Of November's 558 reviews, 2 gained seats, 7 non-person entries
+            # were removed (05e062d75) and 3 variants were folded (711fc5767).
+            'representation_review':546,
             'cpi_method_reconciliation':1})
 
 if __name__=='__main__':unittest.main()

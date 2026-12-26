@@ -68,10 +68,14 @@ async function contractRecord(url: URL, env: Env, block: Block, origin: string) 
     return `<div><dt>${label}</dt><dd>${escapeHtml(v)}${link}</dd></div>`
   }).join('')
   const browse = STATE_CONTRACTS_PATH + '?' + serializeQuery({filters:{jurisdiction:[row.jurisdiction]}}, 't')
+  // Some captures have only a date. Never reconstruct a replay URL from it.
+  const archivedEntry = row.detail_url?.startsWith('https://web.archive.org/web/')
+    ? `<a href="${escapeHtml(row.detail_url)}">archived register entry</a>`
+    : 'archived register entry'
   const additional = row.detail_url?.startsWith('https://deangelis.com.au/')
     ? `<p>Supplier from the <a href="${escapeHtml(row.detail_url)}">October 2026 Victorian contracts extract (CSV)</a> compiled by Matthew De Angelis. Check the original register for changes.</p>`
     : row.detail_captured
-      ? `<p>Additional details from an archived register entry captured on ${escapeHtml(shortDate(row.detail_captured))}.</p>`
+      ? `<p>Additional details from an ${archivedEntry} captured on ${escapeHtml(shortDate(row.detail_captured))}.</p>`
       : ''
   const notes = sourceLineHTML({ updated:manifest.as_of, dateLabel:'Snapshot', source:source.name,
     originals:[{href:source.url,label:'Publisher register'}, ...(source.licence ? [{href:source.licence,label:'Licence'}] : [])],

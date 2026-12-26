@@ -75,3 +75,25 @@ test('MP vote tables link to the question instead of repeating its Markdown',asy
  assert.match(html,/href="\/doc\/division-fixture">Example Bill/);
  assert.doesNotMatch(html,/###|&gt; |<blockquote>/);
 });
+
+test('escaped legal asterisks stay visible without starting emphasis', () => {
+ const words = String.raw`A \*course of study or a \*Commonwealth supported student. _Reasons_ and **costs**.`;
+ assert.equal(render(words), '<p>A *course of study or a *Commonwealth supported student. <em>Reasons</em> and <strong>costs</strong>.</p>');
+ assert.equal(divisionPlain(words), 'A *course of study or a *Commonwealth supported student. Reasons and costs.');
+ assert.equal(render('[A \\*course](javascript:bad)'), '<p>A *course</p>');
+});
+
+test('the 2,000-character limit is qualified only for the relevant source and length', () => {
+ const url = 'https://theyvoteforyou.org.au/divisions/representatives/2026-08-20/2';
+ const d = { question: 'x'.repeat(1999) + '🗳', source_url: url, members: [], bills: [] };
+ const html = renderDivisionAnswer(d, [], new Map()).html;
+ assert.ok(html.includes(d.question));
+ assert.match(html, /OPAX shows up to 2,000 characters/);
+ assert.ok(html.includes('href="' + url + '"'));
+ assert.doesNotMatch(html, /continues|was cut off/);
+ for (const item of [
+   {...d, question:d.question.slice(0,-2)}, {...d, question:d.question+'a'},
+   {...d, source_url:'https://data.openaustralia.org.au/scrapedxml/house/2026-08-20.xml'},
+   {...d, source_url:url.replace('.au/', '.au.example/')}, {...d, source_url:'javascript:bad'},
+ ]) assert.equal(markdown.divisionLimitHTML(item), '');
+});
