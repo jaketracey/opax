@@ -62,6 +62,37 @@ def test_statement_uses_its_page_when_the_first_pdf_is_an_earlier_statement(date
     assert record["documents"][1]["role"] == "related"
 
 
+@pytest.mark.parametrize(("page_key", "pdf_key", "listing", "expected"), [
+    ("prosecutions-pending", "0003/370659/Public_Statement_14_June_2017.pdf", "14 August 2017", "2017-06-14"),
+    ("prosecution-pending9", "0003/370659/Public_Statement_14_June_2017.pdf", "14 August 2017", None),
+    ("prosecutions-pending", "0004/370660/Public_Statement_14_August_2017.pdf", "14 August 2017", None),
+    ("prosecutions-pending", "0003/370659/Public_Statement_14_June_2017.pdf", "14 June 2017", None),
+])
+def test_reviewed_statement_date_preserves_id_and_requires_both_links_and_listing(page_key, pdf_key, listing, expected):
+    page = sa_icac.SITE + "/indexable-assets/media-and-news/public-statements/" + page_key
+    pdf = sa_icac.SITE + "/__data/assets/pdf_file/" + pdf_key
+    original = sa_icac.parse_date(listing)
+
+    class Client:
+        def html(self, url):
+            assert url == page
+            return f'<main><h1>Public Statement</h1><p>14 June 2017</p><a href="{pdf}">Download</a></main>'
+
+    record = sa_icac.build_statement(Client(), {"url": page, "date_text": listing, "title": "Public Statement"})
+    assert record["id"] == f"sa-icac-{original}-{page_key}"
+    assert record["pdf_url"] == pdf and record["documents"][0]["role"] == "statement"
+    assert record["date"] == (expected or original)
+    assert record["date_basis"] == ("dated" if expected else "published")
+    if expected:
+        assert "14 August 2017" in record["notes"][0] and "14 June 2017" in record["notes"][0]
+    else:
+        assert not record["notes"]
+    # Re-exporting a retained snapshot must not duplicate the note.
+    before = json.dumps(record)
+    sa_icac.qualify_statement(record)
+    assert json.dumps(record) == before
+
+
 def test_report_page_facts_pdf_and_tabled_date():
     url = "https://icac.sa.gov.au/indexable-assets/reports/evaluation-reports/evaluation-of-safecom"
     facts = sa_icac.page_facts((FIX / "safecom-page.html").read_text(), url)
@@ -74,6 +105,27 @@ def test_report_page_facts_pdf_and_tabled_date():
     assert (date, basis, notes) == ("2025-04-03", "tabled", [])
     subjects = sa_icac.subjects_from(facts["title"], facts["text"], url)
     assert [s["name"] for s in subjects] == ["SAFECOM"] and subjects[0]["kind"] == "body"
+
+
+def test_statewide_survey_prefers_its_explicit_link_and_never_uses_the_related_pdf():
+    page = sa_icac.SITE + "/indexable-assets/reports/survey-reports/icac-public-integrity-survey-2022"
+    title = "ICAC Public Integrity Survey 2021"
+    html = f"""<main><h1>{title}</h1><h2>Read the survey</h2>
+        <a href="/documents/publicintegritysurvey2021">{title}</a>
+        <h2>Related documents</h2><a href="/documents/local.pdf">Local Government Integrity Insights</a></main>"""
+    facts = sa_icac.page_facts(html, page)
+    primary, related = facts["links"]
+    assert sa_icac.pick_report_pdf(facts, title) == primary
+    assert sa_icac.pick_report_pdf({"links": [related]}, title) is None
+    assert sa_icac.pick_report_pdf(facts, "Similar survey") is None
+
+    record = {"page_url": page, "pdf_url": related["url"], "findings": [], "recommendations": [],
+              "documents": [{**common.document("report", related["label"], related["url"]),
+                             "sha256": "36b1c64bf3b6559c35c1810e5a868a7ac6355b1954741930981d45fffe74cc6e"}]}
+    sa_icac.repair_survey_link(record)
+    assert record["pdf_url"] == primary["url"] == record["documents"][0]["url"]
+    assert record["documents"][0]["pages"] == 64
+    assert record["documents"][1] == common.document("related", related["label"], related["url"], status="linked")
 
 
 def test_page_title_never_takes_the_site_banner():

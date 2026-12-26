@@ -84,10 +84,19 @@ test('client: a party with speeches links them under the indexed label (the alia
   assert.ok(button, 'the head button');
   assert.equal(partyOf(button), 'One Nation');
   assert.ok(speechLinks(alias).every(a => partyOf(a) === 'One Nation'));
-  // A money-map party: the link sits on the Members block.
+  // A money-map party links directly from the heading and again next to the members.
   const labor = new JSDOM((await renderEntry('/subject/party/labor', files)).html).window.document;
   const link = [...labor.querySelectorAll('#party-members a')].find(a => a.textContent.trim() === 'Their speeches');
+  const shortcut = labor.querySelector('.subject-head a[href*="kind=speech"]');
+  assert.equal(shortcut?.textContent.trim(), 'Speeches');
   assert.ok(link, 'the Members link');
+  assert.equal(shortcut.href, link.href);
+  const jumps = [...labor.querySelectorAll('[data-entry-jump]')].map(a => a.dataset.entryJump);
+  assert.ok(jumps.includes('entry-flows'));
+  for (const id of ['party-members', 'party-sponsored-bills', 'party-bills']) {
+    assert.ok(jumps.includes(id) && jumps.indexOf(id) < jumps.indexOf('entry-flows'), id);
+  }
+  assert.equal(labor.querySelector('[data-entry-jump="party-bills"]').textContent, 'Votes on bills');
   assert.equal(partyOf(link), 'Labor');
   assert.match(labor.querySelector('#party-members').textContent, /11 speeches in the record, as of 16 Oct 2026/);
   assert.match(alias.querySelector('#party-members').textContent, /7 speeches in the record, as of 16 Oct 2026/);

@@ -56,6 +56,7 @@ export async function instrumentPage(id: string | null, url: URL, read: Read, bl
   try {
     const manifest = await read<Manifest>('/instruments/manifest.json')
     if (!catalogueComplete(manifest)) return unavailable()
+    const asOf = shortDate(manifest.generated_at)
     if (id === null) {
       const config = instrumentTableConfig()
       const requestURL=new URL(url)
@@ -72,7 +73,8 @@ export async function instrumentPage(id: string | null, url: URL, read: Read, bl
       }
       const tableURL=new URL(requestURL)
       if(!guarded.rejected)for(const [key,value]of new URLSearchParams(serializeQuery(query,config.urlKey)))tableURL.searchParams.set(key,value)
-      const description = `${(manifest.exported ?? manifest.count).toLocaleString('en-AU')} in-force federal legislative-instrument titles. Metadata only; authoritative text is on the Federal Register of Legislation.`
+      const count = manifest.exported ?? manifest.count
+      const description = `Metadata for ${count.toLocaleString('en-AU')} federal legislative ${count === 1 ? 'instrument' : 'instruments'} listed as in force on ${asOf}. Check the Federal Register of Legislation for current status and text.`
       const notes = [
         ...(manifest.unresolved_gap ? [`The Register listed ${manifest.count.toLocaleString('en-AU')} titles; ${manifest.unresolved_gap} could not be read from the Register.`] : []),
         'Registered is the as-made registration date. The Register’s in-force listing includes instruments made but not yet commenced. Dates the Register does not supply stay unknown.',
@@ -100,18 +102,18 @@ export async function instrumentPage(id: string | null, url: URL, read: Read, bl
       ${related.length ? `<ul>${related.map(item => `<li><a href="/instrument/${item.id}">${esc(item.name)}</a></li>`).join('')}</ul>` : ''}
       <p>${portfolio ? `<a href="/instruments?portfolio=${encodeURIComponent(portfolio)}">${esc(portfolio)} portfolio</a> · ` : ''}<a href="/instruments">All federal instruments</a></p></section>`
     const kind = words([r.subCollection, r.isPrincipal === true ? 'Principal' : r.isPrincipal === false ? 'Amending' : null].filter(Boolean).join(' · '))
-    const status = words(r.status)
+    const status = words(r.status).toLowerCase()
     // One meta line under the title: status, type and the making date (principle 3).
-    const meta = [status, kind, r.makingDate ? `Made ${shortDate(r.makingDate)}` : ''].filter(Boolean).join(' · ')
-    const description = `Federal legislative instrument${status ? `, ${status.toLowerCase()}` : ''}${r.makingDate ? `, made ${shortDate(r.makingDate)}` : ''}. Metadata from the Federal Register of Legislation, which holds the authoritative text.`
+    const meta = [status ? `Listed as ${status} on ${asOf}` : '', kind, r.makingDate ? `Made ${shortDate(r.makingDate)}` : ''].filter(Boolean).join(' · ')
+    const description = `Federal legislative instrument${status ? `, listed as ${status} on ${asOf}` : ''}${r.makingDate ? `, made ${shortDate(r.makingDate)}` : ''}. Check the Federal Register of Legislation for current status and text.`
     // FRL publishes /{id}/latest canonical links in its own terms page.
     // Never invent a title/version path from a returned registration id.
     const authoritative = record.opax.canonical_url
-    const dates = facts([['Registered', date(r.asMadeRegisteredAt)], ['Commenced', date(r.commencementDate) || 'Not recorded on the Register'],
+    const dates = facts([['Registered', date(r.asMadeRegisteredAt)], ['Commenced', date(r.commencementDate) || 'Date unavailable in this metadata'],
       ['Portfolio', esc(portfolios)], ['Administering department', esc(departments.map(d => clean(d.name)).join('; '))],
       ['Series', esc([r.seriesType, r.optionalSeriesNumber].filter(Boolean).join(' '))],
       ['Year and number', r.year != null && r.number != null ? `${esc(r.year)} No. ${esc(r.number)}` : ''], ['Register id', esc(r.id)]])
-    const versions = sourceVersions.length ? `<details class="ui-disclosure instrument-disclosure"><summary>Version</summary><div class="ui-disclosure-body"><p>The version OPAX holds, which may not be the latest. The Register has the latest text.</p>${sourceVersions.map(v => facts([
+    const versions = sourceVersions.length ? `<details class="ui-disclosure instrument-disclosure"><summary>Version</summary><div class="ui-disclosure-body"><p>These version details come from the ${asOf} snapshot. Check the Register for the latest text.</p>${sourceVersions.map(v => facts([
       ['Registration id', esc(v.registerId)], ['Version starts', date(v.start)], ['Registered', date(v.registeredAt)], ['Compilation', esc(v.compilationNumber)],
       ['Latest registered version', v.isLatest ? 'Yes' : 'No'], ['Current version', v.isCurrent ? 'Yes' : 'No']])).join('')}</div></details>` : ''
     const notes = ['OPAX shows metadata only; the authoritative legal text is on the Register.',

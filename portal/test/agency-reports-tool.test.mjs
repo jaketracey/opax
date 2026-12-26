@@ -150,6 +150,54 @@ test('VCCMHW opens on the latest annual report and links its workforce figures t
   assert.ok(facts.rows.some(f => f.report_id === current.report_id && f.value === 44 && f.source_url === current.source_url + '#page=67'));
   const prior = await call({ view: 'documents', agency: 'VCCMHW', year: '2024-25' });
   assert.equal(prior.rows[0].edition, 'archived');
+  const related = await call({ view: 'documents', agency: 'VCCMHW', year: '2025-26' });
+  assert.equal(related.rows[0].report_id, current.report_id);
+  assert.equal(related.rows[0].matched_related_body, undefined);
+  assert.equal(related.rows[1].agency, 'Department of Health');
+  assert.equal(related.rows[1].matched_related_body, 'VCCMHW');
+  const full = await call({ view: 'documents', agency: current.agency, year: '2025-26' });
+  assert.deepEqual(full.rows.map(d => d.report_id), related.rows.map(d => d.report_id));
+  const own = await call({ view: 'facts', agency: 'VCCMHW', year: '2025-26', metric: 'total_expenses' });
+  assert.equal(own.total, 0, 'departmental expenses are not the Centre’s own expenses');
+});
+
+test('related body names discover documents while figures stay with their publishers', async () => {
+  const args = { view: 'documents', agency: 'Gellung Warl', year: '2025-26' };
+  const docs = await call(args);
+  cited(docs);
+  assert.deepEqual(docs.rows.map(d => d.agency).sort(), ["First Peoples' Assembly of Victoria", 'Minister for First Peoples', 'Self-Determination Fund']);
+  assert.ok(docs.rows.every(d => d.matched_related_body === 'Gellung Warl' && d.jurisdiction === 'Vic'));
+  assert.ok(docs.citations.slice(1).every(c => c.text.includes('Gellung Warl')));
+  const vic = await call({ ...args, agency: 'Vic Gellung Warl' });
+  assert.deepEqual(vic.rows, docs.rows);
+  for (const filter of [{ jurisdiction: 'NSW' }, { year: '2024-25' }, { agency: 'Warl' }]) {
+    assert.equal((await call({ ...args, ...filter })).total, 0);
+  }
+  const empty = await call({ ...args, view: 'facts' });
+  assert.equal(empty.total, 0);
+  assert.match(empty.notes.join(' '), /view=documents.*report_id/);
+  // Every word also occurs in a longer issuer name. Keep that fuzzy
+  // fallback from attributing issuer figures to the shorter related name.
+  const shorter = { agency: 'Building & Construction Training Fund Authority', jurisdiction: 'ACT' };
+  const authority = await call({ ...shorter, view: 'documents' });
+  assert.equal(authority.rows[0].matched_related_body, shorter.agency);
+  assert.equal((await call({ ...shorter, view: 'facts' })).total, 0);
+  assert.ok((await call(authority.rows[0].follow_up)).total > 0);
+  const fund = docs.rows.find(d => d.agency === 'Self-Determination Fund');
+  const payments = await call({ ...fund.follow_up, metric: 'funding_distributed' });
+  cited(payments);
+  assert.equal(payments.total, 18);
+  assert.ok(payments.rows.every(f => f.agency === fund.agency && f.source_url === fund.source_url + '#page=9'));
+});
+
+test('the Aboriginal Areas Protection Authority workforce figure retains the conflicting financial note', async () => {
+  const out = await call({ view: 'facts', report_id: 'nt-aboriginal-areas-protection-authority-2025-26-annual-report', metric: 'staff_fte' });
+  cited(out);
+  assert.equal(out.total, 1);
+  const [row] = out.rows;
+  assert.equal(row.value, 39.02);
+  assert.match(row.source_url, /#page=47$/);
+  assert.match(row.note, /pages 47 and 49.*Note 7.*page 73.*37\.29 FTE/);
 });
 
 test('editions and companions are labelled', async () => {

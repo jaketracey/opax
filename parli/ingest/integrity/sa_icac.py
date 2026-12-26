@@ -20,6 +20,8 @@ no policy restricts the agent). ``www.icac.sa.gov.au`` redirects off-host to
 
 Dates are the Commission's published date on its listing (``date_basis`` published),
 or the tabling date where the report page says the report was tabled on that same date.
+For reviewed statements where both the page heading and the PDF give another date,
+use the date printed on the statement (``dated``) and retain the listing date in a note.
 A listing date earlier than the Commission's commencement (1 September 2013) is a source
 error and is not used.
 
@@ -223,9 +225,13 @@ def is_own_pdf(link):
 
 
 def pick_report_pdf(facts, title):
-    """The report PDF: the first own-site PDF under 'Read the report', else the first own PDF that is
-    not a fact sheet, FAQ, media release, public statement or standard operating procedure."""
-    pdfs = [l for l in facts["links"] if is_own_pdf(l)]
+    """Prefer the publisher's primary report link. Related documents are never a fallback."""
+    for link in facts["links"]:
+        # The statewide 2021 survey has no .pdf suffix. The client checks the PDF signature.
+        if ((link["section"] or "").lower() == "read the survey" and link["label"] == title
+                and link["url"].startswith(SITE + "/documents/")):
+            return link
+    pdfs = [l for l in facts["links"] if is_own_pdf(l) and "related" not in (l["section"] or "").lower()]
     under = [l for l in pdfs if (l["section"] or "").lower().startswith(("read the report", "report"))]
     if under:
         return under[0]
@@ -604,6 +610,27 @@ def build_report(client, item):
         notes=notes, summary=item.get("summary"))
 
 
+def repair_survey_link(record):
+    """Repair only the old 22 June snapshot that used the related 28 June survey.
+
+    The Commission's 'Read the survey' PDF was checked on 26 December 2026.
+    Mirror build_report's metadata, keeping the local report as a related link.
+    """
+    if (record["page_url"] != SITE + "/indexable-assets/reports/survey-reports/icac-public-integrity-survey-2022"
+            or len(record["documents"]) != 1 or record["findings"] or record["recommendations"]):
+        return
+    old = record["documents"][0]
+    if (old.get("sha256") != "36b1c64bf3b6559c35c1810e5a868a7ac6355b1954741930981d45fffe74cc6e"
+            or old["url"] != record["pdf_url"] or old["role"] != "report"):
+        return
+    record["pdf_url"] = SITE + "/documents/publicintegritysurvey2021"
+    record["documents"] = [
+        {**common.document("report", "ICAC Public Integrity Survey 2021", record["pdf_url"], pages=64),
+         "sha256": "3933fbfcddec7b6a4725261514336274cec2a9c307b51db725b62b2397dcb127", "bytes": 1634451},
+        common.document("related", old["title"], old["url"], status="linked"),
+    ]
+
+
 def qualify_statement_pdf(record):
     """Keep a link explicitly labelled as an earlier statement as a related document.
 
@@ -621,6 +648,43 @@ def qualify_statement_pdf(record):
             doc["role"] = "related"
             record["pdf_url"] = None
         return
+
+
+# Checked against the Commission's statement headings and PDF page 1 on 26 December 2026.
+# Pin both links and the conflicting listing date. A date in a filename is not evidence.
+_STATEMENT_PAGES = SITE + "/indexable-assets/media-and-news/public-statements/"
+_STATEMENT_PDFS = SITE + "/__data/assets/pdf_file/"
+_REVIEWED_DATES = {
+    _STATEMENT_PAGES + "public-statement-commissioners-resignation": (
+        "2024-05-01", "2024-07-09", _STATEMENT_PDFS + "0005/1054454/Public-statement-Resignation.pdf"),
+    _STATEMENT_PAGES + "corruption-vulnerabilities-in-the-planning-and-development-system": (
+        "2024-05-01", "2024-06-12", _STATEMENT_PDFS + "0012/1012701/"
+        "Public-Statement-Corruption-Vulnerabilities-in-Planning-and-Development-12-June-2024.pdf"),
+    _STATEMENT_PAGES + "evaluation-of-the-department-for-correctional-services": (
+        "2020-03-03", "2020-02-03", _STATEMENT_PDFS + "0004/370732/"
+        "ICAC_Public_Statement_Evaluation_of_the_Department_for_Correctional_Services_3_Feb_2020.pdf"),
+    _STATEMENT_PAGES + "prosecutions-pending": (
+        "2017-08-14", "2017-06-14", _STATEMENT_PDFS + "0003/370659/Public_Statement_14_June_2017.pdf"),
+    _STATEMENT_PAGES + "executive-arrested-after-icac-investigation": (
+        "2016-08-06", "2015-08-06", _STATEMENT_PDFS + "0011/370739/ICAC_public_statement_6_August_2015.pdf"),
+}
+
+
+def qualify_statement(record):
+    """Apply the same link and date checks to new records and retained snapshots."""
+    qualify_statement_pdf(record)
+    reviewed = _REVIEWED_DATES.get(record["page_url"])
+    if not reviewed or record["report_type"] != "statement" or record["date_basis"] != "published":
+        return
+    listed, dated, pdf = reviewed
+    if record["date"] != listed or record["pdf_url"] != pdf:
+        return
+    # The listing date is part of the public ID. Keep existing report links valid.
+    record["date"], record["date_basis"] = dated, "dated"
+    listing_date, statement_date = (_date.fromisoformat(d).strftime("%d %B %Y").lstrip("0") for d in (listed, dated))
+    record["notes"].append(
+        f"The Commission's listing gives {listing_date}. "
+        f"The statement page and page 1 of the PDF both give {statement_date}.")
 
 
 def build_statement(client, item):
@@ -644,7 +708,7 @@ def build_statement(client, item):
         BODY, title=title, page_url=item["url"], report_type="statement", type_as_published="Public statement",
         date=date, date_basis=basis, pdf_url=pdf_url, documents=docs,
         responses_status="not_checked", notes=notes, summary=item.get("summary"), key=urlsplit(item["url"]).path.rsplit("/", 1)[-1])
-    qualify_statement_pdf(record)
+    qualify_statement(record)
     return record
 
 

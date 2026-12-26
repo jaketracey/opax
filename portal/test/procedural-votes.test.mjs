@@ -278,10 +278,14 @@ test('party vote rows, including folded runs, carry the procedural tag', async (
     {key:'procedure-two', title:'That the question be now put'},
     {key:'content', title:'Second reading'},
   ].map(d => ({...d, stage:'Second reading', date:'2026-11-14', outcome:'affirmative', party_splits:{'Example Party':{ayes:5,noes:2}}}));
+  // A second bill sits between two days of voting on the first.
+  divisions[2].date = '2026-11-12';
   const bill = {key:'fixture-bill', title:'Example Bill', divisions};
+  const other = {key:'other-bill', title:'Other Bill', divisions:[{...divisions[2], key:'other', date:'2026-11-13'}]};
   const context = {
     document:dom.window.document, currentSubjectKey:'fixture', voteTablesReady:Promise.resolve(), voteTables:tables,
-    loadDivisionBills:async () => ({bills:[{key:bill.key, divisions:3}]}), loadBill:async () => bill,
+    loadDivisionBills:async () => ({bills:[{key:bill.key, divisions:3}, {key:other.key, divisions:1}]}),
+    loadBill:async key => key === bill.key ? bill : other,
     billDedupeDivisions:rows => ({divisions:rows}), samePartyLabel:(a,b) => a === b,
     loadPartyPage:async () => ({recordedAsText:() => ''}), billStage:s => s, billOutcome:s => s,
     fmtDate:s => s, billName:b => b.title, billHash:key => `/bill/${key}`,
@@ -291,7 +295,10 @@ test('party vote rows, including folded runs, carry the procedural tag', async (
   };
   runInNewContext(functionSource('renderPartyBillDivisions') + '\nthis.render = renderPartyBillDivisions;', context);
   await context.render('Example Party', dom.window.document.querySelector('#sections'), 'fixture');
-  const rows = [...dom.window.document.querySelectorAll('.party-bill-div')];
+  const groups = [...dom.window.document.querySelectorAll('.party-bill')];
+  assert.deepEqual(groups.map(g => g.querySelector('a').textContent), ['Example Bill', 'Other Bill']);
+  assert.equal(dom.window.document.querySelector('#party-bills').dataset.railFigure, '2 bills');
+  const rows = [...groups[0].querySelectorAll('.party-bill-div')];
   assert.equal(rows.length, 2);
   assert.equal(rows[0].querySelectorAll('.procedural-tag').length, 1, 'Folded procedural votes retain the tag.');
   assert.equal(rows[1].querySelector('.procedural-tag'), null, 'The substantive row keeps its wording.');

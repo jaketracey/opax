@@ -3565,6 +3565,14 @@ a.ask-research-source-title:hover { color: var(--bronze-ink); text-decoration: u
    figure; blocks with a top rule and their own source line. Lists and charts
    sit in their block, never in a box (principle 2). */
 .subject-party .entry-actions { margin-top: var(--space-block); }
+/* Leave room for both labelled links and More on a narrow party profile. */
+@media (max-width: 440px) {
+  .subject-party .entry-actions[data-ui-size="compact"] > a.ui-button .btn-icon { display: none; }
+}
+@media (max-width: 360px) {
+  .subject-party .entry-actions[data-ui-size="compact"] { display: grid; grid-template-columns: 1fr auto; }
+  .subject-party .entry-actions > a:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+}
 .subject-party #subject-sections .chart {
   margin: 0; padding: 0; border: 0; border-radius: 0; background: none; max-width: none; overflow: visible;
 }

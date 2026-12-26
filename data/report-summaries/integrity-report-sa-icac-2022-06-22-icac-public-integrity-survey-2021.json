@@ -6,71 +6,66 @@
  "title": "ICAC Public Integrity Survey 2021",
  "body": "Independent Commission Against Corruption (South Australia)",
  "source": {
-  "url": "https://icac.sa.gov.au/documents/web-ICAC-Local-Public-Integrity-Survey-2022-27.6.2022.pdf",
-  "document": "ICAC Public Integrity Survey 2021 – Local Government Integrity Insights",
-  "sha256": "36b1c64bf3b6559c35c1810e5a868a7ac6355b1954741930981d45fffe74cc6e",
-  "pages": 52,
+  "url": "https://icac.sa.gov.au/documents/publicintegritysurvey2021",
+  "document": "ICAC Public Integrity Survey 2021",
+  "sha256": "3933fbfcddec7b6a4725261514336274cec2a9c307b51db725b62b2397dcb127",
+  "pages": 64,
   "rights": "copyright"
  },
  "own_summary": {
   "label": "The report's own summary",
-  "heading": "COMMISSIONER’S FOREWORD",
-  "first_page": 4,
-  "last_page": 5,
-  "link": "https://icac.sa.gov.au/documents/web-ICAC-Local-Public-Integrity-Survey-2022-27.6.2022.pdf#page=4"
+  "heading": "CONCLUSIONS",
+  "first_page": 54,
+  "last_page": 55,
+  "link": "https://icac.sa.gov.au/documents/publicintegritysurvey2021#page=54"
  },
  "summary": {
   "status": "ready",
   "label": "Generated summary: written by an AI model from the report text and checked against the cited pages.",
   "sentences": [
    {
-    "text": "South Australia’s Independent Commission Against Corruption surveyed local government public officers about workplace corruption risks and reporting.",
+    "text": "South Australia’s Independent Commission Against Corruption received 7,196 responses to its voluntary 2021 survey of state and local government officers.",
     "cites": [
      {
-      "url": "https://icac.sa.gov.au/documents/web-ICAC-Local-Public-Integrity-Survey-2022-27.6.2022.pdf",
-      "document": "ICAC Public Integrity Survey 2021 – Local Government Integrity Insights",
-      "page": 4
-     },
-     {
-      "url": "https://icac.sa.gov.au/documents/web-ICAC-Local-Public-Integrity-Survey-2022-27.6.2022.pdf",
-      "document": "ICAC Public Integrity Survey 2021 – Local Government Integrity Insights",
+      "url": "https://icac.sa.gov.au/documents/publicintegritysurvey2021",
+      "document": "ICAC Public Integrity Survey 2021",
       "page": 6
      }
     ],
     "section": "THE SURVEY"
    },
    {
-    "text": "The Commission cautioned that the voluntary responses reflected perceptions and might not represent the whole local government workforce.",
+    "text": "The Commission cautioned that senior leaders were overrepresented and that the responses might not reflect the views of all public officers.",
     "cites": [
      {
-      "url": "https://icac.sa.gov.au/documents/web-ICAC-Local-Public-Integrity-Survey-2022-27.6.2022.pdf",
-      "document": "ICAC Public Integrity Survey 2021 – Local Government Integrity Insights",
-      "page": 6
+      "url": "https://icac.sa.gov.au/documents/publicintegritysurvey2021",
+      "document": "ICAC Public Integrity Survey 2021",
+      "page": 9
      }
     ],
-    "section": "THE SURVEY"
+    "section": "Interpreting the results"
    },
    {
-    "text": "The Commission reported that participants perceived nepotism and favouritism in recruitment and career opportunities as the leading corruption risks.",
+    "text": "The Commission reported that respondents saw nepotism and favouritism in recruitment as the greatest corruption risk.",
     "cites": [
      {
-      "url": "https://icac.sa.gov.au/documents/web-ICAC-Local-Public-Integrity-Survey-2022-27.6.2022.pdf",
-      "document": "ICAC Public Integrity Survey 2021 – Local Government Integrity Insights",
-      "page": 4
+      "url": "https://icac.sa.gov.au/documents/publicintegritysurvey2021",
+      "document": "ICAC Public Integrity Survey 2021",
+      "page": 54
      }
     ],
-    "section": "COMMISSIONER’S FOREWORD"
+    "section": "CONCLUSIONS"
    },
    {
-    "text": "The Commission recommended targeted training, secondary employment policies, closer monitoring of contract outcomes and safer reporting arrangements.",
+    "text": "The Commission found that senior leaders felt more confident than other staff about reporting suspected corruption and expected action on their reports.",
     "cites": [
      {
-      "url": "https://icac.sa.gov.au/documents/web-ICAC-Local-Public-Integrity-Survey-2022-27.6.2022.pdf",
-      "document": "ICAC Public Integrity Survey 2021 – Local Government Integrity Insights",
-      "page": 42
+      "url": "https://icac.sa.gov.au/documents/publicintegritysurvey2021",
+      "document": "ICAC Public Integrity Survey 2021",
+      "page": 55
      }
     ],
-    "section": "RECOMMENDATIONS"
+    "section": "CONCLUSIONS"
    }
   ]
  },
@@ -79,31 +74,31 @@
   "source": "quoted verbatim and checked",
   "items": [
    {
-    "quote": "The potential risks associated with secondary employment need to be better identified and managed.",
+    "quote": "The results reflect participants’ perceptions rather than actual experiences of corruption.",
     "kind": "conclusion",
     "cite": {
-     "url": "https://icac.sa.gov.au/documents/web-ICAC-Local-Public-Integrity-Survey-2022-27.6.2022.pdf",
-     "document": "ICAC Public Integrity Survey 2021 – Local Government Integrity Insights",
-     "page": 42
+     "url": "https://icac.sa.gov.au/documents/publicintegritysurvey2021",
+     "document": "ICAC Public Integrity Survey 2021",
+     "page": 9
     }
    },
    {
-    "quote": "There is a need for further training and education concerning corruption risks that are specific to someone’s role.",
-    "kind": "recommendation",
+    "quote": "Senior leaders need to be aware of how other public officers experience reporting.",
+    "kind": "conclusion",
     "cite": {
-     "url": "https://icac.sa.gov.au/documents/web-ICAC-Local-Public-Integrity-Survey-2022-27.6.2022.pdf",
-     "document": "ICAC Public Integrity Survey 2021 – Local Government Integrity Insights",
-     "page": 42
+     "url": "https://icac.sa.gov.au/documents/publicintegritysurvey2021",
+     "document": "ICAC Public Integrity Survey 2021",
+     "page": 55
     }
    }
   ]
  },
  "gate": {
-  "checked_at": "2026-11-12T08:47:19+00:00",
+  "checked_at": "2026-12-26T08:34:12+00:00",
   "dropped": []
  },
  "generation": {
-  "engine": "Codex (gpt-6.1-sol)",
-  "lane": "central-core"
+  "engine": "Codex (GPT-6)",
+  "lane": "sa-survey-review"
  }
 }

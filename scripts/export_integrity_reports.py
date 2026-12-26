@@ -241,9 +241,11 @@ def main(argv=None):
             for r in records:
                 check_record(r)
         if code == "sa_icac":
-            # A held refresh may reuse a snapshot collected before the link check.
+            # A held refresh may reuse a snapshot collected before link or date checks.
             for r in records:
-                sa_icac.qualify_statement_pdf(r)
+                sa_icac.qualify_statement(r)
+                sa_icac.repair_survey_link(r)
+            records.sort(key=lambda r: (r["date"] or "", r["id"]), reverse=True)
         loaded[code] = (snap, records)
     transcripts = export_transcripts(out, {c: {"name": s["name"], "short": s["short"], "jurisdiction": s["jurisdiction"]} for c, (s, _) in loaded.items()},
                                      {c: recs for c, (_, recs) in loaded.items()}, files)

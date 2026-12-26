@@ -45,6 +45,7 @@ async function instruments(env: ToolEnv, args: RecordRow) {
   const raw = await readToolAsset(env, '/instruments/manifest.json')
   if (!catalogueComplete(raw)) throw new Error('Instrument manifest unavailable')
   const manifest = raw as { generated_at: string; schemas: string[][]; strings: string[]; lookup: Record<string, number>; chunks: { path: string }[]; limitations: string[]; unresolved_gap: number }
+  const asOf = manifest.generated_at.slice(0, 10)
   let selected: RecordRow[] = [], total = 0
   if (args.record_id) {
     const chunk = manifest.lookup[String(args.record_id)]
@@ -71,15 +72,15 @@ async function instruments(env: ToolEnv, args: RecordRow) {
   const rows = selected.map(record => {
     const source = object(record.source), id = String(source.id)
     const source_url = sourceUrl(object(record.opax).canonical_url)!
-    return { record_id: id, kind: 'instrument', title: source.name, status: source.status, source_url,
+    return { record_id: id, kind: 'instrument', title: source.name, status: source.status, status_as_of: asOf, source_url,
       full_record_url: siteUrl(env, '/instrument/' + id), follow_up: { kind: 'instrument', record_id: id },
       metadata: boundedValue(source), metadata_only: true }
   })
   const offset = args.record_id ? 0 : Number(args.offset) || 0
-  return publishedResult(rows, rows.map(row => ({ kind: 'record', url: row.source_url, text: clip(`${row.title} (${row.record_id}), ${row.status}. ` +
+  return publishedResult(rows, rows.map(row => ({ kind: 'record', url: row.source_url, text: clip(`${row.title} (${row.record_id}), ${row.status} as at ${asOf}. ` +
     Object.entries(object(row.metadata)).filter(([key]) => ['makingDate', 'asMadeRegisteredAt', 'commencementDate', 'portfolios', 'administeringDepartments', 'publishComments'].includes(key))
       .map(([key, value]) => `${key}: ${typeof value === 'object' ? JSON.stringify(value) : value ?? 'not supplied'}`).join('; '), 1800) })), {
-    notes: ['In-force federal legislative instrument metadata only; authoritative legal text is on the Federal Register. In force can include instruments not yet commenced. Versions are bounded source metadata, not a complete history.',
+    notes: [`Status and version details come from the ${asOf} snapshot. Check the Federal Register of Legislation for current status and authoritative text. The in-force list can include instruments yet to commence. OPAX holds metadata for at most one version per title.`,
       ...(manifest.unresolved_gap ? [`${manifest.unresolved_gap} titles in the source listing could not be acquired.`] : []), ...(total ? [] : ['No published instrument matches these filters.'])],
     total, snapshot: manifest.generated_at, offset, truncated: offset + rows.length < total, next_offset: offset + rows.length < total ? offset + rows.length : null,
   })

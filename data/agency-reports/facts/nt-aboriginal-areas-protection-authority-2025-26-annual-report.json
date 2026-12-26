@@ -1,7 +1,7 @@
 {
   "report_id": "nt-aboriginal-areas-protection-authority-2025-26-annual-report",
   "read_by": "Codex, 2026-12-04",
-  "pages_read": "Targeted extraction on physical pages 26, 47, 69",
+  "pages_read": "Targeted extraction on physical pages 26, 47, 49, 69, 73",
   "not_found": [],
   "facts": [
     {
@@ -43,7 +43,7 @@
       "period": "2025-26",
       "page": 47,
       "quote": "Our full-time equivalent (FTE) workforce increased to 39.02 in 2025-26",
-      "scope_note": "Workforce section figure. Note 7 reports 37.29 FTE for 2025-26."
+      "note": "The workforce section reports 39.02 FTE on PDF pages 47 and 49. Note 7 on PDF page 73 reports 37.29 FTE for the same year."
     },
     {
       "metric": "staff_headcount",
