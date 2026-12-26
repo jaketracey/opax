@@ -18,6 +18,7 @@ async function boot({ search = '', importError, mountError, dataError, importGat
   const graph = {nodes: [], edges: []}
   const host = { replaceChildren() { this.cleared = true }, append(node) { this.error = node } }
   const status = { remove() { this.removed = true } }
+  const links = { 'map-return': {}, 'map-list': {} }
   const description = {}
   const load = async () => {
     started.push('renderer')
@@ -33,13 +34,24 @@ async function boot({ search = '', importError, mountError, dataError, importGat
       return {ok: !dataError, json: async () => graph}
     },
     document: {
-      getElementById: id => id === 'map' ? host : status,
+      getElementById: id => id === 'map' ? host : links[id] || status,
       querySelector: () => description,
       createElement: () => ({ setAttribute(key, value) { this[key] = value } }),
     },
   })
-  return { calls, host, status, description, reads, graph }
+  return { calls, host, status, description, reads, graph, links }
 }
+
+test('the standalone map has text exits and keeps the jurisdiction even when rendering fails', async () => {
+  assert.match(html, /id="map-return" href="\/money">Back to Money<\/a>/)
+  assert.match(html, /id="map-list" href="\/money\/receipts">Receipts list<\/a>/)
+  const { links } = await boot({ search: '?jur=vic&focus=party:Labor&chrome=mini', importError: new Error('offline') })
+  assert.equal(links['map-return'].href, '/money?jur=vic&focus=party%3ALabor')
+  assert.equal(links['map-list'].href, '/money/receipts?jur=vic')
+  const invalid = await boot({ search: '?jur=constructor' })
+  assert.equal(invalid.links['map-return'].href, '/money')
+  assert.equal(invalid.reads[0].path, '/graph/money.json')
+})
 
 test('standalone map mounts federal data and preserves focus and chrome options', async () => {
   const { calls, status, reads, graph } = await boot({ search: '?focus=party:Labor&chrome=mini' })

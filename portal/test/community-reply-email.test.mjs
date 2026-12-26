@@ -53,6 +53,29 @@ test('the actual Worker allows the unsubscribe form and its styles without allow
  }finally{f.db.close()}
 });
 
+test('missing, malformed and inactive links give browsers a safe way to change email preferences',async()=>{
+ const f=fixture(),url='https://opax.test/api/community/email/unsubscribe',headers={accept:'text/html,application/xhtml+xml'};
+ try{
+  for(const suffix of ['', '?token=invalid-input', '?token='+'a'.repeat(43)]){
+   const response=await f.unsubscribe(url+suffix,'GET',undefined,headers);
+   assert.equal(response.status,400);
+   assert.match(response.headers.get('content-type'),/^text\/html/);
+   assert.equal(response.headers.get('cache-control'),'no-store');
+   assert.equal(response.headers.get('referrer-policy'),'no-referrer');
+   const html=await response.text();
+   assert.match(html,/No settings have changed/);
+   assert.match(html,/community\?view=settings#email-notifications/);
+   assert.doesNotMatch(html,/<form|<script|invalid-input|a{43}/);
+   const api=await f.unsubscribe(url+suffix,'GET',undefined,{accept:'application/json'});
+   assert.equal(api.status,400);
+   assert.match((await api.json()).error,/unsubscribe link/);
+  }
+  const head=await f.unsubscribe(url,'HEAD',undefined,headers);
+  assert.equal(head.status,400);assert.equal(await head.text(),'');
+  assert.equal(f.db.prepare("SELECT reply_email_notifications n FROM members WHERE id='alice'").get().n,1);
+ }finally{f.db.close()}
+});
+
 test('new replies email only the discussion author, preserve the notification, and support background delivery',async()=>{
  const f=fixture();try{
   const id=await f.reply('bob',true);await Promise.all(f.background);

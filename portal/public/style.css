@@ -1024,13 +1024,14 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(
 @media (max-width: 600px) {
   #ask-options-btn .options-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #ask-options-btn, #ask-form > button { padding-inline: var(--sp-12); }
-  .ask-voice-feature { padding: var(--sp-16); gap: var(--sp-12); }
-  .ask-voice-feature > div { flex: 1 1 160px; }
-  .ask-voice-feature > button { width: 100%; }
+  /* On a phone the voice button in the form already starts a call. */
+  .ask-voice-feature { display: none; }
 }
 @media (max-width: 390px) {
   #ask-form > button { padding-inline: var(--sp-8); font-size: var(--text-15); }
   #ask-voice .btn-icon { display: none; }
+  #ask-form { gap: var(--sp-4); }
+  #ask-options-btn { min-width: 44px; padding-inline: var(--sp-8); }
 }
 #ask-chips { margin-top: var(--space-heading); }
 .ask-samples-label { margin: 0 0 var(--space-line); font: var(--type-label); color: var(--ink-soft); }

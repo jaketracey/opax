@@ -46,7 +46,7 @@ import { officialReportsPage } from './official-reports'
 import { REPORT_COLLECTIONS, reportRoot, type ReportIndex } from '../public/official-reports-model.js'
 import type { ReportType } from './report-records'
 import { matchedGiftGuide } from '../public/donor-annual.js'
-import { federalSpeechSource, speechComparison } from '../public/next-steps.js'
+import { divisionSittingPath, federalSpeechSource, speechComparison } from '../public/next-steps.js'
 import { reviewedProof } from './hansard-proof'
 import { readReport, reportPreview, renderReport, reportApiBody, reportTranscriptPage } from './report-records'
 import { vicGiftsPage, vicGiftsReader, vicGiftsPersonBlock, vicGiftsResponse } from './vic-gifts'
@@ -4041,7 +4041,7 @@ const STATIC_PAGES: Record<string, { title: string; description: string; query?:
   },
   declared: {
     title: 'Declared interests · OPAX',
-    description: "The newest additions and deletions on parliamentarians' registers of interests, grouped by week, each entry citing its register source.",
+    description: "Recent additions and deletions in the federal and Queensland registers of interests, grouped by week with a source for each change.",
     query: true,
   },
   expenses: {
@@ -5298,7 +5298,7 @@ function loadElectorates(env: Env) {
 }
 /** The Victorian election pages are retired: the election was held on 28 November 2026. A district or
  *  region address moves to that seat's standing electorate record; every other election page (the hub,
- *  a candidate, a party's register view) moves to the electorate index. Null: not an election page (the
+ *  a candidate, a party's register view) moves to the Victorian electorate list. Null: not an election page (the
  *  hub's data files and sitemap), which stays not found. The target never carries the request's query. */
 async function vicElectionRetiredPath(pathname: string, env: Env): Promise<string | null> {
   const path = pathname.split('/').map(part => { try { return decodeURIComponent(part) } catch { return part } })
@@ -5310,7 +5310,7 @@ async function vicElectionRetiredPath(pathname: string, env: Env): Promise<strin
     const seat = data?.electorates.find(e => e.jurisdiction === 'vic' && (e.chamber === 'vic_la' || e.chamber === 'vic_lc') && e.slug === `vic-${e.chamber.replace('_', '-')}-vic-${id}`)
     if (seat) return seat.url
   }
-  return '/subject/electorate'
+  return '/subject/electorate?jur=vic'
 }
 async function electorateMeta(name: string, url: URL, env: Env): Promise<PageMeta> {
   const data = await loadElectorates(env).catch(() => null)
@@ -6135,8 +6135,11 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
   if (DIVISION_SLUG_RE.test(slug)) {
     const division = await divisionFile(env,slug).catch(()=>null)
     if (division) {
-      const people = await loadPeople(env).catch(()=>null)
-      const content = renderDivisionAnswer(division,people?.people || [],people?.slugOf || new Map())
+      const [people, calendar] = await Promise.all([
+        loadPeople(env).catch(()=>null),
+        division.jurisdiction === 'federal' ? assetJson<{weeks: unknown}>(env, '/hubs/index.json').catch(()=>null) : null,
+      ])
+      const content = renderDivisionAnswer(division,people?.people || [],people?.slugOf || new Map(),divisionSittingPath(calendar?.weeks,division))
       return {...generic,title:`${clip(divisionPlain(division.name || division.question || 'Division'),90)} · OPAX`,description:clip(content.description || ''),prerender:content.html,
         jsonLd:{'@context':'https://schema.org','@type':'Article',headline:divisionPlain(division.name || division.question),url:canonical,...(division.date ? {datePublished:division.date} : {}),publisher},
         card:{kicker:['Division',chamberLabel(division.house),division.date ? longDate(division.date) : ''].filter(Boolean).join(' · '),title:divisionPlain(division.question || division.name || 'Division'),lines:[content.description || '']},
@@ -6234,7 +6237,7 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
         title: headline,
         lines: [[r.speaker, r.metadata.role].filter(Boolean).join(' · '), 'Read the official source text on OPAX.'],
       },
-      trail: docTrail(r.speaker, headline),
+      trail: docTrail(null, headline),
     }
   }
   if (RESEARCH_SLUG_RE.test(slug)) {
@@ -6271,7 +6274,7 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
   const context = [
     r.debate ? `<p>${escHtml(r.debate)}</p>` : '',
     member && member !== '/subject/person' ? `<p><a href="${escHtml(member)}">More from ${escHtml(speaker)}</a></p>` : '',
-    official && /^https?:/.test(official) ? `<p><a href="${escHtml(official)}" rel="noopener">${escHtml(source?.label || 'Official parliamentary record')}</a></p>` : '',
+    official && /^https?:/.test(official) ? `<p><a href="${escHtml(official)}" rel="noopener">${escHtml(source?.label || 'Official parliamentary record')}${source?.wholeSitting ? ' (whole sitting)' : ''}</a></p>` : '',
     comparison ? `<p><a href="${comparison.href}">${escHtml(comparison.text)}</a></p>` : '',
   ].join('')
   const briefTurn = r.labels.kind === 'speech' && !committee && !mixed && !comparison && !r.summary?.trim() && shortTurn(r.metadata.word_count)

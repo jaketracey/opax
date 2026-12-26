@@ -64,17 +64,24 @@ test('every district and region page moves to that seat\'s electorate record', a
   }
 });
 
-test('the hub and every other election page move to the electorate index, without the query', async () => {
+test('the hub and every other election page move to the Victorian electorate list, dropping all incoming parameters', async () => {
   const moved = async (path, init) => { const r = await workerFetch(path, OFF, init); return [r.status, r.headers.get('location')]; };
   for (const path of ['/vic-election-2026', '/vic-election-2026/', '/vic-election-2026?place=Kew', '/VIC-Election-2026', '/vic-election-2026/party-example-party',
     '/vic-election-2026/no-such-seat', '/vic-election-2026/a/b', '/vic-election-2026/%E0%A4%A'])
-    assert.deepEqual(await moved(path), [301, '/subject/electorate'], path);
+    assert.deepEqual(await moved(path), [301, '/subject/electorate?jur=vic'], path);
   assert.deepEqual(await moved('/vic-election-2026/albert-park?utm_source=x'), [301, '/subject/electorate/vic-vic-la-vic-albert-park']);
   assert.deepEqual(await moved('/vic-election-2026/Albert-Park/', { method: 'HEAD' }), [301, '/subject/electorate/vic-vic-la-vic-albert-park']);
   assert.deepEqual(await moved('/vic-election-2026/western-victoria'), [301, '/subject/electorate/vic-vic-lc-vic-western-victoria']);
   // One hop from the public hosts: the canonical origin is in the target.
   for (const host of ['https://opax.com.au', 'https://www.opax.com.au', 'http://www.opax.com.au'])
     assert.deepEqual(await moved(host + '/vic-election-2026/albert-park'), [301, 'https://opax.com.au/subject/electorate/vic-vic-la-vic-albert-park'], host);
+  const victoria = await workerFetch('/subject/electorate?jur=vic', OFF);
+  assert.equal(victoria.status, 200);
+  const html = await victoria.text();
+  assert.match(html, /Official 2026 results from the Victorian Electoral Commission/);
+  assert.match(html, /href="https:\/\/www.vec.vic.gov.au\/results\/2026-results"/);
+  assert.match(html, /href="\/subject\/electorate\/vic-vic-la-vic-albert-park"/);
+  assert.doesNotMatch(html, /href="\/subject\/electorate\/(?!vic-)/);
   // The targets are pages the site serves.
   for (const target of ['/subject/electorate', '/subject/electorate/vic-vic-la-vic-albert-park', '/subject/electorate/vic-vic-lc-vic-western-victoria'])
     assert.equal((await workerFetch(target, OFF)).status, 200, target);

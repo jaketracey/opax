@@ -77,6 +77,12 @@
 .community-search{display:flex;align-items:center;gap:var(--space-tight);margin-bottom:var(--space-block);max-width:42rem}
 .community-search input{flex:1;min-width:0}
 .community-search>.ui-button{white-space:nowrap}
+.community-search:has(+.community-guide){margin-bottom:0}
+.community-guide{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:var(--space-group);margin-bottom:var(--space-block);font:var(--type-metadata)}
+.community-guide>a{display:inline-flex;align-items:center;min-height:var(--size-target)}
+.community-guide summary{cursor:pointer;padding-block:var(--space-heading);min-height:var(--size-target)}
+.community-guide details[open]{flex-basis:100%}
+.community-guide p{font:var(--type-metadata);margin-bottom:var(--space-tight)}
 
 /* ---- People: a blank circle where a portrait would be, never initials. */
 .community-avatar{display:inline-block;flex-shrink:0;width:var(--size-portrait-row);height:var(--size-portrait-row);border-radius:var(--radius-round);background:var(--paper-sunken);border:var(--border-hairline) solid var(--divider-subtle);box-sizing:border-box}

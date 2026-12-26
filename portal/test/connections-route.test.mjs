@@ -4,6 +4,17 @@ import {readFileSync} from 'node:fs';
 
 const read=file=>readFileSync(new URL(`../public/${file}`,import.meta.url),'utf8');
 
+test('the example before the list opens an electorate with speech and grant postcode evidence',()=>{
+  const head=read('index.html').split('class="ui-page-head money-head connections-head">')[1].split('</div>')[0];
+  const [,id,name]=head.match(/href="\/connections\?entity=([a-f0-9]{24})">([^<]+)/);
+  const entity=JSON.parse(read('evidence/index.json')).entities.find(e=>e.id===id);
+  assert.equal(entity.name,name);
+  assert.equal(entity.kind,'electorate');
+  const excerpts=JSON.parse(read(`evidence/${id.slice(0,2)}.json`)).entries[id].excerpts.slice(0,6);
+  for(const kind of ['mentions_electorate','grant_postcode_overlaps'])assert.ok(excerpts.some(e=>e.predicate===kind));
+  assert.match(head,/postcode can cross electorate boundaries/);
+});
+
 test('the connections directory is a route of the app shell, not a page of its own',()=>{
   const shell=read('index.html');
   assert.match(shell,/<section id="panel-connections" class="panel" hidden/);

@@ -130,7 +130,7 @@ test('federal speeches retain the HTTPS sitting link alongside the OPAX permalin
   const panel = JSDOM.fragment(render(speech));
   const link = panel.querySelector('a');
   assert.equal(link.href, sitting);
-  assert.match(link.textContent, /Senate sitting · Hansard/);
+  assert.match(link.textContent, /Senate sitting · Hansard .*whole sitting/);
   const fields = [...panel.querySelectorAll('pre')].map(n => n.textContent);
   assert.equal(fields.length, 4);
   assert.match(fields[0], /Parliamentary Debates, Senate, 25 Nov 2026/);

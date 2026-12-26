@@ -119,6 +119,20 @@ test('invalid and repeated selectors fail closed',async()=>{
  for(const query of ['?level=Invented','?level=State&level=Local','?sector=Private','?jurisdiction=Unknown','?gfs.q=a&gfs.q=b'])assert.equal((await page(fixture(),query)).status,400);
 });
 
+test('the opening links directly to published tables and explains the ABS level selector',async()=>{
+ const hub=JSON.parse(readFileSync(new URL('../public/government-finance/data.json',import.meta.url),'utf8'));
+ for(const query of ['', '?level=National']){
+  const doc=new JSDOM((await page(hub,query)).prerender).window.document;
+  const jump=doc.querySelector('.gfs-lede .money-paths');
+  for(const id of ['gfs-compare','gfs-function-series','gfs-series','gfs-terms','gfs-source']){
+   assert.equal(!!jump.querySelector(`a[href="#${id}"]`),!!doc.getElementById(id),id);
+  }
+  const level=doc.querySelector('.gfs-filters [name=level]');
+  assert.match(doc.getElementById(level.getAttribute('aria-describedby')).textContent,/Control n\.f\.d\..*not further defined/);
+  doc.defaultView.close();
+ }
+});
+
 test('changing NSW to Commonwealth resets the stale jurisdiction to its first published choice',async()=>{
  const hub=JSON.parse(readFileSync(new URL('../../data/staged/abs-gfs/hub.json',import.meta.url),'utf8'));
  const result=await page(hub,'?level=Commonwealth&sector=General%20government&jurisdiction=New%20South%20Wales');

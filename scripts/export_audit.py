@@ -108,7 +108,9 @@ def plan_export(snapshot, agencies=()):
         for row in batch:
             lookup[row["id"]] = chunk
             catalogue.append({k: row[k] for k in ("id", "number", "year", "report_label", "title", "tabled_date", "sectors", "entities", "canonical_url")})
-            if snapshot.get('phase') == 2: catalogue[-1]['has_responses'] = row['has_responses']
+            if snapshot.get('phase') == 2:
+                catalogue[-1]['has_responses'] = row['has_responses']
+                catalogue[-1]['recommendation_count'] = len(row['recommendations'])
         body = encoded({"records": batch}); payloads[filename] = body
         chunks.append({"path": "/audit/" + filename, "count": len(batch), "bytes": len(body)})
     catalogue.sort(key=lambda r: (r["tabled_date"], r["number"], r["id"]), reverse=True)

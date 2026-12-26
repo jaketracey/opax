@@ -94,6 +94,22 @@ test('held successful files show only source metadata, never awards or diagnosti
  assert.doesNotMatch(result.prerender,/987654321|876543219|Synthetic excluded person/);
 });
 
+test('the opening links each Grants SA award year and each PCIF source listing to the right section',async()=>{
+ const hub=JSON.parse(readFileSync(new URL('../public/sa-grants/data.json',import.meta.url),'utf8'));
+ const d=new JSDOM((await page(hub)).prerender).window.document;
+ const nav=d.querySelector('.sa-grants-years');
+ assert.match(nav.textContent,/Premier’s Community Initiatives Fund \(PCIF\).*Source listings only/);
+ assert.equal(nav.querySelectorAll('a').length,hub.documents.length+hub.holds.length);
+ for(const item of [...hub.documents,...hub.holds]){
+  const link=nav.querySelector(`a[href="#sa-grants-year-${item.id}"]`);
+  assert.equal(link.textContent,item.year.replace('-','–'));
+  assert.equal(d.querySelectorAll(link.hash).length,1);
+  const section=d.querySelector(link.hash).closest('section');
+  assert.equal(!!section.querySelector('table'),!item.hold);
+ }
+ d.defaultView.close();
+});
+
 test('query and CSV keep source coordinates without publishing programme totals',async()=>{
  const rows=saGrantsRows(fixture()),csv=toCSV(rows,saGrantsConfig(rows,id));
  assert.match(csv,/Resource UUID/);assert.match(csv,/CSV row 2/);assert.match(csv,/\$1,250/m);

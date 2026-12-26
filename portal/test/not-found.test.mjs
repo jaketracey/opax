@@ -20,6 +20,18 @@ test('the address comes back as words a reader would search for, never as an ide
   assert.equal(notFoundWords('person', 'smith-2'), 'smith');
 });
 
+test('named stale records offer an editable title without leaking opaque or private inputs', () => {
+  assert.equal(notFoundWords('bill','housing-amendment-bill-2026'), 'housing amendment bill 2026');
+  assert.equal(notFoundWords('document','housing-review'), 'housing review');
+  for (const slug of ['press-pmt-987','roster-profile-123456789','mlci-award-ga2801','user%40example.com','housing-report%3Ftoken%3Dprivate','x'.repeat(44)+'-report'])
+    assert.equal(notFoundWords('document',slug), '', slug);
+  assert.equal(notFoundWords('page','/user%40example.org'), '');
+  const form = JSDOM.fragment(notFoundHTML({kind:'document',slug:'housing-inquiry'})).querySelector('form');
+  assert.equal(form.querySelector('[name=q]').value, 'housing inquiry');
+  assert.equal(form.getAttribute('action'), '/ask');
+  assert.equal(form.querySelector('[name=view]').value, 'search');
+});
+
 test('one block for every empty address: the wombat, a plain title, one line, the search and one pill', () => {
   for (const kind of Object.keys(NOT_FOUND_KINDS)) {
     const html = notFoundHTML({kind, slug: 'au-federal-r99999', headingId: 'h'});

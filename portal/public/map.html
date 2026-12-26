@@ -27,7 +27,7 @@
     }
     header {
       display: flex; align-items: center; gap: var(--space-heading); flex-wrap: wrap;
-      position: relative; padding: var(--space-heading) 74px var(--space-heading) var(--space-block);
+      padding: var(--space-heading) var(--space-block);
       border-bottom: var(--border-hairline) solid var(--divider-subtle);
     }
     .logo { display: inline-flex; flex: none; }
@@ -36,7 +36,20 @@
     .logo-star { fill: var(--ink); }
     header h1 { margin: 0; font: var(--type-subheading); }
     header p { flex: 1 1 320px; margin: 0; font: var(--type-fine); color: var(--ink-soft); }
-    header .map-close.ui-button { position: absolute; top: var(--space-heading); right: var(--space-block); }
+    .map-links { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-heading); margin-left: auto; }
+    .map-links a { display: inline-flex; align-items: center; min-height: var(--size-target); font: var(--type-label); color: var(--bronze-ink); text-underline-offset: .2em; }
+    @media (max-width: 780px), (max-height: 530px) {
+      header { gap: var(--space-tight); padding-block: var(--space-tight); }
+      header p { order: 1; flex-basis: 100%; }
+      .logo-mark { width: 32px; height: 32px; }
+      header h1 { font: var(--type-label); }
+      .map-facts .ui-source { margin-top: 0; }
+    }
+    @media (max-width: 360px) {
+      header { padding-inline: var(--space-tight); }
+      .logo-mark { width: 24px; height: 24px; }
+      .map-links { gap: var(--space-tight); }
+    }
     /* Totals and sources: the site's source line, its sheet holding the
        server's facts. On a phone the sheet opens in place. */
     .map-facts { padding: var(--space-tight) var(--space-block); border-bottom: var(--border-hairline) solid var(--divider-subtle); }
@@ -61,14 +74,15 @@
       from <span id="map-span">AEC returns</span>. Colour and territory are the donor's industry;
       size is lifetime dollars. Click the legend to isolate an industry.
     </p>
-    <a class="map-close ui-button ui-icon-button" data-variant="quiet" href="/money" aria-label="Close full-screen map" title="Close full-screen map">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-    </a>
+    <nav class="map-links" aria-label="Money views">
+      <a id="map-return" href="/money">Back to Money</a>
+      <a id="map-list" href="/money/receipts">Receipts list</a>
+    </nav>
   </header>
   <main class="map-main">
   <div class="map-facts"><details class="ui-pop ui-source"><summary><svg class="ui-source-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.75h5.25L12.5 5v9.25h-8.5z"/><path d="M9 1.75V5.25h3.5M6.25 8.5h4M6.25 11h4"/></svg><span class="ui-source-text"><span class="ui-source-name">Map totals and sources</span></span></summary><div class="ui-sheet"><div id="crawl-facts"><p>Commonwealth and state disclosure records are separate. Source: AEC, ECQ and VEC returns; AusTender contract notices. An association does not prove influence.</p></div></div></details></div>
   <div id="map" tabindex="-1"><div id="status" role="status"></div></div>
   </main>
-  <script type="module" src="/map-page.js?v=d366bb62bd"></script>
+  <script type="module" src="/map-page.js?v=23a5d0f7f6"></script>
 </body>
 </html>

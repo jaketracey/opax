@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { build } from 'esbuild';
 import {
-  NEXT_STEPS_TITLE, NEXT_STEPS_MAX, nextStepRows, nextStepsHTML, fillNextSteps, docNextSteps, supplierNextSteps, supplierEvidence, speechComparison,
+  NEXT_STEPS_TITLE, NEXT_STEPS_MAX, nextStepRows, nextStepsHTML, fillNextSteps, docNextSteps, divisionSittingPath, supplierNextSteps, supplierEvidence, speechComparison,
   recipientNextSteps, billNextSteps, memberNextSteps, memberVoteSteps, electorateNextSteps, vicDistrictNextSteps, seriesNextSteps,
 } from '../public/next-steps.js';
 import { profileHTML, nextStepsReady, nextStepsMembers } from '../public/electorates.js';
@@ -130,7 +130,17 @@ test('a document leads to its speaker, their speeches and the same debate on the
   assert.deepEqual(docNextSteps(speech, { ...helpers, attributed: false }).map((r) => r.kind), ['Same debate'], "the page's own attribution rule wins");
   const text = { title: 'Housing Bill 2026', labels: { kind: 'bill_text' }, metadata: { bill_key: 'au-federal-r7000', date: '2026-10-01' } };
   assert.deepEqual(docNextSteps(text, helpers).map((r) => [r.kind, r.href]), [['Bill', '/bill/au-federal-r7000']]);
-  assert.deepEqual(docNextSteps({ labels: { kind: 'division' }, metadata: { date: '2026-10-01' } }, helpers), []);
+  for (const kind of ['division','press_release','grant_award','grant_invitation','research_report','parliamentary_profile','election_baseline'])
+    assert.deepEqual(docNextSteps({ ...speech, labels: { kind } }, helpers), [], kind);
+});
+
+test('a division links only to the published sitting that contains this vote', () => {
+  const d = { key: 'federal-representatives-oa-2026-11-26-1', house: 'representatives', date: '2026-11-26', jurisdiction: 'federal' };
+  const weeks = [{ start: '2026-11-23', end: '2026-11-26', divisions: [d] }];
+  assert.equal(divisionSittingPath(weeks,d), '/sitting/2026-11-23');
+  for(const mismatch of [{house:'senate'}, {date:'2026-11-25'}, {key:'other'}, {jurisdiction:'vic'}])
+    assert.equal(divisionSittingPath(weeks,{...d,...mismatch}), '');
+  assert.equal(divisionSittingPath(null,d), '');
 });
 
 test('a supplier leads to its agencies and to suppliers under the same ABN only; another contract is chosen by most recent start', () => {

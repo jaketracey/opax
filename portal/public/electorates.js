@@ -10,7 +10,7 @@ import { partyLabelHTML, statusLabelHTML, sourceLineHTML } from './labels.js?v=3
 import { pageMenuHTML as moreMenuHTML } from './page-actions-menu.js?v=8640c3d1ca';
 // The person page reads its verified-roster and dated official-list party fallbacks through this module (roster-party.js).
 export { rosterSeatParty, rosterListParty, rosterProfileParty, formerReferencePeople } from './roster-party.js';
-import { VIC_DECLARATIONS, declarationFor, declarationBody, electorateTitle, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicFormerRole, vicExpiredPhrase } from './vic-term.js?v=d7d7243d34';
+import { VIC_RESULTS, VIC_DECLARATIONS, declarationFor, declarationBody, electorateTitle, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence, vicTermEnd, vicFormerRole, vicExpiredPhrase } from './vic-term.js?v=f98e4c406d';
 // A vacancy recorded in the release itself, and its last member, are read and worded in one module.
 import { seatVacancy, vacatedSeat, lastMemberText, servedText } from './seat-vacancy.js';
 export { seatVacancy, vacatedSeat };
@@ -113,7 +113,10 @@ export async function directorySpec({ photoUrlFor = () => null, partyChipHTML = 
   const parties = e => (e.elected || e.representatives).map(m => m.party);
   const choices = (field, labels = {}) => [...new Set(items.map((e) => e[field]).filter(Boolean))].sort().map((v) => [v, labels[v] || v]);
   return {
-    title: 'Electorates', items, lede: 'Search by electorate or representative. <a href="https://electorate.aec.gov.au/" rel="noreferrer">Find your federal electorate by suburb or postcode at the AEC</a>',
+    title: 'Electorates', items,
+    lede: ({ jur }) => jur === 'vic'
+      ? `Search Victorian districts and regions by name or representative. <a href="${VIC_RESULTS}" rel="noreferrer">Official 2026 results from the Victorian Electoral Commission</a>`
+      : 'Search by electorate or representative. <a href="https://electorate.aec.gov.au/" rel="noreferrer">Find your federal electorate by suburb or postcode at the AEC</a>',
     text: (e) => [e.name, e.jurisdiction, e.state_code, CHAMBERS[e.chamber], ...(e.aliases || []), ...(e.elected || e.representatives).flatMap(m => [m.person?.name || m.name, m.party])].join(' '),
     name: (e) => e.name, href: (e) => e.url, hint: (e) => `${JURISDICTIONS[e.jurisdiction]} · ${CHAMBERS[e.chamber] || e.chamber}`,
     filters: [

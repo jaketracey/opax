@@ -115,6 +115,7 @@ export function vicTermEndDay() {
 
 // A declaration is evidence of election. It supplies no service dates, party
 // membership changes, person links or replacements for the outgoing roster.
+export const VIC_RESULTS = 'https://www.vec.vic.gov.au/results/2026-results';
 export const VIC_DECLARATIONS = '/vic-declarations-2026.json';
 export function declarationFor(seat, data, now = Date.now()) {
   if (seat?.jurisdiction !== 'vic' || seat.status !== 'current' || data?.election_day !== '2026-11-28') return null;
@@ -134,7 +135,7 @@ export function declarationFor(seat, data, now = Date.now()) {
       !Number.isFinite(row.share) || !Number.isFinite(row.against_share) ||
       Math.abs(row.share - 100 * row.votes / (row.votes + row.against_votes)) > 0.00501 ||
       Math.abs(row.against_share + row.share - 100) > 0.01)) return null;
-  if (row.url !== 'https://www.vec.vic.gov.au/results/2026-results/' + path) return null;
+  if (row.url !== VIC_RESULTS + '/' + path) return null;
   return row;
 }
 
