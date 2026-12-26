@@ -82,7 +82,8 @@ test('QAO report details recognise the new official path and still reject unrela
  const url = 'https://www.qao.qld.gov.au/reports-parliament/water-2026';
  const page = await render(url);
  assert.equal(page.status, 200);
- assert.ok(page.prerender.includes(url));
+ const links = Array.from(page.prerender.matchAll(/<a\b[^>]*\shref="([^"]+)"/g), match => match[1]);
+ assert.ok(links.some(href => href === url));
  for (const other of ['https://www.qao.qld.gov.au/news/report','https://example.org/reports-parliament/report'])
   assert.equal((await render(other)).status, 404);
 });
