@@ -41,7 +41,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,Cabcharge,Cabcharge,Liberal National Party (Qld),Liberal National Party of Queensland,100000,,58882
 2014-15,"Communications, Electrical and Plumbing Union of Australia",CEPU Vic Plumbing Union,Labor,Australian Labor Party (Victorian Branch),100000,,58792
 2014-15,Fu and Zhang Jian Ping and Min,Fu and Zhang Jian Ping and Min,Labor,Australian Labor Party (Victorian Branch),100000,,58799
-2014-15,JJ Richards & Sons Pty Ltd,JJ Richards & Sons Pty Ltd,Liberal,Liberal Party of Australia,100000,,59099
+2014-15,J.J. Richards & Sons Pty Ltd,JJ Richards & Sons Pty Ltd,Liberal,Liberal Party of Australia,100000,,59099
 2014-15,Jiandong Huang,Jiandong Huang,Liberal,Liberal Party of Australia,100000,,59098
 2014-15,Roslyn Packer,Mrs Roslyn Packer AO,Liberal,Liberal Party of Australia,100000,,59108
 2014-15,The Civic Group TCGM,The Civic Group TCGM,Labor,Australian Labor Party (Victorian Branch),100000,,58812
@@ -65,11 +65,11 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU (National Office),Labor,Australian Labor Party (ALP),50000,,57594
 2014-15,Huang Changran,Huang Changran,Labor,Australian Labor Party (N.S.W. Branch),50000,,58134
 2014-15,Huang Changran,Huang Changran,Labor,Country Labor Party,50000,,58856
-2014-15,JJ Richards & Sons Pty Ltd,JJ Richards & Sons Pty Limited,Liberal National Party (Qld),Liberal National Party of Queensland,50000,,58981
+2014-15,J.J. Richards & Sons Pty Ltd,JJ Richards & Sons Pty Limited,Liberal National Party (Qld),Liberal National Party of Queensland,50000,,58981
 2014-15,Kooyong 200 Club,Kooyong 200 Club,Liberal,Liberal Party of Australia,50000,yes,59100
 2014-15,Labor Holdings,Labor Holdings,Labor,Australian Labor Party (State of Queensland),50000,yes,58497
 2014-15,Zaparas Lawyers,Zaparas Lawyers,Labor,Australian Labor Party (Victorian Branch),50000,,58819
-2014-15,Maurice Blackburn,Maurice Blackburn,Labor,Australian Labor Party (Victorian Branch),46000,,58805
+2014-15,Maurice Blackburn Pty Ltd,Maurice Blackburn,Labor,Australian Labor Party (Victorian Branch),46000,,58805
 2014-15,The Monash Club,The Monash Club,Liberal,Liberal Party of Australia (Victorian Division),45000,yes,59212
 2014-15,United Voice,United Voice,Labor,Australian Labor Party (State of Queensland),45000,,58742
 2014-15,Paul Darrouzet,Paul Darrouzet,Liberal National Party (Qld),Liberal National Party of Queensland,40000,,59022
@@ -144,8 +144,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,FK Gardiner Pty Ltd,FK Gardiner Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,58967
 2014-15,Federation of Hunting Clubs Inc,Federation of Hunting Clubs Inc,"Shooters, Fishers and Farmers Party","Shooters, Fishers and Farmers Party",20000,yes,59349
 2014-15,Hall Contracting Pty Ltd,Hall Contracting Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,58970
-2014-15,Jefferson Investments Pty Ltd,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia,20000,,59096
-2014-15,Jefferson Investments Pty Ltd,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia,20000,,59097
+2014-15,Jefferson Investments Pty Limited,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia,20000,,59096
+2014-15,Jefferson Investments Pty Limited,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia,20000,,59097
 2014-15,Kefford Corporation,Kefford Corporation,Nationals,National Party of Australia - Victoria,20000,,59327
 2014-15,Labor Holdings,Labor Holdings,Labor,Australian Labor Party (State of Queensland),20000,yes,58502
 2014-15,Linbrook Pty Ltd,Linbrook Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",20000,,59261
@@ -162,7 +162,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,Sixmilebridge Pty Limited,SixMileBridge Pty Ltd,Liberal,Liberal Party of Australia,20000,,59127
 2014-15,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,59071
 2014-15,The Civic Group,The Civic Group,Liberal,Liberal Party of Australia (Victorian Division),20000,,59209
-2014-15,WINGATE PROPERTIES,WINGATE PROPERTIES,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,59045
+2014-15,Wingate Properties Pty Ltd,WINGATE PROPERTIES,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,59045
 2014-15,Yasellerath Pty Ltd,Yasellerath Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),20000,,59224
 2014-15,Yilin Zhu,YILIN ZHU,Labor,Australian Labor Party (N.S.W. Branch),20000,,58187
 2014-15,ZJF Investments Pty Ltd,ZJF Investments Pty Ltd,Labor,Australian Labor Party (Victorian Branch),20000,,58820
@@ -178,7 +178,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,Springfield Land Corporation,Springfield Land Corporation,Labor,Australian Labor Party (State of Queensland),17115,,58679
 2014-15,Della International College,Della International College,Liberal National Party (Qld),Liberal National Party of Queensland,17090,,58895
 2014-15,Australian Services Union,Austn Services Union - Services,Labor,Australian Labor Party (State of Queensland),16612,,58250
-2014-15,Adco Constructions Pty Ltd,Adco Constructions Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,16500,,58864
+2014-15,ADCO Constructions Pty Ltd,Adco Constructions Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,16500,,58864
 2014-15,Consolidated Properties Group Pty Ltd,Consolidated Properties Group,Liberal National Party (Qld),Liberal National Party of Queensland,16500,,58889
 2014-15,Consolidated Properties Group Pty Ltd,Consolidated Properties Group,Liberal National Party (Qld),Liberal National Party of Queensland,16500,,58890
 2014-15,26 Summers Pty Ltd,26 Summers Pty Ltd,Sustainable Australia Party,Affordable Housing Now - Sustainable Australia Party,16000,,57471
@@ -208,7 +208,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,Transport Workers Union of Australia,TWU Vic/Tas Branch,Labor,Australian Labor Party (Victorian Branch),15000,,58815
 2014-15,Turner Freeman,Turner Freeman,Labor,Australian Labor Party (State of Queensland),15000,,58719
 2014-15,Village Roadshow Limited,Village Roadshow,Liberal,Liberal Party of Australia (Victorian Division),15000,,59219
-2014-15,WINGATE PROPERTIES,Wingate Properties Pty Ltd,Labor,Australian Labor Party (State of Queensland),15000,,58775
+2014-15,Wingate Properties Pty Ltd,Wingate Properties Pty Ltd,Labor,Australian Labor Party (State of Queensland),15000,,58775
 2014-15,Jackie Trad,Jackie Trad,Labor,Australian Labor Party (State of Queensland),14452,,58446
 2014-15,Gavin Ryan* GIK,Gavin Ryan* GIK,Labor,Australian Labor Party (Victorian Branch),13835,,58800
 2014-15,United Voice,United Voice,Labor,Australian Labor Party (State of Queensland),13334,,58747

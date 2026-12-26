@@ -92,7 +92,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,Australian Manufacturing Workers' Union,AMWU Metals Division,Labor,Australian Labor Party (Victorian Branch),40000,,45291
 2017-18,Bensons Property Group Pty Ltd,Bensons Property Group,Liberal,Liberal Party of Australia (Victorian Division),40000,,45650
 2017-18,Paul Darrouzet,Paul Darrouzet,Liberal National Party (Qld),Liberal National Party of Queensland,40000,,45448
-2017-18,Philip Morris Ltd,Philip Morris Ltd,Liberal Democratic Party,Liberal Democratic Party,40000,,45381
+2017-18,Philip Morris Limited,Philip Morris Ltd,Liberal Democratic Party,Liberal Democratic Party,40000,,45381
 2017-18,Crown Perth,Crown Perth,Labor,Australian Labor Party (Western Australian Branch),36034,,45324
 2017-18,Aha - Australian Hotels Assoc NSW,AHA - AUSTRALIAN HOTELS ASSOC (NSW),Labor,Australian Labor Party (N.S.W. Branch),36000,,44452
 2017-18,Aha - Australian Hotels Assoc NSW,AHA - AUSTRALIAN HOTELS ASSOC (NSW),Labor,Australian Labor Party (N.S.W. Branch),36000,,44453
@@ -167,7 +167,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,KY United Investment Pty Ltd,KY United Investment Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,45437
 2017-18,Kooyong 200 Club,Kooyong 200 Club,Liberal,Liberal Party of Australia (Victorian Division),20000,yes,45670
 2017-18,Maggie Kim,Maggie Kim,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,45441
-2017-18,Maurice Blackburn,Maurice Blackburn,Labor,Australian Labor Party (Victorian Branch),20000,,45306
+2017-18,Maurice Blackburn Pty Ltd,Maurice Blackburn,Labor,Australian Labor Party (Victorian Branch),20000,,45306
 2017-18,Mercantile Solutions Pty Ltd,Mercantile Solutions Pty Ltd,Liberal,Liberal Party of Australia,20000,,45545
 2017-18,Michael Kroger,Michael Kroger,Liberal,Liberal Party of Australia (Victorian Division),20000,,45673
 2017-18,Murphy BGM Projects,Murphy BGM Projects,Liberal,Liberal Party of Australia,20000,,45549
@@ -221,7 +221,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,Salamaca Fresh Retail,Salamaca Fresh Retail,Liberal,Liberal Party of Australia - Tasmanian Division,15000,,45613
 2017-18,Santos Limited,Santos Limited,Labor,Australian Labor Party (State of Queensland),15000,,45163
 2017-18,Siesta Holdings Australia Pty Ltd,Siesta Holdings Australia Pty Ltd,Liberal Democratic Party,Liberal Democratic Party,15000,,45382
-2017-18,Spring Street Advisory P/L,Spring Street Advisory P/L,Labor,Australian Labor Party (Victorian Branch),15000,,45310
+2017-18,Spring Street Advisory Pty Ltd,Spring Street Advisory P/L,Labor,Australian Labor Party (Victorian Branch),15000,,45310
 2017-18,Taxi Council of Queensland,Taxi Council of Queensland,Katter's Australian Party,Katter's Australian Party (KAP),15000,,45380
 2017-18,The Trustee For Turner Family Trust,THE TRUSTEE FOR TURNER FAMILY TRUST,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,45464
 2017-18,Chalmers Legal Studio,Chalmers Legal Studio,Nationals,National Party of Australia (WA) Inc,14865,,45781
@@ -341,7 +341,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,Labor Legacies Pty Ltd,Labor Legacies Pty Ltd,Labor,Australian Labor Party (State of Queensland),5000,,44976
 2017-18,Lance Griffin,Lance Griffin,Labor,Australian Labor Party (State of Queensland),5000,,44980
 2017-18,Marion Elliott,Marion Elliott,Labor,Australian Labor Party (State of Queensland),5000,,45042
-2017-18,Maurice Blackburn,Maurice Blackburn Pty Ltd,Labor,Australian Labor Party (ALP),5000,,44171
+2017-18,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Ltd,Labor,Australian Labor Party (ALP),5000,,44171
 2017-18,McInnes Wilson Lawyers,McInnes Wilson Lawyers,Labor,Australian Labor Party (State of Queensland),5000,,45075
 2017-18,Mewt Enterprises Pty Ltd,Mewt Enterprises Pty Ltd,Labor,Australian Labor Party (State of Queensland),5000,,45082
 2017-18,Taxi Council of Queensland,Taxi Council of Queensland,Labor,Australian Labor Party (State of Queensland),5000,,45196
@@ -392,7 +392,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU Mining & Energy Division Queensland District Branch,Labor,Australian Labor Party (State of Queensland),2844,,44685
 2017-18,The Australian Workers' Union,The Australian Workers Union of Employees Queensland,Labor,Australian Labor Party (State of Queensland),2800,yes,45205
 2017-18,Australian Services Union,Australian Municipal Administrative Clerical and Services Union Queensland (Services and Northern Administrative) Branch,Labor,Australian Labor Party (State of Queensland),2778,yes,44567
-2017-18,Maurice Blackburn,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),2712,,45070
+2017-18,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),2712,,45070
 2017-18,Australian Manufacturing Workers' Union,Automotive Food Metals Engineering Printing & Kindred Industries Union,Labor,Australian Labor Party (State of Queensland),2700,,44611
 2017-18,Eamonn Fitzpatrick,Eamonn Fitzpatrick,Labor,Australian Labor Party (State of Queensland),2700,,44825
 2017-18,Deloitte Touche Tohmatsu,Deloitte Touche Tohmatsu,Labor,Australian Labor Party (ALP),2678,,44075
@@ -495,14 +495,14 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,"Communications, Electrical and Plumbing Union of Australia",Communications Electrical Electronic Energy Information Postal Plumbing and Allied Services Union of Australia Electrical Division Queensland & Northern Territory Divisional Branch,Labor,Australian Labor Party (State of Queensland),1969,,44746
 2017-18,PricewaterhouseCoopers,PricewaterhouseCoopers,Labor,Australian Labor Party (State of Queensland),1921,,45128
 2017-18,Australian Manufacturing Workers' Union,Automotive Food Metals Engineering Printing & Kindred Industries Union,Labor,Australian Labor Party (State of Queensland),1916,,44618
-2017-18,Maurice Blackburn,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1900,,45072
+2017-18,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1900,,45072
 2017-18,Falvey Investments Pty Ltd,Falvey Investments Pty Ltd,Labor,Australian Labor Party (State of Queensland),1880,,44838
 2017-18,Deloitte Touche Tohmatsu,Deloitte Touche Tohmatsu,Labor,Australian Labor Party (ALP),1845,,44073
 2017-18,"Communications, Electrical and Plumbing Union of Australia",Communications Electrical Electronic Energy Information Postal Plumbing and Allied Services Union of Australia Electrical Division Queensland & Northern Territory Divisional Branch,Labor,Australian Labor Party (State of Queensland),1830,,44740
 2017-18,Australian Energy Producers,APPEA,Labor,Australian Labor Party (State of Queensland),1815,,44546
 2017-18,Benjas Pty Ltd,Benjas Pty Ltd,Labor,Australian Labor Party (State of Queensland),1800,,44630
 2017-18,Jennifer Leader,Jennifer Leader,Labor,Australian Labor Party (State of Queensland),1800,,44926
-2017-18,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (ALP),1750,yes,44082
+2017-18,Emily's List (Australia),Emily's List Australia,Labor,Australian Labor Party (ALP),1750,yes,44082
 2017-18,Gadens Lawyers,Gadens Lawyers,Labor,Australian Labor Party (State of Queensland),1721,,44846
 2017-18,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),1692,,44587
 2017-18,Mark O'Brien,Mark O'Brien,Labor,Australian Labor Party (State of Queensland),1687,,45054
@@ -569,12 +569,12 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,John Hicks,John Hicks,Labor,Australian Labor Party (ALP),1250,,44145
 2017-18,William Gissane,William Gissane,Labor,Australian Labor Party (State of Queensland),1226,,45281
 2017-18,Aldesta Hotel Australia,Aldesta Hotel Australia Pty Ltd,Labor,Australian Labor Party (State of Queensland),1216,,44531
-2017-18,Maurice Blackburn,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1210,,45066
+2017-18,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1210,,45066
 2017-18,Myfanwy Jones,Myfanwy Jones,Labor,Australian Labor Party (State of Queensland),1210,,45093
 2017-18,Adrian Lovney,Adrian Lovney,Labor,Australian Labor Party (State of Queensland),1200,,44528
-2017-18,Maurice Blackburn,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1200,,45067
+2017-18,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1200,,45067
 2017-18,Gail Hislop,Gail Hislop,Labor,Australian Labor Party (State of Queensland),1180,,44847
-2017-18,Maurice Blackburn,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1153,,45068
+2017-18,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1153,,45068
 2017-18,Ross Leader,Ross Leader,Labor,Australian Labor Party (State of Queensland),1149,,45159
 2017-18,"Communications, Electrical and Plumbing Union of Australia",Communications Electrical Electronic Energy Information Postal Plumbing and Allied Services Union of Australia Electrical Division Queensland & Northern Territory Divisional Branch,Labor,Australian Labor Party (State of Queensland),1105,,44731
 2017-18,"Communications, Electrical and Plumbing Union of Australia",Communications Electrical Electronic Energy Information Postal Plumbing and Allied Services Union of Australia Electrical Division Queensland & Northern Territory Divisional Branch,Labor,Australian Labor Party (State of Queensland),1105,,44732
@@ -638,9 +638,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,Mates in Construction (QLD & NT) Ltd,Mates in Construction (QLD & NT) Ltd,Labor,Australian Labor Party (State of Queensland),1000,,45060
 2017-18,Mates in Construction (QLD & NT) Ltd,Mates in Construction (QLD & NT) Ltd,Labor,Australian Labor Party (State of Queensland),1000,,45061
 2017-18,Matthew Rawlinson,Matthew Rawlinson,Labor,Australian Labor Party (State of Queensland),1000,,45062
-2017-18,Maurice Blackburn,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1000,,45065
-2017-18,Maurice Blackburn,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1000,,45069
-2017-18,Maurice Blackburn,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1000,,45071
+2017-18,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1000,,45065
+2017-18,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1000,,45069
+2017-18,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1000,,45071
 2017-18,Maurice Ryan,Maurice Ryan,Labor,Australian Labor Party (State of Queensland),1000,,45073
 2017-18,Melissa McMahon,Melissa McMahon,Labor,Australian Labor Party (State of Queensland),1000,,45078
 2017-18,Milton Mayes,Milton Mayes,Labor,Australian Labor Party (State of Queensland),1000,,45085

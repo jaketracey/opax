@@ -46,5 +46,6 @@ test('a year has its own page, and the newest year points at the main page', asy
 test('a year whose largest receipt has no type says so beside the ranking', async () => {
   const lede = (await page(root+'/2011-12')).doc.querySelector('.ui-lede').textContent;
   assert.match(lede, /leaves out \$4\.8 million from Labor Holdings Pty Ltd to Labor/);
-  assert.doesNotMatch((await page(root+'/2008-09')).doc.querySelector('.ui-lede').textContent, /leaves out/);
+  assert.match((await page(root+'/2008-09')).doc.querySelector('.ui-lede').textContent, /leaves out \$2\.7 million from Altum/);
+  assert.doesNotMatch((await page(root)).doc.querySelector('.ui-lede').textContent, /leaves out/);
 });

@@ -62,6 +62,8 @@ SPELLINGS = {
     "amwu - australian manufacturing workers union-nsw": "Australian Manufacturing Workers' Union",
     "amwu - australian manufacturing workers unionnsw": "Australian Manufacturing Workers' Union",
     "liquor hopitality and miscellaneous workers union, nsw branch": "LHMU",
+    "liquor hospitality & misc union": "LHMU",
+    "liquor, hospitality & misc workers union": "LHMU",
     "free enterprise foundation, the": "The Free Enterprise Foundation",
 }
 
@@ -89,8 +91,13 @@ def clean(text):
 
 
 def key(name):
+    """A payer's identity: its reviewed spelling, normalised."""
     s = clean(name)
-    s = SPELLINGS.get(s.lower(), s).lower().replace("&", " and ").replace("’", "'")
+    return normal(SPELLINGS.get(s.lower(), s))
+
+
+def normal(name):
+    s = clean(name).lower().replace("&", " and ").replace("’", "'")
     s = re.sub(r",? \d{2} \d{3} \d{3} \d{3}$", "", s)  # an ABN typed after the name
     s = re.sub(r"^(.*), the$", r"\1", s)
     s = re.sub(r"\(?\bt/?as?\b .*$|\btrading as\b.*$", "", s)
@@ -110,14 +117,20 @@ def rows(archive, name):
 
 
 def known_donors(graph):
-    """Reviewed names from the published receipts export: normalised spelling -> node, or None if two share it."""
-    found = {}
+    """Reviewed names from the published receipts export: normalised spelling -> node, or None if two share it.
+    A node's own label outranks another's alias, and is never None. SPELLINGS is for payers only: applied to the nodes here, a
+    misspelt node and the right one would share a key and neither would match."""
+    found, labels = {}, {}
     for node in graph["nodes"]:
         if node["kind"] != "donor":
             continue
-        for name in {key(n) for n in [node["label"], *node.get("aliases", [])]} - {""}:
+        label = normal(node["label"])
+        # Payers with one normalised name are one row whichever node is used: take the node with most reviewed names.
+        if len(node.get("aliases", [])) > len(labels[label].get("aliases", [])) if label in labels else label:
+            labels[label] = node
+        for name in {normal(n) for n in node.get("aliases", [])} - {""}:
             found[name] = node if found.get(name, node) is node else None
-    return found
+    return {**found, **labels}
 
 
 def cell(value):
@@ -153,10 +166,11 @@ def export(zip_path, graph):
         y = years.setdefault(year, {"lines": [], "transfers": 0, "returned": 0, "untyped": []})
         unit = REVIEWED_UNIT.search(payer) or (PARTY_UNIT.search(payer) and not NOT_A_UNIT.search(payer))
         if PUBLIC.search(payer):
-            continue
+            unit = True
+            if r["Receipt Type"] == "Donation Received":
+                continue
         if r["Receipt Type"] != "Donation Received":
-            if not unit:
-                y["untyped"].append((amount, payer, party(lodged, year)))
+            y["untyped"].append((amount, payer, party(lodged, year), bool(unit)))
         elif RETURNED.search(payer):
             y["returned"] += amount
         elif unit:
@@ -206,11 +220,13 @@ def export(zip_path, graph):
                     row["href"] = "/subject/donor/" + quote(d["node"]["label"], safe="")
             listed.append(row)
         total = sum(p["total"] for p in parties.values())
-        untyped = sorted(y["untyped"], reverse=True)
+        # The total is every blank line; the one named is the largest that isn't party or public money.
+        untyped = sorted((u for u in y["untyped"] if not u[3]), reverse=True)
         out.append({"year": year, "total": total, "count": len(y["lines"]), "donor_count": len(donors),
                     "party_transfers": y["transfers"], "returned": y["returned"],
-                    **({"untyped": {"total": sum(u[0] for u in untyped), "largest": untyped[0][0],
-                                    "from": clean(untyped[0][1]), "to": untyped[0][2]}} if untyped else {}),
+                    **({"untyped": {"total": sum(u[0] for u in y["untyped"]),
+                                    **({"largest": untyped[0][0], "from": clean(untyped[0][1]), "to": untyped[0][2]}
+                                       if untyped else {})}} if y["untyped"] else {}),
                     "parties": [{"name": n, "total": p["total"], "count": p["count"], "donors": len(p["donors"]),
                                  **({"page": PAGES.get(n, n)} if PAGES.get(n, n) in pages else {}),
                                  **({"lodged_as": LODGED_AS[year, n]} if (year, n) in LODGED_AS else {})}

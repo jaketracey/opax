@@ -44,7 +44,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,EY,EY,Labor,Australian Labor Party (State of Queensland),55000,,29187
 2020-21,National Australia Bank,National Australia Bank,Liberal,Liberal Party of Australia,55000,,30119
 2020-21,Bequest from Estate of Elspeth Hope-Johnstone,Bequest from Estate of Elspeth Hope-Johnstone,Greens,"Australian Greens, Tasmanian Branch",54497,,28349
-2020-21,J.J. RICHARDS & SONS PTY LTD,J.J. RICHARDS & SONS PTY LTD,Liberal National Party (Qld),Liberal National Party of Queensland,51000,,29915
+2020-21,J.J. Richards & Sons Pty Ltd,J.J. RICHARDS & SONS PTY LTD,Liberal National Party (Qld),Liberal National Party of Queensland,51000,,29915
 2020-21,Australian Automotive Dealer Association,Australian Automotive Dealer Association,Labor,Australian Labor Party (ALP),50000,,28410
 2020-21,Boka Investments Pty Ltd,Boka Investments,Liberal,Liberal Party of Australia (Victorian Division),50000,,30215
 2020-21,Capital [b] Pty Ltd,Capital [b] Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,50000,,29888
@@ -138,7 +138,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,Boran Pty Ltd/Gull Investments,Boran Pty Ltd/Gull Investments,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,29886
 2020-21,Bradley Maguire,Bradley Maguire,Labor,Australian Labor Party (Western Australian Branch),20000,,29774
 2020-21,Brian Marlow,"MARLOW, BRIAN",Liberal,"Liberal Party of Australia, NSW Division",20000,,30254
-2020-21,CLP Gifts & Legacies,CLP Gifts & Legacies,Country Liberal Party (NT),Country Liberal Party (NT),20000,yes,29852
+2020-21,CLP Gifts and Legacies Pty Ltd,CLP Gifts & Legacies,Country Liberal Party (NT),Country Liberal Party (NT),20000,yes,29852
 2020-21,Charles Bass,Charles Bass,Liberal,Liberal Party (W.A. Division) Inc,20000,,29973
 2020-21,Charters Towers Toyota,Charters Towers Toyota,Katter's Australian Party,Katter's Australian Party (KAP),20000,,29867
 2020-21,Chiu Ling Ngooi,Chiu Ling Ngooi,Australian Christians,Australian Christians,20000,,28315
@@ -166,7 +166,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,Pratt Holdings Pty Ltd,Pratt Holdings Pty Ltd,Liberal,Liberal Party of Australia - Tasmanian Division,20000,,30190
 2020-21,Pratt Holdings Pty Ltd,PRATT HOLDINGS PROPRIETARY LIMITED,Liberal,"Liberal Party of Australia, NSW Division",20000,,30272
 2020-21,Randazzo C&G Developments,Randazzo C & G Developments,Labor,Australian Labor Party (Northern Territory) Branch,20000,,28899
-2020-21,Randazzo Properties,Randazzo Properties,Labor,Australian Labor Party (Northern Territory) Branch,20000,,28900
+2020-21,Randazzo Properties Pty Ltd,Randazzo Properties,Labor,Australian Labor Party (Northern Territory) Branch,20000,,28900
 2020-21,Roma Cattle Co Pty Ltd,Roma Cattle Co Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,29944
 2020-21,Saracen Mineral Holdings,Saracen Mineral Holdings,Nationals,National Party of Australia (WA) Inc,20000,,30330
 2020-21,Saracen Minerals,Saracen Minerals,Labor,Australian Labor Party (Western Australian Branch),20000,,29814
@@ -206,7 +206,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,Electrical Trades Union of Australia,Electrical Trades Union Victoria,Socialist Alliance,Socialist Alliance,15000,,30356
 2020-21,Goldern River Develpments (WA) Pty Ltd,Goldern River Develpments (WA) Pty Ltd,Labor,Australian Labor Party (Western Australian Branch),15000,,29788
 2020-21,Intalock Technologies,Intalock Technologies,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,29912
-2020-21,Joondanna Investments,Joondanna Investments,Labor,Australian Labor Party (Northern Territory) Branch,15000,,28898
+2020-21,Joondanna Investments Pty Ltd,Joondanna Investments,Labor,Australian Labor Party (Northern Territory) Branch,15000,,28898
 2020-21,Mua WA,MUA WA,Labor,Australian Labor Party (Western Australian Branch),15000,,29800
 2020-21,New Vista Pty Ltd,New Vista Pty Ltd,Labor,Australian Labor Party (Western Australian Branch),15000,,29801
 2020-21,Pardoo Beef Corporation Pty Ltd,Pardoo Beef Corporation,Labor,Australian Labor Party (Western Australian Branch),15000,,29804
@@ -243,7 +243,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,Justice Services Pty Ltd,Justice Services Pty Ltd,Labor,Australian Labor Party (State of Queensland),10000,,29303
 2020-21,Macquarie Technology Group Ltd,Macquarie Telecom,Labor,Australian Labor Party (ALP),10000,,28614
 2020-21,Magic Walls Pty Ltd,Magic Walls Pty Ltd,Labor,Australian Labor Party (State of Queensland),10000,,29366
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),10000,,29385
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),10000,,29385
 2020-21,N G P Investments (No 2) Pty Ltd,N G P Investments (No 2) Pty Ltd,Labor,Australian Labor Party (ALP),10000,,28644
 2020-21,Peter Warren Automotive,Peter Warren Automotive Pty Ltd,Labor,Australian Labor Party (ALP),10000,,28687
 2020-21,Pratt Holdings Pty Ltd,PRATT HOLDINGS PROPRIETARY LIMITED,Liberal,"Liberal Party of Australia, NSW Division",10000,,30270
@@ -325,7 +325,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,Maritime Union of Australia,Maritime Union Queensland Branch,Labor,Australian Labor Party (State of Queensland),5000,,29373
 2020-21,Maritime Union of Australia,Maritime Union Queensland Branch,Labor,Australian Labor Party (State of Queensland),5000,,29374
 2020-21,Maritime Union of Australia,Maritime Union Queensland Branch,Labor,Australian Labor Party (State of Queensland),5000,,29375
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Ltd,Labor,Australian Labor Party (ALP),5000,,28620
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Ltd,Labor,Australian Labor Party (ALP),5000,,28620
 2020-21,Munster Services Group Pty Ltd,Munster Services Group Pty Ltd,Labor,Australian Labor Party (State of Queensland),5000,,29431
 2020-21,Pioneer Cane Growers Organisation Limited,Pioneer Cane Growers Organisation Limited,Labor,Australian Labor Party (State of Queensland),5000,,29465
 2020-21,Quicksilver Connections Limited,Quicksilver Connections Pty Ltd,Labor,Australian Labor Party (State of Queensland),5000,,29505
@@ -346,7 +346,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,The Australian Workers' Union,The Australian Workers Union of Employees Queensland,Labor,Australian Labor Party (State of Queensland),4782,yes,29605
 2020-21,Craig Crawford,Craig Crawford,Labor,Australian Labor Party (State of Queensland),4712,,29112
 2020-21,"Construction, Forestry, Maritime, Mining and Energy Union",Construction Forestry Mining and Energy Industrial Union of Employees Queensland,Labor,Australian Labor Party (State of Queensland),4666,,29099
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),4637,,29399
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),4637,,29399
 2020-21,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),4595,,29111
 2020-21,Asuria People Services Pty Ltd,Asuria People Services Pty Ltd,Labor,Australian Labor Party (ALP),4500,,28393
 2020-21,David Hinchliffe,David Hinchliffe,Labor,Australian Labor Party (State of Queensland),4500,,29144
@@ -413,7 +413,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,Bowen Pipeline Company ATF Bowen Pipeline Unit Trust,Bowen Pipeline Company ATF Bowen Pipeline Unit Trust,Labor,Australian Labor Party (State of Queensland),2500,,29016
 2020-21,Jan Knight,Jan Knight,Greens,The Greens (WA) Inc,2500,,30374
 2020-21,Kerry Shine,Kerry Shine,Labor,Australian Labor Party (State of Queensland),2500,,29323
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),2500,,29401
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),2500,,29401
 2020-21,Michael Carmody,Michael Carmody,Labor,Australian Labor Party (State of Queensland),2500,,29411
 2020-21,Qantac,QANTAC Pty Ltd,Labor,Australian Labor Party (State of Queensland),2500,,29477
 2020-21,Australian Services Union,Australian Municipal Administrative Clerical and Services Union Queensland (Services and Northern Administrative) Branch,Labor,Australian Labor Party (State of Queensland),2437,yes,28963
@@ -468,7 +468,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,The Pharmacy Guild of Australia,The Pharmacy Guild of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),2000,,29673
 2020-21,The Pharmacy Guild of Australia,The Pharmacy Guild of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),2000,,29674
 2020-21,The Pharmacy Guild of Australia,The Pharmacy Guild of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),2000,,29676
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1973,,29402
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1973,,29402
 2020-21,Gadens Lawyers,Gadens Lawyers,Labor,Australian Labor Party (State of Queensland),1971,,29197
 2020-21,Caboolture Sports Club Limited,Caboolture Sports Club Limited,Labor,Australian Labor Party (State of Queensland),1900,,29050
 2020-21,"Queensland Services, Industrial Union of Employees","Queensland Services, Industrial Union of Employees",Labor,Australian Labor Party (State of Queensland),1870,yes,29502
@@ -505,16 +505,16 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,Kerri Mellifont,Kerri Mellifont,Labor,Australian Labor Party (State of Queensland),1500,,29321
 2020-21,Lance Goodfellow,Lance Goodfellow,Labor,Australian Labor Party (ALP),1500,,28591
 2020-21,Mark Twiss,Mark Twiss,Greens,The Greens (WA) Inc,1500,,30381
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29387
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29388
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29389
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29390
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29391
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29392
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29393
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29394
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29395
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29396
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29387
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29388
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29389
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29390
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29391
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29392
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29393
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29394
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29395
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1500,,29396
 2020-21,Nellie Davies,Nellie Davies,Labor,Australian Labor Party (ALP),1500,,28650
 2020-21,Nick Ingelbrecht,Nick Ingelbrecht,Greens,The Greens (WA) Inc,1500,,30382
 2020-21,Nita Green,Nita Green,Labor,Australian Labor Party (State of Queensland),1500,,29441
@@ -614,8 +614,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,Mark Denham,Mark Denham,Labor,Australian Labor Party (State of Queensland),1000,,29378
 2020-21,Mark Pedro,Mark Pedro,Labor,Australian Labor Party (State of Queensland),1000,,29383
 2020-21,Mathew File,Mathew File,Jacqui Lambie Network,Jacqui Lambie Network,1000,,29862
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1000,,29397
-2020-21,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1000,,29398
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1000,,29397
+2020-21,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1000,,29398
 2020-21,Michael Bakhaazi,Michael Bakhaazi,Labor,Australian Labor Party (State of Queensland),1000,,29409
 2020-21,Michael DeLacy,Michael DeLacy,Labor,Australian Labor Party (State of Queensland),1000,,29412
 2020-21,Murray Manning,Murray Manning,Labor,Australian Labor Party (State of Queensland),1000,,29433

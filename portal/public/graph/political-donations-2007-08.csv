@@ -16,7 +16,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association - National",Labor,Australian Labor Party (ALP),300000,yes,85554
 2007-08,Walker Group Holdings Pty Ltd,Walker Corporation Limited,Liberal,Liberal Party of Australia,300000,,86218
 2007-08,Electrical Trades Union of Australia,Electrical Trades Union - National Office,Labor,Australian Labor Party (Victorian Branch),287013,,86025
-2007-08,Australian Manufacturing Workers Union,Australian Manufacturing Workers Union,Labor,Australian Labor Party (ALP),270000,,85478
+2007-08,Australian Manufacturing Workers' Union,Australian Manufacturing Workers Union,Labor,Australian Labor Party (ALP),270000,,85478
 2007-08,Furama Pty Ltd,Furama Pty Ltd,Liberal,Liberal Party (W.A. Division) Inc,250000,,86092
 2007-08,Hong Kong Kingson Investments,Hong Kong Kingson Investments,Labor,Australian Labor Party (N.S.W. Branch),250000,,85695
 2007-08,Vapold Pty Ltd,Vapold Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),249308,yes,86315
@@ -122,7 +122,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,Chan,Chan,Labor,Australian Labor Party (N.S.W. Branch),50000,,85644
 2007-08,Chan,Chan,Labor,Australian Labor Party (N.S.W. Branch),50000,,85645
 2007-08,Coles Group Limited,Coles Group,Liberal,Liberal Party of Australia,50000,,86140
-2007-08,Coles Myer Ltd,Coles Myer Ltd,Labor,Australian Labor Party (ALP),50000,,85495
+2007-08,Coles Myer,Coles Myer Ltd,Labor,Australian Labor Party (ALP),50000,,85495
 2007-08,DPC Administration Pty Ltd,DPC Administration Pty Ltd,Liberal,Liberal Party of Australia,50000,,86150
 2007-08,Douglas Kefford,Mr Douglas Kefford AO,Liberal,Liberal Party of Australia,50000,,86184
 2007-08,Electrical Trades Union of Australia,ETU Electrical Trades Union,Labor,Australian Labor Party (N.S.W. Branch),50000,,85677
@@ -136,15 +136,15 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,Health Services Union,HSU - Health Services Union,Labor,Australian Labor Party (N.S.W. Branch),50000,,85709
 2007-08,IBA Health Group Limited,IBA Health Group Limited,Labor,Australian Labor Party (ALP),50000,,85513
 2007-08,Interfuel Pty Ltd,Interfuel Pty Ltd,Liberal,Liberal Party of Australia,50000,,86163
-2007-08,JJ Richards & Sons Pty Ltd,JJ Richards & Sons Pty Ltd,Nationals,National Party of Australia - N.S.W.,50000,,86529
-2007-08,Jefferson Investments Pty Ltd,Jefferson Investments Pty Ltd,Labor,Australian Labor Party (ALP),50000,,85518
-2007-08,Jefferson Investments Pty Ltd,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia,50000,,86166
+2007-08,J.J. Richards & Sons Pty Ltd,JJ Richards & Sons Pty Ltd,Nationals,National Party of Australia - N.S.W.,50000,,86529
+2007-08,Jefferson Investments Pty Limited,Jefferson Investments Pty Ltd,Labor,Australian Labor Party (ALP),50000,,85518
+2007-08,Jefferson Investments Pty Limited,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia,50000,,86166
 2007-08,Joan Cameron,Mrs Joan Cameron,Liberal,Liberal Party of Australia,50000,,86187
 2007-08,John Charles McGauran,Mr John Charles McGauran,Liberal,Liberal Party of Australia (Victorian Division),50000,,86299
-2007-08,John Holland Group Pty Ltd,John Holland Group Pty Ltd,Liberal,Liberal Party of Australia,50000,,86168
+2007-08,John Holland Group P/L,John Holland Group Pty Ltd,Liberal,Liberal Party of Australia,50000,,86168
 2007-08,John McEwen House Pty Ltd,John McEwen House Pty Ltd,Nationals,National Party of Australia,50000,yes,86504
 2007-08,Laurence Lancini Constructions Pty Ltd,Laurence Lancini Constructions Pty Ltd,Labor,Australian Labor Party (State of Queensland),50000,,85950
-2007-08,Liquor Hospitality & Misc Union,Liquor Hospitality & Misc Union,Labor,Australian Labor Party (State of Queensland),50000,,85951
+2007-08,"Liquor, Hospitality and Miscellaneous Union",Liquor Hospitality & Misc Union,Labor,Australian Labor Party (State of Queensland),50000,,85951
 2007-08,"MUA - Maritime Union of Aust, Central NSW/SNSW/NNSW","MUA - Maritime Union of Aust, Central NSW/SNSW/NNSW",Labor,Australian Labor Party (N.S.W. Branch),50000,,85760
 2007-08,Mineralogy Pty Ltd,Mineralogy Pty Ltd,Liberal,Liberal Party of Australia - Tasmanian Division,50000,,86251
 2007-08,Mineralogy Pty Ltd,Mineralogy Pty Ltd,Nationals,National Party of Australia,50000,,86506
@@ -178,7 +178,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,Consolidated Properties Group Pty Ltd,Consolidated Properties,Labor,Australian Labor Party (State of Queensland),40000,,85937
 2007-08,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU (VIC) Construction and General Division,Greens,Australian Greens,40000,,85411
 2007-08,"Construction, Forestry, Maritime, Mining and Energy Union","CFMEU - Construction & General Division, National Office",Labor,Australian Labor Party (Western Australian Branch),40000,,86051
-2007-08,JJ Richards & Sons Pty Ltd,JJ Richards & Sons Pty Ltd,Liberal,Liberal Party of Australia,40000,,86167
+2007-08,J.J. Richards & Sons Pty Ltd,JJ Richards & Sons Pty Ltd,Liberal,Liberal Party of Australia,40000,,86167
 2007-08,Jewish Labor Forum,Jewish Labor Forum,Labor,Australian Labor Party (N.S.W. Branch),40000,,85716
 2007-08,Mauncia Pty Limited,Mauncia Pty Limited,Labor,Australian Labor Party (ALP),40000,,85530
 2007-08,Property Council of Australia Limited,Property Council of Australia,Liberal,"Liberal Party of Australia, NSW Division",40000,,86447
@@ -208,7 +208,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,Mirvac Group,Mirvac Group - Head Office,Labor,Australian Labor Party (N.S.W. Branch),33000,,85758
 2007-08,Szencorp,Szencorp,Labor,Australian Labor Party (N.S.W. Branch),32000,,85828
 2007-08,Unibuilt,Unibuilt,Labor,Australian Labor Party (Victorian Branch),30237,,86040
-2007-08,ARGOS Investments Pty Ltd,ARGOS Investments Pty Ltd,Labor,Australian Labor Party (N.S.W. Branch),30000,,85591
+2007-08,Argos Investments Pty Limited,ARGOS Investments Pty Ltd,Labor,Australian Labor Party (N.S.W. Branch),30000,,85591
 2007-08,Balgara Shopping Centre,Balgara Shopping Centre,Labor,Australian Labor Party (South Australian Branch),30000,,85874
 2007-08,Bone Enterprises Pty Ltd,Bone Enterprises Pty Ltd,Nationals,National Party of Australia (Queensland),30000,,86575
 2007-08,Bone Enterprises Pty Ltd,Bone Enterprises Pty Ltd,Nationals,National Party of Australia (Queensland),30000,,86576
@@ -219,7 +219,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,Joan Cameron,Joan Cameron,Liberal,Liberal Party of Australia (Victorian Division),30000,,86290
 2007-08,Macquarie Group Limited,Macquarie Bank Limited,Labor,Australian Labor Party (ALP),30000,,85525
 2007-08,Memo Corporation Australia Pty Ltd,Memo Corporation Australia Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",30000,,86414
-2007-08,Metcash Limited,Metcash Limited,Nationals,National Party of Australia (Queensland),30000,,86581
+2007-08,Metcash,Metcash Limited,Nationals,National Party of Australia (Queensland),30000,,86581
 2007-08,Mineralogy Pty Ltd,Mineralogy Pty Ltd,Nationals,National Party of Australia (Queensland),30000,,86582
 2007-08,Mr Ross Russell,Mr Ross Russell,Australian Citizens Party,Australian Citizens Party,30000,,85398
 2007-08,Paynter Dixon Construction Pty Ltd,Paynter Dixon Construction Pty Ltd,Labor,Australian Labor Party (N.S.W. Branch),30000,,85793
@@ -314,11 +314,10 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,Bilfinger Berger Australia Pty Ltd,Bilfinger Berger Australia Pty Ltd,Liberal,Liberal Party of Australia,20000,,86135
 2007-08,British American Tobacco Australia Limited,British American Tobacco,Liberal,"Liberal Party of Australia, NSW Division",20000,,86335
 2007-08,Buildev Development (NSW) Pty Ltd,Buildev Development (NSW) Pty Ltd,Labor,Australian Labor Party (N.S.W. Branch),20000,,85625
+2007-08,C.F.M.E.U - Construction,CFMEU (Construction),Labor,Australian Labor Party (State of Queensland),20000,,85922
+2007-08,C.F.M.E.U - Construction,CFMEU (Construction),Labor,Australian Labor Party (State of Queensland),20000,,85923
+2007-08,C.F.M.E.U - Mining,CFMEU (Mining),Labor,Australian Labor Party (State of Queensland),20000,,85924
 2007-08,CBD Energy Limited,CBD Energy Ltd,Liberal,"Liberal Party of Australia, NSW Division",20000,,86341
-2007-08,CFMEU (Construction),CFMEU (Construction),Labor,Australian Labor Party (State of Queensland),20000,,85922
-2007-08,CFMEU (Construction),CFMEU (Construction),Labor,Australian Labor Party (State of Queensland),20000,,85923
-2007-08,CFMEU (Mining),CFMEU (Mining),Labor,Australian Labor Party (State of Queensland),20000,,85924
-2007-08,CSR Limited,CSR Limited,Liberal,Liberal Party of Australia,20000,,86142
 2007-08,Canberra Tradesman's Union Club Inc,Canberra Tradesman's Union Club Inc,Labor,Australian Labor Party (N.S.W. Branch),20000,,85628
 2007-08,Canberra Tradesman's Union Club Inc,Canberra Tradesman's Union Club Inc,Labor,Australian Labor Party (N.S.W. Branch),20000,,85629
 2007-08,Canberra Tradesman's Union Club Inc,Canberra Tradesman's Union Club Inc,Labor,Australian Labor Party (N.S.W. Branch),20000,,85630
@@ -335,6 +334,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU,Labor,Australian Labor Party (State of Queensland),20000,,85920
 2007-08,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU (QLD) Mining and Energy Division,Labor,Australian Labor Party (State of Queensland),20000,,85925
 2007-08,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU Construction & General Div.,Labor,Australian Labor Party (State of Queensland),20000,,85927
+2007-08,Csr Limited,CSR Limited,Liberal,Liberal Party of Australia,20000,,86142
 2007-08,Daniel B Wallis,Daniel B Wallis,Liberal,Liberal Party of Australia,20000,,86145
 2007-08,Distilled Spirits Industry Council,Distilled Spirits Industry Council,Liberal,Liberal Party of Australia (Victorian Division),20000,,86282
 2007-08,Electrical Trades Union of Australia,Electrical Trades Union-Southern States Branch,Greens,"Australian Greens, Australian Capital Territory Branch",20000,,85425
@@ -345,14 +345,14 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,Grocon Pty Ltd,Grocon Pty Ltd,Labor,Australian Labor Party (Victorian Branch),20000,,86026
 2007-08,Ian McLachlan,Mr Ian McLachlan,Liberal,Liberal Party of Australia (S.A. Division),20000,,86267
 2007-08,Independent Outdoor Media,Independent Outdoor Media,Liberal,Liberal Party of Australia (Victorian Division),20000,,86289
-2007-08,Jefferson Investments Pty Ltd,Jefferson Investments Pty Ltd,Nationals,National Party of Australia,20000,,86502
+2007-08,Jefferson Investments Pty Limited,Jefferson Investments Pty Ltd,Nationals,National Party of Australia,20000,,86502
 2007-08,John Simpson,Mr John Simpson,Labor,Australian Labor Party (Western Australian Branch),20000,,86055
 2007-08,Johnson Property Group Pty Limited,Johnson Property Group,Labor,Australian Labor Party (N.S.W. Branch),20000,,85718
 2007-08,Kari Rummukainen,Mr Kari Rummukainen,Liberal,Liberal Party (W.A. Division) Inc,20000,,86101
 2007-08,Kindilan Investments Pty Ltd,Kindilan Investments Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",20000,,86393
 2007-08,LHMU Union - Liquor & Hospitality Division (NSW Branch),LHMU Union - Liquor & Hospitality Division (NSW Branch),Labor,Australian Labor Party (N.S.W. Branch),20000,yes,85733
 2007-08,Longreach Holdings,Longreach Holdings,Labor,Australian Labor Party (Victorian Branch),20000,,86028
-2007-08,MUA,MUA,Labor,Australian Labor Party (State of Queensland),20000,,85954
+2007-08,M.U.A.,MUA,Labor,Australian Labor Party (State of Queensland),20000,,85954
 2007-08,Macgregor Public Relations,Macgregor Public Relations,Labor,Australian Labor Party (N.S.W. Branch),20000,,85735
 2007-08,Macquarie Group Limited,Macquarie Group Limited,Liberal,"Liberal Party of Australia, NSW Division",20000,,86404
 2007-08,Macquarie Group Limited,Macquarie Private Wealth,Nationals,National Party of Australia (Queensland),20000,,86578
@@ -365,7 +365,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,Optus Administration Pty Ltd,Optus Administration,Liberal,Liberal Party of Australia (Victorian Division),20000,,86303
 2007-08,PBL Media Pty Ltd,PBL Media,Liberal,"Liberal Party of Australia, NSW Division",20000,,86440
 2007-08,Peter Jordan,Peter Jordan,Liberal,Liberal Party of Australia (Victorian Division),20000,,86304
-2007-08,Plenary Group,Plenary Group,Labor,Australian Labor Party (N.S.W. Branch),20000,,85797
+2007-08,Plenary Group Pty ltd T/as The Plenary Unit Trust,Plenary Group,Labor,Australian Labor Party (N.S.W. Branch),20000,,85797
 2007-08,Quarterback Group,Quarterback Group,Liberal,Liberal Party of Australia - Queensland Division,20000,,86237
 2007-08,Queensland Mining Corp,Queensland Mining Corp,Nationals,National Party of Australia (Queensland),20000,,86601
 2007-08,Renewable Energy Generators of Australia Limited,Renewable Energy Generators of Australia,Labor,Australian Labor Party (ALP),20000,,85548
@@ -391,7 +391,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,Manildra Group,Manildra Group,Labor,Australian Labor Party (N.S.W. Branch),19250,,85738
 2007-08,CSM Investments Pty Ltd,CSM Investments Pty Ltd,Labor,Australian Labor Party (South Australian Branch),19000,,85879
 2007-08,Electrical Trades Union of Australia,Electrical Trades Union-Southern States Branch,Greens,The Australian Greens - Victoria,18650,,86618
-2007-08,CLP Gifts and Legacies,CLP Gifts and Legacies,Country Liberal Party (NT),Country Liberal Party (NT),18000,yes,86070
+2007-08,CLP Gifts and Legacies Pty Ltd,CLP Gifts and Legacies,Country Liberal Party (NT),Country Liberal Party (NT),18000,yes,86070
 2007-08,Medicines Australia Limited,Medicines Australia Incorporated,Liberal,"Liberal Party of Australia, NSW Division",18000,,86411
 2007-08,Northwest 200 Club,Northwest 200 Club,Liberal,Liberal Party of Australia (Victorian Division),18000,,86302
 2007-08,Ruddiman,Ruddiman,Liberal,Liberal Party of Australia - Queensland Division,18000,,86238
@@ -410,7 +410,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,Aha (NSW),AHA (NSW),Labor,Australian Labor Party (N.S.W. Branch),15000,,85577
 2007-08,Allphones Group,Allphones Group,Labor,Australian Labor Party (ALP),15000,,85457
 2007-08,Altum Pty Ltd,Altum Pty Ltd,Nationals,National Party of Australia (Queensland),15000,,86569
-2007-08,Austal Ships Pty Ltd,Austal Ships Pty Ltd,Liberal,Liberal Party of Australia,15000,,86126
+2007-08,Austal Ships,Austal Ships Pty Ltd,Liberal,Liberal Party of Australia,15000,,86126
 2007-08,Australian Hotels Association,Australian Hotels Association (SA Branch),Labor,Australian Labor Party (South Australian Branch),15000,,85869
 2007-08,Australian Services Union,Australian Services Union SA-NT Branch,Labor,Australian Labor Party (South Australian Branch),15000,,85871
 2007-08,Bensons Property Group Pty Ltd,Bensons Property Group,Labor,Australian Labor Party (Victorian Branch),15000,,86014
@@ -424,7 +424,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,Geelong 500 Club,Geelong 500 Club,Liberal,Liberal Party of Australia (Victorian Division),15000,yes,86284
 2007-08,Gerard Corporation Pty Ltd,Gerard Corporation Ltd,Country Liberal Party (NT),Country Liberal Party (NT),15000,,86071
 2007-08,Gunns Limited,Gunns Limited,Liberal,Liberal Party of Australia - Tasmanian Division,15000,,86247
-2007-08,High Trade Company P/L,High Trade Company P/L,Labor,Australian Labor Party (N.S.W. Branch),15000,,85691
+2007-08,High Trade Company,High Trade Company P/L,Labor,Australian Labor Party (N.S.W. Branch),15000,,85691
 2007-08,Hunter Land Pty Ltd,Hunter Land Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",15000,,86381
 2007-08,Independent Grocers Alliance,Independent Grocers Alliance,Nationals,National Party of Australia (WA) Inc,15000,,86604
 2007-08,J Hutchinson Pty Ltd,J Hutchinson Pty Ltd,Labor,Australian Labor Party (ALP),15000,,85517
@@ -470,8 +470,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,The Australian Workers' Union,Australian Workers Union (Victorian Branch),Labor,Australian Labor Party (Victorian Branch),13311,yes,86012
 2007-08,Media Monitors,Media Monitors Pty Ltd,Labor,Australian Labor Party (N.S.W. Branch),13200,,85749
 2007-08,eBay Australia & New Zealand,eBay Australia and New Zealand,Labor,Australian Labor Party (N.S.W. Branch),13200,,85668
-2007-08,CSR Limited,CSR Limited,Labor,Australian Labor Party (ALP),13000,,85496
 2007-08,Clubs NSW,Clubs NSW,Labor,Australian Labor Party (N.S.W. Branch),13000,,85652
+2007-08,Csr Limited,CSR Limited,Labor,Australian Labor Party (ALP),13000,,85496
 2007-08,"Shop, Distributive and Allied Employees Association",Shop Distributive & Allied Employees Association - VIC Branch,Labor,Australian Labor Party (Victorian Branch),13000,yes,86037
 2007-08,Peter Debnam,Mr Peter Debnam,Liberal,"Liberal Party of Australia, NSW Division",12842,,86423
 2007-08,Australian Manufacturing Workers' Union,AMWU,Labor,Australian Labor Party (Victorian Branch),12500,,86001
@@ -499,7 +499,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,Mr Peter Staer,Mr Peter Staer,Christian Democratic Party,Christian Democratic Party (Fred Nile Group) WA Branch,11500,,86066
 2007-08,The Violet Bobin Trust,The Violet Bobin Trust,Labor,Australian Labor Party (State of Queensland),11300,yes,85982
 2007-08,Aha (NSW),AHA (NSW),Labor,Australian Labor Party (N.S.W. Branch),11000,,85578
-2007-08,Anson City Developments (Aust) P/L,Anson City Developments (Aust) P/L,Labor,Australian Labor Party (N.S.W. Branch),11000,,85588
+2007-08,Anson City Developments (Aust) Pty Ltd,Anson City Developments (Aust) P/L,Labor,Australian Labor Party (N.S.W. Branch),11000,,85588
 2007-08,Buildev Development (NSW) Pty Ltd,Buildev Development (NSW) Pty Ltd,Labor,Australian Labor Party (N.S.W. Branch),11000,,85626
 2007-08,Cabcharge Australia Ltd,Cabcharge Australia Ltd,Labor,Australian Labor Party (N.S.W. Branch),11000,,85627
 2007-08,Caporale Group Pty Ltd,Caporale Group Pty Ltd,Labor,Australian Labor Party (N.S.W. Branch),11000,,85637

@@ -166,7 +166,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Australian Manufacturing Workers' Union,Australian Manufacturing Worker's Union SA Branch,Labor,Australian Labor Party (South Australian Branch),30000,,53255
 2015-16,Australian Manufacturing Workers' Union,Australian Manufacturing Workers Union,Labor,Australian Labor Party (Tasmanian Branch),30000,,53888
 2015-16,CBD Development Group,CBD Development Group,Labor,Australian Labor Party (Victorian Branch),30000,,53900
-2015-16,CHAOSHAN NO.1,CHAOSHAN NO.1,Labor,Australian Labor Party (N.S.W. Branch),30000,,53150
+2015-16,Chaoshan No.1,CHAOSHAN NO.1,Labor,Australian Labor Party (N.S.W. Branch),30000,,53150
 2015-16,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU NATIONAL OFFICE,Labor,Australian Labor Party (N.S.W. Branch),30000,,53148
 2015-16,Crown Resorts Limited,Crown Limited,Liberal,Liberal Party of Australia (Victorian Division),30000,,54403
 2015-16,Gulf Coast Pty Ltd,Gulf Coast Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,30000,,54080
@@ -232,9 +232,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Epic Pharmacy Services Pty Ltd,Epic Pharmacy Management Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,54076
 2015-16,Ganra Pty Ltd,Ganra Pty Ltd,Labor,Australian Labor Party (State of Queensland),25000,,53492
 2015-16,IR 21 Pty Ltd,IR 21 Pty Ltd,Labor,Australian Labor Party (Victorian Branch),25000,,53908
-2015-16,JJ Richards & Sons Pty Ltd,JJ Richards & Sons Pty Ltd,Yellow Vest Australia,Yellow Vest Australia,25000,,54844
-2015-16,Jefferson Investments Pty Ltd,Jefferson Investments Pty Limited,Labor,Australian Labor Party (ALP),25000,,52999
-2015-16,Jefferson Investments Pty Ltd,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia,25000,,54268
+2015-16,J.J. Richards & Sons Pty Ltd,JJ Richards & Sons Pty Ltd,Yellow Vest Australia,Yellow Vest Australia,25000,,54844
+2015-16,Jefferson Investments Pty Limited,Jefferson Investments Pty Limited,Labor,Australian Labor Party (ALP),25000,,52999
+2015-16,Jefferson Investments Pty Limited,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia,25000,,54268
 2015-16,Kostas Constantinou,Kostas Constantinou,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,54091
 2015-16,Kostas Constantinou,Kostas Constantinou,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,54092
 2015-16,Largo Investment Consulting Group Pty Ltd,LARGO INVESTMENT CONSULTING GROUP PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",25000,,54471
@@ -293,11 +293,11 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,BGC Residential Pty Ltd,BGC Residential Pty Ltd,Liberal,Liberal Party (W.A. Division) Inc,20000,,54148
 2015-16,BGC Residential Pty Ltd,BGC Residential Pty Ltd,Liberal,Liberal Party (W.A. Division) Inc,20000,,54149
 2015-16,Ballyforce Engineering & Excavations Pty Ltd,BALLYFORCE ENGINEERING & EXCAVATIONS PTY LTD,Labor,Australian Labor Party (N.S.W. Branch),20000,,53138
-2015-16,Bertocchi Smallgoods Pty Ltd,Bertocchi Smallgoods Pty Ltd,Liberal,Liberal Party of Australia,20000,,54224
+2015-16,Bertocchi Smallgoods,Bertocchi Smallgoods Pty Ltd,Liberal,Liberal Party of Australia,20000,,54224
 2015-16,Brazil Farming Pty Ltd,Brazil Farming Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,54056
-2015-16,CHAOSHAN NO.1,Chaoshan No.1 Pty Ltd,Liberal,Liberal Party (W.A. Division) Inc,20000,,54153
-2015-16,CHAOSHAN NO.1,Chaoshan No1 Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),20000,,54400
 2015-16,CHC (St Louis) Pty Ltd,CHC (St Louis) Pty Ltd,Liberal,Liberal Party (W.A. Division) Inc,20000,,54154
+2015-16,Chaoshan No.1,Chaoshan No.1 Pty Ltd,Liberal,Liberal Party (W.A. Division) Inc,20000,,54153
+2015-16,Chaoshan No.1,Chaoshan No1 Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),20000,,54400
 2015-16,Chilla Bulbeck,Chilla Bulbeck,Greens,The Greens (WA) Inc,20000,,54639
 2015-16,"Communications, Electrical and Plumbing Union of Australia",CEPU Electrical,Labor,Australian Labor Party (Northern Territory) Branch,20000,,53246
 2015-16,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU (National Office),Labor,Australian Labor Party (ALP),20000,,52946
@@ -318,7 +318,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Jade Fisheries Pty Ltd,Jade Fisheries Pty Ltd,Liberal,Liberal Party of Australia - Tasmanian Division,20000,,54363
 2015-16,Jade Fisheries Pty Ltd,JADE FISHERIES PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",20000,,54469
 2015-16,Jason Karas,Jason Karas,Liberal,Liberal Party of Australia (S.A. Division),20000,,54380
-2015-16,Jefferson Investments Pty Ltd,Jefferson Investments,Nationals,National Party of Australia,20000,,54508
+2015-16,Jefferson Investments Pty Limited,Jefferson Investments,Nationals,National Party of Australia,20000,,54508
 2015-16,John Whitehead,John Whitehead,Greens,Australian Greens,20000,,52862
 2015-16,Jude Cullity,Jude Cullity,Greens,The Greens (WA) Inc,20000,,54659
 2015-16,Kalhmera Pty Ltd,Kalhmera Pty Ltd,Country Liberal Party (NT),Country Liberal Party (NT),20000,,53998
@@ -337,7 +337,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Personnel Contracting (PETER WIESKE DIRECTOR),Personnel Contracting (PETER WIESKE DIRECTOR),Australian Christians,Australian Christians,20000,,52851
 2015-16,Peter Sherwood,Peter Sherwood,Labor,Australian Labor Party (State of Queensland),20000,,53691
 2015-16,Philip Bacon Galleries,Philip Bacon Galleries,Liberal,Liberal Party of Australia,20000,,54314
-2015-16,Philip Morris Ltd,Philip Morris Ltd,Liberal Democratic Party,Liberal Democratic Party,20000,,54039
+2015-16,Philip Morris Limited,Philip Morris Ltd,Liberal Democratic Party,Liberal Democratic Party,20000,,54039
 2015-16,RANDWICK LABOR CLUB,RANDWICK LABOR CLUB,Labor,Australian Labor Party (N.S.W. Branch),20000,,53215
 2015-16,Ramsay Health Care Limited,Ramsay Health Care Ltd,Liberal,Liberal Party (W.A. Division) Inc,20000,,54193
 2015-16,Ramsay Health Care Limited,Ramsay Health Care Aust P/L,Liberal,Liberal Party of Australia,20000,,54319
@@ -365,8 +365,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Victorian Allied Health Professionals Association,Victorian Allied Health Professionals Association,Greens,Australian Greens Victoria,20000,,52887
 2015-16,Village Roadshow Limited,Village Roadshow,Labor,Australian Labor Party (Victorian Branch),20000,,53920
 2015-16,Wingate Properties Pty Ltd,Wingate Properties Pty Ltd,Labor,Australian Labor Party (State of Queensland),20000,,53880
-2015-16,YIN. ANDY,"YIN, ANDY",Liberal,"Liberal Party of Australia, NSW Division",20000,,54502
-2015-16,YIN. ANDY,YIN. ANDY,Liberal,"Liberal Party of Australia, NSW Division",20000,,54503
+2015-16,"YIN, ANDY","YIN, ANDY",Liberal,"Liberal Party of Australia, NSW Division",20000,,54502
+2015-16,"YIN, ANDY",YIN. ANDY,Liberal,"Liberal Party of Australia, NSW Division",20000,,54503
 2015-16,Estate of Aina Ranke,Estate of Aina Ranke,Greens,Australian Greens,18767,,52859
 2015-16,Aina Matlida Ranke,Aina Matlida Ranke,Greens,The Greens NSW,18766,,54683
 2015-16,GJJ Family Trust,GJJ Family Trust,Liberal,Liberal Party of Australia,18750,,54255
@@ -677,7 +677,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU National,Labor,Australian Labor Party (State of Queensland),4000,,53412
 2015-16,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU National,Labor,Australian Labor Party (State of Queensland),4000,,53414
 2015-16,Jan Knight & Peter Wilmot,Jan Knight and Peter Wilmot,Greens,The Greens (WA) Inc,4000,,54655
-2015-16,Maurice Blackburn,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),4000,,53632
+2015-16,Maurice Blackburn Pty Ltd,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),4000,,53632
 2015-16,Optus,Optus,Labor,Australian Labor Party (ALP),4000,,53045
 2015-16,Suez Environmental,Suez Environmental,Labor,Australian Labor Party (State of Queensland),4000,,53782
 2015-16,The Flux Startup Pty Ltd,The Flux Startup Pty Ltd,VOTEFLUX.ORG | Upgrade Democracy!,VOTEFLUX.ORG | Upgrade Democracy!,4000,,54837
@@ -755,11 +755,11 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Hawker Britton Pty Ltd,Hawker Britton,Labor,Australian Labor Party (State of Queensland),2200,,53530
 2015-16,Liming International Pty Ltd,Liming International Pty Ltd,Labor,Australian Labor Party (State of Queensland),2200,,53610
 2015-16,Mackwey Developments Pty Ltd,Mackwey Developments Pty Ltd,Labor,Australian Labor Party (State of Queensland),2200,,53618
-2015-16,SAS Group,SAS Group,Labor,Australian Labor Party (State of Queensland),2200,,53752
 2015-16,Spring Trust,Spring Trust,Labor,Australian Labor Party (State of Queensland),2200,,53763
 2015-16,Springfield Land Corporation,Springfield Land Corporation,Labor,Australian Labor Party (State of Queensland),2200,,53773
+2015-16,The SAS Group,SAS Group,Labor,Australian Labor Party (State of Queensland),2200,,53752
 2015-16,Village Roadshow Limited,Village Roadshow Limited,Labor,Australian Labor Party (State of Queensland),2200,,53861
-2015-16,Maurice Blackburn,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),2100,,53636
+2015-16,Maurice Blackburn Pty Ltd,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),2100,,53636
 2015-16,Scott Ludlam,Scott Ludlam,Greens,The Greens (WA) Inc,2050,,54679
 2015-16,Emane El-Mezin,Emane El-Mezin,Labor,Australian Labor Party (State of Queensland),2030,,53473
 2015-16,APA Group,APA Group,Labor,Australian Labor Party (State of Queensland),2000,,53298
@@ -785,7 +785,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Kilcoy Pastoral Company Limited,Kilcoy Pastoral Company,Labor,Australian Labor Party (State of Queensland),2000,,53576
 2015-16,Linda Selvey,Linda Selvey,Greens,The Greens (WA) Inc,2000,,54663
 2015-16,Mackway Developments,Mackway Developments,Labor,Australian Labor Party (State of Queensland),2000,,53617
-2015-16,Maurice Blackburn,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),2000,,53635
+2015-16,Maurice Blackburn Pty Ltd,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),2000,,53635
 2015-16,Northeast Business Park,Northeast Business Park,Labor,Australian Labor Party (State of Queensland),2000,,53677
 2015-16,Northeast Business Park,Northeast Business Park,Labor,Australian Labor Party (State of Queensland),2000,,53678
 2015-16,Parmac Property Group,Parmac Property Group,Labor,Australian Labor Party (State of Queensland),2000,,53688
@@ -817,15 +817,15 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,KPMG,KPMG,Labor,Australian Labor Party (State of Queensland),1760,,53579
 2015-16,LGAQ,LGAQ,Labor,Australian Labor Party (State of Queensland),1760,,53608
 2015-16,Mantle Group,Mantle Group,Labor,Australian Labor Party (State of Queensland),1760,,53621
-2015-16,Plenary Group,Plenary Group,Labor,Australian Labor Party (State of Queensland),1760,,53695
+2015-16,Plenary Group Pty ltd T/as The Plenary Unit Trust,Plenary Group,Labor,Australian Labor Party (State of Queensland),1760,,53695
 2015-16,Pricewaterhouse Coopers,Pricewaterhouse Coopers,Labor,Australian Labor Party (State of Queensland),1760,,53707
 2015-16,Pumbers Union,Pumbers Union,Labor,Australian Labor Party (State of Queensland),1760,,53712
 2015-16,QCU,QCU,Labor,Australian Labor Party (State of Queensland),1760,,53714
 2015-16,Qld Trucking Association,Qld Trucking Association,Labor,Australian Labor Party (State of Queensland),1760,,53722
-2015-16,SAS Group,SAS Group,Labor,Australian Labor Party (State of Queensland),1760,,53751
 2015-16,Santos Limited,Santos,Labor,Australian Labor Party (State of Queensland),1760,,53748
 2015-16,Stephen Beckett,Stephen Beckett,Labor,Australian Labor Party (State of Queensland),1760,,53779
 2015-16,Tatts Group,Tatts Group,Labor,Australian Labor Party (State of Queensland),1760,,53793
+2015-16,The SAS Group,SAS Group,Labor,Australian Labor Party (State of Queensland),1760,,53751
 2015-16,Transurban Holdings Limited,Transurban,Labor,Australian Labor Party (State of Queensland),1760,,53817
 2015-16,UDIA Qld,UDIA Qld,Labor,Australian Labor Party (State of Queensland),1760,,53819
 2015-16,United Voice,United Voice,Labor,Australian Labor Party (State of Queensland),1760,,53850
@@ -904,8 +904,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Lucy Cowcher-Guthrie,Lucy Cowcher-Guthrie,Greens,The Greens (WA) Inc,1500,,54664
 2015-16,Macquarie Group Limited,Macquarie Group Services Australia,Labor,Australian Labor Party (State of Queensland),1500,,53619
 2015-16,Macquarie Group Limited,Macquarie Group Services Australia,Labor,Australian Labor Party (State of Queensland),1500,,53620
-2015-16,Maurice Blackburn,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),1500,,53634
-2015-16,Maurice Blackburn,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),1500,,53639
+2015-16,Maurice Blackburn Pty Ltd,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),1500,,53634
+2015-16,Maurice Blackburn Pty Ltd,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),1500,,53639
 2015-16,Metro Property Development Pty Ltd,Metro Property Development,Labor,Australian Labor Party (State of Queensland),1500,,53659
 2015-16,Michael Kingston,Michael Kingston,Labor,Australian Labor Party (ALP),1500,,53024
 2015-16,Mushroom Music,Mushroom Music,Labor,Australian Labor Party (State of Queensland),1500,,53667
@@ -916,7 +916,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,PA Binsted,PA Binsted,Labor,Australian Labor Party (State of Queensland),1500,,53685
 2015-16,PA Binsted,PA Binsted,Labor,Australian Labor Party (State of Queensland),1500,,53686
 2015-16,Parmac Property Group,Parmac Property Group,Labor,Australian Labor Party (State of Queensland),1500,,53687
-2015-16,QBE,QBE,Labor,Australian Labor Party (State of Queensland),1500,,53713
+2015-16,QBE Limited,QBE,Labor,Australian Labor Party (State of Queensland),1500,,53713
 2015-16,Robert Guthrie,Robert Guthrie,Greens,The Greens (WA) Inc,1500,,54671
 2015-16,Ross Le Quesne,Ross Le Quesne,Greens,The Greens (WA) Inc,1500,,54673
 2015-16,Scullin FEA,Scullin FEA,Labor,Australian Labor Party (ALP),1500,,53066
@@ -959,13 +959,13 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Hopgood Ganim Lawyers,Hopgood Ganim Lawyers,Labor,Australian Labor Party (State of Queensland),1200,,53538
 2015-16,John Eager,John Eager,Labor,Australian Labor Party (ALP),1200,,53004
 2015-16,Local Government Association,Local Government Association,Labor,Australian Labor Party (State of Queensland),1200,,53613
-2015-16,Maurice Blackburn,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),1200,,53637
-2015-16,Plenary Group,Plenary Group Pty Ltd,Labor,Australian Labor Party (State of Queensland),1200,,53698
+2015-16,Maurice Blackburn Pty Ltd,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),1200,,53637
+2015-16,Plenary Group Pty ltd T/as The Plenary Unit Trust,Plenary Group Pty Ltd,Labor,Australian Labor Party (State of Queensland),1200,,53698
 2015-16,PricewaterhouseCoopers,PricewaterhouseCoopers Services,Labor,Australian Labor Party (State of Queensland),1200,,53709
-2015-16,SAS Group,SAS Group,Labor,Australian Labor Party (State of Queensland),1200,,53753
 2015-16,Santos GLNG,Santos GLNG,Labor,Australian Labor Party (State of Queensland),1200,,53750
 2015-16,Slater & Gordon Lawyers,Slater & Gordon Lawyers,Labor,Australian Labor Party (State of Queensland),1200,,53761
 2015-16,Tatts Group,Tatts Group,Labor,Australian Labor Party (State of Queensland),1200,,53790
+2015-16,The SAS Group,SAS Group,Labor,Australian Labor Party (State of Queensland),1200,,53753
 2015-16,United Voice,United Voice,Labor,Australian Labor Party (State of Queensland),1200,,53840
 2015-16,Urban Development Institute QLD,Urban Development Institute QLD,Labor,Australian Labor Party (State of Queensland),1200,,53853
 2015-16,A M W U,A M W U,Labor,Australian Labor Party (State of Queensland),1100,,53272
@@ -991,7 +991,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Initiative Capital Pty Ltd,Initiative Capital,Labor,Australian Labor Party (State of Queensland),1100,,53547
 2015-16,Maritime Union of Australia,Maritime Union of Australia,Labor,Australian Labor Party (State of Queensland),1100,,53624
 2015-16,Master Electricians,Master Electricians,Labor,Australian Labor Party (State of Queensland),1100,,53629
-2015-16,Maurice Blackburn,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),1100,,53633
+2015-16,Maurice Blackburn Pty Ltd,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),1100,,53633
 2015-16,Maurice Blackburn Pty Ltd,Maurice Blackburn Lawyers (VIC),Labor,Australian Labor Party (State of Queensland),1100,,53640
 2015-16,Max Solutions,MAX Solutions,Labor,Australian Labor Party (State of Queensland),1100,,53644
 2015-16,Nat Association of Aust Apprenticesh,Nat Association of Aust Apprenticesh,Labor,Australian Labor Party (State of Queensland),1100,,53668
@@ -1008,7 +1008,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Vanguard Health,Vanguard Health,Labor,Australian Labor Party (State of Queensland),1100,,53858
 2015-16,Vanguard Health,Vanguard Health,Labor,Australian Labor Party (State of Queensland),1100,,53859
 2015-16,Wingate Properties Pty Ltd,Wingate Properties Pty Ltd,Labor,Australian Labor Party (State of Queensland),1100,,53879
-2015-16,Maurice Blackburn,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),1056,,53638
+2015-16,Maurice Blackburn Pty Ltd,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),1056,,53638
 2015-16,Brisbane Convention & Exhibition Ce,Brisbane Convention & Exhibition Ce,Labor,Australian Labor Party (State of Queensland),1010,,53365
 2015-16,Ken Coghill,Ken Coghill,Labor,Australian Labor Party (ALP),1010,,53005
 2015-16,Jim Brander,Jim brander,Labor,Australian Labor Party (ALP),1005,,53000
@@ -1070,7 +1070,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Nora Scheinkestel,Nora Scheinkestel,Labor,Australian Labor Party (State of Queensland),1000,,53676
 2015-16,Owen Doogan,Owen Doogan,Labor,Australian Labor Party (State of Queensland),1000,,53684
 2015-16,Paul Lucas,Paul Lucas,Labor,Australian Labor Party (State of Queensland),1000,,53689
-2015-16,Plenary Group,Plenary Group,Labor,Australian Labor Party (State of Queensland),1000,,53694
+2015-16,Plenary Group Pty ltd T/as The Plenary Unit Trust,Plenary Group,Labor,Australian Labor Party (State of Queensland),1000,,53694
 2015-16,Plumbers Union,Plumbers Union,Labor,Australian Labor Party (State of Queensland),1000,,53702
 2015-16,QCU,QCU,Labor,Australian Labor Party (State of Queensland),1000,,53715
 2015-16,R E & J A Schwarten,R E & J A Schwarten,Labor,Australian Labor Party (State of Queensland),1000,,53724

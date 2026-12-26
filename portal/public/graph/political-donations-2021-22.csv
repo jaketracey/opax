@@ -20,7 +20,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Climate 200 Pty Limited,Climate 200,David Pocock,David Pocock,856382,,25483
 2021-22,Mineralogy Pty Ltd,Mineralogy Pty Ltd,United Australia Party,United Australia Party,671045,,26353
 2021-22,Labor Holdings Pty Ltd,Labor Holdings Pty Ltd,Labor,Australian Labor Party (ALP),600000,yes,23677
-2021-22,Jefferson Investments Pty Ltd,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia,500000,,25747
+2021-22,Jefferson Investments Pty Limited,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia,500000,,25747
 2021-22,Mining and Energy Union,Mining & Energy Union,Labor,Australian Labor Party (ALP),500000,,23789
 2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association",Labor,Australian Labor Party (ALP),500000,,24034
 2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association",Labor,Australian Labor Party (ALP),500000,,24035
@@ -38,7 +38,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Liral Investments No. 4 Pty Ltd,Liral Investments No. 4 Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,304000,,25582
 2021-22,Group Administration Australia Pty Ltd,Group Administration Australia Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),300000,,25970
 2021-22,Hemmes Trading Pty Ltd,Hemmes Trading,Liberal,Liberal Party of Australia,300000,,25735
-2021-22,Jefferson Investments Pty Ltd,Jefferson Investments,Liberal,Liberal Party (W.A. Division) Inc,300000,,25653
+2021-22,Jefferson Investments Pty Limited,Jefferson Investments,Liberal,Liberal Party (W.A. Division) Inc,300000,,25653
 2021-22,Sugolena Pty Limited,Sugolena Holdings Pty Ltd,Liberal,Liberal Party of Australia,300000,,25837
 2021-22,Sugolena Pty Limited,Sugolena Holdings Pty Ltd,Liberal,Liberal Party of Australia,300000,,25838
 2021-22,The Gandel Group Pty Ltd,The Gandel Group,Liberal,Liberal Party of Australia (Victorian Division),300000,,26006
@@ -111,7 +111,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Servcorp Administration Pty Ltd,SERVCORP ADMINISTRATION PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",100000,,26086
 2021-22,Shane Splatt,Shane Splatt,Liberal,Liberal Party of Australia (Victorian Division),100000,,26000
 2021-22,Sugolena Pty Limited,Sugolena Holdings Pty Ltd,Liberal,Liberal Party of Australia,100000,,25836
-2021-22,Tamboran Resources Limited,Tamboran Resources Limited,Nationals,National Party of Australia,100000,,26140
+2021-22,Tamboran Resources,Tamboran Resources Limited,Nationals,National Party of Australia,100000,,26140
 2021-22,Thao Nguyen,"Nguyen, Thao",Liberal,Liberal Party of Australia,100000,,25816
 2021-22,Thao Nguyen,"Nguyen, Thao",Liberal,Liberal Party of Australia,100000,,25817
 2021-22,The Australian Workers' Union,AWU National Office,Labor,Australian Labor Party (ALP),100000,,23280
@@ -168,7 +168,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Voltex Electrical Pty Ltd - Mr Rod Tunley,Voltex Electrical Pty Ltd - Mr Rod Tunley,Liberal,Liberal Party of Australia,55000,,25864
 2021-22,"Shop, Distributive and Allied Employees Association",SHOP DISTRIBUTIVE & ALLIED EMPLOYEES ASSOCIATION NAT BRANCH,Labor,Australian Labor Party (South Australian Branch),53800,,24370
 2021-22,Mineralogy Pty Ltd,Mineralogy Pty Ltd,United Australia Party,United Australia Party,51410,,26363
-2021-22,ACE GUTTERS PTY LTD,ACE GUTTERS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",50000,,26015
+2021-22,Ace Gutters Pty Ltd,ACE GUTTERS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",50000,,26015
 2021-22,Anthony Denny,"DENNY, ANTHONY",Liberal,"Liberal Party of Australia, NSW Division",50000,,26027
 2021-22,Anthony Denny,"DENNY, ANTHONY",Liberal,"Liberal Party of Australia, NSW Division",50000,,26028
 2021-22,Australian Manufacturing Workers' Union,AMWU- South Australian Branch,Labor,Australian Labor Party (South Australian Branch),50000,,24352
@@ -206,7 +206,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Manildra Group,Manildra Group,Labor,Australian Labor Party (ALP),50000,,23718
 2021-22,Manildra Group,Manildra Group,Liberal,Liberal Party of Australia,50000,,25795
 2021-22,Manildra Group,Manildra Group of Companies,Nationals,National Party of Australia,50000,,26136
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Ltd,Labor,Australian Labor Party (ALP),50000,,23738
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Ltd,Labor,Australian Labor Party (ALP),50000,,23738
 2021-22,Meriton Apartments Pty Limited,Meriton Properties,Labor,Australian Labor Party (ALP),50000,,23759
 2021-22,Meriton Apartments Pty Limited,Meriton Group,Liberal,Liberal Party of Australia,50000,,25800
 2021-22,Meriton Apartments Pty Limited,Meriton Group,Liberal,Liberal Party of Australia,50000,,25801
@@ -266,14 +266,14 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,John McEwen House Pty Ltd,John McEwen House Pty Ltd,Nationals,National Party of Australia,40000,yes,26129
 2021-22,John McEwen House Pty Ltd,John McEwen House Pty Ltd,Nationals,National Party of Australia,40000,yes,26130
 2021-22,John McEwen House Pty Ltd,John McEwen House Pty Ltd,Nationals,National Party of Australia,40000,yes,26132
-2021-22,KTQ Group,KTQ Group,Labor,Australian Labor Party (ALP),40000,,23674
+2021-22,KTQ Group Pty Ltd,KTQ Group,Labor,Australian Labor Party (ALP),40000,,23674
 2021-22,LK Creative Pty Ltd,LK Creative,Labor,Australian Labor Party (Victorian Branch),40000,,25389
 2021-22,LK Creative Pty Ltd,LK Creative,Labor,Australian Labor Party (Victorian Branch),40000,,25390
 2021-22,New South Wales Local Government,NEW SOUTH WALES LOCAL GOVERNMENT,Labor,Australian Labor Party (N.S.W. Branch),40000,,24292
 2021-22,Pam Ison,Pam Ison,Animal Justice Party,Animal Justice Party,40000,,23062
-2021-22,SILVER RIVER INVESTMENT HOLDINGS PTY LTD ATF THE FENWICK FAMILY TRUST,SILVER RIVER INVESTMENT HOLDINGS PTY LTD ATF THE FENWICK FAMILY TRUST,Liberal,"Liberal Party of Australia, NSW Division",40000,,26092
 2021-22,"Shop, Distributive and Allied Employees Association",Shop Distributive & Allied Employees' Association Vic Branch,Labor,Australian Labor Party (Victorian Branch),40000,yes,25399
 2021-22,Siesta Holdings Australia Pty Ltd,Siesta Holdings Australia Pty Ltd,Liberal Democratic Party,Liberal Democratic Party,40000,,25512
+2021-22,Silver River Investment Holdings Pty Ltd Limited ATF the Fenwick Family Trust,SILVER RIVER INVESTMENT HOLDINGS PTY LTD ATF THE FENWICK FAMILY TRUST,Liberal,"Liberal Party of Australia, NSW Division",40000,,26092
 2021-22,Sugolena Pty Limited,SUGOLENA HOLDINGS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",40000,,26097
 2021-22,The Violet Bobin Trust,The Violet Bobin Trust,Labor,Australian Labor Party (State of Queensland),40000,yes,25256
 2021-22,The Australian Workers' Union,AWU WA Branch,Labor,Australian Labor Party (Western Australian Branch),39850,,25427
@@ -309,9 +309,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,& Ms Michael and Vicki Quigley,Mr & Ms Michael and Vicki Quigley,Labor,Australian Labor Party (N.S.W. Branch),30000,,24288
 2021-22,AGS World Transport Pty Ltd,AGS World Transport Pty Ltd,Labor,Australian Labor Party (N.S.W. Branch),30000,,24230
 2021-22,Abba Engineering,Abba Engineering,The Great Australian Party,The Great Australian Party,30000,,26273
-2021-22,Airtasker Pty Ltd,Airtasker Pty Ltd,Labor,Australian Labor Party (ALP),30000,,23158
-2021-22,Airtasker Pty Ltd,Airtasker Pty Ltd,Labor,Australian Labor Party (ALP),30000,,23159
-2021-22,Airtasker Pty Ltd,AIRTASKER LTD,Labor,Australian Labor Party (N.S.W. Branch),30000,,24231
+2021-22,Airtasker Limited,Airtasker Pty Ltd,Labor,Australian Labor Party (ALP),30000,,23158
+2021-22,Airtasker Limited,Airtasker Pty Ltd,Labor,Australian Labor Party (ALP),30000,,23159
+2021-22,Airtasker Limited,AIRTASKER LTD,Labor,Australian Labor Party (N.S.W. Branch),30000,,24231
 2021-22,Anacta Strategies Pty Ltd,Anacta Strategies Pty Ltd,Labor,Australian Labor Party (State of Queensland),30000,,24393
 2021-22,Ann Irwin,Ms Ann Irwin,Liberal,Liberal Party of Australia (S.A. Division),30000,,25939
 2021-22,Australian Manufacturing Workers' Union,Automotive Food Metals Engineering Printing & Kindred Industries Union,Labor,Australian Labor Party (State of Queensland),30000,,24457
@@ -329,7 +329,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Great Latitude Pty Ltd,Great Latitude Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,30000,,25556
 2021-22,Higgins 200 Club,Higgins 200 Club,Liberal,Liberal Party of Australia (Victorian Division),30000,yes,25971
 2021-22,Holmes Institute,Holmes Institute,Liberal,Liberal Party of Australia,30000,,25738
-2021-22,J.J. RICHARDS & SONS PTY LTD,JJ Richards & Sons Pty Ltd,Liberal Democratic Party,Liberal Democratic Party (QLD Branch),30000,,25517
+2021-22,J.J. Richards & Sons Pty Ltd,JJ Richards & Sons Pty Ltd,Liberal Democratic Party,Liberal Democratic Party (QLD Branch),30000,,25517
 2021-22,Kew 500 Club,Kew 500 Club,Liberal,Liberal Party of Australia (Victorian Division),30000,yes,25981
 2021-22,Livestock + Rural Transporters Association of SA,Livestock + Rural Transporters Association of SA,Liberal National Party (Qld),Liberal National Party of Queensland,30000,,25583
 2021-22,MAFG Operations Pty Ltd,MAFG OPERATIONS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",30000,,26055
@@ -355,14 +355,14 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,William Taylor Nominees,William Taylor Nominees,David Pocock,David Pocock,30000,,25493
 2021-22,John Hughes,John Hughes,Liberal,Liberal Party (W.A. Division) Inc,29990,,25656
 2021-22,Satterley Property Group Pty Ltd,Satterley Property Group,Labor,Australian Labor Party (Western Australian Branch),28193,,25453
-2021-22,Jefferson Investments Pty Ltd,Jefferson Investments,Liberal,Liberal Party (W.A. Division) Inc,28000,,25652
+2021-22,Jefferson Investments Pty Limited,Jefferson Investments,Liberal,Liberal Party (W.A. Division) Inc,28000,,25652
 2021-22,Regent Motors Group,Regent Motors Group,Liberal,Liberal Party (W.A. Division) Inc,28000,,25672
 2021-22,Australian Manufacturing Workers' Union,Australian Manufacturing Workers' Union,Labor,Australian Labor Party (ALP),27903,,23260
 2021-22,The Australian Workers' Union,The Australian Workers' Union NSW Branch,Labor,Australian Labor Party (N.S.W. Branch),27752,yes,24327
 2021-22,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),27600,,24627
 2021-22,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),27600,,24631
 2021-22,Australian Secure Capital Fund Ltd,Australian Secure Capital Fund Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,27500,,25535
-2021-22,J.J. RICHARDS & SONS PTY LTD,J.J. RICHARDS & SONS PTY LTD,Liberal National Party (Qld),Liberal National Party of Queensland,27500,,25564
+2021-22,J.J. Richards & Sons Pty Ltd,J.J. RICHARDS & SONS PTY LTD,Liberal National Party (Qld),Liberal National Party of Queensland,27500,,25564
 2021-22,Justice Services Pty Ltd,Justice Services Pty Ltd,Labor,Australian Labor Party (State of Queensland),27500,,24826
 2021-22,Morgans Financial Limited,MORGANS FINANCIAL LIMITED,Liberal National Party (Qld),Liberal National Party of Queensland,27500,,25589
 2021-22,St Baker Energy Innovation Trust,St Baker Energy Innovation Trust,Liberal National Party (Qld),Liberal National Party of Queensland,27500,,25609
@@ -391,9 +391,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Henroth Group,Henroth Group,Liberal,Liberal Party of Australia,25000,,25737
 2021-22,Henroth Investments Pty Ltd,HENROTH INVESTMENTS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",25000,,26032
 2021-22,Holdfast Capital,Holdfast Capital,Liberal,Liberal Party of Australia (S.A. Division),25000,,25929
-2021-22,Jefferson Investments Pty Ltd,Jefferson Investments Pty Limited,Labor,Australian Labor Party (ALP),25000,,23622
-2021-22,Jefferson Investments Pty Ltd,Jefferson Investments Pty Limited,Labor,Australian Labor Party (ALP),25000,,23623
-2021-22,Jefferson Investments Pty Ltd,JEFFERSON INVESTMENTS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",25000,,26038
+2021-22,Jefferson Investments Pty Limited,Jefferson Investments Pty Limited,Labor,Australian Labor Party (ALP),25000,,23622
+2021-22,Jefferson Investments Pty Limited,Jefferson Investments Pty Limited,Labor,Australian Labor Party (ALP),25000,,23623
+2021-22,Jefferson Investments Pty Limited,JEFFERSON INVESTMENTS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",25000,,26038
 2021-22,Knox Farms Pty Ltd,Knox Farms Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,25570
 2021-22,Kooyong 200 Club,Kooyong 200 Club,Liberal,Liberal Party of Australia (S.A. Division),25000,yes,25932
 2021-22,Kooyong 200 Club (Liberal Party Victoria),Kooyong 200 Club (Liberal Party Victoria),Liberal,Liberal Party (W.A. Division) Inc,25000,,25660
@@ -412,7 +412,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Margot McKinney,Margot McKinney,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,25585
 2021-22,Mark Cloros,Mark Cloros,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,25586
 2021-22,Marland Mushroom Qld Pty Ltd,Marland Mushroom Qld Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,25587
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Ltd,Labor,Australian Labor Party (ALP),25000,,23736
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Ltd,Labor,Australian Labor Party (ALP),25000,,23736
 2021-22,Meriton Apartments Pty Limited,Meriton Properties,Labor,Australian Labor Party (ALP),25000,,23758
 2021-22,Moelis Australia (MA Financial Group),Moelis Australia (MA Financial Group),Liberal,Liberal Party of Australia (Victorian Division),25000,,25990
 2021-22,Optima Trading Trust,Optima Trading Trust,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,25597
@@ -423,13 +423,13 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Richard Smith,Mr Richard Smith,Liberal,Liberal Party of Australia - Tasmanian Division,25000,,25907
 2021-22,Richard Smith,Mr Richard Smith,Liberal,Liberal Party of Australia - Tasmanian Division,25000,,25908
 2021-22,Roslyn Packer,"PACKER, ROSLYN",Liberal,"Liberal Party of Australia, NSW Division",25000,,26071
-2021-22,SILVER RIVER INVESTMENT HOLDINGS PTY LTD ATF THE FENWICK FAMILY TRUST,SILVER RIVER INVESTMENT HOLDINGS PTY LTD ATF THE FENWICK FAMILY TRUST,Liberal,"Liberal Party of Australia, NSW Division",25000,,26091
-2021-22,SILVER RIVER INVESTMENT HOLDINGS PTY LTD ATF THE FENWICK FAMILY TRUST,SILVER RIVER INVESTMENT HOLDINGS PTY LTD ATF THE FENWICK FAMILY TRUST,Liberal,"Liberal Party of Australia, NSW Division",25000,,26093
 2021-22,"Shop, Distributive and Allied Employees Association",Shop Distributive & Allied Employees' Association Vic Branch,Labor,Australian Labor Party (Victorian Branch),25000,yes,25396
 2021-22,Silver River Investment Holdings Pty Ltd ATF Fenwick Family Trust,Silver River Investment Holdings ATF Fenwick Family Trust,Drew Pavlou Democratic Alliance,Drew Pavlou Democratic Alliance,25000,,25496
+2021-22,Silver River Investment Holdings Pty Ltd Limited ATF the Fenwick Family Trust,SILVER RIVER INVESTMENT HOLDINGS PTY LTD ATF THE FENWICK FAMILY TRUST,Liberal,"Liberal Party of Australia, NSW Division",25000,,26091
+2021-22,Silver River Investment Holdings Pty Ltd Limited ATF the Fenwick Family Trust,SILVER RIVER INVESTMENT HOLDINGS PTY LTD ATF THE FENWICK FAMILY TRUST,Liberal,"Liberal Party of Australia, NSW Division",25000,,26093
 2021-22,Stephen Killelea,"KILLELEA, STEPHEN",Liberal,"Liberal Party of Australia, NSW Division",25000,,26040
 2021-22,Stuart Giles,Stuart Giles,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,25610
-2021-22,Tamboran Resources Limited,Tamboran Resources,Liberal,Liberal Party of Australia,25000,,25848
+2021-22,Tamboran Resources,Tamboran Resources,Liberal,Liberal Party of Australia,25000,,25848
 2021-22,The ARTLU Unit Trust,The ARTLU Unit Trust,Nationals,National Party of Australia - N.S.W.,25000,,26173
 2021-22,Wash It Australia Pty Ltd,Wash It Australia Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,25623
 2021-22,Wayne McCrae,Wayne McCrae,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,25624
@@ -449,7 +449,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Cryptoloc Technology Pty Ltd,Cryptoloc Technology Pty Ltd,Labor,Australian Labor Party (State of Queensland),22000,,24651
 2021-22,Cryptoloc Technology Pty Ltd,CRYPTOLOC TECHNOLOGY PTY LTD,Liberal National Party (Qld),Liberal National Party of Queensland,22000,,25543
 2021-22,Golden Vision Biggera Waters GC Pty Ltd,Golden Vision Biggera Waters GC Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,22000,,25554
-2021-22,J.J. RICHARDS & SONS PTY LTD,J.J. RICHARDS & SONS PTY LTD,Liberal National Party (Qld),Liberal National Party of Queensland,22000,,25565
+2021-22,J.J. Richards & Sons Pty Ltd,J.J. RICHARDS & SONS PTY LTD,Liberal National Party (Qld),Liberal National Party of Queensland,22000,,25565
 2021-22,John Bell Management,JOHN BELL MANAGEMENT PTY. LTD.,Liberal National Party (Qld),Liberal National Party of Queensland,22000,,25568
 2021-22,Aria Restaurant,Aria Restaurant,Labor,Australian Labor Party (ALP),21369,,23196
 2021-22,Pradeep Pathi,"PATHI, PRADEEP",Liberal,"Liberal Party of Australia, NSW Division",21272,,26074
@@ -458,7 +458,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Peter Lynch (Candidate),Peter Lynch (Candidate),Labor,Australian Labor Party (Victorian Branch),20238,,25392
 2021-22,Coogee Chemicals,Coogee Chemicals,Liberal,Liberal Party (W.A. Division) Inc,20083,,25643
 2021-22,Mervyn Tomkins,Mervyn Tomkins,Australian Christians,Australian Christians,20050,,23064
-2021-22,Airtasker Pty Ltd,Airtasker,Labor,Australian Labor Party (Victorian Branch),20000,,25349
+2021-22,Airtasker Limited,Airtasker,Labor,Australian Labor Party (Victorian Branch),20000,,25349
 2021-22,Alan and Jennifer Acton,Alan and Jennifer Acton,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,25531
 2021-22,Australian Gypsum,Australian Gypsum,Liberal,Liberal Party (W.A. Division) Inc,20000,,25637
 2021-22,Australian Gypsum,Australian Gypsum,Liberal,Liberal Party of Australia (Victorian Division),20000,,25950
@@ -516,7 +516,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Maree Markrillos,Maree Markrillos,Liberal,Liberal Party of Australia (Victorian Division),20000,,25987
 2021-22,Margaret Perrott,Margaret Perrott,Victorian Socialists,Victorian Socialists,20000,,26366
 2021-22,Maritime Union of Australia,Maritime Union Queensland Branch,Labor,Australian Labor Party (State of Queensland),20000,,24906
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),20000,,24934
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),20000,,24934
 2021-22,Mineral Resources Limited,Mineral Resources Ltd,Nationals,National Party of Australia (WA) Inc,20000,,26191
 2021-22,N G P Melbourne Investments Pty Ltd,N G P MELBOURNE INVESTMENTS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",20000,,26058
 2021-22,National Club Ltd,National Club Limited,Nationals,National Party of Australia - N.S.W.,20000,,26157
@@ -541,7 +541,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Sixmilebridge Pty Limited,Sixmilebridge Pty Limited,Nationals,National Party of Australia,20000,,26139
 2021-22,Slater and Gordon,Slater & Gordon,Labor,Australian Labor Party (Victorian Branch),20000,,25401
 2021-22,Stephen Hill,Stephen Hill,Liberal,Liberal Party of Australia (Victorian Division),20000,,26002
-2021-22,Tamboran Resources Limited,Tamboran Resources,Labor,Australian Labor Party (ALP),20000,,24087
+2021-22,Tamboran Resources,Tamboran Resources,Labor,Australian Labor Party (ALP),20000,,24087
 2021-22,Tamboran Services Pty Ltd,TAMBORAN SERVICES,Labor,Australian Labor Party (South Australian Branch),20000,,24373
 2021-22,The 500 Club,500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,25629
 2021-22,The Trustee for PG Trust - Power Group,The Trustee for PG Trust - Power Group,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,25621
@@ -604,9 +604,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Joanne Bromilow,"BROMILOW, JOANNE",Liberal,"Liberal Party of Australia, NSW Division",15600,,26024
 2021-22,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),15412,,24622
 2021-22,Abhimanyu Kumar,Abhimanyu Kumar,Labor,Australian Labor Party (Victorian Branch),15000,,25348
-2021-22,Airtasker Pty Ltd,Airtasker Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25530
-2021-22,Airtasker Pty Ltd,Airtasker Ltd,Liberal,Liberal Party (W.A. Division) Inc,15000,,25631
-2021-22,Airtasker Pty Ltd,Airtasker,Liberal,Liberal Party of Australia (Victorian Division),15000,,25948
+2021-22,Airtasker Limited,Airtasker Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25530
+2021-22,Airtasker Limited,Airtasker Ltd,Liberal,Liberal Party (W.A. Division) Inc,15000,,25631
+2021-22,Airtasker Limited,Airtasker,Liberal,Liberal Party of Australia (Victorian Division),15000,,25948
 2021-22,Annland Pty Ltd,Annland Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25532
 2021-22,Aria Property Group,Aria Property Group,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25533
 2021-22,Arthur Liu,Arthur Liu,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25534
@@ -641,7 +641,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Kooyong 200 Club (Liberal Party Victoria),Kooyong 200 Club (Liberal Party Victoria),Liberal,Liberal Party (W.A. Division) Inc,15000,,25662
 2021-22,Liberal Party of Australia (Victoria Division) Kooyong 200 Club,Liberal Party of Australia (Victoria Division) Kooyong 200 Club,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25578
 2021-22,Liberal Party of Australia (Victoria Division) Kooyong 200 Club,LIBERAL PARTY OF AUSTRALIA (VICTORIA DIVISION) KOOYONG 200 CLUB,Liberal,"Liberal Party of Australia, NSW Division",15000,,26053
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn,Labor,Australian Labor Party (Victorian Branch),15000,,25391
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn,Labor,Australian Labor Party (Victorian Branch),15000,,25391
 2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Lawyers,Labor,Australian Labor Party (Western Australian Branch),15000,,25444
 2021-22,Mur Land Pty Ltd,Mur Land Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25590
 2021-22,NIOA Nominees Pty Ltd,Nioa,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25593
@@ -723,17 +723,17 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Howitt Nominees Pty Ltd,Howitt Nominees Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),10000,,25973
 2021-22,Ivycliff Pty Ltd,Ivycliff Pty Ltd,Labor,Australian Labor Party (State of Queensland),10000,,24796
 2021-22,Jean Le Quesne,Jean Le Quesne,Greens,The Greens (WA) Inc,10000,,26307
-2021-22,Jefferson Investments Pty Ltd,Jefferson Investments Pty Limited,Labor,Australian Labor Party (ALP),10000,,23624
+2021-22,Jefferson Investments Pty Limited,Jefferson Investments Pty Limited,Labor,Australian Labor Party (ALP),10000,,23624
 2021-22,Jennifer Parsons,Jennifer Parsons,One Nation,Pauline Hanson's One Nation,10000,,26206
 2021-22,John Baker,John Baker,Labor,Australian Labor Party (ALP),10000,,23632
 2021-22,Jonathan Sriranganathan,Jonathan Sriranganathan,Greens,Queensland Greens,10000,,26237
 2021-22,Kinetic Group Services Pty Ltd,Kinetic Group Services,Labor,Australian Labor Party (ALP),10000,,23670
 2021-22,Macquarie Group Limited,Macquarie Group Services Australia Pty Limited,Labor,Australian Labor Party (ALP),10000,,23707
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),10000,,24921
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),10000,,24922
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),10000,,24924
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),10000,,24928
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),10000,,24929
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),10000,,24921
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),10000,,24922
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),10000,,24924
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),10000,,24928
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),10000,,24929
 2021-22,Max Beck,Max Beck,Labor,Australian Labor Party (ALP),10000,,23743
 2021-22,Michael & Karen Gutman,Michael & Karen Gutman,Labor,Australian Labor Party (ALP),10000,,23764
 2021-22,Mike Fitzpatrick,Mike Fitzpatrick,Labor,Australian Labor Party (ALP),10000,,23776
@@ -789,14 +789,14 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Wise Employment,Wise Employment,Labor,Australian Labor Party (ALP),7500,,24219
 2021-22,The Australian Workers' Union,The Australian Workers Union of Employees Queensland,Labor,Australian Labor Party (State of Queensland),7000,yes,25162
 2021-22,Australian Services Union,Australian Municipal Administrative Clerical and Services Union Queensland (Services and Northern Administrative) Branch,Labor,Australian Labor Party (State of Queensland),6810,yes,24435
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),6600,,24916
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),6600,,24916
 2021-22,The Pharmacy Guild of Australia,The Pharmacy Guild of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),6600,,25235
 2021-22,Paddy Ramanathan,Paddy Ramanathan,Labor,Australian Labor Party (ALP),6000,,23874
 2021-22,Anacta Strategies Pty Ltd,Anacta Strategies Pty Ltd,Labor,Australian Labor Party (State of Queensland),5500,,24395
 2021-22,Australian Services Union,Australian Municipal Administrative Clerical and Services Union Queensland (Services and Northern Administrative) Branch,Labor,Australian Labor Party (State of Queensland),5500,yes,24439
 2021-22,Cairns Maritime Activists Social Club,Cairns Maritime Activists Social Club,Labor,Australian Labor Party (State of Queensland),5500,,24528
 2021-22,David Westlake,David Westlake,Labor,Australian Labor Party (State of Queensland),5500,,24664
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),5500,,24919
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),5500,,24919
 2021-22,Meriton Apartments Pty Limited,Meriton Properties Pty Ltd,Labor,Australian Labor Party (State of Queensland),5500,,24941
 2021-22,Retail Guild of Australia Inc,Retail Guild of Australia Inc,Labor,Australian Labor Party (State of Queensland),5500,,25047
 2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),5287,,25277
@@ -837,10 +837,10 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,MUA NT,MUA NT,Labor,Australian Labor Party (ALP),5000,,23802
 2021-22,Macquarie Technology Group Ltd,Macquarie Telecom,Labor,Australian Labor Party (ALP),5000,,23713
 2021-22,Magnum Australia Pty Ltd,Magnum Australia Pty Ltd,Labor,Australian Labor Party (State of Queensland),5000,,24901
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),5000,,24920
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),5000,,24925
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),5000,,24927
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),5000,,24930
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),5000,,24920
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),5000,,24925
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),5000,,24927
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),5000,,24930
 2021-22,Mervyn Basserabe,Mervyn Basserabe,Labor,Australian Labor Party (ALP),5000,,23760
 2021-22,Murray Haseler,Murray Haseler,Sustainable Australia Party,Affordable Housing Now - Sustainable Australia Party,5000,,23045
 2021-22,Paddy Ramanathan,Paddy Ramanathan,Labor,Australian Labor Party (ALP),5000,,23875
@@ -897,15 +897,15 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Ti Matthew Wilson-Brown,Ti Matthew Wilson-Brown,Greens,Queensland Greens,4000,,26263
 2021-22,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),3973,,24600
 2021-22,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),3872,,24601
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Ltd,Labor,Australian Labor Party (ALP),3829,,23740
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),3754,,24933
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Ltd,Labor,Australian Labor Party (ALP),3829,,23740
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),3754,,24933
 2021-22,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),3687,,24599
 2021-22,The Australian Workers' Union,The Australian Workers Union of Employees Queensland,Labor,Australian Labor Party (State of Queensland),3635,yes,25167
 2021-22,Anacta Strategies Pty Ltd,Anacta Strategies Pty Ltd,Labor,Australian Labor Party (State of Queensland),3611,,24392
 2021-22,Kerry Shine,Kerry Shine,Labor,Australian Labor Party (State of Queensland),3550,,24844
 2021-22,Australian Manufacturing Workers' Union,Automotive Food Metals Engineering Printing & Kindred Industries Union,Labor,Australian Labor Party (State of Queensland),3520,,24461
 2021-22,Peter Capp,Peter Capp,Labor,Australian Labor Party (ALP),3500,,23892
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),3408,,24932
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),3408,,24932
 2021-22,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),3349,,24588
 2021-22,Australian Services Union,Australian Municipal Administrative Clerical and Services Union Queensland (Services and Northern Administrative) Branch,Labor,Australian Labor Party (State of Queensland),3300,yes,24440
 2021-22,Shayne Neumann,Shayne Neumann,Labor,Australian Labor Party (State of Queensland),3300,,25097
@@ -924,7 +924,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Frank Rochford,Frank Rochford,Labor,Australian Labor Party (ALP),3000,,23495
 2021-22,Gary Mahon,Gary Mahon,Labor,Australian Labor Party (State of Queensland),3000,,24733
 2021-22,Justin Ryan,Justin Ryan,Australian Progressives,Australian Progressives,3000,,25472
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),3000,,24926
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),3000,,24926
 2021-22,McInnes Wilson Lawyers,McInnes Wilson Lawyers Pty Ltd,Labor,Australian Labor Party (State of Queensland),3000,,24937
 2021-22,Oakcharm Pty Ltd,Oakcharm Pty Ltd,Labor,Australian Labor Party (State of Queensland),3000,,24977
 2021-22,Peter Capp,Peter Capp,Labor,Australian Labor Party (ALP),3000,,23891
@@ -933,7 +933,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Ti Matthew Wilson-Brown,Ti Matthew Wilson-Brown,Greens,Queensland Greens,3000,,26258
 2021-22,Toowoomba Trades and Labour Council,Toowoomba Trades and Labour Council,Labor,Australian Labor Party (State of Queensland),3000,,25259
 2021-22,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),2988,,24614
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),2982,,24931
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),2982,,24931
 2021-22,Galibier Partners Pty Ltd,Galibier Partners Pty Ltd,Labor,Australian Labor Party (State of Queensland),2850,,24731
 2021-22,Kevin Rudd,Kevin Rudd,Labor,Australian Labor Party (State of Queensland),2721,,24846
 2021-22,Anacta Strategies Pty Ltd,Anacta Strategies Pty Ltd,Labor,Australian Labor Party (State of Queensland),2665,,24400
@@ -1346,7 +1346,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Lesley McFarlane,Lesley McFarlane,Labor,Australian Labor Party (State of Queensland),1000,,24885
 2021-22,Malcolm McLean,Malcolm McLean,Labor,Australian Labor Party (State of Queensland),1000,,24902
 2021-22,Mary Maher,Mary Maher,Labor,Australian Labor Party (State of Queensland),1000,,24911
-2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1000,,24923
+2021-22,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),1000,,24923
 2021-22,McInnes Wilson Lawyers,McInnes Wilson Lawyers Pty Ltd,Labor,Australian Labor Party (State of Queensland),1000,,24938
 2021-22,Meaghan Scanlon,Meaghan Scanlon,Labor,Australian Labor Party (State of Queensland),1000,,24939
 2021-22,Michael Stewart,Michael Stewart,Labor,Australian Labor Party (State of Queensland),1000,,24944

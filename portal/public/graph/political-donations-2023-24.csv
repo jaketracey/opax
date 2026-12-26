@@ -39,7 +39,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2023-24,J.J. Richards & Sons Pty Ltd,J.J. Richards & Sons Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,50000,,12541
 2023-24,Jessica Kathleen Chiodo-Reidy,Jessica Kathleen Chiodo-Reidy,Greens,Australian Greens,50000,,10451
 2023-24,John Calvert-Jones,John Calvert-Jones,Liberal,Liberal Party of Australia (Victorian Division),50000,,12728
-2023-24,Meriton Apartments,Meriton Apartments,Liberal,Liberal Party of Australia,50000,,12668
+2023-24,Meriton Apartments Pty Limited,Meriton Apartments,Liberal,Liberal Party of Australia,50000,,12668
 2023-24,Murray Eric Haseler,Murray Eric Haseler,Greens,Australian Greens,50000,,10452
 2023-24,Plymouth Pty Ltd,PLYMOUTH PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",50000,,12767
 2023-24,Servcorp Administration Pty Ltd,SERVCORP ADMINISTRATION PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",50000,,12768
@@ -411,9 +411,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2023-24,Wendy Bourne,Wendy Bourne,Labor,Australian Labor Party (State of Queensland),600,,12430
 2023-24,Charles Strunk,Charles Strunk,Labor,Australian Labor Party (State of Queensland),501,,11735
 2023-24,Connor Wood,Connor Wood,Labor,Australian Labor Party (State of Queensland),501,,11886
-2023-24,EMILY's List Australia,EMILY's List Australia,Labor,Australian Labor Party (State of Queensland),501,yes,11956
-2023-24,EMILY's List Australia,EMILY's List Australia,Labor,Australian Labor Party (State of Queensland),501,yes,11957
-2023-24,EMILY's List Australia,EMILY's List Australia,Labor,Australian Labor Party (State of Queensland),501,yes,11958
+2023-24,Emily's List (Australia),EMILY's List Australia,Labor,Australian Labor Party (State of Queensland),501,yes,11956
+2023-24,Emily's List (Australia),EMILY's List Australia,Labor,Australian Labor Party (State of Queensland),501,yes,11957
+2023-24,Emily's List (Australia),EMILY's List Australia,Labor,Australian Labor Party (State of Queensland),501,yes,11958
 2023-24,Helen Abrahams,Helen Abrahams,Labor,Australian Labor Party (State of Queensland),501,,11994
 2023-24,Neil Roberts,Neil Roberts,Labor,Australian Labor Party (State of Queensland),501,,12190
 2023-24,Neil Roberts,Neil Roberts,Labor,Australian Labor Party (State of Queensland),501,,12191

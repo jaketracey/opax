@@ -41,7 +41,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2006-07,Mineralogy Pty Ltd,Minerology Pty Ltd,Labor,Australian Labor Party (Western Australian Branch),85000,,88931
 2006-07,Mambare Pty Limited,Mambare Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",79684,,89243
 2006-07,Beneficiaries of NFEF,Beneficiaries of NFEF,Nationals,National Party of Australia - N.S.W.,77925,,89339
-2006-07,Almona Pty Ltd T/as Parklea Markets,Almona Pty Ltd T/as Parklea Markets,Liberal,"Liberal Party of Australia, NSW Division",75000,,89167
+2006-07,Almona Pty Ltd,Almona Pty Ltd T/as Parklea Markets,Liberal,"Liberal Party of Australia, NSW Division",75000,,89167
 2006-07,Australia and New Zealand Banking Group Limited,ANZ Banking Group limited,Labor,Australian Labor Party (ALP),75000,,88427
 2006-07,Paul Ramsay Holdings Pty Limited,Paul Ramsay Holdings Pty Limited,Liberal,"Liberal Party of Australia, NSW Division",75000,,89273
 2006-07,Richard Vereker,Mr Richard Vereker,Labor,Australian Labor Party (N.S.W. Branch),75000,,88686
@@ -62,8 +62,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2006-07,Bone Enterprises Pty Ltd,Bone Enterprises Pty Ltd,Nationals,National Party of Australia (Queensland),50000,,89371
 2006-07,Brescia Investments,Brescia Investments Pty Ltd,Labor,Australian Labor Party (State of Queensland),50000,,88841
 2006-07,British American Tobacco Australia Limited,British American Tobacco,Liberal,Liberal Party of Australia,50000,,88983
-2006-07,Coles Myer Limited,Coles Myer Limited,Labor,Australian Labor Party (ALP),50000,,88444
-2006-07,Coles Myer Limited,Coles Myer Limited,Liberal,Liberal Party of Australia,50000,,88988
+2006-07,Coles Myer,Coles Myer Limited,Labor,Australian Labor Party (ALP),50000,,88444
+2006-07,Coles Myer,Coles Myer Limited,Liberal,Liberal Party of Australia,50000,,88988
 2006-07,"Communications, Electrical and Plumbing Union of Australia",CEPU Plumbing Division,Labor,Australian Labor Party (ALP),50000,,88440
 2006-07,Consolidated Construction Group,Consolidated Construction Group Pty Ltd,Labor,Australian Labor Party (State of Queensland),50000,,88850
 2006-07,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU Mining & Energy Division,Labor,Australian Labor Party (N.S.W. Branch),50000,,88555
@@ -75,7 +75,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2006-07,Grollo Australia Pty Ltd,Grollo Australia Pty Ltd,Liberal,Liberal Party of Australia,50000,,89001
 2006-07,Hunter Land Group of Companies,Hunter Land Group of Companies,Labor,Australian Labor Party (N.S.W. Branch),50000,,88621
 2006-07,JE Atkinson & Associates Pty Ltd,JE Atkinson & Associates Pty Ltd,Labor,Australian Labor Party (State of Queensland),50000,,88856
-2006-07,Jefferson Investments Pty Ltd,Jefferson Investments Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",50000,,89228
+2006-07,Jefferson Investments Pty Limited,Jefferson Investments Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",50000,,89228
 2006-07,John McEwen House Pty Ltd,John McEwen House Pty Ltd,Nationals,National Party of Australia,50000,yes,89326
 2006-07,Leighton Holdings,Leighton Holdings Limited,Liberal,Liberal Party of Australia,50000,,89008
 2006-07,Meriton Premier Apartments,Meriton Premier Apartments,Liberal,"Liberal Party of Australia, NSW Division",50000,,89256
@@ -110,7 +110,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2006-07,Resort Corp Admin Pty Ltd,Resort Corp Admin Pty Ltd,Labor,Australian Labor Party (State of Queensland),35000,,88873
 2006-07,Youngers,Youngers,Liberal,Liberal Party of Australia - Queensland Division,34597,,89102
 2006-07,Ventura Motors Pty Ltd,Ventura Motors Pty Ltd,Labor,Australian Labor Party (Victorian Branch),33400,,88920
-2006-07,ABN Amro Morgans,ABN Amro Morgans,Liberal,Liberal Party of Australia - Queensland Division,33000,,89044
+2006-07,ABN AMRO Morgans,ABN Amro Morgans,Liberal,Liberal Party of Australia - Queensland Division,33000,,89044
 2006-07,Merino Tavern,Merino Tavern,Liberal,"Liberal Party of Australia, NSW Division",30397,,89254
 2006-07,Australian Hotels Association,Australian Hotels Association (NSW),Liberal,"Liberal Party of Australia, NSW Division",30000,,89174
 2006-07,Corporate Advisors Australia,Corporate Advisors Australia,Nationals,National Party of Australia (WA) Inc,30000,,89389
@@ -123,7 +123,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2006-07,Mowburn Nominees,Mowburn Nominees,Nationals,National Party of Australia (Queensland),29000,,89383
 2006-07,Cyclone Advertising,Cyclone Advertising,Greens,Australian Greens,28000,,88417
 2006-07,Pat Mackle,Pat Mackle,Greens,The Australian Greens - Victoria,26614,,89400
-2006-07,John Holland Group Pty Ltd,John Holland Group Pty Ltd,Liberal,Liberal Party of Australia,26000,,89004
+2006-07,John Holland Group P/L,John Holland Group Pty Ltd,Liberal,Liberal Party of Australia,26000,,89004
 2006-07,& Mrs J.d & R Woodward,Mr & Mrs J.D & R Woodward,Nationals,National Party of Australia (Queensland),25000,,89384
 2006-07,ASX Operations Pty Ltd,ASX Operations Pty Ltd,Liberal,Liberal Party of Australia,25000,,88976
 2006-07,Adelaide Brighton Ltd,Adelaide Brighton Ltd,Labor,Australian Labor Party (South Australian Branch),25000,,88817
@@ -135,12 +135,12 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2006-07,Australian Hotels Association,Australian Hotels Association,Liberal,Liberal Party of Australia (S.A. Division),25000,,89110
 2006-07,Berkeley Road Developments Pty Limited,Berkeley Road Developments Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",25000,,89183
 2006-07,Burswood Entertainment Complex,Burswood Entertainment Complex,Labor,Australian Labor Party (Western Australian Branch),25000,,88928
-2006-07,CSR Limited,CSR Limited,Labor,Australian Labor Party (ALP),25000,,88446
-2006-07,CSR Limited,CSR Limited,Liberal,Liberal Party of Australia,25000,,88989
 2006-07,Cameron and Myers Solicitors,Cameron and Myers Solicitors,Liberal,"Liberal Party of Australia, NSW Division",25000,,89192
 2006-07,Casey Business Briefing Club,The Casey Business Briefing Club,Liberal,Liberal Party of Australia (Victorian Division),25000,yes,89153
 2006-07,Coca-Cola Amatil Limited,Coca Cola Amatil Limited,Labor,Australian Labor Party (Victorian Branch),25000,,88898
 2006-07,Coca-Cola Amatil Limited,Coca-Cola Amatil Limited,Liberal,"Liberal Party of Australia, NSW Division",25000,,89198
+2006-07,Csr Limited,CSR Limited,Labor,Australian Labor Party (ALP),25000,,88446
+2006-07,Csr Limited,CSR Limited,Liberal,Liberal Party of Australia,25000,,88989
 2006-07,DPC Administration Pty Ltd,DPC Administration Pty Ltd,Liberal,Liberal Party of Australia,25000,,88992
 2006-07,David Darling,Mr David Darling,Liberal,Liberal Party of Australia,25000,,89018
 2006-07,Deutsche Bank AG,Deutsche Bank AG,Liberal,Liberal Party of Australia,25000,,88991
@@ -150,7 +150,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2006-07,Greg Bundy,Mr Greg Bundy,Liberal,"Liberal Party of Australia, NSW Division",25000,,89258
 2006-07,H C Mitchell,H C Mitchell,Labor,Australian Labor Party (Victorian Branch),25000,,88904
 2006-07,Hot Springs Pty Ltd,Hot Springs Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",25000,,89219
-2006-07,JJ Richards & Sons Pty Ltd,JJ Richards & Sons Pty Ltd,Liberal,Liberal Party of Australia,25000,,89003
+2006-07,J.J. Richards & Sons Pty Ltd,JJ Richards & Sons Pty Ltd,Liberal,Liberal Party of Australia,25000,,89003
 2006-07,Johnson Property Group Pty Limited,Johnson Property Group Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",25000,,89230
 2006-07,Kendall Grange Properties Pty Limited,Kendall Grange Properties Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",25000,,89233
 2006-07,Leda Holdings Pty Ltd,Leda Holdings Pty Limited,Liberal,"Liberal Party of Australia, NSW Division",25000,,89235
@@ -168,8 +168,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2006-07,AA & CJ Agterhuis,AA & CJ Agterhuis,Liberal,Liberal Party of Australia (Victorian Division),20000,,89115
 2006-07,ABN Amro,ABN AMRO,Liberal,"Liberal Party of Australia, NSW Division",20000,,89164
 2006-07,Accor Asia Pacific Ltd,Accor Asia Pacific,Labor,Australian Labor Party (N.S.W. Branch),20000,,88483
-2006-07,Argos Investments Pty Ltd,Argos Investments Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",20000,,89170
-2006-07,Argos Investments Pty Ltd,Argos Investments Pty Ltd,Nationals,National Party of Australia - N.S.W.,20000,,89335
+2006-07,Argos Investments Pty Limited,Argos Investments Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",20000,,89170
+2006-07,Argos Investments Pty Limited,Argos Investments Pty Ltd,Nationals,National Party of Australia - N.S.W.,20000,,89335
 2006-07,Australian Hotels Association,Australian Hotels Association,Labor,Australian Labor Party (Victorian Branch),20000,,88893
 2006-07,"Australian Rail, Tram and Bus Industry Union","Rail, Bus & Tram Union",Labor,Australian Labor Party (State of Queensland),20000,,88871
 2006-07,Babcock & Brown,Babcock & Brown Pty Ltd,Liberal,Liberal Party of Australia,20000,,88981
@@ -214,13 +214,13 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2006-07,Wagners Concrete,Wagners Concrete,Labor,Australian Labor Party (State of Queensland),20000,,88883
 2006-07,Wesfarmers Limited,Wesfarmers Limited,Liberal,Liberal Party of Australia,20000,,89038
 2006-07,The Monash Club,The Monash Club,Liberal,Liberal Party of Australia (Victorian Division),18000,yes,89155
-2006-07,Coles Myer Limited,Coles Myer Ltd,Nationals,National Party of Australia,17500,,89325
+2006-07,Coles Myer,Coles Myer Ltd,Nationals,National Party of Australia,17500,,89325
 2006-07,Chris Picone,Mr Chris Picone,Nationals,National Party of Australia - N.S.W.,17270,,89347
 2006-07,M/- Lesley Clark,M/- Lesley Clark,Labor,Australian Labor Party (State of Queensland),17168,,88861
 2006-07,M/- Mauro Balzarini,M/- Mauro Balzarini,Liberal,Liberal Party (W.A. Division) Inc,17000,,88955
 2006-07,Focus Publishing,Focus Publishing,Labor,Australian Labor Party (N.S.W. Branch),16500,,88587
 2006-07,ATM Tours,ATM Tours,Liberal,Liberal Party of Australia - Queensland Division,15402,,89046
-2006-07,ABN Amro Morgans,ABN Amro Morgans Limited,Labor,Australian Labor Party (State of Queensland),15000,,88826
+2006-07,ABN AMRO Morgans,ABN Amro Morgans Limited,Labor,Australian Labor Party (State of Queensland),15000,,88826
 2006-07,Alex Sundich/Mariner Financial,Alex Sundich/Mariner Financial,Liberal,"Liberal Party of Australia, NSW Division",15000,,89165
 2006-07,Australand Holdings Ltd,Australand Holdings Limited,Labor,Australian Labor Party (Victorian Branch),15000,,88891
 2006-07,Brescia Investments,Brescia Investments,Liberal,Liberal Party of Australia - Queensland Division,15000,,89056
@@ -228,11 +228,11 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2006-07,Corporate Advisors Australia,Corporate Advisors Australia,Liberal,Liberal Party (W.A. Division) Inc,15000,,88945
 2006-07,ETSA Utilities,ETSA Utilities,Labor,Australian Labor Party (South Australian Branch),15000,,88821
 2006-07,ETSA Utilities,ETSA Utilities,Liberal,Liberal Party of Australia (S.A. Division),15000,,89111
-2006-07,FKP Limited,FKP Limited,Labor,Australian Labor Party (State of Queensland),15000,,88855
+2006-07,FKP,FKP Limited,Labor,Australian Labor Party (State of Queensland),15000,,88855
 2006-07,J.J. Richards & Sons Pty Ltd,J J Richards & Sons Pty Ltd,Liberal,Liberal Party of Australia - Queensland Division,15000,,89075
-2006-07,Jefferson Investments Pty Ltd,Jefferson Investments Pty Limited,Nationals,National Party of Australia (Queensland),15000,,89374
+2006-07,Jefferson Investments Pty Limited,Jefferson Investments Pty Limited,Nationals,National Party of Australia (Queensland),15000,,89374
 2006-07,Jumbuck House,Jumbuck House,Liberal,Liberal Party of Australia (S.A. Division),15000,,89112
-2006-07,Justa P/L,Justa P/L,Liberal,Liberal Party of Australia - Queensland Division,15000,,89076
+2006-07,Justa Pty Ltd,Justa P/L,Liberal,Liberal Party of Australia - Queensland Division,15000,,89076
 2006-07,Macquarie Group Limited,Macquarie Bank Limited,Liberal,"Liberal Party of Australia, NSW Division",15000,,89242
 2006-07,Philip Morris Limited,Philip Morris Limited,Liberal,Liberal Party of Australia (Victorian Division),15000,,89144
 2006-07,Smorgon Steel Group Ltd,Smorgon Steel Group Limited,Liberal,Liberal Party of Australia,15000,,89031
@@ -254,7 +254,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2006-07,The Pharmacy Guild of Australia,The Pharmacy Guild of Australia NSW Branch,Liberal,"Liberal Party of Australia, NSW Division",12000,,89301
 2006-07,Buildev Development (NSW) Pty Ltd,Buildev Development (NSW) Pty Ltd,Labor,Australian Labor Party (N.S.W. Branch),11760,,88545
 2006-07,Ventura Bus Lines,Ventura Bus Lines Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),11700,,89159
-2006-07,Coles Myer Limited,Coles Myer Limited,Liberal,Liberal Party of Australia (Victorian Division),11000,,89123
+2006-07,Coles Myer,Coles Myer Limited,Liberal,Liberal Party of Australia (Victorian Division),11000,,89123
 2006-07,Jae My Holdings Pty Ltd,Jae My Holdings Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",11000,,89227
 2006-07,Zero1Zero,Zero1Zero,Liberal,"Liberal Party of Australia, NSW Division",11000,,89319
 2006-07,Medicines Australia Limited,Medicines Australia Inc,Liberal,Liberal Party of Australia - Queensland Division,10526,,89081

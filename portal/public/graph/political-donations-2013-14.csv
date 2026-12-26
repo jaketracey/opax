@@ -92,9 +92,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Warwick Hunt,Warwick Hunt,Australian Citizens Party,Australian Citizens Party,100000,,62067
 2013-14,Wen Cheng Guo,WEN CHENG GUO,Labor,Australian Labor Party (N.S.W. Branch),100000,,62898
 2013-14,"XU, Jingui","XU, JINGUI",Labor,Australian Labor Party (N.S.W. Branch),100000,,62899
-2013-14,Yuhu Group Australia,YUHU GROUP (AUSTRALIA) PTY LTD,Labor,Australian Labor Party (N.S.W. Branch),100000,,62901
-2013-14,Yuhu Group Australia,Yuhu Group Australia,Liberal,Liberal Party (W.A. Division) Inc,100000,,63462
-2013-14,Yuhu Group Australia,Yuhu Group Australia,Liberal,Liberal Party (W.A. Division) Inc,100000,,63463
+2013-14,Yuhu Group (Australia) Pty Ltd,YUHU GROUP (AUSTRALIA) PTY LTD,Labor,Australian Labor Party (N.S.W. Branch),100000,,62901
+2013-14,Yuhu Group (Australia) Pty Ltd,Yuhu Group Australia,Liberal,Liberal Party (W.A. Division) Inc,100000,,63462
+2013-14,Yuhu Group (Australia) Pty Ltd,Yuhu Group Australia,Liberal,Liberal Party (W.A. Division) Inc,100000,,63463
 2013-14,Yuhu Group[,YUHU GROUP[,Labor,Australian Labor Party (N.S.W. Branch),100000,,62902
 2013-14,Zafcan Pty Ltd,Zafcan Pty Ltd,Liberal,Liberal Party of Australia,100000,,63568
 2013-14,Zip Heaters (Aust) Pty Ltd,Zip Heaters (Aust) Pty Ltd,Liberal,Liberal Party of Australia,100000,,63569
@@ -120,14 +120,14 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU Mining & Energy Division Qld District,Labor,Australian Labor Party (ALP),60000,,62316
 2013-14,Menzies 200 Club,Menzies 200 Club,Liberal,Liberal Party of Australia (Victorian Division),60000,yes,63660
 2013-14,The Eros Association,The Eros Association,Australian Sex Party,Australian Sex Party,60000,,63241
-2013-14,Yuhu Group Australia,Yuhu Group (Australia) Pty Ltd,Labor,Australian Labor Party (ALP),60000,,62791
-2013-14,"Laundy Trading Pty Ltd, 38 000 497 254","Laundy Trading Pty Ltd, 38 000 497 254",Liberal,"Liberal Party of Australia, NSW Division",58000,,63715
+2013-14,Yuhu Group (Australia) Pty Ltd,Yuhu Group (Australia) Pty Ltd,Labor,Australian Labor Party (ALP),60000,,62791
+2013-14,Laundy Trading Pty Ltd,"Laundy Trading Pty Ltd, 38 000 497 254",Liberal,"Liberal Party of Australia, NSW Division",58000,,63715
 2013-14,Community and Public Sector Union,CPSU National,Labor,Australian Labor Party (ALP),57460,,62351
 2013-14,United Voice,United Voice National,Labor,Australian Labor Party (ALP),56087,,62737
 2013-14,United Voice,United Voice,Labor,Australian Labor Party (Victorian Branch),56000,,63191
 2013-14,Brett Beaumont Whitford,Brett Beaumont Whitford,Liberal,Liberal Party of Australia (S.A. Division),55000,,63598
 2013-14,MUA National,MUA National,Labor,Australian Labor Party (ALP),54446,,62520
-2013-14,"Ace Gutters Pty Ltd, 49 001 885 276","Ace Gutters Pty Ltd, 49 001 885 276",Liberal,"Liberal Party of Australia, NSW Division",50000,,63687
+2013-14,Ace Gutters Pty Ltd,"Ace Gutters Pty Ltd, 49 001 885 276",Liberal,"Liberal Party of Australia, NSW Division",50000,,63687
 2013-14,Australian Hotels Association,Australian Hotels Association (NSW),Liberal,"Liberal Party of Australia, NSW Division",50000,,63689
 2013-14,Australian Hotels Association,Australian Hotels & Hospitality Association,Nationals,National Party of Australia - Victoria,50000,,63819
 2013-14,CST Mining Group Limited,CST Mining Group Limited,Liberal,Liberal Party of Australia,50000,,63487
@@ -158,7 +158,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Vicland Business,Vicland Business,Liberal,Liberal Party of Australia (Victorian Division),50000,,63682
 2013-14,Washington H Soul Pattinson and Company Limited,Washington H. Soul Pattinson,Liberal,Liberal Party of Australia,50000,,63563
 2013-14,Willimbury Pty Limited,Willimbury Pty Limited,Liberal,"Liberal Party of Australia, NSW Division",50000,,63770
-2013-14,Yuhu Group Australia,Yuhu Group (Australia) Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),50000,,63686
+2013-14,Yuhu Group (Australia) Pty Ltd,Yuhu Group (Australia) Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),50000,,63686
 2013-14,NIOA Nominees Pty Ltd,Nioa Nominees Pty Ltd T/F Bill Nioa Family Trust,Katter's Australian Party,Katter's Australian Party (KAP),46800,,63288
 2013-14,Philip Morris Limited,Philip Morris Limited,Liberal,Liberal Party of Australia,45000,,63538
 2013-14,Vocus Communications,Vocus Communications,Liberal,Liberal Party of Australia,44000,,63561
@@ -181,7 +181,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,STW Communications Group Limited,STW Communications Group Limited,Liberal,"Liberal Party of Australia, NSW Division",40000,,63754
 2013-14,Progressive Business Association Inc,Progressive Business Association,Labor,Australian Labor Party (ALP),38795,yes,62568
 2013-14,CFMEU Pulp and Paper Division,CFMEU Pulp and Paper Division,Labor,Australian Labor Party (Tasmanian Branch),35000,,63166
-2013-14,"Eastern Australia Agriculture Pty Ltd, 96 126 388 163","Eastern Australia Agriculture Pty Ltd, 96 126 388 163",Liberal,"Liberal Party of Australia, NSW Division",35000,,63706
+2013-14,Eastern Australia Agriculture Pty Limited,"Eastern Australia Agriculture Pty Ltd, 96 126 388 163",Liberal,"Liberal Party of Australia, NSW Division",35000,,63706
 2013-14,Federation of Hunting Clubs Incorporated,Federation of Hunting Clubs Incorporated,"Shooters, Fishers and Farmers Party","Shooters, Fishers and Farmers Party",35000,yes,63852
 2013-14,Sentinel Property Group,Sentinel Property Group,Labor,Australian Labor Party (State of Queensland),33000,,63137
 2013-14,The Eros Association,The Eros Association,Australian Sex Party,Australian Sex Party,33000,,63235
@@ -189,8 +189,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Australian Manufacturing Workers' Union,Australian Manufacturing Workers Union SA Branch,Labor,Australian Labor Party (South Australian Branch),31958,,62909
 2013-14,Michael Murphy,Michael Murphy,Democratic Labour Party,Democratic Labour Party - Victorian Branch,30967,,63273
 2013-14,26 Summers Pty Ltd,26 Summers Pty Ltd,Sustainable Australia Party,Affordable Housing Now - Sustainable Australia Party,30000,,62058
-2013-14,"Ausworld Resources Pty Ltd, 45 116 626 629","Ausworld Resources Pty Ltd, 45 116 626 629",Liberal,"Liberal Party of Australia, NSW Division",30000,,63694
-2013-14,CLP Gifts & Legacies P/L,CLP Gifts & Legacies P/L,Country Liberal Party (NT),Country Liberal Party (NT),30000,yes,63259
+2013-14,Ausworld Resources,"Ausworld Resources Pty Ltd, 45 116 626 629",Liberal,"Liberal Party of Australia, NSW Division",30000,,63694
+2013-14,CLP Gifts and Legacies Pty Ltd,CLP Gifts & Legacies P/L,Country Liberal Party (NT),Country Liberal Party (NT),30000,yes,63259
 2013-14,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU National Office,Labor,Australian Labor Party (N.S.W. Branch),30000,,62819
 2013-14,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU - National,Labor,Australian Labor Party (State of Queensland),30000,,63004
 2013-14,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU - National,Labor,Australian Labor Party (State of Queensland),30000,,63008
@@ -214,7 +214,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,United Mineworkers Federation,UNITED MINEWORKERS FEDERATION,Labor,Australian Labor Party (N.S.W. Branch),30000,,62894
 2013-14,United Voice,United Voice,Labor,Australian Labor Party (State of Queensland),30000,,63155
 2013-14,White Energy Company Limited,White Energy Company Limited,Liberal,Liberal Party of Australia,30000,,63566
-2013-14,Yuhu Group Australia,Yuhu Group Australia,Liberal,Liberal Party (W.A. Division) Inc,30000,,63461
+2013-14,Yuhu Group (Australia) Pty Ltd,Yuhu Group Australia,Liberal,Liberal Party (W.A. Division) Inc,30000,,63461
 2013-14,Sutherland District Trade Union Club,Sutherland District Trade Union Club,Labor,Australian Labor Party (N.S.W. Branch),28000,,62880
 2013-14,Westpac Banking Corporation,Westpac Group,Labor,Australian Labor Party (ALP),27500,,62785
 2013-14,Manildra Group,Manildra Group,Nationals,National Party of Australia - N.S.W.,27050,,63805
@@ -239,7 +239,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Hancock Coal Infrastructure Pty Ltd,Hancock Coal Infrastructure Pty Ltd,Liberal,Liberal Party (W.A. Division) Inc,25000,,63418
 2013-14,Healthscope Limited,Healthscope Limited,Liberal,Liberal Party of Australia,25000,,63495
 2013-14,Higgins Coaling Pty Ltd,Higgins Coaling Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),25000,,63646
-2013-14,Joondanna Investments P/L,Joondanna Investments P/L,Country Liberal Party (NT),Country Liberal Party (NT),25000,,63264
+2013-14,Joondanna Investments Pty Ltd,Joondanna Investments P/L,Country Liberal Party (NT),Country Liberal Party (NT),25000,,63264
 2013-14,Jude Cullity,Jude Cullity,Greens,The Greens (WA) Inc,25000,,63945
 2013-14,Manildra Group,Manildra Group,Liberal,Liberal Party of Australia - Tasmanian Division,25000,,63585
 2013-14,Manildra Group,"Manildra Group of Companies, 80 000 217 523",Liberal,"Liberal Party of Australia, NSW Division",25000,,63732
@@ -253,14 +253,14 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Telowar Pty Ltd,Telowar Pty Limited,Liberal,"Liberal Party of Australia, NSW Division",25000,,63756
 2013-14,The Free Enterprise Foundation,"The Free Enterprise Foundation, 18 121 326 981",Liberal,"Liberal Party of Australia, NSW Division",25000,yes,63758
 2013-14,The Free Enterprise Foundation,The Free Enterprise Foundation,Nationals,National Party of Australia,25000,yes,63793
-2013-14,Yuhu Group Australia,"Yuhu Group (Australia) Pty Ltd, 22 160 437 374",Liberal,"Liberal Party of Australia, NSW Division",25000,,63772
+2013-14,Yuhu Group (Australia) Pty Ltd,"Yuhu Group (Australia) Pty Ltd, 22 160 437 374",Liberal,"Liberal Party of Australia, NSW Division",25000,,63772
 2013-14,Ernest John Smith,Ernest John Smith,Uniting Australia Party,Uniting Australia Party,24600,,64004
 2013-14,John Hughes Group,John Hughes Group,Liberal,Liberal Party (W.A. Division) Inc,23190,,63426
 2013-14,Transport Workers Union of Australia,Transport Workers Union SA Branch,Labor,Australian Labor Party (South Australian Branch),22500,,62931
 2013-14,Australian Hotels Association,Australian Hotels Association (SA),Liberal,Liberal Party of Australia (S.A. Division),22000,,63592
 2013-14,Crown Perth,Crown Perth,Labor,Australian Labor Party (Western Australian Branch),22000,,63207
 2013-14,Manildra Group,"Manildra Group of Companies, 80 000 217 523",Liberal,"Liberal Party of Australia, NSW Division",22000,,63733
-2013-14,CFMEU - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),21000,,62995
+2013-14,C.F.M.E.U - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),21000,,62995
 2013-14,Vicland Development Pty Ltd,Vicland Development Pty Ltd,Family First,Family First Party - VIC,21000,,63283
 2013-14,AWU National,AWU National,Labor,Australian Labor Party (State of Queensland),20000,,62967
 2013-14,AWU National,AWU National,Labor,Australian Labor Party (State of Queensland),20000,,62968
@@ -298,7 +298,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Martyn Myer,Martyn Myer AO,Liberal,Liberal Party of Australia (Victorian Division),20000,,63658
 2013-14,Mary Stuart,Mary Stuart,Greens,Australian Greens (South Australia),20000,,62086
 2013-14,Meriton Apartments Pty Limited,MERITON PROPERTY SERVICES PTY LTD,Labor,Australian Labor Party (N.S.W. Branch),20000,,62844
-2013-14,Metcash Limited,Metcash Limited,Nationals,National Party of Australia - N.S.W.,20000,,63806
+2013-14,Metcash,Metcash Limited,Nationals,National Party of Australia - N.S.W.,20000,,63806
 2013-14,Michael J Crouch,Michael J Crouch,Liberal,Liberal Party of Australia - Tasmanian Division,20000,,63586
 2013-14,Mulawa Management Pty Ltd,Mulawa Management Pty Ltd,Labor,Australian Labor Party (Tasmanian Branch),20000,,63168
 2013-14,NIOA Nominees Pty Ltd,Nioa Nominees Pty Ltd ATF Bill Nioa Family Trust,Katter's Australian Party,Katter's Australian Party (KAP),20000,,63287
@@ -337,12 +337,12 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Wilem P/L,Wilem P/L,Country Liberal Party (NT),Country Liberal Party (NT),20000,,63272
 2013-14,World Net Trading Pty Ltd,World Net Trading Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,63386
 2013-14,Xavier Soo,Xavier Soo,Liberal,Liberal Party (W.A. Division) Inc,20000,,63460
-2013-14,Yuhu Group Australia,"Yuhu Group (Australia) Pty Ltd, 22 160 437 374",Liberal,"Liberal Party of Australia, NSW Division",20000,,63773
-2013-14,Yuhu Group Australia,"Yuhu Group (Australia) Pty Ltd, 22 160 437 374",Liberal,"Liberal Party of Australia, NSW Division",20000,,63774
-2013-14,Yuhu Group Australia,"Yuhu Group (Australia) Pty Ltd, 22 160 437 374",Liberal,"Liberal Party of Australia, NSW Division",20000,,63778
+2013-14,Yuhu Group (Australia) Pty Ltd,"Yuhu Group (Australia) Pty Ltd, 22 160 437 374",Liberal,"Liberal Party of Australia, NSW Division",20000,,63773
+2013-14,Yuhu Group (Australia) Pty Ltd,"Yuhu Group (Australia) Pty Ltd, 22 160 437 374",Liberal,"Liberal Party of Australia, NSW Division",20000,,63774
+2013-14,Yuhu Group (Australia) Pty Ltd,"Yuhu Group (Australia) Pty Ltd, 22 160 437 374",Liberal,"Liberal Party of Australia, NSW Division",20000,,63778
 2013-14,John Hughes Group,John Hughes Group,Liberal,Liberal Party (W.A. Division) Inc,19990,,63425
 2013-14,ASU Vic & Tas Authorities and Services Vic Branch,ASU Vic-Tas Authorities & Services,Labor,Australian Labor Party (ALP),19828,,62251
-2013-14,Yuhu Group Australia,"Yuhu Group (Australia) Pty Ltd, 22 160 437 374",Liberal,"Liberal Party of Australia, NSW Division",19820,,63775
+2013-14,Yuhu Group (Australia) Pty Ltd,"Yuhu Group (Australia) Pty Ltd, 22 160 437 374",Liberal,"Liberal Party of Australia, NSW Division",19820,,63775
 2013-14,Electrical Trades Union of Australia,ETU Victoria,Greens,"Australian Greens, Victorian Branch",19650,,62109
 2013-14,National Union of Workers,National Union Of Workers Vic Branch,Labor,Australian Labor Party (Victorian Branch),19454,,63184
 2013-14,Manderrah Pty Ltd,Manderrah Pty Limited,Liberal,"Liberal Party of Australia, NSW Division",19125,,63731
@@ -410,8 +410,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Ubs AG,UBS AG,Liberal,"Liberal Party of Australia, NSW Division",15000,,63761
 2013-14,United Voice,United Voice,Labor,Australian Labor Party (State of Queensland),15000,,63156
 2013-14,YBR Services Pty Ltd,YBR Services Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",15000,,63771
-2013-14,Yuhu Group Australia,"Yuhu Group (Australia) Pty Ltd, 22 160 437 374",Liberal,"Liberal Party of Australia, NSW Division",15000,,63776
-2013-14,Yuhu Group Australia,"Yuhu Group (Australia) Pty Ltd, 22 160 437 374",Liberal,"Liberal Party of Australia, NSW Division",15000,,63777
+2013-14,Yuhu Group (Australia) Pty Ltd,"Yuhu Group (Australia) Pty Ltd, 22 160 437 374",Liberal,"Liberal Party of Australia, NSW Division",15000,,63776
+2013-14,Yuhu Group (Australia) Pty Ltd,"Yuhu Group (Australia) Pty Ltd, 22 160 437 374",Liberal,"Liberal Party of Australia, NSW Division",15000,,63777
 2013-14,Yuhu Property Group Australia Pty Ltd,Yuhu Property Group Australia Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,63387
 2013-14,Avant Card Pty Ltd,Avant card,Greens,Australian Greens,14880,,62072
 2013-14,Avant Card Pty Ltd,Avant Card,Greens,The Greens (WA) Inc,14880,,63894
@@ -436,15 +436,15 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Linfox Australia Pty Ltd,Linfox Australia Pty Ltd,Labor,Australian Labor Party (ALP),12350,,62455
 2013-14,TWU Queensland,TWU Queensland,Labor,Australian Labor Party (ALP),12269,,62734
 2013-14,Tang xiong Lu,Tang xiong Lu,Labor,Australian Labor Party (ALP),12000,,62667
-2013-14,Metcash Limited,"Metcash Limited, 32 112 073 480",Liberal,"Liberal Party of Australia, NSW Division",11000,,63736
+2013-14,Metcash,"Metcash Limited, 32 112 073 480",Liberal,"Liberal Party of Australia, NSW Division",11000,,63736
 2013-14,Qian ling Huang,Qian ling Huang,Labor,Australian Labor Party (ALP),11000,,62575
 2013-14,Seumas Dawes,Seumas Dawes,Labor,Australian Labor Party (ALP),11000,,62647
 2013-14,"Australian Rail, Tram and Bus Industry Union","Rail, Tram, Bus Union Qld",Labor,Australian Labor Party (State of Queensland),10000,,63129
 2013-14,"Australian Rail, Tram and Bus Industry Union","Rail, Tram, Bus Union Qld",Labor,Australian Labor Party (State of Queensland),10000,,63130
 2013-14,Australian Services Union,ASU National Office,Labor,Australian Labor Party (ALP),10000,,62249
+2013-14,C.F.M.E.U - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),10000,,62991
 2013-14,CEPU - Plumbing,CEPU - Plumbing,Labor,Australian Labor Party (State of Queensland),10000,,62984
 2013-14,CEPU Engineering,CEPU ENGINEERING,Greens,The Greens (WA) Inc,10000,,63898
-2013-14,CFMEU - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),10000,,62991
 2013-14,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU (ACT),Labor,Australian Labor Party (ACT Branch),10000,,62177
 2013-14,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU (ACT),Labor,Australian Labor Party (ACT Branch),10000,,62180
 2013-14,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU - National,Labor,Australian Labor Party (State of Queensland),10000,,63005
@@ -461,7 +461,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Macquarie Technology Group Ltd,Macquarie Telecom,Greens,The Greens (WA) Inc,10000,,63951
 2013-14,Maritime Union of Australia,Maritime Union of Australia,Labor,Australian Labor Party (ALP),10000,,62476
 2013-14,Maritime Union of Australia,Maritime Union of WA,Greens,The Greens (WA) Inc,10000,,63953
-2013-14,Maurice Blackburn,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),10000,,63095
+2013-14,Maurice Blackburn Pty Ltd,Maurice Blackburn,Labor,Australian Labor Party (State of Queensland),10000,,63095
 2013-14,Minax Uriel PL,MINAX URIEL PL,Greens,The Greens (WA) Inc,10000,,63958
 2013-14,Optom Admin,Optom Admin,Greens,The Greens (WA) Inc,10000,,63961
 2013-14,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association",Labor,Australian Labor Party (ALP),10000,,62654
@@ -479,7 +479,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Eideh Property Investments Pty Ltd,Eideh Property Investments Pty Ltd,Labor,Australian Labor Party (ALP),7500,,62373
 2013-14,NTN Services,NTN Services Pty Ltd,Labor,Australian Labor Party (State of Queensland),7500,yes,63112
 2013-14,RTBU National,RTBU National,Labor,Australian Labor Party (ALP),7472,,62593
-2013-14,CFMEU - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),7000,,62996
+2013-14,C.F.M.E.U - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),7000,,62996
 2013-14,Christine SHARP,Christine SHARP,Greens,The Greens (WA) Inc,7000,,63900
 2013-14,Peter Freeleagus,Peter Freeleagus,Labor,Australian Labor Party (State of Queensland),7000,,63118
 2013-14,Phoebe Lu,Phoebe Lu,Labor,Australian Labor Party (ALP),7000,,62565
@@ -514,7 +514,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Maritime Union of Australia,Maritime Union of Australia,Labor,Australian Labor Party (State of Queensland),5000,,63083
 2013-14,Maritime Union of Australia,Maritime Union of Australia,Labor,Australian Labor Party (State of Queensland),5000,,63084
 2013-14,McMillan Shakespeare Limited,McMillan Shakespeare Limited,Labor,Australian Labor Party (ALP),5000,,62483
-2013-14,Metcash Limited,"Metcash Limited, 32 112 073 480",Liberal,"Liberal Party of Australia, NSW Division",5000,,63737
+2013-14,Metcash,"Metcash Limited, 32 112 073 480",Liberal,"Liberal Party of Australia, NSW Division",5000,,63737
 2013-14,Metro Pearls Brooklyn Pty Ltd,Metro Pearls Brooklyn Pty Ltd,Labor,Australian Labor Party (State of Queensland),5000,,63098
 2013-14,Minax Uriel PL,MINAX URIEL PL,Greens,The Greens (WA) Inc,5000,,63957
 2013-14,NTN Services,NTN Services Pty Ltd,Labor,Australian Labor Party (State of Queensland),5000,yes,63107
@@ -535,7 +535,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,A M W U,A M W U,Labor,Australian Labor Party (State of Queensland),4948,,62939
 2013-14,Giz Watson,Giz WATSON,Greens,The Greens (WA) Inc,4300,,63922
 2013-14,The Eros Association,The Eros Association,Australian Sex Party,Australian Sex Party,4100,,63232
-2013-14,CFMEU - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),4086,,62994
+2013-14,C.F.M.E.U - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),4086,,62994
 2013-14,Paul Pollard,Mr Paul Pollard,Labor,Australian Labor Party (ALP),4000,,62504
 2013-14,Progressive Left Unions & Sub-Branches,Progressive Left Unions & Sub-Branches,Labor,Australian Labor Party (ALP),4000,,62569
 2013-14,Galen White,Galen White,Greens,The Greens (WA) Inc,3968,,63916
@@ -543,7 +543,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Form and Function,Form and Function,Greens,The Greens (WA) Inc,3700,,63912
 2013-14,AWU National,AWU National,Labor,Australian Labor Party (State of Queensland),3000,,62969
 2013-14,Trish Cowcher,Trish Cowcher,Greens,The Greens (WA) Inc,3000,,63984
-2013-14,CFMEU - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),2860,,63002
+2013-14,C.F.M.E.U - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),2860,,63002
 2013-14,Ezekiel Solomon,Ezekiel Solomon,Labor,Australian Labor Party (ALP),2575,,62386
 2013-14,Andrew Charlton,Andrew Charlton,Labor,Australian Labor Party (State of Queensland),2500,,62947
 2013-14,Boehringer Ingelheim Pty Ltd,Boehringer Ingelheim,Labor,Australian Labor Party (State of Queensland),2500,,62972
@@ -566,7 +566,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,All Purpose Consultants Pty Ltd,All Purpose Consultants Pty Ltd,Greens,The Greens (WA) Inc,2000,,63863
 2013-14,Australian Institute of Marine & Power Engineers,Australian Institute of Marine & Power Engineers,Greens,The Greens (WA) Inc,2000,yes,63889
 2013-14,"Australian Rail, Tram and Bus Industry Union","Rail, Bus & Tram Union QLD Branch",Labor,Australian Labor Party (State of Queensland),2000,,63125
-2013-14,CFMEU - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),2000,,62990
+2013-14,C.F.M.E.U - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),2000,,62990
 2013-14,ERM Power Limited,ERM Power Pty Ltd,Labor,Australian Labor Party (State of Queensland),2000,,63033
 2013-14,Elaine Hughes,Elaine Hughes,Labor,Australian Labor Party (State of Queensland),2000,,63030
 2013-14,Financial B Price,Financial B Price,Labor,Australian Labor Party (State of Queensland),2000,,63041
@@ -595,10 +595,10 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Turner Freeman Lawyers,Turner Freeman Lawyers,Labor,Australian Labor Party (State of Queensland),2000,,63149
 2013-14,Vanessa GOOCH,Vanessa GOOCH,Greens,The Greens (WA) Inc,2000,,63988
 2013-14,Felicity Hill,Felicity Hill,Greens,The Greens (WA) Inc,1700,,63911
-2013-14,CFMEU - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),1600,,62993
+2013-14,C.F.M.E.U - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),1600,,62993
 2013-14,Dennis & Catherine O'Toole,Dennis & Catherine O'Toole,Labor,Australian Labor Party (State of Queensland),1600,,63027
 2013-14,Ben O'Quist,Ben OQUIST,Greens,The Greens (WA) Inc,1500,,63895
-2013-14,CFMEU - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),1500,,62989
+2013-14,C.F.M.E.U - Mining,CFMEU - Mining,Labor,Australian Labor Party (State of Queensland),1500,,62989
 2013-14,Cathleen Guthrie,Cathleen GUTHRIE,Greens,The Greens (WA) Inc,1500,,63897
 2013-14,Christine McAlister,Christine McAlister,Labor,Australian Labor Party (State of Queensland),1500,,63014
 2013-14,Clare Nunan,Clare NUNAN,Greens,The Greens (WA) Inc,1500,,63901

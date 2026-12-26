@@ -99,3 +99,20 @@ def test_misspelling_matches_and_a_mixed_group_is_only_part_registered(tmp_path)
             ["2024-25", P, FED, "Example Foundation", D, "1"], ["2024-25", P, FED, "Example Branch", D, "1"]]
     donors = run(tmp_path, rows, [node])[0][0]["donors"]
     assert [(d["name"], d["total"], d.get("associated")) for d in donors] == [("Mineralogy Pty Ltd", 7, None), ("Example", 2, "part")]
+
+
+def test_a_reviewed_spelling_never_splits_its_own_donor(tmp_path):
+    nodes = [{"id": "a", "kind": "donor", "label": "Australian Manufacturing Workers' Union", "aliases": ["AMWU"]},
+             {"id": "b", "kind": "donor", "label": "Australian Manufacturers Workers Union (NSW)"}]
+    rows = [["2024-25", P, FED, n, D, "1"] for n in ("AMWU", "Australian Manufacturing Workers Union",
+                                                     "Australian Manufacturers Workers Union (NSW)")]
+    assert [d["total"] for d in run(tmp_path, rows, nodes)[0][0]["donors"]] == [3]
+
+
+def test_no_published_year_lists_a_donor_name_twice():
+    graph = Path(__file__).parents[1] / "portal/public/graph"
+    for path in sorted(graph.glob("political-donations-*.csv")):
+        rows = list(csv.DictReader(path.open()))
+        year = next(y for y in epd.json.loads((graph / "political-donations.json").read_text())["years"]
+                    if path.stem.endswith(y["year"]))
+        assert len({epd.normal(r["donor"]) for r in rows}) == year["donor_count"], path.name

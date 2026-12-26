@@ -12,7 +12,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,Mineralogy Pty Ltd,Mineralogy Pty Ltd,Trumpet of Patriots,Australian Federation Party,2355898,,1563
 2024-25,Labor Holdings Pty Ltd,Labor Holdings Pty Ltd,Labor,Australian Labor Party (State of Queensland),1700000,yes,3592
 2024-25,Labor Holdings Pty Ltd,Labor Holdings Pty Ltd,Labor,Australian Labor Party (State of Queensland),1450000,yes,3599
-2024-25,SA Progressive Business,SA Porgressive Business,Labor,Australian Labor Party (South Australian Branch),1448478,yes,2862
+2024-25,SA Progressive Business Inc,SA Porgressive Business,Labor,Australian Labor Party (South Australian Branch),1448478,yes,2862
 2024-25,Mineralogy Pty Ltd,Mineralogy Pty Ltd,Trumpet of Patriots,Australian Federation Party,1000000,,1575
 2024-25,Pratt Holdings Pty Ltd,Pratt Holdings,Labor,Australian Labor Party (ALP),1000000,,2360
 2024-25,Pratt Holdings Pty Ltd,Pratt Holdings,Labor,Australian Labor Party (ALP),1000000,,2361
@@ -35,11 +35,11 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,Oryxium Investments Limited,ORYXIUM INVESTMENTS LIMITED,Liberal,"Liberal Party of Australia, NSW Division",400000,,5248
 2024-25,"Shop, Distributive and Allied Employees Association",SHOP DISTRIBUTIVE & ALLIED EMPLOYEES ASSOCIATION NAT BRANCH,Labor,Australian Labor Party (N.S.W. Branch),400000,,2702
 2024-25,Cormack Foundation Pty Ltd,Cormack Foundation Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),375000,yes,5055
-2024-25,Australian Manufacturing Workers Union,Australian Manufacturing Workers Union,Labor,Australian Labor Party (ALP),373881,,1784
+2024-25,Australian Manufacturing Workers' Union,Australian Manufacturing Workers Union,Labor,Australian Labor Party (ALP),373881,,1784
 2024-25,The Estate of Alan Kelvin Harrison,The Estate of Alan Kelvin Harrison,Labor,Australian Labor Party (N.S.W. Branch),357499,,2805
 2024-25,Keldoulis Investments Pty Limited,Keldoulis Investments Pty Limited,Legalise Cannabis Australia,Legalise Cannabis Australia,327000,,4566
-2024-25,Australian Capital Equity Pty Ltd,Australian Capital Equity Pty Ltd,Labor,Australian Labor Party (ALP),300000,,1752
-2024-25,Australian Capital Equity Pty Ltd,Australian Capital Equity,Liberal,Liberal Party of Australia,300000,,4763
+2024-25,Australian Capital Equity Pty Limited,Australian Capital Equity Pty Ltd,Labor,Australian Labor Party (ALP),300000,,1752
+2024-25,Australian Capital Equity Pty Limited,Australian Capital Equity,Liberal,Liberal Party of Australia,300000,,4763
 2024-25,Labor Holdings Pty Ltd,Labor Holdings Pty Ltd,Labor,Australian Labor Party (State of Queensland),300000,yes,3591
 2024-25,Labor Holdings Pty Ltd,Labor Holdings Pty Ltd,Labor,Australian Labor Party (State of Queensland),300000,yes,3595
 2024-25,Norman Pater,Norman Pater,Greens,Australian Greens,300000,,1586
@@ -53,8 +53,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,The Gandel Group Pty Ltd,Gandel Group Pty Ltd,Liberal,Liberal Party of Australia,250000,,4833
 2024-25,Vatello Pty Ltd,Vatello Pty Ltd,Liberal,Liberal Party of Australia,250000,,4971
 2024-25,Mineralogy Pty Ltd,Mineralogy Pty Ltd,Trumpet of Patriots,Australian Federation Party,239777,,1580
-2024-25,Australian Capital Equity Pty Ltd,Australian Capital Equity Pty Ltd,Labor,Australian Labor Party (Western Australian Branch),200000,,4463
-2024-25,Australian Capital Equity Pty Ltd,Australian Capital Equity,Liberal,Liberal Party (W.A. Division) Inc,200000,,4687
+2024-25,Australian Capital Equity Pty Limited,Australian Capital Equity Pty Ltd,Labor,Australian Labor Party (Western Australian Branch),200000,,4463
+2024-25,Australian Capital Equity Pty Limited,Australian Capital Equity,Liberal,Liberal Party (W.A. Division) Inc,200000,,4687
 2024-25,DBM Investments Pty Ltd,DBM Investments Pty Limited,Liberal,Liberal Party of Australia,200000,,4803
 2024-25,James Vicars,"VICARS, JAMES",Liberal,"Liberal Party of Australia, NSW Division",200000,,5279
 2024-25,Labor Holdings Pty Ltd,Labor Holdings Pty Ltd,Labor,Australian Labor Party (State of Queensland),200000,yes,3588
@@ -176,7 +176,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,Murray Haselar,Murray Haselar,Greens,Queensland Greens,70000,,5411
 2024-25,Claire Willebrands,Claire Willebrands,Liberal National Party (Qld),Liberal National Party of Queensland,66400,,4601
 2024-25,"Shop, Distributive and Allied Employees Association",SDA WESTERN AUSTRALIA,Labor,Australian Labor Party (Western Australian Branch),66000,,4493
-2024-25,Australian Manufacturing Workers Union,Australian Manufacturing Workers Union,Labor,Australian Labor Party (Western Australian Branch),65500,,4464
+2024-25,Australian Manufacturing Workers' Union,Australian Manufacturing Workers Union,Labor,Australian Labor Party (Western Australian Branch),65500,,4464
 2024-25,Private Healthcare Australia,Private Healthcare Australia,Labor,Australian Labor Party (ALP),65000,,2380
 2024-25,Ruth Greble,Ruth Greble,Greens,The Greens (WA) Inc,65000,,5456
 2024-25,Stephen Whately,Stephen Whately,Greens,Australian Greens Victoria,63550,,1624
@@ -192,7 +192,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,Retail Media Hub Pty Ltd,RETAIL MEDIA HUB PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",60000,,5257
 2024-25,Ruth Greble,Ruth Greble,Greens,The Greens (WA) Inc,60000,,5455
 2024-25,"Shop, Distributive and Allied Employees Association",SDA Tasmanian Branch,Labor,Australian Labor Party (Tasmanian Branch),60000,,4274
-2024-25,Tamboran Resources P/L,Tamboran Resources P/L,Country Liberal Party (NT),Country Liberal Party (NT),60000,,4524
+2024-25,Tamboran Resources,Tamboran Resources P/L,Country Liberal Party (NT),Country Liberal Party (NT),60000,,4524
 2024-25,Victorian Society of Labor Lawyers,Victorian Society of Labor Lawyers,Labor,Australian Labor Party (Victorian Branch),60000,yes,4461
 2024-25,Garoc Pty Ltd,Garoc Pty Ltd,Liberal,Liberal Party of Australia,58600,,4834
 2024-25,Phoenix Lithium Pty Ltd,PHOENIX LITHIUM PTY LTD,Liberal,Liberal Party of Australia (Victorian Division),55000,,5102
@@ -270,7 +270,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,Simon Lill,"Lill, Simon",Liberal,Liberal Party of Australia,50000,,4889
 2024-25,Somerciti Pty Ltd,SOMERCITI PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",50000,,5269
 2024-25,Stephen Bauer,Stephen Bauer,Liberal,Liberal Party of Australia,50000,,4958
-2024-25,Tamboran Resources P/L,Tamboran Resources,Labor,Australian Labor Party (Northern Territory) Branch,50000,,2821
+2024-25,Tamboran Resources,Tamboran Resources,Labor,Australian Labor Party (Northern Territory) Branch,50000,,2821
 2024-25,The Australian Workers' Union,Australian Workers Union National Office,Labor,Australian Labor Party (Tasmanian Branch),50000,,4270
 2024-25,The Trustee For John A MCPhee Trust,THE TRUSTEE FOR JOHN A MCPHEE TRUST,Nationals,National Party of Australia - N.S.W.,50000,,5354
 2024-25,Tobsol 2 Pty Ltd,Tobsol 2 Pty Ltd,Liberal,Liberal Party of Australia,50000,,4968
@@ -340,7 +340,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,City Lodge Motel Pty Ltd,City Lodge Motel Pty Ltd,Liberal,Liberal Party of Australia,30000,,4794
 2024-25,Daniel White,Daniel White,Liberal,Liberal Party (W.A. Division) Inc,30000,,4699
 2024-25,Federation of Hunting Clubs Inc,Federation of Hunting Clubs Inc,"Shooters, Fishers and Farmers Party","Shooters, Fishers and Farmers Party",30000,yes,5414
-2024-25,Gaymark Group P/L,Gaymark Group P/L,Country Liberal Party (NT),Country Liberal Party (NT),30000,,4511
+2024-25,Gaymark Group Pty Ltd,Gaymark Group P/L,Country Liberal Party (NT),Country Liberal Party (NT),30000,,4511
 2024-25,Green Australia Wholesale Pty Ltd,Green Australia Wholesale Pty Ltd,Legalise Cannabis Australia,Legalise Cannabis Australia,30000,,4563
 2024-25,Higgins Foundation Ltd,Higgins Foundation Ltd,Liberal,Liberal Party of Australia (Victorian Division),30000,yes,5066
 2024-25,Higgins Foundation Ltd,Higgins Foundation Ltd,Liberal,Liberal Party of Australia (Victorian Division),30000,yes,5067
@@ -382,7 +382,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,Tasman Logistics,Tasman Logistics,Liberal,Liberal Party of Australia (Victorian Division),27500,,5111
 2024-25,Adgile Investments,Adgile Investments,One Nation,Pauline Hanson's One Nation,27000,,5367
 2024-25,Sutherland District Trade Union Club,SUTHERLAND DISTRICT TRADE UNION CLUB LTD,Labor,Australian Labor Party (N.S.W. Branch),27000,,2792
-2024-25,Tamboran Resources P/L,Tamboran Resources P/L,Country Liberal Party (NT),Country Liberal Party (NT),27000,,4525
+2024-25,Tamboran Resources,Tamboran Resources P/L,Country Liberal Party (NT),Country Liberal Party (NT),27000,,4525
 2024-25,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU (Construction & General Div),Labor,Australian Labor Party (Western Australian Branch),26800,,4474
 2024-25,Australian Manufacturing Workers' Union,Automotive Food Metals Engineering Printing & Kindred Industries Union,Labor,Australian Labor Party (State of Queensland),26509,,3021
 2024-25,Retail Media Hub Pty Ltd,RETAIL MEDIA HUB PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",26000,,5258
@@ -428,7 +428,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,NIOA Nominees Pty Ltd,NIOA,Liberal,Liberal Party of Australia,25000,,4920
 2024-25,National Club Ltd,National Club Ltd,Nationals,National Party of Australia - N.S.W.,25000,,5347
 2024-25,Nixela Investments Pty Ltd,NIXELA INVESTMENTS PTY. LTD.,Liberal,"Liberal Party of Australia, NSW Division",25000,,5245
-2024-25,NorthWest Constructions P/L,NorthWest Constructions P/L,Country Liberal Party (NT),Country Liberal Party (NT),25000,,4519
+2024-25,Northwest Constructions Pty Ltd,NorthWest Constructions P/L,Country Liberal Party (NT),Country Liberal Party (NT),25000,,4519
 2024-25,Oryxium Investments Limited,ORYXIUM INVESTMENTS LIMITED,Liberal,"Liberal Party of Australia, NSW Division",25000,,5247
 2024-25,Pamela Wall,Pam Wall,Liberal,Liberal Party of Australia (S.A. Division),25000,,5043
 2024-25,Parklea Pty Ltd,Parklea Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),25000,,5100
@@ -493,8 +493,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,Ian Dicker,"DICKER, IAN",Liberal,"Liberal Party of Australia, NSW Division",21087,,5159
 2024-25,Bright Beginnings Learning Centre Glendenning Pty Ltd,BRIGHT BEGINNINGS LEARNING CENTRE GLENDENNING PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",21000,,5138
 2024-25,AMP Services Ltd,AMP Services Ltd,Labor,Australian Labor Party (ALP),20124,,1696
-2024-25,ASU Vic & Tas Branch,ASU Vic & Tas Branch,Labor,Australian Labor Party (Victorian Branch),20000,,4299
-2024-25,ASU Vic & Tas Branch,ASU Vic & Tas Branch,Labor,Australian Labor Party (Victorian Branch),20000,,4300
+2024-25,ASU Vic & Tas Authorities and Services Vic Branch,ASU Vic & Tas Branch,Labor,Australian Labor Party (Victorian Branch),20000,,4299
+2024-25,ASU Vic & Tas Authorities and Services Vic Branch,ASU Vic & Tas Branch,Labor,Australian Labor Party (Victorian Branch),20000,,4300
 2024-25,Active Care Nursing Agency Pty Ltd,ACTIVE CARE NURSING AGENCY PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",20000,,5124
 2024-25,Andrew Murray,"Murray AM, Mr Andrew",Liberal,Liberal Party of Australia,20000,,4909
 2024-25,Andrew Murray,"MURRAY, ANDREW",Liberal,"Liberal Party of Australia, NSW Division",20000,,5233
@@ -663,7 +663,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,NGP Investments (NO2) Pty Ltd,NGP INVESTMENTS (NO2) PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",15000,,5243
 2024-25,Noeland Group,Noeland Group,Labor,Australian Labor Party (ALP),15000,,2286
 2024-25,Slater and Gordon,Slater & Gordon,Labor,Australian Labor Party (Victorian Branch),15000,,4427
-2024-25,THE Mining P/L,THE Mining P/L,Country Liberal Party (NT),Country Liberal Party (NT),15000,,4528
+2024-25,The Mining Pty Ltd,THE Mining P/L,Country Liberal Party (NT),Country Liberal Party (NT),15000,,4528
 2024-25,The Violet Bobin Trust,The Violet Bobin Trust,Labor,Australian Labor Party (State of Queensland),15000,yes,4146
 2024-25,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),13908,,4173
 2024-25,Bruce Solomon,Bruce Solomon,Labor,Australian Labor Party (ALP),13790,,1845
@@ -739,8 +739,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,"Shop, Distributive and Allied Employees Association",Shop Distributive and Allied Employees' Association Vic Branch,Labor,Australian Labor Party (Victorian Branch),10000,yes,4420
 2024-25,Slater and Gordon,Slater & Gordon,Labor,Australian Labor Party (Victorian Branch),10000,,4422
 2024-25,Slater and Gordon,Slater & Gordon,Labor,Australian Labor Party (Victorian Branch),10000,,4423
-2024-25,THE Mining P/L,THE Mining P/L,Country Liberal Party (NT),Country Liberal Party (NT),10000,,4526
 2024-25,TWU Vic/Tas,TWU Vic/Tas,Labor,Australian Labor Party (Victorian Branch),10000,,4440
+2024-25,The Mining Pty Ltd,THE Mining P/L,Country Liberal Party (NT),Country Liberal Party (NT),10000,,4526
 2024-25,Transport Workers Union of Australia,Transport Workers Union Vic Branch,Labor,Australian Labor Party (Victorian Branch),10000,,4438
 2024-25,Uniglobe Trading P/L,Uniglobe Trading P/L,Labor,Australian Labor Party (ALP),10000,,2616
 2024-25,United Workers Union,United Workers Union,Labor,Australian Labor Party (Victorian Branch),10000,,4452
@@ -957,7 +957,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,Shayne Dyer,Shayne Dyer,Labor,Australian Labor Party (State of Queensland),2500,,3993
 2024-25,SoldOut,SoldOut,Labor,Australian Labor Party (State of Queensland),2500,,4021
 2024-25,Suncorp Group Limited,Suncorp Group,Labor,Australian Labor Party (State of Queensland),2500,,4045
-2024-25,THE Mining P/L,The Mining Pty Ltd,Labor,Australian Labor Party (ALP),2500,,2583
+2024-25,The Mining Pty Ltd,The Mining Pty Ltd,Labor,Australian Labor Party (ALP),2500,,2583
 2024-25,The Stabilising Pty Ltd,The Stabilising Pty Ltd,Labor,Australian Labor Party (ALP),2500,,2592
 2024-25,Anacta Strategies Pty Ltd,Anacta Strategies Pty Ltd,Labor,Australian Labor Party (ALP),2493,,1701
 2024-25,Australian Services Union,Australian Municipal Administrative Clerical and Services Union Queensland (Services and Northern Administrative) Branch,Labor,Australian Labor Party (State of Queensland),2440,yes,2978
@@ -1477,9 +1477,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,Corrine McMillan,Corrine McMillan,Labor,Australian Labor Party (State of Queensland),500,,3197
 2024-25,David Bendall,David Bendall,Labor,Australian Labor Party (State of Queensland),500,,3229
 2024-25,Donald Maclean,Donald Maclean,Labor,Australian Labor Party (State of Queensland),500,,3308
-2024-25,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (State of Queensland),500,yes,3332
-2024-25,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (State of Queensland),500,yes,3339
-2024-25,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (State of Queensland),500,yes,3343
+2024-25,Emily's List (Australia),Emily's List Australia,Labor,Australian Labor Party (State of Queensland),500,yes,3332
+2024-25,Emily's List (Australia),Emily's List Australia,Labor,Australian Labor Party (State of Queensland),500,yes,3339
+2024-25,Emily's List (Australia),Emily's List Australia,Labor,Australian Labor Party (State of Queensland),500,yes,3343
 2024-25,Everald Compton,Everald Compton,Labor,Australian Labor Party (State of Queensland),500,,3352
 2024-25,Everald Compton,Everald Compton,Labor,Australian Labor Party (State of Queensland),500,,3353
 2024-25,George Colbran,George Colbran,Labor,Australian Labor Party (State of Queensland),500,,3378
@@ -1531,11 +1531,11 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,Nikki Boyd,Nikki Boyd,Labor,Australian Labor Party (State of Queensland),335,,3827
 2024-25,Shayne Neumann,Shayne Neumann,Labor,Australian Labor Party (State of Queensland),320,,4005
 2024-25,Donald Maclean,Donald Maclean,Labor,Australian Labor Party (State of Queensland),300,,3307
-2024-25,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (State of Queensland),300,yes,3334
-2024-25,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (State of Queensland),300,yes,3336
-2024-25,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (State of Queensland),300,yes,3337
-2024-25,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (State of Queensland),300,yes,3340
-2024-25,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (State of Queensland),300,yes,3341
+2024-25,Emily's List (Australia),Emily's List Australia,Labor,Australian Labor Party (State of Queensland),300,yes,3334
+2024-25,Emily's List (Australia),Emily's List Australia,Labor,Australian Labor Party (State of Queensland),300,yes,3336
+2024-25,Emily's List (Australia),Emily's List Australia,Labor,Australian Labor Party (State of Queensland),300,yes,3337
+2024-25,Emily's List (Australia),Emily's List Australia,Labor,Australian Labor Party (State of Queensland),300,yes,3340
+2024-25,Emily's List (Australia),Emily's List Australia,Labor,Australian Labor Party (State of Queensland),300,yes,3341
 2024-25,Linus Power,Linus Power,Labor,Australian Labor Party (State of Queensland),300,,3626
 2024-25,Northstar Public Affairs Pty Ltd,Northstar Public Affairs Pty Ltd,Labor,Australian Labor Party (State of Queensland),300,,3836
 2024-25,Ravindra Chopra,Ravindra Chopra,Labor,Australian Labor Party (State of Queensland),300,,3923
@@ -1580,12 +1580,12 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2024-25,Mark Brookfield,Mark Brookfield,Labor,Australian Labor Party (State of Queensland),201,,3663
 2024-25,Danielle Wilson,Danielle Wilson,Labor,Australian Labor Party (State of Queensland),200,,3225
 2024-25,Donald Maclean,Donald Maclean,Labor,Australian Labor Party (State of Queensland),200,,3309
-2024-25,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (State of Queensland),200,yes,3331
-2024-25,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (State of Queensland),200,yes,3333
-2024-25,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (State of Queensland),200,yes,3335
-2024-25,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (State of Queensland),200,yes,3338
-2024-25,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (State of Queensland),200,yes,3342
-2024-25,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (State of Queensland),200,yes,3344
+2024-25,Emily's List (Australia),Emily's List Australia,Labor,Australian Labor Party (State of Queensland),200,yes,3331
+2024-25,Emily's List (Australia),Emily's List Australia,Labor,Australian Labor Party (State of Queensland),200,yes,3333
+2024-25,Emily's List (Australia),Emily's List Australia,Labor,Australian Labor Party (State of Queensland),200,yes,3335
+2024-25,Emily's List (Australia),Emily's List Australia,Labor,Australian Labor Party (State of Queensland),200,yes,3338
+2024-25,Emily's List (Australia),Emily's List Australia,Labor,Australian Labor Party (State of Queensland),200,yes,3342
+2024-25,Emily's List (Australia),Emily's List Australia,Labor,Australian Labor Party (State of Queensland),200,yes,3344
 2024-25,Joan Pease,Joan Pease,Labor,Australian Labor Party (State of Queensland),200,,3485
 2024-25,Joan Pease,Joan Pease,Labor,Australian Labor Party (State of Queensland),200,,3489
 2024-25,Linus Power,Linus Power,Labor,Australian Labor Party (State of Queensland),200,,3627

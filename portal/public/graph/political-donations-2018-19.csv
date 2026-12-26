@@ -47,7 +47,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2018-19,Australian Manufacturing Workers' Union,Australian Manufacturing Workers' Union,Labor,Australian Labor Party (ALP),180000,,37877
 2018-19,Pamela Wall,Mrs Pamela Wall OAM,Liberal,Liberal Party of Australia (S.A. Division),180000,,40012
 2018-19,United Voice,United Voice Vic Branch,Labor,Australian Labor Party (Victorian Branch),167000,,39584
-2018-19,Jefferson Investments Pty Ltd,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),150000,,40053
+2018-19,Jefferson Investments Pty Limited,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),150000,,40053
 2018-19,Plumbing and Pipe Trades Employees Union,Plumbing and Pipe Trades Employees Union,Labor,Australian Labor Party (ALP),150000,,38345
 2018-19,Pratt Holdings Pty Ltd,Pratt Holdings Pty Ltd,Liberal,Liberal Party of Australia,150000,,39935
 2018-19,"Shop, Distributive and Allied Employees Association",Shop Distributive & Allied Employees Assoc,Labor,Australian Labor Party (Western Australian Branch),143500,,39617
@@ -69,7 +69,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2018-19,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU Construction & General Division,Labor,Australian Labor Party (Western Australian Branch),100000,,39601
 2018-19,Elite Property Group,Elite Property Group,Liberal,Liberal Party of Australia (Victorian Division),100000,,40038
 2018-19,Eric Forday,Eric Forday,Labor,Australian Labor Party (ALP),100000,,38039
-2018-19,Jefferson Investments Pty Ltd,Jefferson Investments Pty Limited,Labor,Australian Labor Party (ALP),100000,,38169
+2018-19,Jefferson Investments Pty Limited,Jefferson Investments Pty Limited,Labor,Australian Labor Party (ALP),100000,,38169
 2018-19,LFG Services Pty Limited,LFG Services Pty Limited,Labor,Australian Labor Party (ALP),100000,,38207
 2018-19,LFG Services Pty Limited,LFG Services Pty Limited,Liberal,Liberal Party of Australia,100000,,39849
 2018-19,Liberal Party of Australia NSW Division Hume Forum,Liberal Party of Australia NSW Division Hume Forum,Liberal,Liberal Party of Australia,100000,,39863
@@ -114,7 +114,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2018-19,Sugolena Pty Limited,Sugolena Pty Ltd,Liberal,Liberal Party of Australia,54900,,39951
 2018-19,Palmer Coolum Resort Pty Ltd,Palmer Coolum Resort Pty Ltd,United Australia Party,United Australia Party,50072,,40385
 2018-19,A J Myers,Mr A J Myers AC QC,Liberal,Liberal Party of Australia,50000,,39899
-2018-19,ACE GUTTERS PTY LTD,ACE GUTTERS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",50000,,40102
+2018-19,Ace Gutters Pty Ltd,ACE GUTTERS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",50000,,40102
 2018-19,Adam Blumentahal,"BLUMENTAHAL, ADAM",Liberal,"Liberal Party of Australia, NSW Division",50000,,40119
 2018-19,Alfred Moufarrige,"MOUFARRIGE, ALFRED",Liberal,"Liberal Party of Australia, NSW Division",50000,,40156
 2018-19,Australian Manufacturing Workers' Union,AMWU,Labor,Australian Labor Party (Victorian Branch),50000,,39539
@@ -127,9 +127,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2018-19,Graeme Wood,Graeme Wood,Greens,Australian Greens (South Australia),50000,,37758
 2018-19,Hung Chan,Hung Chan,Liberal,Liberal Party of Australia (Victorian Division),50000,,40049
 2018-19,Ian Melrose,Ian Melrose,Labor,Australian Labor Party (Western Australian Branch),50000,,39605
+2018-19,J.J. Richards & Sons Pty Ltd,JJ Richards and Sons Pty Ltd,Australian Conservatives,Australian Conservatives (Qld),50000,,37723
+2018-19,J.J. Richards & Sons Pty Ltd,J.J. RICHARDS & SONS PTY LTD,Liberal National Party (Qld),Liberal National Party of Queensland,50000,,39717
 2018-19,JF & GD Hull,JF & GD Hull,Liberal National Party (Qld),Liberal National Party of Queensland,50000,,39719
-2018-19,JJ Richards and Sons Pty Ltd,JJ Richards and Sons Pty Ltd,Australian Conservatives,Australian Conservatives (Qld),50000,,37723
-2018-19,JJ Richards and Sons Pty Ltd,J.J. RICHARDS & SONS PTY LTD,Liberal National Party (Qld),Liberal National Party of Queensland,50000,,39717
 2018-19,Jaycar Pty Ltd,JAYCAR PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",50000,,40145
 2018-19,John Kirby,John Kirby,Labor,Australian Labor Party (ALP),50000,,38184
 2018-19,Marko Franovic,"FRANOVIC, MARKO",Liberal,"Liberal Party of Australia, NSW Division",50000,,40139
@@ -253,7 +253,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2018-19,Garrards Pty Ltd,Garrards Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,39711
 2018-19,Gem Television Pty Ltd,GEM TELEVISION PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",25000,,40140
 2018-19,Harold Mitchell,Harold Mitchell,Labor,Australian Labor Party (Victorian Branch),25000,,39561
-2018-19,Jefferson Investments Pty Ltd,Jefferson Investments Pty Limited,Labor,Australian Labor Party (ALP),25000,,38170
+2018-19,Jefferson Investments Pty Limited,Jefferson Investments Pty Limited,Labor,Australian Labor Party (ALP),25000,,38170
 2018-19,Leppington Pastoral Co Pty Ltd,Leppington Pastoral Company,Liberal,Liberal Party of Australia,25000,,39848
 2018-19,Marcus Blackmore,"BLACKMORE, MARCUS",Liberal,"Liberal Party of Australia, NSW Division",25000,,40118
 2018-19,Michael Hintze,"HINTZE, MICHAEL",Liberal,"Liberal Party of Australia, NSW Division",25000,,40143
@@ -319,7 +319,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2018-19,Graeme Wood,Graeme Wood,Greens,Australian Greens (South Australia),20000,,37759
 2018-19,Gulf Coast Agricultural Company Pty Ltd,Gulf Coast Agricultural Company,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,39713
 2018-19,Isaac Wakil,"WAKIL, ISAAC",Liberal,"Liberal Party of Australia, NSW Division",20000,,40220
-2018-19,Jefferson Investments Pty Ltd,Jefferson Investments,Liberal,Liberal Party (W.A. Division) Inc,20000,,39768
+2018-19,Jefferson Investments Pty Limited,Jefferson Investments,Liberal,Liberal Party (W.A. Division) Inc,20000,,39768
 2018-19,Johnson & Johnson Pty Ltd,Johnson & Johnson,Liberal,Liberal Party of Australia (Victorian Division),20000,,40054
 2018-19,Jonathan Strofield,Mr Jonathan Strofield,Liberal,Liberal Party of Australia,20000,,39907
 2018-19,Julian Ambrose,"AMBROSE, JULIAN",Liberal,"Liberal Party of Australia, NSW Division",20000,,40106
@@ -355,7 +355,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2018-19,Vail Media Pty Ltd,Vail Media Pty Ltd,Liberal,Liberal Party (W.A. Division) Inc,20000,,39786
 2018-19,Watsons Pty Ltd,Watsons Pty Ltd,Labor,Australian Labor Party (Victorian Branch),20000,,39588
 2018-19,Wheelton Investments Pty Ltd,Wheelton Investments Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),20000,,40100
-2018-19,Zarraffa's Management Pty Ltd,Zarraffa's Management Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,39741
+2018-19,ZARRAFFA'S MANAGEMENT PTY LTD,Zarraffa's Management Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,39741
 2018-19,"Communications, Electrical and Plumbing Union of Australia",Communications Electrical Electronic Energy Information Postal Plumbing and Allied Services Union of Australia Electrical Division Queensland & Northern Territory Divisional Branch,Labor,Australian Labor Party (State of Queensland),19995,,38957
 2018-19,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),19674,,39008
 2018-19,Pratt Holdings Pty Ltd,Pratt Holdings Pty Ltd,Liberal,Liberal Party of Australia,19400,,39931
@@ -390,7 +390,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2018-19,Gilbert + Tobin,Gilbert & Tobin,Liberal,Liberal Party of Australia,15000,,39835
 2018-19,Glenn Cullen,Glenn Cullen,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,39712
 2018-19,Initiative Capital Pty Ltd,Initiative Capital,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,39716
-2018-19,Jefferson Investments Pty Ltd,JEFFERSON INVESTMENTS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",15000,,40147
+2018-19,Jefferson Investments Pty Limited,JEFFERSON INVESTMENTS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",15000,,40147
 2018-19,John Calvert-Jones,Mr John Calvert-Jones,Liberal,Liberal Party of Australia,15000,,39906
 2018-19,Karl Morris,Karl Morris,Liberal,Liberal Party (W.A. Division) Inc,15000,,39769
 2018-19,Macquarie Technology Group Ltd,Macquarie Telecom,Labor,Australian Labor Party (ALP),15000,,38220
@@ -623,7 +623,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2018-19,John Flynn,John Flynn,Labor,Australian Labor Party (ALP),4000,,38183
 2018-19,Moranbah & District Left Branch,Moranbah & District Left Branch,Labor,Australian Labor Party (State of Queensland),4000,,39279
 2018-19,Sovori Pty Limited,SOVORI PTY LTD -,Liberal,"Liberal Party of Australia, NSW Division",4000,,40198
-2018-19,Emily's List (Australia) Inc.,Emily's List (Australia) Inc.,Labor,Australian Labor Party (State of Queensland),3870,yes,39058
+2018-19,Emily's List (Australia),Emily's List (Australia) Inc.,Labor,Australian Labor Party (State of Queensland),3870,yes,39058
 2018-19,Shayne Neumann,Shayne Neumann,Labor,Australian Labor Party (State of Queensland),3666,,39388
 2018-19,"Communications, Electrical and Plumbing Union of Australia",Communications Electrical Electronic Energy Information Postal Plumbing and Allied Services Union of Australia Electrical Division Queensland & Northern Territory Divisional Branch,Labor,Australian Labor Party (State of Queensland),3602,,38935
 2018-19,The Australian Workers' Union,The Australian Workers Union of Employees Queensland,Labor,Australian Labor Party (State of Queensland),3600,yes,39466
@@ -646,7 +646,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2018-19,Geon Property,Geon Property,Labor,Australian Labor Party (ALP),3000,,38073
 2018-19,Hong Lee,Hong Lee,Labor,Australian Labor Party (ALP),3000,,38123
 2018-19,Jean Le Quesne,Jean Le Quesne,Greens,The Greens (WA) Inc,3000,,40341
-2018-19,Jefferson Investments Pty Ltd,JEFFERSON INVESTMENTS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",3000,,40146
+2018-19,Jefferson Investments Pty Limited,JEFFERSON INVESTMENTS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",3000,,40146
 2018-19,Maritime Union of Australia,Maritime Union Queensland Branch,Labor,Australian Labor Party (State of Queensland),3000,,39253
 2018-19,Minax Uriel Pty Ltd,Minax Uriel,Greens,The Greens (WA) Inc,3000,,40347
 2018-19,Moranbah & District Left Branch,Moranbah & District Left Branch,Labor,Australian Labor Party (State of Queensland),3000,,39280
@@ -788,7 +788,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2018-19,CleanNRG,CleanNRG,Greens,The Greens (WA) Inc,1500,,40333
 2018-19,David Cassells,David Cassells,Labor,Australian Labor Party (State of Queensland),1500,,39026
 2018-19,David Gordon,David Gordon,Labor,Australian Labor Party (ALP),1500,,38009
-2018-19,Emily's List (Australia) Inc.,Emily's List (Australia) Inc.,Labor,Australian Labor Party (State of Queensland),1500,yes,39057
+2018-19,Emily's List (Australia),Emily's List (Australia) Inc.,Labor,Australian Labor Party (State of Queensland),1500,yes,39057
 2018-19,Hans Hug,Hans Hug,Greens,The Greens (WA) Inc,1500,,40337
 2018-19,Harley Lacey,Harley Lacey,Greens,The Greens (WA) Inc,1500,,40338
 2018-19,Ian Dores,Ian Dores,Labor,Australian Labor Party (ALP),1500,,38130
@@ -827,7 +827,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2018-19,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),1178,,39003
 2018-19,Clayton Utz,Clayton Utz,Labor,Australian Labor Party (State of Queensland),1154,,38892
 2018-19,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),1140,,39020
-2018-19,Emily's List (Australia) Inc.,Emily's List (Australia) Inc.,Labor,Australian Labor Party (State of Queensland),1135,yes,39059
+2018-19,Emily's List (Australia),Emily's List (Australia) Inc.,Labor,Australian Labor Party (State of Queensland),1135,yes,39059
 2018-19,Terri Butler,Terri Butler,Labor,Australian Labor Party (State of Queensland),1131,,39428
 2018-19,Caboolture Sports Club Limited,Caboolture Sports Club Limited,Labor,Australian Labor Party (State of Queensland),1100,,38871
 2018-19,Justice Services Pty Ltd,Justice Services Pty Ltd,Labor,Australian Labor Party (State of Queensland),1100,,39144

@@ -37,7 +37,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2011-12,Scoresby City Club,Scoresby City Club,Liberal,Liberal Party of Australia (Victorian Division),61050,yes,72032
 2011-12,Ross Palmer,Ross Palmer,Katter's Australian Party,Katter's Australian Party (KAP),60000,,71798
 2011-12,DSAH Holdings,DSAH Holdings Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),55000,,72013
-2011-12,Jefferson Investments Pty Ltd,Jefferson Investments Pty Ltd,Labor,Australian Labor Party (ALP),55000,,71113
+2011-12,Jefferson Investments Pty Limited,Jefferson Investments Pty Ltd,Labor,Australian Labor Party (ALP),55000,,71113
 2011-12,Austral Brick Company Ltd,Austral Brick Company Pty Ltd,Liberal,Liberal Party of Australia,50000,,71933
 2011-12,Clubs NSW,Clubs NSW,Liberal,Liberal Party of Australia,50000,,71941
 2011-12,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU Construction & General Division National Office,Katter's Australian Party,Katter's Australian Party (KAP),50000,,71789
@@ -84,8 +84,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2011-12,Greentree Farming,Greentree Farming,Liberal,"Liberal Party of Australia, NSW Division",25000,,72046
 2011-12,International Goldfields,International Goldfields,Nationals,National Party of Australia (WA) Inc,25000,,72084
 2011-12,Investment Holdings Pty Ltd,Investment Holdings Pty Ltd,Labor,Australian Labor Party (Northern Territory) Branch,25000,,71654
-2011-12,JJ Richards & Sons Pty Ltd,JJ Richards & Sons Pty Ltd,Liberal,Liberal Party of Australia,25000,,71954
-2011-12,Jefferson Investments Pty Ltd,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia,25000,,71952
+2011-12,J.J. Richards & Sons Pty Ltd,JJ Richards & Sons Pty Ltd,Liberal,Liberal Party of Australia,25000,,71954
+2011-12,Jefferson Investments Pty Limited,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia,25000,,71952
 2011-12,Liberal Foundation Inc.,Liberal Foundation Inc.,Liberal,Liberal Party of Australia (S.A. Division),25000,yes,72004
 2011-12,Lion Pty Ltd,Lion,Liberal,"Liberal Party of Australia, NSW Division",25000,,72050
 2011-12,Margaret Quirk,Margaret Quirk,Labor,Australian Labor Party (Western Australian Branch),25000,,71756
@@ -126,7 +126,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2011-12,Morton Urban Solutions,Morton Urban Solutions,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,71867
 2011-12,Pacific Equity Partners,Pacific Equity Partners,Liberal,Liberal Party of Australia,20000,,71972
 2011-12,Progressive Business Association Inc,Progressive Business Association,Labor,Australian Labor Party (ALP),20000,yes,71284
-2011-12,Randazzo Properties,Randazzo Properties,Labor,Australian Labor Party (Northern Territory) Branch,20000,,71657
+2011-12,Randazzo Properties Pty Ltd,Randazzo Properties,Labor,Australian Labor Party (Northern Territory) Branch,20000,,71657
 2011-12,Ron & Mrs Di Baldwin,Mr Ron & Mrs Di Baldwin,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,71870
 2011-12,SDAEA Vic,SDAEA Vic,Labor,Australian Labor Party (Victorian Branch),20000,,71746
 2011-12,Simon Hall,Simon Hall,Australian Citizens Party,Australian Citizens Party,20000,,70848
@@ -162,7 +162,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2011-12,Gregory Aroney,"Aroney, Gregory",Greens,Queensland Greens,14840,,72092
 2011-12,Harold Nelson Holdings Pty Ltd as Trustee for Northern Territory ALPInvestment Trust,Harold Nelson Holdings Pty Ltd as Trustee for Northern Territory ALPInvestment Trust,Labor,Australian Labor Party (Northern Territory) Branch,14824,,71653
 2011-12,Anne Law,Anne Law,One Nation,Pauline Hanson's One Nation,14000,,72090
-2011-12,Randazzo Properties,Randazzo Properties Pty Ltd,Country Liberal Party (NT),Country Liberal Party (NT),13200,,71783
+2011-12,Randazzo Properties Pty Ltd,Randazzo Properties Pty Ltd,Country Liberal Party (NT),Country Liberal Party (NT),13200,,71783
 2011-12,Progressive Business Association Inc,Progressive Business Association,Labor,Australian Labor Party (ALP),12737,yes,71287
 2011-12,ACT Cfmeu,ACT CFMEU,Greens,"Australian Greens, Australian Capital Territory Branch",12500,,70860
 2011-12,Brad Bishop,Brad Bishop,Liberal National Party (Qld),Liberal National Party of Queensland,12500,,71811

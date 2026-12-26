@@ -34,7 +34,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2016-17,William Johnston,William Johnston,Labor,Australian Labor Party (Western Australian Branch),77150,,49720
 2016-17,CEC Australia (Services) Pty Ltd,CEC Australia (Services) Pty Ltd,Australian Citizens Party,Australian Citizens Party,75756,yes,48780
 2016-17,1973 Foundation Pty Ltd ATF 1973 Foundation,1973 Foundation Pty Ltd ATF 1973 Foundation,Labor,Australian Labor Party (ACT Branch),68864,,48812
-2016-17,JEFFERSON INVESTMENTS PTY LTD,JEFFERSON INVESTMENTS PTY LTD,Liberal,Liberal Party (W.A. Division) Inc,60000,,49860
+2016-17,Jefferson Investments Pty Limited,JEFFERSON INVESTMENTS PTY LTD,Liberal,Liberal Party (W.A. Division) Inc,60000,,49860
 2016-17,PFD Food Services,PFD Food Services,Liberal,Liberal Party of Australia,55000,,49948
 2016-17,Randazzo C&G Developements Pty Ltd,Randazzo C&G Developements Pty. Ltd.,Country Liberal Party (NT),Country Liberal Party (NT),55000,,49757
 2016-17,Samantha Rowe,Samantha Rowe,Labor,Australian Labor Party (Western Australian Branch),51050,,49695
@@ -70,7 +70,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2016-17,NE Management Group Pty Ltd,NE MANAGEMENT GROUP PTY LTD,Labor,Australian Labor Party (N.S.W. Branch),45000,,49220
 2016-17,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU (National Office),Labor,Australian Labor Party (ALP),44608,,48898
 2016-17,AICA Engineering,AICA Engineering,Labor,Australian Labor Party (Western Australian Branch),41055,,49655
-2016-17,Bertocchi Smallgoods P/L,Bertocchi Smallgoods P/L,Labor,Australian Labor Party (Victorian Branch),40000,,49640
+2016-17,Bertocchi Smallgoods,Bertocchi Smallgoods P/L,Labor,Australian Labor Party (Victorian Branch),40000,,49640
 2016-17,Boden Holdings,Boden Holdings,Nationals,National Party of Australia (WA) Inc,40000,,50124
 2016-17,Kimberley Agricultural Investments,Kimberley Agricultural Investments,Nationals,National Party of Australia (WA) Inc,40000,,50130
 2016-17,Mick Burns,Mick Burns,Labor,Australian Labor Party (Northern Territory) Branch,40000,,49271
@@ -81,7 +81,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2016-17,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU (ACT),Labor,Australian Labor Party (ACT Branch),38000,,48819
 2016-17,Eyrie Holdings Pty Ltd,Eyrie Holdings Pty Ltd,Nationals,National Party of Australia (WA) Inc,35998,,50128
 2016-17,Transport Workers Union of Australia,Transport Workers Union of Australia,Labor,Australian Labor Party (Western Australian Branch),35450,,49707
-2016-17,CLP Gifts and Legacies Pty. Ltd.,CLP Gifts and Legacies Pty. Ltd.,Country Liberal Party (NT),Country Liberal Party (NT),35000,yes,49749
+2016-17,CLP Gifts and Legacies Pty Ltd,CLP Gifts and Legacies Pty. Ltd.,Country Liberal Party (NT),Country Liberal Party (NT),35000,yes,49749
 2016-17,Maritime Union of Australia,Maritime Union of Australia,Labor,Australian Labor Party (Western Australian Branch),35000,,49680
 2016-17,Ernst & Young,Ernst & Young,Labor,Australian Labor Party (Western Australian Branch),34717,,49677
 2016-17,Retail Guild of Australia Inc,Retail Guild of Australia,Nationals,National Party of Australia (WA) Inc,33833,,50136
@@ -112,8 +112,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2016-17,Burswood Nominees Ltd,BURSWOOD NOMINEES LTD,Liberal,Liberal Party (W.A. Division) Inc,25000,,49847
 2016-17,Hanssen Pty Ltd,Hanssen Pty Ltd,Nationals,National Party of Australia (WA) Inc,25000,,50129
 2016-17,Higgins Coatings Pty Ltd,Higgins Coatings Pty Ltd,Liberal,Liberal Party of Australia,25000,,49930
-2016-17,JEFFERSON INVESTMENTS PTY LTD,JEFFERSON INVESTMENTS PTY LTD,Liberal,Liberal Party (W.A. Division) Inc,25000,,49859
 2016-17,Jackie Trad,Jackie Trad,Labor,Australian Labor Party (State of Queensland),25000,,49443
+2016-17,Jefferson Investments Pty Limited,JEFFERSON INVESTMENTS PTY LTD,Liberal,Liberal Party (W.A. Division) Inc,25000,,49859
 2016-17,Jennifer Urban,Jennifer Urban,Labor,Australian Labor Party (Western Australian Branch),25000,,49679
 2016-17,Joondanna,Joondanna,Labor,Australian Labor Party (Northern Territory) Branch,25000,,49270
 2016-17,Kooyong 200 Club,Kooyong 200 Club,Liberal,Liberal Party of Australia (Victorian Division),25000,yes,50027
@@ -137,19 +137,19 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2016-17,Andy Yin,Andy Yin,Liberal,"Liberal Party of Australia, NSW Division",20000,,50050
 2016-17,Australian Gypsum Industries,Australian Gypsum Industries Pty Ltd,Liberal,Liberal Party (W.A. Division) Inc,20000,,49839
 2016-17,Australian Gypsum Industries,Australian Gypsum Industries Pty Ltd,Liberal,Liberal Party (W.A. Division) Inc,20000,,49841
-2016-17,CEPU NSW,CEPU NSW,Labor,Australian Labor Party (N.S.W. Branch),20000,,49185
+2016-17,Cepu NSW,CEPU NSW,Labor,Australian Labor Party (N.S.W. Branch),20000,,49185
 2016-17,Chris Gambian,Chris Gambian,Labor,Australian Labor Party (N.S.W. Branch),20000,,49192
 2016-17,F & M Drake,F & M Drake,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,49799
 2016-17,Henry Spira,Henry Spira,Liberal,Liberal Party of Australia,20000,,49929
 2016-17,I Age Media,I AGE MEDIA,Liberal,Liberal Party (W.A. Division) Inc,20000,,49856
-2016-17,JEFFERSON INVESTMENTS PTY LTD,Jefferson Investments Pty Limited,Labor,Australian Labor Party (ALP),20000,,49011
+2016-17,Jefferson Investments Pty Limited,Jefferson Investments Pty Limited,Labor,Australian Labor Party (ALP),20000,,49011
 2016-17,Jerry Pennisi,Jerry Pennisi,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,49804
 2016-17,John O'Shea,John O'Shea,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,49806
 2016-17,Macquarie Group Limited,MACQUARIE GROUP SERVICES AUSTRALIA PTY LTD,Labor,Australian Labor Party (N.S.W. Branch),20000,,49215
 2016-17,Michael Gudinski,Michael Gudinski,Labor,Australian Labor Party (Victorian Branch),20000,,49645
 2016-17,Mineral Resources Limited,Mineral Resources,Nationals,National Party of Australia (WA) Inc,20000,,50131
 2016-17,Mountain Ash Company,Mountain Ash Company,Liberal,Liberal Party (W.A. Division) Inc,20000,,49869
-2016-17,Northwest Constructions Pty. Ltd.,Northwest Constructions Pty. Ltd.,Country Liberal Party (NT),Country Liberal Party (NT),20000,,49756
+2016-17,Northwest Constructions Pty Ltd,Northwest Constructions Pty. Ltd.,Country Liberal Party (NT),Country Liberal Party (NT),20000,,49756
 2016-17,PTM Group Pty Ltd,PTM Group PTY LTD,Labor,Australian Labor Party (Northern Territory) Branch,20000,,49277
 2016-17,Pardoo Beef Corporation Pty Ltd,Pardoo Beef Corporation,Labor,Australian Labor Party (Western Australian Branch),20000,,49686
 2016-17,Personnel Contracting Pty Ltd,Personnel Contracting Pty Ltd,Australian Christians,Australian Christians,20000,,48779

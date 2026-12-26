@@ -11,7 +11,7 @@ export interface DonationsFile {
 }
 interface DonationYear {
   year: string; total: number; count: number; donor_count: number; party_transfers: number; returned: number
-  untyped?: { total: number; largest: number; from: string; to: string }
+  untyped?: { total: number; largest?: number; from?: string; to?: string }
   parties: { name: string; total: number; count: number; donors: number; lodged_as?: string; page?: string }[]
   donors: { name: string; total: number; count: number; to: [string, number][]; associated?: 'all' | 'part'; href?: string }[]
 }
@@ -62,8 +62,9 @@ export function politicalDonationsPage(id: string | null, data: DonationsFile | 
   // The newest year is the main page, so its own address points there until a later year replaces it.
   const path = at ? `${donationsRoot}/${y.year}` : donationsRoot
   const title = `Political donations in Australia, ${when}`
-  // A receipt whose type was left blank can be larger than the top donation (2011-12): the page can't rank past it.
-  const blank = y.untyped && y.untyped.largest + (y.donors.find(d => d.name === y.untyped!.from)?.total ?? 0) > top.total ? y.untyped : null
+  // A receipt whose type was left blank can outrank the donors the lede names (2008-09, 2011-12), so the lede says it is left out.
+  const u = y.untyped
+  const blank = u?.largest && u.from && u.to && u.largest + (y.donors.find(d => d.name === u.from)?.total ?? 0) > (second ?? top).total ? { largest: u.largest, from: u.from, to: u.to } : null
   const description = `${blank ? `Federal parties reported ${rough(y.total)} in donations in ${when}` : `${top.name} gave the most to federal parties in ${when}: ${rough(top.total)}`}. See the ${Math.min(SHOWN, y.donors.length)} largest donors, what each party received and the full list to download.`
   const threshold = THRESHOLDS[y.year]
   const body = `<header class="ui-page-head"><h1>${title}</h1>
@@ -75,7 +76,7 @@ export function politicalDonationsPage(id: string | null, data: DonationsFile | 
     <p>${threshold ? `Parties only had to name donors who gave more than ${threshold} in ${when}. ` : 'Parties only have to name donors who give more than a set amount each year. '}Smaller gifts are missing unless the party chose to list them.</p>
     <p>Money given to independents’ campaigns, fundraising groups and other campaigners is not counted here, unless they lodged a party return.</p>
     ${y.party_transfers ? `<p>Another ${dollars(y.party_transfers)} came from parties and their branches. It is left out so that the same money is not counted twice. Fundraising clubs and companies with a party’s name are still counted as donors.</p>` : ''}
-    ${y.untyped ? `<p>Parties did not say what type of payment ${dollars(y.untyped.total)} was, so it is not counted. The largest was ${dollars(y.untyped.largest)} from ${esc(y.untyped.from)} to ${esc(y.untyped.to)}.</p>` : ''}
+    ${y.untyped ? `<p>Parties did not say what type of payment ${dollars(y.untyped.total)} was, so it is not counted.${y.untyped.largest ? ` The largest payment from outside parties and government was ${dollars(y.untyped.largest)} from ${esc(y.untyped.from!)} to ${esc(y.untyped.to!)}.` : ''}</p>` : ''}
     ${y.returned ? `<p>Donations of ${dollars(y.returned)} marked as returned are left out.</p>` : ''}
     <p>Donors lodge their own returns, which can give a different figure from the party’s. This page uses the party’s.</p>
     <p>Different spellings of a donor’s name are joined only where the match is clear, so a donor can appear more than once. A union that has merged or changed its name can appear under a later one. The download keeps the name written on each return.</p>
