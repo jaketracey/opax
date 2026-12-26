@@ -100,7 +100,7 @@ export async function auditPage(id: string | null, url: URL, read: Read, block: 
     if (!Number.isInteger(chunk) || !m.chunks[chunk]) return missing()
     const data = await read<{ records: Report[] }>(m.chunks[chunk].path)
     const r = data.records.find(row => row.id === id)
-    if (!r || !r.canonical_url.startsWith('https://www.qao.qld.gov.au/reports-resources/')) return missing()
+    if (!r || !/^https:\/\/www\.qao\.qld\.gov\.au\/(?:reports-parliament|reports-resources)\//.test(r.canonical_url)) return missing()
     const meta = metaLine(r)
     const description = `Queensland Audit Office ${reportYear(r.report_label).replace(/^Report/, 'report')}${r.tabled_date ? `, tabled ${shortDate(r.tabled_date)}` : ''}. ${r.licence.body_skipped ? `Recommendations on ${PUBLISHER.site}.` : `${r.recommendations.length} source recommendations. ${r.response_count || 0} entity responses.`}${r.pdf?.status === 'held' ? ` Full report on ${PUBLISHER.site}.` : ''}`
     // The recommendation's own words name who it is addressed to; the parsed
