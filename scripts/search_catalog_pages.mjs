@@ -64,7 +64,7 @@ export async function* pageSearchRecords(read, readConfig, {reports = reportsPub
   const d = await read('divisions/'+row.slug+'.json');
   yield record('division:'+d.key,'division',d.title || d.name || d.question || 'Parliamentary division','/doc/'+d.slug,
    `${houseName(d.house)}. ${d.question || ''} Result: ${d.result || 'Not recorded'}. Recorded ayes: ${d.ayes ?? 'Not recorded'}; noes: ${d.noes ?? 'Not recorded'}.`,
-   {aliases:[d.key,...(d.bills || []).map(b=>b.title)].filter(Boolean).join(' '),date:d.date,state:d.jurisdiction,source:'Parliamentary division record',record_id:d.key,url:d.source_url});
+   {aliases:[d.key,...(d.bills || []).map(b=>b.title)].filter(Boolean).join(' '),date:d.date,state:d.jurisdiction,chamber:d.house,source:'Parliamentary division record',record_id:d.key,url:d.source_url});
  }
  const calendar = await sittingCalendar(readConfig);
  for(const w of calendar.periods) yield record('sitting:'+w.start,'sitting',`Sitting week ${w.start} to ${w.end}`,'/sitting/'+w.start,

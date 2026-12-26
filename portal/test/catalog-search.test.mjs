@@ -80,6 +80,18 @@ test('prefix names and multiword queries use intersecting terms',async()=>{
  const exact=await find('University Tasmania',{kind:'grant'});assert.ok(exact.total>0);
  const none=await find('Woodside zzznonexistenttoken',{kind:'contract'});assert.equal(none.total,0);
 });
+test('the division catalogue honours the dated chamber filter on a shared sitting day',async()=>{
+ const day='2026-11-19';
+ const scope={kind:'division',since:day,until:day,state:'nsw'};
+ const council=await find('division',{...scope,chamber:'nsw_lc'});
+ const all=await find('division',scope);
+ const expected=Array.from({length:15},(_,i)=>'nsw-lc-'+day+'-'+(i+1));
+ assert.deepEqual(council.results.map(r=>r.record_id).sort(),expected.sort());
+ assert.ok(council.results.every(r=>r.chamber==='nsw_lc'&&r.date===day&&r.href==='/doc/division-'+r.record_id));
+ assert.equal(all.total,16);
+ assert.equal((await find('division',{...scope,chamber:'nsw_la'})).total,1);
+ assert.equal((await find('division',{...scope,chamber:'senate'})).total,0);
+});
 test('date, jurisdiction, person and party filters intersect and exclude unknown values',()=>{
  const meta=['interest',2024,2025,'federal','liberal','jane example','housing'];
  assert.equal(matchesCatalogFilters(meta,new URLSearchParams({kind:'interest',from:'2025',to:'2026',state:'federal',speaker:'JANE EXAMPLE',party:'Liberal Party of Australia',topic:'housing'})),true);

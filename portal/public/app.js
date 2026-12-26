@@ -5949,7 +5949,7 @@ function loadPartySpeeches() {
   return partySpeechesPromise;
 }
 let partyPagePromise = null;
-const loadPartyPage = () => (partyPagePromise ??= import('/party-page.js?v=c0eef159c5'));
+const loadPartyPage = () => (partyPagePromise ??= import('/party-page.js?v=0e518d91d5'));
 
 let aecExtrasPromise = null;
 function loadAecExtras() {
@@ -13490,10 +13490,14 @@ function filterChipSpecs(f) {
   if (f.party) out.push({ id: "party", k: "Party", v: f.party });
   if (f.state) out.push({ id: "state", k: f.scope === "all" ? "Jurisdiction" : "Parliament", v: STATE_NAMES[f.state] || f.state });
   if (f.topic) out.push({ id: "topic", k: "Topic", v: TOPICS[f.topic] || f.topic });
-  if (f.chamber) out.push({ id: "chamber", k: "Chamber", v: f.chamber.replace(/_/g, " ") });
+  if (f.chamber) out.push({ id: "chamber", k: "Chamber", v: DIR_CHAMBERS[f.chamber] || f.chamber.replace(/_/g, " ") });
   if (f.venue && f.venue !== "all") out.push({ id: "venue", k: "Speeches", v: f.venue === "committee" ? "Committee hearings" : "Chamber speeches" });
-  if (f.from || f.to || f.since || f.until) {
-    const a = f.since || f.from || "1993", b = f.until || f.to || "2026";
+  if (f.since || f.until) {
+    const a = fmtDate(f.since), b = fmtDate(f.until);
+    const k = !a ? "Until" : !b ? "From" : a === b ? "Date" : "Dates";
+    out.push({ id: "years", k, v: a && b && a !== b ? `${a} to ${b}` : a || b });
+  } else if (f.from || f.to) {
+    const a = f.from || "1993", b = f.to || "2026";
     out.push({ id: "years", k: "Years", v: a === b ? a : `${a} to ${b}` });
   }
   if (f.kind && f.kind !== (f.scope === "all" ? "all" : "speech")) {

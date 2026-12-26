@@ -7,6 +7,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { z } from 'zod';
 import { resource, speeches } from './fixtures/ask-person.mjs';
+import { outgoingManifest } from './fixtures/outgoing-vic.mjs';
 
 const compiled = await build({ stdin: { contents: "export {callTool, askToolSpecs, listTools, getTool, tools, ToolInputError} from './src/tools/index'; export {communityMcp} from './src/community-mcp';", resolveDir: new URL('../', import.meta.url).pathname }, bundle: true, write: false, platform: 'node', format: 'esm' });
 const api = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].text).toString('base64'));
@@ -287,6 +288,44 @@ test('member_profile postcode lookup covers Victorian districts only, keeps spli
   assert.equal(one.items[0].url.split('/').at(-1), one.items[0].slug);
   const off = await run('member_profile', { postcode: whole[0] }, { ...env, VIC_ELECTION_HUB_ENABLED: 'false' });
   assert.deepEqual(off.items, one.items);
+});
+
+test('member_profile takes postcode representatives from the same dated release as a district lookup', async () => {
+  for (const postcode of ['3056', '3690', '3551']) {
+    const found = await run('member_profile', { postcode });
+    assert.equal(found.total, postcode === '3551' ? 5 : 1);
+    for (const { postcode_share_percent, ...item } of found.items) {
+      const district = await run('member_profile', { electorate: item.slug, jurisdiction: 'vic' });
+      assert.deepEqual(item, district.items[0], postcode + ' ' + item.name);
+      assert.ok(postcode_share_percent > 0);
+    }
+    assert.ok(found.notes.some(n => /dated roster observation/.test(n)));
+    assert.ok(!found.notes.some(n => /Until the new parliament/.test(n)));
+  }
+  // The previous release really did have a vacancy at expiry. Neither the new roster nor the
+  // separate VEC declaration can be used to fill it.
+  const previous = { ...env, asset: path => path === '/electorates/manifest.json' ? outgoingManifest : asset(path) };
+  const old = await run('member_profile', { postcode: '3056' }, previous);
+  assert.equal(old.items[0].name, 'Brunswick');
+  assert.equal(old.items[0].seats, 1);
+  assert.deepEqual(old.items[0].representatives, []);
+  assert.ok(old.notes.some(n => /Until the new parliament/.test(n)));
+});
+
+test('member_profile refuses a missing or ambiguous district link instead of substituting an outgoing member', async () => {
+  const { index_url } = await asset('/electorates/manifest.json');
+  const benambra = (await asset(index_url)).electorates.find(s => s.slug === 'vic-vic-la-vic-benambra');
+  const withIndex = electorates => ({ ...env, asset: path => path === index_url ? { electorates } : asset(path) });
+  for (const electorates of [[{ ...benambra, url: '/subject/electorate/unrelated' }], [benambra, benambra]]) {
+    const data = await call('member_profile', { postcode: '3690' }, withIndex(electorates));
+    assert.match(data.error, /unavailable/);
+  }
+  const unknown = await run('member_profile', { postcode: '3690' }, withIndex([
+    { ...benambra, representation_status: 'unknown', representation_as_of: null, representatives: [] },
+  ]));
+  assert.deepEqual(unknown.items[0].representatives, []);
+  assert.equal(unknown.items[0].representation_as_of, null);
+  assert.ok(unknown.notes.some(n => /does not mean the seat is vacant/.test(n)));
 });
 
 // ---------------------------------------------------------------- divisions

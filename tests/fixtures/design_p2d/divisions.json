@@ -2,7 +2,7 @@
   "source": "Committed bills JSON at ceb82e9e; only the leading speaker name is removed.",
   "examples": [
     {
-      "bill_file": "portal/public/bills/au-federal-alrc-4144.json",
+      "bill_file": "portal/public/bills/au-federal-alrc-5064.json",
       "speaker": "Doug Cameron",
       "before": {
         "key": "federal-senate-2414",

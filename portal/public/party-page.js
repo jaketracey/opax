@@ -164,6 +164,13 @@ export function partyMembers(label, {roster = null, divisions = null, same = (a,
       const id = m.pid && best.has(`pid:${m.pid}`) ? `pid:${m.pid}` : byName.get(fold(m.name))
         || (m.reference ? (m.pid ? `pid:${m.pid}` : `name:${fold(m.name)}`) : null);
       if (!id) continue;
+      // The browser has no speech row for a reference-only member. Register
+      // their verified profile here too, so the first division with a party
+      // label doesn't create a second, former member. Namesakes stay separate.
+      if (m.reference && m.pid && id === `pid:${m.pid}`) {
+        const href = personUrl(m.name);
+        if (href !== '/subject/person' && !byAddress.has(href)) byAddress.set(href, id);
+      }
       const r = row(id, {name: m.name});
       recordedAs(r, party);
       // The roster stops saying who sits once a later election has been held, or from the day the member's

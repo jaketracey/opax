@@ -58,5 +58,35 @@
   "evidence": "APH lists House division #205 of 5 December 2019 (That the bill be read a third time) under the Fair Work (Registered Organisations) Amendment (Ensuring Integrity No. 2) Bill 2019 (bId=r6482), whose House second and third readings were on 5 December 2019; https://www.aph.gov.au/Parliamentary_Business/Bills_Legislation/Bills_Search_Results/Result?bId=r6482 lists divisions #200 to #205 of that day. The original Ensuring Integrity Bill 2019 (r6348) had no House event after 31 July 2019 and was negatived in the Senate Committee of the Whole on 28 November 2019. TheyVoteForYou (representatives/2019-12-05/11) titles this division without 'No. 2' and links billhome/r6348, which is the source of the wrong link.",
   "finding": "bills-009",
   "reviewed": "2026-11-10"
+ },
+ {
+  "id": "au-federal-alrc-4144|division|federal-senate-2412",
+  "field": "bill_key",
+  "from": "au-federal-alrc-4144",
+  "to": "au-federal-alrc-5064",
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H50253:L50257 records the Senate introduction and second and third readings of the Marine Engineers Qualifications Bill 2013 (No. 2) (s929) on 27 June 2013. Data!H27470:L27475 records only House proceedings for the original (r4974). The business motion in the retained Senate transcript (https://data.openaustralia.org.au/scrapedxml/senate_debates/2013-06-27.xml, 2013-06-27.6.3) names No. 2 despite the XML bill tag r4974. The retained They Vote For You Senate division 1 on that date (https://theyvoteforyou.org.au/divisions/senate/2013-06-27/1) is headed Marine Engineers Qualifications Bill 2013, Second Reading, omitting No. 2 and citing r4974.",
+  "finding": "bills-009",
+  "reviewed": "2026-12-27"
+ },
+ {
+  "id": "au-federal-alrc-4144|division|federal-senate-2413",
+  "field": "bill_key",
+  "from": "au-federal-alrc-4144",
+  "to": "au-federal-alrc-5064",
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H50253:L50257 records the Senate introduction and second and third readings of the Marine Engineers Qualifications Bill 2013 (No. 2) (s929) on 27 June 2013. Data!H27470:L27475 records only House proceedings for the original (r4974). The business motion in the retained Senate transcript (https://data.openaustralia.org.au/scrapedxml/senate_debates/2013-06-27.xml, 2013-06-27.6.3) names No. 2 despite the XML bill tag r4974. The retained They Vote For You Senate division 2 on that date (https://theyvoteforyou.org.au/divisions/senate/2013-06-27/2) is headed Marine Engineers Qualifications Bill 2013, Second Reading, omitting No. 2 and citing r4974.",
+  "finding": "bills-009",
+  "reviewed": "2026-12-27"
+ },
+ {
+  "id": "au-federal-alrc-4144|division|federal-senate-2414",
+  "field": "bill_key",
+  "from": "au-federal-alrc-4144",
+  "to": "au-federal-alrc-5064",
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H50253:L50257 records the Senate introduction and second and third readings of the Marine Engineers Qualifications Bill 2013 (No. 2) (s929) on 27 June 2013. Data!H27470:L27475 records only House proceedings for the original (r4974). The business motion in the retained Senate transcript (https://data.openaustralia.org.au/scrapedxml/senate_debates/2013-06-27.xml, 2013-06-27.6.3) names No. 2 despite the XML bill tag r4974. The retained They Vote For You Senate division 3 on that date (https://theyvoteforyou.org.au/divisions/senate/2013-06-27/3) is headed Marine Engineers Qualifications Bill 2013, Second Reading, omitting No. 2 and citing r4974.",
+  "finding": "bills-009",
+  "reviewed": "2026-12-27"
  }
 ]
