@@ -148,7 +148,7 @@ const CSS = `
   /* position: relative anchors the absolutely positioned visually-hidden
      spans (dash cells) so their static positions can never widen the host
      dialog's scroll area — the matrix's 390px lesson. */
-  position: relative;
+  position: relative; container-type: inline-size;
   font: var(--type-body);
   color: var(--ink);
 }
@@ -167,7 +167,7 @@ const CSS = `
 .wd-root a:hover { color: var(--bronze-ink); text-decoration-color: var(--bronze-ink); }
 
 /* One panel per industry, each opened by a rule: sections, not boxes. */
-.wd-panels { display: grid; gap: var(--space-group); }
+.wd-panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-group); }
 .wd-jump { display: flex; flex-wrap: wrap; gap: var(--space-tight); align-items: flex-end;
   margin-bottom: var(--space-heading); }
 .wd-jump label { display: grid; gap: var(--space-tight); font: var(--type-label); min-width: 0; }
@@ -190,7 +190,7 @@ const CSS = `
   column-gap: var(--space-tight); row-gap: var(--space-line); align-items: center;
   font: var(--type-fine);
 }
-.wd-chip { grid-row: span 2; justify-self: start; }
+.wd-chip { grid-row: span 2; justify-self: start; max-width: 100%; overflow-wrap: anywhere; }
 /* Margin, not padding: the track paints its background into padding. */
 .wd-gap { margin-top: var(--space-tight); }
 .wd-term {
@@ -206,6 +206,18 @@ const CSS = `
   justify-self: end; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .wd-dash { color: var(--ink-faint); }
+
+/* In a narrow dialog or report column, label each pair of bars from above.
+   Leave room for the values and a meaningful length of track. */
+@container (max-width: 20rem) {
+  .wd-rows { grid-template-columns: auto minmax(2.5rem, 1fr) auto; }
+  .wd-chip { grid-column: 1 / -1; grid-row: auto; }
+  .wd-chip:not(:first-child) { margin-top: var(--space-heading); }
+  .wd-gap { margin-top: 0; }
+}
+@container (max-width: 16rem) {
+  .wd-jump select.ui-input { --ui-pad: var(--sp-4); }
+}
 
 .wd-panelnote, .wd-fineprint {
   margin: var(--space-heading) 0 0; font: var(--type-fine);

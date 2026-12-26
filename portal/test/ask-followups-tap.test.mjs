@@ -39,7 +39,8 @@ function page() {
     const renderChatHistory = () => {};
     const requestChatFollowups = () => {};
     const chatSyncPull = () => {};
-    const scrollChatToEnd = () => {};
+    window.__scrolls = 0;
+    const scrollChatToEnd = () => { window.__scrolls++; };
     window.requestAnimationFrame = () => 0;
     // What sendChat does first: the question joins the thread being shown.
     function sendChat(question, carry) {
@@ -100,4 +101,15 @@ test('the follow-up card style is not scoped to the conversation view alone', ()
   assert.match(css, /:is\(#panel-ask, #panel-chat\) \.chat-next-btn \{[^}]*border:[^}]*color: var\(--bronze-ink\)/);
   const outsideHoverQueries = css.replace(/@media \(hover: hover\) \{[\s\S]*?\n\}/g, '');
   assert.doesNotMatch(outsideHoverQueries, /\.chat-next-btn:hover/, 'hover styles only where hover exists');
+});
+
+test('a fresh chat starts at the introduction and a seeded one at its answer', async (t) => {
+  const window = page();
+  t.after(() => window.close());
+  window.requestAnimationFrame = (run) => run();
+  await window.eval('initChat(false)');
+  assert.equal(window.__scrolls, 0, 'keep the opening above the suggested questions');
+  window.sessionStorage.setItem('opax-chat-seed', JSON.stringify(ask));
+  await window.eval('initChat(false)');
+  assert.equal(window.__scrolls, 1, 'still land at the latest answer');
 });
