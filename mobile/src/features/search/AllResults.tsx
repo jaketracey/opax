@@ -13,6 +13,7 @@ import {
 import { rhythm } from '../../design/tokens';
 import { resultsRoute } from '../../navigation/routes/search';
 import {
+  canContinue,
   EmptyResults,
   SourcesError,
   type RecoveryHandlers,
@@ -60,6 +61,7 @@ export function allLocal(q: string, sources: MatchSources | null) {
     groups: ordered
       .map((g) => ({
         ...g,
+        total: g.rows.length,
         rows: g.rows.filter((row) => !top.includes(row)),
       }))
       .filter((g) => g.rows.length),
@@ -99,18 +101,23 @@ export function AllResults({
 }) {
   const local = allLocal(q, sources);
   const speechRows = speeches.rows;
-  const nothing =
-    !!sources &&
-    !local.total &&
+  const noSpeeches =
     speeches.first?.status === 'ready' &&
-    !!speechRows &&
-    !speechRows.length;
+    speechRows?.length === 0 &&
+    !canContinue(speeches);
+  const nothing = !!sources && !local.total && noSpeeches;
   const noReports =
     reports?.status === 'ready' && !reports.result.data.results.length;
   return (
     <Group gap={rhythm.group} testID="search-results">
       {nothing && noReports ? (
-        <EmptyResults where="all" q={q} filters={filters} recover={recover} />
+        <EmptyResults
+          where="all"
+          q={q}
+          filters={filters}
+          recover={recover}
+          unavailable={speeches.total > 0}
+        />
       ) : null}
       {!sources && onRetrySources ? (
         <SourcesError subject="People" onRetry={onRetrySources} />
@@ -155,7 +162,7 @@ export function AllResults({
               ))}
               {group.rows.length > 3 ? (
                 <LinkRow
-                  title={`See all ${formatCount(group.rows.length)} ${seeAllNoun[group.kind]}`}
+                  title={`See all ${formatCount(group.total)} ${seeAllNoun[group.kind]}`}
                   onPress={() => {
                     const scope = scopeFor[group.kind];
                     if (scope) onScope(scope);
@@ -172,9 +179,7 @@ export function AllResults({
         </View>
       ))}
       <ReportResults q={q} read={reports} />
-      {speeches.first?.status === 'ready' &&
-      speechRows &&
-      !speechRows.length ? null : (
+      {noSpeeches ? null : (
         <View testID="search-group-speeches">
           <SectionHeader
             title={filters.kind === 'all' ? 'Records' : 'Speeches'}
