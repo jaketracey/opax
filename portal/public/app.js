@@ -1653,7 +1653,7 @@ async function renderDiscoveryPage(params, manageFocus) {
   slot.innerHTML = '<p role="status">Loading contracts…</p>';
   const seedNode = document.querySelector('#prerender [data-contracts-seed]');
   const seed = seedNode ? JSON.parse(seedNode.textContent) : null;
-  import('/contracts-table.js?v=81ae833d99').then(async ({mountContractsTable}) => {
+  import('/contracts-table.js?v=cb5c1d74e1').then(async ({mountContractsTable}) => {
     if (tableGeneration !== contractsTableGeneration) return;
     const handle = await mountContractsTable(slot, {seed: seed?.supplierId === null ? seed : undefined, signal: tableController.signal});
     if (tableGeneration === contractsTableGeneration) contractsTableHandle = handle; else handle.destroy();
@@ -1803,6 +1803,7 @@ async function openMoneyRecords(kind, params) {
   const grants = kind === 'grants';
   const grantTable = grants && !params.has('program') && !params.has('open') && !params.has('largest');
   $('money-records-head').hidden = false;
+  $('receipts-shortcuts').hidden = grants;
   $('money-records-title').textContent = grants ? 'Government grants' : 'Political receipts';
   // The note on what the figures mean; grants' is GRANTS_COVERAGE (grants-table.js), word for word.
   $('money-records-meta').textContent = grantTable
@@ -2128,7 +2129,7 @@ async function openSupplierPage(name, params, manageFocus) {
   body.classList.remove("subject-person", "subject-party");
   body.innerHTML = '<p role="status">Loading suppliers…</p>';
   try {
-    const module = await import("/suppliers.js?v=9ccbbe727f");
+    const module = await import("/suppliers.js?v=9a79d63686");
     if (generation !== supplierPageGeneration) return;
     const helpers = {
       params,
@@ -8410,8 +8411,13 @@ function fitsInfoRow(fits, bucket, name) {
   const url = safeUrl(shown[0].url);
   const year = (d) => String(d || "").slice(0, 4);
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-  const who = shown.map((r) => `<b>${esc(r.principal || "an unnamed principal")}</b>${r.country ? ` (${esc(r.country)})` : ""}${
-    r.from ? (r.status === "current" ? `, since ${esc(year(r.from))}` : `, ${esc(year(r.from))}–${esc(year(r.to) || "ceased")}`) : ""}`);
+  const who = shown.map((r) => {
+    const principal = `<b>${esc(r.principal || "an unnamed principal")}</b>${r.country ? ` (${esc(r.country)})` : ""}`;
+    if (r.from && r.to && r.from > r.to) {
+      return `${principal} (registered retrospectively in ${esc(year(r.from))}, ceased in ${esc(year(r.to))})`;
+    }
+    return principal + (r.from ? (r.status === "current" ? `, since ${esc(year(r.from))}` : `, ${esc(year(r.from))}–${esc(year(r.to) || "ceased")}`) : "");
+  });
   const sentence = current.length
     ? `Registered under the Foreign Influence Transparency Scheme for ${who.join("; ")}${
         more > 0 ? ` and ${plural(more, "other current principal", "other current principals")}` : ""}.${

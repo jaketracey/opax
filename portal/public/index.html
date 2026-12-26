@@ -66,7 +66,7 @@
 <link rel="stylesheet" href="/register-tables.css?v=f2d0a495ad">
 <script type="module" src="/register-tables-entry.js?v=9530d973d3"></script>
 <link rel="stylesheet" href="/vote-tables.css?v=a2ad0a4649">
-<link rel="stylesheet" href="/style.css?v=8657494f56">
+<link rel="stylesheet" href="/style.css?v=72225710d9">
 <link rel="stylesheet" href="/ui-controls.css?v=d5cdb8b45f">
 <link rel="stylesheet" href="/ui-source.css?v=847ba6f695">
 <link rel="stylesheet" href="/page-actions.css?v=bbfcd56d6b">
@@ -583,7 +583,12 @@
       <div data-money-navigation></div>
       <div class="ui-page-head money-head">
         <h1 id="money-title" tabindex="-1">Money map</h1>
-        <p class="ui-lede">Disclosed political receipts beside the government contracts and grants that flow back. Each is its own record; they are never added together.</p>
+        <p class="ui-lede">Explore political receipts, contracts and grants side by side. Each has its own total. A connection alone does not show influence.</p>
+        <nav class="money-shortcuts" aria-label="Browse money records">
+          <a href="/money/political-donations">Donations by year</a>
+          <a href="/subject/agency">Federal agencies</a>
+          <a href="/money/state-contracts">State and territory contracts</a>
+        </nav>
       </div>
       <div class="money-workspace-toolbar" data-ui-size="compact">
         <div id="money-jur"></div>
@@ -612,6 +617,9 @@
       <div class="ui-page-head money-head" id="money-records-head">
         <h1 id="money-records-title" tabindex="-1">Political receipts</h1>
         <p class="ui-lede" id="money-records-meta"></p>
+        <div class="money-shortcuts" id="receipts-shortcuts" hidden>
+          <a href="/money/political-donations">Compare federal donations by year</a>
+        </div>
       </div>
       <div id="money-records-body"></div>
     </section>
@@ -754,10 +762,15 @@
       <div class="ui-page-head money-head">
         <h1 id="discover-title" tabindex="-1">Government contracts</h1>
         <p class="ui-lede">See what federal agencies agreed to pay suppliers for goods and services. Actual payments can differ.</p>
+        <nav class="money-shortcuts" aria-label="Browse contracts">
+          <a href="/subject/agency">Federal agencies</a>
+          <a href="/subject/supplier">Suppliers</a>
+          <a href="/money/state-contracts">State and territory contracts</a>
+        </nav>
         <details class="ui-disclosure"><summary>About these contracts</summary>
           <div class="ui-disclosure-body">
             <p>Most notices are from July 2025 onwards. Each contract shows the latest amended value in OPAX’s records. A contract can run for several years. Select its title to check <a href="https://www.tenders.gov.au/">AusTender</a> for later amendments using the contract notice number (CN).</p>
-            <p>Browse by <a href="/subject/supplier">supplier</a> or <a href="/subject/agency">agency</a>. See also <a href="/money/state-contracts">state and territory contracts</a> and <a href="/register/act-invoices">ACT paid invoices</a>.</p>
+            <p>For payments in the ACT, see <a href="/register/act-invoices">ACT paid invoices</a>.</p>
           </div></details>
       </div>
       <div class="contracts-hub-table" id="contracts-hub-table" data-contracts-table></div>
@@ -2958,11 +2971,11 @@
 <!-- defer: never block the parser (Lighthouse counted this as render-blocking).
      Deferred scripts still run before DOMContentLoaded, so nothing changes for
      app.js's boot. ?v= is content-hash stamped by scripts/stamp_assets.mjs. -->
-<script src="/spa-shell.js?v=1addb77b00" defer></script>
+<script src="/spa-shell.js?v=e4b93896c4" defer></script>
 <script src="/navigation.js?v=2ec4db6d18" defer></script>
 <script src="/quick-search.js?v=214fcd5477" defer></script>
 <script src="/ui-source.js?v=d594622c13" defer></script>
-<script src="/app.js?v=e722100e70" defer></script>
+<script src="/app.js?v=be5d688c77" defer></script>
 <!-- PostHog runs after the app (defer order) so the first route is not queued behind it; it replays the events measured before it (analytics/index.js). -->
 <script src="/analytics.js?v=121308b07d" defer></script>
 </body>

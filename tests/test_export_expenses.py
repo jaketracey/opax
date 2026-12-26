@@ -24,6 +24,7 @@ _spec = importlib.util.spec_from_file_location("export_expenses", ROOT / "script
 X = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(X)
 
+PERSON_ID = "90001"  # The public expenses export only includes numeric person IDs.
 COLS = ["member_name", "person_id", "category", "category_major", "category_minor", "description",
         "from_date", "reporting_period", "reporting_period_id", "period_start", "amount", "source_url"]
 
@@ -33,7 +34,7 @@ def export(rows):
         path = Path(d) / "parli.db"
         db = sqlite3.connect(path)
         db.execute("CREATE TABLE members (person_id TEXT, full_name TEXT, left_house TEXT)")
-        db.execute("INSERT INTO members VALUES ('P1', 'Jane Smith', NULL)")
+        db.execute("INSERT INTO members VALUES (?, 'Jane Smith', NULL)", (PERSON_ID,))
         db.execute(f"CREATE TABLE ext_expenses ({', '.join(COLS)})")
         db.executemany(f"INSERT INTO ext_expenses VALUES ({','.join('?' for _ in COLS)})", rows)
         db.commit()
@@ -47,7 +48,7 @@ def export(rows):
 
 class LicenceTests(unittest.TestCase):
     URL = "https://data.gov.au/data/dataset/current-and-former-parliamentarians-expenditure-1-april-to-30-june-2026"
-    ROW = ["Ms Jane Smith", "P1", "Domestic Travel", "Travel", "Fares", "Canberra", None, "Apr-Jun 2026",
+    ROW = ["Ms Jane Smith", PERSON_ID, "Domestic Travel", "Travel", "Fares", "Canberra", None, "Apr-Jun 2026",
            "2026Q02", "2026-04-01", 120.0, URL]
 
     def test_meta_states_the_datasets_licence_from_the_loader(self):
@@ -96,10 +97,10 @@ class ReportingYearTests(unittest.TestCase):
                 ("2025Q01", "2025-01-01", -20.0),
                 ("2025Q02", "2025-04-01", 300.4),
                 ("2025Q03", "2025-07-01", 400.0)]:
-            rows.append(["Ms Jane Smith", "P1", "Fares", "Travel", "Fares", "Fixture",
+            rows.append(["Ms Jane Smith", PERSON_ID, "Fares", "Travel", "Fares", "Fixture",
                          "2023-01-01", period, period, start, amount, LicenceTests.URL])
         result = export(rows)
-        person = result["people"]["P1"]
+        person = result["people"][PERSON_ID]
         self.assertEqual(person["by_year"], [[2024, 400], [2025, 680]])
         # Round the raw line sum once, rather than summing rounded quarters.
         self.assertEqual(person["by_financial_year"], [["2023-24", 99], ["2024-25", 581], ["2025-26", 400]])
@@ -116,12 +117,12 @@ class NetAdjustmentTests(unittest.TestCase):
     """registers-002: categories that net below zero are summed beside by_category, not drawn in it."""
 
     def row(self, category, amount, period="2026Q02", start="2026-04-01"):
-        return ["Ms Jane Smith", "P1", category, "Travel", "Fares", "Fixture", None, period, period, start,
+        return ["Ms Jane Smith", PERSON_ID, category, "Travel", "Fares", "Fixture", None, period, period, start,
                 amount, LicenceTests.URL]
 
     def test_negative_net_categories_reconcile_through_net_adjustments(self):
         person = export([self.row("Office", 1000.4), self.row("Travel", 200.0),
-                         self.row("Parliamentary Duties", 50.0), self.row("Parliamentary Duties", -9356.0)])["people"]["P1"]
+                         self.row("Parliamentary Duties", 50.0), self.row("Parliamentary Duties", -9356.0)])["people"][PERSON_ID]
         self.assertEqual(person["by_category"], [["Office", 1000], ["Travel", 200]])
         self.assertEqual(person["net_adjustments"], -9306)
         self.assertEqual(person["total"], 1000 + 200 - 9306)
@@ -131,12 +132,12 @@ class NetAdjustmentTests(unittest.TestCase):
     def test_repayment_only_person_and_meta_note(self):
         # a member who left before April 2017 appears only through a later repayment (Joe Hockey, 2017Q02)
         result = export([self.row("Employee Costs", -645.26, "2017Q02", "2017-04-01")])
-        person = result["people"]["P1"]
+        person = result["people"][PERSON_ID]
         self.assertEqual((person["total"], person["by_category"], person["net_adjustments"]), (-645, [], -645))
         self.assertIn("net_adjustments", result["meta"]["notes"][0])
 
     def test_no_field_when_nothing_nets_below_zero(self):
-        person = export([self.row("Office", 100.0), self.row("Office", -20.0)])["people"]["P1"]
+        person = export([self.row("Office", 100.0), self.row("Office", -20.0)])["people"][PERSON_ID]
         self.assertNotIn("net_adjustments", person)
         self.assertEqual(person["by_category"], [["Office", 80]])
 

@@ -42,6 +42,7 @@ from datetime import datetime, timezone
 from urllib.parse import unquote, urljoin, urlsplit
 
 from parli.ingest.diary_dates import period_corroborated, sane_date
+from parli.ingest.diary_names import nsw_diary_surname
 from parli.ingest.ext_common import (
     CACHE_ROOT, MONTHS, add_writer_args, cached_bytes, clean_ws, log, make_session, parse_date,
     polite_get, writer_from_args,
@@ -296,6 +297,7 @@ def nsw_header(first_text: str, link: dict) -> dict:
     surname = None
     if sm:
         surname = " ".join(p.capitalize() for p in re.split(r"[ -]", sm.group(1)))
+        surname = nsw_diary_surname(surname, link["url"])
     return {"minister_name": surname, "minister_title": title, "portfolio": portfolio,
             "period_start": ps, "period_end": pe, "period_label": label}
 

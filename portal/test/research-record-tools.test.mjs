@@ -36,11 +36,11 @@ const assets = {
   '/expenses.json': {meta:{from:'2025Q01',to:'2025Q04',quarters:4},names:{'robin example':'P1'},people:{P1:{name:'Robin Example',total:999999,by_year:[[2025,123456]]}}},
   '/pay.json': { meta: { as_of: '2026-10-04', sources: [{ id: 'mp-determination', url: 'https://www.remtribunal.gov.au/fixture' }] }, base: [{ amount: 200000 }],
     offices: { cabinet: { label: 'Cabinet Minister', kind: 'ministerial', pct: 72.5 }, treasurer: { label: 'Treasurer', kind: 'ministerial', pct: 87.5 } },
-    current: [{ name: 'Robin Example', party: 'Labor', chamber: 'senate', post: 'Minister for Fixtures (Cabinet)', pct: 72.5, salary: 345000 },
-      { name: 'Sam Sample', party: 'Labor', chamber: 'representatives', post: 'Assistant Minister for Tests', pct: 25, salary: 250000 },
-      { name: 'Jo Shadow', party: 'Liberal', chamber: 'representatives', post: 'Shadow Minister for Fixtures', pct: 25, salary: 250000 },
+    current: [{ id: 'P1', name: 'Robin Example', party: 'Labor', chamber: 'senate', post: 'Minister for Fixtures (Cabinet)', pct: 72.5, salary: 345000 },
+      { id: 'P2', name: 'Sam Sample', party: 'Labor', chamber: 'representatives', post: 'Assistant Minister for Tests', pct: 25, salary: 250000 },
+      { id: 'P3', name: 'Jo Shadow', party: 'Liberal', chamber: 'representatives', post: 'Shadow Minister for Fixtures', pct: 25, salary: 250000 },
       { name: 'Lee Backbench', party: 'Greens', chamber: 'senate', post: 'Senator', pct: 0, salary: 200000 }],
-    names: { 'robin example': 'P1', 'sam sample': 'P2', 'lee backbench': 'P4' }, people: { P1: { name: 'Robin Example' }, P2: { name: 'Sam Sample' }, P4: { name: 'Lee Backbench' } } },
+    names: { 'robin example': 'P1', 'sam sample': 'P2', 'lee backbench': 'P4' }, people: { P1: { name: 'Robin Example', pid: '1' }, P2: { name: 'Sam Sample', pid: '2' }, P3: { name: 'Jo Shadow', pid: '3' }, P4: { name: 'Lee Backbench' } } },
   '/parliamentarians.json': { people: [{ name: 'Robin Example', speeches: 10 }, { name: 'Sam Sample', speeches: 5 }, { name: 'Lee Backbench', speeches: 3 }] },
   '/agencies.json': { agencies: [{ id: 'a-00000000000000000001', name: 'Department of Fixtures', total: 9e9, count: 900 }, { id: 'a-00000000000000000002', name: 'Fixtures Review Commission', total: 1e6, count: 3 }] },
   '/agencies/a-00000000000000000001.json': { id: 'a-00000000000000000001', name: 'Department of Fixtures', total: 9e9, count: 900, first_year: 2013, last_year: 2026,
@@ -51,7 +51,7 @@ const assets = {
 const env = { TABLE_DB: {}, asset: async path => structuredClone(assets[path] ?? null), origin: 'https://opax.com.au' };
 const tool = name => api.getTool(name);
 
-test('pay: MP salaries come from the record; public servants\' pay is plainly not held, with the instrument OPAX lists', async () => {
+test('pay: a missing office file leaves MP salaries and instrument links available', async () => {
   globalThis.__recordTables.instruments = params => /departmental secretaries/.test(params.q) ? [{ id: 'F2026L00746', title: 'Remuneration Tribunal (Departmental Secretaries) Determination 2026', registered: '2026-06-18' }] : [];
   const person = await tool('parliamentary_pay').handler(env, { person: 'Robin Example' });
   assert.match(person.citations[0].text, /^Robin Example \(Labor\): \$345,000 a year as Minister for Fixtures \(Cabinet\) \(base salary plus 72\.5%\), as at 2026-10-04$/);
@@ -59,10 +59,13 @@ test('pay: MP salaries come from the record; public servants\' pay is plainly no
   assert.match(office.citations[0].text, /^Treasurer: \$375,000 a year \(base salary plus 87\.5%/);
   for (const office of ['Secretary of the Department of Defence', 'agency heads', 'Foreign Affairs secretaries']) {
     const out = await tool('parliamentary_pay').handler(env, { office });
-    assert.match(out.citations[0].text, /^OPAX does not hold the pay of departmental secretaries, agency heads or other public servants\./, office);
+    assert.match(out.citations[0].text, /^The public office rates are unavailable/, office);
+    assert.equal(out.rows.length, 0);
+    assert.match(out.notes.join(' '), /annual_reports.*remuneration/);
     assert.match(out.citations[0].text, /annual report/);
     assert.equal(out.citations[1].url, 'https://opax.com.au/instrument/F2026L00746');
-    assert.match(out.citations[1].text, /OPAX lists this instrument but not the amounts it sets/);
+    assert.match(out.citations[1].text, /Departmental Secretaries/);
+    assert.doesNotMatch(out.citations.map(c => c.text).join(' '), /does not hold|not the amounts/);
     assert.ok(!out.citations.some(c => /\$/.test(c.text)), 'no figure is offered for an office OPAX does not hold');
   }
   // A Parliamentary Secretary is an MP post, not a public servant.

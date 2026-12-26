@@ -81,7 +81,7 @@ COLS = ["jurisdiction", "source", "minister_name", "minister_title", "period_sta
         "meeting_date", "meeting_date_raw", "organisation", "purpose", "source_url"]
 
 
-def run_export(meetings):
+def run_export(meetings, speaker="Tim Nicholls"):
     with tempfile.TemporaryDirectory() as d:
         db = Path(d) / "parli.db"
         con = sqlite3.connect(db)
@@ -96,13 +96,48 @@ def run_export(meetings):
         money = Path(d) / "money.json"
         money.write_text(json.dumps({"nodes": [{"kind": "donor", "label": "Unions NSW"}]}))
         speakers = Path(d) / "speakers.json"
-        speakers.write_text(json.dumps([["Tim Nicholls", 10]]))
+        speakers.write_text(json.dumps([[speaker, 10]]))
         out = subprocess.run([sys.executable, str(ROOT / "scripts/export_access.py"), str(money), str(speakers)],
                              env={**os.environ, "OPAX_DB": str(db)}, capture_output=True, text=True, check=True)
         return json.loads(out.stdout)
 
 
 class ExportAccess(unittest.TestCase):
+    SAFFIN_Q3 = "https://www.nsw.gov.au/sites/default/files/noindex/2026-10/minister-saffin-dairy-disclosure-2026-q3.pdf"
+
+    def test_diary_typo_is_corrected_only_for_the_verified_source(self):
+        header = money_diaries.nsw_header("", {"url": self.SAFFIN_Q3})
+        self.assertEqual((header["minister_name"], header["period_label"]), ("Saffin", "Q3 2026"))
+        other = self.SAFFIN_Q3.replace("www.nsw.gov.au", "example.org")
+        self.assertEqual(money_diaries.nsw_header("", {"url": other})["minister_name"], "Saffin Dairy")
+
+    def test_historical_fix_requires_both_filename_and_original_value(self):
+        def meeting(name, url):
+            return ("nsw", "nsw_diary", name, None, "2026-07-01", "2026-09-30", "Q3 2026",
+                    "2026-09-01", "1/9/2026", "Unions NSW", "Meeting", url)
+
+        rows = [meeting("Saffin Dairy", "other.pdf"), meeting("Park", self.SAFFIN_Q3)]
+        self.assertEqual(set(run_export(rows)["ministers"]), {"saffin dairy", "ryan park"})
+
+    def test_retained_diary_typo_is_fixed_before_title_and_donor_resolution(self):
+        def meeting(name, day, url):
+            return ("nsw", "nsw_diary", name, "Minister for Recovery", "2026-07-01", "2026-09-30",
+                    "Q3 2026", day, day, "Unions NSW", "Meeting", url)
+
+        rows = [meeting("Saffin", "2026-07-01", "prior.pdf"),
+                meeting("Saffin Dairy", "2026-07-03", self.SAFFIN_Q3),
+                meeting(None, "2026-07-02", "office-only.pdf")]
+        out = run_export(rows, speaker="Janelle Saffin")
+        self.assertEqual(list(out["ministers"]), ["janelle saffin"])
+        self.assertNotIn("dairy", out["aliases"])
+        m = out["ministers"]["janelle saffin"]
+        self.assertEqual((m["meetings_total"], m["external_total"]), (3, 3))
+        self.assertEqual(m["latest_pdf"], self.SAFFIN_Q3)
+        self.assertEqual(m["by_org"], [["Unions NSW", 3]])
+        self.assertEqual(out["meta"]["minister_resolution"], {"nsw_surname_mapped": 2, "nsw_office_by_title": 1})
+        self.assertEqual({(r["minister"], r["page"]) for r in out["donors"]["Unions NSW"]["meetings"]},
+                         {("Janelle Saffin", "Janelle Saffin")})
+
     def test_typo_dated_row_neither_tops_recent_nor_picks_latest_pdf(self):
         nov = "https://cabinet.qld.gov.au/x/2025/november/timothy-nicholls.pdf"
         aug = "https://cabinet.qld.gov.au/x/2026/august/timothy-nicholls.pdf"
