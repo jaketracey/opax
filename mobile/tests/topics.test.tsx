@@ -24,6 +24,11 @@ import { ValueRow, LinkRow } from '../src/design/rows';
 import { Screen } from '../src/design/layout';
 import { partyRoute } from '../src/navigation/routes/people';
 import { topicRoute } from '../src/navigation/routes/search';
+import { searchParams } from '../src/features/search/contracts';
+import {
+  filtersFromParams,
+  requestFilters,
+} from '../src/features/search/filters';
 
 let mockParams: Record<string, string> = {};
 const mockScreens: { options?: Record<string, unknown> }[] = [];
@@ -414,6 +419,84 @@ describe('Topic page', () => {
         q: 'Gambling',
         party: 'Labor',
       },
+    });
+  });
+
+  it.each(['ios', 'android'] as const)(
+    'keeps the debate words, topic and filters when opening speech results on %s',
+    async (os) => {
+      Platform.OS = os;
+      const filters = {
+        from: '2017',
+        to: '2025',
+        state: 'federal',
+        party: 'Labor',
+      };
+      const debate = 'Gambling Reform';
+      mockParams = { slug: 'gambling', debate, ...filters };
+      jest
+        .mocked(reports.speeches)
+        .mockResolvedValue(result({ ...speeches, results: [] }) as never);
+      const page = await render(<TopicPage />);
+      expect(host(page.root, 'topic-speeches-empty')).toHaveLength(1);
+      expect(words(page)).toContain('Search speeches for “Gambling Reform”');
+      await press(page.root, 'topic-speeches-more');
+      expect(router.push).toHaveBeenCalledWith({
+        pathname: '/results/[kind]',
+        params: {
+          kind: 'speeches',
+          topic: 'gambling',
+          q: debate,
+          ...filters,
+        },
+      });
+      // The preview and full list page and order results differently,
+      // but both requests must search the same part of the record.
+      const preview = new URLSearchParams(
+        arcPath('gambling', { ...filters, debate }).split('?')[1],
+      );
+      const { params } = jest.mocked(router.push).mock.calls[0]![0] as {
+        params: Record<string, string>;
+      };
+      const full = searchParams(
+        params.q!,
+        requestFilters(filtersFromParams(params)),
+      );
+      for (const key of [
+        'q',
+        'kind',
+        'topic',
+        'mode',
+        'from',
+        'to',
+        'party',
+        'state',
+      ])
+        expect(full.get(key)).toEqual(preview.get(key));
+      // The pushed route leaves the topic and its shareable state intact.
+      expect(router.setParams).not.toHaveBeenCalled();
+      expect(words(page)).toContain('From 2017 to 2025 · “Gambling Reform”');
+      await press(page.root, 'topic-filters-clear');
+      await press(page.root, 'topic-speeches-more');
+      expect(router.push).toHaveBeenLastCalledWith({
+        pathname: '/results/[kind]',
+        params: { kind: 'speeches', topic: 'gambling', q: 'Gambling' },
+      });
+    },
+  );
+
+  it('previews the actual words a long debate can pass to Search', async () => {
+    const searchable = 'Reform '.repeat(14).trim();
+    mockParams.debate = searchable + ' legislation';
+    const page = await render(<TopicPage />);
+    expect(words(page)).toContain(`Search speeches for “${searchable}”`);
+    expect(words(page)).toContain(
+      'Search uses a shorter version of the debate title.',
+    );
+    await press(page.root, 'topic-speeches-more');
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/results/[kind]',
+      params: { kind: 'speeches', topic: 'gambling', q: searchable },
     });
   });
 

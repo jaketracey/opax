@@ -58,7 +58,7 @@ const sortWords: Record<Sort, string> = {
 };
 
 /**
- * Government agencies (specs/money.md 2.7, journeys/money.md 4.7). Until
+ * Commonwealth agencies (specs/money.md 2.7, journeys/money.md 4.7). Until
  * the top-suppliers index ships (journey 11 D6) the "Suppliers | Agencies"
  * segment is not drawn: the page is the agency list, its sort a pop-up on
  * the caption line.
@@ -92,7 +92,7 @@ export default function Agencies() {
   );
   const total = all.reduce((sum, a) => sum + a.total, 0);
   const saved = recordSource(status.record);
-  const name = 'Government agencies';
+  const name = 'Commonwealth agencies';
   const backTitle = useNamedBackTitle();
   const titleRef = useRef<View>(null);
   const scrollTitle = useTitleOnScroll(titleRef, name, {
@@ -146,7 +146,7 @@ export default function Agencies() {
                       ? `, published ${yearRange(data.publishedFrom, data.publishedTo)}`
                       : ''
                   }`}
-                  caveat={CONTRACTS_CAVEAT}
+                  caveat={`${CONTRACTS_CAVEAT} State and territory contracts are excluded. Renamed agencies appear separately.`}
                   citation={{
                     asOf: data.meta.asOf,
                     citation: [moneyCitation(data.meta.source || 'AusTender')],
@@ -188,7 +188,7 @@ export default function Agencies() {
         empty={
           searching ? (
             <EmptyState
-              message={`No agencies match “${search.query.trim()}”.`}
+              message={`No Commonwealth agencies match “${search.query.trim()}”.`}
               testID="agencies-empty"
             />
           ) : null

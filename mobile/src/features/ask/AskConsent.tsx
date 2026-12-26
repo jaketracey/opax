@@ -17,24 +17,24 @@ import { useFittedSheetHeight } from '../sheets/fitted';
 import { machineNote } from './AnswerView';
 import { askSession, continueHeld } from './session';
 
-/** DIRECTION 6.5 step 2, verbatim. The vendor names stay (App Review 5.1.2(i)). */
+/** DIRECTION 6.5 step 2 disclosure, verbatim. The vendor names stay (App Review 5.1.2(i)). */
 export const consentCopy = {
   title: 'Before you ask',
   body: 'Your question and this conversation go to OPAX’s server. Progress Agentic RAG finds the records, and an AI model reached through OpenRouter writes the answer. Answers can be wrong, so check the cited records. Don’t include personal details.',
   privacy: 'Privacy',
-  continue: 'Continue',
+  continue: 'Send my question',
   notNow: 'Not now',
 } as const;
 
 /**
  * Before the first question leaves this device (A1, specs/ask.md 3): a
- * route sheet at `fitToContents` with no Done and no ✕. Continue records
- * consent and sends the held question; Not now, or a swipe down, sends
- * nothing and leaves the question in the composer.
+ * route sheet at `fitToContents` with no Done and no ✕. “Send my question”
+ * records consent and sends the held question. “Not now” or a swipe down
+ * sends nothing and leaves the question in the composer.
  *
  * The scroll view is capped at the space the sheet can use, and its range
  * ends at Not now. Uncapped, at AX3 and AX5 it ran below the sheet, so its
- * range ended before Continue and a first question could not be sent
+ * range ended before the send button and a first question could not be sent
  * (build 61). When everything fits (Large), the cap does nothing and the
  * sheet draws as before. The buttons stay inside the scroll view rather
  * than in Talk's pinned footer: this sheet sits in a tab's stack, where

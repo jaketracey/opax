@@ -310,7 +310,7 @@ export function ContractsCard() {
   const status = useCatalogRecord(load);
   return (
     <QuestionCard
-      kicker="Government agencies"
+      kicker="Commonwealth agencies"
       symbol={symbols.contracts}
       question="Who wins government contracts?"
       href={agenciesRoute}

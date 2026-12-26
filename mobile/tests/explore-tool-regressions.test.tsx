@@ -9,6 +9,35 @@ import { ReadState } from '../src/features/reports/parts';
 import { topicRoute } from '../src/navigation/routes/search';
 
 let mockData: unknown;
+let mockParams: { view?: string } = {};
+const tideFixture = {
+  decades: [
+    {
+      slug: '1990s',
+      label: '1993–99',
+      from: 1993,
+      to: 1999,
+      total: 500,
+      labelled: 200,
+      coverage: 0.4,
+    },
+    {
+      slug: '2000s',
+      label: '2000s',
+      from: 2000,
+      to: 2009,
+      total: 500,
+      labelled: 300,
+      coverage: 0.6,
+    },
+  ],
+  topics: {
+    housing: [
+      { decade: '1990s', count: 10, share: 0.05 },
+      { decade: '2000s', count: 45, share: 0.15 },
+    ],
+  },
+};
 jest.mock('../src/api/useRead', () => ({
   useRead: () => ({
     record: { data: mockData, stale: false, savedAt: 1, asOf: null },
@@ -26,6 +55,7 @@ jest.mock('../src/features/explore/parts', () => ({
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
   useSegments: () => [],
+  useLocalSearchParams: () => mockParams,
   Link: Object.assign(({ children }: { children: unknown }) => children, {
     Trigger: ({ children }: { children: unknown }) => children,
     Preview: () => null,
@@ -55,7 +85,7 @@ test('the matrix displays the recorded Other share', () => {
 });
 
 test('the tide topic total keeps the selected parliament scope', () => {
-  mockData = { decades: [], topics: {} };
+  mockData = tideFixture;
   let view!: TestRenderer.ReactTestRenderer;
   act(() => {
     view = TestRenderer.create(<Tide />);
@@ -76,8 +106,8 @@ test('the tide topic total keeps the selected parliament scope', () => {
   expect(all.params.state).toBeUndefined();
 });
 
-test('the tide note names all five parliaments when All five is chosen', () => {
-  mockData = { decades: [], topics: {} };
+test('the tide identifies the parliaments at the selector and in the source sheet', () => {
+  mockData = tideFixture;
   let view!: TestRenderer.ReactTestRenderer;
   act(() => {
     view = TestRenderer.create(<Tide />);
@@ -88,4 +118,41 @@ test('the tide note names all five parliaments when All five is chosen', () => {
   const note = view.root.findByType(ReadState).props.sheet(mockData).notes[0];
   expect(note).not.toContain('federal parliament');
   expect(note).toContain('New South Wales');
+  expect(note).toContain('ACT Legislative Assembly');
+  const visible = view.root
+    .findAllByType(NativeText)
+    .map((node) => node.props.children)
+    .join(' ');
+  expect(visible).toContain('ACT Legislative Assembly');
+  expect(visible).toContain('Coverage varies by year');
+});
+
+test('the legacy table view shows counts and opens the scoped decade', () => {
+  mockParams = { view: 'table' };
+  mockData = tideFixture;
+  let view!: TestRenderer.ReactTestRenderer;
+  act(() => {
+    view = TestRenderer.create(<Tide />);
+  });
+  mockParams = {};
+  const period = () =>
+    view.root
+      .findAllByType(LinkRow)
+      .find((row) => row.props.testID === 'tide-housing-1990s');
+  expect(period()?.props.detail).toContain('10 speeches');
+  expect(view.root.findAllByType(LinkRow)[0]?.props.title).toContain(
+    '10.0 percentage points',
+  );
+  act(() => period()!.props.onPress());
+  expect(jest.mocked(router.push).mock.calls.at(-1)?.[0]).toMatchObject({
+    params: { slug: 'housing', from: '1993', to: '1999', state: 'federal' },
+  });
+  const segments = view.root.findAllByType(SegmentedControl);
+  act(() =>
+    segments
+      .find((s) => s.props.testID === 'tide-view')!
+      .props.onChange('bars'),
+  );
+  expect(period()).toBeUndefined();
+  act(() => view.unmount());
 });

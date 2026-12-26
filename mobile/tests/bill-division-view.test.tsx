@@ -20,7 +20,7 @@ import BillDetail from '../src/features/bills/BillDetail';
 import { pinned, slugs } from './pinned';
 import { layoutRow } from './row-layout';
 
-const mockParams: { key: string; section?: string } = {
+const mockParams: { key: string; section?: string; division?: string } = {
   key: 'au-federal-r7501',
   section: 'divisions',
 };
@@ -68,6 +68,7 @@ beforeEach(async () => {
   jest.clearAllMocks();
   mockParams.key = 'au-federal-r7501';
   mockParams.section = 'divisions';
+  delete mockParams.division;
   jest
     .mocked(useWindowDimensions)
     .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 1 });
@@ -399,6 +400,7 @@ test.each([1, 3.571])(
       });
       expect(procedural.findAllByType(Icon).at(-1)!.props.size).toBe(13);
     }
+    expect(host(r.root, 'bill-division-2-question')).toBeDefined();
     act(() => button(r.root, 'bill-division-2-more').props.onPress());
     expect(
       host(r.root, 'bill-division-2-more').props.accessibilityState,
@@ -410,6 +412,72 @@ test.each([1, 3.571])(
     act(() => r.unmount());
   },
 );
+test('a linked amendment reads in full before its party split, even at AX5', async () => {
+  jest.mocked(useWindowDimensions).mockReturnValue({
+    width: 320,
+    height: 568,
+    scale: 2,
+    fontScale: 3.571,
+  });
+  delete mockParams.section;
+  mockParams.division = 'federal-representatives-10620';
+  const r = await render();
+  const vote = r.root.find(
+    (node) =>
+      typeof node.type === 'string' &&
+      /^bill-division-\d+-more$/.test(node.props.testID ?? '') &&
+      node.props.accessibilityState.expanded,
+  );
+  const id = vote.props.testID.replace(/-more$/, '');
+  const parts = host(r.root, id).findAll(
+    (node) =>
+      typeof node.type === 'string' &&
+      [`${id}-question`, `${id}-parties`].includes(node.props.testID),
+  );
+  expect(parts.map((node) => node.props.testID)).toEqual([
+    `${id}-question`,
+    `${id}-parties`,
+  ]);
+  const lines = parts[0]!.findAllByType(NativeText);
+  expect(lines.length).toBeGreaterThan(0);
+  expect(lines.every((node) => node.props.numberOfLines === undefined)).toBe(
+    true,
+  );
+  const words = (node: ReactTestInstance): string[] =>
+    node.children.flatMap((child) =>
+      typeof child === 'string' ? [child] : words(child),
+    );
+  const text = words(parts[0]!).join('');
+  expect(text).toContain('Kate Chaney');
+  expect(text.length).toBeGreaterThan(1800);
+  act(() => r.unmount());
+});
+
+test.each(['', 'No text recorded.', 'Long debate text truncated'])(
+  'an absent motion (%s) omits its question heading and text',
+  async (question) => {
+    const record = await fixture.billFor(mockParams.key);
+    const base = record.data.divisions.data!;
+    jest.mocked(runtime.billFor).mockResolvedValue({
+      ...record,
+      data: {
+        ...record.data,
+        divisions: {
+          ...record.data.divisions,
+          data: { ...base, rows: [{ ...base.rows[0]!, question }] },
+        },
+      },
+    });
+    const r = await render();
+    const row = host(r.root, 'bill-division-0');
+    expect(
+      row.findAllByProps({ testID: 'bill-division-0-question' }),
+    ).toHaveLength(0);
+    expect(row.findAllByProps({ title: 'The question' })).toHaveLength(0);
+    act(() => r.unmount());
+  },
+);
+
 test('ordinary bill routes retain the title, summary, dates and divisions', async () => {
   delete mockParams.section;
   const r = await render();

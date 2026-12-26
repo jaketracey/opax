@@ -9,7 +9,7 @@ const names: Record<string, string> = {
   tm: 'Time machine',
   tide: 'The tide',
   matrix: 'Who owns which debate',
-  wd: 'Words per dollar',
+  wd: 'Money and debate',
 };
 /**
  * A tool's stack title, which is also the next screen's back label. "Today's

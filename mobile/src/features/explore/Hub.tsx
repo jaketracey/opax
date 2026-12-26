@@ -55,8 +55,8 @@ export const tools: readonly ExploreTool[] = [
   },
   {
     game: 'wd',
-    title: 'Words per dollar',
-    line: 'Industry donations beside what parties say on the subject',
+    title: 'Money and debate',
+    line: 'Compare industry disclosures with each party’s share of speeches',
     symbol: symbols.money,
     ink: 'money',
   },

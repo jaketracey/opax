@@ -22,6 +22,7 @@ import {
   StyleSheet,
   View,
   findNodeHandle,
+  useWindowDimensions,
   type DimensionValue,
   type LayoutChangeEvent,
 } from 'react-native';
@@ -1901,8 +1902,8 @@ function Votes({
 
 /**
  * One vote on the bill page: the recorded stage, chamber and date, the
- * outcome, the split in words. It expands in place to the party votes and
- * the question; its long press holds the vote's original.
+ * outcome and the question. Only party votes expand. A long press on the
+ * result offers the original source.
  */
 function BillVoteRow({
   division,
@@ -1936,6 +1937,8 @@ function BillVoteRow({
   const styles = useStyles();
 
   const id = `bill-division-${index}`;
+  const viewport = useWindowDimensions().height;
+  const partiesAnchor = useRef<View>(null);
   const stacked = useAccessibilitySize();
   const reduceMotion = useReduceMotion();
   const anchor = useRef<View>(null);
@@ -2011,7 +2014,9 @@ function BillVoteRow({
           ]
             .filter(Boolean)
             .join(', ')}
-          accessibilityHint="Shows the party votes and the question"
+          accessibilityHint={
+            expanded ? 'Hides the party votes' : 'Shows the party votes'
+          }
           accessibilityState={{ expanded }}
           accessibilityActions={termAction.actions}
           onAccessibilityAction={(event) => {
@@ -2020,7 +2025,17 @@ function BillVoteRow({
               .find((a) => a.title === event.nativeEvent.actionName)
               ?.onPress();
           }}
-          onPress={onToggle}
+          onPress={() => {
+            // A long question can put the party breakdown several screens
+            // below the tapped row. Direct links still land at the result.
+            if (!expanded && question) {
+              partiesAnchor.current?.measureInWindow((_x, y) => {
+                if (y >= viewport - minimumTarget)
+                  targets.scrollTo(partiesAnchor, true);
+              });
+            }
+            onToggle();
+          }}
           testID={`${id}-more`}
           style={({ pressed }) => [
             styles.voteRow,
@@ -2080,29 +2095,35 @@ function BillVoteRow({
           testID={`${id}-your-mp`}
         />
       ) : null}
-      <HeightReveal reduceMotion={reduceMotion}>
-        {expanded ? (
-          <View style={styles.voteBody} testID={`${id}-body`}>
-            <View
-              collapsable={false}
-              testID={`bill-division-${division.key}-expanded`}
-            />
-            <PartyVotes
-              splits={[...division.splits.drawn, ...division.splits.folded]}
-              paired={division.paired}
-              // Pairs have their own line.
-              notes={parties.notes.filter((note) => !/ paired$/.test(note))}
-              recorded={parties.recorded}
-              testID={`${id}-parties`}
-            />
-            {question ? (
-              <Section title="The question">
-                <DivisionQuestion text={question} testID={`${id}-question`} />
-              </Section>
-            ) : null}
+      <View testID={expanded ? `${id}-body` : undefined}>
+        {question ? (
+          <View style={styles.voteBody}>
+            <Section title="The question">
+              <DivisionQuestion text={question} testID={`${id}-question`} />
+            </Section>
           </View>
         ) : null}
-      </HeightReveal>
+        <View ref={partiesAnchor} collapsable={false}>
+          <HeightReveal reduceMotion={reduceMotion}>
+            {expanded ? (
+              <View style={styles.voteBody} testID={`${id}-breakdown`}>
+                <View
+                  collapsable={false}
+                  testID={`bill-division-${division.key}-expanded`}
+                />
+                <PartyVotes
+                  splits={[...division.splits.drawn, ...division.splits.folded]}
+                  paired={division.paired}
+                  // Pairs have their own line.
+                  notes={parties.notes.filter((note) => !/ paired$/.test(note))}
+                  recorded={parties.recorded}
+                  testID={`${id}-parties`}
+                />
+              </View>
+            ) : null}
+          </HeightReveal>
+        </View>
+      </View>
     </View>
   );
 }

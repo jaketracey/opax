@@ -193,7 +193,7 @@ test('a first question opens the consent sheet and sends nothing', async () => {
     'Answers can be wrong, so check the cited records.',
     'Don’t include personal details.',
     'Privacy',
-    'Continue',
+    'Send my question',
     'Not now',
   ])
     expect(words).toContain(part);
@@ -238,7 +238,7 @@ test('a swipe down is Not now', async () => {
   );
 });
 
-test('Continue sends the held question; the next one goes straight through', async () => {
+test('Send my question sends the held question; the next one goes straight through', async () => {
   await ask('Who spoke on housing?');
   await leave('ask-consent-continue');
   expect(posted()).toEqual(['Who spoke on housing?']);

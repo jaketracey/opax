@@ -102,7 +102,7 @@ test('the hub is five tiles in a fixed order, the quiz leading, no ballot and no
     'Time machine',
     'The tide',
     'Who owns which debate',
-    'Words per dollar',
+    'Money and debate',
   ]);
   for (const tile of tiles) {
     // Years name a span; no line carries a count.
