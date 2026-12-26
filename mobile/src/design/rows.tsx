@@ -83,6 +83,8 @@ export interface LinkRowProps extends Navigation {
   valueLoading?: boolean;
   detail?: string;
   value?: string;
+  /** Let a filter value move below its label when they cannot fit together. */
+  wrapValue?: boolean;
   /** Money amounts use the stronger trailing figure treatment. */
   valueEmphasis?: boolean;
   symbol?: SFSymbol;
@@ -114,6 +116,7 @@ export function LinkRow({
   valueLoading = false,
   detail,
   value,
+  wrapValue = false,
   valueEmphasis = false,
   symbol,
   symbolInk,
@@ -206,8 +209,18 @@ export function LinkRow({
           {...(ink ? { type: 'hierarchical' as const } : {})}
         />
       ) : null}
-      <View style={[styles.text, stacked ? styles.stacked : styles.inline]}>
-        <View style={[styles.titles, stacked ? null : styles.grow]}>
+      <View
+        style={[
+          styles.text,
+          stacked ? styles.stacked : wrapValue ? styles.line : styles.inline,
+        ]}
+      >
+        <View
+          style={[
+            styles.titles,
+            stacked ? null : wrapValue ? styles.wrappingTitle : styles.grow,
+          ]}
+        >
           {aboveTitle}
           <View style={leading ? styles.titleLine : undefined}>
             {leading ? (
@@ -1467,6 +1480,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   titles: { gap: rhythm.line, alignSelf: 'stretch', flexShrink: 1 },
+  wrappingTitle: { flexGrow: 1, flexShrink: 0, maxWidth: '100%' },
   titleLine: {
     flexDirection: 'row',
     alignItems: 'flex-start',
