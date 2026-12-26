@@ -55,7 +55,7 @@ import {
 import { ReaderList, readerChunkTarget } from './ReaderList';
 import { copyText, shareTextFile } from './actions';
 import { useRead } from './useRead';
-import { RecordLoadError } from './RecordLoadError';
+import { connectionIssue, RecordLoadError } from './RecordLoadError';
 import { subscribeContents } from './contentsChannel';
 import { setBillTextPane } from './billTextPane';
 import { Bullet } from '../bills/parts';
@@ -112,6 +112,7 @@ export default function BillTextReader({
     [key, id],
   );
   const versionState = useRead(loadVersion);
+  const versionIssue = connectionIssue(versionState.error);
   // Previous bytes must never be presented as the newly chosen version.
   const current =
     versionState.value?.data.version.id === id ? versionState.value.data : null;
@@ -405,6 +406,7 @@ export default function BillTextReader({
               error={manifestState.error}
               slug=""
               subject="This bill’s text"
+              offlineTitle="Go online to read the full bill text"
               onRetry={manifestState.retry}
               testID="bill-text-error"
             />
@@ -540,7 +542,13 @@ export default function BillTextReader({
                 <View style={styles.block}>
                   <InlineError
                     subject="This version"
-                    message="This version couldn’t be loaded."
+                    message={
+                      versionIssue === 'timeout'
+                        ? 'This version took too long to load.'
+                        : versionIssue === 'offline'
+                          ? 'Go online to read this version.'
+                          : 'This version couldn’t be loaded.'
+                    }
                     onRetry={versionState.retry}
                     testID="bill-text-version-error"
                   />

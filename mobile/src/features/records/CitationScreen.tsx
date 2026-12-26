@@ -84,7 +84,13 @@ export default function Citations() {
   return (
     <Screen grouped testID="doc-citations">
       {error ? (
-        <RecordLoadError error={error} slug={slug} onRetry={retry} sheet />
+        <RecordLoadError
+          error={error}
+          slug={slug}
+          offlineTitle="Go online to see citation formats"
+          onRetry={retry}
+          sheet
+        />
       ) : !doc || !citation ? (
         <CitationSkeleton />
       ) : (

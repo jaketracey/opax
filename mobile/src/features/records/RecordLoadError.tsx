@@ -2,21 +2,19 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 import { ApiError } from '../../api/errors';
 import { isRecordSlug } from '../../api/record-policy';
-import {
-  Button,
-  ContentUnavailable,
-  copy,
-  thisDevice,
-} from '../../design/primitives';
+import { Button, ContentUnavailable, copy } from '../../design/primitives';
 import { rhythm } from '../../design/tokens';
 import { openSource, webPageUrl } from '../../navigation/external';
 import { SavedShelf, useSavedShelf } from './SavedShelf';
 import { webFallback } from '../../navigation/web-fallback';
 
-/** Is the failure the device being offline (or too slow to reach OPAX)? */
-export const isOffline = (error: unknown) =>
-  error instanceof ApiError &&
-  (error.code === 'offline' || error.code === 'timeout');
+/** A timeout alone doesn't tell us whether the device is offline. */
+export function connectionIssue(error: unknown) {
+  return error instanceof ApiError &&
+    (error.code === 'offline' || error.code === 'timeout')
+    ? error.code
+    : null;
+}
 
 const RECORD = 'This record';
 
@@ -82,14 +80,15 @@ export function MissingRecord({
  * reason, in plain words. A link that names no record, a record OPAX doesn't
  * hold, the device offline, or a read that failed, with Try again where
  * trying again can help and the web reader for a record the app can't read.
- * Offline, the message is followed by the records already saved on this
- * device (SavedShelf), so the reader has somewhere to go.
+ * These pages read through recordClient, which only holds a session copy.
+ * The shelf lists separate, persistent catalogue copies (SavedShelf).
  */
 export function RecordLoadError({
   error,
   slug,
   onRetry,
   subject = RECORD,
+  offlineTitle = 'Go online to open this record',
   sheet = false,
   testID,
 }: {
@@ -98,18 +97,17 @@ export function RecordLoadError({
   onRetry: () => void;
   /** "This record", "This bill's text", "New records". */
   subject?: string;
+  /** What going online will let the reader do on this screen. */
+  offlineTitle?: string;
   /** Shown in a sheet: leaving for Search closes it first. */
   sheet?: boolean;
   testID?: string;
 }) {
   const missing = isMissingRecord(error, slug, subject);
-  const gone = error instanceof ApiError && error.code === 'not-found';
+  const issue = connectionIssue(error);
   // Offline, on a page (a sheet has no stack to push a record on): the
   // records already saved on this device, read before this view is drawn.
-  const shelf = useSavedShelf(
-    !missing && !gone && !sheet && isOffline(error),
-    error,
-  );
+  const shelf = useSavedShelf(!missing && !sheet && !!issue, error);
   if (missing)
     return (
       <MissingRecord
@@ -126,14 +124,19 @@ export function RecordLoadError({
         testID={testID}
       />
     );
-  if (isOffline(error)) {
+  if (issue) {
     // Whole on its first frame: the shelf is decided, then the view drawn.
     if (shelf === undefined) return null;
+    const timedOut = issue === 'timeout';
     const message = (
       <ContentUnavailable
-        symbol="wifi.slash"
-        title={`Not saved on this ${thisDevice()} yet`}
-        body="Connect to the internet, then try again."
+        symbol={timedOut ? 'clock' : 'wifi.slash'}
+        title={timedOut ? `${subject} took too long to load` : offlineTitle}
+        body={
+          timedOut
+            ? 'Check your internet connection and try again.'
+            : 'OPAX doesn’t keep an offline copy after the app restarts.'
+        }
         action={{ label: copy.tryAgain, onPress: onRetry }}
         testID={testID}
       />
