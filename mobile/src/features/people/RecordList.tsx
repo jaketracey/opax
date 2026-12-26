@@ -1,14 +1,24 @@
 import { RouteOptions } from '../../navigation/preview';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, FlatList, StyleSheet, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  FlatList,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import type { RecordResult } from '../../api/client';
+import { isPersonId } from '../../api/ids';
+import { partyLabels } from '../../api/party-page';
+import { joinPerson } from '../../api/person-identity';
 import { serverPassage } from '../../api/passage-text';
 import { peopleDepth } from '../../api/runtime';
 import { counted, formatDate } from '../../design/format';
 import { MachinePill } from '../../design/labels';
 import { FixedPage, ClearBarRest, useScreenColumn } from '../../design/layout';
 import { chamberName } from '../../design/parliament';
+import { partySlug, resolveParty } from '../../design/party';
 import { phoneCopy } from '../../design/phone-copy';
 import { RecordRow } from '../../design/rows';
 import { SourceLine } from '../../design/source';
@@ -23,9 +33,16 @@ import { rhythm } from '../../design/tokens';
 import { makeStyles } from '../../design/use-colors';
 import { headerItems, pageItems } from '../../navigation/chrome';
 import { canonicalUrl } from '../../navigation/external';
-import { fromWebPath } from '../../navigation/routes';
+import { useRecordPush } from '../../navigation/record-link';
+import { fromWebPath, partyRoute, personRoute } from '../../navigation/routes';
 import { shareRecord } from '../../navigation/share';
 import { presentSource } from '../../navigation/sheets';
+import {
+  hasParliamentaryMembership,
+  representativeProfile,
+  type Directory,
+} from '../your-mp/model';
+import { savedSeatDirectory, useSeat } from '../your-mp/useSeat';
 import { useSpeechSpeakers } from '../records/speaker';
 import { useOpenAsk } from '../ask/open';
 import { askDraft, pageActions } from './PageActions';
@@ -59,6 +76,116 @@ const noun = (kind: 'speeches' | 'mentions', n: number) =>
     ? `${counted(n, 'speech', 'speeches')}`
     : `${counted(n, 'mention', 'mentions')}`;
 
+type ListParams = {
+  slug?: string | string[];
+  person?: string | string[];
+  party?: string | string[];
+  kind?: string | string[];
+  name?: string | string[];
+};
+
+/** Old links can name a subject, but the directory must confirm it. A display
+ * name is never enough to identify a member or a party. */
+function newsSubject(params: ListParams, directory: Directory | null) {
+  const { person, slug, party, name } = params;
+  if (!directory || Array.isArray(params.kind) || Array.isArray(name))
+    return null;
+  const id = person ?? slug;
+  if (party !== undefined) {
+    if (
+      id !== undefined ||
+      typeof party !== 'string' ||
+      partySlug(party) !== party
+    )
+      return null;
+    const label = resolveParty(
+      party,
+      partyLabels(directory.roster.data, directory.people.data),
+    );
+    return label && (name === undefined || label === name)
+      ? { kind: 'party' as const, name: label }
+      : null;
+  }
+  if (typeof id !== 'string' || (slug !== undefined && slug !== id))
+    return null;
+  try {
+    const profile = isPersonId(id)
+      ? representativeProfile(id, directory)
+      : joinPerson(
+          id,
+          directory.slugs.data,
+          directory.roster.data,
+          directory.people.data,
+          directory.manifest.data,
+        );
+    if (
+      !profile ||
+      !hasParliamentaryMembership(profile, directory) ||
+      (name !== undefined && name !== profile.name)
+    )
+      return null;
+    return { kind: 'person' as const, name: profile.name, slug: profile.slug };
+  } catch {
+    // An unknown or ambiguous roster identity has no verified destination.
+    return null;
+  }
+}
+
+function NewsUnavailable({ params }: { params: ListParams }) {
+  const styles = useStyles();
+  const push = useRecordPush();
+  // Subscribe to the shared directory that backs the tabs. No news, speech
+  // or mention request belongs to this unavailable page.
+  useSeat();
+  const subject = newsSubject(params, savedSeatDirectory());
+  const { onLayout, content } = useScreenColumn();
+  const foot = useFloatingBarFoot();
+  return (
+    <>
+      <RouteOptions
+        options={{ title: recordListTitle.news, ...headerItems(() => []) }}
+      />
+      <FixedPage style={styles.page} testID="record-list-screen">
+        <ScrollView
+          contentInsetAdjustmentBehavior="automatic"
+          onLayout={onLayout}
+          contentContainerStyle={[styles.unavailable, content, foot]}
+        >
+          <ContentUnavailable
+            symbol="newspaper"
+            title="News isn’t available yet"
+            body={
+              subject
+                ? `Explore the parliamentary record for ${subject.name}.`
+                : 'Find people and parties in the public record.'
+            }
+            action={
+              subject
+                ? {
+                    label:
+                      subject.kind === 'person' ? 'View profile' : 'View party',
+                    testID: 'record-list-news-subject',
+                    onPress: () =>
+                      push(
+                        subject.kind === 'person'
+                          ? personRoute(subject.slug, subject.name)
+                          : partyRoute(subject.name),
+                      ),
+                  }
+                : {
+                    label: 'Search OPAX',
+                    testID: 'record-list-news-search',
+                    onPress: () => router.navigate('/search'),
+                  }
+            }
+            testID="record-list-unavailable"
+          />
+        </ScrollView>
+      </FixedPage>
+    </>
+  );
+}
+
 /**
  * Speeches and Mentions in parliament (people.md 2.1, route 15): pushed from
  * a profile or party page, newest first, 20 a page, with the list's source
@@ -70,26 +197,32 @@ export default function RecordList({
   /** `/person/[slug]/speeches` fixes the kind; `record-list` reads it. */
   kind?: RecordListKind;
 } = {}) {
-  const styles = useStyles();
-
-  const speakerFor = useSpeechSpeakers();
-  const params = useLocalSearchParams<{
-    slug?: string;
-    person?: string;
-    party?: string;
-    kind?: string;
-    name?: string;
-  }>();
-  const kind: RecordListKind = fixed
-    ? fixed
-    : one(params.kind) === 'mentions'
-      ? 'mentions'
-      : one(params.kind) === 'news'
-        ? 'news'
-        : 'speeches';
+  const params = useLocalSearchParams<ListParams>();
+  // A repeated kind that includes News is ambiguous. Never fall through to
+  // a paid parliamentary list for that link.
+  const news = Array.isArray(params.kind)
+    ? params.kind.includes('news')
+    : params.kind === 'news';
+  const kind =
+    fixed ??
+    (news ? 'news' : one(params.kind) === 'mentions' ? 'mentions' : 'speeches');
+  if (kind === 'news') return <NewsUnavailable params={params} />;
   const person = one(params.person) ?? one(params.slug);
-  const party = one(params.party);
-  const name = one(params.name) ?? person ?? party ?? '';
+  const name = one(params.name) ?? person ?? one(params.party) ?? '';
+  return <ParliamentaryList kind={kind} person={person} name={name} />;
+}
+
+function ParliamentaryList({
+  kind,
+  person,
+  name,
+}: {
+  kind: 'speeches' | 'mentions';
+  person?: string;
+  name: string;
+}) {
+  const styles = useStyles();
+  const speakerFor = useSpeechSpeakers();
   const title = recordListTitle[kind];
   const webPath = person
     ? `/subject/person/${person}`
@@ -102,14 +235,10 @@ export default function RecordList({
   const generation = useRef(0);
   const read = useCallback(
     (page: number) =>
-      kind === 'news'
-        ? Promise.reject(new Error('News is not listed'))
-        : Promise.resolve().then(() => peopleDepth.list(name, kind, page)),
+      Promise.resolve().then(() => peopleDepth.list(name, kind, page)),
     [kind, name],
   );
   useEffect(() => {
-    // News is not listed yet: nothing to read.
-    if (kind === 'news') return;
     let active = true;
     generation.current += 1;
     paging.current = false;
@@ -138,7 +267,7 @@ export default function RecordList({
       active = false;
       generation.current += 1;
     };
-  }, [read, attempt, kind]);
+  }, [read, attempt]);
   const next = (retry = false) => {
     if (
       load.status !== 'ready' ||
@@ -224,9 +353,7 @@ export default function RecordList({
       : menu;
   useEffect(() => {
     if (ready && !ready.paging)
-      AccessibilityInfo.announceForAccessibility(
-        kind === 'news' ? '' : noun(kind, ready.rows.length),
-      );
+      AccessibilityInfo.announceForAccessibility(noun(kind, ready.rows.length));
   }, [ready?.rows.length, ready?.paging, kind, ready]);
   const { onLayout, content } = useScreenColumn('readable');
   const foot = useFloatingBarFoot();
@@ -247,15 +374,7 @@ export default function RecordList({
           ),
         }}
       />
-      {kind === 'news' ? (
-        <FixedPage style={styles.page} testID="record-list-screen">
-          <ContentUnavailable
-            symbol="newspaper"
-            title="News isn’t available yet"
-            testID="record-list-unavailable"
-          />
-        </FixedPage>
-      ) : load.status === 'error' ? (
+      {load.status === 'error' ? (
         <FixedPage style={styles.page} testID="record-list-screen">
           <ContentUnavailable
             symbol={
@@ -390,10 +509,7 @@ export default function RecordList({
                         variant="footnote"
                         testID="record-list-count"
                       >
-                        {noun(
-                          kind as 'speeches' | 'mentions',
-                          ready.rows.length,
-                        )}
+                        {noun(kind, ready.rows.length)}
                       </Text>
                     </View>
                   )
@@ -410,6 +526,11 @@ export default function RecordList({
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: colors.paper },
+    unavailable: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      paddingVertical: rhythm.section,
+    },
     content: { paddingBottom: rhythm.section },
     foot: { paddingTop: rhythm.group, gap: rhythm.line },
   }),

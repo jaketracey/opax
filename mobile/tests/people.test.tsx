@@ -49,6 +49,7 @@ import {
 import RecordList from '../src/features/people/RecordList';
 import { MoreFromRecord } from '../src/features/people/Sections';
 import { topicRoute } from '../src/navigation/routes';
+import { resolveSystemPath } from '../src/navigation/system-path';
 import Person from '../src/features/Person';
 import YourMPPersonRoute from '../src/app/(tabs)/(today,your-mp,bills,search,ask)/person/[slug]';
 import { RecordDetail } from '../src/features/split/RecordDetail';
@@ -137,6 +138,7 @@ const mockParams: {
   section?: string;
   kind?: string;
   person?: string;
+  party?: string;
 } = {};
 jest.mock('expo-router', () => ({
   useIsPreview: () => false,
@@ -2754,24 +2756,137 @@ describe('record list', () => {
     await act(async () => r.unmount());
   });
 
-  test('news is not available yet: no read, and no Try again that cannot work', async () => {
-    const r = await list('news');
-    expect(peopleDepth.list).not.toHaveBeenCalled();
-    const state = r.root.find(
-      (n) =>
-        n.props.testID === 'record-list-unavailable' &&
-        n.props.title !== undefined,
-    );
-    expect(state.props.title).toBe('News isn’t available yet');
-    expect(state.props.symbol).toBe('newspaper');
-    expect(state.props.body).toBeUndefined();
-    expect(state.props.action).toBeUndefined();
-    expect(has(r, 'record-list-error')).toBe(false);
-    // The state clears a clear bar beside a vertical bar (FixedPage).
-    expect(r.root.findByType(FixedPage).props.testID).toBe(
-      'record-list-screen',
-    );
-    await act(async () => r.unmount());
+  describe.each(['ios', 'android'] as const)('legacy News on %s', (os) => {
+    const seats = jest.requireActual<
+      typeof import('../src/features/your-mp/useSeat')
+    >('../src/features/your-mp/useSeat');
+    beforeEach(() => {
+      jest.replaceProperty(Platform, 'OS', os);
+      jest.spyOn(seats, 'savedSeatDirectory').mockReturnValue(directory);
+      // Each link starts with its own subject, even after testing party pages.
+      delete mockParams.slug;
+    });
+    afterEach(() => {
+      jest.restoreAllMocks();
+      delete mockParams.party;
+    });
+
+    async function news(params: Record<string, string | string[]>) {
+      Object.assign(mockParams, { kind: 'news' }, params);
+      let r!: TestRenderer.ReactTestRenderer;
+      await act(async () => {
+        r = TestRenderer.create(<RecordList />);
+      });
+      const state = r.root.findByType(ContentUnavailable);
+      expect(state.props.testID).toBe('record-list-unavailable');
+      expect(state.props.title).toBe('News isn’t available yet');
+      expect(state.props.symbol).toBe('newspaper');
+      expect(r.root.findByType(FixedPage).props.testID).toBe(
+        'record-list-screen',
+      );
+      expect(has(r, 'record-list-error')).toBe(false);
+      expect(has(r, 'record-list-unavailable-retry')).toBe(false);
+      expect(has(r, 'record-list-source')).toBe(false);
+      const options = r.root.findByType(RouteOptions).props.options;
+      expect(options.title).toBe('News');
+      expect(options.unstable_headerRightItems()).toEqual([]);
+      const action = r.root.findByType(Button);
+      expect(router.push).not.toHaveBeenCalled();
+      expect(router.navigate).not.toHaveBeenCalled();
+      await act(async () => action.props.onPress());
+      expect(peopleDepth.news).not.toHaveBeenCalled();
+      expect(peopleDepth.list).not.toHaveBeenCalled();
+      expect(router.replace).not.toHaveBeenCalled();
+      expect(router.back).not.toHaveBeenCalled();
+      const copy = { body: state.props.body, label: action.props.label };
+      await act(async () => r.unmount());
+      return copy;
+    }
+
+    test('a cold app link opens the verified profile without trusting a display name', async () => {
+      const path = resolveSystemPath({
+        path: 'opax://record-list?kind=news&person=penny-wong&name=Other',
+        initial: true,
+      });
+      expect(path).toBe(
+        '/(tabs)/(today)/record-list?kind=news&person=penny-wong',
+      );
+      const params = Object.fromEntries(new URL(path, 'opax://').searchParams);
+      expect(await news(params)).toEqual({
+        label: 'View profile',
+        body: expect.stringContaining('Penny Wong'),
+      });
+      expect(router.push).toHaveBeenCalledWith({
+        pathname: '/person/[slug]',
+        params: { slug: 'penny-wong', name: 'Penny Wong' },
+      });
+    });
+
+    test('resolves a canonical member ID back to the verified profile', async () => {
+      const member = c.joinPerson(
+        'penny-wong',
+        slugs,
+        roster,
+        people,
+        manifest,
+      );
+      expect((await news({ person: member.canonicalPersonId! })).label).toBe(
+        'View profile',
+      );
+      expect(router.push).toHaveBeenCalledWith({
+        pathname: '/person/[slug]',
+        params: { slug: 'penny-wong', name: 'Penny Wong' },
+      });
+    });
+
+    test('a name with no parliamentary membership never gets a profile', async () => {
+      jest.mocked(seats.savedSeatDirectory).mockReturnValue({
+        ...directory,
+        slugs: result({
+          ...slugs,
+          slugs: { 'casey-example': 'Casey Example' },
+        }),
+      });
+      expect((await news({ person: 'casey-example' })).label).toBe(
+        'Search OPAX',
+      );
+      expect(router.push).not.toHaveBeenCalled();
+    });
+
+    test('opens the recorded party, keeping News separate from mentions', async () => {
+      expect(await news({ party: 'labor' })).toEqual({
+        label: 'View party',
+        body: expect.stringContaining('Labor'),
+      });
+      expect(router.push).toHaveBeenCalledWith({
+        pathname: '/party/[slug]',
+        params: { slug: 'labor', name: 'Labor' },
+      });
+    });
+
+    test.each([
+      {},
+      { person: 'unlisted-name' },
+      { person: 'penny-wong', party: 'labor' },
+      { person: 'penny-wong', slug: 'anthony-albanese' },
+      { person: ['penny-wong', 'anthony-albanese'] },
+      { person: 'penny-wong', kind: ['mentions', 'news'] },
+      { person: 'penny-wong', name: 'Anthony Albanese' },
+      { party: 'labor', name: 'Liberal' },
+      { party: 'independent' },
+      { party: '../labor' },
+    ])('gives an unverified link a plain Search action %j', async (params) => {
+      expect((await news(params)).label).toBe('Search OPAX');
+      expect(router.navigate).toHaveBeenCalledWith('/search');
+      expect(router.push).not.toHaveBeenCalled();
+    });
+
+    test('offers Search when there is no directory to verify a link', async () => {
+      jest.mocked(seats.savedSeatDirectory).mockReturnValue(null);
+      expect((await news({ person: 'penny-wong' })).label).toBe('Search OPAX');
+      expect(router.navigate).toHaveBeenCalledWith('/search');
+      expect(router.push).not.toHaveBeenCalled();
+    });
   });
 
   test('a failed speeches read keeps its Try again', async () => {
