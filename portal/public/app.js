@@ -10685,7 +10685,7 @@ const GAMES = {
   ledger: { name: "The ledger", dialog: "dialog-ledger", body: "explore-ledger", module: "/ledger.js?v=c5ed6ccf09", mount: "mountLedger" },
   grants: { name: "Who gets the grants", dialog: "dialog-grants", body: "explore-grants", module: "/grants.js?v=742408b45c", mount: "mountGrants" },
   matrix: { name: "Who owns which debate", dialog: "dialog-matrix", body: "explore-matrix", module: "/matrix.js?v=752dd66741", mount: "mountMatrix" },
-  wd: { name: "Money and debate", dialog: "dialog-wd", body: "explore-wd", module: "/wordsdollars.js?v=4e3ec55b9b", mount: "mountWordsDollars" },
+  wd: { name: "Money and debate", dialog: "dialog-wd", body: "explore-wd", module: "/wordsdollars.js?v=116f509843", mount: "mountWordsDollars" },
   tvn: { name: "Then vs now", dialog: "dialog-tvn", body: "explore-tvn", module: "/thenvsnow.js?v=50e214153e", mount: "mountThenVsNow" },
 };
 
@@ -16433,7 +16433,7 @@ document.addEventListener("close", (e) => {
 /** Money and debate for the report's own industry: money beside the debate share, party by party. */
 async function mountReportWords(el, cfg, slug) {
   try {
-    const { mountWordsDollars } = await import("/wordsdollars.js?v=4e3ec55b9b");
+    const { mountWordsDollars } = await import("/wordsdollars.js?v=116f509843");
     if (currentReportSlug !== slug || !el.isConnected) return;
     reportWordsHandle = mountWordsDollars(el, { only: [cfg.topic] });
   } catch {
