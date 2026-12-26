@@ -18,6 +18,7 @@
 .gfs-filters .ui-field{min-width:0;gap:var(--space-tight);font:var(--type-label)}
 .gfs-filters .ui-input,.gfs-filters .ui-button{width:100%;min-width:0;text-overflow:ellipsis}
 .gfs-filters .ui-input{font:var(--type-body)}
+.gfs-filters #gfs-control-note{grid-column:1/-1;margin:0}
 @media(width < 540px){
   .gfs-filters{grid-template-columns:1fr;gap:var(--space-row)}
 }

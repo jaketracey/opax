@@ -123,7 +123,7 @@ export function speechComparison(slug, doc) {
 export function federalSpeechSource(slug, doc) {
   if (doc?.labels?.kind !== 'speech' || doc.labels.state !== 'federal') return null;
   const comparison = speechComparison(slug, doc);
-  if (comparison) return { href: comparison.sitting, label: comparison.source };
+  if (comparison) return { href: comparison.sitting, label: comparison.source, wholeSitting: true };
   for (const raw of [doc.metadata?.source_url, doc.url]) {
     if (typeof raw !== 'string' || !/^https?:\/\//i.test(raw) || /[\s\\]/.test(raw)) continue;
     let url;
@@ -136,12 +136,20 @@ export function federalSpeechSource(slug, doc) {
         if (url.href !== sittingUrl(chamber, doc.metadata?.date)) continue;
         const house = chamber === 'senate' ? 'Senate' : 'House';
         const type = doc.metadata.proof === true ? 'Proof Hansard' : 'Hansard';
-        return { href: url.href, label: `${house} sitting · ${type}` };
+        return { href: url.href, label: `${house} sitting · ${type}`, wholeSitting: true };
       }
     }
     return { href: url.href, label: /(^|\.)aph\.gov\.au$/.test(url.hostname) ? 'Official parliamentary record' : 'View original' };
   }
   return null;
+}
+
+/** A sitting link is evidence of an exact match in the published weekly roll. */
+export function divisionSittingPath(weeks, division) {
+  if (!Array.isArray(weeks) || division?.jurisdiction !== 'federal' || !division.key || !division.date) return '';
+  const week = weeks.find(w => /^\d{4}-\d{2}-\d{2}$/.test(w?.start) && w.start <= division.date && division.date <= w.end
+    && Array.isArray(w.divisions) && w.divisions.some(d => d.key === division.key && d.house === division.house && d.date === division.date));
+  return week ? `/sitting/${week.start}` : '';
 }
 
 /** A document: its speaker's page, their other speeches, the same debate on the same day, its bill. */
@@ -153,6 +161,7 @@ export function docNextSteps(doc, { personHref = () => '', searchHref = () => ''
   const date = String(doc?.metadata?.date || '').slice(0, 10);
   const billKey = String(doc?.metadata?.bill_key || '');
   if (/^[a-z0-9][a-z0-9-]{1,160}$/.test(billKey)) rows.push({ kind: 'Bill', href: `/bill/${encodeURIComponent(billKey)}`, text: text(doc.title) || 'The bill this text belongs to', meta: 'Status, stages and divisions' });
+  if (kind !== 'speech') return rows;
   // The caller's own attribution rule where it has one; else only a speech the record ties to one member.
   const named = Boolean(doc?.speaker) && (attributed ?? (doc.speaker_attribution !== 'unattributed'
     && !['witness', 'multi_speaker'].includes(doc?.labels?.speaker_type) && doc?.metadata?.person_id != null));
@@ -162,7 +171,7 @@ export function docNextSteps(doc, { personHref = () => '', searchHref = () => ''
     rows.push({ kind: 'Their speeches', href: searchHref('', { speaker: doc.speaker, kind: 'speech' }, 'newest'), text: `All speeches by ${doc.speaker}`, meta: 'Newest first' });
   }
   const debate = text(subject);
-  if (debate && day(date) && kind !== 'bill_text' && kind !== 'division') rows.push({ kind: 'Same debate', href: searchHref(`"${debate.slice(0, 120)}"`, { since: date, until: date, kind: 'speech' }, 'newest'),
+  if (debate && day(date)) rows.push({ kind: 'Same debate', href: searchHref(`"${debate.slice(0, 120)}"`, { since: date, until: date, kind: 'speech' }, 'newest'),
     text: debate, meta: `Speeches on ${day(date)}` });
   return rows;
 }

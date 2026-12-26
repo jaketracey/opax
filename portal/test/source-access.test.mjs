@@ -40,7 +40,10 @@ test('declared date comes from the retained interests snapshot',async()=>{
   loadParliamentarians:async()=>[],loadPhotoMap:async()=>({}),
  });
  await render(new URLSearchParams(),false);
- assert.match(elements['declared-updated'].innerHTML,/Updated 9 Oct 2026/);
+ assert.match(elements['declared-updated'].innerHTML,/As at 9 Oct 2026/);
+ const panel=readFileSync(new URL('../public/index.html',import.meta.url),'utf8').split('id="panel-declared"')[1].split('id="declared-filters"')[0];
+ assert.match(panel,/federal House of Representatives, Senate and Queensland Parliament/);
+ assert.match(panel,/id="declared-updated"/);
 });
 
 test('RSS, KB enrichment and watchdog read the same identity',()=>{

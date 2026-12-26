@@ -41,7 +41,7 @@ test('publication defaults off, fails closed, and never reads election facts whe
     const page=await vicElectionPage(null,()=>assert.fail('Disabled hub read its facts'),{VIC_ELECTION_HUB_ENABLED:value});
     assert.equal(page.status,404);assert.doesNotMatch(page.html,/href=.*vic-election-2026/);
     // A retired page moves to a standing record (test/vic-election-off.test.mjs); the data files stay not found.
-    for(const [path,target] of [['/vic-election-2026','/subject/electorate'],['/vic-election-2026/','/subject/electorate'],['/vic-election-2026/lowan','/subject/electorate/vic-vic-la-vic-lowan'],['/vic-election-2026/unknown','/subject/electorate']]) {
+    for(const [path,target] of [['/vic-election-2026','/subject/electorate?jur=vic'],['/vic-election-2026/','/subject/electorate?jur=vic'],['/vic-election-2026/lowan','/subject/electorate/vic-vic-la-vic-lowan'],['/vic-election-2026/unknown','/subject/electorate?jur=vic']]) {
       const r=await fetchPage(path,value);assert.equal(r.status,301,path);assert.equal(r.headers.get('location'),'https://opax.com.au'+target,path);
     }
     for(const path of [VIC_ELECTION_ASSET,VIC_ELECTION_ASSET+'/','/hubs/%76ic-election-2026.json']) {
@@ -68,7 +68,7 @@ test('disabled publication gate precedes host, case and trailing-slash redirects
   for(const enabled of [undefined,'false'])for(const host of ['https://opax.com.au','https://www.opax.com.au','http://www.opax.com.au','http://localhost:8787'])for(const path of pages)for(const method of ['GET','HEAD']) {
     const url=host+path;const r=await fetchPage(url,enabled,{},{method});
     assert.equal(r.status,301,url);
-    assert.equal(r.headers.get('location'),(host.includes('localhost')?'':'https://opax.com.au')+(/lowan/i.test(path)?'/subject/electorate/vic-vic-la-vic-lowan':'/subject/electorate'),url);
+    assert.equal(r.headers.get('location'),(host.includes('localhost')?'':'https://opax.com.au')+(/lowan/i.test(path)?'/subject/electorate/vic-vic-la-vic-lowan':'/subject/electorate?jur=vic'),url);
     assert.equal(await r.text(),'');
   }
 });
@@ -174,7 +174,7 @@ test('production and staging both leave the retired hub unpublished; the Worker\
   assert.equal(config.vars.CORRECTION_CONTACT,'mailto:corrections@opax.com.au');
   assert.equal(config.env.staging.vars.VIC_ELECTION_HUB_ENABLED,'false');
   const stage=await fetchPage('/vic-election-2026',config.env.staging.vars.VIC_ELECTION_HUB_ENABLED);
-  assert.equal(stage.status,301);assert.equal(stage.headers.get('location'),'https://opax.com.au/subject/electorate');
+  assert.equal(stage.status,301);assert.equal(stage.headers.get('location'),'https://opax.com.au/subject/electorate?jur=vic');
 });
 test('federal hub footer values remain optional, escaped and safe',async()=>{
   const cfg={AUTHORISATION_LINE:'Authorised by <Approved Person>, Melbourne',CORRECTION_CONTACT:'/corrections'};

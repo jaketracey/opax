@@ -1024,13 +1024,14 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(
 @media (max-width: 600px) {
   #ask-options-btn .options-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #ask-options-btn, #ask-form > button { padding-inline: var(--sp-12); }
-  .ask-voice-feature { padding: var(--sp-16); gap: var(--sp-12); }
-  .ask-voice-feature > div { flex: 1 1 160px; }
-  .ask-voice-feature > button { width: 100%; }
+  /* On a phone the voice button in the form already starts a call. */
+  .ask-voice-feature { display: none; }
 }
 @media (max-width: 390px) {
   #ask-form > button { padding-inline: var(--sp-8); font-size: var(--text-15); }
   #ask-voice .btn-icon { display: none; }
+  #ask-form { gap: var(--sp-4); }
+  #ask-options-btn { min-width: 44px; padding-inline: var(--sp-8); }
 }
 #ask-chips { margin-top: var(--space-heading); }
 .ask-samples-label { margin: 0 0 var(--space-line); font: var(--type-label); color: var(--ink-soft); }
@@ -2980,12 +2981,15 @@ mark.privacy-confirm {
 }
 
 /* Ask: one field and the navy pill; the ways in as quiet links. */
-#panel-subject .topic-reader-tools { margin: var(--space-group) 0 0; }
-#panel-subject .topic-ask-form label { display: block; margin-bottom: var(--space-tight); font: var(--type-subheading); color: var(--ink); }
-#panel-subject .topic-ask-row { display: flex; align-items: flex-start; gap: var(--space-tight); }
-#panel-subject .topic-ask-row > .ui-input { flex: 1; min-width: 0; }
-#panel-subject .topic-reader-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-block); margin: var(--space-tight) 0 0; font: var(--type-metadata); }
-#panel-subject .topic-reader-links :is(a, .ui-link) { display: inline-flex; align-items: center; min-height: var(--size-target); }
+:is(#panel-subject, #prerender) .topic-reader-tools { margin: var(--space-group) 0 0; }
+:is(#panel-subject, #prerender) .topic-ask-form label { display: block; margin-bottom: var(--space-tight); font: var(--type-subheading); color: var(--ink); }
+:is(#panel-subject, #prerender) .topic-ask-row { display: flex; align-items: flex-start; gap: var(--space-tight); }
+:is(#panel-subject, #prerender) .topic-ask-row > .ui-input { flex: 1; min-width: 0; }
+:is(#panel-subject, #prerender) .topic-reader-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-block); margin: var(--space-tight) 0 0; font: var(--type-metadata); }
+:is(#panel-subject, #prerender) .topic-reader-links :is(a, .ui-link) { display: inline-flex; align-items: center; min-height: var(--size-target); }
+
+/* Reserve the link's place until there is a debate to jump to. */
+.topic-section-jump:disabled { visibility: hidden; }
 
 /* Ranked rows (the donors, the parties, the parliaments): a 4px track. */
 #panel-subject .topic-page-grid .chart { max-width: none; overflow: visible; }

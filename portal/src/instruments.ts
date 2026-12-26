@@ -49,7 +49,14 @@ function sourceLine(m: Manifest, originals: { href: string; label: string }[], n
 const facts = (rows: [string, string][]) => `<dl class="ui-kv instrument-facts" data-stack="phone">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`
 
 export async function instrumentPage(id: string | null, url: URL, read: Read, block: Block, readPage?: (query:Query)=>Promise<Page>) {
-  const missing = () => ({ title: 'Instrument not found · OPAX', description: 'No instrument metadata is available for this FRL id.', status: 404, prerender: block('Instrument not found', 'No instrument metadata is available for this FRL id.', '', trail('/instruments', 'Not found')) })
+  const missing = () => {
+    // Only offer a Federal Register identifier, never arbitrary path or query text.
+    const code = id && FRL_ID.test(id.toUpperCase()) ? id.toUpperCase() : ''
+    const description = 'OPAX has no instrument at this address. Check the title or Federal Register ID.'
+    const search = code ? `<a href="/instruments?instruments.q=${code}">Search instruments for ${code}</a> · ` : ''
+    return { title: 'Instrument not found · OPAX', description, status: 404,
+      prerender: block('Instrument not found', description, `<p>${search}<a href="/instruments">Browse legislative instruments</a></p>`, trail('/instruments', 'Not found')) }
+  }
   if (id === null && url.pathname.replace(/\/+$/, '') !== '/instruments') return missing()
   if (id !== null && !FRL_ID.test(id)) return missing()
   const unavailable = () => ({ title: 'Legislative instruments · OPAX', description: 'No legislative instruments here yet.', status: 404, prerender: block('Legislative instruments', 'No legislative instruments here yet.', '', trail('/instruments')) })

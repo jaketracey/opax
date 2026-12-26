@@ -21,7 +21,7 @@ export function instrumentTableConfig() {
   return {id:'instruments-table',caption:'Instrument titles',pageType:'instruments',urlKey:'instruments',pageSize:50,
     source:{endpoint:'/api/table/instruments'},defaultSort:{key:'title',dir:'asc'},export:{filename:'instruments.csv'},
     columnsVisible:['title','type','portfolios','registered','status'],
-    columns:[{key:'title',label:'Title',type:'text',primary:true},{key:'type',label:'Type',type:'category',facet:'multi'},
+    columns:[{key:'title',label:'Title',type:'text',primary:true},{key:'id',label:'Federal Register ID',type:'text'},{key:'type',label:'Type',type:'category',facet:'multi'},
       {key:'portfolios',label:'Portfolio',type:'category',facet:'multi'},{key:'registered',label:'Registered',type:'date'},
       {key:'status',label:'Status',type:'category',facet:'chips'},{key:'year',label:'Registration year',type:'year',facet:'range'}],
     primaryLink:row=>/^([CF]\d{4}[A-Z]\d{5})$/.test(String(row.id)) ? `/instrument/${row.id}` : null};
@@ -58,12 +58,13 @@ export function govAdvertisingTableConfig(rows) {
 export function auditTableConfig(records) {
   return {id:'audit-table',caption:'Tabled reports',pageType:'audit',urlKey:'audit',pageSize:50,
     defaultSort:{key:'tabled_date',dir:'desc'},export:{filename:'audit-reports.csv'},
-    columnsVisible:['title','tabled_date','sectors','entities'],
+    columnsVisible:['title','tabled_date','recommendations','sectors','entities'],
     columns:[{key:'title',label:'Title',type:'text',primary:true},{key:'tabled_date',label:'Tabled',type:'date'},
+      {key:'recommendations',label:'Recommendations on OPAX',type:'count',facet:'range'},
       {key:'sectors',label:'Sector',type:'category',facet:'multi'},{key:'entities',label:'Entities',type:'text',facet:'multi'},
       {key:'year',label:'Report year',type:'year',facet:'range'},
-      {key:'responses',label:'Has entity responses',type:'category',facet:'multi',facetOptions:['Yes','No']}],
-    rows:records.map(row=>({id:row.id,title:row.title,tabled_date:date(row.tabled_date),year:Number(String(row.year).slice(0,4)) || null,sectors:categoryMembers(row.sectors),entities:row.entities,responses:row.has_responses || Number(row.response_count)>0 ? 'Yes':'No'})),
+      {key:'responses',label:'Has entity responses on OPAX',type:'category',facet:'multi',facetOptions:['Yes','No']}],
+    rows:records.map(row=>({id:row.id,title:row.title,tabled_date:date(row.tabled_date),year:Number(String(row.year).slice(0,4)) || null,sectors:categoryMembers(row.sectors),entities:row.entities,recommendations:row.recommendation_count ?? null,responses:row.has_responses || Number(row.response_count)>0 ? 'Yes':'No'})),
     primaryLink:row=>/^qao-\d{4}(?:-\d{2})?-\d+$/.test(String(row.id)) ? `/audit/${row.id}` : null};
 }
 

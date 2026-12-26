@@ -23,9 +23,9 @@ export const NOT_FOUND_KINDS = {
   page: { title: 'Nothing at this address', pill: ['Go to the home page', '/'], words: true },
   person: { title: 'No parliamentarian at this address', pill: ['Browse parliamentarians', '/subject/person'], words: true },
   donor: { title: "This donor isn't in OPAX", pill: ['Browse receipt sources', '/subject/donor'], words: true },
-  bill: { title: 'No bill at this address', pill: ['Browse bills', '/bills'], words: false },
+  bill: { title: 'No bill at this address', pill: ['Browse bills', '/bills'], words: true },
   division: { title: 'No division at this address', pill: ['Browse bills', '/bills'], words: false },
-  document: { title: 'No document at this address', pill: ['Search the speeches', '/ask?view=search&q=*&kind=speech'], words: false },
+  document: { title: 'No document at this address', pill: ['Browse all records', '/ask?view=search'], words: true },
   electorate: { title: 'No electorate at this address', pill: ['Browse electorates', '/subject/electorate'], words: true },
   recipient: { title: 'No grant recipient at this address', pill: ['Browse government grants', '/money/grants'], words: false },
 };
@@ -45,6 +45,13 @@ export function notFoundWords(kind, slug) {
   // A whole address: its last segment names the page; a query or anchor is not part of the name.
   // A record's name is already one segment, and may hold a slash of its own ("A/B Pty Ltd").
   if (kind === 'page') text = text.split(/[?#]/)[0].split('/').filter(Boolean).pop() || '';
+  // Named old links can supply a useful title. Never prefill a database key,
+  // opaque token, contact address or a query that was embedded in a path.
+  if (kind === 'bill' || kind === 'document') {
+    if (text.length > 120 || !/^(?:[a-z]{1,24}-)+(?:bill|report|inquiry|review|release|statement)(?:-(?:19|20)\d{2})?$/i.test(text)) return '';
+    return text.replace(/-/g, ' ');
+  }
+  if (kind === 'page' && /[@:=&%]|[a-z]{36,}/i.test(text)) return '';
   if (kind === 'electorate') text = text.toLowerCase().replace(PLACE_PREFIX, '');
   // A donor keeps its own spelling ("Zzqx Nobody Pty Ltd"); a slug's hyphens become spaces.
   if (kind !== 'donor') text = text.replace(/[-_+.]+/g, ' ');

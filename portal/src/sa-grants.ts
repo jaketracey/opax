@@ -55,19 +55,29 @@ function receipt(d:Document|Hold){
 }
 export async function saGrantsPage(url:URL,read:Read,block:Block){
   const title='South Australian historical grants'
-  const description='Grants SA awards for 2016–17 and 2017–18. This is a small historical collection, not current SA-wide grants coverage. Award amounts are funding announcements, not proof of payment.'
+  const description='This is a small historical collection, not current SA-wide grants coverage. Award amounts are funding announcements, not proof of payment.'
   let h:SAGrantsHub|null=null
   try{h=await read()}catch{/* Source link remains available. */}
   const rows=h?saGrantsRows(h):[]
   if(!h||!rows.length)return {status:404,title:title+' · OPAX',description,noindex:true,
     prerender:block(title,description,`<p>The historical award records are not available here yet. <a href="${DATASET+GRANTS}">Read the Grants SA source</a>.</p>`,[{label:title}])}
-  const sections=h.documents.map(d=>{
-    const selected=rows.filter(r=>r.resource_id===d.id)
-    if(!selected.length)return ''
-    const config=saGrantsConfig(selected,d.id),guard=guardTableURL(config,url)
-    return `<section aria-labelledby="sa-grants-${esc(d.id)}"><h2 id="sa-grants-${esc(d.id)}">Grants SA · ${esc(d.year.replace('-','–'))}</h2><p>Recipients, project descriptions and regions follow the published award records. The publisher does not supply a total for this file.</p><div data-sa-grants-table="${esc(d.id)}">${saGrantsTableHTML(config,applyQuery(selected,config,guard.query),url)}<script type="application/json" data-sa-grants-rows>${JSON.stringify(selected).replace(/</g,'\\u003c')}</script></div>${receipt(d)}</section>`
+  const awards=h.documents.filter(d=>rows.some(r=>r.resource_id===d.id))
+  const unavailable=(h.holds||[]).filter(d=>d?.hold&&source(d)&&d.licence?.url===CC)
+  const pcif=unavailable.filter(d=>d.dataset===PCIF)
+  const years=(documents:(Document|Hold)[],label:string)=>documents.map(d=>{
+    const year=esc(d.year.replace('-','–'))
+    return `<a href="#sa-grants-year-${esc(d.id)}" aria-label="${label} ${year}">${year}</a>`
   }).join('')
-  const holds=(h.holds||[]).filter(d=>d?.hold&&source(d)&&d.licence?.url===CC).map(d=>`<section><h2>${esc(d.title)}</h2><p>The publisher lists this historical successful-award file, but its original download returned 404 on ${esc(shortDate(d.snapshot))}. No awards from this file are available here. Applicant and unsuccessful records are excluded.</p>${receipt(d)}<p class="sa-grants-receipt">The SHA-256 identifies the 404 response receipt, not a workbook. File contents and notices could not be checked.</p></section>`).join('')
+  const collections=`<nav class="sa-grants-years" aria-label="Collections by financial year">
+    <div><strong>Grants SA</strong> · Award records<div class="money-paths">${years(awards,'Grants SA awards')}</div></div>
+    ${pcif.length?`<div><strong>Premier’s Community Initiatives Fund (PCIF)</strong> · Source listings only. The original award files were unavailable.<div class="money-paths">${years(pcif,'PCIF source listing')}</div></div>`:''}
+  </nav>`
+  const sections=awards.map(d=>{
+    const selected=rows.filter(r=>r.resource_id===d.id)
+    const config=saGrantsConfig(selected,d.id),guard=guardTableURL(config,url)
+    return `<section aria-labelledby="sa-grants-year-${esc(d.id)}"><h2 id="sa-grants-year-${esc(d.id)}">Grants SA · ${esc(d.year.replace('-','–'))}</h2><p>Recipients, project descriptions and regions follow the published award records. The publisher does not supply a total for this file.</p><div data-sa-grants-table="${esc(d.id)}">${saGrantsTableHTML(config,applyQuery(selected,config,guard.query),url)}<script type="application/json" data-sa-grants-rows>${JSON.stringify(selected).replace(/</g,'\\u003c')}</script></div>${receipt(d)}</section>`
+  }).join('')
+  const holds=unavailable.map(d=>`<section aria-labelledby="sa-grants-year-${esc(d.id)}"><h2 id="sa-grants-year-${esc(d.id)}">${esc(d.title)}</h2><p>The publisher lists this historical successful-award file, but its original download returned 404 on ${esc(shortDate(d.snapshot))}. No awards from this file are available here. Applicant and unsuccessful records are excluded.</p>${receipt(d)}<p class="sa-grants-receipt">The SHA-256 identifies the 404 response receipt, not a workbook. File contents and notices could not be checked.</p></section>`).join('')
   return {status:200,title:title+' · OPAX',description,noindex:Boolean(url.search),
-    prerender:block(title,description,'<p><a href="/money/grants">Other grant records</a></p>',[{label:title}])+`<div class="wrap sa-grants-content">${sections}${holds}<p>Amounts are in Australian dollars. This collection does not cover all SA programmes or later years. <a href="mailto:corrections@opax.com.au">Report a correction</a>.</p></div><script type="module" src="/sa-grants.js"></script>`}
+    prerender:block(title,description,collections+'<p><a href="/money/grants">Other grant records</a></p>',[{label:title}])+`<div class="wrap sa-grants-content">${sections}${holds}<p>Amounts are in Australian dollars. This collection does not cover all SA programmes or later years. <a href="mailto:corrections@opax.com.au">Report a correction</a>.</p></div><script type="module" src="/sa-grants.js"></script>`}
 }

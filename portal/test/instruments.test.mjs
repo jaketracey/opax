@@ -131,6 +131,22 @@ test('instruments sitemap contains ids only and its type count/lastmod equal the
 
 });
 
+test('missing instrument links recover only a well-formed register ID and the directory can find it', async () => {
+  const stale = new URL('https://opax.com.au/instrument/f2026l00001?email=private');
+  const missing = await instrumentPage('f2026l00001',stale,read,block);
+  assert.equal(missing.status,404);
+  const anchor = JSDOM.fragment(missing.prerender).querySelector('a');
+  assert.equal(anchor.getAttribute('href'),'/instruments?instruments.q=F2026L00001');
+  assert.doesNotMatch(missing.prerender,/private/);
+  const page = await instrumentPage(null,new URL(anchor.getAttribute('href'),stale),read,block);
+  assert.match(page.prerender,/href="\/instrument\/F2026L00001"/);
+  for(const id of ['null','F2026L00001?private','private@example.com','<script>private</script>']){
+    const unsafe = await instrumentPage(id,stale,read,block);
+    assert.doesNotMatch(unsafe.prerender,/private|instruments\.q/);
+    assert.match(unsafe.prerender,/href="\/instruments"/);
+  }
+});
+
 test('null/unknown ids return noindex 404 through the actual Worker and no paid binding is used', async () => {
   const compiled=await build({entryPoints:[new URL('../src/index.ts',import.meta.url).pathname],bundle:true,platform:'browser',format:'esm',write:false,external:['node:*'],plugins:[{name:'omit-renderer',setup(b){b.onResolve({filter:/^\.\/og-render$/},()=>({path:'renderer',namespace:'instrument-test'}));b.onLoad({filter:/.*/,namespace:'instrument-test'},()=>({contents:'export const renderOgPng=async()=>null;export const renderOgJpeg=renderOgPng;export const renderStoryJpeg=renderOgPng;',loader:'js'}));}}]});
   const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));

@@ -1073,7 +1073,9 @@ def check_audit(directory=None, compare_head=True) -> list[str]:
                 seen.add(row["id"]); recommendations += len(row["recommendations"])
                 if row["licence"]["body_skipped"]: exceptions.append(row["id"])
                 projected = {k: row[k] for k in ("id", "number", "year", "report_label", "title", "tabled_date", "sectors", "entities", "canonical_url")}
-                if manifest['phase'] == 2: projected['has_responses'] = row.get('has_responses',False)
+                if manifest['phase'] == 2:
+                    projected['has_responses'] = row.get('has_responses', False)
+                    projected['recommendation_count'] = len(row['recommendations'])
                 if projected not in index: return ["audit index does not match detail"]
         if len(index) != manifest["count"] or len(seen) != manifest["count"] or set(manifest["lookup"]) != seen: return ["audit counts do not reconcile"]
         if recommendations != manifest["recommendations"] or exceptions != manifest["licence_exceptions"]: return ["audit licence/recommendation counts mismatch"]

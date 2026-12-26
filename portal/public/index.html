@@ -64,14 +64,14 @@
      which is what lets _headers serve these two immutable. -->
 <link rel="stylesheet" href="/datatable.css">
 <link rel="stylesheet" href="/register-tables.css?v=f2d0a495ad">
-<script type="module" src="/register-tables-entry.js?v=53a164bb50"></script>
+<script type="module" src="/register-tables-entry.js?v=9530d973d3"></script>
 <link rel="stylesheet" href="/vote-tables.css?v=a2ad0a4649">
-<link rel="stylesheet" href="/style.css?v=974fd86784">
+<link rel="stylesheet" href="/style.css?v=8657494f56">
 <link rel="stylesheet" href="/ui-controls.css?v=d5cdb8b45f">
 <link rel="stylesheet" href="/ui-source.css?v=847ba6f695">
 <link rel="stylesheet" href="/page-actions.css?v=bbfcd56d6b">
 <link rel="stylesheet" href="/voice.css?v=6f8612ca59">
-<link rel="stylesheet" href="/nav.css?v=c38ca3cd35">
+<link rel="stylesheet" href="/nav.css?v=2d7a07c99b">
 <link rel="stylesheet" href="/procurement.css?v=07ef4e4723">
 <!-- labels.js: app.js imports it before its first render. -->
 <link rel="modulepreload" href="/labels.js?v=3d4c26573f">
@@ -358,8 +358,9 @@
            /chat the scroller is display:contents and this is the page's own
            head, pinned under the masthead. -->
       <div class="chat-head">
-        <p class="kicker">Keep asking</p>
+        <h1 class="kicker">Keep asking</h1>
         <!-- The full conversation page drops the footer, so its privacy link is here. -->
+        <a class="chat-search" href="/ask?view=search">Search records</a>
         <a class="chat-privacy" href="/privacy#privacy-questions">Privacy</a>
         <button type="button" class="ui-button" id="chat-new">Start a new conversation</button>
         <p class="chat-scope" id="chat-scope" hidden></p>
@@ -624,7 +625,8 @@
         <!-- One name in the menu, the Money sub-nav tab, the title and the trail. -->
         <div class="ui-page-head money-head connections-head">
           <h1 id="connections-title" tabindex="-1">Programs &amp; places</h1>
-          <p class="ui-lede">Explore organisations, programs and places across speeches, official releases and grant records.</p>
+          <p class="ui-lede">Find matching names and locations in speeches, official releases and grant records.</p>
+          <p class="ui-page-meta">Open <a href="/connections?entity=482460e3cd0a65b1c0b9b07f">Leichhardt</a> to see speeches that mention the electorate and grants matched by postcode. A postcode can cross electorate boundaries and cannot confirm where a grant was spent.</p>
         </div>
         <div class="ui-filter-bar" data-ui-size="compact">
           <label class="ui-filter-search"><span class="visually-hidden">Find a connection</span><input class="ui-input" id="connection-search" type="search" placeholder="Find a name, program or electorate" autocomplete="off"></label>
@@ -735,6 +737,10 @@
           <button type="button" class="ui-button" id="doc-cite-foot">Cite</button>
           <button type="button" class="ui-button" id="doc-similar-foot" aria-label="Find similar speeches">Similar</button>
           <button type="button" class="ui-button" id="doc-copylink-foot">Copy link</button>
+        </div>
+        <div class="doc-related-actions" role="group" aria-label="Community">
+          <a class="doc-search-all" id="doc-discuss" href="/community?view=new-thread">Discuss this record</a>
+          <a class="doc-search-all" id="doc-add-to-list" href="/community?view=lists">Save to a reading list</a>
         </div>
       </div>
     </section>
@@ -872,8 +878,8 @@
             </svg>
           </span>
           <span class="ui-card-title game-title">Who owns which debate</span>
-          <span class="ui-card-text game-blurb">Every party's share of every debate in one shaded grid,
-          live from the labelled record. Each cell opens the speeches behind it.</span>
+          <span class="ui-card-text game-blurb">Compare parties’ shares of speeches on each topic.
+          Open a linked percentage to read those speeches.</span>
           <span class="game-cta">Open</span>
         </button>
         <button type="button" class="ui-card game-card" id="explore-wd-btn">
@@ -888,9 +894,9 @@
               <circle cx="7" cy="39" r="2.1" fill="currentColor" stroke="none"/>
             </svg>
           </span>
-          <span class="ui-card-title game-title">Words per dollar</span>
-          <span class="ui-card-text game-blurb">Each industry's disclosed receipts beside each party's
-          share of the matching debate. Comparison, not causation.</span>
+          <span class="ui-card-title game-title">Money and debate</span>
+          <span class="ui-card-text game-blurb">Compare what each party received from an industry
+          with its share of speeches on that topic. A link does not prove influence.</span>
           <span class="game-cta">Open</span>
         </button>
         <button type="button" class="ui-card game-card" id="explore-tvn-btn">
@@ -946,7 +952,7 @@
         </div>
         <div id="explore-matrix" class="game-dialog-body"></div>
       </dialog>
-      <dialog class="game-dialog" id="dialog-wd" aria-label="Words per dollar">
+      <dialog class="game-dialog" id="dialog-wd" aria-label="Money and debate">
         <div class="game-dialog-head">
           <button type="button" class="game-close" data-close="dialog-wd" aria-label="Close">✕</button>
         </div>
@@ -976,7 +982,8 @@
     <!-- =========================== DECLARED =========================== -->
     <section id="panel-declared" class="panel" hidden aria-label="Recent alterations to registers of interests">
       <h1 tabindex="-1">Declared interests</h1>
-      <p class="lede">The newest additions and deletions recorded in parliamentarians' registers of interests, in their own words.</p>
+      <p class="lede">Search recent additions and deletions in the registers of interests for the federal House of Representatives, Senate and Queensland Parliament.</p>
+      <div id="declared-updated"></div>
       <form id="declared-filters" class="dir-controls ui-filter-bar" aria-label="Filter recent declarations">
         <span class="ui-filter-search declared-search">
           <label for="declared-query" class="visually-hidden">Search the declarations</label>
@@ -992,7 +999,6 @@
         </span>
         <span class="ui-filter-actions"><button class="ui-button" type="submit" data-ui-size="compact">Search</button></span>
       </form>
-      <p class="ui-source" id="declared-updated"></p>
       <p class="interests-summary" id="declared-summary" hidden></p>
       <div id="declared-pagination"></div>
       <div id="declared-list"><p class="status">Opening the register ledger…</p></div>
@@ -2952,11 +2958,11 @@
 <!-- defer: never block the parser (Lighthouse counted this as render-blocking).
      Deferred scripts still run before DOMContentLoaded, so nothing changes for
      app.js's boot. ?v= is content-hash stamped by scripts/stamp_assets.mjs. -->
-<script src="/spa-shell.js?v=9b9d3ee667" defer></script>
-<script src="/navigation.js?v=268759978c" defer></script>
+<script src="/spa-shell.js?v=c2d5824ebe" defer></script>
+<script src="/navigation.js?v=2ec4db6d18" defer></script>
 <script src="/quick-search.js?v=214fcd5477" defer></script>
 <script src="/ui-source.js?v=d594622c13" defer></script>
-<script src="/app.js?v=4f086127bc" defer></script>
+<script src="/app.js?v=8cc65af277" defer></script>
 <!-- PostHog runs after the app (defer order) so the first route is not queued behind it; it replays the events measured before it (analytics/index.js). -->
 <script src="/analytics.js?v=121308b07d" defer></script>
 </body>

@@ -262,11 +262,13 @@ export async function governmentFinancePage(url:URL,read:Read,block:Block){
     originals:[{href:h.release_url,label:'ABS release'},{href:'https://www.abs.gov.au/how-cite-abs-sources',label:'ABS citation guidance'}],
     facts:[['Publisher','Australian Bureau of Statistics'],['Released',esc(shortDate(releaseDate))+` <span class="dt-sr">(${esc(releaseDate)})</span>`],['Snapshot',`${esc(h.generated_at.slice(0,10))} UTC`],['Units','AUD, current prices, original series']],
     notes:extra.map(esc),licence:`<a href="${CC}">CC BY 4.0</a>`})
+  const hasUnspecifiedLevel=available.some(s=>s.level==='Control n.f.d.')
   const field=(label:string,name:string,selection:typeof fields.level)=>{
     const options=selection.options.map(({value,label})=>
       `<option value="${esc(value)}"${value===selection.value?' selected':''}>${esc(label)}</option>`
     ).join('')
-    return `<label class="ui-field"><span>${label}</span><select class="ui-input" name="${name}">${options}</select></label>`
+    const hint=name==='level' && hasUnspecifiedLevel?' aria-describedby="gfs-control-note"':''
+    return `<label class="ui-field"><span>${label}</span><select class="ui-input" name="${name}"${hint}>${options}</select></label>`
   }
   // History navigation must restore the URL's figures and filters together.
   const filters=`<form class="gfs-filters" autocomplete="off" action="/register/government-finance" method="get" aria-label="Choose a government">
@@ -275,6 +277,7 @@ export async function governmentFinancePage(url:URL,read:Read,block:Block){
     ${field('Sector','sector',fields.sector)}
     ${field('Area','jurisdiction',fields.jurisdiction)}
     <button class="ui-button" data-variant="primary" type="submit">Show figures</button>
+    ${hasUnspecifiedLevel?'<p class="money-context" id="gfs-control-note">The ABS uses “Control n.f.d.” (not further defined) when it does not specify which level of government controls a body.</p>':''}
     <span class="dt-sr" role="status"></span>
     <script type="application/json" data-gfs-scopes>${JSON.stringify(available).replace(/</g,'\\u003c')}</script>
   </form>`
@@ -292,7 +295,9 @@ export async function governmentFinancePage(url:URL,read:Read,block:Block){
   const functions=spendingByFunction(h,url,{release,level,sector,jurisdiction},source,lead)
   if(functions.rejected)return error(400,'Choose one value for each function table filter.')
   const scope=`${fy(latest||release)} · ${level} · ${sector}${jurisdiction?' · '+jurisdiction:''}`
-  const jump=[['gfs-headlines','Income and costs'],...compare?[['gfs-compare','Compare areas']]:[],['gfs-functions','Where the money goes'],['gfs-series','Year by year'],['gfs-terms','Glossary'],['gfs-source','Source']]
+  const jump=[['gfs-headlines','Income and costs'],...compare?[['gfs-compare','Compare areas']]:[],
+    ...functions.hasSeries?[['gfs-functions','Spending by purpose'],['gfs-function-series','Spending table']]:[],
+    ['gfs-series','Yearly figures'],['gfs-terms','Glossary'],['gfs-source','Source']]
   const overview=`<section class="ui-section gfs-section gfs-overview" data-accent="money" aria-labelledby="gfs-headlines"${leadRows.length?` data-gfs-group="${esc(lead)}"`:''}><p class="gfs-kicker">${esc(scope)}</p><h2 id="gfs-headlines" class="ui-section-title gfs-group-name">${esc(leadName||scope)}</h2>`
     +(leadRows.length?`${figures}<details class="ui-disclosure gfs-context"><summary>Full financial summary</summary><div class="ui-disclosure-body"><p class="gfs-summary">${esc(governmentFinanceSummary(leadRows,level,lead,sector))}</p></div></details>${trend}`:'<p class="ui-empty">This release does not publish figures for this combination. Choose another level or sector.</p>')
     +(compare?'':leadRows.length?cellsHTML(leadRows,level):'')
@@ -300,10 +305,11 @@ export async function governmentFinancePage(url:URL,read:Read,block:Block){
   const compareSection=compare?`<section class="ui-section gfs-section" data-accent="money" aria-labelledby="gfs-compare"><h2 id="gfs-compare" class="ui-section-title">Compare jurisdictions</h2><p class="ui-section-note">${esc(fy(latest!))}, ${esc(level.toLowerCase())} ${esc(sectorName(sector))}, with revenue and expenses on the same scale. The ABS removes transfers within each group. Use its published total instead of adding the rows.</p>${compare}${cellsHTML(latestRows,level)}${source(['Negative net lending / borrowing means net borrowing.'])}</section>`:''
   const correction=adjusted?`<p class="money-context">That combination isn’t available in this release. Showing ${esc(scope)} instead.</p>`:''
   const html=block('Government finance',description,'',[{label:'Government finance'}])+`<section class="wrap gfs-content" aria-label="Government finance figures"><div class="money-guide gfs-lede">
-      <div>${correction}${financeAnswer(leadRows,level,lead,sector)}</div>
+      <div>${correction}${financeAnswer(leadRows,level,lead,sector)}
+        <nav class="money-paths" aria-label="On this page">${jump.map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')}</nav>
+      </div>
       ${filters}
-    </div>
-    <nav class="money-paths" aria-label="On this page">${jump.map(([id,label])=>`<a href="#${id}">${label}</a>`).join('')}</nav>`
+    </div>`
     +overview+compareSection+functions.html
     +`<section class="ui-section gfs-section" data-accent="money" aria-labelledby="gfs-series"><h2 id="gfs-series" class="ui-section-title">Year-by-year series</h2><p class="ui-section-note">Every published headline figure for ${esc(level.toLowerCase())} ${esc(sectorName(sector))}${jurisdiction?' in '+esc(jurisdiction):''}. Each row keeps the release it came from, including revised earlier years. Amounts use m for millions and bn for billions. Download the CSV for the original values and workbook references.</p>${table}${source()}</section>`
     +`<section class="ui-section gfs-section" aria-labelledby="gfs-terms"><h2 id="gfs-terms" class="ui-section-title">What the terms mean</h2><dl class="gfs-terms">${terms.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl></section>`

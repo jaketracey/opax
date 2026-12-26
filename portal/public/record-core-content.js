@@ -22,7 +22,7 @@ const options = {
   program: ['Find a record', 'program-record-query'],
   'agency-suppliers': ['Find a supplier', 'agency-supplier-query'],
   'agency-contracts': ['Filter contracts', 'agency-contract-query'],
-  topic: ['Find a speech', 'topic-record-query'],
+  topic: ['Filter these speeches', 'topic-record-query'],
 };
 const supplierSorts = [['value_desc','Highest value'],['value_asc','Lowest value'],['count_desc','Most contracts'],['count_asc','Fewest contracts'],['name_asc','Name A–Z'],['name_desc','Name Z–A']];
 const table = (kind, id, caption, headings, rows) => {
@@ -101,12 +101,25 @@ function agencyCoreBody(profile, canonical, meta) {
   return figures([["Recorded contract value", dollars(profile.total)], ["Contracts", number(profile.count)], ["Suppliers", number(profile.supplier_count ?? profile.suppliers.length)]]) + table('agency-suppliers',profile.id,'Who receives the contracts',['Supplier','Recorded value','Contracts'],supplierRows(suppliers)) + table('agency-contracts',profile.id,'The contract record',['Contract','Supplier','Value','Start date','Source'],contractRows(contracts)) + `<p>${link(`/agencies/${profile.id}.json`, "Read the full exported lists (JSON)")}</p><p>${link(localPath(canonical) + "#agency-suppliers", "Explore all suppliers")} \xB7 ${link(localPath(canonical) + "#agency-contracts", "Explore the full contract list")}</p><p class="source-line">Source: ${link(meta?.source_url || "https://www.tenders.gov.au/", meta?.source || "AusTender, Department of Finance")}. Award values are not expenditure. Agency names remain separate as recorded.</p>`;
 }
 function topicSummary(name, counts) {
-  return `${name}: ${number(counts.count)} speeches carry this label so far, of ${number(counts.labelled)} speeches labelled to date. Not every speech has a topic label yet, so this count is a floor.`;
+  return `${number(counts.count)} ${counts.count === 1 ? "speech carries" : "speeches carry"} the “${name}” label. Other speeches may cover this topic without the label.`;
+}
+// Use the same question and search scope on direct visits and in-app navigation.
+export function topicReaderControls(slug, phrase) {
+  const search = "/ask?" + new URLSearchParams({ view: "search", q: phrase, kind: "speech", topic: slug, sort: "newest" });
+  return `<form class="topic-ask-form" action="/ask" method="get">
+    <label for="topic-question">Ask about this topic</label>
+    <div class="topic-ask-row"><textarea id="topic-question" class="ui-input grow-field" name="q" required rows="1" autocomplete="off" enterkeyhint="send" placeholder="Your question"></textarea><button type="submit" class="ui-button" data-variant="primary">Ask</button></div>
+    <input type="hidden" name="topic" value="${esc(slug)}">
+  </form>
+  <div class="topic-reader-links">${link(search, "Search this topic")}<button type="button" class="topic-section-jump ui-link" disabled>Jump to the debate</button></div>`;
 }
 function topicCoreBody(slug, counts, speeches, dataPath) {
   const phrase = dataPath ? new URL(dataPath, "https://opax.com.au").searchParams.get("q") || slug : slug;
-  const search = "/ask?" + new URLSearchParams({ view: "search", q: phrase, kind: "speech", topic: slug, sort: "newest" });
-  return figures([["Speeches labelled with this topic", number(counts.count)], ["Speeches labelled to date", number(counts.labelled)]]) + table('topic',slug,'Newest retrieved speeches',['Speech','Speaker','Date','Source'],topicRows(speeches.filter(s=>s.slug).slice(0,20))) + `<p>${link(search, "Explore the full speech list")}${dataPath ? " \xB7 " + link(dataPath, "Read retrieved speeches (JSON)") : ""}</p><p class="source-line">Source: the parliamentary records linked above. Topic labels are machine applied. This list is the newest part of the retrieved search window.</p>`;
+  return `<div class="topic-reader-tools">${topicReaderControls(slug, phrase)}</div>`
+    + figures([["Speeches labelled with this topic", number(counts.count)], ["Speeches labelled to date", number(counts.labelled)]])
+    + table('topic',slug,'Speeches in this search',['Speech','Speaker','Date','Source'],topicRows(speeches.filter(s=>s.slug).slice(0,20)))
+    + (dataPath ? `<p>${link(dataPath, "Read retrieved speeches (JSON)")}</p>` : '')
+    + `<p class="source-line">Source: the parliamentary records linked above. OPAX assigns topic labels automatically. This table covers a selection of the latest matches.</p>`;
 }
 export {
   agencyCoreBody,

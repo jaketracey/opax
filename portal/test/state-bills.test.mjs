@@ -45,7 +45,10 @@ test('a new ACT bill links to its exact register entry even when the version ind
  const path='?bill=au-act-11-deb25a8160dbb541';
  const result=await render(path);
  const doc=new JSDOM(result.prerender).window.document;
- assert.match(doc.querySelector('h2').textContent,/Tobacco and Other Smoking Products Amendment Bill 2026/);
+ assert.match(doc.querySelector('h1').textContent,/Tobacco and Other Smoking Products Amendment Bill 2026/);
+ assert.equal(doc.querySelector('h2').textContent,'Bill status');
+ assert.match(doc.querySelector('.state-bills-kicker').textContent,/Publisher bill ID db_75346/);
+ for(const id of ['published-stages','bill-versions'])assert.equal(doc.querySelector(`a[href="#${id}"]`).textContent,doc.getElementById(id).textContent);
  assert.match(doc.body.textContent,/Status list dated 2026-12-11/);
  assert.match(doc.body.textContent,/No document links in the matched version index/);
  const link='View this bill on the ACT Legislation Register';

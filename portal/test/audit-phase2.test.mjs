@@ -123,11 +123,16 @@ test('every public audit asset and rendered report omits internal review reasons
   assert.equal('reasons' in row.pdf,false);assert.equal('no_text_pages' in row.pdf,false);
   const page=await auditPage(row.id,new URL('https://opax.com.au/audit/'+row.id),publicRead,block);
   assert.equal(page.status,200);assert.ok(!forbidden.test(page.prerender+page.description),'Rendered audit report contains no internal review wording');
+  if (!row.response_count) assert.doesNotMatch(page.prerender, />Entity responses<\/h2>/);
   if(row.pdf.status==='held') assert.ok(page.description.endsWith('Full report on qao.qld.gov.au.'));
  }
  const directory=await auditPage(null,new URL('https://opax.com.au/audit'),publicRead,block);
  const dom=new JSDOM(directory.prerender),table=dom.window.document;
  const config=JSON.parse(table.querySelector('[data-register-config]').textContent).config;
+ const byId=new Map(rows.map(row=>[row.id,row.recommendations.length]));
+ assert.deepEqual(config.rows.map(r=>r.recommendations),config.rows.map(r=>byId.get(r.id)));
+ assert.doesNotMatch(directory.description,/Full text of 0|0 entity responses/);
+ if (!manifest.bodies) assert.match(directory.description,/full text on qao\.qld\.gov\.au/);
  assert.ok(!forbidden.test(JSON.stringify(config.rows)),'Directory rows contain no internal review wording');
  table.querySelectorAll('script').forEach(script=>script.remove());
  assert.ok(!forbidden.test(table.body.textContent+directory.description));

@@ -38,7 +38,7 @@ test('a question asked from lower on the Ask page is brought into view by one sh
   // and a link on the Ask page that asks again (the money next step).
   assert.match(body('askSuggestion'), /replaceRoute\(askHash\(q\)\);[\s\S]*runAsk\(q, "chip"\);\s*bringAskIntoView\(\);/, 'a suggestion keeps its address handling and then comes into view');
   assert.match(body('initAskBuilder'), /runAsk\(q, "builder"\);\s*bringAskIntoView\(\);/);
-  assert.match(app, /if \(askedInPlace\) bringAskIntoView\(\);\s*else if \(manageFocus\) window\.scrollTo\(0, 0\);/);
+  assert.match(app, /if \(askedInPlace\) bringAskIntoView\(\);\s*else if \(manageFocus && !returningToCards\) window\.scrollTo\(0, 0\);/);
   assert.equal(app.split('bringAskIntoView()').length - 1, 4, 'one helper, three callers');
 });
 

@@ -19,7 +19,7 @@ async function route(req:Request,env:Env,ctx?:Pick<ExecutionContext,'waitUntil'>
  const deletion=await deletionRoute(req,env,path);if(deletion)return deletion
  if(path==='/api/community/status'&&req.method==='GET'){
   const m=await member(req,env)
-  return json({enabled:String(env.COMMUNITY_ENABLED)==='true',member:m?{...publicMember(m),email:m.email,role:m.role}:null,can_delete_account:!!(m||await deletionMember(req,env)),unread:m&&String(env.COMMUNITY_ENABLED)==='true'?await socialCounts(env,m.id):{messages:0,activity:0},mcp_url:env.COMMUNITY_ORIGIN+'/mcp',mcp_member_url:env.COMMUNITY_ORIGIN+'/mcp/member'})
+  return json({enabled:String(env.COMMUNITY_ENABLED)==='true',member:m?{...publicMember(m),email:m.email,role:m.role,has_display_name:!!m.display_name}:null,can_delete_account:!!(m||await deletionMember(req,env)),unread:m&&String(env.COMMUNITY_ENABLED)==='true'?await socialCounts(env,m.id):{messages:0,activity:0},mcp_url:env.COMMUNITY_ORIGIN+'/mcp',mcp_member_url:env.COMMUNITY_ORIGIN+'/mcp/member'})
  }
  if(String(env.COMMUNITY_ENABLED)!=='true')throw new CommunityError(503,'The community is being prepared. Please check back soon.')
  const auth=await authRoute(req,env,path);if(auth)return auth

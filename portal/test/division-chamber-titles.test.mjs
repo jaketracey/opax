@@ -123,6 +123,7 @@ test('a state division is headed by its motion, with its chamber by name in the 
     ctx.renderDivisionDoc({ d, entry: null, bills: [] }, `division-${d.key}`, false);
     const text = ['doc-title', 'doc-meta', 'doc-bill', 'doc-text'].map((id) => ctx.$(id).innerHTML + ctx.$(id).textContent).join(' ');
     assert.ok(ctx.$('doc-meta').innerHTML.includes(name), `${house}: the meta line names the chamber`);
+    assert.ok(ctx.$('doc-meta').innerHTML.includes(`href="${d.source_url}"`), 'the original count is linked alongside the result');
     assert.doesNotMatch(text, /\b(?:representatives|senate)[_-]oa\b|They Vote For You/, house);
     assert.match(ctx.$('doc-text').innerHTML, /OpenAustralia/, `${house}: the count's source`);
   }

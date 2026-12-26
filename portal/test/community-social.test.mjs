@@ -218,3 +218,14 @@ test('public profile reports require a session and same origin, deduplicate, and
   assert.equal((await f.call('members/carol/report','POST',{reason:'No public profile'})).status,404);
  }finally{f.db.close()}
 });
+
+test('private status distinguishes an unset display name from the literal public fallback label',async()=>{
+ const f=fixture();try{
+  f.db.exec("UPDATE members SET display_name='' WHERE id='alice'");
+  assert.equal((await payload(await f.call('status'))).member.has_display_name,false);
+  f.db.exec("UPDATE members SET display_name='Community member' WHERE id='alice'");
+  assert.equal((await payload(await f.call('status'))).member.has_display_name,true);
+  const publicProfile=await payload(await f.call('members/alice','GET',undefined,'bob'));
+  assert.equal(publicProfile.member.has_display_name,undefined);
+ }finally{f.db.close()}
+});

@@ -66,7 +66,7 @@ const growthModulesReady = lazyReady(() => import("/growth-modules.js?v=07b8d650
 let nextSteps = null;
 const nextStepsReady = lazyReady(() => import("/next-steps.js").then(module => { nextSteps = module; }, () => {}));
 let registerTables;
-const registerTablesReady = lazyReady(() => import('/register-tables.js?v=2d75c07947').then(module => { registerTables = module; }));
+const registerTablesReady = lazyReady(() => import('/register-tables.js?v=8178d917a1').then(module => { registerTables = module; }));
 let askPerson;
 const askPersonReady = lazyReady(() => import('/ask-person.js?v=b433b1827f').then(module => { askPerson = module; }));
 let uiLabels;
@@ -1852,7 +1852,7 @@ async function openMoneyExplain(params, manageFocus) {
   $('money-records-head').hidden = true;
   const body = $('money-records-body');
   try {
-    const mod = await import('/money-explain.js?v=4f9155a4da');
+    const mod = await import('/money-explain.js?v=7e2ab47a21');
     if (generation !== moneyRecordsGeneration) return;
     const current = () => generation === moneyRecordsGeneration && location.pathname === '/money/explain';
     moneyRecordsHandle = mod.mountMoneyExplain(body, {
@@ -2350,6 +2350,10 @@ async function route({ searchPagerFocus = null } = {}) {
   document.documentElement.classList.add("spa-routed");
   if (segs[0] === 'search') { replaceRoute(pathFor(hereRoute())); params.set('view', 'search'); }
   const view = segs[0] === 'search' || (segs[0] === 'ask' && params.get('view') === 'search') ? 'search' : segs[0];
+  // Back from a tool restores the Explore cards, including the scroll position.
+  const openTool = document.querySelector("#panel-explore .game-dialog[open]");
+  const returningToCards = openTool && view === "explore" && !params.get("game");
+  if (openTool && (view !== "explore" || openTool.id !== GAMES[params.get("game")]?.dialog)) openTool.close();
   const manageFocus = !firstRoute;
   const firstLoad = firstRoute;
   let askedInPlace = false;
@@ -2491,12 +2495,17 @@ async function route({ searchPagerFocus = null } = {}) {
     mountMoney(params.get("jur"), params.get("industry"), params);
   } else if (view === "explore") {
     showPanel("explore");
+    // A dialog reopened via Back from Search has no focused opener to restore.
+    if (returningToCards) {
+      const tool = Object.values(GAMES).find(g => g.dialog === openTool.id);
+      if (tool) $(tool.body + "-btn")?.focus({ preventScroll: true });
+    }
     // A link into one module, and for the grants explorer into one recipient's
     // file (/explore?game=grants&jur=federal&open=abn:12345678901) or one
     // program's file (&program=GO3141)
     const game = params.get("game");
     if (game && ["ledger", "grants"].includes(game)) { openGame(game, params); return; }
-    if (game && GAMES[game]) openGame(game, params);
+    if (game && Object.hasOwn(GAMES, game)) openGame(game, params);
     document.title = TITLES.explore;
     // A game already open (e.g. reload with its dialog up) keeps its own crumb.
     const open = Object.entries(GAMES).find(([, g]) => $(g.dialog)?.open);
@@ -2589,7 +2598,7 @@ async function route({ searchPagerFocus = null } = {}) {
   // Fresh view, fresh top of page (section deep-links re-scroll themselves).
   // A question asked again from under an answer goes to its own top instead.
   if (askedInPlace) bringAskIntoView();
-  else if (manageFocus) window.scrollTo(0, 0);
+  else if (manageFocus && !returningToCards) window.scrollTo(0, 0);
 }
 
 function resetAsk() {
@@ -4582,13 +4591,25 @@ async function renderDeclaredPage(params, manageFocus) {
   const [data, roster] = await Promise.all([loadRecentInterests(), loadParliamentarians(), loadPhotoMap()]);
   if (run !== renderDeclaredPage.run) return;
   clearPageLoader("declared-loader");
-  $("declared-updated").innerHTML = sourceLineHTML({updated:data?.meta?.generated || "",source:"Registers of interests"});
+  const items = Array.isArray(data?.items) ? data.items : [];
+  const available = data?.meta?.available;
+  const count = Number.isInteger(available) && available > items.length
+    ? `${items.length.toLocaleString("en-AU")} most recent of ${available.toLocaleString("en-AU")} changes` : "Registers of interests";
+  const scope = items.length && items.every(item => item.jurisdiction === "federal") ? "Federal entries only"
+    : items.length && items.every(item => item.jurisdiction === "qld") ? "Queensland entries only" : "";
+  $("declared-updated").innerHTML = data ? sourceLineHTML({
+    updated: data.meta?.generated || "", dateLabel: "As at", source: count, state: scope,
+    originals: [
+      { label: "Federal registers of interests", href: "https://www.aph.gov.au/Senators_and_Members/Parliamentarian_Search_Results/Registers_of_Interests" },
+      { label: "Queensland register of interests", href: "https://www.parliament.qld.gov.au/Members/Current-Members/Register-of-Interests" },
+    ],
+    notes: ["Search and filters cover the dated changes in this snapshot. Each entry carries the date recorded in the register."],
+  }) : "";
   // No file is an error, not an empty ledger.
   if (!data) {
     root.innerHTML = `<p class="status" role="alert">The register ledger could not be loaded. <a href="${esc(location.pathname + location.search)}">Try again</a></p>`;
     return;
   }
-  const items = Array.isArray(data?.items) ? data.items : [];
   if (!items.length) {
     root.innerHTML = `<p class="status">No dated alterations in the registers yet.</p>`;
     return;
@@ -7819,7 +7840,7 @@ async function renderTopicArc(slug, phrase, key, mount) {
       // The server table is the one speech list; the arc keeps its summary only.
       mount.innerHTML = `<div class="topic-arc-head ui-section-head"><h2 class="topic-arc-heading ui-section-title">The arc of this debate</h2></div>
         ${topicArcVoicesHTML(results, 0)}
-        <div class="topic-arc-footer"><a href="${esc(searchHash(phrase, { topic: slug }, 1, 'newest'))}">Search the full debate</a></div>`;
+        <div class="topic-arc-footer"><a href="${esc(searchHash(phrase, { topic: slug, kind: 'speech' }, 1, 'newest'))}">Search labelled speeches</a></div>`;
       return true;
     }
     const briefs = {};
@@ -7892,7 +7913,7 @@ async function renderTopicArc(slug, phrase, key, mount) {
         <p class="fineprint topic-arc-note">Machine briefs are automated summaries and stand in for the passage where one exists; passages are extracts from the record, opened by the title. This view shows the newest labelled matches, not the whole debate.</p>
         <div class="topic-arc-footer"><p class="fineprint" role="status">Showing ${items.length} of ${results.length} matches.</p>
         ${items.length < results.length ? `<button type="button" class="ui-button" data-ui-size="compact" data-arc-more>Show ${Math.min(30, results.length - items.length)} more</button>` : ''}
-        <a href="${esc(searchHash(phrase, { topic: slug }, 1, 'newest'))}">Search the full debate</a></div>`;
+        <a href="${esc(searchHash(phrase, { topic: slug, kind: 'speech' }, 1, 'newest'))}">Search labelled speeches</a></div>`;
       mount.querySelectorAll('[data-arc-order]').forEach((button) => button.addEventListener('click', () => {
         if (order === button.dataset.arcOrder) return;
         order = button.dataset.arcOrder;
@@ -7922,7 +7943,8 @@ async function renderTopicArc(slug, phrase, key, mount) {
     paint();
     enrich(sorted().slice(0, visible));
   } catch {
-    if (active()) mount.innerHTML = `<h2 class="topic-arc-heading ui-section-title">The arc of this debate</h2><p class="status">The chronological view could not be loaded. <a href="${esc(searchHash(phrase, { topic: slug }, 1, 'newest'))}">Search the labelled speeches instead</a>.</p>`;
+    if (active()) mount.innerHTML = `<h2 class="topic-arc-heading ui-section-title">The arc of this debate</h2><p class="status">The chronological view could not be loaded. <a href="${esc(searchHash(phrase, { topic: slug, kind: 'speech' }, 1, 'newest'))}">Search the labelled speeches instead</a>.</p>`;
+    return false;
   }
 }
 
@@ -7941,13 +7963,17 @@ async function openTopicPage(slug, manageFocus) {
   }
   body.innerHTML = subjectSkeleton("Topic", name, `<span id="subject-loader" class="subject-loader"></span>`);
   body.querySelector(".subject-grid").classList.add("topic-page-grid");
-  if (document.querySelector('#prerender [data-record-list="topic"]')) body.querySelector('h1')?.remove();
-  if (manageFocus) $("subject-title")?.focus();
+  const landed = document.querySelector('#prerender [data-record-list="topic"]');
+  const overview = landed?.dataset.recordId === slug ? landed.closest('#prerender') : null;
+  if (overview) body.querySelector('h1')?.remove();
+  if (manageFocus) {
+    const heading = overview?.querySelector('h1') || $("subject-title");
+    if (heading) { heading.tabIndex = -1; heading.focus(); }
+  }
   showPageLoader("subject-loader", "Counting the labelled record.");
   const sections = $("subject-sections");
   const box = $("subject-infobox"); // who speaks on it, at the reader's right hand
   const phrase = topicPhrase(slug);
-  const searchTopic = searchHash(phrase, { topic: slug });
   const tidePromise = aggregateApi("/api/tide").catch(() => null);
   // The money beside the words opens the column, so its data loads alongside the counts.
   const moneyInd = detectMoneyIndustry(`who donates money to ${phrase}`);
@@ -7970,29 +7996,33 @@ async function openTopicPage(slug, manageFocus) {
   const report = reportsIndex?.find((r) => r.slug === TOPIC_REPORT[slug]) || null;
 
   const count = data?.count ?? null;
-  const labelled = data?.labelled ?? 0;
-  clearPageLoader("subject-loader");
-  subjectTag(body).innerHTML = count === null
-    ? `<span>${countsUpdating ? "Counts are updating." : "The live counts could not be loaded."} The searches below still work.</span>`
-    : `<span>${esc(count.toLocaleString())} speeches carry this label so far, of
-       ${esc(labelled.toLocaleString())} labelled to date. Not every speech has a topic label yet, so this count is a floor.</span>`;
-
-  body.querySelector('.subject-head').insertAdjacentHTML('beforeend', `
-    <div class="topic-reader-tools">
-      <form class="topic-ask-form">
-        <label for="topic-question">Ask the record</label>
-        <div class="topic-ask-row"><textarea id="topic-question" class="ui-input grow-field" name="question" required rows="1" autocomplete="off" enterkeyhint="send" placeholder="${esc(`Ask a question about ${phrase}`)}"></textarea><button type="submit" class="ui-button" data-variant="primary">Ask</button></div>
-      </form>
-      <p class="topic-reader-links"><a href="${esc(searchTopic)}">Search this topic</a>${report ? `<a href="/reports/${esc(report.slug)}">Read the ${esc(report.title)} report</a>` : ''}</p>
-    </div>`);
-  const topicQuestion = body.querySelector('#topic-question');
+  const tag = subjectTag(body);
+  const head = body.querySelector('.subject-head');
+  const reportLink = report ? `<a href="/reports/${esc(report.slug)}">Read the ${esc(report.title)} report</a>` : '';
+  // The landed overview already holds the title, counts and form. Keep its DOM
+  // intact, including anything the reader typed before the app finished loading.
+  let tools = overview?.querySelector('.topic-reader-tools');
+  if (tools) {
+    if (reportLink) head.innerHTML = `<p class="topic-reader-links">${reportLink}</p>`;
+    else head.remove();
+  } else {
+    const {topicReaderControls, topicSummary} = await import('/record-core-content.js');
+    if (currentSubjectKey !== key) return;
+    tag.innerHTML = count === null
+      ? `<span>${countsUpdating ? "Counts are updating." : "The live counts could not be loaded."} The searches below still work.</span>`
+      : `<span>${esc(topicSummary(name, data))}</span>`;
+    head.insertAdjacentHTML('beforeend', `<div class="topic-reader-tools">${topicReaderControls(slug, phrase)}</div>`);
+    tools = head.querySelector('.topic-reader-tools');
+    if (reportLink) tools.querySelector('.topic-reader-links').insertAdjacentHTML('beforeend', reportLink);
+  }
+  const topicQuestion = tools.querySelector('#topic-question');
   topicQuestion.addEventListener('input', () => fitQueryField(topicQuestion));
   topicQuestion.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); topicQuestion.form.requestSubmit(); }
   });
-  body.querySelector('.topic-ask-form').addEventListener('submit', (event) => {
+  topicQuestion.form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const question = body.querySelector('#topic-question').value.trim();
+    const question = topicQuestion.value.trim();
     // The topic page's label rides along as the ask's topic filter.
     if (question) goRoute(`${askHash(question)}&topic=${encodeURIComponent(slug)}`);
   });
@@ -8056,21 +8086,15 @@ async function openTopicPage(slug, manageFocus) {
   const arc = document.createElement("section");
   arc.className = "topic-arc ui-section";
   sections.appendChild(arc);
-  const addJump = (label, target) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'topic-section-jump ui-link';
-    button.textContent = label;
-    button.addEventListener('click', () => {
-      const heading = target.querySelector('h2');
-      if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
-      target.scrollIntoView({ block: 'start', behavior: 'instant' });
-    });
-    body.querySelector('.topic-reader-links').appendChild(button);
-    return button;
-  };
-  const jump = addJump('Jump to the debate', arc);
-  if (await renderTopicArc(slug, phrase, key, arc) === false) jump.remove();
+  const jump = tools.querySelector('.topic-section-jump');
+  if (await renderTopicArc(slug, phrase, key, arc) === false) { jump.remove(); return; }
+  if (currentSubjectKey !== key) return;
+  jump.disabled = false;
+  jump.addEventListener('click', () => {
+    const heading = arc.querySelector('h2');
+    if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+    arc.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
 }
 
 async function openTopicsIndex(manageFocus) {
@@ -8084,8 +8108,8 @@ async function openTopicsIndex(manageFocus) {
     <div class="subject-head topic-index-head">
       <div class="topic-index-title">
         <h1 id="subject-title" tabindex="-1">Topics A–Z</h1>
-        <p class="topic-index-lede">Every debate in the record, by subject. Each topic opens its own page:
-          who speaks on it, the money beside the words, and the debate itself.</p>
+        <p class="topic-index-lede">Find speeches by subject, see who spoke and follow the debate over time.
+          Counts include only speeches with topic labels.</p>
       </div>
       <p class="subject-tag"><span id="subject-loader" class="subject-loader"></span></p>
     </div>
@@ -8222,7 +8246,7 @@ const DIRECTORY_KINDS = {
 };
 let electorateModulePromise;
 function loadElectorateModule() {
-  return electorateModulePromise ??= import("./electorates.js?v=667793b5b1").catch((e) => { electorateModulePromise = null; throw e; });
+  return electorateModulePromise ??= import("./electorates.js?v=b1e740968b").catch((e) => { electorateModulePromise = null; throw e; });
 }
 const DIR_CHUNK = 50;
 
@@ -8439,6 +8463,7 @@ function renderDirectory(spec) {
   readParams(spec.params);
   for (const it of spec.items) it._text = foldText(spec.text(it));
 
+  const lede = () => typeof spec.lede === "function" ? spec.lede(state) : spec.lede;
   const filterHTML = (f) => f.check
     ? `<label class="dir-check ui-filter-toggle"><input type="checkbox" data-filter="${esc(f.key)}"${state[f.key] ? " checked" : ""}>${esc(f.label)}</label>`
     : `<label class="dir-field ui-filter-field"><span class="ui-filter-key">${esc(f.pill || f.label)}</span>
@@ -8449,7 +8474,7 @@ function renderDirectory(spec) {
   body.innerHTML = `
     <div class="subject-head dir-head">
       <h1 id="subject-title" tabindex="-1">${esc(spec.title)}</h1>
-      ${spec.lede ? `<p class="subject-tag"><span>${spec.lede}</span></p>` : ""}
+      ${spec.lede ? `<p class="subject-tag"><span>${lede()}</span></p>` : ""}
     </div>
     <form class="dir-controls ui-filter-bar" id="dir-controls" role="search" aria-label="Filter the list">
       <label class="visually-hidden" for="dir-q">Search ${esc(spec.title.toLowerCase())} by name</label>
@@ -8507,7 +8532,9 @@ function renderDirectory(spec) {
     for (const link of document.head.querySelectorAll('link[rel="prev"], link[rel="next"]')) link.remove();
   };
 
+  const dynamicLede = typeof spec.lede === "function" && body.querySelector(".dir-head .subject-tag span");
   const apply = () => {
+    if (dynamicLede && dynamicLede.innerHTML !== lede()) dynamicLede.innerHTML = lede();
     const terms = foldText(state.q).split(" ").filter(Boolean);
     const matched = spec.items.filter(it => matches(it, terms));
     const cmp = sortMap.get(state.sort) || spec.sorts[0][2];
@@ -10636,7 +10663,7 @@ async function openExplain(detail) {
   if (!detail || !["industry", "donor", "party"].includes(detail.kind)) return;
   const jur = MONEY_JURISDICTIONS[detail.jurisdiction] ? detail.jurisdiction : "federal";
   try {
-    const [mod, graph] = await Promise.all([import("/money-explain.js?v=4f9155a4da"), loadMoneyFile(jur)]);
+    const [mod, graph] = await Promise.all([import("/money-explain.js?v=7e2ab47a21"), loadMoneyFile(jur)]);
     const { loadDonorViewIndex } = await import("/donor-views.js?v=890db601f8");
     goRoute(mod.explainHrefFor({ ...detail, jurisdiction: jur }, graph, await loadDonorViewIndex()) || "/money/explain");
   } catch { goRoute("/money/explain"); }
@@ -10657,15 +10684,21 @@ const GAMES = {
   quiz: { name: "The record quiz", dialog: "dialog-quiz", body: "explore-quiz", module: "/quiz.js?v=360271a5be", mount: "mountQuiz" },
   ledger: { name: "The ledger", dialog: "dialog-ledger", body: "explore-ledger", module: "/ledger.js?v=c5ed6ccf09", mount: "mountLedger" },
   grants: { name: "Who gets the grants", dialog: "dialog-grants", body: "explore-grants", module: "/grants.js?v=742408b45c", mount: "mountGrants" },
-  matrix: { name: "Who owns which debate", dialog: "dialog-matrix", body: "explore-matrix", module: "/matrix.js?v=56987af450", mount: "mountMatrix" },
-  wd: { name: "Words per dollar", dialog: "dialog-wd", body: "explore-wd", module: "/wordsdollars.js?v=65afc0a986", mount: "mountWordsDollars" },
-  tvn: { name: "Then vs now", dialog: "dialog-tvn", body: "explore-tvn", module: "/thenvsnow.js?v=8f22f9cbf0", mount: "mountThenVsNow" },
+  matrix: { name: "Who owns which debate", dialog: "dialog-matrix", body: "explore-matrix", module: "/matrix.js?v=752dd66741", mount: "mountMatrix" },
+  wd: { name: "Money and debate", dialog: "dialog-wd", body: "explore-wd", module: "/wordsdollars.js?v=4e3ec55b9b", mount: "mountWordsDollars" },
+  tvn: { name: "Then vs now", dialog: "dialog-tvn", body: "explore-tvn", module: "/thenvsnow.js?v=50e214153e", mount: "mountThenVsNow" },
 };
 
 async function openGame(which, params = null) {
   const game = GAMES[which];
   if (!game) return;
   if (which === 'ledger' || which === 'grants') { const q = params?.toString(); goRoute(`/money/${which === 'ledger' ? 'receipts' : 'grants'}${q ? '?'+q : ''}`); return; }
+  // Only card clicks add an entry. Links, refresh and Forward already have one.
+  if (!params) {
+    const url = new URL(location.href);
+    url.searchParams.set("game", which);
+    history.pushState({ exploreCard: which }, "", url);
+  }
   if (!$(game.dialog).open) $(game.dialog).showModal();
   pauseSubjectMap("dialog", true);
   // The module is a page in its own right while it is up; the trail says so
@@ -10756,9 +10789,23 @@ function closeGame(dialog) {
   if (!dialog?.open || dialog.classList.contains("is-closing")) return;
   const btn = dialog.querySelector(".game-close");
   const finish = () => {
-    dialog.close();
     dialog.classList.remove("is-closing");
     btn?.classList.remove("is-pressed");
+    if (!dialog.open) return;
+    const { segs, params } = parseHash();
+    const which = params.get("game");
+    const onTool = segs[0] === "explore" && GAMES[which]?.dialog === dialog.id;
+    if (onTool && history.state?.exploreCard === which) {
+      history.back(); // popstate closes the dialog, just like the browser Back button
+      return;
+    }
+    dialog.close();
+    if (onTool) {
+      // A shared link has no guaranteed Explore entry behind it.
+      params.delete("game");
+      replaceRoute("/explore" + (params.size ? "?" + params : ""));
+      $("explore-" + which + "-btn")?.focus();
+    }
   };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { finish(); return; }
   dialog.classList.add("is-closing");
@@ -10776,7 +10823,7 @@ for (const dialog of document.querySelectorAll(".game-dialog")) {
   // Closed by any route (button, backdrop, Esc): the trail is Explore's again,
   // unless the page underneath has already moved on.
   dialog.addEventListener("close", () => {
-    if (parseHash().segs[0] === "explore") setCrumbs(crumbsFor("/explore"));
+    if (parseHash().segs[0] === "explore" && !document.querySelector("#panel-explore .game-dialog[open]")) setCrumbs(crumbsFor("/explore"));
   });
   dialog.addEventListener("click", (e) => {
     // Only the dialog itself is the backdrop; a click on anything inside it
@@ -14521,7 +14568,7 @@ function citePanelHTML(doc, details = sourceCitation(doc), speechSource = docume
     citation = `
       <h3>AGLC-style</h3><pre>${esc(aglc)}</pre>
       <p class="fineprint">Check the official record for exact wording and page numbers.${speechSource
-        ? ` <a href="${esc(speechSource.href)}" rel="noopener" target="_blank">${esc(speechSource.label)} ↗︎</a>` : ""}</p>
+        ? ` <a href="${esc(speechSource.href)}" rel="noopener" target="_blank">${esc(speechSource.label)}${speechSource.wholeSitting ? ' (whole sitting)' : ''} ↗︎</a>` : ""}</p>
       <h3>APA 7</h3><pre>${esc(apa)}</pre>`;
   } else {
     citation = `<h3>Source citation</h3><pre>${esc([doc.title || doc.slug, details.description, url].join("\n"))}</pre>
@@ -14792,6 +14839,7 @@ function renderDivisionDoc({ d, entry, bills }, slug, manageFocus) {
     billOutcomeLabelHTML(d.result || entry?.outcome),
     esc(`${ayes.toLocaleString()} ayes, ${noes.toLocaleString()} noes`),
     esc(house), d.date ? esc(fmtDate(d.date)).replace(/ /g, "\u00a0") : "",
+    safeUrl(d.source_url) ? `<a href="${esc(d.source_url)}" rel="noopener noreferrer" target="_blank">${esc(countSource)} ↗︎</a>` : "",
   ].filter(Boolean).join(" ·\u00a0");
   const question = billQuestion(d.question || d.name || "");
   // The whole question, always open under the title. A record with only a name shows it
@@ -14883,7 +14931,17 @@ async function openDocPage(slug, manageFocus) {
   if (/^division-[a-z0-9-]+$/.test(slug)) {
     const division = await loadDivisionDoc(slug).catch(() => null);
     if (currentDocSlug !== slug) return;
-    if (division) { renderDivisionDoc(division, slug, manageFocus); return; }
+    if (division) {
+      renderDivisionDoc(division, slug, manageFocus);
+      // The calendar is optional. Never hold up a roll call or attach a week to a later route.
+      if (division.d.jurisdiction === "federal") {
+        Promise.all([fetch("/hubs/index.json").then(r => r.ok ? r.json() : null), nextStepsReady]).then(([calendar]) => {
+          const path = nextSteps?.divisionSittingPath?.(calendar?.weeks, division.d);
+          if (path && currentDocSlug === slug) $("doc-meta").insertAdjacentHTML("beforeend", ` · <a href="${esc(path)}">View sitting week</a>`);
+        }).catch(() => {});
+      }
+      return;
+    }
   }
   try {
     // The next-steps module rides the document's own request: it adds no wait of its own.
@@ -14892,22 +14950,24 @@ async function openDocPage(slug, manageFocus) {
     if (typeof doc.text === "string") doc.text = doc.text.replace(/[ \t]*View the PC OA website[ \t]*$/gm, "").trimEnd();
     if (currentDocSlug !== slug) return; // user navigated away while fetching
     currentDoc = doc;
-    const isBillText = (doc.labels?.kind || doc.kind) === 'bill_text';
+    const docKind = doc.labels?.kind || doc.kind;
+    const isSpeech = docKind === 'speech';
+    const isBillText = docKind === 'bill_text';
     if (isBillText) doc.speaker = null;
-    const isGovernmentRelease = doc.labels?.kind === "press_release";
-    const isResearchRecord = isBillText || ["grant_invitation", "grant_award", "election_baseline", "parliamentary_profile", "research_report"].includes(doc.labels?.kind);
+    const isGovernmentRelease = docKind === "press_release";
+    const isResearchRecord = isBillText || ["grant_invitation", "grant_award", "election_baseline", "parliamentary_profile", "research_report"].includes(docKind);
+    const mixed = isSpeech && isMultiSpeaker(doc);
+    const docWitness = isSpeech && !mixed && (doc.labels?.speaker_type === "witness" || (isCommitteeChamber(doc.labels?.chamber) && doc.metadata?.person_id == null));
+    const member = isSpeech && doc.speaker && !mixed && !docWitness && doc.speaker_attribution !== "unattributed";
     setStatus($("doc-status"), "");
-    // The headline is the speaker; the title repeats what the byline says, so
-    // it only stands in when no speaker is attached, and then as its subject.
-    $("doc-title").textContent = (doc.labels?.kind || doc.kind) === "division"
-      ? firstSentence(billQuestion(doc.title || doc.name))
-      : doc.speaker || displayTitle(doc);
-    // The trail names the page the same way, shortened for the strip.
-    setCrumbs(crumbsFor("/ask?view=search", (doc.kind || slug.split("-")[0]) === "division"
-      ? "Division" : doc.speaker || displayTitle(doc)));
+    // A release is headed by its subject. Keep its issuer in the byline.
+    const headline = docKind === "division" ? firstSentence(billQuestion(doc.title || doc.name))
+      : isSpeech && !mixed && doc.speaker ? doc.speaker : displayTitle(doc);
+    $("doc-title").textContent = headline;
+    setCrumbs(crumbsFor("/ask?view=search", docKind === "division" ? "Division" : headline));
     // Headshot floats beside the headline; the name is already in the
     // headline, so the image is decorative (alt "").
-    if (doc.speaker && !isUnattributed({ ...doc.labels, person_id: doc.metadata?.person_id, speaker_attribution: doc.speaker_attribution })) {
+    if (member && !isUnattributed({ ...doc.labels, person_id: doc.metadata?.person_id, speaker_attribution: doc.speaker_attribution })) {
       loadPhotoMap().then(() => {
         if (currentDocSlug !== slug) return;
         const url = photoUrlFor(doc.speaker);
@@ -14921,8 +14981,8 @@ async function openDocPage(slug, manageFocus) {
     // field, and there the title's own subject is the only thing that names
     // what was being discussed, so it stands in rather than leaving a blank.
     // Only under a speaker headline: without one the headline is already it.
-    const topic = doc.metadata?.topic || doc.metadata?.debate ||
-      (doc.speaker ? titleSubject(doc) : "");
+    const topic = isSpeech && !mixed ? doc.metadata?.topic || doc.metadata?.debate ||
+      (doc.speaker ? titleSubject(doc) : "") : "";
     $("doc-topic").textContent = topic ? String(topic) : "";
     $("doc-topic").hidden = !topic;
     $("doc-topic").classList.toggle("doc-topic-long", String(topic || "").length > 100);
@@ -14931,7 +14991,7 @@ async function openDocPage(slug, manageFocus) {
     const chamber = chamberLabel(chamberCode);
     const state = doc.labels?.state;
     const stateName = state ? (STATE_NAMES[state] || state) : null;
-    const house = isBillText ? 'Bill text' : isResearchRecord ? FILTER_KIND_LABELS[doc.labels.kind] : isGovernmentRelease
+    const house = isBillText ? 'Bill text' : isResearchRecord ? FILTER_KIND_LABELS[docKind] : isGovernmentRelease
       ? (state === "federal" ? "Australian Government" : state ? `${stateName} Government` : "Government release")
       : chamber
       // A state house's label already names its parliament; only the bare "assembly"/"council" need it.
@@ -14943,12 +15003,15 @@ async function openDocPage(slug, manageFocus) {
       ? speechSource?.href : citation?.sourceUrl || safeUrl(doc.url);
     const recordDate = citation?.date || fmtDate(doc.metadata?.date);
     const sourceLabel = citation?.linkLabel || speechSource?.label || 'View original';
+    const passage = isSpeech ? "Jump to the transcript" : isBillText ? "Jump to the bill text" : "Jump to the record text";
     $("doc-meta").innerHTML = [
-      doc.labels?.party ? partyChipHTML(doc.labels.party) : "",
-      doc.metadata?.electorate ? `${doc.labels?.chamber === "representatives" || doc.labels?.chamber === "nsw_la" ? "Member for " : ""}${esc(doc.metadata.electorate)}` : "",
+      isGovernmentRelease ? esc(doc.speaker || doc.metadata?.role || "") : "",
+      isSpeech && !mixed && doc.labels?.party ? partyChipHTML(doc.labels.party) : "",
+      isSpeech && !mixed && doc.metadata?.electorate ? `${doc.labels?.chamber === "representatives" || doc.labels?.chamber === "nsw_la" ? "Member for " : ""}${esc(doc.metadata.electorate)}` : "",
       house ? esc(house) : "",
       recordDate ? esc(recordDate).replace(/ /g, "&nbsp;") : "",
-      origin ? `<a href="${esc(origin)}" rel="noopener" target="_blank">${esc(sourceLabel)} ↗︎</a>` : "",
+      doc.text ? `<a href="#doc-text">${passage}</a>` : "",
+      origin ? `<a href="${esc(origin)}" rel="noopener noreferrer" target="_blank">${esc(sourceLabel)}${speechSource?.wholeSitting ? ' (whole sitting)' : ''} ↗︎</a>` : "",
     ].filter(Boolean).join("&nbsp;· "); // a line never starts on a dot, nor splits a date
     // Machine topic labels (field-level enrichment; a speech can carry
     // several). Chips only for slugs the taxonomy knows — an unknown label
@@ -14963,19 +15026,19 @@ async function openDocPage(slug, manageFocus) {
     // Ways into this speaker's wider record. External links are SEARCHES, so
     // a shared name shows candidates rather than asserting the wrong person.
     const speakerLinks = $("doc-speaker-links");
-    const docWitness = !isMultiSpeaker(doc) && (doc.labels?.speaker_type === "witness" || (isCommitteeChamber(doc.labels?.chamber) && doc.metadata?.person_id == null));
+    $("doc-topics").setAttribute("aria-label", "Topics for this record");
     if (docWitness && (doc.metadata?.witness_position || doc.metadata?.witness_organisation)) {
       $("doc-meta").insertAdjacentHTML("afterbegin",
         `${[doc.metadata.witness_position, doc.metadata.witness_organisation].filter(Boolean).map(esc).join(", ")}&nbsp;· `);
     }
-    if (isMultiSpeaker(doc)) {
+    if (mixed) {
       speakerLinks.innerHTML = speechIdentityHTML({...doc, speaker_type: doc.labels.speaker_type});
       speakerLinks.hidden = false;
       decorateMetaPortraits(speakerLinks);
-    } else if (doc.speaker && (docWitness || doc.speaker_attribution === 'unattributed')) {
+    } else if (isSpeech && doc.speaker && (docWitness || doc.speaker_attribution === 'unattributed')) {
       speakerLinks.innerHTML = `${docWitness ? 'Committee witness' : 'Unattributed speaker'}, named as the transcript names them. <a ${entityHrefAttr(hasEntityId(doc.speaker) ? subjectHash("person", doc.speaker) + "?attribution=unattributed" : null)}>Their evidence on OPAX</a>`;
       speakerLinks.hidden = false;
-    } else if (doc.speaker) {
+    } else if (member) {
       const q = encodeURIComponent(doc.speaker);
       const ext = (href, label) =>
         `<a href="${href}" rel="noopener" target="_blank">${label} ↗︎</a>`;
@@ -14987,11 +15050,11 @@ async function openDocPage(slug, manageFocus) {
       speakerLinks.hidden = false;
     }
     // Drawn in the same pass as the headline and byline, from the document just read.
-    const nextHTML = (doc.labels?.kind || doc.kind) === "division" ? "" : nextSteps?.nextStepsHTML(nextSteps.docNextSteps({ ...doc, slug }, {
+    const nextHTML = !isSpeech && !isBillText ? "" : nextSteps?.nextStepsHTML(nextSteps.docNextSteps({ ...doc, slug }, {
       personHref: (speaker) => subjectHash("person", speaker) || "",
       searchHref: (q, filters, sort) => searchHash(q, filters, 1, sort),
       subject: doc.metadata?.topic || doc.metadata?.debate || titleSubject(doc),
-      attributed: !isMultiSpeaker(doc) && !docWitness && doc.speaker_attribution !== "unattributed" && !isBillText,
+      attributed: Boolean(member),
     }), { pageType: "doc", id: "doc-next-steps" }) || "";
     $("doc-next").innerHTML = nextHTML;
     $("doc-next").hidden = !nextHTML;
@@ -15006,12 +15069,14 @@ async function openDocPage(slug, manageFocus) {
     const briefHead = document.querySelector("#doc-brief .doc-brief-head");
     briefHead.querySelector(".ui-machine")?.remove();
     briefHead.insertAdjacentHTML("beforeend", machineLabelHTML({ notRecord: true,
-      note: isBillText ? "Written from this document by a model. It is not part of the bill's text." : "Written from this speech by a model. It is not part of the record." }));
+      note: isBillText ? "Written from this document by a model. It is not part of the bill's text."
+        : isSpeech ? "A model summarised this transcript. Check the wording in the transcript before quoting."
+        : "A model summarised this record. Check the original source before quoting." }));
     if (isBillText && /^[a-z0-9][a-z0-9-]{1,160}$/.test(doc.metadata?.bill_key || '')) {
       const version = typeof doc.metadata?.version_id === 'string' ? '?text-version=' + encodeURIComponent(doc.metadata.version_id) : '';
       $('doc-bill').innerHTML = `<a class="ui-button" href="/bill/${encodeURIComponent(doc.metadata.bill_key)}${version}#bill-full-text">Bill page and text versions</a><p class="fineprint">${doc.metadata.complete === false ? 'Incomplete extracted bill text. Use the original document for the complete bill.' : 'Published bill text. Check the original document for authoritative wording and formatting.'}</p>`;
       $('doc-bill').hidden = false;
-    } else renderDocBillPanel(doc, slug);
+    } else if (isSpeech) renderDocBillPanel(doc, slug);
     renderDocText(doc);
     $("doc-text").insertAdjacentHTML("afterend", excerptNoticeHTML(doc));
     $("doc-ask").href = askHash(
@@ -15019,14 +15084,17 @@ async function openDocPage(slug, manageFocus) {
       isGovernmentRelease || isResearchRecord ? "all" : undefined,
     );
     $("doc-ask-foot").href = $("doc-ask").href;
+    const communitySource = encodeURIComponent(`/doc/${slug}`);
+    $("doc-discuss").href = `/community?view=new-thread&source=${communitySource}`;
+    $("doc-add-to-list").href = `/community?view=lists&source=${communitySource}`;
     $("doc-actions").hidden = false;
     $("doc-foot-actions").hidden = false;
-    $("doc-profile").hidden = !doc.speaker;
-    $("doc-more").hidden = !doc.speaker;
-    $('doc-similar').hidden = isBillText;
-    $('doc-similar-foot').hidden = isBillText;
+    $("doc-profile").hidden = !member;
+    $("doc-more").hidden = !member;
+    $('doc-similar').hidden = !isSpeech;
+    $('doc-similar-foot').hidden = !isSpeech;
     $("doc-cite-panel").innerHTML = citePanelHTML(doc, citation, speechSource);
-    if (doc.labels?.source === "openaustralia") {
+    if (isSpeech && doc.labels?.source === "openaustralia") {
       $("doc-caveat").hidden = false;
       $("doc-caveat").textContent =
         "This text is reproduced from a third-party Hansard transcription and may contain concatenation artefacts (“toSenator”); verify wording against the official record before quoting.";
@@ -15196,6 +15264,16 @@ function closeDocPanel(triggerId) {
   trigger.setAttribute("aria-expanded", "false");
   trigger.focus();
 }
+
+// Keep the reader's position when the router handles history changes.
+$("doc-meta").addEventListener("click", (event) => {
+  if (!event.target.closest('a[href="#doc-text"]') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const text = $("doc-text");
+  text.tabIndex = -1;
+  text.focus({ preventScroll: true });
+  text.scrollIntoView({ block: "start" });
+});
 
 // Toolbar buttons: labels live in the markup; wrap them with the house icons.
 for (const [id, icon] of [
@@ -16352,10 +16430,10 @@ document.addEventListener("close", (e) => {
   if (e.target instanceof HTMLDialogElement) pauseReportMap("dialog", document.querySelector("dialog[open]") !== null);
 }, true);
 
-/** Words per dollar for the report's own industry: money beside the debate share, party by party. */
+/** Money and debate for the report's own industry: money beside the debate share, party by party. */
 async function mountReportWords(el, cfg, slug) {
   try {
-    const { mountWordsDollars } = await import("/wordsdollars.js?v=65afc0a986");
+    const { mountWordsDollars } = await import("/wordsdollars.js?v=4e3ec55b9b");
     if (currentReportSlug !== slug || !el.isConnected) return;
     reportWordsHandle = mountWordsDollars(el, { only: [cfg.topic] });
   } catch {
@@ -16414,7 +16492,7 @@ function renderReportMoney(report, slug) {
   links.className = "entry-more report-money-links";
   links.innerHTML = `<a href="${esc(moneyHash("federal", cfg.group))}">Open the full money map with the ${esc(cfg.label)} isolated</a> · ` +
     `<a href="${esc(askHash(`What has parliament said about ${cfg.ask}?`))}">Ask what parliament said about ${esc(cfg.ask)}</a>`;
-  const wordsHead = reportSubTitle("Words per dollar");
+  const wordsHead = reportSubTitle("Money and debate");
   const wordsNote = reportNote("What the industry disclosed to each party, beside that party's share of the debate in the labelled record. Comparison, never causation; every number opens the disclosures or speeches behind it.");
   const words = document.createElement("div");
   words.className = "report-words";

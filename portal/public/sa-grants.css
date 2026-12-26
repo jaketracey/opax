@@ -1,4 +1,7 @@
-.sa-grants-content{padding-block:var(--space-section);color:var(--ink)}
+.sa-grants-years{display:grid;gap:var(--space-block);max-width:var(--size-readable)}
+.sa-grants-years .money-paths{margin-top:0}
+.sa-grants-content{padding-bottom:var(--space-section);color:var(--ink)}
+.sa-grants-content>section:first-child{margin-top:0}
 .sa-grants-content>section{margin-block:var(--space-section);border-top:var(--border-hairline) solid var(--divider-default);padding-top:var(--space-group)}
 .sa-grants-content h2{font:var(--type-heading);margin-bottom:var(--space-block)}
 .sa-grants-content p{max-width:var(--size-readable)}

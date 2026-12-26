@@ -238,7 +238,9 @@ test('a speech page sits under Search by its speaker, on the server and in its B
   const anonymous = await withKnowledgeBase(kbRecord(null, 'A fixture debate'), () => serverTrail('/doc/speech-990002', KB_ENV));
   assert.equal(anonymous.items.map(i => i.label).join(' › '), 'Home › Search › A fixture debate');
   // The app's doc page draws the same: Search › the speaker, else the record's title.
-  assert.match(read('app.js'), /setCrumbs\(crumbsFor\("\/ask\?view=search", \(doc\.kind \|\| slug\.split\("-"\)\[0\]\) === "division"\s*\? "Division" : doc\.speaker \|\| displayTitle\(doc\)\)\);/);
+  const app = read('app.js');
+  assert.match(app, /const headline = docKind === "division"[^;]*isSpeech && !mixed && doc\.speaker \? doc\.speaker : displayTitle\(doc\);/);
+  assert.match(app, /setCrumbs\(crumbsFor\("\/ask\?view=search", docKind === "division" \? "Division" : headline\)\);/);
 });
 
 test('donor navigation reads source metadata without organisation or placeholder gates',async()=>{
@@ -456,4 +458,13 @@ test('the daily briefing exposes one Ask link beside header search at the root U
   assert.equal(links[0].getAttribute('href'), '/ask');
   assert.equal(links[0].previousElementSibling.id, 'header-search-panel');
   dom.window.close();
+});
+
+test('Ask includes spending examples and the full conversation has a way back to record search', () => {
+  const {featured, questions} = JSON.parse(read('suggestions.json'));
+  assert.ok(featured.every(q => questions.includes(q)), 'the client filters out unknown questions');
+  assert.ok(featured.some(q => /grants|contracts/i.test(q)));
+  const section = read('index.html').split('<section id="panel-chat"')[1].split('</section>')[0];
+  assert.match(section, /<h1[^>]*>Keep asking<\/h1>/);
+  assert.match(section, /href="\/ask\?view=search">Search records<\/a>/);
 });

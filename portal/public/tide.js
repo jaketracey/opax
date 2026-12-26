@@ -31,7 +31,7 @@ export function mountTide (container, options = {}) {
       <div class="tide-controls">
         <div class="tide-control"><span>Parliaments</span><div class="ui-segmented" data-ui-size="compact" role="group" aria-label="Parliaments included">
           <button type="button" class="ui-button" data-tide-scope="federal" aria-pressed="true">Federal</button>
-          <button type="button" class="ui-button" data-tide-scope="all" aria-pressed="false">All five</button>
+          <button type="button" class="ui-button" data-tide-scope="all" aria-pressed="false">All parliaments</button>
         </div></div>
         <div class="tide-control"><span>Order</span><div class="ui-segmented" data-ui-size="compact" role="group" aria-label="Sort the topics">
           <button type="button" class="ui-button" data-tide-order="rising" aria-pressed="true">Rising</button>
@@ -97,7 +97,7 @@ export function mountTide (container, options = {}) {
         <span class="tide-quartet">${bars}</span><strong>${shown}</strong>
       </li>`
     }).join('')
-    const scopeWords = scope === 'federal' ? 'Federal parliament' : 'all five parliaments'
+    const scopeWords = scope === 'federal' ? 'Federal parliament' : 'the federal, NSW, Victorian, Queensland and South Australian parliaments and the ACT Legislative Assembly'
     view.innerHTML = `
       <div class="tide-column-head" aria-hidden="true"><span></span><span>${decadeHead}</span><span>${order === 'now' ? 'Now' : 'Change'}</span></div>
       <ol class="tide-list">${body}</ol>

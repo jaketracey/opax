@@ -14,7 +14,7 @@ import { receiptHeadline } from '../public/money-explain.js'
 import { personUrl, partyUrl } from '../public/party-page.js'
 import {sponsorPerson} from '../public/sponsor-person.js'
 import sponsorParties from '../public/facts/sponsor-parties.json' with {type:'json'}
-import {vicFormerRole, type VicTermRow} from '../public/vic-term.js'
+import {VIC_RESULTS, vicFormerRole, type VicTermRow} from '../public/vic-term.js'
 import {rosterProfileParty, type RosterSeatParty, type RosterListObservation} from '../public/roster-party.js'
 import {sittingWeekLink, sydneyDay} from '../public/hubs-data.js'
 import {renderDivisionMarkdown, divisionPlain, billNoteRepair, billStripTitle, billStripStage} from '../public/division-markdown.js'
@@ -603,10 +603,12 @@ function divisionVotes(d: Division, people: Person[], slugs: Map<string,string>,
   return html
 }
 
-export function renderDivisionAnswer(d: Division, people: Person[], slugs: Map<string,string>): RenderedContent {
+export function renderDivisionAnswer(d: Division, people: Person[], slugs: Map<string,string>, sittingPath = ''): RenderedContent {
   const title = divisionPlain(d.name || d.question || 'Parliamentary division').split(/(?<=[.!?])\s/)[0]
   const description = `${chamber(d.house)}, ${d.date || 'Date not recorded'}. ${d.result || d.outcome || 'Result not recorded'}: ayes ${d.ayes ?? 'not recorded'}, noes ${d.noes ?? 'not recorded'}.`
-  let body = `<h2>Question</h2><div class="division-markdown">${renderDivisionMarkdown(d.question || d.name || 'Question not recorded')}</div>${original(d.source_url || d.url)}<h2>How each member voted</h2>`
+  const records = [d.source_url || d.url ? link(d.source_url || d.url || '', 'View original', 'noopener noreferrer') : '',
+    sittingPath ? link(sittingPath, 'View sitting week') : ''].filter(Boolean)
+  let body = `${records.length ? '<p>' + records.join(' · ') + '</p>' : ''}<h2>Question</h2><div class="division-markdown">${renderDivisionMarkdown(d.question || d.name || 'Question not recorded')}</div><h2>How each member voted</h2>`
   body += divisionVotes(d,people,slugs)
   body += `<h2>Related bills</h2><ul>${(d.bills || []).map(b=>`<li>${link(`/bill/${b.key}`,b.title)}</li>`).join('')}</ul><p>Only formal divisions leave a per-member record. A procedural vote is not necessarily a vote for or against a bill.</p>`
   return {html:answerBlock(title,description,body),description}
@@ -631,9 +633,11 @@ export async function renderDirectory(dir: string, url: URL, read: ReadAsset, pe
   if (dir==='electorate') {
     const manifest = await read<{index_url: string}>('/electorates/manifest.json')
     const data = await read<{electorates:Seat[]}>(manifest.index_url)
-    const ordered = data.electorates.slice().sort((a,b) => a.name.localeCompare(b.name))
-    const content = paginate(url,ordered.map(e=>({href:e.url,label:e.name,detail:chamber(e.chamber)})),'Electorates','Electorates, recorded representation and dated sources.')
-    const finder = link('https://electorate.aec.gov.au/', 'Find your federal electorate by suburb or postcode at the AEC', 'noreferrer')
+    const vic = url.searchParams.get('jur') === 'vic'
+    const ordered = data.electorates.filter(e => !vic || e.jurisdiction === 'vic').sort((a,b) => a.name.localeCompare(b.name))
+    const content = paginate(url,ordered.map(e=>({href:e.url,label:e.name,detail:chamber(e.chamber)})),'Electorates',vic ? 'Victorian districts and regions, recorded representation and dated sources.' : 'Electorates, recorded representation and dated sources.')
+    const finder = vic ? link(VIC_RESULTS, 'Official 2026 results from the Victorian Electoral Commission', 'noreferrer')
+      : link('https://electorate.aec.gov.au/', 'Find your federal electorate by suburb or postcode at the AEC', 'noreferrer')
     content.html = content.html.replace('</h1>',`</h1><p>${finder}</p>`)
     return content
   }

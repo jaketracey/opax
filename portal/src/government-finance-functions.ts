@@ -90,7 +90,7 @@ export function spendingByFunction(h:GFSHub,url:URL,selection:{release:string;le
   const notes=['ABS reports expenses by purpose using COFOG-A. Division totals and the published groups inside them are separate rows: adding both would count the same expenses twice.',
     'These workbooks publish labels without numeric classification codes. Combined categories retain their published wording; each figure links to its original cell.',
     'Education by purpose is a separate series. ABS consolidates transfers within each published group. OPAX adds nothing up: each share is one published division divided by the same group’s published total expenses.']
-  if(!selected.length)return {rejected:false,html:`<section class="ui-section gfs-section" data-accent="money" aria-labelledby="gfs-functions"><h2 id="gfs-functions" class="ui-section-title">Spending by function</h2><p class="ui-empty">A function breakdown is not available in this snapshot for this level and sector. Choose a general government group.</p>${source(notes)}</section>`}
+  if(!selected.length)return {rejected:false,hasSeries:false,html:`<section class="ui-section gfs-section" data-accent="money" aria-labelledby="gfs-functions"><h2 id="gfs-functions" class="ui-section-title">Spending by function</h2><p class="ui-empty">A function breakdown is not available in this snapshot for this level and sector. Choose a general government group.</p>${source(notes)}</section>`}
   const latest=selected.map(r=>r.reference_year).sort().at(-1)!
   const latestRows=selected.filter(r=>r.reference_year===latest)
   const jurisdictions=[...new Set(latestRows.map(r=>r.jurisdiction))].sort()
@@ -115,7 +115,7 @@ export function spendingByFunction(h:GFSHub,url:URL,selection:{release:string;le
   }).join('')}</div></details>`
   const config=governmentFunctionTableConfig(governmentFunctionRows({...h,function_rows:selected})),guarded=guardTableURL(config,url)
   const what=main.educationOnly?'education expenses by purpose':'expenses by purpose'
-  return {rejected:guarded.rejected,html:`<section class="ui-section gfs-section" data-accent="money" aria-labelledby="gfs-functions"><h2 id="gfs-functions" class="ui-section-title">Spending by function</h2>`
+  return {rejected:guarded.rejected,hasSeries:true,html:`<section class="ui-section gfs-section" data-accent="money" aria-labelledby="gfs-functions"><h2 id="gfs-functions" class="ui-section-title">Spending by function</h2>`
     +`<p class="ui-section-note">${esc(fy(latest))} ${esc(what)} for ${esc(selection.level.toLowerCase())} ${esc(selection.sector.toLowerCase())}, largest first. Each bar is that function’s share of the group’s published total; the published groups inside a function are listed under it and are already part of it.</p>`
     +leadHTML+(others?`<h3 class="ui-subsection-title gfs-fn-each">Each jurisdiction</h3><p class="gfs-note">Same order as above. Each bar is measured against that jurisdiction’s own total expenses, so the shapes compare even where the totals differ.</p><div class="gfs-fn-grid">${others}</div>`:'')
     +provenance

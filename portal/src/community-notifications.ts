@@ -82,9 +82,18 @@ export async function deliverReplyEmails(env:Env,replyId='',maximum=10) {
 }
 
 const htmlEscape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!))
-function unsubscribePage(origin:string,action:string,complete:boolean) {
- const title=complete?'Reply emails are turned off':'Turn off reply emails?'
- return new Response(`<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>${title} · OPAX</title><link rel="stylesheet" href="/tokens.css"><style>body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Arial,sans-serif}header{background:var(--paper);color:var(--ink);border-bottom:var(--border-hairline) solid var(--divider-subtle);padding:var(--space-group) var(--space-screen)}.logo{display:inline-flex;min-width:var(--size-target);min-height:var(--size-target)}.logo-mark{width:var(--size-control-large);height:var(--size-control-large)}.logo-land{fill:var(--bronze-bright)}.logo-star{fill:var(--ink)}main{max-width:640px;padding:40px 24px;margin:auto}h1{font:700 32px/1.3 Georgia,serif}a{color:var(--bronze-ink)}button{background:var(--ink);color:white;border:0;border-radius:4px;padding:15px 24px;font:600 16px Arial,sans-serif;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--bronze-ink);outline-offset:4px}</style></head><body><header>${siteLogoHTML}</header><main><h1>${title}</h1><p>${complete?'You will no longer receive emails when someone replies to a discussion you started.':'This turns off email notifications for replies to discussions you started.'} Sign-in emails and activity in the community stay available.</p>${complete?'':`<form action="${htmlEscape(action)}" method="post"><input type="hidden" name="List-Unsubscribe" value="One-Click"><button type="submit">Turn off reply emails</button></form>`}<p><a href="${htmlEscape(origin)}/community?view=settings">Manage your community settings</a></p></main></body></html>`,{headers:{'content-type':'text/html;charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow'}})
+function unsubscribePage(origin:string,action:string,complete:boolean,error?:string) {
+ const title=error?'This unsubscribe link can’t be used':complete?'Reply emails are turned off':'Turn off reply emails?'
+ const explanation=error?htmlEscape(error)+' No settings have changed.':complete?'You will no longer receive emails when someone replies to a discussion you started.':'This turns off email notifications for replies to discussions you started.'
+ const form=error||complete?'':`<form action="${htmlEscape(action)}" method="post"><input type="hidden" name="List-Unsubscribe" value="One-Click"><button type="submit">Turn off reply emails</button></form>`
+ return new Response(`<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>${title} · OPAX</title><link rel="stylesheet" href="/tokens.css"><style>body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Arial,sans-serif}header{background:var(--paper);color:var(--ink);border-bottom:var(--border-hairline) solid var(--divider-subtle);padding:var(--space-group) var(--space-screen)}.logo{display:inline-flex;min-width:var(--size-target);min-height:var(--size-target)}.logo-mark{width:var(--size-control-large);height:var(--size-control-large)}.logo-land{fill:var(--bronze-bright)}.logo-star{fill:var(--ink)}main{max-width:640px;padding:40px 24px;margin:auto}h1{font:700 32px/1.3 Georgia,serif}a{color:var(--bronze-ink)}button{background:var(--ink);color:white;border:0;border-radius:4px;padding:15px 24px;font:600 16px Arial,sans-serif;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--bronze-ink);outline-offset:4px}</style></head><body><header>${siteLogoHTML}</header><main><h1>${title}</h1><p>${explanation} Sign-in emails and activity in the community stay available.</p>${form}<p><a href="${htmlEscape(origin)}/community?view=settings#email-notifications">Manage your community settings</a></p></main></body></html>`,{status:error?400:200,headers:{'content-type':'text/html;charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow'}})
+}
+
+// Browser navigation gets a way back to settings. Keep the API error contract for mail clients.
+function invalidUnsubscribe(req:Request,origin:string,reason:string):Response {
+ if(!req.headers.get('accept')?.includes('text/html'))throw new CommunityError(400,reason)
+ const page=unsubscribePage(origin,'',false,reason)
+ return req.method==='HEAD'?new Response(null,{status:page.status,headers:page.headers}):page
 }
 
 /** GET only confirms. Token-authenticated POST also supports mailbox one-click unsubscribe. */
@@ -93,10 +102,10 @@ export async function replyEmailUnsubscribe(req:Request,env:Env):Promise<Respons
  if(url.pathname!=='/api/community/email/unsubscribe')return null
  if(!['GET','POST','HEAD'].includes(req.method))throw new CommunityError(405,'Use the unsubscribe link in your email.')
  const token=url.searchParams.get('token')||''
- if(!/^[\w-]{43}$/.test(token))throw new CommunityError(400,'This unsubscribe link is not valid. You can change email notifications in your account.')
+ if(!/^[\w-]{43}$/.test(token))return invalidUnsubscribe(req,env.COMMUNITY_ORIGIN,'This unsubscribe link is not valid. You can change email notifications in your account.')
  const hash=await digest(token)
  const row=await env.COMMUNITY_DB.prepare('SELECT u.member_id,m.reply_email_notifications FROM community_email_unsubscribes u JOIN members m ON m.id=u.member_id WHERE u.token_hash=?').bind(hash).first<{member_id:string,reply_email_notifications:number}>()
- if(!row)throw new CommunityError(400,'This unsubscribe link is no longer active. You can change email notifications in your account.')
+ if(!row)return invalidUnsubscribe(req,env.COMMUNITY_ORIGIN,'This unsubscribe link is no longer active. You can change email notifications in your account.')
  let complete=!row.reply_email_notifications
  if(req.method==='POST'){
   if(!req.headers.get('content-type')?.toLowerCase().startsWith('application/x-www-form-urlencoded'))throw new CommunityError(415,'Use the unsubscribe button in your email.')
@@ -109,7 +118,7 @@ export async function replyEmailUnsubscribe(req:Request,env:Env):Promise<Respons
    env.COMMUNITY_DB.prepare('UPDATE members SET reply_email_notifications=0 WHERE id=? AND EXISTS(SELECT 1 FROM community_email_unsubscribes WHERE token_hash=? AND member_id=members.id)').bind(row.member_id,hash),
    env.COMMUNITY_DB.prepare("UPDATE community_email_outbox SET state='skipped' WHERE member_id=? AND state='pending' AND EXISTS(SELECT 1 FROM members WHERE id=? AND reply_email_notifications=0)").bind(row.member_id,row.member_id)
   ])
-  if(!updated[0].meta.changes)throw new CommunityError(400,'This unsubscribe link is no longer active. You can change email notifications in your account.')
+  if(!updated[0].meta.changes)return invalidUnsubscribe(req,env.COMMUNITY_ORIGIN,'This unsubscribe link is no longer active. You can change email notifications in your account.')
   complete=true
  }
  const response=unsubscribePage(env.COMMUNITY_ORIGIN,url.pathname+'?token='+token,complete)
