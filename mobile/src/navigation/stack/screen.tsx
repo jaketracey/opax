@@ -39,7 +39,7 @@ const rootTitles: Record<string, string> = {
   grants: 'Commonwealth grants',
   'largest-grants': 'Largest grants',
   'grants-allocation': 'Community funding',
-  agencies: 'Government agencies',
+  agencies: 'Commonwealth agencies',
   connections: 'Programs and places',
   'money-record': 'Money record',
   'explore/index': 'Quizzes and tools',

@@ -1,6 +1,11 @@
 import { router } from 'expo-router';
 import { Fragment, useMemo, type ReactNode } from 'react';
-import { StyleSheet, useColorScheme, View } from 'react-native';
+import {
+  StyleSheet,
+  useColorScheme,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
 import { PlainPressable as Pressable } from '../../design/pressable';
 import type { BillSplit, billSplits } from '../../api/bill-transforms';
 import { billName } from '../../api/bill-transforms';
@@ -742,6 +747,7 @@ export function PartyVotes({
   paired,
   notes = [],
   recorded,
+  onFirstLayout,
   testID,
 }: {
   splits: readonly BillSplit[];
@@ -749,13 +755,20 @@ export function PartyVotes({
   /** What the attribution rests on: "2 not placed with a party". */
   notes?: readonly string[];
   recorded: boolean;
+  /** The first spoken line, separate from the individually linked parties. */
+  onFirstLayout?: (event: LayoutChangeEvent) => void;
   testID: string;
 }) {
   const styles = useStyles();
 
   if (!recorded || !splits.length)
     return (
-      <Text variant="footnote" tone="inkSoft" testID={`${testID}-none`}>
+      <Text
+        variant="footnote"
+        tone="inkSoft"
+        testID={`${testID}-none`}
+        onLayout={onFirstLayout}
+      >
         Party votes not recorded for this vote.
       </Text>
     );
@@ -771,7 +784,7 @@ export function PartyVotes({
     <View style={styles.partyVotes} testID={testID}>
       {blocOrder
         .filter((bloc) => groups.get(bloc)?.length)
-        .map((bloc) => {
+        .map((bloc, index) => {
           const rows = groups.get(bloc)!;
           const ayes = rows.reduce((n, r) => n + r.ayes, 0);
           const noes = rows.reduce((n, r) => n + r.noes, 0);
@@ -780,6 +793,7 @@ export function PartyVotes({
               <TermText
                 variant="strong"
                 accessibilityRole="header"
+                onLayout={index === 0 ? onFirstLayout : undefined}
                 accessibilityLabel={`${blocNames[bloc]}, ${countWords(ayes, noes, { spoken: true })}`}
                 term={bloc === 'crossbench' ? 'crossbench' : null}
               >
