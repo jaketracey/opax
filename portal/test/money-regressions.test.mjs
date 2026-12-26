@@ -103,6 +103,30 @@ test('MN-STAT-006: exact campaign matching exposes the recorded category cost, p
   assert.match(noAmount.citations[0].text, /records no amount/); assert.equal(noAmount.citations[0].value, undefined);
 });
 
+test('campaign discovery honours chamber and full financial year boundaries', async () => {
+  const args = { query: 'SafeScript campaign', kind: 'register', jurisdiction: 'vic' };
+  const included = await api.callTool(env, 'find_records', { ...args, since: '2018-07-01', until: '2019-06-30' });
+  assert.equal(included.rows.length, 5);
+  assert.ok(included.rows.every(r => r.financial_year === '2018-19'));
+  for (const scope of [{ since: '2022-01-01' }, { until: '2017-01-01' }, { chamber: 'senate' }]) {
+    const result = await api.callTool(env, 'find_records', { ...args, ...scope });
+    assert.deepEqual(result.rows, []);
+    assert.equal(result.total, 0);
+  }
+});
+
+test('campaign catalogue fallback cites the cost category for each amount', async () => {
+  const catalogueRows = [['$802,200.00', 'Media advertising buy'], ['$42,000.00', 'Creative and campaign development']].map(([amount, category]) => ({
+    kind: 'register', title: 'SafeScript — Department of Health and Human Services', href: '/register/gov-advertising?advertising.q=SafeScript',
+    snippet: `${amount} AUD. 2018-19. (excluding GST). ${category}. Campaign advertising expenditure (source reporting period retained; no category sum).`,
+  }));
+  const found = await api.callTool({ ...env, ASSETS: { ...env.ASSETS, catalogueRows } }, 'find_records', { query: 'SafeScript', kind: 'register' });
+  const out = answer({ ...toolInput('MN-STAT-006', found), question: 'What did the SafeScript campaign cost?' });
+  assert.match(out.answer, /\$802,200\.00 for media advertising buy in financial year 2018-19 \(excluding GST\)/);
+  assert.match(out.answer, /\$42,000\.00 for creative and campaign development/);
+  cited(out, '$802,200.00'); cited(out, '$42,000.00');
+});
+
 test('DT-FYR-004: a party total leads the real mixed aggregate and donor-source facts', async () => {
   const input = inputFor('DT-FYR-004'), out = answer(input);
   assert.match(out.answer, /^LNP received \$6,575,931 in federal disclosed receipts across 982 receipts in financial year 2019-20\./);

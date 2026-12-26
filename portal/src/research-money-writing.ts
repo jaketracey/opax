@@ -10,6 +10,14 @@ const donorTotal = (f: WritingFact) => /^(.+?): (\$[\d,.]+) in federal disclosed
 const measureWord = (f: WritingFact) => /^.+?: \$[\d,.]+ in federal disclosed donations to /.test(f.text) ? 'donations' : 'receipts'
 const donorName = (f: WritingFact) => f.source.receipt?.source ?? donorTotal(f)?.[1]
 
+// Older search citations did not identify which of the separate costs this was.
+function catalogCampaignCost(text: string) {
+  const match = /^Register: (.+?) — (.+?) — (\$[\d,.]+) AUD\. (\d{4}-\d{2})\. \(([^)]+)\)\. (?:([^.]+)\. )?Campaign advertising expenditure/.exec(text)
+  if (!match) return null
+  const [, campaign, entity, amount, year, basis, category] = match
+  return { campaign, entity, amount, year, basis, category: category?.toLowerCase() ?? 'one campaign cost category' }
+}
+
 /** Fallback prose for the requested field of a selected receipt aggregate. */
 export function receiptWritingLines(input: WritingInput, available = input.facts): WrittenSentence[] | null {
   if (/\b(?:why|votes?|voted|positions?|policy|policies)\b/i.test(input.question)) return null
@@ -65,8 +73,8 @@ export function moneyEvidenceRows(text: string, url = ''): string[] {
   if (contract) return [`${contract[2]}: ${contract[3]} awarded by ${contract[1]}.`]
   const supplier = /^Supplier: (.+?) — (\$[\d,.]+ in recorded contract awards across [\d,]+ contracts and [\d,]+ agencies)\./.exec(text)
   if (supplier) return [`${supplier[1]}: ${supplier[2]}.`]
-  const campaign = /^Register: (.+?) — (.+?) — (\$[\d,.]+) AUD\. (\d{4}-\d{2})\. \(([^)]+)\)\. Campaign advertising expenditure/.exec(text)
-  if (campaign) return [`${campaign[1]}: ${campaign[3]} in campaign advertising for ${campaign[2]} in financial year ${campaign[4]} (${campaign[5]}).`, `${campaign[2]}: ${campaign[3]} in campaign advertising for ${campaign[1]} in financial year ${campaign[4]} (${campaign[5]}).`]
+  const cost = catalogCampaignCost(text)
+  if (cost) return [`${cost.campaign}: ${cost.amount} for ${cost.category} for ${cost.entity} in financial year ${cost.year} (${cost.basis}).`, `${cost.entity}: ${cost.amount} for ${cost.category} for ${cost.campaign} in financial year ${cost.year} (${cost.basis}).`]
   const publishedCampaign = /^(.+?) for (.+?) recorded (\$[\d,.]+) for (.+) in (financial year \d{4}-\d{2} \(.+\))\.$/.exec(text)
   if (publishedCampaign) return [`${publishedCampaign[1]}: ${publishedCampaign[3]} for ${publishedCampaign[4]} for ${publishedCampaign[2]} in ${publishedCampaign[5]}.`, `${publishedCampaign[2]}: ${publishedCampaign[3]} for ${publishedCampaign[4]} for ${publishedCampaign[1]} in ${publishedCampaign[5]}.`]
   return []
@@ -164,9 +172,9 @@ export function moneyWritingLines(input: WritingInput, available: WritingFact[])
     return [...groups.values()].map(g => ({ text: `${g.owner} recorded ${g.amount} ${g.categories.length > 1 ? 'each ' : ''}for ${g.categories.join('; ')} in ${g.period}.`, facts: g.facts.map(f => f.id) }))
   }
   const catalogCampaigns = facts.flatMap(f => {
-    const m = /^Register: (.+?) — (.+?) — (\$[\d,.]+) AUD\. (\d{4}-\d{2})\. \(([^)]+)\)\. Campaign advertising expenditure/.exec(f.text)
-    return m ? [{ f, m }] : []
+    const cost = catalogCampaignCost(f.text)
+    return cost ? [{ f, cost }] : []
   })
-  if (catalogCampaigns.length) return catalogCampaigns.map(({ f, m }, i) => line(`${i ? '- ' : ''}${m[1]} for ${m[2]} recorded ${m[3]} for campaign advertising in financial year ${m[4]} (${m[5]}).`, f))
+  if (catalogCampaigns.length) return catalogCampaigns.map(({ f, cost }, i) => line(`${i ? '- ' : ''}${cost.campaign} for ${cost.entity} recorded ${cost.amount} for ${cost.category} in financial year ${cost.year} (${cost.basis}).`, f))
   return null
 }

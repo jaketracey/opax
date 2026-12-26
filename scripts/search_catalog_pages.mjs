@@ -22,6 +22,16 @@ const publishedValue = (value, unit) => typeof value==='number' && Number.isFini
 const advertisingValue = row => typeof row.total_cents==='number'
  ? `${(row.total_cents/100).toLocaleString('en-AU',{style:'currency',currency:'AUD'})} AUD`
  : `Amount not separately published${row.source_value ? ' ('+row.source_value+')' : ''}`;
+// Keep the scope near the amount. Discovery tools show only the first 200
+// characters, and an advertiser's examples can include a named campaign.
+function advertisingSnippet(r) {
+ const value = `${advertisingValue(r)}. ${r.financial_year}.`;
+ const basis = r.basis.replace(/^\$\s*/,'');
+ if(r.record_kind==='campaign cost') return `${value} ${basis}. ${r.category}. ${r.measure}.`;
+ const scope = r.record_kind==='advertiser' ? 'Advertiser total across campaigns. '
+  : r.record_kind==='published total' ? `Published total${r.report_year ? ' in the '+r.report_year+' report' : ' from '+r.table_heading}. ` : '';
+ return `${value} ${scope}${basis}. ${r.measure}.`;
+}
 const optional = async (read, path) => read(path).catch(error => { if(error.code === 'ENOENT') return null; throw error; });
 const productionConfig = () => ts.parseConfigFileTextToJson('wrangler.jsonc',readFileSync(new URL('../portal/wrangler.jsonc',import.meta.url),'utf8')).config;
 export async function* pageSearchRecords(read, readConfig, {reports = reportsPublished()} = {}) {
@@ -76,7 +86,13 @@ export async function* pageSearchRecords(read, readConfig, {reports = reportsPub
  const tax = await optional(read,'tax-expenditures/data.json');
  for(const r of tax ? clearedTaxExpenditures(tax) : []) yield record(`tax:${r.item_id}:${r.measure_year}`,'register',`${r.item_id}: ${r.title} — ${r.measure_year}`,'/register/tax-expenditures?'+new URLSearchParams({'tax.q':r.item_id,'tax.f.measure_year':r.measure_year}),`${publishedValue(r.value,r.unit)}. ${r.category}. Revenue forgone estimate. ${r.estimate_status}.`,{state:'federal',from:Number(r.measure_year.slice(0,4)),aliases:r.benchmark,source:'Treasury tax expenditures',url:r.source_url,record_id:r.item_id,dateLabel:r.measure_year});
  const advertising = await optional(read,'gov-advertising/data.json');
- for(const r of advertising ? clearedAdvertising(advertising) : []) yield record('advertising:'+r.id,'register',`${r.campaign} — ${r.entity}`,'/register/gov-advertising?'+new URLSearchParams({'advertising.q':r.campaign}),`${advertisingValue(r)}. ${r.financial_year}. ${r.basis.replace(/^\$\s*/,'')}. ${r.measure}.`,{from:Number(r.financial_year?.slice(0,4)),state:r.jurisdiction?.toLowerCase()||'federal',dateLabel:r.financial_year,record_id:r.id,source:'Government advertising expenditure',url:r.source_url});
+ for(const r of advertising ? clearedAdvertising(advertising) : []) {
+  // A single "Total" label occurs in overlapping tables. Use the source
+  // heading for totals, and scope similarly named campaigns to their agency.
+  const filters = new URLSearchParams({'advertising.q':r.record_kind==='published total' ? r.table_heading : r.campaign});
+  for(const key of ['financial_year','record_kind','report_year','entity']) if(r[key]) filters.set('advertising.f.'+key,JSON.stringify([r[key]]));
+  yield record('advertising:'+r.id,'register',`${r.campaign} — ${r.entity}`,'/register/gov-advertising?'+filters,advertisingSnippet(r),{from:Number(r.financial_year?.slice(0,4)),state:r.jurisdiction?.toLowerCase()||'federal',dateLabel:r.financial_year,record_id:r.id,source:'Government advertising expenditure',url:r.source_url});
+ }
  const budget = await optional(read,'budget/data.json');
  for(const [i,r] of (budget ? clearedAggregates(budget) : []).entries()) yield record('budget:'+i,'register',`${r.metric.replaceAll('_',' ')} — ${r.fiscal_year} (${r.release})`,'/budget?'+new URLSearchParams({year:r.fiscal_year,metric:r.metric}),`${publishedValue(r.value,r.unit)}. ${r.status}. ${r.paper}. ${r.vintage}.`,{from:Number(r.fiscal_year.slice(0,4)),state:'federal',dateLabel:r.fiscal_year,source:'Federal Budget papers',url:r.source_url});
  const saBudget = await optional(read,'sa-budget/data.json');

@@ -321,6 +321,26 @@ test('electorate: "Held by <party> since <year>" from the service records, limit
   assert.doesNotMatch(profileHTML(changed, '2024-01-01'), /el-held-since/);
 });
 
+test('electorate: a verified roster can contradict the open service record', () => {
+  const read = path => JSON.parse(readFileSync(new URL('../public' + path, import.meta.url), 'utf8'));
+  const manifest = read('/electorates/manifest.json');
+  const {electorates} = read(manifest.index_url);
+  const released = slug => read(electorates.find(row => row.slug === slug).detail_url);
+  for (const seat of ['warringah', 'wentworth']) {
+    const detail = released('federal-representatives-nsw-' + seat);
+    const html = profileHTML(detail);
+    assert.match(html, /Community Strong Australia/);
+    assert.doesNotMatch(html, /el-held-since/);
+    assert.match(html, /Independent/); // The dated service and election records keep their original labels.
+  }
+  const mayo = released('federal-representatives-sa-mayo');
+  assert.equal(mayo.representatives[0].party, 'Centre Alliance');
+  assert.equal(heldSinceLine(mayo).party, 'CA');
+  const other = {...mayo.representatives[0], person_id:'another-person'};
+  assert.equal(heldSinceLine({...mayo, representatives:[other]}), null);
+  assert.equal(heldSinceLine({...mayo, representatives:[]}), null);
+});
+
 test('party: the latest annual return in the header, with its scope, and nothing without a return', () => {
   const money = n => `$${(n / 1e6).toFixed(1)}m`;
   const rows = [['2023-24', 120_000_000, 0, 0, 9], ['2024-25', 161_800_000, 0, 0, 9], ['2025-26', 0, 0, 0, 0]];
