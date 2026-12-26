@@ -85,7 +85,14 @@ run_step() {
   case $rc in
     0)   status=OK ;;
     4)   status="PAUSED: honest agent refused (awaiting permission); last good data kept"; PAUSED_STEPS+=("$name") ;;
-    124|137) status="FAIL(timeout ${STEP_TIMEOUT:-3h})" ;;
+    124|137)
+      status="FAIL(timeout ${STEP_TIMEOUT:-3h})"
+      # Nightly publishes the end of the step log, not this runner's log. A
+      # terminated collector may have printed nothing since its last request.
+      local reason=timeout
+      [ "$rc" != 137 ] || reason=SIGKILL
+      printf '\n[refresh] %s (rc=%d) after %ds\n' "$reason" "$rc" "$dur" >>"$PIPE/$name.log" || true
+      ;;
     *)   status="FAIL(rc=$rc)" ;;
   esac
   if [ "$rc" -ne 0 ] && [ "$rc" -ne 4 ]; then
