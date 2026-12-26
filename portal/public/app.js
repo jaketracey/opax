@@ -51,9 +51,9 @@ const donorNameHTML = (name, record) => donorLabelHTML(record || disclosedDonor(
 
 "use strict";
 let voteTables;
-const voteTablesReady = lazyReady(() => import("/vote-tables.js?v=2fa489f614").then(module => { voteTables = module; }));
+const voteTablesReady = lazyReady(() => import("/vote-tables.js?v=50b5d8556e").then(module => { voteTables = module; }));
 let divisionMarkdown;
-const divisionMarkdownReady = import('/division-markdown.js?v=9914870fea').then(module => { divisionMarkdown = module; });
+const divisionMarkdownReady = import('/division-markdown.js?v=b3a55920f4').then(module => { divisionMarkdown = module; });
 // Who voted differently from most of their party: the rule and words the Worker page, the app and Ask share.
 // Shared chair modules revalidate on each use; keep browser and Worker imports identical.
 let divisionAgainst;
@@ -10066,7 +10066,7 @@ function billDivisionHTML(d, bill) {
     recorded && d.date ? esc(fmtDate(d.date)) : "",
     official && !target ? `<a class="bill-division-src" href="${esc(official)}" rel="noopener" target="_blank">The count</a>` : "",
   ].filter(Boolean).join(" · ");
-  // The whole question is the record's text, behind its disclosure.
+  // Keep the source limit with the question inside its disclosure.
   const question = head ? [head, note].filter(Boolean).join(" ") : note;
   const split = billSplitParts(d);
   const more = [
@@ -10074,7 +10074,7 @@ function billDivisionHTML(d, bill) {
     split.restCount ? `${split.restCount} more ${split.restCount === 1 ? "party" : "parties"}` : "",
   ].filter(Boolean).join(" · ");
   const inside = [
-    question ? `<div class="bill-division-note division-markdown">${billNoteHTML(question)}</div>` : "",
+    question ? `<div class="bill-division-note division-markdown">${billNoteHTML(question)}${divisionMarkdown.divisionLimitHTML(d)}</div>` : "",
     split.rest, split.notes,
   ].join("");
   return `<li class="bill-division">
@@ -14850,10 +14850,11 @@ function renderDivisionDoc({ d, entry, bills }, slug, manageFocus) {
     safeUrl(d.source_url) ? `<a href="${esc(d.source_url)}" rel="noopener noreferrer" target="_blank">${esc(countSource)} ↗︎</a>` : "",
   ].filter(Boolean).join(" ·\u00a0");
   const question = billQuestion(d.question || d.name || "");
-  // The whole question, always open under the title. A record with only a name shows it
+  // The available text stays open under the title. A record with only a name shows it
   // when the heading has not already said it.
   const questionHTML = question && (d.question || billFlat(question) !== title)
-    ? `<div class="division-question division-markdown">${billNoteHTML(d.question || d.name)}</div>` : "";
+    ? `<div class="division-question division-markdown">${billNoteHTML(d.question || d.name)}${divisionMarkdown.divisionLimitHTML(d)}</div>` : "";
+  const communitySource = encodeURIComponent("/doc/" + slug);
   const ask = askHash(bills[0]?.title ? `How did parliament vote on the ${bills[0].title}?` : `What was the ${house} division of ${fmtDate(d.date)} about?`);
   $("doc-bill").innerHTML = `
     ${questionHTML}
@@ -14862,6 +14863,8 @@ function renderDivisionDoc({ d, entry, bills }, slug, manageFocus) {
       <a class="ui-button" href="${esc(ask)}">Ask the record about this</a>
       ${moreMenuHTML([
         { action: "copy-division", label: "Copy link" },
+        { href: "/community?view=lists&source=" + communitySource, label: "Save to a reading list" },
+        { href: "/community?view=new-thread&source=" + communitySource, label: "Discuss this record" },
         safeUrl(d.source_url) && { href: d.source_url, label: countSource },
       ], "More about this division")}
     </div>`;

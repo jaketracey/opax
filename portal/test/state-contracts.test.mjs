@@ -213,6 +213,33 @@ test('central register listings retain missing suppliers and archived NT details
   } finally { await local.close(); }
 });
 
+test('record pages link archived details separately from the publisher and keep date-only captures unlinked', async t => {
+  const ids = new Set(['vic:buying-for-victoria:195348', 'nt:qtol:26100', 'wa:tenders-wa:132484']);
+  const selected = awards.filter(({row}) => ids.has(row.id));
+  assert.equal(selected.length, ids.size);
+  const local = await tableDatabase({memorySQL:true, datasets:{'state-contracts':selected}});
+  t.after(() => local.close());
+  const env = {TABLE_DB:local.db, ASSETS:{fetch:async () => Response.json(receipt)}};
+  for (const {row} of selected) {
+    const result = await contracts.handler(env, {jurisdiction:row.jurisdiction.toLowerCase(), query:row.contract_number});
+    const item = result.rows[0];
+    assert.equal(item.source_url, row.url);
+    assert.equal(item.detail_captured, row.detail_captured);
+    const page = await stateContractsPage(new URL(item.full_record_url), env, (_title, _desc, body) => body);
+    const doc = new JSDOM(page.prerender).window.document;
+    assert.equal(doc.querySelector('a.ui-button').href, row.url);
+    const note = [...doc.querySelectorAll('p')].find(p => p.textContent.includes(shortDate(row.detail_captured)));
+    assert.ok(note, row.id);
+    if (row.jurisdiction === 'WA') {
+      assert.equal(item.detail_url, undefined);
+      assert.equal(note.querySelector('a'), null);
+    } else {
+      assert.equal(item.detail_url, row.detail_url);
+      assert.equal(note.querySelector('a')?.href, row.detail_url);
+    }
+  }
+});
+
 test('jurisdiction links retain search, other filters and sorting but start on the first page', async () => {
   const rows = awards.filter(({row}) => ['tas:14917', 'tas:14918', 'act:pfs5-8d64:1277'].includes(row.id));
   const local = await tableDatabase({ memorySQL: true, datasets: { 'state-contracts': rows } });

@@ -42,11 +42,14 @@ function blockLines(text) {
 // Tokenise before escaping, so generated HTML can never be reparsed as source.
 function inline(text, links = true, depth = 0) {
   if (depth > 8) return escape(text);
-  const tokens = /\[([^\]\n]+)\]\(([^\s()]+(?:\([^\s()]*\)[^\s()]*)*)(?:[ \t]+"[^"\n]*")?\)|\*\*(\S(?:[^*\n]*?\S)?)\*\*|\*(\S(?:[^*\n]*?\S)?)\*|\b_(\S(?:[^_\n]*?\S)?)_\b/g;
+  const tokens = /\\\*|\[([^\]\n]+)\]\(([^\s()]+(?:\([^\s()]*\)[^\s()]*)*)(?:[ \t]+"[^"\n]*")?\)|\*\*(\S(?:[^*\n]*?\S)?)\*\*|\*([^\s\\]|\S[^*\n]*?[^\s\\])\*|\b_(\S(?:[^_\n]*?\S)?)_\b/g;
   let out = '', last = 0;
   for (const m of text.matchAll(tokens)) {
     out += escape(text.slice(last, m.index));
-    if (m[1] !== undefined) {
+    // A backslash before a statutory defined term escapes a literal asterisk.
+    if (m[0] === '\\*') {
+      out += '*';
+    } else if (m[1] !== undefined) {
       let href = null;
       try {
         const value = /^\/(?!\/)/.test(m[2]) ? NOTE_BASE + m[2] : m[2];
@@ -70,8 +73,20 @@ export function divisionPlain(text) {
   return blockLines(text)
     .replace(/\[([^\]]+)\]\(([^\s()]+(?:\([^\s()]*\)[^\s()]*)*)(?:\s+"[^"]*")?\)/g, '$1')
     .replace(/^\s*(?:#{1,3}\s+|>\s?|[-*]\s+|\d+[.)]\s+)/gm, '')
-    .replace(/[*_]{1,3}(?=\S)([^*_]*?[^*_\s])[*_]{1,3}/g, '$1')
+    .split('\\*').map(part => part.replace(/[*_]{1,3}(?=\S)([^*_]*?[^*_\s])[*_]{1,3}/g, '$1')).join('*')
     .replace(/\s+/g, ' ').trim();
+}
+
+// votes_ingest.read_legacy caps TVFY summaries at 2,000 Unicode code points.
+// Some originals are exactly that length. Explain the limit without claiming
+// there is more, and measure the source before stripping a bill title or stage.
+export function divisionLimitHTML(division) {
+  const href = division.source_url || division.url;
+  const text = division.question;
+  if (typeof text !== 'string' || text.length < 2000 || [...text].length !== 2000 ||
+      !/^https:\/\/theyvoteforyou\.org\.au\/divisions\/(?:senate|representatives)\/\d{4}-\d{2}-\d{2}(?:\/\d+)?$/.test(href)) return '';
+  return '<aside class="fineprint">OPAX shows up to 2,000 characters. ' +
+    '<a href="' + escape(href) + '" rel="noopener noreferrer" target="_blank">Read the source on They Vote For You&nbsp;↗︎</a></aside>';
 }
 
 export function renderDivisionMarkdown(text, depth = 0) {

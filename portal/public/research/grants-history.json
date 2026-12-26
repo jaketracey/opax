@@ -129,7 +129,8 @@
           "Timeline uses the original publication date with the current recorded value, which may include subsequent amendments."
         ],
         "corpus_status": "existing_award_new_location_enrichment"
-      }
+      },
+      "entity_type": "council"
     },
     {
       "id": "GA6602",
@@ -235,7 +236,8 @@
           "Timeline uses the original publication date with the current recorded value, which may include subsequent amendments."
         ],
         "corpus_status": "existing_award_new_location_enrichment"
-      }
+      },
+      "entity_type": "association"
     },
     {
       "id": "GA34203",
@@ -348,7 +350,8 @@
           "Timeline uses the original publication date with the current recorded value, which may include subsequent amendments."
         ],
         "corpus_status": "existing_award_new_location_enrichment"
-      }
+      },
+      "entity_type": "trust"
     },
     {
       "id": "GA39469",
@@ -433,7 +436,8 @@
           "Timeline uses the original publication date with the current recorded value, which may include subsequent amendments."
         ],
         "corpus_status": "existing_award_new_location_enrichment"
-      }
+      },
+      "entity_type": "council"
     },
     {
       "id": "GA79739",
@@ -539,7 +543,8 @@
           "Timeline uses the original publication date with the current recorded value, which may include subsequent amendments."
         ],
         "corpus_status": "existing_award_new_location_enrichment"
-      }
+      },
+      "entity_type": "company"
     },
     {
       "id": "GA203191",
@@ -652,7 +657,8 @@
           "Timeline uses the original publication date with the current recorded value, which may include subsequent amendments."
         ],
         "corpus_status": "existing_award_new_location_enrichment"
-      }
+      },
+      "entity_type": "council"
     },
     {
       "id": "GA223727",
@@ -758,7 +764,8 @@
           "Timeline uses the original publication date with the current recorded value, which may include subsequent amendments."
         ],
         "corpus_status": "existing_award_new_location_enrichment"
-      }
+      },
+      "entity_type": "council"
     },
     {
       "id": "GA227405",
@@ -843,7 +850,8 @@
           "Timeline uses the original publication date with the current recorded value, which may include subsequent amendments."
         ],
         "corpus_status": "existing_award_new_location_enrichment"
-      }
+      },
+      "entity_type": "council"
     },
     {
       "id": "GA302956",
@@ -949,7 +957,8 @@
           "Timeline uses the original publication date with the current recorded value, which may include subsequent amendments."
         ],
         "corpus_status": "existing_award_new_location_enrichment"
-      }
+      },
+      "entity_type": "government"
     },
     {
       "id": "GA367617",
@@ -1055,7 +1064,8 @@
           "Timeline uses the original publication date with the current recorded value, which may include subsequent amendments."
         ],
         "corpus_status": "existing_award_new_location_enrichment"
-      }
+      },
+      "entity_type": "council"
     },
     {
       "id": "GA367618",
@@ -1161,7 +1171,8 @@
           "Timeline uses the original publication date with the current recorded value, which may include subsequent amendments."
         ],
         "corpus_status": "existing_award_new_location_enrichment"
-      }
+      },
+      "entity_type": "council"
     }
   ]
 }

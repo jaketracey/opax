@@ -5,6 +5,9 @@ import { readToolAsset, type ToolCitation, type ToolDefinition, type ToolEnv, ty
 import { serializeQuery, type Query } from '../../public/datatable.js'
 import { shortDate } from '../../public/format.js'
 import { STATE_CONTRACTS_PATH, stateContractHref } from '../../public/state-contracts-table.js'
+import { SUPPLIER_ID_RE } from '../../public/supplier-row-buckets.js'
+import { isOrganisationRecipient } from '../../public/recipient-privacy.js'
+import { publishedAbn } from '../../public/abn.js'
 
 interface Agency { id: string; name: string; total: number; count: number; first_year?: number; last_year?: number }
 interface AgencyProfile extends Agency { suppliers?: { id: string; name: string; total: number; count: number }[]; withheld?: { id: string; amount: number; agency?: string; status?: string; caveat?: string }[] }
@@ -112,7 +115,7 @@ const AWARD_JURISDICTIONS = ['qld', 'tas', 'nsw', 'vic', 'sa', 'wa', 'nt']
 const PROPS: ToolInputSchema['properties'] = {
   view: { type: 'string', enum: ['analysis'], description: 'For Commonwealth subject averages, totals and largest contracts. Use query with up to four title phrases joined by OR, e.g. "DXP or CMS". Optional financial_year filters start dates. Statistics cover all matches regardless of limit.' },
   agency: { type: 'string', minLength: 2, maxLength: 160, description: 'Buying agency, e.g. "Department of Defence" or "Defence".' },
-  supplier: { type: 'string', minLength: 2, maxLength: 160, description: 'Supplier name, e.g. "Thales Australia".' },
+  supplier: { type: 'string', minLength: 2, maxLength: 160, description: 'Supplier name, e.g. "Thales Australia". For a Commonwealth supplier profile, pass its supplier ID to resolve an ambiguous name.' },
   query: { type: 'string', minLength: 2, maxLength: 160, description: 'Words in the contract title, description, supplier or agency.' },
   group_by: { type: 'string', enum: ['agency', 'contract'], description: 'For a supplier, agency returns the complete published buying-agency aggregates.' },
   rank_by: { type: 'string', enum: ['value', 'count'], description: 'Value (default), or count for Commonwealth agency ranking.' },
@@ -161,13 +164,28 @@ export const tool: ToolDefinition = {
       return { rows, citations, notes }
     }
     if (supplier && !query && !agency) {
-      const directory = await readToolAsset(env, '/suppliers.json') as { suppliers?: (SupplierProfile & { aliases?: string[]; agency_count?: number })[] } | null
-      const match = directory?.suppliers?.find(r => [r.name, r.id, ...r.aliases ?? []].some(name => fold(name) === fold(supplier)))
-      const found = match ? { rows: [match] } : await tableRows(env, 'suppliers', { q: supplier, sort: 'total:desc', pageSize: '3' })
-      const top = found.rows.find(r => fold(r.name) === fold(supplier)) ?? found.rows[0]
+      const directory = await readToolAsset(env, '/suppliers.json') as { suppliers?: (SupplierProfile & { abn?: string; aliases?: string[]; agency_count?: number })[] } | null
+      // Multiple source spellings within one profile still represent one ID.
+      // A shared name or a broad search cannot identify a supplier by value.
+      const wanted = fold(supplier), byId = SUPPLIER_ID_RE.test(wanted)
+      const matches = (directory?.suppliers ?? []).filter(r => byId ? r.id === wanted : [r.name, ...r.aliases ?? []].some(name => fold(name) === wanted))
+      const found = byId || matches.length ? { rows: matches, total: matches.length }
+        : await tableRows(env, 'suppliers', { q: supplier, sort: 'total:desc', pageSize: '10' })
+      if (found.total > 1) {
+        const candidates = found.rows.slice(0, 10).map(r => {
+          const link = { supplier_id: r.id, opax_url: siteUrl(env, `/subject/supplier/${r.id}`) }
+          // Search rows lack full registry metadata. Only label clear company entries.
+          const abn = typeof r.abn === 'string' && publishedAbn(r.abn)
+          return abn && abn.valid && /\b(?:ltd|limited)\.?$/i.test(String(r.name)) && isOrganisationRecipient({ ...r })
+            ? { ...link, supplier: r.name, supplier_abn: abn.number } : link
+        })
+        return { rows: [], citations: [], match: 'ambiguous', candidate_count: found.total, candidates,
+          notes: [`${found.total} supplier profiles match. Check the recorded name and ABN on the linked profiles, then pass one supplier ID as supplier before requesting awards or totals.`] }
+      }
+      const top = found.rows[0]
       if (!top) return { rows: [], citations: [], notes: [`No supplier in the contract record matches "${clip(supplier, 60)}".`, NOTE] }
       const id = String(top.id)
-      const profile = /^s-[a-f0-9]{20}$/.test(id) ? (await readToolAsset(env, `/suppliers/${id.slice(2, 4)}.json`) as { profiles?: Record<string, SupplierProfile> } | null)?.profiles?.[id] : undefined
+      const profile = SUPPLIER_ID_RE.test(id) ? (await readToolAsset(env, `/suppliers/${id.slice(2, 4)}.json`) as { profiles?: Record<string, SupplierProfile> } | null)?.profiles?.[id] : undefined
       if (profile?.id === id && profile.agencies?.length) {
         const ranked = [...profile.agencies].sort((a, b) => args.rank_by === 'count' ? b.count - a.count || b.total - a.total : b.total - a.total || b.count - a.count)
         const leaders = ranked.filter(a => args.rank_by === 'count' ? a.count === ranked[0].count : a.total === ranked[0].total)

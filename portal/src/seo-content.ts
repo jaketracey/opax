@@ -17,7 +17,7 @@ import sponsorParties from '../public/facts/sponsor-parties.json' with {type:'js
 import {VIC_RESULTS, vicFormerRole, type VicTermRow} from '../public/vic-term.js'
 import {rosterProfileParty, type RosterSeatParty, type RosterListObservation} from '../public/roster-party.js'
 import {sittingWeekLink, sydneyDay} from '../public/hubs-data.js'
-import {renderDivisionMarkdown, divisionPlain, billNoteRepair, billStripTitle, billStripStage} from '../public/division-markdown.js'
+import {renderDivisionMarkdown, divisionLimitHTML, divisionPlain, billNoteRepair, billStripTitle, billStripStage} from '../public/division-markdown.js'
 import {votedAgainstParty, votedAgainstPartyHTML} from '../public/division-against-party.js'
 import {guardTableURL,parseQuery,serializeQuery,type DataTableConfig} from '../public/datatable.js'
 import {interestTableData,interestTableConfig,partyMoneyData,partyMoneyTableConfig,registerTableHTML} from '../public/register-tables.js'
@@ -608,7 +608,7 @@ export function renderDivisionAnswer(d: Division, people: Person[], slugs: Map<s
   const description = `${chamber(d.house)}, ${d.date || 'Date not recorded'}. ${d.result || d.outcome || 'Result not recorded'}: ayes ${d.ayes ?? 'not recorded'}, noes ${d.noes ?? 'not recorded'}.`
   const records = [d.source_url || d.url ? link(d.source_url || d.url || '', 'View original', 'noopener noreferrer') : '',
     sittingPath ? link(sittingPath, 'View sitting week') : ''].filter(Boolean)
-  let body = `${records.length ? '<p>' + records.join(' · ') + '</p>' : ''}<h2>Question</h2><div class="division-markdown">${renderDivisionMarkdown(d.question || d.name || 'Question not recorded')}</div><h2>How each member voted</h2>`
+  let body = `${records.length ? '<p>' + records.join(' · ') + '</p>' : ''}<h2>Question</h2><div class="division-markdown">${renderDivisionMarkdown(d.question || d.name || 'Question not recorded')}${divisionLimitHTML(d)}</div><h2>How each member voted</h2>`
   body += divisionVotes(d,people,slugs)
   body += `<h2>Related bills</h2><ul>${(d.bills || []).map(b=>`<li>${link(`/bill/${b.key}`,b.title)}</li>`).join('')}</ul><p>Only formal divisions leave a per-member record. A procedural vote is not necessarily a vote for or against a bill.</p>`
   return {html:answerBlock(title,description,body),description}

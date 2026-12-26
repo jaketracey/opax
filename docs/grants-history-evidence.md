@@ -31,3 +31,11 @@ Across the historical and MLCI maps, **18 derived venue-evidence notes covering 
 Four unresolved candidates were added to the established desktop `project_location` queue: Brighton Oval (GA60561), Blackwood Hub (GA121745), Fritsch Holzer stadium and sportsground (GA231243), and Frankston Basketball Stadium (GA383105). They are pending further evidence and are not plotted. Fritsch Holzer's general park-centre pin was specifically rejected because the award includes the adjacent school's stadium and sportsground.
 
 Acquisition evidence and receipts are retained at `~/.cache/opax/acquisition/mlci-20260909/history-review-20260909/`. Run `python scripts/validate_grants_history.py`; with the archive available, pass `--source-notices <archive>/awards.json` to reconcile amounts, activity, dates, recipient and program against the fresh original notices.
+
+## Recipient types
+
+The checked-in history is a reviewed sample. Its optional `entity_type` lets readers search for public project titles, including the Qantas Founders Museum, Hands Oval and Netball SA Stadium. This field comes from the federal recipient profile. It is separate from the September 2026 notice and venue checks.
+
+After replacing the reviewed sample, run `python scripts/validate_grants_history.py --source-notices <archive>/awards.json --write-entity-types`, inspect the diff, then repeat without the write flag. Use `--data <file>` to check a candidate before replacing the public file. The normal validation command is read-only and checks the public federal shards without needing the private archive.
+
+The write step requires a unique award ID, the same GrantConnect notice link, amount, program, agreement start, source ABN and a matching recipient name or alias. It accepts only reviewed organisation kinds supported by the corresponding active ABR entity code. It leaves the field absent when evidence is missing or conflicts, including for individuals and unclassified recipients. Duplicate award IDs stop the run. Neither a name nor an ABN alone establishes an organisation.
