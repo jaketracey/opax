@@ -116,3 +116,13 @@ def test_no_published_year_lists_a_donor_name_twice():
         year = next(y for y in epd.json.loads((graph / "political-donations.json").read_text())["years"]
                     if path.stem.endswith(y["year"]))
         assert len({epd.normal(r["donor"]) for r in rows}) == year["donor_count"], path.name
+
+
+def test_the_two_500_clubs_are_separate_donors(tmp_path):
+    vic, wa = "Liberal Party of Australia (Victorian Division)", "Liberal Party (W.A. Division) Inc"
+    node = {"id": "c", "kind": "donor", "label": "The 500 Club", "aliases": ["500 Club", "The 500 Club (WA)"]}
+    donors = run(tmp_path, [["2010-11", P, vic, "500 Club", D, "9"], ["2010-11", P, wa, "The 500 Club", D, "2"],
+                            ["2010-11", P, wa, "The 500 Club (WA)", D, "1"], ["2010-11", P, vic, "Geelong 500 Club", D, "4"]],
+                 [node])[0][0]["donors"]
+    assert [(d["name"], d["total"], "href" in d) for d in donors] == [
+        ("The 500 Club (Victoria)", 9, False), ("Geelong 500 Club", 4, False), ("The 500 Club (WA)", 3, False)]

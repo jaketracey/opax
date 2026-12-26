@@ -36,7 +36,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,Mowburn Nominees,Mowburn Nominees,Nationals,National Party of Australia,150000,,86507
 2007-08,National Australia Bank,National Australia Bank,Labor,Australian Labor Party (ALP),150000,,85538
 2007-08,National Australia Bank,National Australia Bank,Liberal,Liberal Party of Australia,150000,,86190
-2007-08,The 500 Club,The 500 Club,Liberal,Liberal Party of Australia (Victorian Division),150000,yes,86313
+2007-08,The 500 Club (Victoria),The 500 Club,Liberal,Liberal Party of Australia (Victorian Division),150000,yes,86313
 2007-08,Village Roadshow Limited,Village Roadshow Limited,Liberal,Liberal Party of Australia,150000,,86216
 2007-08,Westfield Corporation Limited,Westfield Capital Corporation Ltd,Liberal,Liberal Party of Australia,150000,,86222
 2007-08,"Shop, Distributive and Allied Employees Association",Shop Distributive & Allied Employees Association-Federal,Labor,Australian Labor Party (South Australian Branch),137629,,85890
@@ -77,8 +77,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,"Communications, Electrical and Plumbing Union of Australia",CEPU Plumbing Division Victorian Branch,Labor,Australian Labor Party (Victorian Branch),98000,,86019
 2007-08,"Liquor, Hospitality and Miscellaneous Union",LHMWU,Labor,Australian Labor Party (South Australian Branch),90000,,85883
 2007-08,Shed Enterprises,Shed Enterprises,Labor,Australian Labor Party (ALP),90000,,85552
-2007-08,The 500 Club,The 500 Club (WA),Liberal,Liberal Party (W.A. Division) Inc,90000,,86115
-2007-08,The 500 Club,The 500 Club (WA),Liberal,Liberal Party (W.A. Division) Inc,90000,,86117
+2007-08,The 500 Club (WA),The 500 Club (WA),Liberal,Liberal Party (W.A. Division) Inc,90000,yes,86115
+2007-08,The 500 Club (WA),The 500 Club (WA),Liberal,Liberal Party (W.A. Division) Inc,90000,yes,86117
 2007-08,Huckstep Fishing Media,Huckstep Fishing Media,Australian Fishing and Lifestyle Party,Australian Fishing and Lifestyle Party,80500,,85405
 2007-08,Deakin Executive Forum,Deakin Executive Forum,Liberal,Liberal Party of Australia (Victorian Division),80000,yes,86281
 2007-08,Goldman Sachs JB Were,Goldman Sachs JB Were,Labor,Australian Labor Party (ALP),80000,,85508
@@ -91,7 +91,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2007-08,Citigroup Pty Limited,Citigroup,Labor,Australian Labor Party (ALP),70000,,85493
 2007-08,Coca-Cola Amatil Limited,Coca Cola Amatil Limited,Liberal,Liberal Party of Australia,70000,,86139
 2007-08,Electrical Trades Union of Australia,ETU Electrical Trades Union,Labor,Australian Labor Party (N.S.W. Branch),70000,,85678
-2007-08,The 500 Club,The 500 Club (WA),Liberal,Liberal Party (W.A. Division) Inc,70000,,86116
+2007-08,The 500 Club (WA),The 500 Club (WA),Liberal,Liberal Party (W.A. Division) Inc,70000,yes,86116
 2007-08,Waratah Australia International Pty Ltd,Waratah Australia International Pty Ltd,Liberal,Liberal Party of Australia,70000,,86219
 2007-08,Profile Ray & Berndtson,Profile Ray & Berndtson Pty Ltd,Liberal,Liberal Party of Australia,65000,,86201
 2007-08,Electrical Trades Union of Australia,ETU Electrical Trades Union,Labor,Australian Labor Party (N.S.W. Branch),64440,,85674

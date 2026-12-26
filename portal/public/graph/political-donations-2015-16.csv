@@ -92,7 +92,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Dunkley Blue Ribbon Club,Dunkley Blue Ribbon Club,Liberal,Liberal Party of Australia (Victorian Division),60000,yes,54405
 2015-16,Omnioffices Pty Ltd,Omnioffices Pty Ltd,Liberal,Liberal Party of Australia,60000,,54299
 2015-16,Jon Fogarty,Jon Fogarty,Liberal,Liberal Party (W.A. Division) Inc,57000,,54170
-2015-16,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,55000,yes,54202
+2015-16,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,55000,yes,54202
 2015-16,Health Services Union,HSU NSW,Labor,Australian Labor Party (N.S.W. Branch),51585,,53160
 2015-16,QN Metals Pty Ltd,QN Metals Pty Ltd,Palmer United Party,Palmer United Party,51323,,54582
 2015-16,26 Summers Pty Ltd,26 Summers Pty Ltd,Sustainable Australia Party,Affordable Housing Now - Sustainable Australia Party,50000,,52842
@@ -189,7 +189,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Roche Group Pty Ltd,ROCHE Group,Nationals,National Party of Australia,30000,,54522
 2015-16,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Em",Labor,Australian Labor Party (ALP),30000,,53080
 2015-16,Sutherland District Trade Union Club,SUTHERLAND DISTRICT TRADE UNION CLUB,Labor,Australian Labor Party (N.S.W. Branch),30000,,53229
-2015-16,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,30000,yes,54198
+2015-16,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,30000,yes,54198
 2015-16,The Liberal Foundation Inc,The Liberal Foundation Inc,Liberal,Liberal Party of Australia (S.A. Division),30000,yes,54387
 2015-16,The Trustee For P. Marks Investment Trust,THE TRUSTEE FOR P. MARKS INVESTMENT TRUST,Liberal,"Liberal Party of Australia, NSW Division",30000,,54497
 2015-16,Transport Workers Union of Australia,Transport Workers Union SA Branch,Labor,Australian Labor Party (South Australian Branch),30000,,53263
@@ -323,7 +323,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Jude Cullity,Jude Cullity,Greens,The Greens (WA) Inc,20000,,54659
 2015-16,Kalhmera Pty Ltd,Kalhmera Pty Ltd,Country Liberal Party (NT),Country Liberal Party (NT),20000,,53998
 2015-16,Kooyong 200 Club,Kooyong 200 Club,Liberal National Party (Qld),Liberal National Party of Queensland,20000,yes,54089
-2015-16,Liberal Party of Australia (Vic Division) - Kooyong 200 Club,Liberal Party of Australia (Vic Division) - Kooyong 200 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,,54178
+2015-16,Kooyong 200 Club,Liberal Party of Australia (Vic Division) - Kooyong 200 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,54178
 2015-16,Mandarin International Investment Pty Ltd,Mandarin International Investment Pty Ltd,Liberal,Liberal Party of Australia (S.A. Division),20000,,54381
 2015-16,Manildra Group,Manildra Group,Nationals,National Party of Australia - N.S.W.,20000,,54534
 2015-16,Maritime Union of Australia,Maritime Union of Australia,Labor,Australian Labor Party (ALP),20000,,53017
@@ -350,10 +350,10 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Son Holdings,Son Holdings,Family First,Family First Party,20000,,54006
 2015-16,Superior Production Company Pty Ltd,Superior Production Company Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,54129
 2015-16,Tabcorp Holdings Limited,TabCorp Holdings Limited,Nationals,National Party of Australia - N.S.W.,20000,,54552
-2015-16,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,54197
-2015-16,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,54199
-2015-16,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,54200
-2015-16,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,54201
+2015-16,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,54197
+2015-16,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,54199
+2015-16,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,54200
+2015-16,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,54201
 2015-16,The Australian Workers' Union,AWU National Office,Labor,Australian Labor Party (ALP),20000,,52932
 2015-16,The Civic Group,The Civic Group,Labor,Australian Labor Party (Victorian Branch),20000,,53914
 2015-16,The Trustee For JR Enterprises Unit Trust,THE TRUSTEE FOR JR ENTERPRISES UNIT TRUST,Liberal,"Liberal Party of Australia, NSW Division",20000,,54495
@@ -405,11 +405,11 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,John O'Shea,John O'Shea,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,54085
 2015-16,John O'Shea,John O'Shea,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,54086
 2015-16,Kooyong 200 Club,Kooyong 200 Club,Liberal National Party (Qld),Liberal National Party of Queensland,15000,yes,54090
-2015-16,LIBERAL PARTY - VICTORIA DIVISION (KOOYONG 200 CLUB),Liberal Party (Victoria Division) Kooyong 200 Club,Liberal,Liberal Party of Australia - ACT Division,15000,,54354
-2015-16,LIBERAL PARTY - VICTORIA DIVISION (KOOYONG 200 CLUB),LIBERAL PARTY - VICTORIA DIVISION (KOOYONG 200 CLUB),Liberal,"Liberal Party of Australia, NSW Division",15000,,54477
-2015-16,LIBERAL PARTY - VICTORIA DIVISION (KOOYONG 200 CLUB),LIBERAL PARTY - VICTORIA DIVISION (KOOYONG 200 CLUB),Liberal,"Liberal Party of Australia, NSW Division",15000,,54478
-2015-16,Liberal Party of Australia (Vic Division) - Kooyong 200 Club,Liberal Party of Australia (Vic Division) - Kooyong 200 Club,Liberal,Liberal Party (W.A. Division) Inc,15000,,54176
-2015-16,Liberal Party of Australia (Vic Division) - Kooyong 200 Club,Liberal Party of Australia (Vic Division) - Kooyong 200 Club,Liberal,Liberal Party (W.A. Division) Inc,15000,,54177
+2015-16,Kooyong 200 Club,Liberal Party of Australia (Vic Division) - Kooyong 200 Club,Liberal,Liberal Party (W.A. Division) Inc,15000,yes,54176
+2015-16,Kooyong 200 Club,Liberal Party of Australia (Vic Division) - Kooyong 200 Club,Liberal,Liberal Party (W.A. Division) Inc,15000,yes,54177
+2015-16,Kooyong 200 Club,Liberal Party (Victoria Division) Kooyong 200 Club,Liberal,Liberal Party of Australia - ACT Division,15000,yes,54354
+2015-16,Kooyong 200 Club,LIBERAL PARTY - VICTORIA DIVISION (KOOYONG 200 CLUB),Liberal,"Liberal Party of Australia, NSW Division",15000,yes,54477
+2015-16,Kooyong 200 Club,LIBERAL PARTY - VICTORIA DIVISION (KOOYONG 200 CLUB),Liberal,"Liberal Party of Australia, NSW Division",15000,yes,54478
 2015-16,Manildra Group,MANILDRA GROUP,Labor,Australian Labor Party (N.S.W. Branch),15000,,53167
 2015-16,Marcus Blackmore,"BLACKMORE, MARCUS",Liberal,"Liberal Party of Australia, NSW Division",15000,,54461
 2015-16,Marcus Blackmore,Mr Marcus Blackmore,Nationals,National Party of Australia,15000,,54516
@@ -431,7 +431,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2015-16,Sadath Business Group,Sadath Business Group,Liberal,Liberal Party of Australia (Victorian Division),15000,,54437
 2015-16,Santo Rapisarda,SANTO RAPISARDA,Labor,Australian Labor Party (N.S.W. Branch),15000,,53223
 2015-16,Sutherland District Trade Union Club,SUTHERLAND DISTRICT TRADE UNION CLUB,Labor,Australian Labor Party (N.S.W. Branch),15000,,53230
-2015-16,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,15000,yes,54203
+2015-16,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,15000,yes,54203
 2015-16,The Australian Workers' Union,AWU National Office,Labor,Australian Labor Party (ALP),15000,,52934
 2015-16,Tim Roberts,Tim Roberts,Liberal,Liberal Party (W.A. Division) Inc,15000,,54204
 2015-16,Usu - United Services Union,USU - UNITED SERVICES UNION,Labor,Australian Labor Party (N.S.W. Branch),15000,,53241

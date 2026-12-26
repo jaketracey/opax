@@ -3,7 +3,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2012-13,Cormack Foundation,Cormack Foundation Pty Ltd,Liberal,Liberal Party of Australia,1500000,yes,68013
 2012-13,Roslyn Packer,Mrs Roslyn Packer AO,Liberal,Liberal Party of Australia,570000,,68052
 2012-13,Vapold Pty Ltd,Vapold Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),303319,yes,68126
-2012-13,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,275000,yes,67984
+2012-13,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,275000,yes,67984
 2012-13,Australian Hotels Association,Australian Hotels Association,Liberal,Liberal Party of Australia (Victorian Division),250000,,68089
 2012-13,Inghams Enterprises Pty Ltd,Inghams Enterprises Pty Ltd,Labor,Australian Labor Party (ALP),250000,,66912
 2012-13,Inghams Enterprises Pty Ltd,Inghams Enterprises Pty Ltd,Liberal,Liberal Party of Australia,250000,,68026
@@ -196,12 +196,12 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2012-13,Sovori Pty Limited,Sovori Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",20000,,68167
 2012-13,Stuart Smith,Stuart Smith,Australian Citizens Party,Australian Citizens Party,20000,,66659
 2012-13,Swick Mining Services,Swick Mining Services,Liberal,Liberal Party (W.A. Division) Inc,20000,,67982
-2012-13,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,67985
-2012-13,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,67986
-2012-13,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,67987
-2012-13,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,67988
-2012-13,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,67989
-2012-13,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,67990
+2012-13,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,67985
+2012-13,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,67986
+2012-13,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,67987
+2012-13,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,67988
+2012-13,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,67989
+2012-13,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,67990
 2012-13,The Australian Workers' Union,"Australian Workers Union, SA Branch",Labor,Australian Labor Party (South Australian Branch),20000,yes,67470
 2012-13,The Eros Association,The Eros Association,Australian Sex Party,Australian Sex Party,20000,,67821
 2012-13,The Free Enterprise Foundation,The Free Enterprise Foundation,Liberal,"Liberal Party of Australia, NSW Division",20000,yes,68174
@@ -257,8 +257,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2012-13,Parsons Brinckerhoff Australia Pty Ltd,Parsons Brinckerhoff Australia Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",15000,,68165
 2012-13,Rusca Bros Mining Pty Ltd,Rusca Bros Mining Pty Ltd,Labor,Australian Labor Party (Northern Territory) Branch,15000,,67466
 2012-13,Stangways / Batrob Group,Stangways / Batrob Group,Country Liberal Party (NT),Country Liberal Party (NT),15000,,67874
-2012-13,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,15000,yes,67983
-2012-13,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,15000,yes,67991
+2012-13,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,15000,yes,67983
+2012-13,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,15000,yes,67991
 2012-13,Transcontinental Group,Transcontinental Group,Liberal,Liberal Party of Australia,15000,,68068
 2012-13,United Petroleum Pty Ltd,United Petroleum,Liberal,Liberal Party of Australia (Victorian Division),15000,,68125
 2012-13,Universal Trade Pty Ltd,universal Trade Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",15000,,68178

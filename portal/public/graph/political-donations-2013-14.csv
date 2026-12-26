@@ -35,7 +35,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Progressive Business,Progressive Business,Labor,Australian Labor Party (Victorian Branch),200000,,63186
 2013-14,Sonic Healthcare,Sonic Healthcare,Liberal,Liberal Party of Australia,200000,,63551
 2013-14,Sunpac Resources Pty Ltd,Sunpac Resources Pty Ltd,Labor,Australian Labor Party (ALP),200000,,62662
-2013-14,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,200000,yes,63454
+2013-14,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,200000,yes,63454
 2013-14,Village Roadshow Limited,Village Roadshow Limited,Labor,Australian Labor Party (ALP),200000,,62759
 2013-14,Village Roadshow Limited,Village Roadshow Limited,Liberal,Liberal Party of Australia,200000,,63559
 2013-14,Wei Wah International Trading Pty Ltd,Wei Wah International Trading Pty Ltd,Labor,Australian Labor Party (ALP),200000,,62778
@@ -105,7 +105,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,The Australian Workers' Union,Australian Workers Union,Labor,Australian Labor Party (State of Queensland),90000,,62962
 2013-14,Brett Beaumont Whitford,Brett Beaumont Whitford,Liberal,Liberal Party of Australia (S.A. Division),80000,,63599
 2013-14,National Club Ltd,National Club Limited,Nationals,National Party of Australia,80000,,63788
-2013-14,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,80000,yes,63456
+2013-14,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,80000,yes,63456
 2013-14,Australia and New Zealand Banking Group Limited,ANZ Banking Group Ltd (Aust),Labor,Australian Labor Party (ALP),75000,,62243
 2013-14,Michael Hintze,Sir Michael Hintze,Liberal,Liberal Party of Australia,75000,,63549
 2013-14,Zupp Property Group,Zupp Property Group,Liberal National Party (Qld),Liberal National Party of Queensland,75000,,63389
@@ -113,7 +113,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Joanne Chapley,Ms Joanne Chapley,Labor,Australian Labor Party (South Australian Branch),70922,,62921
 2013-14,Zhaokai Su (Ken Su),Zhaokai Su (Ken Su),Labor,Australian Labor Party (N.S.W. Branch),70000,,62903
 2013-14,Berwick Ranges 500 Club,Berwick Ranges 500 Club,Liberal,Liberal Party of Australia (Victorian Division),65000,yes,63625
-2013-14,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,65000,yes,63455
+2013-14,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,65000,yes,63455
 2013-14,Ian Wall,Ian Wall,Liberal,Liberal Party of Australia (S.A. Division),62500,,63603
 2013-14,Pamela Wall,Pamela Wall,Liberal,Liberal Party of Australia (S.A. Division),62500,,63607
 2013-14,Balgra Shopping Centre Management Pty Ltd,Balgra Shopping Centre Management Pty Ltd,Liberal,Liberal Party of Australia (S.A. Division),60000,,63596
@@ -324,8 +324,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2013-14,Sutherland District Trade Union,Sutherland District Trade Union,Labor,Australian Labor Party (N.S.W. Branch),20000,,62879
 2013-14,TO Wing,TO WING,Labor,Australian Labor Party (N.S.W. Branch),20000,,62882
 2013-14,Tanya Denison,Tanya Denison,Liberal,Liberal Party of Australia - Tasmanian Division,20000,,63589
-2013-14,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,63452
-2013-14,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,63453
+2013-14,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,63452
+2013-14,The 500 Club (WA),The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,63453
 2013-14,The Australian Workers' Union,"Australian Workers Union, SA Branch",Labor,Australian Labor Party (South Australian Branch),20000,yes,62911
 2013-14,The Eros Association,The Eros Association,Australian Sex Party,Australian Sex Party,20000,,63237
 2013-14,The Federal Group,Federal Group,Liberal,Liberal Party of Australia - Tasmanian Division,20000,,63579

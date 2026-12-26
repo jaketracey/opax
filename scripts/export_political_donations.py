@@ -116,6 +116,18 @@ def rows(archive, name):
         yield from csv.DictReader(io.TextIOWrapper(f, "utf-8-sig"))
 
 
+def payer_name(payer, lodged):
+    """The payer's reviewed name where the return's own words are not enough to tell who it is, else "".
+    Two bodies are called The 500 Club: the AEC registers one with the Victorian Liberals and one with the WA Liberals,
+    and each is named the same way on its own division's return."""
+    if re.fullmatch(r"(?:the )?500 club(?: \((?:wa|vic)\))?(?: inc)?", payer.lower()):
+        if "Victorian" in lodged or "(VIC)" in payer:
+            return "The 500 Club (Victoria)"
+        if "W.A." in lodged or "(WA)" in payer:
+            return "The 500 Club (WA)"
+    return "Kooyong 200 Club" if "kooyong 200 club" in payer.lower() else ""
+
+
 def known_donors(graph):
     """Reviewed names from the published receipts export: normalised spelling -> node, or None if two share it.
     A node's own label outranks another's alias, and is never None. SPELLINGS is for payers only: applied to the nodes here, a
@@ -145,7 +157,9 @@ def export(zip_path, graph):
         group[clean(r["Name"])] = clean(r["Party Group"]) or group.get(clean(r["Name"]), "")
     associated = {}
     for r in rows(archive, "Associated Entity Returns.csv"):
-        associated.setdefault(year_label(r["Financial Year"]), set()).add(key(r["Name"]))
+        associated.setdefault(year_label(r["Financial Year"]), set()).add(
+            {"The 500 Club (VIC)": "The 500 Club (Victoria)", "The 500 Club Inc": "The 500 Club (WA)"}.get(clean(r["Name"]))
+            or key(r["Name"]))
     known = known_donors(graph)
 
     pages = {n["label"] for n in graph["nodes"] if n["kind"] == "party"}
@@ -184,12 +198,14 @@ def export(zip_path, graph):
         y = years[year]
         donors, parties = {}, {}
         for x in y["lines"]:
-            k = key(x["payer"])
+            named = payer_name(x["payer"], x["lodged"])
+            # The donor pages join the two 500 Clubs, so neither links there.
+            k = x["key"] = named if named.startswith("The 500 Club") else key(named or x["payer"])
             node = known.get(k)
             ident = node["id"] if node else k or x["payer"]
             d = donors.setdefault(ident, {"names": defaultdict(int), "node": node, "total": 0, "count": 0,
                                           "to": defaultdict(int), "registered": set(), "keys": set()})
-            d["names"][x["payer"]] += x["amount"]
+            d["names"][named or x["payer"]] += x["amount"]
             d["total"] += x["amount"]
             d["count"] += 1
             d["to"][x["party"]] += x["amount"]
@@ -238,7 +254,7 @@ def export(zip_path, graph):
                     "aec_associated_entity", "aec_detailed_receipts_line"])
         for x in sorted(y["lines"], key=lambda x: (-x["amount"], x["donor"]["name"], x["line"])):
             w.writerow([year, cell(x["donor"]["name"]), cell(x["payer"]), x["party"], x["lodged"], x["amount"],
-                        "yes" if key(x["payer"]) in associated.get(year, ()) else "", x["line"]])
+                        "yes" if x["key"] in associated.get(year, ()) else "", x["line"]])
         csvs[year] = text.getvalue()
     stamp = max(i.date_time for i in archive.infolist())
     data = {"source": "AEC Transparency Register, annual returns, Detailed Receipts",
