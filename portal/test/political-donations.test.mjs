@@ -49,3 +49,17 @@ test('a year whose largest receipt has no type says so beside the ranking', asyn
   assert.match((await page(root+'/2008-09')).doc.querySelector('.ui-lede').textContent, /leaves out \$2\.7 million from Altum/);
   assert.doesNotMatch((await page(root)).doc.querySelector('.ui-lede').textContent, /leaves out/);
 });
+
+test('readers can change financial year before the donor list without JavaScript', async () => {
+  for (const at of [0, 1, data.years.length - 1]) {
+    const {doc} = await page(at ? root + '/' + data.years[at].year : root);
+    const picker = doc.querySelector('nav[aria-label="Donation years"] details');
+    assert.equal(picker.querySelector('summary').textContent, 'Change financial year');
+    assert.ok(picker.compareDocumentPosition(doc.querySelector('#donors')) & doc.defaultView.Node.DOCUMENT_POSITION_FOLLOWING);
+    assert.equal(picker.querySelector('[aria-current="page"]').textContent, data.years[at].year.replace('-', '–'));
+    const paths = elements => [...elements].map(a => a.getAttribute('href'));
+    assert.deepEqual(paths(picker.querySelectorAll('a')), [...paths(doc.querySelectorAll('#years tbody a')), '#years']);
+    assert.equal(picker.querySelectorAll('a').length, data.years.length);
+    assert.equal(!!picker.querySelector('a[href="'+root+'"]'), at !== 0);
+  }
+});
