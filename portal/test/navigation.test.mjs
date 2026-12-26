@@ -414,7 +414,7 @@ test('Instruments sits under Parliament with Bills, never on the top level, and 
 test('the Money menu draws nine links; the pages it leaves out keep their footer link, trail and group', async () => {
   const money = nav.groups.find(g => g.id === 'money');
   const drawn = heading => money.columns.find(c => c.heading === heading).links.filter(l => l.menu !== false).map(l => l.href);
-  assert.deepEqual(drawn('Political money'), ['/money/receipts', '/subject/donor', '/subject/campaigner']);
+  assert.deepEqual(drawn('Political money'), ['/money/receipts', '/money/political-donations', '/subject/donor', '/subject/campaigner']);
   assert.deepEqual(drawn('Public money'), ['/money/contracts', '/money/state-contracts', '/money/grants', '/register/gov-advertising', '/register/government-finance', '/register/tax-expenditures']);
   const out = money.columns.flatMap(c => c.links).filter(l => l.menu === false);
   assert.deepEqual(out.map(l => l.href), ['/money', '/subject/supplier', '/subject/agency', '/connections', '/register/act-invoices']);

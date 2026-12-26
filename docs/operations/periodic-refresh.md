@@ -223,3 +223,15 @@ had never been loaded into the VM's copy of the database (the first `--check-upd
 the VM: the `--apply` paths that write to the knowledge box for releases, division documents and GrantConnect awards
 (`refresh_releases --apply`, `votes_ingest`, `publish_recent_grants`); they are create-only and run for the first time in the
 first real nightly after this lands.
+
+## Political donations page (each February)
+
+`/money/political-donations` reads `portal/public/graph/political-donations.json` and one CSV a year. After the AEC
+publishes annual returns (1 February 2027 for 2025-26), download `AllAnnualData.zip` from the Transparency Register and run:
+
+    python3 scripts/export_political_donations.py AllAnnualData.zip --review
+
+`--review` prints every payer left out as a party branch (check that no company, union or trust is in it) and every
+party-like name kept as a donor (add any electorate committee or secretariat to `REVIEWED_UNIT`). The newest year
+becomes the main page by itself. Update `NEXT_RETURNS` and `THRESHOLDS` in `portal/src/political-donations.ts`, and check
+new parties' names against `PARTIES` and `YEAR_NAMES` in the script. Reload the money map in the same change so donor pages agree.

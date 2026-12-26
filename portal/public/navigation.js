@@ -47,6 +47,7 @@
         { heading: 'Political money', links: [
           page('/money', 'Money map', 'Who funds whom, across 28 years of returns.', { menu: false }),
           page('/money/receipts', 'Political receipts', 'Every disclosed receipt, sortable and exportable.'),
+          page('/money/political-donations', 'Political donations', 'The biggest donors and party totals for each year.'),
           page('/subject/donor', 'Receipt sources', 'Organisations in the disclosure records.'),
           page('/subject/campaigner', 'Campaigners & third parties', 'Organisations spending on politics.'),
         ] },

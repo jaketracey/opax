@@ -2254,8 +2254,8 @@ function goRoute(target, options) {
   // Somewhere else entirely: leave the app rather than push a foreign URL as a route.
   if (/^https?:\/\//i.test(String(target ?? "")) && !isSiteUrl(String(target))) { location.assign(String(target)); return; }
   const to = pathFor(target);
-  // These pages render on the server. The Money panel cannot display a state award.
-  if (['/', '/money/state-contracts'].includes(to.split(/[?#]/)[0])) { location.assign(to); return; }
+  // These pages render on the server. The Money panel cannot display a state award or a donations year.
+  if (/^\/(?:money\/(?:state-contracts|political-donations(?:\/[^?#]*)?))?(?:[?#]|$)/.test(to)) { location.assign(to); return; }
   if (rawFragment() || to !== `${location.pathname}${location.search}`) history.pushState(null, "", to);
   routeNavigated = true;
   route(options);
