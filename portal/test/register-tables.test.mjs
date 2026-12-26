@@ -62,8 +62,10 @@ test('instrument rows keep source registration dates and portfolio memberships',
 });
 test('audit sectors, response choices and legacy filters retain complete source rows',async()=>{
  const records=(await read('/audit/index.json')).records,config=auditTableConfig(records),all=applyQuery(config.rows,config,{});
- assert.equal(all.total,records.length);assert.equal(all.facets.sectors.find(f=>f.value==='Health').count,48);
- assert.equal(applyQuery(config.rows,config,{filters:{sectors:['Health']}}).total,48);
+ const health=records.filter(r=>r.sectors.includes('Health')).length;
+ assert.ok(health>=50,`${health} Health reports including multi-sector audits`);
+ assert.equal(all.total,records.length);assert.equal(all.facets.sectors.find(f=>f.value==='Health').count,health);
+ assert.equal(applyQuery(config.rows,config,{filters:{sectors:['Health']}}).total,health);
  assert.deepEqual(registerTableQuery(new URLSearchParams('year=2025-26'),config),{filters:{year:{min:2025,max:2025}}});
  const block=(title,text)=>'<h1>'+title+'</h1><p>'+text+'</p>';
  const instruments=await instrumentPage(null,new URL('https://opax.test/instruments?q=airport'),read,block);
@@ -74,7 +76,7 @@ test('audit sectors, response choices and legacy filters retain complete source 
  assert.ok(airports>40,`${airports} airport titles`);
  assert.equal(instruments.noindex,true);assert.ok(instruments.prerender.includes('of '+airports.toLocaleString('en-AU')),`of ${airports}`);
  const audit=await auditPage(null,new URL('https://opax.test/audit?sector=Health'),read,block);
- assert.equal(audit.noindex,true);assert.ok(audit.prerender.includes('of 48'));
+ assert.equal(audit.noindex,true);assert.ok(audit.prerender.includes('of '+health.toLocaleString('en-AU')));
  const source={...config.rows[0],entities:['EXAMPLE, ALEX']};
  assert.equal(applyQuery([source],config,{}).total,1);assert.ok(toCSV([source],config).includes('EXAMPLE, ALEX'));
 });
