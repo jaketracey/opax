@@ -42,7 +42,9 @@ test('declared date comes from the retained interests snapshot',async()=>{
  await render(new URLSearchParams(),false);
  assert.match(elements['declared-updated'].innerHTML,/As at 9 Oct 2026/);
  const panel=readFileSync(new URL('../public/index.html',import.meta.url),'utf8').split('id="panel-declared"')[1].split('id="declared-filters"')[0];
- assert.match(panel,/federal House of Representatives, Senate and Queensland Parliament/);
+ assert.match(panel,/Search the changes in this snapshot/);
+ assert.match(panel,/href="https:\/\/www\.aph\.gov\.au\/[^"]+\/Registers_of_Interests"[^>]*>House and Senate registers/);
+ assert.match(panel,/href="https:\/\/www\.parliament\.qld\.gov\.au\/Members\/Current-Members\/Register-of-Interests"[^>]*>Queensland register/);
  assert.match(panel,/id="declared-updated"/);
 });
 

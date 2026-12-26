@@ -229,6 +229,9 @@ const CSS = `
 .tvn-question {
   margin: var(--space-tight) 0 var(--space-block); font: var(--type-body);
   color: var(--ink-soft);
+  /* Leave room for the dialog's sticky close bar and its fade. */
+  scroll-margin-top: calc(var(--sp-80) + var(--sp-16));
+  overflow-wrap: anywhere;
 }
 .tvn-question b { color: var(--ink); font-weight: 600; }
 
@@ -259,6 +262,7 @@ const CSS = `
 }
 .tvn-thin { color: var(--ink-soft); }
 .tvn-wait { padding: var(--space-tight) 0; }
+.tvn-wait .wb-wrap { max-width: 100%; }
 
 .tvn-srcs-kicker { margin: var(--space-block) 0 var(--space-tight); }
 .tvn-srcs {
@@ -492,7 +496,7 @@ export function mountThenVsNow (container, opts = {}) {
       <p class="tvn-error" role="alert" hidden></p>
       <p class="tvn-note tvn-resolve-note" hidden></p>
     </form>
-    <p class="tvn-question" hidden></p>
+    <p class="tvn-question" tabindex="-1" hidden></p>
     <div class="tvn-machine" hidden>${machineLabelHTML({ note: 'Each era\'s answer is written by a language model from the speeches retrieved for that era, and the two never see each other. They are not the record: check them against the quoted speeches.' })}</div>
     <div class="tvn-columns" hidden></div>
     <p class="tvn-fineprint" hidden>OPAX shows what was said in each era; it
@@ -527,8 +531,6 @@ export function mountThenVsNow (container, opts = {}) {
     speakerInput.value = ex.speaker
     topicSel.value = ex.topic
     ex.eras.flat().forEach((y, i) => { yearInputs[i].value = String(y) })
-    errEl.hidden = true
-    resolveNoteEl.hidden = true
   }
 
   fillExample(EXAMPLES[0])
@@ -536,6 +538,7 @@ export function mountThenVsNow (container, opts = {}) {
     const chip = el('button', 'ui-chip', ex.label)
     chip.type = 'button'
     chip.addEventListener('click', () => {
+      clearComparison()
       fillExample(ex)
       speakerInput.focus()
     })
@@ -552,6 +555,36 @@ export function mountThenVsNow (container, opts = {}) {
     columnsEl.appendChild(sec)
     return { ...p, sec, headEl, bodyEl }
   })
+
+  function endComparison () {
+    compareAbort = null
+    clearInterval(waitTimer)
+    compareBtn.disabled = false
+    compareBtn.textContent = 'Compare'
+  }
+
+  // Edits, including examples, invalidate both periods. A response already
+  // queued when the request is aborted must no longer own the panels.
+  function clearComparison () {
+    const current = compareAbort
+    if (current) {
+      endComparison()
+      current.abort()
+    }
+    errEl.hidden = true
+    resolveNoteEl.hidden = true
+    if (questionEl.hidden) return
+    questionEl.hidden = columnsEl.hidden = machineEl.hidden = fineEl.hidden = true
+    questionEl.replaceChildren()
+    for (const panel of panels) {
+      panel.sec.removeAttribute('aria-label')
+      panel.headEl.replaceChildren()
+      panel.bodyEl.replaceChildren()
+    }
+  }
+
+  form.addEventListener('input', clearComparison)
+  topicSel.addEventListener('change', clearComparison)
 
   /** Clamp, order and write back the four year inputs; returns [[a,b],[a,b]]. */
   function readEras () {
@@ -590,7 +623,7 @@ export function mountThenVsNow (container, opts = {}) {
     try {
       return await readAskStream(body, signal, on)
     } catch (err) {
-      if (err.name === 'AbortError' || err.shown) throw err
+      if (signal.aborted || err.name === 'AbortError' || err.shown) throw err
     }
     const once = async () => {
       const res = await fetch(ASK_URL, {
@@ -604,7 +637,7 @@ export function mountThenVsNow (container, opts = {}) {
       return data
     }
     let data = await once()
-    if (!(data.answer || '').trim()) data = await once()
+    if (!signal.aborted && !(data.answer || '').trim()) data = await once()
     return data
   }
 
@@ -750,13 +783,7 @@ export function mountThenVsNow (container, opts = {}) {
   }
 
   async function runCompare () {
-    compareAbort?.abort()
-    clearInterval(waitTimer)
-    const aborter = new AbortController()
-    compareAbort = aborter
-
-    errEl.hidden = true
-    resolveNoteEl.hidden = true
+    clearComparison()
     const rawSpeaker = speakerInput.value.trim()
     const topic = topicSel.value
     if (!rawSpeaker || !topic) {
@@ -767,15 +794,16 @@ export function mountThenVsNow (container, opts = {}) {
     }
     const eras = readEras()
 
+    const aborter = new AbortController()
+    compareAbort = aborter
     compareBtn.disabled = true
-    for (const chip of chipsEl.children) chip.disabled = true
     compareBtn.textContent = 'Comparing…'
     try {
       // Canonicalize the speaker before the filter leaves the UI, and write
       // the resolved name back so the reader sees what was actually asked.
       let speaker = rawSpeaker
       const canon = await resolveSpeaker(rawSpeaker)
-      if (compareAbort !== aborter) return
+      if (compareAbort !== aborter || aborter.signal.aborted) return
       if (canon) {
         speaker = canon
         speakerInput.value = canon
@@ -806,6 +834,10 @@ export function mountThenVsNow (container, opts = {}) {
         panel.bodyEl.replaceChildren(el('p', 'tvn-thin',
           i === 0 ? 'Starting…' : 'Waits for the first era to finish.'))
       })
+
+      // Move once when both eras appear, never as answers stream in.
+      questionEl.focus({ preventScroll: true })
+      questionEl.scrollIntoView?.({ block: 'start' })
 
       for (let i = 0; i < panels.length; i++) {
         const panel = panels[i]
@@ -879,12 +911,7 @@ export function mountThenVsNow (container, opts = {}) {
         }
       }
     } finally {
-      if (compareAbort === aborter) {
-        clearInterval(waitTimer)
-        compareBtn.disabled = false
-        for (const chip of chipsEl.children) chip.disabled = false
-        compareBtn.textContent = 'Compare'
-      }
+      if (compareAbort === aborter) endComparison()
     }
   }
 
@@ -916,8 +943,7 @@ export function mountThenVsNow (container, opts = {}) {
     destroy () {
       if (destroyed) return
       destroyed = true
-      compareAbort?.abort()
-      clearInterval(waitTimer)
+      if (compareAbort) clearComparison()
       if (host) host.removeEventListener('close', onHostClose)
       root.remove()
     },
