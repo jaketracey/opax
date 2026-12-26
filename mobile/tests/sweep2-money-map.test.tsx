@@ -13,7 +13,7 @@ import { MoneyMapControls } from '../src/features/money/map/MoneyMapControls';
 import { MoneyMapPanel } from '../src/features/money/map/MoneyMapPanel';
 import { MoneyMap } from '../src/features/money/map/MoneyMap';
 import { visibleLabels } from '../src/features/money/map/labels';
-import { reportBand } from './money-band';
+import { reportBand, restHeightForPeek } from './money-band';
 import { withNavigationOptions } from './navigation-options';
 import { pinned } from './pinned';
 
@@ -275,7 +275,6 @@ function settle(
       nativeEvent: { layout: { width: device.width, height: device.stage } },
     }),
   );
-  // The panel measures its own content: its peek adds the handle and a block.
   const content = root
     .findByType(MoneyMapPanel)
     .findByType(ScrollView)
@@ -283,7 +282,9 @@ function settle(
     .find((node) => node.props.onLayout)!;
   act(() =>
     content.props.onLayout({
-      nativeEvent: { layout: { height: natural.peek - 20 - 16 } },
+      nativeEvent: {
+        layout: { height: restHeightForPeek(natural.peek, device.os) },
+      },
     }),
   );
   for (let i = 0; i < 5; i++) {

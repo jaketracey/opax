@@ -47,6 +47,7 @@ type ScrollTarget = {
 export function useAndroidRootScroll(
   scroll: RefObject<ScrollTarget | null>,
   groundColour?: ColorValue,
+  compactTitle = false,
 ) {
   const colors = useColors();
   const ground = groundColour ?? colors.paper;
@@ -70,7 +71,7 @@ export function useAndroidRootScroll(
     (y: number) => {
       if (!root) return;
       offset.current = y;
-      const collapsed = y >= height.current;
+      const collapsed = compactTitle || y >= height.current;
       const elevated = y > 0;
       const key = `${title}:${String(ground)}:${collapsed}:${elevated}`;
       if (applied.current === key) return;
@@ -86,7 +87,7 @@ export function useAndroidRootScroll(
         headerShadowVisible: elevated,
       });
     },
-    [root, title, name, ground, setOptions, colors],
+    [root, title, name, ground, setOptions, colors, compactTitle],
   );
   useLayoutEffect(() => {
     applied.current = '';
@@ -137,27 +138,28 @@ export function useAndroidRootScroll(
      * ground back over a scrolled bar until the scroll state next flipped.
      */
     ownsBar: !!root,
-    title: root ? (
-      <Text
-        accessibilityRole="header"
-        testID="android-root-title"
-        onLayout={(event) => {
-          height.current = event.nativeEvent.layout.height;
-          apply(offset.current);
-        }}
-        style={{
-          fontFamily: interfaceFonts.sansSemiBold,
-          // a11y-ok(raw-font-size): stands in for the native large title on
-          // Android root screens (28/36 sp) and follows the system font size.
-          fontSize: 28,
-          lineHeight: 36,
-          color: colors.ink,
-          paddingTop: rhythm.tight,
-          paddingBottom: rhythm.row,
-        }}
-      >
-        {title}
-      </Text>
-    ) : null,
+    title:
+      root && !compactTitle ? (
+        <Text
+          accessibilityRole="header"
+          testID="android-root-title"
+          onLayout={(event) => {
+            height.current = event.nativeEvent.layout.height;
+            apply(offset.current);
+          }}
+          style={{
+            fontFamily: interfaceFonts.sansSemiBold,
+            // a11y-ok(raw-font-size): stands in for the native large title on
+            // Android root screens (28/36 sp) and follows the system font size.
+            fontSize: 28,
+            lineHeight: 36,
+            color: colors.ink,
+            paddingTop: rhythm.tight,
+            paddingBottom: rhythm.row,
+          }}
+        >
+          {title}
+        </Text>
+      ) : null,
   };
 }

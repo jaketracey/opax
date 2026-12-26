@@ -2,6 +2,8 @@ import { RouteOptions } from '../navigation/preview';
 import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
+import { billKey, electorateId, isPersonId, personSlug } from '../api/ids';
+import { billTextPathPattern, isRecordSlug } from '../api/record-policy';
 import {
   EmptyState,
   LayoutRegion,
@@ -13,6 +15,7 @@ import {
 import { makeStyles } from '../design/use-colors';
 import { RecordDetail, RecordShare } from './split/RecordDetail';
 import {
+  decodeEntry,
   encodeEntry,
   entryForRoute,
   entryFromRoute,
@@ -28,8 +31,8 @@ import type { PaneRow } from './search/ResultsView';
 /**
  * Search. On iPhone (and a compact iPad window) the screen alone; on iPad
  * regular width a split, the results on the left and the chosen person,
- * party, electorate, bill or record in the pane, which opens on the first
- * result row rather than an empty pane.
+ * party, electorate, bill or record in the pane. A link may name a record
+ * to open. Otherwise the pane starts on the first result row.
  */
 export default function Search() {
   const styles = useStyles();
@@ -45,9 +48,44 @@ export default function Search() {
   );
 }
 
+/** Only pin a link the destination can read. A valid record may be
+ * outside the visible shortlist, so validate the key, not membership. */
+function linkedRecord(open?: string): RecordEntry | null {
+  const entry = typeof open === 'string' ? decodeEntry(open) : null;
+  if (!entry?.key.trim()) return null;
+  const { kind, key } = entry;
+  try {
+    if (kind === 'bill') billKey(key);
+    if (
+      kind === 'text' &&
+      !billTextPathPattern.test(`/bill-texts/${key}/index.json`)
+    )
+      return null;
+    if (kind === 'electorate') electorateId(key);
+    if (kind === 'person' || kind === 'search-person') {
+      if (!isPersonId(key)) personSlug(key);
+    }
+    if (kind === 'doc' && !isRecordSlug(key)) return null;
+    return entry;
+  } catch {
+    return null;
+  }
+}
+
 function SearchSplit() {
   const split = useLayout().split;
-  const [selected, setSelected] = useState<RecordEntry | null>(null);
+  const [selection, setSelection] = useState<{
+    entry: RecordEntry;
+    linked: boolean;
+  } | null>(null);
+  const selected = selection?.entry ?? null;
+  const select = useCallback((entry: RecordEntry | null) => {
+    setSelection(entry ? { entry, linked: false } : null);
+  }, []);
+  const onSearch = useCallback((open?: string) => {
+    const entry = linkedRecord(open);
+    setSelection(entry ? { entry, linked: true } : null);
+  }, []);
   const [entries, setEntries] = useState<RecordEntry[]>([]);
   const onRows = useCallback((rows: PaneRow[]) => {
     const next = rows.flatMap((row) => {
@@ -55,9 +93,12 @@ function SearchSplit() {
       return entry ? [entry] : [];
     });
     setEntries(next);
-    // A new search starts on its own first row.
-    setSelected((current) =>
-      current && next.some((e) => encodeEntry(e) === encodeEntry(current))
+    // A link may name a record outside All's first three rows. Keep it
+    // through partial results until a new search or the reader takes over.
+    setSelection((current) =>
+      current &&
+      (current.linked ||
+        next.some((e) => encodeEntry(e) === encodeEntry(current.entry)))
         ? current
         : null,
     );
@@ -69,15 +110,15 @@ function SearchSplit() {
     () =>
       split
         ? {
-            select: (entry: RecordEntry) => setSelected(entry),
+            select,
             selectedKey: effective ? encodeEntry(effective) : null,
           }
         : null,
-    [split, effective],
+    [split, effective, select],
   );
   const list = (
     <SearchSplitContext.Provider value={context}>
-      <SearchScreen onRows={split ? onRows : undefined} />
+      <SearchScreen onRows={split ? onRows : undefined} onSearch={onSearch} />
     </SearchSplitContext.Provider>
   );
   return (
@@ -94,7 +135,7 @@ function SearchSplit() {
         list={list}
         selected={selected}
         initialSelection={() => first}
-        onSelect={setSelected}
+        onSelect={select}
         entryKey={encodeEntry}
         entryRoute={entryRoute}
         entryFromRoute={entryFromRoute}

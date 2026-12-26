@@ -20,7 +20,7 @@ import {
   phoneSceneFloor,
 } from '../src/features/money/map/regions';
 import { emptyReservedRegions } from '../src/design/fold';
-import { reportBand } from './money-band';
+import { reportBand, restHeightForPeek } from './money-band';
 import { withNavigationOptions } from './navigation-options';
 import { pinned } from './pinned';
 
@@ -276,7 +276,6 @@ function settle(
       nativeEvent: { layout: { width: device.width, height: device.stage } },
     }),
   );
-  // The panel measures its own content: its peek adds the handle and a block.
   const content = root
     .findByType(MoneyMapPanel)
     .findByType(ScrollView)
@@ -284,7 +283,9 @@ function settle(
     .find((node) => node.props.onLayout)!;
   act(() =>
     content.props.onLayout({
-      nativeEvent: { layout: { height: natural.peek - 20 - 16 } },
+      nativeEvent: {
+        layout: { height: restHeightForPeek(natural.peek, device.os) },
+      },
     }),
   );
   // The card's pinned parts, as the device measures them at this size: the
@@ -403,20 +404,26 @@ test('a focused disc keeps search and zoom in view on the iPhone SE at AX5', asy
   const device = devices[1]!;
   const natural = { card: 640, peek: 760 };
   const root = await mount(device);
-  expect(root.findByType(MoneyMapPanel).props.focus.node.id).toBe(
-    'donor:mineralogy',
-  );
+  const panel = root.findByType(MoneyMapPanel);
+  expect(panel.props.focus.node.id).toBe('donor:mineralogy');
   settle(root, device, natural);
+  const scroll = panel.findByType(ScrollView);
+  expect(scroll.props.scrollEnabled).toBe(true);
+  expect(scroll.findByProps({ testID: 'money-map-focus-link' })).toBeDefined();
+  expect(scroll.findAllByProps({ testID: 'money-map-handle' })).toHaveLength(0);
   const { controlsBottom, panelTop } = frames(root, device, natural);
   expect(controlsBottom).toBeLessThanOrEqual(panelTop);
 });
 
 test.each([
-  [70, 80],
-  [90, 110],
-])(
+  [70, 80, false],
+  [90, 110, false],
+  // 333 pt pinned card on iOS 18.4. The vertical stack would hide Fit
+  // behind even the minimum-height panel.
+  [84, 147, true],
+] as const)(
   'the iPhone SE at AX5 keeps search and zoom clear of the panel with the jurisdiction %i pt and the picker %i pt (reviewer P2)',
-  async (head, picker) => {
+  async (head, picker, horizontal) => {
     const device = devices.find((d) => d.name === 'iPhone SE at AX5')!;
     const natural = { card: 640, peek: 420 };
     const root = await mount(device);
@@ -431,8 +438,8 @@ test.each([
     part('money-map-card-picker', picker);
     settle(root, device, natural, false);
     const { controlsBottom, panelTop } = frames(root, device, natural);
-    // The sentence gave up its second line before the panel could run over
-    // the controls; the panel keeps its 44 pt floor.
+    // Keep the stack wherever it clears the 44 pt panel, even by 2 pt.
+    expect(controlsOf(root)!.props.horizontal).toBe(horizontal);
     expect(controlsBottom).toBeLessThanOrEqual(panelTop);
     expect(
       root.findByType(MoneyMapPanel).props.maxHeight,

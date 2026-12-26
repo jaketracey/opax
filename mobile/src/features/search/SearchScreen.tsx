@@ -14,13 +14,15 @@ import {
   Platform,
   RefreshControl,
   ScrollView,
+  useWindowDimensions,
   type LayoutChangeEvent,
   type TextInput,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { SearchBarCommands } from 'react-native-screens';
 import { useAccessibilitySize } from '../../design/accessibility';
-import { Screen } from '../../design/primitives';
+import { Group, Screen } from '../../design/primitives';
+import { rhythm } from '../../design/tokens';
 import { useLayout } from '../../design/adaptive';
 import { ActiveSearchActions } from './ActiveSearchActions';
 import { cutsAtSafeTop } from './cut';
@@ -88,9 +90,12 @@ export function searchPhase(
  */
 function SearchContent({
   onRows,
+  onSearch,
 }: {
   /** iPad: the result rows' routes, for the pane and the keyboard. */
   onRows?: Parameters<typeof ResultsView>[0]['onRows'];
+  /** Start a new pane selection once, before any result rows arrive. */
+  onSearch?: (open?: string) => void;
 }) {
   const colors = useColors();
   const params = useLocalSearchParams<Record<string, string>>();
@@ -168,6 +173,7 @@ function SearchContent({
     }
     fieldText(words);
     setEditing(false);
+    onSearch?.(link ? params.open : undefined);
     setSubmitted({ q: words, scope: nextScope });
     if (Platform.OS === 'ios') {
       (search.ref as RefObject<SearchBarCommands | null>).current?.blur();
@@ -186,14 +192,18 @@ function SearchContent({
   }
   function chooseScope(next: Scope) {
     if (!submitted) return;
+    onSearch?.();
     setSubmitted({ ...submitted, scope: next });
     recentSearches.setScope(submitted.q, next);
     scrollToTop(scroll.current, headerBottom);
   }
   function cancel() {
     // A cleared field goes back to idle; otherwise the results return.
-    if (!textRef.current.trim()) setSubmitted(null);
-    else if (submitted) fieldText(submitted.q);
+    if (!textRef.current.trim()) {
+      onSearch?.();
+      onRows?.([]);
+      setSubmitted(null);
+    } else if (submitted) fieldText(submitted.q);
     setEditing(false);
     setFieldActive(false);
     cancelling.current = true;
@@ -216,7 +226,11 @@ function SearchContent({
     // A retained link query must not replay over this reset. Removing it also
     // lets the reader open the same link again after returning to Browse.
     applied.current = params.q ? JSON.stringify(params) : null;
-    if (params.q) router.setParams({ q: undefined });
+    if (params.q)
+      router.setParams({
+        q: undefined,
+        ...(params.open ? { open: undefined } : {}),
+      });
     input.current?.blur();
     (search.ref as RefObject<SearchBarCommands | null>).current?.blur();
     Keyboard.dismiss();
@@ -225,6 +239,7 @@ function SearchContent({
     setFieldActive(false);
     setSubmitted(null);
     controls.setFilters(defaultSpeechFilters);
+    onSearch?.();
     onRows?.([]);
     setTabReset((n) => n + 1);
   });
@@ -265,6 +280,9 @@ function SearchContent({
   }, [params]);
 
   const phase = searchPhase(text, editing, !!submitted);
+  const { height } = useWindowDimensions();
+  const shortEntry =
+    Platform.OS === 'android' && height <= 640 && phase === 'typing';
   // Clearing or cancelling a search shows the idle list from its top, so
   // Recent is the first thing under the field, not the results' offset
   // (sweep 2, item 8.1). The tab reset remounts the scroll view instead.
@@ -302,6 +320,20 @@ function SearchContent({
   // scroll, so the reader can see what they searched (sweep 1, item 1).
   const pinScopes =
     phase === 'results' && Platform.OS === 'ios' && !Platform.isPad;
+  const suggestions =
+    phase === 'typing' ? (
+      <SearchSuggestions
+        q={text}
+        compactTopic={shortEntry}
+        sources={sources}
+        loading={!sources && !failed}
+        failed={failed}
+        onRetry={retry}
+        onSearchSpeeches={() => submit(text, 'speeches')}
+        onAsk={() => askTyped(text)}
+        onSeeAll={seeAll}
+      />
+    ) : null;
   return (
     <>
       <RouteOptions
@@ -326,6 +358,9 @@ function SearchContent({
         // leave the content beneath the bar with the large title collapsed.
         key={tabReset}
         testID="search-screen"
+        // A short phone may have room for only the field and the first match
+        // above the keyboard. Keep the heading in the toolbar while typing.
+        compactAndroidTitle={shortEntry}
         // With the field active the bar is gone (iOS 26), and rows would
         // scroll up through the status bar, above the pinned scope control.
         // Results opened without the field (a link, a Try row, after Cancel)
@@ -347,15 +382,20 @@ function SearchContent({
         }
       >
         {Platform.OS === 'android' ? (
-          <SearchField
-            inputRef={input}
-            value={text}
-            placeholder={placeholder}
-            onChangeText={type}
-            onSubmitEditing={() => submit(text, 'all')}
-            testID="search-input"
-          />
-        ) : null}
+          <Group gap={shortEntry ? rhythm.line : rhythm.section}>
+            <SearchField
+              inputRef={input}
+              value={text}
+              placeholder={placeholder}
+              onChangeText={type}
+              onSubmitEditing={() => submit(text, 'all')}
+              testID="search-input"
+            />
+            {suggestions}
+          </Group>
+        ) : (
+          suggestions
+        )}
         {barHidden && phase === 'results' ? (
           <ActiveSearchActions
             items={actions.unstable_headerRightItems?.() ?? []}
@@ -369,18 +409,7 @@ function SearchContent({
             billsSettled={!!sources || failed}
             visited={asked}
           />
-        ) : phase === 'typing' ? (
-          <SearchSuggestions
-            q={text}
-            sources={sources}
-            loading={!sources && !failed}
-            failed={failed}
-            onRetry={retry}
-            onSearchSpeeches={() => submit(text, 'speeches')}
-            onAsk={() => askTyped(text)}
-            onSeeAll={seeAll}
-          />
-        ) : (
+        ) : phase === 'results' ? (
           <ResultsView
             q={q}
             scope={scope}
@@ -396,7 +425,7 @@ function SearchContent({
             submission={submission}
             showScopes={!pinScopes}
           />
-        )}
+        ) : null}
       </Screen>
     </>
   );

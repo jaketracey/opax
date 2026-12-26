@@ -30,6 +30,7 @@ export const symbols = Object.freeze({
   correct: 'checkmark.circle.fill',
 
   arrowLeft: 'arrow.left',
+  arrowRight: 'arrow.right',
   heartFill: 'heart.fill',
   heart: 'heart',
   exclamationmarkCircle: 'exclamationmark.circle',

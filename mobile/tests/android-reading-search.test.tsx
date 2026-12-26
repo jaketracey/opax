@@ -1,9 +1,13 @@
 import { act, type ReactElement } from 'react';
 import { Keyboard, Platform, ScrollView, TextInput } from 'react-native';
 import TestRenderer from 'react-test-renderer';
-import { NavigationContext } from 'expo-router/react-navigation';
+import {
+  NavigationContext,
+  NavigationRouteContext,
+} from 'expo-router/react-navigation';
 import { Field } from '../src/design/primitives';
 import { SearchField } from '../src/features/search/SearchField';
+import { SearchSuggestions } from '../src/features/search/SearchSuggestions';
 import { RouteOptions } from '../src/navigation/preview';
 import { SearchScreen } from '../src/features/search/SearchScreen';
 import { ResultsScreen } from '../src/features/search/ResultsScreen';
@@ -128,6 +132,54 @@ test.each([SearchScreen, ResultsScreen])(
     await act(async () => view.unmount());
   },
 );
+
+test('Android keeps the Search heading in the toolbar while typing without remounting the field', async () => {
+  Platform.OS = 'android';
+  jest
+    .spyOn(jest.requireActual('react-native'), 'useWindowDimensions')
+    .mockReturnValue({ width: 320, height: 568, scale: 2, fontScale: 1 });
+  const route = { key: 'search-root', name: 'search' };
+  const navigation = {
+    getState: () => ({
+      key: 'root-stack',
+      routeNames: ['search', 'bill/[key]'],
+      routes: [route],
+    }),
+    getParent: () => undefined,
+    isFocused: () => true,
+    addListener: () => () => {},
+    setOptions: jest.fn(),
+  };
+  const view = await mount(
+    <NavigationContext.Provider value={navigation as never}>
+      <NavigationRouteContext.Provider value={route}>
+        <SearchScreen />
+      </NavigationRouteContext.Provider>
+    </NavigationContext.Provider>,
+  );
+  const field = () => view.root.findByType(SearchField);
+  const input = view.root.findByType(TextInput);
+  const title = () =>
+    view.root.findAllByProps({ testID: 'android-root-title' });
+  expect(title().length).toBeGreaterThan(0);
+  await act(async () => field().props.onChangeText('h'));
+  expect(title()).toHaveLength(0);
+  expect(navigation.setOptions).toHaveBeenCalledWith(
+    expect.objectContaining({ headerTitle: 'Search' }),
+  );
+  await act(async () => field().props.onChangeText('housing'));
+  expect(view.root.findByType(TextInput)).toBe(input);
+  expect(view.root.findByType(SearchSuggestions).props.q).toBe('housing');
+  await act(async () => field().props.onSubmitEditing());
+  expect(title().length).toBeGreaterThan(0);
+  expect(view.root.findByType(ResultsView).props.q).toBe('housing');
+  await act(async () => field().props.onChangeText('rent'));
+  expect(title()).toHaveLength(0);
+  await act(async () => field().props.onChangeText(''));
+  expect(title().length).toBeGreaterThan(0);
+  expect(view.root.findByType(TextInput)).toBe(input);
+  await act(async () => view.unmount());
+});
 
 test('Android scopes use full labels and selected tab states; iOS keeps its native picker', async () => {
   Platform.OS = 'android';

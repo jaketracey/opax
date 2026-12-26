@@ -582,6 +582,8 @@ it('snaps to an active vertical fold, leaves its frame empty and pauses resizing
   expect(divider.props.accessibilityHint).toContain('Unfold to resize');
   expect(divider.props.onAccessibilityAction).toBeUndefined();
   expect(divider.props.onStartShouldSetResponder).toBeUndefined();
+  expect(hosts(tree, 'split-widen')).toHaveLength(0);
+  expect(hosts(tree, 'split-narrow')).toHaveLength(0);
   // The row layout puts the detail at the fold's trailing edge: 428 + 24.
   expect(428 + StyleSheet.flatten(divider.props.style).width).toBe(452);
   act(() => setRegions(emptyReservedRegions));
@@ -601,9 +603,10 @@ it.each([
   expect(host(tree, 'split-divider').props.accessibilityState).toBeUndefined();
 });
 it.each([
-  [700, 294, 350],
-  [SPLIT, 370, 440],
-  [951, 399, 476],
+  // The list can grow to half the space left after the divider.
+  [700, 294, 328],
+  [SPLIT, 370, 418],
+  [951, 399, 454],
 ])(
   'phone-regular width %ipt starts at %ipt and resizes within 260 to %ipt',
   async (window, initial, maximum) => {
@@ -666,10 +669,10 @@ it('draws the divider line between the panes off iPad, not at the leading edge',
   const tree = await renderApp();
   const split = host(tree, 'reader-split');
   const children = (split.props.children as unknown[]).filter(Boolean);
-  // list, divider slot, detail: the 1pt slot holds the line in the row.
+  // List, divider slot, detail. No negative insets into either pane.
   expect(children).toHaveLength(3);
   const slot = host(tree, 'split-divider-slot');
-  expect(StyleSheet.flatten(slot.props.style)).toMatchObject({ width: 1 });
+  expect(StyleSheet.flatten(slot.props.style)).toMatchObject({ width: 44 });
   expect(
     slot.findAll(
       (node) =>

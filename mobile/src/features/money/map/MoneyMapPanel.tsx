@@ -62,6 +62,7 @@ import { RowOpenListener } from '../../../design/row-link';
 import { moneyMapEntityRoute } from '../record-routes';
 import { moneyYears } from '../records';
 import { frameOf } from './measure';
+import { panelTarget } from './regions';
 import {
   clusterLabel,
   type MapEdge,
@@ -207,6 +208,18 @@ export function MoneyMapPanel({
     : null;
   const entityLink = useRecordLink(entityRoute ?? undefined);
   const [peek, setPeek] = useState(0);
+  const handleSize = panelTarget();
+  // A short panel can be just one target tall. Put the grip beside the
+  // scroll view when there isn't room for a complete control below it.
+  const beside =
+    maxHeight !== undefined && maxHeight < 2 * handleSize + hairline;
+  // Always report the uncapped, stacked height. The stage uses it to decide
+  // whether to cap the panel in the first place.
+  const measureRest = (contentHeight: number) => {
+    const next =
+      Math.ceil(contentHeight) + handleSize + rhythm.tight + hairline;
+    setPeek((previous) => (previous === next ? previous : next));
+  };
   const height = useSharedValue(0);
   const wanted = expanded
     ? Math.max(peek, Math.round(stageHeight * EXPANDED_SHARE))
@@ -264,12 +277,10 @@ export function MoneyMapPanel({
   const restRef = useRef<View>(null);
   // Every commit, on purpose: the content's height can change without a
   // dependency changing. It sets state only on a difference.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const frame = frameOf(restRef);
     if (!frame || frame.height <= 0) return;
-    const next = Math.ceil(frame.height) + HANDLE + rhythm.block;
-    setPeek((previous) => (previous === next ? previous : next));
+    measureRest(frame.height);
   });
   const { fontScale } = useWindowDimensions();
   const figureBasis = FIGURE_BASIS * Math.max(1, fontScale);
@@ -362,6 +373,7 @@ export function MoneyMapPanel({
     <Animated.View
       style={[
         styles.panel,
+        beside && styles.shortPanel,
         style,
         maxHeight === undefined ? null : { maxHeight },
       ]}
@@ -374,28 +386,33 @@ export function MoneyMapPanel({
           accessibilityLabel={expanded ? 'Collapse details' : 'Expand details'}
           accessibilityState={{ expanded }}
           onPress={toggle}
-          style={styles.handleRow}
+          style={[
+            styles.handleRow,
+            { height: handleSize },
+            beside && { width: handleSize, alignSelf: 'center' },
+          ]}
           testID="money-map-handle"
         >
-          <View style={styles.handle} />
+          {beside ? (
+            <View style={!expanded && styles.pointUp}>
+              <Icon name={symbols.chevronDown} size={18} />
+            </View>
+          ) : (
+            <View style={styles.handle} />
+          )}
         </Pressable>
       </GestureDetector>
       <ScrollView
+        style={beside && styles.shortScroll}
         scrollEnabled={
-          expanded || (maxHeight !== undefined && peek > maxHeight)
+          beside || expanded || (maxHeight !== undefined && peek > maxHeight)
         }
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, beside && styles.shortContent]}
         keyboardShouldPersistTaps="handled"
       >
         <View
           ref={restRef}
-          onLayout={(event) => {
-            const h =
-              Math.ceil(event.nativeEvent.layout.height) +
-              HANDLE +
-              rhythm.block;
-            setPeek((previous) => (previous === h ? previous : h));
-          }}
+          onLayout={(event) => measureRest(event.nativeEvent.layout.height)}
         >
           {focus ? (
             <View style={styles.block}>
@@ -599,7 +616,6 @@ export function MoneyMapPanel({
   );
 }
 
-const HANDLE = 20;
 /** How long after the reader's action a new height still glides (ms). */
 const PANEL_GLIDE_WINDOW = 600;
 const useStyles = makeStyles((colors) =>
@@ -615,16 +631,18 @@ const useStyles = makeStyles((colors) =>
       borderColor: colors.dividerSubtle,
       overflow: 'hidden',
     },
+    shortPanel: {
+      flexDirection: 'row',
+      // At the floor every point of height belongs to the two targets.
+      borderTopWidth: 0,
+      paddingLeft: radii.container,
+    },
+    shortScroll: { flex: 1 },
+    pointUp: { transform: [{ rotate: '180deg' }] },
+    shortContent: { paddingLeft: rhythm.tight, paddingTop: rhythm.tight },
     handleRow: {
-      height: HANDLE,
-      minHeight: HANDLE,
       alignItems: 'center',
       justifyContent: 'center',
-      // Preserve the strip's layout. The panel clips any target extension above
-      // it; a full target needs a design change (SCREEN_A11Y.md).
-      paddingVertical: (minimumTarget - HANDLE) / 2,
-      marginVertical: -((minimumTarget - HANDLE) / 2),
-      zIndex: 1,
     },
     handle: {
       width: 36,
@@ -635,9 +653,8 @@ const useStyles = makeStyles((colors) =>
     },
     content: {
       paddingHorizontal: rhythm.block,
-      // Air under the handle, so a figure never crowds it.
-      paddingTop: rhythm.tight,
-      paddingBottom: rhythm.block,
+      // The taller handle already leaves space above the first line.
+      paddingBottom: rhythm.tight,
       gap: rhythm.block,
     },
     block: { gap: rhythm.tight },

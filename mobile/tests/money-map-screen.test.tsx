@@ -1,8 +1,16 @@
 import { reportBand } from './money-band';
 import { withNavigationOptions } from './navigation-options';
 import { act, type ReactElement } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { colors } from '../src/design/tokens';
+import { emptyReservedRegions } from '../src/design/fold';
+import { mapControlLayout } from '../src/features/money/map/regions';
 import { partyColors, partyColorsDark } from '../src/design/palette';
 import TestRenderer, { type ReactTestInstance } from 'react-test-renderer';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -459,6 +467,88 @@ test('a selected kind without a page keeps its name as plain text', async () => 
   act(() => panel.unmount());
 });
 
+test.each([
+  ['ios', 44],
+  ['android', 48],
+] as const)(
+  '%s gives the grip its own %i target, even when the panel is only one row high',
+  async (platform, target) => {
+    const os = jest.replaceProperty(Platform, 'OS', platform);
+    const onExpanded = jest.fn();
+    const onPeekHeight = jest.fn();
+    const cap = mapControlLayout(
+      { x: 0, y: 0, width: 320, height: 200 },
+      emptyReservedRegions,
+      150,
+      48,
+    ).panelMaxHeight;
+    const panel = (maxHeight?: number) => (
+      <MoneyMapPanel
+        focus={null}
+        totals={{ donations: 1, publicMoney: 2 }}
+        caption=""
+        legend={null}
+        sourceLine={null}
+        stageHeight={200}
+        maxHeight={maxHeight}
+        expanded={false}
+        onExpanded={onExpanded}
+        onClear={jest.fn()}
+        onPeekHeight={onPeekHeight}
+      />
+    );
+    let tree!: TestRenderer.ReactTestRenderer;
+    try {
+      expect(cap).toBe(target);
+      await act(async () => {
+        tree = TestRenderer.create(panel());
+      });
+      const handle = () =>
+        tree.root
+          .findAllByProps({ testID: 'money-map-handle' })
+          .find((n) => typeof n.type === 'string')!;
+      const grip = () => StyleSheet.flatten(handle().props.style);
+      const scroll = () => tree.root.findByType(ScrollView);
+      const body = scroll()
+        .findAllByType(View)
+        .find((n) => n.props.onLayout)!;
+      act(() =>
+        body.props.onLayout({ nativeEvent: { layout: { height: 130.5 } } }),
+      );
+      expect(onPeekHeight).toHaveBeenLastCalledWith(131 + target + 8 + 1);
+      expect(grip().height).toBe(target);
+      expect(grip().marginVertical).toBeUndefined();
+      expect(scroll().props.scrollEnabled).toBe(false);
+      await act(async () => tree.update(panel(cap)));
+      expect(
+        StyleSheet.flatten(byTestID(tree.root, 'money-map-panel')!.props.style),
+      ).toMatchObject({
+        flexDirection: 'row',
+        borderTopWidth: 0,
+        maxHeight: target,
+      });
+      expect(grip()).toMatchObject({ width: target, height: target });
+      expect(handle().props.hitSlop).toBeUndefined();
+      expect(scroll().props.scrollEnabled).toBe(true);
+      expect(byTestID(scroll(), 'money-map-legend-toggle')).toBeDefined();
+      expect(byTestID(scroll(), 'money-map-handle')).toBeUndefined();
+      const press = byTestID(tree.root, 'money-map-handle')!;
+      act(() => press.props.onPress());
+      const pan = tree.root.findAll((n) => n.props.gesture?.kind === 'pan')[0]!
+        .props.gesture;
+      act(() => {
+        pan.handlers.onEnd({ translationY: -40, velocityY: 0 });
+        pan.handlers.onEnd({ translationY: 40, velocityY: 0 });
+        pan.handlers.onEnd({ translationY: 1, velocityY: 0 });
+      });
+      expect(onExpanded.mock.calls).toEqual([[true], [true], [false]]);
+    } finally {
+      if (tree) act(() => tree.unmount());
+      os.restore();
+    }
+  },
+);
+
 test('clearing the focus collapses the panel, so the next focus starts at the peek', async () => {
   const r = await render();
   const refresh = () =>
@@ -475,8 +565,7 @@ test('clearing the focus collapses the panel, so the next focus starts at the pe
       .findAllByProps({ testID: 'money-map-handle' })
       .find((node) => typeof node.type === 'string')!;
   expect(handle().props.accessibilityState).toEqual({ expanded: true });
-  // An extension above the handle is clipped by the panel. This remains a
-  // target-size design exception rather than an unreachable hitSlop fix.
+  // An extension above the handle would be clipped by the panel.
   expect(handle().props.hitSlop).toBeUndefined();
   // The panel's own Clear.
   await act(async () => panel().onClear());
