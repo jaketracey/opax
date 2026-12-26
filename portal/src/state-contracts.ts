@@ -1,3 +1,4 @@
+import { publishedAbn } from '../public/abn.js'
 import { dataTableHTML, guardTableURL, serializeQuery, type Page } from '../public/datatable.js'
 import { shortDate, shortMoney } from '../public/format.js'
 import { STATE_CONTRACTS_ENDPOINT, STATE_CONTRACTS_PATH, stateContractDateBasis, stateContractHref, stateContractLinks, stateContractsTableConfig } from '../public/state-contracts-table.js'
@@ -50,12 +51,10 @@ async function contractRecord(url: URL, env: Env, block: Block, origin: string) 
   const value = row.amount == null ? 'Not recorded' : row.amount.toLocaleString('en-AU', {style:'currency',currency:'AUD'})
   const recordDate = row.award_date && `${stateContractDateBasis(row.id)} ${shortDate(row.award_date)}`
   const intro = [row.jurisdiction, row.agency, recordDate].filter(Boolean).join(' · ')
-  // Some disclosures contain incomplete numbers. Preserve the source value
-  // in those cases without suggesting a link to a particular supplier.
-  const abn = row.supplier_abn?.match(/^(\d{2})(\d{3})(\d{3})(\d{3})$/)?.slice(1).join(' ')
-  const byAbn = abn && STATE_CONTRACTS_PATH + '?' + serializeQuery({q:'ABN ' + abn}, 't')
+  const abn = publishedAbn(row.supplier_abn)
+  const byAbn = abn?.valid ? STATE_CONTRACTS_PATH + '?' + serializeQuery({q:'ABN ' + abn.text}, 't') : null
   const facts = [
-    ['Supplier', row.supplier || 'Not recorded'], ['Published ABN', abn || row.supplier_abn, byAbn],
+    ['Supplier', row.supplier || 'Not recorded'], ['Published ABN', abn?.text, byAbn],
     ['Contract start', row.start_date && stateContractDateBasis(row.id) !== 'Contract start' ? shortDate(row.start_date) : null],
     ['End date', row.end_date && shortDate(row.end_date)],
     ['Contract number', row.contract_number], ['Financial year', row.financial_year],

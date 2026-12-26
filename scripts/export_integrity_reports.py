@@ -31,7 +31,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from parli.ingest.integrity import common  # noqa: E402
+from parli.ingest.integrity import common, sa_icac  # noqa: E402
 from parli.ingest.integrity.run import ADAPTERS  # noqa: E402
 from parli.ingest.integrity import transcripts as tx  # noqa: E402
 
@@ -240,6 +240,10 @@ def main(argv=None):
             records = [tidy_record(r) for r in snap["records"]]
             for r in records:
                 check_record(r)
+        if code == "sa_icac":
+            # A held refresh may reuse a snapshot collected before the link check.
+            for r in records:
+                sa_icac.qualify_statement_pdf(r)
         loaded[code] = (snap, records)
     transcripts = export_transcripts(out, {c: {"name": s["name"], "short": s["short"], "jurisdiction": s["jurisdiction"]} for c, (s, _) in loaded.items()},
                                      {c: recs for c, (_, recs) in loaded.items()}, files)

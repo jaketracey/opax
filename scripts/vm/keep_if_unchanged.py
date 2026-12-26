@@ -40,6 +40,7 @@ when the repo cannot be read or the path is outside it.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -206,6 +207,27 @@ def keep_if_unchanged(
     return True
 
 
+REPORT_MANIFESTS = {"portal/public/integrity-reports/manifest.json", "portal/public/royal-commissions/manifest.json"}
+
+
+def _file_info(path: Path) -> dict:
+    data = path.read_bytes()
+    return {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+
+
+def _verified_report_manifest(path: Path) -> dict:
+    """Verify the exporter output before restoring any stamps. Never bless an existing mismatch."""
+    _, doc = _read_new(path, True)
+    files = doc.get("files") if isinstance(doc, dict) else None
+    if not isinstance(files, dict) or not files:
+        raise NewFileError(f"{path} has no file inventory")
+    for name, entry in files.items():
+        asset = path.parent / name
+        if asset.name != name or asset.is_symlink() or not asset.is_file() or _file_info(asset) != entry:
+            raise NewFileError(f"{path}: {name} does not match the export manifest")
+    return doc
+
+
 def sweep(
     paths: Iterable[Union[str, Path]],
     repo: Union[str, Path, None] = None,
@@ -224,12 +246,17 @@ def sweep(
     if r.returncode != 0:
         raise RepoError(f"git diff failed: {r.stderr.decode(errors='replace')[:200]}")
     out: dict = {"examined": 0, "kept": [], "changed": [], "unreadable": []}
-    for raw in r.stdout.split(b"\0"):
-        if not raw:
-            continue
-        rel = raw.decode()
-        if not rel.lower().endswith(".json"):
-            continue
+    modified = [raw.decode() for raw in r.stdout.split(b"\0") if raw.lower().endswith(b".json")]
+    manifests = {rel: _verified_report_manifest(repo_root / rel) for rel in modified if rel in REPORT_MANIFESTS}
+    # Compare each report manifest last, after its files have their final bytes.
+    for rel in sorted(modified, key=manifests.__contains__):
+        if rel in manifests:
+            doc = manifests[rel]
+            restored = {Path(p).name for p in out["kept"] if Path(p).parent == Path(rel).parent}
+            if restored:
+                for name in restored & doc["files"].keys():
+                    doc["files"][name] = _file_info(repo_root / Path(rel).parent / name)
+                _atomic_write(repo_root / rel, (_canonical(doc) + "\n").encode())
         out["examined"] += 1
         try:
             (out["kept"] if keep_if_unchanged(rel, repo_root / rel, repo=repo_root, ignore_re=ignore_re)
@@ -263,6 +290,9 @@ def main(argv: list[str] | None = None) -> int:
             ap.error("--sweep takes paths, not committed-path / new-file")
         try:
             res = sweep(args.sweep, repo=args.repo, ignore_re=ignore)
+        except NewFileError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 2
         except (RepoError, OSError) as e:
             print(f"error: {e}", file=sys.stderr)
             return 3

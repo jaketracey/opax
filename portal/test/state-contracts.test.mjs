@@ -88,6 +88,32 @@ test('following a published ABN finds the same number across jurisdictions, excl
   assert.doesNotMatch(await csv.text(), /act:other/);
 });
 
+test('a failed ABN check keeps the published number searchable without suggesting a supplier match', async t => {
+  const failed = awards.find(({row}) => row.id === 'qld:0d1696af39b944955d1447f37fc5ae89805349c6');
+  const short = awards.find(({row}) => row.id === 'act:pfs5-8d64:164');
+  const missing = awards.find(({row}) => row.id === 'tas:14917');
+  const local = await tableDatabase({memorySQL:true, datasets:{'state-contracts':[failed, short, missing]}});
+  t.after(() => local.close());
+  const env = {TABLE_DB:local.db, ASSETS:{fetch:async () => Response.json(receipt)}};
+  const abnField = async ({row}) => {
+    const url = new URL(STATE_CONTRACTS_PATH, 'https://opax.com.au');
+    url.searchParams.set('record', row.id);
+    const page = await stateContractsPage(url, env, (_title,_desc,body) => body);
+    assert.equal(page.status, 200);
+    const doc = new JSDOM(page.prerender).window.document;
+    return [...doc.querySelectorAll('.state-contract-record dt')].find(dt => dt.textContent === 'Published ABN')?.nextElementSibling;
+  };
+  const invalid = await abnField(failed);
+  assert.equal(invalid.querySelector('a'), null);
+  assert.match(invalid.textContent, /^86087097717 .*checksum/);
+  const incomplete = await abnField(short);
+  assert.equal(incomplete.querySelector('a'), null);
+  assert.match(incomplete.textContent, /^53858852 .*11 digits/);
+  assert.equal(await abnField(missing), undefined);
+  const result = await contracts.handler(env, {jurisdiction:'qld', supplier:'ABN 86087097717'});
+  assert.deepEqual(result.rows.map(row => row.supplier_abn), ['86087097717']);
+});
+
 test('each additional jurisdiction is queryable and keeps its publisher and published value basis', async () => {
   const examples = [
     ['NSW', 'nsw:etendering:43902628-a10f-07da-1b0f26a184832ed9', 5700000000, 'data.open-contracting.org'],

@@ -100,3 +100,34 @@ test('a missing or failed recipient shows the error state, not a script error', 
     for (const [key, value] of Object.entries(saved)) if (value === undefined) delete globalThis[key]; else globalThis[key] = value;
   }
 });
+
+test('recipient identity keeps a bad source number visible without linking it to the register', async () => {
+  const {JSDOM} = await import('jsdom');
+  const {mountGrantRecipient} = await import('../public/grant-recipient.js');
+  const dom = new JSDOM('<main></main>', {url: 'https://opax.test/money/grants'});
+  const saved = {document: globalThis.document, location: globalThis.location, fetch: globalThis.fetch, window: globalThis.window};
+  Object.assign(globalThis, {window: dom.window, document: dom.window.document, location: dom.window.location});
+  try {
+    for (const [abn, valid] of [['39497690291', false], ['96010643909', true]]) {
+      const id = 'abn:' + abn;
+      const data = {id, abn, abn_method:'source', n:'Example', k:'company', jur:'qld', grants:[], by:{}, t:0, c:0};
+      globalThis.fetch = async path => {
+        if (path === '/graph/grants.qld.json') return Response.json({meta:{}, recipients:[{id,sh:0}], programs:[]});
+        if (path === '/grants/qld/shard-00.json') return Response.json({[fileKey(id)]:data});
+        return Response.json({});
+      };
+      const root = document.querySelector('main');
+      const view = mountGrantRecipient(root, {jurisdiction:'qld', id});
+      await view.ready;
+      const identity = root.querySelector('#recipient-identity');
+      assert.ok(identity, root.textContent);
+      assert.match(identity.textContent, valid ? /96 010 643 909/ : /39497690291 .*checksum/);
+      const register = identity.querySelector('a[href*="abr.business.gov.au"]');
+      assert.equal(register?.href, valid ? 'https://abr.business.gov.au/ABN/View?abn=' + abn : undefined);
+      view.destroy();
+    }
+  } finally {
+    Object.assign(globalThis, saved);
+    dom.window.close();
+  }
+});

@@ -1,3 +1,4 @@
+import { publishedAbn } from './abn.js?v=1ad95f42ac'
 import {hydrateRecordCore} from './record-core.js';
 import {donorDisclosure,donorLookup,donorDisplayText,donorLabelHTML} from './donor-disclosure.js?v=2fc9bfa365';
 import {loadDonorViewIndex} from './donor-views.js?v=890db601f8';
@@ -136,8 +137,7 @@ export function yearSpan (by, years) {
 }
 
 export function formatABN (abn) {
-  const d = String(abn || '').replace(/\D/g, '')
-  return d.length === 11 ? `${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5, 8)} ${d.slice(8)}` : d
+  return publishedAbn(abn)?.text || ''
 }
 
 /** num/den, or null when the denominator is nothing (so the UI can say "not recorded" rather than 0%). */
@@ -1363,10 +1363,12 @@ export function mountGrants (container, opts = {}) {
 
     const meta = el('p', 'gr-detail-meta')
     const bits = []
-    if (d.abn) bits.push(`ABN ${formatABN(d.abn)}`)
-    if (d.abr && d.abr.name && d.abr.name.toLowerCase() !== d.n.toLowerCase()) bits.push(`registered as ${d.abr.name}`)
-    if (d.abr && d.abr.status && d.abr.status !== 'ACT') bits.push('ABN cancelled')
-    if (d.abr && d.abr.state) bits.push(`${d.abr.state}${d.abr.postcode ? ' ' + d.abr.postcode : ''}`)
+    const abn = publishedAbn(d.abn)
+    const registration = abn?.valid ? d.abr : null
+    if (abn) bits.push(`ABN ${abn.text}`)
+    if (registration?.name && registration.name.toLowerCase() !== d.n.toLowerCase()) bits.push(`registered as ${registration.name}`)
+    if (registration?.status && registration.status !== 'ACT') bits.push('ABN cancelled')
+    if (registration?.state) bits.push(`${registration.state}${registration.postcode ? ' ' + registration.postcode : ''}`)
     if (d.aliases && d.aliases.length) bits.push(`also recorded as ${d.aliases.slice(0, 4).join('; ')}${d.aliases.length > 4 ? ` and ${d.aliases.length - 4} more` : ''}`)
     meta.textContent = bits.join(' · ')
     if (bits.length) td.appendChild(meta)
