@@ -7,6 +7,7 @@ import { clip, fold, siteUrl } from './record-common'
 import { inWindow, object, publishedResult, records, sourceUrl, validWindow, type RecordRow } from './published-records'
 import { readToolAsset, type ToolDefinition, type ToolEnv } from './types'
 import { pressHeadlineAndText, pressTitle } from '../press-title'
+import { correctPressResource, pressCreatedFilter } from '../press-corrections'
 import { joinedSourceName } from '../source-text-fidelity'
 import { titledSpeaker } from '../ask-member-label'
 import { resolveRosterName } from './reference-people'
@@ -49,8 +50,9 @@ function metadata(raw: RecordRow) {
 }
 async function original(env: ToolEnv, slug: string): Promise<RecordRow> {
   if (!env.kb || !SLUG.test(slug)) throw new Error('Corpus reader unavailable')
-  const data = await env.kb(`/slug/${slug}?show=basic&show=origin&show=extra&show=values&show=extracted&extracted=text`)
-  if (data.slug && data.slug !== slug) throw new Error('Corpus identity mismatch')
+  const raw = await env.kb(`/slug/${slug}?show=basic&show=origin&show=extra&show=values&show=extracted&extracted=text`)
+  if (raw.slug && raw.slug !== slug) throw new Error('Corpus identity mismatch')
+  const data = correctPressResource(slug, raw)
   const texts = object(object(data.data).texts), standard = Object.keys(texts).filter(k => /^body(?:-\d+)?$/.test(k))
   const keys = standard.length ? standard : Object.keys(texts).filter(k => /^t-body(?:-\d+)?$/.test(k))
   const body = keys.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map(k => String(object(object(texts[k]).value).body ?? '')).join('')
@@ -137,7 +139,10 @@ export const tool: ToolDefinition = {
       if (chambers) clauses.push(chambers.length > 1 ? { or: chambers.map(c => label('chamber', c)) } : label('chamber', chambers[0]))
       if (parties?.length) clauses.push({ or: parties.map(p => label('party', p)) })
       if (aliases.length) clauses.push({ or: aliases.map(collaborator => ({ prop: 'origin_collaborator', collaborator })) })
-      if (args.since || args.until) clauses.push({ prop: 'created', ...(args.since ? { since: args.since + 'T00:00:00Z' } : {}), ...(args.until ? { until: args.until + 'T23:59:59Z' } : {}) })
+      if (args.since || args.until) {
+        const created = { prop: 'created', ...(args.since ? { since: args.since + 'T00:00:00Z' } : {}), ...(args.until ? { until: args.until + 'T23:59:59Z' } : {}) }
+        clauses.push(args.kind === 'press_release' ? pressCreatedFilter(created) : created)
+      }
       if (args.kind === 'speech' && venue !== 'all') clauses.push(venue === 'committee' ? { or: COMMITTEES.map(c => label('chamber', c)) } : { not: { or: COMMITTEES.map(c => label('chamber', c)) } })
       const { kb } = env, usable = (r: RecordRow) => typeof r.slug === 'string' && SLUG.test(r.slug) && !skip.has(r.slug)
       if (args.kind === 'speech' && aliases.length && args.query) byTitle = async () => {

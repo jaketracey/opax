@@ -1,6 +1,7 @@
-"""PM Transcripts titles: decoded once at fetch and again when an older stored row is mapped
-for the knowledge box (speeches-press-005)."""
+"""Publisher dates, attribution and title handling for government releases."""
+import json
 import sqlite3
+from types import SimpleNamespace
 
 from parli.ingest import words_press_releases as words
 
@@ -55,6 +56,30 @@ def test_mapping_leaves_other_sources_and_clean_titles_alone():
     assert words.map_press_release(row)["extra"]["metadata"]["headline"] == "Q&A"
 
 
+def test_qld_statement_day_agrees_with_the_publisher_and_mapped_resource():
+    # https://statements.qld.gov.au/statements/106704 displays Tuesday 22 December at 08:00 AM.
+    article = {"@type": "NewsArticle", "headline": "Silver project",
+               "datePublished": "2026-12-21T22:00:00.0000000Z", "articleBody": "Project announcement."}
+    page = f'<script type="application/ld+json">{json.dumps(article)}</script>'
+    session = SimpleNamespace(get=lambda url, **kwargs: SimpleNamespace(status_code=200, text=page))
+    row = words.fetch_qld_statement(session, 106704)
+    assert row["date"] == "2026-12-22"
+    resource = words.map_press_release(row)
+    assert resource["origin"]["created"] == "2026-12-22T00:00:00Z"
+    assert resource["extra"]["metadata"]["date"] == "2026-12-22"
+    assert resource["title"].endswith("2026-12-22")
+
+
+def test_qld_midnight_boundary_and_already_local_values():
+    day = words._qld_publication_date
+    assert day("2026-12-31T13:59:59Z") == "2026-12-31"
+    assert day("2026-12-31T14:00:00+00:00") == "2027-01-01"
+    assert day("2026-12-31T23:59:59+10:00") == "2026-12-31"
+    assert day("2026-12-31T23:59:59") == "2026-12-31"
+    assert day("2026-12-31") == "2026-12-31"
+    assert day(None) is None
+
+
 # premier.vic.gov.au (speeches-press-014): a title that names the Premier as author takes the
 # Premier in office on the date; other unattributed releases stay unattributed.
 class VicResponse:
@@ -98,6 +123,21 @@ def test_vic_government_changes_to_carroll_on_28_july_2026():
     assert words.government_for("vic", "2026-07-27") == ("Allan (Labor)", "Labor")
     assert words.government_for("vic", "2026-07-28") == ("Carroll (Labor)", "Labor")
     assert words.government_for("vic", "2023-09-26") == ("Andrews (Labor)", "Labor")
+
+
+def test_vic_new_premier_from_swearing_in_and_no_inferred_coalition_party():
+    assert words.government_for("vic", "2026-11-29") == ("Carroll (Labor)", "Labor")
+    assert words.government_for("vic", "2026-11-30") == ("Wilson (Coalition)", None)
+    row = vic("Statement from the Premier", "2026-12-18")
+    assert (row["speaker"], row["role"], row["party"]) == ("Jess Wilson", "Premier", None)
+    mapped = words.map_press_release(row)
+    assert mapped["origin"]["collaborators"] == ["Jess Wilson"]
+    labels = {r["labelset"]: r["label"] for r in mapped["usermetadata"]["classifications"]}
+    assert labels["government"] == "Wilson (Coalition)"
+    assert "party" not in labels
+    named = vic("Statement from the Premier", "2026-12-18",
+                "<p>Quotes attributable to Minister for Education Brad Rowswell</p>")
+    assert (named["speaker"], named["party"]) == ("Brad Rowswell", None)
 
 
 def test_vic_titles_that_name_no_author_stay_unattributed():

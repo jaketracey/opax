@@ -2,6 +2,7 @@
 // sends summary null, search rows carry word_count, and the web clients leave
 // short turns out of /api/brief. Other kinds and unknown lengths keep the brief.
 import {speechPresentation, joinMixedSpeakers} from '../src/mixed-speakers.ts';
+import {correctPressResource} from '../src/press-corrections.ts';
 import {pressHeadlineAndText, pressTitle} from '../src/press-title.ts';
 import * as passageText from '../src/passage-text.ts';
 import test from 'node:test';
@@ -27,7 +28,7 @@ async function readTurn({body='',metadata={},kind='speech',slug='speech-1'}={}) 
     usermetadata:{classifications:[{labelset:'kind',label:kind}]},extra:{metadata},
     data:{texts:{body:field(body),'da-summary-t-body':field('Machine brief.')}}};
   const api=runInNewContext(pick('SHORT_TURN_WORDS','shortTurn','apiResource')+'; apiResource',{
-    ...passageText, Response, speechPresentation, joinMixedSpeakers, pressHeadlineAndText, pressTitle, isWitness, belongsToScope,
+    ...passageText, Response, speechPresentation, joinMixedSpeakers, correctPressResource, pressHeadlineAndText, pressTitle, isWitness, belongsToScope,
     isPublicSlug:()=>true, DIVISION_SLUG_RE:/^division-/, speakerAttribution:async()=>null,
     cacheRequest:()=>new Request('https://opax.test/cache'), cacheBypass:()=>true,
     kbFetch:async()=>Response.json(record), json:data=>Response.json(data),

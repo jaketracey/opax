@@ -26,6 +26,7 @@ Usage:
 from parli.ingest import http as source_http
 
 import argparse
+from collections import Counter, defaultdict
 import hashlib
 import re
 import sqlite3
@@ -65,7 +66,6 @@ MULTI_SPACE_RE = re.compile(r"[ \t]+")
 SPEAKER_TIME_RE = re.compile(r"\((\d{1,2}:\d{2})\)\s*:?\s*$")
 SPEAKER_ELECTORATE_RE = re.compile(r"^(.+?)\s*\(([^)]+)\)\s*(?:\((\d{1,2}:\d{2})\))?\s*:?\s*$")
 
-BATCH_SIZE = 500
 REQUEST_DELAY = 0.15  # seconds between page fetches
 
 SESSION = source_http.Session()
@@ -127,12 +127,11 @@ def mark_day_ingested(
 ) -> None:
     """Mark a sitting day as successfully ingested."""
     db.execute(
-        """INSERT OR REPLACE INTO vic_hansard_progress
+        """INSERT INTO vic_hansard_progress
            (sitting_date, chamber, entry_id, speeches_count)
            VALUES (?, ?, ?, ?)""",
         (sitting_date, chamber, entry_id, count),
     )
-    db.commit()
 
 
 # --------------------------------------------------------------------------- #
@@ -160,8 +159,7 @@ def fetch_sitting_days(
             r.raise_for_status()
             data = r.json()
         except Exception as e:
-            print(f"  API error on page {page}: {e}")
-            break
+            raise IncompleteSitting(f"Victorian Hansard index page {page} failed: {e}") from e
 
         hits = data.get("result", {}).get("hits", [])
         if not hits:
@@ -234,77 +232,62 @@ def _parse_speaker_attribution(text: str) -> tuple[str, str]:
     return text.strip().rstrip(":").strip(), ""
 
 
+class IncompleteSitting(RuntimeError):
+    """A partial sitting must remain eligible for the next nightly run."""
+
+
+DETAIL_LINK = re.compile(r"/hansard-details/(HANSARD-\d+-\d+)(?:#(.*))?$", re.I)
+
+
+def _detail_page(url: str) -> BeautifulSoup:
+    response = SESSION.get(url, timeout=30)
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
+    if not soup.select_one("div.HpsHansard"):
+        raise IncompleteSitting(f"Missing Hansard content at {url}")
+    return soup
+
+
 def scrape_sitting_day(online_href: str, chamber: str, sitting_date: str) -> list[dict]:
-    """
-    Scrape all speeches from a single sitting day.
+    """Stage every advertised HTML entry before writing any of the day's rows."""
+    first = DETAIL_LINK.search(online_href)
+    if not first:
+        raise IncompleteSitting(f"Unrecognised Victorian Hansard link: {online_href}")
+    first_id = first.group(1).upper()
+    soup = _detail_page(BASE_URL + online_href)
 
-    Follows the 'Read online' link which points to the first entry of the day.
-    That page contains sidebar links to all entries for the day. We scrape the
-    single page which contains all the speeches for that entry (one entry =
-    one topic/debate block).
+    # A separate daily PDF also has a HANSARD id. Only HTML detail links are
+    # fetchable as entries. A 404 on one of those is a real missing page.
+    entries = defaultdict(set)
+    for anchor in soup.select("a[href]"):
+        match = DETAIL_LINK.search(anchor["href"])
+        if match:
+            fragments = entries[match.group(1).upper()]
+            # Division markers share the memberAnchor class but are not turns.
+            if "memberAnchor" in anchor.get("class", []) and re.fullmatch(r"\d+(?:X\d+)?", match.group(2) or ""):
+                fragments.add(match.group(2))
+    if not entries:
+        raise IncompleteSitting(f"No Hansard entry links for {chamber} {sitting_date}")
+    entries.setdefault(first_id, set())
 
-    Strategy:
-      1. Fetch the first entry page.
-      2. Collect all unique entry IDs from the sidebar links.
-      3. Fetch each entry page and extract speeches.
-    """
-    url = BASE_URL + online_href
-    try:
-        r = SESSION.get(url, timeout=30)
-        r.raise_for_status()
-    except Exception as e:
-        print(f"    Error fetching {url}: {e}")
-        return []
-
-    soup = BeautifulSoup(r.text, "html.parser")
-
-    # Collect all entry IDs for this sitting day from sidebar links
-    entry_ids = set()
-    for a_tag in soup.find_all("a", href=True):
-        href = a_tag["href"]
-        m = re.search(r"HANSARD-(\d+)-(\d+)", href, re.IGNORECASE)
-        if m:
-            full_id = f"HANSARD-{m.group(1)}-{m.group(2)}"
-            entry_ids.add(full_id)
-
-    # Sort entry IDs by the numeric suffix (order of proceedings)
-    sorted_entries = sorted(entry_ids, key=lambda x: int(x.rsplit("-", 1)[-1]))
-
-    all_speeches = []
-
-    # Extract speeches from the first page we already have
-    first_id = online_href.rsplit("/", 1)[-1].upper()
-    page_speeches = _extract_speeches_from_page(soup, chamber, sitting_date)
-    all_speeches.extend(page_speeches)
-    processed = {first_id}
-
-    # Fetch remaining entry pages
-    to_fetch = [e for e in sorted_entries if e.upper() not in processed]
-    for idx, entry_id in enumerate(to_fetch):
-        processed.add(entry_id.upper())
-
-        entry_url = f"{BASE_URL}/parliamentary-activity/hansard/hansard-details/{entry_id}"
-        try:
+    speeches = []
+    for entry_id in sorted(entries, key=lambda key: int(key.rsplit("-", 1)[1])):
+        if entry_id == first_id:
+            page = soup
+        else:
             time.sleep(REQUEST_DELAY)
-            r = SESSION.get(entry_url, timeout=30)
-            r.raise_for_status()
-        except requests.exceptions.HTTPError as e:
-            if r.status_code == 404:
-                continue  # some IDs are PDF references, not pages
-            print(f"\n    Error fetching {entry_url}: {e}")
-            continue
-        except Exception as e:
-            print(f"\n    Error fetching {entry_url}: {e}")
-            continue
-
-        entry_soup = BeautifulSoup(r.text, "html.parser")
-        page_speeches = _extract_speeches_from_page(entry_soup, chamber, sitting_date)
-        all_speeches.extend(page_speeches)
-
-        if (idx + 1) % 20 == 0:
-            print(f" [{idx+1}/{len(to_fetch)}]", end="", flush=True)
-
-    return all_speeches
+            page = _detail_page(f"{BASE_URL}/parliamentary-activity/hansard/hansard-details/{entry_id}")
+        # A valid entry may be procedural. Check the linked speaker anchors
+        # before the text cleaner removes interjections and short passages.
+        # The index numbers repeat appearances across the whole sitting (100X8),
+        # whereas each detail page restarts at 100. Compare counts by base ID.
+        expected = Counter(re.sub(r"X\d+$", "", ref) for ref in entries[entry_id])
+        wrappers = Counter(re.sub(r"X\d+$", "", el["id"])
+                           for el in page.select('.HpsHansard [data-js-hook="speech-wrapper"][id]'))
+        if expected - wrappers:
+            raise IncompleteSitting(f"Missing linked speech wrappers in {entry_id}")
+        speeches.extend(_extract_speeches_from_page(page, chamber, sitting_date))
+    return speeches
 
 
 def _extract_speeches_from_page(
@@ -482,6 +465,40 @@ def _normalize_name(name: str) -> str:
 # Main ingestion loop
 # --------------------------------------------------------------------------- #
 
+def _store_sitting(db: sqlite3.Connection, day: dict, chamber: str, speeches: list[dict]) -> int:
+    """Commit rows and progress together. Preserve existing citation IDs on retry."""
+    if not speeches:
+        raise IncompleteSitting(f"No speeches parsed for {chamber} {day['date']}")
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        if is_day_ingested(db, day["date"], chamber):
+            return 0
+        # The old batch loader could commit rows before writing progress.
+        # Match occurrences, not just distinct texts. An edited proof needs
+        # review rather than a second copy under a new citation ID.
+        stored = Counter(tuple(row) for row in db.execute(
+            """SELECT speaker_name, topic, text FROM speeches
+               WHERE source='vic_hansard' AND date=? AND chamber=?""", (day["date"], chamber)))
+        added = 0
+        for speech in speeches:
+            key = speech["speaker_name"], speech["topic"], speech["text"]
+            if stored[key]:
+                stored[key] -= 1
+                continue
+            db.execute(
+                """INSERT INTO speeches (speaker_name, party, electorate, chamber, date, topic,
+                                         text, word_count, source, state)
+                   VALUES (?, '', ?, ?, ?, ?, ?, ?, 'vic_hansard', 'vic')""",
+                (speech["speaker_name"], speech["electorate"], chamber, day["date"],
+                 speech["topic"], speech["text"], speech["word_count"]),
+            )
+            added += 1
+        if any(stored.values()):
+            raise IncompleteSitting(f"Existing rows differ from {chamber} {day['date']}, review required")
+        mark_day_ingested(db, day["date"], chamber, day["id"], len(speeches))
+    return added
+
+
 def ingest_house(
     db: sqlite3.Connection,
     house_id: str,
@@ -507,7 +524,7 @@ def ingest_house(
         print(f"  Limited to {max_days} days")
 
     total_speeches = 0
-    pending = 0
+    failures = []
     skipped = 0
 
     for i, day in enumerate(days):
@@ -520,55 +537,21 @@ def ingest_house(
 
         print(f"  [{i+1}/{len(days)}] {sitting_date} ({day['status']})...", end="", flush=True)
 
-        speeches = scrape_sitting_day(day["online_href"], chamber, sitting_date)
-
-        day_count = 0
-        for speech in speeches:
-            row = (
-                None,
-                speech["speaker_name"],
-                "",  # party -- could be enriched later
-                speech["electorate"],
-                speech["chamber"],
-                speech["date"],
-                speech["topic"],
-                speech["text"],
-                speech["word_count"],
-                "vic_hansard",
-                "vic",
-            )
-            for attempt in range(10):
-                try:
-                    db.execute(
-                        """INSERT INTO speeches
-                           (person_id, speaker_name, party, electorate, chamber,
-                            date, topic, text, word_count, source, state)
-                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                        row,
-                    )
-                    day_count += 1
-                    pending += 1
-                    break
-                except sqlite3.IntegrityError:
-                    break  # duplicate
-                except sqlite3.OperationalError as e:
-                    if "locked" in str(e) and attempt < 9:
-                        time.sleep(2 * (attempt + 1))
-                        continue
-                    raise
-
-            if pending >= BATCH_SIZE:
-                db.commit()
-                pending = 0
-
-        db.commit()
-        mark_day_ingested(db, sitting_date, chamber, day["id"], day_count)
+        try:
+            speeches = scrape_sitting_day(day["online_href"], chamber, sitting_date)
+            day_count = _store_sitting(db, day, chamber, speeches)
+        except (requests.RequestException, IncompleteSitting) as exc:
+            failures.append(sitting_date)
+            print(f" incomplete: {exc}")
+            continue
         total_speeches += day_count
         print(f" {day_count} speeches")
 
     if skipped:
         print(f"  Skipped {skipped} already-ingested days")
 
+    if failures:
+        raise IncompleteSitting(f"{chamber} sitting days incomplete: {', '.join(failures)}")
     return total_speeches
 
 
@@ -622,15 +605,16 @@ def main():
         houses = [HOUSE_LA, HOUSE_LC]
 
     grand_total = 0
+    failures = []
     for house_id in houses:
-        count = ingest_house(
-            db,
-            house_id,
-            since=args.since,
-            max_days=args.max_days,
-            test_mode=args.test,
-        )
-        grand_total += count
+        try:
+            grand_total += ingest_house(
+                db, house_id, since=args.since, max_days=args.max_days, test_mode=args.test,
+            )
+        except IncompleteSitting as exc:
+            failures.append(str(exc))
+    if failures:
+        raise SystemExit("\n".join(failures))
 
     # Summary
     print(f"\n{'='*60}")

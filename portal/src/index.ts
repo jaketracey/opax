@@ -179,6 +179,7 @@ import { SUPPLIER_ID_RE, supplierRowsPath } from '../public/supplier-row-buckets
 import { MONEY_GRAPH_PATHS, MONEY_PARTIES_PATH } from '../public/money-parties.js'
 import {renderMoneyConnectionsTable} from './money-connections-table'
 import { pressHeadlineAndText, pressTitle } from './press-title'
+import { correctPressResource, correctedPressTitle, pressCreatedFilter } from './press-corrections'
 import { photoFor, validStory, STORY_VERSION as STORY_SLIDES_VERSION, type PhotoCatalogue, type StoryFormat } from './story'
 import { withTranscriptNote, transcriptNoteResponse } from './transcript-answer'
 import { withMachineNotice, machineNoticeResponse, mapAnswerPayload, withSummaryNotice, withStoryNotice, storedNoticeResponse, MACHINE_SUMMARY_WORDS, MACHINE_SUMMARY_PREFIX } from './machine-notice'
@@ -259,6 +260,7 @@ function filterExpression(f: {
   since?: string | null
   until?: string | null
   venue?: string | null
+  checkReleaseDates?: boolean
 }): Record<string, unknown> | null {
   const clauses: Record<string, unknown>[] = [{ not: { prop: 'label', labelset: 'kind', label: 'news' } }]
   if (f.kind && f.kind !== 'all') {
@@ -286,11 +288,12 @@ function filterExpression(f: {
   const since = f.since || (from ? `${from}-01-01` : null)
   const until = f.until || (to ? `${to}-12-31` : null)
   if (since || until) {
-    clauses.push({
+    const created = {
       prop: 'created',
       ...(since ? { since: `${since}T00:00:00Z` } : {}),
       ...(until ? { until: `${until}T23:59:59Z` } : {}),
-    })
+    }
+    clauses.push(f.checkReleaseDates && since ? pressCreatedFilter(created) : created)
   }
   // Title ("generic") fields hold only "Name — date". A paragraph match there
   // is retrieval noise: under a tight speaker filter the whole context can end
@@ -627,10 +630,10 @@ async function apiSearch(request: Request, url: URL, env: Env, ctx: ExecutionCon
   // inside one result set costs no upstream call and no rate-limit quota.
   const keyParams = (drop: string[]) => cacheKeyParams(url.searchParams, drop)
   // Retire older snippets, windows without retrieval-mode metadata, and rows without recorded source URLs or word_count.
-  const pageKey = cacheRequest('search', await sha256Hex(`${env.CACHE_EPOCH}\n${options.suggest ? 'suggest-noop-v1' : 'predict'}\nyears-topics-v3-split-speakers-passage-v5-no-label-mixed-speakers-v1-bounded-v1-source-url-v2-word-count-v1\n${keyParams(['nocache'])}`))
+  const pageKey = cacheRequest('search', await sha256Hex(`${env.CACHE_EPOCH}\n${options.suggest ? 'suggest-noop-v1' : 'predict'}\nyears-topics-v3-split-speakers-passage-v5-no-label-mixed-speakers-v1-bounded-v1-source-url-v2-word-count-v1-press-v2\n${keyParams(['nocache'])}`))
   const windowKey = cacheRequest(
     'search-window',
-    await sha256Hex(`${env.CACHE_EPOCH}\n${options.suggest ? 'suggest-noop-v1' : 'predict'}\ntopics-v2-split-speakers-passage-v5-no-label-mixed-speakers-v1-bounded-v1-source-url-v2-word-count-v1\n${topK}\n${keyParams(['nocache', 'page', 'per', 'sort', 'top_k', 'fill'])}`),
+    await sha256Hex(`${env.CACHE_EPOCH}\n${options.suggest ? 'suggest-noop-v1' : 'predict'}\ntopics-v2-split-speakers-passage-v5-no-label-mixed-speakers-v1-bounded-v1-source-url-v2-word-count-v1-press-v2\n${topK}\n${keyParams(['nocache', 'page', 'per', 'sort', 'top_k', 'fill'])}`),
   )
   const bypass = cacheBypass(request, url)
   if (!bypass) {
@@ -918,6 +921,7 @@ async function searchWindow(
     features:
       mode === 'semantic' ? ['semantic'] : mode === 'keyword' ? ['keyword'] : ['keyword', 'semantic'],
   }
+  const since = url.searchParams.get('since'), until = url.searchParams.get('until')
   const filters = filterExpression({
     kind,
     speaker: url.searchParams.get('speaker'),
@@ -927,8 +931,8 @@ async function searchWindow(
     topic: url.searchParams.get('topic'),
     from: url.searchParams.get('from'),
     to: url.searchParams.get('to'),
-    since: url.searchParams.get('since'),
-    until: url.searchParams.get('until'),
+    since, until,
+    checkReleaseDates: kind === 'all' || kind === 'press_release',
     venue: url.searchParams.get('venue'),
   })
   if (filters) body.filter_expression = filters
@@ -954,8 +958,14 @@ async function searchWindow(
 
   const results = Object.entries(found.resources ?? {})
     .filter(([, r]) => !/^(da-|news-)/.test(r.slug ?? '')) // enrichment output never surfaces as a result
-    .map(([rid, resource]) => {
-    const slug = resource.slug ?? ''
+    .map(([rid, raw]) => {
+    const slug = raw.slug ?? ''
+    const resource = slug.startsWith('press-') ? correctPressResource(slug, raw) : raw
+    if (resource !== raw) {
+      // An old collaborator or inferred party may have matched the upstream filter.
+      if (url.searchParams.get('party') && label(resource, 'party') !== url.searchParams.get('party')) return null
+      if (url.searchParams.get('speaker') && resource.origin?.collaborators?.[0] !== raw.origin?.collaborators?.[0]) return null
+    }
     const m = SLUG_RE.exec(slug)
     const meta = resource.extra?.metadata ?? {}
     const witness = isWitness({ speaker_type: label(resource, 'speaker_type'), chamber: label(resource, 'chamber'),
@@ -1020,7 +1030,8 @@ async function searchWindow(
       ].filter((c) => c.labelset === 'topic' && c.label).map((c) => c.label))],
       score: Math.round(bestScore * 1000) / 1000, // already calibrated above
     }
-  })
+  }).filter(row => row !== null).filter(row => row.kind !== 'press_release' ||
+    ((!since || (row.date && row.date >= since)) && (!until || (row.date && row.date <= until))))
   if (attribution) {
     const separate = url.searchParams.get('attribution') === 'unattributed'
     for (let i = results.length - 1; i >= 0; i--) if (belongsToScope(results[i], attribution) === separate) results.splice(i, 1)
@@ -2980,7 +2991,7 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
       }
     }
   }
-  const cacheKey = cacheRequest('resource-body-v3-witness-passage-v3-mixed-speakers-v1-short-turn-v1', `${encodeURIComponent(env.CACHE_EPOCH)}/${slug}`)
+  const cacheKey = cacheRequest(slug.startsWith('press-') ? 'resource-press-v2' : 'resource-body-v3-witness-passage-v3-mixed-speakers-v1-short-turn-v1', `${encodeURIComponent(env.CACHE_EPOCH)}/${slug}`)
   const bypass = cacheBypass(request, url)
   if (!bypass) {
     const hit = await caches.default.match(cacheKey)
@@ -2993,7 +3004,7 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
   )
   if (res.status === 404) return json({ error: 'not found' }, 404)
   if (!res.ok) return json({ error: `resource fetch failed (${res.status})` }, 502)
-  const r = (await res.json()) as {
+  const raw = (await res.json()) as {
     id?: string
     title?: string
     origin?: { collaborators?: string[]; url?: string }
@@ -3004,6 +3015,7 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
     extra?: { metadata?: Record<string, unknown> }
     data?: { texts?: Record<string, { value?: { body?: string } }> }
   }
+  const r = slug.startsWith('press-') ? correctPressResource(slug, raw) : raw
   // Source publishers use body or t-body. Prefer the standard family when
   // both exist, and never include generated summary fields in the source text.
   const texts = r.data?.texts ?? {}
@@ -3261,7 +3273,7 @@ async function apiNews(): Promise<Response> {
  */
 async function apiRecent(env: Env): Promise<Response> {
   const cache = caches.default
-  const cacheKey = new Request('https://opax.com.au/api/recent')
+  const cacheKey = cacheRequest('recent', 'press-v2')
   const cached = await cache.match(cacheKey)
   if (cached) return withCacheStatus(await Promise.resolve(cached), 'HIT')
   const res = await kbFetch(
@@ -3287,7 +3299,7 @@ async function apiRecent(env: Env): Promise<Response> {
   }
   const items = Object.values(data.resources ?? {})
     .filter((r) => isPublicSlug(r.slug ?? ''))
-    .map((r) => ({ slug: r.slug, title: pressTitle(r.slug ?? '', r.title) ?? r.slug, indexed: r.created ?? null }))
+    .map((r) => ({ slug: r.slug, title: correctedPressTitle(r.slug ?? '', pressTitle(r.slug ?? '', r.title)) ?? r.slug, indexed: r.created ?? null }))
     .slice(0, 12)
   const out = json({ items })
   out.headers.set('cache-control', `public, max-age=${RECENT_CACHE_TTL}`)
