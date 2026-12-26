@@ -2,11 +2,13 @@ appId: au.com.opax.app
 name: 61 Search to source, the five questions in journeys/search.md section 8
 ---
 # Each question goes from the Search tab to a record's source line and its
-# original, in the tap counts the journey sets. Originals are only shown,
-# not opened, so the run stays in the app.
+# original or, for the offline speech without an official URL, its citation.
+# Originals are only shown, not opened, so the run stays in the app.
 #
 # Q1 "Albanese": the Top suggestion is the person; their profile; a block's
 # source line; an original.
+# A promoted match uses the top suggestion ID instead of its group ID.
+# Match the accessible name on that same row before interacting with it.
 - launchApp:
     clearState: true
     permissions: {}
@@ -21,9 +23,8 @@ name: 61 Search to source, the five questions in journeys/search.md section 8
 - extendedWaitUntil:
     visible:
       id: search-top-suggestion
+      text: Anthony Albanese.*
     timeout: 30000
-- assertVisible:
-    id: search-suggestion-person-.*
 - takeScreenshot: ${EVIDENCE}/61-q1-top-suggestion
 - tapOn:
     id: search-top-suggestion
@@ -48,8 +49,8 @@ name: 61 Search to source, the five questions in journeys/search.md section 8
 - takeScreenshot: ${EVIDENCE}/61-q1-original
 #
 # Q2 "housing": "Search speeches for" sits under the Top suggestion (the
-# Housing topic); a speech; its source line, on screen on arrival; an
-# original.
+# Housing topic); a speech; its source line at the end of the text; a
+# Hansard citation and instructions for the missing official URL.
 - launchApp:
     clearState: true
     permissions: {}
@@ -64,9 +65,8 @@ name: 61 Search to source, the five questions in journeys/search.md section 8
 - extendedWaitUntil:
     visible:
       id: search-top-suggestion
+      text: ^Housing(, .*)?$
     timeout: 30000
-- assertVisible:
-    id: search-suggestion-topic-housing
 - assertVisible:
     id: search-speeches-row
     below:
@@ -88,16 +88,24 @@ name: 61 Search to source, the five questions in journeys/search.md section 8
     visible:
       id: doc-reader
     timeout: 20000
-- assertVisible:
-    id: doc-source
+# The accessibility tree can include the footer while the tab bar covers it.
+- scrollUntilVisible:
+    element:
+      id: doc-source
+    direction: DOWN
+    centerElement: true
+    speed: 20
+    timeout: 90000
+- waitForAnimationToEnd
 - takeScreenshot: ${EVIDENCE}/61-q2-record
 - tapOn:
     id: doc-source
 - extendedWaitUntil:
     visible:
-      id: doc-source-sheet-original-0
+      id: doc-source-sheet-citation-0
     timeout: 10000
-- takeScreenshot: ${EVIDENCE}/61-q2-original
+- assertVisible: .*No official link is published for this record.*
+- takeScreenshot: ${EVIDENCE}/61-q2-citation
 #
 # Q3 "vaping": the word sits inside the bill's title, so "Search speeches
 # for" leads and there is no Top suggestion; the bill; its header source
@@ -184,9 +192,10 @@ name: 61 Search to source, the five questions in journeys/search.md section 8
 - takeScreenshot: ${EVIDENCE}/61-q4-interests
 - tapOn:
     id: results-interests-0
+# The profile opens at the declaration, with its main title off screen.
 - extendedWaitUntil:
     visible:
-      id: person-screen-title
+      id: person-interests-heading
     timeout: 20000
 - scrollUntilVisible:
     element:
@@ -232,15 +241,24 @@ name: 61 Search to source, the five questions in journeys/search.md section 8
     id: records-result-0
 - extendedWaitUntil:
     visible:
-      id: doc-source
+      id: doc-reader
     timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: doc-source
+    direction: DOWN
+    centerElement: true
+    speed: 20
+    timeout: 90000
+- waitForAnimationToEnd
 - tapOn:
     id: doc-source
 - extendedWaitUntil:
     visible:
-      id: doc-source-sheet-original-0
+      id: doc-source-sheet-citation-0
     timeout: 10000
-- takeScreenshot: ${EVIDENCE}/61-q5-original
+- assertVisible: .*No official link is published for this record.*
+- takeScreenshot: ${EVIDENCE}/61-q5-citation
 - stopApp
 - launchApp
 - runFlow: support/launch-ready.yaml

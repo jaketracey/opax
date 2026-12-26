@@ -170,7 +170,7 @@ test('a new arrival on a retained results screen applies its query, scope and fi
   expect(view.root.findByType(ResultsView).props.scope).toBe('people');
 });
 
-test('submitting the pushed results field dismisses the iOS keyboard', async () => {
+test('pushed results retain the navigation bar and dismiss the keyboard on submit', async () => {
   mockParams = { kind: 'people', q: 'housing' };
   jest.mocked(catalogs.suggestionSourcesOnFocus).mockResolvedValue(ready());
   let bar!: Record<string, any>;
@@ -183,6 +183,7 @@ test('submitting the pushed results field dismisses the iOS keyboard', async () 
     );
   });
   const nativeBar = { setText: jest.fn(), blur: jest.fn() };
+  expect(bar.hideNavigationBar).toBe(false);
   bar.ref.current = nativeBar;
   const dismiss = jest.spyOn(Keyboard, 'dismiss');
   try {

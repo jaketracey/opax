@@ -581,8 +581,8 @@
     },
     "/people-fixtures": {
       "file": "fixtures/people-fixtures.json",
-      "sha256": "942e702296dce7e15d5893a79ea5a329c5ea250c148dbd23dd1fc2903dd897ff",
-      "size": 8148,
+      "sha256": "5cf40f34b66a2a963a5bb8fb6e884239899fa0552f5cec1f34e45048b00925f7",
+      "size": 8834,
       "cacheControl": "no-store"
     }
   }

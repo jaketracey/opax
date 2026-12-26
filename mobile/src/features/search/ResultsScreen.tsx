@@ -149,7 +149,13 @@ export function ResultsScreen() {
         options={{
           title,
           ...(Platform.OS === 'ios'
-            ? { headerSearchBarOptions: { ...search, hideWhenScrolling: true } }
+            ? {
+                headerSearchBarOptions: {
+                  ...search,
+                  hideNavigationBar: false,
+                  hideWhenScrolling: true,
+                },
+              }
             : {}),
           ...headerItems(controls.items),
         }}

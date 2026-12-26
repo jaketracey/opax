@@ -284,9 +284,9 @@ test('speech titles preserve subject punctuation and passages omit source furnit
   );
 });
 test('every profile the harness opens has its pinned topics response', () => {
-  // people-01 opens Anthony Albanese and people-07 Julia Gillard; an unpinned
-  // topics request fails the harness request audit.
-  for (const name of ['Anthony Albanese', 'Julia Gillard']) {
+  // The profile journeys open Albanese and Gillard. The first Qantas
+  // declaration in the offline search-to-source journey opens Hawke.
+  for (const name of ['Anthony Albanese', 'Julia Gillard', 'Alex Hawke']) {
     const path = '/api/person-topics?' + new URLSearchParams({ name });
     expect(() => assertAllowedPath(path)).not.toThrow();
     expect(decodePersonTopics(fixtures[path]).name).toBe(name);
