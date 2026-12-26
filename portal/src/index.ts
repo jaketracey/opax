@@ -73,6 +73,7 @@ import { senateVideoPage } from './video-archive'
 import { VIC_DECLARATIONS, declarationFor, declarationText, declarationBody, electorateTitle, vicExpiredPhrase, vicMembersAtExpiry, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence } from '../public/vic-term.js'
 import { vicEndedSeat } from './vic-term-role'
 import { nswElectionPage } from './nsw-election'
+import { politicalDonationsPage, donationsRoot, DONATIONS_FILE, type DonationsFile } from './political-donations'
 import { vicElectionPage, readVicElection, vicElectionState, type VicElection, type VicElectionState } from './vic-election'
 import { vicElectionEnabled, vicElectionPublicationPath, vicElectionDiscovery, vicElectionLlms, VIC_ELECTION_ASSET, VIC_ELECTION_PATH, VIC_ELECTION_SITEMAP, VIC_ELECTION_CACHE } from '../public/vic-election.js'
 import { AUDIT_ID } from '../public/audit.js'
@@ -4054,7 +4055,7 @@ const STATIC_PAGES: Record<string, { title: string; description: string; query?:
 }
 
 type SeoRoute =
-  | { kind: 'hub'; hub: 'sitting' | 'estimates' | 'vic-election' | 'nsw-election' | 'video' | 'estimates-video' | 'editions'; id: string | null }
+  | { kind: 'hub'; hub: 'sitting' | 'estimates' | 'vic-election' | 'nsw-election' | 'political-donations' | 'video' | 'estimates-video' | 'editions'; id: string | null }
   | { kind: 'instruments'; id: string | null }
   | { kind: 'budget' }
   | { kind: 'vic-gifts' }
@@ -4145,6 +4146,7 @@ function matchSeoRoute(url: URL): SeoRoute | null {
   if (path === '/register/state-bills') return { kind: 'state-bills' }
   if (path === '/register/government-finance') return { kind: 'government-finance' }
   if (path === '/register/act-invoices') return { kind: 'act-invoices' }
+  if (path === donationsRoot || path.startsWith(donationsRoot + '/')) return { kind: 'hub', hub: 'political-donations', id: path.slice(donationsRoot.length + 1) || null }
   if (path === '/money/state-contracts') return { kind: 'state-contracts' }
   if (path === '/register/sa-grants') return { kind: 'sa-grants' }
   if (path === '/register/gov-advertising') return { kind: 'gov-advertising' }
@@ -4747,6 +4749,10 @@ async function buildRouteMeta(route: SeoRoute, url: URL, request: Request, env: 
       if (route.hub === 'nsw-election') {
         const roster = await loadElectorates(env).catch(() => null)
         return base(nswElectionPage(route.id, roster?.electorates ?? [], url.searchParams.get('q') || '', env))
+      }
+      if (route.hub === 'political-donations') {
+        const data = await keptAssetJson<DonationsFile>(sharedFileMemo, 8, env, DONATIONS_FILE).catch(() => null)
+        return base(politicalDonationsPage(route.id, data, env))
       }
       if (route.hub === 'vic-election') {
         // ?place= is the seat finder: a search result, never indexed; its canonical is the hub.
@@ -5436,7 +5442,7 @@ async function canonicalRoutePath(url: URL, env: Env): Promise<string> {
   const candidate=new URL(url); candidate.pathname=path
   const route=matchSeoRoute(candidate)
   if(route?.kind==='hub') {
-    if (route.hub === 'editions' || route.hub === 'nsw-election') return path
+    if (route.hub === 'editions' || route.hub === 'nsw-election' || route.hub === 'political-donations') return path
     if(route.hub === 'vic-election') {
       if (!vicElectionEnabled(env.VIC_ELECTION_HUB_ENABLED)) return url.pathname
       const election = await assetJson<VicElection>(env,VIC_ELECTION_ASSET).catch(()=>null)

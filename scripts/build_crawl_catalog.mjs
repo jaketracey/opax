@@ -243,6 +243,9 @@ export async function buildCrawl(root, {read: sourceRead, reports: published = r
       add('electorates', election+'/'+slug, seat.representation_as_of, undefined, seatManifest.generated, recordContext);
     }
   }
+  const donations = JSON.parse(await readFile(new URL('../portal/public/graph/political-donations.json', import.meta.url), 'utf8'));
+  // The newest year's own address points at the main page until a later year replaces it.
+  donations.years.forEach((y,i) => add('static','/money/political-donations'+(i ? '/'+y.year : ''),donations.downloaded,undefined,donations.downloaded,recordContext));
   if (hubs) {
     groups.hubs = hubs.pages;
     fallbacks.hubs = 0;
