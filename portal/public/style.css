@@ -3215,14 +3215,17 @@ a.ask-research-source-title:hover { color: var(--bronze-ink); text-decoration: u
   #ask-date-ruler .date-ruler-year { font-size: var(--text-22); }
   #ask-date-ruler .date-ruler-key { font-size: var(--text-13); line-height: var(--leading-normal); }
 }
-/* The citation mark sits in the text as a true superscript; its 44px touch
-   area is an invisible halo drawn outside the flow, so the line never gaps. */
-#panel-ask .ask-citation, #panel-chat .ask-citation, #panel-reports .ask-citation {
-  display: inline-block; position: relative; vertical-align: super; min-width: 0; min-height: 0;
-  margin: 0 var(--sp-2); padding: 0 var(--sp-2); border: 0; background: transparent; color: var(--bronze-ink);
-  font: var(--type-label); font-variant-numeric: tabular-nums; cursor: pointer;
+/* Keep the number raised by its <sup> just once. Reserve the full width
+   of the touch target in the line so neighbouring sources cannot steal a
+   tap. Only its height extends beyond the visible label. */
+:is(#panel-ask, #panel-chat, #panel-reports) .ask-citation {
+  display: inline-block; position: relative; vertical-align: baseline;
+  min-width: var(--sp-24); min-height: 0; padding: 0 var(--sp-2); border: 0;
+  margin: 0 max(var(--sp-2), (var(--size-target) - var(--sp-24)) / 2);
+  border-radius: var(--radius-pill); background: var(--bronze-wash); color: var(--bronze-ink);
+  font: var(--type-label); line-height: var(--sp-20); font-variant-numeric: tabular-nums; cursor: pointer;
 }
-#panel-ask .ask-citation::before, #panel-chat .ask-citation::before, #panel-reports .ask-citation::before {
+:is(#panel-ask, #panel-chat, #panel-reports) .ask-citation::before {
   content: ""; position: absolute; left: 50%; top: 50%; width: var(--size-target); height: var(--size-target); transform: translate(-50%, -50%);
 }
 #panel-ask .source-list li, #panel-chat .source-list li { border-bottom: var(--border-hairline) solid var(--divider-subtle); padding: var(--sp-12) 0; scroll-margin-block: 90px; }
@@ -3275,7 +3278,7 @@ a.ask-research-source-title:hover { color: var(--bronze-ink); text-decoration: u
 #panel-ask .ask-options-pop { max-height: calc(100dvh - 180px); overflow-y: auto; overscroll-behavior: contain; }
 
 
-#panel-ask .ask-citation:focus-visible, #panel-chat .ask-citation:focus-visible, #panel-reports .ask-citation:focus-visible { outline: var(--border-focus) solid var(--bronze-ink); outline-offset: -3px; border-radius: var(--radius-sm); }
+:is(#panel-ask, #panel-chat, #panel-reports) .ask-citation:focus-visible { outline: var(--border-focus) solid var(--bronze-ink); outline-offset: 2px; }
 #ask-date-ruler .date-ruler-year { font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
   #panel-ask .ask-options-pop { max-height: max(180px, calc(100dvh - 320px)); }
@@ -3987,11 +3990,6 @@ html[data-panel="chat"] footer { display: none; }
 /* The jump control belongs to the head: a block step under it, not a section. */
 .report-head:has(+ .report-jump:not([hidden])) { margin-bottom: var(--space-block); }
 
-/* Citations are the ask page's mark (page-ask), a true superscript set solid
-   at no line height, so it neither floats between lines nor opens its own; the
-   touch halo keeps inside the right edge when a citation ends a line. */
-#panel-reports .ask-citation { margin-inline: var(--sp-2) 0; }
-#panel-reports .ask-citation::before { left: auto; right: 0; transform: translateY(-50%); }
 #panel-reports .ask-citation:hover { color: var(--ink); }
 /* Now, Over time and Money: a segmented control that stays under the
    masthead at every width, its thumb on the part in view. */
@@ -5260,10 +5258,6 @@ h3 {
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23142A43' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat:no-repeat; background-position:right .75rem center;
 }
-
-/* Citation buttons need a real box for keyboard focus and touch hit testing. */
-#panel-ask .ask-citation, #panel-chat .ask-citation { line-height: var(--leading-none); }
-#panel-reports .ask-citation { line-height: 0; }
 
 /* Standalone grant recipients use the same type, records and quiet bronze
    actions as the other public-record detail pages. */
