@@ -293,6 +293,8 @@ test('the app presents independents as parliamentarians outside a party organisa
   assert.equal(doc.querySelector('#subject-title').textContent, 'Independents');
   assert.ok(doc.body.textContent.includes('Parliamentarians who sat without a party. Not a party organisation.'));
   assert.equal(doc.querySelector('#party-members h2').textContent, 'Parliamentarians');
+  assert.equal(doc.querySelector('[data-entry-jump="party-members"]').textContent, 'Parliamentarians');
+  assert.equal(doc.querySelector('[data-entry-jump="entry-flows"]'), null);
   assert.match(doc.querySelector('.subject-tag').textContent, /\d+ marked current in the directory/);
   assert.doesNotMatch(doc.querySelector('.subject-tag').textContent, /sitting members/);
   assert.doesNotMatch(doc.body.textContent, /What its members said/);

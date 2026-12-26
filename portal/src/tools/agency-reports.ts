@@ -51,8 +51,16 @@ function matchDocuments(ix: Index, args: Record<string, unknown>): RecordRow[] {
   const jur = jurisdictionCode(args.jurisdiction), q = args.agency ? String(args.agency) : ''
   const scoped = (j: string | undefined) => ix.documents.filter(d => (!j || d.jurisdiction === j) && (!args.year || d.reporting_year === args.year) && (!args.report_id || d.id === args.report_id))
   const named = (pool: RecordRow[], phrase: string) => {
-    const n = norm(phrase)
-    const exact = pool.filter(d => norm(d.agency) === n || acronym(d.agency) === n.replace(/ /g, ''))
+    // A place can also be part of the full name, as in Victorian Collaborative Centre.
+    const n = norm(phrase), names = new Set([n, norm(q)])
+    const exact = pool.filter(d => names.has(norm(d.agency)) || acronym(d.agency) === n.replace(/ /g, ''))
+    // A related body can locate a document. Its name cannot establish who reported a figure.
+    const related = pool.flatMap<RecordRow>(d => {
+      if (!Array.isArray(d.related_bodies) || exact.includes(d)) return []
+      const name = d.related_bodies.find(body => names.has(norm(body)))
+      return name ? [{ ...d, matched_related_body: name }] : []
+    })
+    if (related.length) return [...exact.sort(newestReport), ...related.sort(newestReport)]
     return exact.length ? exact : pool.filter(d => wordsMatch(n, [norm(d.agency)]))
   }
   if (!q) return scoped(jur)
@@ -84,6 +92,7 @@ function reportingPeriod(rows: RecordRow[], snapshot: unknown) {
 const docTitle = (d: RecordRow) => `${d.agency} (${d.jurisdiction}) ${d.reporting_year} ${d.kind}`
 function docRow(env: ToolEnv, d: RecordRow): RecordRow {
   return { report_id: d.id, agency: d.agency, jurisdiction: d.jurisdiction, reporting_year: d.reporting_year, kind: d.kind, edition: d.edition, edition_label: EDITION[String(d.edition)] ?? d.edition,
+    ...(d.matched_related_body ? { matched_related_body: d.matched_related_body } : {}),
     ...(d.edition_note ? { edition_note: d.edition_note } : {}), status: d.status, facts: d.facts, not_found: d.not_found, pages: d.pages,
     ...(d.tabled ? { tabled: d.tabled } : {}),
     ...(d.file_note ? { file_note: clip(d.file_note, 400) } : {}),
@@ -105,7 +114,8 @@ function docCite(d: RecordRow): ToolCitation {
     ? `OPAX read ${d.facts} ${Number(d.facts) === 1 ? 'figure' : 'figures'} from it, each quoted with its page.`
     : d.status === 'not_read_no_text' ? 'The file is a scan without a text layer, so OPAX has not read figures from it.' : 'OPAX has not read figures from it.'
   const scan = d.text_source === 'ocr' ? ' The file is a scan: its text was read by on-device OCR and each figure was checked against the page image.' : ''
-  const links = [d.integrity_record ? 'Its findings and recommendations, if any, are in the integrity reports dataset.' : '',
+  const links = [d.matched_related_body ? `OPAX lists ${d.matched_related_body} as a related body.` : '',
+    d.integrity_record ? 'Its findings and recommendations, if any, are in the integrity reports dataset.' : '',
     d.portal_body_id ? 'Its pay, staffing and finance figures are in the Transparency Portal annual reports dataset.' : ''].filter(Boolean).join(' ')
   return { kind: 'record', url: String(sourceUrl(d.source_url)), text: clip(`The ${docTitle(d)}, ${EDITION[String(d.edition)] ?? d.edition}${d.edition_note ? ` (${d.edition_note.toString().replace(/\.$/, '')})` : ''}, ${d.pages} pages. ${read}${scan} ${links}`, 600) }
 }
@@ -208,9 +218,18 @@ export const tool: ToolDefinition = {
       return publishedResult(rows, cites, { view: 'coverage', total: rows.length, offset: 0, snapshot, notes: ['Coverage shows the reports held in OPAX. Each row shows up to ten agency names, with the full list in its linked index. Commonwealth entities on the Transparency Portal are covered by annual_reports.'] })
     }
 
-    const docs = matchDocuments(ix, args)
+    const matches = matchDocuments(ix, args)
+    // Decide which names match once. Falling back to a word match for facts
+    // could silently pass a parent agency's figures off as the related body's.
+    const docs = args.view === 'facts' ? matches.filter(d => !d.matched_related_body) : matches
     const cthHint = 'Commonwealth entities and companies are covered in full by annual_reports (Transparency Portal); this dataset holds only a few Commonwealth PDFs.'
     if (!docs.length) {
+      const related = matches[0]?.matched_related_body
+      if (related) {
+        const text = `OPAX lists "${related}" as a related body. Figures belong to the agencies that published the reports.`
+        return { rows: [], citations: [{ kind: 'export', url: indexUrl, text }], total: 0, snapshot,
+          notes: ['Use view=documents to identify the issuer, then request its figures by report_id.'] }
+      }
       // Say what is held for the place asked about, so the answer can name it.
       const where = jurisdictionCode(args.jurisdiction) ?? PLACE.find(([re]) => re.test(norm(args.agency ?? '')))?.[1]
       const held = where ? [...new Set(ix.documents.filter(d => d.jurisdiction === where).map(d => String(d.agency)))] : []

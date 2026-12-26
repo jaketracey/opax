@@ -68,6 +68,8 @@ test('directory filters title, portfolio, type, commencement year and status wit
   assert.equal(filterInstruments(fixtures,new URLSearchParams('status=Repealed')).length,0);
   const result=await instrumentPage(null,new URL('https://opax.com.au/instruments'),read,block);
   assert.equal(result.status,200);assert.match(result.prerender,/id="prerender"/);
+  assert.match(result.description,/listed as in force on 9 Oct 2026/);
+  assert.ok(result.prerender.includes(result.description));
   for(const label of ['Title','Portfolio','Type','Registered','Status']) assert.ok(result.prerender.includes(label));
   assert.match(result.prerender,/Federal Register of Legislation/);assert.match(result.prerender,/CC BY 4.0/);
   assert.doesNotMatch(result.prerender,/\/subject\/person\//);
@@ -98,7 +100,9 @@ test('detail has SSR facts, exact date labels, licence and authoritative version
   for(const label of ['Registered','Commenced']) assert.ok(result.prerender.includes(`<dt>${label}</dt>`));
   // Status, type and making date are the one meta line under the title, in words and short dates.
   const meta=result.prerender.match(/<\/h1><p>(.*?)<\/p>/)[1];
-  assert.match(meta,/^In force · /);assert.doesNotMatch(meta,/InForce|\d{4}-\d{2}-\d{2}/);
+  assert.match(meta,/^Listed as in force on 9 Oct 2026 · /);assert.doesNotMatch(meta,/InForce|\d{4}-\d{2}-\d{2}/);
+  assert.match(result.description,/listed as in force on 9 Oct 2026/);
+  assert.match(result.prerender,/<summary>Version<\/summary>.*?9 Oct 2026.*?Current version/s);
   if(r.makingDate) assert.ok(meta.endsWith(`Made ${shortDate(r.makingDate)}`));
   for(const label of ['Made','Status','Type']) assert.ok(!result.prerender.includes(`<dt>${label}</dt>`),label);
   assert.doesNotMatch(result.prerender,/Not supplied|<footer|fineprint|instrument-attribution/);
@@ -108,7 +112,7 @@ test('detail has SSR facts, exact date labels, licence and authoritative version
   assert.match(result.prerender,/https:\/\/creativecommons.org\/licenses\/by\/4.0\//);
   assert.match(result.prerender,/OPAX shows metadata only/);
   assert.doesNotMatch(result.prerender,/\/subject\/person\//);
-  if(!r.commencementDate) assert.match(result.prerender,/<dt>Commenced<\/dt><dd>Not recorded on the Register<\/dd>/);
+  if(!r.commencementDate) assert.match(result.prerender,/<dt>Commenced<\/dt><dd>Date unavailable in this metadata<\/dd>/);
   assert.equal((result.prerender.match(/class="ui-pop ui-source"/g)||[]).length,1);
 });
 

@@ -6248,7 +6248,7 @@ async function renderPartyMentions(label, sections, key) {
   const slot = document.createElement("section");
   slot.className = "party-mentions";
   slot.id = "entry-mentions";
-  const headHTML = `<div class="entry-section-head"><h2 class="subject-section-title">In parliament</h2>
+  const headHTML = `<div class="entry-section-head"><h2 class="subject-section-title">Mentions in Parliament</h2>
     <a href="${esc(searchHash(`"${label}"`, {}))}">All mentions</a></div>`;
   slot.innerHTML = `${headHTML}<p class="status">Finding mentions in the record…</p>`;
   sections.appendChild(slot);
@@ -6747,7 +6747,9 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
     if (currentSubjectKey !== key) return;
     const flows = moneyData.edges.filter((e) => (isParty ? e.target : e.source) === node.id);
     // A party page also says a renamed party's name history and which name its returns were lodged under.
-    const [partyPage] = await Promise.all([isParty ? loadPartyPage() : null, registerTablesReady]);
+    const [partyPage, indexed] = await Promise.all([
+      isParty ? loadPartyPage() : null, isParty ? loadPartySpeeches() : null, registerTablesReady,
+    ]);
     if (currentSubjectKey !== key) return;
     // One measure for every donor figure on this page, the map card's: the
     // parties' own returns, all receipt types (receiptFigures says why).
@@ -6782,7 +6784,7 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
     // Identity once (principle 3): the title, then one meta line with the
     // party's own dot and full name (or the donor's industry) and its years.
     // Quick facts became the head's source sheet and the "On this page" rail;
-    // its four buttons became one pill and ⋯ (principle 5).
+    // speech searches use the exact label held by the speech index.
     subjectTag(body).innerHTML = tagLineHTML([
       isParty ? partyChipHTML(node.label, { full: true })
         : `<span>${esc(sentenceCase(industryLabel(node.industry || "")) || "Receipt source")}</span>`,
@@ -6841,9 +6843,11 @@ async function openSubject(kind, name, manageFocus, params = new URLSearchParams
       : ["individual", "other", ""].includes(String(node.industry || "").toLowerCase())
         ? { href: askHash(`What has parliament said about ${node.label}?`), label: "Ask what parliament said about this receipt source" }
         : { href: askHash(`What has parliament said about ${industryLabel(node.industry)}?`), label: "Ask what parliament said about this industry" };
-    head.insertAdjacentHTML("beforeend", `<div class="page-actions entry-actions">
+    const speeches = isParty && partyPage.partySpeechLabel(node.label, { indexed, same: samePartyLabel });
+    head.insertAdjacentHTML("beforeend", `<div class="page-actions entry-actions"${isParty ? ' data-ui-size="compact"' : ""}>
+      ${speeches ? actionBtn("search", partySpeechSearch(speeches.label), "Speeches", { primary: true }) : ""}
       ${reported ? explainBtn(isParty ? { to: node.id } : { from: node.id },
-        isParty ? "Explain where the money comes from" : "Explain this money") : "" /* nothing a party listed to explain: no $0 page */}
+        isParty ? "Explain funding" : "Explain this money") : "" /* nothing a party listed to explain: no $0 page */}
       ${moreMenuHTML([
         askAbout,
         { href: searchHash(`"${node.label}"`, {}), label: "Search mentions in the record" },
@@ -7329,10 +7333,11 @@ const PERSON_RAIL = [
 ];
 /* The same rail on a party's and a donor's entry (it replaced their Quick facts). */
 const PARTY_RAIL = [
-  ["entry-flows", "Where it came from"], ["party-members", "Members"], ["party-sponsored-bills", "Bills sponsored"], ["party-state-money", "State commissions"],
-  ["party-receipts", "Receipts on the return"], ["party-debts", "Debts"],
-  ["party-entities", "Associated entities"], ["party-bills", "Bills they divided on"], ["entry-mentions", "In parliament"],
-  ["entry-news", "In the news"],
+  ["party-bills", "Votes on bills"], ["party-sponsored-bills", "Bills sponsored"],
+  ["party-members", "Members"], ["entry-mentions", "Mentions in Parliament"],
+  ["entry-flows", "Funding sources"], ["party-receipts", "Annual receipts"],
+  ["party-debts", "Debts"], ["party-entities", "Associated entities"],
+  ["party-state-money", "State disclosures"], ["entry-news", "In the news"],
 ];
 const DONOR_RAIL = [
   ["donor-annual", "Donations and other receipts"],
@@ -7535,9 +7540,15 @@ function refreshEntryRail(sections, rail = PERSON_RAIL) {
   const nav = list.closest("nav");
   const markup = rail.map(([id, label]) => [id, label, sections.querySelector(`#${id}`)])
     .filter(([, , el]) => el?.textContent.trim())
+    // A temporary loading message can disappear without leaving a record to jump to.
+    .filter(([, , el]) => rail !== PARTY_RAIL || !el.querySelector(":scope > .status"))
     // Block names only: each block's figure is the first thing the block
     // itself says, so the rail does not say it a second time (principle 3).
-    .map(([id, label]) => `<li><a href="#${id}" data-entry-jump="${id}"><span class="entry-rail-label">${esc(label)}</span></a></li>`).join("");
+    .map(([id, label, el]) => {
+      // Independents are parliamentarians, not members of a party.
+      const title = id === "party-members" ? el.querySelector("h2")?.textContent || label : label;
+      return `<li><a href="#${id}" data-entry-jump="${id}"><span class="entry-rail-label">${esc(title)}</span></a></li>`;
+    }).join("");
   if (list.dataset.markup === markup) return;
   const focused = list.contains(document.activeElement) ? document.activeElement.dataset.entryJump : null;
   list.dataset.markup = markup;
@@ -10423,7 +10434,7 @@ async function renderPartyBillDivisions(label, sections, key) {
   slot.className = "party-bills";
   slot.id = "party-bills";
   slot.dataset.accent = "votes";
-  slot.innerHTML = `<h2 class="subject-section-title">Bills they divided on</h2>
+  slot.innerHTML = `<h2 class="subject-section-title">Votes on bills</h2>
     <p class="status">Reading the divisions…</p>`;
   sections.appendChild(slot);
   await voteTablesReady;
@@ -10462,16 +10473,15 @@ async function renderPartyBillDivisions(label, sections, key) {
   if (currentSubjectKey !== key || !slot.isConnected) return;
   rows.sort((a, b) => String(b.d.date || "").localeCompare(String(a.d.date || "")));
   const max = Math.max(...rows.map((r) => Math.max(r.ayes, r.noes)), 1);
-  /* A party often divides more than once on one bill, and loop 2 gave those
-     rows their questions to tell apart. What was left was the bill's name set
-     as a heading twice running. One bill is one entry: the name once, and
-     under it every division the party took on it. */
-  const groups = [];
-  for (const r of rows) {
-    const last = groups[groups.length - 1];
-    if (last && last.bill.key === r.bill.key) { last.rows.push(r); continue; }
-    groups.push({ bill: r.bill, rows: [r] });
+  // A bill can return to the chamber after votes on other bills. The first
+  // match keeps its newest-vote position, with every later match under it.
+  const byBill = new Map();
+  for (const row of rows) {
+    const { bill } = row;
+    if (!byBill.has(bill.key)) byBill.set(bill.key, { bill, rows: [] });
+    byBill.get(bill.key).rows.push(row);
   }
+  const groups = [...byBill.values()];
   // Each division is titled by its recorded stage (D5): the raw question,
   // which opens with the presiding officer's words, stays on the bill page.
   const divHTML = (r) => `<li class="party-bill-div">
@@ -10533,14 +10543,15 @@ async function renderPartyBillDivisions(label, sections, key) {
   const head = groups.slice(0, PARTY_BILLS_SHOW), rest = groups.slice(PARTY_BILLS_SHOW);
   slot.dataset.railFigure = `${groups.length} ${groups.length === 1 ? "bill" : "bills"}`;
   slot.innerHTML = `
-    <h2 class="subject-section-title">Bills they divided on</h2>
+    <h2 class="subject-section-title">Votes on bills</h2>
+    <p class="entry-scope">Recent recorded votes, grouped by bill. A vote can be on an amendment or a procedural question as well as the bill itself.</p>
     <ul class="subject-list party-bill-list" role="list" id="party-bill-list">${head.map(rowHTML).join("")}</ul>
     ${rest.length ? `<p class="dir-more-row"><button type="button" class="ui-button" id="party-bills-more">Show more (${rest.length} more)</button></p>` : ""}
     ${sourceLineHTML({
       updated: idx.generated_at || "", source: "Parliament of Australia and They Vote For You",
       originals: [{ label: "Bills on this site", href: "/bills?divided=1" }],
-      notes: [`This party's own ayes and noes, newest first, read from the ${files.length} most recently decided bills the register could open: not the party's whole voting history, and not every bill it divided on.`,
-        "Party is each member's recorded affiliation, not a reconstruction of who they sat with on the day. A division on an amendment is not a vote on the bill itself."],
+      notes: [`OPAX checked ${files.length} recent bills with recorded votes. This list shows the bills where these parliamentarians voted, starting with the most recent vote. It covers only part of their voting history.`,
+        "OPAX uses the party recorded in speeches on or before the vote. Where that is missing, it uses the earliest recorded party or the members register. Votes without a known party are left out of the party totals."],
     })}`;
   const more = $("party-bills-more");
   if (more) {

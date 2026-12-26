@@ -73,7 +73,18 @@ for (const [kind, jurisdiction, query] of [['state_bill', 'act', 'Building and C
     cited(out); const detail = await api.callTool(env, 'legislation', out.rows[0].follow_up); cited(detail);
     assert.equal(detail.rows[0].record_id, out.rows[0].record_id);
     if (kind === 'state_bill') { assert.ok(detail.rows[0].events.length); assert.equal(detail.rows[0].licence.text_allowed, false); assert.equal(detail.rows[0].text, undefined); }
-    else { assert.equal(detail.rows[0].metadata_only, true); assert.ok(detail.rows[0].metadata.id); assert.match(detail.citations[0].url, /^https:\/\/www\.legislation\.gov\.au\//); }
+    else {
+      assert.equal(detail.rows[0].metadata_only, true); assert.ok(detail.rows[0].metadata.id); assert.match(detail.citations[0].url, /^https:\/\/www\.legislation\.gov\.au\//);
+      const snapshot = (await asset('/instruments/manifest.json')).generated_at;
+      for (const result of [out, detail]) {
+        const row = result.rows[0];
+        assert.equal(result.snapshot, snapshot);
+        assert.equal(row.status_as_of, snapshot.slice(0, 10));
+        assert.equal(row.status, row.metadata.status);
+        assert.ok(result.citations[0].text.includes(`${row.status} as at ${row.status_as_of}`));
+        assert.ok(result.notes.some(note => note.includes(row.status_as_of) && note.includes('version')));
+      }
+    }
   });
   test('legislation ' + (jurisdiction ?? kind) + ': empty result', async () => {
     const out = await api.callTool(env, 'legislation', { kind, ...(jurisdiction ? { jurisdiction } : {}), query: 'zqxunpublishedzz' });
