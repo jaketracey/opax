@@ -64,7 +64,7 @@
      which is what lets _headers serve these two immutable. -->
 <link rel="stylesheet" href="/datatable.css">
 <link rel="stylesheet" href="/register-tables.css?v=f2d0a495ad">
-<script type="module" src="/register-tables-entry.js?v=799e07c72c"></script>
+<script type="module" src="/register-tables-entry.js?v=53a164bb50"></script>
 <link rel="stylesheet" href="/vote-tables.css?v=a2ad0a4649">
 <link rel="stylesheet" href="/style.css?v=52231843ee">
 <link rel="stylesheet" href="/ui-controls.css?v=d5cdb8b45f">
@@ -755,9 +755,13 @@
           </div></details>
       </div>
       <div class="contracts-hub-table" id="contracts-hub-table" data-contracts-table></div>
+      <div class="ui-page-head">
+        <h2 class="ui-section-title">Compare selected records</h2>
+        <p id="discover-scope" class="ui-lede"></p>
+      </div>
       <div class="discovery-view-control">
         <label for="discover-categories">View</label>
-        <select id="discover-categories">
+        <select id="discover-categories" aria-describedby="discover-scope">
           <option value="procurement_concentration">Contracts by agency</option>
           <option value="recipient_concentration">Party funding</option>
           <option value="donor_contract_overlap">Companies in both</option>
@@ -851,8 +855,8 @@
             </svg>
           </span>
           <span class="ui-card-title game-title">Who gets the grants</span>
-          <span class="ui-card-text game-blurb">Every published grant award, resolved to the organisations that
-          receive it and checked against the donor registers. Programs, seats and the money.</span>
+          <span class="ui-card-text game-blurb">Search selected recipients by name, program or agency. See federal grant
+          commitments and Queensland spending records.</span>
           <span class="game-cta">Open</span>
         </button>
         <button type="button" class="ui-card game-card" id="explore-matrix-btn">
@@ -1005,7 +1009,7 @@
   <nav aria-label="On this page"><a href="#stats-sources-title">All 86 entries <span aria-hidden="true">↓</span></a><a href="#stats-live-title">Search index <span aria-hidden="true">↓</span></a></nav>
   <small><a href="https://commons.wikimedia.org/wiki/File:Exterior_of_Parliament_House,_Canberra,_2022,_01.jpg">Photo by Kgbo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · cropped</small>
 </header>
-<ul class="collection-totals" role="list"><li><a href="/ask?view=search&amp;kind=speech"><strong>969,421</strong><span>Parliamentary speeches&nbsp;<span aria-hidden="true">→</span></span></a><small><span class="visually-hidden">Snapshot </span><time datetime="2026-12-26">26 Dec 2026</time></small></li><li><a href="/money/grants?jur=federal"><strong>369,742</strong><span>Federal grant awards&nbsp;<span aria-hidden="true">→</span></span></a><small><span class="visually-hidden">Snapshot </span><time datetime="2026-12-17">17 Dec 2026</time></small></li><li><a href="/money/contracts"><strong>108,821</strong><span>Federal contracts&nbsp;<span aria-hidden="true">→</span></span></a><small><span class="visually-hidden">Snapshot </span><time datetime="2026-11-15">15 Nov 2026</time></small></li><li><a href="/money/state-contracts"><strong>106,404</strong><span>State and territory contracts&nbsp;<span aria-hidden="true">→</span></span></a><small><span class="visually-hidden">Snapshot </span><time datetime="2026-12-24">24 Dec 2026</time></small></li></ul>
+<ul class="collection-totals" role="list"><li><a href="/ask?view=search&amp;kind=speech"><strong>969,421</strong><span>Parliamentary speeches&nbsp;<span aria-hidden="true">→</span></span></a><small><span class="visually-hidden">Snapshot </span><time datetime="2026-12-26">26 Dec 2026</time></small></li><li><a href="/money/grants?jur=federal"><strong>369,742</strong><span>Federal grant awards<br>Browse a selection&nbsp;<span aria-hidden="true">→</span></span></a><small><span class="visually-hidden">Snapshot </span><time datetime="2026-12-17">17 Dec 2026</time></small></li><li><a href="/money/contracts"><strong>108,821</strong><span>Federal contracts&nbsp;<span aria-hidden="true">→</span></span></a><small><span class="visually-hidden">Snapshot </span><time datetime="2026-11-15">15 Nov 2026</time></small></li><li><a href="/money/state-contracts"><strong>106,404</strong><span>State and territory contracts&nbsp;<span aria-hidden="true">→</span></span></a><small><span class="visually-hidden">Snapshot </span><time datetime="2026-12-24">24 Dec 2026</time></small></li></ul>
 <section class="report-overview" aria-labelledby="stats-annual">
   <h2 id="stats-annual">Annual reports</h2>
   <p>Some reports appear in both collections, so the totals overlap.</p>
@@ -1245,14 +1249,14 @@
 <tr data-coverage="grants-federal" role="row">
 <th scope="row" role="rowheader"><a href="/money/grants?jur=federal">Commonwealth grants</a>
 <details><summary>Source details<span class="visually-hidden"> for Commonwealth grants</span></summary>
-<p>Department of Finance, GrantConnect</p><p>Commonwealth; 2010–11 to 2027–28 (source-record years). Every Commonwealth grant award must be published on GrantConnect within 21 days of the agreement taking effect (mandatory since 31 December 2017). Aggregate awards bundle many small recipients and are shown as not disclosed.</p><p>Awards and annual funding lines are different measures; an award is not a payment. Source date anomalies remain visible.</p>
+<p>Department of Finance, GrantConnect</p><p>Commonwealth; 2010–11 to 2027–28 (source-record years). Every Commonwealth grant award must be published on GrantConnect within 21 days of the agreement taking effect (mandatory since 31 December 2017). Aggregate awards bundle many small recipients and are shown as not disclosed.</p><p>This count covers the source collection. The linked search and CSV cover selected recipient records. Some funding histories are incomplete. Awards measure commitments and annual funding lines measure spending. Source date anomalies remain visible.</p>
 <p>CC BY 3.0 AU (GrantConnect, Department of Finance) Scheduled checks; automatic acquisition paused, manual GrantConnect supplement included.</p><a href="/graph/grants.federal.json">Dataset and provenance<span class="visually-hidden"> for Commonwealth grants</span></a></details></th>
 <td role="cell" data-count="369742"><b>369,742</b> award records</td>
 <td role="cell"><span class="coverage-label" aria-hidden="true">Snapshot </span><time datetime="2026-12-17">17 Dec 2026</time></td></tr>
 <tr data-coverage="grants-qld" role="row">
 <th scope="row" role="rowheader"><a href="/money/grants?jur=qld">Queensland grants</a>
 <details><summary>Source details<span class="visually-hidden"> for Queensland grants</span></summary>
-<p>Queensland Government Investment Portal</p><p>Queensland; 2017–18 to 2024–25 (source-record years). Annual expenditure lines per funding agreement for grants, service agreements and other assistance; a multi-year agreement appears once per financial year it was paid. &#39;Multiple&#39; recipients are shown as not disclosed.</p><p>Awards and annual funding lines are different measures; an award is not a payment. Source date anomalies remain visible.</p>
+<p>Queensland Government Investment Portal</p><p>Queensland; 2017–18 to 2024–25 (source-record years). Annual expenditure lines per funding agreement for grants, service agreements and other assistance; a multi-year agreement appears once per financial year it was paid. &#39;Multiple&#39; recipients are shown as not disclosed.</p><p>This count covers the source collection. The linked search and CSV cover selected recipient records. Some funding histories are incomplete. Awards measure commitments and annual funding lines measure spending. Source date anomalies remain visible.</p>
 <p>CC BY 4.0 (Queensland Government, data.qld.gov.au) Retained source snapshot; guarded export.</p><a href="/graph/grants.qld.json">Dataset and provenance<span class="visually-hidden"> for Queensland grants</span></a></details></th>
 <td role="cell" data-count="230007"><b>230,007</b> annual funding lines</td>
 <td role="cell"><span class="coverage-label" aria-hidden="true">Snapshot </span><time datetime="2026-09-13">13 Sep 2026</time></td></tr>
@@ -2948,11 +2952,11 @@
 <!-- defer: never block the parser (Lighthouse counted this as render-blocking).
      Deferred scripts still run before DOMContentLoaded, so nothing changes for
      app.js's boot. ?v= is content-hash stamped by scripts/stamp_assets.mjs. -->
-<script src="/spa-shell.js?v=7d876abecf" defer></script>
-<script src="/navigation.js?v=9c85565c3f" defer></script>
+<script src="/spa-shell.js?v=d89657fe4d" defer></script>
+<script src="/navigation.js?v=268759978c" defer></script>
 <script src="/quick-search.js?v=214fcd5477" defer></script>
 <script src="/ui-source.js?v=d594622c13" defer></script>
-<script src="/app.js?v=27a248a87d" defer></script>
+<script src="/app.js?v=be060f892e" defer></script>
 <!-- PostHog runs after the app (defer order) so the first route is not queued behind it; it replays the events measured before it (analytics/index.js). -->
 <script src="/analytics.js?v=121308b07d" defer></script>
 </body>

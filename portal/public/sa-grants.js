@@ -1,5 +1,5 @@
-import {mountDataTable} from './datatable.js?v=656ab0e92a';
-import {saGrantsConfig,decorateSAGrants} from './sa-grants-table.js?v=29eddb2656';
+import {mountDataTable} from './datatable.js?v=82d7ff60e0';
+import {saGrantsConfig,decorateSAGrants} from './sa-grants-table.js?v=19286c5b5b';
 for(const root of document.querySelectorAll('[data-sa-grants-table]')){
   const rows=JSON.parse(root.querySelector('[data-sa-grants-rows]').textContent);
   new MutationObserver(()=>decorateSAGrants(root)).observe(root,{childList:true});

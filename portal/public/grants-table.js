@@ -1,9 +1,13 @@
-import {dataTableHTML, mountDataTable, pendingPage, serializeQuery} from './datatable.js?v=656ab0e92a';
+import {dataTableHTML, mountDataTable, pendingPage, serializeQuery} from './datatable.js?v=82d7ff60e0';
 
-export const GRANTS_COVERAGE = 'See who received funding and what it was for. Federal grants show money promised. Queensland reports yearly spending, including service agreements.';
+export const GRANTS_COVERAGE = 'This table covers selected recipients. Some funding histories are incomplete. Federal awards show commitments. Queensland reports yearly spending, including service agreements.';
+const registers = [
+  {label: 'GrantConnect', href: 'https://www.grants.gov.au/Ga/List'},
+  {label: 'Queensland Government Investment Portal', href: 'https://www.data.qld.gov.au/dataset/b102c881-2c7f-484a-a8b6-b056fe318964'},
+];
 export const GRANTS_SEARCH_KEYS = ['recipient', 'program', 'agency'];
 
-/** @returns {import('./datatable.js?v=656ab0e92a').DataTableConfig} */
+/** @returns {import('./datatable.js?v=82d7ff60e0').DataTableConfig} */
 export function grantsTableConfig(params = new URLSearchParams()) {
   const jur = ['federal', 'qld'].includes(params.get('jur')) ? params.get('jur') : '';
   return {
@@ -13,7 +17,11 @@ export function grantsTableConfig(params = new URLSearchParams()) {
     searchGuide: {
       hint: 'Recipient, program or agency', nouns: ['funding record','funding records'], label: 'Filter grants by government',
       params: jur ? {jur} : {},
-      links: query => [['','All'], ['federal','Federal'], ['qld','Queensland']].map(([value, label]) => {
+      empty: {
+        message: 'No results in this selection. The recipient may still have received funding. Clear the filters or check the original records.',
+        links: jur === 'federal' ? [registers[0]] : jur === 'qld' ? [registers[1]] : registers,
+      },
+      links: query => [['','Both'], ['federal','Federal'], ['qld','Queensland']].map(([value, label]) => {
         const next = new URLSearchParams(serializeQuery({...query, page:1}, 't'));
         if (value) next.set('jur',value);
         return {label, current:jur === value, href:'/money/grants' + (next.size ? '?' + next : '')};
@@ -41,9 +49,17 @@ export function grantsTableConfig(params = new URLSearchParams()) {
   };
 }
 
-export function grantsTableHTML(page, params = new URLSearchParams(), requestURL) {
+export function grantsTableHTML(page, params = new URLSearchParams(), requestURL, historical = false) {
   const config = grantsTableConfig(params);
-  return `<div data-grants-table>${dataTableHTML(config, page, requestURL)}</div>`;
+  return `<div data-grants-table>
+    <details class="ui-disclosure"><summary>Sources and CSV limits</summary>
+      <div class="ui-disclosure-body">
+        <p>Search and CSV exports cover the records listed in selected recipient profiles. A CSV includes up to 50,000 matching rows. Narrow the filters for smaller exports.</p>
+        <p>For other records, check ${registers.map(r => `<a href="${r.href}">${r.label}</a>`).join(' or the ')}.</p>
+        <p><a href="/stats#stats-sources-title">OPAX collection totals and dates</a>${historical ? ' · <a href="/register/sa-grants">South Australian historical grants</a>' : ''}</p>
+      </div>
+    </details>
+    ${dataTableHTML(config, page, requestURL)}</div>`;
 }
 
 export async function mountGrantsTable(el, params = new URLSearchParams(), options = {}) {
@@ -62,11 +78,14 @@ export async function mountGrantsTable(el, params = new URLSearchParams(), optio
   const prerendered = el.ownerDocument.querySelector('#prerender [data-grants-table]');
   let served = null;
   try { served = JSON.parse(prerendered?.querySelector('[data-dt-page]')?.textContent || 'null'); } catch { /* pending below */ }
+  // On a cold load keep the server's availability check. On an in-app visit
+  // the generated coverage directory lists the published SA archive.
+  const historical = Boolean((prerendered || el.ownerDocument).querySelector('a[href="/register/sa-grants"]'));
   prerendered?.remove();
   const seed = served?.rows?.length ? served : pendingPage(config);
   // The title and GRANTS_COVERAGE sit in the Money head above (app.js).
-  el.innerHTML = grantsTableHTML(seed, params, new URL(win.location.href));
-  const handle = mountDataTable(el.querySelector('[data-grants-table]'), config);
+  el.innerHTML = grantsTableHTML(seed, params, new URL(win.location.href), historical);
+  const handle = mountDataTable(el.querySelector('[data-grants-table] [data-datatable]'), config);
   const destroy = () => handle.destroy();
   options.signal?.addEventListener('abort', destroy, {once: true});
   return {destroy() {options.signal?.removeEventListener('abort', destroy); destroy();}};

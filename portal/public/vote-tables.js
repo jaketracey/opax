@@ -1,5 +1,5 @@
 // Division and voting-record rollout using the shared server-mode core.
-import {dataTableHTML, mountDataTable, applyQuery, guardTableURL} from './datatable.js?v=656ab0e92a';
+import {dataTableHTML, mountDataTable, applyQuery, guardTableURL} from './datatable.js?v=82d7ff60e0';
 // Guard and render must share the core module's rejection-state registry.
 export {guardTableURL};
 import {shortDate} from './format.js';
@@ -72,6 +72,24 @@ export const voteColumns = [
   {key:'party_position', label:'Party position', type:'category', facet:'chips'},
 ];
 
+// Several divisions can share a day, stage, tally and even the same question.
+// The OpenAustralia key ends in the source's divnumber. Older record IDs do
+// not, so use only a numbered division URL for those.
+function sittingDivisionCaption(row, href) {
+  // The server's first page carries only the short caption. Later pages
+  // come from the table API with the source fields instead.
+  if (row.sittingCaption != null) return row.sittingCaption;
+  const number = /^\/doc\/division-federal-(?:representatives|senate)-oa-\d{4}-\d{2}-\d{2}-(\d+)$/.exec(href)?.[1]
+    || /\/divisions\/(?:representatives|senate)\/\d{4}-\d{2}-\d{2}\/(\d+)\b/.exec(row.url || row.source_url || '')?.[1];
+  const heading = headingTitle(row.name);
+  const title = String(row.title || '').replace(/, \d{1,2} [A-Z][a-z]{2} \d{4}$/, '');
+  // A stage-only title loses the bill's name on a page covering many bills.
+  const bill = /^(BILLS|Bills)\s+[-–—]/.test(row.name || '') && heading !== title
+    ? heading.split(';')[0].trim() : '';
+  const text = [number && `Division ${number}`, bill, divisionPlain(row.question)].filter(Boolean).join(' · ');
+  return text.length > 140 ? text.slice(0,140).replace(/\s+\S*$/, '') + '…' : text;
+}
+
 export function divisionTableConfig(params = {}, caption = 'Divisions', pageType = 'bill') {
   const scope = {};
   if (params.bill) scope['f.bill'] = JSON.stringify([params.bill]);
@@ -79,7 +97,7 @@ export function divisionTableConfig(params = {}, caption = 'Divisions', pageType
   if (params.start) scope['f.sitting'] = JSON.stringify([params.start]);
   return {id:'division-table', caption, columns:divisionColumns, source:{endpoint:'/api/table/divisions', params:scope},
     pageSize:25, defaultSort:{key:'date', dir:'desc'}, primaryLink:row => safeLink(row.href),
-    // The title already carries the date; the result and the count tell rows apart.
+    ...(pageType === 'sitting' ? {primaryLinkCaption:sittingDivisionCaption} : {}),
     phone:{figure:['outcome', {key:'ayes', to:'noes'}], meta:['chamber']},
     export:{filename:'divisions.csv'}, urlKey:'dv', pageType};
 }
@@ -160,10 +178,11 @@ export function divisionIdentity(division) {
   const own = String(division?.slug || division?.key || '').replace(/^division-/, '');
   return own ? `key:${own}` : '';
 }
-export function divisionRows(divisions = [], deduplicate = false, titles = {}) {
+export function divisionRows(divisions = [], deduplicate = false, titles = {}, pageType = 'bill') {
   const unique = new Map();
   for (const division of divisions) {
-    const stage = (division.stage ? sentence(division.stage) : headingTitle(division.title)) || 'Division';
+    const heading = division.title || (pageType === 'sitting' ? division.name : '');
+    const stage = (division.stage ? sentence(division.stage) : headingTitle(heading)) || 'Division';
     const date = String(division.date || '');
     // Keep the existing bill-list rule: repeated register counts are one row.
     // Repeated records of one division are one row; two divisions are never one row because their
@@ -171,11 +190,13 @@ export function divisionRows(divisions = [], deduplicate = false, titles = {}) {
     const key = deduplicate ? divisionIdentity(division) || `row:${unique.size}` : division.slug || division.key || unique.size;
     if (unique.has(key)) continue;
     const outcome = ({affirmative:'Agreed', negative:'Not agreed'}[division.outcome || division.result]) || sentence(division.outcome || division.result) || 'Not recorded';
-    unique.set(key, {title:[stage, date ? shortDate(date) : ''].filter(Boolean).join(', '), date, kind:divisionKind(division),
+    const row = {title:[stage, date ? shortDate(date) : ''].filter(Boolean).join(', '), date, kind:divisionKind(division),
       chamber:chambers[division.house] || sentence(division.house) || 'Not recorded', outcome,
       // The lookup identifies explicit procedure without changing the exported stage/heading kinds.
       ayes:count(division.ayes), noes:count(division.noes), procedural:isProceduralDivision(division.title || division.name || titles[division.key]),
-      href:divisionLink(division.slug || division.key) || safeLink(division.source_url || division.url)});
+      href:divisionLink(division.slug || division.key) || safeLink(division.source_url || division.url)};
+    if (pageType === 'sitting') row.sittingCaption = sittingDivisionCaption({...division,title:row.title},row.href);
+    unique.set(key, row);
   }
   return [...unique.values()];
 }
@@ -339,6 +360,7 @@ export function mountVoteTables(root = document) {
     if (el.closest('#prerender') && el.ownerDocument.querySelector('script[src^="/app.js"]')) continue;
     const config = JSON.parse(el.querySelector('[data-vote-config]').textContent);
     config.primaryLink = row => safeLink(row.href);
+    if (config.pageType === 'sitting') config.primaryLinkCaption = sittingDivisionCaption;
     const table = el.querySelector('[data-datatable]');
     const decorate = () => {
       for (const cell of el.querySelectorAll('td[data-label="Bill or division"]')) {

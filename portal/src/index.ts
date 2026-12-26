@@ -3971,8 +3971,8 @@ const STATIC_PAGES: Record<string, { title: string; description: string; query?:
     query: true,
   },
   search: {
-    title: 'Search Hansard: every parliamentary speech · OPAX',
-    description: 'Search Australian parliamentary speeches by keyword, speaker, party, state, topic and year. Every result links to the official record.',
+    title: 'Search Australian public records · OPAX',
+    description: 'Search Hansard speeches, bills, votes, people, government contracts and grants. Choose a type of record to narrow your results.',
     query: true,
   },
   money: {

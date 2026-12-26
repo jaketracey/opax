@@ -1,4 +1,6 @@
 /** Shared, offline hub derivation. The browser never requests a knowledge box. */
+import { shortDate } from './format.js';
+
 export const day = value => {
   const d = typeof value === 'string' ? value.slice(0, 10) : '';
   const time = Date.parse(d + 'T00:00:00Z');
@@ -19,9 +21,15 @@ export function orderedWeeks(weeks, today) {
   const state = w => today >= w.start && today <= w.end ? 0 : today < w.start ? 1 : 2;
   return [...weeks].sort((a, b) => state(a) - state(b) || (state(a) === 2 ? b.start.localeCompare(a.start) : a.start.localeCompare(b.start)));
 }
-export function currentSittingPath(weeks, today) {
+/** Bills links to the calendar's first week, which can be months away during recess. */
+export function sittingWeekLink(weeks, today) {
   const w = orderedWeeks(weeks, today)[0];
-  return w ? `/sitting/${w.start}` : '/sitting';
+  if (!w) return { href: '/sitting', label: 'Sitting weeks' };
+  const when = today < w.start ? 'Next sitting' : today > w.end ? 'Last sitting' : 'This sitting week';
+  return { href: `/sitting/${w.start}`, label: `${when} · ${shortDate(w.start)}` };
+}
+export function currentSittingPath(weeks, today) {
+  return sittingWeekLink(weeks, today).href;
 }
 /** Rolling 12 months to each export date, by publication (contracts) or agreement (grants). */
 export function recentWindow(asOf) {

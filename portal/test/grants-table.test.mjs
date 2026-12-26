@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {grantsTableConfig,grantsTableHTML,GRANTS_COVERAGE} from '../public/grants-table.js';
+import {grantsTableConfig,grantsTableHTML,GRANTS_COVERAGE,mountGrantsTable} from '../public/grants-table.js';
 import {tableRows} from '../../scripts/load_tables.mjs';
 import {tableApi} from '../src/table-api.ts';
 import {tableDatabase} from './table-d1-harness.mjs';
 import {dataTableHTML,toCSV,mountDataTable} from '../public/datatable.js';
+import {csvRecords,readServerCSV} from '../public/server-csv.js';
+import {readFileSync} from 'node:fs';
 import {tableHarness} from './datatable-harness.mjs';
 const rows=[
  {id:'fixture-1',recipient:'EXAMPLE, ALEX',recipientKind:'person',recipientId:'name:fixture-1',recipientAvailable:1,jurisdiction:'federal',program:'Fixture facilities',agency:'Fixture services',amount:25000.75,start_date:'2026-08-19',electorate:'Fixture district',description:'42 Fixture Road'},
@@ -31,6 +33,12 @@ test('D1 grants keeps source rows, alternative facets, name search and CSV amoun
   for(const q of ['EXAMPLE, ALEX','facilities'])assert.equal((await (await api({q})).json()).total,1);
   for(const q of ['42 Fixture Road','Fixture district','2026-08-19','25000'])assert.equal((await (await api({q})).json()).total,0);
   const csv=await (await api({format:'csv'})).text();assert.ok(csv.includes(rows[0].recipient));assert.ok(csv.includes('25000.75'));
+  const result=await readServerCSV('https://local.invalid/api/table/grants?format=csv',url=>tableApi(new Request(url),{TABLE_DB:local.db}));
+  const lines=csvRecords(result.csv);
+  assert.deepEqual(lines.slice(0,3),csvRecords(csv).slice(0,3));
+  assert.equal(lines.length,4,'one scope note after the two records');
+  assert.ok(lines[3].includes('# '+GRANTS_COVERAGE));
+  assert.equal(result.headers.get('x-table-exported'),'2');
  }finally{await local.close();}
 });
 test('grants hydration uses one data request and no privacy POST',async()=>{
@@ -70,4 +78,43 @@ test('a grant search keeps filters when changing government and identifies the y
  const link=config.columns.find(c=>c.key==='title').href;
  assert.equal(link(federal),federal.url);
  assert.equal(link({...federal,url:'https://example.org/Ga/Show/abc-def'}),null);
+});
+
+test('grant coverage, publisher links and the SA archive survive a zero-result search',async()=>{
+ const sources=['federal','qld'].map(jur=>JSON.parse(readFileSync(new URL(`../public/graph/grants.${jur}.json`,import.meta.url),'utf8')).meta.source_url);
+ assert.match(GRANTS_COVERAGE,/selected recipients.*histories are incomplete/);
+ const page={rows,total:2,page:1,pageSize:50,facets:{}};
+ for (const jur of ['', 'federal', 'qld']) {
+  const url=new URL('https://opax.test/money/grants');
+  if(jur)url.searchParams.set('jur',jur);
+  const html=grantsTableHTML(page,url.searchParams,url,true);
+  const dom=new JSDOM(`<div id="prerender">${html}</div><div id="body"></div>`,{url});
+  const doc=dom.window.document, body=doc.querySelector('#body');
+  assert.match(doc.querySelector('#prerender summary').textContent,/Sources and CSV limits/);
+  dom.window.fetch=async input=>Response.json(new URL(input).searchParams.has('q')?{...page,rows:[],total:0}:page);
+  const handle=await mountGrantsTable(body,url.searchParams);
+  try {
+   await new Promise(setImmediate);
+   const input=body.querySelector('[data-search]');
+   input.value='Unavailable Example';
+   input.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
+   input.form.dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true}));
+   for(let i=0;i<10&&!body.querySelector('.dt-empty');i++)await new Promise(setImmediate);
+   const empty=body.querySelector('.dt-empty');
+   assert.match(empty.textContent,/No results in this selection.*may still have received funding/);
+   assert.deepEqual([...empty.querySelectorAll('a')].map(a=>a.href),jur?[sources[jur==='qld'?1:0]]:sources);
+   assert.equal(body.querySelector('[data-export]').disabled,true);
+   assert.match(body.querySelector('.ui-disclosure').textContent,/up to 50,000/);
+   assert.ok(body.querySelector('a[href="/register/sa-grants"]'));
+   assert.ok(body.querySelector('a[href="/stats#stats-sources-title"]'));
+  } finally {handle.destroy();dom.window.close();}
+ }
+});
+
+test('empty messages are text and only safe actions are offered',()=>{
+ const unsafe={...config,searchGuide:{...config.searchGuide,empty:{message:'<img src=x>',links:[{label:'bad',href:'javascript:alert(1)'},{label:'<em>safe</em>',href:'/stats'}]}}};
+ const empty=new JSDOM(dataTableHTML(unsafe,{rows:[],total:0,page:1,pageSize:50})).window.document.querySelector('.dt-empty');
+ assert.equal(empty.querySelector('img,em'),null);
+ assert.equal(empty.querySelectorAll('a').length,1);
+ assert.equal(empty.querySelector('a').textContent,'<em>safe</em>');
 });

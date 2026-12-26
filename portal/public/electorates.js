@@ -113,7 +113,7 @@ export async function directorySpec({ photoUrlFor = () => null, partyChipHTML = 
   const parties = e => (e.elected || e.representatives).map(m => m.party);
   const choices = (field, labels = {}) => [...new Set(items.map((e) => e[field]).filter(Boolean))].sort().map((v) => [v, labels[v] || v]);
   return {
-    title: 'Electorates', items, lede: 'Places, representatives and the elections that shaped them.',
+    title: 'Electorates', items, lede: 'Search by electorate or representative. <a href="https://electorate.aec.gov.au/" rel="noreferrer">Find your federal electorate by suburb or postcode at the AEC</a>',
     text: (e) => [e.name, e.jurisdiction, e.state_code, CHAMBERS[e.chamber], ...(e.aliases || []), ...(e.elected || e.representatives).flatMap(m => [m.person?.name || m.name, m.party])].join(' '),
     name: (e) => e.name, href: (e) => e.url, hint: (e) => `${JURISDICTIONS[e.jurisdiction]} · ${CHAMBERS[e.chamber] || e.chamber}`,
     filters: [

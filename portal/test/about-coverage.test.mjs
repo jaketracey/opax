@@ -185,3 +185,15 @@ test('headline snapshots and state contracts reconcile to published register cou
   }
   assert.equal(byId.get('speeches').count, read('corpus.json').collected_speeches);
 });
+
+test('grant collection totals lead to an explicitly selected search', () => {
+  const doc = new JSDOM(panelPrerender(html,'stats')).window.document;
+  assert.match(doc.querySelector('.collection-totals a[href="/money/grants?jur=federal"]').textContent, /Browse a selection/);
+  for (const jur of ['federal','qld']) {
+    const entry = doc.querySelector(`[data-coverage="grants-${jur}"]`);
+    assert.match(entry.textContent,/source collection.*search and CSV cover selected recipient records/);
+  }
+  const tools = new JSDOM(html).window.document.querySelector('#explore-grants-btn');
+  assert.match(tools.textContent,/selected recipients/);
+  assert.doesNotMatch(tools.textContent,/every published grant/i);
+});

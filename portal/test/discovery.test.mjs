@@ -178,3 +178,26 @@ test('hub rerouting removes destroyed controls before the next table is mounted'
   h.context.destroyContractsTable();
   pending.resolve({mountContractsTable:async()=>({destroy() {}})});
 });
+
+test('comparison coverage and filters follow the selected view independently of the main register', async () => {
+  const h = harness();
+  const coverage = {contracts: 12345, donations: 68765};
+  const party = concentration({id:'party', category:'recipient_concentration'});
+  h.context.fetch = async () => ({ok:true,json:async()=>({signals:[concentration(),party,overlap()],coverage,methodology:[]})});
+  const render = async category => {
+    await h.context.renderDiscoveryPage(new URLSearchParams({category}),false);
+    return h.element('discover-scope').textContent;
+  };
+  const contracts = await render('procurement_concentration');
+  assert.match(contracts,/separate sample covers 12,345 contracts.*two contracts above \$0.*supplier.*25%/);
+  assert.match(contracts,/Filters in the table above do not apply/);
+  assert.match(h.element('discover-detail').innerHTML,/contract value in this sample/);
+  const parties = await render('recipient_concentration');
+  assert.match(parties,/68,765 federal party receipts.*contributor.*25%/);
+  assert.doesNotMatch(parties,/12,345/);
+  assert.match(h.element('discover-detail').innerHTML,/receipts in this sample/);
+  const shared = await render('donor_contract_overlap');
+  assert.match(shared,/12,345 contracts and 68,765 federal party receipts.*does not establish influence/);
+  assert.doesNotMatch(shared,/25%/);
+  assert.doesNotMatch(h.context.discoveryScope({},'procurement_concentration'),/undefined|NaN/);
+});

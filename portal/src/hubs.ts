@@ -64,6 +64,20 @@ const header = (title: string, line: string, kind: 'lead' | 'meta' = 'lead', aft
 
 // The index row's small marker: the week has the Senate's Question Time on video.
 const videoMark = (n: number) => n ? ` · <span class="hub-video-mark">Video<span class="visually-hidden">: Senate Question Time on ${n} sitting ${n === 1 ? 'day' : 'days'}</span></span>` : ''
+// The same destinations work from the calendar and within a week. Only count
+// published records. Missing entries do not establish that no business occurred.
+function sittingLinks(week: Week, videoDays: number, fromIndex = false) {
+  const path = fromIndex ? `/sitting/${week.start}` : ''
+  const item = (id: string, n: number, name: string) => n
+    ? `<li><a href="${esc(path)}#${id}">${count(n)} ${name}${n === 1 ? '' : 's'}</a></li>`
+    : ''
+  const links = item('bills',week.bills.length,'bill') + item('divisions',week.divisions.length,'division') + item('senate-video',videoDays,'video')
+  if (!links) return ''
+  const heading = fromIndex ? `<h2 class="ui-section-title">Latest records</h2><p class="ui-row-title">${link(path,range(week.start,week.end))}</p>` : ''
+  const adjacent = fromIndex ? '' : '<li><a href="#sitting-next">Other weeks</a></li>'
+  return `<nav class="hub-jump sitting-links" aria-label="${fromIndex ? 'Latest sitting records' : 'Records this week'}">${heading}<ul class="hub-jump-list" role="list">${links}${adjacent}</ul></nav>`
+}
+
 export function renderSittingIndex(data: HubIndex, today: string, footer: HubFooterConfig = {}, videos: Video[] = []) {
   const weeks = orderedWeeks(data.weeks,today)
   const title = 'Federal sitting weeks'
@@ -73,9 +87,13 @@ export function renderSittingIndex(data: HubIndex, today: string, footer: HubFoo
     const state = active ? 'Current' : today < w.start ? 'Upcoming' : 'Past'
     return `<li><div><h2 class="ui-row-title">${link(`/sitting/${w.start}`,range(w.start,w.end))}</h2><p class="ui-row-meta">${esc(w.houses.map(houseName).join(' and '))}${videoMark(sittingVideos(videos,w.start,w.end).length)}</p>${w.estimates ? `<p class="ui-row-meta">${link(`/estimates/${w.estimates}`,'Senate Supplementary Budget Estimates')}</p>` : ''}</div>${statusLabelHTML(state,active ? 'active' : 'ended')}</li>`
   }).join('')
+  // Current first, then past weeks newest first, skipping future and unfilled weeks.
+  const latest = weeks.find(w => w.start <= today && (w.bills.length || w.divisions.length))
+  const records = latest ? sittingLinks(latest,sittingVideos(videos,latest.start,latest.end).length,true) : ''
   // Every Senate upload, including the Question Time of weeks before this calendar starts.
   const allVideo = videos.length ? `<p class="hub-more">${link('/video/senate','All Senate videos')}</p>` : ''
-  const html = shell(header(title,description,'lead',sourceLineHTML({updated:data.updated,source:'Federal sitting calendar',originals:data.sources.map(s => ({href:s.url,label:s.label}))})+allVideo)+`<ul class="ui-list hub-weeks" role="list">${rows}</ul>`,footer,trail('/sitting'))
+  const source = sourceLineHTML({updated:data.updated,source:'Federal sitting calendar',originals:data.sources.map(s => ({href:s.url,label:s.label}))})
+  const html = shell(header(title,description,'lead',source+records+allVideo)+`<ul class="ui-list hub-weeks" role="list">${rows}</ul>`,footer,trail('/sitting'))
   return {title,description,html,jsonLd:{'@graph':[itemList('/sitting',weeks.map(w => ({href:`/sitting/${w.start}`,name:range(w.start,w.end)})))]}}
 }
 export function renderSittingWeek(data: HubIndex, week: Week, people: SponsorCandidate[], slugs: Map<string,string>, today = sydneyDay(), footer: HubFooterConfig = {}, tableQuery: Query = {}, videos: Video[] = []) {
@@ -83,6 +101,7 @@ export function renderSittingWeek(data: HubIndex, week: Week, people: SponsorCan
   const title = `Sitting week: ${range(week.start,week.end)}`
   const description = 'Bills introduced and divisions held in the federal parliamentary record during this period.'
   const upcoming = today < week.start && !week.bills.length && !week.divisions.length
+  const days = sittingVideos(videos,week.start,week.end)
   const originals = data.sources.filter(s => !s.year || s.year === Number(week.start.slice(0,4)))
   const sources = sourceLineHTML({updated:data.updated,source:'Federal sitting calendar',originals:originals.map(s => ({href:s.url,label:s.label}))})
   // Chambers are the week's meta line, not tags; the cut-off is one plain sentence.
@@ -91,19 +110,15 @@ export function renderSittingWeek(data: HubIndex, week: Week, people: SponsorCan
   head += sources
   if (week.estimates) head += `<p class="ui-lede">${link(`/estimates/${week.estimates}`,'Senate Supplementary Budget Estimates')} takes place alongside this House sitting week.</p>`
   if (upcoming) head += `<p class="ui-lede">This sitting is scheduled. Bills and votes will appear here as records become available.</p>`
-  else head += `<p class="ui-lede">Bill details update when Parliament's site allows our crawler</p>`
+  else {
+    head += `<p class="ui-page-meta">Bill records updated ${esc(date(data.billUpdated))}. Later changes may be missing.</p>`
+    head += sittingLinks(week,days.length)
+  }
   let body = header(title,week.houses.map(houseName).join(' and '),'meta',head)
-  // The weeks either side in the published calendar, then the calendar itself (next-steps.js).
-  const calendar = [...data.weeks].sort((a,b) => a.start.localeCompare(b.start))
-  const at = calendar.findIndex(w => w.start === week.start)
-  const step = (w?: Week) => w ? {href:`/sitting/${w.start}`,text:`Sitting week: ${range(w.start,w.end)}`,
-    meta:today < w.start ? w.houses.map(houseName).join(' and ') : `${count(w.bills.length)} ${w.bills.length === 1 ? 'bill' : 'bills'} introduced, ${count(w.divisions.length)} ${w.divisions.length === 1 ? 'division' : 'divisions'} held`} : null
-  body += nextStepsHTML(seriesNextSteps({newer:step(calendar[at+1]),older:step(calendar[at-1]),
-    index:{href:'/sitting',text:'Federal sitting weeks',meta:`${count(calendar.length)} weeks in the published calendar`}}),{pageType:'sitting',id:'sitting-next'})
   const rows: {href:string;name:string}[] = []
   if (!upcoming && !week.bills.length) body += sourceLineHTML({updated:data.billUpdated,source:'ParlInfo bill records'})
   if (week.bills.length) {
-    body += `<section class="ui-section hub-section"><h2 class="ui-section-title">Bills introduced <span class="hub-count">${week.bills.length}</span></h2><ul class="ui-list hub-records" role="list">` + week.bills.map(b => {
+    body += `<section class="ui-section hub-section" id="bills" tabindex="-1"><h2 class="ui-section-title">Bills introduced <span class="hub-count">${week.bills.length}</span></h2><ul class="ui-list hub-records" role="list">` + week.bills.map(b => {
       const href = `/bill/${b.key}`
       rows.push({href,name:b.title})
       const sponsor = b.sponsor ? sponsorPerson(b.sponsor,b.sponsor_person_id,people) : null
@@ -119,21 +134,27 @@ export function renderSittingWeek(data: HubIndex, week: Week, people: SponsorCan
     body += sourceLineHTML({updated:data.billUpdated,source:'ParlInfo bill records',originals})+'</section>'
   }
   // The Senate's own Question Time video for each day it sat: a card that plays only when pressed.
-  const days = sittingVideos(videos,week.start,week.end)
   if (days.length) body += videoSectionHTML('Senate Question Time',days,{id:'senate-video',
     note:'Video published by the Senate Public Information Office on YouTube.',
     after:`<p class="video-more">${link(`/video/senate#m${days[0].date!.slice(0,7)}`,'More Senate video')}</p>`+sourceLineHTML({updated:days.map(d => d.published?.slice(0,10) || '').sort().at(-1) || '',dateLabel:'Published',source:'AuSenate YouTube channel',originals:[{href:'https://www.youtube.com/@AuSenate',label:'AuSenate: The Senate Public Information Office'}]})})
   if (!upcoming) {
     const config = divisionTableConfig({jurisdiction:'federal', start:week.start, end:week.end}, 'Divisions held', 'sitting')
-    const divisions = divisionRows(week.divisions)
+    const divisions = divisionRows(week.divisions,false,{},'sitting')
     const page = voteTablePage(divisions,config,tableQuery)
     for (const d of page.rows) if (typeof d.href === 'string') rows.push({href:d.href,name:String(d.title)})
-    body += `<section class="ui-section hub-section">${voteTableHTML(config,page)}${sourceLineHTML({updated:data.snapshotDate,dateLabel:'Published snapshot',source:'Division records',notes:['Only formal divisions leave a per-member record. Open a division for its question, party tallies, members and original source.']})}</section>`
+    body += `<section class="ui-section hub-section" id="divisions" tabindex="-1">${voteTableHTML(config,page)}${sourceLineHTML({updated:data.snapshotDate,dateLabel:'Published snapshot',source:'Division records',notes:['Only formal divisions leave a per-member record. Open a division for its question, party tallies, members and original source.']})}</section>`
   }
   if (!week.divisions.length && today >= week.start) {
     const coverage = data.latestFederalDivision ? `Federal divisions on record run to ${date(data.latestFederalDivision)}; later divisions will appear here.` : 'No federal divisions on record yet.'
     body += `<section class="hub-section"><p>${esc(coverage)}</p>${sourceLineHTML({originals:[{href:'https://theyvoteforyou.org.au/divisions',label:'They Vote For You divisions'}],notes:['A division missing here does not mean none was held.']})}</section>`
   }
+  // Keep the rest of the calendar within reach after reading this week's business.
+  const calendar = [...data.weeks].sort((a,b) => a.start.localeCompare(b.start))
+  const at = calendar.findIndex(w => w.start === week.start)
+  const step = (w?: Week) => w ? {href:`/sitting/${w.start}`,text:`Sitting week: ${range(w.start,w.end)}`,
+    meta:today < w.start ? w.houses.map(houseName).join(' and ') : `${count(w.bills.length)} ${w.bills.length === 1 ? 'bill' : 'bills'} introduced, ${count(w.divisions.length)} ${w.divisions.length === 1 ? 'division' : 'divisions'} held`} : null
+  body += nextStepsHTML(seriesNextSteps({newer:step(calendar[at+1]),older:step(calendar[at-1]),
+    index:{href:'/sitting',text:'Federal sitting weeks',meta:`${count(calendar.length)} weeks in the published calendar`}}),{pageType:'sitting',id:'sitting-next'})
   return {title,description,html:shell(body,footer,trail('/sitting',range(week.start,week.end))),jsonLd:{'@graph':[event(path,title,week.start,week.end,(originals[0] ?? data.sources[0]).url),itemList(path,rows)]}}
 }
 /** The agencies block of a round page (the round's portfolio agencies, with

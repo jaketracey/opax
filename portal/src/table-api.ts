@@ -1,4 +1,5 @@
 import {stateContractDateBasis} from '../public/state-contracts-table.js'
+import {GRANTS_COVERAGE} from '../public/grants-table.js'
 import {actInvoiceCoverageNotes} from '../public/act-invoices-context.js'
 import {actInvoicesMetadata,actInvoicesPublicCopy} from './act-invoices-metadata.ts'
 import {loadDonorIndex} from './donor-index.ts'
@@ -185,7 +186,7 @@ export async function tableApi(request: Request, env: TableEnv, ctx?: ExecutionC
     const csv=url.searchParams.get('format')==='csv'
     if ((url.searchParams.getAll('format').length>1 || url.searchParams.has('format') && !csv)) return errorResponse(400,'invalid_query')
     const key=stateKey(query,csv)
-    const digest=await tableQueryHash([name==='state-contracts' ? 'table-v5' : 'table-v3',version,env.CACHE_EPOCH || '',name,key].join('|'))
+    const digest=await tableQueryHash([name==='state-contracts' ? 'table-v5' : name==='grants' && csv ? 'table-v4' : 'table-v3',version,env.CACHE_EPOCH || '',name,key].join('|'))
     const headers=new Headers({'cache-control':'public, max-age=60, s-maxage=60','etag':`"${digest}"`})
     headers.set('content-location','/api/table/'+name+'?'+key)
     if (url.searchParams.size || csv || name==='act-invoices') headers.set('x-robots-tag','noindex')
@@ -213,6 +214,7 @@ export async function tableApi(request: Request, env: TableEnv, ctx?: ExecutionC
     if (!selection.sql) kept.set(totalKey,total)
     if (csv) {
       const csvNotes=actReceipt?actInvoiceCoverageNotes({...actReceipt,public_copy:actInvoicesPublicCopy(actReceipt)}):[]
+      if (name==='grants') csvNotes.push(GRANTS_COVERAGE)
       if (name==='party-money') {
         const stored=await db.prepare("SELECT value FROM table_meta WHERE key='party-money'").first<string>('value')
         const scopes=stored ? (JSON.parse(stored) as {scopes?:Record<string,Record<string,string>>}).scopes : null

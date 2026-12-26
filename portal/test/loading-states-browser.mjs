@@ -104,7 +104,7 @@ try {
     await pg.close();
   }
 
-  await pendingThenAnswer({name: 'grants-awards', url: '/money/grants', pattern: /\/api\/table\/grants\?/, root: '#money-records-body [data-grants-table]',
+  await pendingThenAnswer({name: 'grants-awards', url: '/money/grants', pattern: /\/api\/table\/grants\?/, root: '#money-records-body [data-grants-table] [data-datatable]',
     answer: page(grantRows(50), 1240), empty: page([], 0), label: 'Loading grants'});
   await pendingThenAnswer({name: 'contracts', url: '/money/contracts', pattern: /\/api\/table\/contracts\?/, root: '#contracts-hub-table [data-datatable]',
     answer: page(contractRows(50), 860), empty: page([], 0), label: 'Loading contracts'});
