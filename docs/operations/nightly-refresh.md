@@ -814,6 +814,12 @@ that fails `bash -n` is not started, and a restart whose `exec` fails returns (`
 names the shell, default `bash`): either way the night goes on with the loaded copy and the status says so. Every other
 script and `gate_hold.txt` are read after the sync and need no restart. `test_nightly.sh` section 2c covers it.
 
+**Tracing a failed run.** A step that times out (124) or is killed (137) records the exit code
+and elapsed seconds in its own log. When the portal checks hold back a group, the status
+includes up to three failing line numbers per test file if the first JUnit report contains
+matching stack frames. Use the file and line at the revision tested. Assertion text and
+stack traces stay on the updater.
+
 **Why a step failed, from the status.** When the daily or periodic refresh reports failed steps, `status.json` carries
 `failed_step_logs`: for each failed step, the end of `pipeline/<step>.log` (`scripts/vm/step_tails.py`; on 16 Nov 2026
 the status said `ipea (rc=1)` and nothing else, and the log is only on the box). A step's log is written afresh each

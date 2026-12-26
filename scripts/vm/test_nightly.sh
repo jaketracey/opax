@@ -438,7 +438,7 @@ fi
 junit=""; prev=""
 for a in "$@"; do [ "$prev" = --test-reporter=junit ] && junit=${a#--test-reporter-destination=}; prev=$a; done
 red() {   # the JUnit report the gate reads to re-run only the failing files
-  [ -z "$junit" ] || printf '<testsuites><testcase name="fixture" file="%s/test/fake-red.test.mjs" failure="red"/></testsuites>\n' "$PWD" > "$junit"
+  [ -z "$junit" ] || printf '<testsuites><testcase name="fixture" file="%s/test/fake-red.test.mjs" failure="red"><failure>private-fixture-text\n    at helper (file://%s/test/other.mjs:17:2)\n    at TestContext.anonymous (file://%s/test/fake-red.test.mjs:321:5)\n</failure></testcase></testsuites>\n' "$PWD" "$PWD" "$PWD" > "$junit"
   exit 1
 }
 # a focused (blame) run whose step ignores TERM, so only the KILL after timeout's grace ends it (exit 137)
@@ -1176,6 +1176,9 @@ new_refresh_sandbox r9
 FAIL_STEPS=sa_hansard refresh
 check "exit 1 without OPAX_ALLOW_FAIL" test "$RRC" -eq 1
 check "log says incomplete: sa" grep -q 'Incomplete refresh: failed steps sa' "$HOME/.cache/autoresearch/pipeline/daily.log"
+new_refresh_sandbox r9timeout
+OPAX_ONLY=sa FAIL_RC=124 FAIL_STEPS=sa_hansard refresh
+check "a timeout still fails the run and identifies itself in the step tail" bash -c "[ '$RRC' -eq 1 ] && grep -Eq '^\[refresh\] timeout \(rc=124\) after [0-9]+s$' '$HOME/.cache/autoresearch/pipeline/sa.log'"
 new_refresh_sandbox r9b
 OPAX_ALLOW_FAIL=sa FAIL_STEPS=sa_hansard refresh
 check "exit 0 with OPAX_ALLOW_FAIL=sa" test "$RRC" -eq 0
@@ -1901,6 +1904,7 @@ check "rolled-back pages also hold bill relationships" bash -c "! git --git-dir=
 new_sandbox s30newpage
 mkdir -p "$REPO/portal/node_modules" "$REPO/portal/test"
 FAKE_DIVISIONS_MODE=new_division FAKE_NODE_RED_WHILE_CHANGED=portal/public/divisions/division-federal-senate-2.json nightly
+check "the public receipt identifies the failed assertion without the message or helper stack" bash -c "git --git-dir='$ORIGIN' show nightly-status:status.json | grep -q 'test/fake-red.test.mjs:321)' && ! git --git-dir='$ORIGIN' show nightly-status:status.json | grep -Eq 'private-fixture-text|other.mjs|:321:5'"
 check "a test red only while a new division page exists blames divisions, not main" bash -c "[ '$NRC' -eq 1 ] && git --git-dir='$ORIGIN' show nightly-status:status.json | grep -q 'portal tests failed against the new divisions files (green without them' && ! git --git-dir='$ORIGIN' show nightly-status:status.json | grep -q 'red on main itself'"
 check "the new page is not published and the rollback leaves no file under the division groups" bash -c "! git --git-dir='$ORIGIN' ls-tree -r --name-only main | grep -q division-federal-senate-2 && [ -z \"\$(git -C '$REPO' status --porcelain -- portal/public/divisions portal/public/seo/recent-votes.json)\" ]"
 new_sandbox s30validation

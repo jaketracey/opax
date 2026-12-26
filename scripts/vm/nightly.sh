@@ -906,21 +906,28 @@ if [ "${OPAX_TEST_GATE:-1}" != 0 ]; then
         SUITE_SECS=$(($(date +%s) - t0)); SUITE_RC=$rc
         return "$rc"
       }
-      # the test files with a failing test in the last run (portal-relative), from its JUnit report
+      # Keep the rerun arguments as bare paths. For the public receipt only,
+      # add line numbers from the same test file, never messages or stacks.
       failing_files() {
-        "$PY" - "$GATE_JUNIT" <<'PYEOF' 2>/dev/null
-import sys, xml.etree.ElementTree as ET
+        "$PY" - "$GATE_JUNIT" "${1:-paths}" <<'PYEOF' 2>/dev/null
+import re, sys, xml.etree.ElementTree as ET
 try:
     root = ET.parse(sys.argv[1]).getroot()
 except (OSError, ET.ParseError):
     sys.exit(0)
-files = set()
+files = {}
 for case in root.iter('testcase'):
     if case.get('failure') is not None or case.find('failure') is not None or case.find('error') is not None:
         f = case.get('file') or ''
         if '/test/' in f:
-            files.add('test/' + f.rsplit('/test/', 1)[1])
-print('\n'.join(sorted(files)))
+            lines = files.setdefault('test/' + f.rsplit('/test/', 1)[1], set())
+            if sys.argv[2] == 'sites' and len(lines) < 3:
+                frame = re.search(r'(?m)^[ \t]+at [^\n]*?file://' + re.escape(f) +
+                                  r':([1-9][0-9]{0,5}):[0-9]+\)?[ \t]*$', ''.join(case.itertext()))
+                if frame:
+                    lines.add(int(frame[1]))
+for path, lines in sorted(files.items()):
+    print(path + (':' + ','.join(map(str, sorted(lines))) if lines else ''))
 PYEOF
       }
       # seconds the failing files (FOCUS) took in the last run, rounded up, from its JUnit report; 0 when unreadable
@@ -968,6 +975,7 @@ PYEOF
         GATE_REBUILT=0
         FULL_SECS=$SUITE_SECS
         mapfile -t FOCUS < <(failing_files)
+        mapfile -t FAILURE_SITES < <(failing_files sites)
         # A focused trial re-runs the build and stamp plus only the failing files (their times are in the JUnit
         # report), not the whole suite again. Reserving two full runs before the first trial is what kept the
         # 10 Nov 2026 blame search from ever starting (a 23 min suite inside a 45 min budget, eleven groups
@@ -1019,7 +1027,7 @@ PYEOF
             # reverted checked each group is exactly HEAD again (new files removed), so this is not tonight's data.
             fail "portal tests fail even with every changed group (${gate_groups[*]}) put back to HEAD and its new files removed: the suite is red on main itself (or a test too slow for this box); nothing published tonight except corpus.json"
           else
-            fail "portal tests red (${FOCUS[*]:-whole suite}) and no time left in the $GATE_BUDGET_SPEC gate budget to find out why: ${gate_groups[*]} held, not published tonight"
+            fail "portal tests red (${FAILURE_SITES[*]:-whole suite}) and no time left in the $GATE_BUDGET_SPEC gate budget to find out why: ${gate_groups[*]} held, not published tonight"
           fi
         else
           # Sets of groups still to try, each "u:" or "s:" plus a space-separated list. A red set splits into its first
@@ -1052,7 +1060,7 @@ PYEOF
             fi
           done
           for group in "${culprits[@]+"${culprits[@]}"}"; do
-            fail "portal tests failed against the new $group files (green without them, with ${kept[*]:-no other new group} kept; red in the first run: ${FOCUS[*]:-whole suite}): $group not published tonight"
+            fail "portal tests failed against the new $group files (green without them, with ${kept[*]:-no other new group} kept; red in the first run: ${FAILURE_SITES[*]:-whole suite}): $group not published tonight"
           done
           [ "${#untried[@]}" -eq 0 ] || fail "the portal-test blame ran out of its $GATE_BUDGET_SPEC budget: ${untried[*]} held untried, not published tonight"
         fi
