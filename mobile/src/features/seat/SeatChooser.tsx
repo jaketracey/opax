@@ -6,10 +6,13 @@ import type {
 import type { ParamListBase } from 'expo-router/react-navigation';
 import { router, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { Electorate } from '../../api/catalogs';
 import { catalogs } from '../../api/runtime';
-import { useShortPlaceholder } from '../../design/accessibility';
+import {
+  useShortPlaceholder,
+  useScreenReaderSetting,
+} from '../../design/accessibility';
 import { Button } from '../../design/controls';
 import { copy } from '../../design/copy';
 import { formatCount } from '../../design/format';
@@ -60,7 +63,7 @@ export const CHOSEN_MARK_MS = 300;
 
 type DirectoryState =
   | { status: 'loading' }
-  | { status: 'error' }
+  | { status: 'error'; message: string }
   | { status: 'ready'; directory: Directory };
 /** The directory for the chooser: the app's cached catalogs, no new request. */
 export function useSeatDirectory() {
@@ -70,7 +73,9 @@ export function useSeatDirectory() {
     let active = true;
     catalogs.directory(attempt > 0).then(
       (directory) => active && setState({ status: 'ready', directory }),
-      () => active && setState({ status: 'error' }),
+      (error: unknown) =>
+        active &&
+        setState({ status: 'error', message: seatCopy.loadFailed(error) }),
     );
     return () => {
       active = false;
@@ -250,7 +255,7 @@ export function accessoryFor(
  * - `welcome` (`/welcome/seat`): pushed in the welcome; the back chevron
  *   leading and "Not now" trailing, or "Done" on a replay with a seat saved.
  *
- * The title is "Your electorate" in both. The native search field sits in
+ * The welcome title shortens to "Seat" where space is tight. Search sits in
  * the bar with no label above it; the sheet focuses it on arrival at every
  * text size except with `locate=1`, where the location row starts at once.
  * The welcome leaves it unfocused (your-mp.md 4.10).
@@ -335,6 +340,12 @@ export function SeatChooser({
     if (text.trim()) setStopKey((n) => n + 1);
   };
   const short = useShortPlaceholder();
+  // On Android the title shares one row with Back, Not now and Search.
+  const { width } = useWindowDimensions();
+  const reader = useScreenReaderSetting();
+  const compactTitle =
+    welcome &&
+    (short || (Platform.OS === 'android' && width < 480 && reader === false));
   const words = vic ? vicCopy : seatCopy;
   // The clearance ends the list above the keyboard where there is a bottom
   // field; there the scroll view must not add its own keyboard inset too.
@@ -509,7 +520,7 @@ export function SeatChooser({
     <>
       <RouteOptions
         options={{
-          title: vic ? vicCopy.title : seatCopy.title,
+          title: vic ? vicCopy.title : compactTitle ? 'Seat' : seatCopy.title,
           headerSearchBarOptions: {
             ...search,
             hideNavigationBar: false,
@@ -547,16 +558,20 @@ export function SeatChooser({
         >
           {saveError}
           {state.status === 'error' ? (
-            <ContentUnavailable
-              symbol="exclamationmark.triangle"
-              title={seatCopy.loadFailed}
-              action={{
-                label: copy.tryAgain,
-                onPress: retry,
-                testID: 'seat-retry',
-              }}
-              testID="seat-load-failed"
-            />
+            <>
+              <ContentUnavailable
+                symbol="exclamationmark.triangle"
+                title={state.message}
+                inline={!!later}
+                action={{
+                  label: copy.tryAgain,
+                  onPress: retry,
+                  testID: 'seat-retry',
+                }}
+                testID="seat-load-failed"
+              />
+              {later}
+            </>
           ) : typing ? (
             state.status === 'loading' ? (
               <InsetGroup>

@@ -1,5 +1,6 @@
 import { act, useEffect, createElement, Fragment } from 'react';
 import TestRenderer from 'react-test-renderer';
+import { ApiError } from '../src/api/errors';
 import { catalogs } from '../src/api/runtime';
 import { loadChoice, saveChoice } from '../src/features/your-mp/choice-store';
 import * as choices from '../src/features/your-mp/choice-store';
@@ -210,10 +211,34 @@ test('a choice saved after the directory failed reads the directory again', asyn
   });
   expect(savedSeatDirectory()).not.toBeNull();
 });
-test('directory failure produces the typed error state', async () => {
-  jest.mocked(catalogs.directory).mockRejectedValue(new Error('offline'));
+test.each([
+  ['offline', 'Go online to load the electorate list.'],
+  ['timeout', 'The electorate list took too long to load.'],
+  ['invalid-data', 'The electorate list couldn’t be loaded.'],
+] as const)(
+  'directory error (%s) preserves the saved seat on retry',
+  async (code, message) => {
+    const saved = choice(seat('Grayndler'));
+    mockDisk.set('opax-seat-v1.json', JSON.stringify(saved));
+    jest
+      .mocked(catalogs.directory)
+      .mockRejectedValueOnce(new ApiError(code, 'detail'));
+    await mount();
+    expect(value).toMatchObject({ status: 'error', message });
+    await act(async () => value.retry());
+    expect(value).toMatchObject({ status: 'chosen', choice: saved });
+    expect(await loadChoice()).toEqual(saved);
+  },
+);
+
+test('a local choice read failure is separate from a directory error', async () => {
+  jest.spyOn(choices, 'loadChoice').mockRejectedValueOnce(new Error('read'));
   await mount();
-  expect(value.status).toBe('error');
+  expect(value).toMatchObject({
+    status: 'error',
+    message: expect.stringContaining('on this'),
+  });
+  expect(catalogs.directory).not.toHaveBeenCalled();
 });
 
 test('forgetting while the initial disk read is pending cannot revive the old choice', async () => {

@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import type { Electorate } from '../../api/catalogs';
+import { seatCopy } from '../seat/seat-model';
 import { catalogs } from '../../api/runtime';
 import { thisDevice } from '../../design/device';
 import { haptic } from '../../design/haptics';
@@ -78,16 +79,21 @@ function initialise() {
       const choice = await loadChoice();
       // A save while the initial read is in flight wins over that read.
       if (rawChoice === undefined) rawChoice = choice;
-      // Told at once: Today lays its page out from the saved choice while
-      // the directory is still being read.
-      emit();
-      directory = await catalogs.directory();
-      publish(rawChoice);
     } catch {
       snapshot = {
         status: 'error',
-        message: `Your electorate couldn’t be loaded on this ${thisDevice()}.`,
+        message: `Your saved electorate couldn’t be read on this ${thisDevice()}.`,
       };
+      emit();
+      return;
+    }
+    // Today can lay out the page from the saved choice while the list loads.
+    emit();
+    try {
+      directory = await catalogs.directory();
+      publish(rawChoice);
+    } catch (error) {
+      snapshot = { status: 'error', message: seatCopy.loadFailed(error) };
       emit();
     }
   })();

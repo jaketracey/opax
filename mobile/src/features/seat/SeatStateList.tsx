@@ -155,11 +155,15 @@ export function SeatStateList({
               {later}
             </>
           ) : state.status === 'error' ? (
-            <ContentUnavailable
-              symbol="exclamationmark.triangle"
-              title={seatCopy.loadFailed}
-              action={{ label: copy.tryAgain, onPress: retry }}
-            />
+            <>
+              <ContentUnavailable
+                symbol="exclamationmark.triangle"
+                title={state.message}
+                inline={!!later}
+                action={{ label: copy.tryAgain, onPress: retry }}
+              />
+              {later}
+            </>
           ) : state.status === 'loading' ? (
             <InsetGroup>
               <Skeleton shape="people" count={6} label="Loading electorates" />

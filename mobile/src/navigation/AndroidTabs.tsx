@@ -18,9 +18,7 @@ const tabs = [
   ['(ask)', 'ask', 'Ask', 'text.bubble'],
 ] as const;
 
-// Material's 12sp label stops at 1.4x (the old 11sp at 1.5x, near enough),
-// so five tabs keep whole words at 200% text on a 360dp phone; the bar is
-// tall enough for the indicator and that label.
+// Allow larger text, then fit just the labels that need it on narrow screens.
 const LABEL_SCALE = 1.4;
 const BAR_HEIGHT = 80;
 
@@ -111,6 +109,8 @@ export function AndroidTabs() {
               <Text
                 numberOfLines={1}
                 maxFontSizeMultiplier={LABEL_SCALE}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
                 style={[styles.label, { color }]}
               >
                 {title}

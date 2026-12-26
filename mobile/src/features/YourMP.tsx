@@ -8,7 +8,6 @@ import type { BillIndex, Electorate } from '../api/catalogs';
 import { catalogs } from '../api/runtime';
 import { Card } from '../design/card';
 import { Button } from '../design/controls';
-import { thisDevice } from '../design/device';
 import { InsetGroup, Screen, SectionHeader } from '../design/layout';
 import { confirmAction } from '../design/menu';
 import { PageFoot } from '../design/record';
@@ -339,7 +338,7 @@ export default function YourMP() {
       ) : seat.status === 'error' ? (
         <InlineError
           subject="Your electorate"
-          message={`Your electorate couldn’t be read on this ${thisDevice()}.`}
+          message={seat.message}
           // The seat store reads the directory once: Try again reads it again.
           onRetry={seat.retry}
           testID="your-mp-error"
