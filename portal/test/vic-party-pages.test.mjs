@@ -200,7 +200,7 @@ test('the Worker serves all 24 register views behind the election flag, and part
   const worker = await loadWorker(new URL('../src/index.ts', import.meta.url).pathname, new URL('../public/', import.meta.url).pathname);
   const closed = await worker.fetch(registeredPartyPath(register.parties[0]));
   assert.equal(closed.status, 301, 'retired while the election pages are off');
-  assert.match(closed.headers.get('location'), /\/subject\/electorate$/);
+  assert.equal(closed.headers.get('location'), 'https://opax.com.au/subject/electorate?jur=vic', 'a retired party link keeps readers in Victoria');
   worker.env.VIC_ELECTION_HUB_ENABLED = 'true';
   for (const p of register.parties) {
     const response = await worker.fetch(registeredPartyPath(p));
