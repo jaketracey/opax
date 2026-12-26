@@ -1,5 +1,5 @@
 /** Source cells and published register rows, with the site's existing clearance checks. */
-import { clearedAggregates } from '../budget'
+import { budgetDollars, clearedAggregates } from '../budget'
 import { clearedSABudget } from '../sa-budget'
 import { saGrantsRows } from '../sa-grants'
 import { clearedGiftRegisters } from '../vic-gifts'
@@ -38,11 +38,23 @@ function cleared(dataset: Dataset, raw: unknown): RecordRow[] {
     case 'advertising': return clearedAdvertising(raw as Parameters<typeof clearedAdvertising>[0]) as unknown as RecordRow[]
   }
 }
-function summary(r: RecordRow): string {
-  const label = r.title ?? r.project_title ?? r.campaign ?? r.description ?? r.measure ?? r.metric ?? r.category ?? r.record_kind ?? 'Published record'
+function advertisingLabel(r: RecordRow) {
+  if (r.record_kind === 'advertiser') return 'Advertiser total across campaigns via MAMS'
+  if (r.record_kind === 'published total') return `Published total · ${r.table_heading} · ${r.campaign}`
+  if (r.record_kind === 'campaign cost') return `${r.campaign} · ${r.category}`
+  return [r.record_kind, r.campaign].filter(Boolean).join(' · ')
+}
+
+function summary(r: RecordRow, dataset: Dataset): string {
+  const label = dataset === 'advertising' ? advertisingLabel(r) : r.title ?? r.project_title ?? r.campaign ?? r.description ?? r.measure ?? r.metric ?? r.category ?? r.record_kind ?? 'Published record'
   const amount = r.value ?? r.amount ?? r.estimated_value
   const money = typeof r.total_cents === 'number' ? `${r.total_cents / 100} AUD` : typeof amount === 'number' ? `${amount} ${r.unit ?? r.units ?? 'AUD'}` : `no numeric value published${r.source_value != null || r.source_marker != null ? ' (' + (r.source_value ?? r.source_marker) + ')' : ''}`
-  const dimensions = [r.office_holder, r.giver, r.recipient, r.entity, r.level_of_government, r.jurisdiction, r.sector, r.function_as_published, yearOf(r), r.period, r.vintage, r.release, r.status ?? r.estimate_or_actual ?? r.estimate_status, r.basis].filter(v => v != null && v !== '')
+  // ABS rows retain a numeric HTTP status for provenance.
+  const basis = typeof r.status === 'string' ? r.status : r.estimate_or_actual ?? r.estimate_status
+  const report = dataset === 'advertising' && r.report_year ? `report ${r.report_year}` : null
+  const release = dataset === 'government_finance' ? `release ${r.release}` : r.release
+  const stockDate = dataset === 'government_finance' && r.as_of ? `as at ${r.as_of}` : null
+  const dimensions = [r.office_holder, r.giver, r.recipient, r.entity, r.level_of_government, r.jurisdiction, r.sector, r.function_as_published, yearOf(r), stockDate, r.period, r.vintage, release, report, basis, r.basis].filter(v => v != null && v !== '')
   const locator = r.source_locator ?? r.locator ?? (r.sheet && r.cell ? `${r.sheet}!${r.cell}` : r.pdf_page ? `PDF page ${r.pdf_page}, ${r.table_id}` : '')
   return clip(`${String(label).replace(/_/g, ' ')}: ${money}. ${dimensions.join('; ')}${locator ? '. Source: ' + locator : ''}.`, 1200)
 }
@@ -97,7 +109,7 @@ export const tool: ToolDefinition = {
     if (!/^v\d{8,14}$/.test(version)) throw new Error('Register snapshot unavailable')
     let matched = all.map((r, index) => ({ r, record_id: `${version}-${index}` })).filter(({ r, record_id }) =>
       (!args.chamber || !!chamberFor(r)) && inPeriod(r) && (!args.record_id || args.record_id === record_id) && (!args.financial_year || yearOf(r) === args.financial_year) &&
-      (!args.release || [r.release, r.vintage, r.statement].includes(args.release)) &&
+      (!args.release || [r.release, r.vintage, r.statement].includes(args.release) || dataset === 'advertising' && r.report_year === args.release) &&
       (!args.entity || wordsMatch(args.entity, [r.recipient, r.office_holder, r.giver, r.entity, r.jurisdiction, r.level_of_government])) &&
       (!args.query || wordsMatch(args.query, fields.map(k => r[k]))))
     // A ranking compares like with like: one measure, one year, one unit, without the total rows.
@@ -106,10 +118,25 @@ export const tool: ToolDefinition = {
       const unitOf = (r: RecordRow) => String(r.unit ?? r.units ?? 'AUD')
       const money = (r: RecordRow) => typeof r.total_cents === 'number' || /AUD|\$/.test(unitOf(r))
       const scale = (r: RecordRow) => /billion/i.test(unitOf(r)) ? 1e9 : /million/i.test(unitOf(r)) ? 1e6 : /thousand|'000/i.test(unitOf(r)) ? 1e3 : 1
-      const amount = (r: RecordRow) => { if (typeof r.total_cents === 'number') return r.total_cents / 100; const v = [r.value, r.amount, r.estimated_value].find((n): n is number => typeof n === 'number'); return v === undefined ? null : money(r) ? v * scale(r) : v }
-      const total = (r: RecordRow) => /total/i.test(String(r.record_kind ?? '')) || dataset === 'tax_expenditures' && r.record_kind !== 'item'
-      // What a row measures: budget rows by metric, finance cells by measure, advertising by row kind, the rest one measure a dataset.
-      const measure = (r: RecordRow) => [dataset === 'advertising' ? (r.record_kind === 'campaign cost' ? `${r.record_kind}: ${r.category}` : `advertising by ${r.record_kind}`) : r.metric ?? r.measure ?? dataset, money(r) ? 'AUD' : unitOf(r)].join(' in ')
+      const amount = (r: RecordRow) => {
+        if (typeof r.total_cents === 'number') return r.total_cents / 100
+        const v = [r.value, r.amount, r.estimated_value].find((n): n is number => typeof n === 'number')
+        if (v === undefined) return null
+        if (dataset === 'federal_budget') return budgetDollars(v, unitOf(r))
+        return money(r) ? v * scale(r) : v
+      }
+      // The ABS education series uses its division as the overall total.
+      // In the all-function series a division is comparable to other divisions.
+      const total = (r: RecordRow) => /total/i.test(String(r.record_kind ?? ''))
+        || dataset === 'tax_expenditures' && r.record_kind !== 'item'
+        || dataset === 'government_finance' && (r.function_level === 'total'
+          || r.measure === 'education_operating_expenses' && r.function_level === 'division')
+      const measure = (r: RecordRow) => {
+        let name = r.metric ?? r.measure ?? dataset
+        if (dataset === 'advertising') name = r.record_kind === 'campaign cost' ? `${r.record_kind}: ${r.category}` : `advertising by ${r.record_kind}`
+        if (dataset === 'government_finance' && r.function_level) name = `${name} (${r.function_level})`
+        return [name, money(r) ? 'AUD' : unitOf(r)].join(' in ')
+      }
       let pool = matched.filter(m => amount(m.r) !== null && !total(m.r))
       if (!pool.length) rankNote = matched.length ? 'None of the matching rows publishes a number to rank by (or only total rows do), so they are listed in published order.' : undefined
       else {
@@ -136,7 +163,7 @@ export const tool: ToolDefinition = {
       const url = sourceUrl(r.source_url ?? r.url)!
       const safe = Object.fromEntries(Object.entries(r).filter(([key, v]) => v == null || typeof v !== 'object' || ['official', 'last_action'].includes(key)))
       return { ...boundedValue(safe, args.record_id ? 1400 : 350) as RecordRow, ...(args.chamber ? { chamber: chamberFor(r) } : {}), record_id, dataset, view: args.view ?? 'rows',
-        summary: documents ? clip(r.title, 300) : summary(r), source_url: url,
+        summary: documents ? clip(r.title, 300) : summary(r, dataset), source_url: url,
         full_record_url: url, follow_up: { dataset, record_id, ...(documents ? { view: 'documents' } : {}) } }
     })
     const citations = rows.map(row => ({ kind: 'record' as const, url: row.source_url, text: String(row.summary) }))

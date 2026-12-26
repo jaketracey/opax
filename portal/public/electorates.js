@@ -6,7 +6,7 @@ import { renderNotFound } from './not-found.js';
 // "Next in the record" (next-steps.js) is optional: asked for as the page loads, and the page is whole without it.
 let nextSteps = null;
 export const nextStepsReady = import('./next-steps.js').then((module) => { nextSteps = module; }, () => {});
-import { partyLabelHTML, statusLabelHTML, sourceLineHTML } from './labels.js?v=3d4c26573f';
+import { PARTY_MAP, partyLabelHTML, statusLabelHTML, sourceLineHTML } from './labels.js?v=3d4c26573f';
 import { pageMenuHTML as moreMenuHTML } from './page-actions-menu.js?v=8640c3d1ca';
 // The person page reads its verified-roster and dated official-list party fallbacks through this module (roster-party.js).
 export { rosterSeatParty, rosterListParty, rosterProfileParty, formerReferencePeople } from './roster-party.js';
@@ -214,6 +214,14 @@ export function heldSinceLine(detail) {
   if (!open || open.term.end || !validDate(open.term.start || '')) return null;
   const party = open.list[0]?.party;
   if (!party || open.list[0].end) return null;
+  // The dated roster and the service history are reviewed separately. Only
+  // claim continuity when the current holder and party agree, including codes such as CA.
+  if (detail.representation_status === 'verified') {
+    const [member] = detail.representatives || [];
+    const partyCode = label => PARTY_MAP[label.toLowerCase()]?.[1] || label;
+    if (detail.representatives?.length !== 1 || !member?.person_id || member.person_id !== open.term.person_id ||
+        !member.party || partyCode(member.party) !== partyCode(party)) return null;
+  }
   let since = open.list[0].start || open.term.start, definite = false;
   outer: for (const { term, list } of periods) {
     if (!list.length) break;

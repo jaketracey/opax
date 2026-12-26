@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { pageSearchRecords } from '../../scripts/search_catalog_pages.mjs';
 import { CATALOG_KINDS } from '../src/catalog-search.ts';
+import { advertisingTableRows, clearedAdvertising } from '../src/gov-advertising.ts';
+import { govAdvertisingTableConfig } from '../public/register-tables.js';
+import { applyQuery, guardTableURL } from '../public/datatable.js';
 const read = async p => JSON.parse(await readFile(new URL('../public/'+p,import.meta.url),'utf8'));
 const config = async p => JSON.parse(await readFile(new URL('../../scripts/hubs/'+p,import.meta.url),'utf8'));
 const collect = async (reader=read,options) => { const rows=[];for await(const row of pageSearchRecords(reader,config,options))rows.push(row);return rows; };
@@ -54,10 +57,27 @@ test('tax and advertising matches preserve accepted table filter parameter names
 });
 test('advertising search preserves source amounts in dollars, reporting year and GST basis', async () => {
  const hub=await read('gov-advertising/data.json');
+ const table=govAdvertisingTableConfig(advertisingTableRows(clearedAdvertising(hub),[]));
  const matches=rows.filter(r=>r.key.startsWith('advertising:'));
- assert.ok(matches.length>0);
+ assert.equal(matches.length,hub.rows.length);
+ assert.equal(new Set(matches.map(r=>JSON.stringify([r.title,r.href,r.snippet]))).size,matches.length);
  for(const record of matches){
   const source=hub.rows.find(r=>'advertising:'+r.id===record.key);
+  assert.equal(record.extra.record_id,source.id);
+  const {query,rejected}=guardTableURL(table,record.href);
+  assert.equal(rejected,false);
+  const shown=applyQuery(table.rows,table,query).rows;
+  assert.ok(shown.some(r=>r.source_locator===source.source_locator && r.source_url===source.source_url),record.key);
+  assert.ok(shown.every(r=>r.record_kind===source.record_kind && r.entity===source.entity &&
+   r.financial_year===source.financial_year && r.report_year===source.report_year),record.key);
+  // Equal category amounts, including zeros, still identify different cells.
+  const summary=record.snippet.slice(0,200);
+  if(source.record_kind==='campaign cost')assert.ok(summary.includes(source.category),record.key);
+  if(source.record_kind==='advertiser')assert.match(summary,/Advertiser total across campaigns/);
+  if(source.record_kind==='published total'){
+   assert.match(summary,/Published total/);
+   assert.ok(summary.includes(source.report_year || source.table_heading));
+  }
   if(source.total_cents!==null){
    const amount=(source.total_cents/100).toLocaleString('en-AU',{style:'currency',currency:'AUD'});
    assert.ok(record.snippet.startsWith(amount+' AUD.'),record.key);
@@ -73,6 +93,7 @@ test('advertising search preserves source amounts in dollars, reporting year and
  }
  const safeScript=matches.find(r=>r.title==='SafeScript — Department of Health and Human Services' && r.extra.dateLabel==='2018-19');
  assert.match(safeScript.snippet,/^\$802,200\.00 AUD\. 2018-19\. \(excluding GST\)/);
+ assert.match(safeScript.snippet,/Media advertising buy/);
  // The amount and its basis must survive find_records' 200-character summary limit.
  assert.match(safeScript.snippet.slice(0,200),/\$802,200\.00.*2018-19.*excluding GST/);
  const million=matches.find(r=>r.key==='advertising:vic-3a3b7b7702e19482:t1:r2:c2');

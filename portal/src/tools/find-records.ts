@@ -27,9 +27,9 @@ export const tool: ToolDefinition = {
   async handler(env, args) {
     if (!env.ASSETS) return { rows: [], citations: [], notes: [], error: 'The record catalog is unavailable.' }
     const query = String(args.query), kind = typeof args.kind === 'string' ? args.kind : 'all'
-    if ((kind === 'all' || kind === 'register') && /\b(?:campaign|advertising|advert|recruitment)\b/i.test(query)) {
+    if (!args.chamber && (kind === 'all' || kind === 'register') && /\b(?:campaign|advertising|advert|recruitment)\b/i.test(query)) {
       try {
-        const campaigns = await campaignSpend(env, { campaign: query, jurisdiction: args.jurisdiction })
+        const campaigns = await campaignSpend(env, { campaign: query, jurisdiction: args.jurisdiction, since: args.since, until: args.until })
         if (campaigns.rows.length) return campaigns
       } catch { env.signal?.throwIfAborted() }
     }

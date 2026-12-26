@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import {build} from 'esbuild';
 import {budgetPage,clearedAggregates} from '../src/budget.ts';
 import {JSDOM} from 'jsdom';
+import {toCSV} from '../public/datatable.js';
+import {aggregateConfig} from '../public/budget-table.js';
 const sha='a'.repeat(64),source='https://budget.gov.au/content/bp1/download/bp1_2026-27.pdf';
 const rights={status:'open',name:'CC BY 4.0',url:'https://creativecommons.org/licenses/by/4.0/',exceptions:['Commonwealth Coat of Arms','third-party content','where otherwise stated']};
 const document={id:'bp1',year:'2026-27',release:'2026-27',kind:'bp1',title:'Budget Paper 1: Budget Strategy and Outlook',url:source,format:'PDF',consolidated:true,status:'cleared',licence:rights,receipt:{sha256:sha,snapshot:'2026-10-13T00:00:00Z'}};
@@ -97,5 +99,44 @@ test('budget source disclosures have separate summary and original-paper link st
   const original=detail.querySelector('p > a');
   assert.equal(original.textContent,'Open the original paper');
   assert.equal(original.href,source+'#page=91');
+ }
+});
+
+test('published federal amounts keep exact whole AUD in hydrated tables and CSV across every fiscal year',async()=>{
+ const hub=JSON.parse(readFileSync(new URL('../public/budget/data.json',import.meta.url),'utf8'));
+ const load=async path=>path==='/budget/data.json'?hub:null;
+ for(const year of new Set(hub.aggregates.map(r=>r.fiscal_year))){
+  const page=await budgetPage(new URL('https://opax.com.au/budget?year='+year),load,block);
+  const doc=new JSDOM(page.prerender).window.document;
+  const rows=JSON.parse(doc.querySelector('[data-budget-rows]').textContent);
+  const expected=hub.aggregates.filter(r=>r.fiscal_year===year).map(r=>Number(r.value+(r.unit==='AUD million'?'e6':'e9')));
+  assert.ok(expected.every(Number.isSafeInteger));
+  assert.deepEqual(rows.map(r=>r.amount),expected);
+  const csv=toCSV(rows,{...aggregateConfig,columns:aggregateConfig.columns.filter(c=>c.key==='amount')});
+  assert.deepEqual(csv.split('\r\n').slice(1),expected.map(String));
+  doc.defaultView.close();
+ }
+});
+
+test('forward-year search links open the cited estimates without changing the default release or historical chart',async()=>{
+ const hub=JSON.parse(readFileSync(new URL('../public/budget/data.json',import.meta.url),'utf8'));
+ const load=async path=>path==='/budget/data.json'?hub:null;
+ const releases=[...new Set(hub.releases.map(r=>r.year))].sort();
+ const forward=hub.aggregates.filter(r=>!releases.includes(r.fiscal_year));
+ assert.ok(forward.length>0);
+ for(const year of new Set(forward.map(r=>r.fiscal_year))){
+  const page=await budgetPage(new URL('https://opax.com.au/budget?year='+year+'&metric=net_debt'),load,block);
+  const doc=new JSDOM(page.prerender).window.document;
+  assert.equal(doc.querySelector('.budget-years [aria-current]').textContent,year.replace('-','–'));
+  assert.equal(doc.querySelectorAll('.budget-chart tbody tr').length,releases.length);
+  const papers=[...doc.querySelectorAll('.budget-papers a')].map(a=>a.href);
+  for(const r of forward.filter(r=>r.fiscal_year===year))assert.ok(papers.includes(r.source_url));
+  doc.defaultView.close();
+ }
+ for(const query of ['','?year=2099-00']){
+  const page=await budgetPage(new URL('https://opax.com.au/budget'+query),load,block);
+  const doc=new JSDOM(page.prerender).window.document;
+  assert.equal(doc.querySelector('.budget-years [aria-current]').textContent,releases.at(-1).replace('-','–'));
+  doc.defaultView.close();
  }
 });
