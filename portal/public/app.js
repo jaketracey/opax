@@ -12270,7 +12270,9 @@ async function initChat(manageFocus) {
   // scroll-to-top settles first.
   requestAnimationFrame(() => requestAnimationFrame(() => {
     if (!current() || requested !== chatRestoreRequest) return;
-    scrollChatToEnd();
+    // An empty thread opens with instructions above the suggested questions.
+    // Scrolling to the end would hide those instructions under the phone header.
+    if (chatThread.length) scrollChatToEnd();
     if (manageFocus) $("chat-input").focus({ preventScroll: true });
   }));
 }
