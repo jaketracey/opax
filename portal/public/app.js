@@ -2495,6 +2495,11 @@ async function route({ searchPagerFocus = null } = {}) {
     mountMoney(params.get("jur"), params.get("industry"), params);
   } else if (view === "explore") {
     showPanel("explore");
+    // A dialog reopened via Back from Search has no focused opener to restore.
+    if (returningToCards) {
+      const tool = Object.values(GAMES).find(g => g.dialog === openTool.id);
+      if (tool) $(tool.body + "-btn")?.focus({ preventScroll: true });
+    }
     // A link into one module, and for the grants explorer into one recipient's
     // file (/explore?game=grants&jur=federal&open=abn:12345678901) or one
     // program's file (&program=GO3141)
@@ -10679,9 +10684,9 @@ const GAMES = {
   quiz: { name: "The record quiz", dialog: "dialog-quiz", body: "explore-quiz", module: "/quiz.js?v=360271a5be", mount: "mountQuiz" },
   ledger: { name: "The ledger", dialog: "dialog-ledger", body: "explore-ledger", module: "/ledger.js?v=c5ed6ccf09", mount: "mountLedger" },
   grants: { name: "Who gets the grants", dialog: "dialog-grants", body: "explore-grants", module: "/grants.js?v=742408b45c", mount: "mountGrants" },
-  matrix: { name: "Who owns which debate", dialog: "dialog-matrix", body: "explore-matrix", module: "/matrix.js?v=32234ab444", mount: "mountMatrix" },
-  wd: { name: "Money and debate", dialog: "dialog-wd", body: "explore-wd", module: "/wordsdollars.js?v=ce56165a23", mount: "mountWordsDollars" },
-  tvn: { name: "Then vs now", dialog: "dialog-tvn", body: "explore-tvn", module: "/thenvsnow.js?v=0d73ef4323", mount: "mountThenVsNow" },
+  matrix: { name: "Who owns which debate", dialog: "dialog-matrix", body: "explore-matrix", module: "/matrix.js?v=752dd66741", mount: "mountMatrix" },
+  wd: { name: "Money and debate", dialog: "dialog-wd", body: "explore-wd", module: "/wordsdollars.js?v=4e3ec55b9b", mount: "mountWordsDollars" },
+  tvn: { name: "Then vs now", dialog: "dialog-tvn", body: "explore-tvn", module: "/thenvsnow.js?v=50e214153e", mount: "mountThenVsNow" },
 };
 
 async function openGame(which, params = null) {
@@ -16428,7 +16433,7 @@ document.addEventListener("close", (e) => {
 /** Money and debate for the report's own industry: money beside the debate share, party by party. */
 async function mountReportWords(el, cfg, slug) {
   try {
-    const { mountWordsDollars } = await import("/wordsdollars.js?v=ce56165a23");
+    const { mountWordsDollars } = await import("/wordsdollars.js?v=4e3ec55b9b");
     if (currentReportSlug !== slug || !el.isConnected) return;
     reportWordsHandle = mountWordsDollars(el, { only: [cfg.topic] });
   } catch {

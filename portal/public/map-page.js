@@ -12,13 +12,21 @@ try {
   }
   const jur = params.get('jur')
   const state = Object.hasOwn(STATE_FILES, jur) ? STATE_FILES[jur] : null
-  // Keep the way out usable even when the map itself cannot load.
-  const back = new URLSearchParams()
-  if (state) back.set('jur', jur)
-  for (const key of ['from', 'to', 'cpi', 'type', 'party', 'industry', 'min', 'q', 'focus']) {
-    if (params.get(key)) back.set(key, params.get(key))
+  // The renderer updates location.search as the filters change. Node selection
+  // comes through onSelect separately, including a cleared selection.
+  let focus = params.get('focus')
+  const syncReturnLink = () => {
+    const current = new URLSearchParams(location.search)
+    const back = new URLSearchParams()
+    if (state) back.set('jur', jur)
+    for (const key of ['from', 'to', 'cpi', 'receipt', 'type', 'party', 'industry', 'min', 'q']) {
+      if (current.get(key)) back.set(key, current.get(key))
+    }
+    if (focus) back.set('focus', focus)
+    document.getElementById('map-return').href = back.size ? '/money?' + back : '/money'
   }
-  document.getElementById('map-return').href = back.size ? '/money?' + back : '/money'
+  // Leave a working exit even if the renderer or data fails to load.
+  syncReturnLink()
   if (state) {
     document.getElementById('map-list').href = '/money/receipts?jur=' + jur
     document.querySelector('header p').textContent =
@@ -48,9 +56,13 @@ try {
   ])
   document.getElementById('status')?.remove()
   await mountMoneyMap(container, data, {
-    focus: params.get('focus') || undefined,
+    focus: focus || undefined,
     chrome: params.get('chrome') === 'mini' ? 'mini' : undefined,
-    onSelect: (node) => console.log('[money-map] user selected:', node && node.id),
+    onViewChange: syncReturnLink,
+    onSelect: (node) => {
+      focus = node?.id
+      syncReturnLink()
+    },
   })
 } catch (error) {
   container.replaceChildren()

@@ -18,6 +18,7 @@ async function boot({ search = '', importError, mountError, dataError, importGat
   const graph = {nodes: [], edges: []}
   const host = { replaceChildren() { this.cleared = true }, append(node) { this.error = node } }
   const status = { remove() { this.removed = true } }
+  const location = { search }
   const links = { 'map-return': {}, 'map-list': {} }
   const description = {}
   const load = async () => {
@@ -27,7 +28,7 @@ async function boot({ search = '', importError, mountError, dataError, importGat
     return { mountMoneyMap: async (...args) => { calls.push(args); if (mountError) throw mountError } }
   }
   await runInNewContext(`(async () => {${source.replace(/import\('[^']+'\)/, 'load()')}})()`, {
-    load, URLSearchParams, location: { search }, console: { error() {}, log() {} },
+    load, URLSearchParams, location, console: { error() {}, log() {} },
     fetch: async (path, init) => {
       started.push('data'); reads.push({path, cache: init?.cache})
       if (dataGate) await dataGate
@@ -39,7 +40,7 @@ async function boot({ search = '', importError, mountError, dataError, importGat
       createElement: () => ({ setAttribute(key, value) { this[key] = value } }),
     },
   })
-  return { calls, host, status, description, reads, graph, links }
+  return { calls, host, status, description, reads, graph, links, location }
 }
 
 test('the standalone map has text exits and keeps the jurisdiction even when rendering fails', async () => {
@@ -51,6 +52,22 @@ test('the standalone map has text exits and keeps the jurisdiction even when ren
   const invalid = await boot({ search: '?jur=constructor' })
   assert.equal(invalid.links['map-return'].href, '/money')
   assert.equal(invalid.reads[0].path, '/graph/money.json')
+})
+
+test('Back to Money follows the active receipt measure, filters and selected node', async () => {
+  const { calls, links, location } = await boot({ search: '?receipt=donations&from=2015&focus=party:Labor' })
+  const back = links['map-return']
+  assert.equal(back.href, '/money?from=2015&receipt=donations&focus=party%3ALabor')
+  const { onViewChange, onSelect } = calls[0][2]
+  location.search = '?from=2020&to=2024&cpi=1&receipt=donations&industry=health&focus=party:Labor&ignored=x'
+  onViewChange()
+  assert.equal(back.href, '/money?from=2020&to=2024&cpi=1&receipt=donations&industry=health&focus=party%3ALabor')
+  onSelect({ id: 'party:Greens' })
+  location.search = '?q=hospitals&focus=party:Labor'
+  onViewChange()
+  assert.equal(back.href, '/money?q=hospitals&focus=party%3AGreens')
+  onSelect(null)
+  assert.equal(back.href, '/money?q=hospitals')
 })
 
 test('standalone map mounts federal data and preserves focus and chrome options', async () => {

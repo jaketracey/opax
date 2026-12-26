@@ -896,6 +896,8 @@ export function mountThenVsNow (container, opts = {}) {
   // Source links leave for doc pages; the destination should be visible, so
   // a link click closes the host dialog (the wordsdollars pattern).
   root.addEventListener('click', (e) => {
+    // Opening a separate tab or window leaves this tool active in the original tab.
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     if (!e.target.closest('a')) return
     const host = root.closest('dialog')
     if (host && host.open) host.close()
