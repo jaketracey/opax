@@ -89,6 +89,10 @@ function listing(index: VideoIndex, footer: HubFooterConfig) {
   return { title, description, html: hubShell(body, footer, trail('/video/senate', title)), jsonLd, status: 200 }
 }
 
+// The shared metadata escaper caps each input at 5,000 characters. Escape
+// only the special characters so a quoted turn always runs to its end.
+const escapeTurn = (text: string) => text.replace(/[&<>"']/g, esc)
+
 function detail(h: Hearing, turns: HearingTurn[], footer: HubFooterConfig) {
   const parts = h.videos.map((v, i) => `<div data-part="${i+1}">
     ${videoCardHTML({ ...v, date:h.date, kind:'estimates' })}
@@ -98,7 +102,7 @@ function detail(h: Hearing, turns: HearingTurn[], footer: HubFooterConfig) {
     const pages = [...new Set(quotes.flatMap(t => t.pages))].sort((a,b) => a-b)
     return `<article><h3>${esc(item.title)}</h3><p>${esc(item.text)}</p>
       <details><summary>Read the exchange · ${pages.length > 1 ? 'pp.' : 'p.'} ${pages.join(', ')}</summary>
-      ${quotes.map(t => `<blockquote><strong>${esc(t.speaker)} · ${pageLabel(t)}</strong><p>${esc(t.text)}</p></blockquote>`).join('')}
+      ${quotes.map(t => `<blockquote><strong>${esc(t.speaker)} · ${pageLabel(t)}</strong><p>${escapeTurn(t.text)}</p></blockquote>`).join('')}
       </details></article>`
   }).join('')
   const body = `<div class="ui-page-head" data-estimates-video>

@@ -34,7 +34,14 @@ test('published hearing cards, both parts, local highlights and Ask share one tr
     assert.deepEqual([...page.matchAll(/data-video-id="([^"]+)"/g)].map(m => m[1]), h.videos.map(v => v.id));
     assert.equal(h.highlights.length, 3);
     const turns = JSON.parse(await readFile(join(root, 'hubs/hearing-turns', h.ref + '.json'))).turns;
-    for (const hl of h.highlights) {
+    const highlights = JSDOM.fragment(page).querySelectorAll('.hearing-summary article');
+    assert.equal(highlights.length, h.highlights.length);
+    for (const [i, hl] of h.highlights.entries()) {
+      const quotes = highlights[i].querySelectorAll('blockquote p');
+      assert.equal(quotes.length, hl.seq.length);
+      for (const [j, seq] of hl.seq.entries()) {
+        assert.equal(quotes[j].textContent, turns[seq-1].text, `hearing ${h.ref}, turn ${seq}`);
+      }
       const result = await (await ask(h.ref, hl.question)).json();
       assert.equal(result.answer, hl.text);
       assert.ok(result.machine_notice);
@@ -55,6 +62,22 @@ test('published hearing cards, both parts, local highlights and Ask share one tr
     assert.equal((await ask(key, 'Who is the Prime Minister?')).status, 404);
   }
   assert.deepEqual(outbound, [], 'no model call or network access to build, read, or ask without a key');
+});
+
+test('a long Hansard turn preserves literal markup on both sides of the metadata limit', async () => {
+  const compiled = await build({entryPoints:[new URL('../src/estimates-video.ts', import.meta.url).pathname],
+    bundle:true, write:false, platform:'browser', format:'esm', external:['node:*']});
+  const {estimatesVideoPage} = await importBundle(compiled.outputFiles[0].text, 'estimates-video');
+  const text = `<b>Opening</b> & "quoted"\n${'Evidence. '.repeat(550)}\n</p><em>Closing</em> &amp; 'end'`;
+  const hearing = {ref:'12345', committee:'Economics', date:'2026-10-28', revision:'Proof',
+    source:'https://parlinfo.aph.gov.au/', videos:[], summary:'Summary',
+    highlights:[{title:'Evidence', text:'Summary', question:'What was said?', seq:[1]}]};
+  const read = async path => path === '/hubs/estimates-video.json' ? {hearings:[hearing]} :
+    {ref:hearing.ref, turns:[{speaker:'Chair', pages:[1,2], text}]};
+  const page = await estimatesVideoPage(read, hearing.ref);
+  const quote = JSDOM.fragment(page.html).querySelector('.hearing-summary blockquote p');
+  assert.equal(quote.childElementCount, 0);
+  assert.equal(quote.textContent, text);
 });
 
 test('editing a hearing question retires its answer and the next question keeps the same hearing', async t => {

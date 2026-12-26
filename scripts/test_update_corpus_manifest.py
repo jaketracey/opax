@@ -142,7 +142,7 @@ class ActSource(unittest.TestCase):
         self.assertEqual((row["docs"], row["coverage"]), (600, "2024–2026"))
         self.assertIn("sources[ACT Legislative Assembly]", res["changed_fields"])
         line = [x for x in new["refresh"]["source_limitations"] if x.startswith(ucm.FED_LINE)][0]
-        self.assertIn("QLD to 2026-09-16; ACT to 2026-09-17.", line)
+        self.assertIn("Queensland (2026-09-16), ACT (2026-09-17).", line)
 
     def test_second_run_updates_docs_and_coverage_and_never_duplicates(self):
         log = ucm.parse_daily_log(LOG)
@@ -160,6 +160,28 @@ class ActSource(unittest.TestCase):
                                               "2026-09-28 21:24:01 [vic]"))
         new, _ = run(prev=self.manifest(), live=self.live(600), log=log)
         self.assertEqual(new["refresh"]["raw_source_updates"]["act_speeches"], 219)
+
+
+class ReleaseCoverage(unittest.TestCase):
+    def test_count_uses_publication_dates_without_assuming_catalog_order(self):
+        class Catalog:
+            def catalog_post(self, body):
+                return {"fulltext": {"total": 283}, "resources": {
+                    slug: {"slug": slug, "extra": {"metadata": {"date": day}}}
+                    for slug, day in [("press-vic-backfill", "2026-09-16"), ("press-vic-2", "2026-12-24"),
+                                      ("press-vic-3", "2026-12-29"), ("press-qld-3", "2026-12-25"),
+                                      ("press-vic-4", "invalid"), ("press-vic-5", None)]}}
+        self.assertEqual(ucm.release_totals(Catalog(), "vic", date(2026, 12, 26)), (283, "2026-12-24"))
+
+    def test_day_ranges_can_advance_without_a_count_change_but_never_regress(self):
+        prev = manifest()
+        prev["sources"].append({"name": "Victorian Premier releases", "docs": 283,
+                                "coverage": "31 Aug 2026 – 18 Dec 2026"})
+        expected = "31 Aug 2026 – 24 Dec 2026"
+        for latest in ["2026-12-24", "2026-11-30", None]:
+            prev, result = run(prev=prev, live=kb(release_dates={"vic": latest}))
+            self.assertFalse(result["kb_changed"])
+            self.assertEqual(prev["sources"][-1]["coverage"], expected)
 
 
 class Compute(unittest.TestCase):
@@ -226,9 +248,11 @@ class Compute(unittest.TestCase):
         self.assertEqual(limits[0], "SA blocked.")
         self.assertEqual(limits[2], "Other.")
         self.assertEqual(limits[1],
-                         "Federal Hansard is current to 2026-09-17 (no sittings since); NSW Parliament to 2026-09-24; "
-                         "Victoria to 2026-09-24; QLD to 2026-09-16. Federal committee hearings (Senate, House and Joint) are "
-                         "current to 2026-09-24.")
+                         "Federal Hansard records in OPAX extend to 2026-09-17. "
+                         "The latest state and territory Hansard records include NSW (2026-09-24), "
+                         "Victoria (2026-09-24), Queensland (2026-09-16). "
+                         "The latest federal committee hearing records include Senate (2026-09-24), "
+                         "House (2026-09-18), Joint (2026-09-17).")
 
     def test_house_and_joint_committee_rows_appear_once_the_box_holds_them_and_are_then_kept_current(self):
         live = kb(resources=1001)
@@ -252,12 +276,39 @@ class Compute(unittest.TestCase):
         self.assertEqual([r["name"] for r in again["sources"]].count("House committee hearings"), 1)
         self.assertEqual(next(r for r in again["sources"] if r["name"] == "House committee hearings")["docs"], 750)
 
-    def test_the_committee_line_uses_the_newest_of_the_three_committee_sources(self):
-        old = LOG.replace("committee_senate   newest 2026-09-24", "committee_senate   newest 2026-06-05")
-        line = ucm.federal_line(ucm.parse_daily_log(old), date(2026, 9, 29))
-        self.assertTrue(line.endswith("are current to 2026-09-18."), line)      # the House's date is newer than the Senate's
-        only_senate = "\n".join(l for l in old.splitlines() if "committee_house" not in l and "committee_joint" not in l)
-        self.assertTrue(ucm.federal_line(ucm.parse_daily_log(only_senate), date(2026, 9, 29)).endswith("are current to 2026-06-05."))
+    def test_each_committee_reports_only_its_own_latest_date(self):
+        dates = ucm.parse_daily_log(LOG)["newest"]
+        dates["committee_senate"] = "2026-06-05"
+        line = ucm.federal_line(dates, {})
+        self.assertIn("Senate (2026-06-05), House (2026-09-18), Joint (2026-09-17)", line)
+        del dates["committee_house"], dates["committee_joint"]
+        line = ucm.federal_line(dates, {})
+        self.assertIn("Senate (2026-06-05)", line)
+        self.assertNotIn("House", line)
+        self.assertNotIn("Joint", line)
+
+    def test_committee_access_and_dates_change_without_index_growth(self):
+        access = {"committees": {"status": "paused", "host": "parlinfo.aph.gov.au"}}
+        first, result = run(source_access=access)
+        self.assertFalse(result["kb_changed"])
+        self.assertIn("Automated access to ParlInfo committee transcripts is paused.",
+                      first["refresh"]["source_limitations"][1])
+        log = ucm.parse_daily_log(LOG)
+        log["newest"]["committee_joint"] = "2026-09-25"
+        updated, _ = run(prev=first, log=log, source_access=access)
+        self.assertIn("Joint (2026-09-25)", updated["refresh"]["source_limitations"][1])
+        self.assertEqual(updated["refresh"]["latest_source_dates"]["committee_joint"], "2026-09-25")
+        again, result = run(prev=updated, log=log, source_access=access)
+        self.assertFalse(result["changed"])
+        self.assertEqual(again, updated)
+        # A missing access receipt cannot clear a pause. A bills-only pause cannot cause one.
+        kept, _ = run(prev=updated, live=kb(resources=1001), log=log, source_access=None)
+        self.assertEqual(kept["refresh"]["source_limitations"], updated["refresh"]["source_limitations"])
+        bills = {"bills": {"status": "paused", "host": "parlinfo.aph.gov.au"}}
+        cleared, _ = run(prev=updated, log={"complete": False}, source_access=bills)
+        line = cleared["refresh"]["source_limitations"][1]
+        self.assertNotIn("paused", line)
+        self.assertIn("Joint (2026-09-25)", line)
 
     def test_removals_and_unclassified_still_sum_to_the_total(self):
         live = kb(resources=1000 + 7 - 3)
@@ -299,12 +350,14 @@ class Compute(unittest.TestCase):
         self.assertEqual(new["refresh"]["raw_source_updates"], {"federal_speeches": 5})
         self.assertTrue(new["refresh"]["source_limitations"][1].endswith("old."))
 
-    def test_quiet_federal_line_omits_no_sittings_when_recent_or_loaded(self):
+    def test_no_sitting_claim_from_zero_new_rows(self):
         log = ucm.parse_daily_log(LOG)
-        self.assertIn("(no sittings since)", ucm.federal_line(log, date(2026, 9, 28)))
-        self.assertNotIn("(no sittings since)", ucm.federal_line(log, date(2026, 9, 19)))  # only 2 days on
-        log["steps"]["fed_load"]["delta"] = 12
-        self.assertNotIn("(no sittings since)", ucm.federal_line(log, date(2026, 9, 28)))
+        self.assertEqual(log["steps"]["fed_load"]["delta"], 0)
+        new, _ = run(log=log, source_access={})
+        line = new["refresh"]["source_limitations"][1]
+        self.assertIn("2026-09-17", line)
+        self.assertNotIn("sittings", line)
+        self.assertNotIn("current to", line)
 
     def test_coverage_only_extends(self):
         self.assertEqual(ucm.extend_coverage("2015–2026", "2027-01-06"), "2015–2027")
