@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import {
   activeHorizontalFold,
   activeVerticalFold,
@@ -6,7 +7,12 @@ import {
   type Rect,
   type ReservedRegions,
 } from '../../../design/fold';
-import { minimumTarget, rhythm } from '../../../design/tokens';
+import { minimumTarget, rhythm, size } from '../../../design/tokens';
+
+/** The panel and its handle must fit even in a single row of controls. */
+export function panelTarget() {
+  return Platform.OS === 'android' ? size.targetAndroid : size.target;
+}
 
 const area = (r: Rect) => r.width * r.height;
 
@@ -96,7 +102,7 @@ export function largeTextLimits(
   return {
     topMaxHeight,
     panelMaxHeight: Math.max(
-      minimumTarget,
+      panelTarget(),
       room(state === 'map' ? controlHeight : 0) -
         Math.min(topHeight, topMaxHeight),
     ),
@@ -160,7 +166,7 @@ export function mapControlLayout(
     sceneFloor: floor,
     topMaxHeight,
     panelMaxHeight: Math.max(
-      44,
+      panelTarget(),
       shared - (floor ? Math.min(topHeight, topMaxHeight) : topHeight),
     ),
   };

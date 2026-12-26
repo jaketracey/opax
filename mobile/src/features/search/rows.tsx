@@ -279,6 +279,7 @@ function SeatAction({
 export type RowVariant = 'suggestion' | 'result';
 export interface MatchRowProps {
   match: Match;
+  compactTopic?: boolean;
   q: string;
   sources: RowSources;
   variant: RowVariant;
@@ -512,6 +513,7 @@ function PartyMatch({
 
 function TopicMatchRow({
   topic,
+  compactTopic,
   q,
   variant,
   testID,
@@ -528,7 +530,7 @@ function TopicMatchRow({
     <SuggestionRow
       kind="topic"
       name={topic.title}
-      secondary={topic.description || undefined}
+      secondary={compactTopic ? undefined : topic.description || undefined}
       matches={matched(q)}
       href={href}
       menu={menu}

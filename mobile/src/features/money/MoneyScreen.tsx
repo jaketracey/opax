@@ -765,24 +765,6 @@ function MapMode({
     controlsHeight,
     !searchOpen && !expanded,
   );
-  // Android's taller Material card can leave less room under it than the
-  // vertical stack needs, so Fit ran under the panel's peek. There the
-  // controls lie in a row under the card instead. The stack's own height is
-  // remembered while it stands, so the row cannot flip it back. iOS keeps
-  // its stack.
-  const [stackHeight, setStackHeight] = useState(0);
-  const rowOnPhone =
-    Platform.OS === 'android' &&
-    !managed &&
-    !pose.folded &&
-    stackHeight > 0 &&
-    peek > 0 &&
-    topHeight + rhythm.block + stackHeight + rhythm.block >
-      (stage.height || window.height) - below - peek;
-  const horizontalControls = (managed && pose.horizontal) || rowOnPhone;
-  // At accessibility sizes a compact card and panel would fill the screen and
-  // bury the controls: they share what the band leaves and scroll inside it.
-  // Regular layouts keep their own caps, which already leave the band room.
   // The band under the panel is the tab bar and the home indicator. It is
   // measured from the panel host, but a panel taller than its room pushed
   // the host under the tab bar, the gap read as 0 and the room grew to
@@ -790,9 +772,28 @@ function MapMode({
   // safe inset is the floor of that band.
   const band = Math.max(below, managed ? 0 : (safe?.bottom ?? 0));
   const visible = (stage.height || window.height) - band;
+  // Keep Fit above the panel. Android reserves the full peek under its
+  // taller Material card. At accessibility sizes on a short iPhone even the
+  // panel's minimum can cover Fit. Remember the stack's height so measuring
+  // the shorter row cannot flip it back.
+  const [stackHeight, setStackHeight] = useState(0);
+  const stackBottom = topHeight + rhythm.block + stackHeight;
+  const rowOnPhone =
+    !managed &&
+    !pose.folded &&
+    stackHeight > 0 &&
+    peek > 0 &&
+    (Platform.OS === 'android'
+      ? stackBottom + rhythm.block >
+        (stage.height || window.height) - below - peek
+      : large && !regular && stackBottom > visible - minimumTarget);
+  const horizontalControls = (managed && pose.horizontal) || rowOnPhone;
+  // At accessibility sizes a compact card and panel would fill the screen and
+  // bury the controls: they share what the band leaves and scroll inside it.
+  // Regular layouts keep their own caps, which already leave the band room.
   const bandHeight = controlsHeight || (horizontalControls ? 48 : 190);
   // On a phone the map shows in the band the controls stand in. A stack is
-  // tall enough to be the map's floor; a row (Android at large text) left
+  // tall enough to be the map's floor; a row at large text left
   // the map a sliver, so there the card and the panel give up the rest of
   // a floor between them.
   const phoneFloor = managed

@@ -1,9 +1,18 @@
 import { act } from 'react';
-import { View } from 'react-native';
+import { Dimensions, PanResponder, StyleSheet, View } from 'react-native';
+import {
+  fireEvent,
+  render as renderScreen,
+} from '@testing-library/react-native';
 import TestRenderer from 'react-test-renderer';
 
 import { dispatchKeyCommand, keyCommandSpecs } from '../src/design/keyboard';
-import { SplitLayout, usePaneBar, useSplitCursor } from '../src/design/split';
+import {
+  SplitLayout,
+  usePaneBar,
+  useSplitCursor,
+  useSplitPane,
+} from '../src/design/split';
 import { LinkRow } from '../src/design/rows';
 import { selectedWash, splitRowStyles } from '../src/design/selection';
 import { dark } from '../src/design/palette';
@@ -131,6 +140,111 @@ describe('record pane entries', () => {
     );
     // A person's public slug is not known from the pane's key: no Share.
     expect(sharePath({ kind: 'person', key: 'x' })).toBeNull();
+  });
+});
+
+describe('list width', () => {
+  const window = Dimensions.get('window');
+  const screen = Dimensions.get('screen');
+  afterEach(() => {
+    jest.restoreAllMocks();
+    mockLayout.regular = true;
+    mockLayout.width = 1180;
+    act(() => Dimensions.set({ window, screen }));
+  });
+  function split(id: string, width: number, fontScale: number) {
+    mockLayout.regular = true;
+    mockLayout.width = width;
+    const size = { width, height: 1024, scale: 2, fontScale };
+    act(() => Dimensions.set({ window: size, screen: size }));
+    const select = jest.fn();
+    const element = () => (
+      <SplitLayout
+        id={id}
+        testID="reading"
+        list={<View />}
+        selected="a"
+        onSelect={select}
+        entryKey={(key) => key}
+        renderDetail={(key) => <View testID={`detail-${key}`} />}
+        empty={null}
+      />
+    );
+    const view = renderScreen(element());
+    const control = (id: string) => view.getByTestId(id);
+    const list = () =>
+      StyleSheet.flatten(control('reading-list').props.style).width;
+    return { view, element, control, list, select };
+  }
+
+  test.each([
+    [1, 300],
+    [3.571, 315],
+  ])(
+    'reserves the divider and leaves both panes readable at 700pt, scale %s',
+    (scale, initial) => {
+      const { view, control, list, select } = split('narrow', 700, scale);
+      expect(list()).toBe(initial);
+      const slot = control('split-divider-slot');
+      expect(StyleSheet.flatten(slot.props.style)).toEqual({ width: 44 });
+      const narrow = view.getByRole('button', { name: 'Narrow list' });
+      const widen = view.getByRole('button', { name: 'Widen list' });
+      const grip = view.getByRole('adjustable', { name: 'List width' });
+      for (const target of [narrow, grip, widen]) {
+        expect(StyleSheet.flatten(target.props.style)).toMatchObject({
+          width: 44,
+          height: 44,
+        });
+        expect(target.props.hitSlop).toBeUndefined();
+      }
+      fireEvent.press(widen);
+      expect(list()).toBe(328);
+      expect(widen).toBeDisabled();
+      expect(grip.props.accessibilityValue).toEqual({ text: '328 points' });
+      fireEvent.press(narrow);
+      expect(list()).toBe(300);
+      expect(narrow).toBeDisabled();
+      expect(widen).toBeEnabled();
+      expect(control('detail-a')).toBeTruthy();
+      expect(select).not.toHaveBeenCalled();
+    },
+  );
+
+  test('drag, tap and accessibility actions share one width across rotation and compact navigation', () => {
+    const responder = jest.spyOn(PanResponder, 'create');
+    const { view, element, control, list } = split('rotate', 1024, 1);
+    const drag = responder.mock.calls.at(-1)![0];
+    const adjust = (actionName: string) =>
+      fireEvent(control('split-divider'), 'accessibilityAction', {
+        nativeEvent: { actionName },
+      });
+    expect(list()).toBe(341);
+    fireEvent.press(control('split-widen'));
+    expect(list()).toBe(381);
+    adjust('decrement');
+    expect(list()).toBe(341);
+    adjust('increment');
+    expect(list()).toBe(381);
+    adjust('activate');
+    expect(list()).toBe(381);
+    act(() => drag.onPanResponderGrant?.({} as never, {} as never));
+    act(() => drag.onPanResponderMove?.({} as never, { dx: 25 } as never));
+    expect(list()).toBe(406);
+    act(() => drag.onPanResponderMove?.({} as never, { dx: 180 } as never));
+    act(() => drag.onPanResponderRelease?.({} as never, {} as never));
+    expect(list()).toBe(440);
+    expect(control('split-widen')).toBeDisabled();
+    for (const width of [700, 699, 1366]) {
+      mockLayout.width = width;
+      view.rerender(element());
+      if (width === 699) {
+        expect(view.queryByTestId('split-divider-slot')).toBeNull();
+        expect(view.queryByTestId('detail-a')).toBeNull();
+      } else {
+        expect(list()).toBe(width === 700 ? 328 : 440);
+        expect(control('detail-a')).toBeTruthy();
+      }
+    }
   });
 });
 
@@ -289,6 +403,41 @@ describe('split rows', () => {
       tree.root.findAll((node) => node.props.name === 'chevron.right'),
     ).toHaveLength(0);
   });
+});
+
+test('leaving a selection discards its nested reader but resizing keeps Back', () => {
+  mockLayout.regular = true;
+  function Detail({ entry }: { entry: string }) {
+    const pane = useSplitPane<string>()!;
+    return (
+      <View testID={entry} onTouchEnd={() => pane.push('text')}>
+        {usePaneBar()}
+      </View>
+    );
+  }
+  const page = (selected: string) => (
+    <SplitLayout
+      id="history"
+      list={<View />}
+      selected={selected}
+      onSelect={jest.fn()}
+      renderDetail={(entry) => <Detail entry={entry} />}
+      entryKey={(entry) => entry}
+      empty={null}
+    />
+  );
+  const view = renderScreen(page('levy'));
+  fireEvent(view.getByTestId('levy'), 'touchEnd');
+  fireEvent.press(view.getByTestId('split-widen'));
+  expect(view.getByTestId('text')).toBeTruthy();
+  fireEvent.press(view.getByTestId('split-pane-back'));
+  fireEvent(view.getByTestId('levy'), 'touchEnd');
+  view.rerender(page('other'));
+  expect(view.getByTestId('other')).toBeTruthy();
+  view.rerender(page('levy'));
+  expect(view.queryByTestId('text')).toBeNull();
+  expect(view.getByTestId('levy')).toBeTruthy();
+  expect(view.queryByTestId('split-pane-back')).toBeNull();
 });
 
 test('an initial selection fills a regular pane immediately without changing compact layouts', () => {

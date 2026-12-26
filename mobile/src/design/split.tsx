@@ -211,6 +211,10 @@ function SplitContent<T>({
     stack: effectiveSelection ? [effectiveSelection] : [],
   }));
   const fresh = effectiveSelection ? [effectiveSelection] : [];
+  // A list selection can change outside pane.select (row taps, links).
+  // Forget the previous reader so reselecting its record starts at the root.
+  if (paneState.key !== selectedKey)
+    setPaneState({ key: selectedKey, stack: fresh });
   const stack = paneState.key === selectedKey ? paneState.stack : fresh;
   const setStack = (next: (current: T[]) => T[]) =>
     setPaneState((current) => ({
@@ -426,21 +430,17 @@ function SplitContent<T>({
   const phoneRegular = layout.rule === 'phone-regular';
   const modeKey = phoneRegular ? `${id}:phone-regular` : id;
   const widthKey = large ? `${modeKey}:large` : modeKey;
-  const maxWidth = phoneRegular
-    ? Math.round(layout.width * splitPanePhoneRegular.maxFraction)
-    : large
-      ? Math.round(layout.width * 0.5)
-      : Math.min(splitPane.max, Math.round(layout.width * 0.5));
+  // The divider owns its full target. Split the remaining space so the
+  // detail never has to give up its half, even at the 700pt breakpoint.
+  const minWidth = phoneRegular ? splitPanePhoneRegular.min : splitPane.min;
+  const ceiling = Math.round(
+    (layout.width - minimumTarget) *
+      (phoneRegular ? splitPanePhoneRegular.maxFraction : 0.5),
+  );
+  const maxWidth =
+    phoneRegular || large ? ceiling : Math.min(splitPane.max, ceiling);
   const clampWidth = (next: number) =>
-    Math.round(
-      Math.min(
-        Math.max(
-          next,
-          phoneRegular ? splitPanePhoneRegular.min : splitPane.min,
-        ),
-        maxWidth,
-      ),
-    );
+    Math.round(Math.min(Math.max(next, minWidth), maxWidth));
   const [, setResized] = useState(0);
   const saved = savedWidths.get(widthKey);
   const normalWidth =
@@ -454,7 +454,7 @@ function SplitContent<T>({
     : null;
   const vertical = sides && 'leading' in sides ? sides : null;
   const width = vertical?.leading.width ?? normalWidth;
-  const gap = vertical ? vertical.trailing.x - width : 1;
+  const gap = vertical ? vertical.trailing.x - width : minimumTarget;
   const resize = (next: number) => {
     if (fold) return;
     savedWidths.set(widthKey, clampWidth(next));
@@ -497,7 +497,14 @@ function SplitContent<T>({
         </RegionProvider>
       </View>
       {twoPane ? (
-        <Divider width={width} onResize={resize} paused={!!fold} gap={gap} />
+        <Divider
+          width={width}
+          minWidth={minWidth}
+          maxWidth={maxWidth}
+          onResize={resize}
+          paused={!!fold}
+          gap={gap}
+        />
       ) : null}
       {twoPane ? (
         <View
@@ -594,14 +601,18 @@ function PaneBack({ label, onPress }: { label: string; onPress: () => void }) {
 }
 
 const STEP = 40;
-/** The hairline between the panes; drag (or adjust) to resize the list. */
+/** Drag the rule, adjust the grip with VoiceOver or tap either arrow. */
 function Divider({
   width,
+  minWidth,
+  maxWidth,
   onResize,
   paused,
   gap,
 }: {
   width: number;
+  minWidth: number;
+  maxWidth: number;
   onResize: (width: number) => void;
   paused: boolean;
   gap: number;
@@ -648,34 +659,74 @@ function Divider({
         style={{ width: gap }}
       />
     );
-  // The 1pt slot is a plain view: off iPad, Hoverable draws its child alone
-  // and drops its style, and the line then drew at the split's leading edge
-  // (build 61 on iPhone Duo: no line between the panes).
-  return (
-    <View style={styles.dividerWrap} testID="split-divider-slot">
-      <Hoverable effect="none" onHover={setHovered} style={styles.grow}>
-        <View
-          {...responder.panHandlers}
-          accessible
-          accessibilityRole="adjustable"
-          accessibilityLabel="List width"
-          accessibilityValue={{ text: `${Math.round(width)} points` }}
-          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-          onAccessibilityAction={(event: AccessibilityActionEvent) =>
-            onResize(
-              width +
-                (event.nativeEvent.actionName === 'increment' ? STEP : -STEP),
-            )
-          }
-          testID="split-divider"
-          style={styles.dividerHit}
+  const arrow = (widen: boolean) => {
+    const disabled = widen ? width >= maxWidth : width <= minWidth;
+    const press = () => onResize(width + (widen ? STEP : -STEP));
+    return (
+      <Hoverable
+        effect={disabled ? 'none' : 'highlight'}
+        onActivate={disabled ? undefined : press}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={widen ? 'Widen list' : 'Narrow list'}
+          accessibilityState={{ disabled }}
+          disabled={disabled}
+          onPress={press}
+          testID={widen ? 'split-widen' : 'split-narrow'}
+          feedback="wash"
+          style={styles.dividerControl}
         >
+          <Icon
+            name={widen ? symbols.arrowRight : symbols.arrowLeft}
+            size={17}
+            weight="semibold"
+            tone={disabled ? 'dividerDefault' : 'navy'}
+          />
+        </Pressable>
+      </Hoverable>
+    );
+  };
+  // The slot itself is a plain view. Hoverable omits its wrapper off iPad.
+  // The arrows and the adjustable grip are siblings so VoiceOver can reach
+  // all three, and the buttons take taps before the slot's pan responder.
+  return (
+    <View style={{ width: gap }} testID="split-divider-slot">
+      <Hoverable effect="none" onHover={setHovered} style={styles.grow}>
+        <View {...responder.panHandlers} style={styles.dividerWrap}>
           <View
+            pointerEvents="none"
             style={[
               styles.dividerLine,
               active || hovered ? styles.dividerLineActive : null,
             ]}
           />
+          <View style={styles.dividerTools}>
+            {arrow(false)}
+            <View
+              accessible
+              accessibilityRole="adjustable"
+              accessibilityLabel="List width"
+              accessibilityValue={{ text: `${width} points` }}
+              accessibilityActions={[
+                { name: 'increment' },
+                { name: 'decrement' },
+              ]}
+              onAccessibilityAction={({
+                nativeEvent,
+              }: AccessibilityActionEvent) => {
+                if (nativeEvent.actionName === 'increment')
+                  onResize(width + STEP);
+                if (nativeEvent.actionName === 'decrement')
+                  onResize(width - STEP);
+              }}
+              testID="split-divider"
+              style={styles.dividerControl}
+            >
+              <View style={styles.dividerGrip} />
+            </View>
+            {arrow(true)}
+          </View>
         </View>
       </Hoverable>
     </View>
@@ -690,21 +741,38 @@ const useStyles = makeStyles((colors) =>
     grow: { flex: 1 },
     shrink: { flexShrink: 1 },
     center: { textAlign: 'center' },
-    dividerWrap: { width: 1, zIndex: 2 },
-    dividerHit: {
-      position: 'absolute',
-      top: 0,
-      bottom: 0,
-      left: -8,
-      width: 17,
+    dividerWrap: {
+      flex: 1,
+      justifyContent: 'center',
       alignItems: 'center',
     },
     dividerLine: {
+      position: 'absolute',
       width: hairline,
       height: '100%',
       backgroundColor: colors.dividerDefault,
     },
     dividerLineActive: { width: 3, backgroundColor: colors.navy },
+    dividerTools: {
+      backgroundColor: colors.sunken,
+      borderRadius: radii.capsule,
+      borderCurve: 'continuous',
+    },
+    dividerControl: {
+      width: minimumTarget,
+      height: minimumTarget,
+      justifyContent: 'center',
+      alignItems: 'center',
+      borderRadius: radii.capsule,
+      borderCurve: 'continuous',
+    },
+    dividerGrip: {
+      width: 4,
+      height: 28,
+      borderRadius: radii.capsule,
+      borderCurve: 'continuous',
+      backgroundColor: colors.inkSoft,
+    },
     paneBar: {
       flexDirection: 'row',
       alignItems: 'center',

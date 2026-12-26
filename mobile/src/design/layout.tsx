@@ -593,6 +593,7 @@ export function Screen({
   clampScrollOnContentChange = false,
   keyboardInsets = true,
   artUnderTitle = false,
+  compactAndroidTitle = false,
 }: {
   /**
    * The page draws art behind its large title (Today's dot map). Before
@@ -601,6 +602,8 @@ export function Screen({
    * bar is clear while the title is expanded and opaque once it collapses.
    */
   artUnderTitle?: boolean;
+  /** Keep the Android root heading in the toolbar even at the resting top. */
+  compactAndroidTitle?: boolean;
   onLayout?: ViewProps['onLayout'];
   /** The rendered content, rather than the surrounding scroll viewport. */
   onContentLayout?: ViewProps['onLayout'];
@@ -677,7 +680,11 @@ export function Screen({
   const androidScroll = useRef<ScrollView>(null);
   // iOS, for a page that passes no `scrollRef` of its own.
   const ownScroll = useRef<ScrollView>(null);
-  const androidRoot = useAndroidRootScroll(androidScroll, colors[ground]);
+  const androidRoot = useAndroidRootScroll(
+    androidScroll,
+    colors[ground],
+    compactAndroidTitle,
+  );
   const androidOwnsBar = androidRoot.ownsBar;
   const setOptions = useSafeSetOptions();
   const inPane = useSplitPane() !== null;
@@ -977,6 +984,9 @@ export function Screen({
                 // Blank space on short pages must accept drags and refresh pulls.
                 { flexGrow: 1 },
                 content,
+                compactAndroidTitle && androidOwnsBar
+                  ? { paddingTop: 0 }
+                  : null,
                 regular ? { gap: rhythmRegular.section } : null,
                 // The last block ends above the floating Today and Search buttons.
                 clearance

@@ -13,7 +13,7 @@ import { isPersonId } from '../../api/ids';
 import { partyLabels } from '../../api/party-page';
 import { joinPerson } from '../../api/person-identity';
 import { serverPassage } from '../../api/passage-text';
-import { peopleDepth } from '../../api/runtime';
+import { catalogs, peopleDepth } from '../../api/runtime';
 import { counted, formatDate } from '../../design/format';
 import { MachinePill } from '../../design/labels';
 import { FixedPage, ClearBarRest, useScreenColumn } from '../../design/layout';
@@ -46,7 +46,7 @@ import { savedSeatDirectory, useSeat } from '../your-mp/useSeat';
 import { useSpeechSpeakers } from '../records/speaker';
 import { useOpenAsk } from '../ask/open';
 import { askDraft, pageActions } from './PageActions';
-import { recordListTitle, type RecordListKind } from './Sections';
+import { recordListTitle, useRead, type RecordListKind } from './Sections';
 import {
   cleanPassage,
   displayedRecordTitle,
@@ -207,9 +207,81 @@ export default function RecordList({
     fixed ??
     (news ? 'news' : one(params.kind) === 'mentions' ? 'mentions' : 'speeches');
   if (kind === 'news') return <NewsUnavailable params={params} />;
+  if (kind === 'speeches') {
+    const id = params.slug ?? params.person;
+    const valid =
+      typeof id === 'string' &&
+      params.party === undefined &&
+      (params.person === undefined || params.person === id);
+    return <MemberSpeeches id={valid ? id : ''} />;
+  }
   const person = one(params.person) ?? one(params.slug);
   const name = one(params.name) ?? person ?? one(params.party) ?? '';
   return <ParliamentaryList kind={kind} person={person} name={name} />;
+}
+
+// Search needs the recorded speaker name. District links have only a slug,
+// and a display name supplied in a link may belong to another member.
+async function speechSubject(id: string, signal?: AbortSignal) {
+  if (!id) return null;
+  const saved = savedSeatDirectory();
+  if (isPersonId(id)) {
+    const directory = saved ?? (await catalogs.directory(undefined, signal));
+    return representativeProfile(id, directory);
+  }
+  const bySlug = saved?.slugs.data.slugs;
+  if (bySlug && Object.hasOwn(bySlug, id))
+    return { slug: id, name: bySlug[id]! };
+  const { slugs } = (await catalogs.slugs(undefined, signal)).data;
+  return Object.hasOwn(slugs, id) ? { slug: id, name: slugs[id]! } : null;
+}
+
+function MemberSpeeches({ id }: { id: string }) {
+  const styles = useStyles();
+  const { read, retry } = useRead((signal) => speechSubject(id, signal), id);
+  if (read.status === 'ready' && read.value) {
+    return (
+      <ParliamentaryList
+        kind="speeches"
+        person={read.value.slug}
+        name={read.value.name}
+      />
+    );
+  }
+  return (
+    <>
+      <RouteOptions
+        options={{ title: recordListTitle.speeches, ...headerItems(() => []) }}
+      />
+      <FixedPage style={styles.page} testID="record-list-screen">
+        {read.status === 'loading' ? (
+          <Skeleton
+            shape="rows"
+            count={8}
+            label="Loading speeches"
+            testID="record-list-loading"
+          />
+        ) : read.status === 'error' ? (
+          <ContentUnavailable
+            symbol="exclamationmark.triangle"
+            title="Couldn’t load the speaker directory"
+            action={{ label: 'Try again', onPress: retry }}
+            testID="record-list-error"
+          />
+        ) : (
+          <ContentUnavailable
+            symbol="person.crop.circle"
+            title="Couldn’t match this speaker"
+            action={{
+              label: 'Search OPAX',
+              onPress: () => router.navigate('/search'),
+            }}
+            testID="record-list-speaker-missing"
+          />
+        )}
+      </FixedPage>
+    </>
+  );
 }
 
 function ParliamentaryList({

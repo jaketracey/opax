@@ -47,6 +47,7 @@ import {
   votesCount,
 } from '../src/features/people/model';
 import RecordList from '../src/features/people/RecordList';
+import albertPark from '../scripts/fixtures/vic-election/albert-park-candidates.json';
 import { MoreFromRecord } from '../src/features/people/Sections';
 import { topicRoute } from '../src/navigation/routes';
 import { resolveSystemPath } from '../src/navigation/system-path';
@@ -86,6 +87,7 @@ jest.mock('../src/api/runtime', () => ({
   portraits: { get: jest.fn() },
   catalogs: {
     person: jest.fn(),
+    slugs: jest.fn(),
     profileFor: jest.fn(),
     rosterProfileFor: jest.fn(),
     directory: jest.fn(),
@@ -2635,7 +2637,11 @@ describe('party', () => {
 });
 
 describe('record list', () => {
-  beforeEach(() => jest.mocked(peopleDepth.list).mockReset());
+  beforeEach(() => {
+    delete mockParams.slug;
+    mock.slugs.mockResolvedValue(directory.slugs);
+    jest.mocked(peopleDepth.list).mockReset();
+  });
   afterEach(() => {
     delete mockParams.kind;
     delete mockParams.person;
@@ -2662,6 +2668,117 @@ describe('record list', () => {
       }),
     ),
     briefs: {},
+  });
+
+  describe('member speech links', () => {
+    const seats = jest.requireActual<
+      typeof import('../src/features/your-mp/useSeat')
+    >('../src/features/your-mp/useSeat');
+    beforeEach(() => {
+      jest.spyOn(seats, 'savedSeatDirectory').mockReturnValue(null);
+    });
+    afterEach(() => jest.restoreAllMocks());
+    const district = albertPark.members[0]!;
+    async function open(params: typeof mockParams) {
+      Object.assign(mockParams, params);
+      let r!: TestRenderer.ReactTestRenderer;
+      await act(async () => {
+        r = TestRenderer.create(<RecordList kind="speeches" />);
+      });
+      return r;
+    }
+    test.each([
+      [{ slug: 'anthony-albanese' }, 'Anthony Albanese'],
+      [{ slug: 'anthony-albanese', name: 'Penny Wong' }, 'Anthony Albanese'],
+      [{ slug: district.slug }, district.name],
+      [{ slug: district.slug, name: 'Wrong member' }, district.name],
+      [{ slug: 'julia-gillard' }, 'Julia Gillard'],
+    ] as const)(
+      'looks up %j by the published speaker name on every page',
+      async (params, name) => {
+        jest
+          .mocked(peopleDepth.list)
+          .mockResolvedValueOnce(page(0, 20))
+          .mockResolvedValueOnce(page(20, 1));
+        const r = await open(params);
+        expect(peopleDepth.list).toHaveBeenCalledWith(name, 'speeches', 1);
+        await act(async () => r.root.findByType(FlatList).props.onEndReached());
+        expect(peopleDepth.list).toHaveBeenLastCalledWith(name, 'speeches', 2);
+        await act(async () => r.unmount());
+      },
+    );
+    test.each([
+      { slug: 'no-such-member', name: 'Penny Wong' },
+      { slug: 'constructor' },
+      { slug: 'penny-wong', person: 'anthony-albanese' },
+    ] as const)(
+      'offers Search instead of querying an unverified speaker %j',
+      async (params) => {
+        const r = await open(params);
+        expect(peopleDepth.list).not.toHaveBeenCalled();
+        expect(has(r, 'record-list-empty')).toBe(false);
+        const action = r.root.findByType(ContentUnavailable).props.action;
+        expect(action.label).toBe('Search OPAX');
+        await act(async () => action.onPress());
+        expect(router.navigate).toHaveBeenCalledWith('/search');
+        await act(async () => r.unmount());
+      },
+    );
+    test('a party mentions list still queries by party without a member lookup', async () => {
+      Object.assign(mockParams, {
+        kind: 'mentions',
+        party: 'labor',
+        name: 'Labor',
+      });
+      jest.mocked(peopleDepth.list).mockResolvedValueOnce(page(0, 1));
+      let r!: TestRenderer.ReactTestRenderer;
+      try {
+        await act(async () => {
+          r = TestRenderer.create(<RecordList />);
+        });
+        expect(peopleDepth.list).toHaveBeenCalledWith('Labor', 'mentions', 1);
+      } finally {
+        delete mockParams.party;
+        await act(async () => r.unmount());
+      }
+    });
+    test('canonical IDs resolve to the member, even with a conflicting name', async () => {
+      const member = c.joinPerson(
+        'penny-wong',
+        slugs,
+        roster,
+        people,
+        manifest,
+      );
+      jest.mocked(seats.savedSeatDirectory).mockReturnValue(directory);
+      jest.mocked(peopleDepth.list).mockResolvedValueOnce(page(0, 1));
+      const r = await open({
+        slug: member.canonicalPersonId!,
+        name: 'Anthony Albanese',
+      });
+      expect(peopleDepth.list).toHaveBeenCalledWith(
+        'Penny Wong',
+        'speeches',
+        1,
+      );
+      await act(async () => r.unmount());
+    });
+    test('unavailable speaker directory can retry without reporting no speeches', async () => {
+      mock.slugs.mockRejectedValueOnce(new ApiError('offline', 'Offline'));
+      jest.mocked(peopleDepth.list).mockResolvedValueOnce(page(0, 1));
+      const r = await open({ slug: 'anthony-albanese' });
+      expect(peopleDepth.list).not.toHaveBeenCalled();
+      expect(has(r, 'record-list-empty')).toBe(false);
+      const action = r.root.findByType(ContentUnavailable).props.action;
+      expect(action.label).toBe('Try again');
+      await act(async () => action.onPress());
+      expect(peopleDepth.list).toHaveBeenCalledWith(
+        'Anthony Albanese',
+        'speeches',
+        1,
+      );
+      await act(async () => r.unmount());
+    });
   });
 
   test('a failed next page keeps loaded speeches and offers an explicit retry of that page', async () => {

@@ -19,12 +19,13 @@ import Search from '../src/features/Search';
 import { catalogs, recordSearch } from '../src/api/runtime';
 import { memberSuggestionRoster } from '../src/api/catalog-search';
 import { Button, IconButton } from '../src/design/controls';
-import { Skeleton, Screen } from '../src/design/primitives';
+import { Skeleton, Screen, SuggestionRow } from '../src/design/primitives';
 import { useScreenReady } from '../src/analytics/timing';
 import { bills, index, roster, people, manifest, slugs } from './pinned';
 import { IDLE_HOLD_MS, SearchIdle } from '../src/features/search/SearchIdle';
 import { cutsAtSafeTop } from '../src/features/search/cut';
 import { SearchSuggestions } from '../src/features/search/SearchSuggestions';
+import { SearchField } from '../src/features/search/SearchField';
 import { ResultsView } from '../src/features/search/ResultsView';
 jest.mock('../src/analytics/timing', () => ({ useScreenReady: jest.fn() }));
 // iOS 26: the field is the tab bar's, so activating it hides the bar.
@@ -224,6 +225,40 @@ test('an empty roster never says "No suggestions": the two fixed rows remain', a
   expect(ids(r)).not.toContain('search-top-suggestion');
   await act(async () => r.unmount());
 });
+
+test.each([568, 915])(
+  'Android at height %i keeps the promoted topic before the speech action',
+  async (height) => {
+    const os = jest.replaceProperty(Platform, 'OS', 'android');
+    const dims = jest
+      .spyOn(jest.requireActual('react-native'), 'useWindowDimensions')
+      .mockReturnValue({ width: 320, height, scale: 2, fontScale: 1 });
+    jest
+      .mocked(catalogs.suggestionSourcesOnFocus)
+      .mockResolvedValue(sourceFor());
+    let view!: TestRenderer.ReactTestRenderer;
+    try {
+      await act(async () => {
+        view = TestRenderer.create(withNavigationOptions(<Search />, () => {}));
+      });
+      await act(async () =>
+        view.root.findByType(SearchField).props.onChangeText('housing'),
+      );
+      const rows = view.root.findAllByType(SuggestionRow);
+      expect(rows[0]!.props.name).toBe('Housing');
+      expect(rows[1]!.props.name).toBe('Search speeches for “housing”');
+      if (height === 568) expect(rows[0]!.props.secondary).toBeUndefined();
+      else expect(rows[0]!.props.secondary).toMatch(/affordability/);
+      expect(view.root.findByType(Screen).props.compactAndroidTitle).toBe(
+        height === 568,
+      );
+    } finally {
+      if (view) await act(async () => view.unmount());
+      dims.mockRestore();
+      os.restore();
+    }
+  },
+);
 
 describe('Search scroll region on iOS', () => {
   const originalOS = Platform.OS;

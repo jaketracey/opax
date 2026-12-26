@@ -56,7 +56,7 @@ jest.mock('expo-router', () => {
     useSegments: () => [],
     useLocalSearchParams: () => ({
       key: 'au-federal-r7534',
-      slug: 'don-farrell',
+      slug: 'verified-person-42',
       name: 'Don Farrell',
     }),
     router: { push: jest.fn(), setParams: jest.fn() },

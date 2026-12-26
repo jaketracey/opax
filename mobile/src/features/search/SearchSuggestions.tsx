@@ -26,6 +26,7 @@ import { ReportResults, useReportSearch } from './ReportResults';
  */
 export function SearchSuggestions({
   q,
+  compactTopic,
   sources,
   loading,
   failed,
@@ -35,6 +36,8 @@ export function SearchSuggestions({
   onSeeAll,
 }: {
   q: string;
+  /** Keep the speech action alongside a promoted topic above a short phone's keyboard. */
+  compactTopic?: boolean;
   sources: (MatchSources & RowSources) | null;
   /** First launch only: the static files are still arriving. */
   loading: boolean;
@@ -67,6 +70,7 @@ export function SearchSuggestions({
         {list.top ? (
           <MatchRow
             match={list.top}
+            compactTopic={compactTopic}
             q={text}
             sources={sources!}
             variant="suggestion"

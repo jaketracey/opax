@@ -1,7 +1,19 @@
 # Rendered screen accessibility audit
 
-13 November 2026. App code and Jest only. No simulator, device, native build,
-screen reader or audio service was used.
+## 26 December 2026 rerun
+
+The rendered audit covered all 98 screen implementation files and all 112
+exports across 2,990 renders. It reported **zero unique findings**, including
+**zero measurable target-size findings**. The divider and money map handle
+changes removed the remaining target-size exceptions. The only entry in
+`screen-a11y-exceptions.cjs` concerns the Ask streaming live region. It avoids
+a second spoken loading announcement.
+
+The November counts below describe those earlier runs. The December audit
+covers more screens and includes the stronger spoken-amount check. Native
+checks and their limits are listed under Design calls and limits.
+
+## How the audit works
 
 `renderer-cleanup.js` audits committed trees before update and unmount, including
 Testing Library renders. `screen-a11y-inventory.cjs` discovers route exports and
@@ -15,13 +27,14 @@ grouped targets, loading live regions and fixed target dimensions plus hitSlop.
 Native SwiftUI buttons supply their own role; their labels are checked. Native
 navigation titles are checked as configuration, not as rendered native traits.
 
-## Original audit findings
+## Original audit findings from 13 November 2026
 
-Baseline app source: `d41a99caf`, including row 153 (`27e0905ea`). The before and
-after runs use the same audit rules and screen fixtures. Counts are unique
-`(screen file, rule, element identifier or label, detail)` findings across test
-states. They are not counts of source defects: a shared chart produces many
-different labels.
+The original Jest runs used app source `d41a99caf`, including row 153
+(`27e0905ea`), and the same audit rules and screen fixtures before and after
+the initial fixes. The counts use unique
+`(screen file, rule, element identifier or label, detail)` combinations
+across test states. One shared chart can produce many different labels.
+These runs used app code and Jest only.
 
 | Rule                      | Before |         After fixes |
 | ------------------------- | -----: | ------------------: |
@@ -37,13 +50,14 @@ different labels.
 | Measurable target size    |      5 | 3 design exceptions |
 | Total                     |    366 | 3 design exceptions |
 
-The baseline covers all 91 discovered screen implementation files, including developer
-screens, with 1,815 rendered states. The reporter also records routing wrappers.
-The full-run guard now requires all 105 screen exports in those files.
+The baseline covered all 91 screen implementation files discovered at the time,
+including developer screens, with 1,815 rendered states. The reporter also
+recorded routing wrappers. The full-run guard required all 105 screen exports
+in those files.
 Run summaries and per-suite evidence are written to the ignored
 `node_modules/.cache/screen-a11y/` directory, cleared at each run.
 
-## Fixes
+## Original fixes
 
 - Shared Text, Pressable, preview-link hosts, value rows and chart bars reuse
   `spokenFigures`. Drawn text remains intact; compact
@@ -56,8 +70,8 @@ Run summaries and per-suite evidence are written to the ignored
   screen reader is active. Shared and local placeholder shapes use it. Hearing
   transcript pagination also announces loading. Unavailable states announce
   their content; action errors retain focus and expose an assertive live region.
-- The money-map handle exposes expanded state. Its target size remains a design
-  exception, as corrected below.
+- The money-map handle exposes expanded state. Its original size exception
+  was resolved on 26 December 2026, as described under Design calls and limits.
 - The About label specimen and gallery's inner photo targets are hidden from
   accessibility, leaving their containing element as the focus target.
 - Victorian election candidate rows retain their party link's visual design and
@@ -99,15 +113,28 @@ and 44-point target on iOS when device QA is available.
 
 ## Design calls and limits
 
-- `split-divider` is 17 points wide inside a one-point layout slot. It appears in
-  Search, Bills and Directory tests. Increasing hitSlop cannot extend beyond its
-  parent. Choosing a 44-point iOS / 48-dp Android interaction region affects taps
-  in the neighbouring panes, so its visual and interaction design is unchanged.
-  `screen-a11y-exceptions.cjs` retains those three precise findings; new
-  screens and different dimensions still fail.
-- `money-map-handle` retains its 20-point strip and clipped parent. The exception
-  records that fixed height with zero extra hitSlop, separately for iOS and
-  Android. It is not counted as fixed.
+- Search, Bills and Directory give `split-divider` its own 44-point iOS column.
+  The grip and the Narrow list and Widen list buttons each have a 44-point
+  square. The list can grow to half the remaining space. The controls stay
+  clear of both panes and disappear at an active vertical fold.
+  `ipad-split.test.tsx` and `duo-split.test.tsx` cover the width limits,
+  drag, tap, accessibility actions and compact and folded layouts.
+  On 26 December 2026 the iPad Pro 13-inch simulator exercised the buttons
+  at default and AX5 text sizes. VoiceOver speech still needs a device check.
+- On 26 December 2026 `money-map-handle` gained its own 44-point iOS or
+  48-dp Android row. Where two targets and the border cannot fit vertically,
+  the handle becomes a square arrow beside the scrolling content. The title
+  and Legend keep separate targets. Both size exceptions were removed.
+  `money-map-screen.test.tsx` covers the panel floor, tap and pan actions
+  on both platforms. `money-map-ax5.test.tsx` checks the scrolling title at
+  the largest iOS text size. The 13-inch iPad simulator measured a 478 × 44
+  handle and verified taps, dragging in both directions and opening Legend.
+  On the iPhone SE simulator at AX5, the handle measured 44 × 44 points
+  beside the collapsed content and 373 × 44 above the expanded content.
+  A compact iPhone at accessibility sizes uses a row of map controls if
+  the vertical stack would put Fit behind the panel. The simulator
+  verified zoom, Fit, tap, swipe, search and opening the linked party title.
+  Native Android and screen reader behaviour still need device checks.
 - Unnamed detail placeholders intentionally reserve the real title's space.
   The title check defers while that subject is loading. Requiring a generic
   title at that point is a design decision, covered by the existing
