@@ -11,7 +11,7 @@ export function publicMoneyScreens() {
     screen('grants', 'Commonwealth grants', untitled),
     screen('grant-program', '', untitled),
     screen('largest-grants', 'Largest grants', untitled),
-    screen('agencies', 'Government agencies', untitled),
+    screen('agencies', 'Commonwealth agencies', untitled),
     screen('agency', '', untitled),
     screen('connections', 'Programs and places', untitled),
     screen('grants-allocation', 'Community funding', untitled),

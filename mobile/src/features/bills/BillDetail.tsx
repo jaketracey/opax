@@ -200,7 +200,10 @@ const chartSource = (start: string, end: string, citation: string) => ({
 
 /** Where the page scrolls to, and what it reveals first. */
 interface Targets {
-  scrollTo: (ref: RefObject<View | null>, focus?: boolean) => void;
+  scrollTo: (
+    ref: RefObject<View | null>,
+    focus?: boolean | (() => void),
+  ) => void;
 }
 
 /** One bill: what it would change, how it moved, and how parliament voted. */
@@ -281,20 +284,45 @@ export default function BillDetail({
   // Scrolling to a block: under the bar, VoiceOver on it.
   const scroll = useRef<ScrollView>(null);
   const offset = useRef(0);
+  const focusAfterScroll = useRef<{ y: number; finish: () => void } | null>(
+    null,
+  );
+  useEffect(
+    () => () => {
+      focusAfterScroll.current = null;
+    },
+    [],
+  );
   const headerBottom = useHeaderBottom();
   const reduceMotion = useReduceMotion();
   const targets = useMemo<Targets>(
     () => ({
       scrollTo(ref, focus = false) {
+        focusAfterScroll.current = null;
         // Wait a frame for revealed rows to lay out.
         setTimeout(() => {
           ref.current?.measureInWindow((_x, y) => {
+            const destination = Math.max(0, offset.current + y - headerBottom);
+            if (typeof focus === 'function') {
+              // As on the member profile, also handle a clamped destination
+              // which can finish without a final onScroll event.
+              const finish = () => {
+                if (focusAfterScroll.current?.finish !== finish) return;
+                clearTimeout(timer);
+                focusAfterScroll.current = null;
+                if (ref.current) focus();
+              };
+              focusAfterScroll.current = { y: destination, finish };
+              const timer = setTimeout(finish, reduceMotion ? 0 : 500);
+            }
             scroll.current?.scrollTo({
-              y: Math.max(0, offset.current + y - headerBottom),
+              y: destination,
               animated: !reduceMotion,
             });
             const node =
-              focus && ref.current ? findNodeHandle(ref.current) : null;
+              focus === true && ref.current
+                ? findNodeHandle(ref.current)
+                : null;
             if (node) AccessibilityInfo.setAccessibilityFocus(node);
           });
         }, 50);
@@ -384,6 +412,8 @@ export default function BillDetail({
         onScroll={(y) => {
           offset.current = y;
           barTitle.onScroll(y);
+          const pending = focusAfterScroll.current;
+          if (pending && Math.abs(y - pending.y) <= 1) pending.finish();
         }}
         refreshControl={
           <PullRefresh
@@ -1939,6 +1969,19 @@ function BillVoteRow({
   const id = `bill-division-${index}`;
   const viewport = useWindowDimensions().height;
   const partiesAnchor = useRef<View>(null);
+  // HeightReveal keeps the same text mounted if a closing vote reopens.
+  // Forget its host only when the breakdown actually leaves the tree.
+  const partyLine = useRef<LayoutChangeEvent['currentTarget'] | null>(null);
+  const breakdownRef = useCallback((view: View | null) => {
+    if (!view) partyLine.current = null;
+  }, []);
+  // The first line can lay out either before or after the scroll arrives.
+  const partyFocus = useRef<{ arrived: boolean } | null>(null);
+  const focusPartyIfReady = () => {
+    if (!partyLine.current || !partyFocus.current?.arrived) return;
+    partyFocus.current = null;
+    AccessibilityInfo.sendAccessibilityEvent(partyLine.current, 'focus');
+  };
   const stacked = useAccessibilitySize();
   const reduceMotion = useReduceMotion();
   const anchor = useRef<View>(null);
@@ -2028,10 +2071,21 @@ function BillVoteRow({
           onPress={() => {
             // A long question can put the party breakdown several screens
             // below the tapped row. Direct links still land at the result.
+            partyFocus.current = null;
             if (!expanded && question) {
+              const request = { arrived: false };
+              partyFocus.current = request;
               partiesAnchor.current?.measureInWindow((_x, y) => {
-                if (y >= viewport - minimumTarget)
-                  targets.scrollTo(partiesAnchor, true);
+                if (partyFocus.current !== request) return;
+                if (y < viewport - minimumTarget) {
+                  partyFocus.current = null;
+                  return;
+                }
+                targets.scrollTo(partiesAnchor, () => {
+                  if (partyFocus.current !== request) return;
+                  request.arrived = true;
+                  focusPartyIfReady();
+                });
               });
             }
             onToggle();
@@ -2106,12 +2160,20 @@ function BillVoteRow({
         <View ref={partiesAnchor} collapsable={false}>
           <HeightReveal reduceMotion={reduceMotion}>
             {expanded ? (
-              <View style={styles.voteBody} testID={`${id}-breakdown`}>
+              <View
+                ref={breakdownRef}
+                style={styles.voteBody}
+                testID={`${id}-breakdown`}
+              >
                 <View
                   collapsable={false}
                   testID={`bill-division-${division.key}-expanded`}
                 />
                 <PartyVotes
+                  onFirstLayout={({ currentTarget }) => {
+                    partyLine.current = currentTarget;
+                    focusPartyIfReady();
+                  }}
                   splits={[...division.splits.drawn, ...division.splits.folded]}
                   paired={division.paired}
                   // Pairs have their own line.

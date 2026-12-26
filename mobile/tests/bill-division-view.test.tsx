@@ -1,7 +1,9 @@
 import { act } from 'react';
 import { router } from 'expo-router';
 import {
+  AccessibilityInfo,
   Text as NativeText,
+  ScrollView,
   StyleSheet,
   View,
   useWindowDimensions,
@@ -12,6 +14,7 @@ import { catalogs as runtime } from '../src/api/runtime';
 import {
   Heading,
   Icon,
+  Screen,
   SectionHeader,
   SourceLine,
 } from '../src/design/primitives';
@@ -452,6 +455,115 @@ test('a linked amendment reads in full before its party split, even at AX5', asy
   expect(text.length).toBeGreaterThan(1800);
   act(() => r.unmount());
 });
+
+test.each(['recorded', 'missing', 'collapsed', 'reopened', 'visible'])(
+  'expanding a question focuses the first spoken party line only after a jump (%s)',
+  async (scenario) => {
+    delete mockParams.section;
+    jest.mocked(useWindowDimensions).mockReturnValue({
+      width: 320,
+      height: 568,
+      scale: 2,
+      fontScale: 3.571,
+    });
+    const record = await fixture.billFor(mockParams.key);
+    const divisions = record.data.divisions;
+    const data = divisions.data!;
+    const row = data.rows[0]!;
+    const rows = [
+      {
+        ...row,
+        question: 'That the amendment on sheet 3005 be agreed to.',
+        splits: { ...row.splits, recorded: scenario !== 'missing' },
+      },
+    ];
+    jest.mocked(runtime.billFor).mockResolvedValue({
+      ...record,
+      data: {
+        ...record.data,
+        divisions: { ...divisions, data: { ...data, rows } },
+      },
+    });
+    jest.useFakeTimers();
+    const measure = jest
+      .spyOn(View.prototype, 'measureInWindow')
+      .mockImplementation((done) =>
+        done(0, scenario === 'visible' ? 200 : 1200, 320, 40),
+      );
+    const scrollTo = jest
+      .spyOn(ScrollView.prototype, 'scrollTo')
+      .mockImplementation(() => {});
+    const focus = jest
+      .spyOn(AccessibilityInfo, 'sendAccessibilityEvent')
+      .mockImplementation(() => {});
+    let r!: TestRenderer.ReactTestRenderer;
+    try {
+      r = await render();
+      const toggle = () =>
+        button(r.root, 'bill-division-0-more').props.onPress();
+      act(toggle);
+      const line =
+        scenario === 'missing'
+          ? host(r.root, 'bill-division-0-parties-none')
+          : host(r.root, 'bill-division-0-parties')
+              .findAllByType(NativeText)
+              .find((node) => node.props.accessibilityRole === 'header')!;
+      const nativeLine = { testID: 'native-party-line' };
+      const layout = () =>
+        line.props.onLayout({
+          currentTarget: nativeLine,
+          nativeEvent: { layout: { x: 0, y: 0, width: 280, height: 45 } },
+        });
+      if (scenario !== 'missing') act(layout);
+      if (scenario === 'reopened') {
+        // During the closing animation the first line is still mounted.
+        act(() =>
+          hostParent(host(r.root, 'bill-division-0-breakdown')).props.onLayout({
+            nativeEvent: { layout: { height: 250 } },
+          }),
+        );
+        act(toggle);
+        act(toggle);
+      }
+      act(() => jest.advanceTimersByTime(50));
+      expect(focus).not.toHaveBeenCalled();
+      if (scenario === 'visible') {
+        expect(scrollTo).not.toHaveBeenCalled();
+      } else {
+        const destination = scrollTo.mock.calls.at(-1)?.[0] as { y: number };
+        expect(destination.y).toBeGreaterThan(0);
+        if (scenario === 'collapsed') act(toggle);
+        if (scenario === 'missing') {
+          // A clamped scroll may never emit the requested offset.
+          act(() => jest.advanceTimersByTime(500));
+          expect(focus).not.toHaveBeenCalled();
+          act(layout);
+        } else {
+          act(() => r.root.findByType(Screen).props.onScroll(destination.y));
+        }
+      }
+      if (scenario === 'recorded') {
+        const link = host(r.root, 'bill-division-0-parties').findAll(
+          (node) =>
+            typeof node.type === 'string' &&
+            node.props.accessibilityRole === 'link',
+        )[0]!;
+        act(() => button(r.root, link.props.testID).props.onPress());
+        expect(router.push).toHaveBeenCalled();
+      }
+      const jumped = scenario !== 'collapsed' && scenario !== 'visible';
+      if (jumped) expect(focus).toHaveBeenCalledWith(nativeLine, 'focus');
+      act(() => jest.advanceTimersByTime(500));
+      expect(focus).toHaveBeenCalledTimes(jumped ? 1 : 0);
+    } finally {
+      act(() => r?.unmount());
+      measure.mockRestore();
+      scrollTo.mockRestore();
+      focus.mockRestore();
+      jest.useRealTimers();
+    }
+  },
+);
 
 test.each(['', 'No text recorded.', 'Long debate text truncated'])(
   'an absent motion (%s) omits its question heading and text',

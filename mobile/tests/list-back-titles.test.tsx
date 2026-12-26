@@ -16,7 +16,7 @@ test.each([
   ['grants', 'Commonwealth grants'],
   ['largest-grants', 'Largest grants'],
   ['grants-allocation', 'Community funding'],
-  ['agencies', 'Government agencies'],
+  ['agencies', 'Commonwealth agencies'],
   ['connections', 'Programs and places'],
   ['money-record', 'Money record'],
   ['money-item', ''],
