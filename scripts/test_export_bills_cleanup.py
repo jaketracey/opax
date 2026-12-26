@@ -394,6 +394,33 @@ class CorrectionTests(unittest.TestCase):
         corrections.apply("bill_links", records)
         self.assertEqual({r["bill_key"] for r in records}, {"au-federal-r6482"})
 
+    def test_reviewed_divisions_are_published_on_the_right_bill_in_both_directions(self):
+        public = HERE.parent / "portal/public"
+        bills = {b["key"]: b for b in json.loads((public / "bills/index.json").read_text())["bills"]}
+        divisions = {d["key"]: d for d in json.loads((public / "divisions/index.json").read_text())["divisions"]}
+        for entry in corrections.load("bill_links"):
+            old, kind, key = entry["id"].split("|")
+            self.assertEqual((old, kind), (entry["from"], "division"))
+            new = entry["to"]
+            for bill, expected in ((old, 0), (new, 1)):
+                doc = json.loads((public / "bills" / f"{bill}.json").read_text())
+                links = [d["key"] for d in doc["divisions"]]
+                self.assertEqual(links.count(key), expected, entry["id"])
+                self.assertEqual(bills[bill]["divisions"], len(links), bill)
+            reverse = eb.division_record(public / "divisions", key)["bills"]
+            self.assertEqual(divisions[key]["bills"], reverse, key)
+            self.assertNotIn(old, [b["key"] for b in reverse])
+            self.assertEqual(sum(b["key"] == new for b in reverse), 1, key)
+            self.assertIn({"key": new, "title": bills[new]["title"], "url": f"/bill/{new}"}, reverse)
+
+    def test_reviewed_assent_dates_are_published_and_match_the_register(self):
+        docs, _ = eb.retained_bills(HERE.parent / "portal/public/bills")
+        acts = {act["frl_uri"]: (act, doc) for doc in docs for act in doc["acts"]}
+        for entry in corrections.load("bill_acts"):
+            act, doc = acts["https://www.legislation.gov.au/" + entry["id"]]
+            self.assertEqual(act[entry["field"]], entry["to"], doc["key"])
+            self.assertIn(entry["to"], [e["date"] for e in doc["key_dates"] if e["stage"] == "royal_assent"])
+
     def test_the_act_corrections_cite_the_act_text(self):
         entries = {e["id"]: e for e in corrections.load("bill_acts")}
         self.assertEqual((entries["C2024A00135"]["from"], entries["C2024A00135"]["to"]), ("2024-12-11", "2024-12-10"))

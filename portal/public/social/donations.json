@@ -2,7 +2,7 @@
   "period": "2024-25",
   "published": "2026-02-02",
   "sourceUrl": "https://transparency.aec.gov.au/Download/AllAnnualData",
-  "sha256": "39a0cc9442accbe56b584356edf67566295d1efba24af5a5caca4ad0fd85adeb",
+  "sha256": "f0d37b7ed47fd8c9c622054584bdb99fcaf6912e2f7313660013828173db1f79",
   "basis": "Selected company donations in AEC annual returns. Each amount counts one party entry marked Donation Received. Dates come from matching donor returns. Row numbers start at 1 after the CSV header. OPAX profiles include other receipts and years.",
   "donations": [
     {
@@ -39,7 +39,7 @@
           "amount": 500000,
           "date": "2025-03-17",
           "receiptRow": 4797,
-          "donorRow": 1105,
+          "donorRow": 1106,
           "receivedFrom": "DoorDash Technologies Australia Pty Ltd"
         },
         {

@@ -94,6 +94,20 @@ test('reports: body and date filters, newest first, follow-up opens the full rec
   if (since.rows.some(r => !r.date)) assert.ok(since.notes.some(n => /month or year/.test(n)));
 });
 
+test('SA ICAC cites the May grants update separately from the January announcement', async () => {
+  const may = 'sa-icac-2023-05-01-staged-approach-to-evaluation-of-grants-administration';
+  const january = 'sa-icac-2023-01-25-evaluation-of-grants-administration';
+  const page = 'https://icac.sa.gov.au/indexable-assets/media-and-news/public-statements/staged-approach-to-evaluation-of-grants-administration';
+  const pdf = 'https://icac.sa.gov.au/documents/Public-statement-Grant-evaluation-25-January-2023.pdf';
+  const list = await call({ view: 'reports', jurisdiction: 'SA', since: '2023-05-01', until: '2023-05-01' });
+  assert.ok(list.rows.some(r => r.record_id === may && r.pdf_url == null));
+  assert.ok(list.citations.some(c => c.url === page));
+  const update = await call({ view: 'report', record_id: may });
+  assert.equal(update.citations[0].url, page);
+  const announcement = await call({ view: 'report', record_id: january });
+  assert.equal(announcement.citations[0].url, pdf);
+});
+
 test('report: findings are quoted with label, kind and page citation; parts page through long lists', async () => {
   const r = withFindings[0];
   const out = await call({ view: 'report', record_id: r.id, part: 'findings', limit: 3 }); cited(out);

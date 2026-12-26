@@ -69,6 +69,23 @@ class FillSponsorIds(unittest.TestCase):
         self.assertEqual(row["sponsor_person_id"], detail["sponsor_person_id"])
         self.assertIsNone(eb.index_row({**detail, "sponsor_person_id": None})["sponsor_person_id"])
 
+    def test_index_counts_the_named_primary_sponsor_when_the_legacy_list_is_missing(self):
+        path = Path(__file__).resolve().parents[1] / "portal/public/bills/au-federal-s1510.json"
+        detail = json.loads(path.read_text())
+        detail.pop("sponsors", None)
+        self.assertEqual(eb.index_row(detail)["sponsor_count"], 1)
+        self.assertEqual(eb.index_row({**detail, "sponsor": None})["sponsor_count"], 0)
+        self.assertEqual(eb.index_row({**detail, "sponsor": " "})["sponsor_count"], 0)
+        sponsors = [{"name": detail["sponsor"]}, {"name": "EXAMPLE, Sen Sam"}]
+        self.assertEqual(eb.index_row({**detail, "sponsors": sponsors})["sponsor_count"], 2)
+
+    def test_published_sponsor_counts_agree_with_the_named_sponsors(self):
+        directory = Path(__file__).resolve().parents[1] / "portal/public/bills"
+        for row in json.loads((directory / "index.json").read_text())["bills"]:
+            if "sponsor_count" in row:
+                detail = json.loads((directory / f"{row['key']}.json").read_text())
+                self.assertEqual(row["sponsor_count"], eb.index_row(detail)["sponsor_count"], row["key"])
+
     def test_fills_only_one_agreeing_member_in_term(self):
         m = members()
         bills = [

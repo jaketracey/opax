@@ -1562,6 +1562,9 @@ def build(db: sqlite3.Connection, legacy: bool) -> tuple[list[dict], dict]:
 
 
 def index_row(d: dict) -> dict:
+    # Saved register refreshes can update a legacy bill whose only recorded
+    # sponsor is the primary name. An explicit list remains authoritative.
+    sponsors = d.get("sponsors")
     return {
         "key": d["key"], "title": d["title"], "short_title": d["short_title"],
         "jurisdiction": d["jurisdiction"], "parliament": d["parliament"],
@@ -1573,7 +1576,7 @@ def index_row(d: dict) -> dict:
         "royal_assent": d.get("royal_assent"), "act_number": d.get("act_number"),
         "sponsor": d["sponsor"], "sponsor_party": d["sponsor_party"],
         "sponsor_person_id": d.get("sponsor_person_id"),
-        "sponsor_count": len(d.get("sponsors") or []),
+        "sponsor_count": len(sponsors) if sponsors is not None else int(bool((d["sponsor"] or "").strip())),
         "portfolio": d["portfolio"],
         "has_summary": d["summary"] is not None,
         "summary_version": d["summary"]["version"] if d["summary"] else None,

@@ -41,6 +41,27 @@ def test_statement_listing_keeps_public_statements_only():
                                        "title": "Public Statement: Commissioner Emma Townsend commences"})
 
 
+@pytest.mark.parametrize(("date", "label", "role"), [
+    ("1 May 2023", "Public Statement – Announcing the evaluation – 25 January 2023", "related"),
+    ("25 January 2023", "Public Statement – Announcing the evaluation – 25 January 2023", "statement"),
+    ("1 May 2023", "Download", "statement"),  # A date in a filename alone is insufficient.
+])
+def test_statement_uses_its_page_when_the_first_pdf_is_an_earlier_statement(date, label, role):
+    page = sa_icac.SITE + "/indexable-assets/media-and-news/public-statements/staged-approach-to-evaluation-of-grants-administration"
+    pdf = sa_icac.SITE + "/documents/Public-statement-Grant-evaluation-25-January-2023.pdf"
+
+    class Client:
+        def html(self, url):
+            assert url == page
+            return f'<main><a href="{pdf}">{label}</a><a href="/documents/factsheet.pdf">Factsheet</a></main>'
+
+    record = sa_icac.build_statement(Client(), {"url": page, "date_text": date, "title": "Public Statement"})
+    assert record["page_url"] == page
+    assert record["pdf_url"] == (pdf if role == "statement" else None)
+    assert record["documents"][0] == {"role": role, "url": pdf, "title": label, "status": "linked"}
+    assert record["documents"][1]["role"] == "related"
+
+
 def test_report_page_facts_pdf_and_tabled_date():
     url = "https://icac.sa.gov.au/indexable-assets/reports/evaluation-reports/evaluation-of-safecom"
     facts = sa_icac.page_facts((FIX / "safecom-page.html").read_text(), url)

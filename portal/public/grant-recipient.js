@@ -1,3 +1,4 @@
+import {publishedAbn} from './abn.js?v=1ad95f42ac';
 import {hydrateRecordCore} from './record-core.js';
 import {recipientMetaLine} from './record-core-content.js';
 import {renderNotFound} from './not-found.js';
@@ -7,7 +8,7 @@ import {partyUrl} from './canonical-urls.js?v=3248d0175f';
 // "Next in the record" (next-steps.js) is optional: asked for as the page loads, and the page is whole without it.
 let nextSteps = null;
 const nextStepsReady = import('./next-steps.js').then(module => { nextSteps = module; }, () => {});
-import { fileKey, formatABN, kindLabel, grantRecipientUrl, donorBlocs, govShare, noReceiptMatch } from './grants.js?v=7d56942d19';
+import { fileKey, kindLabel, grantRecipientUrl, donorBlocs, govShare, noReceiptMatch } from './grants.js?v=275bd264d6';
 
 const MONEY = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const NUMBER = new Intl.NumberFormat('en-AU');
@@ -213,15 +214,17 @@ export function mountGrantRecipient(container, { jurisdiction, id, onTitle = () 
     breakdown.append(definitionList([['Ad hoc / one-off value', money(data.adhoc)], ['Share of total', data.t > 0 ? `${((Number(data.adhoc) || 0) / data.t * 100).toFixed(1)}%` : '—']]));
     main.append(breakdown);
     const identity = section('Recipient identity', 'recipient-identity');
-    identity.append(definitionList([['Recipient kind', kindLabel(data.k)], ['ABN', data.abn ? formatABN(data.abn) : 'Not published'], ['ABN source', data.abn_method === 'source' ? 'Published source record' : null], ['Registered name', data.abr?.name], ['ABN status', data.abr?.status === 'ACT' ? 'Active' : data.abr?.status === 'CAN' ? 'Cancelled' : null], ['State', data.abr?.state], ['Postcode', data.abr?.postcode]]));
-    if (data.abn) { const abr = link(`https://abr.business.gov.au/ABN/View?abn=${encodeURIComponent(data.abn)}`, 'View Australian Business Register'); abr.target = '_blank'; abr.rel = 'noopener'; identity.append(abr); }
+    const abn = publishedAbn(data.abn);
+    const registration = abn?.valid ? data.abr : null;
+    identity.append(definitionList([['Recipient kind', kindLabel(data.k)], ['ABN', abn?.text ?? 'Not published'], ['ABN source', data.abn_method === 'source' ? 'Published source record' : null], ['Registered name', registration?.name], ['ABN status', registration?.status === 'ACT' ? 'Active' : registration?.status === 'CAN' ? 'Cancelled' : null], ['State', registration?.state], ['Postcode', registration?.postcode]]));
+    if (abn?.valid) { const abr = link(`https://abr.business.gov.au/ABN/View?abn=${encodeURIComponent(abn.number)}`, 'View Australian Business Register'); abr.target = '_blank'; abr.rel = 'noopener'; identity.append(abr); }
     if (data.aliases?.length) { identity.append(node('h3', 'Names in the records')); const names = node('ul', null, 'grant-recipient-aliases'); for (const alias of data.aliases) names.append(node('li', alias)); identity.append(names); }
     // contracts-grants-011: a source name that shares nothing with the ABN holder's name stays attributed by ABN, labelled, and is not a search name
     if (data.names_differ?.length) { identity.append(node('h3', 'Source names that differ from the ABN holder')); identity.append(node('p', 'Some records filed under this ABN give a different organisation name. They are counted here because the source pairs them with this ABN.', 'grant-recipient-note')); const names = node('ul', null, 'grant-recipient-aliases'); for (const alias of data.names_differ) names.append(node('li', alias)); identity.append(names); }
     aside.append(identity);
     // Charity register, AIS and ATO tax transparency, by the recipient's ABN only (no ABN: no block).
     const taxCharity = node('section', null, 'grant-recipient-section'); taxCharity.hidden = true; aside.append(taxCharity);
-    if (data.abn) import('/tax-charity.js?v=tax-charity-20260929c').then(m => m.mountTaxCharity(taxCharity, { abn: data.abn, alive: () => !destroyed && taxCharity.isConnected })).catch(() => taxCharity.remove());
+    if (abn?.valid) import('/tax-charity.js?v=tax-charity-20260929c').then(m => m.mountTaxCharity(taxCharity, { abn: abn.number, alive: () => !destroyed && taxCharity.isConnected })).catch(() => taxCharity.remove());
     else taxCharity.remove();
     const donations = section('In the receipt registers', 'recipient-donations');
     if (data.d) {
