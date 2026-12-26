@@ -82,7 +82,7 @@ function divisionPage() {
   };
   runInNewContext(`${fn('chamberLabel')}\n${fn('sourceLineHTML')}\n${constLine('billHouse')}\n${fn('billStage')}\n${fn('billQuestion')}
     ${constLine('BILL_DESCRIPTION')}\n${constLine('BILL_PLACEHOLDER')}\n${constLine('billFlat')}\n${fn('billNoteRepair')}\n${fn('billStripStage')}\n${fn('billStripTitle')}
-    ${fn('billQuestionParts')}\n${fn('divisionQuestionLead')}\n${fn('divisionBillsHTML')}
+    ${fn('divisionBillsHTML')}
     ${fn('firstSentence')}\n${fn('divisionHeading')}\n${fn('divisionAgainstHTML')}\n${fn('renderDivisionDoc')}
     Object.assign(globalThis, { billHouse, divisionHeading, renderDivisionDoc, divisionBillsHTML });`, context);
   return { ...context, nodes };
@@ -108,7 +108,8 @@ test('a state division is headed by its motion, with its chamber by name in the 
     }
     // The motion leads under the title, before the party and member blocks.
     const bill = ctx.$('doc-bill').innerHTML;
-    assert.match(bill, /<p class="division-lead">That the following words/, `${code}: the question leads`);
+    assert.match(bill, /<div class="division-question division-markdown"><p>That the following words/, `${code}: the question leads`);
+    assert.doesNotMatch(bill, /<details|Read the full question/, `${code}: the question is never folded`);
     assert.doesNotMatch(ctx.$('doc-text').innerHTML, /division-question/, `${code}: the question is not repeated below`);
     const federal = d.jurisdiction === 'federal';
     assert.equal(ctx.$('doc-text').innerHTML.includes('They Vote For You'), federal, `${code}: the count's source`);
@@ -153,4 +154,16 @@ test("the Worker's division page has one h1, the motion, and names the chamber",
     assert.ok(description.startsWith(`${name}, 2026-10-15.`), house);
     assert.doesNotMatch(html, /[_-]oa\b/, house);
   }
+});
+
+test('a division shows its whole question once, open, past an abbreviation such as "No."', () => {
+  const ctx = divisionPage();
+  const question = 'The question is that business of the Senate notice of motion No. 7, standing in the name of Senator Henderson, be agreed to.';
+  const d = { house: 'senate', jurisdiction: 'federal', date: '2026-11-26', ayes: 28, noes: 31, result: 'negative',
+    name: 'COMMITTEES - Reference', question, members: [], source_url: 'https://data.openaustralia.org.au/scrapedxml/senate_debates/2026-11-26.xml' };
+  ctx.renderDivisionDoc({ d, entry: null, bills: [] }, 'division-federal-senate-oa-2026-11-26-4', false);
+  const bill = ctx.$('doc-bill').innerHTML;
+  assert.ok(bill.includes(question), 'the whole question is on the page');
+  assert.equal(bill.split('The question is that').length - 1, 1, 'and only once');
+  assert.doesNotMatch(bill, /<details|<summary/);
 });
