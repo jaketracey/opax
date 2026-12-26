@@ -42,7 +42,7 @@ function blockLines(text) {
 // Tokenise before escaping, so generated HTML can never be reparsed as source.
 function inline(text, links = true, depth = 0) {
   if (depth > 8) return escape(text);
-  const tokens = /\\\*|\[([^\]\n]+)\]\(([^\s()]+(?:\([^\s()]*\)[^\s()]*)*)(?:[ \t]+"[^"\n]*")?\)|\*\*(\S(?:[^*\n]*?\S)?)\*\*|\*(\S(?:[^*\n]*?\S)?)(?<!\\)\*|\b_(\S(?:[^_\n]*?\S)?)_\b/g;
+  const tokens = /\\\*|\[([^\]\n]+)\]\(([^\s()]+(?:\([^\s()]*\)[^\s()]*)*)(?:[ \t]+"[^"\n]*")?\)|\*\*(\S(?:[^*\n]*?\S)?)\*\*|\*([^\s\\]|\S[^*\n]*?[^\s\\])\*|\b_(\S(?:[^_\n]*?\S)?)_\b/g;
   let out = '', last = 0;
   for (const m of text.matchAll(tokens)) {
     out += escape(text.slice(last, m.index));
@@ -73,7 +73,7 @@ export function divisionPlain(text) {
   return blockLines(text)
     .replace(/\[([^\]]+)\]\(([^\s()]+(?:\([^\s()]*\)[^\s()]*)*)(?:\s+"[^"]*")?\)/g, '$1')
     .replace(/^\s*(?:#{1,3}\s+|>\s?|[-*]\s+|\d+[.)]\s+)/gm, '')
-    .replace(/\\\*|[*_]{1,3}(?=\S)([^*_]*?[^*_\s\\])[*_]{1,3}/g, (_, words) => words ?? '*')
+    .split('\\*').map(part => part.replace(/[*_]{1,3}(?=\S)([^*_]*?[^*_\s])[*_]{1,3}/g, '$1')).join('*')
     .replace(/\s+/g, ' ').trim();
 }
 

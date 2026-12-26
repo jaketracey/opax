@@ -4,7 +4,7 @@ import {dataTableHTML, mountDataTable, applyQuery, guardTableURL} from './datata
 export {guardTableURL};
 import {shortDate} from './format.js';
 import {statusLabelHTML} from './labels.js?v=3d4c26573f';
-import {divisionPlain} from './division-markdown.js?v=8356ffa80f';
+import {divisionPlain} from './division-markdown.js?v=b3a55920f4';
 
 const sentence = value => { const text = String(value || '').replace(/_/g, ' ').trim(); return text ? text[0].toUpperCase() + text.slice(1).toLowerCase() : ''; };
 const count = value => value == null || value === '' ? null : Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
