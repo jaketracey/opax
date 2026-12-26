@@ -2,7 +2,7 @@ import { escapeHtml as esc } from './seo-content'
 import { hubShell, type HubFooterConfig } from './hubs'
 import { trail } from './nav-model.mjs'
 import { shortDate } from '../public/format.js'
-import { partyUrl } from '../public/canonical-urls.js'
+import { partyUrl } from '../public/party-page.js'
 
 /** Built by scripts/export_political_donations.py from the AEC's annual returns download. */
 export interface DonationsFile {

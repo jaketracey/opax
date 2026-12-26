@@ -73,7 +73,7 @@ import { senateVideoPage } from './video-archive'
 import { VIC_DECLARATIONS, declarationFor, declarationText, declarationBody, electorateTitle, vicExpiredPhrase, vicMembersAtExpiry, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence } from '../public/vic-term.js'
 import { vicEndedSeat } from './vic-term-role'
 import { nswElectionPage } from './nsw-election'
-import { politicalDonationsPage, donationsRoot, DONATIONS_FILE, type DonationsFile } from './political-donations'
+import { politicalDonationsPage, DONATIONS_FILE, type DonationsFile } from './political-donations'
 import { vicElectionPage, readVicElection, vicElectionState, type VicElection, type VicElectionState } from './vic-election'
 import { vicElectionEnabled, vicElectionPublicationPath, vicElectionDiscovery, vicElectionLlms, VIC_ELECTION_ASSET, VIC_ELECTION_PATH, VIC_ELECTION_SITEMAP, VIC_ELECTION_CACHE } from '../public/vic-election.js'
 import { AUDIT_ID } from '../public/audit.js'
@@ -4146,7 +4146,7 @@ function matchSeoRoute(url: URL): SeoRoute | null {
   if (path === '/register/state-bills') return { kind: 'state-bills' }
   if (path === '/register/government-finance') return { kind: 'government-finance' }
   if (path === '/register/act-invoices') return { kind: 'act-invoices' }
-  if (path === donationsRoot || path.startsWith(donationsRoot + '/')) return { kind: 'hub', hub: 'political-donations', id: path.slice(donationsRoot.length + 1) || null }
+  if (path === '/money/political-donations' || path.startsWith('/money/political-donations/')) return { kind: 'hub', hub: 'political-donations', id: path.slice('/money/political-donations/'.length) || null }
   if (path === '/money/state-contracts') return { kind: 'state-contracts' }
   if (path === '/register/sa-grants') return { kind: 'sa-grants' }
   if (path === '/register/gov-advertising') return { kind: 'gov-advertising' }

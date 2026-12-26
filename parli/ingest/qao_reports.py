@@ -31,7 +31,7 @@ except ImportError:  # validators import this module for its constants and publi
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = "https://www.qao.qld.gov.au"
-INDEX = SITE + "/reports-resources/reports-parliament"
+INDEX = SITE + "/reports-parliament"
 COPYRIGHT = SITE + "/copyright"
 LICENCE = "https://creativecommons.org/licenses/by/4.0/"
 UA = source_http.USER_AGENT
@@ -167,7 +167,9 @@ def text(node):
 
 def parse_index(html, url):
     soup = BeautifulSoup(html, "html.parser")
-    view = soup.select_one(".view-reports-to-parliament")
+    # The new catalogue shares its search template with other sections.
+    # Match only the reports block, retaining the previous snapshot format.
+    view = soup.select_one(".view-search-api.view-display-id-block_reports, .view-reports-to-parliament")
     if not view: raise Held("Reports index structure missing")
     records = []
     for card in view.select(".views-row"):
@@ -185,7 +187,7 @@ def parse_index(html, url):
                         "canonical_url": source_url(link["href"]), "entities": []})
     if not records: raise Held("Empty reports index page")
     next_link = view.select_one('a[rel="next"], .pager__item--next a')
-    last_link = view.select_one('.pager__item--last a')
+    last_link = view.select_one('.pager__item--last a, a.page-link[title="Go to last page"]')
     last_page = int(parse_qs(urlsplit(urljoin(url, last_link["href"])).query).get("page", [0])[0]) if last_link else None
     return records, source_url(next_link["href"], url) if next_link else None, last_page
 

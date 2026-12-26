@@ -441,6 +441,14 @@ The repository is **public**: nothing below is ever committed, logged or publish
 
 The daily group runs `interests_federal`, then `x_interests`; Sunday's weekly group
 runs `interests_qld`, then exports again after the weekly tie registers.
+
+The Queensland PDF fetch retries HTTP 502 and 504 twice, waiting 10 and 30
+seconds or the publisher's longer Retry-After. A requested wait above two
+minutes defers the download. A persistent gateway error leaves the PDF cache
+and database untouched. The runner reports the step as stale (exit 3) and
+keeps the group due only if the database holds Queensland rows for this
+Parliament. Missing prior data and invalid documents still fail the step.
+
 The federal step uses `conduct_interests_federal refresh --db "$DB"`: Firecrawl for
 www.aph.gov.au, the honest research UA for static/API PDFs, and raw-PDF Firecrawl
 fallback. It never impersonates a browser. One shared budget reserves a credit before

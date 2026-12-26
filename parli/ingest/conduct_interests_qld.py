@@ -21,12 +21,15 @@ from __future__ import annotations
 
 import argparse
 import collections
+from contextlib import closing
 import json
 import re
+import sqlite3
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from parli.ingest import http as source_http
 from parli.ingest.conduct_interests_federal import (
     USER_AGENT, CACHE_DIR, InterestDocument, InterestRow, _finish, _iso, _norm_ws, _sha256,
     _normalize_name, _session,
@@ -267,6 +270,36 @@ def parse_qld_register(pdf_path: Path, source_url: str = QLD_URL) -> list[Intere
     return docs
 
 
+def _register_pdf(db):
+    """Retry gateway failures only. An unavailable source never replaces the register."""
+    with _session() as session:
+        for delay in (10, 30, None):
+            with session.get(QLD_URL, timeout=120) as response:
+                if response.status_code not in (502, 504):
+                    response.raise_for_status()
+                    if response.status_code != 200 or not response.content.startswith(b"%PDF-"):
+                        raise ValueError("QLD register returned no PDF; existing disclosures preserved")
+                    return response.content
+                status = response.status_code
+                retry = source_http.retry_after(response.headers.get("Retry-After"))
+                if delay is None or retry > 120:
+                    break
+            time.sleep(max(delay, retry))
+
+    # Keep the group due for catch-up only when this register really exists.
+    # The weekly runner's aggregate count also includes other jurisdictions.
+    if db and Path(db).is_file():
+        with closing(sqlite3.connect(Path(db).resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+            count = conn.execute(
+                "SELECT count(*) FROM ext_interests WHERE chamber='qld_la' AND parliament=?",
+                (QLD_PARLIAMENT,),
+            ).fetchone()[0]
+        if count:
+            print(f"QLD register held after HTTP {status}. Kept {count} existing rows. Retry next run.", flush=True)
+            raise SystemExit(3)
+    raise RuntimeError(f"QLD register unavailable (HTTP {status}) and no previous register to keep")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--pdf", help="local copy of MembersRegister.pdf")
@@ -277,13 +310,11 @@ def main(argv=None):
     if args.fetch:
         dest = CACHE_DIR.parent / "qld"
         dest.mkdir(parents=True, exist_ok=True)
-        r = _session().get(QLD_URL, timeout=120); r.raise_for_status()
-        if not r.content.startswith(b"%PDF-"):
-            raise ValueError("QLD register returned no PDF; existing disclosures preserved")
+        pdf = _register_pdf(args.db)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
         path = dest / f"MembersRegister_{stamp}.pdf"
-        path.write_bytes(r.content)
-        print(f"[fetch] {len(r.content)//1024} KB -> {path}")
+        path.write_bytes(pdf)
+        print(f"[fetch] {len(pdf)//1024} KB -> {path}")
         args.pdf = str(path)
         time.sleep(0.5)
     if not args.pdf:
