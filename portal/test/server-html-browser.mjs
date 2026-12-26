@@ -20,6 +20,10 @@ try {
     const core = page.locator('#prerender[data-record-core]');
     await core.waitFor({state:'visible'});
     await page.evaluate(()=>document.fonts.ready);
+    if (path.startsWith('/subject/topic/')) {
+      assert.equal(await core.locator('#topic-question').count(),1);
+      if (javaScriptEnabled) await core.locator('#topic-question').fill('What changed?');
+    }
     const head = await page.evaluate(()=>({title:document.title,description:document.querySelector('meta[name=description]').content,canonical:document.querySelector('link[rel=canonical]').href}));
     const before = await core.evaluate(el=>({rows:[...el.querySelectorAll("tbody")].map(body=>body.innerHTML),top:el.getBoundingClientRect().top+scrollY,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}));
     if(javaScriptEnabled) {
@@ -56,7 +60,10 @@ try {
         await page.locator('.topic-arc .topic-arc-heading').waitFor({state:'visible'});
         assert.equal(await page.getByText('The arc of this debate',{exact:true}).filter({visible:true}).count(),1);
         assert.equal(await page.locator('.topic-arc .topic-arc-voices').count(),1);
-        assert.equal(await page.locator('.topic-arc a',{hasText:'Search the full debate'}).count(),1);
+        assert.equal(await page.locator('.topic-arc a',{hasText:'Search labelled speeches'}).count(),1);
+        assert.equal(await page.locator('#topic-question').inputValue(),'What changed?');
+        await core.locator('.topic-section-jump').press('Enter');
+        assert.equal(await page.locator('.topic-arc-heading:focus').count(),1);
         await core.locator('select').selectOption('oldest');
         assert.equal(await core.locator('[data-record-title]').first().innerText(),'Example debate 25');
       } else {

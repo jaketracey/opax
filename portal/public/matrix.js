@@ -111,6 +111,7 @@ const CSS = `
 }
 .mx-root :focus-visible { outline: var(--border-focus) solid var(--bronze-ink); outline-offset: 2px; }
 
+.mx-root > h2 { margin: 0 0 var(--space-heading); font: var(--type-heading); }
 .mx-intro {
   margin: 0 0 var(--space-heading); font: var(--type-body);
   color: var(--ink-soft);
@@ -118,6 +119,9 @@ const CSS = `
 .mx-intro b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* No box round the table: the header's rule and the row hairlines carry it. */
+.mx-party { display: flex; flex-wrap: wrap; gap: var(--space-tight); align-items: center;
+  font: var(--type-label); margin-bottom: var(--space-heading); }
+.mx-party .ui-input { width: auto; max-width: 100%; min-width: 0; }
 .mx-tablewrap {
   /* position: relative keeps the absolutely positioned visually-hidden
      spans in zero cells inside this clip; without it their static
@@ -128,6 +132,9 @@ const CSS = `
   border-collapse: collapse; width: 100%; min-width: 640px;
   font: var(--type-fine);
 }
+.mx-table.mx-single { min-width: 0; }
+.mx-single .mx-cell .mx-count { display: block; white-space: normal; }
+.mx-single .mx-cell { width: 45%; }
 .mx-table thead th {
   position: sticky; top: 0; z-index: 2;
   background: var(--paper);
@@ -135,13 +142,17 @@ const CSS = `
   padding: var(--space-tight); text-align: right; white-space: nowrap;
   font: var(--type-label); color: var(--ink-soft);
 }
-.mx-table thead th.mx-th-topic { text-align: left; }
+.mx-table thead th.mx-th-topic { text-align: left; left: 0; z-index: 3; }
+.mx-table:not(.mx-single) .mx-td-topic {
+  position: sticky; left: 0; z-index: 1; background-color: var(--paper);
+  max-width: 8rem;
+}
 .mx-table td, .mx-table tbody th {
   padding: var(--space-tight); border-bottom: var(--border-hairline) solid var(--divider-subtle);
   text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .mx-table tbody th.mx-td-topic {
-  text-align: left; white-space: normal; font: var(--type-label);
+  text-align: left; white-space: normal; overflow-wrap: anywhere; font: var(--type-label);
 }
 /* The row under the pointer: a faint navy layer over each cell's own shading. */
 .mx-table tbody tr:hover td, .mx-table tbody tr:hover th {
@@ -150,7 +161,7 @@ const CSS = `
 
 .mx-table a {
   color: inherit; text-decoration: underline;
-  text-decoration-color: var(--bronze-rule); text-underline-offset: 2px;
+  text-decoration-color: currentColor; text-underline-offset: 2px;
 }
 .mx-table a:hover { color: var(--bronze-ink); text-decoration-color: var(--bronze-ink); }
 .mx-cell a { display: block; text-decoration: none; }
@@ -171,7 +182,7 @@ const CSS = `
   margin: var(--space-row) 0 0; font: var(--type-fine);
   color: var(--ink-soft);
 }
-.mx-fineprint a { color: var(--bronze-ink); text-decoration-color: var(--bronze-rule); }
+.mx-fineprint a { color: var(--bronze-ink); text-decoration-color: currentColor; }
 
 .mx-visually-hidden {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
@@ -231,7 +242,11 @@ export function mountMatrix (container) {
   const root = el('section', 'mx-root')
   root.setAttribute('aria-label', 'Who owns which debate: party share of each labelled topic')
   root.innerHTML = `
+    <h2>Who owns which debate</h2>
     <p class="mx-intro"></p>
+    <label class="mx-party" hidden>Show party
+      <select class="ui-input" data-ui-size="compact"><option value="">All parties</option></select>
+    </label>
     <div class="mx-tablewrap" role="region" tabindex="0"
          aria-label="Party by topic matrix (scrollable)">
       <div class="mx-status">Counting the labelled record…</div>
@@ -243,12 +258,10 @@ export function mountMatrix (container) {
         <tbody></tbody>
       </table>
     </div>
-    <p class="mx-fineprint">Not every speech carries a topic label yet, so
-      every number here is a floor and shares may shift as more are
-      labelled. Shares are of each topic's labelled speeches; some speeches carry
-      no party label, so rows need not sum to 100%. Raw counts sit behind each
-      cell (hover or long-press). Cell shading tracks share, not any party's
-      colour. <a href="#/methods">Methodology</a></p>
+    <p class="mx-fineprint">Topic labels are incomplete, so shares may change.
+      Speeches without a party label still count in the topic total.
+      Rounding and missing party labels can leave rows short of 100%.
+      Darker cells mean a larger share. <a href="#/methods">Methodology</a></p>
   `
 
   const introEl = root.querySelector('.mx-intro')
@@ -257,11 +270,17 @@ export function mountMatrix (container) {
   const headRow = root.querySelector('thead tr')
   const bodyEl = root.querySelector('tbody')
 
-  function renderHead (parties) {
+  function renderHead (parties, single) {
     headRow.textContent = ''
     const topicTh = el('th', 'mx-th-topic', 'Debate')
     topicTh.scope = 'col'
     headRow.appendChild(topicTh)
+    if (single) {
+      const share = el('th', null, 'Share')
+      share.scope = 'col'
+      headRow.appendChild(share)
+      return
+    }
     const nTh = el('th', null, 'Labelled')
     nTh.scope = 'col'
     nTh.title = 'Speeches carrying this topic label so far'
@@ -275,7 +294,7 @@ export function mountMatrix (container) {
     }
   }
 
-  function renderBody (data) {
+  function renderBody (data, single) {
     const { parties, cells, totals } = data
     const slugs = Object.keys(TOPICS)
       .sort((a, b) => (totals[b] ?? 0) - (totals[a] ?? 0) ||
@@ -296,7 +315,7 @@ export function mountMatrix (container) {
 
       if (total === 0) {
         tr.className = 'mx-dim'
-        tr.appendChild(el('td', 'mx-count', '0'))
+        if (!single) tr.appendChild(el('td', 'mx-count', '0'))
         const td = el('td', 'mx-notyet', 'No labelled speeches on this debate yet.')
         td.colSpan = parties.length
         tr.appendChild(td)
@@ -304,7 +323,7 @@ export function mountMatrix (container) {
         continue
       }
 
-      tr.appendChild(el('td', 'mx-count', NUM.format(total)))
+      if (!single) tr.appendChild(el('td', 'mx-count', NUM.format(total)))
       const row = cells[slug] || {}
       for (const party of parties) {
         const n = row[party] ?? 0
@@ -329,9 +348,11 @@ export function mountMatrix (container) {
             const a = el('a', null, pctText(share))
             a.href = searchHash(topicPhrase(slug), { topic: slug, party })
             a.title = `${party}: ${detail}. Opens the filtered search.`
+            a.setAttribute('aria-label', a.title)
             td.appendChild(a)
           }
         }
+        if (single) td.appendChild(el('span', 'mx-count', NUM.format(n) + ' of ' + NUM.format(total)))
         tr.appendChild(td)
       }
       frag.appendChild(tr)
@@ -356,12 +377,24 @@ export function mountMatrix (container) {
       const data = await res.json()
       introEl.textContent = ''
       introEl.appendChild(el('b', null, NUM.format(data.labelled ?? 0)))
-      introEl.appendChild(document.createTextNode(
-        ' speeches carry topic labels so far. Each cell is that party\'s share of a ' +
-        'debate\'s labelled speeches: read down a column for what a party talks about, ' +
-        'across a row for who owns the debate. Every share links to the speeches behind it.'))
-      renderHead(data.parties || [])
-      renderBody(data)
+      introEl.append(' speeches have topic labels. A share of 25% means the party made one in four labelled speeches on that topic. Open a linked share to read the speeches.')
+      const picker = root.querySelector('.mx-party select')
+      const parties = data.parties || []
+      for (const party of parties) picker.appendChild(el('option', null, party))
+      // Start with a readable two-column table on phones. Filtering the
+      // columns never changes the denominator for a topic.
+      if (parties.length && root.clientWidth > 0 && root.clientWidth < 560) picker.selectedIndex = 1
+      const showShares = () => {
+        const single = Boolean(picker.value)
+        tableEl.classList.toggle('mx-single', single)
+        const visible = single ? [picker.value] : parties
+        renderHead(visible, single)
+        renderBody({ ...data, parties: visible }, single)
+        tableEl.parentElement.scrollLeft = 0
+      }
+      showShares()
+      picker.addEventListener('change', showShares)
+      picker.parentElement.hidden = !parties.length
       statusEl.hidden = true
       tableEl.hidden = false
     } catch (err) {

@@ -1,7 +1,7 @@
 import {donorDisclosure,donorLookup,donorDisplayText,donorLabelHTML,receiptGraph,receiptGraphScope} from './donor-disclosure.js?v=2fc9bfa365';
 import {loadDonorViewIndex} from './donor-views.js?v=890db601f8';
 /**
- * OPAX Words per dollar — the site's thesis in one view: per industry, who
+ * OPAX Money and debate — the site's thesis in one view: per industry, who
  * takes the money and who does the talking.
  *
  * One panel per AEC donor industry that maps onto an enrichment topic. Each
@@ -154,6 +154,7 @@ const CSS = `
 }
 .wd-root :focus-visible { outline: var(--border-focus) solid var(--bronze-ink); outline-offset: 2px; }
 
+.wd-root > h2 { margin: 0 0 var(--space-heading); font: var(--type-heading); }
 .wd-intro {
   margin: 0 0 var(--space-block); font: var(--type-body);
   color: var(--ink-soft); max-width: 62ch;
@@ -161,12 +162,17 @@ const CSS = `
 .wd-intro b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .wd-root a {
   color: inherit; text-decoration: underline;
-  text-decoration-color: var(--bronze-rule); text-underline-offset: 2px;
+  text-decoration-color: currentColor; text-underline-offset: 2px;
 }
 .wd-root a:hover { color: var(--bronze-ink); text-decoration-color: var(--bronze-ink); }
 
 /* One panel per industry, each opened by a rule: sections, not boxes. */
 .wd-panels { display: grid; gap: var(--space-group); }
+.wd-jump { display: flex; flex-wrap: wrap; gap: var(--space-tight); align-items: flex-end;
+  margin-bottom: var(--space-heading); }
+.wd-jump label { display: grid; gap: var(--space-tight); font: var(--type-label); min-width: 0; }
+.wd-jump .ui-input { min-width: 0; max-width: 100%; }
+.wd-topic { scroll-margin-top: 5rem; }
 .wd-panel {
   padding-top: var(--space-block);
   border-top: var(--border-hairline) solid var(--divider-default);
@@ -325,7 +331,7 @@ export function mountWordsDollars (container, opts = {}) {
   // ---- static chrome (no data passes through this template) ---------------
   const root = el('section', 'wd-root')
   root.setAttribute('aria-label',
-    'Words per dollar: disclosed receipts beside each party\'s share of the matching debate')
+    'Money and debate: disclosed receipts beside each party\'s share of the matching debate')
   root.innerHTML = `
     <p class="wd-intro"></p>
     <div class="wd-status">Adding up the disclosures…</div>
@@ -341,6 +347,7 @@ export function mountWordsDollars (container, opts = {}) {
       <a href="#/methods">Methodology</a></p>
   `
 
+  if (!only) root.prepend(el('h2', null, 'Money and debate'))
   const introEl = root.querySelector('.wd-intro')
   const statusEl = root.querySelector('.wd-status')
   const panelsEl = root.querySelector('.wd-panels')
@@ -503,15 +510,29 @@ export function mountWordsDollars (container, opts = {}) {
         grandLink.title = 'Opens the money map.'
         grandLink.appendChild(el('b', null, fmtMoney(grand)))
         introEl.append(
-          'Where an AEC donor industry maps onto a debate in the topic taxonomy, ',
-          'this view puts the two side by side: ', grandLink,
-          ` in disclosed receipts across ${panels.length} industries, beside each ` +
-          'party\'s share of the matching debate in the labelled record. ' +
-          'Every number opens the disclosures or speeches behind it.')
+          'The selected donors account for ', grandLink,
+          ' in disclosed receipts across ' + panels.length + ' industries. Compare each party’s receipts with its share of speeches on the topic. These figures alone cannot show influence.')
       }
 
       panelsEl.textContent = ''
       for (const panel of panels) panelsEl.appendChild(renderPanel(panel))
+      if (!only && panels.length > 1) {
+        const jump = el('div', 'wd-jump')
+        jump.dataset.uiSize = 'compact'
+        const label = el('label', null, 'Jump to industry')
+        const picker = el('select', 'ui-input')
+        for (const panel of panels) picker.appendChild(el('option', null, TOPICS[panel.topic]))
+        const go = el('button', 'ui-button', 'Go')
+        go.type = 'button'
+        go.addEventListener('click', () => {
+          const link = panelsEl.children[picker.selectedIndex].querySelector('.wd-topic a')
+          link.focus({ preventScroll: true })
+          link.parentElement.scrollIntoView({ block: 'start' })
+        })
+        label.appendChild(picker)
+        jump.append(label, go)
+        panelsEl.before(jump)
+      }
       statusEl.hidden = true
       panelsEl.hidden = false
       fineEl.hidden = false

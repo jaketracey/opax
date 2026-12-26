@@ -67,7 +67,7 @@
     { id: 'research', label: 'Topics & reports', href: '/subject/topic', sub: 'Debates by subject and sourced reports',
       intro: 'The debate by subject, and long reads built on the record.', columns: [
         { heading: 'Topics', links: [
-          page('/subject/topic', 'Topics A–Z', 'Every debate in the record, by subject.'),
+          page('/subject/topic', 'Topics A–Z', 'Browse labelled speeches by subject.'),
           page('/explore', 'Interactive tools', 'Time machine, the tide, the record quiz and more.'),
         ] },
         { heading: 'Official reports', section: page('/official-reports', 'Official reports', 'Browse official Australian report records.'), more: 'All official reports', links: [
@@ -117,7 +117,7 @@
   // The tools on Interactive tools, by the key /explore?game= opens them with:
   // a tool's page is a record inside that section (app.js GAMES keeps the same names).
   const tools = { tm: 'Time machine', tide: 'The tide', quiz: 'The record quiz', ledger: 'The ledger',
-    grants: 'Who gets the grants', matrix: 'Who owns which debate', wd: 'Words per dollar', tvn: 'Then vs now' };
+    grants: 'Who gets the grants', matrix: 'Who owns which debate', wd: 'Money and debate', tvn: 'Then vs now' };
   // Pages reached in context (an answer, a result, a record), not from the menus.
   const ASK = page('/ask', 'Ask');
   const SEARCH = page('/ask?view=search', 'Search');

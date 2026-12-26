@@ -40,7 +40,7 @@ for(const path of paths) test(`server HTML contains the complete fixture core: $
   const expected = path.includes('/recipient/') ? `${name}: $25.0k in ${path.includes('/qld/') ? 'recorded Queensland expenditure across 25 expenditure rows. A multi-year funding agreement can appear in several financial years; rows are not distinct grants.' : 'published Commonwealth grant award values across 25 award records. Published award values do not establish payments received.'}`
     : path.includes('/agency/') ? `${name}: $50.0k in recorded contract commitments across 25 contracts and 25 suppliers.`
     : path.includes('program=') ? `${name}: $25.0k in 25 ${path.includes('jur=qld') ? 'recorded Queensland expenditure rows' : 'published Commonwealth grant awards'} to 1 recipient, financial years 2025-26.`
-    : `${name}: 43 speeches carry this label so far, of 500 speeches labelled to date. Not every speech has a topic label yet, so this count is a floor.`;
+    : `43 speeches carry the “${name}” label. Other speeches may cover this topic without the label.`;
   assert.equal(summary,expected);
   assert.equal(doc.querySelector('meta[name="description"]').content,path.includes('/recipient/') ? expected.slice(0,expected.indexOf(path.includes('/qld/') ? ' A multi-year' : ' Published award values')) : expected);
   assert.match(core.querySelector('dl').textContent,/25,000|50,000|43/);
@@ -55,10 +55,34 @@ for(const path of paths) test(`server HTML contains the complete fixture core: $
   if(path.includes('/agency/')) assert.equal(core.querySelector('tbody tr td').textContent,'Example Supplier 1 Pty Ltd','Agency previews use the client value/name order, even for reversed exports');
   assert.ok(core.querySelector('a[href*="example.org"], a[href*="grants.gov.au"], a[href*="data.qld.gov.au"], a[href*="tenders.gov.au"]'));
   assert.match(core.textContent,/Source:/);
+  if (path.startsWith('/subject/topic/')) {
+    const slug = path.split('/').at(-1);
+    const form = core.querySelector('.topic-ask-form');
+    assert.ok(form, 'Ask is present before hydration');
+    assert.equal(form.getAttribute('action'), '/ask');
+    assert.equal(form.elements.q.id, 'topic-question');
+    assert.equal(form.elements.topic.value, slug);
+    const tools = form.closest('.topic-reader-tools');
+    assert.ok(tools.compareDocumentPosition(core.querySelector('table')) & doc.defaultView.Node.DOCUMENT_POSITION_FOLLOWING);
+    const search = new URL(tools.querySelector('a').href, canonical);
+    assert.equal(search.pathname, '/ask');
+    assert.equal(search.searchParams.get('view'), 'search');
+    assert.equal(search.searchParams.get('kind'), 'speech');
+    assert.equal(search.searchParams.get('topic'), slug);
+    assert.equal(search.searchParams.get('q'), slug === 'housing' ? 'housing' : 'climate and environment');
+    assert.ok(core.querySelector('tbody a[href^="/doc/"]'));
+  }
   const graph = JSON.parse(doc.querySelector('#ld-page').textContent)['@graph'];
   assert.ok(graph.some(node=>node.url === canonical));
   assert.equal(outbound.length,0,'No upstream request, even for topic data');
 });
+test('topic index describes the labelled record without promising complete debate coverage', async()=>{
+  const doc = new JSDOM(await (await worker('/subject/topic')).text()).window.document;
+  const description = doc.querySelector('meta[name="description"]').content;
+  assert.match(description,/labelled speeches/i);
+  assert.doesNotMatch(description,/every debate/i);
+});
+
 test('repeat renders reuse exported detail files and topic cache entries', async()=>{
   for(const path of paths) await worker(path);
   for(const path of ['/agencies/a-00000000000000000001.json','/agencies/a-00000000000000000002.json','/graph/grants.federal.json','/graph/grants.qld.json']) assert.equal(reads.get(path),1,path);
@@ -133,6 +157,12 @@ for(const path of paths) test(`hydration keeps exactly one visible record tree: 
   const after = new JSDOM(result.html).window.document;
   const core = after.querySelector('#prerender');
   assert.ok(core.dataset.recordHydrated);
+  if (path.startsWith('/subject/topic/')) {
+    assert.equal(after.querySelectorAll('#topic-question').length, 1);
+    assert.ok(core.querySelector('.topic-section-jump:enabled'));
+    assert.equal(after.querySelectorAll('#topic-records').length, 1);
+    assert.equal(after.querySelector('#subject-body .subject-tag'), null, 'No repeated topic summary below the table');
+  }
   for(const original of before.querySelectorAll('[data-record-title]')) {
     const title = original.textContent;
     const matches = [...after.querySelectorAll('*')].filter(el=>!el.children.length && el.textContent === title);

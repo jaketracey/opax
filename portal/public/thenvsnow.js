@@ -196,25 +196,26 @@ const CSS = `
 /* The shared controls draw their own ring outside the shape. */
 .tvn-root :is(.ui-button, .ui-chip, .ui-input):focus-visible { outline-offset: 3px; }
 
+.tvn-root > h2 { margin: 0 0 var(--space-heading); font: var(--type-heading); }
 .tvn-intro {
   margin: 0 0 var(--space-block); font: var(--type-body);
   color: var(--ink-soft); max-width: 62ch;
 }
 .tvn-root a {
   color: inherit; text-decoration: underline;
-  text-decoration-color: var(--bronze-rule); text-underline-offset: 2px;
+  text-decoration-color: currentColor; text-underline-offset: 2px;
 }
 .tvn-root a:hover { color: var(--bronze-ink); text-decoration-color: var(--bronze-ink); }
 
 /* The form is the shared fields and buttons (ui-controls.css), compact. */
-.tvn-form { display: grid; gap: var(--space-heading); margin: 0 0 var(--space-tight); }
+.tvn-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-heading); margin: 0 0 var(--space-tight); }
 .tvn-row { display: flex; flex-wrap: wrap; gap: var(--space-heading) var(--space-group); align-items: flex-end; }
 .tvn-field { display: grid; gap: var(--space-tight); min-width: 0; }
 .tvn-label { font: var(--type-label); color: var(--ink); }
 /* Widths beat .ui-input's full width: a name, a topic and a year each have their own. */
-.tvn-root .tvn-speaker { width: min(15rem, calc(100vw - 5rem)); }
+.tvn-root .tvn-speaker { width: 15rem; max-width: 100%; }
 .tvn-root .tvn-select { width: auto; max-width: 100%; }
-.tvn-root .tvn-year { width: 6.5rem; }
+.tvn-root .tvn-year { width: 6.5rem; min-width: 0; }
 .tvn-era { display: flex; align-items: center; gap: var(--space-tight); }
 .tvn-era-dash { color: var(--ink-soft); }
 
@@ -446,10 +447,9 @@ export function mountThenVsNow (container, opts = {}) {
   const root = el('section', 'tvn-root')
   root.setAttribute('aria-label', 'Then vs now: one speaker and topic asked of two eras')
   root.innerHTML = `
-    <p class="tvn-intro">Pick a speaker and a topic, set two spans of years, and
-      the same question is put to each era's record separately. Retrieval is
-      filtered to the speaker, the topic label and the years, so each answer
-      can only draw on speeches from its own era.</p>
+    <h2>Then vs now</h2>
+    <p class="tvn-intro">How did one person talk about a topic over time?
+      Edit an example and select Compare to search their speeches separately for each period.</p>
     <form class="tvn-form" data-ui-size="compact">
       <div class="tvn-row">
         <label class="tvn-field">
@@ -487,8 +487,7 @@ export function mountThenVsNow (container, opts = {}) {
         </div>
         <button class="ui-button tvn-compare" data-variant="primary" type="submit">Compare</button>
       </div>
-      <p class="tvn-note">The record is still loading toward the present, so the
-        most recent years are thin for now. Try these:</p>
+      <p class="tvn-note">Choose another example. You can change the speaker, topic and years before comparing.</p>
       <div class="tvn-chips"></div>
       <p class="tvn-error" role="alert" hidden></p>
       <p class="tvn-note tvn-resolve-note" hidden></p>
@@ -524,14 +523,21 @@ export function mountThenVsNow (container, opts = {}) {
     topicSel.append(opt)
   }
 
+  function fillExample (ex) {
+    speakerInput.value = ex.speaker
+    topicSel.value = ex.topic
+    ex.eras.flat().forEach((y, i) => { yearInputs[i].value = String(y) })
+    errEl.hidden = true
+    resolveNoteEl.hidden = true
+  }
+
+  fillExample(EXAMPLES[0])
   for (const ex of EXAMPLES) {
     const chip = el('button', 'ui-chip', ex.label)
     chip.type = 'button'
     chip.addEventListener('click', () => {
-      speakerInput.value = ex.speaker
-      topicSel.value = ex.topic
-      ex.eras.flat().forEach((y, i) => { yearInputs[i].value = String(y) })
-      runCompare()
+      fillExample(ex)
+      speakerInput.focus()
     })
     chipsEl.appendChild(chip)
   }
@@ -762,6 +768,7 @@ export function mountThenVsNow (container, opts = {}) {
     const eras = readEras()
 
     compareBtn.disabled = true
+    for (const chip of chipsEl.children) chip.disabled = true
     compareBtn.textContent = 'Comparing…'
     try {
       // Canonicalize the speaker before the filter leaves the UI, and write
@@ -875,6 +882,7 @@ export function mountThenVsNow (container, opts = {}) {
       if (compareAbort === aborter) {
         clearInterval(waitTimer)
         compareBtn.disabled = false
+        for (const chip of chipsEl.children) chip.disabled = false
         compareBtn.textContent = 'Compare'
       }
     }

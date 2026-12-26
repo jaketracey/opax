@@ -4921,7 +4921,7 @@ async function buildRouteMeta(route: SeoRoute, url: URL, request: Request, env: 
     }
 
     case 'topics': {
-      const description = 'Every debate in the Australian parliamentary record by subject: 21 topics with live speech counts, from gambling and housing to defence and tax.'
+      const description = 'Browse labelled speeches in Australian parliaments by topic, from housing to defence and tax. See who spoke and how the debate changed over time.'
       return base({
         title: 'Topics A-Z · OPAX',
         description,
