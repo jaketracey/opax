@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import TestRenderer from 'react-test-renderer';
+import { ApiError } from '../src/api/errors';
 import { catalogs as runtime } from '../src/api/runtime';
 import { confirmAction } from '../src/design/menu';
 import { suggestFromLocation } from '../src/features/electorate-map/location';
@@ -165,6 +166,45 @@ async function type(text: string) {
     }),
   );
 }
+
+describe('when setup cannot load the electorate list', () => {
+  test.each(['chooser', 'state'])(
+    '%s still offers a way to continue',
+    async (step) => {
+      (runtime.directory as jest.Mock).mockRejectedValueOnce(
+        new ApiError('offline', 'Network error'),
+      );
+      setFontScale(1.7, 320);
+      const r = await render(
+        step === 'state' ? (
+          <SeatStateList code="nsw" presentation="welcome" />
+        ) : (
+          <SeatChooser presentation="welcome" />
+        ),
+      );
+      if (step === 'chooser') expect(mockScreen.options.title).toBe('Seat');
+      expect(words(r)).toContain('Go online to load the electorate list.');
+      expect(words(r)).toContain('Try again');
+      expect(byID(r, 'seat-choose-later')).not.toHaveLength(0);
+      await act(async () => r.unmount());
+    },
+  );
+
+  test('the sheet offers retry without a welcome action', async () => {
+    (runtime.directory as jest.Mock).mockRejectedValueOnce(
+      new ApiError('timeout', 'Request failed'),
+    );
+    const r = await render(<SeatChooser presentation="sheet" />);
+    expect(one(r, 'seat-load-failed').props.title).toBe(
+      'The electorate list took too long to load.',
+    );
+    expect(byID(r, 'seat-choose-later')).toHaveLength(0);
+    await act(async () => one(r, 'seat-retry').props.onPress());
+    expect(byID(r, 'seat-load-failed')).toHaveLength(0);
+    expect(byID(r, 'seat-browse-nsw')).not.toHaveLength(0);
+    await act(async () => r.unmount());
+  });
+});
 
 describe('the sheet', () => {
   test('two row taps in one event batch save only the first choice and close once', async () => {
@@ -826,6 +866,14 @@ describe('the bottom search field', () => {
     Object.defineProperty(Platform, 'Version', version);
   });
   const reserve = (safeBottom: number) => safeBottom + BOTTOM_FIELD_HEIGHT + 8;
+
+  test('the Android welcome title fits beside Not now and Search', async () => {
+    setPlatform('android', 34);
+    setFontScale(1.5, 320);
+    const r = await render(<SeatChooser presentation="welcome" />);
+    expect(mockScreen.options.title).toBe('Seat');
+    await act(async () => r.unmount());
+  });
 
   test('iOS 26 iPhone leaves the safe area, field height and a gap', () => {
     expect(bottomFieldClearance(34, 'ios', false, true)).toBe(reserve(34));

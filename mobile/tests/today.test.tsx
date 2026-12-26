@@ -59,6 +59,7 @@ import {
   shapeKey,
 } from '../src/features/today/shape-store';
 import { addDays, sydneyDay } from '../src/features/today/rules';
+import { frontPageDeck } from '../src/features/explore/quiz/data';
 import { invitationBody } from '../src/features/today/SeatInvitation';
 import { loadChoice } from '../src/features/your-mp/choice-store';
 import { resetSeatForTests } from '../src/features/your-mp/useSeat';
@@ -898,6 +899,15 @@ describe('the page', () => {
       ids.indexOf('today-edition-loading'),
     );
   });
+  // The rotating quiz can legitimately name the Export Market Development program.
+  // Check every prompt so coverage doesn't depend on Sydney's current date.
+  const pipelineCopy =
+    /Daily edition ·|snapshot|export(?! Market Development program\?)|indexed|native|Try again\.|—/i;
+  test('the quiz names programs without showing export instructions', () => {
+    for (const { prompt } of frontPageDeck)
+      expect(prompt).not.toMatch(pipelineCopy);
+    expect('Export the data').toMatch(pipelineCopy);
+  });
   test('no string says a retired or pipeline word, or an em dash', async () => {
     for (const options of [
       { seat: true, cached: { date: addDays(today, -1) } },
@@ -910,9 +920,7 @@ describe('the page', () => {
         .map((n) => n.props.accessibilityLabel as string)
         .join(' ');
       for (const text of [strings(r.root), labels])
-        expect(text).not.toMatch(
-          /Daily edition ·|snapshot|export|indexed|native|Try again\.|—/i,
-        );
+        expect(text).not.toMatch(pipelineCopy);
     }
   });
 });

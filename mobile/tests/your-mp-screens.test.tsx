@@ -1538,13 +1538,14 @@ describe('Your MP tab', () => {
       r.root.findAllByProps({ label: 'Loading your MP' }).length,
     ).toBeGreaterThan(0);
     expect(has(r, 'your-invitation')).toBe(false);
-    await act(async () => fail(new Error('Offline')));
+    await act(async () => fail(new ApiError('offline', 'Network error')));
     expect(has(r, 'your-mp-error')).toBe(true);
     expect(has(r, 'seat-search')).toBe(false);
     // Try again reads the directory again; the page recovers.
     const error = r.root.find(
       (n) => n.props.testID === 'your-mp-error' && !!n.props.onRetry,
     );
+    expect(error.props.message).toBe('Go online to load the electorate list.');
     await act(async () => error.props.onRetry());
     expect(has(r, 'your-mp-error')).toBe(false);
     expect(has(r, 'your-invitation')).toBe(true);

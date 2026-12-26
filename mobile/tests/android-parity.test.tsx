@@ -230,15 +230,21 @@ describe('Android tabs', () => {
   });
 
   test('labels are 12sp, capped at 1.4x; the bar clears the gesture inset', () => {
-    const label = draw()[1]!.options.tabBarLabel as (p: {
-      color: string;
-    }) => ReactElement;
-    const text = render(label({ color: '#000000' })).root.findByType(
-      NativeText,
-    );
-    expect(text.props.maxFontSizeMultiplier).toBe(1.4);
-    expect(text.props.numberOfLines).toBe(1);
-    expect(flat(text.props.style)).toMatchObject({ fontSize: 12 });
+    const tabs = draw();
+    expect(tabs).toHaveLength(5);
+    for (const tab of tabs) {
+      const label = tab.options.tabBarLabel as (p: {
+        color: string;
+      }) => ReactElement;
+      const text = render(label({ color: '#000000' })).root.findByType(
+        NativeText,
+      );
+      expect(text.props.maxFontSizeMultiplier).toBe(1.4);
+      expect(text.props.numberOfLines).toBe(1);
+      expect(text.props.adjustsFontSizeToFit).toBe(true);
+      expect(text.props.minimumFontScale).toBe(0.8);
+      expect(flat(text.props.style)).toMatchObject({ fontSize: 12 });
+    }
     expect(flat(mockTabOptions.tabBarStyle).height).toBe(80 + 16);
   });
 

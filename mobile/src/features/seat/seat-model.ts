@@ -1,3 +1,4 @@
+import { ApiError } from '../../api/errors';
 import type { Electorate, ElectorateDetail } from '../../api/catalogs';
 import {
   endedParliaments,
@@ -82,7 +83,15 @@ export const seatCopy = {
   saved: 'Saved',
   remove: 'Remove electorate',
   noMember: 'No member recorded yet',
-  loadFailed: 'Electorates couldn’t be loaded.',
+  loadFailed(error?: unknown) {
+    if (error instanceof ApiError) {
+      if (error.code === 'offline')
+        return 'Go online to load the electorate list.';
+      if (error.code === 'timeout')
+        return 'The electorate list took too long to load.';
+    }
+    return 'The electorate list couldn’t be loaded.';
+  },
   saveFailed: () =>
     `Your electorate couldn’t be saved on this ${thisDevice()}.`,
   partial: 'Some electorates couldn’t be read.',
