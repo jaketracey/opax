@@ -231,6 +231,7 @@ publishes annual returns (1 February 2027 for 2025-26), download `AllAnnualData.
 
     python3 scripts/export_political_donations.py AllAnnualData.zip --review
 
-`--review` prints every payer counted as a party branch: check that no company, union or trust is in it. The newest year
+`--review` prints every payer left out as a party branch (check that no company, union or trust is in it) and every
+party-like name kept as a donor (add any electorate committee or secretariat to `REVIEWED_UNIT`). The newest year
 becomes the main page by itself. Update `NEXT_RETURNS` and `THRESHOLDS` in `portal/src/political-donations.ts`, and check
-new parties' names against `PARTIES` in the script. Reload the money map in the same change so donor pages agree.
+new parties' names against `PARTIES` and `YEAR_NAMES` in the script. Reload the money map in the same change so donor pages agree.

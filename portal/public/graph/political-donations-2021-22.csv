@@ -22,8 +22,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Labor Holdings Pty Ltd,Labor Holdings Pty Ltd,Labor,Australian Labor Party (ALP),600000,yes,23677
 2021-22,Jefferson Investments Pty Ltd,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia,500000,,25747
 2021-22,Mining and Energy Union,Mining & Energy Union,Labor,Australian Labor Party (ALP),500000,,23789
-2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association",Labor,Australian Labor Party (ALP),500000,yes,24034
-2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association",Labor,Australian Labor Party (ALP),500000,yes,24035
+2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association",Labor,Australian Labor Party (ALP),500000,,24034
+2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association",Labor,Australian Labor Party (ALP),500000,,24035
 2021-22,United Workers Union,United Workers Union,Labor,Australian Labor Party (ALP),500000,,24150
 2021-22,United Workers Union,United Workers Union,Labor,Australian Labor Party (ALP),500000,,24151
 2021-22,Mineralogy Pty Ltd,Mineralogy Pty Ltd,United Australia Party,United Australia Party,480426,,26351
@@ -34,7 +34,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,LB Conservation Pty Ltd,LB Conservation Pty Ltd,Greens,Australian Greens Victoria,350000,,23109
 2021-22,Pratt Holdings Pty Ltd,Pratt Holdings,Liberal,Liberal Party of Australia,350000,,25822
 2021-22,Duncan Turpie,Duncan Turpie,Greens,Australian Greens,334000,,23072
-2021-22,"Shop, Distributive and Allied Employees Association",SHOP DISTRIBUTIVE & ALLIED EMPLOYEES ASSOCIATION,Labor,Australian Labor Party (N.S.W. Branch),305250,yes,24312
+2021-22,"Shop, Distributive and Allied Employees Association",SHOP DISTRIBUTIVE & ALLIED EMPLOYEES ASSOCIATION,Labor,Australian Labor Party (N.S.W. Branch),305250,,24312
 2021-22,Liral Investments No. 4 Pty Ltd,Liral Investments No. 4 Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,304000,,25582
 2021-22,Group Administration Australia Pty Ltd,Group Administration Australia Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),300000,,25970
 2021-22,Hemmes Trading Pty Ltd,Hemmes Trading,Liberal,Liberal Party of Australia,300000,,25735
@@ -51,7 +51,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Oryxium Investments Limited,ORYXIUM INVESTMENTS LIMITED,Liberal,"Liberal Party of Australia, NSW Division",250000,,26069
 2021-22,Pratt Holdings Pty Ltd,Pratt Holdings,Labor,Australian Labor Party (ALP),250000,,23909
 2021-22,Pratt Holdings Pty Ltd,PRATT HOLDINGS PTY LTD,Nationals,National Party of Australia,250000,,26137
-2021-22,Health Services Union,HSU - HEALTH SERVICES UNION- NSW,Labor,Australian Labor Party (N.S.W. Branch),245124,yes,24279
+2021-22,Health Services Union,HSU - HEALTH SERVICES UNION- NSW,Labor,Australian Labor Party (N.S.W. Branch),245124,,24279
 2021-22,Community and Public Sector Union,The Community and Public Sector Union (PSU Group),Labor,Australian Labor Party (N.S.W. Branch),233202,,24328
 2021-22,Climate 200 Pty Limited,Climate 200 Pty Ltd,Centre Alliance,Centre Alliance,200000,,25473
 2021-22,Holypeak Pty Ltd,Holypeak Pty Ltd,Liberal,Liberal Party of Australia,200000,,25739
@@ -84,9 +84,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Cornelius Horgan,Cornelius Horgan,Liberal,Liberal Party of Australia (Victorian Division),150000,,25961
 2021-22,DBM Investments Pty Ltd,DBM Investments PL,Liberal,Liberal Party of Australia (Victorian Division),150000,,25964
 2021-22,Mineralogy Pty Ltd,Mineralogy Pty Ltd,United Australia Party,United Australia Party,150000,,26349
-2021-22,Turner Components Pty Ltd,Turner Components Pty Ltd,Liberal Democratic Party (Victoria Branch),Liberal Democratic Party (Victoria Branch),150000,,25526
+2021-22,Turner Components Pty Ltd,Turner Components Pty Ltd,Liberal Democratic Party,Liberal Democratic Party (Victoria Branch),150000,,25526
 2021-22,"Communications, Electrical and Plumbing Union of Australia",CEPU Plumbing Division,Greens,Australian Greens,140000,,23068
-2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive and Allied Employees' Association -SA/NT Branch",Labor,Australian Labor Party (South Australian Branch),125651,yes,24371
+2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive and Allied Employees' Association -SA/NT Branch",Labor,Australian Labor Party (South Australian Branch),125651,,24371
 2021-22,"Construction, Forestry, Maritime, Mining and Energy Union","Construction Forestry, Mining Energy Union- Victoria-Tasmania- Construction & General",Labor,Australian Labor Party (South Australian Branch),125000,,24358
 2021-22,Caroline Le Couteur,Caroline Le Couteur,Greens,Australian Greens,115000,,23067
 2021-22,Jason McClintock,Jason McClintock,Liberal,Liberal Party of Australia (Victorian Division),110000,,25978
@@ -114,12 +114,12 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Tamboran Resources Limited,Tamboran Resources Limited,Nationals,National Party of Australia,100000,,26140
 2021-22,Thao Nguyen,"Nguyen, Thao",Liberal,Liberal Party of Australia,100000,,25816
 2021-22,Thao Nguyen,"Nguyen, Thao",Liberal,Liberal Party of Australia,100000,,25817
-2021-22,The Australian Workers' Union,AWU National Office,Labor,Australian Labor Party (ALP),100000,yes,23280
+2021-22,The Australian Workers' Union,AWU National Office,Labor,Australian Labor Party (ALP),100000,,23280
 2021-22,The Trustee For The Sovori Trust,THE TRUSTEE FOR THE SOVORI TRUST,Liberal,"Liberal Party of Australia, NSW Division",100000,,26104
 2021-22,Wallis Mr Danny,Wallis Mr Danny,Liberal,Liberal Party of Australia,100000,,25865
 2021-22,Yaselleraph Pty Ltd,Yaselleraph Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),100000,,26014
 2021-22,AENM Holdings Pty Limited,AENM Holdings,Liberal,Liberal Party of Australia,95000,,25677
-2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees Association WA",Labor,Australian Labor Party (Western Australian Branch),95000,yes,25461
+2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees Association WA",Labor,Australian Labor Party (Western Australian Branch),95000,,25461
 2021-22,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU C&G ACT Branch,Labor,Australian Labor Party (ALP),94000,,23340
 2021-22,Murray Haseler,Murray Haseler,Greens,Australian Greens,90200,,23080
 2021-22,Gowing Bros Ltd,Gowing Bros Ltd,Nationals,National Party of Australia - N.S.W.,90000,,26151
@@ -130,9 +130,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU NORTHEN MINING & NSW ENERGY,Labor,Australian Labor Party (N.S.W. Branch),83214,,24253
 2021-22,Climate 200 Pty Limited,Climate 200 Pty Ltd,Kim for Canberra,Kim for Canberra,80000,,25503
 2021-22,Herringbone Asset Management,HERRINGBONE ASSET MANAGEMENT,Labor,Australian Labor Party (N.S.W. Branch),80000,,24277
-2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association - National Branch",Labor,Australian Labor Party (N.S.W. Branch),80000,yes,24315
-2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association - National Branch",Labor,Australian Labor Party (N.S.W. Branch),80000,yes,24316
-2021-22,"Shop, Distributive and Allied Employees Association",Shop Distributive & Allied Employees Association NAT Branch,Labor,Australian Labor Party (State of Queensland),80000,yes,25100
+2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association - National Branch",Labor,Australian Labor Party (N.S.W. Branch),80000,,24315
+2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association - National Branch",Labor,Australian Labor Party (N.S.W. Branch),80000,,24316
+2021-22,"Shop, Distributive and Allied Employees Association",Shop Distributive & Allied Employees Association NAT Branch,Labor,Australian Labor Party (State of Queensland),80000,,25100
 2021-22,FJ Partners Pty Ltd,FJ Partners Pty Ltd,David Pocock,David Pocock,78375,,25486
 2021-22,Asu - Australian Services Union OF NSW & ACT,ASU - AUSTRALIAN SERVICES UNION OF NSW & ACT,Labor,Australian Labor Party (N.S.W. Branch),75306,,24236
 2021-22,LIBERAL PARTY OF AUSTRALIA - FEDERAL SECRETARIAT (ENID LYONS FOUNDATION),LIBERAL PARTY OF AUSTRALIA - FEDERAL SECRETARIAT (ENID LYONS FOUNDATION),Liberal,"Liberal Party of Australia, NSW Division",75000,,26049
@@ -145,11 +145,11 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Chisholm 200 Club,Chisholm 200 Club,Liberal,Liberal Party of Australia (Victorian Division),70000,yes,25958
 2021-22,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU Construction & General Division Vic Branch,Labor,Australian Labor Party (Victorian Branch),70000,,25367
 2021-22,Keep Them Honest Pty Ltd,Keep Them Honest Pty Ltd,Labor,Australian Labor Party (N.S.W. Branch),70000,,24283
-2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees Association National Office",Labor,Australian Labor Party (Western Australian Branch),70000,yes,25455
+2021-22,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees Association National Office",Labor,Australian Labor Party (Western Australian Branch),70000,,25455
 2021-22,Duncan Turpie,Duncan Turpie,Greens,Queensland Greens,68555,,26233
 2021-22,United Workers Union,United Workers Unon,Labor,Australian Labor Party (Victorian Branch),65678,,25408
 2021-22,"Construction, Forestry, Maritime, Mining and Energy Union",Construction Forestry Mining and Energy Union Mining & Energy Division,Labor,Australian Labor Party (State of Queensland),65000,,24578
-2021-22,Australian Services Union,Australian Services Union WA Branch,Labor,Australian Labor Party (Western Australian Branch),62388,yes,25423
+2021-22,Australian Services Union,Australian Services Union WA Branch,Labor,Australian Labor Party (Western Australian Branch),62388,,25423
 2021-22,United Workers Union,United Workers Union,Labor,Australian Labor Party (Western Australian Branch),62071,,25471
 2021-22,CFMEU Pulp & Paper,CFMEU Pulp & Paper,Labor,Australian Labor Party (Victorian Branch),60000,,25373
 2021-22,Cepu - Etu,CEPU - ETU,Labor,Australian Labor Party (Western Australian Branch),60000,,25429
@@ -161,18 +161,18 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Voltex Electrical Pty Ltd - Mr Rod Tunley,Voltex Electrical Pty Ltd - Mr Rod Tunley,Liberal,Liberal Party of Australia,59999,,25863
 2021-22,Clubs NSW,Clubs NSW,Labor,Australian Labor Party (ALP),58336,,23366
 2021-22,Finance Sector Union of Australia,FSU OF AUSTRALIA NSW/ACT BRANCH,Labor,Australian Labor Party (N.S.W. Branch),55187,,24274
-2021-22,"Australian Rail, Tram and Bus Industry Union","Australian Rail, Tram & Bus Industry Union (National)",Labor,Australian Labor Party (State of Queensland),55000,yes,24454
+2021-22,"Australian Rail, Tram and Bus Industry Union","Australian Rail, Tram & Bus Industry Union (National)",Labor,Australian Labor Party (State of Queensland),55000,,24454
 2021-22,"Communications, Electrical and Plumbing Union of Australia",CEPU Plumbing Division,Labor,Australian Labor Party (State of Queensland),55000,,24542
 2021-22,Philip Morris Limited,Philip Morris (Australia) Ltd,Liberal Democratic Party,Liberal Democratic Party,55000,,25511
-2021-22,"Shop, Distributive and Allied Employees Association",SHOP DISTRIBUTIVE & ALLIED EMPLOYEES ASSOCIATION,Labor,Australian Labor Party (N.S.W. Branch),55000,yes,24313
+2021-22,"Shop, Distributive and Allied Employees Association",SHOP DISTRIBUTIVE & ALLIED EMPLOYEES ASSOCIATION,Labor,Australian Labor Party (N.S.W. Branch),55000,,24313
 2021-22,Voltex Electrical Pty Ltd - Mr Rod Tunley,Voltex Electrical Pty Ltd - Mr Rod Tunley,Liberal,Liberal Party of Australia,55000,,25864
-2021-22,"Shop, Distributive and Allied Employees Association",SHOP DISTRIBUTIVE & ALLIED EMPLOYEES ASSOCIATION NAT BRANCH,Labor,Australian Labor Party (South Australian Branch),53800,yes,24370
+2021-22,"Shop, Distributive and Allied Employees Association",SHOP DISTRIBUTIVE & ALLIED EMPLOYEES ASSOCIATION NAT BRANCH,Labor,Australian Labor Party (South Australian Branch),53800,,24370
 2021-22,Mineralogy Pty Ltd,Mineralogy Pty Ltd,United Australia Party,United Australia Party,51410,,26363
-2021-22,Ace Gutters Pty Ltd,ACE GUTTERS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",50000,,26015
+2021-22,ACE GUTTERS PTY LTD,ACE GUTTERS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",50000,,26015
 2021-22,Anthony Denny,"DENNY, ANTHONY",Liberal,"Liberal Party of Australia, NSW Division",50000,,26027
 2021-22,Anthony Denny,"DENNY, ANTHONY",Liberal,"Liberal Party of Australia, NSW Division",50000,,26028
 2021-22,Australian Manufacturing Workers' Union,AMWU- South Australian Branch,Labor,Australian Labor Party (South Australian Branch),50000,,24352
-2021-22,Australian Services Union,ASU National Office,Labor,Australian Labor Party (ALP),50000,yes,23208
+2021-22,Australian Services Union,ASU National Office,Labor,Australian Labor Party (ALP),50000,,23208
 2021-22,Berwick Ranges 500 Club,Berwick Ranges 500 Club,Liberal,Liberal Party of Australia (Victorian Division),50000,yes,25953
 2021-22,Besen Pty Ltd,Besen Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),50000,,25954
 2021-22,Boundless Earth,Boundless Earth,David Pocock,David Pocock,50000,,25482
@@ -199,7 +199,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Keep Them Honest Pty Ltd,Keep Them Honest Pty Ltd,David Pocock,David Pocock,50000,,25487
 2021-22,Keep Them Honest Pty Ltd,Keep Them Honest,Local Network,Local Network,50000,,26112
 2021-22,Kooyong 200 Club (Liberal Party Victoria),Kooyong 200 Club (Liberal Party Victoria),Liberal,Liberal Party (W.A. Division) Inc,50000,,25659
-2021-22,Leytcorp Pty Ltd,Leytcorp Pty Ltd,Liberal Democratic Party (QLD Branch),Liberal Democratic Party (QLD Branch),50000,,25518
+2021-22,Leytcorp Pty Ltd,Leytcorp Pty Ltd,Liberal Democratic Party,Liberal Democratic Party (QLD Branch),50000,,25518
 2021-22,Liberal Party of Australia (Victoria Division) Kooyong 200 Club,Liberal Party of Australia (Victoria Division) Kooyong 200 Club,Liberal National Party (Qld),Liberal National Party of Queensland,50000,,25575
 2021-22,Liberal Party of Australia (Victoria Division) Kooyong 200 Club,Liberal Party of Australia (Victoria Division) Kooyong 200 Club,Liberal National Party (Qld),Liberal National Party of Queensland,50000,,25577
 2021-22,Liberal Party of Australia (Victoria Division) Kooyong 200 Club,LIBERAL PARTY OF AUSTRALIA (VICTORIA DIVISION) KOOYONG 200 CLUB,Liberal,"Liberal Party of Australia, NSW Division",50000,,26052
@@ -235,7 +235,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Turner Components Pty Ltd,Turner Components PTY LTD,Liberal Democratic Party,Liberal Democratic Party,50000,,25515
 2021-22,Usu - United Services Union,USU - UNITED SERVICES UNION,Labor,Australian Labor Party (N.S.W. Branch),50000,,24343
 2021-22,Westreet Investments,Westreet Investments,One Nation,Pauline Hanson's One Nation,50000,,26211
-2021-22,William Henderson,William Henderson,Liberal Democratic Party (QLD Branch),Liberal Democratic Party (QLD Branch),50000,,25521
+2021-22,William Henderson,William Henderson,Liberal Democratic Party,Liberal Democratic Party (QLD Branch),50000,,25521
 2021-22,Wren Oils,Wren Oils,The Great Australian Party,The Great Australian Party,50000,,26276
 2021-22,Wren Oils,Wren Oils,The Great Australian Party,The Great Australian Party,50000,,26277
 2021-22,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU NORTHEN MINING & NSW ENERGY,Labor,Australian Labor Party (N.S.W. Branch),49151,,24255
@@ -245,7 +245,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Sugolena Pty Limited,SUGOLENA HOLDINGS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",47500,,26096
 2021-22,Community and Public Sector Union,CPSU - COMMUNITY & PUBLIC SECTOR UNION,Labor,Australian Labor Party (N.S.W. Branch),46530,,24269
 2021-22,Adcon Contracting Group Pty Ltd,Adcon Contracting Group Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,45000,,25529
-2021-22,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION NATIONAL OFFICE",Labor,Australian Labor Party (N.S.W. Branch),45000,yes,24310
+2021-22,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION NATIONAL OFFICE",Labor,Australian Labor Party (N.S.W. Branch),45000,,24310
 2021-22,"Communications, Electrical and Plumbing Union of Australia",CEPU Plumbing Division,Labor,Australian Labor Party (State of Queensland),45000,,24541
 2021-22,National Club Ltd,NATIONAL CLUB LTD,Liberal,"Liberal Party of Australia, NSW Division",45000,,26059
 2021-22,Oscar and Simba Pty Ltd,Oscar and Simba Pty Ltd,Labor,Australian Labor Party (South Australian Branch),45000,,24363
@@ -276,10 +276,10 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Siesta Holdings Australia Pty Ltd,Siesta Holdings Australia Pty Ltd,Liberal Democratic Party,Liberal Democratic Party,40000,,25512
 2021-22,Sugolena Pty Limited,SUGOLENA HOLDINGS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",40000,,26097
 2021-22,The Violet Bobin Trust,The Violet Bobin Trust,Labor,Australian Labor Party (State of Queensland),40000,yes,25256
-2021-22,The Australian Workers' Union,AWU WA Branch,Labor,Australian Labor Party (Western Australian Branch),39850,yes,25427
+2021-22,The Australian Workers' Union,AWU WA Branch,Labor,Australian Labor Party (Western Australian Branch),39850,,25427
 2021-22,Ashok Jacob,Ashok Jacob,Labor,Australian Labor Party (Victorian Branch),39500,,25360
 2021-22,JACOB ASHOK,JACOB ASHOK,Labor,Australian Labor Party (N.S.W. Branch),39500,,24281
-2021-22,"Shop, Distributive and Allied Employees Association",Shop Distributive and Allied Employees Association Newcastle and Northern Branch,Labor,Australian Labor Party (N.S.W. Branch),39375,yes,24314
+2021-22,"Shop, Distributive and Allied Employees Association",Shop Distributive and Allied Employees Association Newcastle and Northern Branch,Labor,Australian Labor Party (N.S.W. Branch),39375,,24314
 2021-22,Electrical Trades Union of Australia,Electrical Trades Union,Labor,Australian Labor Party (Victorian Branch),39168,,25380
 2021-22,Michael Baragwanath,Michael Baragwanath,Liberal,Liberal Party of Australia (S.A. Division),39000,,25935
 2021-22,Anthony Denny,"DENNY, ANTHONY",Liberal,"Liberal Party of Australia, NSW Division",37500,,26026
@@ -290,14 +290,14 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Anacta Strategies Pty Ltd,Anacta Strategies Pty Ltd,Labor,Australian Labor Party (State of Queensland),35000,,24397
 2021-22,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU Manufacturing Division,Labor,Australian Labor Party (ALP),35000,,23345
 2021-22,Jessica Chiodo-Reidy,Jessica Chiodo-Reidy,Greens,Australian Greens,35000,,23077
-2021-22,Transport Workers Union of Australia,Transport workers Union- SA/NT Branch,Labor,Australian Labor Party (South Australian Branch),35000,yes,24374
+2021-22,Transport Workers Union of Australia,Transport workers Union- SA/NT Branch,Labor,Australian Labor Party (South Australian Branch),35000,,24374
 2021-22,United Services Union,United Services Union,"Shooters, Fishers and Farmers Party","Shooters, Fishers and Farmers Party",35000,,26272
 2021-22,United Workers Union,United Workers Union,Labor,Australian Labor Party (Victorian Branch),34701,,25406
 2021-22,Australian Service Union NSW And ACT Service Branch,AUSTRALIAN SERVICE UNION NSW AND ACT SERVICE BRANCH,Labor,Australian Labor Party (N.S.W. Branch),34000,,24237
 2021-22,Duncan Turpie,Duncan Turpie,Greens,Queensland Greens,34000,,26231
 2021-22,Access Solutions Tas Pty Ltd,Access Solutions Tas Pty Ltd,Liberal,Liberal Party of Australia - Tasmanian Division,33666,,25896
-2021-22,David Walsh Estate / Douglas Hoskins Legal,David Walsh Estate / Douglas Hoskins Legal,Greens,Australian Greens (South Australia),33333,,23092
 2021-22,Estate of the Late David Walsh,Estate of the Late David Walsh,Greens,Australian Greens,33333,,23074
+2021-22,Estate of the Late David Walsh,David Walsh Estate / Douglas Hoskins Legal,Greens,Australian Greens (South Australia),33333,,23092
 2021-22,Duncan Turpie,Duncan Turpie,Greens,Queensland Greens,33000,,26228
 2021-22,Duncan Turpie,Duncan Turpie,Greens,Queensland Greens,33000,,26230
 2021-22,Duncan Turpie,Duncan Turpie,Greens,Queensland Greens,33000,,26232
@@ -317,8 +317,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Australian Manufacturing Workers' Union,Automotive Food Metals Engineering Printing & Kindred Industries Union,Labor,Australian Labor Party (State of Queensland),30000,,24457
 2021-22,Australian Manufacturing Workers' Union,Australian Manufacturing Workers Union National Office,Labor,Australian Labor Party (Western Australian Branch),30000,,25419
 2021-22,Australian Manufacturing Workers' Union,Australian Manufacturing Workers Union WA Branch,Labor,Australian Labor Party (Western Australian Branch),30000,,25420
-2021-22,"Australian Rail, Tram and Bus Industry Union",Australian Rail Tram and Bus Industry Union,Labor,Australian Labor Party (Northern Territory) Branch,30000,yes,24349
-2021-22,"Australian Rail, Tram and Bus Industry Union","The Rail, Tram and Bus Union National Office",Labor,Australian Labor Party (Western Australian Branch),30000,yes,25463
+2021-22,"Australian Rail, Tram and Bus Industry Union",Australian Rail Tram and Bus Industry Union,Labor,Australian Labor Party (Northern Territory) Branch,30000,,24349
+2021-22,"Australian Rail, Tram and Bus Industry Union","The Rail, Tram and Bus Union National Office",Labor,Australian Labor Party (Western Australian Branch),30000,,25463
 2021-22,Boileau Business Technology,Boileau Business Technology,Liberal,Liberal Party of Australia (S.A. Division),30000,,25921
 2021-22,Bruce Richard Clezy,Bruce Richard Clezy,Kim for Canberra,Kim for Canberra,30000,,25501
 2021-22,Chris Scown,Chris Scown,Labor,Australian Labor Party (State of Queensland),30000,,24550
@@ -329,7 +329,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Great Latitude Pty Ltd,Great Latitude Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,30000,,25556
 2021-22,Higgins 200 Club,Higgins 200 Club,Liberal,Liberal Party of Australia (Victorian Division),30000,yes,25971
 2021-22,Holmes Institute,Holmes Institute,Liberal,Liberal Party of Australia,30000,,25738
-2021-22,J.J. RICHARDS & SONS PTY LTD,JJ Richards & Sons Pty Ltd,Liberal Democratic Party (QLD Branch),Liberal Democratic Party (QLD Branch),30000,,25517
+2021-22,J.J. RICHARDS & SONS PTY LTD,JJ Richards & Sons Pty Ltd,Liberal Democratic Party,Liberal Democratic Party (QLD Branch),30000,,25517
 2021-22,Kew 500 Club,Kew 500 Club,Liberal,Liberal Party of Australia (Victorian Division),30000,yes,25981
 2021-22,Livestock + Rural Transporters Association of SA,Livestock + Rural Transporters Association of SA,Liberal National Party (Qld),Liberal National Party of Queensland,30000,,25583
 2021-22,MAFG Operations Pty Ltd,MAFG OPERATIONS PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",30000,,26055
@@ -433,18 +433,18 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,The ARTLU Unit Trust,The ARTLU Unit Trust,Nationals,National Party of Australia - N.S.W.,25000,,26173
 2021-22,Wash It Australia Pty Ltd,Wash It Australia Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,25623
 2021-22,Wayne McCrae,Wayne McCrae,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,25624
-2021-22,The Australian Workers' Union,AUSTRALIAN WORKERS UNION,Labor,Australian Labor Party (N.S.W. Branch),24690,yes,24238
+2021-22,The Australian Workers' Union,AUSTRALIAN WORKERS UNION,Labor,Australian Labor Party (N.S.W. Branch),24690,,24238
 2021-22,Robert J Keldoulis,Robert J Keldoulis,David Pocock,David Pocock,24000,,25490
-2021-22,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),23750,yes,24448
-2021-22,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),23750,yes,24450
+2021-22,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),23750,,24448
+2021-22,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),23750,,24450
 2021-22,Julian Burnside,Julian Burnside,Greens,Australian Greens Victoria,23050,,23108
 2021-22,"Shop, Distributive and Allied Employees Association",Shop Distributive & Allied Employees' Association Vic Branch,Labor,Australian Labor Party (Victorian Branch),23000,yes,25398
 2021-22,Antony Simpson,Antony Simpson,Liberal,Liberal Party of Australia (S.A. Division),22500,,25916
 2021-22,EY,EY,Labor,Australian Labor Party (Western Australian Branch),22081,,25436
-2021-22,The Australian Workers' Union,AWU THE AUSTRALIAN WORKERS' UNION NSW BRANCH,Labor,Australian Labor Party (N.S.W. Branch),22008,yes,24243
-2021-22,The Australian Workers' Union,AWU THE AUSTRALIAN WORKERS' UNION NSW BRANCH,Labor,Australian Labor Party (N.S.W. Branch),22008,yes,24244
-2021-22,The Australian Workers' Union,AWU THE AUSTRALIAN WORKERS' UNION NSW BRANCH,Labor,Australian Labor Party (N.S.W. Branch),22008,yes,24245
-2021-22,The Australian Workers' Union,THE AUSTRALIAN WORKERS UNION NSW,Labor,Australian Labor Party (N.S.W. Branch),22008,yes,24326
+2021-22,The Australian Workers' Union,AWU THE AUSTRALIAN WORKERS' UNION NSW BRANCH,Labor,Australian Labor Party (N.S.W. Branch),22008,,24243
+2021-22,The Australian Workers' Union,AWU THE AUSTRALIAN WORKERS' UNION NSW BRANCH,Labor,Australian Labor Party (N.S.W. Branch),22008,,24244
+2021-22,The Australian Workers' Union,AWU THE AUSTRALIAN WORKERS' UNION NSW BRANCH,Labor,Australian Labor Party (N.S.W. Branch),22008,,24245
+2021-22,The Australian Workers' Union,THE AUSTRALIAN WORKERS UNION NSW,Labor,Australian Labor Party (N.S.W. Branch),22008,,24326
 2021-22,"Communications, Electrical and Plumbing Union of Australia",Communications Electrical Electronic Energy Information Postal Plumbing and Allied Services Union of Australia Electrical Division Queensland & Northern Territory Divisional Branch,Labor,Australian Labor Party (State of Queensland),22000,,24564
 2021-22,Cryptoloc Technology Pty Ltd,Cryptoloc Technology Pty Ltd,Labor,Australian Labor Party (State of Queensland),22000,,24651
 2021-22,Cryptoloc Technology Pty Ltd,CRYPTOLOC TECHNOLOGY PTY LTD,Liberal National Party (Qld),Liberal National Party of Queensland,22000,,25543
@@ -469,8 +469,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Australian Manufacturing Workers' Union,AMWU,Labor,Australian Labor Party (Victorian Branch),20000,,25356
 2021-22,Australian Manufacturing Workers' Union,AMWU,Labor,Australian Labor Party (Victorian Branch),20000,,25357
 2021-22,Australian Manufacturing Workers' Union,AMWU,Labor,Australian Labor Party (Victorian Branch),20000,,25358
-2021-22,"Australian Rail, Tram and Bus Industry Union",RAIL TRAM AND BUS UNION NATIONAL OFFICE,Labor,Australian Labor Party (South Australian Branch),20000,yes,24366
-2021-22,"Australian Rail, Tram and Bus Industry Union",Rail Tram and Bus Union,Labor,Australian Labor Party (Victorian Branch),20000,yes,25394
+2021-22,"Australian Rail, Tram and Bus Industry Union",RAIL TRAM AND BUS UNION NATIONAL OFFICE,Labor,Australian Labor Party (South Australian Branch),20000,,24366
+2021-22,"Australian Rail, Tram and Bus Industry Union",Rail Tram and Bus Union,Labor,Australian Labor Party (Victorian Branch),20000,,25394
 2021-22,Australian Society of Ophthalmologists Limited,AUSTRALIAN SOCIETY OF OPHTHALMOLOGISTS LIMITED,Liberal,"Liberal Party of Australia, NSW Division",20000,,26018
 2021-22,Baffsky Mr David,Baffsky Mr David,Liberal,Liberal Party of Australia,20000,,25696
 2021-22,Bondi Partners Australia Pty Ltd,BONDI PARTNERS AUSTRALIA PTY LTD,Liberal,"Liberal Party of Australia, NSW Division",20000,,26023
@@ -546,7 +546,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,The 500 Club,500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,25629
 2021-22,The Trustee for PG Trust - Power Group,The Trustee for PG Trust - Power Group,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,25621
 2021-22,Transport Workers Union of Australia,TRANSPORT WORKERS UNION OF NEW SOUTH WALES,Labor,Australian Labor Party (N.S.W. Branch),20000,yes,24332
-2021-22,Transport Workers Union of Australia,TWU TRANSPORT WORKERS UNION- NSW,Labor,Australian Labor Party (N.S.W. Branch),20000,yes,24334
+2021-22,Transport Workers Union of Australia,TWU TRANSPORT WORKERS UNION- NSW,Labor,Australian Labor Party (N.S.W. Branch),20000,,24334
 2021-22,United Services Union,UNITED SERVICES UNION,Labor,Australian Labor Party (N.S.W. Branch),20000,,24335
 2021-22,United Workers Union,United Workers Union,Labor,Australian Labor Party (N.S.W. Branch),20000,,24338
 2021-22,United Workers Union,United Workers Union,Labor,Australian Labor Party (N.S.W. Branch),20000,,24339
@@ -555,18 +555,18 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Village Roadshow Limited,Village Roadshow,Liberal,Liberal Party of Australia (Victorian Division),20000,,26010
 2021-22,YFG Shopping Centres Pty Ltd,YFG Shopping Centres Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,25626
 2021-22,Zashvin Pty Ltd,Zashvin Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,25628
-2021-22,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH",Labor,Australian Labor Party (N.S.W. Branch),19481,yes,24305
-2021-22,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH)",Labor,Australian Labor Party (N.S.W. Branch),19481,yes,24306
-2021-22,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH)",Labor,Australian Labor Party (N.S.W. Branch),19481,yes,24307
-2021-22,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH)",Labor,Australian Labor Party (N.S.W. Branch),19481,yes,24308
+2021-22,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH",Labor,Australian Labor Party (N.S.W. Branch),19481,,24305
+2021-22,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH)",Labor,Australian Labor Party (N.S.W. Branch),19481,,24306
+2021-22,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH)",Labor,Australian Labor Party (N.S.W. Branch),19481,,24307
+2021-22,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH)",Labor,Australian Labor Party (N.S.W. Branch),19481,,24308
 2021-22,Chifley Research Centre,Chifley Research Centre,Labor,Australian Labor Party (ALP),19450,yes,23355
 2021-22,Meaa Media Entertainmt & Arts Alliance,MEAA MEDIA ENTERTAINMT & ARTS ALLIANCE,Labor,Australian Labor Party (N.S.W. Branch),19388,,24285
 2021-22,Berry Park Pty Ltd,Berry Park Pty Ltd,Nationals,National Party of Australia,19250,,26118
 2021-22,Jamie Thomas Parker,Jamie Thomas Parker,Greens,The Greens NSW,19149,,26338
 2021-22,Australian Manufacturing Workers' Union,"Automotive, Food, Metals, Engineering, Printing and Kindred Industries Union NSW Branch",Labor,Australian Labor Party (N.S.W. Branch),19101,,24242
-2021-22,AMWU - Australian Manufacturing Workers UnionNSW,AMWU - Australian Manufacturing Workers UnionNSW,Labor,Australian Labor Party (N.S.W. Branch),19100,,24233
-2021-22,AMWU - Australian Manufacturing Workers UnionNSW,AMWU - Australian Manufacturing Workers UnionNSW,Labor,Australian Labor Party (N.S.W. Branch),19100,,24234
-2021-22,AMWU - Australian Manufacturing Workers UnionNSW,AMWU - Australian Manufacturing Workers UnionNSW,Labor,Australian Labor Party (N.S.W. Branch),19100,,24235
+2021-22,Australian Manufacturing Workers' Union,AMWU - Australian Manufacturing Workers UnionNSW,Labor,Australian Labor Party (N.S.W. Branch),19100,,24233
+2021-22,Australian Manufacturing Workers' Union,AMWU - Australian Manufacturing Workers UnionNSW,Labor,Australian Labor Party (N.S.W. Branch),19100,,24234
+2021-22,Australian Manufacturing Workers' Union,AMWU - Australian Manufacturing Workers UnionNSW,Labor,Australian Labor Party (N.S.W. Branch),19100,,24235
 2021-22,Automotive Food Metals Engineering,AUTOMOTIVE FOOD METALS ENGINEERING,Labor,Australian Labor Party (N.S.W. Branch),19100,,24239
 2021-22,& Ms Michael and Vicki Quigley,Mr & Ms Michael and Vicki Quigley,Labor,Australian Labor Party (N.S.W. Branch),19000,,24287
 2021-22,Australian Manufacturing Workers' Union,AUTOMOTIVE FOOD METALS ENGINEERING PRINTING & KINDRED INDUSTRIES UNION,Labor,Australian Labor Party (N.S.W. Branch),19000,,24240
@@ -610,7 +610,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Annland Pty Ltd,Annland Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25532
 2021-22,Aria Property Group,Aria Property Group,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25533
 2021-22,Arthur Liu,Arthur Liu,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25534
-2021-22,Australian Services Union,ASU,Labor,Australian Labor Party (Victorian Branch),15000,yes,25361
+2021-22,Australian Services Union,ASU,Labor,Australian Labor Party (Victorian Branch),15000,,25361
 2021-22,Azure Development Group,Azure Development Group,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25536
 2021-22,Brian Van Rooyen,Brian Van Rooyen,Liberal,Liberal Party of Australia (Victorian Division),15000,,25956
 2021-22,CMAX Advisory ( Tara Taubenschlag),CMAX Advisory ( Tara Taubenschlag),Labor,Australian Labor Party (Victorian Branch),15000,,25374
@@ -654,21 +654,21 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Robert John Kearney,Robert John Kearney,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25604
 2021-22,Ruth Greble,Ruth Greble,Greens,The Greens (WA) Inc,15000,,26320
 2021-22,Sam Holden,Sam Holden,David Pocock,David Pocock,15000,,25492
-2021-22,"Shop, Distributive and Allied Employees Association",Shop Distributive & Allied Employees Association,Labor,Australian Labor Party (Tasmanian Branch),15000,yes,25345
-2021-22,"Shop, Distributive and Allied Employees Association",Shop Distributive & Allied Employees Association,Labor,Australian Labor Party (Tasmanian Branch),15000,yes,25346
+2021-22,"Shop, Distributive and Allied Employees Association",Shop Distributive & Allied Employees Association,Labor,Australian Labor Party (Tasmanian Branch),15000,,25345
+2021-22,"Shop, Distributive and Allied Employees Association",Shop Distributive & Allied Employees Association,Labor,Australian Labor Party (Tasmanian Branch),15000,,25346
 2021-22,"Shop, Distributive and Allied Employees Association",Shop Distributive & Allied Employees' Association Vic Branch,Labor,Australian Labor Party (Victorian Branch),15000,yes,25397
 2021-22,Smart Energy Council,Smart Energy Council,Labor,Australian Labor Party (N.S.W. Branch),15000,,24317
 2021-22,Tellus Holdings Ltd,TELLUS HOLDINGS LTD,Liberal,"Liberal Party of Australia, NSW Division",15000,,26101
 2021-22,Terrace Street Pty Ltd,Terrace Street Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25612
 2021-22,The Australian Workers' Union,The Australian Workers Union of Employees Queensland,Labor,Australian Labor Party (State of Queensland),15000,yes,25153
 2021-22,Titan Cranes and Rigging Pty Ltd,Titan Cranes and Rigging Pty Ltd,Labor,Australian Labor Party (N.S.W. Branch),15000,,24331
-2021-22,Transport Workers Union of Australia,Transport Workers Union Vic Branch,Labor,Australian Labor Party (Victorian Branch),15000,yes,25403
+2021-22,Transport Workers Union of Australia,Transport Workers Union Vic Branch,Labor,Australian Labor Party (Victorian Branch),15000,,25403
 2021-22,United Services Union,UNITED SERVICES UNION,Labor,Australian Labor Party (N.S.W. Branch),15000,,24336
 2021-22,Wentworth Cattle Co,Wentworth Cattle Company,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25625
 2021-22,Whitehaven Coal Limited,Whitehaven Coal Mining Limited,Nationals,National Party of Australia - N.S.W.,15000,,26175
 2021-22,Yun Chen,Yun Chen,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,25627
 2021-22,The Newcastle And Northern Branch OF Amieu,The Newcastle and Northern Branch of the AMIEU,Labor,Australian Labor Party (N.S.W. Branch),14938,,24330
-2021-22,Pesca Aviation Pty Ltd,Pesca Aviation Pty Ltd,Liberal Democratic Party (QLD Branch),Liberal Democratic Party (QLD Branch),14550,,25520
+2021-22,Pesca Aviation Pty Ltd,Pesca Aviation Pty Ltd,Liberal Democratic Party,Liberal Democratic Party (QLD Branch),14550,,25520
 2021-22,Elimatta Pty Ltd,Elimatta Pty Ltd,Liberal,Liberal Party of Australia - ACT Division,14500,,25876
 2021-22,Roger Sing-Leong Kwok & Catherine Siok Chin Tan ATF The Kwok Family Trust,Roger Sing-Leong Kwok & Catherine Siok Chin Tan ATF The Kwok Family Trust,Labor,Australian Labor Party (Western Australian Branch),14500,,25452
 2021-22,Australian Solar Energy Society,Australian Solar Energy Society,Labor,Australian Labor Party (State of Queensland),14400,,24455
@@ -776,8 +776,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Paul Cook,Paul Cook,Labor,Australian Labor Party (ALP),8000,,23887
 2021-22,Ti Matthew Wilson-Brown,Ti Matthew Wilson-Brown,Greens,Queensland Greens,8000,,26256
 2021-22,Ti Matthew Wilson-Brown,Ti Matthew Wilson-Brown,Greens,Queensland Greens,8000,,26260
-2021-22,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),7500,yes,24445
-2021-22,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),7500,yes,24447
+2021-22,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),7500,,24445
+2021-22,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),7500,,24447
 2021-22,Carl Martens,Carl Martens,Greens,Queensland Greens,7500,,26222
 2021-22,Carl Martens,Carl Martens,Greens,Queensland Greens,7500,,26223
 2021-22,Helen Silver,Helen Silver,Labor,Australian Labor Party (ALP),7500,,23551
@@ -799,7 +799,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),5500,,24919
 2021-22,Meriton Apartments Pty Limited,Meriton Properties Pty Ltd,Labor,Australian Labor Party (State of Queensland),5500,,24941
 2021-22,Retail Guild of Australia Inc,Retail Guild of Australia Inc,Labor,Australian Labor Party (State of Queensland),5500,,25047
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),5287,yes,25277
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),5287,,25277
 2021-22,Denis Moriarty,Denis Moriarty,Labor,Australian Labor Party (ALP),5062,,23421
 2021-22,Jacob Varghese,Jacob Varghese,Labor,Australian Labor Party (ALP),5062,,23610
 2021-22,Warwick Wightman,Warwick Wightman,Labor,Australian Labor Party (ALP),5062,,24198
@@ -866,7 +866,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Thomas Snow,Thomas Snow,Greens,Queensland Greens,5000,,26254
 2021-22,Toga Pty Ltd,Toga Pty Ltd,Labor,Australian Labor Party (ALP),5000,,24140
 2021-22,Toga Pty Ltd,Toga Pty Ltd,Labor,Australian Labor Party (ALP),5000,,24141
-2021-22,Transport Workers Union of Australia,Transport Workers’ Union,Labor,Australian Labor Party (ALP),5000,yes,24143
+2021-22,Transport Workers Union of Australia,Transport Workers’ Union,Labor,Australian Labor Party (ALP),5000,,24143
 2021-22,Troy Spence,Troy Spence,Labor,Australian Labor Party (State of Queensland),5000,,25282
 2021-22,Vuly Trampolines,Vuly Trampolines Pty Ltd,Labor,Australian Labor Party (State of Queensland),5000,,25319
 2021-22,WFM Motors Pty Limited,WFM Motors,Labor,Australian Labor Party (ALP),5000,,24214
@@ -937,13 +937,13 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Galibier Partners Pty Ltd,Galibier Partners Pty Ltd,Labor,Australian Labor Party (State of Queensland),2850,,24731
 2021-22,Kevin Rudd,Kevin Rudd,Labor,Australian Labor Party (State of Queensland),2721,,24846
 2021-22,Anacta Strategies Pty Ltd,Anacta Strategies Pty Ltd,Labor,Australian Labor Party (State of Queensland),2665,,24400
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),2600,yes,25261
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),2600,,25261
 2021-22,Westpac Banking Corporation,Westpac Banking Corporation,Labor,Australian Labor Party (State of Queensland),2570,,25325
 2021-22,Sportsbet,Sportsbet,Labor,Australian Labor Party (ALP),2550,,24052
 2021-22,Michael Board,Michael Board,Labor,Australian Labor Party (ALP),2531,,23766
-2021-22,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2500,yes,24446
-2021-22,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2500,yes,24449
-2021-22,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2500,yes,24451
+2021-22,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2500,,24446
+2021-22,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2500,,24449
+2021-22,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2500,,24451
 2021-22,Jan Knight,Jan Knight,Greens,The Greens (WA) Inc,2500,,26306
 2021-22,Oliver van Ingen,Oliver van Ingen,Labor,Australian Labor Party (ALP),2500,,23865
 2021-22,Peter Wilmot,Peter Wilmot,Greens,The Greens (WA) Inc,2500,,26314
@@ -1034,7 +1034,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Justice Services Pty Ltd,Justice Services Pty Ltd,Labor,Australian Labor Party (State of Queensland),1650,,24828
 2021-22,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),1647,,24630
 2021-22,Mark Grundmann,Mark Grundmann,Greens,The Greens (WA) Inc,1618,,26312
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1539,yes,25262
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1539,,25262
 2021-22,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),1535,,24609
 2021-22,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),1532,,24615
 2021-22,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),1532,,24616
@@ -1135,7 +1135,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Rolf Klotz,Rolf Klotz,Labor,Australian Labor Party (ALP),1500,,23988
 2021-22,Rosemary Richardson,Rosemary Richardson,Labor,Australian Labor Party (ALP),1500,,23991
 2021-22,Sharnie Wu,Sharnie Wu,Labor,Australian Labor Party (ALP),1500,,24027
-2021-22,"Shop, Distributive and Allied Employees Association",SDA Newcastle & Northern,Labor,Australian Labor Party (ALP),1500,yes,24017
+2021-22,"Shop, Distributive and Allied Employees Association",SDA Newcastle & Northern,Labor,Australian Labor Party (ALP),1500,,24017
 2021-22,Stephanie Daly,Stephanie Daly,Labor,Australian Labor Party (ALP),1500,,24061
 2021-22,Sue Abrahams,Sue Abrahams,Labor,Australian Labor Party (ALP),1500,,24074
 2021-22,The Hayes Family Discretionary Trust,The Hayes Family Discretionary Trust,Labor,Australian Labor Party (State of Queensland),1500,,25176
@@ -1143,19 +1143,19 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2021-22,Wayne Bobbin,Wayne Bobbin,Labor,Australian Labor Party (ALP),1500,,24199
 2021-22,Wayne Bobbin,Wayne Bobbin,Labor,Australian Labor Party (ALP),1500,,24200
 2021-22,Westpac Banking Corporation,Westpac Banking Corporation,Labor,Australian Labor Party (State of Queensland),1500,,25324
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,yes,25263
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,yes,25264
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,yes,25265
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,yes,25266
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,yes,25268
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,yes,25269
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,yes,25270
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,yes,25271
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,yes,25272
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,yes,25273
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,yes,25274
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,yes,25275
-2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,yes,25276
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,,25263
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,,25264
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,,25265
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,,25266
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,,25268
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,,25269
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,,25270
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,,25271
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,,25272
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,,25273
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,,25274
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,,25275
+2021-22,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),1480,,25276
 2021-22,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),1454,,24635
 2021-22,Anura Sooriyabandara,Anura Sooriyabandara,Labor,Australian Labor Party (ALP),1417,,23185
 2021-22,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),1367,,24636

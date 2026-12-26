@@ -8,7 +8,8 @@ Mineralogy receipts were the year's largest. Every party return counts here.
 
 Counts "Donation Received" lines on political party returns, as the party reported them. Donor
 returns are never added. Left out of the donor and party totals, each with its own published sum:
-money one party unit moved to another, and lines marked returned or refunded.
+money paid by a party or its branches, lines marked returned or refunded, and lines whose receipt
+type the party left blank (the largest of those is named, because it can exceed the top donation).
 
 No network. Writes portal/public/graph/political-donations.json and one CSV per financial year.
 """
@@ -25,15 +26,21 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "portal/public/graph"
-FIRST_YEAR = "2006-07"  # earlier returns leave up to a third of receipts "Unspecified"
+FIRST_YEAR = "2006-07"  # earlier returns leave far more receipts "Unspecified"; later blanks are published
 TOP = 100
 
 # AEC "Party Group", under the names OPAX uses. The LNP and CLP are listed on their own.
 GROUPS = {"Australian Labor Party": "Labor", "Liberal": "Liberal", "The Greens": "Greens",
-          "The Nationals": "Nationals", "One Nation": "One Nation", "Democrats": "Australian Democrats"}
+          "The Nationals": "Nationals", "One Nation": "One Nation", "Democrats": "Australian Democrats",
+          "Family First": "Family First", "Democratic Labor Party": "Democratic Labour Party",
+          "Christian Democratic Party (Fred Nile Group)": "Christian Democratic Party"}
+# Branches the AEC gives no group.
+BRANCHES = [(re.compile(r"^Australian Conservatives\b"), "Australian Conservatives"),
+            (re.compile(r"^Liberal Democratic Party\b"), "Liberal Democratic Party"),
+            (re.compile(r"^Libertarian Party\b"), "Libertarian Party"),
+            (re.compile(r"^One Nation\b"), "One Nation")]
 PARTIES = {
     "Liberal National Party of Queensland": "Liberal National Party (Qld)",
-    "Australian Federation Party": "Trumpet of Patriots",
     "Katter's Australian Party (KAP)": "Katter's Australian Party",
     "Country Liberal Party (NT)": "Country Liberal Party (NT)",
     "Family First Party Australia": "Family First",
@@ -41,14 +48,37 @@ PARTIES = {
 }
 # Party page names, where they differ from the name shown here.
 PAGES = {"Liberal National Party (Qld)": "LNP", "Country Liberal Party (NT)": "Country Liberal Party"}
-# The name on the return, where a reader knows the party by another in that year.
-LODGED_AS = {("2024-25", "Trumpet of Patriots"): "Australian Federation Party"}
-SPELLINGS = {"sa porgressive business": "SA Progressive Business"}
+# A party readers knew by another name in one year only: (year, name on the return) -> that name.
+YEAR_NAMES = {("2024-25", "Australian Federation Party"): "Trumpet of Patriots"}
+LODGED_AS = {(year, name): lodged for (year, lodged), name in YEAR_NAMES.items()}
+# Reviewed misspellings and second spellings of one payer.
+SPELLINGS = {
+    "sa porgressive business": "SA Progressive Business",
+    "minerology pty ltd": "Mineralogy Pty Ltd",
+    "minerology": "Mineralogy Pty Ltd",
+    "minerology pty lt": "Mineralogy Pty Ltd",
+    "david walsh estate / douglas hoskins legal": "Estate of the Late David Walsh",
+    "australian manufacturers workers union (nsw)": "Australian Manufacturing Workers' Union",
+    "amwu - australian manufacturing workers union-nsw": "Australian Manufacturing Workers' Union",
+    "amwu - australian manufacturing workers unionnsw": "Australian Manufacturing Workers' Union",
+    "liquor hopitality and miscellaneous workers union, nsw branch": "LHMU",
+    "free enterprise foundation, the": "The Free Enterprise Foundation",
+}
 
 PARTY_UNIT = re.compile(
     r"\balp\b|\baustralian labor party\b|\bcountry labor\b|\bliberal party\b|\bliberal national party\b|^lnp\b"
     r"|\bnational party of australia\b|\bthe nationals\b|\bnationals? (?:nsw|wa|sa|vic\w*)\b|\bgreens\b|\bone nation\b|\bcountry liberal party\b"
     r"|\bliberal democratic party\b|\bfamily first party\b", re.I)
+# Reviewed names of electorate committees, secretariats and branches, whatever else the name says. Party fundraising
+# clubs, foundations and companies are not here: the file does not show they are the party itself.
+REVIEWED_UNIT = re.compile(
+    r"\baustralian conservatives\b|^family first\b|\bfec\b|\belectorate (?:council|committee|conference)\b"
+    r"|\bfederal electoral committee\b|\blpa \w+(?: \w+)? division\b|\bliberal federal campaign\b|\blp campaign\b"
+    r"|^curtin campaign fund$|\belectoral campaign liberal\b|^(?:national|federal|npa federal) secretariat$"
+    r"|^parliamentary (?:labor|national) party$|^aust labor\b|^national party of (?:aust|victoria)\b"
+    r"|^shooters and fishers party\b|^nsw party branch\b|^wa labor$", re.I)
+PARTY_LIKE = re.compile(r"\b(?:alp|labor|liberals?|lnp|clp|nationals|national party|greens|one nation|conservatives|party"
+                        r"|electorate|campaign|secretariat)\b", re.I)
 NOT_A_UNIT = re.compile(r"\b(?:union|foundation|holdings?|trust|club|forum|pty|limited|ltd|business|estate|friends)\b", re.I)
 PUBLIC = re.compile(r"electoral commission|electoral funding|election funding|taxation office|department of", re.I)
 RETURNED = re.compile(r"\b(?:returned|refund(?:ed)?|reversed)\b", re.I)
@@ -59,7 +89,10 @@ def clean(text):
 
 
 def key(name):
-    s = clean(name).lower().replace("&", " and ").replace("’", "'")
+    s = clean(name)
+    s = SPELLINGS.get(s.lower(), s).lower().replace("&", " and ").replace("’", "'")
+    s = re.sub(r",? \d{2} \d{3} \d{3} \d{3}$", "", s)  # an ABN typed after the name
+    s = re.sub(r"^(.*), the$", r"\1", s)
     s = re.sub(r"\(?\bt/?as?\b .*$|\btrading as\b.*$", "", s)
     s = re.sub(r"\bproprietary\b|\bp/l\b|\bpty\b|\blimited\b|\bltd\b|\bincorporated\b|\binc\b", " ", s)
     s = re.sub(r"[^a-z0-9 ]", "", s)
@@ -104,28 +137,33 @@ def export(zip_path, graph):
 
     pages = {n["label"] for n in graph["nodes"] if n["kind"] == "party"}
 
-    def party(name):
-        return PARTIES.get(name) or GROUPS.get(group.get(name, "")) or name
+    def party(name, year):
+        branch = next((n for rx, n in BRANCHES if rx.search(name)), None)
+        return YEAR_NAMES.get((year, name)) or PARTIES.get(name) or branch or GROUPS.get(group.get(name, "")) or name
 
     years, transfers = {}, defaultdict(list)
     for line, r in enumerate(rows(archive, "Detailed Receipts.csv"), 2):
-        if r["Return Type"] != "Political Party Return" or r["Receipt Type"] != "Donation Received":
+        if r["Return Type"] != "Political Party Return" or r["Receipt Type"] not in ("Donation Received", "", "Unspecified"):
             continue
         year = year_label(r["Financial Year"])
         amount = round(float(r["Value"].replace(",", "") or 0))
         if year < FIRST_YEAR or amount <= 0:
             continue
         payer, lodged = clean(r["Received From"]), clean(r["Recipient Name"])
-        y = years.setdefault(year, {"lines": [], "transfers": 0, "returned": 0, "public": 0})
+        y = years.setdefault(year, {"lines": [], "transfers": 0, "returned": 0, "untyped": []})
+        unit = REVIEWED_UNIT.search(payer) or (PARTY_UNIT.search(payer) and not NOT_A_UNIT.search(payer))
         if PUBLIC.search(payer):
-            y["public"] += amount
+            continue
+        if r["Receipt Type"] != "Donation Received":
+            if not unit:
+                y["untyped"].append((amount, payer, party(lodged, year)))
         elif RETURNED.search(payer):
             y["returned"] += amount
-        elif PARTY_UNIT.search(payer) and not NOT_A_UNIT.search(payer):
+        elif unit:
             y["transfers"] += amount
             transfers[payer].append(year)
         else:
-            y["lines"].append({"payer": payer, "lodged": lodged, "party": party(lodged), "amount": amount, "line": line})
+            y["lines"].append({"payer": payer, "lodged": lodged, "party": party(lodged, year), "amount": amount, "line": line})
 
     out, csvs = [], {}
     for year in sorted(years, reverse=True):
@@ -136,12 +174,14 @@ def export(zip_path, graph):
             node = known.get(k)
             ident = node["id"] if node else k or x["payer"]
             d = donors.setdefault(ident, {"names": defaultdict(int), "node": node, "total": 0, "count": 0,
-                                          "to": defaultdict(int), "associated": False})
+                                          "to": defaultdict(int), "registered": set(), "keys": set()})
             d["names"][x["payer"]] += x["amount"]
             d["total"] += x["amount"]
             d["count"] += 1
             d["to"][x["party"]] += x["amount"]
-            d["associated"] |= k in associated.get(year, ())
+            d["keys"].add(k)
+            if k in associated.get(year, ()):
+                d["registered"].add(k)
             x["donor"] = d
             p = parties.setdefault(x["party"], {"total": 0, "count": 0, "donors": set()})
             p["total"] += x["amount"]
@@ -149,14 +189,16 @@ def export(zip_path, graph):
             p["donors"].add(ident)
         for d in donors.values():
             name = d["node"]["label"] if d["node"] else max(d["names"], key=lambda n: (d["names"][n], n))
-            d["name"] = SPELLINGS.get(name.lower(), name)
+            d["name"] = SPELLINGS.get(clean(name).lower(), clean(name))
+            # A union joined from its branches may hold one registered branch: "part", never the whole.
+            d["associated"] = "all" if d["registered"] == d["keys"] else "part" if d["registered"] else ""
         ranked = sorted(donors.values(), key=lambda d: (-d["total"], d["name"]))
         listed = []
         for d in ranked[:TOP]:
             row = {"name": d["name"], "total": d["total"], "count": d["count"],
                    "to": sorted(([p, v] for p, v in d["to"].items()), key=lambda t: (-t[1], t[0]))}
             if d["associated"]:
-                row["associated"] = True
+                row["associated"] = d["associated"]
             # Link only where the donor's own page gives this year the same figure.
             if d["node"]:
                 kept = (d["node"].get("by_type_year") or {}).get(year, {}).get("donation_received", [0])[0]
@@ -164,8 +206,11 @@ def export(zip_path, graph):
                     row["href"] = "/subject/donor/" + quote(d["node"]["label"], safe="")
             listed.append(row)
         total = sum(p["total"] for p in parties.values())
+        untyped = sorted(y["untyped"], reverse=True)
         out.append({"year": year, "total": total, "count": len(y["lines"]), "donor_count": len(donors),
                     "party_transfers": y["transfers"], "returned": y["returned"],
+                    **({"untyped": {"total": sum(u[0] for u in untyped), "largest": untyped[0][0],
+                                    "from": clean(untyped[0][1]), "to": untyped[0][2]}} if untyped else {}),
                     "parties": [{"name": n, "total": p["total"], "count": p["count"], "donors": len(p["donors"]),
                                  **({"page": PAGES.get(n, n)} if PAGES.get(n, n) in pages else {}),
                                  **({"lodged_as": LODGED_AS[year, n]} if (year, n) in LODGED_AS else {})}
@@ -177,7 +222,7 @@ def export(zip_path, graph):
                     "aec_associated_entity", "aec_detailed_receipts_line"])
         for x in sorted(y["lines"], key=lambda x: (-x["amount"], x["donor"]["name"], x["line"])):
             w.writerow([year, cell(x["donor"]["name"]), cell(x["payer"]), x["party"], x["lodged"], x["amount"],
-                        "yes" if x["donor"]["associated"] else "", x["line"]])
+                        "yes" if key(x["payer"]) in associated.get(year, ()) else "", x["line"]])
         csvs[year] = text.getvalue()
     stamp = max(i.date_time for i in archive.infolist())
     data = {"source": "AEC Transparency Register, annual returns, Detailed Receipts",
@@ -193,7 +238,9 @@ def main():
     for year, text in csvs.items():
         (OUT / f"political-donations-{year}.csv").write_text(text)
     if "--review" in sys.argv:
-        print("Counted as party units:", *sorted(transfers), sep="\n  ")
+        print("Left out as party units:", *sorted(transfers), sep="\n  ")
+        kept = {r["donor_name_on_return"] for t in csvs.values() for r in csv.DictReader(io.StringIO(t))}
+        print("Party-like names kept as donors:", *sorted(n for n in kept if PARTY_LIKE.search(n)), sep="\n  ")
 
 
 if __name__ == "__main__":

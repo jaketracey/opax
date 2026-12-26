@@ -16,7 +16,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,"Hong Kong Kingson Investment Co., Ltd.",Hong Kong Kingson Investment Ltd,Liberal,Liberal Party (W.A. Division) Inc,200000,,59055
 2014-15,Pratt Holdings Pty Ltd,Pratt Holdings Pty Ltd,Liberal,Liberal Party of Australia,200000,,59122
 2014-15,Palmer Coolum Resort Pty Ltd,Palmer Coolum Resort Pty Ltd,Palmer United Party,Palmer United Party,191113,,59343
-2014-15,"Shop, Distributive and Allied Employees Association",Shop Distributive Association SA Branch,Labor,Australian Labor Party (South Australian Branch),190000,yes,58194
+2014-15,"Shop, Distributive and Allied Employees Association",Shop Distributive Association SA Branch,Labor,Australian Labor Party (South Australian Branch),190000,,58194
 2014-15,Paul Marks,Paul Marks,Liberal,Liberal Party of Australia,175000,,59117
 2014-15,Team 200 Club,Team 200 Club,Liberal,Liberal Party of Australia (Victorian Division),167044,yes,59208
 2014-15,Rico Investments,Rico Investments,Nationals,National Party of Australia - N.S.W.,155348,,59311
@@ -40,19 +40,19 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,CG & SC Bass,CG & SC Bass,Liberal,Liberal Party (W.A. Division) Inc,100000,,59049
 2014-15,Cabcharge,Cabcharge,Liberal National Party (Qld),Liberal National Party of Queensland,100000,,58882
 2014-15,"Communications, Electrical and Plumbing Union of Australia",CEPU Vic Plumbing Union,Labor,Australian Labor Party (Victorian Branch),100000,,58792
-2014-15,"Free Enterprise Foundation, The","Free Enterprise Foundation, The",Liberal,Liberal Party of Australia,100000,,59095
 2014-15,Fu and Zhang Jian Ping and Min,Fu and Zhang Jian Ping and Min,Labor,Australian Labor Party (Victorian Branch),100000,,58799
 2014-15,JJ Richards & Sons Pty Ltd,JJ Richards & Sons Pty Ltd,Liberal,Liberal Party of Australia,100000,,59099
 2014-15,Jiandong Huang,Jiandong Huang,Liberal,Liberal Party of Australia,100000,,59098
 2014-15,Roslyn Packer,Mrs Roslyn Packer AO,Liberal,Liberal Party of Australia,100000,,59108
 2014-15,The Civic Group TCGM,The Civic Group TCGM,Labor,Australian Labor Party (Victorian Branch),100000,,58812
+2014-15,The Free Enterprise Foundation,"Free Enterprise Foundation, The",Liberal,Liberal Party of Australia,100000,yes,59095
 2014-15,Estate of Mena Huon,Estate of Mena Huon,Liberal,Liberal Party of Australia (Victorian Division),82000,,59177
 2014-15,Australia and New Zealand Banking Group Limited,ANZ Banking Group Ltd (Aust),Labor,Australian Labor Party (ALP),80000,,57523
 2014-15,Berwick Ranges 500 Club,Berwick Ranges 500 Club,Liberal,Liberal Party of Australia (Victorian Division),80000,yes,59166
 2014-15,The Australian Workers' Union,Austn Workers Union,Labor,Australian Labor Party (State of Queensland),80000,,58265
 2014-15,Watsons Pty Ltd,Watsons Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),80000,,59222
 2014-15,Harold Mitchell,Harold Mitchell,Liberal,Liberal Party of Australia (Victorian Division),75000,,59181
-2014-15,B & B Day,B & B Day Pty Ltd,Family First Party,Family First Party,73200,,58858
+2014-15,B & B Day,B & B Day Pty Ltd,Family First,Family First Party,73200,,58858
 2014-15,Golden Lineage Pty Ltd,GOLDEN LINEAGE PTY LTD,Centre Alliance,Centre Alliance,65000,,58845
 2014-15,"Communications, Electrical and Plumbing Union of Australia",CEPU Electrical Trades Division,Labor,Australian Labor Party (Victorian Branch),60000,,58790
 2014-15,Vicland Corporation Pty Ltd,VICLAND,One Nation,Pauline Hanson's One Nation,57720,,59347
@@ -61,7 +61,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,Murray 250 Club,Murray 250 Club,Liberal,Liberal Party of Australia (Victorian Division),55000,,59192
 2014-15,The Liberal Foundation Inc,The Liberal Foundation Inc,Liberal,Liberal Party of Australia (S.A. Division),55000,yes,59156
 2014-15,Australian Hotels Association,Australian Hotels & Hospitality Association,Nationals,National Party of Australia - Victoria,50000,,59322
-2014-15,Bradfield FEC,Bradfield FEC,Liberal,Liberal Party of Australia,50000,,59083
 2014-15,Cabcharge,Cabcharge,Labor,Australian Labor Party (State of Queensland),50000,,58280
 2014-15,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU (National Office),Labor,Australian Labor Party (ALP),50000,,57594
 2014-15,Huang Changran,Huang Changran,Labor,Australian Labor Party (N.S.W. Branch),50000,,58134
@@ -83,7 +82,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,Hunter District Hunting Club,Hunter District Hunting Club,"Shooters, Fishers and Farmers Party","Shooters, Fishers and Farmers Party",33004,,59353
 2014-15,Australian Manufacturing Workers' Union,AMWU National Office,Labor,Australian Labor Party (Victorian Branch),30000,,58783
 2014-15,Brookwater Resort Investments Pty Ltd,Brookwater Resort Investments Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,30000,,58880
-2014-15,Combined Firearms Council of Victoria,Combined Firearms Council of Victoria,Trumpet of Patriots,Australian Federation Party,30000,,57477
+2014-15,Combined Firearms Council of Victoria,Combined Firearms Council of Victoria,Australian Federation Party,Australian Federation Party,30000,,57477
 2014-15,Fu Ocean Pty Ltd,FU Ocean Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",30000,,59235
 2014-15,Health Insurance Restricted Membership Association of Australia,Health Insurance Restricted Membership Association of Australia,Liberal,Liberal Party of Australia (Victorian Division),30000,,59182
 2014-15,JR & C Kirby,JR & C Kirby,Labor,Australian Labor Party (Victorian Branch),30000,,58801
@@ -153,13 +152,13 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,Manildra Group,Manildra Group,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,59001
 2014-15,Metro Property Development Pty Ltd,Metro Property Development,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,59007
 2014-15,Michael Yates,Mr Michael Yates,Liberal,Liberal Party of Australia (Victorian Division),20000,,59190
-2014-15,National Union of Workers,National Union of Workers (NUW),Labor,Australian Labor Party (ALP),20000,yes,57793
+2014-15,National Union of Workers,National Union of Workers (NUW),Labor,Australian Labor Party (ALP),20000,,57793
 2014-15,Nine Dragons Pty Ltd,Nine Dragons,Labor,Australian Labor Party (Victorian Branch),20000,,58807
 2014-15,P. Menegazzo & Co,P. Menegazzo & Co,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,59021
 2014-15,PERSONNEL CONTRACTING,PERSONNEL CONTRACTING,Australian Christians,Australian Christians,20000,,57472
 2014-15,Servcorp Administration Pty Ltd,Servcorp Administration Pty Ltd,Liberal,Liberal Party of Australia - Tasmanian Division,20000,,59145
 2014-15,Servcorp Australian Holdings Pty Ltd,Servcorp Australian Holdings Pty Ltd,Liberal,Liberal Party of Australia,20000,,59125
-2014-15,"Shop, Distributive and Allied Employees Association",SDA SA/NT,Labor,Australian Labor Party (Northern Territory) Branch,20000,yes,58189
+2014-15,"Shop, Distributive and Allied Employees Association",SDA SA/NT,Labor,Australian Labor Party (Northern Territory) Branch,20000,,58189
 2014-15,Sixmilebridge Pty Limited,SixMileBridge Pty Ltd,Liberal,Liberal Party of Australia,20000,,59127
 2014-15,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,20000,yes,59071
 2014-15,The Civic Group,The Civic Group,Liberal,Liberal Party of Australia (Victorian Division),20000,,59209
@@ -184,7 +183,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,Consolidated Properties Group Pty Ltd,Consolidated Properties Group,Liberal National Party (Qld),Liberal National Party of Queensland,16500,,58890
 2014-15,26 Summers Pty Ltd,26 Summers Pty Ltd,Sustainable Australia Party,Affordable Housing Now - Sustainable Australia Party,16000,,57471
 2014-15,A M W U,A M W U,Labor,Australian Labor Party (State of Queensland),16000,,58205
-2014-15,NPA Federal Secretariat,NPA Federal Secretariat,Liberal National Party (Qld),Liberal National Party of Queensland,15059,,59018
 2014-15,Belford Productions Pty Ltd,Belford Productions Pty Ltd,Liberal,Liberal Party of Australia,15000,,59081
 2014-15,Cedar Meats,Cedar Meats,Labor,Australian Labor Party (Victorian Branch),15000,,58789
 2014-15,Clubs NSW,CLUBS NSW,Labor,Australian Labor Party (N.S.W. Branch),15000,,58129
@@ -199,7 +197,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,MUR Pty Ltd,MUR Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,59016
 2014-15,Manildra Group,Manildra Group of Companies,Liberal,"Liberal Party of Australia, NSW Division",15000,,59262
 2014-15,Maurice Blackburn Pty Ltd,Maurice Blackburn Lawyers,Labor,Australian Labor Party (State of Queensland),15000,,58538
-2014-15,National Secretariat,NATIONAL SECRETARIAT,Labor,Australian Labor Party (N.S.W. Branch),15000,,58137
 2014-15,Northwest 200 Club,Northwest 200 Club,Liberal,Liberal Party of Australia (Victorian Division),15000,,59195
 2014-15,Nugrow Pty Ltd,Nugrow Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,59019
 2014-15,Paul Marks,Paul Marks,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,59023
@@ -229,7 +226,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,Metro Property Development Pty Ltd,Metro Property Development,Labor,Australian Labor Party (State of Queensland),10000,,58553
 2014-15,Peter Sherwood,Peter Sherwood,Labor,Australian Labor Party (State of Queensland),10000,,58609
 2014-15,Samantha Howard,Samantha Howard,Labor,Australian Labor Party (State of Queensland),10000,,58653
-2014-15,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association",Labor,Australian Labor Party (ALP),10000,yes,57945
+2014-15,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association",Labor,Australian Labor Party (ALP),10000,,57945
 2014-15,The Violet Bobin Trust,Violet Bobin Trust,Labor,Australian Labor Party (State of Queensland),10000,yes,58764
 2014-15,Australian Services Union,Austn Services Union - Services,Labor,Australian Labor Party (State of Queensland),9300,,58253
 2014-15,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU - Mining & Energy,Labor,Australian Labor Party (State of Queensland),8620,,58313
@@ -251,15 +248,15 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,Electrical Trades Union of Australia,ETU (Vic),Labor,Australian Labor Party (State of Queensland),5000,,58397
 2014-15,F & F Jell,F & F Jell,Labor,Australian Labor Party (State of Queensland),5000,,58399
 2014-15,JM Kelly Group of Companies Pty Ltd,JM Kelly Group of Companies Pty Ltd,Labor,Australian Labor Party (State of Queensland),5000,,58468
-2014-15,National Union of Workers,National Union of Workers,Labor,Australian Labor Party (State of Queensland),5000,yes,58582
+2014-15,National Union of Workers,National Union of Workers,Labor,Australian Labor Party (State of Queensland),5000,,58582
 2014-15,Oakden Investments Pty Ltd,Oakden Investments Pty Ltd,Labor,Australian Labor Party (State of Queensland),5000,,58593
 2014-15,PTPG General,PTPG General,Labor,Australian Labor Party (State of Queensland),5000,,58625
 2014-15,Plumbers Union,Plumbers Union QLD,Labor,Australian Labor Party (State of Queensland),5000,,58620
 2014-15,Qantac,Qantac Pty Ltd,Labor,Australian Labor Party (State of Queensland),5000,,58626
 2014-15,Queensland Council of Unions,Queensland Council of Unions,Labor,Australian Labor Party (State of Queensland),5000,,58634
-2014-15,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association",Labor,Australian Labor Party (ALP),5000,yes,57944
-2014-15,Stuart Ballantyne,Stuart Ballantyne,Family First Party - QLD,Family First Party - QLD,5000,,58859
-2014-15,Stuart Ballantyne,Stuart Ballantyne,Family First Party - QLD,Family First Party - QLD,5000,,58860
+2014-15,"Shop, Distributive and Allied Employees Association","Shop, Distributive & Allied Employees' Association",Labor,Australian Labor Party (ALP),5000,,57944
+2014-15,Stuart Ballantyne,Stuart Ballantyne,Family First,Family First Party - QLD,5000,,58859
+2014-15,Stuart Ballantyne,Stuart Ballantyne,Family First,Family First Party - QLD,5000,,58860
 2014-15,Liquor Hospitality Division United Voice,Liquor Hospitality Division United Voice,Labor,Australian Labor Party (ALP),4950,,57710
 2014-15,ARJ Wilson & TA Lennon,ARJ Wilson & TA Lennon,Labor,Australian Labor Party (State of Queensland),3000,,58245
 2014-15,Ale Turcinovic,Ale Turcinovic,Labor,Australian Labor Party (State of Queensland),3000,,58218
@@ -330,7 +327,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2014-15,Electrical Trades Union of Australia,Electrical Trades Union,Labor,Australian Labor Party (State of Queensland),1750,,58385
 2014-15,United Voice,United Voice,Labor,Australian Labor Party (State of Queensland),1750,,58736
 2014-15,Community and Public Sector Union,CPSU National Secretariat,Labor,Australian Labor Party (ALP),1650,,57624
-2014-15,Aust Labor Party NSW Branch,Aust Labor Party NSW Branch,Labor,Australian Labor Party (State of Queensland),1500,,58247
 2014-15,George Colbran,George Colbran,Labor,Australian Labor Party (State of Queensland),1500,,58410
 2014-15,Peter Axelrod,Peter Axelrod,Labor,Australian Labor Party (State of Queensland),1500,,58604
 2014-15,Peter Russo,Peter Russo,Labor,Australian Labor Party (State of Queensland),1500,,58606

@@ -14,7 +14,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,Waratah Group (Australia) Pty Limited,Waratah Group (Australia) Pty Limited,Liberal,"Liberal Party of Australia, NSW Division",175000,,45743
 2017-18,Labor Services & Holdings Pty Ltd ATF Labor Services & Holdings Trust,Labor Services & Holdings Pty Ltd ATF Labor Services & Holdings Trust,Labor,Australian Labor Party (Victorian Branch),172809,,45305
 2017-18,Aus Gold Mining Group Pty Ltd,AUS GOLD MINING GROUP PTY LIMITED,Liberal,Liberal Party of Australia (S.A. Division),172054,,45625
-2017-18,"Shop, Distributive and Allied Employees Association",Shop Distributive Assocation SA Branch,Labor,Australian Labor Party (South Australian Branch),170000,yes,44521
+2017-18,"Shop, Distributive and Allied Employees Association",Shop Distributive Assocation SA Branch,Labor,Australian Labor Party (South Australian Branch),170000,,44521
 2017-18,Australia and New Zealand Banking Group Limited,ANZ Banking Group Ltd,Labor,Australian Labor Party (ALP),150000,,43965
 2017-18,Australia and New Zealand Banking Group Limited,ANZ Banking Group Limited,Liberal,Liberal Party of Australia,150000,,45499
 2017-18,Capital [b] Pty Ltd,Capital B Pty Ltd,Liberal,Liberal Party of Australia,150000,,45513
@@ -47,11 +47,11 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,United Voice,United Voice SA Branch,Labor,Australian Labor Party (South Australian Branch),71000,,44524
 2017-18,Kalis Hospitality,Kalis Hospitality,Liberal,Liberal Party of Australia - Tasmanian Division,70000,,45608
 2017-18,United Voice,United Voice,Labor,Australian Labor Party (Western Australian Branch),70000,,45341
-2017-18,"Shop, Distributive and Allied Employees Association",SDA NATIONAL OFFICE,Labor,Australian Labor Party (N.S.W. Branch),69750,yes,44504
+2017-18,"Shop, Distributive and Allied Employees Association",SDA NATIONAL OFFICE,Labor,Australian Labor Party (N.S.W. Branch),69750,,44504
 2017-18,RF Capital,RF Capital,Liberal,Liberal Party of Australia,60000,,45564
 2017-18,RF Capital Trust,RF Capital Trust,Labor,Australian Labor Party (N.S.W. Branch),60000,,44498
 2017-18,RW Menzies,RW Menzies,Liberal,Liberal Party of Australia (Victorian Division),60000,,45690
-2017-18,"Shop, Distributive and Allied Employees Association",Shop Distributive & Allied Employees Association WA,Labor,Australian Labor Party (Western Australian Branch),60000,yes,45329
+2017-18,"Shop, Distributive and Allied Employees Association",Shop Distributive & Allied Employees Association WA,Labor,Australian Labor Party (Western Australian Branch),60000,,45329
 2017-18,Tasmanian Hospitality Association,Tasmanian Hospitality Association,Liberal,Liberal Party of Australia - Tasmanian Division,60000,,45614
 2017-18,The Liberal Foundation Inc,The Liberal Foundation Inc,Liberal,Liberal Party of Australia (S.A. Division),60000,yes,45646
 2017-18,The Trustee for the Gulf Coast Agricultural Trust,The Trustee for the Gulf Coast Agricultural Trust,Liberal National Party (Qld),Liberal National Party of Queensland,60000,,45463
@@ -71,8 +71,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,MJ Crouch,MJ Crouch,Country Liberal Party (NT),Country Liberal Party (NT),50000,,45364
 2017-18,Maritime Union of Australia,Maritime Union Queensland Branch,Labor,Australian Labor Party (State of Queensland),50000,,45044
 2017-18,P Wheelton,P Wheelton OAM,Liberal,Liberal Party of Australia (Victorian Division),50000,,45677
-2017-18,PG Consolidated Pty Ltd as Trustee for PG Trust,PG Consolidated Pty Ltd as Trustee for PG Trust,Australian Conservatives (NSW),Australian Conservatives (NSW),50000,,43892
-2017-18,PG Consolidated Pty Ltd as Trustee for PG Trust,PG Consolidated Pty Ltd as Trustee for PG Trust,Australian Conservatives (Qld),Australian Conservatives (Qld),50000,,43893
+2017-18,PG Consolidated Pty Ltd as Trustee for PG Trust,PG Consolidated Pty Ltd as Trustee for PG Trust,Australian Conservatives,Australian Conservatives (NSW),50000,,43892
+2017-18,PG Consolidated Pty Ltd as Trustee for PG Trust,PG Consolidated Pty Ltd as Trustee for PG Trust,Australian Conservatives,Australian Conservatives (Qld),50000,,43893
 2017-18,Peter McBride,Mr Peter McBride,Liberal,Liberal Party of Australia (S.A. Division),50000,,45638
 2017-18,Plumbing and Pipe Trades Employees Union,Plumbing and Pipe Trades Employees Union,Labor,Australian Labor Party (State of Queensland),50000,,45125
 2017-18,Robert G Gerard,Mr Robert G Gerard AO,Liberal,Liberal Party of Australia (S.A. Division),50000,,45640
@@ -112,7 +112,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,"Construction, Forestry, Maritime, Mining and Energy Union",Construction Forestry Mining and Energy Union Construction and General Division Queensland Northern Territory Divisional Branch,Labor,Australian Labor Party (State of Queensland),30000,,44767
 2017-18,Crown Resorts Limited,Crown Resorts,Labor,Australian Labor Party (Victorian Branch),30000,,45300
 2017-18,EBC Leisure,EBC Leisure,Liberal,Liberal Party of Australia - Tasmanian Division,30000,,45602
-2017-18,Frank Hargrave,Frank Hargrave,Australian Conservatives (Vic),Australian Conservatives (Vic),30000,,43894
+2017-18,Frank Hargrave,Frank Hargrave,Australian Conservatives,Australian Conservatives (Vic),30000,,43894
 2017-18,Ganra Pty Ltd,Ganra Pty Ltd,Nationals,National Party of Australia,30000,,45748
 2017-18,Goodstone Group,Goodstone Group,Liberal,Liberal Party of Australia - Tasmanian Division,30000,,45605
 2017-18,Health Insurance Restricted Membership Association of Australia,Health Insurance Restricted Membership Association of Australia,Liberal,Liberal Party of Australia (Victorian Division),30000,,45665
@@ -237,7 +237,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,United Voice,United Voice - Queensland Branch,Labor,Australian Labor Party (State of Queensland),12780,,45263
 2017-18,Plencove Pty Ltd,Plencove Pty Ltd,Labor,Australian Labor Party (State of Queensland),12500,,45123
 2017-18,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU Mining & Energy Division Queensland District Branch,Labor,Australian Labor Party (State of Queensland),12052,,44689
-2017-18,"Australian Rail, Tram and Bus Industry Union",Australian Rail Tram And Bus Industry Union National,Labor,Australian Labor Party (State of Queensland),12000,yes,44602
+2017-18,"Australian Rail, Tram and Bus Industry Union",Australian Rail Tram And Bus Industry Union National,Labor,Australian Labor Party (State of Queensland),12000,,44602
 2017-18,Rufolo Pty Ltd,Rufolo Pty Ltd,Sustainable Australia Party,Affordable Housing Now - Sustainable Australia Party,12000,,43875
 2017-18,Rufolo Pty Ltd,Rufolo Pty Ltd,Sustainable Australia Party,Affordable Housing Now - Sustainable Australia Party,12000,,43876
 2017-18,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),12000,,45227
@@ -380,11 +380,11 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,JJ Investment Trust,JJ Investment Trust,Labor,Australian Labor Party (State of Queensland),3000,,44929
 2017-18,Robert Schwarten,Robert Schwarten,Labor,Australian Labor Party (State of Queensland),3000,,45155
 2017-18,Sandra James,Sandra James,Labor,Australian Labor Party (State of Queensland),3000,,45161
-2017-18,The Australian Workers' Union,AWU Vic Branch,Labor,Australian Labor Party (ALP),3000,yes,44016
+2017-18,The Australian Workers' Union,AWU Vic Branch,Labor,Australian Labor Party (ALP),3000,,44016
 2017-18,The Master Plumbers Assn of Qld Union of Employers,The Master Plumbers Assn of Qld Union of Employers,Labor,Australian Labor Party (State of Queensland),3000,,45214
 2017-18,United Voice,United Voice - Queensland Branch,Labor,Australian Labor Party (State of Queensland),3000,,45257
 2017-18,United Firefighters Union of Australia Union of Employees Qld,United Firefighters Union of Australia Union of Employees Qld,Labor,Australian Labor Party (State of Queensland),2990,,45234
-2017-18,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2964,yes,44592
+2017-18,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2964,,44592
 2017-18,"Communications, Electrical and Plumbing Union of Australia",CEPU Plumbing Division,Labor,Australian Labor Party (State of Queensland),2900,,44675
 2017-18,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),2881,,44791
 2017-18,Pam Forster,Pam Forster,Labor,Australian Labor Party (State of Queensland),2850,,45103
@@ -400,7 +400,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,Australian Services Union,Australian Municipal Administrative Clerical and Services Union Queensland (Services and Northern Administrative) Branch,Labor,Australian Labor Party (State of Queensland),2636,yes,44576
 2017-18,"Communications, Electrical and Plumbing Union of Australia",Communications Electrical Electronic Energy Information Postal Plumbing and Allied Services Union of Australia Electrical Division Queensland & Northern Territory Divisional Branch,Labor,Australian Labor Party (State of Queensland),2565,,44747
 2017-18,William Gissane,William Gissane,Labor,Australian Labor Party (State of Queensland),2552,,45280
-2017-18,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2548,yes,44585
+2017-18,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2548,,44585
 2017-18,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU Mining & Energy Division Queensland District Branch,Labor,Australian Labor Party (State of Queensland),2530,,44677
 2017-18,Australian Federated Union of Locomotive Employees,Australian Federated Union of Locomotive Employees,Labor,Australian Labor Party (State of Queensland),2500,yes,44560
 2017-18,Australian Federated Union of Locomotive Employees,Australian Federated Union of Locomotive Employees,Labor,Australian Labor Party (State of Queensland),2500,yes,44561
@@ -429,7 +429,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,Western Wholesalers Pty Ltd,Western Wholesalers Pty Ltd,Labor,Australian Labor Party (State of Queensland),2179,,45274
 2017-18,"Construction, Forestry, Maritime, Mining and Energy Union",Construction Forestry Mining and Energy Union Construction and General Division Queensland Northern Territory Divisional Branch,Labor,Australian Labor Party (State of Queensland),2172,,44769
 2017-18,PricewaterhouseCoopers,PricewaterhouseCoopers,Labor,Australian Labor Party (State of Queensland),2159,,45130
-2017-18,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2140,yes,44583
+2017-18,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2140,,44583
 2017-18,Deloitte Touche Tohmatsu,Deloitte Touche Tohmatsu,Labor,Australian Labor Party (ALP),2130,,44072
 2017-18,The Trustee for Ranjit Trust,The Trustee for Ranjit Trust,Labor,Australian Labor Party (State of Queensland),2102,,45222
 2017-18,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),2092,,44787
@@ -439,7 +439,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,Deloitte Touche Tohmatsu,Deloitte Touche Tohmatsu,Labor,Australian Labor Party (ALP),2040,,44074
 2017-18,A D Bardell,A D Bardell,Labor,Australian Labor Party (State of Queensland),2000,,44527
 2017-18,Anthony McGrady,Anthony McGrady,Labor,Australian Labor Party (State of Queensland),2000,,44545
-2017-18,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2000,yes,44591
+2017-18,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2000,,44591
 2017-18,Ben Manns,Ben Manns,Labor,Australian Labor Party (State of Queensland),2000,,44629
 2017-18,Bernard Power,Bernard Power,Labor,Australian Labor Party (State of Queensland),2000,,44632
 2017-18,Brian Flannery,Brian Flannery,Labor,Australian Labor Party (ALP),2000,,44026
@@ -452,7 +452,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,Craig Emerson,Craig Emerson,Labor,Australian Labor Party (State of Queensland),2000,,44794
 2017-18,Elliott Stein,Elliott Stein,Labor,Australian Labor Party (State of Queensland),2000,,44833
 2017-18,Endeavour Consulting Group,Endeavour Consulting,Labor,Australian Labor Party (ALP),2000,,44083
-2017-18,FEC Batman,FEC Batman,Labor,Australian Labor Party (ALP),2000,,44094
 2017-18,Facilities Risk Management Pty Ltd,Facilities Risk Management Pty Ltd,Labor,Australian Labor Party (State of Queensland),2000,,44837
 2017-18,General Outdoor Advertising Pty Ltd,General Outdoor Advertising Pty Ltd,Labor,Australian Labor Party (State of Queensland),2000,,44848
 2017-18,Genex Power Limited,Genex Power Limited,Labor,Australian Labor Party (State of Queensland),2000,,44851
@@ -488,7 +487,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,Speciality Mortgage Consulting,Speciality Mortgage Consulting,Labor,Australian Labor Party (ALP),2000,,44337
 2017-18,Spring Trust,Spring Trust,Labor,Australian Labor Party (State of Queensland),2000,,45182
 2017-18,Stephen Hoey,Stephen Hoey,Labor,Australian Labor Party (State of Queensland),2000,,45183
-2017-18,The Australian Workers' Union,AWU National Office,Labor,Australian Labor Party (ALP),2000,yes,44015
+2017-18,The Australian Workers' Union,AWU National Office,Labor,Australian Labor Party (ALP),2000,,44015
 2017-18,Therapy Solutions,Therapy Solutions Group Pty Ltd,Labor,Australian Labor Party (State of Queensland),2000,,45223
 2017-18,Tony Milligan,Tony Milligan,Labor,Australian Labor Party (State of Queensland),2000,,45224
 2017-18,Wagner Investment,Wagner Investment,Labor,Australian Labor Party (State of Queensland),2000,,45270
@@ -505,7 +504,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,Jennifer Leader,Jennifer Leader,Labor,Australian Labor Party (State of Queensland),1800,,44926
 2017-18,Emily's List Australia,Emily's List Australia,Labor,Australian Labor Party (ALP),1750,yes,44082
 2017-18,Gadens Lawyers,Gadens Lawyers,Labor,Australian Labor Party (State of Queensland),1721,,44846
-2017-18,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),1692,yes,44587
+2017-18,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),1692,,44587
 2017-18,Mark O'Brien,Mark O'Brien,Labor,Australian Labor Party (State of Queensland),1687,,45054
 2017-18,Australian Services Union,Australian Municipal Administrative Clerical and Services Union Queensland (Services and Northern Administrative) Branch,Labor,Australian Labor Party (State of Queensland),1683,yes,44565
 2017-18,Connor Wood,Connor Wood,Labor,Australian Labor Party (State of Queensland),1678,,44752
@@ -566,7 +565,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2017-18,Shayne Neumann,Shayne Neumann,Labor,Australian Labor Party (State of Queensland),1364,,45170
 2017-18,Justice Services Pty Ltd,Justice Services Pty Ltd,Labor,Australian Labor Party (State of Queensland),1350,,44942
 2017-18,The Australian Workers' Union,The Australian Workers Union of Employees Queensland,Labor,Australian Labor Party (State of Queensland),1296,yes,45210
-2017-18,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),1277,yes,44586
+2017-18,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),1277,,44586
 2017-18,John Hicks,John Hicks,Labor,Australian Labor Party (ALP),1250,,44145
 2017-18,William Gissane,William Gissane,Labor,Australian Labor Party (State of Queensland),1226,,45281
 2017-18,Aldesta Hotel Australia,Aldesta Hotel Australia Pty Ltd,Labor,Australian Labor Party (State of Queensland),1216,,44531

@@ -11,8 +11,9 @@ export interface DonationsFile {
 }
 interface DonationYear {
   year: string; total: number; count: number; donor_count: number; party_transfers: number; returned: number
+  untyped?: { total: number; largest: number; from: string; to: string }
   parties: { name: string; total: number; count: number; donors: number; lodged_as?: string; page?: string }[]
-  donors: { name: string; total: number; count: number; to: [string, number][]; associated?: boolean; href?: string }[]
+  donors: { name: string; total: number; count: number; to: [string, number][]; associated?: 'all' | 'part'; href?: string }[]
 }
 
 export const donationsRoot = '/money/political-donations'
@@ -23,7 +24,8 @@ const THRESHOLDS: Record<string, string> = { '2024-25': '$16,900', '2025-26': '$
 const NEXT_RETURNS = { year: '2025-26', on: '1 February 2027' }
 
 const dollars = (n: number) => '$' + n.toLocaleString('en-AU')
-const rough = (n: number) => n >= 1e6 ? `$${(n / 1e6).toFixed(1)} million` : dollars(n)
+const rough = (n: number) => n >= 1e6 ? `$${(Math.round(n / 1e5) / 10).toFixed(1)} million` : dollars(n)
+const list = (names: string[]) => names.length > 3 ? `${names.length} parties` : new Intl.ListFormat('en-AU').format(names)
 const label = (year: string) => year.replace('-', '–')
 const csv = (year: string) => `/graph/political-donations-${year}.csv`
 const link = (href: string | undefined, text: string) => href ? `<a href="${esc(href)}">${esc(text)}</a>` : esc(text)
@@ -35,7 +37,7 @@ function partyTable(y: DonationYear, before?: DonationYear) {
     <thead><tr><th scope="col">Party</th><th scope="col">${label(y.year)}</th>${before ? `<th scope="col">${label(before.year)}</th>` : ''}</tr></thead>
     <tbody>${y.parties.map(p => `<tr><th scope="row">${link(p.page && partyUrl(p.page), p.name)}<span>${p.donors.toLocaleString('en-AU')} ${p.donors === 1 ? 'donor' : 'donors'}${p.lodged_as ? `. The return was lodged as ${esc(p.lodged_as)}` : ''}</span></th>
       <td>${dollars(p.total)}</td>${before ? `<td>${was.has(p.name) ? dollars(was.get(p.name)!) : 'None listed'}</td>` : ''}</tr>`).join('')}</tbody></table>
-    <p class="hub-meta">A party’s state and federal branches are added together. The Liberal National Party of Queensland is listed separately.</p></section>`
+    <p class="hub-meta">A party’s state and federal branches are added together. Most names are the ones the electoral commission uses now, so an older year can show a later name. The Liberal National Party of Queensland is listed separately.</p></section>`
 }
 
 function donorTable(y: DonationYear) {
@@ -43,7 +45,7 @@ function donorTable(y: DonationYear) {
   return `<section class="ui-section" id="donors"><h2 class="ui-section-title">Who gave the most</h2>
     <table class="nsw-votes"><caption>${shown.length < y.donor_count ? `The ${shown.length} largest donors` : 'Every donor listed'}</caption>
     <thead><tr><th scope="col">Donor and party</th><th scope="col">Amount</th></tr></thead>
-    <tbody>${shown.map(d => `<tr><th scope="row">${link(d.href, d.name)}<span>${d.to.length === 1 ? esc(d.to[0][0]) : d.to.map(([p, v]) => `${esc(p)} ${dollars(v)}`).join(', ')}${d.associated ? '. Registered with the AEC as an associated entity' : ''}</span></th>
+    <tbody>${shown.map(d => `<tr><th scope="row">${link(d.href, d.name)}<span>${d.to.length === 1 ? esc(d.to[0][0]) : d.to.map(([p, v]) => `${esc(p)} ${dollars(v)}`).join(', ')}${d.associated === 'all' ? '. Registered with the AEC as an associated entity' : d.associated ? '. Includes a body registered with the AEC as an associated entity' : ''}</span></th>
       <td>${dollars(d.total)}</td></tr>`).join('')}</tbody></table>
     <p><a href="${csv(y.year)}" download>Download all ${y.count.toLocaleString('en-AU')} donations for ${label(y.year)} (CSV)</a></p></section>`
 }
@@ -60,18 +62,23 @@ export function politicalDonationsPage(id: string | null, data: DonationsFile | 
   // The newest year is the main page, so its own address points there until a later year replaces it.
   const path = at ? `${donationsRoot}/${y.year}` : donationsRoot
   const title = `Political donations in Australia, ${when}`
-  const description = `${top.name} gave the most to federal parties in ${when}: ${rough(top.total)}. See the ${Math.min(SHOWN, y.donors.length)} largest donors, what each party received and the full list to download.`
+  const description = `${blank ? `Federal parties reported ${rough(y.total)} in donations in ${when}` : `${top.name} gave the most to federal parties in ${when}: ${rough(top.total)}`}. See the ${Math.min(SHOWN, y.donors.length)} largest donors, what each party received and the full list to download.`
+  // A receipt whose type was left blank can be larger than the top donation (2011-12): the page can't rank past it.
+  const blank = y.untyped && y.untyped.largest + (y.donors.find(d => d.name === y.untyped!.from)?.total ?? 0) > top.total ? y.untyped : null
   const threshold = THRESHOLDS[y.year]
   const body = `<header class="ui-page-head"><h1>${title}</h1>
-    <p class="ui-lede">Parties registered federally reported ${rough(y.total)} in donations from ${y.donor_count.toLocaleString('en-AU')} donors. ${esc(top.name)} gave the most, ${rough(top.total)} to ${esc(top.to.map(([p]) => p).join(' and '))}${second ? `. ${esc(second.name)} was next with ${rough(second.total)}` : ''}.</p>
-    <p class="hub-meta">Australian Electoral Commission annual returns, downloaded ${shortDate(data.downloaded)}${at === 0 && y.year < NEXT_RETURNS.year ? `. The ${label(NEXT_RETURNS.year)} returns are due on ${NEXT_RETURNS.on}` : ''}.</p></header>
+    <p class="ui-lede">Parties registered federally reported ${rough(y.total)} in donations from ${y.donor_count.toLocaleString('en-AU')} donors. ${esc(top.name)} gave the most, ${rough(top.total)} to ${esc(list(top.to.map(([p]) => p)))}${second ? `. ${esc(second.name)} was next with ${rough(second.total)}` : ''}.${blank ? ` That ranking leaves out ${rough(blank.largest)} from ${esc(blank.from)} to ${esc(blank.to)}, because the return doesn’t say what type of payment it was.` : ''}</p>
+    <p class="hub-meta">Australian Electoral Commission annual returns, downloaded ${shortDate(data.downloaded)}${at === 0 && y.year < NEXT_RETURNS.year ? `. The ${label(NEXT_RETURNS.year)} returns will be published on ${NEXT_RETURNS.on}` : ''}.</p></header>
     ${donorTable(y)}${partyTable(y, before)}
     <section class="ui-section" id="counting"><h2 class="ui-section-title">What these figures leave out</h2>
     <p>The figures cover payments that a party’s own return calls a donation. Parties file other income, such as public funding, investments and many fundraising payments, as “other receipts”. You can see those in <a href="/money/receipts">political receipts</a>.</p>
     <p>${threshold ? `Parties only had to name donors who gave more than ${threshold} in ${when}. ` : 'Parties only have to name donors who give more than a set amount each year. '}Smaller gifts are missing unless the party chose to list them.</p>
     <p>Money given to independents’ campaigns, fundraising groups and other campaigners is not counted here, unless they lodged a party return.</p>
-    ${y.party_transfers ? `<p>Another ${dollars(y.party_transfers)} moved between branches of parties. It is left out so that the same money is not counted twice.</p>` : ''}
-    <p>Different spellings of a donor’s name are joined only where the match is clear, so a donor can appear more than once. The download keeps the name written on each return.</p>
+    ${y.party_transfers ? `<p>Another ${dollars(y.party_transfers)} came from parties and their branches. It is left out so that the same money is not counted twice. Fundraising clubs and companies with a party’s name are still counted as donors.</p>` : ''}
+    ${y.untyped ? `<p>Parties did not say what type of payment ${dollars(y.untyped.total)} was, so it is not counted. The largest was ${dollars(y.untyped.largest)} from ${esc(y.untyped.from)} to ${esc(y.untyped.to)}.</p>` : ''}
+    ${y.returned ? `<p>Donations of ${dollars(y.returned)} marked as returned are left out.</p>` : ''}
+    <p>Donors lodge their own returns, which can give a different figure from the party’s. This page uses the party’s.</p>
+    <p>Different spellings of a donor’s name are joined only where the match is clear, so a donor can appear more than once. A union that has merged or changed its name can appear under a later one. The download keeps the name written on each return.</p>
     <p><a href="${esc(data.source_url)}">Original returns from the AEC (ZIP)</a></p></section>
     <section class="ui-section" id="years"><h2 class="ui-section-title">Other years</h2>
     <table class="nsw-votes"><caption>Donations and the largest donor in each year</caption>

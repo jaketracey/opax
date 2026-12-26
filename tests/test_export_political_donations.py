@@ -55,7 +55,7 @@ def test_transfers_refunds_and_public_money_are_left_out_but_party_funders_are_n
         ["2024-25", P, FED, "Example Foundation Pty Ltd", D, "100"]])
     y = years[0]
     assert (y["total"], y["party_transfers"], y["returned"]) == (100, 30, 5)
-    assert y["donors"][0]["associated"] is True
+    assert y["donors"][0]["associated"] == "all"
 
 
 def test_a_donor_links_only_when_its_page_gives_the_same_figure(tmp_path):
@@ -72,3 +72,30 @@ def test_download_adds_up_and_cannot_run_a_formula(tmp_path):
     assert sum(int(r["amount_aud"]) for r in rows) == years[0]["total"] == 42
     assert rows[0]["donor_name_on_return"].startswith("'=")
     assert [r["aec_detailed_receipts_line"] for r in rows] == ["2", "3"]
+
+
+def test_blank_receipt_types_are_published_but_never_counted(tmp_path):
+    years, _ = run(tmp_path, [["2024-25", P, FED, "Donor", D, "10"], ["2024-25", P, FED, "Big Holdings Pty Ltd", "", "90"],
+                              ["2024-25", P, FED, "Other", "Unspecified", "5"]])
+    assert years[0]["total"] == 10
+    assert years[0]["untyped"] == {"total": 95, "largest": 90, "from": "Big Holdings Pty Ltd", "to": "Liberal"}
+
+
+def test_reviewed_party_units_are_left_out_even_with_a_company_word(tmp_path):
+    for unit in ("Family First Party Australia Ltd", "Australian Conservatives (Vic)", "Sturt FEC", "National Secretariat",
+                 "Kooyong Electorate Council - LPA Victorian Division"):
+        years, _ = run(tmp_path, [["2024-25", P, FED, unit, D, "10"], ["2024-25", P, FED, "Liberal Party Hume Forum", D, "1"]])
+        assert (years[0]["total"], years[0]["party_transfers"]) == (1, 10), unit
+
+
+def test_a_later_party_name_is_not_used_for_an_earlier_year(tmp_path):
+    years, _ = run(tmp_path, [["2014-15", P, "Australian Federation Party", "Donor", D, "10"]])
+    assert years[0]["parties"][0]["name"] == "Australian Federation Party"
+
+
+def test_misspelling_matches_and_a_mixed_group_is_only_part_registered(tmp_path):
+    node = {"id": "d", "kind": "donor", "label": "Example", "aliases": ["Example Foundation", "Example Branch"]}
+    rows = [["2024-25", P, FED, "Minerology", D, "3"], ["2024-25", P, FED, "Mineralogy Pty Ltd", D, "4"],
+            ["2024-25", P, FED, "Example Foundation", D, "1"], ["2024-25", P, FED, "Example Branch", D, "1"]]
+    donors = run(tmp_path, rows, [node])[0][0]["donors"]
+    assert [(d["name"], d["total"], d.get("associated")) for d in donors] == [("Mineralogy Pty Ltd", 7, None), ("Example", 2, "part")]

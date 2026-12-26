@@ -15,7 +15,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2010-11,Minara Resources Limited,Minara Resources Limited,Liberal,Liberal Party (W.A. Division) Inc,300000,,76001
 2010-11,Mineralogy Pty Ltd,Mineralogy Pty Ltd,Liberal,Liberal Party of Australia,300000,,76094
 2010-11,Electrical Trades Union of Australia,Electrical Trades Union,Labor,Australian Labor Party (Victorian Branch),295000,,75829
-2010-11,"Free Enterprise Foundation, The","Free Enterprise Foundation, The",Liberal,Liberal Party of Australia,294000,,76060
+2010-11,The Free Enterprise Foundation,"Free Enterprise Foundation, The",Liberal,Liberal Party of Australia,294000,yes,76060
 2010-11,The Australian Workers' Union,Australian Workers Union,Labor,Australian Labor Party (State of Queensland),290000,,75529
 2010-11,Vapold Pty Ltd,Vapold Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),280436,yes,76214
 2010-11,Michael Ashcroft,Lord Michael Ashcroft,Liberal,Liberal Party of Australia,272938,,76085
@@ -36,7 +36,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2010-11,Westfield Corporation Limited,Westfield Limited,Labor,Australian Labor Party (ALP),200000,,75305
 2010-11,Electrical Trades Union of Australia,ETU - Electrical Trades Union NSW,Labor,Australian Labor Party (N.S.W. Branch),198000,,75376
 2010-11,Austereo Group Limited,Austereo,Liberal,Liberal Party of Australia,197788,,76031
-2010-11,National Secretariat,National Secretariat,Labor,Australian Labor Party (N.S.W. Branch),192500,,75408
 2010-11,Slater and Gordon,Slater & Gordon,Labor,Australian Labor Party (Victorian Branch),185000,,75861
 2010-11,CFMEU Mining,CFMEU Mining,Labor,Australian Labor Party (State of Queensland),177000,,75549
 2010-11,The Free Enterprise Foundation,The Free Enterprise Foundation,Liberal,"Liberal Party of Australia, NSW Division",171000,yes,76324
@@ -119,7 +118,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2010-11,Peter Edwards,Peter Edwards,Liberal,Liberal Party of Australia,60000,,76110
 2010-11,Scoresby City Club,Scoresby City Club,Liberal,Liberal Party of Australia (Victorian Division),60000,yes,76211
 2010-11,KPMG,KPMG,Liberal,"Liberal Party of Australia, NSW Division",58200,,76275
-2010-11,National Secretariat,National Secretariat,Labor,Australian Labor Party (N.S.W. Branch),55000,,75407
 2010-11,Australian Water Holdings,Australian Water Holdings,Liberal,"Liberal Party of Australia, NSW Division",51800,,76239
 2010-11,ANZ Tech Pro Pty LTd,ANZ Tech Pro Pty LTd,Liberal,"Liberal Party of Australia, NSW Division",50000,,76225
 2010-11,ASX Operations Pty Ltd,ASX Operations Pty Ltd,Labor,Australian Labor Party (ALP),50000,,74854
@@ -129,7 +127,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2010-11,Australian Hotels Association,Australian Hotel & Hospitality Association,Nationals,National Party of Australia - Victoria,50000,,76398
 2010-11,Chau Chak Wing,Chau Chak Wing,Liberal,Liberal Party of Australia,50000,,76043
 2010-11,Clubs NSW,Clubs NSW,Nationals,National Party of Australia - N.S.W.,50000,,76368
-2010-11,Curtin Liberal Federal Campaign,Curtin Liberal Federal Campaign,Liberal,Liberal Party of Australia,50000,,76051
 2010-11,Deloitte Australia,Deloitte Australia,Labor,Australian Labor Party (ALP),50000,,74933
 2010-11,Edmund Bateman,Dr Edmund Bateman,Liberal,Liberal Party of Australia,50000,,76059
 2010-11,Goldman Sachs JB Were,Goldman Sachs JB Were Pty Ltd,Labor,Australian Labor Party (ALP),50000,,74966
@@ -151,14 +148,12 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2010-11,Minara Resources Limited,Minara Resources Limited,Liberal,Liberal Party of Australia,50000,,76093
 2010-11,Mineralogy Pty Ltd,Mineralogy Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,50000,,75945
 2010-11,National Australia Bank,NAB,Labor,Australian Labor Party (Victorian Branch),50000,,75851
-2010-11,National Secretariat,National Secretariat,Labor,Australian Labor Party (N.S.W. Branch),50000,,75406
 2010-11,Newcastle Coal Infrastructure Group,Newcastle Coal Infrastructure Group,Liberal,"Liberal Party of Australia, NSW Division",50000,,76293
 2010-11,P & M Edwards,P & M Edwards,Labor,Australian Labor Party (Victorian Branch),50000,,75853
 2010-11,Peter Sarich,Peter Sarich,Liberal,Liberal Party (W.A. Division) Inc,50000,,76009
 2010-11,Ramsay Health Care Limited,Ramsay Health Care,Labor,Australian Labor Party (ALP),50000,,75148
 2010-11,"Rydge, AHL Administration Pty Ltd","Rydge, AHL Administration Pty Ltd",Liberal,"Liberal Party of Australia, NSW Division",50000,,76309
 2010-11,Star City Pty Ltd,Star City Pty Ltd,Nationals,National Party of Australia - N.S.W.,50000,,76390
-2010-11,Sturt Federal Electoral Committee,Sturt Federal Electoral Committee,Liberal,Liberal Party of Australia,50000,,76133
 2010-11,Telowar Pty Ltd,Telowar Pty Ltd,Liberal,Liberal Party of Australia,50000,,76134
 2010-11,The Warringah Club,The Warringah Club,Liberal,"Liberal Party of Australia, NSW Division",50000,,76327
 2010-11,Transfield Pty Ltd,Transfield Corporate Pty Limited,Labor,Australian Labor Party (ALP),50000,,75277
@@ -185,7 +180,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2010-11,Panoramic Resources Ltd,Panoramic Resources Ltd,Liberal,Liberal Party (W.A. Division) Inc,40000,,76006
 2010-11,Payce Consolidated Ltd,Payce Consolidated Ltd,Liberal,Liberal Party of Australia,40000,,76108
 2010-11,Sixmilebridge Pty Limited,SixMileBridge Pty Ltd,Liberal,Liberal Party of Australia,40000,,76125
-2010-11,Warringah FEC,Warringah FEC,Liberal,Liberal Party of Australia,40000,,76144
 2010-11,Australian Hotels Association,Australian Hotels Association (NSW),Liberal,"Liberal Party of Australia, NSW Division",38500,,76234
 2010-11,CEC Australian (Services) Pty Ltd,CEC Australian (Services) Pty Ltd,Australian Citizens Party,Australian Citizens Party,36000,,74766
 2010-11,Nader Attie,"Attie, Nader",Liberal,"Liberal Party of Australia, NSW Division",35767,,76228
@@ -205,8 +199,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2010-11,Advance Recruitment,Advance Recruitment,Labor,Australian Labor Party (N.S.W. Branch),30000,,75325
 2010-11,Alpha Tax Aid,Alpha Tax Aid,Liberal,"Liberal Party of Australia, NSW Division",30000,,76222
 2010-11,Australian Kingson Property Inv,Australian Kingson Property Inv,Nationals,National Party of Australia - N.S.W.,30000,,76361
+2010-11,Australian Manufacturing Workers Union,Australian Manufacturing Workers Union,Labor,Australian Labor Party (Western Australian Branch),30000,,75872
 2010-11,Australian Manufacturing Workers' Union,AMWU,Greens,Australian Greens,30000,,74776
-2010-11,Australian Manufacturing Workers' Union,Australian Manufacturing Workers Union,Labor,Australian Labor Party (Western Australian Branch),30000,,75872
 2010-11,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU,Greens,Australian Greens,30000,,74779
 2010-11,Doug Kefford,Doug Kefford,Labor,Australian Labor Party (Western Australian Branch),30000,,75875
 2010-11,Electrical Trades Union of Australia,ETU - Electrical Trades Union NSW,Labor,Australian Labor Party (N.S.W. Branch),30000,,75372
@@ -232,7 +226,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2010-11,ABC Tissue Products Pty Ltd,ABC Tissue Products Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",25000,,76221
 2010-11,ACTU,ACTU,Labor,Australian Labor Party (Victorian Branch),25000,,75806
 2010-11,Allianz Australia Limited,Allianz Australia Limited,Liberal,Liberal Party of Australia,25000,,76029
-2010-11,Australian Manufacturing Workers' Union,Australian Manufacturing Workers Union,Labor,Australian Labor Party (South Australian Branch),25000,,75466
+2010-11,Australian Manufacturing Workers Union,Australian Manufacturing Workers Union,Labor,Australian Labor Party (South Australian Branch),25000,,75466
 2010-11,Barry Fehlberg,Barry Fehlberg,Liberal,Liberal Party (W.A. Division) Inc,25000,,75975
 2010-11,Cairns Professional Game Fishing Association,Cairns Professional Game Fishing Association,Australian Fishing and Lifestyle Party,Australian Fishing and Lifestyle Party,25000,,74773
 2010-11,Carolyn Currie,Carolyn Currie,Liberal,"Liberal Party of Australia, NSW Division",25000,,76250
@@ -266,7 +260,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2010-11,Patersons Securities Limited,Patersons Securities,Liberal,Liberal Party (W.A. Division) Inc,25000,,76007
 2010-11,Perron Group Trust,Perron Group Trust,Liberal,Liberal Party of Australia,25000,,76109
 2010-11,Peter Hay,Peter Hay,Nationals,National Party of Australia - N.S.W.,25000,,76384
-2010-11,Peter Weiske,Peter Weiske,Christian Democratic Party (Fred Nile Group) WA Branch,Christian Democratic Party (Fred Nile Group) WA Branch,25000,,75893
+2010-11,Peter Weiske,Peter Weiske,Christian Democratic Party,Christian Democratic Party (Fred Nile Group) WA Branch,25000,,75893
 2010-11,Prestige Tiles Pty Ltd,Prestige Tiles Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",25000,,76305
 2010-11,Prestige Tiles Pty Ltd,Prestige Tiles Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",25000,,76306
 2010-11,Randazzo Properties Pty Ltd,Randazzo Properties Pty Ltd,Labor,Australian Labor Party (Northern Territory) Branch,25000,,75463
@@ -287,13 +281,12 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2010-11,Williams Lloyd,Williams Lloyd,Labor,Australian Labor Party (Victorian Branch),25000,,75871
 2010-11,Zip Heaters (Aust) Pty Ltd,Zip Heaters (Aust) Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",25000,,76334
 2010-11,Asu QLD,ASU QLD,Labor,Australian Labor Party (State of Queensland),24590,,75508
-2010-11,Mark Creasy,Mark Creasy,Family First Party - VIC,Family First Party - VIC,24000,,75907
+2010-11,Mark Creasy,Mark Creasy,Family First,Family First Party - VIC,24000,,75907
 2010-11,Australian Manufacturing Workers' Union,AMWU,Labor,Australian Labor Party (N.S.W. Branch),23700,,75337
 2010-11,AMK Holdings,AMK Holdings,Liberal,"Liberal Party of Australia, NSW Division",23500,,76224
 2010-11,John Chardon,"Chardon, John",Liberal National Party (Qld),Liberal National Party of Queensland,23000,,75926
 2010-11,Burswood Entertainment Complex,Burswood Entertainment Complex,Labor,Australian Labor Party (Western Australian Branch),22000,,75873
 2010-11,Registered Clubs Association of NSW,ClubsNSW,Liberal,"Liberal Party of Australia, NSW Division",22000,,76252
-2010-11,Shooters and Fishers Party (NSW) Inc.,Shooters and Fishers Party (NSW) Inc.,"Shooters, Fishers and Farmers Party","Shooters, Fishers and Farmers Party",21050,,76425
 2010-11,Geelong 500 Club,Geelong 500 Club,Liberal,Liberal Party of Australia (Victorian Division),21000,yes,76191
 2010-11,IUS,IUS Holdings Pty Ltd,Labor,Australian Labor Party (Victorian Branch),20966,,75840
 2010-11,Steven Scott,"Scott, Steven",Liberal,"Liberal Party of Australia, NSW Division",20900,,76311
@@ -329,7 +322,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2010-11,Electrical Trades Union of Australia,ETU - Electrical Trades Union NSW,Labor,Australian Labor Party (N.S.W. Branch),20000,,75377
 2010-11,Elizabeth Murdoch,Dame Elizabeth Murdoch,Liberal,Liberal Party of Australia,20000,,76052
 2010-11,Estate of Judy Iltis,Estate of Judy Iltis,Greens,"Australian Greens, Australian Capital Territory Branch",20000,,74798
-2010-11,Family First Party Australia Ltd,Family First Party Australia Ltd,Family First Party - QLD,Family First Party - QLD,20000,,75903
 2010-11,G W Burke,G W Burke,Liberal,Liberal Party of Australia,20000,,76061
 2010-11,G. Handbury,G. Handbury,Nationals,National Party of Australia - Victoria,20000,,76407
 2010-11,Geoff Handbury,Geoff Handbury,Liberal,Liberal Party of Australia (Victorian Division),20000,,76192
@@ -339,9 +331,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2010-11,Jacinta Allen,Jacinta Allen,Labor,Australian Labor Party (Victorian Branch),20000,,75841
 2010-11,Jolimont Development Finance,Jolimont Development Finance,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,75937
 2010-11,L and G Ainsworth,L and G Ainsworth,Liberal,Liberal Party of Australia,20000,,76075
+2010-11,LHMU,LHMU,Labor,Australian Labor Party (N.S.W. Branch),20000,,75396
 2010-11,Leanard Brendan,"Brendan, Leanard",Liberal,"Liberal Party of Australia, NSW Division",20000,,76246
 2010-11,Linc Energy,Linc Energy,Labor,Australian Labor Party (State of Queensland),20000,,75676
-2010-11,"Liquor, Hospitality and Miscellaneous Union",LHMU,Labor,Australian Labor Party (N.S.W. Branch),20000,,75396
 2010-11,"Liquor, Hospitality and Miscellaneous Union",LHMU - Liq Hosp & Misc Workers NSW Branch,Labor,Australian Labor Party (N.S.W. Branch),20000,,75399
 2010-11,M & E Besen,M & E Besen,Labor,Australian Labor Party (Victorian Branch),20000,,75846
 2010-11,Mark G Creasy,Mark G Creasy,Liberal,Liberal Party (W.A. Division) Inc,20000,,76000
@@ -398,7 +390,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2010-11,Independent Retailers of NSW and the ACT Inc,Independent Retailers of NSW & ACT Inc,Labor,Australian Labor Party (ALP),17000,,74988
 2010-11,Colin Biggers & Paisley,Colin Biggers and Paisley,Liberal,"Liberal Party of Australia, NSW Division",16500,,76256
 2010-11,Enhance Corporate Pty Ltd,Enhance Corporate,Labor,Australian Labor Party (Northern Territory) Branch,16500,,75460
-2010-11,Aust Labor Party NSW Branch,Aust Labor Party NSW Branch,Labor,Australian Labor Party (State of Queensland),16490,,75512
 2010-11,British American Tobacco Australia Limited,British American Tobacco Australia,Nationals,National Party of Australia - N.S.W.,16000,,76365
 2010-11,Gainsdale Pty Ltd,Gainsdale Pty Ltd,Sustainable Australia Party,Affordable Housing Now - Sustainable Australia Party,16000,,74764
 2010-11,Insurance Council of Australia Limited,Insurance Council of Australia,Nationals,National Party of Australia - N.S.W.,16000,,76372
@@ -517,7 +508,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2010-11,Ambre Energy Ltd,Ambre Energy Ltd,Labor,Australian Labor Party (State of Queensland),5000,,75492
 2010-11,Australian Hotels Association,Australian Hotels Association (NSW),Nationals,National Party of Australia - N.S.W.,5000,,76356
 2010-11,Australian Hotels Association,Australian Hotels Association (NSW),Nationals,National Party of Australia - N.S.W.,5000,,76357
-2010-11,Australian Manufacturing Workers' Union,Australian Manufacturing Workers' Union,Labor,Australian Labor Party (State of Queensland),5000,,75525
+2010-11,Australian Manufacturing Workers Union,Australian Manufacturing Workers' Union,Labor,Australian Labor Party (State of Queensland),5000,,75525
 2010-11,Australian Musical Imports,Australian Musical Imports,Labor,Australian Labor Party (State of Queensland),5000,,75526
 2010-11,Barton Deakin Government Relations,Barton Deakin Government Relations,Liberal,"Liberal Party of Australia, NSW Division",5000,,76240
 2010-11,Bickham Court Group,Bickham Court Group,Labor,Australian Labor Party (State of Queensland),5000,,75532

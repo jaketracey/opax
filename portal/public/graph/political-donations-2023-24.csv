@@ -153,7 +153,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2023-24,Tony Shields,Tony Shields,Labor,Australian Labor Party (ALP),5062,,11379
 2023-24,Ali King,Ali King,Labor,Australian Labor Party (State of Queensland),5000,,11558
 2023-24,"Australian Rail, Tram and Bus Industry Union",Australian Rail Tram & Bus Industry Union (Queensland Branch),Labor,Australian Labor Party (State of Queensland),5000,yes,11616
-2023-24,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),5000,yes,11607
+2023-24,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),5000,,11607
 2023-24,Ben Appleton,Ben Appleton,Labor,Australian Labor Party (ALP),5000,,10661
 2023-24,Co-Mac Pty Ltd,CO-MAC PTY. LTD.,Labor,Australian Labor Party (State of Queensland),5000,,11766
 2023-24,Darren Mitchell,Darren Mitchell,Labor,Australian Labor Party (State of Queensland),5000,,11911
@@ -172,13 +172,13 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2023-24,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Ltd,Labor,Australian Labor Party (ALP),4978,,11023
 2023-24,Master Painters Decorators & Signwriters Association of Queensland Ltd,Master Painters Decorators & Signwriters Association of Queensland Ltd,Labor,Australian Labor Party (State of Queensland),4950,,12122
 2023-24,Master Painters Decorators & Signwriters Association of Queensland Union of Employers,Master Painters Decorators & Signwriters Association of Queensland Union of Employers,Labor,Australian Labor Party (State of Queensland),4950,,12123
-2023-24,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),4900,yes,11609
+2023-24,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),4900,,11609
 2023-24,The Pharmacy Guild of Australia,The Pharmacy Guild of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),4583,,12399
 2023-24,James Martin,James Martin,Labor,Australian Labor Party (State of Queensland),4450,,12011
 2023-24,Aha SA,AHA SA,Labor,Australian Labor Party (South Australian Branch),4411,,11515
 2023-24,Deloitte,Deloitte,Labor,Australian Labor Party (ALP),4406,,10758
 2023-24,Maurice Blackburn Pty Ltd,Maurice Blackburn Pty Ltd,Labor,Australian Labor Party (ALP),4306,,11019
-2023-24,The Australian Workers' Union,Australian Workers Union National Office,Labor,Australian Labor Party (State of Queensland),4117,yes,11626
+2023-24,The Australian Workers' Union,Australian Workers Union National Office,Labor,Australian Labor Party (State of Queensland),4117,,11626
 2023-24,The Pharmacy Guild of Australia,The Pharmacy Guild of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),4000,,12397
 2023-24,Financial Services Council Limited,Financial Services Council,Labor,Australian Labor Party (ALP),3885,,10797
 2023-24,Cryptoloc Technology Pty Ltd,Cryptoloc Technology,Labor,Australian Labor Party (State of Queensland),3858,,11902
@@ -251,7 +251,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2023-24,The Australian Workers' Union,Australian Workers Union WA Branch,Labor,Australian Labor Party (State of Queensland),2193,yes,11627
 2023-24,Financial Services Council Limited,Financial Services Council,Labor,Australian Labor Party (ALP),2150,,10798
 2023-24,Queensland Hotels Association,Queensland Hotels Association Union of Employers,Labor,Australian Labor Party (State of Queensland),2127,,12221
-2023-24,The Australian Workers' Union,AWU S.A Branch,Labor,Australian Labor Party (State of Queensland),2119,yes,11635
+2023-24,The Australian Workers' Union,AWU S.A Branch,Labor,Australian Labor Party (State of Queensland),2119,,11635
 2023-24,SAS Consulting Group Pty Ltd,SAS Consulting Group Pty Ltd,Labor,Australian Labor Party (State of Queensland),2105,,12261
 2023-24,TG Public Affairs,TG Public Affairs,Labor,Australian Labor Party (ALP),2100,,11350
 2023-24,Beavis & Bartels Pty Ltd,Beavis & Bartels Pty Ltd,Labor,Australian Labor Party (State of Queensland),2099,,11646
@@ -265,7 +265,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2023-24,Australasian Meat Industry Employees Union,Australasian Meat Industry Employees' Union Queensland Branch,Labor,Australian Labor Party (State of Queensland),2000,,11575
 2023-24,"Australian Rail, Tram and Bus Industry Union",Australian Rail Tram & Bus Industry Union (Queensland Branch),Labor,Australian Labor Party (State of Queensland),2000,yes,11618
 2023-24,"Australian Rail, Tram and Bus Industry Union",Australian Rail Tram & Bus Industry Union (Queensland Branch),Labor,Australian Labor Party (State of Queensland),2000,yes,11619
-2023-24,"Australian Rail, Tram and Bus Industry Union","Australian Rail, Tram and Bus Industry Union",Labor,Australian Labor Party (State of Queensland),2000,yes,11623
+2023-24,"Australian Rail, Tram and Bus Industry Union","Australian Rail, Tram and Bus Industry Union",Labor,Australian Labor Party (State of Queensland),2000,,11623
 2023-24,Charles Strunk,Charles Strunk,Labor,Australian Labor Party (State of Queensland),2000,,11728
 2023-24,Co-Mac Pty Ltd,CO-MAC PTY. LTD.,Labor,Australian Labor Party (State of Queensland),2000,,11765
 2023-24,Darien Wahlquist,Darien Wahlquist,Labor,Australian Labor Party (ALP),2000,,10753
@@ -283,7 +283,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2023-24,Suncorp Group Limited,Suncorp,Labor,Australian Labor Party (ALP),1950,,11313
 2023-24,Justice Services Pty Ltd,Justice Services Pty Ltd,Labor,Australian Labor Party (State of Queensland),1917,,12037
 2023-24,SAS Consulting Group Pty Ltd,SAS Consulting Group Pty Ltd,Labor,Australian Labor Party (State of Queensland),1853,,12265
-2023-24,The Australian Workers' Union,AWU NSW Branch,Labor,Australian Labor Party (State of Queensland),1823,yes,11634
+2023-24,The Australian Workers' Union,AWU NSW Branch,Labor,Australian Labor Party (State of Queensland),1823,,11634
 2023-24,Queensland Hotels Association,Queensland Hotels Association Union of Employers,Labor,Australian Labor Party (State of Queensland),1782,,12228
 2023-24,Justice Services Pty Ltd,Justice Services Pty Ltd,Labor,Australian Labor Party (State of Queensland),1775,,12035
 2023-24,Crisis&Comms Co,Crisis&Comms Co,Labor,Australian Labor Party (State of Queensland),1684,,11899
@@ -329,7 +329,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2023-24,Australian Services Union,Australian Municipal Administrative Clerical and Services Union Queensland (Services and Northern Administrative) Branch,Labor,Australian Labor Party (State of Queensland),1229,yes,11587
 2023-24,Macquarie Technology Group Ltd,Macquarie Technology Group,Labor,Australian Labor Party (ALP),1200,,11003
 2023-24,David Barbagallo,David Barbagallo,Labor,Australian Labor Party (State of Queensland),1113,,11912
-2023-24,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),1100,yes,11606
+2023-24,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),1100,,11606
 2023-24,Holding Redlich,Holding Redlich,Labor,Australian Labor Party (ALP),1100,,10886
 2023-24,Melissa McMahon,Melissa McMahon,Labor,Australian Labor Party (State of Queensland),1100,,12141
 2023-24,Blaise Guy,Blaise Guy,Labor,Australian Labor Party (State of Queensland),1026,,11656
@@ -367,10 +367,10 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2023-24,Robert Grieve,Robert Grieve,Labor,Australian Labor Party (State of Queensland),1001,,12254
 2023-24,Soo-Kwang Kim,Soo-Kwang Kim,Labor,Australian Labor Party (State of Queensland),1001,,12294
 2023-24,Ashish Chadha,Ashish Chadha,Labor,Australian Labor Party (State of Queensland),1000,,11570
-2023-24,"Australian Rail, Tram and Bus Industry Union","Australian Rail, Tram and Bus Industry Union",Labor,Australian Labor Party (State of Queensland),1000,yes,11620
-2023-24,"Australian Rail, Tram and Bus Industry Union","Australian Rail, Tram and Bus Industry Union",Labor,Australian Labor Party (State of Queensland),1000,yes,11621
-2023-24,"Australian Rail, Tram and Bus Industry Union","Australian Rail, Tram and Bus Industry Union",Labor,Australian Labor Party (State of Queensland),1000,yes,11622
-2023-24,"Australian Rail, Tram and Bus Industry Union","Australian Rail, Tram and Bus Industry Union",Labor,Australian Labor Party (State of Queensland),1000,yes,11624
+2023-24,"Australian Rail, Tram and Bus Industry Union","Australian Rail, Tram and Bus Industry Union",Labor,Australian Labor Party (State of Queensland),1000,,11620
+2023-24,"Australian Rail, Tram and Bus Industry Union","Australian Rail, Tram and Bus Industry Union",Labor,Australian Labor Party (State of Queensland),1000,,11621
+2023-24,"Australian Rail, Tram and Bus Industry Union","Australian Rail, Tram and Bus Industry Union",Labor,Australian Labor Party (State of Queensland),1000,,11622
+2023-24,"Australian Rail, Tram and Bus Industry Union","Australian Rail, Tram and Bus Industry Union",Labor,Australian Labor Party (State of Queensland),1000,,11624
 2023-24,Axis Plumbing NSW Pty Ltd,Axis Plumbing NSW Group Pty Ltd,Labor,Australian Labor Party (State of Queensland),1000,,11637
 2023-24,Bernadette Callaghan,Bernadette Callaghan,Labor,Australian Labor Party (State of Queensland),1000,,11647
 2023-24,Catherine Palmer,Catherine Palmer,Labor,Australian Labor Party (State of Queensland),1000,,11718
@@ -423,7 +423,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2023-24,Peter Casey,Peter Casey,Labor,Australian Labor Party (State of Queensland),501,,12208
 2023-24,Sasha Marin,Sasha Marin,Labor,Australian Labor Party (State of Queensland),501,,12270
 2023-24,Stanley Hsu,Stanley Hsu,Labor,Australian Labor Party (State of Queensland),501,,12305
-2023-24,"Australian Rail, Tram and Bus Industry Union","Australian Rail, Tram and Bus Industry Union",Labor,Australian Labor Party (State of Queensland),500,yes,11625
+2023-24,"Australian Rail, Tram and Bus Industry Union","Australian Rail, Tram and Bus Industry Union",Labor,Australian Labor Party (State of Queensland),500,,11625
 2023-24,Barbara O'Shea,Barbara O'Shea,Labor,Australian Labor Party (State of Queensland),500,,11640
 2023-24,Barbara O'Shea,Barbara O'Shea,Labor,Australian Labor Party (State of Queensland),500,,11641
 2023-24,Chien-Hsing Chen,Chien-Hsing Chen,Labor,Australian Labor Party (State of Queensland),500,,11742

@@ -21,7 +21,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2019-20,Duncan Turpie,Duncan Turpie,Greens,Queensland Greens,100000,,34816
 2019-20,Labor Holdings Pty Ltd,Labor Holdings Pty Ltd,Labor,Australian Labor Party (State of Queensland),100000,yes,34160
 2019-20,Pratt Holdings Pty Ltd,Pratt Holdings Pty Ltd,Liberal,Liberal Party of Australia,100000,,34627
-2019-20,Minerology Pty Lt,Minerology Pty Lt,Nationals,National Party of Australia,75000,,34748
+2019-20,Mineralogy Pty Ltd,Minerology Pty Lt,Nationals,National Party of Australia,75000,,34748
 2019-20,Electrical Trades Union of Australia,ETU - ELECTRICAL TRADES UNION NSW,Labor,Australian Labor Party (N.S.W. Branch),67172,,33874
 2019-20,Aha - Australian Hotels Assoc NSW,AHA - AUSTRALIAN HOTELS ASSOC NSW,Labor,Australian Labor Party (N.S.W. Branch),65000,,33840
 2019-20,"Shop, Distributive and Allied Employees Association",SDA - SHOP ASS & WAREHOUSE NEWCASTLE & NORTHN NSW,Labor,Australian Labor Party (N.S.W. Branch),64008,,33900
@@ -50,7 +50,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2019-20,Crown Perth,Crown Perth,Labor,Australian Labor Party (Western Australian Branch),36191,,34406
 2019-20,Minax Uriel Pty Ltd,Minax Uriel Pty Ltd,Greens,Australian Greens Victoria,36000,,33446
 2019-20,Health Services Union,HSU - HEALTH SERVICES UNION- NSW,Labor,Country Labor Party,35912,,34439
-2019-20,"Estate of Late Denis Ashton, Etheringtons Solicitors","Estate of Late Denis Ashton, Etheringtons Solicitors",Christian Democratic Party (Fred Nile Group),Christian Democratic Party (Fred Nile Group),35597,,34432
+2019-20,"Estate of Late Denis Ashton, Etheringtons Solicitors","Estate of Late Denis Ashton, Etheringtons Solicitors",Christian Democratic Party,Christian Democratic Party (Fred Nile Group),35597,,34432
 2019-20,United Voice,UNITED VOICE NSW BRANCH,Labor,Australian Labor Party (N.S.W. Branch),32698,,33904
 2019-20,United Workers Union,United Workers Union,Labor,Australian Labor Party (N.S.W. Branch),32574,,33905
 2019-20,Mahons with Yuncken & Yuncken Lawyers (Estate of Alan Roberts),Mahons with Yuncken & Yuncken Lawyers (Estate of Alan Roberts),Greens,The Greens NSW,32500,,34855
@@ -68,7 +68,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2019-20,Matthew Hughes,Matthew Hughes,Labor,Australian Labor Party (Western Australian Branch),25200,,34409
 2019-20,Nine Entertainment Co. Holdings Ltd,Nine Entertainment,Liberal,Liberal Party of Australia,25200,,34623
 2019-20,Craig Edwards,Craig Edwards,Liberal,Liberal Party of Australia - ACT Division,25000,,34657
-2019-20,"Estate of Late Denis Ashton, Etheringtons Solicitors","Estate of Late Denis Ashton, Etheringtons Solicitors",Christian Democratic Party (Fred Nile Group),Christian Democratic Party (Fred Nile Group),25000,,34431
+2019-20,"Estate of Late Denis Ashton, Etheringtons Solicitors","Estate of Late Denis Ashton, Etheringtons Solicitors",Christian Democratic Party,Christian Democratic Party (Fred Nile Group),25000,,34431
 2019-20,Eva Edwards,Eva Edwards,Liberal,Liberal Party of Australia - ACT Division,25000,,34659
 2019-20,Evatt Tamine,Evatt Tamine,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,34504
 2019-20,Rick Smith,Mr Rick Smith,Liberal,Liberal Party of Australia,25000,,34615
@@ -79,16 +79,15 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2019-20,Colorcorp Pty Ltd ATF The Digital Print Trust,Colorcorp Pty Ltd ATF The Digital Print Trust,Liberal National Party (Qld),Liberal National Party of Queensland,22000,,34499
 2019-20,J.J. RICHARDS & SONS PTY LTD,J.J. RICHARDS & SONS PTY LTD,Liberal National Party (Qld),Liberal National Party of Queensland,22000,,34511
 2019-20,Samantha Rowe,Samantha Rowe,Labor,Australian Labor Party (Western Australian Branch),21300,,34412
-2019-20,The Australian Workers' Union,AWU THE AUSTRALIAN WORKERS' UNION NSW BRANCH,Labor,Australian Labor Party (N.S.W. Branch),20603,yes,33851
+2019-20,The Australian Workers' Union,AWU THE AUSTRALIAN WORKERS' UNION NSW BRANCH,Labor,Australian Labor Party (N.S.W. Branch),20603,,33851
 2019-20,Transcendent Australia Pty Ltd,Transcendent Australia,Liberal,Liberal Party of Australia,20568,,34648
 2019-20,Melissa McMahon,Melissa McMahon,Labor,Australian Labor Party (State of Queensland),20500,,34190
-2019-20,The Australian Workers' Union,AWU THE AUSTRALIAN WORKERS' UNION NSW BRANCH,Labor,Australian Labor Party (N.S.W. Branch),20448,yes,33852
-2019-20,The Australian Workers' Union,AWU THE AUSTRALIAN WORKERS' UNION NSW BRANCH,Labor,Australian Labor Party (N.S.W. Branch),20448,yes,33853
-2019-20,The Australian Workers' Union,AWU THE AUSTRALIAN WORKERS' UNION NSW BRANCH,Labor,Australian Labor Party (N.S.W. Branch),20448,yes,33854
-2019-20,"Australian Rail, Tram and Bus Industry Union",RTBU NATIONAL OFFICE,Labor,Australian Labor Party (N.S.W. Branch),20000,yes,33895
+2019-20,The Australian Workers' Union,AWU THE AUSTRALIAN WORKERS' UNION NSW BRANCH,Labor,Australian Labor Party (N.S.W. Branch),20448,,33852
+2019-20,The Australian Workers' Union,AWU THE AUSTRALIAN WORKERS' UNION NSW BRANCH,Labor,Australian Labor Party (N.S.W. Branch),20448,,33853
+2019-20,The Australian Workers' Union,AWU THE AUSTRALIAN WORKERS' UNION NSW BRANCH,Labor,Australian Labor Party (N.S.W. Branch),20448,,33854
+2019-20,"Australian Rail, Tram and Bus Industry Union",RTBU NATIONAL OFFICE,Labor,Australian Labor Party (N.S.W. Branch),20000,,33895
 2019-20,CFMEU ACT- Construction & General,CFMEU ACT- Construction & General,Labor,Australian Labor Party (ALP),20000,,33538
 2019-20,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU NSW Branch,Labor,Australian Labor Party (ALP),20000,,33539
-2019-20,FEC Grayndler,FEC Grayndler,Labor,Australian Labor Party (ALP),20000,,33581
 2019-20,Harold Mitchell,Harold Mitchell AC,Labor,Australian Labor Party (ALP),20000,,33601
 2019-20,Jamie Thomas Parker,Jamie Thomas Parker,Greens,The Greens NSW,20000,,34854
 2019-20,Labor Legacies Pty Ltd,Labor Legacies Pty Ltd,Labor,Australian Labor Party (State of Queensland),20000,,34169
@@ -107,7 +106,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2019-20,Yap Property Investments,Yap Property Investments,Labor,Australian Labor Party (Northern Territory) Branch,20000,,33912
 2019-20,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU CONSTRUCTION & GENERAL DIVISION NSW,Labor,Australian Labor Party (N.S.W. Branch),19673,,33855
 2019-20,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU CONSTRUCTION & GENERAL DIVISION NSW,Labor,Australian Labor Party (N.S.W. Branch),19673,,33856
-2019-20,AMWU - Australian Manufacturing Workers Union-NSW,AMWU - Australian Manufacturing Workers Union-NSW,Labor,Australian Labor Party (N.S.W. Branch),19584,,33846
+2019-20,Australian Manufacturing Workers' Union,AMWU - Australian Manufacturing Workers Union-NSW,Labor,Australian Labor Party (N.S.W. Branch),19584,,33846
 2019-20,Simon Millman,Simon Millman,Labor,Australian Labor Party (Western Australian Branch),19200,,34417
 2019-20,Sun & Sea Australia Pty Ltd,Sun & Sea Australia Pty Ltd,Liberal,Liberal Party of Australia - ACT Division,18888,,34662
 2019-20,National Building Foundation,National Building Foundation,Nationals,National Party of Australia - N.S.W.,18042,,34763
@@ -117,17 +116,17 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2019-20,Community and Public Sector Union,CPSU - COMMUNITY & PUBLIC SECTOR UNION,Labor,Australian Labor Party (N.S.W. Branch),16747,,33873
 2019-20,Meaa Media Entertainmt & Arts Alliance,MEAA MEDIA ENTERTAINMT & ARTS ALLIANCE,Labor,Australian Labor Party (N.S.W. Branch),16744,,33879
 2019-20,"Communications, Electrical and Plumbing Union of Australia",Communications Electrical Electronic Energy Information Postal Plumbing and Allied Services Union of Australia Electrical Division Queensland & Northern Territory Divisional Branch,Labor,Australian Labor Party (State of Queensland),16742,,34037
-2019-20,AMWU - Australian Manufacturing Workers Union-NSW,AMWU - Australian Manufacturing Workers Union-NSW,Labor,Australian Labor Party (N.S.W. Branch),16044,,33842
+2019-20,Australian Manufacturing Workers' Union,AMWU - Australian Manufacturing Workers Union-NSW,Labor,Australian Labor Party (N.S.W. Branch),16044,,33842
 2019-20,Macquarie Group Limited,Macquarie Group Services Australia Pty Ltd (Syd),Liberal,Liberal Party of Australia,16000,,34606
 2019-20,"Communications, Electrical and Plumbing Union of Australia",Communications Electrical Electronic Energy Information Postal Plumbing and Allied Services Union of Australia Electrical Division Queensland & Northern Territory Divisional Branch,Labor,Australian Labor Party (State of Queensland),15972,,34047
-2019-20,AMWU - Australian Manufacturing Workers Union-NSW,AMWU - Australian Manufacturing Workers Union-NSW,Labor,Australian Labor Party (N.S.W. Branch),15924,,33843
-2019-20,AMWU - Australian Manufacturing Workers Union-NSW,AMWU - Australian Manufacturing Workers Union-NSW,Labor,Australian Labor Party (N.S.W. Branch),15924,,33844
-2019-20,AMWU - Australian Manufacturing Workers Union-NSW,AMWU - Australian Manufacturing Workers Union-NSW,Labor,Australian Labor Party (N.S.W. Branch),15924,,33845
+2019-20,Australian Manufacturing Workers' Union,AMWU - Australian Manufacturing Workers Union-NSW,Labor,Australian Labor Party (N.S.W. Branch),15924,,33843
+2019-20,Australian Manufacturing Workers' Union,AMWU - Australian Manufacturing Workers Union-NSW,Labor,Australian Labor Party (N.S.W. Branch),15924,,33844
+2019-20,Australian Manufacturing Workers' Union,AMWU - Australian Manufacturing Workers Union-NSW,Labor,Australian Labor Party (N.S.W. Branch),15924,,33845
 2019-20,Australian Manufacturing Workers' Union,AUTOMOTIVE FOOD METALS ENGINEERING PRINTING & KINDRED INDUSTRIES UNION,Labor,Australian Labor Party (State of Queensland),15716,,33961
-2019-20,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH)",Labor,Australian Labor Party (N.S.W. Branch),15576,yes,33896
-2019-20,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH)",Labor,Australian Labor Party (N.S.W. Branch),15460,yes,33897
-2019-20,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH)",Labor,Australian Labor Party (N.S.W. Branch),15460,yes,33898
-2019-20,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH)",Labor,Australian Labor Party (N.S.W. Branch),15460,yes,33899
+2019-20,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH)",Labor,Australian Labor Party (N.S.W. Branch),15576,,33896
+2019-20,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH)",Labor,Australian Labor Party (N.S.W. Branch),15460,,33897
+2019-20,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH)",Labor,Australian Labor Party (N.S.W. Branch),15460,,33898
+2019-20,"Australian Rail, Tram and Bus Industry Union","RTBU RAIL, TRAM & BUS UNION (NSW BRANCH)",Labor,Australian Labor Party (N.S.W. Branch),15460,,33899
 2019-20,Christopher Flook,Christopher Flook,Liberal National Party (Qld),Liberal National Party of Queensland,15000,,34497
 2019-20,Dunkley Blue Ribbon Club,Dunkley Blue Ribbon Club,Liberal,Liberal Party of Australia (Victorian Division),15000,yes,34685
 2019-20,Minax Uriel Pty Ltd,MINAX URIEL PTY LTD,Labor,Australian Labor Party (N.S.W. Branch),15000,,33880
@@ -141,8 +140,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2019-20,United Workers Union,United Workers Union,Labor,Australian Labor Party (State of Queensland),14152,,34358
 2019-20,Anspec Pty. Limited,ANSPEC PTY. LIMITED,Liberal,"Liberal Party of Australia, NSW Division",14000,,34715
 2019-20,Eitan Neishlos,Eitan Neishlos,Liberal,"Liberal Party of Australia, NSW Division",14000,,34720
-2019-20,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),12500,yes,33952
-2019-20,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),12500,yes,33953
+2019-20,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),12500,,33952
+2019-20,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),12500,,33953
 2019-20,Melissa McMahon,Melissa McMahon,Labor,Australian Labor Party (State of Queensland),10989,,34189
 2019-20,Barry O'Rourke,Barry O'Rourke,Labor,Australian Labor Party (State of Queensland),10000,,33965
 2019-20,Crown Resorts Limited,Crown Resorts Limited,Labor,Australian Labor Party (ALP),10000,,33564
@@ -160,8 +159,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2019-20,Kim Richards,Kim Richards,Labor,Australian Labor Party (State of Queensland),7375,,34148
 2019-20,Shayne Neumann,Shayne Neumann,Labor,Australian Labor Party (State of Queensland),7282,,34249
 2019-20,"Communications, Electrical and Plumbing Union of Australia",Communications Electrical Electronic Energy Information Postal Plumbing and Allied Services Union of Australia Electrical Division Queensland & Northern Territory Divisional Branch,Labor,Australian Labor Party (State of Queensland),7168,,34044
-2019-20,WA Labor,WA Labor,Labor,Australian Labor Party (State of Queensland),6866,,34367
-2019-20,ACT Labor Canberra FEC,ACT Labor Canberra FEC,Labor,Australian Labor Party (ALP),6000,,33474
 2019-20,Trish Cowcher,Trish Cowcher,Greens,The Greens (WA) Inc,5997,,34845
 2019-20,Jared Cassidy,Jared Cassidy,Labor,Australian Labor Party (State of Queensland),5325,,34132
 2019-20,Adam Gillett,Adam Gillett,Jacqui Lambie Network,Jacqui Lambie Network,5005,,34459
@@ -173,7 +170,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2019-20,Australian Services Union,Australian Municipal Administrative Clerical and Services Union Queensland (Services and Northern Administrative) Branch,Labor,Australian Labor Party (State of Queensland),5000,yes,33944
 2019-20,Barry O'Rourke,Barry O'Rourke,Labor,Australian Labor Party (State of Queensland),5000,,33964
 2019-20,Daniel Bevis,Daniel Bevis,Labor,Australian Labor Party (State of Queensland),5000,,34056
-2019-20,FEC Bruce,FEC Bruce,Labor,Australian Labor Party (ALP),5000,,33580
 2019-20,Financial Services Council Limited,Financial Services Council,Labor,Australian Labor Party (ALP),5000,,33588
 2019-20,Jacob Varghese,Jacob Varghese,Labor,Australian Labor Party (ALP),5000,,33625
 2019-20,Labor Legacies Pty Ltd,Labor Legacies Pty Ltd,Labor,Australian Labor Party (State of Queensland),5000,,34167
@@ -191,7 +187,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2019-20,Richard Swindell,Richard Swindell,Labor,Australian Labor Party (State of Queensland),4000,,34234
 2019-20,uCommunications Pty Ltd,uCommunications Pty Ltd,Labor,Australian Labor Party (State of Queensland),4000,,34344
 2019-20,Maurice Blackburn Pty Limited,Maurice Blackburn Pty Limited,Labor,Australian Labor Party (State of Queensland),3851,,34181
-2019-20,WA Labor,WA Labor,Labor,Australian Labor Party (State of Queensland),3745,,34366
 2019-20,Australian Services Union,Australian Municipal Administrative Clerical and Services Union Queensland (Services and Northern Administrative) Branch,Labor,Australian Labor Party (State of Queensland),3600,yes,33949
 2019-20,David Hinchliffe,David Hinchliffe,Labor,Australian Labor Party (State of Queensland),3500,,34062
 2019-20,Shayne Neumann,Shayne Neumann,Labor,Australian Labor Party (State of Queensland),3360,,34248
@@ -225,7 +220,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2019-20,Daryl Sparkes,Daryl Sparkes,Labor,Australian Labor Party (State of Queensland),2000,,34060
 2019-20,David Barbagallo,David Barbagallo,Labor,Australian Labor Party (ALP),2000,,33568
 2019-20,Don Battams,Don Battams,Labor,Australian Labor Party (State of Queensland),2000,,34079
-2019-20,FEC Perth,FEC Perth,Labor,Australian Labor Party (ALP),2000,,33582
 2019-20,Graham Appleton,Graham Appleton,Labor,Australian Labor Party (State of Queensland),2000,,34100
 2019-20,Jacklyn Trad,Jacklyn Trad,Labor,Australian Labor Party (State of Queensland),2000,,34131
 2019-20,MUA SNSW Branch,MUA SNSW Branch,Labor,Australian Labor Party (ALP),2000,,33674

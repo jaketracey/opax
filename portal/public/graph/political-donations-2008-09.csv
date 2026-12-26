@@ -5,12 +5,12 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2008-09,Progressive Business Association Inc,Progressive Business Association Inc,Labor,Australian Labor Party (Victorian Branch),600000,yes,83092
 2008-09,Canberra Labor Club Ltd,Canberra Labor Club Ltd,Labor,Australian Labor Party (ACT Branch),550232,yes,82722
 2008-09,Labor Holdings Pty Ltd,Labor Holdings Pty Ltd,Labor,Australian Labor Party (State of Queensland),470000,yes,83032
-2008-09,The 500 Club,The 500 Club (WA),Liberal,Liberal Party (W.A. Division) Inc,425000,yes,83260
+2008-09,The 500 Club,The 500 Club (WA),Liberal,Liberal Party (W.A. Division) Inc,425000,,83260
 2008-09,Vapold Pty Ltd,Vapold Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),259280,yes,83322
 2008-09,Furama Pty Ltd,Furama Pty Ltd,Liberal,Liberal Party (W.A. Division) Inc,250000,,83237
 2008-09,The 500 Club,The 500 Club (VIC),Liberal,Liberal Party of Australia (Victorian Division),200000,yes,83321
 2008-09,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU Mining & Energy (QLD),Labor,Australian Labor Party (State of Queensland),189211,,83016
-2008-09,The Australian Workers' Union,Australian Workers Union,Labor,Australian Labor Party (State of Queensland),185000,yes,83002
+2008-09,The Australian Workers' Union,Australian Workers Union,Labor,Australian Labor Party (State of Queensland),185000,,83002
 2008-09,Perth Trades Hall,Perth Trades Hall,Labor,Australian Labor Party (Western Australian Branch),125537,yes,83122
 2008-09,Star City Sydney,Star City Sydney,Labor,Australian Labor Party (N.S.W. Branch),110000,,82909
 2008-09,& Mrs Ian Robert and Diane Elizabeth McCauley,Mr & Mrs Ian Robert and Diane Elizabeth McCauley,Liberal National Party (Qld),Liberal National Party of Queensland,100000,,83188
@@ -21,7 +21,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2008-09,N.A. Dandolos Pty Ltd ATF The CFMWU Trust,N.A. Dandolos Pty Ltd ATF The CFMWU Trust,Labor,Australian Labor Party (N.S.W. Branch),100000,,82891
 2008-09,Westfield Corporation Limited,Westfield Capital Corporation Limited,Labor,Australian Labor Party (ALP),100000,,82827
 2008-09,Westfield Corporation Limited,Westfield Capital Corporation Limited,Liberal,Liberal Party of Australia,100000,,83297
-2008-09,"Liquor Hopitality and Miscellaneous Workers Union, NSW Branch","Liquor Hopitality and Miscellaneous Workers Union, NSW Branch",Labor,Australian Labor Party (N.S.W. Branch),96681,,82884
+2008-09,LHMU,"Liquor Hopitality and Miscellaneous Workers Union, NSW Branch",Labor,Australian Labor Party (N.S.W. Branch),96681,,82884
 2008-09,Free Enterprise Foundation,Free Enterprise Foundation,Liberal,Liberal Party of Australia,95000,yes,83278
 2008-09,Michael Hart,Mr Michael Hart,Liberal National Party (Qld),Liberal National Party of Queensland,82000,,83197
 2008-09,Health Services Union,Health Services Union,Labor,Australian Labor Party (N.S.W. Branch),81550,,82872
@@ -67,7 +67,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2008-09,Sixmilebridge Pty Limited,Sixmilebridge Pty Limited,Liberal,Liberal Party of Australia,40000,,83293
 2008-09,Telstra Corporation Limited,Telstra,Labor,Australian Labor Party (N.S.W. Branch),40000,,82915
 2008-09,The MAC Services Group Limited,The MAC Services Group Limited,Labor,Australian Labor Party (State of Queensland),40000,,83061
-2008-09,Australian Manufacturing Workers' Union,Australian Manufacturing Workers Union,Labor,Australian Labor Party (Western Australian Branch),39693,,83100
+2008-09,Australian Manufacturing Workers Union,Australian Manufacturing Workers Union,Labor,Australian Labor Party (Western Australian Branch),39693,,83100
 2008-09,Coca-Cola Amatil Limited,Coca-Cola Amatil Limited,Labor,Australian Labor Party (ALP),38900,,82759
 2008-09,KPMG,KPMG Australia,Labor,Australian Labor Party (State of Queensland),38500,,83030
 2008-09,Australian Services Union of NSW & ACT (Services) Branch,Australian Services Union of NSW & ACT (Services) Branch,Labor,Australian Labor Party (N.S.W. Branch),37969,yes,82845
@@ -83,10 +83,10 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2008-09,Australian Services Union,Australian Services Union - QLD Services Branch,Labor,Australian Labor Party (State of Queensland),35000,,82998
 2008-09,Karimbla Construction,Karimbla Construction,Labor,Australian Labor Party (State of Queensland),35000,,83029
 2008-09,Murray 250 Club,Murray 250 Club,Liberal,Liberal Party of Australia (Victorian Division),35000,,83317
-2008-09,The Australian Workers' Union,Australian Workers Union,Labor,Australian Labor Party (State of Queensland),35000,yes,83000
+2008-09,The Australian Workers' Union,Australian Workers Union,Labor,Australian Labor Party (State of Queensland),35000,,83000
 2008-09,& Mrs P & C Bleijie,Mr & Mrs P & C Bleijie,Liberal National Party (Qld),Liberal National Party of Queensland,33656,,83189
 2008-09,Minter Ellison,Minter Ellison,Labor,Australian Labor Party (N.S.W. Branch),33000,,82890
-2008-09,The Australian Workers' Union,Australian Workers Union,Labor,Australian Labor Party (State of Queensland),32200,yes,83001
+2008-09,The Australian Workers' Union,Australian Workers Union,Labor,Australian Labor Party (State of Queensland),32200,,83001
 2008-09,Infrastructure Delivery Australia Pty Ltd,Infrastructure Delivery Australia Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,31000,,83172
 2008-09,J.J. Richards & Sons Pty Ltd,J J Richards & Sons Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,31000,,83173
 2008-09,Australian Hotels Association,Australian Hotels Association (SA Branch),Labor,Australian Labor Party (South Australian Branch),30000,,82970
@@ -132,7 +132,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2008-09,Technology One,Technology One,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,83216
 2008-09,Warrenglen Pty Ltd,Warrenglen Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,25000,,83218
 2008-09,Wesfarmers Limited,Wesfarmers Ltd,Labor,Australian Labor Party (Western Australian Branch),25000,,83130
-2008-09,"Liquor, Hospitality and Miscellaneous Union",LHMU,Labor,Australian Labor Party (State of Queensland),24620,,83037
+2008-09,LHMU,LHMU,Labor,Australian Labor Party (State of Queensland),24620,,83037
 2008-09,Transport Workers Union of Australia,Transport Workers Union of Australia - NSW Branch,Labor,Australian Labor Party (N.S.W. Branch),23824,yes,82927
 2008-09,"Communications, Electrical and Plumbing Union of Australia",Communications Electrical Plumbing Union NSW P & T Branch,Labor,Australian Labor Party (N.S.W. Branch),22496,,82856
 2008-09,CPR Communication & Public Relations P/L,CPR Communication & Public Relations P/L,Labor,Australian Labor Party (N.S.W. Branch),22000,,82857
@@ -168,10 +168,10 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2008-09,Garda Proprietary,Garda Proprietary,Liberal,Liberal Party of Australia,20000,,83279
 2008-09,Halikos Pty Ltd,Halikos Pty Ltd,Country Liberal Party (NT),Country Liberal Party (NT),20000,,83144
 2008-09,Hutchinson Builders,Hutchinson Builders,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,83171
+2008-09,LHMU,LHMU,Labor,Australian Labor Party (Tasmanian Branch),20000,,83070
 2008-09,Lambhill Pty Ltd,Lambhill Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,83178
 2008-09,Leighton Holdings,Leighton Holdings Limited,Labor,Australian Labor Party (State of Queensland),20000,,83034
 2008-09,Lion Nathan,Lion Nathan,Labor,Australian Labor Party (State of Queensland),20000,,83038
-2008-09,"Liquor, Hospitality and Miscellaneous Union",LHMU,Labor,Australian Labor Party (Tasmanian Branch),20000,,83070
 2008-09,"Liquor, Hospitality and Miscellaneous Union","Liquor, Hospitality and Miscellaneous Union - WA Branch",Labor,Australian Labor Party (Western Australian Branch),20000,,83117
 2008-09,"Liquor, Hospitality and Miscellaneous Union","Liquor, Hospitality and Miscellaneous Union - WA Branch",Labor,Australian Labor Party (Western Australian Branch),20000,,83118
 2008-09,Meriton Apartments Pty Limited,Meriton Apartments Pty Limited,Liberal,"Liberal Party of Australia, NSW Division",20000,,83379
@@ -195,7 +195,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2008-09,Wesfarmers Limited,Wesfarmers Limited,Labor,Australian Labor Party (ALP),20000,,82826
 2008-09,Wesfarmers Limited,Wesfarmers Ltd,Liberal,Liberal Party of Australia,20000,,83296
 2008-09,Shane Moon,Mr Shane Moon,Liberal National Party (Qld),Liberal National Party of Queensland,19000,,83200
-2008-09,The Australian Workers' Union,The Australian Workers Union - Newcastle & Northern Regions Br,Labor,Australian Labor Party (N.S.W. Branch),18340,yes,82917
+2008-09,The Australian Workers' Union,The Australian Workers Union - Newcastle & Northern Regions Br,Labor,Australian Labor Party (N.S.W. Branch),18340,,82917
 2008-09,"Communications, Electrical and Plumbing Union of Australia",CEPU - Electrical Division (Queensland),Labor,Australian Labor Party (State of Queensland),17124,,83012
 2008-09,Sylvia Hale,Sylvia Hale,Greens,The Greens NSW,17092,,83479
 2008-09,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU Mining & Energy (QLD),Labor,Australian Labor Party (State of Queensland),17000,,83017
@@ -227,9 +227,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2008-09,Health Solutions (WA) Pty Ltd,Health Solutions (WA) Pty Ltd,Labor,Australian Labor Party (Western Australian Branch),15000,,83111
 2008-09,JGA Concreting Pty Ltd,JGA Concreting Pty Ltd,Country Liberal Party (NT),Country Liberal Party (NT),15000,,83145
 2008-09,Keller Civil Engineers Pty Ltd,Keller Civil Engineers Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",15000,,83364
+2008-09,LHMU,LHMU,Labor,Australian Labor Party (State of Queensland),15000,,83036
+2008-09,LHMU,LHMU,Labor,Australian Labor Party (Western Australian Branch),15000,,83113
 2008-09,Leighton Holdings,Leighton Holdings Limited,Labor,Australian Labor Party (Western Australian Branch),15000,,83112
-2008-09,"Liquor, Hospitality and Miscellaneous Union",LHMU,Labor,Australian Labor Party (State of Queensland),15000,,83036
-2008-09,"Liquor, Hospitality and Miscellaneous Union",LHMU,Labor,Australian Labor Party (Western Australian Branch),15000,,83113
 2008-09,"Liquor, Hospitality and Miscellaneous Union","Liquor, Hospitality and Miscellaneous Union - WA Branch",Labor,Australian Labor Party (Western Australian Branch),15000,,83116
 2008-09,Mr Ross Russell,Mr Ross Russell,Australian Citizens Party,Australian Citizens Party,15000,,82703
 2008-09,NSW Business Chamber,NSW Business Chamber Limited,Liberal,"Liberal Party of Australia, NSW Division",15000,,83382
@@ -244,7 +244,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2008-09,Thomas Hotels,Thomas Hotels,Labor,Australian Labor Party (N.S.W. Branch),15000,,82919
 2008-09,Westralia Airports Corporation,Westralia Airports Corporation Pty Ltd,Labor,Australian Labor Party (Western Australian Branch),15000,,83133
 2008-09,Adrian Raedel,Mr Adrian Raedel,Liberal National Party (Qld),Liberal National Party of Queensland,14600,,83191
-2008-09,Mr Ray Moran,Mr Ray Moran,Christian Democratic Party (Fred Nile Group) WA Branch,Christian Democratic Party (Fred Nile Group) WA Branch,14250,,83137
+2008-09,Mr Ray Moran,Mr Ray Moran,Christian Democratic Party,Christian Democratic Party (Fred Nile Group) WA Branch,14250,,83137
 2008-09,Richard Towson,Mr Richard Towson,Liberal National Party (Qld),Liberal National Party of Queensland,14213,,83199
 2008-09,and Ms Colin and Anne Law,Mr and Ms Colin and Anne Law,One Nation,One Nation Queensland Division,14000,,83458
 2008-09,AGL Energy Limited,AGL Energy,Labor,Australian Labor Party (N.S.W. Branch),13750,,82834

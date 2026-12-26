@@ -2,7 +2,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2011-12,Cormack Foundation,Cormack Foundation,Liberal,Liberal Party of Australia (Victorian Division),2300000,yes,72011
 2011-12,Canberra Labor Club,Canberra Labor Club,Labor,Australian Labor Party (ACT Branch),738579,yes,70874
 2011-12,John Curtin House Ltd,John Curtin House Ltd,Labor,Australian Labor Party (ALP),500000,yes,71115
-2011-12,"Free Enterprise Foundation, The","Free Enterprise Foundation, The",Liberal,Liberal Party of Australia,490000,,71949
+2011-12,The Free Enterprise Foundation,"Free Enterprise Foundation, The",Liberal,Liberal Party of Australia,490000,yes,71949
 2011-12,Canberra Labor Club,Canberra Labor Club,Labor,Australian Labor Party (ACT Branch),300000,yes,70875
 2011-12,John Curtin House Ltd,John Curtin House Ltd,Labor,Australian Labor Party (ALP),300000,yes,71118
 2011-12,Vapold Pty Ltd,Vapold Pty Ltd,Liberal,Liberal Party of Australia (Victorian Division),291653,yes,72035
@@ -32,7 +32,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2011-12,Australia and New Zealand Banking Group Limited,ANZ Banking Group Ltd (Aust),Labor,Australian Labor Party (ALP),80000,,70904
 2011-12,Australia and New Zealand Banking Group Limited,ANZ Banking Group Limited,Liberal,Liberal Party of Australia,80000,,71929
 2011-12,John McEwen House Pty Ltd,John McEwen House Pty Ltd,Nationals,National Party of Australia,80000,yes,72061
-2011-12,FEC Isaacs,FEC Isaacs,Labor,Australian Labor Party (ALP),75000,,71046
 2011-12,Jonwen Investments Pty Ltd,Jonwen Investments Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,75000,,71843
 2011-12,Village Roadshow Limited,Village Roadshow,Liberal National Party (Qld),Liberal National Party of Queensland,75000,,71894
 2011-12,Scoresby City Club,Scoresby City Club,Liberal,Liberal Party of Australia (Victorian Division),61050,yes,72032
@@ -87,7 +86,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2011-12,Investment Holdings Pty Ltd,Investment Holdings Pty Ltd,Labor,Australian Labor Party (Northern Territory) Branch,25000,,71654
 2011-12,JJ Richards & Sons Pty Ltd,JJ Richards & Sons Pty Ltd,Liberal,Liberal Party of Australia,25000,,71954
 2011-12,Jefferson Investments Pty Ltd,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia,25000,,71952
-2011-12,Kooyong Electorate Council,Kooyong Electorate Council,Liberal,Liberal Party of Australia,25000,,71955
 2011-12,Liberal Foundation Inc.,Liberal Foundation Inc.,Liberal,Liberal Party of Australia (S.A. Division),25000,yes,72004
 2011-12,Lion Pty Ltd,Lion,Liberal,"Liberal Party of Australia, NSW Division",25000,,72050
 2011-12,Margaret Quirk,Margaret Quirk,Labor,Australian Labor Party (Western Australian Branch),25000,,71756
@@ -170,7 +168,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2011-12,Brad Bishop,Brad Bishop,Liberal National Party (Qld),Liberal National Party of Queensland,12500,,71811
 2011-12,Henbourne P/L,Henbourne P/L,Labor,Australian Labor Party (State of Queensland),12500,,71709
 2011-12,PERSONNEL CONTRACTING,PERSONNEL CONTRACTING,Australian Christians,Australian Christians,12500,,70836
-2011-12,PERSONNEL CONTRACTING,PERSONNEL CONTRACTING,Christian Democratic Party (Fred Nile Group) WA Branch,Christian Democratic Party (Fred Nile Group) WA Branch,12500,,71772
+2011-12,PERSONNEL CONTRACTING,PERSONNEL CONTRACTING,Christian Democratic Party,Christian Democratic Party (Fred Nile Group) WA Branch,12500,,71772
 2011-12,NSW Minerals Council Limited,NSW Minerals Council,Nationals,National Party of Australia - N.S.W.,12400,,72073
 2011-12,Billbergia Group,Billbergia Pty Ltd,Liberal National Party (Qld),Liberal National Party of Queensland,12000,,71809
 2011-12,Weidong Liu,Weidong Liu,Labor,Australian Labor Party (ALP),11000,,71535

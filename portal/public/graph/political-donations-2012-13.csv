@@ -10,7 +10,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2012-13,Pratt Holdings Pty Ltd,Pratt Holdings Pty Ltd,Liberal,Liberal Party of Australia,250000,,68058
 2012-13,Washington H Soul Pattinson and Company Limited,Washington H. Soul Pattinson,Liberal,Liberal Party of Australia,250000,,68073
 2012-13,"Shop, Distributive and Allied Employees Association",SDA National,Labor,Australian Labor Party (ALP),229507,,67128
-2012-13,"Free Enterprise Foundation, The","Free Enterprise Foundation, The",Liberal,Liberal Party of Australia,225000,,68020
+2012-13,The Free Enterprise Foundation,"Free Enterprise Foundation, The",Liberal,Liberal Party of Australia,225000,yes,68020
 2012-13,Balmoral Pastoral Pty Ltd,Balmoral Pastoral Pty Ltd,Liberal,Liberal Party of Australia,200000,,68007
 2012-13,Wei Wah International Trading Pty Ltd,WEI WAH INTERNATIONAL TRADING PTY LTD,Labor,Australian Labor Party (N.S.W. Branch),200000,,67442
 2012-13,Australian Manufacturing Workers' Union,AMWU National,Labor,Australian Labor Party (ALP),152313,,66703
@@ -29,7 +29,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2012-13,Community and Public Sector Union,CPSU National,Labor,Australian Labor Party (ALP),109547,,66819
 2012-13,1973 Foundation Trust,1973 Foundation Trust,Labor,Australian Labor Party (ACT Branch),100000,,66681
 2012-13,Australian Hotels Association,Australian Hotels Association - Victoria,Liberal,Liberal Party of Australia,100000,,68006
-2012-13,Australian Manufacturers Workers Union (NSW),Australian Manufacturers Workers Union (NSW),Labor,Australian Labor Party (ALP),100000,,66755
+2012-13,Australian Manufacturing Workers' Union,Australian Manufacturers Workers Union (NSW),Labor,Australian Labor Party (ALP),100000,,66755
 2012-13,Cabcharge Australia Ltd,Cabcharge Australia Pty Ltd,Liberal,Liberal Party of Australia,100000,,68010
 2012-13,Clubs NSW,Clubs NSW,Liberal,Liberal Party of Australia,100000,,68011
 2012-13,Halikos Pty Ltd,Halikos Pty Ltd,Country Liberal Party (NT),Country Liberal Party (NT),100000,,67850
@@ -40,11 +40,10 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2012-13,NT House Pty Ltd,NT House Pty Ltd,Liberal,Liberal Party (W.A. Division) Inc,100000,,67975
 2012-13,Norman Pater,Norman Pater,Greens,The Greens (WA) Inc,100000,,68280
 2012-13,Sporting Shooters Association of Australia,Sporting Shooters of Australia Association Qld,Katter's Australian Party,Katter's Australian Party (KAP),100000,,67884
-2012-13,Sturt FEC,Sturt FEC,Liberal,Liberal Party of Australia,100000,,68066
 2012-13,Trepang Services Pty Ltd,Trepang Services Pty Ltd,Liberal,Liberal Party of Australia,100000,,68069
 2012-13,Virtual Genius Pty Ltd,Virtual Genius Pty Ltd,Liberal,Liberal Party (W.A. Division) Inc,100000,,67995
-2012-13,Yuhu Group (Australia) Pty Ltd,YUHU GROUP (AUSTRALIA) PTY LTD,Labor,Australian Labor Party (N.S.W. Branch),100000,,67443
-2012-13,Yuhu Group (Australia) Pty Ltd,YUHU GROUP (AUSTRALIA) PTY LTD,Labor,Australian Labor Party (N.S.W. Branch),100000,,67444
+2012-13,YUHU GROUP (AUSTRALIA) PTY LTD,YUHU GROUP (AUSTRALIA) PTY LTD,Labor,Australian Labor Party (N.S.W. Branch),100000,,67443
+2012-13,YUHU GROUP (AUSTRALIA) PTY LTD,YUHU GROUP (AUSTRALIA) PTY LTD,Labor,Australian Labor Party (N.S.W. Branch),100000,,67444
 2012-13,Regional Express Holdings Ltd,Regional Express,Nationals,National Party of Australia,95700,,68202
 2012-13,Halikos Pty Ltd,Halikos Pty Ltd,Labor,Australian Labor Party (Northern Territory) Branch,90000,,67453
 2012-13,Australia and New Zealand Banking Group Limited,ANZ Banking Group Ltd (Aust),Labor,Australian Labor Party (ALP),80000,,66706
@@ -65,8 +64,8 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2012-13,Darryl Moore,Darryl Moore,Liberal,Liberal Party (W.A. Division) Inc,50000,,67948
 2012-13,Darwin Steelworks Pty Ltd,Darwin Steelworks Pty Ltd,Country Liberal Party (NT),Country Liberal Party (NT),50000,,67843
 2012-13,Douglas Kefford Capital Pty Ltd,Douglas Kefford Capital Pty Ltd,Nationals,National Party of Australia - Victoria,50000,,68216
-2012-13,Electrical Trades Union of Australia,Electrical Trades Union,Greens,"Australian Greens, Victorian Branch",50000,yes,66680
-2012-13,Electrical Trades Union of Australia,Electrical Trades Union Vic,Katter's Australian Party,Katter's Australian Party (KAP),50000,yes,67881
+2012-13,Electrical Trades Union of Australia,Electrical Trades Union,Greens,"Australian Greens, Victorian Branch",50000,,66680
+2012-13,Electrical Trades Union of Australia,Electrical Trades Union Vic,Katter's Australian Party,Katter's Australian Party (KAP),50000,,67881
 2012-13,Hanssen Pty Ltd,Hanssen Pty Ltd,Nationals,National Party of Australia (WA) Inc,50000,,68223
 2012-13,Jacinta Brown,Jacinta Brown,Rise Up Australia Party,Rise Up Australia Party,50000,,68239
 2012-13,Jefferson Investments Pty Ltd,Jefferson Investments Pty Ltd,Liberal,Liberal Party of Australia,50000,,68029
@@ -104,11 +103,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2012-13,United Voice,United Voice,Labor,Australian Labor Party (Victorian Branch),40000,,67789
 2012-13,United Voice,"United Voice, SA Branch",Labor,Australian Labor Party (South Australian Branch),36000,,67476
 2012-13,88 Terrace Road Pty Ltd,88 Terrace Road Pty Ltd,Liberal,Liberal Party (W.A. Division) Inc,30000,,67932
-2012-13,Flinders Electorate Council,Flinders Electorate Council,Liberal,Liberal Party of Australia,30000,,68019
 2012-13,Goldtime Holdings Pty Ltd,Goldtime Holdings Pty Ltd,Nationals,National Party of Australia (WA) Inc,30000,,68222
 2012-13,Jape Kong Su Nominees,Jape Kong Su Nominees Pty Ltd,Country Liberal Party (NT),Country Liberal Party (NT),30000,,67851
 2012-13,Jon Fogarty,Jon Fogarty,Liberal,Liberal Party (W.A. Division) Inc,30000,,67961
-2012-13,Kooyong Electorate Council,Kooyong Electorate Council,Liberal,Liberal Party of Australia,30000,,68033
 2012-13,Liberal Foundation Inc,Liberal Foundation Inc,Liberal,Liberal Party of Australia (S.A. Division),30000,yes,68084
 2012-13,NEC IT Services,NEC IT Services,Labor,Australian Labor Party (Northern Territory) Branch,30000,,67459
 2012-13,Paspaley Pearls Pty Ltd,Paspaley Pearls Pty Ltd,Country Liberal Party (NT),Country Liberal Party (NT),30000,,67866
@@ -161,7 +158,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2012-13,Australian Outback Tours,Australian Outback Tours,Liberal,"Liberal Party of Australia, NSW Division",20000,,68140
 2012-13,Australian Outback Travel Company Pty Ltd,Australian Outback Travel,Liberal,"Liberal Party of Australia, NSW Division",20000,,68141
 2012-13,Australian Services Union,"Australian Services Union, SA Branch",Labor,Australian Labor Party (South Australian Branch),20000,,67469
-2012-13,Bradfield FEC,Bradfield FEC,Liberal,Liberal Party of Australia,20000,,68008
 2012-13,CBD Energy Limited,CBD Energy,Liberal,"Liberal Party of Australia, NSW Division",20000,,68147
 2012-13,CSG Limited,CSG,Labor,Australian Labor Party (Northern Territory) Branch,20000,,67450
 2012-13,CSG Limited,CSG Limited,Country Liberal Party (NT),Country Liberal Party (NT),20000,,67842
@@ -216,7 +212,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2012-13,Warren Malcolm,Warren Malcolm,Secular Party of Australia,Secular Party of Australia,20000,,68240
 2012-13,Western Areas NL,Western Areas NL,Liberal,Liberal Party (W.A. Division) Inc,20000,,67997
 2012-13,Wyllie Group Pty Ltd,Wyllie Group,Liberal,Liberal Party (W.A. Division) Inc,20000,,68001
-2012-13,Yuhu Group (Australia) Pty Ltd,Yuhu Group (Australia) Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",20000,,68183
+2012-13,YUHU GROUP (AUSTRALIA) PTY LTD,Yuhu Group (Australia) Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",20000,,68183
 2012-13,Restuarant & Catering,Restuarant & Catering,Liberal,"Liberal Party of Australia, NSW Division",19898,,68166
 2012-13,Beechwod Homes (NSW) Pty Ltd,Beechwod Homes (NSW) Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",19200,,68144
 2012-13,United Voice,United Voice NSW,Labor,Australian Labor Party (N.S.W. Branch),18500,,67430
@@ -259,7 +255,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2012-13,Mineral Resources Limited,Mineral Resources,Labor,Australian Labor Party (Western Australian Branch),15000,,67803
 2012-13,NT House Pty Ltd,NT House Pty Ltd,Nationals,National Party of Australia,15000,,68200
 2012-13,Parsons Brinckerhoff Australia Pty Ltd,Parsons Brinckerhoff Australia Pty Ltd,Liberal,"Liberal Party of Australia, NSW Division",15000,,68165
-2012-13,Riverina Electorate Council,Riverina Electorate Council,Nationals,National Party of Australia,15000,,68203
 2012-13,Rusca Bros Mining Pty Ltd,Rusca Bros Mining Pty Ltd,Labor,Australian Labor Party (Northern Territory) Branch,15000,,67466
 2012-13,Stangways / Batrob Group,Stangways / Batrob Group,Country Liberal Party (NT),Country Liberal Party (NT),15000,,67874
 2012-13,The 500 Club,The 500 Club,Liberal,Liberal Party (W.A. Division) Inc,15000,yes,67983
@@ -308,7 +303,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2012-13,RTBU National,RTBU National,Labor,Australian Labor Party (ALP),9028,,67102
 2012-13,CLP Gifts & Legacies Pty Ltd,CLP Gifts & Legacies Pty Ltd,Country Liberal Party (NT),Country Liberal Party (NT),9000,yes,67838
 2012-13,Ruth Greble,Ruth Greble,Greens,The Greens (WA) Inc,9000,,68290
-2012-13,SA Progressive Business Inc,SA Progressive Business Incorporated,Labor,Australian Labor Party (ALP),8960,yes,67118
+2012-13,SA Progressive Business Incorporated,SA Progressive Business Incorporated,Labor,Australian Labor Party (ALP),8960,yes,67118
 2012-13,Thompson Health Care,Thompson Health Care,Liberal,"Liberal Party of Australia, NSW Division",7000,,68177
 2012-13,Ruth Greble,Ruth Greble,Greens,The Greens (WA) Inc,5500,,68289
 2012-13,Peter Sherwood Himself,Peter Sherwood Himself,Labor,Australian Labor Party (State of Queensland),5100,,67686
@@ -330,7 +325,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2012-13,Springfield Land Corporation,Springfield Land Corporation,Labor,Australian Labor Party (State of Queensland),5000,,67724
 2012-13,Springfield Land Corporation,Springfield Land Corporation,Labor,Australian Labor Party (State of Queensland),5000,,67726
 2012-13,Springfield Land Corporation,Springfield Land Corporation,Labor,Australian Labor Party (State of Queensland),5000,,67727
-2012-13,The Australian Workers' Union,Australian Workers Union - Victoria,Labor,Australian Labor Party (State of Queensland),5000,yes,67515
+2012-13,The Australian Workers' Union,Australian Workers Union - Victoria,Labor,Australian Labor Party (State of Queensland),5000,,67515
 2012-13,The Violet Bobin Trust,The Violet Bobin Trust,Labor,Australian Labor Party (State of Queensland),5000,yes,67738
 2012-13,Toga Pty Ltd,Toga Group,Labor,Australian Labor Party (ALP),5000,,67248
 2012-13,Total Staffing Solutions,Total Staffing Solutions,Labor,Australian Labor Party (State of Queensland),5000,,67740

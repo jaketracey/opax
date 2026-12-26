@@ -34,7 +34,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,Sporting Shooters Association of Australia,Sporting Shooters Association of Australia (QLD) Inc,Katter's Australian Party,Katter's Australian Party (KAP),100000,,29873
 2020-21,United Workers Union,United Workers Union,Labor,Australian Labor Party (State of Queensland),98570,,29717
 2020-21,Mineral Resources Limited,Mineral Resources,Labor,Australian Labor Party (Western Australian Branch),92400,,29799
-2020-21,Australian Services Union,Australian Services Union,Labor,Australian Labor Party (Western Australian Branch),84500,yes,29770
+2020-21,Australian Services Union,Australian Services Union,Labor,Australian Labor Party (Western Australian Branch),84500,,29770
 2020-21,Padmanabhan Ramanathan,Padmanabhan Ramanathan,Labor,Australian Labor Party (Western Australian Branch),79791,,29803
 2020-21,Aus Gold Mining Group Pty Ltd,Aus Gold Mining Group Limited,Liberal,Liberal Party of Australia,77777,,30009
 2020-21,Mineral Resources Limited,Mineral Resources Ltd,Liberal,Liberal Party (W.A. Division) Inc,70000,,29983
@@ -144,7 +144,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,Chiu Ling Ngooi,Chiu Ling Ngooi,Australian Christians,Australian Christians,20000,,28315
 2020-21,Christine Bayliss,Christine Bayliss,Liberal,Liberal Party of Australia (Victorian Division),20000,,30217
 2020-21,David Mactaggart,David Mactaggart,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,29895
-2020-21,"Ecovis Clark Jacobs,",ECOVIS CLARK JACOBS,Liberal,"Liberal Party of Australia, NSW Division",20000,,30243
+2020-21,Ecovis Clark Jacobs,ECOVIS CLARK JACOBS,Liberal,"Liberal Party of Australia, NSW Division",20000,,30243
 2020-21,Gabrielle and John Hull,Gabrielle and John Hull,Liberal National Party (Qld),Liberal National Party of Queensland,20000,,29906
 2020-21,Gold Fusion Pty Ltd,Gold Fusion,Labor,Australian Labor Party (Western Australian Branch),20000,,29785
 2020-21,Gold Right Pty Ltd,Gold Right Pty Ltd,Labor,Australian Labor Party (Western Australian Branch),20000,,29786
@@ -187,7 +187,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,Jarrod Sierocki,Jarrod Sierocki,Liberal National Party (Qld),Liberal National Party of Queensland,18000,,29917
 2020-21,Jarrod Sierocki,Jarrod Sierocki,Liberal National Party (Qld),Liberal National Party of Queensland,18000,,29918
 2020-21,Mark Folkard,Mark Folkard,Labor,Australian Labor Party (Western Australian Branch),18000,,29796
-2020-21,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),17500,yes,28972
+2020-21,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),17500,,28972
 2020-21,Sitzler Pty Ltd,Sitzler Pty Ltd,Country Liberal Party (NT),Country Liberal Party (NT),17500,,29855
 2020-21,United Workers Union,United Workers Union,Labor,Australian Labor Party (State of Queensland),17000,,29713
 2020-21,Morgans Financial Limited,Morgans Financial Limited,Labor,Australian Labor Party (State of Queensland),16500,,29424
@@ -265,7 +265,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,Australian Manufacturing Workers' Union,AUTOMOTIVE FOOD METALS ENGINEERING PRINTING & KINDRED INDUSTRIES UNION,Labor,Australian Labor Party (State of Queensland),7758,,28997
 2020-21,Australian Manufacturing Workers' Union,AUTOMOTIVE FOOD METALS ENGINEERING PRINTING & KINDRED INDUSTRIES UNION,Labor,Australian Labor Party (State of Queensland),7758,,28998
 2020-21,Queensland Council of Unions,Queensland Council of Unions,Labor,Australian Labor Party (State of Queensland),7570,,29484
-2020-21,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),7500,yes,28977
+2020-21,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),7500,,28977
 2020-21,Donald Brown,Donald Brown,Labor,Australian Labor Party (State of Queensland),7500,,29168
 2020-21,Queensland Hotels Association,Queensland Hotels Association Union of Employers,Labor,Australian Labor Party (State of Queensland),7500,,29491
 2020-21,Brian Marlow,"MARLOW, BRIAN",Liberal,"Liberal Party of Australia, NSW Division",7000,,30253
@@ -302,7 +302,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,Australian Manufacturing Workers' Union,AUTOMOTIVE FOOD METALS ENGINEERING PRINTING & KINDRED INDUSTRIES UNION,Labor,Australian Labor Party (State of Queensland),5000,,28989
 2020-21,"Australian Rail, Tram and Bus Industry Union",Australian Rail Tram & Bus Industry Union (Queensland Branch),Labor,Australian Labor Party (State of Queensland),5000,yes,28983
 2020-21,Australian Services Union,Australian Municipal Administrative Clerical and Services Union Queensland (Services and Northern Administrative) Branch,Labor,Australian Labor Party (State of Queensland),5000,yes,28961
-2020-21,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),5000,yes,28976
+2020-21,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),5000,,28976
 2020-21,Bernard Stapleton,Bernard Stapleton,Labor,Australian Labor Party (State of Queensland),5000,,29008
 2020-21,"Communications, Electrical and Plumbing Union of Australia",CEPU Plumbing Division,Labor,Australian Labor Party (State of Queensland),5000,,29057
 2020-21,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU CONSTRUCTION & GENERAL DIVISION NATIONAL OFFICE,Labor,Australian Labor Party (State of Queensland),5000,,29064
@@ -352,7 +352,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,David Hinchliffe,David Hinchliffe,Labor,Australian Labor Party (State of Queensland),4500,,29144
 2020-21,Transport Workers Union of Australia,Transport Workers Union of Australia Queensland Branch,Labor,Australian Labor Party (State of Queensland),4500,,29687
 2020-21,Community and Public Sector Union,CPSU PSU Group,Labor,Australian Labor Party (State of Queensland),4193,,29107
-2020-21,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),4032,yes,28974
+2020-21,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),4032,,28974
 2020-21,Mark Furner,Mark Furner,Labor,Australian Labor Party (State of Queensland),4000,,29381
 2020-21,Paraway Transit Pty Ltd,Paraway Transit Pty Ltd,Labor,Australian Labor Party (State of Queensland),4000,,29448
 2020-21,PricewaterhouseCoopers,PricewaterhouseCoopers,Labor,Australian Labor Party (State of Queensland),4000,,29469
@@ -407,9 +407,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2020-21,Industrial Recovery Services Pty. Limited,Industrial Recovery Services Pty. Limited,Labor,Australian Labor Party (State of Queensland),2750,,29253
 2020-21,"Construction, Forestry, Maritime, Mining and Energy Union",Construction Forestry Mining and Energy Industrial Union of Employees Queensland,Labor,Australian Labor Party (State of Queensland),2745,,29100
 2020-21,"Queensland Services, Industrial Union of Employees","Queensland Services, Industrial Union of Employees",Labor,Australian Labor Party (State of Queensland),2745,yes,29503
-2020-21,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2500,yes,28973
-2020-21,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2500,yes,28975
-2020-21,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2500,yes,28978
+2020-21,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2500,,28973
+2020-21,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2500,,28975
+2020-21,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),2500,,28978
 2020-21,Bowen Pipeline Company ATF Bowen Pipeline Unit Trust,Bowen Pipeline Company ATF Bowen Pipeline Unit Trust,Labor,Australian Labor Party (State of Queensland),2500,,29016
 2020-21,Jan Knight,Jan Knight,Greens,The Greens (WA) Inc,2500,,30374
 2020-21,Kerry Shine,Kerry Shine,Labor,Australian Labor Party (State of Queensland),2500,,29323

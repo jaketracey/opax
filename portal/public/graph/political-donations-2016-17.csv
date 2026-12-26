@@ -22,14 +22,12 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2016-17,Labor Holdings Pty Ltd,Labor Holdings Pty Ltd,Labor,Australian Labor Party (State of Queensland),150000,yes,49466
 2016-17,"Shop, Distributive and Allied Employees Association",Shop Distributive Association SA Branch,Labor,Australian Labor Party (South Australian Branch),150000,,49286
 2016-17,United Petroleum Pty Ltd,United Petroleum Pty Ltd,Katter's Australian Party,Katter's Australian Party (KAP),150000,,49775
-2016-17,Family First,Family First,Australian Conservatives,Australian Conservatives,129600,,48782
 2016-17,The Australian Workers' Union,AWU WA Branch,Labor,Australian Labor Party (Western Australian Branch),124957,,49664
 2016-17,Labor Holdings Pty Ltd,Labor Holdings Pty Ltd,Labor,Australian Labor Party (State of Queensland),120000,yes,49469
 2016-17,Labor Holdings Pty Ltd,Labor Holdings Pty Ltd,Labor,Australian Labor Party (State of Queensland),120000,yes,49471
 2016-17,Ian Wall,Mr Ian Wall OAM,Liberal,Liberal Party of Australia (S.A. Division),105000,,50003
 2016-17,Pamela Wall,Mrs Pam Wall,Liberal,Liberal Party of Australia (S.A. Division),105000,,50004
 2016-17,Cook Endeavour Forum,Cook Endeavour Forum,Liberal,Liberal Party of Australia,100000,,49916
-2016-17,Curtin Liberal Federal Campaign,Curtin Liberal Federal Campaign,Liberal,Liberal Party of Australia,100000,,49921
 2016-17,Geoffrey Thomas,Mr Geoffrey Thomas,Liberal,Liberal Party of Australia,100000,,49939
 2016-17,National Automotive Leasing and Salary Packaging Association,National Automotive Leasing & Salary Packaging Association,Labor,Australian Labor Party (ALP),100000,,49052
 2016-17,Estate of Ian Rudd,Estate of Ian Rudd,Greens,Australian Greens,94800,,48786
@@ -39,7 +37,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2016-17,JEFFERSON INVESTMENTS PTY LTD,JEFFERSON INVESTMENTS PTY LTD,Liberal,Liberal Party (W.A. Division) Inc,60000,,49860
 2016-17,PFD Food Services,PFD Food Services,Liberal,Liberal Party of Australia,55000,,49948
 2016-17,Randazzo C&G Developements Pty Ltd,Randazzo C&G Developements Pty. Ltd.,Country Liberal Party (NT),Country Liberal Party (NT),55000,,49757
-2016-17,Family First Party Australia Ltd,Family First Party Australia Ltd,Family First Party - QLD,Family First Party - QLD,52000,,49764
 2016-17,Samantha Rowe,Samantha Rowe,Labor,Australian Labor Party (Western Australian Branch),51050,,49695
 2016-17,Matthew Hughes,Mr Matthew Hughes,Labor,Australian Labor Party (Western Australian Branch),51000,,49682
 2016-17,Aus Gold Mining Group Pty Ltd,Aus Gold Mining Group Pty Ltd,Liberal,Liberal Party of Australia,50000,,49898
@@ -72,11 +69,9 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2016-17,Ian Plimer,Ian Plimer,Country Liberal Party (NT),Country Liberal Party (NT),45000,,49752
 2016-17,NE Management Group Pty Ltd,NE MANAGEMENT GROUP PTY LTD,Labor,Australian Labor Party (N.S.W. Branch),45000,,49220
 2016-17,"Construction, Forestry, Maritime, Mining and Energy Union",CFMEU (National Office),Labor,Australian Labor Party (ALP),44608,,48898
-2016-17,Family First (Qld),Family First (Qld),Australian Conservatives,Australian Conservatives,41735,,48783
 2016-17,AICA Engineering,AICA Engineering,Labor,Australian Labor Party (Western Australian Branch),41055,,49655
 2016-17,Bertocchi Smallgoods P/L,Bertocchi Smallgoods P/L,Labor,Australian Labor Party (Victorian Branch),40000,,49640
 2016-17,Boden Holdings,Boden Holdings,Nationals,National Party of Australia (WA) Inc,40000,,50124
-2016-17,Cormann LP Campaign Committee,Cormann LP Campaign Committee,Liberal,Liberal Party of Australia,40000,,49920
 2016-17,Kimberley Agricultural Investments,Kimberley Agricultural Investments,Nationals,National Party of Australia (WA) Inc,40000,,50130
 2016-17,Mick Burns,Mick Burns,Labor,Australian Labor Party (Northern Territory) Branch,40000,,49271
 2016-17,Nova Smash Repairs,Nova Smash Repairs,Labor,Australian Labor Party (Western Australian Branch),40000,,49685
@@ -221,7 +216,7 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2016-17,Gainsdale Pty Ltd,Gainsdale Pty Ltd,Sustainable Australia Party,Affordable Housing Now - Sustainable Australia Party,10000,,48772
 2016-17,Jude Cullity,Jude CULLITY,Greens,The Greens (WA) Inc,10000,,50180
 2016-17,Raytheon Australia,Raytheon Australia,Liberal,Liberal Party of Australia (S.A. Division),10000,,50006
-2016-17,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),9507,yes,49316
+2016-17,Australian Services Union,AUSTRALIAN MUNICIPAL ADMINISTRATIVE CLERICAL SERVICES UNION QUEENSLAND TOGETHER BRANCH,Labor,Australian Labor Party (State of Queensland),9507,,49316
 2016-17,Premierstate,Premierstate,Liberal,"Liberal Party of Australia, NSW Division",8000,,50085
 2016-17,Premierstate,Premierstate,Liberal,"Liberal Party of Australia, NSW Division",8000,,50086
 2016-17,Financial Services Council Limited,Financial Services Council Limited,Labor,Australian Labor Party (State of Queensland),7500,,49396
@@ -235,7 +230,6 @@ financial_year,donor,donor_name_on_return,party,party_name_on_return,amount_aud,
 2016-17,Chilla Bulbeck,Chilla (Margaret) BULBECK,Greens,The Greens (WA) Inc,5000,,50169
 2016-17,Chin Hong Investments Corp,Chin Hong Investments Corp,Labor,Australian Labor Party (State of Queensland),5000,,49353
 2016-17,Exo One Pty Ltd,Exo One Pty Ltd,VOTEFLUX.ORG | Upgrade Democracy!,VOTEFLUX.ORG | Upgrade Democracy!,5000,,50340
-2016-17,Family First Party Australia Ltd,Family First Party Australia Ltd,Family First Party - QLD,Family First Party - QLD,5000,,49763
 2016-17,Hot Air Pty Ltd,Hot Air Pty Ltd,Labor,Australian Labor Party (State of Queensland),5000,,49420
 2016-17,Ivany Investment Group,Ivany Investment Group,Labor,Australian Labor Party (ALP),5000,,49009
 2016-17,Mark Kamsler,Mark Kamsler,Labor,Australian Labor Party (State of Queensland),5000,,49483
