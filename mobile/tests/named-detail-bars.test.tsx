@@ -254,13 +254,13 @@ test.each([
   expect(typeof options.headerTitle).toBe('function');
 });
 
-test('Agencies keeps the Government agencies title in the page so it can wrap', async () => {
+test('Agencies keeps the Commonwealth agencies title in the page so it can wrap', async () => {
   await act(async () => {
     view = TestRenderer.create(<Agencies />);
   });
   const options = view!.root.findByType(RouteOptions).props.options;
   expect(options).toMatchObject({
-    title: 'Government agencies',
+    title: 'Commonwealth agencies',
     headerSearchBarOptions: { placement: 'stacked' },
   });
   // Sweep 2: the system large title cannot wrap, so the page draws its own.
@@ -274,7 +274,7 @@ test('Agencies keeps the Government agencies title in the page so it can wrap', 
   expect(heading.props).toMatchObject({
     level: 1,
     kind: 'page',
-    children: 'Government agencies',
+    children: 'Commonwealth agencies',
   });
   expect(view!.root.findAllByType(TitleAlias)).toHaveLength(0);
 });

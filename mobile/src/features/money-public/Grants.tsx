@@ -1,4 +1,3 @@
-import { isSeatGrantDetail } from '../../navigation/routes/public-money';
 import { throwIfAborted } from '../../api/abort';
 import { RouteOptions } from '../../navigation/preview';
 import { useLocalSearchParams } from 'expo-router';
@@ -16,6 +15,7 @@ import { rhythm } from '../../design/tokens';
 import {
   grantProgramRoute,
   grantsRoute,
+  isSeatGrantDetail,
   largestGrantsRoute,
 } from '../../navigation/routes/public-money';
 import { electorateRoute } from '../../navigation/routes/your-mp';
@@ -67,6 +67,7 @@ export default function Grants() {
       <SeatView
         key={`seat-${params.seat}-${params.state ?? ''}`}
         seat={params.seat}
+        requestedJur={jur}
         state={params.state}
       />
     );
@@ -383,7 +384,15 @@ function GrantList({
  * Grants in one seat (specs/money.md 2.2, journeys/money.md 12.2 item 5):
  * the index supplies the figure; the seat slice supplies the grant rows.
  */
-function SeatView({ seat, state }: { seat: string; state?: string }) {
+function SeatView({
+  seat,
+  state,
+  requestedJur,
+}: {
+  seat: string;
+  state?: string;
+  requestedJur: Jurisdiction;
+}) {
   const load = useCallback(
     async (refresh: boolean, _publish: unknown, signal?: AbortSignal) => {
       const index = await money.grants('federal', refresh, signal);
@@ -465,6 +474,19 @@ function SeatView({ seat, state }: { seat: string; state?: string }) {
               rows={1}
               testID="grants-status"
             />
+            {requestedJur === 'qld' ? (
+              <NativeView style={{ gap: rhythm.tight }}>
+                <Text wordSafe variant="secondary" testID="grants-seat-scope">
+                  Electorate totals cover Commonwealth grants only. Queensland
+                  Government grants are listed separately.
+                </Text>
+                <LinkRow
+                  title="See Queensland Government grants"
+                  href={grantsRoute({ jur: 'qld' })}
+                  testID="grants-seat-queensland"
+                />
+              </NativeView>
+            ) : null}
             {data ? (
               <SeatFigure
                 index={data}

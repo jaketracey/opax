@@ -1,16 +1,18 @@
 import { RouteOptions } from '../../navigation/preview';
 import { useState } from 'react';
 import type { NativeStackHeaderItem } from 'expo-router';
-import { useNavigation } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { copy } from '../../design/copy';
 import { InsetGroup, Screen } from '../../design/layout';
+import { LinkRow } from '../../design/rows';
 import { useListSearchBar } from '../../design/search-bar';
 import { ContentUnavailable, Skeleton } from '../../design/states';
 import { Text } from '../../design/text';
 import { rhythm } from '../../design/tokens';
 import { useColors } from '../../design/use-colors';
 import { headerItems } from '../../navigation/chrome';
+import { seatStateRoute, welcomeSeatStateRoute } from '../../navigation/routes';
 import { firstRunChosen, firstRunSkipped } from '../../onboarding/measure';
 import { closeWelcome, markWelcomeSeen } from '../../onboarding/state';
 import {
@@ -23,6 +25,7 @@ import {
   type SeatPresentation,
 } from './SeatChooser';
 import {
+  STATE_ORDER,
   isStateCode,
   matchSeats,
   noMatchCopy,
@@ -106,12 +109,14 @@ export function SeatStateList({
       <RouteOptions
         options={{
           title,
-          headerSearchBarOptions: {
-            ...search,
-            hideNavigationBar: false,
-            obscureBackground: false,
-            hideWhenScrolling: false,
-          },
+          headerSearchBarOptions: valid
+            ? {
+                ...search,
+                hideNavigationBar: false,
+                obscureBackground: false,
+                hideWhenScrolling: false,
+              }
+            : undefined,
           ...(welcome ? headerItems(() => trailing) : {}),
         }}
       />
@@ -126,11 +131,29 @@ export function SeatStateList({
             <SeatSaveError onRetry={() => void choose(failed)} />
           ) : null}
           {!valid ? (
-            <ContentUnavailable
-              symbol="map"
-              title="Nothing to show"
-              testID="seat-state-unknown"
-            />
+            <>
+              <Text wordSafe tone="inkSoft" testID="seat-state-unknown">
+                We couldn’t find a state or territory for this link.
+              </Text>
+              <InsetGroup header="Choose your state or territory">
+                {STATE_ORDER.map((stateCode) => (
+                  <LinkRow
+                    key={stateCode}
+                    title={stateName(stateCode)}
+                    testID={`seat-browse-${stateCode}`}
+                    onPress={() =>
+                      router.replace(
+                        welcome
+                          ? welcomeSeatStateRoute(stateCode)
+                          : seatStateRoute(stateCode),
+                      )
+                    }
+                  />
+                ))}
+              </InsetGroup>
+              <AecRow />
+              {later}
+            </>
           ) : state.status === 'error' ? (
             <ContentUnavailable
               symbol="exclamationmark.triangle"

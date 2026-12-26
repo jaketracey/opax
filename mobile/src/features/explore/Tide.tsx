@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useRead } from '../../api/useRead';
 import { InsetGroup } from '../../design/layout';
@@ -13,14 +13,31 @@ import {
 } from '../../design/primitives';
 import { ValueRow } from '../../design/rows';
 import { topicRoute } from '../../navigation/routes/search';
-import { topicNames } from '../reports/model';
 import { ReadState, ShareBars } from '../reports/parts';
-import { tideNote } from './model';
+import {
+  TIDE_PARLIAMENTS,
+  TIDE_SORTS,
+  changeText,
+  noTopicLabelLine,
+  shareText,
+  tideCellText,
+  tideCoverage,
+  tideNote,
+  tideRows,
+  tideScopeLabel,
+  tideSortHeader,
+  topicLabel,
+  type TideSort,
+} from './model';
 import { ExploreChrome } from './parts';
 import { explore } from './runtime';
 export default function Tide() {
+  const { view } = useLocalSearchParams<{ view?: string }>();
+  const [display, setDisplay] = useState<'bars' | 'table'>(
+    view === 'table' ? 'table' : 'bars',
+  );
   const [scope, setScope] = useState<'federal' | 'all'>('federal'),
-    [order, setOrder] = useState('rising');
+    [order, setOrder] = useState<TideSort>('rising');
   const load = useCallback(
       (signal?: AbortSignal) => explore.tide(scope, signal),
       [scope],
@@ -30,29 +47,37 @@ export default function Tide() {
     <>
       <ExploreChrome title="The tide" game="tide" />
       <Screen column="wide" testID="explore-tide-screen">
-        {/* The title is the screen's; its notes are in the source line. */}
         <Section>
           <Text wordSafe variant="body">
-            How parliament’s labelled debates move across four decades
+            Which topics took up more or less of the debate over time?
           </Text>
           <Text variant="strong">Parliaments</Text>
           <SegmentedControl
             segments={[
               { value: 'federal', label: 'Federal' },
-              { value: 'all', label: 'All five' },
+              { value: 'all', label: 'All' },
             ]}
             value={scope}
             onChange={(v) => setScope(v as 'federal' | 'all')}
           />
+          <Text variant="footnote" wordSafe>
+            {`Choose All to include ${TIDE_PARLIAMENTS.names}. Coverage varies by year.`}
+          </Text>
           <Text variant="strong">Order</Text>
           <SegmentedControl
-            segments={[
-              { value: 'rising', label: 'Rising' },
-              { value: 'fading', label: 'Fading' },
-              { value: 'now', label: 'Biggest now' },
-            ]}
+            segments={TIDE_SORTS}
             value={order}
             onChange={setOrder}
+          />
+          <Text variant="strong">View</Text>
+          <SegmentedControl
+            testID="tide-view"
+            segments={[
+              { value: 'bars', label: 'Charts' },
+              { value: 'table', label: 'Table' },
+            ]}
+            value={display}
+            onChange={setDisplay}
           />
         </Section>
         <ReadState
@@ -60,100 +85,110 @@ export default function Tide() {
           citation="OPAX labelled speeches by decade"
           sheet={(data) => ({
             title: 'How to read the tide',
-            coverage: scope === 'federal' ? 'Federal' : 'All five parliaments',
+            coverage: tideScopeLabel(scope),
             notes: [tideNote(scope)],
             extra: (
               <InsetGroup>
-                {data.decades
-                  .map((d) => ({
-                    label: d.label,
-                    value: `${d.labelled.toLocaleString('en-AU')} of ${d.total.toLocaleString('en-AU')} labelled (${(d.coverage * 100).toFixed(1)}%)`,
-                  }))
-                  .map((item) => (
-                    <ValueRow
-                      key={item.label}
-                      label={item.label}
-                      value={item.value}
-                    />
-                  ))}
+                {tideCoverage(data.decades).map((item) => (
+                  <ValueRow
+                    key={item.label}
+                    label={item.label}
+                    value={item.value}
+                  />
+                ))}
               </InsetGroup>
             ),
           })}
           testID="tide"
         >
           {(data) => {
-            const metric = (slug: string) => {
-              const points = data.topics[slug] ?? [];
-              return {
-                now: points.at(-1)?.share ?? 0,
-                change: (points.at(-1)?.share ?? 0) - (points[0]?.share ?? 0),
-              };
-            };
-            const slugs = Object.keys(topicNames).sort((a, b) => {
-              const am = metric(a),
-                bm = metric(b);
-              return (
-                (order === 'now'
-                  ? bm.now - am.now
-                  : order === 'fading'
-                    ? am.change - bm.change
-                    : bm.change - am.change) ||
-                topicNames[a]!.localeCompare(topicNames[b]!)
-              );
-            });
+            const { rows, unlabelled } = tideRows(data, order);
+            const missing = noTopicLabelLine(unlabelled);
+            const filter = scope === 'federal' ? { state: 'federal' } : {};
             return (
               <Group>
+                <Text variant="strong" wordSafe>
+                  {tideSortHeader(order, data.decades)}
+                </Text>
                 <Text variant="footnote" wordSafe>
-                  Shares of labelled speeches, not every speech
+                  Each percentage is the topic’s share of speeches with a topic
+                  label in that period. Select a period to read the speeches.
                 </Text>
                 <PadGrid>
-                  {slugs.map((slug) => (
-                    <Section key={slug} title={topicNames[slug]}>
-                      <LinkRow
-                        title={`${order === 'now' ? (metric(slug).now * 100).toFixed(1) + '%' : `${metric(slug).change >= 0 ? '+' : '−'}${Math.abs(metric(slug).change * 100).toFixed(1)} pp`}`}
-                        onPress={() =>
-                          router.push(
-                            topicRoute(
-                              slug,
-                              scope === 'federal' ? { state: 'federal' } : {},
-                              topicNames[slug]!,
-                            ),
-                          )
-                        }
-                      />
-                      <ShareBars
-                        label={topicNames[slug]!}
-                        points={(data.topics[slug] ?? []).map((p) => ({
-                          label:
-                            data.decades.find((d) => d.slug === p.decade)
-                              ?.label ?? p.decade,
-                          share: p.share,
-                          count: p.count,
-                        }))}
-                        onSelect={(i) => {
-                          const point = data.topics[slug]?.[i],
-                            d = data.decades.find(
-                              (d) => d.slug === point?.decade,
-                            );
-                          if (d)
-                            router.push(
-                              topicRoute(
-                                slug,
-                                {
-                                  from: String(d.from),
-                                  to: String(d.to),
-                                  ...(scope === 'federal'
-                                    ? { state: 'federal' }
-                                    : {}),
-                                },
-                                topicNames[slug]!,
-                              ),
-                            );
-                        }}
-                      />
-                    </Section>
-                  ))}
+                  {rows.map(({ slug, points, now, change }) => {
+                    const title = topicLabel(slug);
+                    const openPeriod = (i: number) => {
+                      const d = data.decades.find(
+                        (item) => item.slug === points[i]?.decade,
+                      );
+                      if (d)
+                        router.push(
+                          topicRoute(
+                            slug,
+                            {
+                              from: String(d.from),
+                              to: String(d.to),
+                              ...filter,
+                            },
+                            title,
+                          ),
+                        );
+                    };
+                    const periods = points.map((p) => ({
+                      ...p,
+                      label:
+                        data.decades.find((d) => d.slug === p.decade)?.label ??
+                        p.decade,
+                    }));
+                    const summary =
+                      order === 'now'
+                        ? shareText(now)
+                        : changeText(change).replace(
+                            ' points',
+                            ' percentage points',
+                          );
+                    return (
+                      <Section key={slug} title={title}>
+                        <LinkRow
+                          title={summary}
+                          accessibilityLabel={title + ', ' + summary}
+                          onPress={() =>
+                            router.push(topicRoute(slug, filter, title))
+                          }
+                        />
+                        {display === 'table' ? (
+                          <InsetGroup>
+                            {periods.map((period, i) => (
+                              <LinkRow
+                                key={period.decade}
+                                testID={'tide-' + slug + '-' + period.decade}
+                                title={period.label}
+                                detail={tideCellText(period)}
+                                accessibilityLabel={[
+                                  title,
+                                  period.label,
+                                  tideCellText(period),
+                                ].join(', ')}
+                                onPress={() => openPeriod(i)}
+                              />
+                            ))}
+                          </InsetGroup>
+                        ) : (
+                          <ShareBars
+                            label={title}
+                            points={periods}
+                            onSelect={openPeriod}
+                          />
+                        )}
+                      </Section>
+                    );
+                  })}
                 </PadGrid>
+                {missing ? (
+                  <Text variant="footnote" wordSafe>
+                    {missing}
+                  </Text>
+                ) : null}
               </Group>
             );
           }}

@@ -46,7 +46,7 @@ const INVITATIONS = {
 export const SEPARATE_LISTS =
   'Invitations and awards are separate lists. Don’t add them together.';
 export const LATEST_VALUES =
-  'Latest award values, not payments made that year.';
+  'This sample covers selected projects only. Dates show first publication. The latest award values may include later changes. Payments may differ.';
 
 export type Stage = 'awards' | 'invitations' | 'history';
 /** A record in the chosen state ('' for all), matched on the export's code. */
@@ -57,13 +57,6 @@ const stateLabel = (code: string) =>
   stateChoices.find((s) => s.value === code.toLowerCase())?.label ?? '';
 const monthYear = (date: string) =>
   formatDate(date, 'short').replace(/^\d{1,2} /, '');
-/** The financial year a date falls in: "2024–25". */
-const financialYear = (date: string) => {
-  const year = Number(date.slice(0, 4)),
-    month = Number(date.slice(5, 7));
-  const start = month >= 7 ? year : year - 1;
-  return `${start}–${String((start + 1) % 100).padStart(2, '0')}`;
-};
 function span(dates: string[], format: (d: string) => string) {
   const sorted = dates.filter(Boolean).sort();
   if (!sorted.length) return '';
@@ -189,7 +182,10 @@ export default function Allocation() {
   const caption = searching
     ? `${rows.length.toLocaleString('en-AU')} of ${counted(filtered.length, noun[0]!, noun[1])}`
     : `${counted(filtered.length, noun[0]!, noun[1])}${where}, largest first`;
-  const total = all.reduce((sum, p) => sum + p.value, 0);
+  // A filtered sample cannot stand in for all historical funding.
+  const scope = stage === 'history' ? rows : all;
+  const total = scope.reduce((sum, p) => sum + p.value, 0);
+  const noExamples = stage === 'history' && rows.length === 0;
   const line =
     stage === 'awards'
       ? `in ${counted(all.length, 'published award')}, ${span(
@@ -198,10 +194,16 @@ export default function Allocation() {
         )}`
       : stage === 'invitations'
         ? `in ${counted(all.length, 'invitation to apply', 'invitations to apply')}, in the ${data ? formatDate(data.allocation.invitationsAsOf, 'long').replace(/^\d{1,2} /, '') : ''} list`
-        : `in ${counted(all.length, 'earlier grant')}, ${span(
-            all.map((p) => p.date),
-            financialYear,
-          )}`;
+        : noExamples
+          ? 'No matching grants in this sample'
+          : `in ${counted(rows.length, 'selected grant')}${where}, first published ${
+              through
+                ? `by the end of ${through}`
+                : span(
+                    rows.map((p) => p.date),
+                    (date) => date.slice(0, 4),
+                  )
+            }`;
   const saved = recordSource(status.record);
   const name = 'Community funding';
   const filtersActive = !!state || (stage === 'history' && !!through);
@@ -242,8 +244,11 @@ export default function Allocation() {
           <>
             <TitleAlias title={name} testID="allocation-title" />
             <Text wordSafe variant="secondary">
-              Election commitment grants: what each project is for, who received
-              it and where.
+              {stage === 'history'
+                ? 'Explore examples from earlier grant programs.'
+                : stage === 'invitations'
+                  ? 'These projects received an invitation to apply for funding.'
+                  : 'See which projects received election commitment grants and where.'}
             </Text>
             <MoneyStatus
               status={status}
@@ -253,7 +258,7 @@ export default function Allocation() {
             {data ? (
               <>
                 <FigureBlock
-                  value={formatMoneyCompact(total)}
+                  value={noExamples ? '—' : formatMoneyCompact(total)}
                   ink="money"
                   label={line}
                   caveat={stage === 'history' ? LATEST_VALUES : SEPARATE_LISTS}
@@ -339,6 +344,13 @@ export default function Allocation() {
             <EmptyState
               message={`No projects match “${search.query.trim()}”.`}
               testID="allocation-empty"
+            />
+          ) : stage === 'history' && through ? (
+            <Button
+              label="Show all publication years"
+              variant="plain"
+              onPress={() => router.setParams({ through: undefined })}
+              testID="allocation-all-years"
             />
           ) : state ? (
             <View style={{ gap: rhythm.tight }}>

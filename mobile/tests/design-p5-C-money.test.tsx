@@ -9,6 +9,7 @@ import { useReduceMotion } from '../src/design/accessibility';
 import { PopUpButton, SegmentedPicker } from '../src/design/controls';
 import { ChoiceChips, Field, StepButtons } from '../src/design/primitives';
 import { FigureBlock } from '../src/design/record';
+import { formatMoneyCompact } from '../src/design/format';
 import { MoneyRow } from '../src/design/rows';
 import { SourceLine } from '../src/design/source';
 import Agencies from '../src/features/money-public/Agencies';
@@ -170,6 +171,12 @@ describe('P2-5: short publisher names', () => {
   });
   test('agencies, programs and places, and community funding cite their publishers', async () => {
     let r = await render(Agencies);
+    expect(figure(r.root, 'agencies-total').props.caveat).toContain(
+      'State and territory contracts are excluded',
+    );
+    expect(figure(r.root, 'agencies-total').props.caveat).toContain(
+      'Renamed agencies appear separately',
+    );
     expect(figure(r.root, 'agencies-total').props.citation.citation).toEqual([
       { label: 'AusTender', title: 'AusTender, Department of Finance' },
     ]);
@@ -247,6 +254,44 @@ describe('P3-9: one source line per block', () => {
 });
 
 describe('P2-15: community funding filters by state in the Filters sheet', () => {
+  test('earlier grants total only the selected examples, with the valuation date explained beside the amount', async () => {
+    Object.assign(mockParams, {
+      stage: 'history',
+      state: 'nsw',
+      through: '2019',
+    });
+    const matching = (await fixture.history()).data.records.filter(
+      (row) => row.state === 'NSW' && row.date.slice(0, 4) <= '2019',
+    );
+    expect(matching.length).toBeGreaterThan(0);
+    const r = await render(Allocation);
+    const total = () => figure(r.root, 'allocation-figure').props;
+    expect(total().value).toBe(
+      formatMoneyCompact(matching.reduce((sum, row) => sum + row.value, 0)),
+    );
+    expect(total().label).toContain(
+      'in New South Wales, first published by the end of 2019',
+    );
+    expect(total().caveat).toContain('selected projects only');
+    expect(total().caveat).toContain('latest award values');
+    await search('unknown-project-0000');
+    expect(total().value).toBe('—');
+    expect(total().label).toBe('No matching grants in this sample');
+    await search('');
+    expect(total().label).toContain('selected grant');
+    await act(async () => r.unmount());
+  });
+
+  test('the reader can clear an earlier publication cutoff with no examples', async () => {
+    Object.assign(mockParams, { stage: 'history', through: '1999' });
+    const r = await render(Allocation);
+    expect(figure(r.root, 'allocation-figure').props.value).toBe('—');
+    expect(
+      r.root.findAllByProps({ testID: 'allocation-all-years' }).length,
+    ).toBeGreaterThan(0);
+    await act(async () => r.unmount());
+  });
+
   test('a state is matched on the export’s codes', () => {
     expect(inState('VIC', 'vic')).toBe(true);
     expect(inState('vic ', 'VIC')).toBe(true);

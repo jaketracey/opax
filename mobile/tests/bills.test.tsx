@@ -1000,7 +1000,9 @@ describe('the bill page', () => {
     expect(host(root, 'bill-division-5')).toHaveLength(0);
     await press('bill-division-0-more');
     expect(host(root, 'bill-division-0-body')).toHaveLength(1);
-    expect(inReveal('bill-division-0-body')).toBe(true);
+    // The question stays in place while the party breakdown animates.
+    expect(inReveal('bill-division-0-question')).toBe(false);
+    expect(inReveal('bill-division-0-breakdown')).toBe(true);
     await press('bill-divisions-more');
     expect(host(root, 'bill-division-5')).toHaveLength(1);
     expect(inReveal('bill-division-5')).toBe(true);

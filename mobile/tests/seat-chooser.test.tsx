@@ -52,7 +52,7 @@ const mockNavigation = {
 };
 jest.mock('expo-router', () => ({
   useIsPreview: () => false,
-  router: { push: jest.fn(), back: jest.fn() },
+  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
   useNavigation: () => mockNavigation,
   Stack: {
     Screen: ({ options }: { options: Record<string, unknown> }) => {
@@ -532,6 +532,43 @@ describe('the welcome seat step', () => {
 });
 
 describe('Browse by state', () => {
+  test.each([
+    ['sheet', '/seat/state/[code]'],
+    ['welcome', '/welcome/seat/state/[code]'],
+  ] as const)(
+    'an unknown state in %s can be replaced in its own stack',
+    async (presentation, pathname) => {
+      const r = await render(
+        <SeatStateList code="unknown" presentation={presentation} />,
+      );
+      expect(mockScreen.options.headerSearchBarOptions).toBeUndefined();
+      expect(words(r)).toContain('Choose your state or territory');
+      expect(words(r)).not.toContain('Nothing to show');
+      expect(byID(r, 'seat-aec')).not.toHaveLength(0);
+      expect(byID(r, 'seat-later').length > 0).toBe(presentation === 'welcome');
+      for (const code of [
+        'nsw',
+        'vic',
+        'qld',
+        'wa',
+        'sa',
+        'tas',
+        'act',
+        'nt',
+      ]) {
+        expect(one(r, `seat-browse-${code}`).props.title).toBeTruthy();
+      }
+      await act(async () => one(r, 'seat-browse-act').props.onPress());
+      expect(router.replace).toHaveBeenCalledWith({
+        pathname,
+        params: { code: 'act' },
+      });
+      expect(markWelcomeSeen).not.toHaveBeenCalled();
+      expect(closeWelcome).not.toHaveBeenCalled();
+      expect(choose).not.toHaveBeenCalled();
+      await act(async () => r.unmount());
+    },
+  );
   test("the state's seats A to Z, titled with its name; choosing closes the whole modal", async () => {
     jest.useFakeTimers();
     const r = await render(<SeatStateList code="nsw" presentation="sheet" />);

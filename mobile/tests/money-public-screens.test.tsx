@@ -752,7 +752,7 @@ test('Agencies titles itself in the page, as its sibling pages do, with stacked 
   const rendered = await mount(Agencies);
   const options = rendered.root.findByType(RouteOptions).props.options;
   expect(options).toMatchObject({
-    title: 'Government agencies',
+    title: 'Commonwealth agencies',
     headerSearchBarOptions: { placement: 'stacked' },
   });
   // A system large title cut "Commonwealth grants" at AX3 (sweep 2 item 11).
@@ -766,7 +766,7 @@ test('Agencies titles itself in the page, as its sibling pages do, with stacked 
     level: 1,
     kind: 'page',
     testID: 'agencies-title',
-    children: 'Government agencies',
+    children: 'Commonwealth agencies',
   });
   await act(async () => rendered.unmount());
 });
@@ -801,7 +801,7 @@ test('Program has a search button at rest that filters and restores its recipien
 
 test.each([
   ['Grants', Grants, 'grants', 'Commonwealth grants'],
-  ['Agencies', Agencies, 'agencies', 'Government agencies'],
+  ['Agencies', Agencies, 'agencies', 'Commonwealth agencies'],
 ] as const)(
   '%s keeps its collapsed title and leaves back names in the stack registration',
   async (_label, Page, name, title) => {
@@ -863,7 +863,7 @@ test.each([
 test.each([
   ['Commonwealth grants', Grants, {}, 'grants'],
   ['Queensland grants', Grants, { jur: 'qld' }, 'grants'],
-  ['Government agencies', Agencies, {}, 'agencies'],
+  ['Commonwealth agencies', Agencies, {}, 'agencies'],
 ] as const)(
   '%s reveals a capped title from its page title and keeps its back name',
   async (title, Page, params, name) => {
@@ -1237,10 +1237,28 @@ describe('the seat grant list', () => {
     );
   });
 
+  test('a Queensland seat link names the federal data and offers the state list without a seat filter', async () => {
+    mockParams.jur = 'qld';
+    const r = await mount(Grants);
+    expect(jest.mocked(money.grants).mock.calls[0]![0]).toBe('federal');
+    expect(byID(r, 'grants-seat-scope')[0]!.props.children).toContain(
+      'Commonwealth grants only',
+    );
+    expect(byID(r, 'grants-seat-queensland')[0]!.props.href).toEqual({
+      pathname: '/grants',
+      params: { jur: 'qld' },
+    });
+    expect(byID(r, 'grants-seat-total')[0]!.props.value).toBe(
+      formatMoneyCompact(index.seats[0]!.total),
+    );
+    await act(async () => r.unmount());
+  });
+
   test('lists the first 25 grants under the exact index total, with the caveats, source and Originals last', async () => {
     const r = await mount(Grants);
     const page = list(r);
     expect(page.props.rows).toHaveLength(25);
+    expect(byID(r, 'grants-seat-scope')).toHaveLength(0);
     expect(money.seat).toHaveBeenCalledTimes(1);
     const figure = byID(r, 'grants-seat-total')[0]!;
     expect(figure.props.value).toBe(formatMoneyCompact(index.seats[0]!.total));
@@ -1824,7 +1842,7 @@ test('sweep 2: the four public money pages set their titles at one size, and eve
     [Hub, 'money-hub-title', 'Public money'],
     [Largest, 'largest-title', 'Largest grants'],
     [Grants, 'grants-title', 'Commonwealth grants'],
-    [Agencies, 'agencies-title', 'Government agencies'],
+    [Agencies, 'agencies-title', 'Commonwealth agencies'],
   ] as const) {
     const r = await mount(Page);
     const heading = r.root

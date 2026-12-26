@@ -163,10 +163,10 @@ export default function WordsDollars() {
   const base = figures?.panel.base ?? 0;
   return (
     <>
-      <ExploreChrome name="Words per dollar" game="wd" />
+      <ExploreChrome name="Money and debate" game="wd" />
       <Screen
         testID="explore-wd-screen"
-        barTitle="Words per dollar"
+        barTitle="Money and debate"
         offline={money.record?.stale ? { savedAt: money.record.savedAt } : null}
         refreshControl={
           <RefreshControl
@@ -178,7 +178,7 @@ export default function WordsDollars() {
         }
       >
         <Heading level={1} kind="page">
-          Words per dollar
+          Money and debate
         </Heading>
         <PopUpButton
           label="Subject"
@@ -193,7 +193,9 @@ export default function WordsDollars() {
           testID="wd-subject"
         />
         <Text wordSafe variant="footnote">
-          Comparison, never causation
+          Compare industry disclosures for each party with its share of speeches
+          on the subject. Each set of bars has its own scale. These figures
+          cannot show influence.
         </Text>
         {!money.record && isOffline(money.error) ? (
           <ContentUnavailable
@@ -205,7 +207,7 @@ export default function WordsDollars() {
           />
         ) : !money.record && money.error ? (
           <InlineError
-            subject="Donations"
+            subject="Disclosures"
             onRetry={money.retry}
             testID="wd-error"
           />
@@ -213,7 +215,7 @@ export default function WordsDollars() {
           <LoadingStatus
             accessible
             accessibilityRole="progressbar"
-            accessibilityLabel="Loading donations and speeches"
+            accessibilityLabel="Loading disclosures and speeches"
             accessibilityState={{ busy: true }}
             testID="wd-loading"
           >
@@ -231,7 +233,7 @@ export default function WordsDollars() {
           <View style={styles.body}>
             {figures.empty ? (
               <Text wordSafe variant="body" testID="wd-empty">
-                {`No donations or speeches with a topic label are recorded for ${topicLabel(pairing.topic).toLowerCase()}.`}
+                {`No disclosures or speeches with a topic label are recorded for ${topicLabel(pairing.topic).toLowerCase()}.`}
               </Text>
             ) : (
               <>
@@ -239,7 +241,7 @@ export default function WordsDollars() {
                   <View style={styles.figure}>
                     <View
                       accessible
-                      accessibilityLabel={`${formatMoney(figures.panel.moneyTotal)}, disclosed by ${pairing.industryNoun} to political parties`}
+                      accessibilityLabel={`${formatMoney(figures.panel.moneyTotal)}, in disclosures linking ${pairing.industryNoun} and political parties`}
                       testID="wd-figure"
                     >
                       <Text
@@ -250,19 +252,21 @@ export default function WordsDollars() {
                         {formatMoney(figures.panel.moneyTotal)}
                       </Text>
                       <Text wordSafe variant="secondary">
-                        {`disclosed by ${pairing.industryNoun} to political parties`}
+                        {`in disclosures linking ${pairing.industryNoun} and political parties`}
                       </Text>
                     </View>
                     <Text wordSafe variant="footnote">
-                      A floor, not a ceiling: donations under the disclosure
-                      threshold are not reported.
+                      The money map covers selected donors for{' '}
+                      {money.record.data.meta.coverage}. Figures may include
+                      other receipts and reports from both sides of a
+                      transaction.
                     </Text>
                   </View>
                 ) : null}
                 <View
                   style={styles.legend}
                   accessible
-                  accessibilityLabel={`Donations. Share of ${topicLabel(pairing.topic)} speeches.`}
+                  accessibilityLabel={`Disclosures. Share of ${topicLabel(pairing.topic)} speeches.`}
                 >
                   <View style={styles.key}>
                     <Icon
@@ -272,7 +276,7 @@ export default function WordsDollars() {
                       maxScale={1.5}
                     />
                     <Text wordSafe variant="footnote">
-                      Donations
+                      Disclosures
                     </Text>
                   </View>
                   <View style={styles.key}>
@@ -287,6 +291,11 @@ export default function WordsDollars() {
                     </Text>
                   </View>
                 </View>
+                {matrix.record && base >= THIN_PARTY_BASE ? (
+                  <Text wordSafe variant="footnote" testID="wd-share-base">
+                    {`Shares use the ${counted(base, 'speech', 'speeches')} on this subject with a recorded party. Open a figure to check the records.`}
+                  </Text>
+                ) : null}
                 <View>
                   {figures.rows.map((row) => (
                     <PairRow

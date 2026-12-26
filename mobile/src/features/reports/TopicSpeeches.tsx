@@ -16,6 +16,7 @@ import { docRoute } from '../../navigation/routes/records';
 import { resultsRoute } from '../../navigation/routes/search';
 import { useSpeechSpeakers } from '../records/speaker';
 import { FiltersLine } from '../search/FiltersLine';
+import { capQuery } from '../search/scopes';
 import { PASSAGE_MAX, isWorkerSnippet, oneEllipsis } from '../search/Excerpt';
 import { resultMeta, resultTitle } from '../search/present';
 import { isOffline } from '../CatalogState';
@@ -110,7 +111,7 @@ export function TopicSpeeches({
   onRowsEnd,
 }: {
   slug: string;
-  /** The topic's name, the results' query. */
+  /** The topic's name, used for results without a debate query. */
   title: string;
   /** The topic in running text: "gambling". */
   phrase: string;
@@ -135,6 +136,9 @@ export function TopicSpeeches({
   const [order, setOrder] = useState<Order>('newest');
   const stacked = useAccessibilitySize();
   const line = topicFiltersLine(filters, decades);
+  // arcPath sends the debate as the search words, alongside the topic
+  // filter. Preview exactly the words the pushed search accepts.
+  const debate = capQuery(filters.debate);
   const results = read.record?.data.results ?? [];
   const rows = orderSpeeches(results, order);
   const full = results.length >= SPEECH_WINDOW;
@@ -256,13 +260,22 @@ export function TopicSpeeches({
       ) : null}
       <InsetGroup>
         <LinkRow
-          title={`All speeches on ${phrase}`}
+          title={
+            debate
+              ? `Search speeches for “${debate}”`
+              : `All speeches on ${phrase}`
+          }
+          detail={
+            filters.debate && filters.debate.replace(/\s+/g, ' ') !== debate
+              ? 'Search uses a shorter version of the debate title.'
+              : undefined
+          }
           symbol="magnifyingglass"
           onPress={() =>
             router.push(
               resultsRoute('speeches', {
                 topic: slug,
-                q: title,
+                q: debate || title,
                 from: filters.from,
                 to: filters.to,
                 state: filters.state,

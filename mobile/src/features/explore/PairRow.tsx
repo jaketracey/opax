@@ -21,7 +21,7 @@ import { speechesText, topicLabel, type Pairing } from './model';
 export interface PairFigures {
   party: string;
   name: string;
-  /** Disclosed donations from the pairing's industry. */
+  /** Disclosures from the pairing's industry. */
   money: number;
   /** Speeches on the subject by this party. */
   count: number;
@@ -79,7 +79,7 @@ export function pairLabels(
       `${row.name}. ${row.money > 0 ? `${money} from ${pairing.industryNoun}` : money}. ${speechFigure}.`,
     ),
     money: spoken(
-      `${row.name}, donations from ${pairing.industryNoun}, ${money}.${links.money ? ' Opens the money map.' : ''}`,
+      `${row.name}, disclosures from ${pairing.industryNoun}, ${money}.${links.money ? ' Opens the money map.' : ''}`,
     ),
     speech: spoken(
       hasSpeeches(row)

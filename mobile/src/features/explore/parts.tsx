@@ -14,7 +14,7 @@ export const toolNames: Readonly<Record<string, string>> = {
   tm: 'Time machine',
   tide: 'The tide',
   matrix: 'Who owns which debate',
-  wd: 'Words per dollar',
+  wd: 'Money and debate',
 };
 export const hubName = 'Quizzes and tools';
 export const toolName = (id?: string) => (id && toolNames[id]) || hubName;

@@ -261,7 +261,7 @@ describe('the bill page draws the exported title', () => {
       typeof child === 'string' ? [child] : texts(child),
     );
 
-  test('a vote leads with its title, then chamber and date, the outcome and counts, and expands to parties and the question', async () => {
+  test('a vote leads with its title, then chamber and date, the outcome and counts, and always shows the question before party details', async () => {
     let r!: TestRenderer.ReactTestRenderer;
     await act(async () => {
       r = TestRenderer.create(<BillDetail />);
@@ -285,7 +285,7 @@ describe('the bill page draws the exported title', () => {
           .props.onPress(),
       );
     // An amendment under the time limit stays in the main list and names
-    // the decision. Its full transcript still belongs in the disclosure.
+    // the decision. The question reads independently of the party toggle.
     const id = r.root
       .findAll(
         (node) =>
@@ -301,13 +301,20 @@ describe('the bill page draws the exported title', () => {
     expect(more.props.accessibilityLabel).toMatch(
       /^Amendment, Senate · 19 Aug 2026 · under a time limit, Not agreed, 11 ayes, 24 noes/,
     );
-    expect(byID(item, `${id}-question`)).toHaveLength(0);
-    press(`${id}-more`);
-    expect(byID(r.root, `${id}-parties`)).toHaveLength(1);
-    const question = byID(r.root, `${id}-question`)[0]!;
+    expect(more.props.accessibilityHint).toBe('Shows the party votes');
+    const question = byID(item, `${id}-question`)[0]!;
     expect(texts(question).join('')).toMatch(
       /^Sue Lines Pursuant to the order/,
     );
+    expect(byID(item, `${id}-parties`)).toHaveLength(0);
+    press(`${id}-more`);
+    expect(byID(item, `${id}-question`)).toHaveLength(1);
+    expect(byID(item, `${id}-question`)[0]).toBe(question);
+    expect(byID(item, `${id}-parties`)).toHaveLength(1);
+    expect(more.props.accessibilityHint).toBe('Hides the party votes');
+    press(`${id}-more`);
+    expect(byID(item, `${id}-question`)).toHaveLength(1);
+    expect(byID(item, `${id}-question`)[0]).toBe(question);
     act(() => r.unmount());
   });
 });

@@ -171,7 +171,7 @@ test.each([
   ['Queensland grants', Grants, { jur: 'qld' }],
   ['Program', Program, { jur: 'federal', id: 'GO3141' }],
   ['Largest grants', Largest, {}],
-  ['Government agencies', Agencies, {}],
+  ['Commonwealth agencies', Agencies, {}],
   ['Agency', Agency, { id: agency }],
   ['Community funding', Allocation, {}],
   [

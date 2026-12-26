@@ -259,10 +259,10 @@ export type TideSort = 'rising' | 'falling' | 'now';
  * constant, so the picker's label and the note change together.
  */
 export const TIDE_PARLIAMENTS = {
-  count: 5,
-  label: 'All five parliaments',
+  count: 6,
+  label: 'All parliaments in OPAX',
   names:
-    'the federal, New South Wales, Victorian, South Australian and Queensland parliaments',
+    'the federal, New South Wales, Victorian, South Australian and Queensland parliaments and the ACT Legislative Assembly',
 } as const;
 export const tideScopeLabel = (scope: TideScope) =>
   scope === 'federal' ? 'Federal' : TIDE_PARLIAMENTS.label;
@@ -516,7 +516,7 @@ export type Pairing = (typeof pairings)[number];
 /** Two AEC industry groups in one pairing: said once, in the sheet. */
 export const combinedIndustryNote = (pairing: Pairing) =>
   pairing.industries.length > 1
-    ? `Donations combine two AEC industry groups: ${listWords(pairing.industries.map((i) => i.replaceAll('_', ' ')))}.`
+    ? `Disclosures combine two AEC industry groups: ${listWords(pairing.industries.map((i) => i.replaceAll('_', ' ')))}.`
     : null;
 /**
  * One subject's donations beside its speeches, every party in party-groups
@@ -564,6 +564,6 @@ export function wordsPanel(
   };
 }
 export const WORDS_NOTE =
-  'Shown together for comparison. OPAX does not claim one causes the other. Donations under the disclosure threshold are not reported, so totals are a floor, not a ceiling. AEC data groups party recipients; money to independents is not separated. Not every speech has a topic label yet, so speech counts are floors and shares may shift.';
+  'Shown together for comparison. OPAX does not claim one causes the other. The money map covers a selection of donors. Disclosures can include other receipts and both sides of a transaction. AEC data groups party recipients; money to independents is not separated. Not every speech has a topic label yet, so speech counts are floors and shares may shift.';
 export type Result<T> = RecordResult<T>;
 export const identityObject = (raw: unknown) => object(raw);

@@ -3,7 +3,7 @@
 ## 26 December 2026 rerun
 
 The rendered audit covered all 98 screen implementation files and all 112
-exports across 2,990 renders. It reported **zero unique findings**, including
+exports across 3,003 renders. It reported **zero unique findings**, including
 **zero measurable target-size findings**. The divider and money map handle
 changes removed the remaining target-size exceptions. The only entry in
 `screen-a11y-exceptions.cjs` concerns the Ask streaming live region. It avoids

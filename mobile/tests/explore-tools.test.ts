@@ -219,7 +219,8 @@ test('tide rows: empty topics are named once, never listed as zeros; sorts tie b
 });
 
 test('the tide note names the parliaments the scope counts', () => {
-  expect(TIDE_PARLIAMENTS.label).toBe('All five parliaments');
+  expect(TIDE_PARLIAMENTS.label).toBe('All parliaments in OPAX');
+  expect(tideNote('all')).toContain('ACT Legislative Assembly');
   expect(tideNote('federal')).toContain('federal parliament');
   expect(tideNote('all')).toContain(
     'New South Wales, Victorian, South Australian and Queensland',
@@ -504,8 +505,8 @@ async function render(element: unknown) {
 /* ------------------------------------------------------------------ */
 /* Words per dollar.                                                   */
 /* ------------------------------------------------------------------ */
-describe('words per dollar', () => {
-  const { createElement } = jest.requireActual('react');
+describe('money and debate', () => {
+  const { act, createElement } = jest.requireActual('react');
   const explore = () =>
     jest.requireMock('../src/features/explore/runtime').explore;
   const reports = () => jest.requireMock('../src/api/runtime').reports;
@@ -571,7 +572,7 @@ describe('words per dollar', () => {
     const r = await render(createElement(WD().default));
     const loading = host(r, 'wd-loading')!;
     expect(loading.props.accessibilityLabel).toBe(
-      'Loading donations and speeches',
+      'Loading disclosures and speeches',
     );
     // VoiceOver hears one loader: every other progressbar is hidden.
     const hiddenUnder = (
@@ -597,9 +598,11 @@ describe('words per dollar', () => {
           n !== loading,
       ),
     ).toHaveLength(2);
-    expect(uiTexts(r).join(' ')).toContain('Comparison, never causation');
+    expect(uiTexts(r).join(' ')).toContain(
+      'These figures cannot show influence',
+    );
     expect(host(r, 'wd-subject')).toBeDefined();
-    r.unmount();
+    act(() => r.unmount());
   });
 
   test('line values carry no prefixes and say a missing value in words', () => {
@@ -693,7 +696,7 @@ describe('words per dollar', () => {
     const paid = rows.find((row: { money: number }) => row.money > 0);
     expect(paid).toBeDefined();
     expect(host(r, `wd-money-${paid.party}`)!.props.accessibilityLabel).toBe(
-      `${paid.name}, donations from agriculture donors, ${Pair().pairMoneyText(paid)}. Opens the money map.`,
+      `${paid.name}, disclosures from agriculture donors, ${Pair().pairMoneyText(paid)}. Opens the money map.`,
     );
     expect(linkTo(`wd-money-${paid.party}`)?.props.href).toEqual({
       pathname: '/money',
@@ -722,11 +725,12 @@ describe('words per dollar', () => {
       },
     });
     expect(host(r, 'wd-figure')!.props.accessibilityLabel).toMatch(
-      /^\$[\d,]+, disclosed by agriculture donors to political parties$/,
+      /^\$[\d,]+, in disclosures linking agriculture donors and political parties$/,
     );
     const texts = uiTexts(r).join(' ');
-    expect(texts).toContain('Comparison, never causation');
-    expect(texts).toContain('A floor, not a ceiling');
+    expect(texts).toContain('These figures cannot show influence');
+    expect(texts).toContain('Figures may include other receipts');
+    expect(texts).toContain('Shares use the 500 speeches');
     expect(texts).toContain('Share of Agriculture speeches');
     expect(texts).not.toMatch(
       /Money:|Speeches:|Speech:|What an industry|labelled|so far|\bpass\b|—/,
@@ -749,7 +753,7 @@ describe('words per dollar', () => {
     expect(sourceLabel(r)).toMatch(
       /^Updated .+, AEC annual returns and 1 more$/,
     );
-    r.unmount();
+    act(() => r.unmount());
   });
 
   test('a subject with no donations and no speeches draws no $0 figure, only the line and the source', async () => {
@@ -767,10 +771,10 @@ describe('words per dollar', () => {
     expect(order(r).some((id) => /^wd-row-/.test(id))).toBe(false);
     expect(uiTexts(r).join(' ')).not.toMatch(/\$0\b/);
     expect(uiTexts(r)).toContain(
-      'No donations or speeches with a topic label are recorded for agriculture.',
+      'No disclosures or speeches with a topic label are recorded for agriculture.',
     );
     expect(host(r, 'wd-as-at')).toBeDefined();
-    r.unmount();
+    act(() => r.unmount());
   });
 
   test('a failed speech read says Not loaded, never zero, with the error under the rows and a partial source line', async () => {
@@ -795,6 +799,6 @@ describe('words per dollar', () => {
     );
     expect(uiTexts(r).join(' ')).toContain('Speech shares couldn’t be loaded.');
     expect(sourceLabel(r)).toMatch(/partial$/);
-    r.unmount();
+    act(() => r.unmount());
   });
 });
