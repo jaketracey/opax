@@ -53,6 +53,7 @@ import {
 } from '../src/features/records/model';
 import RecentRecords from '../src/features/records/RecentRecords';
 import { records } from '../src/features/records/runtime';
+import { setShelfReaderForTests } from '../src/features/records/SavedShelf';
 import { recordSource } from '../src/features/records/source';
 import { barTitleWidth } from '../src/navigation/useTitleOnScroll';
 import { billTextContentsRoute, personRoute } from '../src/navigation/routes';
@@ -579,6 +580,129 @@ test('bill text opens on its text with the stage, one source line and the bar it
       .some((pill) => pill.props.testID === 'bill-text-overview-label'),
   ).toBe(true);
   await act(async () => view.unmount());
+});
+
+describe.each(['ios', 'android'] as const)('%s connection failures', (os) => {
+  const original = Platform.OS;
+  const shelf = jest.fn(async () => []);
+  beforeEach(() => {
+    Platform.OS = os;
+    setShelfReaderForTests(shelf);
+  });
+  afterEach(() => {
+    setShelfReaderForTests(null);
+    Platform.OS = original;
+  });
+
+  test.each([
+    [
+      BillTextReader,
+      'Go online to read the full bill text',
+      'bill-text-title',
+      1,
+    ],
+    [
+      BillTextContents,
+      'Go online to see the contents',
+      'bill-text-section-0',
+      0,
+    ],
+    [RecentRecords, 'Go online to load new records', 'recent-record-0', 1],
+  ] as const)(
+    '%p retries in place and only pages read the shelf',
+    async (Screen, title, testID, reads) => {
+      const failure = new ApiError('offline', 'Offline');
+      if (Screen === RecentRecords) {
+        jest
+          .mocked(records.recent)
+          .mockRejectedValueOnce(failure)
+          .mockResolvedValue(record(decodeRecent(responses['/api/recent'])));
+      } else {
+        mockBillText();
+        jest.mocked(records.billManifest).mockRejectedValueOnce(failure);
+      }
+      const view = await mount(<Screen />);
+      const state = view.root.findByType(ContentUnavailable);
+      expect(state.props.title).toBe(title);
+      expect(shelf).toHaveBeenCalledTimes(reads);
+      await act(async () => state.props.action.onPress());
+      expect(view.root.findAllByProps({ testID }).length).toBeGreaterThan(0);
+      expect(view.root.findAllByType(ContentUnavailable)).toHaveLength(0);
+      await act(async () => view.unmount());
+    },
+  );
+
+  test.each(['timeout', 'stale'])(
+    'Just added keeps the list and offers a refresh retry after a %s result',
+    async (result) => {
+      const initial = record(decodeRecent(responses['/api/recent']));
+      const recent = jest.mocked(records.recent).mockResolvedValueOnce(initial);
+      if (result === 'timeout')
+        recent.mockRejectedValueOnce(new ApiError('timeout', 'Timeout'));
+      else recent.mockResolvedValueOnce({ ...initial, stale: true });
+      recent.mockResolvedValueOnce(record([]));
+      const view = await mount(<RecentRecords />);
+      await act(async () =>
+        view.root.findByType(RefreshControl).props.onRefresh(),
+      );
+      expect(view.root.findAllByType(RecordRow)).toHaveLength(3);
+      expect(text(view)).not.toContain('You’re offline');
+      expect(text(view)).toContain(
+        result === 'timeout'
+          ? 'took too long to load'
+          : 'couldn’t be refreshed',
+      );
+      const retry = view.root.find(
+        (node) =>
+          node.type === Button &&
+          node.props.testID === 'recent-refresh-error-retry',
+      );
+      await act(async () => retry.props.onPress());
+      expect(recent).toHaveBeenLastCalledWith(
+        { fresh: true },
+        expect.any(AbortSignal),
+      );
+      expect(
+        view.root.findAllByProps({ testID: 'recent-refresh-error' }),
+      ).toHaveLength(0);
+      expect(view.root.findByType(ContentUnavailable).props.title).toBe(
+        'No new records yet',
+      );
+      expect(shelf).not.toHaveBeenCalled();
+      await act(async () => view.unmount());
+    },
+  );
+
+  test('a failed version keeps the source and retries only the version', async () => {
+    mockBillText();
+    jest
+      .mocked(records.billVersion)
+      .mockRejectedValueOnce(new ApiError('offline', 'Offline'))
+      .mockRejectedValueOnce(new ApiError('timeout', 'Timeout'));
+    const view = await mount(<BillTextReader />);
+    const retry = async () => {
+      const button = view.root.find(
+        (node) =>
+          node.type === Button &&
+          node.props.testID === 'bill-text-version-error-retry',
+      );
+      await act(async () => button.props.onPress());
+    };
+    expect(text(view)).toContain('Go online to read this version.');
+    expect(
+      view.root.findAllByProps({ testID: 'bill-text-source' }).length,
+    ).toBeGreaterThan(0);
+    await retry();
+    expect(text(view)).toContain('This version took too long to load.');
+    await retry();
+    expect(
+      view.root.findAllByProps({ testID: 'bill-text-version-error' }),
+    ).toHaveLength(0);
+    expect(records.billManifest).toHaveBeenCalledTimes(1);
+    expect(records.billVersion).toHaveBeenCalledTimes(3);
+    expect(shelf).not.toHaveBeenCalled();
+    await act(async () => view.unmount());
+  });
 });
 
 test('bill text retains its source at the foot when the version cannot load', async () => {

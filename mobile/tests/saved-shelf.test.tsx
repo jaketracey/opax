@@ -294,7 +294,9 @@ describe('the offline dead end', () => {
     expect(tree.toJSON()).toBeNull();
     await act(async () => answer(items));
     expect(messages(tree)).toHaveLength(1);
-    expect(messages(tree)[0]!.props.title).toMatch(/^Not saved on this /);
+    expect(messages(tree)[0]!.props.title).toBe(
+      'Go online to open this record',
+    );
     expect(rows(tree).map((row) => row.props.title)).toEqual([
       'Fixture Bill 2026',
       'Fixture Seat',
@@ -330,7 +332,9 @@ describe('the offline dead end', () => {
     // No offline message without its shelf, and no rows added after it.
     expect(tree.toJSON()).toBeNull();
     await act(async () => answer(items));
-    expect(messages(tree)[0]!.props.title).toMatch(/^Not saved on this /);
+    expect(messages(tree)[0]!.props.title).toBe(
+      'Go online to open this record',
+    );
     expect(rows(tree)).toHaveLength(2);
     // A second offline failure (a retry that failed again) is decided anew.
     setShelfReaderForTests(

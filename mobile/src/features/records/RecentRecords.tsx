@@ -14,7 +14,6 @@ import {
   SourceLine,
   copy,
   rowMenus,
-  thisDevice,
   type RowMenuAction,
 } from '../../design/primitives';
 import { calendarDate, formatDate } from '../../design/format';
@@ -25,7 +24,7 @@ import { useSpeechSpeakers } from './speaker';
 import { records } from './runtime';
 import { useRead } from './useRead';
 import { citeItems } from './RecordActions';
-import { isOffline } from './RecordLoadError';
+import { connectionIssue, RecordLoadError } from './RecordLoadError';
 import {
   metaLine,
   recentRecord,
@@ -130,20 +129,22 @@ export default function RecentRecords() {
       .filter(Boolean)
       .sort()
       .at(-1) ?? null;
-  // A read that could not reach OPAX returns the saved copy marked stale
-  // rather than failing: say so, as a failed refresh does.
   const saved = !!refreshError || !!value?.stale;
-  const offline =
-    (!!refreshError && isOffline(refreshError)) ||
-    (!!value?.stale && !value.staleReason);
+  const issue = connectionIssue(refreshError);
+  const offline = issue === 'offline';
+  // The client can return a stale list for either a timeout or lost
+  // connectivity. Only an explicit offline error warrants the banner.
+  const retryRefresh =
+    !offline && (!!refreshError || (!!value?.stale && !value.staleReason));
   let body;
   if (!value && first.error)
-    body = isOffline(first.error) ? (
-      <ContentUnavailable
-        symbol="wifi.slash"
-        title={`Not saved on this ${thisDevice()} yet`}
-        body="Connect to the internet, then try again."
-        action={{ label: copy.tryAgain, onPress: first.retry }}
+    body = connectionIssue(first.error) ? (
+      <RecordLoadError
+        error={first.error}
+        slug=""
+        subject="New records"
+        offlineTitle="Go online to load new records"
+        onRetry={first.retry}
         testID="recent-error"
       />
     ) : (
@@ -241,10 +242,14 @@ export default function RecentRecords() {
         </Heading>
       )}
       {/* Offline, the screen's banner already says the copy is saved. */}
-      {value && refreshError && !offline ? (
+      {value && retryRefresh ? (
         <InlineError
           subject="New records"
-          message="New records couldn’t be refreshed. Showing the saved copy."
+          message={
+            issue === 'timeout'
+              ? 'New records took too long to load. Showing the previous list.'
+              : 'New records couldn’t be refreshed. Showing the previous list.'
+          }
           onRetry={refresh}
           testID="recent-refresh-error"
         />

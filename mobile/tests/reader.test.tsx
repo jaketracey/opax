@@ -35,6 +35,7 @@ import {
 } from '../src/features/records/contentsChannel';
 import { decodeDocument } from '../src/features/records/model';
 import { records } from '../src/features/records/runtime';
+import { setShelfReaderForTests } from '../src/features/records/SavedShelf';
 import { citeRoute, moneyRecordRoute } from '../src/navigation/routes';
 import { sheetPayload } from '../src/navigation/sheets';
 import { rhythm } from '../src/design/tokens';
@@ -459,7 +460,7 @@ test.each([
   [
     'offline',
     new ApiError('offline', 'The request failed'),
-    /^Not saved on this .+ yet$/,
+    /^Go online to open this record$/,
   ],
   [
     'not found',
@@ -480,6 +481,107 @@ test.each([
     /HTTP|404|decod|invalid|ApiError|request failed/i,
   );
   await act(async () => view.unmount());
+});
+
+describe.each(['ios', 'android'] as const)('%s reader recovery', (os) => {
+  const original = Platform.OS;
+  beforeEach(() => {
+    Platform.OS = os;
+  });
+  afterEach(() => {
+    setShelfReaderForTests(null);
+    Platform.OS = original;
+  });
+
+  test('an unavailable grant explains restarts and retries the same award through a timeout', async () => {
+    const grant = decodeDocument({
+      slug: 'grantconnect-award-ga579761',
+      title: 'Fixture grant award',
+      text: 'Synthetic award content.',
+      labels: { kind: 'grant_award' },
+    });
+    mockParams = { slug: grant.slug };
+    jest
+      .mocked(records.document)
+      .mockRejectedValueOnce(new ApiError('offline', 'Offline'))
+      .mockRejectedValueOnce(new ApiError('timeout', 'Timeout'))
+      .mockResolvedValue(record(grant));
+    const route = {
+      pathname: '/bill/[key]',
+      params: { key: 'au-federal-r7501' },
+    } as const;
+    const shelf = jest.fn(async () => [
+      {
+        key: '/bills/au-federal-r7501.json',
+        kind: 'Bill' as const,
+        title: 'Fixture bill',
+        route,
+      },
+    ]);
+    setShelfReaderForTests(shelf);
+    const view = await mount(<DocumentReader />);
+    const message = () => view.root.findByType(ContentUnavailable).props;
+    const retry = async () => {
+      const button = view.root.findByType(Button);
+      expect(button.props).toMatchObject({
+        label: 'Try again',
+        testID: 'doc-error-retry',
+      });
+      await act(async () => button.props.onPress());
+    };
+    expect(message()).toMatchObject({
+      title: 'Go online to open this record',
+      body: 'OPAX doesn’t keep an offline copy after the app restarts.',
+      symbol: 'wifi.slash',
+    });
+    expect(view.root.findByType(LinkRow).props.href).toEqual(route);
+    expect(
+      view.root.find(
+        (node) =>
+          node.props.testID === 'doc-error-saved' && 'header' in node.props,
+      ).props.header,
+    ).toBe(os === 'ios' ? 'Saved on this iPhone' : 'Saved on this phone');
+    expect(records.document).toHaveBeenCalledTimes(1);
+    shelf.mockResolvedValueOnce([]);
+    await retry();
+    expect(message()).toMatchObject({
+      title: 'This record took too long to load',
+      body: 'Check your internet connection and try again.',
+      symbol: 'clock',
+    });
+    expect(view.root.findAllByType(LinkRow)).toHaveLength(0);
+    expect(records.document).toHaveBeenCalledTimes(2);
+    await retry();
+    expect(
+      jest.mocked(records.document).mock.calls.map(([slug]) => slug),
+    ).toEqual([grant.slug, grant.slug, grant.slug]);
+    expect(shelf).toHaveBeenCalledTimes(2);
+    expect(text(view)).toContain(grant.title);
+    expect(view.root.findAllByType(ContentUnavailable)).toHaveLength(0);
+    expect(
+      view.root.findAllByProps({ testID: 'doc-error-saved' }),
+    ).toHaveLength(0);
+    await act(async () => view.unmount());
+  });
+
+  test('citation formats can retry in the sheet without reading the shelf', async () => {
+    const shelf = jest.fn(async () => []);
+    setShelfReaderForTests(shelf);
+    jest
+      .mocked(records.document)
+      .mockRejectedValueOnce(new ApiError('offline', 'Offline'));
+    jest.mocked(catalogs.corpus).mockRejectedValue(new Error('offline'));
+    const view = await mount(<Citations />);
+    const failure = view.root.findByType(ContentUnavailable);
+    expect(failure.props.title).toBe('Go online to see citation formats');
+    expect(shelf).not.toHaveBeenCalled();
+    await act(async () => failure.props.action.onPress());
+    expect(records.document).toHaveBeenCalledTimes(2);
+    expect(
+      view.root.findAllByProps({ testID: 'cite-title' }).length,
+    ).toBeGreaterThan(0);
+    await act(async () => view.unmount());
+  });
 });
 
 test('the citation sheet closes before a missing record leaves for Search', async () => {

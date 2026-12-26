@@ -93,6 +93,8 @@ export default function BillTextContents() {
                 error={error}
                 slug=""
                 subject="This bill’s text"
+                offlineTitle="Go online to see the contents"
+                sheet
                 onRetry={retry}
                 testID="bill-text-contents-error"
               />
