@@ -5,8 +5,9 @@ import {tmpdir} from 'node:os';
 import {join,dirname} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {build} from 'esbuild';
-import {deriveWeek,orderedWeeks,currentSittingPath,recentWindow,recentRecords,sydneyDay,latest} from '../public/hubs-data.js';
+import {deriveWeek,orderedWeeks,currentSittingPath,sittingWeekLink,recentWindow,recentRecords,sydneyDay,latest} from '../public/hubs-data.js';
 import {shortDate} from '../public/format.js';
+import {divisionTableConfig} from '../public/vote-tables.js';
 import {buildHubs} from '../../scripts/build_hubs.mjs';
 import {sitemapFiles} from '../../scripts/build_crawl_catalog.mjs';
 const root = new URL('../public/',import.meta.url);
@@ -68,7 +69,8 @@ test('SSR week uses the validated sponsor, dated Machine-written label and 2D ti
 test('empty week retains calendar facts and a zero-row division table',()=>{
   const week = deriveWeek(period,[],[],calendar.updated);
   const page = renderSittingWeek({...data,weeks:[week]},week,[],new Map(),'2026-10-16');
-  for (const fact of ['12 Oct 2026','15 Oct 2026','House of Representatives','Senate','14 Oct 2026',"Bill details update when Parliament's site allows our crawler"]) assert.ok(page.html.includes(fact),fact);
+  for (const fact of ['12 Oct 2026','15 Oct 2026','House of Representatives','Senate','14 Oct 2026','Bill records updated 4 Oct 2026. Later changes may be missing.']) assert.ok(page.html.includes(fact),fact);
+  assert.doesNotMatch(page.html,/class="hub-jump sitting-links"/);
   assert.doesNotMatch(page.html,/loading|opening|<h2[^>]*>Bills introduced|<h2[^>]*>Divisions held|<ul class="[^"]*hub-records[^"]*"/i);
   assert.match(page.html,/data-vote-table/);
   assert.match(page.html,/Showing 0–0 of 0/);
@@ -116,7 +118,7 @@ test('the bills guard and public calendar use both reviewed years',async()=>{
   assert.equal(first.start,'2027-02-02');
   const page = renderSittingWeek(hub,first,[],new Map(),'2026-12-22');
   assert.match(page.html,/www\.pmc\.gov\.au\/resources\/parliamentary-sittings/);
-  assert.doesNotMatch(page.html,/data-vote-table|allows our crawler/);
+  assert.doesNotMatch(page.html,/data-vote-table|Bill records updated|class="hub-jump sitting-links"/);
   assert.deepEqual(calendar.periods.filter(w => w.refresh_bills).map(w => w.houses),[['representatives','senate'],['representatives'],['senate'],['representatives','senate']]);
   assert.deepEqual(calendar.periods.map(w => w.senate_cutoff).filter(Boolean),['2026-10-14','2026-11-24']);
   for (const w of calendar.periods) assert.equal(new Date(w.start+'T00:00:00Z').getUTCDay(),1);
@@ -127,9 +129,62 @@ test('index puts current first, then upcoming and most recent past; bills entry 
   assert.equal(orderedWeeks(weeks,'2026-10-30')[0].start,'2026-11-16');
   assert.equal(orderedWeeks(weeks,'2026-12-01')[0].start,'2026-11-23');
   assert.equal(currentSittingPath(weeks,'2026-10-14'),'/sitting/2026-10-12');
+  assert.deepEqual(sittingWeekLink(weeks,'2026-10-14'),{href:'/sitting/2026-10-12',label:'This sitting week · 12 Oct 2026'});
+  assert.deepEqual(sittingWeekLink(weeks,'2026-10-30'),{href:'/sitting/2026-11-16',label:'Next sitting · 16 Nov 2026'});
+  assert.deepEqual(sittingWeekLink(weeks,'2026-12-01'),{href:'/sitting/2026-11-23',label:'Last sitting · 23 Nov 2026'});
+  assert.deepEqual(sittingWeekLink([],'2026-12-01'),{href:'/sitting',label:'Sitting weeks'});
   assert.equal(sydneyDay(new Date('2026-10-11T14:00:00Z')),'2026-10-12');
   const page = renderSittingIndex({...calendar,weeks},'2026-10-14');
   assert.ok(page.html.indexOf('/sitting/2026-10-12') < page.html.indexOf('/sitting/2026-09-14'));
+});
+test('latest records skip unfilled and future weeks without changing the calendar or its structured list',()=>{
+  const empty = {...fixtureWeek,start:'2026-11-23',end:'2026-11-26',bills:[],divisions:[]};
+  const upcoming = {...empty,start:'2027-02-02',end:'2027-02-04'};
+  const index = {...data,weeks:[empty,fixtureWeek,upcoming]};
+  for (const today of ['2026-10-13','2026-11-23','2026-12-26']) {
+    const page = renderSittingIndex(index,today);
+    assert.match(page.html,/Latest records/);
+    assert.ok(page.html.indexOf('/sitting/2026-10-12#divisions') < page.html.indexOf('class="ui-list hub-weeks"'));
+    assert.match(page.html,/href="\/sitting\/2026-10-12#divisions">2 divisions/);
+    assert.match(page.html,/href="\/sitting\/2026-10-12#bills">2 bills/);
+    assert.doesNotMatch(page.html,/#senate-video|2026-11-23#|2027-02-02#/);
+    assert.equal(page.jsonLd['@graph'][0].numberOfItems,3);
+  }
+  assert.doesNotMatch(renderSittingIndex(index,'2026-10-01').html,/Latest records/);
+});
+test('section links reflect the week and its video coverage, with onward navigation below the records',()=>{
+  const week = {...fixtureWeek,bills:fixtureWeek.bills.slice(0,1)};
+  const videos = [{id:'qtFixture12',kind:'question_time',chamber:'senate',date:'2026-10-12',title:'Question Time'}];
+  const index = {...data,weeks:[week]};
+  const html = rawSittingWeek(index,week,people,slugs,'2026-10-16',{},{},videos).html;
+  for(const [id,label] of [['bills','1 bill'],['divisions','2 divisions'],['senate-video','1 video'],['sitting-next','Other weeks']]){
+    assert.ok(html.includes(`href="#${id}">${label}</a>`));
+    assert.ok(html.indexOf(`href="#${id}"`) < html.indexOf('id="bills"'));
+    assert.equal(html.split(`id="${id}"`).length,2);
+  }
+  assert.ok(html.indexOf('id="sitting-next"') > html.indexOf('id="divisions"'));
+  assert.match(renderSittingIndex(index,'2026-10-16',{},videos).html,/href="\/sitting\/2026-10-12#senate-video">1 video/);
+  const partial = renderSittingWeek(index,{...week,divisions:[]},people,slugs,'2026-10-16').html;
+  assert.match(partial,/href="#bills"/);
+  assert.doesNotMatch(partial,/href="#divisions"|href="#senate-video"/);
+});
+test('repeated stages identify the division, bill and recorded question on sitting pages only',()=>{
+  const row = {name:'BILLS - Example Bill 2026; Second Reading',title:'Second reading',date:'2026-10-13',house:'senate',question:'The question is that the amendment be agreed to.'};
+  const divisions = [1,2].map(n=>({...row,slug:`division-federal-senate-oa-2026-10-13-${n}`}));
+  const html = renderSittingWeek(data,{...fixtureWeek,divisions},people,slugs,'2026-10-16').html;
+  for (const n of [1,2]) assert.ok(html.includes(`Division ${n} · Example Bill 2026 · The question is that the amendment be agreed to.`));
+  assert.doesNotMatch(html,/BILLS - Example|Example Bill 2026; Second Reading/);
+  const caption = divisionTableConfig({},'Divisions','sitting').primaryLinkCaption;
+  const original = {...row,title:'Example Bill 2026; Second Reading, 13 Oct 2026',url:'https://theyvoteforyou.org.au/divisions/senate/2026-10-13/6'};
+  assert.equal(caption(original,'/doc/division-federal-senate-10748'),`Division 6 · ${row.question}`);
+  assert.equal(caption({...original,url:''},'/doc/division-federal-senate-10748'),row.question);
+  assert.equal(caption({},'/doc/division-federal-senate-10748'),'');
+  assert.ok(caption({...row,question:'word '.repeat(500)},'/doc/division-example').length<=141);
+  assert.equal(divisionTableConfig({bill:'fixture'}).primaryLinkCaption,undefined);
+  const unsafe = {...divisions[0],question:'The question is <img src=x onerror=bad>.'};
+  const text = renderSittingWeek(data,{...fixtureWeek,divisions:[unsafe]},people,slugs,'2026-10-16').html;
+  assert.match(text,/The question is &lt;img src=x onerror=bad&gt;/);
+  assert.doesNotMatch(text,/<img src=x/);
 });
 test('recent money windows exclude undated, future and duplicate notices, and keep the largest three',()=>{
   const window = recentWindow('2026-10-03T10:00:00Z');
@@ -203,7 +258,7 @@ test('hubs carry the breadcrumb, one dated source line per records block, and th
   assert.match(page.html,/^<nav class="crumbs prerender-crumbs"[^>]*>[\s\S]*href="\/sitting">Sitting weeks<\/a>[\s\S]*aria-current="page"><svg[^]*?<span class="crumb-label">12 Oct 2026 – 15 Oct 2026<\/span>/);
   assert.match(page.html,/<div class="ui-page-head"><h1>[^<]+<\/h1><p class="ui-page-meta">House of Representatives and Senate<\/p>/);
   // The shared table contains its own section; inspect each complete hub block.
-  const sections = page.html.split(/<section class="(?:ui-section )?hub-section">/).slice(1);
+  const sections = page.html.split(/<section class="(?:ui-section )?hub-section"[^>]*>/).slice(1);
   assert.equal(sections.length,2);
   for (const section of sections) {
     const lines = section.match(/<span class="ui-source-text">[^]*?<\/span><\/span>/g)||[];
@@ -227,5 +282,5 @@ test('bill source date stays with retained snapshot while the corpus advances',a
   const billSection = html.match(/<h2[^>]*>Bills introduced[\s\S]*?<\/section>/)[0];
   assert.match(billSection,/Updated 4 Oct 2026/);
   assert.doesNotMatch(billSection,/Updated 10 Oct 2026/);
-  assert.ok(html.includes("Bill details update when Parliament's site allows our crawler"));
+  assert.ok(html.includes('Bill records updated 4 Oct 2026. Later changes may be missing.'));
 });

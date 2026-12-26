@@ -11,6 +11,7 @@ export type PhoneEntry = string | { key: string; to?: string; unit?: [string, st
 export interface PhoneLayout { figure?: PhoneEntry[]; meta?: PhoneEntry[] }
 export interface SearchGuide {
   hint: string;
+  empty?: {message: string; links?: {label: string; href: string}[]};
   nouns?: [string,string];
   params?: Record<string,string>;
   label?: string;

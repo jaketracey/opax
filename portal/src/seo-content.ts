@@ -16,7 +16,7 @@ import {sponsorPerson} from '../public/sponsor-person.js'
 import sponsorParties from '../public/facts/sponsor-parties.json' with {type:'json'}
 import {vicFormerRole, type VicTermRow} from '../public/vic-term.js'
 import {rosterProfileParty, type RosterSeatParty, type RosterListObservation} from '../public/roster-party.js'
-import {currentSittingPath, sydneyDay} from '../public/hubs-data.js'
+import {sittingWeekLink, sydneyDay} from '../public/hubs-data.js'
 import {renderDivisionMarkdown, divisionPlain, billNoteRepair, billStripTitle, billStripStage} from '../public/division-markdown.js'
 import {votedAgainstParty, votedAgainstPartyHTML} from '../public/division-against-party.js'
 import {guardTableURL,parseQuery,serializeQuery,type DataTableConfig} from '../public/datatable.js'
@@ -632,13 +632,17 @@ export async function renderDirectory(dir: string, url: URL, read: ReadAsset, pe
     const manifest = await read<{index_url: string}>('/electorates/manifest.json')
     const data = await read<{electorates:Seat[]}>(manifest.index_url)
     const ordered = data.electorates.slice().sort((a,b) => a.name.localeCompare(b.name))
-    return paginate(url,ordered.map(e=>({href:e.url,label:e.name,detail:chamber(e.chamber)})),'Electorates','Electorates, recorded representation and dated sources.')
+    const content = paginate(url,ordered.map(e=>({href:e.url,label:e.name,detail:chamber(e.chamber)})),'Electorates','Electorates, recorded representation and dated sources.')
+    const finder = link('https://electorate.aec.gov.au/', 'Find your federal electorate by suburb or postcode at the AEC', 'noreferrer')
+    content.html = content.html.replace('</h1>',`</h1><p>${finder}</p>`)
+    return content
   }
   if (dir==='bills') {
     const data = await read<{bills:Bill[]}>('/bills/index.json')
     const hubs = await read<{weeks:{start:string;end:string}[]}>('/hubs/index.json')
     const content = paginate(url,data.bills.map(b=>({href:`/bill/${b.key}`,label:b.short_title || b.title,detail:billStatusText(b, '')})),'Bills','Australian parliamentary bills: recorded stages, sponsors, divisions and machine-written summaries where available.')
-    content.html = content.html.replace('</h1>',`</h1><p>${link(currentSittingPath(hubs.weeks,sydneyDay()),'This sitting week')}</p>`)
+    const week = sittingWeekLink(hubs.weeks, sydneyDay())
+    content.html = content.html.replace('</h1>',`</h1><p>${link(week.href,week.label)}</p>`)
     return content
   }
   if (dir==='grants') {

@@ -109,7 +109,7 @@
   // The sheet's first shortcuts: common first tasks, the same for every reader.
   // Nothing about a reader's history is kept.
   const shortcuts = [
-    page('/sitting', 'This sitting week', '', { week: true }),
+    page('/sitting', 'Sitting weeks', '', { week: true }),
     page('/subject/electorate', 'Find your electorate'),
     page('/money', 'Who funds whom'),
     page('/bills', 'Latest bills'),
@@ -259,8 +259,11 @@
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const day = iso => Number(iso.slice(8, 10));
   const month = iso => MONTHS[Number(iso.slice(5, 7)) - 1];
-  // "12–15 Oct", or "28 Oct – 2 Nov" across a month.
-  const dateRange = (a, b) => a.slice(0, 7) === b.slice(0, 7) ? `${day(a)}–${day(b)} ${month(b)}` : `${day(a)} ${month(a)} – ${day(b)} ${month(b)}`;
+  const dateRange = (a, b) => {
+    const end = `${day(b)} ${month(b)} ${b.slice(0, 4)}`;
+    if (a === b) return end;
+    return a.slice(0, 7) === b.slice(0, 7) ? `${day(a)}–${end}` : `${day(a)} ${month(a)} – ${end}`;
+  };
   const HOUSES = { representatives: 'House of Representatives', senate: 'Senate' };
   function loadWeek() {
     return weekRequest ??= fetch('/hubs/index.json').then(r => r.ok ? r.json() : null).then(index => {
@@ -269,6 +272,7 @@
       const next = weeks[0];
       if (!next) return null;
       week = { href: `/sitting/${next.start}`, now: next.start <= today, range: dateRange(next.start, next.end),
+        shortcut: next.start <= today ? 'This sitting week' : 'Next sitting',
         houses: next.houses.map(h => HOUSES[h] || h).join(' and ') };
       for (const fn of gateWaiters) fn('week');
       return week;
@@ -282,7 +286,7 @@
   function featureHTML(group) {
     if (group.feature === 'week') {
       return week
-        ? `<a class="nav-feature" href="${esc(week.href)}"><span class="nav-feature-kicker">${week.now ? 'Sitting now' : 'Next sitting'}</span><span class="nav-feature-title">${esc(week.range)}</span><span class="nav-feature-meta">${esc(week.houses)}</span><span class="nav-feature-more">Bills and divisions${ARROW}</span></a>`
+        ? `<a class="nav-feature" href="${esc(week.href)}"><span class="nav-feature-kicker">${week.shortcut}</span><span class="nav-feature-title">${esc(week.range)}</span><span class="nav-feature-meta">${esc(week.houses)}</span><span class="nav-feature-more">${week.now ? 'Bills and divisions' : 'View schedule'}${ARROW}</span></a>`
         : `<a class="nav-feature" href="/sitting"><span class="nav-feature-kicker">The calendar</span><span class="nav-feature-title">Sitting weeks</span><span class="nav-feature-meta">Every federal sitting week, past and upcoming.</span><span class="nav-feature-more">See the calendar${ARROW}</span></a>`;
     }
     if (group.feature === 'money') return `<a class="nav-feature" href="/money"><span class="nav-feature-kicker">Explore</span><span class="nav-feature-title">The money map</span><span class="nav-feature-meta">Receipt sources, parties and public money as one territory you can turn.</span><span class="nav-feature-more">Open the map${ARROW}</span></a>`;
@@ -295,7 +299,7 @@
   const desktopHTML = (links) => groups.map(g => `<li class="nav-group" data-group="${g.id}"><button type="button" class="nav-trigger" data-nav-trigger="${g.id}" aria-expanded="false" aria-controls="menu-${g.id}">${esc(g.label)}${CARET}</button><div class="nav-panel" id="menu-${g.id}" data-group="${g.id}" hidden>${panelHTML(g, links)}</div></li>`).join('');
   const sheetHTML = (links) => `<a class="sheet-ask" href="/ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2Z"/><path d="M8.5 9.5h7M8.5 12.5h4"/></svg><span><span class="sheet-ask-title">Ask OPAX</span><span class="sheet-ask-sub">Ask a question of the public record</span></span>${ARROW}</a>`
     + `<section class="sheet-start" aria-labelledby="sheet-start-h"><h2 class="sheet-kicker" id="sheet-start-h">Start here</h2><ul class="sheet-chips" role="list">${shortcuts.filter(links).map(s => s.week
-      ? `<li><a class="sheet-chip" data-week href="${esc(week ? week.href : s.href)}">${esc(s.label)}</a></li>`
+      ? `<li><a class="sheet-chip" data-week href="${esc(week ? week.href : s.href)}">${esc(week ? week.shortcut : s.label)}</a></li>`
       : itemHTML(s, () => `<a class="sheet-chip" href="${esc(hrefOf(s))}">${esc(s.label)}</a>`)).join('')}</ul></section>`
     + `<div class="sheet-groups">${groups.map(g => `<section class="sheet-group" data-group="${g.id}"><h2 class="sheet-group-h"><button type="button" class="sheet-group-toggle" aria-expanded="false" aria-controls="sheet-${g.id}"><span class="sheet-group-text"><span class="sheet-group-label">${esc(g.label)}</span><span class="sheet-group-sub">${esc(g.sub)}</span></span>${CARET}</button></h2><div class="sheet-group-body" id="sheet-${g.id}" hidden>${g.columns.map(col => `<p class="sheet-col-h">${esc(col.heading)}</p><ul class="sheet-links" role="list">${col.links.filter(inMenu).filter(links).map(l => itemHTML(l, () => `${linkHTML(l, 'sheet-link')}${esc(l.label)}</a>`)).join('')}${col.section && visible(col.section) ? `<li><a class="sheet-link sheet-link-all" href="${col.section.href}">${esc(col.more)}</a></li>` : ''}</ul>`).join('')}</div></section>`).join('')}</div>`
     + `<p class="sheet-foot">${footerOnly.map(p => `<a href="${p.href}">${esc(p.label)}</a>`).join('')}</p>`;
@@ -550,7 +554,10 @@
       if (group && (name === 'week' ? group.feature === 'week' : group.feature !== 'week')) slot.innerHTML = featureHTML(group);
     }
     if (name === 'week') {
-      for (const chip of document.querySelectorAll('.sheet-chip[data-week]')) chip.setAttribute('href', week.href);
+      for (const chip of document.querySelectorAll('.sheet-chip[data-week]')) {
+        chip.setAttribute('href', week.href);
+        chip.textContent = week.shortcut;
+      }
     } else {
       for (const li of document.querySelectorAll(`[data-gate-slot="${name}"]`)) {
         li.innerHTML = slots.get(Number(li.dataset.slot))?.() || '';

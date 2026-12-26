@@ -51,7 +51,7 @@ const donorNameHTML = (name, record) => donorLabelHTML(record || disclosedDonor(
 
 "use strict";
 let voteTables;
-const voteTablesReady = lazyReady(() => import("/vote-tables.js?v=2615dcfd10").then(module => { voteTables = module; }));
+const voteTablesReady = lazyReady(() => import("/vote-tables.js?v=2fa489f614").then(module => { voteTables = module; }));
 let divisionMarkdown;
 const divisionMarkdownReady = import('/division-markdown.js?v=9914870fea').then(module => { divisionMarkdown = module; });
 // Who voted differently from most of their party: the rule and words the Worker page, the app and Ask share.
@@ -66,7 +66,7 @@ const growthModulesReady = lazyReady(() => import("/growth-modules.js?v=07b8d650
 let nextSteps = null;
 const nextStepsReady = lazyReady(() => import("/next-steps.js").then(module => { nextSteps = module; }, () => {}));
 let registerTables;
-const registerTablesReady = lazyReady(() => import('/register-tables.js?v=7254383d17').then(module => { registerTables = module; }));
+const registerTablesReady = lazyReady(() => import('/register-tables.js?v=2d75c07947').then(module => { registerTables = module; }));
 let askPerson;
 const askPersonReady = lazyReady(() => import('/ask-person.js?v=b433b1827f').then(module => { askPerson = module; }));
 let uiLabels;
@@ -1430,7 +1430,7 @@ function showPanel(name) {
 const TITLES = {
   ask: "Ask & search the record · OPAX",
   chat: "Keep asking · OPAX",
-  search: "Search Hansard: every parliamentary speech · OPAX",
+  search: "Search Australian public records · OPAX",
   discover: "Government contracts · OPAX",
   money: "Political receipts & public money map · OPAX",
   connections: "Programs & places · OPAX",
@@ -1537,6 +1537,19 @@ function discoveryChartHTML(chart) {
       <div class="discovery-track" aria-hidden="true"><span style="width:${discoveryBarWidth(row.share)}%"></span></div>
     </div>`).join("")}</div>`;
 }
+// These charts use a separate snapshot and selection rules (parli/analysis/discovery.py).
+// The register above has its own dates, filters and row count.
+function discoveryScope(coverage, category) {
+  const count = value => Number.isSafeInteger(value) && value >= 0 ? value.toLocaleString("en-AU") + " " : "";
+  const contracts = count(coverage.contracts) + "contracts";
+  const receipts = count(coverage.donations) + "federal party receipts";
+  const independent = "Filters in the table above do not apply here.";
+  if (category === "donor_contract_overlap") {
+    return `We matched names across a separate sample of ${contracts} and ${receipts}. A shared name alone does not establish influence. ${independent}`;
+  }
+  const parties = category === "recipient_concentration";
+  return `This separate sample covers ${parties ? receipts : contracts}. Each ${parties ? "party" : "agency"} shown has at least two ${parties ? "receipts" : "contracts"} above $0, with one ${parties ? "contributor" : "supplier"} accounting for at least 25% of the value. ${independent}`;
+}
 function discoveryDetailHTML(signal) {
   const chart = signal.chart;
   const contracts = signal.category === DISCOVERY_DEFAULT;
@@ -1547,13 +1560,13 @@ function discoveryDetailHTML(signal) {
       ? chart.period.kind === "financial_year" ? `FY ${chart.period.from} to ${chart.period.to}` : `Contract start years ${String(chart.period.from).slice(0, 4)}–${String(chart.period.to).slice(0, 4)}` : "All available years";
     const missingDates = Number(chart.period?.undated_records || 0) + Number(chart.period?.invalid_date_records || 0);
     main = `<h2 id="discover-detail-title" tabindex="-1">${esc(chart.group_label)}</h2>
-      <p class="discovery-takeaway"><strong>${esc(discoveryPercent(lead.share))}</strong> ${contracts ? "of recorded contract value went to" : "of recorded receipts came from"} <b>${esc(lead.name)}</b>.</p>
-      <div class="discovery-chart-heading"><h3>${contracts ? "Who got the contracts?" : "Where did the funding come from?"}</h3><span>${esc(discoveryMoney(chart.group_total))} total</span></div>
+      <p class="discovery-takeaway"><strong>${esc(discoveryPercent(lead.share))}</strong> ${contracts ? "of contract value in this sample went to" : "of receipts in this sample came from"} <b>${esc(lead.name)}</b>.</p>
+      <div class="discovery-chart-heading"><h3>${contracts ? "Who got the contracts?" : "Where did the funding come from?"}</h3><span>${esc(discoveryMoney(chart.group_total))} in sample</span></div>
       ${discoveryChartHTML(chart)}
       <p class="discovery-chart-note">${chart.record_count.toLocaleString("en-AU")} ${contracts ? "contracts" : "receipts"} · ${esc(years)}. ${contracts ? "Recorded contract values, not the agency’s whole budget." : "Party receipts include more than gifts."}${missingDates ? ` ${missingDates.toLocaleString("en-AU")} records have no valid date.` : ""}</p>`;
   } else {
     main = `<h2 id="discover-detail-title" tabindex="-1">${esc(signal.entity)}</h2>
-      <p class="discovery-takeaway">This name appears in both sets of records.</p>
+      <p class="discovery-takeaway">This name appears in both samples.</p>
       <div class="discovery-flows" role="group" aria-label="Separate recorded money flows">
         <div><span>Party receipts</span><strong>${esc(discoveryMoney(discoveryValue(signal, "Recorded party receipts")))}</strong><small>${discoveryValue(signal, "Party receipt records").toLocaleString("en-AU")} records</small></div>
         <span class="discovery-flow-join" aria-hidden="true">&amp;</span>
@@ -1640,7 +1653,7 @@ async function renderDiscoveryPage(params, manageFocus) {
   slot.innerHTML = '<p role="status">Loading contracts…</p>';
   const seedNode = document.querySelector('#prerender [data-contracts-seed]');
   const seed = seedNode ? JSON.parse(seedNode.textContent) : null;
-  import('/contracts-table.js?v=dedde39ce1').then(async ({mountContractsTable}) => {
+  import('/contracts-table.js?v=81ae833d99').then(async ({mountContractsTable}) => {
     if (tableGeneration !== contractsTableGeneration) return;
     const handle = await mountContractsTable(slot, {seed: seed?.supplierId === null ? seed : undefined, signal: tableController.signal});
     if (tableGeneration === contractsTableGeneration) contractsTableHandle = handle; else handle.destroy();
@@ -1657,6 +1670,7 @@ async function renderDiscoveryPage(params, manageFocus) {
   // focus() after a tab click drew the ring; focusVisible: false keeps it
   // for a real Tab onto the switcher.
   if (manageFocus) $("discover-categories").focus({ preventScroll: true, focusVisible: false });
+  $("discover-scope").textContent = "";
   $("discover-results").setAttribute("aria-busy", "true");
   $("discover-results").innerHTML = '<p role="status">Loading comparisons…</p>';
   $("discover-detail").innerHTML = "";
@@ -1671,8 +1685,9 @@ async function renderDiscoveryPage(params, manageFocus) {
     const data = await discoveryRequest;
     if (renderId !== discoveryRenderId || document.documentElement.dataset.panel !== "discover") return;
     discoveryData = data;
+    $("discover-scope").textContent = discoveryScope(data.coverage, category);
     const snapshot = data.coverage.snapshot_at || data.generated_at;
-    $("discover-methodology-body").innerHTML = `<p>A concentration is a reason to look closer, not proof of wrongdoing. This page covers ${Number(data.coverage.contracts).toLocaleString("en-AU")} contracts and ${Number(data.coverage.donations).toLocaleString("en-AU")} party receipts.${snapshot ? ` Updated ${esc(fmtDate(String(snapshot).slice(0, 10)))}.` : ""}</p><ul>${data.methodology.map((method) => `<li>${esc(method)}</li>`).join("")}</ul>`;
+    $("discover-methodology-body").innerHTML = `<p>A concentration is a reason to look closer, not proof of wrongdoing. The comparison samples cover ${Number(data.coverage.contracts).toLocaleString("en-AU")} contracts and ${Number(data.coverage.donations).toLocaleString("en-AU")} party receipts.${snapshot ? ` Updated ${esc(fmtDate(String(snapshot).slice(0, 10)))}.` : ""}</p><ul>${data.methodology.map((method) => `<li>${esc(method)}</li>`).join("")}</ul>`;
     filterDiscoveries();
   } catch {
     if (renderId !== discoveryRenderId || document.documentElement.dataset.panel !== "discover") return;
@@ -1786,16 +1801,18 @@ async function openMoneyRecords(kind, params) {
   const generation = ++moneyRecordsGeneration;
   moneyRecordsHandle?.destroy(); moneyRecordsHandle = null;
   const grants = kind === 'grants';
+  const grantTable = grants && !params.has('program') && !params.has('open') && !params.has('largest');
   $('money-records-head').hidden = false;
   $('money-records-title').textContent = grants ? 'Government grants' : 'Political receipts';
   // The note on what the figures mean; grants' is GRANTS_COVERAGE (grants-table.js), word for word.
-  $('money-records-meta').textContent = grants
-    ? 'See who received funding and what it was for. Federal grants show money promised. Queensland reports yearly spending, including service agreements.'
+  $('money-records-meta').textContent = grantTable
+    ? 'This table covers selected recipients. Some funding histories are incomplete. Federal awards show commitments. Queensland reports yearly spending, including service agreements.'
+    : grants ? 'Federal awards show commitments. Queensland reports yearly spending, including service agreements.'
     : 'Receipts as disclosed in federal and state returns. Amounts under the disclosure threshold are not reported, so totals are a floor, not a ceiling.';
   const body = $('money-records-body'); body.innerHTML = '<p class="status">Loading the records…</p>';
   try {
-    if (grants && !params.has('program') && !params.has('open') && !params.has('largest')) {
-      const mod = await import('/grants-table.js?v=732bd60632');
+    if (grantTable) {
+      const mod = await import('/grants-table.js?v=b9fe8c18ff');
       if (generation !== moneyRecordsGeneration) return;
       const controller = new AbortController();
       moneyRecordsHandle = {destroy() {controller.abort();}};
@@ -1804,7 +1821,7 @@ async function openMoneyRecords(kind, params) {
       moneyRecordsHandle = handle;
       return;
     }
-    const mod = await import(grants ? '/grants.js?v=275bd264d6' : '/ledger.js?v=c5ed6ccf09');
+    const mod = await import(grants ? '/grants.js?v=742408b45c' : '/ledger.js?v=c5ed6ccf09');
     if (generation !== moneyRecordsGeneration) return;
     body.replaceChildren();
     // Both modules report their shareable state (open file, filters) so the
@@ -1835,7 +1852,7 @@ async function openMoneyExplain(params, manageFocus) {
   $('money-records-head').hidden = true;
   const body = $('money-records-body');
   try {
-    const mod = await import('/money-explain.js?v=c385a600df');
+    const mod = await import('/money-explain.js?v=4f9155a4da');
     if (generation !== moneyRecordsGeneration) return;
     const current = () => generation === moneyRecordsGeneration && location.pathname === '/money/explain';
     moneyRecordsHandle = mod.mountMoneyExplain(body, {
@@ -1854,7 +1871,7 @@ async function openGrantRecipient(jurisdiction, id, manageFocus) {
   const body = $('money-records-body');
   body.innerHTML = '<div class="grant-recipient-page" aria-busy="true"><p class="visually-hidden" role="status">Loading recipient records</p><div class="answer-skeleton grant-recipient-skeleton" aria-hidden="true"><i style="width:62%;height:2.75rem"></i><i style="width:38%"></i><i style="width:100%;height:6rem"></i><i style="width:84%"></i><i style="width:96%"></i><i style="width:74%"></i></div></div>';
   try {
-    const mod = await import('/grant-recipient.js?v=584d212b57');
+    const mod = await import('/grant-recipient.js?v=38a9402313');
     if (generation !== moneyRecordsGeneration) return;
     moneyRecordsHandle = mod.mountGrantRecipient(body, { jurisdiction, id, manageFocus,
       onTitle(name) {
@@ -1964,7 +1981,7 @@ async function mountMoney(jurParam, industry, params = new URLSearchParams()) {
   root.classList.remove("show-key");
   root.innerHTML = MAP_DRAWING_HTML;
   try {
-    const [{ mountMoneyMap }, data, journeysModule, researchModule, recordsModule] = await Promise.all([import("/money-map.js?v=735f062a61"), loadMoneyFile(jur), import("/money-journeys.js?v=machine-notice-20261116"), import("/map-research.js?v=b638936a03"), import("/money-records.js?v=ia-ux-20260908-2")]);
+    const [{ mountMoneyMap }, data, journeysModule, researchModule, recordsModule] = await Promise.all([import("/money-map.js?v=735f062a61"), loadMoneyFile(jur), import("/money-journeys.js?v=machine-notice-20261116"), import("/map-research.js?v=a80b9b7c27"), import("/money-records.js?v=ia-ux-20260908-2")]);
     if (moneyMapLoading !== jur || generation !== moneyMapGeneration) return; // switched again while loading
     const fine = $("money-fineprint");
     if (fine) fine.innerHTML = moneyFineprintHTML(jur, data?.meta);
@@ -2111,7 +2128,7 @@ async function openSupplierPage(name, params, manageFocus) {
   body.classList.remove("subject-person", "subject-party");
   body.innerHTML = '<p role="status">Loading suppliers…</p>';
   try {
-    const module = await import("/suppliers.js?v=f406922a61");
+    const module = await import("/suppliers.js?v=9ccbbe727f");
     if (generation !== supplierPageGeneration) return;
     const helpers = {
       params,
@@ -8194,7 +8211,7 @@ const DIRECTORY_KINDS = {
 };
 let electorateModulePromise;
 function loadElectorateModule() {
-  return electorateModulePromise ??= import("./electorates.js?v=fc365f851e").catch((e) => { electorateModulePromise = null; throw e; });
+  return electorateModulePromise ??= import("./electorates.js?v=667793b5b1").catch((e) => { electorateModulePromise = null; throw e; });
 }
 const DIR_CHUNK = 50;
 
@@ -9673,14 +9690,15 @@ async function openBillsIndex(params, manageFocus) {
   });
   const [hubs, helper] = await Promise.all([
     fetch('/hubs/index.json').then(r => r.ok ? r.json() : null).catch(() => null),
-    import('/hubs-data.js?v=20261010'),
+    import('/hubs-data.js?v=20261226'),
   ]);
   if (billView === 'index' && hubs && !body.querySelector('[data-sitting-week]')) {
     const entry = document.createElement('p');
     const link = document.createElement('a');
     link.dataset.sittingWeek = '';
-    link.href = helper.currentSittingPath(hubs.weeks,helper.sydneyDay());
-    link.textContent = 'This sitting week';
+    const week = helper.sittingWeekLink(hubs.weeks, helper.sydneyDay());
+    link.href = week.href;
+    link.textContent = week.label;
     entry.append(link);
     body.querySelector('.subject-head')?.append(entry);
   }
@@ -10607,7 +10625,7 @@ async function openExplain(detail) {
   if (!detail || !["industry", "donor", "party"].includes(detail.kind)) return;
   const jur = MONEY_JURISDICTIONS[detail.jurisdiction] ? detail.jurisdiction : "federal";
   try {
-    const [mod, graph] = await Promise.all([import("/money-explain.js?v=c385a600df"), loadMoneyFile(jur)]);
+    const [mod, graph] = await Promise.all([import("/money-explain.js?v=4f9155a4da"), loadMoneyFile(jur)]);
     const { loadDonorViewIndex } = await import("/donor-views.js?v=890db601f8");
     goRoute(mod.explainHrefFor({ ...detail, jurisdiction: jur }, graph, await loadDonorViewIndex()) || "/money/explain");
   } catch { goRoute("/money/explain"); }
@@ -10627,7 +10645,7 @@ const GAMES = {
   tide: { name: "The tide", dialog: "dialog-tide", body: "explore-tide", module: "/tide.js", mount: "mountTide" },
   quiz: { name: "The record quiz", dialog: "dialog-quiz", body: "explore-quiz", module: "/quiz.js?v=360271a5be", mount: "mountQuiz" },
   ledger: { name: "The ledger", dialog: "dialog-ledger", body: "explore-ledger", module: "/ledger.js?v=c5ed6ccf09", mount: "mountLedger" },
-  grants: { name: "Who gets the grants", dialog: "dialog-grants", body: "explore-grants", module: "/grants.js?v=275bd264d6", mount: "mountGrants" },
+  grants: { name: "Who gets the grants", dialog: "dialog-grants", body: "explore-grants", module: "/grants.js?v=742408b45c", mount: "mountGrants" },
   matrix: { name: "Who owns which debate", dialog: "dialog-matrix", body: "explore-matrix", module: "/matrix.js?v=56987af450", mount: "mountMatrix" },
   wd: { name: "Words per dollar", dialog: "dialog-wd", body: "explore-wd", module: "/wordsdollars.js?v=65afc0a986", mount: "mountWordsDollars" },
   tvn: { name: "Then vs now", dialog: "dialog-tvn", body: "explore-tvn", module: "/thenvsnow.js?v=8f22f9cbf0", mount: "mountThenVsNow" },
@@ -16949,7 +16967,7 @@ function bootTitleHere() {
 // and the title/description on the view now showing.
 const VIEW_DESCRIPTIONS = {
   discover: "Explore overlaps and concentrations across recorded party receipts and government contracts, with evidence and limitations for every investigation lead.",
-  search: "Search Australian parliamentary speeches by keyword, speaker, party, state, topic and year.",
+  search: "Search Hansard speeches, bills, votes, people, government contracts and grants. Choose a type of record to narrow your results.",
   money: "Follow the money in Australian politics: who donates to which party, by industry and year, and the contracts and grants that flow back, from federal and state records.",
   connections: "Organisations, programs and places named across speeches, official releases and grant records, each opened to its source excerpts.",
   reports: "Standing investigations pairing the money with the words, every claim cited to the record.",

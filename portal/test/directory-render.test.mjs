@@ -48,7 +48,10 @@ test('a caught directory builder error logs its kind and keeps the honest failur
 
 for (const kind of kinds) {
   test(`directory ${kind} renders rows with the real shell and no browser errors`, { timeout: 20000 }, async () => {
-    const result = await render(kind);
+    const result = await render(kind, {html: kind === 'electorate'});
+    if (kind === 'electorate') {
+      assert.ok(result.html.includes('<a href="https://electorate.aec.gov.au/" rel="noreferrer">Find your federal electorate by suburb or postcode at the AEC</a>'));
+    }
     assert.deepEqual(result.errors, [], `${kind}: console.error, page errors or unexpected requests`);
     assert.equal(result.failed, false, `${kind}: directory displayed its failure message`);
     assert.equal(result.visible, true, `${kind}: subject panel is hidden`);

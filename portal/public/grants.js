@@ -824,9 +824,7 @@ export function mountGrants (container, opts = {}) {
   root.setAttribute('aria-label', 'Who gets the grants: grant recipients checked against the receipt registers')
   root.innerHTML = `
     ${opts.showHeading === false ? '' : `<h2 class="gr-title">Who gets the grants</h2>
-    <p class="gr-deck">Every published grant award, resolved to the organisations that receive it and
-      checked against the receipt registers: who gets public money, from which programs, in which seats,
-      and which of them also fund parties.</p>`}
+    <p class="gr-deck">Explore selected grant recipients, their programs and electorates, and any matches in the political receipt registers.</p>`}
 
     <div class="ui-stats gr-tiles" aria-label="Headline figures"></div>
     <div class="gr-chart" aria-label="Awarded by financial year"></div>

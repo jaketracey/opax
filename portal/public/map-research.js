@@ -1,6 +1,6 @@
 import { readMoneyFilters } from './money-records.js?v=ia-ux-20260908-2';
-import {mountDataTable, guardTableURL} from './datatable.js?v=656ab0e92a';
-import {prepareMoneyConnectionsConfig} from './money-connections.js?v=c442f3bf3d';
+import {mountDataTable, guardTableURL} from './datatable.js?v=82d7ff60e0';
+import {prepareMoneyConnectionsConfig} from './money-connections.js?v=0cbc36c84b';
 import {receiptScopeLabel} from './donor-disclosure.js?v=2fc9bfa365';
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /**

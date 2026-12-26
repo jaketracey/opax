@@ -15,7 +15,7 @@ export function personVoteKeys(name: string, personId?: string, votes?: Record<s
 export function namesakeVotesLine(name: string, votes?: Record<string,unknown> | null, states?: string[] | null): string;
 export function personVoteRecords(keys?: string[], votes?: Record<string,unknown> | null, recentData?: object | null): {rows: object[]; recorded: boolean};
 export function divisionIdentity(division?: object | null): string;
-export function divisionRows(divisions?: object[], deduplicate?: boolean, titles?: Record<string,string>): Row[];
+export function divisionRows(divisions?: object[], deduplicate?: boolean, titles?: Record<string,string>, pageType?: 'bill' | 'sitting'): Row[];
 export function divisionKind(division?: object | null): 'limitation' | 'procedure' | 'bill';
 export function divisionGroupSentences(rows?: Row[], kind?: 'limitation' | 'procedure'): string[];
 export function votingRows(votes?: object[], bills?: object[]): Row[];

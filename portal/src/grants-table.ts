@@ -23,6 +23,5 @@ export async function grantsHTML(url: URL, env: {TABLE_DB: D1Database; ASSETS: F
   }
   const page = await response.json() as Page
   const historical=await saGrantsReader(env.ASSETS)().catch(()=>null)
-  const link=historical&&saGrantsRows(historical).length?'<p><a href="/register/sa-grants">South Australian historical grants, 2016–17 and 2017–18</a></p>':''
-  return grantsTableHTML(page, url.searchParams, url)+link
+  return grantsTableHTML(page, url.searchParams, url, Boolean(historical && saGrantsRows(historical).length))
 }

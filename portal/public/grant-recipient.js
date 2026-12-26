@@ -8,7 +8,7 @@ import {partyUrl} from './canonical-urls.js?v=3248d0175f';
 // "Next in the record" (next-steps.js) is optional: asked for as the page loads, and the page is whole without it.
 let nextSteps = null;
 const nextStepsReady = import('./next-steps.js').then(module => { nextSteps = module; }, () => {});
-import { fileKey, kindLabel, grantRecipientUrl, donorBlocs, govShare, noReceiptMatch } from './grants.js?v=275bd264d6';
+import { fileKey, kindLabel, grantRecipientUrl, donorBlocs, govShare, noReceiptMatch } from './grants.js?v=742408b45c';
 
 const MONEY = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const NUMBER = new Intl.NumberFormat('en-AU');

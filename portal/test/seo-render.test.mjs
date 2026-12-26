@@ -357,6 +357,13 @@ test('raw division names and links every recorded member, with question/date/tal
   const html=await get('/doc/division-federal-senate-10701');checkHtml(html);const d=await read('/divisions/division-federal-senate-10701.json');for(const m of d.members)assert.ok(html.includes(escapeHtml(m.name)),m.name);assert.ok(html.includes('ayes 11, noes 24'));assert.match(html,/href="\/bill\/au-federal-r7534"/);assert.match(html,/href="\/subject\/person\/david-pocock"/);assert.ok(html.includes(escapeHtml(d.question)));
   const response=await worker.fetch(new Request(origin+'/api/resource/division-federal-senate-10701'),env,{});const app=await response.json();assert.equal(app.metadata.ayes.length,11);assert.equal(app.metadata.noes.length,24);
 });
+test('search covers public records and the electorate finder is available without JavaScript', async () => {
+  const html = await get('/subject/electorate');
+  assert.ok(html.includes('<a href="https://electorate.aec.gov.au/" rel="noreferrer">Find your federal electorate by suburb or postcode at the AEC</a>'));
+  const search = await get('/ask?view=search');
+  assert.match(search, /<title>Search Australian public records · OPAX<\/title>/);
+  assert.ok(search.includes('government contracts and grants'));
+});
 test('directories expose bounded links and canonical pagination with rel prev/next',async()=>{
   for(const path of ['/subject/person','/subject/party','/subject/electorate','/subject/topic','/bills?page=2']){const html=await get(path);checkHtml(html);const main=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];assert.match(main,/<nav class="crumbs prerender-crumbs"/);assert.ok((main.replace(/<nav class="crumbs[\s\S]*?<\/nav>/,'').match(/<li>/g)||[]).length<=50);assert.match(main,/href="\/(subject|bill|money\/grants)\//);if(path.includes('page=2')){assert.match(html,/<link rel="prev"/);assert.match(html,/<link rel="next"/);}}
   const first=await get('/bills');const second=await get('/bills?page=2');const rows=(await read('/bills/index.json')).bills;assert.ok(first.includes(`/bill/${rows[0].key}`));assert.ok(!second.includes(`/bill/${rows[0].key}`));assert.ok(second.includes(`/bill/${rows[50].key}`));const last=await get('/bills?page=999999');assert.ok(last.includes(`rel="canonical" href="https://opax.com.au/bills?page=${Math.ceil(rows.length/50)}"`));
@@ -917,4 +924,14 @@ test('single award pages feature what was bought and who published it',async()=>
   const report=await get('/report/annual-report-aaf-company-2025-26');
   assert.match(report,/Other reporting years/);
   assert.match(report,/href="\/report\/annual-report-aaf-company-2024-25"/);
+});
+
+test('standalone test pages keep sample records out of search indexes', () => {
+  const publicDir = new URL('../public/', import.meta.url);
+  const tools = readdirSync(publicDir).filter(name => name.endsWith('-test.html') || name === 'datatable-workbench.html');
+  assert.ok(tools.includes('qz-test.html'));
+  for (const name of tools) {
+    const html = readFileSync(new URL(name, publicDir), 'utf8');
+    assert.match(html, /<meta name="robots" content="noindex, nofollow">/, name);
+  }
 });
