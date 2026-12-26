@@ -16,6 +16,7 @@ import {
   FilterYears,
 } from '../src/design/filter-sheet';
 import { InsetGroup } from '../src/design/layout';
+import { Pressable } from '../src/design/pressable';
 import { LinkRow } from '../src/design/rows';
 import { Text } from '../src/design/text';
 import { minimumTarget, rhythm } from '../src/design/tokens';
@@ -47,6 +48,7 @@ import {
   filterFacetRoute,
   filtersRoute,
 } from '../src/navigation/routes/filters';
+import { brokenWords, layoutRow } from './row-layout';
 
 jest.mock('../src/api/runtime', () => ({ catalogs: { roster: jest.fn() } }));
 jest.mock('../src/features/ask/session', () => ({ askSession: {} }));
@@ -385,6 +387,96 @@ test('allocation uses full state names and data years newest first only for earl
   );
   expect(model.rows.every((item) => item.disabled)).toBe(true);
   expect(model.isDefault(model.reset({ state: 'nsw', year: 2022 }))).toBe(true);
+});
+test.each([
+  ...[1, 1.3, 1.4, 1.5, 1.6, 2].map((fontScale) => ({
+    fontScale,
+    loaded: false,
+    state: '',
+    label: 'Loads with the list',
+  })),
+  {
+    fontScale: 1.5,
+    loaded: true,
+    state: 'act',
+    label: 'Australian Capital Territory',
+  },
+])(
+  'the allocation row keeps whole words with “$label” at font scale $fontScale',
+  ({ loaded, state, label, fontScale }) => {
+    const window = { width: 320, height: 568, scale: 2, fontScale };
+    act(() => Dimensions.set({ window, screen: window }));
+    const model = allocationFilterModel({ loaded });
+    const onFacet = jest.fn();
+    const root = render(
+      <FilterSheet
+        model={model}
+        value={{ ...model.initial, state }}
+        onChange={jest.fn()}
+        onDone={jest.fn()}
+        onCancel={jest.fn()}
+        onFacet={onFacet}
+      />,
+    ).root;
+    const item = root.findByType(LinkRow);
+    const control = item.findByType(Pressable);
+    expect(control.props).toMatchObject({
+      testID: 'filters-row-state',
+      accessibilityLabel: `State or territory, ${label}`,
+      accessibilityState: { disabled: !loaded },
+      disabled: !loaded,
+    });
+    const value = item
+      .findAllByType(Text)
+      .find((node) => node.props.children === label)!;
+    // The 320 dp Android row leaves 228 dp after insets and the chevron.
+    // The row model uses unscaled text widths, so scale the available width.
+    const words = value.parent!;
+    if (fontScale >= 1.6) {
+      expect(StyleSheet.flatten(words.props.style).flexDirection).toBe(
+        'column',
+      );
+    } else {
+      const narrow = layoutRow(words, 228 / fontScale, {});
+      expect(narrow.lines).toBe(2);
+      expect(brokenWords(narrow)).toEqual([]);
+      expect(layoutRow(words, 600 / fontScale, {}).lines).toBe(1);
+    }
+    if (loaded) {
+      act(() => control.props.onPress());
+      expect(onFacet).toHaveBeenCalledWith('state');
+    }
+  },
+);
+test('a long facet name keeps the selected checkmark and wraps its count', () => {
+  const label = 'Education and Employment';
+  const model = billsFilterModel({
+    portfolios: [{ value: 'education', label, count: 1204 }],
+  });
+  const root = render(
+    <FilterFacet
+      model={model}
+      facet="portfolio"
+      value={{ ...model.initial, portfolio: 'education' }}
+      onChange={jest.fn()}
+      onBack={jest.fn()}
+      onDone={jest.fn()}
+    />,
+  ).root;
+  const choice = root
+    .findAllByType(LinkRow)
+    .find((item) => item.props.title === label)!;
+  expect(choice.props).toMatchObject({
+    accessory: 'checkmark',
+    selected: true,
+  });
+  const count = choice
+    .findAllByType(Text)
+    .find((node) => node.props.children === '1,204')!;
+  const narrow = layoutRow(count.parent!, 180, {});
+  expect(narrow.lines).toBe(2);
+  expect(brokenWords(narrow)).toEqual([]);
+  expect(layoutRow(count.parent!, 400, {}).lines).toBe(1);
 });
 test('live state notifies its list, Cancel restores the snapshot, and owners stay isolated', () => {
   const model = connectionsFilterModel(),

@@ -115,6 +115,7 @@ export function FilterSheet<S extends object>({
                 key={row.key}
                 title={row.title}
                 value={filterRowValue(row, value)}
+                wrapValue
                 disabled={row.disabled}
                 testID={`filters-row-${row.key}`}
                 onPress={() =>
@@ -316,6 +317,7 @@ export function FilterFacet<S extends object>({
                 <LinkRow
                   key={choice.value}
                   title={choice.label}
+                  wrapValue={choice.count != null}
                   value={
                     choice.count == null
                       ? undefined
