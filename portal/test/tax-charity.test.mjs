@@ -264,8 +264,9 @@ test('donor pages mount the block by name, suppliers and recipients by their own
   assert.match(suppliers, /mountTaxCharity\(taxSlot, \{ abn: profile\.abn, alive: life\.alive \}\)/);
   assert.doesNotMatch(suppliers, /mountTaxCharity\([^)]*name/);            // a supplier with no ABN is never matched by name
   const recipient = read('grant-recipient.js');
-  assert.match(recipient, /if \(data\.abn\) import\('\/tax-charity\.js\?v=[^']+'\)/);
-  assert.match(recipient, /mountTaxCharity\(taxCharity, \{ abn: data\.abn/);
+  assert.match(recipient, /const abn = publishedAbn\(data\.abn\)/);
+  assert.match(recipient, /if \(abn\?\.valid\) import\('\/tax-charity\.js\?v=[^']+'\)/);
+  assert.match(recipient, /mountTaxCharity\(taxCharity, \{ abn: abn\.number, alive:/);
   assert.doesNotMatch(recipient, /mountTaxCharity\([^)]*name/);
   // one cache-busting tag everywhere, so a redeploy of the module moves every page together
   const tags = new Set([app, suppliers, recipient].flatMap((s) => [...s.matchAll(/tax-charity\.js\?v=([\w-]+)/g)].map((m) => m[1])));
