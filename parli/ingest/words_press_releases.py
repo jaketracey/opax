@@ -55,8 +55,10 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
 from typing import Iterable, Optional
 from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 from parli.ingest.speaker_names import normalize_speaker
 from parli.ingest.words_common import (
@@ -130,7 +132,11 @@ GOVERNMENTS = {
             # Jacinta Allan (from 27 September 2023 to 28 July 2026) Daniel Andrews (to
             # 27 September 2023)", https://www.parliament.vic.gov.au/4aa1a5/globalassets/
             # hansard-daily-pdfs/hansard-2145855009-37384/hansard-2145855009-37384.pdf
-            ("2023-09-27", "Allan", "Labor"), ("2026-07-28", "Carroll", "Labor")],
+            ("2023-09-27", "Allan", "Labor"), ("2026-07-28", "Carroll", "Labor"),
+            # The Governor swore in the Premier on 30 November, ahead of the ministry on 4 December.
+            # https://www.governor.vic.gov.au/november-2026
+            # https://www.premier.vic.gov.au/fresh-start-victorian-public-service
+            ("2026-11-30", "Wilson", None)],
     "nsw": [("1995-04-04", "Carr", "Labor"), ("2005-08-03", "Iemma", "Labor"),
             ("2008-09-05", "Rees", "Labor"), ("2009-12-04", "Keneally", "Labor"),
             ("2011-04-04", "O'Farrell", None), ("2014-04-17", "Baird", None),
@@ -148,11 +154,12 @@ PREMIER_FULL_NAMES = {
     "Baird": "Mike Baird", "O'Farrell": "Barry O'Farrell", "Keneally": "Kristina Keneally",
     "Rees": "Nathan Rees", "Iemma": "Morris Iemma", "Carr": "Bob Carr",
 }
-# Victorian premiers by the names Victorian Hansard prints for the office (source in
-# the GOVERNMENTS["vic"] comment). Earlier premiers are absent on purpose: no release
+# Victorian premiers by the names in the official records cited in GOVERNMENTS["vic"].
+# Earlier premiers are absent on purpose: no release
 # that needs them has been checked, so they stay unnamed rather than guessed.
 VIC_PREMIER_FULL_NAMES = {
     "Andrews": "Daniel Andrews", "Allan": "Jacinta Allan", "Carroll": "Ben Carroll",
+    "Wilson": "Jess Wilson",
 }
 # A premier.vic.gov.au title that names the office as the author: "Statement From The
 # Premier", "Statement From The Premier On Western Renewables Link", "Premier's Speech
@@ -380,6 +387,19 @@ def _qld_ministers(page: str) -> list[dict]:
     return out
 
 
+def _qld_publication_date(value) -> Optional[str]:
+    """Match the publisher's Brisbane calendar day, including early morning statements."""
+    if isinstance(value, str):
+        try:
+            stamp = datetime.fromisoformat(value.strip())
+        except ValueError:
+            pass
+        else:
+            if stamp.tzinfo is not None:
+                return stamp.astimezone(ZoneInfo("Australia/Brisbane")).date().isoformat()
+    return parse_date(value)
+
+
 def fetch_qld_statement(session: PoliteSession, sid: int) -> Optional[dict]:
     resp = session.get(QLD_URL.format(id=sid), allow_redirects=False)
     if resp.status_code != 200:
@@ -398,7 +418,7 @@ def fetch_qld_statement(session: PoliteSession, sid: int) -> Optional[dict]:
         return None
     ministers = _qld_ministers(page)
     body_html = article.get("articleBody") or ""
-    date = parse_date(article.get("datePublished"))
+    date = _qld_publication_date(article.get("datePublished"))
     gov, party = government_for("qld", date)
     lead = ministers[0] if ministers else {}
     return _row(

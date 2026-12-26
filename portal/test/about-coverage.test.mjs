@@ -11,6 +11,32 @@ const read = path => JSON.parse(readFileSync(new URL(path, pub), 'utf8'));
 const html = readFileSync(new URL('index.html', pub), 'utf8');
 const rows = coverageCollections();
 
+test('each committee source shows its own latest hearing and only Senate includes Proof PDFs', () => {
+  const corpus = read('corpus.json');
+  const committeeRows = () => coverageCollections(path => path === 'corpus.json' ? corpus : read(path))
+    .filter(r => r.name.endsWith(' committee hearings'));
+  corpus.refresh.latest_source_dates = {committee_house:'2026-10-06', committee_joint:'2026-10-08', committee_senate:'2026-10-29'};
+  corpus.refresh.source_access = {committees:{status:'paused'}};
+  const held = committeeRows();
+  assert.equal(held.length, 3);
+  const doc = JSDOM.fragment(coverageHTML(held));
+  for (const [house, date] of [['House', '6 Oct 2026'], ['Joint', '8 Oct 2026'], ['Senate', '29 Oct 2026']]) {
+    const row = held.find(r => r.name === `${house} committee hearings`);
+    const tr = doc.querySelector(`[data-coverage="${row.id}"]`);
+    const details = tr.querySelector('details').textContent;
+    assert.ok(details.includes(`The latest hearing in OPAX was on ${date}.`));
+    assert.match(details, /paused/);
+    assert.equal(details.includes('Proof PDF'), house === 'Senate');
+    const link = new URL(tr.querySelector('a').href, 'https://opax.com.au');
+    if (house === 'Senate') assert.equal(link.pathname, '/estimates');
+    else assert.equal(link.searchParams.get('chamber'), `${house.toLowerCase()}_committee`);
+  }
+  delete corpus.refresh.latest_source_dates.committee_joint;
+  delete corpus.refresh.source_access.committees;
+  const joint = committeeRows().find(r => r.name === 'Joint committee hearings');
+  assert.doesNotMatch(joint.refresh, /latest hearing|paused|Proof PDF/);
+});
+
 test('Senate gap stays visible per empty year and clears as publication fills each year', () => {
   const corpus = read('corpus.json');
   corpus.refresh.federal_hansard_coverage = {unpublished_senate_years: [2014, 2015, 2016, 2017, 2018]};

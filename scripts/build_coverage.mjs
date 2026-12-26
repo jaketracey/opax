@@ -64,7 +64,18 @@ export function coverageCollections(read = path => JSON.parse(readFileSync(new U
       return [publisher, /NSW/.test(name) ? 'NSW' : /Queensland/.test(name) ? 'Queensland' : /Victorian/.test(name) ? 'Victoria' : 'Commonwealth', 'Open source grants recorded with each release; check its citation.', search('press_release'), 'Nightly where permitted; dated supplement windows remain as listed.'];
     }
     if (/divisions/.test(name)) return ['They Vote For You and the publishing parliaments', 'Federal, NSW, Victoria, Queensland', 'TVFY database: ODbL; parliamentary source terms also apply.', '/sitting', 'Nightly checks; state coverage differs.'];
-    if (/committee/.test(name)) return ['Parliament of Australia', 'Commonwealth', 'Parliamentary copyright; CC BY-NC-ND 4.0, with source exceptions.', '/estimates', 'Automatic source paused; local Proof PDF supplements included.'];
+    const committee = /^(Senate|House|Joint) committee hearings$/.exec(name)?.[1].toLowerCase();
+    if (committee) {
+      const latest = corpus.refresh?.latest_source_dates?.[`committee_${committee}`];
+      const paused = corpus.refresh?.source_access?.committees?.status === 'paused';
+      const href = committee === 'senate' ? '/estimates' : `${search('speech')}&chamber=${committee}_committee`;
+      const notes = [
+        latest && `The latest hearing in OPAX was on ${shortDate(latest)}.`,
+        paused && 'Automated access to ParlInfo is paused.',
+        committee === 'senate' && 'Includes Senate estimates from locally saved Proof PDFs.',
+      ].filter(Boolean);
+      return ['Parliament of Australia', 'Commonwealth', 'Parliamentary copyright; CC BY-NC-ND 4.0, with source exceptions.', href, notes.join(' ') || 'See the source snapshot for coverage.'];
+    }
     const jurisdiction = /NSW/.test(name) ? 'NSW' : /Victorian/.test(name) ? 'Victoria' : /QLD/.test(name) ? 'Queensland' : /SA Parliament/.test(name) ? 'South Australia' : /ACT/.test(name) ? 'ACT' : 'Commonwealth';
     const publisher = {NSW:'Parliament of New South Wales', Victoria:'Parliament of Victoria', Queensland:'Queensland Parliament', 'South Australia':'Parliament of South Australia', ACT:'ACT Legislative Assembly', Commonwealth:'Parliament of Australia'}[jurisdiction];
     const reuse = jurisdiction === 'Victoria' ? 'Parliamentary copyright; specific permission for fair, accurate and free reuse.' : ['Commonwealth', 'ACT'].includes(jurisdiction) ? 'CC BY-NC-ND 4.0; source exceptions apply.' : 'Parliamentary copyright; consult the source terms.';

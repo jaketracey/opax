@@ -30,6 +30,21 @@ const label = (year: string) => year.replace('-', '–')
 const csv = (year: string) => `/graph/political-donations-${year}.csv`
 const link = (href: string | undefined, text: string) => href ? `<a href="${esc(href)}">${esc(text)}</a>` : esc(text)
 
+// Keep the latest year at the undated URL, including when navigating back from the archive.
+const yearPath = (year: string, index: number) => index ? `${donationsRoot}/${year}` : donationsRoot
+
+function yearPicker(years: DonationYear[], at: number) {
+  if (years.length < 2) return ''
+  return `<nav aria-label="Donation years"><details class="ui-disclosure">
+    <summary>Change financial year</summary>
+    <div class="ui-actions ui-disclosure-body">${years.map(({year}, i) => i === at
+      ? `<strong aria-current="page">${esc(label(year))}</strong>`
+      : `<a class="ui-chip" href="${esc(yearPath(year, i))}">${esc(label(year))}</a>`).join('')}
+      <a class="ui-chip" href="#years">Compare yearly totals</a>
+    </div>
+  </details></nav>`
+}
+
 function partyTable(y: DonationYear, before?: DonationYear) {
   const was = new Map(before?.parties.map(p => [p.name, p.total]))
   return `<section class="ui-section" id="parties"><h2 class="ui-section-title">Which parties received the most</h2>
@@ -59,8 +74,7 @@ export function politicalDonationsPage(id: string | null, data: DonationsFile | 
   const y = data.years[at], before = data.years[at + 1]
   const [top, second] = y.donors
   const when = label(y.year)
-  // The newest year is the main page, so its own address points there until a later year replaces it.
-  const path = at ? `${donationsRoot}/${y.year}` : donationsRoot
+  const path = yearPath(y.year, at)
   const title = `Political donations in Australia, ${when}`
   // A receipt whose type was left blank can outrank the donors the lede names (2008-09, 2011-12), so the lede says it is left out.
   const u = y.untyped
@@ -68,6 +82,7 @@ export function politicalDonationsPage(id: string | null, data: DonationsFile | 
   const description = `${blank ? `Federal parties reported ${rough(y.total)} in donations in ${when}` : `${top.name} gave the most to federal parties in ${when}: ${rough(top.total)}`}. See the ${Math.min(SHOWN, y.donors.length)} largest donors, what each party received and the full list to download.`
   const threshold = THRESHOLDS[y.year]
   const body = `<header class="ui-page-head"><h1>${title}</h1>
+    ${yearPicker(data.years, at)}
     <p class="ui-lede">Parties registered federally reported ${rough(y.total)} in donations from ${y.donor_count.toLocaleString('en-AU')} donors. ${esc(top.name)} gave the most, ${rough(top.total)} to ${esc(list(top.to.map(([p]) => p)))}${second ? `. ${esc(second.name)} was next with ${rough(second.total)}` : ''}.${blank ? ` That ranking leaves out ${rough(blank.largest)} from ${esc(blank.from)} to ${esc(blank.to)}, because the return doesn’t say what type of payment it was.` : ''}</p>
     <p class="hub-meta">Australian Electoral Commission annual returns, downloaded ${shortDate(data.downloaded)}${at === 0 && y.year < NEXT_RETURNS.year ? `. The ${label(NEXT_RETURNS.year)} returns will be published on ${NEXT_RETURNS.on}` : ''}.</p></header>
     ${donorTable(y)}${partyTable(y, before)}
@@ -84,7 +99,7 @@ export function politicalDonationsPage(id: string | null, data: DonationsFile | 
     <section class="ui-section" id="years"><h2 class="ui-section-title">Other years</h2>
     <table class="nsw-votes"><caption>Donations and the largest donor in each year</caption>
     <thead><tr><th scope="col">Year</th><th scope="col">Total</th></tr></thead>
-    <tbody>${data.years.map((o, i) => `<tr><th scope="row">${i === at ? `<strong aria-current="page">${label(o.year)}</strong>` : link(i ? `${donationsRoot}/${o.year}` : donationsRoot, label(o.year))}<span>${esc(o.donors[0].name)}, ${dollars(o.donors[0].total)}</span></th><td>${dollars(o.total)}</td></tr>`).join('')}</tbody></table></section>
+    <tbody>${data.years.map((o, i) => `<tr><th scope="row">${i === at ? `<strong aria-current="page">${label(o.year)}</strong>` : link(yearPath(o.year, i), label(o.year))}<span>${esc(o.donors[0].name)}, ${dollars(o.donors[0].total)}</span></th><td>${dollars(o.total)}</td></tr>`).join('')}</tbody></table></section>
     <section class="ui-section" id="cite"><h2 class="ui-section-title">Cite this page</h2>
     <p>OPAX, “${title}”, https://opax.com.au${donationsRoot}/${y.year}. Source: Australian Electoral Commission annual returns, downloaded ${shortDate(data.downloaded)}.</p></section>`
   return { status: 200, title: title + ' · OPAX', description, canonical: 'https://opax.com.au' + path,
