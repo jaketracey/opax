@@ -10686,7 +10686,7 @@ const GAMES = {
   grants: { name: "Who gets the grants", dialog: "dialog-grants", body: "explore-grants", module: "/grants.js?v=742408b45c", mount: "mountGrants" },
   matrix: { name: "Who owns which debate", dialog: "dialog-matrix", body: "explore-matrix", module: "/matrix.js?v=752dd66741", mount: "mountMatrix" },
   wd: { name: "Money and debate", dialog: "dialog-wd", body: "explore-wd", module: "/wordsdollars.js?v=116f509843", mount: "mountWordsDollars" },
-  tvn: { name: "Then vs now", dialog: "dialog-tvn", body: "explore-tvn", module: "/thenvsnow.js?v=50e214153e", mount: "mountThenVsNow" },
+  tvn: { name: "Then vs now", dialog: "dialog-tvn", body: "explore-tvn", module: "/thenvsnow.js?v=b73b0a35a8", mount: "mountThenVsNow" },
 };
 
 async function openGame(which, params = null) {

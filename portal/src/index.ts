@@ -4041,7 +4041,7 @@ const STATIC_PAGES: Record<string, { title: string; description: string; query?:
   },
   declared: {
     title: 'Declared interests · OPAX',
-    description: "Recent additions and deletions in the federal and Queensland registers of interests, grouped by week with a source for each change.",
+    description: "Search a dated snapshot of changes to declared interests by name, organisation or interest. Open the federal and Queensland registers for other declarations.",
     query: true,
   },
   expenses: {
