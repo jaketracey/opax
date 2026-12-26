@@ -4,6 +4,7 @@
     python3 -m unittest scripts/vm/test_keep_if_unchanged.py -v
 """
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -433,6 +434,51 @@ class CommandLineTests(Base):
                 kiu.main([rel, str(self.new(dump({"v": 1}))), "--repo", str(self.repo), "--ignore-key", "("])
             rc = cm.exception.code
         self.assertEqual(rc, 2)
+
+
+class ReportManifestTests(Base):
+    def fixture(self, group, name):
+        root = f"portal/public/{group}"
+        shard = self.commit(f"{root}/{name}", dump({"snapshot_at": "old", "rows": [1]}))
+        index = self.commit(f"{root}/index.json", dump({"built_at": "old", "count": 1}))
+        manifest = self.commit(f"{root}/manifest.json", self.manifest("old", shard, index))
+        return root, shard, index, manifest
+
+    @staticmethod
+    def manifest(stamp, *paths):
+        return dump({"built_at": stamp, "files": {
+            p.name: {"sha256": hashlib.sha256(p.read_bytes()).hexdigest(), "bytes": p.stat().st_size}
+            for p in paths}})
+
+    def test_report_stamp_only_export_restores_the_manifest_too(self):
+        root, shard, index, manifest = self.fixture("integrity-reports", "reports-sa-icac.json")
+        shard.write_bytes(dump({"snapshot_at": "later", "rows": [1]}))
+        index.write_bytes(dump({"built_at": "later", "count": 1}))
+        manifest.write_bytes(self.manifest("later", shard, index))
+        result = kiu.sweep([root], repo=self.repo)
+        self.assertEqual(result["changed"], [])
+        self.assertEqual(self.git("status", "--porcelain").stdout, b"")
+
+    def test_report_mixed_export_hashes_the_bytes_actually_kept(self):
+        root, shard, index, manifest = self.fixture("royal-commissions", "commission-cth-example.json")
+        shard.write_bytes(dump({"snapshot_at": "later", "rows": [1]}))
+        index.write_bytes(dump({"built_at": "later", "count": 2}))
+        manifest.write_bytes(self.manifest("later", shard, index))
+        result = kiu.sweep([root], repo=self.repo)
+        self.assertEqual(result["kept"], [f"{root}/{shard.name}"])
+        self.assertEqual(json.loads(manifest.read_bytes()), json.loads(self.manifest("later", shard, index)))
+        self.assertEqual(json.loads(index.read_bytes())["count"], 2)
+
+    def test_report_sweep_refuses_an_already_inconsistent_export(self):
+        root, shard, index, manifest = self.fixture("integrity-reports", "reports-sa-icac.json")
+        shard.write_bytes(dump({"snapshot_at": "later", "rows": [1]}))
+        manifest.write_bytes(self.manifest("later", shard, index))
+        shard.write_bytes(dump({"snapshot_at": "other", "rows": [1]}))
+        before = (manifest.read_bytes(), shard.read_bytes())
+        rc, _, err = self.cli("--sweep", root)
+        self.assertNotEqual(rc, 0)
+        self.assertIn(shard.name, err)
+        self.assertEqual((manifest.read_bytes(), shard.read_bytes()), before)
 
 
 class SweepTests(Base):

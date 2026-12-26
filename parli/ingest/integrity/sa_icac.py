@@ -604,6 +604,25 @@ def build_report(client, item):
         notes=notes, summary=item.get("summary"))
 
 
+def qualify_statement_pdf(record):
+    """Keep a link explicitly labelled as an earlier statement as a related document.
+
+    The 1 May 2023 grants update links the 25 January announcement. A filename
+    alone is unreliable, and the next PDF on the page may be a factsheet.
+    """
+    if record["report_type"] != "statement" or not record["date"] or not record["pdf_url"]:
+        return
+    for doc in record["documents"]:
+        if doc["role"] != "statement" or doc["url"] != record["pdf_url"]:
+            continue
+        label = re.fullmatch(r"Public Statement(?: [–—-] .+)? [–—-] (\d{1,2} [a-z]{3,9}\.? \d{4})",
+                             doc["title"] or "", re.I)
+        if label and (dated := parse_date(label[1])) and dated < record["date"]:
+            doc["role"] = "related"
+            record["pdf_url"] = None
+        return
+
+
 def build_statement(client, item):
     html = client.html(item["url"])
     if html is None:
@@ -621,10 +640,12 @@ def build_statement(client, item):
             docs.append(common.document("statement" if not docs else "related", l["label"], l["url"], status="linked"))
     if docs and docs[0]["role"] == "statement":
         pdf_url = docs[0]["url"]
-    return common.report_record(
+    record = common.report_record(
         BODY, title=title, page_url=item["url"], report_type="statement", type_as_published="Public statement",
         date=date, date_basis=basis, pdf_url=pdf_url, documents=docs,
         responses_status="not_checked", notes=notes, summary=item.get("summary"), key=urlsplit(item["url"]).path.rsplit("/", 1)[-1])
+    qualify_statement_pdf(record)
+    return record
 
 
 def collect(client):

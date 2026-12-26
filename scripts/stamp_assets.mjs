@@ -182,6 +182,7 @@ export const MODULE_STAMPS = [
   // browser loads two (vic-term.js was hand-versioned and went stale when vic-election.js next changed).
   ['vic-term.js', 'vic-election.js'], ['electorates.js', 'vic-election.js'], ['electorates.js', 'vic-term.js'],
   ['evidence.js', 'canonical-urls.js'], ['evidence-date.js', 'labels.js'],
+  ['grants.js', 'abn.js'], ['grant-recipient.js', 'abn.js'],
   ['grants.js', 'donor-views.js'], ['grant-recipient.js', 'donor-views.js'],
   ['grants.js', 'canonical-urls.js'], ['grants.js', 'labels.js'],
   ['grant-recipient.js', 'canonical-urls.js'],
@@ -327,7 +328,7 @@ const HEADER_RULE_LIMIT = 100
 // Stamped so a changed file is a new URL, but left on the default module cache:
 // _headers is at the 100 rules Workers Assets allows, and an immutable rule each
 // would pass it. A small module that is cheap to revalidate belongs here.
-const STAMPED_DEFAULT_CACHE = new Set(['bill-questions.js', 'donor-annual.js', 'receipt-directory.js', 'profile-jurisdictions.js', 'vic-term.js', 'transcript-note.js', 'machine-notice.js'])
+const STAMPED_DEFAULT_CACHE = new Set(['abn.js', 'bill-questions.js', 'donor-annual.js', 'receipt-directory.js', 'profile-jurisdictions.js', 'vic-term.js', 'transcript-note.js', 'machine-notice.js'])
 const DEV_ONLY = /(?:^|\/)(?:[a-z]+-test\.html|ui-workbench\.[a-z]+|datatable-workbench[\w.-]*)$/
 
 const walkFiles = (dir) => readdirSync(dir, { withFileTypes: true })
