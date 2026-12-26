@@ -40,7 +40,7 @@ const browser=await chromium.launch({headless:true,executablePath:process.env.OP
 const proof=[];
 try{
  for(const width of [390,1280,1440]){
-  const page=await browser.newPage({viewport:{width,height:960},reducedMotion:'reduce'});
+  const page=await browser.newPage({viewport:{width,height:960},hasTouch:width===390,reducedMotion:'reduce'});
   const errors=[],requests=[],events=[];
   page.on('pageerror',err=>errors.push(err.message));
   await page.exposeFunction('recordAskEvent',detail=>events.push(detail));
@@ -78,6 +78,29 @@ try{
   assert.equal(panel.display,width===390?'none':'block');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:resolve(output,`chat-${width}.png`),fullPage:true});
+  // A claim in this fixture cites several records. A later button's invisible
+  // touch area used to intercept a click on the preceding number itself.
+  const citations=page.locator('.chat-turn-answer .ask-citation');
+  const adjacent=page.locator('.chat-turn-answer sup:has(+ sup) > .ask-citation').first();
+  assert.ok(await adjacent.count(), 'fixture must include consecutive citations');
+  for(const button of await citations.all()){
+    const hit=await button.evaluate(el=>{
+      el.scrollIntoView({block:'center',behavior:'instant'});
+      const {left,top,width,height}=el.getBoundingClientRect();
+      return document.elementFromPoint(left+width/2,top+height/2)?.closest('button')===el;
+    });
+    assert.ok(hit, `Source ${await button.textContent()} lost its hit target at ${width}px`);
+  }
+  // Use a pointer at the visible number, without Playwright's click retries.
+  await adjacent.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  const rect=await adjacent.boundingBox();
+  const number=await adjacent.textContent();
+  const x=rect.x+rect.width/2, y=rect.y+rect.height/2;
+  if(width===390) await page.touchscreen.tap(x,y);
+  else await page.mouse.click(x,y);
+  assert.equal(await page.evaluate(()=>document.activeElement.querySelector('.source-num')?.textContent),number+'.');
+  await page.getByRole('button',{name:'Back to answer'}).click();
+  assert.ok(await adjacent.evaluate(el=>document.activeElement===el));
   const started=events.find(e=>e.event==='opax_ask_started');const completed=events.find(e=>e.event==='opax_ask_completed');
   assert.equal(started.properties.page_type,'chat');assert.equal(completed.properties.is_overview_intent,true);
   if(width===1440){
