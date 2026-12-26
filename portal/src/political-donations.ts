@@ -62,9 +62,9 @@ export function politicalDonationsPage(id: string | null, data: DonationsFile | 
   // The newest year is the main page, so its own address points there until a later year replaces it.
   const path = at ? `${donationsRoot}/${y.year}` : donationsRoot
   const title = `Political donations in Australia, ${when}`
-  const description = `${blank ? `Federal parties reported ${rough(y.total)} in donations in ${when}` : `${top.name} gave the most to federal parties in ${when}: ${rough(top.total)}`}. See the ${Math.min(SHOWN, y.donors.length)} largest donors, what each party received and the full list to download.`
   // A receipt whose type was left blank can be larger than the top donation (2011-12): the page can't rank past it.
   const blank = y.untyped && y.untyped.largest + (y.donors.find(d => d.name === y.untyped!.from)?.total ?? 0) > top.total ? y.untyped : null
+  const description = `${blank ? `Federal parties reported ${rough(y.total)} in donations in ${when}` : `${top.name} gave the most to federal parties in ${when}: ${rough(top.total)}`}. See the ${Math.min(SHOWN, y.donors.length)} largest donors, what each party received and the full list to download.`
   const threshold = THRESHOLDS[y.year]
   const body = `<header class="ui-page-head"><h1>${title}</h1>
     <p class="ui-lede">Parties registered federally reported ${rough(y.total)} in donations from ${y.donor_count.toLocaleString('en-AU')} donors. ${esc(top.name)} gave the most, ${rough(top.total)} to ${esc(list(top.to.map(([p]) => p)))}${second ? `. ${esc(second.name)} was next with ${rough(second.total)}` : ''}.${blank ? ` That ranking leaves out ${rough(blank.largest)} from ${esc(blank.from)} to ${esc(blank.to)}, because the return doesn’t say what type of payment it was.` : ''}</p>
