@@ -1,10 +1,10 @@
 /** Federal parliamentarians' salary entitlements from public/pay.json (Remuneration Tribunal rates joined to
  * Handbook posts), and the Tribunal's rates for departmental secretaries and statutory offices from
- * public/pay-offices.json. Other public servants' pay is not held: the tool says where it is published. */
+ * public/pay-offices.json. Reported remuneration is a separate annual report disclosure. */
 import { datedPay } from '../pay-history'
 import type { PayData as HistoricalPayData } from '../ask-pay'
 import { personUrl } from '../../public/party-page.js'
-import { officesNamed, generalOfficeQuestion, type OfficeData, type OfficeRow } from '../ask-pay-offices'
+import { officesNamed, type OfficeData, type OfficeRow } from '../ask-pay-offices'
 import { payOfficeRecord, rankedOffices, officeSource } from '../pay-records.mjs'
 import { aud, clip, fold, readableRange, siteUrl, tableRows } from './record-common'
 import { readToolAsset, type ToolDefinition, type ToolEnv } from './types'
@@ -16,17 +16,24 @@ interface PayData { meta: { as_of: string; sources?: { id: string; url: string }
 
 export const PAY_LIMITS = 'Salary entitlements set by the Remuneration Tribunal, not payslips: electorate allowance, expenses, superannuation and outside income are not included. Federal parliament only.'
 // Offices a public servant or statutory officer holds. "Parliamentary Secretary" is an MP post and stays in scope.
-const PUBLIC_SERVICE = /\b(?:secretar(?:y|ies)|departments?|departmental|agency|agencies|public serv\w*|commissioners?|chief executives?|ceos?|heads? of|director[- ]general|judges?|governors?|ambassadors?|statutory|executives?|officials?|bureaucrats?|ombudsman|statistician|auditor[- ]general|solicitor[- ]general|chief of the defence force)\b/i
+const PUBLIC_SERVICE = /\b(?:secretar(?:y|ies)|departments?|departmental|agency|agencies|peo|public serv\w*|commissioners?|chief executives?|ceos?|heads? of|director[- ]general|judges?|governors?|ambassadors?|statutory|executives?|officials?|bureaucrats?|ombudsman|statistician|auditor[- ]general|solicitor[- ]general|chief of the defence force)\b/i
 const pctText = (pct: number) => pct ? `base salary plus ${pct}%` : 'base salary'
 const rate = (base: number, o: Office) => o.kind === 'ministerial' ? Math.round(base * (1 + o.pct / 100)) : base + Math.ceil(base * o.pct / 1000) * 10
 
-/** Rates the Remuneration Tribunal sets for the offices named, or the agency-head ranking; null when none match. */
+// Only a general request may return a ranking. A named department can be absent from this snapshot.
+const RANKING = /^(?:top \d+ |highest paid )?(?:(?:federal|commonwealth|government) )?(?:(?:departmental |department )?secretar(?:y|ies)|agency heads?|heads? of (?:agencies|departments|bodies)|(?:senior )?public servants?|bureaucrats?|statutory (?:officers?|office holders?)|(?:full[- ]time )?public office holders?)$/i
+
+/** A missing asset (undefined) is distinct from a successful lookup with no match (null). */
 async function officeRates(env: ToolEnv, text: string, limit: number) {
-  const data = await readToolAsset(env, '/pay-offices.json') as OfficeData | null
-  if (!Array.isArray(data?.offices)) return null
-  let rows = officesNamed(text, data).rows
-  if (!rows.length && (generalOfficeQuestion(text) || /\bheads?\b|\bsecretar/i.test(text)))
-    rows = rankedOffices(data, (row: OfficeRow) => row.kind !== 'peo_band' && (/secretar/i.test(text) && !/agenc|public serv/i.test(text) ? row.kind === 'secretary' : row.head)).slice(0, limit)
+  const data = await readToolAsset(env, '/pay-offices.json').catch(() => { env.signal?.throwIfAborted(); return null }) as OfficeData | null
+  if (!Array.isArray(data?.offices) || !data.offices.length || !data.meta?.as_of) return undefined
+  const query = fold(text).replace(/,/g, '')
+  const bands = /^(?:peo|principal executive offices?)(?: (?:pay )?bands?)?$/.test(query)
+  let rows = data.offices.filter(row => row.kind === 'peo_band' && (bands ||
+    [row.office, row.classification, ...row.aliases].some(label => fold(label).replace(/,/g, '') === query))).slice(0, limit)
+  if (!rows.length) rows = officesNamed(text, data).rows
+  if (!rows.length && RANKING.test(query))
+    rows = rankedOffices(data, (row: OfficeRow) => row.kind !== 'peo_band' && (/secretar/i.test(text) ? row.kind === 'secretary' : row.head)).slice(0, limit)
   if (!rows.length) return null
   const asAt = data.meta.as_of
   return {
@@ -38,18 +45,20 @@ async function officeRates(env: ToolEnv, text: string, limit: number) {
   }
 }
 
-async function notHeld(env: ToolEnv) {
+async function officeFallback(env: ToolEnv, office: string, unavailable: boolean) {
+  const status = unavailable ? 'The public office rates are unavailable right now. Try again later.'
+    : 'No matching Tribunal rate was found. Try the full office title and department or agency name.'
   const citations = [{ kind: 'record' as const, url: 'https://www.remtribunal.gov.au/',
-    text: 'OPAX does not hold the pay of departmental secretaries, agency heads or other public servants. The Remuneration Tribunal sets departmental secretaries’ and principal executive office holders’ remuneration, and each department or agency reports what its secretary or head was actually paid in the executive (key management personnel) remuneration tables of its annual report.' }]
-  // The determinations themselves are listed in the instrument register OPAX holds (titles, not amounts).
+    text: status + ' For remuneration reported for a financial year, check the key management personnel table in the body’s annual report.' }]
   for (const q of ['remuneration tribunal departmental secretaries', 'remuneration tribunal principal executive offices']) {
     try {
       const page = await tableRows(env, 'instruments', { q, sort: 'registered:desc', pageSize: '1' })
       const row = page.rows[0]
-      if (row && typeof row.id === 'string' && /^F\d{4}L\d{5}$/.test(row.id)) citations.push({ kind: 'record', url: siteUrl(env, '/instrument/' + row.id), text: `Instrument ${row.id}: ${clip(row.title, 160)} (registered ${row.registered}). OPAX lists this instrument but not the amounts it sets.` })
-    } catch { /* The plain statement stands without the instrument links. */ }
+      if (row && typeof row.id === 'string' && /^F\d{4}L\d{5}$/.test(row.id)) citations.push({ kind: 'record', url: siteUrl(env, '/instrument/' + row.id), text: `Instrument ${row.id}: ${clip(row.title, 160)} (registered ${row.registered}).` })
+    } catch { env.signal?.throwIfAborted() }
   }
-  return citations
+  return { rows: unavailable ? [] : [{ held: false, office: clip(office, 160) }], citations,
+    notes: ['Use annual_reports with view "remuneration", the body name and the financial year to look up reported remuneration.'] }
 }
 
 export const tool: ToolDefinition = {
@@ -72,8 +81,8 @@ export const tool: ToolDefinition = {
     // A public office's current rate is not a dated MP spell: an order or limit must not send it there.
     const asked = typeof args.office === 'string' ? args.office : typeof args.person === 'string' && !pay.names[fold(args.person)] ? args.person : ''
     if (asked && PUBLIC_SERVICE.test(asked) && !/\bparliamentary secretar/i.test(asked) && !args.people && !args.as_of && !args.since && !args.until && (!args.jurisdiction || args.jurisdiction === 'federal')) {
-      const rates = await officeRates(env, asked, Number(args.limit) || 5).catch(() => null)
-      if (rates) return rates
+      const rates = await officeRates(env, asked, Number(args.limit) || 5)
+      return rates ?? officeFallback(env, asked, rates === undefined)
     }
     if (args.people || args.party || args.chamber || args.order || args.as_of || args.since || args.until || args.jurisdiction && args.jurisdiction !== 'federal') return datedPay(pay as unknown as HistoricalPayData, args)
     const base = pay.base[pay.base.length - 1].amount, asAt = pay.meta.as_of, limit = Number(args.limit) || 5
@@ -84,12 +93,6 @@ export const tool: ToolDefinition = {
     const person = typeof args.person === 'string' ? args.person : '', office = typeof args.office === 'string' ? args.office : ''
     const citations: { kind: 'record'; url: string; value?: number; text: string }[] = []
     const rows: unknown[] = []
-    if (PUBLIC_SERVICE.test(office) && !/\bparliamentary secretar/i.test(office) || PUBLIC_SERVICE.test(person) && !pay.names[fold(person)]) {
-      const rates = await officeRates(env, office || person, limit).catch(() => null)
-      if (rates) return rates
-      citations.push(...await notHeld(env))
-      return { rows: [{ held: false, office: clip(office || person, 160) }], citations, notes: [] }
-    }
     if (person) {
       const words = fold(person).split(' ')
       const pid = pay.names[fold(person)] ?? Object.entries(pay.names).find(([name]) => words.every(w => name.split(' ').includes(w)))?.[1]
@@ -109,7 +112,7 @@ export const tool: ToolDefinition = {
       const holders = pay.current.filter(c => words.every(w => fold(c.post).includes(w))).slice(0, limit)
       for (const c of holders) { citations.push(row(c)); rows.push({ name: c.name, post: c.post, salary: c.salary }) }
       if (!citations.length) {
-        const rates = await officeRates(env, office, limit).catch(() => null)
+        const rates = await officeRates(env, office, limit)
         if (rates) return rates
         return { rows: [], citations: [], notes: [`No parliamentary office matches "${clip(office, 60)}".`, PAY_LIMITS] }
       }

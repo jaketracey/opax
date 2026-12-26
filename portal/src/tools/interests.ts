@@ -30,20 +30,61 @@ export function mergeRegisterItems(items: RegisterItem[]): RegisterItem[] {
     contains(fold(other.description), fold(item.description)) && (fold(other.description).length > fold(item.description).length || j < i)))
 }
 
-/** The register has its own member directory, including members absent from the speech roster. */
-async function memberRegister(env: ToolEnv, args: Record<string, unknown>) {
-  const index = await readToolAsset(env, '/interests/index.json') as RegisterIndex | null
-  if (!index?._by_name || !index.people) return null
-  const want = fold(args.person), words = want.split(' ')
-  const exact = index._by_name[want]
-  const candidates = exact ? [exact] : Object.entries(index.people).filter(([, p]) => words.every(w => fold(p.name).split(/[\s-]+/).includes(w))).map(([id]) => id)
-  if (candidates.length !== 1) return { rows: [], citations: [], notes: [candidates.length ? 'Several register members match; use their full name.' : `No published register member matches "${clip(args.person, 80)}".`] }
-  const id = candidates[0]
+async function readRegister(env: ToolEnv, id: string) {
   if (!/^(?:\d+|aph_\d+|n-[a-z0-9-]+)$/.test(id)) throw new Error('Invalid register identifier')
   const register = await readToolAsset(env, `/interests/${id}.json`) as Register | null
   if (!register?.buckets) throw new Error('Member register unavailable')
+  return { ...register, id }
+}
+
+interface PayMember { id?: string; pid?: string; name: string; post: string; chamber?: string }
+interface PayRoster { current?: PayMember[]; people?: Record<string, { pid?: string }> }
+
+async function currentMembers(env: ToolEnv): Promise<PayMember[]> {
+  const pay = await readToolAsset(env, '/pay.json') as PayRoster | null
+  // Pay keys are APH IDs. Only the linked person ID is in the numeric register namespace.
+  return (pay?.current ?? []).map(m => ({ ...m, pid: m.id ? pay?.people?.[m.id]?.pid : undefined }))
+}
+
+function sameMember(member: PayMember, register: Register & { id: string }) {
+  if (register.jurisdiction !== 'federal' || (member.chamber && member.chamber !== canonicalChamber(register.chamber))) return false
+  if (member.id && register.id.startsWith('aph_')) return register.id === `aph_${member.id}`
+  return !!member.pid && register.id === member.pid
+}
+
+/** The register has its own member directory, including members absent from the speech roster. */
+async function memberRegister(env: ToolEnv, args: Record<string, unknown>, ministry: PayMember[] | null) {
+  const index = await readToolAsset(env, '/interests/index.json') as RegisterIndex | null
+  if (!index?.people) throw new Error('Register directory unavailable')
+  const want = fold(args.person), words = want.split(' ')
+  const directory = index.people
+  const people = Object.entries(directory)
+  // The alias map retains a single federal-first key even when two parliaments print the same name.
+  const ids = new Set(people.filter(([, p]) => fold(p.name) === want).map(([id]) => id))
+  const alias = index._by_name?.[want]
+  if (typeof alias === 'string') ids.add(alias)
+  let linked: PayMember | undefined
+  if (!ids.size && words.length > 1 && (!args.jurisdiction || args.jurisdiction === 'federal')) {
+    const members = (ministry ?? await currentMembers(env)).filter(m => fold(m.name) === want)
+    if (members.length === 1) {
+      const member = members[0]
+      const id = member.pid && directory[member.pid] ? member.pid : `aph_${member.id}`
+      if (directory[id]) { ids.add(id); linked = member }
+    }
+  }
+  if (!ids.size) {
+    for (const [id, p] of people) if (words.every(w => fold(p.name).split(/[\s-]+/).includes(w))) ids.add(id)
+  }
+  if (!ids.size) return { rows: [], citations: [], notes: [`No published register member matches "${clip(args.person, 80)}".`] }
+  const candidates = await Promise.all([...ids].map(id => readRegister(env, id)))
+  if (linked && !sameMember(linked, candidates[0])) return { rows: [], citations: [], notes: ['The pay and register records do not identify the same federal member.'] }
+  const scoped = candidates.filter(r => matchesRegister(r, args))
+  if (scoped.length > 1) return { rows: [], citations: [], notes: ['Several register members match. Specify the full name and jurisdiction or chamber.'] }
+  if (!scoped.length && candidates.length > 1) return { rows: [], citations: [], notes: ['No matching register is in the requested jurisdiction and chamber.'] }
+  const register = scoped[0] ?? candidates[0]
   if (args.jurisdiction && args.jurisdiction !== register.jurisdiction) return { rows: [], citations: [], notes: [`The matching register for ${register.name} is ${register.jurisdiction === 'qld' ? 'Queensland' : 'federal'}, outside the requested jurisdiction. No declaration from it has been substituted.`] }
   if (!matchesRegister(register, args)) return { rows: [], citations: [], notes: [`The matching register for ${register.name} is outside the requested chamber. No declaration from it has been substituted.`] }
+  if (ministry && !ministry.some(m => sameMember(m, register))) return { rows: [], citations: [], notes: ['The matching register is outside the current federal ministry.'] }
   const limit = Number(args.limit) || 20
   const query = typeof args.query === 'string' ? fold(args.query) : ''
   const href = register.source_url && /^https:\/\//.test(register.source_url) ? register.source_url : siteUrl(env, personUrl(register.name))
@@ -78,11 +119,6 @@ async function memberRegister(env: ToolEnv, args: Record<string, unknown>) {
     ...(args.since || args.until ? { coverage: { since: args.since ?? null, until: args.until ?? null, as_of: null, note: 'Published register items, filtered by lodgement/alteration date or register as-at date.' } } : {}),
     categories: summaries.map(({ items, ...s }) => s), citations, notes }
 }
-/** Sitting federal ministers (Cabinet, outer ministry and assistant ministers) from the current pay roster. */
-async function ministers(env: ToolEnv): Promise<string[]> {
-  const pay = await readToolAsset(env, '/pay.json') as { current?: { name: string; post: string }[] } | null
-  return (pay?.current ?? []).filter(c => /\b(?:Minister|Treasurer|Attorney-General)\b/.test(c.post) && !/\bShadow\b/.test(c.post)).map(c => c.name)
-}
 
 export const tool: ToolDefinition = {
   name: 'declared_interests',
@@ -100,25 +136,18 @@ export const tool: ToolDefinition = {
   validate: args => !args.since || !args.until || String(args.since) <= String(args.until),
   stepLabel: args => ({ label: 'Checking declared interests', arg: clip(args.person ?? args.query ?? args.category ?? '', 40) }),
   async handler(env, args) {
-    if (typeof args.person === 'string') {
-      const register = await memberRegister(env, args)
-      if (register) return register
-    }
+    const ministry = args.ministers === true ? (await currentMembers(env)).filter(m => /\b(?:Minister|Treasurer|Attorney-General)\b/.test(m.post) && !/\bShadow\b/.test(m.post)) : null
+    if (ministry && !ministry.length) return { rows: [], citations: [], notes: [], error: 'The current ministry is unavailable.' }
+    if (typeof args.person === 'string') return memberRegister(env, args, ministry)
     const limit = Number(args.limit) || 12
-    const names = args.ministers === true ? await ministers(env) : null
-    if (names && !names.length) return { rows: [], citations: [], notes: [], error: 'The current ministry is unavailable.' }
     const index = await readToolAsset(env, '/interests/index.json') as RegisterIndex | null
     if (!index?.people) throw new Error('Register directory unavailable')
     // Use the same dated public registers as the member lookup. The older table projection can have
     // empty statement dates and omits the register date; filtering it first loses otherwise dated rows.
-    const registers = await Promise.all(Object.keys(index.people).map(async id => {
-      if (!/^(?:\d+|aph_\d+|n-[a-z0-9-]+)$/.test(id)) throw new Error('Invalid register identifier')
-      const register = await readToolAsset(env, `/interests/${id}.json`) as Register | null
-      if (!register?.buckets) throw new Error('Member register unavailable')
-      return register
-    }))
+    const directory = index.people
+    const registers = await Promise.all(Object.keys(directory).map(id => readRegister(env, id)))
     const query = typeof args.query === 'string' ? fold(args.query) : ''
-    const matched = registers.filter(r => matchesRegister(r, args) && (!names || names.some(n => fold(n) === fold(r.name))))
+    const matched = registers.filter(r => matchesRegister(r, args) && (!ministry || ministry.some(m => sameMember(m, r))))
       .sort((a, b) => a.name.localeCompare(b.name, 'en-AU'))
     const members = matched.flatMap(register => {
       const items = Object.entries(register.buckets).filter(([category]) => !args.category || category === args.category)

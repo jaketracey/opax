@@ -13,13 +13,13 @@ portal inputs travel with the run because parli.db lives on `desktop`:
     ssh desktop mkdir -p /tmp/opax-access/parli/ingest
     scp portal/public/graph/money.json portal/public/speakers.json desktop:/tmp/opax-access/
     scp parli/__init__.py desktop:/tmp/opax-access/parli/
-    scp parli/ingest/__init__.py parli/ingest/diary_dates.py desktop:/tmp/opax-access/parli/ingest/
+    scp parli/ingest/__init__.py parli/ingest/diary_dates.py parli/ingest/diary_names.py desktop:/tmp/opax-access/parli/ingest/
     ssh desktop 'cd /tmp/opax-access && python3 - money.json speakers.json' \\
         < scripts/export_access.py > portal/public/access.json
 
 (The nightly runs it in place, `python3 scripts/export_access.py money.json speakers.json`.
-It imports the stdlib-only date rule parli/ingest/diary_dates.py from the checkout, or from
-the current directory when read from stdin.)
+It imports the stdlib-only diary date and surname rules from the checkout, or from the
+current directory when read from stdin.)
 
 Output shape:
 
@@ -75,6 +75,7 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))) if "__file__" in globals() else os.getcwd())
 from parli.ingest.diary_dates import date_problem, period_corroborated  # noqa: E402  (stdlib only)
+from parli.ingest.diary_names import nsw_diary_surname  # noqa: E402
 
 DB_PATH = os.environ.get("OPAX_DB") or os.path.expanduser("~/.cache/autoresearch/parli.db")
 MAX_ITEMS = 8
@@ -281,7 +282,12 @@ def main():
     # NSW: office title -> surname where the Minns-government diaries name one (unique per title).
     title_surname = defaultdict(Counter)
     for r in rows:
-        if r["jurisdiction"] == "nsw" and r["minister_name"] and r["minister_title"]:
+        if r["jurisdiction"] != "nsw" or not r["minister_name"]:
+            continue
+        # Older imports retain the original filename-derived surname. Correct it
+        # before checking whether an office title identifies a single minister.
+        r["minister_name"] = nsw_diary_surname(r["minister_name"], r["source_url"])
+        if r["minister_title"]:
             title_surname[r["minister_title"].strip()][r["minister_name"].strip()] += 1
     title_to_surname = {t: c.most_common(1)[0][0] for t, c in title_surname.items() if len(c) == 1}
 

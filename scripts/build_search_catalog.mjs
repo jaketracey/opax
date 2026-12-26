@@ -43,6 +43,18 @@ const cash = n => Number(n).toLocaleString('en-AU',{style:'currency',currency:'A
 // A grant worth $0.00 at source is published as 0 (search-hubs-008): say so, and never print $NaN for a missing value.
 export const grantValue = v => v === 0 ? '$0 (as published)' : v == null || v === '' || !Number.isFinite(Number(v)) ? 'Value not recorded' : cash(v);
 
+// Expense profiles aggregate many IPEA quarters. The latest dataset in meta.source_url
+// may be years after this member's last entry. Link the actual projection being searched.
+export function expenseSearchRecord(p) {
+ const parts = (p.by_category || []).map(([name,value]) => `${name}: ${cash(value)}`);
+ if (p.net_adjustments) parts.unshift(`Net adjustments: ${cash(p.net_adjustments)}`);
+ return {
+  snippet: [`${cash(p.total)} reported expenditure`, ...parts].join('. ') + '.',
+  source: 'Independent Parliamentary Expenses Authority (OPAX aggregate)',
+  url: 'https://opax.com.au/expenses.json',
+ };
+}
+
 // Match grantRecipientMeta's award route. Queensland expenditure and records
 // without a selectable award stay on the unfiltered recipient page.
 export function grantSearchLinks(jur, recipientHref, grant, datasetUrl) {
@@ -253,7 +265,10 @@ async function main() {
  const payOffices=await read('pay-offices.json');
  for(const row of [...payOfficeGeneralRecords(payOffices),...payOffices.offices.map(o=>payOfficeRecord(payOffices,o))]) add(row.key,row.kind,row.title,row.href,row.snippet,row.extra);
  const expenses=await read('expenses.json');
- for(const [id,p] of Object.entries(expenses.people)) add('expenses:'+id,'expense',`${p.name} — parliamentary expenses`,personHref(p.name),`${cash(p.total)} reported expenditure. ${(p.by_category||[]).map(([n,v])=>`${n}: ${cash(v)}`).join('; ')}.`,{speakers:[p.name],state:'federal',from:p.from,to:p.to,source:'Independent Parliamentary Expenses Authority',url:expenses.meta.source_url,dateLabel:period(p.from,p.to)});
+ for(const [id,p] of Object.entries(expenses.people)) {
+  const {snippet,source,url}=expenseSearchRecord(p);
+  add('expenses:'+id,'expense',`${p.name} — parliamentary expenses`,personHref(p.name),snippet,{speakers:[p.name],state:'federal',from:p.from,to:p.to,source,url,dateLabel:period(p.from,p.to)});
+ }
  const campaigners=await read('graph/campaigners.json');
  for(const e of campaigners.entities) add('campaigner:'+e.name,'campaigner',e.name,'/subject/campaigner/'+encodeURIComponent(e.name),`${e.kind.replaceAll('_',' ')}. ${(e.return_types||[]).join('; ')}. ${(e.associated_parties||[]).join(', ')}.`,{aliases:e.abn||'',from:year(e.years?.[0]?.[0]),to:year(e.latest_year),state:'federal',parties:e.associated_parties||[],source:'AEC annual returns',dateLabel:e.latest_year});
  const access=await read('access.json'),donorNames=donorLookup(donorRecords);

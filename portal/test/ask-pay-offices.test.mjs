@@ -131,6 +131,43 @@ test('the parliamentary_pay tool returns the Tribunal rate for a public office',
  assert.equal(ombudsman.rows[0].holder.name,'Finch Placeholder');
 });
 
+test('an unmatched office never substitutes an unrelated ranking or rules out reported remuneration',async()=>{
+ const env={asset:async path=>structuredClone(files[path]??null),origin:'https://opax.com.au'};
+ for(const office of ['Secretary of the Department of Kites','Head of Kite Services','Kite Commissioner']){
+  const answer=await payTool.handler(env,{office});
+  assert.deepEqual(answer.rows,[{held:false,office}],office);
+  assert.match(answer.citations[0].text,/No matching Tribunal rate/);
+  assert.match(answer.citations[0].text,/full office title/);
+  assert.match(answer.citations[0].text,/annual report/);
+  assert.match(answer.notes.join(' '),/annual_reports.*remuneration.*body.*year/);
+  assert.ok(answer.citations.every(c=>c.value===undefined));
+ }
+ const ranking=await payTool.handler(env,{office:'departmental secretaries',limit:2});
+ assert.deepEqual(ranking.rows.map(r=>r.office),['Secretary of the Department of the Prime Minister and Cabinet','Secretary to the Treasury']);
+});
+
+test('the pay register returns the published PEO bands, preserving open endpoints and unknown bands',async()=>{
+ const env={asset:async path=>structuredClone(files[path]??null),origin:'https://opax.com.au'};
+ for(const office of ['Principal Executive Office, band A','PEO band A']){
+  const result=await payTool.handler(env,{office});
+  assert.deepEqual(result.rows.map(r=>[r.kind,r.total_remuneration,r.min,r.max]),[['peo_band',null,null,200000]]);
+  assert.match(result.citations[0].text,/up to \$200,000/);
+ }
+ const all=await payTool.handler(env,{office:'PEO pay bands'});
+ assert.deepEqual(all.rows.map(r=>[r.classification,r.min,r.max]),[['PEO band A',null,200000],['PEO band E',600000,null]]);
+ const none=await payTool.handler(env,{office:'PEO band Z'});
+ assert.equal(none.rows[0].held,false);
+});
+
+test('each published office title resolves to its own rate or range and source clause',async()=>{
+ const env={asset:async path=>path==='/pay.json'?pay:path==='/pay-offices.json'?real:null,origin:'https://opax.com.au'};
+ for(const row of real.offices){
+  const result=await payTool.handler(env,{office:row.office});
+  assert.deepEqual(result.rows.map(r=>[r.office,r.total_remuneration,r.min,r.max,r.clause]),
+    [[row.office,row.amount,row.min,row.max,row.clause]],row.id);
+ }
+});
+
 test('the built file answers the questions that started this',async()=>{
  const realAssets={fetch:async req=>{const p=new URL(req.url).pathname;return Response.json(p==='/pay.json'?pay:real)}};
  // A fresh bundle: the loaded data is memoised per module.

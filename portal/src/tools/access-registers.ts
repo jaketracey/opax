@@ -1,5 +1,5 @@
 /** Published access projections retain small samples; missing rows and URLs stay missing. */
-import { clip, fold, readableRange, siteUrl } from './record-common'
+import { clip, fold, readableDate, readableRange, siteUrl } from './record-common'
 import { boundedValue, inWindow, object, publishedResult, records, sourceUrl, validWindow, wordsMatch, type RecordRow } from './published-records'
 import { readToolAsset, type ToolCitation, type ToolDefinition } from './types'
 
@@ -8,6 +8,13 @@ const jurisdictionOf = (value: unknown) => normal(value).split(' ').filter(Boole
 const same = (a: unknown, b: unknown) => normal(a) === normal(b)
 const tuple = (r: RecordRow) => JSON.stringify([r.minister, r.organisation, r.jurisdiction, r.date, r.purpose].map(normal))
 const hasWords = (v: unknown) => /[\p{L}\p{N}]/u.test(String(v))
+
+// A retrospective registration can have a lodgement date later than its cease date.
+// Retain both source fields, but never use them as an interval or infer activity dates.
+const retrospective = (r: RecordRow) => !!(r.from && r.to && String(r.from) > String(r.to))
+const fitsDates = (r: RecordRow) => retrospective(r)
+  ? `registered ${readableDate(r.from)}, ceased ${readableDate(r.to)}`
+  : readableRange(r.from, r.to)
 
 export const tool: ToolDefinition = {
   name: 'access_registers',
@@ -47,7 +54,9 @@ export const tool: ToolDefinition = {
         const key = JSON.stringify([r.registrant, r.principal, r.from, r.to, r.status, r.url, r.activities])
         const previous = unique.get(key)
         if (previous) (previous.lookup_names as string[]).push(lookup)
-        else unique.set(key, { ...r, lookup_names: [lookup], jurisdiction: 'federal', source_url: sourceUrl(r.url), date_basis: 'registration interval overlap' })
+        else unique.set(key, { ...r, lookup_names: [lookup], jurisdiction: 'federal', source_url: sourceUrl(r.url), date_basis: retrospective(r)
+          ? r.activity_from ? 'registered activity dates' : 'activity dates unavailable for retrospective registration'
+          : 'registration interval overlap' })
       }
       rows = [...unique.values()]
     } else if (args.register === 'lobbyists') {
@@ -109,9 +118,7 @@ export const tool: ToolDefinition = {
       if (args.status && args.status !== 'all' && args.status !== r.status) return false
       if (args.since || args.until) {
         if (fits) {
-          // An inverted register interval (commencement after cease: a retrospective
-          // registration) matches no window, so the activities' own dates stand in for it.
-          const inverted = r.from && r.to && String(r.from) > String(r.to) && r.activity_from
+          const inverted = retrospective(r)
           const start = inverted ? r.activity_from : r.from, end = inverted ? r.activity_to : r.to
           if (!start) { unknownDates++; return false }
           return (!args.until || String(start) <= String(args.until)) && (!args.since || !end || String(end) >= String(args.since))
@@ -129,10 +136,10 @@ export const tool: ToolDefinition = {
       'Meetings and registrations do not establish influence or wrongdoing. A latest diary PDF may cover a different period and is not used as an older meeting citation.',
       ...(args.register === 'meetings' ? ['Minister recent lists contain external meetings only; all-time minister meeting totals also include internal government meetings. Identical exported descriptions are deduplicated across views; no source meeting IDs are available.', 'Date filters use exported dates. The exporter can substitute reporting-period start for a missing meeting date and does not retain date precision.'] : []),
       ...(args.register === 'lobbyists' ? ['Status and earliest registration dates are merged across jurisdictions. Current means at least one listed registration is active; a jurisdiction filter cannot establish current status in that particular state.'] : []),
-      ...(unknownDates ? ['Some potentially matching records have no published date and cannot establish the requested dated count.'] : []),
+      ...(unknownDates ? ['Some potentially matching records lack usable dates for this period. The count may be incomplete.'] : []),
       ...(matches.length ? [] : ['No retained record matches. This does not establish that no such meeting, client or registration exists.'])]
     const citations: ToolCitation[] = picked.map(r => ({ kind: 'record', url: sourceUrl(r.source_url) ?? siteUrl(env, path),
-      text: clip(fits ? `${r.registrant} registered for ${r.principal} (${[r.country, r.status, readableRange(r.from, r.to), r.activity_from ? `registered activities ${readableRange(r.activity_from, r.activity_to)}` : ''].filter(Boolean).join(', ')}): ${(Array.isArray(r.activities) ? r.activities : []).join('; ')}.${r.date_note ? ` ${r.date_note}` : ''}` : args.register === 'meetings' ? `${r.minister} has an exported meeting entry with ${r.organisation}, dated ${r.date ?? 'date not published'} (${r.jurisdiction}; date may be reporting-period start). ${r.purpose ?? ''}${r.source_url ? '' : ' Original entry URL is omitted from the export.'}` : `${r.client} is listed as a client of ${r.lobbyist} (${r.jurisdiction}, merged profile status ${r.status}, earliest registration across those jurisdictions ${r.date ?? 'not recorded'}). Current means at least one listed registration is active, not every jurisdiction. Original entry URL ${r.source_url ? 'is supplied' : 'is omitted from the export'}.`, 1300) }))
+      text: clip(fits ? `${r.registrant} registered for ${r.principal} (${[r.country, r.status, fitsDates(r), r.activity_from ? `registered activities ${readableRange(r.activity_from, r.activity_to)}` : ''].filter(Boolean).join(', ')}): ${(Array.isArray(r.activities) ? r.activities : []).join('; ')}.${r.date_note ? ` ${r.date_note}` : ''}` : args.register === 'meetings' ? `${r.minister} has an exported meeting entry with ${r.organisation}, dated ${r.date ?? 'date not published'} (${r.jurisdiction}; date may be reporting-period start). ${r.purpose ?? ''}${r.source_url ? '' : ' Original entry URL is omitted from the export.'}` : `${r.client} is listed as a client of ${r.lobbyist} (${r.jurisdiction}, merged profile status ${r.status}, earliest registration across those jurisdictions ${r.date ?? 'not recorded'}). Current means at least one listed registration is active, not every jurisdiction. Original entry URL ${r.source_url ? 'is supplied' : 'is omitted from the export'}.`, 1300) }))
     const scope = ['minister', 'organisation', 'lobbyist', 'client', 'jurisdiction', 'since', 'until', 'status'].filter(k => args[k] !== undefined).map(k => `${k} ${args[k]}`).join(', ') || 'all published retained profiles'
     const count: ToolCitation = { kind: 'count', url: siteUrl(env, path), text: `${matches.length} retained ${args.register} descriptions match ${scope} in this published projection. ${complete && !unknownDates ? 'This is a complete count within that projection.' : 'This is a sample count, not a complete count for the requested register or period.'}${published_totals ? ' Separately, undated profile totals: ' + JSON.stringify(published_totals) : ''}` }
     return publishedResult(picked, [count, ...citations], { register: args.register, total: matches.length, counts: { retained_matches: matches.length,

@@ -172,3 +172,16 @@ test('contract searches expose the supplier and the original notice on desktop a
   assert.equal(result.querySelector('[data-search]').value,'Road safety');
   assert.equal(result.querySelector('.dt-guide nav'),null);
 });
+
+test('Money shortcuts are visible outside the map menu and collapsed coverage note', async () => {
+  const links = root => [...root.querySelectorAll('.money-shortcuts a')].map(a => {
+    assert.equal(a.closest('details, [hidden]:not(.panel)'), null);
+    return a.getAttribute('href');
+  });
+  assert.deepEqual(links(shell.querySelector('#panel-money .money-head')),
+    ['/money/political-donations', '/subject/agency', '/money/state-contracts']);
+  const contracts = ['/subject/agency', '/subject/supplier', '/money/state-contracts'];
+  assert.deepEqual(links(shell.querySelector('#panel-discover .money-head')), contracts);
+  const html = await contractsHubHTML(async () => ({ rows: [], total: 0 }), new URLSearchParams());
+  assert.deepEqual(links(new JSDOM(html).window.document), contracts);
+});

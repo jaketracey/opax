@@ -6,10 +6,15 @@ import { shortDate } from './format.js';
  *  together"), awards not expenditure, and a publication window that opens on
  *  8 July 2025 (older notices are only the earlier loader's sample). */
 export const CONTRACTS_COVERAGE = 'See what federal agencies agreed to pay suppliers for goods and services. Actual payments can differ.';
-const contractGuide = `<details class="ui-disclosure"><summary>About these contracts</summary>
+const contractGuide = `<nav class="money-shortcuts" aria-label="Browse contracts">
+  <a href="/subject/agency">Federal agencies</a>
+  <a href="/subject/supplier">Suppliers</a>
+  <a href="/money/state-contracts">State and territory contracts</a>
+</nav>
+<details class="ui-disclosure"><summary>About these contracts</summary>
   <div class="ui-disclosure-body">
     <p>Most notices are from July 2025 onwards. Each contract shows the latest amended value in OPAX’s records. A contract can run for several years. Select its title to check <a href="https://www.tenders.gov.au/">AusTender</a> for later amendments using the contract notice number (CN).</p>
-    <p>Browse by <a href="/subject/supplier">supplier</a> or <a href="/subject/agency">agency</a>. See also <a href="/money/state-contracts">state and territory contracts</a> and <a href="/register/act-invoices">ACT paid invoices</a>.</p>
+    <p>For payments in the ACT, see <a href="/register/act-invoices">ACT paid invoices</a>.</p>
   </div></details>`;
 // Pass 5 lane B: references read by what was bought, then by the counterpart.
 const referenceTitle = value => !/\s/.test(value) && (/\d/.test(value) || value === value.toUpperCase());

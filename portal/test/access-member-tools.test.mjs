@@ -282,3 +282,28 @@ test('restored Speaker-absent rolls retain Christensen and Archer dissent compar
     assert.equal(out.counts.party_comparisons,1);
   }
 });
+
+test('retrospective FITS registrations do not create a reversed interval or a false exact count', async () => {
+  const reg = { registrant: 'Example Agency', principal: 'Example Principal', country: 'Example',
+    from: '2024-03-06', to: '2023-12-31', status: 'ceased', activities: [],
+    date_note: 'The register gives a commencement date later than the cease date.' };
+  const data = { meta: { generated: '2026-10-18T02:09:17Z' }, by_entity: { example: [reg] }, people: {} };
+  const call = args => api.callTool({ ...env, asset: async () => data }, 'access_registers', { register: 'fits', ...args });
+  const all = await call({});
+  assert.equal(all.total, 1);
+  assert.match(all.citations[1].text, /registered 6 March 2024, ceased 31 December 2023/);
+  assert.match(all.citations[1].text, /later than the cease date/);
+  for (const window of [{ since: '2023-01-01', until: '2024-12-31' }, { since: '2023-01-01' }, { until: '2024-12-31' }]) {
+    const filtered = await call(window);
+    assert.equal(filtered.rows.length, 0);
+    assert.equal(filtered.counts.date_unavailable, 1);
+    assert.equal(filtered.counts.exact_count, null);
+  }
+});
+
+test('published retrospective registrations keep their explanation beside the register dates', async () => {
+  const data = await asset('/fits.json');
+  for (const row of Object.values({ ...data.by_entity, ...data.people }).flat()) {
+    if (row.from && row.to && row.from > row.to) assert.match(row.date_note, /commencement date later/);
+  }
+});
