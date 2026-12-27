@@ -797,7 +797,7 @@ async function apiUnifiedSearch(request: Request, url: URL, env: Env, ctx: Execu
   if (options.suggest) { docUrl.searchParams.set('mode', 'keyword'); docUrl.searchParams.set('top_k', '20') }
   const sort = url.searchParams.get('sort') || 'relevance'
   // Relevance and date order need no more than a record's rank and date, so the catalogue
-  // reads only the records on the page shown. Title and type order read all 200, as before.
+  // reads only the page shown and possible division overlaps. Title and type order read all 200.
   const paged = !options.suggest && (sort === 'relevance' || sort === 'newest' || sort === 'oldest')
   const catalogSearch = () => paged
     ? searchCatalogPaged(url, env.ASSETS).then(found => ({ ...found, results: found.stubs }))
@@ -824,12 +824,23 @@ async function apiUnifiedSearch(request: Request, url: URL, env: Env, ctx: Execu
   }
   // Reciprocal ranks combine lexical records with semantic document retrieval;
   // their native scores are different scales and must never be compared.
-  // A paged catalogue row is a stub until it is on the page shown; this maps it to its record ID.
+  // Track the record IDs of rows that still need to be read when a page is shown.
   const stubIds = new Map<object, number>()
-  const combined = [
+  // Division documents and catalogue cards can point at the same roll. Stubs have no
+  // route, so resolve just the possible overlaps, keeping unrelated records lazy.
+  const divisionDates = new Set((documents?.results || []).filter(r => r.kind === 'division').map(r => r.date || null))
+  let possibleRolls: Map<number, CatalogRecord> | null = null
+  if (divisionDates.size && catalog && 'records' in catalog) {
+    const ids = catalog.stubs.filter(r => r.kind === 'division' &&
+      (!r.date || divisionDates.has(null) || divisionDates.has(r.date))).map(r => r.id)
+    // An unavailable off-page shard must not prevent normal page reads.
+    if (ids.length) possibleRolls = await catalog.records(ids).catch(() => null)
+  }
+  let combined = [
     ...(catalog?.results || []).map((r: CatalogRecord | CatalogStub, i: number) => {
-      const row = { ...r, score: 1 / (10 + i), sort_date: r.date || r.sort_date || '' }
-      if (paged) stubIds.set(row, (r as CatalogStub).id)
+      const roll = 'id' in r ? possibleRolls?.get(r.id) : undefined
+      const row = { ...(roll || r), score: 1 / (10 + i), sort_date: r.date || r.sort_date || '' }
+      if (paged && !roll && 'id' in r) stubIds.set(row, r.id)
       return row
     }),
     ...(documents?.results || []).map((r, i) => ({ ...r, score: 1 / (10.5 + i), sort_date: r.date || '' })),
@@ -850,6 +861,19 @@ async function apiUnifiedSearch(request: Request, url: URL, env: Env, ctx: Execu
   // Select the same relevance window before sorting, so changing order never
   // replaces matches or changes the count between pages.
   combined.sort((a, b) => compareSearchResults(a, b, 'relevance'))
+  // Keep the higher-ranked hit per detail route before paging. Separate votes can
+  // share the same title, date, tallies and even the same source PDF.
+  if (!options.suggest && divisionDates.size) {
+    const rolls = new Set<string>()
+    combined = combined.filter(row => {
+      if (row.kind !== 'division') return true
+      const href = row.href || (row.slug && '/doc/' + row.slug)
+      if (!href) return true
+      if (rolls.has(href)) return false
+      rolls.add(href)
+      return true
+    })
+  }
   // One card per committee hearing: the best-ranked turn stands for the rest
   // and carries their count, before the window is cut, so the total, the years
   // and the pages are those of the cards shown.

@@ -54,6 +54,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import roster_identity  # noqa: E402
@@ -576,6 +577,40 @@ def key_dates(events: list[dict]) -> list[dict]:
         seen.add(sig)
         out.append(row)
     return out
+
+
+def restore_alrc_house_endings(docs: list[dict]) -> None:
+    """Restore House events dropped by the old ALRC stage whitelist.
+
+    The retained registry predates the ingest fix. Match both the OPAX key
+    and the Parliament ID on the source documents, never a repeated title.
+    Changed or already corrected inputs require review before re-export.
+    """
+    candidates = {}
+    for doc in docs:
+        if (not doc["key"].startswith("au-federal-alrc-")
+                or doc["originating_house"] != "representatives" or doc["status"] != "lapsed"
+                or doc.get("ended") != "lapsed" or not doc.get("key_dates")):
+            continue
+        codes = {match[1] for source in doc["sources"]
+                 if urlsplit(source["url"]).hostname == "parlinfo.aph.gov.au"
+                 for match in re.finditer(r'legislation/(?:billhome|ems|bills)/([rs]\d+)(?=["_])',
+                                          unquote(source["url"]))}
+        last = doc["key_dates"][-1]
+        if len(codes) != 1 or last["date"] != doc["status_as_of"]:
+            continue
+        rid = f"{doc['key']}|{codes.pop()}|{doc['introduced']}"
+        candidates[rid] = {"doc": doc, "last_event": {k: last[k] for k in ("date", "stage", "house")}}
+
+    for entry in apply_corrections("bill_endings", candidates):
+        row = candidates[entry["id"]]
+        doc = row["doc"]
+        event = {**row["last_event"], "url": entry["evidence_url"]}
+        ended = event_ending(event)
+        if ended not in ("discharged", "lapsed") or event["date"] <= doc["status_as_of"]:
+            raise ValueError(f"{doc['key']}: invalid ALRC ending")
+        doc["key_dates"].append(event)
+        doc.update(status_as_of=event["date"], ended=ended, ended_label=ENDED_LABELS[ended])
 
 
 def registry_sponsors(row: dict, extras: dict, portfolio_prints: list[str] | None) -> list[dict]:
@@ -1521,6 +1556,9 @@ def build(db: sqlite3.Connection, legacy: bool) -> tuple[list[dict], dict]:
             "speeches": spk,
             "acts": acts,
         })
+
+    if not legacy and any(d["key"].startswith("au-federal-alrc-") for d in docs):
+        restore_alrc_house_endings(docs)
 
     totals: collections.Counter = collections.Counter()
     for d in divisions.values():

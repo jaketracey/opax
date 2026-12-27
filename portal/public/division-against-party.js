@@ -79,6 +79,10 @@ const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', 
  * member's name to their person page. The caller supplies the heading and wrapper. */
 export function votedAgainstPartyHTML(view, href) {
   if (!view?.members?.length) return '';
-  const items = view.members.map(m => `<li><a href="${escape(href(m.name))}">${escape(m.name)}</a> (${escape(m.party)}). ${escape(m.text)}.${m.party_note ? ` ${escape(m.party_note)}` : ''}</li>`).join('');
+  const items = view.members.map(m => {
+    const url = href(m.name);
+    const name = url === '/subject/person' ? escape(m.name) : `<a href="${escape(url)}">${escape(m.name)}</a>`;
+    return `<li>${name} (${escape(m.party)}). ${escape(m.text)}.${m.party_note ? ` ${escape(m.party_note)}` : ''}</li>`;
+  }).join('');
   return `<p class="division-against-help">${escape(view.help)}</p><ul class="division-against-list">${items}</ul>${view.note ? `<p class="division-against-note">${escape(view.note)}</p>` : ''}`;
 }

@@ -80,6 +80,35 @@ test('bill-text-only searches query the corpus without unrelated register matche
  const f=fixture();await f.run({kind:'bill_text'});assert.deepEqual(f.calls,['/api/search?bill_text']);
 });
 
+test('one result per division route across catalogue and document search, before paging and year counts', async () => {
+ const date='2026-12-23', slug=n=>'division-vic-lc-'+date+'-'+n;
+ const localRows=[8,7,6,5,4,3,2,1].map(n=>({kind:'division',date,title:'Council divided on motion',
+  href:'/doc/'+slug(n),slug:'catalog-'+n,url:'https://example.org/same-sitting.pdf'}));
+ const docRows=[7,2].map(n=>({kind:'division',date,title:'Council division',slug:slug(n)}));
+ for(const sort of ['relevance','newest','oldest','title_asc','title_desc','type']){
+  const f=fixture({localRows,docRows}), hrefs=[];
+  for(const page of ['1','2']){
+   const {data}=await f.run({kind:'division',sort,per:'4',page});
+   assert.equal(data.total,8,sort);assert.equal(data.page_count,2);assert.equal(data.years[2026],8);
+   hrefs.push(...data.results.map(r=>r.href||'/doc/'+r.slug));
+  }
+  assert.deepEqual(hrefs.sort(),localRows.map(r=>r.href).sort(),sort);
+ }
+});
+
+test('all-record search keeps document-only votes, distinct rolls and other kinds lazy', async () => {
+ const localRows=[
+  {kind:'division',date:'2026-12-23',href:'/doc/division-vic-lc-2026-12-23-1'},
+  {kind:'division',date:'2026-12-22',href:'/doc/division-vic-lc-2026-12-22-1'},
+  {kind:'speech',date:'2026-12-23',href:'/doc/speech-1'},
+ ];
+ const docRows=[{kind:'division',date:'2026-12-23',slug:'division-vic-lc-2026-12-23-2'}];
+ const f=fixture({localRows,docRows}), {data}=await f.run({per:'2'});
+ assert.equal(data.total,4);
+ assert.equal(data.results[1].slug,docRows[0].slug);
+ assert.deepEqual(f.reads.flat(),[0]);
+});
+
 test('division searches retain full-text document retrieval alongside metadata', async () => {
   const f=fixture(); await f.run({kind:'division'});
   assert.ok(f.calls.includes('/api/search?division'));

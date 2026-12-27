@@ -1,0 +1,292 @@
+[
+ {
+  "id": "au-federal-alrc-4134|r4947|2013-02-11",
+  "field": "last_event",
+  "from": {"date": "2013-03-18", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27221:L27221, Migration Amendment (Reinstatement of Temporary Protection Visas) Bill 2013 (r4947), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4135|r4949|2013-02-11",
+  "field": "last_event",
+  "from": {"date": "2013-02-11", "stage": "introduced", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27237:L27237, Minerals Resource Rent Tax Amendment (Protecting Revenue) Bill 2013 (r4949), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4138|r4959|2013-02-11",
+  "field": "last_event",
+  "from": {"date": "2013-02-11", "stage": "introduced", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27330:L27330, Dairy Industry (Drinking Milk) Bill 2013 (r4959), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4139|r4960|2013-02-11",
+  "field": "last_event",
+  "from": {"date": "2013-02-11", "stage": "introduced", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27332:L27332, Fair Work Amendment (Arbitration) Bill 2013 (r4960), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4140|r4961|2013-02-11",
+  "field": "last_event",
+  "from": {"date": "2013-02-11", "stage": "introduced", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27334:L27334, Aviation Laws Amendment (Australian Ownership and Operation) Bill 2013 (r4961), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4141|r4962|2013-02-11",
+  "field": "last_event",
+  "from": {"date": "2013-02-11", "stage": "introduced", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27336:L27336, Environment Protection and Biodiversity Conservation Amendment (Moratorium on Aquifer Drilling Connected with Coal Seam Gas Extraction) Bill 2013 (r4962), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4143|r4972|2013-03-18",
+  "field": "last_event",
+  "from": {"date": "2013-05-27", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27454:L27454, Tax Laws Amendment (Disclosure of MRRT Information) Bill 2013 (r4972), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4144|r4974|2013-03-18",
+  "field": "last_event",
+  "from": {"date": "2013-06-03", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27475:L27475, Marine Engineers Qualifications Bill 2013 (r4974), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4145|r4991|2013-03-14",
+  "field": "last_event",
+  "from": {"date": "2013-03-20", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-03-21", "stage": "other", "house": "representatives", "event_raw": "Discharged from Notice Paper"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27688:L27688, Broadcasting Legislation Amendment (News Media Diversity) Bill 2013 (r4991), House of Representatives, Discharged from Notice Paper, 2013-03-21.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4146|r4993|2013-03-14",
+  "field": "last_event",
+  "from": {"date": "2013-03-14", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-03-21", "stage": "other", "house": "representatives", "event_raw": "Discharged from Notice Paper"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27705:L27705, Public Interest Media Advocate Bill 2013 (r4993), House of Representatives, Discharged from Notice Paper, 2013-03-21.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4147|r4994|2013-03-14",
+  "field": "last_event",
+  "from": {"date": "2013-03-14", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-03-21", "stage": "other", "house": "representatives", "event_raw": "Discharged from Notice Paper"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27708:L27708, News Media (Self-regulation) Bill 2013 (r4994), House of Representatives, Discharged from Notice Paper, 2013-03-21.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4148|r4995|2013-03-14",
+  "field": "last_event",
+  "from": {"date": "2013-03-14", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-03-21", "stage": "other", "house": "representatives", "event_raw": "Discharged from Notice Paper"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27711:L27711, News Media (Self-regulation) (Consequential Amendments) Bill 2013 (r4995), House of Representatives, Discharged from Notice Paper, 2013-03-21.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4149|r4998|2013-03-18",
+  "field": "last_event",
+  "from": {"date": "2013-03-18", "stage": "introduced", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27738:L27738, Customs Amendment (Prohibition of Certain Coal Exports) Bill 2013 (r4998), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4150|r4999|2013-05-27",
+  "field": "last_event",
+  "from": {"date": "2013-05-27", "stage": "introduced", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27740:L27740, Imported Food Warning Labels Bill 2013 (r4999), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4152|r5008|2013-03-21",
+  "field": "last_event",
+  "from": {"date": "2013-03-21", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27811:L27811, Telecommunications Legislation Amendment (Consumer Protection) Bill 2013 (r5008), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4155|r5019|2013-03-20",
+  "field": "last_event",
+  "from": {"date": "2013-03-20", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H27950:L27950, Student Identifiers Bill 2013 (r5019), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4156|r5032|2013-05-15",
+  "field": "last_event",
+  "from": {"date": "2013-05-15", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H28089:L28089, National Health Reform Amendment (Definitions) Bill 2013 (r5032), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4157|r5055|2013-05-27",
+  "field": "last_event",
+  "from": {"date": "2013-05-27", "stage": "introduced", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H28388:L28388, Live Animal Export Restriction and Prohibition Bill 2013 (r5055), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4158|r5056|2013-05-27",
+  "field": "last_event",
+  "from": {"date": "2013-06-03", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H28393:L28393, Voice for Animals (Independent Office of Animal Welfare) Bill 2013 (r5056), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4159|r5057|2013-05-27",
+  "field": "last_event",
+  "from": {"date": "2013-06-24", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H28397:L28397, Infrastructure (Priority Funding) Amendment Bill 2013 (r5057), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4161|r5060|2013-05-30",
+  "field": "last_event",
+  "from": {"date": "2013-05-30", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H28423:L28423, African Development Bank Bill 2013 (r5060), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4167|r5088|2013-06-03",
+  "field": "last_event",
+  "from": {"date": "2013-06-03", "stage": "introduced", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H28740:L28740, Australian Ownership Bill 2013 (r5088), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4168|r5089|2013-06-03",
+  "field": "last_event",
+  "from": {"date": "2013-06-03", "stage": "introduced", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H28742:L28742, Broadcasting Services Amendment (Advertising for Sports Betting) Bill 2013 [No. 2] (r5089), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4169|r5090|2013-06-17",
+  "field": "last_event",
+  "from": {"date": "2013-06-24", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H28746:L28746, Competition and Consumer Amendment (Strengthening Rules About Misuse of Market Power) Bill 2013 (r5090), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4172|r5097|2013-06-17",
+  "field": "last_event",
+  "from": {"date": "2013-06-17", "stage": "introduced", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H28809:L28809, Reducing Supermarket Dominance Bill 2013 (r5097), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4173|r5098|2013-06-17",
+  "field": "last_event",
+  "from": {"date": "2013-06-17", "stage": "introduced", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H28811:L28811, Reserve Bank Amendment (Australian Reconstruction and Development Board) Bill 2013 (r5098), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4177|r5104|2013-06-24",
+  "field": "last_event",
+  "from": {"date": "2013-06-24", "stage": "introduced", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H28865:L28865, Renewable Fuel Bill 2013 (r5104), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4181|r5110|2013-06-26",
+  "field": "last_event",
+  "from": {"date": "2013-06-26", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H28926:L28926, Tax Laws Amendment (2013 Measures No. 4) Bill 2013 (r5110), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ },
+ {
+  "id": "au-federal-alrc-4182|r5111|2013-06-26",
+  "field": "last_event",
+  "from": {"date": "2013-06-26", "stage": "second_reading", "house": "representatives"},
+  "to": {"date": "2013-08-05", "stage": "other", "house": "representatives", "event_raw": "Lapsed at dissolution"},
+  "evidence_url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx",
+  "evidence": "ALRC Data!H28929:L28929, Insurance Contracts Amendment (Unfair Terms) Bill 2013 (r5111), House of Representatives, Lapsed at dissolution, 2013-08-05.",
+  "finding": "bills-legacy-house-endings",
+  "reviewed": "2026-12-28"
+ }
+]

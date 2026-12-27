@@ -12,7 +12,7 @@
  "sponsor_person_id": "10352",
  "portfolio": null,
  "status": "lapsed",
- "status_as_of": "2013-06-03",
+ "status_as_of": "2013-08-05",
  "ended": "lapsed",
  "ended_label": "Lapsed",
  "key_dates": [
@@ -21,6 +21,13 @@
    "date": "2013-06-03",
    "house": "representatives",
    "url": null
+  },
+  {
+   "date": "2013-08-05",
+   "stage": "other",
+   "house": "representatives",
+   "event_raw": "Lapsed at dissolution",
+   "url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx"
   }
  ],
  "sources": [

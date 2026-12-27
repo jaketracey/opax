@@ -329,10 +329,15 @@ const fold = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(
 export interface NamedSeat { electorate: string; jurisdiction: string; chamber: string; house: string; as_of: string | null; url: string; members: { name: string; party: string | null }[] }
 const SEAT_ASK = /^(?:(?:who is|the|current|sitting|federal|state)\s+)*(?:member|mp|representatives?|members)\s+(?:for|of)\s+(?:the\s+)?/i
 async function namedSeats(deps: ToolDeps, asked: string): Promise<NamedSeat[]> {
-  const want = fold(asked.replace(SEAT_ASK, '').replace(/^(?:the\s+)?(?:electorate|seat|district|division|region)\s+of\s+/i, '').replace(/\s+(?:electorate|region|district)$|[?.!]+$/gi, ''))
+  // Keep qualifiers on the request, never infer them from the electorate name.
+  const prefix = SEAT_ASK.exec(asked)?.[0] ?? ''
+  const federal = /\bfederal\b/i.test(prefix), state = /\bstate\b/i.test(prefix)
+  const want = fold(asked.slice(prefix.length).replace(/^(?:the\s+)?(?:electorate|seat|district|division|region)\s+of\s+/i, '').replace(/\s+(?:electorate|region|district)$|[?.!]+$/gi, ''))
   const seats = (await datedParties(deps))?.seats as (VicTermRow & { status?: string; url?: string; representation_as_of?: string | null; representatives?: { party?: string | null; person?: { name?: string } }[] })[] | undefined
   if (!want || !seats) return []
-  return seats.filter(s => s.status === 'current' && fold(String(s.name)) === want && !vicSeatEnded(s, seats) && /^\/subject\/electorate\/[a-z0-9-]+$/.test(String(s.url)))
+  return seats.filter(s => s.status === 'current' && fold(String(s.name)) === want &&
+    (!federal || s.jurisdiction === 'federal') && (!state || (s.jurisdiction && s.jurisdiction !== 'federal')) &&
+    !vicSeatEnded(s, seats) && /^\/subject\/electorate\/[a-z0-9-]+$/.test(String(s.url)))
     .map(s => ({ electorate: String(s.name), jurisdiction: String(s.jurisdiction), chamber: String(s.chamber), house: chamberLabel(String(s.chamber)), as_of: s.representation_as_of ?? null, url: (deps.origin ?? 'https://opax.com.au') + s.url,
       members: (s.representatives ?? []).flatMap(r => r.person?.name ? [{ name: r.person.name, party: r.party ?? null }] : []) }))
     .filter(s => s.members.length)
@@ -383,7 +388,8 @@ export async function findPeople(deps: ToolDeps, input: { name: string; limit?: 
     notes: [...(hits.length ? [resolved?.roster_only ? 'Recorded parliamentary service identifies this person; no speech total is published for this profile.' : 'Use the name exactly as returned in speaker filters: it is the name the record indexes speeches under.',
         ...('party_as_of' in hits[0] ? [`The party is the one the ${hits[0].party_basis} records (${hits[0].party_as_of}): give it with that date.`] : [])]
       : clarification ? ['Multiple real people match equally. Ask the clarification question before using a person in another tool.']
-      : seats.length ? [] : [`OPAX has no record of a parliamentarian named "${name}" in this roster. Do not substitute someone who matches only part of the supplied name.`]),
+      : seats.length ? [] : SEAT_ASK.test(name) ? ['OPAX cannot confirm a representative for this seat from its dated rosters. Do not substitute a member of a different parliament or assume a vacancy.']
+      : [`OPAX has no record of a parliamentarian named "${name}" in this roster. Do not substitute someone who matches only part of the supplied name.`]),
       // Some seats share a surname (Cook, Page, Reid): the person asked about, or the question of which one, comes first.
       ...seats.map(s => `${seatText(s)}. ${hits.length || clarification ? `Use this only if the question is about the electorate of ${s.electorate}, not a person.` : `"${s.electorate}" is an electorate: use these current members, not whoever is called its member in an older speech.`}`)],
   }

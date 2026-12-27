@@ -271,3 +271,29 @@ test('on the published data NSW members answer with their party as at the Assemb
   assert.equal(federal.party, 'Labor');
   assert.equal('party_as_of' in federal, false);
 });
+
+test('explicit state and federal seat questions never borrow a representative from the other parliament', async () => {
+  const assets = { origin: deps.origin, asset: async path => JSON.parse(await readFile(new URL('../public' + path, import.meta.url), 'utf8')) };
+  const jurisdictions = async name => (await findPeople(assets, { name })).data.seats.map(s => s.jurisdiction).sort();
+  for (const seat of ['Melbourne', 'Richmond']) {
+    assert.deepEqual(await jurisdictions('Who is the state member for ' + seat + '?'), ['vic']);
+    assert.deepEqual(await jurisdictions('Current FEDERAL MP for ' + seat), ['federal']);
+    assert.deepEqual(await jurisdictions('Member for ' + seat), ['federal', 'vic']);
+  }
+});
+
+test('missing state coverage for Perth is not a federal answer or a missing person', async () => {
+  // Pin the gap so that adding WA coverage does not break this regression.
+  const perth = seatDeps([], { seats: [
+    exampleBay({ name: 'Perth', status: 'current', jurisdiction: 'federal', chamber: 'representatives', url: '/subject/electorate/federal-perth' }),
+    exampleBay({ name: 'Perth', status: 'current', jurisdiction: 'wa', chamber: 'wa_la', url: '/subject/electorate/wa-perth',
+      representation_status: 'unknown', representation_as_of: null, representatives: [] }),
+  ] });
+  const known = await findPeople(perth, { name: 'Who is the federal member for Perth?' });
+  assert.deepEqual(known.data.seats.map(s => s.jurisdiction), ['federal']);
+  const missing = await findPeople(perth, { name: 'Who is the state member for Perth?' });
+  assert.equal(missing.data.seats, undefined);
+  assert.deepEqual(missing.data.people, []);
+  assert.match(missing.notes[0], /cannot confirm.*representative/i);
+  assert.doesNotMatch(missing.notes[0], /parliamentarian named/i);
+});
