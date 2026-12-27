@@ -340,7 +340,7 @@ test('an archived activity uses its original grant program key without accepting
   insert('2026-11-16',post);
   insert('2026-11-15',{...post,url:program.url});
   insert('2026-11-14',{...post,url:post.url+'&other=1'});
-  insert('2026-11-13',{...post,subject:post.subject.replace('&','-')});
+  insert('2026-11-13',{...post,subject:'program:activity:Female Facilities - Water Safety Stream'});
   insert('2026-11-12',{...post,url:post.url.replace('federal','qld')});
   const response=await get('/editions/2026-11-16');
   assert.equal(response.status,200);
