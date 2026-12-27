@@ -26,7 +26,11 @@ import { formatDate, titleWith, unbroken } from '../design/format';
 import { useHeaderBottom } from '../design/useHeaderBottom';
 import { Icon } from '../design/icon';
 import { confirmAction } from '../design/menu';
-import { chamberName, jurisdictionName } from '../design/parliament';
+import {
+  CHAMBER_NOT_RECORDED,
+  chamberName,
+  jurisdictionName,
+} from '../design/parliament';
 import {
   ContentUnavailable,
   FollowButton,
@@ -159,15 +163,16 @@ export function identityLine(identity: {
     return identity.chamber === 'senate'
       ? `Senate, ${state}`
       : `House of Representatives, ${state}`;
-  const upper = /_(lc|uh)$|council/i.test(identity.chamber);
   if (identity.jurisdiction.toLowerCase() === 'vic')
-    return upper
+    return /_(lc|uh)$|council/i.test(identity.chamber)
       ? 'Legislative Council region, Victoria'
       : 'Legislative Assembly district, Victoria';
-  if (!upper) return `${state} Legislative Assembly district`.trim();
-  return [chamberName(identity.chamber, identity.jurisdiction), state]
-    .filter(Boolean)
-    .join(', ');
+  // State chamber names already include the jurisdiction. SA and Tasmania
+  // elect a House of Assembly, and some electorates have several members.
+  return (
+    chamberName(identity.chamber, identity.jurisdiction) ??
+    (state || CHAMBER_NOT_RECORDED)
+  );
 }
 
 export default function Electorate() {

@@ -988,6 +988,28 @@ test('a Victorian district shows its region row and the authorisation foot, and 
   await act(async () => r.unmount());
 });
 
+test.each([
+  ['sa_ha', 'South Australian House of Assembly'],
+  ['tas_ha', 'Tasmanian House of Assembly'],
+  ['tas_lc', 'Tasmanian Legislative Council'],
+  ['nsw_lc', 'New South Wales Legislative Council'],
+  ['act_la', 'ACT Legislative Assembly'],
+])(
+  'the %s electorate heading names the right house and state once',
+  (chamber, expected) => {
+    const seats = index.electorates.filter((s) => s.chamber === chamber);
+    expect(seats.length).toBeGreaterThan(0);
+    for (const seat of seats)
+      expect(
+        identityLine({
+          chamber: seat.chamber,
+          jurisdiction: seat.jurisdiction,
+          state: seat.state_code,
+        }),
+      ).toBe(expected);
+  },
+);
+
 test('a Senate seat lists six members then one face-stack row to the members list', async () => {
   load('New South Wales');
   const r = await render(<Electorate />);
