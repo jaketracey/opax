@@ -127,6 +127,8 @@ def parse_date_au(date_str: str | None) -> str | None:
     if not date_str:
         return None
     date_str = date_str.strip()
+    if not date_str.strip("#"):
+        return None  # Queensland spreadsheet overflow, no recoverable date.
     for fmt in ("%d/%m/%Y", "%Y-%m-%d", "%d-%m-%Y", "%d %b %Y", "%d %B %Y"):
         try:
             return datetime.strptime(date_str, fmt).strftime("%Y-%m-%d")

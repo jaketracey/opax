@@ -13,6 +13,8 @@ type Source = { name: string; url: string; coverage: string; licence?: string }
 type Manifest = { as_of: string; sources: Record<string, Source> }
 
 const register = 'State and territory contracts'
+const tableScript = '<script type="module" src="/state-contracts-table.js"></script>'
+const backToResults = '<a data-contract-results hidden>Back to results</a>'
 const readReceipt = (env: Env) => env.ASSETS.fetch(new Request('https://local.invalid/state-contracts/manifest.json'))
 
 type Disclosure = {
@@ -29,7 +31,7 @@ async function contractRecord(url: URL, env: Env, block: Block, origin: string) 
     const title = status === 404 ? 'Contract record not found' : 'Contract record temporarily unavailable'
     const description = status === 404 ? 'Search the register by supplier or contract number.' : 'Please try again shortly.'
     return { status, noindex: true, title: title + ' · OPAX', description,
-      prerender: block(title, description, `<p><a href="${STATE_CONTRACTS_PATH}">Browse the register</a></p>`) }
+      prerender: block(title, description, `<p class="record-core-pages">${backToResults}<a href="${STATE_CONTRACTS_PATH}">Browse the register</a></p>`) + tableScript }
   }
   const ids = url.searchParams.getAll('record')
   if (ids.length !== 1 || !/^[a-z]{2,3}:[a-z0-9:-]{1,128}$/i.test(ids[0])) return error(404)
@@ -85,6 +87,7 @@ async function contractRecord(url: URL, env: Env, block: Block, origin: string) 
     ${additional}
     ${row.description ? `<p>${escapeHtml(row.description)}</p>` : ''}
     <p class="record-core-pages"><a class="ui-button" data-variant="primary" href="${escapeHtml(row.url)}">Open publisher source</a>
+    ${backToResults}
     <a href="${escapeHtml(browse)}">Browse ${escapeHtml(row.jurisdiction)} contracts</a></p>
     ${['tas:14893', 'tas:14909'].includes(row.id) ? `<p>${hospitalGuide}</p>` : ''}${notes}</div>`
   const period = recordDate || row.financial_year
@@ -94,7 +97,7 @@ async function contractRecord(url: URL, env: Env, block: Block, origin: string) 
     stat: { value: row.amount == null ? 'Not recorded' : shortMoney(row.amount), label: row.value_basis },
   }
   return {status:200, noindex:true, canonical:origin + stateContractHref(row.id), title:row.title + ' · OPAX', card,
-    description:intro, prerender:block(row.title, intro, body, [{label:register,href:STATE_CONTRACTS_PATH},{label:'Contract record'}])}
+    description:intro, prerender:block(row.title, intro, body, [{label:register,href:STATE_CONTRACTS_PATH},{label:'Contract record'}]) + tableScript}
 }
 
 export async function stateContractsPage(url: URL, env: Env, block: Block, origin = url.origin) {
@@ -139,6 +142,6 @@ export async function stateContractsPage(url: URL, env: Env, block: Block, origi
         <div class="ui-disclosure-body"><p>Search by supplier, ABN, agency, contract number or subject. Reporting periods and disclosure rules vary. Each publisher defines the contract value. A blank value means no amount was recorded. End dates are the published terms and may change with extensions. A blank end date means OPAX has no verified date.</p><ul>${sources}</ul>${links}</div>
       </details>
       ${url.search ? '' : `<p>${hospitalGuide}</p>`}
-      <div data-state-contracts-table>${dataTableHTML(config, page, url)}</div>
-    </section><script type="module" src="/state-contracts-table.js"></script>` }
+      <div id="contract-results" data-state-contracts-table>${dataTableHTML(config, page, url)}</div>
+    </section>${tableScript}` }
 }

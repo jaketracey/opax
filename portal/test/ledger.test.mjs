@@ -117,3 +117,52 @@ test('both receipt views page the sorted selection without shrinking exports',()
  }
  assert.deepEqual(ledgerPage([],8),{page:1,pages:1,start:0,items:[]});
 });
+
+function overlappingReturns() {
+ const figures=(year,total)=>({total,count:1,firstYear:year,lastYear:year,byYear:{[year]:[total,1]}})
+ const source='donor:sample',target='party:Example'
+ return {
+  meta:{jurisdiction:'tas',generated:'2026-10-18'},
+  nodes:[
+   {id:target,kind:'party',label:'Example'},
+   {id:source,kind:'donor',label:'Sample',...figures(2025,1800),returnReferences:[{transaction_id:'first',year:'2025-26'}]},
+   {id:source,kind:'donor',label:'SAMPLE',...figures(2026,1100),returnReferences:[{transaction_id:'second',year:'2026-27'}]},
+  ],
+  edges:[{source,target,...figures(2026,1100)},{source,target,...figures(2025,1800)}],
+ }
+}
+
+test('separate TEC return references survive a legacy node ID collision, year filtering and CSV export',()=>{
+ const data=overlappingReturns(), original=structuredClone(data)
+ const rows=buildFlows(data)
+ assert.deepEqual(rows.map(r=>r.return_reference),['2026-27 · second','2025-26 · first'])
+ assert.deepEqual(rows.map(r=>r.donorId),['donor:sample','donor:sample'])
+ assert.deepEqual(rows.map(r=>r.donorHref),['/subject/donor/SAMPLE','/subject/donor/Sample'])
+ const sources=aggregateDonors(rows)
+ assert.deepEqual(sources.map(r=>r.total),[1100,1800])
+ const selected=filterFlows(rows,{focusDonorId:'donor:sample',yearFrom:2025,yearTo:2025})
+ assert.deepEqual(aggregateDonors(selected).map(r=>r.return_reference),['2025-26 · first'])
+ for(const [view,items] of [['flows',rows],['donors',sources]]){
+   const csv=buildCSV(view,items,[])
+   assert.match(csv,/1800,.*2025-26 · first/)
+   assert.match(csv,/1100,.*2026-27 · second/)
+ }
+ assert.deepEqual(data,original)
+})
+
+test('the retained TEC exception requires unique references and a one-to-one year and amount match',()=>{
+ for(const change of [
+  d=>{d.meta.generated='2027-01-01'},
+  d=>{d.meta.jurisdiction='qld'},
+  d=>{d.nodes[1].returnReferences[0].transaction_id='second'},
+  d=>{d.nodes[1].returnReferences[0].year='2020-21'},
+  d=>{d.edges[0].byYear[2026][0]++},
+  d=>{d.edges[1]={...d.edges[0]}},
+  d=>{d.edges.push({...d.edges[0]})},
+  d=>{d.nodes[2].count=2},
+ ]){
+  const data=overlappingReturns()
+  change(data)
+  assert.equal(aggregateDonors(buildFlows(data)).length,1)
+ }
+})

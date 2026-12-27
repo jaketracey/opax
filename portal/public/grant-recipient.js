@@ -8,7 +8,7 @@ import {partyUrl} from './canonical-urls.js?v=3248d0175f';
 // "Next in the record" (next-steps.js) is optional: asked for as the page loads, and the page is whole without it.
 let nextSteps = null;
 const nextStepsReady = import('./next-steps.js').then(module => { nextSteps = module; }, () => {});
-import { fileKey, kindLabel, grantRecipientUrl, donorBlocs, govShare, noReceiptMatch } from './grants.js?v=742408b45c';
+import { fileKey, kindLabel, grantRecipientUrl, donorBlocs, govShare, noReceiptMatch } from './grants.js?v=d80bf50930';
 
 const MONEY = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const NUMBER = new Intl.NumberFormat('en-AU');
@@ -82,6 +82,11 @@ function donorYears(years) {
 export function recipientProgramMatches(programs, label) {
   return (programs || []).filter(program => program.key && (program.n === label || program.id === label));
 }
+// Federal labels can repeat across published and unlisted rounds. The export
+// supplies pid only when this recipient's award appears on the target page.
+export function recipientAwardProgram(programs, award) {
+  return award.pid ? programs?.find(program => program.key && program.id === award.pid) : undefined;
+}
 export function recipientSourceUrl(jurisdiction, grant) {
   if (jurisdiction !== 'federal') return SOURCES.qld;
   return grant.guid ? `https://www.grants.gov.au/Ga/Show/${encodeURIComponent(grant.guid)}`
@@ -142,10 +147,10 @@ export function mountGrantRecipient(container, { jurisdiction, id, onTitle = () 
       featured.append(definitionList([['Recipient', data.n], ['Agency', award.ag], ['Agreement starts', award.s], ['Program', award.pr]]));
       featured.append(node('p', 'Published award value, not evidence of payments received.', 'grant-recipient-note'));
       const original = link(recipientSourceUrl(jurisdiction, award), award.guid ? 'Read the original GrantConnect award' : 'Find this award on GrantConnect', 'grant-recipient-source-link'); original.target = '_blank'; original.rel = 'noopener'; featured.append(original);
-      const matches = award.pr && recipientProgramMatches(index.programs, award.pr);
-      if (matches?.length === 1) {
+      const program = recipientAwardProgram(index.programs, award);
+      if (program) {
         const compare = node('p', null, 'grant-recipient-note');
-        compare.append(link(`/money/grants?${new URLSearchParams({ jur: jurisdiction, program: matches[0].id })}`, 'Compare awards in this program'));
+        compare.append(link(`/money/grants?${new URLSearchParams({ jur: jurisdiction, program: program.id })}`, 'Compare awards in this program'));
         featured.append(compare);
       }
       root.append(featured);
@@ -182,7 +187,13 @@ export function mountGrantRecipient(container, { jurisdiction, id, onTitle = () 
         if (grant.desc) item.append(node('p', grant.desc, 'grant-recipient-description'));
         const metadata = [grant.ag, grant.cat].filter(Boolean);
         if (metadata.length) item.append(node('p', metadata.join(' · '), 'grant-recipient-note'));
-        if (grant.pr && (grant.pr !== grant.n || recipientProgramMatches(index.programs, grant.pr).length)) { const p = node('p', null, 'grant-recipient-note'); p.append(programReference(index.programs, grant.pr)); item.append(p); }
+        const program = !qld && recipientAwardProgram(index.programs, grant);
+        if (program || (grant.pr && (qld || grant.pr !== grant.n))) {
+          const p = node('p', null, 'grant-recipient-note');
+          if (program) p.append(link(`/money/grants?${new URLSearchParams({ jur: jurisdiction, program: program.id })}`, spaced(grant.pr || program.n)));
+          else p.append(qld ? programReference(index.programs, grant.pr) : spaced(grant.pr));
+          item.append(p);
+        }
         item.append(definitionList([['Record', grant.id], ['Financial year', grant.fy], ['Start date', grant.s], ['Approval date', grant.a], ['Selection process', grant.sel], ['Electorate', grant.el], ['Ad hoc / one-off', grant.adhoc ? 'Yes' : null]]));
         const source = link(recipientSourceUrl(jurisdiction, grant), qld ? 'View source dataset' : grant.guid ? 'View original award' : `Find ${grant.id} on GrantConnect`, 'grant-recipient-source-link');
         source.target = '_blank'; source.rel = 'noopener'; item.append(source);
@@ -206,8 +217,10 @@ export function mountGrantRecipient(container, { jurisdiction, id, onTitle = () 
     if (Object.keys(data.by || {}).length) breakdown.append(financialYears(data.by, qld ? 'Expenditure by financial year' : 'Award value by financial year'));
     if (data.agencies?.length) breakdown.append(valueTable('By agency', data.agencies));
     if (data.programs?.length) {
-      breakdown.append(valueTable('By program', data.programs, label => programReference(index.programs, label)));
-      breakdown.append(node('p', 'Program links match published catalog labels. Check the program records to confirm membership; a matching label alone is not proof.', 'grant-recipient-note'));
+      breakdown.append(valueTable('By program', data.programs, label => qld ? programReference(index.programs, label) : node('span', spaced(label))));
+      breakdown.append(node('p', qld
+        ? 'Program links match published catalogue labels. Check the program records to confirm membership.'
+        : 'These totals group awards by their published labels. A label can cover several funding rounds.', 'grant-recipient-note'));
     }
     if (Object.keys(data.sel || {}).length) breakdown.append(valueTable('Selection process, where recorded', Object.entries(data.sel)));
     if (data.el?.length) breakdown.append(valueTable('By federal electorate, where recorded', data.el));

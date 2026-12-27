@@ -233,12 +233,20 @@ export function supplierNextSteps(profile, { agencyHref = () => '', suppliers = 
 /** A grant recipient: the programs its awards sit under, the agencies that awarded them, its other jurisdiction's page. */
 export function recipientNextSteps(data, { jurisdiction = 'federal', programs = [], money = shortMoney, otherHref = () => '', jurisdictionName = (j) => j } = {}) {
   const rows = [];
-  for (const [label, value] of (data?.programs || []).slice(0, 4)) {
-    // Only a label one catalogue program answers to: a shared label names many rounds, and the page lists those.
-    const matches = programs.filter((p) => p?.key && (p.n === label || p.id === label));
+  // Federal totals by label can span several rounds. Link only the actual
+  // catalogue ID on each listed award and quote that award's own value.
+  const candidates = jurisdiction === 'federal'
+    ? (data?.grants || []).filter(g => g.pid).map(g => [g.pid, g.v, g.id])
+    : (data?.programs || []).slice(0, 4);
+  const linked = new Set();
+  for (const [id, value, award] of candidates) {
+    if (linked.has(id)) continue;
+    const matches = programs.filter(p => p?.key && (p.id === id || (jurisdiction === 'qld' && p.n === id)));
     if (matches.length !== 1) continue;
-    rows.push({ kind: 'Program', href: `/money/grants?${new URLSearchParams({ jur: jurisdiction, program: matches[0].id })}`, text: text(label).replace(/\)(?=[A-Za-z])/g, ') '),
-      meta: `${money(value)} to this recipient` });
+    const [program] = matches;
+    linked.add(id);
+    rows.push({ kind: 'Program', href: `/money/grants?${new URLSearchParams({ jur: jurisdiction, program: program.id })}`, text: text(award ? program.n || id : id).replace(/\)(?=[A-Za-z])/g, ') '),
+      meta: award ? `Award ${award} · ${money(value)}` : `${money(value)} to this recipient` });
     if (rows.length >= 2) break;
   }
   for (const [name, value] of (data?.agencies || []).slice(0, 2)) {

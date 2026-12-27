@@ -583,6 +583,24 @@ class ProgramFileTests(unittest.TestCase):
         self.assertEqual(eg.program_index_extras(pf, "qld"), {"key": "prog", "cnc": 0, "selk": 1000})
 
 
+class RecipientLinkTests(unittest.TestCase):
+    def test_only_exact_awards_lead_to_a_listed_program(self):
+        award = {"id": "GA1", "v": 100, "pr": "Shared", "s": "2024-07-01", "guid": "one"}
+        other = dict(award, id="GA2", guid="two", pid="stale")
+        details = {"shard-00": {"a": {"id": "org", "grants": [award, other]}}}
+        row = dict(award, rid="org")
+        program = {"id": "GO1", "n": "Different heading", "grants": [row]}
+        programs = {"go1": program, "go2": {"id": "GO2", "n": "Shared", "grants": []}}
+        eg.link_federal_awards(details, programs)
+        self.assertEqual(award["pid"], "GO1")
+        self.assertNotIn("pid", other)
+        for field, wrong in (("rid", "other"), ("v", 50), ("s", None), ("guid", "other")):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                eg.link_federal_awards(details, {"go1": dict(program, grants=[dict(row, **{field: wrong})])})
+        with self.assertRaises(ValueError):
+            eg.link_federal_awards(details, {**programs, "go3": dict(program, id="GO3")})
+
+
 class WriteOutputsTests(unittest.TestCase):
     def test_program_files_written_and_stale_removed(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -756,6 +774,7 @@ class RemoteProgramTests(unittest.TestCase):
                         (?, 'Award', NULL, ?, ?, ?, ?, 'Program one', NULL, '2024-07-01',
                          '2025-06-30', ?, 'https://example.test/source.csv', 'Community', 'company',
                          '2024-25', 'qld_expenditure')""", ordered)
+                    db.execute("UPDATE government_grants SET start_date='##########' WHERE grant_id=7")
                 proc = subprocess.run([sys.executable, "-", "qld"], input=eg.remote_program(),
                                       capture_output=True, text=True, timeout=30,
                                       env={**os.environ, "OPAX_DB": str(path)})
@@ -763,6 +782,10 @@ class RemoteProgramTests(unittest.TestCase):
                 # Parsing the subprocess's actual stdout also proves no Decimal
                 # escaped to json.dump as a non-serializable monetary value.
                 payload = json.loads(proc.stdout)
+                starts = {award["id"]: award.get("s") for shard in payload["details"].values()
+                          for recipient in shard.values() for award in recipient["grants"]}
+                self.assertIsNone(starts["qld-7"])
+                self.assertEqual(starts["qld-1"], "2024-07-01")
                 index = payload["index"]
                 # A retained name link on the second recipient has a different ABN.
                 self.assertEqual(index["meta"]["counts"]["donor_recipients"], 1)

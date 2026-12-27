@@ -78,3 +78,60 @@ class ContractPeriodTests(unittest.TestCase):
             p['contracts'][0]['end_date'] = '2026-12-30'
             (root / 'suppliers/aa.json').write_text(json.dumps({'profiles': {'s-1': p}}))
             self.assertEqual(replay_period_evidence(root, [evidence])['period_date_field_fixes'], 2)
+
+
+class ContractAuditTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.contract = {'id': 'CN1', 'amount': 10, 'published': '2026-03-23',
+                         'start_date': None, 'end_date': '2026-11-18', 'agency': 'Agency'}
+        row = {'id': 's-1', 'profile_path': '/shard.json', 'total': 10, 'count': 1}
+        self.shard = self.root / 'shard.json'
+        (self.root / 'suppliers.json').write_text(json.dumps({'suppliers': [row]}))
+        self.shard.write_text(json.dumps({'profiles': {'s-1': {**row, 'contracts': [self.contract]}}}))
+
+    def test_review_unexplained_dates_without_writing_or_flagging_placeholders(self):
+        source = {'id': 'CN1', 'value': {'amount': '10.00'}, 'period': {
+            'startDate': '1900-01-01', 'endDate': '2027-05-30T14:00:00Z'}}
+        release = {'id': 'one', 'date': '2026-03-23T21:30:00Z', 'contracts': [source]}
+        evidence = self.root / 'evidence.json'
+
+        def replay(releases):
+            evidence.write_text(json.dumps({'pages': [{'url': 'https://api.tenders.gov.au/source',
+                                                       'releases': releases}]}))
+            result = audit(self.root, [evidence], apply=True)
+            self.assertEqual(result['fixes'], [])
+            return result['period_date_reviews']
+
+        before = self.shard.read_bytes()
+        self.assertEqual(replay([{**release, 'date': '2026-03-24'}]), [])
+        review, = replay([release])
+        self.assertEqual((review['contract'], review['field'], review['published']),
+                         ('CN1', 'end_date', '2026-11-18'))
+        self.assertEqual(review['sources'][0]['date'], '2027-05-31')
+        self.assertIn('releases[id=one]', review['sources'][0]['source_cell'])
+        # Even an apparent UTC truncation cannot be applied if another source disagrees.
+        second = {**source, 'period': {**source['period'], 'endDate': '2026-11-18T13:00:00Z'}}
+        review, = replay([release, {**release, 'id': 'two', 'contracts': [second]}])
+        self.assertEqual([s['date'] for s in review['sources']], ['2027-05-31', '2026-11-19'])
+        self.assertEqual(self.shard.read_bytes(), before)
+
+    def test_agency_must_list_the_same_contract_once_for_the_same_supplier_and_bucket(self):
+        row = {'id': 'a-1', 'name': 'Agency', 'profile_path': '/agency.json', 'total': 10, 'count': 1}
+        (self.root / 'agencies.json').write_text(json.dumps({'agencies': [row]}))
+        contract = {**self.contract, 'supplier_id': 's-1'}
+
+        def check(counted, withheld):
+            (self.root / 'agency.json').write_text(json.dumps({**row, 'contracts': counted, 'withheld': withheld}))
+            return [m['contract'] for m in audit(self.root)['agency_mismatches']]
+
+        self.assertEqual(check([contract], []), [])
+        self.assertEqual(check([], []), ['CN1'])
+        self.assertEqual(check([contract, contract], []), ['CN1'])
+        self.assertEqual(check([], [contract]), ['CN1'])
+        self.assertEqual(check([{**contract, 'supplier_id': 's-2'}], []), ['CN1'])
+        self.assertEqual(check([{**contract, 'url': 'https://example.org/another'}], []), ['CN1'])
+        row['name'] = 'Other agency'
+        self.assertEqual(check([contract], []), ['CN1'])

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { grantRecipientUrl, fileKey, noReceiptMatch } from '../public/grants.js';
-import { awardMoney, recipientProgramMatches, recipientSourceUrl } from '../public/grant-recipient.js';
+import { awardMoney, recipientAwardProgram, recipientProgramMatches, recipientSourceUrl } from '../public/grant-recipient.js';
 
 test('a receipt source linked by ABN cannot also identify a different grant ABN', () => {
   const asset = path => JSON.parse(readFileSync(new URL('../public/' + path, import.meta.url), 'utf8'));
@@ -130,4 +130,40 @@ test('recipient identity keeps a bad source number visible without linking it to
     Object.assign(globalThis, saved);
     dom.window.close();
   }
+});
+
+test('federal award comparisons use the linked round and ignore an apparent label match', () => {
+  const rounds = [{ key: 'a', id: 'GO1', n: 'Other heading' }, { key: 'b', id: 'GO2', n: 'Shared label' }];
+  assert.equal(recipientAwardProgram(rounds, { pr: 'Shared label', pid: 'GO1' }), rounds[0]);
+  assert.equal(recipientAwardProgram(rounds, { pr: 'Shared label' }), undefined);
+  assert.equal(recipientAwardProgram(rounds, { pr: 'Shared label', pid: 'GO9' }), undefined);
+});
+
+test('published federal links agree with the award and recipient on each program page', () => {
+  const asset = path => JSON.parse(readFileSync(new URL('../public/' + path, import.meta.url), 'utf8'));
+  const index = asset('graph/grants.federal.json');
+  const awards = new Map();
+  for (const program of index.programs.filter(p => p.key)) {
+    const detail = asset('grants/federal/programs/' + program.key + '.json');
+    assert.equal(detail.id, program.id);
+    for (const row of detail.grants) {
+      assert.ok(!awards.has(row.id), row.id);
+      awards.set(row.id, { pid: program.id, rid: row.rid });
+    }
+  }
+  let linked = 0;
+  for (let i = 0; i < index.meta.shards; i++) {
+    const shard = asset('grants/federal/shard-' + String(i).padStart(2, '0') + '.json');
+    for (const recipient of Object.values(shard)) {
+      for (const grant of recipient.grants) {
+        const match = awards.get(grant.id);
+        assert.equal(grant.pid, match?.pid, grant.id);
+        if (match) {
+          assert.equal(match.rid, recipient.id, grant.id);
+          linked++;
+        }
+      }
+    }
+  }
+  assert.ok(linked > 0);
 });

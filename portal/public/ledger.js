@@ -99,18 +99,50 @@ export function partyColour (party) {
 // Pure data layer (node-testable: nothing here touches the DOM)
 // ---------------------------------------------------------------------------
 
+// This retained TEC graph predates the exporter's unique node IDs. A shared
+// key collapses two single-gift returns and gives both the last reference.
+// Pair only unambiguous cells. The original ID still scopes links and filters.
+function retainedReturns (graph, byId) {
+  if (graph.meta?.jurisdiction !== 'tas' || graph.meta.generated !== '2026-10-18' ||
+      byId.size !== graph.nodes.length - 1) return
+  const id = graph.nodes.find(n => byId.get(n.id) !== n)?.id
+  const records = graph.nodes.filter(n => n.id === id)
+  const edges = graph.edges.filter(e => e.source === id || e.target === id)
+  if (!id || records.length !== 2 || edges.length !== 2) return
+  const single = row => row.count === 1 && row.firstYear === row.lastYear &&
+    Number.isInteger(row.firstYear) && row.total > 0 && Object.keys(row.byYear || {}).length === 1 &&
+    row.byYear[row.firstYear]?.[0] === row.total && row.byYear[row.firstYear]?.[1] === 1
+  const matched = new Map()
+  for (const record of records) {
+    const ref = record.returnReferences?.[0]
+    const year = record.firstYear
+    if (record.kind !== 'donor' || !single(record) || record.returnReferences?.length !== 1 ||
+        !ref?.transaction_id || ref.year !== `${year}-${String(year + 1).slice(-2)}`) return
+    const candidates = edges.filter(e => e.source === id && byId.get(e.target)?.kind === 'party' &&
+      !e.flow && !e.grant && single(e) && e.firstYear === year && e.total === record.total)
+    if (candidates.length !== 1) return
+    matched.set(candidates[0], record)
+  }
+  if (matched.size === 2 && records[0].returnReferences[0].transaction_id !== records[1].returnReferences[0].transaction_id) return matched
+}
+
+// Group the two disclosure records separately without creating new public IDs.
+const sourceKey = flow => flow.distinctReturn ? flow.donorRecord : flow.donorId
+
 /** Join edges to their donor/party nodes → flat flow rows. */
 export function buildFlows (raw) {
   // Each flow read through its typed cells (receiptGraph): each receipt once, from the
   // party's own return, as on the donor and party pages. State files keep their figures.
   const data = receiptGraph(raw)
   const byId = new Map(data.nodes.map((n) => [n.id, n]))
+  const returns = retainedReturns(data, byId)
   return filterMoneyEdges(data, { type: "receipts" }).map((e) => {
-    const donor = byId.get(e.source) || {}
+    const donor = returns?.get(e) || byId.get(e.source) || {}
     const party = byId.get(e.target) || {}
     const partyName = party.label || e.target.replace(/^party:/, '')
     return {
       donorId: e.source,
+      ...(returns?.has(e) ? {distinctReturn:true} : {}),
       donor: donor.label || e.source.replace(/^donor:/, ''),
       donorHref:donorDisclosure(donor).href,
       return_reference:donorDisclosure(donor).reference,
@@ -133,7 +165,8 @@ export function buildFlows (raw) {
 export function aggregateDonors (flows) {
   const byDonor = new Map()
   for (const f of flows) {
-    let d = byDonor.get(f.donorId)
+    const key = sourceKey(f)
+    let d = byDonor.get(key)
     if (!d) {
       d = {
         donorId: f.donorId,
@@ -148,7 +181,7 @@ export function aggregateDonors (flows) {
         lastYear: -Infinity,
         byParty: new Map(),
       }
-      byDonor.set(f.donorId, d)
+      byDonor.set(key, d)
     }
     d.total += f.total
     d.count += f.count
@@ -1102,7 +1135,7 @@ export function mountLedger (container, opts = {}) {
    *  coverage, the threshold, the exclusions, the licence and the ways in. */
   function renderFineprint (data) {
     const m = data.meta || {}
-    const donors = new Set(flows.map(row => row.donorId)).size
+    const donors = new Set(flows.map(sourceKey)).size
     const measured = receiptGraphScope(data)
     const register = state.jur !== 'federal'
       ? { label: m.commission, href: /^https?:\/\//i.test(m.source_url || '') ? m.source_url : '/methods' }

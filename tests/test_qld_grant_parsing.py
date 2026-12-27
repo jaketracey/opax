@@ -22,6 +22,13 @@ class QueenslandGrantParsingTests(unittest.TestCase):
         return ('Legal entity name,Financial year expenditure,Funding agreement duration\n'
                 + ''.join(f'{name},1000,1 year\n' for name in names))
 
+    def test_overflowed_date_is_unavailable_but_the_expenditure_remains(self):
+        rows, _ = self.fetch(b"Legal entity name,Financial year expenditure,Funding agreement start,Funding agreement end\n"
+                             b"Example,445000,#################,30/06/2024\n")
+        self.assertEqual(rows[0]["amount"], 445000)
+        self.assertIsNone(rows[0]["start_date"])
+        self.assertEqual(rows[0]["end_date"], "2024-06-30")
+
     def test_windows_1252_names_and_punctuation_survive(self):
         text = "Australian Vocal Ensemble - AVÉ,Strong Women Talking – Marigurim"
         self.assertEqual(decode_qld_csv(text.encode("cp1252")), text)

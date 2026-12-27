@@ -1,4 +1,4 @@
-import { guardTableURL, mountDataTable, serializeQuery } from './datatable.js?v=82d7ff60e0';
+import { guardTableURL, mountDataTable, serializeQuery } from './datatable.js?v=71782e97b2';
 
 export const STATE_CONTRACTS_PATH = '/money/state-contracts';
 export const STATE_CONTRACTS_ENDPOINT = '/api/table/state-contracts';
@@ -84,6 +84,23 @@ export function stateContractLinks(codes, query, page) {
   });
 }
 
+// Keep the search out of shared record URLs and cached HTML. Only restore
+// a table query from this register in the current browser.
+export function contractResultsHref(referrer, origin) {
+  let previous;
+  try { previous = new URL(referrer); } catch { return null; }
+  if (previous.origin !== origin || previous.pathname !== STATE_CONTRACTS_PATH || previous.searchParams.has('record')) return null;
+  const config = stateContractsTableConfig();
+  const { query, rejected } = guardTableURL(config, previous);
+  if (rejected) return null;
+  for (const key of Object.keys(query.filters || {})) {
+    if (!config.columns.some(c => c.key === key && c.facet)) delete query.filters[key];
+  }
+  if (query.sort && !config.columns.some(c => c.key === query.sort.key && c.sortable !== false)) delete query.sort;
+  const search = serializeQuery(query, config.urlKey);
+  return search ? STATE_CONTRACTS_PATH + '?' + search + '#contract-results' : null;
+}
+
 export function mountStateContracts(host) {
   const win = host.ownerDocument.defaultView;
   const links = [...host.parentElement.querySelectorAll('[data-contract-jurisdiction]')];
@@ -121,4 +138,12 @@ export function mountStateContracts(host) {
 if (typeof document !== 'undefined') {
   const host = document.querySelector('[data-state-contracts-table]');
   if (host) mountStateContracts(host);
+  const back = document.querySelector('[data-contract-results]');
+  if (back) {
+    const href = contractResultsHref(document.referrer, document.location.origin);
+    if (href) {
+      back.href = href;
+      back.hidden = false;
+    }
+  }
 }

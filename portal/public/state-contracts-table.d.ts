@@ -8,4 +8,5 @@ export function stateContractsTableConfig(jurisdictions?: string[]): DataTableCo
 export function stateContractLinks(codes: string[], query: Query, page: Page): {
   code: string; href: string; count: string; current: boolean; hidden: boolean;
 }[];
+export function contractResultsHref(referrer: string, origin: string): string | null;
 export function mountStateContracts(host: Element): {destroy(): void};

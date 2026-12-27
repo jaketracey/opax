@@ -550,7 +550,11 @@ export function mountDataTable(el, config, {onSearch} = {}) {
     win.removeEventListener('resize', positionActions);
   }
   function dismissActions(event) {
-    if (!actionPanel?.detail.contains(event.target)) closeActions();
+    if (!actionPanel || actionPanel.detail.contains(event.target)) return;
+    // WebKit can focus an enclosing main instead of the tapped link on
+    // mousedown. Hiding the menu now would send the click to the row below.
+    if (event.type === 'focusin' && event.target.contains(actionPanel.detail)) return;
+    closeActions();
   }
   function positionActions() {
     if (!actionPanel) return;
