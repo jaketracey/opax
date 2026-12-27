@@ -315,9 +315,12 @@ test('the recipient file panel reads no variable from the program view (renderDe
   assert.match(body, /td\.appendChild\(tiles\)/)
 })
 
-test('the three grant views can wrap without shrinking the mobile tap targets', () => {
+test('grant year fields share a full line and view buttons wrap without shrinking the mobile tap targets', () => {
   const source = readFileSync(new URL('../public/grants.js', import.meta.url), 'utf8')
   const phone = source.split('@media (max-width: 640px) {')[1].split('\n}')[0]
+  assert.match(phone, /\.gr-root \.gr-years\s*\{[^}]*flex-wrap: wrap/)
+  assert.match(phone, /\.gr-years-label\s*\{[^}]*flex-basis: 100%/)
+  assert.match(phone, /\.gr-root \.gr-year\s*\{[^}]*flex: 1 1 0/)
   assert.match(phone, /\.gr-results-tools > \.gr-views\s*\{[^}]*flex-wrap: wrap/)
   assert.match(phone, /\.gr-views > \.ui-button\s*\{[^}]*min-height: var\(--size-target\)/)
 })

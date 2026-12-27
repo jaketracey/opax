@@ -658,6 +658,9 @@ const CSS = `
 @media (max-width: 640px) {
   .gr-deck { margin-bottom: var(--space-row); }
   .gr-root .ui-stats > .ui-stat { flex: 1 1 40%; max-width: none; }
+  .gr-root .gr-years { flex-basis: 100%; flex-wrap: wrap; }
+  .gr-years-label { flex-basis: 100%; }
+  .gr-root .gr-year { flex: 1 1 0; min-width: 0; }
   .gr-results-tools > .gr-views { flex: 1 1 100%; flex-wrap: wrap; row-gap: var(--sp-8); border-radius: calc(var(--ui-height) / 2); }
   .gr-root .gr-views > .ui-button { flex: 1 1 auto; min-height: var(--size-target); padding-inline: var(--space-tight); }
   .gr-chart svg { max-height: 120px; }
