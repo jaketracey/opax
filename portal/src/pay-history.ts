@@ -1,11 +1,27 @@
 /** Dated salary calculations over the existing base steps and office spells. No new data/schema. */
+import { parliamentaryRate } from './pay-records.mjs'
 import type { PayData } from './ask-pay'
 import type { StructuredToolResult } from './tools/types'
 const aud = (n: number) => '$' + n.toLocaleString('en-AU')
 const fold = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 const validDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s
-// Match the export builder's round-to-even rule at exact half dollars.
-const rounded = (n: number) => n % 1 === 0.5 ? Math.round(n / 2) * 2 : Math.round(n)
+// The export indexes unique aliases by Handbook ID. Several spellings can
+// identify one person, but the first matching spelling is not a tie-breaker.
+export function payPersonIds(pay: { names: Record<string, string>; people: Record<string, { name: string }> }, name: string): string[] {
+  const key = name.trim().toLowerCase().replace(/’/g, "'")
+  const exact = pay.names[key]
+  if (typeof exact === 'string' && pay.people[exact]) return [exact]
+  const words = fold(key).split(' ')
+  if (!words[0]) return []
+  const matches = (label: string) => {
+    const parts = fold(label).split(' ')
+    return words.every(w => parts.includes(w))
+  }
+  const ids = new Set<string>()
+  for (const [alias, id] of Object.entries(pay.names)) if (pay.people[id] && matches(alias)) ids.add(id)
+  for (const [id, person] of Object.entries(pay.people)) if (matches(person.name)) ids.add(id)
+  return [...ids]
+}
 const previous = (s: string) => new Date(Date.parse(s) - 86400000).toISOString().slice(0, 10)
 export function datedPay(pay: PayData, args: Record<string, unknown>): StructuredToolResult {
   const asOf = String(args.as_of ?? ''), year = /^\d{4}$/.test(asOf)
@@ -25,9 +41,11 @@ export function datedPay(pay: PayData, args: Record<string, unknown>): Structure
   const dates = [...cuts].sort()
   const rows: { name: string; post: string; pct: number; salary: number; since: string; until: string; base: number; assumed: boolean; source: string; uncertain?: boolean }[] = []
   const requested = Array.isArray(args.people) ? args.people.map(String) : args.person ? [String(args.person)] : []
-  const groups = requested.map(name => Object.values(pay.people).filter(p => fold(name).split(' ').every(w => fold(p.name).split(' ').includes(w))))
-  const matches = groups.flat()
+  const groups = requested.map(name => payPersonIds(pay, name))
   if (groups.some(g => g.length !== 1)) return limits('Please give the full name of one federal parliamentarian; the supplied name does not identify a unique pay record.')
+  const ids = new Set(groups.flat())
+  if (ids.size !== requested.length) return limits('Two names refer to the same pay record. Please give distinct parliamentarians for a comparison.')
+  const matches = [...ids].map(id => pay.people[id])
   const limit = Math.min(15, Math.max(1, Number(args.limit) || Math.max(1, requested.length)))
   for (let i = 0; i < dates.length; i++) {
     const date = dates[i], end = i + 1 < dates.length ? previous(dates[i + 1]) : until
@@ -39,12 +57,12 @@ export function datedPay(pay: PayData, args: Record<string, unknown>): Structure
       if (args.office && !fold(post).includes(fold(String(args.office)))) return []
       const ending = spell[1] ? previous(spell[1]) : pay.meta.as_of
       const endBase = pay.base.filter(b => b.from <= ending).at(-1)!.amount
-      const officeRate = (amount: number) => amount + Math.ceil(Math.round(amount * pct / 100 * 1e6) / 1e6 / 10) * 10
+      const officeRate = (amount: number) => parliamentaryRate(amount, 'office', pct)
       // The export stores each spell's entitlement at its end. Use that rate
       // and the registry's ministerial percentages to identify its rounding
       // class. Shadow and summed parliamentary offices use the office rule.
-      const ministerial = !assumed && Object.values(pay.offices).some(o => o.kind === 'ministerial' && o.pct === pct) && rounded(endBase * (1 + pct / 100)) === spell[4]
-      const exact = rounded(base.amount * (1 + pct / 100)), office = officeRate(base.amount)
+      const ministerial = !assumed && Object.values(pay.offices).some(o => o.kind === 'ministerial' && o.pct === pct) && parliamentaryRate(endBase, 'ministerial', pct) === spell[4]
+      const exact = parliamentaryRate(base.amount, 'ministerial', pct), office = officeRate(base.amount)
       const officeClass = assumed || Object.values(pay.offices).some(o => o.kind !== 'ministerial' && o.pct === pct)
       const uncertain = ministerial && officeClass && officeRate(endBase) === spell[4] && exact !== office
       const salary = uncertain ? (args.order === 'asc' ? Math.min(exact, office) : Math.max(exact, office)) : ministerial ? exact : office

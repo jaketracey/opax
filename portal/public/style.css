@@ -2949,6 +2949,7 @@ article.mx-page .mx-section { margin-top: var(--space-section); }
 
 /* /expenses: its groups are ui-sections of ui-list rows (a category, what it
    covers, its IPEA source). */
+#expense-controls { margin-bottom: var(--space-block); }
 .defs { max-width: var(--size-readable); margin-top: var(--space-tight); }
 
 /* /privacy's contents: the On this page label over one wrapping line of links,

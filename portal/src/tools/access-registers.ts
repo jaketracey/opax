@@ -7,6 +7,8 @@ const normal = (value: unknown) => fold(value).replace(/[^\p{L}\p{N}]+/gu, ' ').
 const jurisdictionOf = (value: unknown) => normal(value).split(' ').filter(Boolean)
 const same = (a: unknown, b: unknown) => normal(a) === normal(b)
 const tuple = (r: RecordRow) => JSON.stringify([r.minister, r.organisation, r.jurisdiction, r.date, r.purpose].map(normal))
+// Preserve the existing detail ID for a description's first occurrence.
+const meetingKey = (r: RecordRow) => r.description_occurrence ? tuple(r) + '#' + r.description_occurrence : tuple(r)
 const hasWords = (v: unknown) => /[\p{L}\p{N}]/u.test(String(v))
 
 // A retrospective registration can have a lodgement date later than its cease date.
@@ -70,17 +72,25 @@ export const tool: ToolDefinition = {
       }
     } else {
       const unique = new Map<string, RecordRow>()
-      for (const m of ministers) for (const r of records(m.recent)) {
-        const row = { minister: m.name, minister_key: m.key, organisation: r.org, jurisdiction: m.jurisdiction, date: r.date, purpose: r.purpose,
-          source_url: sourceUrl(r.source_url ?? r.url), latest_diary_url: sourceUrl(m.latest_pdf), date_basis: 'exported date; reporting-period start may replace an absent source meeting date', view: 'minister recent external meetings' }
-        unique.set(tuple(row), row)
+      // Repeated descriptions can be separate source rows. Pair them one at a
+      // time across the minister and organisation views, never within a profile.
+      const addProfile = (entries: RecordRow[]) => {
+        const seen = new Map<string, number>()
+        for (const row of entries) {
+          const description = tuple(row)
+          const occurrence = (seen.get(description) ?? 0) + 1
+          seen.set(description, occurrence)
+          if (occurrence > 1) row.description_occurrence = occurrence
+          const key = meetingKey(row)
+          if (!unique.has(key)) unique.set(key, row)
+        }
       }
-      for (const donor of donors) for (const r of records(donor.meetings)) {
-        const row = { minister: r.minister, page: r.page, organisation: donor.name, jurisdiction: r.jurisdiction, date: r.date, purpose: r.purpose,
-          source_url: sourceUrl(r.source_url ?? r.url), date_basis: 'exported date; reporting-period start may replace an absent source meeting date', view: 'organisation profile recent meetings' }
-        const key = tuple(row)
-        if (!unique.has(key)) unique.set(key, row)
-      }
+      for (const m of ministers) addProfile(records(m.recent).map(r => ({
+        minister: m.name, minister_key: m.key, organisation: r.org, jurisdiction: m.jurisdiction, date: r.date, purpose: r.purpose,
+        source_url: sourceUrl(r.source_url ?? r.url), latest_diary_url: sourceUrl(m.latest_pdf), date_basis: 'exported date; reporting-period start may replace an absent source meeting date', view: 'minister recent external meetings' })))
+      for (const donor of donors) addProfile(records(donor.meetings).map(r => ({
+        minister: r.minister, page: r.page, organisation: donor.name, jurisdiction: r.jurisdiction, date: r.date, purpose: r.purpose,
+        source_url: sourceUrl(r.source_url ?? r.url), date_basis: 'exported date; reporting-period start may replace an absent source meeting date', view: 'organisation profile recent meetings' })))
       rows = [...unique.values()]
       if (args.minister && selectedMinisters.length === 1) {
         const m = selectedMinisters[0]
@@ -104,7 +114,7 @@ export const tool: ToolDefinition = {
       }
     }
     rows = await Promise.all(rows.map(async r => {
-      const identity = fits ? [r.registrant, r.principal, r.from, r.to, r.status, r.url, r.activities] : args.register === 'meetings' ? tuple(r) : [r.client, r.lobbyist, r.jurisdiction, r.date, r.status]
+      const identity = fits ? [r.registrant, r.principal, r.from, r.to, r.status, r.url, r.activities] : args.register === 'meetings' ? meetingKey(r) : [r.client, r.lobbyist, r.jurisdiction, r.date, r.status]
       const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(identity))))].map(n => n.toString(16).padStart(2, '0')).join('').slice(0, 16)
       return { ...r, record_id: `a${stamp}-${fits ? 'f' : args.register === 'meetings' ? 'm' : 'l'}${hash}` }
     }))
@@ -132,9 +142,9 @@ export const tool: ToolDefinition = {
     const picked: RecordRow[] = matches.slice(offset, offset + limit).map(r => ({ ...boundedValue(r, args.record_id ? 1200 : 500) as RecordRow,
       source_status: r.source_url ? 'original register entry' : 'original entry URL omitted by export; OPAX projection only',
       full_record_url: sourceUrl(r.source_url) ?? siteUrl(env, path), follow_up: { register: args.register, record_id: r.record_id } }))
-    const notes = [fits ? 'Counts cover distinct registration terms in the published FITS projection for matched entities and people, not all registrations in the original register.' : 'The access export retains at most eight recent entries per profile and omits individual original entry URLs. Sample counts are not complete register counts.',
+    const notes = [fits ? 'Counts cover distinct registration terms in the published FITS projection for matched entities and people, not all registrations in the original register.' : 'The access export retains at most eight recent entries per profile and may omit original entry URLs. Sample counts are not complete register counts.',
       'Meetings and registrations do not establish influence or wrongdoing. A latest diary PDF may cover a different period and is not used as an older meeting citation.',
-      ...(args.register === 'meetings' ? ['Minister recent lists contain external meetings only; all-time minister meeting totals also include internal government meetings. Identical exported descriptions are deduplicated across views; no source meeting IDs are available.', 'Date filters use exported dates. The exporter can substitute reporting-period start for a missing meeting date and does not retain date precision.'] : []),
+      ...(args.register === 'meetings' ? ['Minister recent lists contain external meetings only. All-time minister totals also include internal government meetings. Repeated descriptions within a profile remain separate rows. Matching descriptions across profiles are paired in order. Without source IDs we cannot count distinct meetings.', 'Date filters use exported dates. The exporter can substitute reporting-period start for a missing meeting date and does not retain date precision.'] : []),
       ...(args.register === 'lobbyists' ? ['Status and earliest registration dates are merged across jurisdictions. Current means at least one listed registration is active; a jurisdiction filter cannot establish current status in that particular state.'] : []),
       ...(unknownDates ? ['Some potentially matching records lack usable dates for this period. The count may be incomplete.'] : []),
       ...(matches.length ? [] : ['No retained record matches. This does not establish that no such meeting, client or registration exists.'])]

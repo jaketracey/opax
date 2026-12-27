@@ -99,13 +99,6 @@ def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _sane_date(iso: str | None, ps: str | None, pe: str | None, corroborated: bool = False) -> str | None:
-    """Drop typo years (a 2926, a 2005 inside a 2025 diary), future dates, and dates more than a
-    month after the diary's own period end when its other rows corroborate that period
-    (parli.ingest.diary_dates). The raw cell is kept; the date is never rewritten."""
-    return sane_date(iso, ps, pe, corroborated)
-
-
 def _corroborate(hdr: dict, meetings: list[dict]) -> dict:
     """Record on the header whether the diary's rows corroborate its stated period."""
     hdr["period_corroborated"] = period_corroborated(
@@ -119,8 +112,8 @@ def _meeting_row(jur: str, source: str, hdr: dict, period: str, m: dict, url: st
     plain = [l for l in org_lines if not _LOBBYIST_LINE.match(l)]
     return [jur, source, hdr.get("minister_name"), hdr.get("minister_title"), hdr.get("portfolio"), period,
             hdr.get("period_start"), hdr.get("period_end"), hdr.get("period_label"),
-            _sane_date(m["meeting_date"], hdr.get("period_start"), hdr.get("period_end"),
-                       bool(hdr.get("period_corroborated"))), m["meeting_date_raw"],
+            sane_date(m["meeting_date"], hdr.get("period_start"), hdr.get("period_end"),
+                      bool(hdr.get("period_corroborated")), source_url=url), m["meeting_date_raw"],
             (plain or org_lines or [None])[0], "; ".join(org_lines) or None, "; ".join(lobby) or None,
             "; ".join(m["purpose_lines"]) or None, url, m["pdf_page"], m["row_order"], _now()]
 

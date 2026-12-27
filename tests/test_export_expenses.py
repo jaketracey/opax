@@ -106,6 +106,17 @@ class ReportingYearTests(unittest.TestCase):
         self.assertEqual(person["by_financial_year"], [["2023-24", 99], ["2024-25", 581], ["2025-26", 400]])
         self.assertEqual(result["meta"]["reporting_periods"], [row[8] for row in rows])
 
+    def test_calendar_years_omit_gaps_but_preserve_zero_net_and_adjustment_years(self):
+        rows = []
+        for year, amount in [(2022, 125), (2022, -125), (2023, None), (2024, -25)]:
+            period = f"{year}Q02"
+            rows.append(["Ms Jane Smith", PERSON_ID, "Fares", "Travel", "Fares", "Fixture",
+                         None, period, period, f"{year}-04-01", amount, LicenceTests.URL])
+        person = export(rows)["people"][PERSON_ID]
+        self.assertEqual(person["by_year"], [[2022, 0], [2024, -25]])
+        self.assertEqual(person["by_financial_year"], [["2021-22", 0], ["2023-24", -25]])
+        self.assertEqual((person["lines"], person["total"]), (3, -25))
+
     def test_period_inventory_does_not_fill_a_missing_quarter(self):
         rows = [LicenceTests.ROW.copy(), LicenceTests.ROW.copy()]
         rows[0][8:10] = ["2025Q04", "2025-10-01"]

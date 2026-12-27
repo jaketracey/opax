@@ -54,11 +54,19 @@ export function payPersonOrder(pay) {
     ...Object.entries(pay.people).filter(([id]) => !sitting.has(id)).sort((a, b) => b[1].total - a[1].total).map(([id]) => id)];
 }
 
+// Match scripts/build_pay.py. Ministerial salaries round half dollars to even.
+// Other loadings round up to $10 after discarding floating-point noise.
+export function parliamentaryRate(base, kind, pct) {
+  if (kind !== 'ministerial') return base + Math.ceil(Math.round(base * pct / 100 * 1e6) / 1e6 / 10) * 10;
+  const amount = base * (1 + pct / 100);
+  return amount % 1 === 0.5 ? Math.round(amount / 2) * 2 : Math.round(amount);
+}
+
 /** The scheme itself: the base salary's steps, what each post pays, who is paid most. */
 export function payGeneralRecords(pay) {
   const base = pay.base[pay.base.length - 1], asAt = pay.meta.as_of, thisYear = year(asAt);
   const office = id => pay.offices[id];
-  const rate = o => o.kind === 'ministerial' ? Math.round(base.amount * (1 + o.pct / 100)) : base.amount + Math.ceil(base.amount * o.pct / 1000) * 10;
+  const rate = o => parliamentaryRate(base.amount, o.kind, o.pct);
   const floor = pay.current.filter(row => row.pct === 0).length;
   const common = { state: 'federal', source: PAY_SOURCE, url: sourceUrl(pay, 'mp-determination') };
   return [

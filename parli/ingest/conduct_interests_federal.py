@@ -720,6 +720,18 @@ def _parse_text_lines_statement(text: str, pageno: int, ocr: int) -> list[Intere
     return out
 
 
+def _house_statement_date(page_texts: list[str], page_kinds: list[str]) -> str | None:
+    """Only a date printed on the original form can date the statement."""
+    for text, kind in zip(page_texts, page_kinds):
+        # A continuation sheet can carry only a submitted date and look like a cover.
+        if kind == "alteration":
+            break
+        match = re.search(r"(?:Date|Signed|Dated)\D{0,20}(\d{1,2}/\d{1,2}/\d{4})", text)
+        if match:
+            return _iso(match.group(1))
+    return None
+
+
 def parse_house_pdf(path: Path, entry: dict) -> InterestDocument:
     import pdfplumber
     doc_key = re.sub(r"[^A-Za-z0-9]+", "-", entry["file"].rsplit(".", 1)[0]).strip("-").lower()
@@ -822,13 +834,7 @@ def parse_house_pdf(path: Path, entry: dict) -> InterestDocument:
                 carry_sec = None
             page_kinds.append(kind); page_rows.append(rows)
 
-        # statement date: first dd/mm/yyyy on a cover/statement page if present, else the
-        # registrar's first processed date (statements themselves are usually undated).
-        for txt, k in zip(page_texts, page_kinds):
-            if k in ("cover", "statement"):
-                m = re.search(r"(?:Date|Signed|Dated)\D{0,20}(\d{1,2}/\d{1,2}/\d{4})", txt)
-                if m:
-                    doc.statement_date = _iso(m.group(1)); break
+        doc.statement_date = _house_statement_date(page_texts, page_kinds)
         # alteration rows: merge continuation blocks across pages, then partition details
         for b in _merge_alteration_blocks(alt_blocks):
             page_rows[b["page"] - 1] += _rows_from_alteration_block(b)
@@ -851,9 +857,6 @@ def parse_house_pdf(path: Path, entry: dict) -> InterestDocument:
                     r.date_declared = date
         for rows in page_rows:
             doc.rows += rows
-        if not doc.statement_date:
-            first_alt = min((r.date_declared for r in doc.rows if r.date_declared), default=None)
-            doc.statement_date = first_alt
         if not any(k == "statement" for k in page_kinds):
             doc.warnings.append("no statement pages recognised")
     return doc
@@ -1255,14 +1258,18 @@ def _load_docs(docs, db_path: Path):
                 d.person_id = None
             matched += bool(d.person_id)
             previous = conn.execute("SELECT file_sha256, parser_version, person_id, member_name_raw, "
-                                    "source_url, source_rev, last_updated, statement_date, ocr_pages, warnings, kb_text "
+                                    "source_url, source_rev, last_updated, ocr_pages, warnings, kb_text, statement_date "
                                     "FROM ext_interests_documents WHERE doc_id=?", (d.doc_id,)).fetchone()
             signature = (d.file_sha256, PARSER_VERSION, d.person_id, d.member_name_raw,
-                         d.source_url, d.source_rev, d.last_updated, d.statement_date, d.ocr_pages,
+                         d.source_url, d.source_rev, d.last_updated, d.ocr_pages,
                          json.dumps(d.warnings) if d.warnings else None, render_kb_text(d))
-            if d.file_sha256 and previous == signature:
-                # Stable row IDs matter to recent.json and ties. A quiet daily
-                # refresh must not turn unchanged disclosures into new IDs.
+            if d.file_sha256 and previous and previous[:-1] == signature:
+                # Statement dates live on the document. Correcting that metadata
+                # must not renumber the declarations linked from recent.json.
+                if previous[-1] != d.statement_date:
+                    conn.execute("UPDATE ext_interests_documents SET statement_date=?, parsed_at=? WHERE doc_id=?",
+                                 (d.statement_date, datetime.now(timezone.utc).isoformat(timespec="seconds"), d.doc_id))
+                    stored += 1
                 continue
             deleted += conn.execute("SELECT COUNT(*) FROM ext_interests WHERE doc_id=?", (d.doc_id,)).fetchone()[0]
             store_document(conn, d)

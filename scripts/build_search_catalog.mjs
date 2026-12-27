@@ -6,7 +6,7 @@ import { normalize, tokens, bucket, PERSON_SEARCH_ALIASES } from '../portal/src/
 import { personNameKey, personUrl, partyUrl } from '../portal/public/canonical-urls.js';
 import { PARTY_RENAMES } from '../portal/public/labels.js';
 import { recordPathIndex } from '../portal/public/record-paths.js';
-import { personSlug, personIndex, fullNameMatches } from '../portal/src/person-slug.ts';
+import { personSlug, personIndex } from '../portal/src/person-slug.ts';
 import {donorDisclosure,donorLookup,receiptFigures,receiptScopeLabel,hasPartyReceipts,notListedLine} from '../portal/public/donor-disclosure.js';
 import {isOrganisationRecipient} from '../portal/public/recipient-privacy.js';
 import {foldDonorName} from '../portal/public/donor-entity.js';
@@ -65,10 +65,20 @@ export function grantSearchLinks(jur, recipientHref, grant, datasetUrl) {
   url: jur === 'federal' && (award || grant.guid) ? recipientSourceUrl(jur,grant) : datasetUrl,
  };
 }
-let canonicalPeople=new Map(), canonicalAliases=new Map(), peopleIndex={fullNames:new Map()};
+let canonicalPeople=new Map(), canonicalAliases=new Map(), peopleIndex;
 const personHref = n => { const slug=canonicalPeople.get(n) || canonicalAliases.get(personNameKey(n)); return slug ? '/subject/person/'+slug : personUrl(n); };
-// A minister's diary reaches a full-name alias only in the minister's own parliament.
-const ministerHref = m => { const n=m.page||m.name; return fullNameMatches(peopleIndex,n,m.jurisdiction) ? personHref(n) : personUrl(n); };
+// A printed name, as well as an alias, can belong to a different parliament.
+// Use the meeting's own filing when there is no matching profile. A minister's
+// latest filing can be a month or a quarter later than the meeting.
+export function ministerHref(index, minister, meeting) {
+ const person = index.addresses.get(personNameKey(minister.page || minister.name));
+ const slug = person?.states?.includes(minister.jurisdiction) && index.slugOf.get(person.name);
+ if (slug) return '/subject/person/' + slug;
+ if (minister.jurisdiction === 'qld') {
+  return /^https:\/\/cabinet\.qld\.gov\.au\//.test(meeting.source_url) ? meeting.source_url : 'https://cabinet.qld.gov.au/ministers-portfolios.aspx';
+ }
+ return /^https:\/\/www\.nsw\.gov\.au\//.test(meeting.source_url) ? meeting.source_url : 'https://www.nsw.gov.au/departments-and-agencies/cabinet-office/access-to-information/ministers-diary-disclosures';
+}
 const supplierHref = n => '/subject/supplier/'+encodeURIComponent(n);
 const year = d => Number(String(d || '').slice(0,4)) || 0;
 const period = (a,b) => a && b ? (a===b?String(a):`${a}–${b}`) : '';
@@ -314,7 +324,7 @@ async function main() {
  // Every access.json donor is a money-map donor (scripts/export_access.py), so an unlinked row is a lookup fault.
  const unlinked=docs.filter(d=>d.record.kind==='access' && !d.record.href && /^(meeting|lobbyist):/.test(d.key)).length;
  if(unlinked) throw new Error(`${unlinked} access-register search rows have no link (search-hubs-005)`);
- for(const [id,m] of Object.entries(access.ministers)) for(const [i,r] of (m.recent||[]).entries()) add(`minister-meeting:${id}:${i}`,'access',`${m.name} — ${r.org}`,ministerHref(m),r.purpose||'Recorded ministerial meeting',{date:r.date,state:m.jurisdiction,speakers:[m.name],source:'Ministerial diary'});
+ for(const [id,m] of Object.entries(access.ministers)) for(const [i,r] of (m.recent||[]).entries()) add(`minister-meeting:${id}:${i}`,'access',`${m.name} — ${r.org}`,ministerHref(peopleIndex,m,r),r.purpose||'Recorded ministerial meeting',{date:r.date,state:m.jurisdiction,speakers:[m.name],source:'Ministerial diary'});
  const fits=await read('fits.json');
  for(const list of [...Object.values(fits.by_entity),...Object.values(fits.people)]) for(const r of list) add(`fits:${r.registrant}:${r.principal}:${r.from}`,'access',`${r.registrant} — ${r.principal}`,r.url,`${r.country}. ${(r.activities||[]).join('; ')}. ${r.status}.`,{date:r.from,state:'federal',source:'Foreign Influence Transparency Scheme',url:r.url});
  const agencies=await read('agencies.json');

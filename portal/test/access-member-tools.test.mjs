@@ -38,7 +38,10 @@ for (const [register, args] of [['meetings', { minister: 'Chris Minns' }], ['lob
     assert.equal(detail.rows[0].record_id, row.record_id);
     for (const field of ['minister', 'organisation', 'lobbyist', 'registrant', 'principal', 'date']) if (row[field] !== undefined) assert.equal(detail.rows[0][field], row[field]);
     if (register === 'fits') assert.match(out.citations[1].url, /^https:\/\/foreigninfluence\.ag\.gov\.au\/Profile\//);
-    else { assert.equal(row.source_url, null); assert.match(row.source_status, /omitted/); assert.equal(out.citations[1].url, 'https://opax.test/access.json'); }
+    else if (register === 'meetings' && (await asset('/access.json')).ministers['chris minns'].recent[0].source_url) {
+      assert.equal(row.source_url, (await asset('/access.json')).ministers['chris minns'].recent[0].source_url);
+      assert.equal(out.citations[1].url, row.source_url);
+    } else { assert.equal(row.source_url, null); assert.match(row.source_status, /omitted/); assert.equal(out.citations[1].url, 'https://opax.test/access.json'); }
   });
   test('access ' + register + ': empty selection does not invent a register-wide zero', async () => {
     const out = await api.callTool(env, 'access_registers', { register, organisation: 'Zqx Unknown Organisation' });
@@ -58,6 +61,28 @@ test('minister counts distinguish all-time totals, dated samples and exact organ
   assert.equal(conflicting.published_totals, null);
   const alias = await api.callTool(env, 'access_registers', { register: 'meetings', minister: 'Minns', jurisdiction: 'nsw' }); cited(alias);
   assert.equal(alias.published_totals.minister, 'Chris Minns');
+});
+test('separate rows with identical diary text survive search, pagination and detail without doubling across profiles', async () => {
+  const data = { meta: { generated: '2026-11-11T03:10:50Z' }, ministers: {}, donors: {} };
+  const minister = 'Sample Member', org = 'Sample Organisation', jurisdiction = 'qld';
+  const entry = { date: '2026-08-13', purpose: 'Meeting' };
+  const fixture = { ...env, asset: async () => data };
+  const lookup = args => api.callTool(fixture, 'access_registers', { register: 'meetings', ...args });
+  const filter = { minister, since: entry.date, until: entry.date };
+  for (const [recent, meetings] of [[3, 1], [1, 3], [3, 3], [3, 0]]) {
+    data.ministers.sample = { name: minister, jurisdiction, recent: Array(recent).fill({ ...entry, org }) };
+    data.donors[org] = { meetings: Array(meetings).fill({ ...entry, minister, jurisdiction }) };
+    const rows = await lookup(filter); cited(rows);
+    assert.equal(rows.counts.retained_matches, 3);
+    assert.equal(rows.counts.exact_count, null);
+    assert.equal(new Set(rows.rows.map(r => r.record_id)).size, 3);
+    assert.match(rows.notes.join(' '), /distinct meetings/);
+    const page = await lookup({ ...filter, limit: 1, offset: 2 });
+    assert.equal(page.rows[0].record_id, rows.rows[2].record_id);
+    const detail = await lookup(page.rows[0].follow_up); cited(detail);
+    assert.equal(detail.total, 1);
+    assert.equal(detail.rows[0].record_id, page.rows[0].record_id);
+  }
 });
 test('complete retained organisation profile supports a dated count, and detail keeps its identity', async () => {
   const out = await api.callTool(env, 'access_registers', { register: 'meetings', organisation: 'Westpac Banking Corporation', since: '2023-01-01', until: '2023-12-31', jurisdiction: 'nsw', limit: 1 }); cited(out);
@@ -86,7 +111,13 @@ test('FITS interval overlap and deduplication count registration terms rather th
 });
 test('access original entry URLs are used when supplied, never replaced with latest diary links', async () => {
   const data = structuredClone(await asset('/access.json'));
-  data.ministers['chris minns'].recent[0].source_url = 'https://register.example/diary/entry-1';
+  const first = data.ministers['chris minns'].recent[0];
+  delete first.source_url;
+  const missing = await api.callTool({ ...env, asset: async () => data }, 'access_registers', { register: 'meetings', minister: 'Chris Minns', limit: 1 });
+  assert.equal(missing.rows[0].source_url, null);
+  assert.match(missing.rows[0].source_status, /omitted/);
+  assert.equal(missing.citations[1].url, 'https://opax.test/access.json');
+  first.source_url = 'https://register.example/diary/entry-1';
   const out = await api.callTool({ ...env, asset: async () => data }, 'access_registers', { register: 'meetings', minister: 'Chris Minns', limit: 1 }); cited(out);
   assert.equal(out.rows[0].source_url, 'https://register.example/diary/entry-1'); assert.equal(out.citations[1].url, out.rows[0].source_url);
   await invalid('access_registers', { register: 'lobbyists', minister: 'Chris Minns' });

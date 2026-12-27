@@ -27,7 +27,7 @@ Output shape:
                                    meetings_total, lobbyists: [{firm, jurisdiction, registered, ceased}] (8),
                                    lobbyists_total } }        -- only donors with at least one match
   ministers: { person-page key: { name, page, surname_key, jurisdiction, meetings_total, external_total,
-                                  by_org: [[org, n]] (top 8), recent: [{date, org, purpose}] (8), latest_pdf } }
+                                  by_org: [[org, n]] (top 8), recent: [{date, org, purpose, source_url}] (8), latest_pdf } }
   aliases:   { other normalised spellings of a minister: person-page key }
   meta:      generation notes and the match counts printed to stderr
 
@@ -260,7 +260,7 @@ def main():
     # ---- meetings ---------------------------------------------------------------------
     rows = [dict(r) for r in db.execute(
         "SELECT jurisdiction, minister_name, minister_title, meeting_date, period_start, period_end, organisation, "
-        "purpose, source_url FROM ext_ministerial_meetings").fetchall()]
+        "purpose, source_url, pdf_page FROM ext_ministerial_meetings").fetchall()]
     # Rows loaded before parli.ingest.diary_dates existed can still carry a printed date the
     # diary itself contradicts (a "9/12/2026" in a Q4 2025 disclosure). Apply the loader's rule
     # here too: such a row keeps its place in the counts but has no meeting date, so it takes
@@ -274,7 +274,7 @@ def main():
         u = r["source_url"]
         if u not in corroborated:
             corroborated[u] = period_corroborated(diary_dates[u], r["period_start"], r["period_end"])
-        why = date_problem(r["meeting_date"], r["period_start"], r["period_end"], corroborated[u])
+        why = date_problem(r["meeting_date"], r["period_start"], r["period_end"], corroborated[u], source_url=u)
         if why:
             date_rejected[why] += 1
             r["meeting_date"] = None
@@ -340,7 +340,7 @@ def main():
         internal = bool(INTERNAL_RX.search(org)) or not org
         m = {"minister": person or title, "jurisdiction": r["jurisdiction"], "date": when,
              "purpose": clean_purpose(r["purpose"]), "_person": person, "_org": org,
-             "_internal": internal, "_pdf": r["source_url"],
+             "_internal": internal, "_pdf": r["source_url"], "_page": r["pdf_page"],
              # the diary's own period end ranks diaries for latest_pdf; a row date only breaks ties
              "_diary_end": max(r["period_end"] or "", when)}
         if org:
@@ -385,7 +385,11 @@ def main():
             "name": person, "page": page, "surname_key": surname_key, "jurisdiction": acc["jurisdiction"],
             "meetings_total": len(acc["rows"]), "external_total": len(ext),
             "by_org": [[c.most_common(1)[0][0], sum(c.values())] for _, c in top],
-            "recent": [{"date": m["date"], "org": m["_org"], "purpose": m["purpose"]} for m in recent],
+            # Carry each meeting's own filing. A minister's recent rows can span several diaries.
+            "recent": [{"date": m["date"], "org": m["_org"], "purpose": m["purpose"],
+                        "source_url": (f'{m["_pdf"]}#page={m["_page"]}'
+                                       if m["_pdf"] and (m["_page"] or 0) > 0 else m["_pdf"])}
+                       for m in recent],
             "latest_pdf": latest["_pdf"],
         }
         for alt in {norm_name(person)} | ({norm_name(surname_of(person))} if surname_count[surname_of(person).lower()] == 1 else set()):

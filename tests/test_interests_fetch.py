@@ -80,6 +80,26 @@ class Layouts(unittest.TestCase):
         self.assertEqual(len(doc.rows), 25)
         self.assertIn('p11: scanned page, OCR unavailable', doc.warnings)
 
+    def test_undated_house_statement_does_not_inherit_an_alteration_date(self):
+        entry = f.parse_house_index(html('house-index.html'))[0]
+        with mock.patch.object(f, '_ocr_page', return_value=None):
+            doc = f.parse_house_pdf(FIX/'house-abdo.pdf', entry)
+        # Pages 1–6 have no statement date. Pages 8 and 10 date the two notifications.
+        self.assertIsNone(doc.statement_date)
+        self.assertEqual(doc.last_updated, '2025-10-10')
+        self.assertEqual({(r.page, r.date_declared) for r in doc.rows if r.kind != 'statement'},
+                         {(7, '2025-08-18'), (8, '2025-08-18'), (9, '2025-10-10')})
+
+    def test_only_the_original_statement_can_supply_its_date(self):
+        # A notification's last page can have a date but no alteration heading.
+        kinds = ['cover', 'statement', 'alteration', 'cover']
+        texts = ['Cover', 'Statement', 'Notification of alteration', 'Submitted Date: 18/08/2025']
+        self.assertIsNone(f._house_statement_date(texts, kinds))
+        for page in (0, 1):
+            dated = texts.copy()
+            dated[page] += '\nSigned: 18/08/2025'
+            self.assertEqual(f._house_statement_date(dated, kinds), '2025-08-18')
+
     def test_unread_scan_is_exposed_in_the_static_export(self):
         entry = f.parse_house_index(html('house-index.html'))[0]
         with mock.patch.object(f, '_ocr_page', return_value=None):
@@ -99,6 +119,8 @@ class Layouts(unittest.TestCase):
                            env={**os.environ, 'OPAX_DB': str(db)}, check=True, capture_output=True)
             person = json.loads((p/'out/n-basem-abdo.json').read_text())
             self.assertEqual(person['unread_pages'], 1)
+            self.assertNotIn('statement_date', person)
+            self.assertEqual(person['as_at'], '2025-10-10')
             self.assertFalse((p/'out/n-old-name.json').exists())
             self.assertTrue((p/'out/notes.json').exists())
 
@@ -167,6 +189,26 @@ class CacheAndPreservation(unittest.TestCase):
             f._load_docs([doc], db)
             self.assertEqual(conn.execute('SELECT id FROM ext_interests ORDER BY id').fetchall(), before)
             conn.close()
+
+    def test_correcting_only_the_house_statement_date_preserves_disclosure_ids(self):
+        entry = f.parse_house_index(html('house-index.html'))[0]
+        with mock.patch.object(f, '_ocr_page', return_value=None):
+            doc = f.parse_house_pdf(FIX/'house-abdo.pdf', entry)
+        with tempfile.TemporaryDirectory() as td, quiet():
+            db = Path(td)/'db.sqlite'
+            doc.statement_date = '2025-08-18'  # simulate a document loaded by the old parser
+            f._load_docs([doc], db)
+            conn = sqlite3.connect(db)
+            self.addCleanup(conn.close)
+            before = conn.execute('SELECT * FROM ext_interests ORDER BY id').fetchall()
+            doc.statement_date = None
+            f._load_docs([doc], db)
+            self.assertIsNone(conn.execute('SELECT statement_date FROM ext_interests_documents').fetchone()[0])
+            self.assertEqual(conn.execute('SELECT * FROM ext_interests ORDER BY id').fetchall(), before)
+            doc.rows[0].description = 'Updated declaration'
+            f._load_docs([doc], db)
+            self.assertEqual(conn.execute('SELECT description FROM ext_interests ORDER BY id LIMIT 1').fetchone()[0],
+                             'Updated declaration')
 
     def test_senate_updated_date_invalidates_valid_cache(self):
         e = f.parse_senate_index(html('senate-index.html'))[0]
