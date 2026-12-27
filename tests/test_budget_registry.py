@@ -57,9 +57,21 @@ def test_fbo_nominal_actuals_are_separate_from_real_per_capita_tables():
     d,f=document('fbo-2025','2025-26','fbo')
     rows=parse_historical_actuals(f['pages'][0]['text'],d,f['pages'][0]['page'])
     assert len(rows)==33
+    assert {r['table_id'] for r in rows} == {
+        'Table B.1: Australian Government general government sector receipts, payments, '
+        'net Future Fund earnings and underlying cash balance(a) (continued)'
+    }
     assert {r['metric']:r['value'] for r in rows if r['fiscal_year']=='2025-26'}=={'receipts':764358.0,'payments':786612.0,'underlying_cash_balance':-22254.0}
     assert all(r['unit']=='AUD million' and r['status']=='actual' for r in rows)
     assert parse_historical_actuals(f['pages'][0]['text'].replace('Table B.1:','Table B.11:'),d,1)==[]
+
+
+def test_fbo_debt_caption_stops_before_the_columns_even_without_a_blank_line():
+    d, _ = document('fbo-2025', '2025-26', 'fbo')
+    caption = 'Table B.4: Australian Government general government sector net debt and net interest payments(a) (continued)'
+    text = caption + '\nNet debt(b)    Net interest payments(c)\n$m Per cent of GDP $m Per cent of GDP\n2015-16 303,467 18.2 10,868 0.7\n\n'
+    rows = parse_historical_actuals(text, d, 113)
+    assert [(r['table_id'], r['value'], r['pdf_page']) for r in rows] == [(caption, 303467, 113)]
 
 
 def test_unknown_units_or_unmatched_columns_never_become_figures():

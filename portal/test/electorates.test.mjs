@@ -147,6 +147,21 @@ test('no Victorian electorate profile draws an electoral authorisation: the elec
   assert.ok(seats.length >= 96);
   for (const seat of seats) assert.doesNotMatch(profileHTML(JSON.parse(readFileSync(publicFile(seat.detail_url)))), /Authorised by|class="authorisation|corrections@opax\.com\.au/, seat.url);
 });
+test('Census citations distinguish personal and household income and show labour force participation', () => {
+  const entry = index.electorates.find((e) => e.name === 'Brisbane' && e.jurisdiction === 'federal');
+  const data = JSON.parse(readFileSync(publicFile(entry.detail_url)));
+  const [profile] = data.demographics;
+  const html = profileHTML(data);
+  assert.match(html, /Median personal income<\/dt><dd>\$1,140\/week/);
+  assert.match(html, /Median household income<\/dt><dd>\$2,114\/week/);
+  assert.match(html, /Labour force participation<\/dt><dd>73\.2%/);
+  assert.match(html, /2021 Census geography/);
+
+  const partial = { ...profile, indicators: { median_income: null, labour_force_participation: 0 } };
+  const sparse = profileHTML({ ...data, demographics: [partial] });
+  assert.doesNotMatch(sparse, /Median personal income|Median household income/);
+  assert.match(sparse, /Labour force participation<\/dt><dd>0%/);
+});
 test('empty census and election sections are left out, heading and all', () => {
   const entry = index.electorates.find((e) => e.name === 'Farrer');
   const data = JSON.parse(readFileSync(publicFile(entry.detail_url)));

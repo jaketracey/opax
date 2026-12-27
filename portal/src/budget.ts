@@ -1,4 +1,4 @@
-import {dataTableHTML, applyQuery, parseQuery, type Row} from '../public/datatable.js'
+import {dataTableHTML, applyQuery, parseQuery, serializeQuery, type Row} from '../public/datatable.js'
 import {aggregateConfig} from '../public/budget-table.js'
 import {sourceLineHTML} from '../public/party-page.js'
 import {saBudgetSection,type SAHub} from './sa-budget.ts'
@@ -27,6 +27,13 @@ function receipt(r:Aggregate) {
   return `<details class="budget-receipt"><summary>${esc(citation(r))}</summary><p>${link(r,'Open the original paper')}</p><p>Snapshot ${esc(r.snapshot)} · <a href="${esc(r.licence_url)}">${esc(r.licence)}</a></p><p class="budget-hash">SHA-256 ${esc(r.sha256)}</p></details>`
 }
 export const budgetReader=catalogueReader
+// Older FBO snapshots captured the continuation page's columns and values in the caption.
+// Keep the reviewed asset intact while the CSV and public_finances use the printed heading.
+function budgetCaption(row:Aggregate):Aggregate {
+  if(row.vintage!=='FBO')return row
+  const heading=/^(Table B\.[14]: .*?\(continued\))\s+.*\$m\b/i.exec(row.table_id)
+  return heading ? {...row,table_id:heading[1]} : row
+}
 /** Recheck the document/row join at the serving boundary, too. */
 export function clearedAggregates(h:Hub):Aggregate[] {
   const documents=new Map(h.documents.filter(d=>d && d.status==='cleared' && d.licence?.status==='open' && CC.includes(d.licence.url) && sourceURL(d.url)).map(d=>[d.id,d]))
@@ -34,7 +41,7 @@ export function clearedAggregates(h:Hub):Aggregate[] {
     if(!r || !['release','release_year','fiscal_year','vintage','paper','table_id','snapshot'].every(k=>typeof r[k as keyof Aggregate]==='string') || !Number.isFinite(r.publication_order))return false
     const d=documents.get(r.document_id)
     return d && d.url===r.source_url && CC.includes(r.licence_url) && d.licence.url===r.licence_url && /^[a-f0-9]{64}$/.test(r.sha256) && r.sha256===d.receipt?.sha256 && Number.isFinite(r.value) && ['AUD million','AUD billion'].includes(r.unit) && Object.hasOwn(names,r.metric) && /^20\d{2}-\d{2}$/.test(r.fiscal_year) && ['actual','estimate','projection'].includes(r.status) && Number.isInteger(r.pdf_page) && r.pdf_page>0
-  })
+  }).map(budgetCaption)
 }
 function choose(rows:Aggregate[],year:string,metric:string,actual=false) {
   const matches=rows.filter(r=>r.fiscal_year===year && r.metric===metric && (actual ? r.status==='actual' : r.release_year===year && r.vintage==='BP1'))
@@ -42,11 +49,17 @@ function choose(rows:Aggregate[],year:string,metric:string,actual=false) {
   return matches[0]
 }
 function aggregateChart(rows:Aggregate[],years:string[],metric:string) {
+  const filter=serializeQuery({filters:{metric:[names[metric]]}},aggregateConfig.urlKey)
   const comparisons=years.map(year=>({year,estimate:choose(rows,year,metric),actual:choose(rows,year,metric,true)}))
   const max=Math.max(1,...comparisons.flatMap(c=>[c.estimate,c.actual].filter((r):r is Aggregate=>Boolean(r)).map(r=>Math.abs(billions(r)))))
   const amount=(r:Aggregate|undefined)=>r ? `${billions(r).toFixed(1)}` : 'Not reported'
   const bar=(r:Aggregate|undefined,actual:boolean)=>r ? `<span class="budget-chart-track" aria-hidden="true"><span class="budget-chart-bar${actual?' budget-actual':''}" style="width:${Math.abs(billions(r))/max*50}%;${billions(r)<0?'right:50%':'left:50%'}"></span></span>` : ''
-  return `<p>Original Budget estimate and latest reported actual, in AUD billions. ${metric==='underlying_cash_balance'?'A negative balance is a deficit; a positive balance is a surplus.':metric==='net_debt'?'Net debt is measured at the end of the financial year.':'Receipts and payments are annual cash flows.'} Later papers may revise actuals. Follow each cited table’s definitions: underlying cash balance excluded net Future Fund earnings from 2005–06 to 2019–20. March is the original 2022–23 Budget; October remains a separate release below.</p><p class="budget-legend"><span>Budget estimate</span><span>Reported actual</span></p><div class="budget-chart-scroll"><table class="budget-chart"><caption>${names[metric]}: estimates and actuals (AUD billion)</caption><thead><tr><th scope="col">Year</th><th scope="col">Budget estimate</th><th scope="col">Reported actual</th></tr></thead><tbody>${comparisons.map(c=>`<tr><th scope="row"><a href="/budget?year=${c.year}">${yearLabel(c.year)}</a></th>${[c.estimate,c.actual].map((r,i)=>`<td>${bar(r,i===1)}<strong>${esc(amount(r))}</strong>${r?receipt(r):''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+  const scope=metric==='underlying_cash_balance'
+    ? 'A negative balance is a deficit and a positive balance is a surplus. From 2005–06 to 2019–20 the balance excluded net Future Fund earnings.'
+    : metric==='net_debt'?'Net debt is measured at the end of the financial year.':'Receipts and payments are annual cash flows.'
+  return `<p>Compare the original estimate with the latest reported actual. Choose a year to see each release for that figure.</p>
+    <p class="budget-legend"><span>Budget estimate</span><span>Reported actual</span></p><div class="budget-chart-scroll"><table class="budget-chart"><caption>${names[metric]}: estimates and actuals (AUD billion)</caption><thead><tr><th scope="col">Year</th><th scope="col">Budget estimate</th><th scope="col">Reported actual</th></tr></thead><tbody>${comparisons.map(c=>`<tr><th scope="row"><a href="/budget?year=${c.year}&amp;metric=${metric}&amp;${esc(filter)}#budget-vintages" aria-label="${yearLabel(c.year)} · ${names[metric]} across releases">${yearLabel(c.year)}</a></th>${[c.estimate,c.actual].map((r,i)=>`<td>${bar(r,i===1)}<strong>${esc(amount(r))}</strong>${r?receipt(r):''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="budget-note">${scope} Later papers may revise actuals. Check the definitions in each cited table. For 2022–23 the original Budget was published in March. The October Budget is a separate release.</p>`
 }
 export async function budgetPage(url:URL,read:Read,block:Block) {
   const missing=()=>({title:'Federal budget papers · OPAX',description:'Budget figures are not available yet.',status:503,prerender:block('Federal budget papers','Budget figures are not available yet.','<a href="https://budget.gov.au/">Read the original Budget papers</a>')})
@@ -79,8 +92,21 @@ export async function budgetPage(url:URL,read:Read,block:Block) {
   const papers=h.documents.filter(d=>(forward?cited.has(d.id):d.year===year) && d.consolidated && d.status==='cleared' && d.licence.status==='open' && sourceURL(d.url) && CC.includes(d.licence.url))
   const originalList=papers.map(d=>`<li><a href="${esc(d.url)}">${esc(releaseLabel(d))} · ${esc(d.title.split(':')[0])} (${esc(d.format)})</a><p>${esc(d.licence.name)} · Snapshot ${esc(d.receipt.snapshot)} · <span class="budget-hash">SHA-256 ${esc(d.receipt.sha256)}</span></p></li>`).join('')
   const portfolios=h.portfolio_indexes.filter(p=>p && p.title && typeof p.release==='string' && p.release.startsWith(year) && typeof p.url==='string' && /^https?:\/\//.test(p.url))
-  const description=sa?'Federal Budget papers and a separate historical South Australian 2015–16 Budget vintage, with dated estimates and original source cells.':'Federal Budget and mid-year fiscal updates, 2015–16 to 2026–27. Dated estimates, reported actuals and original papers.'
+  const description=sa?'Compare federal budget estimates with reported results, or explore South Australia’s historical 2015–16 Budget.':'Federal Budget and mid-year fiscal updates, 2015–16 to 2026–27. Dated estimates, reported actuals and original papers.'
   const portfolioSection=portfolios.length ? `<section aria-labelledby="budget-portfolios"><h2 id="budget-portfolios">Portfolio Budget Statements</h2><p>Publisher indexes below lead to portfolio statements. Their document terms require separate review; these links do not grant reuse.</p><ul>${portfolios.map(p=>`<li><a href="${esc(p.url)}">${esc(p.title)}</a> · ${esc(yearLabel(p.release.slice(0,7)))}</li>`).join('')}</ul>${sources}</section>` : ''
-  const html=block(sa?'Budget papers':'Federal budget papers',description,'',[{label:'Budget'}])+`<div class="wrap budget-content"><nav class="budget-years" aria-label="Budget years">${years.map(y=>`<a href="/budget?year=${y}"${year===y?' aria-current="page"':''}>${yearLabel(y)}</a>`).join('')}</nav><section aria-labelledby="budget-headlines"><h2 id="budget-headlines">${yearLabel(year)} · headline aggregates</h2><p>Australian Government general government sector. The latest release in this snapshot is shown for each figure; estimates and projections are labelled.</p><div class="budget-cards">${cards}</div>${sources}</section><section aria-labelledby="budget-comparison"><h2 id="budget-comparison">Estimates and actuals</h2><nav class="budget-years" aria-label="Choose fiscal aggregate">${Object.entries(names).map(([key,label])=>`<a href="/budget?year=${year}&amp;metric=${key}"${key===metric?' aria-current="page"':''}>${label}</a>`).join('')}</nav>${aggregateChart(rows,releaseYears,metric)}${sources}</section><section aria-labelledby="budget-vintages"><h2 id="budget-vintages">${yearLabel(year)} across releases</h2><p>Amounts in Australian dollars, converted from each paper’s stated millions or billions. Open an aggregate to read its cited paper and table. Snapshot and hash are included in the CSV.</p><div id="budget-table">${table}<script type="application/json" data-budget-rows>${JSON.stringify(tableRows).replace(/</g,"\\u003c")}</script></div>${sources}</section><section aria-labelledby="budget-papers"><h2 id="budget-papers">${forward?'Papers covering':'Original papers ·'} ${yearLabel(year)}</h2><ul class="budget-papers">${originalList}</ul>${sources}</section>${portfolioSection}<p class="budget-note">The original papers contain the full measures tables. Documents with unverified or restricted reuse terms are not reproduced here. ${h.unreleased.map(r=>`${esc(r.year)} ${esc(r.kind.toUpperCase())}: ${esc(r.reason)}.`).join(' ')}</p></div>`
+  const html=block(sa?'Budget papers':'Federal budget papers',description,'',[{label:'Budget'}])+`<div class="wrap budget-content">
+    <nav class="money-paths" aria-label="On this page">
+      <a href="#budget-comparison">Compare years</a>
+      <a href="#budget-vintages">Figures by release</a>
+      <a href="#budget-papers">Original papers</a>
+      ${sa?'<a href="#sa-budget">South Australia · 2015–16</a>':''}
+    </nav>
+    <h2>Federal budget year</h2>
+    <nav class="budget-years" aria-label="Budget years">${years.map(y=>`<a href="/budget?year=${y}&amp;metric=${metric}#budget-headlines"${year===y?' aria-current="page"':''}>${yearLabel(y)}</a>`).join('')}</nav>
+    <section aria-labelledby="budget-headlines"><h2 id="budget-headlines" tabindex="-1">${yearLabel(year)} · headline aggregates</h2><p>Australian Government general government sector. The latest release in this snapshot is shown for each figure; estimates and projections are labelled.</p><div class="budget-cards">${cards}</div>${sources}</section>
+    <section aria-labelledby="budget-comparison"><h2 id="budget-comparison" tabindex="-1">Estimates and actuals</h2><nav class="budget-years" aria-label="Choose fiscal aggregate">${Object.entries(names).map(([key,label])=>`<a href="/budget?year=${year}&amp;metric=${key}#budget-comparison"${key===metric?' aria-current="page"':''}>${label}</a>`).join('')}</nav>${aggregateChart(rows,releaseYears,metric)}${sources}</section>
+    <section aria-labelledby="budget-vintages"><h2 id="budget-vintages" tabindex="-1">${yearLabel(year)} across releases</h2><p>Amounts in Australian dollars, converted from each paper’s stated millions or billions. Open an aggregate to read its cited paper and table. Snapshot and hash are included in the CSV.</p><div id="budget-table">${table}<script type="application/json" data-budget-rows>${JSON.stringify(tableRows).replace(/</g,"\\u003c")}</script></div>${sources}</section>
+    <section aria-labelledby="budget-papers"><h2 id="budget-papers" tabindex="-1">${forward?'Papers covering':'Original papers ·'} ${yearLabel(year)}</h2><ul class="budget-papers">${originalList}</ul>${sources}</section>
+    ${portfolioSection}<p class="budget-note">The original papers contain the full measures tables. Documents with unverified or restricted reuse terms are not reproduced here. ${h.unreleased.map(r=>`${esc(r.year)} ${esc(r.kind.toUpperCase())}: ${esc(r.reason)}.`).join(' ')}</p></div>`
   return {title:sa?'Budget papers · OPAX':'Federal budget papers · OPAX',description,status:200,prerender:html+(sa?`<div class="wrap budget-content">${sa}</div>`:'')}
 }
