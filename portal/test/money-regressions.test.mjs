@@ -103,6 +103,28 @@ test('MN-STAT-006: exact campaign matching exposes the recorded category cost, p
   assert.match(noAmount.citations[0].text, /records no amount/); assert.equal(noAmount.citations[0].value, undefined);
 });
 
+test('campaign costs distinguish a source explanation from a reported zero', async () => {
+  const result = await api.callTool(env, 'campaign_spend', { campaign: 'Alfie (Altona North)', financial_year: '2018-19' });
+  const research = result.rows.findIndex(row => row.category === 'Research and evaluation');
+  const print = result.rows.findIndex(row => row.category === 'Print and collateral');
+  assert.equal(result.rows[research].total_cents, null);
+  assert.equal(result.rows[research].source_value, 'Incl in creative and campaign development');
+  assert.ok(result.citations[research].text.includes(result.rows[research].source_value));
+  assert.equal(result.citations[research].value, undefined);
+  assert.equal(result.rows[print].total_cents, 0);
+  assert.equal(result.citations[print].value, 0);
+});
+
+test('ranked campaign follow-ups retain the advertiser when two use the same name in one year', async () => {
+  const entity = 'Department of Education and Training';
+  const ranked = await api.callTool(env, 'campaign_spend', { financial_year: '2018-19', entity, limit: 15 }, true);
+  const row = ranked.rows.find(r => r.campaign === 'Our Fair Share');
+  const detail = await api.callTool(env, 'campaign_spend', row.follow_up);
+  assert.equal(detail.rows.length, 5);
+  assert.ok(detail.rows.every(r => r.entity === entity));
+  assert.equal(detail.rows.find(r => r.category === row.category).total_cents, row.total_cents);
+});
+
 test('campaign discovery honours chamber and full financial year boundaries', async () => {
   const args = { query: 'SafeScript campaign', kind: 'register', jurisdiction: 'vic' };
   const included = await api.callTool(env, 'find_records', { ...args, since: '2018-07-01', until: '2019-06-30' });

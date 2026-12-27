@@ -191,7 +191,20 @@ function electionHTML(c, people) {
   return `<li><details class="ui-disclosure el-election"><summary><span class="el-election-head"><span class="ui-row-name">${c.election.kind === 'by_election' ? 'By-election' : 'General election'}</span><span class="ui-row-meta"><span><time datetime="${esc(c.election.poll_date)}">${esc(date(c.election.poll_date))}</time> · ${esc(winner || 'No elected candidate recorded')}</span></span></span></summary><div class="ui-disclosure-body el-election-body"><p class="el-election-meta">${esc(c.status)} result · ${esc(c.voting_system)} · ${c.vacancies} ${c.vacancies === 1 ? 'vacancy' : 'vacancies'}${c.boundary_version_id ? '' : ' · Boundary not recorded'}</p><div class="el-table-scroll" tabindex="0" role="region" aria-label="Candidate results for ${esc(date(c.election.poll_date))}"><table><caption>${esc(c.election.name)}: ${c.candidates.length} candidates</caption><thead><tr><th scope="col">Candidate and party</th>${kinds.map((k) => `<th scope="col">${label[k]}</th>`).join('')}</tr></thead><tbody>${c.candidates.map((p) => `<tr><th scope="row">${p.person_id && people[p.person_id] ? `<a href="${esc(personURL(people[p.person_id]))}">${esc(p.name)}</a>` : esc(p.name)}${p.elected ? ` ${statusLabelHTML('Elected', 'done')}` : ''}<small>${esc(p.party)}</small></th>${kinds.map((k) => `<td>${value(p, k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></details></li>`;
 }
 const INDICATORS = {
-  population: ['Population', 'people'], median_age: ['Median age', 'years'], median_household_income_weekly: ['Median household income', '$/week'], median_rent_weekly: ['Median rent', '$/week'], median_mortgage_monthly: ['Median mortgage', '$/month'], homeownership_pct: ['Home ownership', '%'], rental_pct: ['Renting', '%'], unemployment_rate: ['Unemployment', '%'], university_pct: ['University qualification', '%'], born_overseas_pct: ['Born overseas', '%'], indigenous_pct: ['Aboriginal and Torres Strait Islander', '%'], average_household_size: ['Average household size', 'people'],
+  population: ['Population', 'people'],
+  median_age: ['Median age', 'years'],
+  median_income: ['Median personal income', '$/week'],
+  median_household_income_weekly: ['Median household income', '$/week'],
+  median_rent_weekly: ['Median rent', '$/week'],
+  median_mortgage_monthly: ['Median mortgage', '$/month'],
+  homeownership_pct: ['Home ownership', '%'],
+  rental_pct: ['Renting', '%'],
+  unemployment_rate: ['Unemployment', '%'],
+  labour_force_participation: ['Labour force participation', '%'],
+  university_pct: ['University qualification', '%'],
+  born_overseas_pct: ['Born overseas', '%'],
+  indigenous_pct: ['Aboriginal and Torres Strait Islander', '%'],
+  average_household_size: ['Average household size', 'people'],
 };
 const unitOf = (value, unit) => unit === '%' ? `${number(value)}%` : unit.startsWith('$') ? `$${number(value)}${unit.slice(1)}` : `${number(value)} ${unit}`;
 /** Who lives here (the Census): population is the block's one figure; the rest is a key/value list. */

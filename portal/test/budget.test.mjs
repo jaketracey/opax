@@ -140,3 +140,48 @@ test('forward-year search links open the cited estimates without changing the de
   doc.defaultView.close();
  }
 });
+
+test('switching metrics keeps the reader at the comparison and each chart year opens its matching releases',async()=>{
+ const hub=JSON.parse(readFileSync(new URL('../public/budget/data.json',import.meta.url),'utf8'));
+ const load=async path=>path==='/budget/data.json'?hub:null;
+ const render=async url=>new JSDOM((await budgetPage(url,load,block)).prerender,{url:url.href}).window.document;
+ const doc=await render(new URL('https://opax.com.au/budget?year=2024-25&metric=net_debt'));
+ for(const a of doc.querySelectorAll('[aria-label="Budget years"] a')){
+  assert.equal(new URL(a.href).searchParams.get('metric'),'net_debt');
+  assert.equal(a.hash,'#budget-headlines');
+ }
+ const choices=[...doc.querySelectorAll('[aria-label="Choose fiscal aggregate"] a')];
+ assert.equal(choices.length,4);
+ for(const a of choices){
+  assert.equal(new URL(a.href).searchParams.get('year'),'2024-25');
+  assert.equal(a.hash,'#budget-comparison');
+ }
+ const payments=await render(new URL(choices.find(a=>a.textContent==='Payments').href));
+ const links=[...payments.querySelectorAll('.budget-chart tbody a[href^="/budget?"]')];
+ assert.equal(links.length,new Set(hub.releases.map(r=>r.year)).size);
+ for(const a of links){
+  assert.equal(new URL(a.href).searchParams.get('metric'),'payments');
+  assert.equal(new URL(a.href).searchParams.get('year'),a.textContent.replace('–','-'));
+  assert.equal(a.hash,'#budget-vintages');
+ }
+ const detail=await render(new URL(links.find(a=>a.textContent==='2023–24').href));
+ assert.equal(detail.querySelector('[aria-label="Choose fiscal aggregate"] [aria-current]').textContent,'Payments');
+ assert.match(detail.querySelector('#budget-vintages').textContent,/2023–24/);
+ const rows=[...detail.querySelectorAll('#budget-table tbody tr')];
+ assert.ok(rows.length>0);
+ for(const row of rows)assert.equal(row.querySelector('[data-label="Aggregate"] a').textContent,'Payments');
+ for(const page of [doc,payments,detail])page.defaultView.close();
+});
+
+test('budget shortcuts lead only to available sections, including the historical SA release when present',async()=>{
+ const url=new URL('https://opax.com.au/budget');
+ for(const withState of [false,true]){
+  const load=async path=>path==='/budget/data.json'?fixture:withState?JSON.parse(readFileSync(new URL('../public/sa-budget/data.json',import.meta.url),'utf8')):null;
+  const doc=new JSDOM((await budgetPage(url,load,block)).prerender).window.document;
+  const links=[...doc.querySelectorAll('[aria-label="On this page"] a')];
+  assert.deepEqual(links.map(a=>a.hash),['#budget-comparison','#budget-vintages','#budget-papers',...(withState?['#sa-budget']:[])]);
+  for(const a of links)assert.ok(doc.querySelector(a.hash));
+  if(withState)assert.match(links.at(-1).textContent,/South Australia.*2015–16/);
+  doc.defaultView.close();
+ }
+});

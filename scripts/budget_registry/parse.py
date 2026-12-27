@@ -224,6 +224,8 @@ def parse_historical_actuals(text, document, page):
     if not m or '$m' not in text or re.search(r'real per capita', m[0], re.I): return []
     number = m[1]
     caption = re.sub(r'\s+', ' ', m[0]).strip()
+    # On continuation pages the first blank line can follow the last data row.
+    caption = re.sub(r'(\(continued\))\s+.*', r'\1', caption, flags=re.I)
     result = []
     for line in text.splitlines():
         row = re.match(r'\s*(' + YEAR + r')\s+(.*)$', line)

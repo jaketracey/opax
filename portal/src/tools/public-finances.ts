@@ -27,6 +27,16 @@ const NOTES: Record<Dataset, string[]> = {
 const yearOf = (r: RecordRow) => r.fiscal_year ?? r.measure_year ?? r.reference_year ?? r.financial_year ?? r.year
 const fields = ['title', 'metric', 'measure', 'measure_as_published', 'function_as_published', 'division', 'group', 'category', 'item_id', 'campaign', 'entity', 'recipient', 'project_title', 'project_description', 'programme', 'region', 'office_holder', 'portfolio', 'description', 'giver', 'period', 'record_kind', 'level_of_government', 'jurisdiction', 'sector', 'consolidation', 'vintage', 'paper', 'release', 'table_id', 'basis', 'source_value', 'source_marker']
 
+// Use the individual status, not source_basis, which can mention actuals,
+// estimates and projections together for a whole table.
+function budgetBasis(r: RecordRow) {
+  switch (r.status ?? r.estimate_or_actual) {
+    case 'actual': return 'actuals'
+    case 'estimate': return 'estimates estimated'
+    case 'projection': return 'projections projected'
+  }
+}
+
 function cleared(dataset: Dataset, raw: unknown): RecordRow[] {
   switch (dataset) {
     case 'federal_budget': return clearedAggregates(raw as Parameters<typeof clearedAggregates>[0]) as unknown as RecordRow[]
@@ -54,7 +64,8 @@ function summary(r: RecordRow, dataset: Dataset): string {
   const report = dataset === 'advertising' && r.report_year ? `report ${r.report_year}` : null
   const release = dataset === 'government_finance' ? `release ${r.release}` : r.release
   const stockDate = dataset === 'government_finance' && r.as_of ? `as at ${r.as_of}` : null
-  const dimensions = [r.office_holder, r.giver, r.recipient, r.entity, r.level_of_government, r.jurisdiction, r.sector, r.function_as_published, yearOf(r), stockDate, r.period, r.vintage, release, report, basis, r.basis].filter(v => v != null && v !== '')
+  const column = dataset === 'sa_budget' && r.status_as_published && fold(r.status_as_published) !== basis ? `${basis} (${r.status_as_published})` : basis
+  const dimensions = [r.office_holder, r.giver, r.recipient, r.entity, r.level_of_government, r.jurisdiction, r.sector, r.function_as_published, yearOf(r), stockDate, r.period, r.vintage, release, report, column, r.basis].filter(v => v != null && v !== '')
   const locator = r.source_locator ?? r.locator ?? (r.sheet && r.cell ? `${r.sheet}!${r.cell}` : r.pdf_page ? `PDF page ${r.pdf_page}, ${r.table_id}` : '')
   return clip(`${String(label).replace(/_/g, ' ')}: ${money}. ${dimensions.join('; ')}${locator ? '. Source: ' + locator : ''}.`, 1200)
 }
@@ -107,11 +118,29 @@ export const tool: ToolDefinition = {
     }
     const version = 'v' + String(data.generated_at ?? '').replace(/\D/g, '').slice(0, 14)
     if (!/^v\d{8,14}$/.test(version)) throw new Error('Register snapshot unavailable')
+    const budgetRows = !documents && (dataset === 'federal_budget' || dataset === 'sa_budget')
+    // A bare budget year refers to the measured period. A release identifier
+    // such as 2025-26-fbo remains searchable across its entire history.
+    const period = budgetRows && typeof args.query === 'string' ? /\b(?:FY\s*)?(\d{4})[-–](\d{2})\b(?!-\w)/i.exec(args.query) : null
+    const queryYear = period ? `${period[1]}-${period[2]}` : undefined
+    const financialYear = args.financial_year ?? queryYear
+    const query = period && financialYear === queryYear ? String(args.query).replace(period[0], '').trim() : args.query
+    // One FBO table caption names receipts, payments and the cash balance.
+    // A query for one of those measures should only return its own cells.
+    const terms = fold(query).replace(/_/g, ' ')
+    const namedMetrics = budgetRows && dataset === 'federal_budget' && terms
+      ? [...new Set(all.map(r => r.metric))].filter(metric => terms.includes(fold(metric).replace(/_/g, ' '))) : []
+    const matchesQuery = (r: RecordRow) => {
+      if (namedMetrics.length === 1 && r.metric !== namedMetrics[0]) return false
+      const values = fields.map(k => r[k])
+      if (budgetRows) values.push(budgetBasis(r), r.status_as_published)
+      return wordsMatch(query, values)
+    }
     let matched = all.map((r, index) => ({ r, record_id: `${version}-${index}` })).filter(({ r, record_id }) =>
-      (!args.chamber || !!chamberFor(r)) && inPeriod(r) && (!args.record_id || args.record_id === record_id) && (!args.financial_year || yearOf(r) === args.financial_year) &&
+      (!args.chamber || !!chamberFor(r)) && inPeriod(r) && (!args.record_id || args.record_id === record_id) && (!financialYear || yearOf(r) === financialYear) &&
       (!args.release || [r.release, r.vintage, r.statement].includes(args.release) || dataset === 'advertising' && r.report_year === args.release) &&
       (!args.entity || wordsMatch(args.entity, [r.recipient, r.office_holder, r.giver, r.entity, r.jurisdiction, r.level_of_government])) &&
-      (!args.query || wordsMatch(args.query, fields.map(k => r[k]))))
+      (!query || matchesQuery(r)))
     // A ranking compares like with like: one measure, one year, one unit, without the total rows.
     let rankNote: string | undefined
     if (args.rank && !documents && !args.record_id) {
@@ -140,7 +169,7 @@ export const tool: ToolDefinition = {
       let pool = matched.filter(m => amount(m.r) !== null && !total(m.r))
       if (!pool.length) rankNote = matched.length ? 'None of the matching rows publishes a number to rank by (or only total rows do), so they are listed in published order.' : undefined
       else {
-        let year = typeof args.financial_year === 'string' ? args.financial_year : undefined
+        let year = typeof financialYear === 'string' ? financialYear : undefined
         if (!year) {
           const years = (rows: typeof pool) => [...new Set(rows.map(m => yearOf(m.r)).filter((y): y is string => typeof y === 'string'))].sort()
           const actual = years(pool.filter(m => [m.r.status, m.r.estimate_or_actual].includes('actual')))
@@ -150,11 +179,13 @@ export const tool: ToolDefinition = {
         const groups = new Map<string, typeof pool>()
         for (const m of pool) groups.set(measure(m.r), [...groups.get(measure(m.r)) ?? [], m])
         // The measure the query names, else the one with the most rows.
-        const named = (key: string) => args.query && wordsMatch(args.query, [key]) ? 1 : 0
+        const named = (key: string) => query && wordsMatch(query, [key]) ? 1 : 0
         const [chosen, rows] = [...groups.entries()].sort((x, y) => named(y[0]) - named(x[0]) || y[1].length - x[1].length)[0]
         matched = rows.sort((x, y) => (args.rank === 'smallest' ? 1 : -1) * (amount(x.r)! - amount(y.r)!))
-        const actualYear = !args.financial_year && year && rows.some(m => [m.r.status, m.r.estimate_or_actual].includes('actual'))
-        rankNote = `Ranked ${args.rank} first by published value, in one unit, for ${String(chosen).replace(/_/g, ' ')}${year ? ` in ${year}${actualYear ? ' (the latest year with actual figures)' : args.financial_year ? '' : ' (the latest year held)'}` : ''}: ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}. Total rows and rows without a number are left out.`
+        const actualYear = !financialYear && year && rows.some(m => [m.r.status, m.r.estimate_or_actual].includes('actual'))
+        const bases = budgetRows ? [...new Set(rows.map(m => m.r.status ?? m.r.estimate_or_actual))].sort() : []
+        rankNote = `Ranked ${args.rank} first by published value, in one unit, for ${String(chosen).replace(/_/g, ' ')}${year ? ` in ${year}${actualYear ? ' (the latest year with actual figures)' : financialYear ? '' : ' (the latest year held)'}` : ''}: ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}. Total rows and rows without a number are left out.`
+          + (bases.length > 1 ? ` The ranking includes multiple types of figures (${bases.join(', ')}). Check the status and release before comparing them.` : '')
           + (groups.size > 1 ? ` ${groups.size - 1} other ${groups.size === 2 ? 'measure' : 'measures'} matched (${[...groups.keys()].filter(k => k !== chosen).slice(0, 4).map(k => k.replace(/_/g, ' ')).join('; ')}): pass query words to rank one of those.` : '')
       }
     }

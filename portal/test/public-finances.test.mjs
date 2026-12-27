@@ -78,3 +78,54 @@ test('Advertising release filters select the report year and distinguish cost ca
   const totals = await ads({ query: 'published total', financial_year: '2024-25' });
   assert.ok(totals.rows.some(r => /published total/i.test(r.summary) && r.summary.includes(r.table_heading)));
 });
+
+test('Budget rows distinguish actual net debt, estimates and projections for the measured year across releases', async () => {
+  const budget = JSON.parse(await readFile(new URL('../public/budget/data.json', import.meta.url), 'utf8'));
+  const lookup = (args, ask = false) => callTool({ asset: async path => { assert.equal(path, '/budget/data.json'); return budget; } },
+    'public_finances', { dataset: 'federal_budget', ...args }, ask);
+  const debt = budget.aggregates.filter(r => r.metric === 'net_debt');
+  const year = '2025-26';
+  const actual = debt.filter(r => r.fiscal_year === year && r.status === 'actual');
+  assert.ok(actual.length > 0 && debt.some(r => r.fiscal_year !== year && r.release_year === year && r.status === 'actual'));
+  const out = await lookup({ query: 'actual net debt 2025–26', rank: 'largest' }, true);
+  assert.equal(out.total, actual.length);
+  assert.ok(out.rows.every(r => r.status === 'actual' && r.fiscal_year === year));
+  const original = actual.find(r => r.source_url === out.rows[0].source_url && r.pdf_page === out.rows[0].pdf_page);
+  assert.ok(original);
+  assert.ok(out.citations[0].text.includes('PDF page ' + original.pdf_page));
+  assert.ok(out.citations[0].text.includes(original.table_id.split(':')[0]));
+  assert.doesNotMatch(out.citations[0].text, /2015[-–]16|303,467/);
+  const balance = await lookup({ query: 'actual underlying cash balance 2023-24' });
+  assert.equal(balance.total, budget.aggregates.filter(r => r.fiscal_year === '2023-24' && r.metric === 'underlying_cash_balance' && r.status === 'actual').length);
+  assert.ok(balance.rows.every(r => r.metric === 'underlying_cash_balance'));
+  const byRelease = await lookup({ query: 'net debt 2025-26-fbo' });
+  assert.equal(byRelease.total, debt.filter(r => r.release === '2025-26-fbo').length);
+  assert.ok(byRelease.rows.every(r => r.release === '2025-26-fbo'));
+  const detail = await lookup(out.rows[0].follow_up);
+  assert.equal(detail.rows[0].value, out.rows[0].value);
+  assert.equal(detail.rows[0].release, out.rows[0].release);
+  for (const [status, query] of [['actual', 'actuals'], ['estimate', 'estimated'], ['projection', 'projections']]) {
+    const matches = await lookup({ query: query + ' net debt' });
+    assert.equal(matches.total, debt.filter(r => r.status === status).length);
+    assert.ok(matches.rows.every(r => r.status === status));
+  }
+  const forecast = await lookup({ query: 'net debt estimates', financial_year: year, release: '2024-25' });
+  assert.ok(forecast.total > 0);
+  assert.ok(forecast.rows.every(r => r.fiscal_year === year && r.status === 'estimate' && r.release === '2024-25'));
+  const mixed = await lookup({ query: 'net debt', financial_year: year, rank: 'largest' }, true);
+  assert.equal(mixed.total, debt.filter(r => r.fiscal_year === year).length);
+  assert.match(mixed.notes.join(' '), /multiple types of figures \(actual, estimate\)/);
+  const forward = await lookup({ query: 'actual net debt', financial_year: '2099-00' });
+  assert.equal(forward.total, 0);
+});
+
+test('SA historical budget matches the printed column while keeping the workbook and cell in the citation', async () => {
+  const budget = JSON.parse(await readFile(new URL('../public/sa-budget/data.json', import.meta.url), 'utf8'));
+  const out = await callTool({ asset: async path => { assert.equal(path, '/sa-budget/data.json'); return budget; } },
+    'public_finances', { dataset: 'sa_budget', query: 'net debt estimated result', financial_year: '2014-15' });
+  assert.ok(out.rows.length > 0);
+  assert.ok(out.rows.every(r => r.status_as_published === 'Estimated Result' && r.estimate_or_actual === 'estimate'));
+  assert.match(out.citations[0].text, /Estimated Result/);
+  assert.match(out.citations[0].text, /2015-16 Budget/);
+  assert.ok(out.citations[0].text.includes(out.rows[0].sheet + '!' + out.rows[0].cell));
+});

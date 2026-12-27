@@ -5,7 +5,7 @@ import { readToolAsset, type StructuredToolResult, type ToolArgs, type ToolDefin
 interface CampaignRow {
   id: string; campaign: string; entity: string; jurisdiction: string; financial_year: string
   record_kind: string; category: string; total_cents: number | null; unit: string; basis: string
-  campaign_period?: string; source_url: string; source_locator: string
+  campaign_period?: string; source_value?: string; source_url: string; source_locator: string
 }
 const plain = (value: string) => value.replace(/[—–]/g, '-').replace(/\s+/g, ' ').trim()
 const campaignName = (value: string) => fold(value).replace(/\b(?:campaigns?|advertising|advertisements?|adverts?|ads?|expenditure)\b/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ')
@@ -24,13 +24,13 @@ export async function campaignSpend(env: ToolEnv, args: ToolArgs): Promise<Struc
   if (!name) return rankedCampaigns(data, eligible, args)
   const exact = eligible.filter(r => campaignName(r.campaign) === name)
   const matched = exact.length ? exact : eligible.filter(r => name && name.split(' ').every(word => campaignName(r.campaign).split(' ').includes(word)))
-  const rows = matched.slice(0, 30).map(({ id, campaign, entity, jurisdiction, financial_year, record_kind, category, total_cents, unit, basis, campaign_period, source_url, source_locator }) =>
-    ({ id, campaign, entity, jurisdiction, financial_year, record_kind, category, total_cents, unit, basis, campaign_period, source_url, source_locator }))
+  const rows = matched.slice(0, 30).map(({ id, campaign, entity, jurisdiction, financial_year, record_kind, category, total_cents, unit, basis, campaign_period, source_value, source_url, source_locator }) =>
+    ({ id, campaign, entity, jurisdiction, financial_year, record_kind, category, total_cents, unit, basis, campaign_period, source_value, source_url, source_locator }))
   return { rows, total: matched.length, citations: rows.map(r => ({ kind: 'record' as const, url: r.source_url,
     ...(typeof r.total_cents === 'number' && r.unit === 'AUD' ? { value: r.total_cents / 100 } : {}),
     text: typeof r.total_cents === 'number' && r.unit === 'AUD'
       ? `${plain(r.campaign)} for ${r.entity} recorded ${money(r.total_cents)} for ${r.category.toLowerCase()} in financial year ${r.financial_year} (${plain(r.basis)}${r.campaign_period ? '; campaign period ' + plain(r.campaign_period) : ''}).`
-      : `The advertising register lists ${plain(r.campaign)} for ${r.entity} in financial year ${r.financial_year}, but records no amount for ${r.category.toLowerCase()}.` })),
+      : `The advertising register lists ${plain(r.campaign)} for ${r.entity} in financial year ${r.financial_year}, but records no amount for ${r.category.toLowerCase()} as a separate cost.${r.total_cents === null && r.source_value ? ` The report says “${r.source_value}”.` : ''}` })),
     notes: matched.length ? ['Campaign figures are separate published cost categories. No combined campaign total is inferred from category rows.'] : ['No published campaign cost matches that name and reporting period.'],
     coverage: { since: rows.length ? `${rows.map(r => r.financial_year).sort()[0].slice(0, 4)}-07-01` : null,
       until: rows.length ? `${Number(rows.map(r => r.financial_year).sort().at(-1)!.slice(0, 4)) + 1}-06-30` : null, as_of: data.generated_at?.slice(0, 10) ?? null },
@@ -45,11 +45,11 @@ function rankedCampaigns(data: { rows?: CampaignRow[]; generated_at?: string }, 
   const ranked = eligible.filter(r => r.financial_year === year && r.category === category && typeof r.total_cents === 'number' && r.unit === 'AUD').sort((a, b) => b.total_cents! - a.total_cents!)
   const picked = ranked.slice(0, Math.min(Number(args.limit) || 8, 15))
   const held = `Campaign-level costs are held for the Victorian Government, ${years.join(' and ')}.`
-  return { rows: picked.map((r, i) => ({ rank: i + 1, campaign: r.campaign, entity: r.entity, jurisdiction: r.jurisdiction, financial_year: r.financial_year, category: r.category, total_cents: r.total_cents, unit: r.unit, basis: r.basis, source_url: r.source_url, follow_up: { campaign: r.campaign, financial_year: r.financial_year } })),
+  return { rows: picked.map((r, i) => ({ rank: i + 1, campaign: r.campaign, entity: r.entity, jurisdiction: r.jurisdiction, financial_year: r.financial_year, category: r.category, total_cents: r.total_cents, unit: r.unit, basis: r.basis, source_url: r.source_url, follow_up: { campaign: r.campaign, financial_year: r.financial_year, entity: r.entity } })),
     total: ranked.length,
     citations: picked.map((r, i) => ({ kind: 'record' as const, url: r.source_url, value: r.total_cents! / 100,
       text: `${plain(r.campaign)} for ${r.entity} recorded ${money(r.total_cents!)} for ${category.toLowerCase()} in financial year ${year} (${plain(r.basis)}), which ranks ${i + 1} of ${ranked.length} campaigns by that category.` })),
-    notes: [held, ...(picked.length ? [`Ranked by one published cost category, ${category.toLowerCase()}; the other categories (${CATEGORIES.filter(c => c !== category).join(', ').toLowerCase()}) are separate figures and are not added in. Pass a row's campaign name for all of its categories.`] : ['No campaign cost is published for that year and category.'])],
+    notes: [held, ...(picked.length ? [`Ranked by ${category.toLowerCase()} alone. The other categories (${CATEGORIES.filter(c => c !== category).join(', ').toLowerCase()}) are separate figures. Pass the campaign name, advertiser and year from follow_up for the full breakdown.`] : ['No campaign cost is published for that year and category.'])],
     coverage: { since: year ? `${year.slice(0, 4)}-07-01` : null, until: year ? `${Number(year.slice(0, 4)) + 1}-06-30` : null, as_of: data.generated_at?.slice(0, 10) ?? null },
     truncated: ranked.length > picked.length }
 }
