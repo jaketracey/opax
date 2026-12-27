@@ -1,11 +1,14 @@
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { Text as NativeText } from 'react-native';
+import { AccessibilityInfo, Text as NativeText } from 'react-native';
 import { router } from 'expo-router';
+import { NavigationContext } from 'expo-router/react-navigation';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AskConsent, { consentCopy } from '../src/features/ask/AskConsent';
 import AskScreen from '../src/features/ask/AskScreen';
-import { client } from '../src/api/runtime';
-import { askSession } from '../src/features/ask/session';
+import { catalogs, client } from '../src/api/runtime';
+import * as keyboard from '../src/design/keyboard';
+import { defaultOptions } from '../src/features/ask/model';
+import { askNow, askSession, inputCopy } from '../src/features/ask/session';
 import { resetAskConsentForTests } from '../src/features/ask/consent';
 import { askConsentRoute } from '../src/navigation/routes/ask';
 import { openOnWeb } from '../src/navigation/external';
@@ -113,6 +116,10 @@ async function launch() {
 beforeEach(async () => {
   mockDisk.clear();
   resetAskConsentForTests();
+  jest
+    .mocked(catalogs.roster)
+    .mockReset()
+    .mockRejectedValue(new Error('Offline'));
   jest.mocked(router.push).mockClear();
   jest.mocked(router.back).mockClear();
   jest.mocked(client.askPost).mockReset().mockResolvedValue(answer);
@@ -151,7 +158,7 @@ async function ask(question: string) {
   await press(view, 'ask-submit');
   await openSheetIfPushed();
 }
-async function openSheetIfPushed() {
+async function openSheetIfPushed(isFocused = () => true) {
   const pushed = jest
     .mocked(router.push)
     .mock.calls.some(([to]) => to === askConsentRoute);
@@ -159,7 +166,11 @@ async function openSheetIfPushed() {
   await act(async () => {
     sheet = create(
       <SafeAreaProvider initialMetrics={metrics}>
-        <AskConsent />
+        <NavigationContext.Provider
+          value={{ isFocused, setOptions: jest.fn() } as never}
+        >
+          <AskConsent />
+        </NavigationContext.Provider>
       </SafeAreaProvider>,
     );
   });
@@ -251,6 +262,208 @@ test('Send my question sends the held question; the next one goes straight throu
   expect(router.push).not.toHaveBeenCalledWith(askConsentRoute);
   expect(sheet).toBeNull();
   expect(posted()).toEqual(['Who spoke on housing?', 'And on rents?']);
+});
+
+const speaker = 'Alex Example';
+const scopedQuestion = 'What did Alex Example say about housing?';
+type RosterResult = Awaited<ReturnType<typeof catalogs.roster>>;
+const rosterWith = (...names: string[]) =>
+  ({ data: { people: names.map((name) => ({ name })) } }) as RosterResult;
+
+function deferRoster() {
+  let finish!: (value: RosterResult) => void;
+  jest.mocked(catalogs.roster).mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  return (value: RosterResult) => act(async () => finish(value));
+}
+
+function choosePerson() {
+  act(() => askSession.options({ ...defaultOptions, kind: 'speech', speaker }));
+}
+
+test.each(['roster', 'offline'] as const)(
+  'first consent checks the Person, keeps the draft on %s and lets the reader retry once',
+  async (reason) => {
+    choosePerson();
+    const roster = jest.mocked(catalogs.roster);
+    if (reason === 'roster') roster.mockResolvedValueOnce(rosterWith());
+    else roster.mockRejectedValueOnce(new Error('Offline'));
+    await ask(scopedQuestion);
+    expect(roster).not.toHaveBeenCalled();
+    expect(client.askPost).not.toHaveBeenCalled();
+    const announce = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+      .mockClear();
+    try {
+      await leave('ask-consent-continue');
+      expect(announce).toHaveBeenCalledWith(inputCopy[reason], { queue: true });
+    } finally {
+      announce.mockRestore();
+    }
+    expect(roster).toHaveBeenCalledTimes(1);
+    expect(client.askPost).not.toHaveBeenCalled();
+    expect(askSession.snapshot().pending).toBeNull();
+    expect(pressable(view, 'ask-question').props.value).toBe(scopedQuestion);
+    expect(
+      view.root.findAllByProps({
+        accessible: true,
+        accessibilityLabel: inputCopy[reason],
+      }).length,
+    ).toBeGreaterThan(0);
+    expect(shown(view, 'ask-input-error')).toBe(true);
+    expect(consentFile()).toHaveLength(1);
+    roster.mockResolvedValueOnce(rosterWith(speaker));
+    await press(view, 'ask-submit');
+    expect(router.push).not.toHaveBeenCalledWith(askConsentRoute);
+    expect(posted()).toEqual([scopedQuestion]);
+    expect(jest.mocked(client.askPost).mock.calls[0]![1]).toMatchObject({
+      speaker,
+      kind: 'speech',
+    });
+    expect(shown(view, 'ask-input-error')).toBe(false);
+  },
+);
+
+test('a refused starter is editable and changing Person clears its error', async () => {
+  choosePerson();
+  await press(view, 'ask-starter-0');
+  await openSheetIfPushed();
+  const held = askSession.snapshot().pending!.question;
+  await leave('ask-consent-continue');
+  expect(client.askPost).not.toHaveBeenCalled();
+  expect(pressable(view, 'ask-question').props.value).toBe(held);
+  expect(shown(view, 'ask-input-error')).toBe(true);
+  act(() => askSession.options({ ...defaultOptions }));
+  expect(shown(view, 'ask-input-error')).toBe(false);
+  expect(pressable(view, 'ask-question').props.value).toBe(held);
+});
+
+test.each(['edit', 'new', 'replace'] as const)(
+  'a late Person check cannot send through a newer action (%s)',
+  async (action) => {
+    choosePerson();
+    await ask(scopedQuestion);
+    const finish = deferRoster();
+    await leave('ask-consent-continue');
+    expect(router.back).toHaveBeenCalledTimes(1);
+    expect(client.askPost).not.toHaveBeenCalled();
+    const replacement = 'A newer question?';
+    act(() => {
+      if (action === 'edit') askSession.setDraft(replacement);
+      else if (action === 'new') askSession.newConversation();
+      else askSession.arrive(replacement, { ...defaultOptions });
+    });
+    await finish(action === 'replace' ? rosterWith() : rosterWith(speaker));
+    expect(client.askPost).not.toHaveBeenCalled();
+    expect(pressable(view, 'ask-question').props.value).toBe(
+      action === 'new' ? '' : replacement,
+    );
+    expect(shown(view, 'ask-input-error')).toBe(false);
+    expect(router.back).toHaveBeenCalledTimes(1);
+  },
+);
+
+test('a second press does not pop another route or send twice, and acceptance restores status focus', async () => {
+  choosePerson();
+  jest.mocked(catalogs.roster).mockResolvedValueOnce(rosterWith(speaker));
+  const focus = jest.spyOn(keyboard, 'requestFocus');
+  try {
+    await act(async () => {
+      askNow({ question: scopedQuestion, speaker });
+    });
+    await openSheetIfPushed();
+    expect(keyboard.takeFocusRequest('ask-status')).toBe(false);
+    focus.mockClear();
+    const send = pressable(sheet!, 'ask-consent-continue').props.onPress;
+    await act(async () => {
+      send();
+      send();
+    });
+    expect(focus).toHaveBeenCalledWith('ask-status');
+    expect(keyboard.takeFocusRequest('ask-status')).toBe(false);
+    expect(router.back).toHaveBeenCalledTimes(1);
+    expect(posted()).toEqual([scopedQuestion]);
+    expect(consentFile()).toHaveLength(1);
+  } finally {
+    focus.mockRestore();
+  }
+});
+
+test('a covered sheet ignores late taps and can close when visible without acting on a newer hold', async () => {
+  let focused = true;
+  act(() => askSession.setDraft(scopedQuestion));
+  await press(view, 'ask-submit');
+  await openSheetIfPushed(() => focused);
+  focused = false;
+  act(() => askSession.hold('A newer question?', undefined, false));
+  const replacement = askSession.snapshot().pending;
+  await press(sheet!, 'ask-consent-continue');
+  expect(router.back).not.toHaveBeenCalled();
+  focused = true;
+  await leave('ask-consent-continue');
+  expect(router.back).toHaveBeenCalledTimes(1);
+  expect(askSession.snapshot().pending).toBe(replacement);
+  expect(client.askPost).not.toHaveBeenCalled();
+  expect(consentFile()).toEqual([]);
+});
+
+test('a superseded sheet cannot grant consent or send a replacement question', async () => {
+  await ask(scopedQuestion);
+  act(() => {
+    askSession.arrive('A newer question?', { ...defaultOptions });
+  });
+  await leave('ask-consent-continue');
+  expect(client.askPost).not.toHaveBeenCalled();
+  expect(consentFile()).toEqual([]);
+  expect(pressable(view, 'ask-question').props.value).toBe('A newer question?');
+  await press(view, 'ask-submit');
+  await openSheetIfPushed();
+  expect(shown(sheet, 'ask-consent')).toBe(true);
+});
+
+test('a slow approval cannot overtake a newer Person check on the same draft', async () => {
+  choosePerson();
+  await ask(scopedQuestion);
+  const finish = deferRoster();
+  jest.mocked(catalogs.roster).mockResolvedValueOnce(rosterWith());
+  await leave('ask-consent-continue');
+  await press(view, 'ask-submit');
+  expect(shown(view, 'ask-input-error')).toBe(true);
+  await finish(rosterWith(speaker));
+  expect(client.askPost).not.toHaveBeenCalled();
+  expect(pressable(view, 'ask-question').props.value).toBe(scopedQuestion);
+  expect(shown(view, 'ask-input-error')).toBe(true);
+});
+
+test('a refusal while Ask is unmounted is announced on return, once', async () => {
+  choosePerson();
+  await ask(scopedQuestion);
+  await act(async () => view.unmount());
+  const announce = jest
+    .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+    .mockClear();
+  try {
+    await leave('ask-consent-continue');
+    expect(announce).not.toHaveBeenCalledWith(inputCopy.offline, {
+      queue: true,
+    });
+    await launch();
+    expect(shown(view, 'ask-input-error')).toBe(true);
+    expect(announce).toHaveBeenCalledWith(inputCopy.offline, { queue: true });
+    announce.mockClear();
+    await act(async () => view.unmount());
+    await launch();
+    expect(announce).not.toHaveBeenCalledWith(inputCopy.offline, {
+      queue: true,
+    });
+    expect(client.askPost).not.toHaveBeenCalled();
+  } finally {
+    announce.mockRestore();
+  }
 });
 
 test('a starter goes through the same gate, and Not now leaves it in the composer', async () => {

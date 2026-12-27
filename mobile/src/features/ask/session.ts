@@ -5,7 +5,7 @@ import { AccessibilityInfo } from 'react-native';
 import { client, catalogs } from '../../api/runtime';
 import { requestFocus, takeFocusRequest } from '../../design/keyboard';
 import { askConsentRoute } from '../../navigation/routes/ask';
-import { AskController } from './controller';
+import { AskController, type AskState } from './controller';
 import { askConsentGiven, giveAskConsent } from './consent';
 import {
   defaultOptions,
@@ -195,6 +195,7 @@ export function useAskScreenFocus() {
       if (focused === counted) return;
       counted = focused;
       focusedAskScreens += focused ? 1 : -1;
+      if (focused) reportConsentResult();
     };
     count(navigation?.isFocused() ?? true);
     const removeFocus = navigation?.addListener('focus', () => count(true));
@@ -211,48 +212,95 @@ export const inputCopy = {
   roster: 'Choose a person from the list in Options.',
   offline: 'People couldn’t be checked. Try again when you’re online.',
 } as const;
-/**
- * Every Ask send goes through here: the consent sheet first (once per
- * device), then the Person option checked against the roster. Returns the
- * input error to draw in the dock, or null.
- */
+// The check can finish on either side of the sheet's dismissal. Only move
+// accessibility focus on a visible Ask screen, and only for this submission.
+let consentResult: 'error' | 'status' | null = null;
+function reportConsentResult() {
+  if (!consentResult || !askScreenFocused()) return;
+  const result = consentResult;
+  consentResult = null;
+  const s = askSession.snapshot();
+  if (result === 'status' && s.busy && !s.streaming) requestFocus('ask-status');
+  if (result === 'error' && s.inputError)
+    AccessibilityInfo.announceForAccessibilityWithOptions(s.inputError, {
+      queue: true,
+    });
+}
+
+/** Consent comes first. Already agreed and newly agreed use the same checks. */
 export async function askQuestion(
   question: string,
   { carry, fromDraft = false }: { carry?: Followup; fromDraft?: boolean } = {},
 ): Promise<string | null> {
   const s = askSession.snapshot();
-  if (s.busy || !question.trim()) return null;
-  if (!fromDraft) askSession.clearDraft();
-  if (!(await askConsentGiven())) {
+  if (s.busy || s.pending || !question.trim()) return null;
+  if (fromDraft && s.draft !== question) return null;
+  consentResult = null;
+  const stillCurrent = askSession.beginInputCheck(fromDraft);
+  const agreed = await askConsentGiven();
+  if (!stillCurrent()) return null;
+  if (!agreed) {
     askSession.hold(question, carry, fromDraft);
     router.push(askConsentRoute);
     return null;
   }
+  return sendAgreed({ question, carry, fromDraft }, stillCurrent, false);
+}
+
+async function sendAgreed(
+  { question, carry, fromDraft }: NonNullable<AskState['pending']>,
+  stillCurrent: () => boolean,
+  continued: boolean,
+): Promise<string | null> {
   const speaker = askSession.composerOptions().speaker;
-  if (speaker && (fromDraft || !s.thread.length)) {
+  if (speaker && (fromDraft || !askSession.snapshot().thread.length)) {
+    let error = '';
     try {
       const roster = await catalogs.roster();
       if (!roster.data.people.some((p) => p.name === speaker))
-        return inputCopy.roster;
+        error = inputCopy.roster;
     } catch {
-      return inputCopy.offline;
+      error = inputCopy.offline;
+    }
+    if (!stillCurrent()) return null;
+    if (error) {
+      askSession.refuseInput(
+        error,
+        continued && !fromDraft ? question : undefined,
+      );
+      if (continued) {
+        consentResult = 'error';
+        reportConsentResult();
+      }
+      return error;
     }
   }
-  if (fromDraft) await askSession.sendDraft();
-  else await askSession.submit(question, carry);
+  const sending = fromDraft
+    ? askSession.sendDraft()
+    : askSession.submit(question, carry);
+  if (continued) {
+    consentResult = 'status';
+    reportConsentResult();
+  }
+  try {
+    await sending;
+  } finally {
+    if (continued && !askSession.snapshot().busy) {
+      if (consentResult === 'status') consentResult = null;
+      takeFocusRequest('ask-status');
+    }
+  }
   return null;
 }
-/** Consent's Continue: agreed on this device, then the held question goes. */
+
+/** Only an active sheet with a held question can grant consent. */
 export async function continueHeld() {
-  // Held for this launch at once; a failed save only asks again later.
-  void giveAskConsent().catch(() => undefined);
   const held = askSession.takePending();
   if (!held) return;
-  if (held.fromDraft) await askSession.sendDraft();
-  else {
-    askSession.clearDraft();
-    await askSession.submit(held.question, held.carry);
-  }
+  if (held.fromDraft && held.question !== askSession.snapshot().draft) return;
+  // Held for this launch at once. A failed save only asks again later.
+  void giveAskConsent().catch(() => undefined);
+  await sendAgreed(held, askSession.beginInputCheck(held.fromDraft), true);
 }
 
 /** One answer and its question, from the open conversation or a saved one. */

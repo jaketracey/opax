@@ -70,6 +70,8 @@ export type AskState = {
   clarify: { question: string; suggestion?: string } | null;
   /** The composer's text. It lives here so arrivals can fill it. */
   draft: string;
+  /** A Person check can finish after the consent route has closed. */
+  inputError: string;
   /**
    * An arrival from outside Ask that waits for a running answer to end.
    * Sending it starts a new conversation with `freshOptions`.
@@ -156,6 +158,7 @@ export class AskController {
     notice: null,
     clarify: null,
     draft: '',
+    inputError: '',
     fresh: false,
     freshOptions: null,
     queued: false,
@@ -168,6 +171,7 @@ export class AskController {
   private nextAbort: AbortController | null = null;
   private running: Running | null = null;
   private sequence = 0;
+  private inputRevision = 0;
   constructor(private io: AskIO) {}
   snapshot = () => this.state;
   subscribe = (f: () => void) => {
@@ -195,11 +199,21 @@ export class AskController {
     }
   }
   private update(p: Partial<AskState>) {
-    // Round boundaries, completion, cancellation and a new question discard
-    // outstanding lookups, including any whose terminal event never arrived.
+    // Editing the question invalidates its Person check. Background updates
+    // such as Ask next suggestions leave the check alone.
+    const changedInput =
+      p.draft !== undefined ||
+      p.options !== undefined ||
+      p.freshOptions !== undefined ||
+      p.pending !== undefined ||
+      p.busy === true;
+    if (changedInput) this.inputRevision++;
     this.state = {
       ...this.state,
+      // Round boundaries, completion, cancellation and a new question discard
+      // outstanding lookups, including any whose terminal event never arrived.
       ...(p.stage !== undefined ? { steps: [] } : {}),
+      ...(changedInput ? { inputError: '' } : {}),
       ...p,
     };
     for (const f of this.listeners) f();
@@ -212,8 +226,8 @@ export class AskController {
   }
   /** Options edits go to a fresh draft when one waits, never to a running answer. */
   options(o: AskOptions) {
-    if (this.state.fresh) this.update({ freshOptions: o });
-    else if (!this.state.busy) this.update({ options: o });
+    if (this.state.fresh) this.update({ freshOptions: o, pending: null });
+    else if (!this.state.busy) this.update({ options: o, pending: null });
   }
   setDraft(text: string) {
     // Editing a queued question makes it the reader's: Send sends it.
@@ -223,13 +237,22 @@ export class AskController {
       this.update({ draft: text, fresh: false, freshOptions: null, queued });
     else this.update({ draft: text, queued });
   }
-  /** A tapped question clears the text while keeping the composer's options. */
-  clearDraft() {
-    this.update({ draft: '' });
+  /** A new attempt supersedes any check in flight, even for the same text. */
+  beginInputCheck(fromDraft: boolean) {
+    // A tapped question clears the text but keeps the composer's options.
+    if (!fromDraft) this.update({ draft: '' });
+    else if (this.state.inputError) this.update({ inputError: '' });
+    const mine = ++this.inputRevision;
+    return () => mine === this.inputRevision;
   }
   /** Clears an arrival's options line (its ⓧ): back to the conversation's own. */
   clearFresh() {
-    this.update({ fresh: false, freshOptions: null, queued: false });
+    this.update({
+      fresh: false,
+      freshOptions: null,
+      queued: false,
+      pending: null,
+    });
   }
   /** Opens a saved conversation. False while an answer is being written. */
   open(id: string): boolean {
@@ -294,6 +317,7 @@ export class AskController {
     this.update({
       id: null,
       thread: [],
+      pending: null,
       options,
       busy: false,
       error: null,
@@ -383,6 +407,12 @@ export class AskController {
     });
     this.flushQueued();
     return restored ? 'restored' : 'kept';
+  }
+  refuseInput(message: string, restore?: string) {
+    this.update({
+      inputError: message,
+      ...(restore ? { draft: restore } : {}),
+    });
   }
   /** Holds a question until the reader answers the consent sheet. */
   hold(question: string, carry: Followup | undefined, fromDraft: boolean) {

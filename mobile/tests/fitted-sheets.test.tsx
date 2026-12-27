@@ -45,7 +45,7 @@ jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true },
 }));
 jest.mock('../src/features/ask/session', () => ({
-  askSession: { release: jest.fn() },
+  askSession: { release: jest.fn(), snapshot: () => ({ pending: null }) },
   continueHeld: jest.fn(),
 }));
 jest.mock('../src/features/ask/AnswerView', () => ({

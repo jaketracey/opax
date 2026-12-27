@@ -137,7 +137,6 @@ export default function AskScreen() {
   const reduceMotion = useReduceMotion();
   const { height: windowHeight, width: windowWidth } = useWindowDimensions();
   const [readFailed, setReadFailed] = useState(false);
-  const [inputError, setInputError] = useState('');
   const [profiles, setProfiles] = useState<Map<string, AskPerson>>(new Map());
   const [names, setNames] = useState<string[]>([]);
   const [dockHeight, setDockHeight] = useState(0);
@@ -403,13 +402,13 @@ export default function AskScreen() {
     if (offline) return;
     Keyboard.dismiss();
     pinTurn();
-    setInputError((await askQuestion(question, { carry })) ?? '');
+    await askQuestion(question, { carry });
   }
   async function send() {
     if (offline || !s.draft.trim()) return;
     Keyboard.dismiss();
     pinTurn();
-    setInputError((await askQuestion(s.draft, { fromDraft: true })) ?? '');
+    await askQuestion(s.draft, { fromDraft: true });
   }
   function stop() {
     const result = askSession.stop();
@@ -423,7 +422,6 @@ export default function AskScreen() {
     if (askSession.newConversation()) {
       scrollY.current = null;
       setUnderBar(false);
-      setInputError('');
       setTopRequest((n) => n + 1);
     }
   }
@@ -460,7 +458,7 @@ export default function AskScreen() {
       onTalk={talk}
       talkLabel={talkSignedOut ? accountCopy.signUpToTalk : undefined}
       offline={offline}
-      inputError={inputError}
+      inputError={s.inputError}
       onLayout={(e) => setDockHeight(e.nativeEvent.layout.height)}
       keyboard={keyboard}
     />
