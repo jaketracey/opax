@@ -186,6 +186,14 @@ const record = shape({
   page_url: optional(url),
   source_url: optional(url),
   catalogue_url: optional(url),
+  tabled: optional(
+    shape({
+      title: optional(nonempty),
+      subtitle: optional(text),
+      date: optional(date),
+      attachments: optional(array(nonempty)),
+    }),
+  ),
   corrigendum_url: optional(url),
   reuse_terms_url: optional(url),
   edition_note: optional(text),
