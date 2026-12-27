@@ -1,4 +1,6 @@
+import {victorianSpeechSource} from '../public/next-steps.js';
 import {speechPresentation, joinMixedSpeakers} from '../src/mixed-speakers.ts';
+import {reviewedVicProof} from '../src/vic-hansard-sources.ts';
 import {reviewedProof} from '../src/hansard-proof.ts';
 import {pressHeadlineAndText, pressTitle} from '../src/press-title.ts';
 const runInNewContext = (code, context = {}, options) => { context.speechPresentation ??= speechPresentation; context.joinMixedSpeakers ??= joinMixedSpeakers; context.pressHeadlineAndText ??= pressHeadlineAndText; context.pressTitle ??= pressTitle; return baseVM(code, context, options); };
@@ -17,7 +19,7 @@ const handler=source.statements.filter(n=>ts.isFunctionDeclaration(n)&&/^(?:shor
 async function readSource(texts,slug='research-cpi-mlci-2026',overrides={}) {
   const record={title:'Source record',data:{texts},usermetadata:{classifications:[{labelset:'kind',label:'research_report'}]},...overrides};
   const api=runInNewContext(ts.transpile(handler)+'; apiResource',{
-    ...passageText, Response, isPublicSlug, isWitness, belongsToScope, reviewedProof, DIVISION_SLUG_RE:/^division-/,
+    ...passageText, Response, victorianSpeechSource, isPublicSlug, isWitness, belongsToScope, reviewedProof, reviewedVicProof, DIVISION_SLUG_RE:/^division-/,
     speakerAttribution: async (_env, speaker) => speaker === 'Stewart' ? {state:'qld',chamber:'qld_la'} : null,
     cacheRequest:()=>new Request('https://opax.test/cache'), cacheBypass:()=>true,
     kbFetch:async()=>Response.json(record), json:data=>Response.json(data),
@@ -127,4 +129,22 @@ test('/doc bill sources preserve indentation, tabs, entities and tag-like legisl
  assert.equal(result.text,body);
  const classified=await readSource({body:field(body)},'legal-123',{usermetadata:{classifications:[{labelset:'kind',label:'bill_text'}]}});
  assert.equal(classified.text,body);
+});
+
+test('Victorian speech carries the official wrapper and never borrows a proof by ID alone', async () => {
+  const slug = 'speech-1640263';
+  const labels = {kind:'speech', state:'vic', source:'vic_hansard', chamber:'vic_la'};
+  const source_url = 'https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-2145855009-37855#80X1';
+  const read = metadata => readSource({body:field('Edited statement')}, slug, {
+    origin:{collaborators:['Brad Battin']},
+    usermetadata:{classifications:Object.entries(labels).map(([labelset,label])=>({labelset,label}))},
+    extra:{metadata:{speech_id:1640263, date:'2026-12-23', ...metadata}},
+  });
+  const changed = await read({});
+  assert.equal(changed.url,null);
+  assert.equal(changed.metadata.proof,undefined);
+  assert.equal(changed.metadata.source_url,undefined);
+  const sourced = await read({source_url,proof:false});
+  assert.equal(sourced.url,source_url);
+  assert.equal(sourced.metadata.proof,false);
 });

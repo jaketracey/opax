@@ -7,6 +7,7 @@ import { clip, fold, siteUrl } from './record-common'
 import { inWindow, object, publishedResult, records, sourceUrl, validWindow, type RecordRow } from './published-records'
 import { readToolAsset, type ToolDefinition, type ToolEnv } from './types'
 import { pressHeadlineAndText, pressTitle } from '../press-title'
+import { reviewedVicProof } from '../vic-hansard-sources'
 import { correctPressResource, pressCreatedFilter } from '../press-corrections'
 import { joinedSourceName } from '../source-text-fidelity'
 import { titledSpeaker } from '../ask-member-label'
@@ -64,10 +65,12 @@ async function original(env: ToolEnv, slug: string): Promise<RecordRow> {
     ? titledSpeaker(title, await readToolAsset(env, '/parliamentarians.json').catch(() => null)) : undefined
   // PM Transcripts titles stored entity-encoded (speeches-press-005): decoded at read time.
   const press = pressHeadlineAndText(slug, meta.headline, body)
-  const recordMeta = press.headline === meta.headline ? meta : { ...meta, headline: press.headline }
+  const reviewed = labels.source === 'vic_hansard' && !unattributed && !object(data.origin).url
+    ? await reviewedVicProof(slug, speaker, labels, meta, press.text) : null
+  const recordMeta = reviewed ? { ...meta, ...reviewed.metadata } : press.headline === meta.headline ? meta : { ...meta, headline: press.headline }
   return { slug, title, speaker: unattributed ? null : speaker || namedSpeaker || null, date: date || null, labels, metadata: recordMeta,
-    source_url: sourceUrl(meta.source_url) ?? sourceUrl(object(data.origin).url), speaker_attribution: unattributed ? String(labels.speaker_type ?? 'unattributed') : namedSpeaker ? 'record title' : 'source collaborator',
-    text: press.text, kind: slug.startsWith('press-') ? 'press_release' : 'speech' }
+    source_url: sourceUrl(meta.source_url) ?? sourceUrl(object(data.origin).url) ?? reviewed?.metadata.source_url ?? null, speaker_attribution: unattributed ? String(labels.speaker_type ?? 'unattributed') : namedSpeaker ? 'record title' : 'source collaborator',
+    text: reviewed?.text ?? press.text, kind: slug.startsWith('press-') ? 'press_release' : 'speech' }
 }
 function excerpt(text: string, query: string, size: number, offset?: number) {
   // Whitespace-only normalisation preserves the source's words for quotations.
@@ -197,10 +200,12 @@ export const tool: ToolDefinition = {
         window.text = saExcerpt(window.text, String(args.query ?? '')); window.next_text_offset = null
       }
       const source_url = sa ? saOfficialUrl(r) ?? sourceUrl(r.source_url) : sourceUrl(r.source_url)
+      const proof = meta.proof === true && labels.source === 'vic_hansard'
       const { text: excerptText, ...position } = window
       rows.push({ record_id: slug, kind: r.kind, title: clip(r.title, 200), speaker: r.speaker, speaker_attribution: r.speaker_attribution, party: meta.party_on_day ?? labels.party ?? null,
         date: r.date, jurisdiction: labels.state ?? null, chamber: labels.chamber ?? null, ...position, excerpt: excerptText,
-        source_url, source_status: source_url ? 'original source' : 'original URL not recorded; cite OPAX record',
+        ...(proof ? { proof: true } : {}),
+        source_url, source_status: source_url ? (proof ? 'Proof Hansard' : 'original source') : 'original URL not recorded; cite OPAX record',
         url: siteUrl(env, '/doc/' + slug), full_record_url: source_url ?? siteUrl(env, '/doc/' + slug),
         text_truncated: window.next_text_offset !== null || sa, text_scope: own ? 'first speaking turn only' : 'source body; individual speaker attribution not established',
         follow_up: { kind: args.kind, record_id: slug, ...(args.query ? { query: args.query } : {}) },

@@ -173,3 +173,17 @@ test('speech, division and bill text readers retain their existing formats', () 
   }
   assert.match(render({ slug: 'bill-text-au-federal-test', title: 'Test', labels: { kind: 'bill_text' } }), /original bill document/);
 });
+
+test('Victorian contributions keep the official fragment and proof status in the reader and exports', () => {
+  const doc = { slug:'speech-1640410', title:'Energy policy', speaker:'Katherine Copsey',
+    labels:{kind:'speech',state:'vic',source:'vic_hansard',chamber:'vic_lc'} };
+  const href = 'https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-974425065-37538#1805';
+  const panel = (source_url,proof) => JSDOM.fragment(render({...doc,metadata:{date:'2026-12-24',source_url,proof}}));
+  const verified = panel(href,true);
+  assert.equal(verified.querySelector('a').href,href);
+  assert.equal(verified.textContent.match(/Victorian Parliament · Proof Hansard/g).length,3);
+  assert.doesNotMatch(panel(href,false).textContent,/Proof/);
+  for (const wrong of [href.replace('974425065','2145855009'),href.replace('vic.gov.au','vic.gov.au.example'),href+'?x',undefined]) {
+    assert.equal(panel(wrong,true).querySelector('a'),null);
+  }
+});

@@ -499,6 +499,35 @@ class SweepTests(Base):
     def sweep(self, *paths, **kw):
         return kiu.sweep(paths, repo=self.repo, **kw)
 
+    def test_audit_export_date_stays_paired_with_its_receipt(self):
+        root = "portal/public/audit"
+        manifest = self.commit(f"{root}/manifest.json", dump({"generated_at": "2026-12-24T10:00Z", "count": 305}))
+        ready = self.commit(f"{root}/ready.json", dump({"export_date": "2026-12-24", "count": 305}))
+        new = {"generated_at": "2026-12-25T10:00Z", "count": 305}
+        manifest.write_bytes(dump(new))
+        ready.write_bytes(dump({"export_date": "2026-12-25", "count": 305}))
+
+        result = self.sweep(root)
+        self.assertCountEqual(result["changed"], [f"{root}/manifest.json", f"{root}/ready.json"])
+        self.assertEqual(json.loads(manifest.read_bytes()), new)
+        self.assertEqual(json.loads(ready.read_bytes())["export_date"], new["generated_at"][:10])
+
+    def test_sweep_does_not_hide_a_stale_audit_receipt(self):
+        root = "portal/public/audit"
+        manifest = self.commit(f"{root}/manifest.json", dump({"generated_at": "2026-12-24T10:00Z"}))
+        self.commit(f"{root}/ready.json", dump({"export_date": "2026-12-24"}))
+        manifest.write_bytes(dump({"generated_at": "2026-12-25T10:00Z"}))
+        self.assertEqual(self.sweep(root)["changed"], [f"{root}/manifest.json"])
+        self.assertEqual(json.loads(manifest.read_bytes())["generated_at"][:10], "2026-12-25")
+
+    def test_audit_time_only_drift_within_the_same_day_is_still_ignored(self):
+        root = "portal/public/audit"
+        old = dump({"generated_at": "2026-12-24T10:00Z"})
+        manifest = self.commit(f"{root}/manifest.json", old)
+        manifest.write_bytes(dump({"generated_at": "2026-12-24T11:00Z"}))
+        self.assertEqual(self.sweep(root)["kept"], [f"{root}/manifest.json"])
+        self.assertEqual(manifest.read_bytes(), old)
+
     def test_stamp_only_shards_are_restored_and_real_changes_stay(self):
         self.rewrite("a", {"generated": "NEW", "v": "a", "n": {"generated": "NEW", "x": 1}})     # stamps only
         self.rewrite("b", {"generated": "NEW", "v": "b", "n": {"generated": "NEW", "x": 2}})     # real change

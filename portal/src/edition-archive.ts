@@ -47,8 +47,15 @@ function validRecordUrl(post: DailyPost, env: Journal): boolean {
     case 'topic': return !page.search && /^\/reports\/[a-z0-9-]+$/.test(page.pathname) && post.subject === 'topic:' + page.pathname.slice('/reports/'.length)
     case 'grant': return /^\/money\/grants\/federal\/recipient\/abn:\d{11}$/.test(decodeURIComponent(page.pathname))
       && args.size === 1 && /^grant:GA\d+(?:-A\d+)?$/.test(post.subject) && post.subject === 'grant:' + args.get('award')
-    // The publisher stores program:GO1043 and links to ?program=go1043.
-    case 'program':
+    case 'program': {
+      if (page.pathname !== '/money/grants' || args.size !== 2 || args.get('jur') !== 'federal') return false
+      // For activity titles, the exporter disambiguates colliding slugs. Pin
+      // the reviewed journal pair from 16 Nov independently of the live list.
+      const id = post.subject.slice('program:'.length)
+      if (id.startsWith('activity:')) return id === 'activity:Female Facilities & Water Safety Stream'
+        && args.get('program') === 'activity-female-facilities-water-safety-stream'
+      return args.get('program')?.toLowerCase() === id.toLowerCase()
+    }
     case 'largest': return page.pathname === '/money/grants' && args.size === 2 && args.get('jur') === 'federal'
       && args.get(post.kind)?.toLowerCase() === post.subject.slice(post.kind.length + 1).toLowerCase()
     case 'contract': return args.size === 1 && post.subject === 'contract:' + args.get('record')

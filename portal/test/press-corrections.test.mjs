@@ -24,6 +24,14 @@ function statement() {
   return r
 }
 
+function namedStatement() {
+  const r = record('vic', 'statement-hon-matthew-guy', '2026-12-08', 'Statement from the Hon. Matthew Guy',
+    null, 'Carroll (Labor)')
+  Object.assign(r.extra.metadata, { nid: '72e1e1e6-7915-4745-a71e-7f3621829fc0', speakers: [],
+    speaker_raw: null, role: null, speaker_from: null })
+  return r
+}
+
 function corrected(r) {
   const original = structuredClone(r)
   const result = correctPressResource(r.slug, r)
@@ -62,6 +70,35 @@ test('Victorian Premier statement corrects the officeholder only on title attrib
   assert.deepEqual(r.origin.collaborators, ['Jess Wilson'])
   assert.equal(r.extra, original.extra)
   assert.deepEqual(labels(r), { kind: 'press_release', source: 'vic', state: 'vic', government: 'Wilson (Coalition)', topic: 'roads' })
+})
+
+test('an explicitly signed Victorian title requires the verified source node and no competing attribution', () => {
+  const original = namedStatement()
+  const r = corrected(original)
+  assert.deepEqual(r.origin.collaborators, ['Matthew Guy'])
+  assert.equal(r.title, 'Matthew Guy — Statement from the Hon. Matthew Guy — 2026-12-08')
+  assert.equal(correctedPressTitle(r.slug, original.title), r.title)
+  assert.deepEqual(r.extra.metadata, { ...original.extra.metadata, speaker_raw: 'Matthew Guy', speaker_from: 'title' })
+  assert.equal(labels(r).government, 'Wilson (Coalition)')
+  assert.equal(labels(r).party, undefined)
+  for (const edit of [
+    x => { x.extra.metadata.nid = 'other' },
+    x => { x.extra.metadata.headline = 'A different statement' },
+    x => { x.extra.metadata.speakers.push({ name: 'Someone else' }) },
+    x => { x.extra.metadata.role = 'Minister' },
+    x => { x.extra.metadata.speaker_from = 'attributable' },
+    x => { x.extra.metadata.speaker_raw = 'Someone else' },
+    x => { x.title = 'Other statement — 2026-12-08' },
+    x => { x.origin.url += '-0' },
+    x => { x.origin.collaborators.push('Someone else') },
+  ]) {
+    const x = namedStatement()
+    edit(x)
+    const y = corrected(x)
+    assert.deepEqual(y.origin.collaborators, x.origin.collaborators)
+    assert.equal(y.title, x.title)
+    assert.equal(y.extra, x.extra)
+  }
 })
 
 test('Quoted speakers and anonymous releases retain their attribution without a party inferred from government', () => {
@@ -119,7 +156,8 @@ test('public records, search by day and the source reader surface the same repai
   const qld = record('qld', '106704', '2026-12-21', 'Silver project', 'Minister', 'Crisafulli (LNP)', 'LNP')
   const other = record('qld', '106703', '2026-12-21', 'Another project', 'Minister', 'Crisafulli (LNP)', 'LNP')
   const vic = statement()
-  const rows = [qld, other, vic]
+  const guy = namedStatement()
+  const rows = [qld, other, vic, guy]
   const previous = { fetch: globalThis.fetch, caches: globalThis.caches }
   t.after(() => Object.assign(globalThis, previous))
   globalThis.caches = { default: { async match() {}, async put() {} } }
@@ -127,7 +165,7 @@ test('public records, search by day and the source reader surface the same repai
   const kb = async (path, body) => {
     if (path === '/find') {
       searches.push(body.filter_expression)
-      return { resources: { qld, other }, best_matches: [] }
+      return { resources: body.query === 'Matthew Guy' ? { guy } : { qld, other }, best_matches: [] }
     }
     const row = rows.find(r => path.startsWith('/slug/' + r.slug + '?'))
     assert.ok(row, path)
@@ -157,4 +195,13 @@ test('public records, search by day and the source reader surface the same repai
   for (const filter of searches) assert.match(JSON.stringify(filter), /2026-12-21T00:00:00Z/)
   const earlier = await read('/api/search?q=project&kind=press_release&until=2026-12-21')
   assert.deepEqual(earlier.results.map(r => r.slug), [other.slug])
+  const resource = await read('/api/resource/' + guy.slug)
+  assert.equal(resource.speaker, 'Matthew Guy')
+  assert.equal(resource.metadata.speaker_from, 'title')
+  assert.equal(resource.url, guy.origin.url)
+  const byTitle = await read('/api/search?q=Matthew%20Guy&kind=press_release')
+  assert.deepEqual(byTitle.results.map(r => [r.slug, r.speaker]), [[guy.slug, 'Matthew Guy']])
+  const source = await tool.handler({ kb }, { kind: 'press_release', record_id: guy.slug })
+  assert.equal(source.rows[0].speaker, 'Matthew Guy')
+  assert.equal(source.rows[0].source_url, guy.origin.url)
 })

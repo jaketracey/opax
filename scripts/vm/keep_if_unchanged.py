@@ -195,6 +195,12 @@ def keep_if_unchanged(
             install()  # HEAD's copy is itself broken: nothing to preserve
             return False
         unchanged = _canonical(_strip(head_doc, patterns)) == _canonical(_strip(new_doc, patterns))
+        if unchanged and rel == "portal/public/audit/manifest.json":
+            # export_audit copies this date into ready.json. Restoring a previous
+            # day independently can break a valid pair or hide a stale receipt.
+            old = head_doc.get("generated_at") if isinstance(head_doc, dict) else None
+            new = new_doc.get("generated_at") if isinstance(new_doc, dict) else None
+            unchanged = isinstance(old, str) and isinstance(new, str) and old[:10] == new[:10]
     else:
         unchanged = head == new_raw
 

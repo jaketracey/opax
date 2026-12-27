@@ -119,6 +119,17 @@ export function speechComparison(slug, doc) {
     text: 'What Henry Pike said about negative gearing in 2024 and 2026', meta: 'Two House contributions, with Hansard sources' };
 }
 
+/** Use only official entry links for the recorded Victorian chamber. */
+export function victorianSpeechSource(doc) {
+  const labels = doc?.labels;
+  if (labels?.kind !== 'speech' || labels.state !== 'vic' || labels.source !== 'vic_hansard') return null;
+  const href = doc.metadata?.source_url;
+  if (typeof href !== 'string') return null;
+  const entry = /^https:\/\/www\.parliament\.vic\.gov\.au\/parliamentary-activity\/hansard\/hansard-details\/HANSARD-(2145855009|974425065)-\d+(?:#\d+(?:X\d+)?)?$/.exec(href);
+  if (!entry || labels.chamber !== (entry[1] === '2145855009' ? 'vic_la' : 'vic_lc')) return null;
+  return { href, label: doc.metadata.proof === true ? 'Victorian Parliament · Proof Hansard' : 'Victorian Parliament · Hansard' };
+}
+
 /** The same source before and after hydration, and in the citation panel. */
 export function federalSpeechSource(slug, doc) {
   if (doc?.labels?.kind !== 'speech' || doc.labels.state !== 'federal') return null;

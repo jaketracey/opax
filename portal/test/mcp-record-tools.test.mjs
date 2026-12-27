@@ -624,6 +624,21 @@ function corpus(count = 9) {
     return found;
   } } };
 }
+test('hansard_search preserves proof status and the exact Victorian contribution link', async () => {
+  const { records, env } = corpus(1);
+  const source_url = 'https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-974425065-37543#1796X1';
+  const row = records[0];
+  row.origin.url = '';
+  row.usermetadata = { classifications: Object.entries({ kind:'speech', state:'vic', chamber:'vic_lc', source:'vic_hansard' })
+    .map(([labelset,label]) => ({labelset,label})) };
+  row.extra = { metadata: { date: '2026-12-24', proof: true, source_url } };
+  const out = await run('hansard_search', { record_id:row.slug }, env);
+  assert.equal(out.items[0].source_url,source_url);
+  assert.equal(out.items[0].proof,true);
+  row.extra.metadata.proof = false;
+  assert.equal((await run('hansard_search', { record_id:row.slug }, env)).items[0].proof,undefined);
+});
+
 test('hansard_search returns verbatim excerpts with speaker, date and both links, and pages past examined records', async () => {
   const fixture = corpus(), seen = [];
   let cursor, pages = 0;
