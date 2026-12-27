@@ -1,19 +1,23 @@
 import { RouteOptions } from '../../navigation/preview';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   FlatList,
+  Keyboard,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
+import { memberSuggestionRoster } from '../../api/catalog-search';
 import type { RecordResult } from '../../api/client';
-import { isPersonId } from '../../api/ids';
+import { isPersonId, nameKey } from '../../api/ids';
 import { partyLabels } from '../../api/party-page';
 import { joinPerson } from '../../api/person-identity';
 import { serverPassage } from '../../api/passage-text';
 import { catalogs, peopleDepth } from '../../api/runtime';
+import { isPartialCatalog } from '../../api/validation';
+import { Button, Field } from '../../design/controls';
 import { counted, formatDate } from '../../design/format';
 import { MachinePill } from '../../design/labels';
 import { FixedPage, ClearBarRest, useScreenColumn } from '../../design/layout';
@@ -34,7 +38,12 @@ import { makeStyles } from '../../design/use-colors';
 import { headerItems, pageItems } from '../../navigation/chrome';
 import { canonicalUrl } from '../../navigation/external';
 import { useRecordPush } from '../../navigation/record-link';
-import { fromWebPath, partyRoute, personRoute } from '../../navigation/routes';
+import {
+  fromWebPath,
+  partyRoute,
+  personRoute,
+  resultsRoute,
+} from '../../navigation/routes';
 import { shareRecord } from '../../navigation/share';
 import { presentSource } from '../../navigation/sheets';
 import {
@@ -44,6 +53,7 @@ import {
 } from '../your-mp/model';
 import { savedSeatDirectory, useSeat } from '../your-mp/useSeat';
 import { useSpeechSpeakers } from '../records/speaker';
+import { capQuery } from '../search/scopes';
 import { useOpenAsk } from '../ask/open';
 import { askDraft, pageActions } from './PageActions';
 import { recordListTitle, useRead, type RecordListKind } from './Sections';
@@ -189,7 +199,7 @@ function NewsUnavailable({ params }: { params: ListParams }) {
 /**
  * Speeches and Mentions in parliament (people.md 2.1, route 15): pushed from
  * a profile or party page, newest first, 20 a page, with the list's source
- * line and count at its foot. No search or filters: bounded and dated.
+ * line and count at its foot. Topic searches push a separate results list.
  */
 export default function RecordList({
   kind: fixed,
@@ -281,6 +291,111 @@ function MemberSpeeches({ id }: { id: string }) {
         )}
       </FixedPage>
     </>
+  );
+}
+
+// Results uses the directory-backed roster even when the speech export
+// predates a member's election. Build it once per shared directory snapshot.
+const searchRosters = new WeakMap<
+  Directory,
+  ReturnType<typeof memberSuggestionRoster>
+>();
+function searchRoster(d: Directory) {
+  let roster = searchRosters.get(d);
+  if (!roster) {
+    roster = memberSuggestionRoster(d.roster.data, {
+      roster: d.roster.data,
+      slugs: d.slugs.data,
+      people: d.people.data,
+      manifest: d.manifest.data,
+    });
+    searchRosters.set(d, roster);
+  }
+  return roster;
+}
+
+// Keep hyphens, spaces and accents significant even when Search folds them.
+const memberSpelling = (name: string) =>
+  name.replace(/[’‘ʼ]/g, "'").toLowerCase();
+
+// Search filters by a name, not an ID. Require one full member name that
+// resolves back to this slug. An alias can flag a collision, never a match.
+function canSearchSpeaker(slug: string, name: string, d: Directory | null) {
+  if (
+    !d ||
+    !name.trim().includes(' ') ||
+    [d.people, d.roster, d.slugs, d.manifest].some(
+      (file) => file.partial || isPartialCatalog(file.data),
+    )
+  )
+    return false;
+  const key = nameKey(name);
+  const matches = d.people.data.people.filter(
+    (p) => nameKey(p.name) === key || p.aliases.some((a) => nameKey(a) === key),
+  );
+  const member = matches[0];
+  if (
+    !member ||
+    matches.length !== 1 ||
+    memberSpelling(member.name) !== memberSpelling(name)
+  )
+    return false;
+  const rows = d.roster.data.people.filter((p) => nameKey(p.name) === key);
+  if (rows.length > 1) return false;
+  const pid = rows[0]?.pid;
+  if (pid && member.legacy_person_id && pid !== member.legacy_person_id)
+    return false;
+  const profile = representativeProfile(member.person_id, d);
+  if (profile?.slug !== slug || profile.name !== name) return false;
+  const speakers = searchRoster(d).people.filter(
+    (p) => nameKey(p.name) === key,
+  );
+  return speakers.length === 1 && speakers[0]?.name === name;
+}
+
+function SpeechSearch({ slug, name }: { slug: string; name: string }) {
+  const styles = useStyles();
+  // The shared directory can finish after a direct link has loaded the list.
+  useSeat();
+  const directory = savedSeatDirectory();
+  const verified = useMemo(
+    () => canSearchSpeaker(slug, name, directory),
+    [slug, name, directory],
+  );
+  const [topic, setTopic] = useState('');
+  if (!verified) return null;
+  const label = `Search speeches by ${name}`;
+  const q = capQuery(topic);
+  const submit = () => {
+    if (!q) return;
+    Keyboard.dismiss();
+    router.push(resultsRoute('speeches', { q, speaker: name }));
+  };
+  return (
+    <View style={styles.intro}>
+      <Field
+        label={label}
+        placeholder="Topic or phrase"
+        value={topic}
+        onChangeText={setTopic}
+        onSubmitEditing={submit}
+        returnKeyType="search"
+        submitBehavior="blurAndSubmit"
+        autoCapitalize="none"
+        autoCorrect={false}
+        multiline
+        maxLength={100}
+        testID="record-list-search"
+      />
+      {q ? (
+        <Button
+          label="Search"
+          accessibilityLabel={label}
+          onPress={submit}
+          testID="record-list-search-submit"
+        />
+      ) : null}
+    </View>
   );
 }
 
@@ -481,6 +596,8 @@ function ParliamentaryList({
               testID="record-list-screen"
               style={styles.page}
               contentInsetAdjustmentBehavior="automatic"
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
               onLayout={onLayout}
               contentContainerStyle={[styles.content, content, foot]}
               data={ready?.rows ?? []}
@@ -488,16 +605,32 @@ function ParliamentaryList({
               onEndReached={() => next()}
               onEndReachedThreshold={0.5}
               ListHeaderComponent={
-                briefsShown ? (
-                  <MachinePill
-                    note={{
-                      title: 'How this was written',
-                      body: [
-                        'An automated summary written by a model; not the record.',
-                      ],
-                    }}
-                  />
-                ) : null
+                <>
+                  {kind === 'speeches' && person ? (
+                    <SpeechSearch key={person} slug={person} name={name} />
+                  ) : kind === 'mentions' ? (
+                    <Text
+                      wordSafe
+                      variant="secondary"
+                      style={styles.intro}
+                      testID="record-list-mentions-note"
+                    >
+                      {name
+                        ? `A mention of “${name}” can come from any speaker. Open the record to see who spoke.`
+                        : 'Open a record to check who spoke.'}
+                    </Text>
+                  ) : null}
+                  {briefsShown ? (
+                    <MachinePill
+                      note={{
+                        title: 'How this was written',
+                        body: [
+                          'An automated summary written by a model; not the record.',
+                        ],
+                      }}
+                    />
+                  ) : null}
+                </>
               }
               ListEmptyComponent={
                 load.status === 'loading' ? (
@@ -509,11 +642,12 @@ function ParliamentaryList({
                   />
                 ) : (
                   <ContentUnavailable
+                    inline
                     symbol="quote.bubble"
                     title={
                       kind === 'speeches'
-                        ? 'No speeches in the record'
-                        : 'No mentions in the record'
+                        ? 'No speeches found'
+                        : 'No mentions found'
                     }
                     testID="record-list-empty"
                   />
@@ -604,6 +738,7 @@ const useStyles = makeStyles((colors) =>
       paddingVertical: rhythm.section,
     },
     content: { paddingBottom: rhythm.section },
+    intro: { paddingVertical: rhythm.tight, gap: rhythm.tight },
     foot: { paddingTop: rhythm.group, gap: rhythm.line },
   }),
 );
