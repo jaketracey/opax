@@ -38,7 +38,10 @@ for (const [register, args] of [['meetings', { minister: 'Chris Minns' }], ['lob
     assert.equal(detail.rows[0].record_id, row.record_id);
     for (const field of ['minister', 'organisation', 'lobbyist', 'registrant', 'principal', 'date']) if (row[field] !== undefined) assert.equal(detail.rows[0][field], row[field]);
     if (register === 'fits') assert.match(out.citations[1].url, /^https:\/\/foreigninfluence\.ag\.gov\.au\/Profile\//);
-    else { assert.equal(row.source_url, null); assert.match(row.source_status, /omitted/); assert.equal(out.citations[1].url, 'https://opax.test/access.json'); }
+    else if (register === 'meetings' && (await asset('/access.json')).ministers['chris minns'].recent[0].source_url) {
+      assert.equal(row.source_url, (await asset('/access.json')).ministers['chris minns'].recent[0].source_url);
+      assert.equal(out.citations[1].url, row.source_url);
+    } else { assert.equal(row.source_url, null); assert.match(row.source_status, /omitted/); assert.equal(out.citations[1].url, 'https://opax.test/access.json'); }
   });
   test('access ' + register + ': empty selection does not invent a register-wide zero', async () => {
     const out = await api.callTool(env, 'access_registers', { register, organisation: 'Zqx Unknown Organisation' });
@@ -108,7 +111,13 @@ test('FITS interval overlap and deduplication count registration terms rather th
 });
 test('access original entry URLs are used when supplied, never replaced with latest diary links', async () => {
   const data = structuredClone(await asset('/access.json'));
-  data.ministers['chris minns'].recent[0].source_url = 'https://register.example/diary/entry-1';
+  const first = data.ministers['chris minns'].recent[0];
+  delete first.source_url;
+  const missing = await api.callTool({ ...env, asset: async () => data }, 'access_registers', { register: 'meetings', minister: 'Chris Minns', limit: 1 });
+  assert.equal(missing.rows[0].source_url, null);
+  assert.match(missing.rows[0].source_status, /omitted/);
+  assert.equal(missing.citations[1].url, 'https://opax.test/access.json');
+  first.source_url = 'https://register.example/diary/entry-1';
   const out = await api.callTool({ ...env, asset: async () => data }, 'access_registers', { register: 'meetings', minister: 'Chris Minns', limit: 1 }); cited(out);
   assert.equal(out.rows[0].source_url, 'https://register.example/diary/entry-1'); assert.equal(out.citations[1].url, out.rows[0].source_url);
   await invalid('access_registers', { register: 'lobbyists', minister: 'Chris Minns' });
