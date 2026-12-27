@@ -1,6 +1,6 @@
 import {victorianSpeechSource} from '../public/next-steps.js';
 import {speechPresentation, joinMixedSpeakers} from '../src/mixed-speakers.ts';
-import {reviewedVicProof} from '../src/vic-hansard-sources.ts';
+import {beforeChamberDecision, reviewedVicProof} from '../src/vic-hansard-sources.ts';
 import {reviewedProof} from '../src/hansard-proof.ts';
 import {pressHeadlineAndText, pressTitle} from '../src/press-title.ts';
 const runInNewContext = (code, context = {}, options) => { context.speechPresentation ??= speechPresentation; context.joinMixedSpeakers ??= joinMixedSpeakers; context.pressHeadlineAndText ??= pressHeadlineAndText; context.pressTitle ??= pressTitle; return baseVM(code, context, options); };
@@ -147,4 +147,16 @@ test('Victorian speech carries the official wrapper and never borrows a proof by
   const sourced = await read({source_url,proof:false});
   assert.equal(sourced.url,source_url);
   assert.equal(sourced.metadata.proof,false);
+});
+
+test('Victorian proof decisions with non-breaking spaces stay outside the member’s words', () => {
+  const spoken = 'First paragraph.\n\nSecond\u00a0paragraph.';
+  const decision = 'Amendment negatived; clause agreed to; clauses 3 to 13 agreed to.';
+  // The Victorian proof for entry 37541#1796 uses NBSP in “clauses 3”.
+  const published = decision.replace('clauses 3', 'clauses\u00a03');
+  assert.equal(beforeChamberDecision(spoken + ' ' + published, decision), spoken);
+  assert.equal(beforeChamberDecision(spoken + ' ' + decision.replace('clauses 3', 'clauses \n  3'), decision), spoken);
+  assert.equal(beforeChamberDecision(spoken + '\n' + decision + '  ', decision), spoken);
+  assert.equal(beforeChamberDecision(spoken + ' ' + published.replace('13', '14'), decision), null);
+  assert.equal(beforeChamberDecision(spoken + ' ' + published + ' More.', decision), null);
 });

@@ -49,6 +49,14 @@ const proofs = new Map<number, {
     digest: '826fea86c468fd3506c9cc59b5d0366260c1a76a090a392976763aa13b1770d1' }],
 ])
 
+export function beforeChamberDecision(text: string, decision: string): string | null {
+  // Use the digest's whitespace rules for the decision (including NBSP),
+  // but keep the original characters and paragraph breaks in the speech.
+  const start = Array.from(text.matchAll(/\S+/g)).at(-decision.split(' ').length)?.index
+  if (start == null || text.slice(start).trimEnd().replace(/\s+/g, ' ') !== decision) return null
+  return text.slice(0, start).trimEnd()
+}
+
 export async function reviewedVicProof(slug: string, speaker: string | null,
   labels: Record<string, unknown>, meta: Record<string, unknown>, text: string) {
   if (labels.source !== 'vic_hansard' || labels.state !== 'vic' || labels.kind !== 'speech'
@@ -64,8 +72,7 @@ export async function reviewedVicProof(slug: string, speaker: string | null,
   // Preserve that text, but keep it out of the member's words and excerpts.
   const metadata = { source_url, proof: true }
   if (!row.decision) return { text, metadata }
-  const body = text.trimEnd()
-  if (!body.endsWith(row.decision)) return null
-  const spoken = body.slice(0, -row.decision.length).trimEnd()
+  const spoken = beforeChamberDecision(text, row.decision)
+  if (!spoken) return null
   return { text: spoken, metadata: { ...metadata, chamber_decision: row.decision, word_count: spoken.split(/\s+/).length } }
 }
