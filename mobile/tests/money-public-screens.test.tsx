@@ -46,7 +46,10 @@ import {
   NavigationRouteContext,
 } from 'expo-router/react-navigation';
 import { unnamedRecipient } from '../src/features/money-public/privacy';
-import { organisationHref } from '../src/features/money-public/routes';
+import {
+  moneyFromWebPath,
+  organisationHref,
+} from '../src/features/money-public/routes';
 import { LinkRow, MoneyRow, ValueRow } from '../src/design/rows';
 import { Screen as PageScreen } from '../src/design/layout';
 import { MoneyList, MoneyStatus } from '../src/features/money-public/parts';
@@ -282,6 +285,60 @@ async function supplierAgencyFixture() {
   money.agency = jest.fn(async () => result);
   return result;
 }
+
+test.each(['contract', 'supplier'] as const)(
+  'opening and sharing the supplier from a %s preserves the agency and supplier IDs',
+  async (kind) => {
+    const {
+      data: { profile },
+    } = await supplierAgencyFixture();
+    const supplier = profile.suppliers[0]!;
+    const contract = profile.contracts.find(
+      (c) => c.supplierId === supplier.id,
+    )!;
+    const params =
+      kind === 'contract'
+        ? { kind, agency: profile.id, id: contract.id }
+        : { kind, agency: profile.id, supplier: supplier.id };
+    Object.assign(mockParams, params);
+    const item = await mount(MoneyItem);
+    const open = item.root
+      .findAllByType(LinkRow)
+      .find((row) => row.props.testID === 'money-item-open-organisation')!;
+    const route = open.props.href;
+    await act(async () => item.unmount());
+    Object.keys(mockParams).forEach((key) => delete mockParams[key]);
+    Object.assign(mockParams, route.params);
+    const record = await mount(MoneyRecord);
+    expect(ids(record)).toContain('money-focus-contracts');
+    const notices = record.root
+      .findAllByType(MoneyRow)
+      .map((row) => row.props.href?.params);
+    expect(notices).toContainEqual(
+      expect.objectContaining({ agency: profile.id, id: contract.id }),
+    );
+    await act(async () => record.unmount());
+
+    const { data } = await loadMoneyItem(params, false);
+    const expected = {
+      pathname: '/money-record',
+      params: { rid: supplier.id, agency: profile.id },
+    };
+    expect(route).toMatchObject(expected);
+    expect(moneyFromWebPath(data.path!)).toMatchObject(expected);
+    if (kind === 'contract')
+      expect(
+        new URL(data.path!, 'https://opax.com.au').searchParams.get('t.q'),
+      ).toBe(contract.id);
+    const fromSupplier = await loadMoneyItem(
+      { ...params, from: supplier.id },
+      false,
+    );
+    expect(
+      fromSupplier.data.onward.some((row) => row.key === 'organisation'),
+    ).toBe(false);
+  },
+);
 
 test('every supplier row in a fixture agency profile opens its supplier record', async () => {
   const record = await supplierAgencyFixture();

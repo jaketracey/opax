@@ -45,9 +45,19 @@ export function moneyItemHref(
   );
 }
 
-/** An organisation's money record: a recipient or supplier id (journey 4.10). */
+/** Grant recipients are located by jurisdiction. Suppliers require an agency. */
 export const organisationHref = (rid: string, name: string, jur = 'federal') =>
   moneyRecordRoute({ rid, jur }, name);
+
+/** The app reads suppliers through the agency. The web table can also find a specific notice. */
+export function supplierPath(
+  supplierId: string,
+  agencyId: string,
+  notice?: string,
+) {
+  const path = `/subject/supplier/${encodeURIComponent(supplierId)}?agency=${encodeURIComponent(agencyId)}`;
+  return notice ? `${path}&t.q=${encodeURIComponent(notice)}` : path;
+}
 
 /**
  * Web paths this group answers natively, through the group's route

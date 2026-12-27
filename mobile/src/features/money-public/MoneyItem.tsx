@@ -18,6 +18,7 @@ import { rhythm } from '../../design/tokens';
 import {
   agencyRoute,
   grantProgramRoute,
+  moneyRecordRoute,
 } from '../../navigation/routes/public-money';
 import { useTitleOnScroll } from '../../navigation/useTitleOnScroll';
 import { useCatalogRecord } from '../bills/useCatalogRecord';
@@ -42,6 +43,7 @@ import { loadRecipientGrant } from './recipient-grant';
 import {
   moneyItemHref,
   organisationHref,
+  supplierPath,
   type MoneyItemKind,
   type MoneyItemParams,
 } from './routes';
@@ -465,7 +467,10 @@ async function readMoneyItem(
                     {
                       key: 'organisation',
                       title: `Open ${supplier.name}`,
-                      href: organisationHref(supplier.id, supplier.name),
+                      href: moneyRecordRoute(
+                        { rid: supplier.id, agency: profile.id },
+                        supplier.name,
+                      ),
                     },
                   ]
                 : []),
@@ -476,7 +481,7 @@ async function readMoneyItem(
             ),
             path:
               organisation && supplier
-                ? `/subject/supplier/${supplier.id}`
+                ? supplierPath(supplier.id, profile.id, c.id)
                 : null,
           },
         };
@@ -515,7 +520,10 @@ async function readMoneyItem(
                   {
                     key: 'organisation',
                     title: `Open ${s.name}`,
-                    href: organisationHref(s.id, s.name),
+                    href: moneyRecordRoute(
+                      { rid: s.id, agency: profile.id },
+                      s.name,
+                    ),
                   },
                 ]
               : []),
@@ -528,7 +536,7 @@ async function readMoneyItem(
               : '',
             s.organisation ? '' : privateNote,
           ].filter(Boolean),
-          path: s.organisation ? `/subject/supplier/${s.id}` : null,
+          path: s.organisation ? supplierPath(s.id, profile.id) : null,
         },
       };
     }

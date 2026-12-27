@@ -86,6 +86,7 @@ import {
 } from './organisation';
 import { moneyPartyGroups, PartyDot, PartyMoneyRow, rowCompact } from './parts';
 import { useRefreshColours } from '../money-public/parts';
+import { supplierPath } from '../money-public/routes';
 import {
   bothRegistersCaveat,
   filtersFromParams,
@@ -1404,7 +1405,7 @@ function SupplierBody({
     <Page
       title={supplier.name}
       share={{
-        path: `/subject/supplier/${encodeURIComponent(supplier.id)}`,
+        path: supplierPath(supplier.id, agency.id),
         title: supplier.name,
       }}
       refreshing={refreshing}
