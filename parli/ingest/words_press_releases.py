@@ -167,6 +167,10 @@ VIC_PREMIER_FULL_NAMES = {
 # not match (speeches-press-014).
 _VIC_PREMIER_TITLE_RE = re.compile(
     r"^(?:statement\s+(?:from|by)\s+the\s+premier\b|premier['\u2019]s\s+speech\b)", re.I)
+# www.premier.vic.gov.au/statement-hon-matthew-guy explicitly names
+# the issuer. Only accept an entire byline, never a name mentioned in a topic.
+_VIC_NAME = r"[A-Z](?:['’\-]?[^\W\d_])+"
+_VIC_NAMED_TITLE_RE = re.compile(rf"Statement from the Hon\. ({_VIC_NAME} {_VIC_NAME})")
 
 
 def government_for(jurisdiction: str, date: Optional[str]) -> tuple[Optional[str], Optional[str]]:
@@ -482,6 +486,9 @@ _POLITICIAN_ROLE_RE = re.compile(
     r"Premier|Minister|Treasurer|Attorney|Member for|Parliamentary Secretary|Leader|Speaker",
     re.I)
 _NAME_PARTICLES = {"De", "Van", "Da", "Di", "Le", "Du", "Della", "St"}
+_VIC_QUOTE_RE = re.compile(
+    r"^((?:Deputy )?Premier(?: and [\w '’\-]+)?|Attorney-General|Treasurer|Minister for [\w '’\-]+), "
+    rf"({_VIC_NAME} {_VIC_NAME}), said:? [\"“](?=\S)", re.M)
 
 
 def parse_attributable(text: str) -> list[dict]:
@@ -560,8 +567,15 @@ def fetch_vic_page(session: PoliteSession, slug: str) -> Optional[dict]:
     gov, party = government_for("vic", date)
     title = re.sub(r"\s+", " ", data.get("title") or "").strip()
     speaker, role = lead.get("name"), lead.get("role")
+    speaker_raw = lead.get("raw")
     speaker_from = "attributable" if politicians else None
-    if not politicians and _VIC_PREMIER_TITLE_RE.match(title):
+    named = _VIC_NAMED_TITLE_RE.fullmatch(title)
+    if not politicians and named:
+        speaker_raw = named.group(1)
+        speaker = normalize_speaker(speaker_raw)
+        speaker_from = "title"
+        party = None  # The printed name alone does not establish party membership.
+    elif not politicians and _VIC_PREMIER_TITLE_RE.match(title):
         # No "Quotes attributable to" line, but the title names the Premier as the
         # author: the Premier in office on the date, as NSW Premier releases already
         # are (speeches-press-014). The office is always set; the name only for a
@@ -569,18 +583,23 @@ def fetch_vic_page(session: PoliteSession, slug: str) -> Optional[dict]:
         role = "Premier"
         speaker = VIC_PREMIER_FULL_NAMES.get(gov.split(" (")[0]) if gov else None
         speaker_from = "title"
+    # In the December 2026 format, "Office, Name, said: …" credits a quotation.
+    # It does not establish who issued the release, even for the first quote.
+    quoted = [{"role": office, "name": name}
+              for office, name in dict.fromkeys(_VIC_QUOTE_RE.findall(text))]
     return _row(
         "vic", slug,
         url=f"{VIC_BASE}/{slug}",
         title=title,
         date=date, release_type="Media Release",
-        speaker_raw=lead.get("raw"), speaker=speaker, role=role,
+        speaker_raw=speaker_raw, speaker=speaker, role=role,
         party=party if speaker else None, government=gov,
         body_html=body_html or None, body_text=text,
         subjects="; ".join(filter(None, (
             str(t.get("name") or t.get("text") or "") if isinstance(t, dict) else str(t)
             for t in (data.get("topicTags") or [])))) or None,
         extra_json={"speakers": speakers, "nid": data.get("nid"), "speaker_from": speaker_from,
+                    **({"quoted_speakers": quoted} if quoted else {}),
                     "location": (data.get("details") or {}).get("location")},
     )
 

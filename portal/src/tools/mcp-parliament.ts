@@ -281,6 +281,7 @@ export const hansardSearch: ToolDefinition = {
     record_id: { type: 'string' }, title: { type: 'string' }, speaker: nullable('string'), party: nullable('string'), date: nullable('string'), chamber: nullable('string'), jurisdiction: nullable('string'),
     excerpt: { type: 'string', description: 'Verbatim from the source. May end mid-speech: see text_truncated.' }, text_truncated: { type: 'boolean' },
     url: { type: 'string', description: 'OPAX record page.' }, source_url: { ...nullable('string'), description: 'The original Hansard record, where known.' },
+    proof: { type: 'boolean', description: 'When true, the contribution is from a proof transcript and may be corrected.' },
     speaker_attribution: nullable('string'), text_scope: nullable('string'), text_offset: nullable('integer'), text_length: nullable('integer'),
   }, required: ['record_id', 'title', 'excerpt', 'url'] }, { candidates: { type: 'array', items: { type: 'string' }, description: 'Roster names to choose from when the speaker did not resolve.' } }),
   identifierFields: ['speaker'],
@@ -304,6 +305,7 @@ export const hansardSearch: ToolDefinition = {
         const excerpt = String(row.excerpt ?? ''), short = !full(args) && !args.record_id && excerpt.length > 360
         return { record_id: row.record_id, title: row.title, speaker: row.speaker ?? null, party: row.party ?? null, date: row.date ?? null, chamber: row.chamber ?? null, jurisdiction: row.jurisdiction ?? null,
           excerpt: short ? clip(excerpt, 360) : excerpt, text_truncated: short || row.text_truncated === true, url: row.url, source_url: row.source_url ?? null,
+          ...(row.proof === true ? { proof: true } : {}),
           ...(full(args) || args.record_id ? { speaker_attribution: row.speaker_attribution ?? null, text_scope: row.text_scope ?? null, text_offset: row.text_offset ?? null, text_length: row.text_length ?? null } : {}) }
       }),
       ...(data.candidates ? { candidates: data.candidates } : {}),

@@ -27,16 +27,22 @@ const fullTitle = (h: Recording) => `${h.committee} · ${date(h)}`
 
 export async function videoIndex(read: ReadAsset) {
   const data = await read<VideoIndex>('/hubs/estimates-video.json').catch(() => null)
-  return data?.hearings?.length ? data : null
+  return data?.hearings?.length || data?.recordings?.length ? data : null
 }
 
 // Only a published hearing key can select a transcript. Never accept a URL or evidence from the client.
 export async function readHearing(read: ReadAsset, ref: unknown) {
   if (typeof ref !== 'string' || !/^\d{5}$/.test(ref)) return null
   const hearing = (await videoIndex(read))?.hearings.find(h => h.ref === ref)
-  if (!hearing) return null
-  const data = await read<{ ref: string; turns: HearingTurn[] }>(`/hubs/hearing-turns/${ref}.json`).catch(() => null)
-  return data?.ref === ref && data.turns?.length ? { hearing, turns: data.turns } : null
+  return hearing ? readTranscript(read, hearing) : null
+}
+
+async function readTranscript(read: ReadAsset, hearing: Hearing) {
+  const data = await read<{ ref: string; turns: HearingTurn[] }>(`/hubs/hearing-turns/${hearing.ref}.json`).catch(() => null)
+  if (data?.ref !== hearing.ref || !data.turns?.length) return null
+  // Never show an exchange or answer against a partial export missing a cited turn.
+  if (hearing.highlights.some(item => item.seq.some(seq => !data.turns[seq-1]))) return null
+  return { hearing, turns: data.turns }
 }
 
 export function pageLabel(turn: HearingTurn) {
@@ -54,10 +60,16 @@ function card(h: Hearing) {
   </a>`
 }
 
+function watchLinks(h: Recording) {
+  return h.videos.map((v,i) => {
+    const label = h.videos.length === 1 ? 'Watch' : 'Part ' + (i+1)
+    return `<a aria-label="${label} · ${esc(fullTitle(h))} on YouTube" href="${watchUrl(v.id)}">${label}</a>`
+  }).join(' · ')
+}
+
 function recordingLinks(recordings: Recording[]) {
-  return `<p>OPAX doesn’t yet have Hansard for these hearings. Watch them on Parliament’s YouTube channel.</p>
-    <ul class="ui-list" role="list">${recordings.map(h => `<li>${esc(fullTitle(h))} · ${h.videos.map((v,i) =>
-      `<a href="${watchUrl(v.id)}">${h.videos.length === 1 ? 'Watch' : 'Part ' + (i+1)}</a>`).join(' · ')}</li>`).join('')}</ul>`
+  return `<p>OPAX doesn’t yet have Hansard for ${recordings.length === 1 ? 'this hearing' : 'these hearings'}. Watch on Parliament’s YouTube channel.</p>
+    <ul class="ui-list" role="list">${recordings.map(h => `<li>${esc(fullTitle(h))} · ${watchLinks(h)}</li>`).join('')}</ul>`
 }
 
 export function videoPreview(index: VideoIndex, showAll = false) {
@@ -72,18 +84,22 @@ export function videoPreview(index: VideoIndex, showAll = false) {
 }
 
 function listing(index: VideoIndex, footer: HubFooterConfig) {
-  const description = 'Watch senators question ministers and officials about public spending. Read the highlights or ask a question using the evidence from that day.'
+  const description = 'Watch senators question ministers and officials about public spending. Where OPAX has Hansard, you can read highlights or ask a question about that day’s evidence.'
   const { hearings, recordings } = index
-  const groups = new Map<string, Hearing[]>()
-  for (const h of hearings) groups.set(h.date, [...(groups.get(h.date) ?? []), h])
+  // Count committee days, including hearings with only a recording, once per hearing.
+  const total = hearings.length + recordings.length
+  const days = [...new Set([...hearings, ...recordings].map(h => h.date))].sort().reverse()
+  const groups = days.map(day => ({ day, rows: hearings.filter(h => h.date === day), videos: recordings.filter(h => h.date === day) }))
+  const firstVideoOnly = groups.find(g => g.videos.length)
+  const coverage = firstVideoOnly ? ` · <a href="#recordings-${firstVideoOnly.day}">${recordings.length} video only</a>` : ''
   const body = `<div class="ui-page-head" data-estimates-video><h1>${title}</h1><p class="ui-lede">${description}</p>
-    <p class="ui-page-meta">${hearings.length} hearings with Hansard · <a href="/estimates">All estimates transcripts</a></p></div>
-    <nav class="video-kinds" aria-label="Hearing dates"><ul role="list">${[...groups].map(([day, rows]) =>
-      `<li><a class="ui-chip" href="#day-${day}">${esc(date(rows[0]))} <span class="video-kind-count">${rows.length}</span></a></li>`).join('')}</ul></nav>
-    ${[...groups].map(([day, rows]) => `<section class="ui-section hearing-day" id="day-${day}">
-      <h2 class="ui-section-title">${esc(date(rows[0]))}</h2><div class="hearing-grid">${rows.map(card).join('')}</div></section>`).join('')}
-    ${recordings.length ? `<section class="ui-section"><h2 class="ui-section-title">More recordings</h2>
-    ${recordingLinks(recordings)}</section>` : ''}
+    <p class="ui-page-meta">${total} ${total === 1 ? 'hearing' : 'hearings'} · ${hearings.length} with Hansard${coverage} · <a href="/estimates">All estimates transcripts</a></p></div>
+    <nav class="video-kinds" aria-label="Hearing dates"><ul role="list">${groups.map(({ day, rows, videos }) =>
+      `<li><a class="ui-chip" href="#day-${day}">${esc(shortDate(day))} <span class="video-kind-count">${rows.length + videos.length}</span></a></li>`).join('')}</ul></nav>
+    ${groups.map(({ day, rows, videos }) => `<section class="ui-section hearing-day" id="day-${day}">
+      <h2 class="ui-section-title">${esc(shortDate(day))}</h2>
+      ${rows.length ? `<div class="hearing-grid">${rows.map(card).join('')}</div>` : ''}
+      ${videos.length ? `<h3 class="ui-subsection-title hub-section" id="recordings-${day}">Video only</h3>${recordingLinks(videos)}` : ''}</section>`).join('')}
     <p class="ui-page-meta">Recordings from the <a href="${esc(index.channel)}">Australian Parliament House Streaming Portal</a>. Summaries use Committee Hansard.</p>`
   const jsonLd = { '@type': 'ItemList', itemListElement: hearings.map((h,i) => ({ '@type': 'ListItem', position: i+1, name: fullTitle(h), url: 'https://opax.com.au' + pathFor(h) })) }
   return { title, description, html: hubShell(body, footer, trail('/video/senate', title)), jsonLd, status: 200 }
@@ -100,10 +116,17 @@ function detail(h: Hearing, turns: HearingTurn[], footer: HubFooterConfig) {
   const highlights = h.highlights.map(item => {
     const quotes = item.seq.map(seq => turns[seq-1])
     const pages = [...new Set(quotes.flatMap(t => t.pages))].sort((a,b) => a-b)
+    // Adjacent excerpts can be many pages apart. Keep omissions outside the quoted evidence.
+    const gaps = item.seq.map((seq, i) => i ? seq - item.seq[i-1] - 1 : 0)
+    const label = gaps.some(Boolean) ? 'Read selected excerpts' : 'Read the exchange'
+    const evidence = quotes.map((t, i) => {
+      const gap = gaps[i]
+      const note = gap < 0 ? 'Earlier in the hearing' : `${gap} speaking ${gap === 1 ? 'turn' : 'turns'} omitted`
+      return `${gap ? `<p class="ui-row-meta">${note}</p>` : ''}<blockquote><strong>${esc(t.speaker)} · ${pageLabel(t)}</strong><p>${escapeTurn(t.text)}</p></blockquote>`
+    }).join('')
     return `<article><h3>${esc(item.title)}</h3><p>${esc(item.text)}</p>
-      <details><summary>Read the exchange · ${pages.length > 1 ? 'pp.' : 'p.'} ${pages.join(', ')}</summary>
-      ${quotes.map(t => `<blockquote><strong>${esc(t.speaker)} · ${pageLabel(t)}</strong><p>${escapeTurn(t.text)}</p></blockquote>`).join('')}
-      </details></article>`
+      <details><summary>${label} · ${pages.length > 1 ? 'pp.' : 'p.'} ${pages.join(', ')}</summary>
+      ${evidence}</details></article>`
   }).join('')
   const body = `<div class="ui-page-head" data-estimates-video>
     <p class="hearing-kicker">Senate estimates · ${esc(date(h))}</p><h1>${esc(h.committee)}</h1>
@@ -126,7 +149,7 @@ function detail(h: Hearing, turns: HearingTurn[], footer: HubFooterConfig) {
       </section>
     </div>
     <section class="ui-section hearing-summary"><h2 class="ui-section-title">Hearing highlights</h2>
-      <p class="ui-row-meta">${esc(h.revision)} Hansard. ${h.revision === 'Proof' ? 'The official transcript may include corrections. ' : ''}<a href="${esc(h.source)}">Open Hansard on ParlInfo</a></p>
+      <p class="ui-row-meta">${esc(h.revision)} Hansard. ${h.revision === 'Proof' ? 'The official transcript may include corrections. ' : ''}Page numbers refer to Hansard. OPAX has no matching video timestamps. <a href="${esc(h.source)}">Open Hansard on ParlInfo</a></p>
       ${highlights}
       <p class="ui-row-meta">${esc(MACHINE_NOTICE_STORED)}</p>
     </section>
@@ -138,13 +161,23 @@ function detail(h: Hearing, turns: HearingTurn[], footer: HubFooterConfig) {
 }
 
 export async function estimatesVideoPage(read: ReadAsset, ref: string | null, footer: HubFooterConfig = {}) {
-  if (ref === null) {
-    const index = await videoIndex(read)
-    if (index) return listing(index, footer)
-  } else {
-    const record = await readHearing(read, ref)
-    if (record) return detail(record.hearing, record.turns, footer)
+  const index = ref === null || /^\d{5}$/.test(ref) ? await videoIndex(read) : null
+  if (index && ref === null) return listing(index, footer)
+  const hearing = index?.hearings.find(h => h.ref === ref)
+  if (hearing) {
+    const record = await readTranscript(read, hearing)
+    if (record) return detail(hearing, record.turns, footer)
   }
-  return { title: 'Hearing unavailable', description: 'This hearing is unavailable.', jsonLd: null, status: 404,
-    html: hubShell(`<h1>Hearing unavailable</h1><a href="/video/senate">Browse Senate video</a>`, footer) }
+  // Keep missing detail URLs out of the catalogue. Recover known recordings without
+  // offering highlights or Ask, and distinguish an asset failure from a missing transcript.
+  const recording = hearing ?? index?.recordings.find(h => h.ref === ref)
+  const heading = recording ? fullTitle(recording) : 'Hearing unavailable'
+  const description = hearing ? 'OPAX couldn’t load this transcript.'
+    : recording ? 'OPAX doesn’t yet have Hansard for this hearing.' : 'This hearing is unavailable.'
+  const body = `<div class="ui-page-head"><h1>${esc(heading)}</h1><p class="ui-lede">${description}</p></div>
+    ${recording ? `<p>Watch on Parliament’s YouTube channel · ${watchLinks(recording)}</p>
+      ${hearing ? `<p><a href="${esc(hearing.source)}">Open ${esc(hearing.revision)} Hansard on ParlInfo</a></p>` : ''}
+      <p><a href="/estimates/${recording.date.slice(0,7)}">This round’s transcripts</a></p>` : ''}
+    <p>${ref !== null ? `<a href="${ESTIMATES_VIDEO}">All estimates videos</a> · ` : ''}<a href="/video/senate">Browse Senate video</a></p>`
+  return { title: heading, description, jsonLd: null, status: 404, html: hubShell(body, footer) }
 }

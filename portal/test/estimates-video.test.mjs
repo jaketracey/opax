@@ -24,6 +24,15 @@ test('published hearing cards, both parts, local highlights and Ask share one tr
   const html = await (await worker.fetch('/video/estimates')).text();
   assert.equal(html.match(/class="hearing-card"/g).length, index.hearings.length);
   assert.doesNotMatch(html, /youtube-nocookie\.com\/embed|data-video-id=/);
+  const listing = JSDOM.fragment(html);
+  const meta = listing.querySelector('[data-estimates-video] .ui-page-meta');
+  const {hearings, recordings} = index;
+  assert.ok(meta.textContent.includes(`${hearings.length + recordings.length} hearings · ${hearings.length} with Hansard · ${recordings.length} video only`));
+  assert.ok(listing.querySelector(meta.querySelector('a').getAttribute('href')).textContent.includes('Video only'));
+  const lastDay = listing.querySelector('#day-2026-10-29');
+  assert.equal(listing.querySelector('a[href="#day-2026-10-29"] .video-kind-count').textContent, '4');
+  assert.equal(lastDay.querySelectorAll('.hearing-card').length, 2);
+  assert.ok(lastDay.querySelector('#recordings-2026-10-29'));
   for (const h of october) {
     assert.ok(html.includes(`href="/video/estimates/${h.ref}"`));
     const page = await (await worker.fetch('/video/estimates/' + h.ref)).text();
@@ -32,15 +41,23 @@ test('published hearing cards, both parts, local highlights and Ask share one tr
     assert.match(page, /src="\/estimates-video\.js"/);
     assert.doesNotMatch(page, /youtube-nocookie\.com\/embed|src="\/app\.js/);
     assert.deepEqual([...page.matchAll(/data-video-id="([^"]+)"/g)].map(m => m[1]), h.videos.map(v => v.id));
+    assert.match(page, /video timestamps/);
     assert.equal(h.highlights.length, 3);
     const turns = JSON.parse(await readFile(join(root, 'hubs/hearing-turns', h.ref + '.json'))).turns;
     const highlights = JSDOM.fragment(page).querySelectorAll('.hearing-summary article');
     assert.equal(highlights.length, h.highlights.length);
     for (const [i, hl] of h.highlights.entries()) {
-      const quotes = highlights[i].querySelectorAll('blockquote p');
+      const quotes = highlights[i].querySelectorAll('blockquote');
       assert.equal(quotes.length, hl.seq.length);
+      const continuous = hl.seq.at(-1) - hl.seq[0] + 1 === hl.seq.length;
+      const label = continuous ? 'Read the exchange' : 'Read selected excerpts';
+      assert.ok(highlights[i].querySelector('summary').textContent.startsWith(label));
       for (const [j, seq] of hl.seq.entries()) {
-        assert.equal(quotes[j].textContent, turns[seq-1].text, `hearing ${h.ref}, turn ${seq}`);
+        assert.equal(quotes[j].querySelector('p').textContent, turns[seq-1].text, `hearing ${h.ref}, turn ${seq}`);
+        const gap = j ? seq - hl.seq[j-1] - 1 : 0;
+        const previous = quotes[j].previousElementSibling;
+        if (gap) assert.equal(previous.textContent, `${gap} speaking ${gap === 1 ? 'turn' : 'turns'} omitted`);
+        else assert.equal(previous.tagName, j ? 'BLOCKQUOTE' : 'SUMMARY');
       }
       const result = await (await ask(h.ref, hl.question)).json();
       assert.equal(result.answer, hl.text);
@@ -51,9 +68,25 @@ test('published hearing cards, both parts, local highlights and Ask share one tr
   }
   for (const h of index.recordings) {
     assert.ok(!html.includes(`href="/video/estimates/${h.ref}"`));
-    for (const v of h.videos) assert.ok(html.includes('watch?v=' + v.id));
-    assert.equal((await worker.fetch('/video/estimates/' + h.ref)).status, 404);
+    const expected = h.videos.map(v => 'https://www.youtube.com/watch?v=' + v.id);
+    const day = listing.querySelector('#day-' + h.date);
+    for (const url of expected) assert.ok(day.querySelector('a[href="' + url + '"]'));
+    const response = await worker.fetch('/video/estimates/' + h.ref);
+    assert.equal(response.status, 404);
+    const recovery = JSDOM.fragment(await response.text()).querySelector('.hub-page');
+    assert.ok(recovery.textContent.includes(h.committee));
+    assert.ok(recovery.textContent.includes(day.querySelector('h2').textContent));
+    assert.match(recovery.textContent, /OPAX doesn’t yet have Hansard/);
+    assert.deepEqual([...recovery.querySelectorAll('a[href*="watch?v="]')].map(a => a.href), expected);
+    assert.ok(recovery.querySelector(`a[href="/estimates/${h.date.slice(0,7)}"]`));
+    assert.ok(recovery.querySelector('a[href="/video/estimates"]'));
+    assert.equal(recovery.querySelector('form[data-hearing], iframe, [data-video-id], a[href*="parlinfo"]'), null);
   }
+  const missing = await worker.fetch('/video/estimates/00000');
+  assert.equal(missing.status, 404);
+  const fallback = JSDOM.fragment(await missing.text()).querySelector('.hub-page');
+  assert.ok(fallback.querySelector('a[href="/video/estimates"]'));
+  assert.equal(fallback.querySelector('a[href*="watch?v="], form[data-hearing]'), null);
   const result = await (await ask('30040', 'What was the evidence on negative equity?')).json();
   assert.ok(result.sources.some(s => /negative equity/i.test(s.snippet)));
   assert.ok(result.sources.every(s => s.resource.startsWith('committees/estimate/30040/')));
@@ -64,10 +97,44 @@ test('published hearing cards, both parts, local highlights and Ask share one tr
   assert.deepEqual(outbound, [], 'no model call or network access to build, read, or ask without a key');
 });
 
-test('a long Hansard turn preserves literal markup on both sides of the metadata limit', async () => {
+async function loadVideoModule() {
   const compiled = await build({entryPoints:[new URL('../src/estimates-video.ts', import.meta.url).pathname],
     bundle:true, write:false, platform:'browser', format:'esm', external:['node:*']});
-  const {estimatesVideoPage} = await importBundle(compiled.outputFiles[0].text, 'estimates-video');
+  return importBundle(compiled.outputFiles[0].text, 'estimates-video');
+}
+
+test('a recording-only day remains reachable without a transcript or an Ask form', async () => {
+  const {estimatesVideoPage} = await loadVideoModule();
+  const recording = {ref:'12345', committee:'Economics', date:'2026-10-29', videos:[{id:'MLMa4-tTQlE'}]};
+  const read = async () => ({hearings:[], recordings:[recording], channel:'https://www.youtube.com/@AUSParliamentLive'});
+  const page = await estimatesVideoPage(read, null);
+  assert.equal(page.status, 200);
+  const listing = JSDOM.fragment(page.html);
+  assert.match(listing.querySelector('.ui-page-meta').textContent, /1 hearing · 0 with Hansard · 1 video only/);
+  assert.ok(listing.querySelector('#day-2026-10-29 a[href="https://www.youtube.com/watch?v=MLMa4-tTQlE"]'));
+  assert.equal(listing.querySelector('.hearing-grid, form[data-hearing]'), null);
+});
+
+test('missing, mismatched or truncated turns preserve links to the known transcript and recording', async () => {
+  const {estimatesVideoPage, readHearing} = await loadVideoModule();
+  const hearing = {ref:'12345', committee:'Economics', date:'2026-10-29', revision:'Proof',
+    source:'https://parlinfo.aph.gov.au/example', videos:[{id:'MLMa4-tTQlE'}], highlights:[{seq:[2]}]};
+  const turns = [{speaker:'Chair', pages:[1], text:'Opening'}];
+  for (const asset of [null, {ref:'12346', turns:[...turns,...turns]}, {ref:hearing.ref, turns}]) {
+    const read = async path => path === '/hubs/estimates-video.json' ? {hearings:[hearing], recordings:[]} : asset;
+    const page = await estimatesVideoPage(read, hearing.ref);
+    assert.equal(page.status, 404);
+    const body = JSDOM.fragment(page.html);
+    assert.match(body.querySelector('.ui-lede').textContent, /couldn’t load/);
+    assert.ok(body.querySelector('a[href="https://parlinfo.aph.gov.au/example"]'));
+    assert.ok(body.querySelector('a[href="https://www.youtube.com/watch?v=MLMa4-tTQlE"]'));
+    assert.equal(body.querySelector('form[data-hearing], .hearing-summary'), null);
+    assert.equal(await readHearing(read, hearing.ref), null);
+  }
+});
+
+test('a long Hansard turn preserves literal markup on both sides of the metadata limit', async () => {
+  const {estimatesVideoPage} = await loadVideoModule();
   const text = `<b>Opening</b> & "quoted"\n${'Evidence. '.repeat(550)}\n</p><em>Closing</em> &amp; 'end'`;
   const hearing = {ref:'12345', committee:'Economics', date:'2026-10-28', revision:'Proof',
     source:'https://parlinfo.aph.gov.au/', videos:[], summary:'Summary',

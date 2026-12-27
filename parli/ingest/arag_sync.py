@@ -203,6 +203,7 @@ def map_speech(row: sqlite3.Row) -> dict:
     # is at the table. A witness is never a member; the label lets the portal
     # say so, and the position and organisation come from the attendance list.
     speaker_type = _optional_column(row, "speaker_type")
+    vic_proof = _optional_column(row, "vic_proof") if row["source"] == "vic_hansard" else None
     role = _optional_column(row, 'chair_role') or (chair_role(row['party']) if row['source'] == 'openaustralia' else None)
     if role:
         speaker_type = 'chair'
@@ -244,6 +245,7 @@ def map_speech(row: sqlite3.Row) -> dict:
                 "electorate": None if is_witness else row["electorate"],
                 "word_count": row["word_count"],
                 "date": date,
+                **({"proof": bool(vic_proof)} if vic_proof in (0, 1) else {}),
                 **{k: _optional_column(row, k) for k in ('gid', 'oa_office_id', 'citation_anchor', 'talktype',
                                                       'source_url', 'source_attribution', 'source_party', 'party_basis')
                    if _optional_column(row, k) is not None},

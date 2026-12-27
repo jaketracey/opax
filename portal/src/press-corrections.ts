@@ -117,6 +117,11 @@ const victoria: Record<string, [string, string?]> = {
 
 const premierSlug = 'press-vic-statement-premier-0'
 const premierTitle = 'Ben Carroll — Statement from the Premier — 2026-12-18'
+// https://www.premier.vic.gov.au/statement-hon-matthew-guy names its issuer
+// in the headline. The Tide page and indexed metadata share the same node ID.
+const guySlug = 'press-vic-statement-hon-matthew-guy'
+const guyHeadline = 'Statement from the Hon. Matthew Guy'
+const guyTitle = guyHeadline + ' — 2026-12-08'
 
 /** Recent listings may carry only the slug and full index title. */
 export function correctedPressTitle(slug: string, title: string): string
@@ -124,6 +129,7 @@ export function correctedPressTitle(slug: string, title: string | null | undefin
 export function correctedPressTitle(slug: string, title: string | null | undefined): string | null | undefined {
   if (!title || !slug.startsWith('press-')) return title
   if (slug === premierSlug && title === premierTitle) return title.replace('Ben Carroll', 'Jess Wilson')
+  if (slug === guySlug && title === guyTitle) return 'Matthew Guy — ' + title
   const days = queensland[slug]
   return days && title.endsWith(' — ' + days[0]) ? title.slice(0, -10) + days[1] : title
 }
@@ -166,6 +172,10 @@ export function correctPressResource<T extends PressResource>(slug: string, reso
       label('party') !== (speaker ? 'Labor' : undefined)) return resource
   const premier = slug === premierSlug
   if (premier && (title !== premierTitle || metadata.speaker_from !== 'title' || metadata.role !== 'Premier')) return resource
+  const guy = slug === guySlug && title === guyTitle && metadata.headline === guyHeadline &&
+    metadata.nid === '72e1e1e6-7915-4745-a71e-7f3621829fc0' && metadata.speaker_from == null &&
+    metadata.speaker_raw == null && metadata.role == null && Array.isArray(metadata.speakers) && !metadata.speakers.length
+  const issuer = premier ? 'Jess Wilson' : guy ? 'Matthew Guy' : null
 
   // These Labor labels were inferred from the outgoing state government.
   // A coalition does not establish any individual signatory's party.
@@ -173,7 +183,8 @@ export function correctPressResource<T extends PressResource>(slug: string, reso
     c.labelset === 'government' ? { ...c, label: 'Wilson (Coalition)' } : c)
   return {
     ...resource,
-    ...(premier ? { title: correctedPressTitle(slug, title), origin: { ...origin, collaborators: ['Jess Wilson'] } } : {}),
+    ...(issuer ? { title: correctedPressTitle(slug, title), origin: { ...origin, collaborators: [issuer] } } : {}),
+    ...(guy ? { extra: { ...extra, metadata: { ...metadata, speaker_from: 'title', speaker_raw: issuer } } } : {}),
     usermetadata: { ...usermetadata, classifications },
   }
 }

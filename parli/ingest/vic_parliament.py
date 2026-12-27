@@ -32,10 +32,11 @@ import re
 import sqlite3
 import sys
 import time
+from dataclasses import dataclass
 from datetime import datetime
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
 from parli.schema import get_db, init_db
 
@@ -228,7 +229,9 @@ def _parse_speaker_attribution(text: str) -> tuple[str, str]:
     """
     m = SPEAKER_ELECTORATE_RE.match(text.strip().rstrip(":").strip())
     if m:
-        return m.group(1).strip(), m.group(2).strip()
+        # Chair bylines can have only the time, e.g. The SPEAKER (11:33).
+        electorate = m.group(2).strip()
+        return m.group(1).strip(), "" if re.fullmatch(r"\d{1,2}:\d{2}", electorate) else electorate
     return text.strip().rstrip(":").strip(), ""
 
 
@@ -246,6 +249,35 @@ def _detail_page(url: str) -> BeautifulSoup:
     if not soup.select_one("div.HpsHansard"):
         raise IncompleteSitting(f"Missing Hansard content at {url}")
     return soup
+
+
+# HpsContinued is also used for genuine continuations of a speech. Only
+# recognise the publisher's notices and stand-alone procedural decisions.
+_PROGRESSIVE = re.compile(
+    r"^\[?(?:This Hansard report will be completed|"
+    r"The Legislative (?:Council|Assembly) report is being published progressively)\b", re.I,
+)
+_DECISION = re.compile(
+    r"(?:Further notice given|(?:Motion|Amendment|Clause|New clause) (?:agreed to|negatived)"
+    r"(?:; clauses?(?: \d+(?: to \d+)?)? (?:agreed to|negatived))*)\.", re.I,
+)
+
+
+def _progressive_notice(span: Tag) -> bool:
+    return bool(_PROGRESSIVE.match(" ".join(span.get_text(" ", strip=True).split())))
+
+
+def _procedural_paragraph(p: Tag) -> bool:
+    """Keep lists, genuine continuations and inline emphasis in a member's text."""
+    span = p.find("span", recursive=False)
+    if not span or p.get_text(strip=True) != span.get_text(strip=True):
+        return False
+    classes = span.get("class", [])
+    if "HpsPps" in classes or "NormalBold" in classes:
+        return True
+    return "HpsContinued" in classes and (
+        _progressive_notice(span) or bool(_DECISION.fullmatch(" ".join(span.get_text().split())))
+    )
 
 
 def scrape_sitting_day(online_href: str, chamber: str, sitting_date: str) -> list[dict]:
@@ -271,12 +303,14 @@ def scrape_sitting_day(online_href: str, chamber: str, sitting_date: str) -> lis
     entries.setdefault(first_id, set())
 
     speeches = []
+    progressive = False
     for entry_id in sorted(entries, key=lambda key: int(key.rsplit("-", 1)[1])):
+        entry_url = f"{BASE_URL}/parliamentary-activity/hansard/hansard-details/{entry_id}"
         if entry_id == first_id:
             page = soup
         else:
             time.sleep(REQUEST_DELAY)
-            page = _detail_page(f"{BASE_URL}/parliamentary-activity/hansard/hansard-details/{entry_id}")
+            page = _detail_page(entry_url)
         # A valid entry may be procedural. Check the linked speaker anchors
         # before the text cleaner removes interjections and short passages.
         # The index numbers repeat appearances across the whole sitting (100X8),
@@ -286,26 +320,47 @@ def scrape_sitting_day(online_href: str, chamber: str, sitting_date: str) -> lis
                            for el in page.select('.HpsHansard [data-js-hook="speech-wrapper"][id]'))
         if expected - wrappers:
             raise IncompleteSitting(f"Missing linked speech wrappers in {entry_id}")
-        speeches.extend(_extract_speeches_from_page(page, chamber, sitting_date))
+        progressive |= any(_progressive_notice(span) for span in page.select(
+            ".HpsHansard .HpsPps, .HpsHansard .HpsContinued"))
+        speeches.extend(_extract_speeches_from_page(page, chamber, sitting_date, entry_url=entry_url))
+    if progressive:
+        # A notice can occur in an otherwise empty final entry.
+        for row in speeches:
+            row["progressive"] = True
     return speeches
 
 
+@dataclass
+class _Turn:
+    member_id: str
+    speaker_name: str
+    electorate: str
+    topic: str
+    wrappers: list[Tag]
+
+
 def _extract_speeches_from_page(
-    soup: BeautifulSoup, chamber: str, sitting_date: str,
+    soup: BeautifulSoup, chamber: str, sitting_date: str, *, entry_url: str | None = None,
 ) -> list[dict]:
     """Extract speech records from a single Hansard detail page."""
     hansard_div = soup.find("div", class_="HpsHansard")
     if not hansard_div:
         return []
 
-    speeches = []
-    current_topic = ""
+    turns = []
+    active = None
+    current_topic = subject = repeat_topic = ""
     current_proceeding = ""
 
     # Track proceeding and topic headings as we traverse
     for el in hansard_div.children:
         if not hasattr(el, "name") or not el.name:
             continue
+
+        # A heading, division or other block ends the preceding turn.
+        is_wrapper = el.name == "div" and el.get("data-js-hook") == "speech-wrapper"
+        if not is_wrapper:
+            active = None
 
         # Check for heading spans in <p> tags
         if el.name == "p":
@@ -316,115 +371,115 @@ def _extract_speeches_from_page(
 
             subj_span = el.find("span", class_="HpsSubjectHeading")
             if subj_span:
-                current_topic = subj_span.text.strip()
+                current_topic = subject = repeat_topic = subj_span.text.strip()
                 continue
 
             subproc_span = el.find("span", class_="HpsSubproceedingHeading")
             if subproc_span:
                 # Sub-proceeding (e.g. "Second reading") -- append to topic
                 sub = subproc_span.text.strip()
+                # Keep the existing topic key on primary rows for retry matching.
+                # A newly recovered turn belongs to the current stage alone.
+                if sub and subject:
+                    repeat_topic = f"{subject} - {sub}" if sub not in subject else subject
                 if sub and current_topic and sub not in current_topic:
                     current_topic = f"{current_topic} - {sub}"
                 continue
 
-        # Speech wrappers
-        if el.name == "div" and el.get("data-js-hook") == "speech-wrapper":
-            speech = _extract_single_speech(
-                el, hansard_div, chamber, sitting_date,
-                current_topic, current_proceeding,
-            )
-            if speech:
-                speeches.append(speech)
+        if is_wrapper:
+            # X counts appearances, not continuations. A member can speak again
+            # in question time or in committee, sometimes without a timestamp.
+            ref = el.get("id", "")
+            repeat = re.fullmatch(r"(\d+)X\d+", ref)
+            base = repeat.group(1) if repeat else ref
+            link = el.select_one("a[data-speaker-name], .HpsBy a")
+            if repeat and link and link.get("href", "").rstrip("/") != f"/members/{base}":
+                raise IncompleteSitting(f"Conflicting Victorian Hansard member link in {ref}")
 
+            # Only adjacent fragments can extend the same turn. The shorter
+            # byline after an interruption must stand on its own, never become
+            # part of the intervening speaker's words.
+            if repeat and active and base == active.member_id:
+                bare = not link and not el.select_one(".HpsBy")
+                same_byline = (link and not link.has_attr("data-speaker-name")
+                               and link.get_text(strip=True).rstrip(":") == active.speaker_name)
+                if bare or same_byline:
+                    active.wrappers.append(el)
+                    continue
+
+            active = None
+            if ref and link:
+                name = link.get("data-speaker-name") or link.get_text(strip=True).rstrip(":")
+                if name:
+                    _, electorate = _parse_speaker_attribution(link.get_text(strip=True))
+                    topic = repeat_topic if repeat else current_topic
+                    active = _Turn(base, name, electorate, topic or current_proceeding, [el])
+                    turns.append(active)
+
+    # The sitting index can point to 100X8 where the detail page has 100.
+    # Cite only a unique anchor on the page actually parsed.
+    ids = Counter(el["id"] for el in soup.find_all(id=True))
+    start = soup.select_one("#page-start[data-is-proof]")
+    proof = start["data-is-proof"] if start and ids["page-start"] == 1 else None
+    speeches = []
+    for turn in turns:
+        speech = _extract_single_speech(turn, chamber, sitting_date)
+        if speech:
+            if proof in ("true", "false"):
+                speech["vic_proof"] = proof == "true"
+            if entry_url:
+                ref = turn.wrappers[0]["id"]
+                fragment = f"#{ref}" if ids[ref] == 1 and re.fullmatch(r"[0-9]+(?:X[0-9]+)?", ref) else ""
+                speech["source_url"] = entry_url + fragment
+            speeches.append(speech)
     return speeches
 
 
-def _extract_single_speech(
-    wrapper, hansard_div, chamber: str, sitting_date: str,
-    topic: str, proceeding: str,
-) -> dict | None:
-    """
-    Extract a single speech from a speech-wrapper div.
-
-    Handles continuation wrappers (id like "51X1", "51X2") by merging them
-    into the primary speech wrapper.
-    """
-    wrapper_id = wrapper.get("id", "")
-    if not wrapper_id:
-        return None
-
-    # Skip continuation wrappers -- they'll be merged into the primary
-    if "X" in str(wrapper_id) and wrapper_id.split("X")[0].isdigit():
-        return None
-
-    # Skip interjections (no speaker name, short text)
-    speaker_el = wrapper.find("a", attrs={"data-speaker-name": True})
-
-    # Try to get speaker name from the HpsBy span if no data attribute
-    speaker_name = ""
-    electorate = ""
-
-    if speaker_el:
-        speaker_name = speaker_el.get("data-speaker-name", "")
-        # Parse electorate from the link text
-        link_text = speaker_el.text.strip()
-        _, electorate = _parse_speaker_attribution(link_text)
-    else:
-        # Try HpsBy span
-        by_span = wrapper.find("span", class_="HpsBy")
-        if by_span:
-            by_link = by_span.find("a")
-            if by_link:
-                speaker_name = by_link.text.strip().rstrip(":")
-                _, electorate = _parse_speaker_attribution(by_link.text)
-
-    if not speaker_name:
-        return None
-
-    # Collect text from this wrapper and all continuations
-    text_parts = _collect_speech_text(wrapper)
-
-    # Find and merge continuation wrappers (id pattern: {base_id}X{n})
-    base_id = wrapper_id
-    for sibling in wrapper.find_next_siblings("div", attrs={"data-js-hook": "speech-wrapper"}):
-        sib_id = sibling.get("id", "")
-        if sib_id.startswith(f"{base_id}X"):
-            text_parts.extend(_collect_speech_text(sibling))
-        elif sib_id == base_id or (sib_id and not sib_id.startswith(f"{base_id}X")):
-            # Different speaker or a new primary wrapper
-            break
-
+def _turn_text(turn: _Turn, *, include_notices: bool = False) -> str | None:
+    text_parts = [part for wrapper in turn.wrappers
+                  for part in _collect_speech_text(wrapper, include_notices=include_notices)]
     full_text = " ".join(text_parts)
 
     # Clean the speaker name prefix from text
     # The text often starts with "Speaker NAME (Electorate) (HH:MM): ..."
     full_text = re.sub(
-        r"^" + re.escape(speaker_name) + r"\s*(?:\([^)]*\)\s*)*:?\s*",
+        r"^" + re.escape(turn.speaker_name) + r"\s*(?:\([^)]*\)\s*)*:?\s*",
         "",
         full_text,
     )
 
-    cleaned = clean_text(full_text)
+    return clean_text(full_text)
+
+
+def _extract_single_speech(turn: _Turn, chamber: str, sitting_date: str) -> dict | None:
+    """Apply the length filter only to the member's own contribution."""
+    cleaned = _turn_text(turn)
     if not cleaned:
         return None
 
     # Normalize speaker name: "Matthew GUY" -> "Matthew Guy"
-    normalized_name = _normalize_name(speaker_name)
+    normalized_name = _normalize_name(turn.speaker_name)
 
     word_count = len(cleaned.split())
 
+    # Exact retry key only. Never insert old procedural material as speech.
+    previous = None
+    if any(w.select_one(".HpsPps, .HpsContinued, .NormalBold") for w in turn.wrappers):
+        previous = _turn_text(turn, include_notices=True)
+
     return {
+        **({"_previous_text": previous} if previous and previous != cleaned else {}),
         "speaker_name": normalized_name,
-        "electorate": electorate,
+        "electorate": turn.electorate,
         "chamber": chamber,
         "date": sitting_date,
-        "topic": topic if topic else proceeding,
+        "topic": turn.topic,
         "text": cleaned,
         "word_count": word_count,
     }
 
 
-def _collect_speech_text(wrapper) -> list[str]:
+def _collect_speech_text(wrapper, *, include_notices: bool = False) -> list[str]:
     """Collect readable text from all <p> elements in a speech wrapper."""
     parts = []
     for p in wrapper.find_all("p"):
@@ -439,6 +494,8 @@ def _collect_speech_text(wrapper) -> list[str]:
                 if text:
                     parts.append(text)
         else:
+            if not include_notices and _procedural_paragraph(p):
+                continue
             # Fallback: get direct text from <p>
             text = p.get_text(separator=" ").strip()
             if text and not text.startswith("Members interjecting"):
@@ -473,6 +530,12 @@ def _store_sitting(db: sqlite3.Connection, day: dict, chamber: str, speeches: li
         db.execute("BEGIN IMMEDIATE")
         if is_day_ingested(db, day["date"], chamber):
             return 0
+        # Older databases (and the base schema) predate per-turn citations.
+        columns = {row[1] for row in db.execute("PRAGMA table_info(speeches)")}
+        if "source_url" not in columns:
+            db.execute("ALTER TABLE speeches ADD COLUMN source_url TEXT")
+        if "vic_proof" not in columns:
+            db.execute("ALTER TABLE speeches ADD COLUMN vic_proof INTEGER")
         # The old batch loader could commit rows before writing progress.
         # Match occurrences, not just distinct texts. An edited proof needs
         # review rather than a second copy under a new citation ID.
@@ -482,20 +545,26 @@ def _store_sitting(db: sqlite3.Connection, day: dict, chamber: str, speeches: li
         added = 0
         for speech in speeches:
             key = speech["speaker_name"], speech["topic"], speech["text"]
+            if not stored[key] and speech.get("_previous_text"):
+                key = speech["speaker_name"], speech["topic"], speech["_previous_text"]
             if stored[key]:
                 stored[key] -= 1
                 continue
             db.execute(
                 """INSERT INTO speeches (speaker_name, party, electorate, chamber, date, topic,
-                                         text, word_count, source, state)
-                   VALUES (?, '', ?, ?, ?, ?, ?, ?, 'vic_hansard', 'vic')""",
+                                         text, word_count, source, state, source_url, vic_proof)
+                   VALUES (?, '', ?, ?, ?, ?, ?, ?, 'vic_hansard', 'vic', ?, ?)""",
                 (speech["speaker_name"], speech["electorate"], chamber, day["date"],
-                 speech["topic"], speech["text"], speech["word_count"]),
+                 speech["topic"], speech["text"], speech["word_count"],
+                 speech.get("source_url"), speech.get("vic_proof")),
             )
             added += 1
         if any(stored.values()):
             raise IncompleteSitting(f"Existing rows differ from {chamber} {day['date']}, review required")
-        mark_day_ingested(db, day["date"], chamber, day["id"], len(speeches))
+        # Keep the available records and revisit progressive editions within
+        # the usual source window. A proof without this notice can complete.
+        if not any(row.get("progressive") for row in speeches):
+            mark_day_ingested(db, day["date"], chamber, day["id"], len(speeches))
     return added
 
 

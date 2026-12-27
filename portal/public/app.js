@@ -14562,7 +14562,7 @@ function citePanelHTML(doc, details = sourceCitation(doc), speechSource = docume
     slug: doc.slug, title: doc.title, speaker: doc.speaker,
     date: doc.metadata?.date || "", sourceUrl: safeUrl(doc.url), ...details?.exportFields,
   };
-  if (kind === 'speech' && doc.labels?.state === 'federal') {
+  if (kind === 'speech' && (doc.labels?.state === 'federal' || speechSource)) {
     src.sourceUrl = speechSource?.href;
     if (speechSource) src.citationNote = `${speechSource.label}: ${speechSource.href}`;
   }
@@ -14593,6 +14593,7 @@ function citePanelHTML(doc, details = sourceCitation(doc), speechSource = docume
 }
 
 function documentSpeechSource(doc) {
+  if (doc.labels?.state === 'vic') return nextSteps?.victorianSpeechSource?.(doc) ?? null;
   if (doc.labels?.kind !== 'speech' || doc.labels.state !== 'federal') return null;
   if (nextSteps?.federalSpeechSource) return nextSteps.federalSpeechSource(doc.slug, doc);
   // An older cached module may only know the two reviewed comparison links.
@@ -15109,6 +15110,10 @@ async function openDocPage(slug, manageFocus) {
     $('doc-similar').hidden = !isSpeech;
     $('doc-similar-foot').hidden = !isSpeech;
     $("doc-cite-panel").innerHTML = citePanelHTML(doc, citation, speechSource);
+    if (isSpeech && doc.labels?.source === "vic_hansard" && doc.metadata?.chamber_decision) {
+      $("doc-caveat").hidden = false;
+      $("doc-caveat").textContent = "Chamber decision recorded after this speech — " + doc.metadata.chamber_decision;
+    }
     if (isSpeech && doc.labels?.source === "openaustralia") {
       $("doc-caveat").hidden = false;
       $("doc-caveat").textContent =

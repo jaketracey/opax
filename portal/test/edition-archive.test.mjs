@@ -148,6 +148,52 @@ test('the public quote keeps its proof date and both speeches, while a short-onl
   assert.doesNotMatch(short,/draft long text/);
 });
 
+test('the GA520888 archive and v1 reader correct the mismatched donor without rewriting the published record',async t=>{
+  const {insert,get,db}=journal(t);
+  const day='2026-11-18', api='/api/app/v1/edition/';
+  const url=root+'/money/grants/federal/recipient/abn:78106094461?award=GA520888';
+  const withdrawn='Disclosed donor: University of the Sunshine Coast, AEC annual return · 2018-19 · https://transparency.aec.gov.au/';
+  const correction='We removed an incorrect donor reference because the ABNs differed.';
+  const award='$5,105,000 in published grant funding for Griffith University.';
+  const source='GrantConnect award GA520888, Department of Finance, CC BY 3.0 AU';
+  const slide={kicker:'Grant award',title:'Griffith University',alt:withdrawn+'. '+award};
+  const grant={kind:'grant',subject:'grant:GA520888',title:'GA520888: Griffith University',url,
+    text:[withdrawn,url].join('\n\n'),caption:[award,'Award: GA520888',url,withdrawn].join('\n\n'),
+    slides:[{...slide,type:'cover',line:withdrawn+'. '+award},{...slide,type:'number',lines:[withdrawn,'Synergy Grants']},
+      {...slide,type:'source',url,rows:[withdrawn,source]}]};
+  insert(day,grant);
+  const snapshot=()=>db.prepare('SELECT * FROM social_editions WHERE date=?').get(day);
+  const before=snapshot();
+  const doc=await html(await get('/editions/'+day));
+  assert.match(doc.querySelector('article').textContent,/\$5,105,000 in published grant funding for Griffith University/);
+  assert.ok(doc.querySelector('article').textContent.includes(correction));
+  assert.doesNotMatch(doc.documentElement.outerHTML,/Sunshine Coast|Disclosed donor/);
+  assert.equal(doc.querySelector('.edition-source a').href,url.replace('abn:', 'abn%3A'));
+  const feed=await xml(await get(rss));
+  assert.equal(feed.querySelector('item title').textContent,'Grant · '+grant.title);
+  assert.doesNotMatch(feed.documentElement.textContent,/Sunshine Coast|Disclosed donor/);
+  const response=await get(api+day);
+  assert.equal(response.status,200);
+  const body=await response.json();
+  assert.equal(body.schema_version,1);
+  assert.doesNotMatch(JSON.stringify(body),/Sunshine Coast|Disclosed donor/);
+  assert.equal(body.edition.text,correction+'\n\n'+url);
+  assert.equal(body.edition.caption,grant.caption.replace(withdrawn,correction));
+  assert.equal(body.edition.slides[0].line,award);
+  assert.ok(body.edition.slides.every(s=>s.alt===award));
+  assert.deepEqual(body.edition.slides[1].lines,['Synergy Grants']);
+  assert.deepEqual(body.edition.slides[2].rows,[source]);
+  assert.equal(body.edition.slides[2].url,url);
+  assert.deepEqual((await (await get(api+'latest')).json()).edition,body.edition);
+  assert.equal(response.headers.get('cache-control'),'public, max-age=300, must-revalidate');
+  const etag=response.headers.get('etag');
+  assert.ok(etag);
+  assert.equal((await get(api+day,{headers:{'if-none-match':etag}})).status,304);
+  assert.deepEqual(snapshot(),before);
+  insert('2026-11-17',grant);
+  assert.equal((await (await get(api+'2026-11-17')).json()).edition.caption,grant.caption);
+});
+
 test('the national map belongs to published days only, and related links follow the publication gate',async t=>{
   const {insert,get}=journal(t);
   insert('2025-10-02',bill);
@@ -284,4 +330,22 @@ test('the Launceston lead belongs to its exact tender and the no-feed fallback i
   const offline=new JSDOM(await fallback.text()).window.document;
   assert.equal(offline.querySelector('#hp-edition-date time').dateTime,'2026-12-18');
   assert.ok(offline.querySelector('#hp-record-query'));
+});
+
+test('an archived activity uses its original grant program key without accepting a substitute', async t=>{
+  const {insert,get}=journal(t);
+  const {assets}=JSON.parse(readFileSync(new URL('fixtures/social-content-editions.json',import.meta.url)));
+  const award=assets['/social/programs.json'].programs.find(p=>p.id==='activity:Female Facilities & Water Safety Stream');
+  const post={...program,subject:'program:'+award.id,title:award.n,url:root+'/money/grants?jur=federal&program='+award.key};
+  insert('2026-11-16',post);
+  insert('2026-11-15',{...post,url:program.url});
+  insert('2026-11-14',{...post,url:post.url+'&other=1'});
+  insert('2026-11-13',{...post,subject:'program:activity:Female Facilities - Water Safety Stream'});
+  insert('2026-11-12',{...post,url:post.url.replace('federal','qld')});
+  const response=await get('/editions/2026-11-16');
+  assert.equal(response.status,200);
+  assert.equal((await html(response)).querySelector('.edition-source a').href,post.url);
+  const month=await html(await get('/editions/2026-11'));
+  assert.deepEqual([...month.querySelectorAll('main .ui-row-title a')].map(a=>a.href),[root+'/editions/2026-11-16']);
+  for (const day of [12,13,14,15]) assert.equal((await get('/editions/2026-11-'+day)).status,404);
 });

@@ -5,6 +5,10 @@ import type {DailyPost} from './daily-post'
 type EditionEnv = Pick<Env, 'COMMUNITY_DB'>
 export type EditionRow = {date: string; subject: string; post_json: string; created_at: string}
 
+// The recipient match was withdrawn in #662 after conflicting ABNs were found.
+// Restrict the correction to the original citation in this edition's reader copy.
+const correctedGrant = {date:'2026-11-18', subject:'grant:GA520888'}
+
 export function storedEdition(row: EditionRow): DailyPost {
   const post = JSON.parse(row.post_json) as DailyPost
   if (!post || !validDate(row.date) || post.date !== row.date || post.subject !== row.subject
@@ -21,7 +25,21 @@ export function storedEdition(row: EditionRow): DailyPost {
     || post.slides[0]?.type !== 'cover' || post.slides.at(-1)?.type !== 'source'
     || !post.slides.every(s => s && ['cover','number','picture','bars','ledger','timeline','division','list','source'].includes(s.type)
       && [s.kicker,s.title,s.alt].every(v => typeof v === 'string')))) throw new Error('Invalid slides')
-  // Preserve frozen copy and its attribution; never add image URLs or live data.
+  // The publisher put the same citation in both captions, slide prefixes and
+  // source rows. Keep all other copy and credits, including the award link.
+  if (post.kind === 'grant' && row.date === correctedGrant.date && row.subject === correctedGrant.subject) {
+    const withdrawn = 'Disclosed donor: University of the Sunshine Coast, AEC annual return · 2018-19 · https://transparency.aec.gov.au/'
+    const correction = 'We removed an incorrect donor reference because the ABNs differed.'
+    post.text = post.text.replace(withdrawn, correction)
+    if (post.caption) post.caption = post.caption.replace(withdrawn, correction)
+    for (const slide of post.slides ?? []) {
+      slide.alt = slide.alt.replace(withdrawn + '. ', '')
+      if (slide.type === 'cover' && slide.line) slide.line = slide.line.replace(withdrawn + '. ', '')
+      if ('lines' in slide && slide.lines?.[0] === withdrawn) slide.lines = slide.lines.slice(1)
+      if (slide.type === 'source' && slide.rows?.[0] === withdrawn) slide.rows = slide.rows.slice(1)
+    }
+  }
+  // Never add image URLs or live data to the journal's reader projection.
   return {date:post.date, kind:post.kind, subject:post.subject, title:post.title, text:post.text, url:post.url,
     ...(post.caption !== undefined ? {caption:post.caption} : {}), ...(post.slides !== undefined ? {slides:post.slides} : {})}
 }
@@ -54,8 +72,9 @@ export async function appEdition(req: Request, env: EditionEnv, at = Date.now())
       AND e.subject NOT LIKE 'donation:%' AND e.subject NOT LIKE 'contract:%'`)
     const row = await query.bind(date).first<EditionRow>()
     if (!row) return missing()
-    return await appRead(req, {schema_version:1, date:row.date, created_at:row.created_at, edition:(storedEdition(row))},
-      value === 'today' || value === 'latest' ? APP_CACHE : 'public, max-age=86400, must-revalidate')
+    const corrected = row.date === correctedGrant.date && row.subject === correctedGrant.subject
+    return await appRead(req, {schema_version:1, date:row.date, created_at:row.created_at, edition:storedEdition(row)},
+      value === 'today' || value === 'latest' || corrected ? APP_CACHE : 'public, max-age=86400, must-revalidate')
   } catch {
     return appJson(req, {error:'edition_unavailable'}, 503, {'retry-after':'60'})
   }

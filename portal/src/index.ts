@@ -46,7 +46,8 @@ import { officialReportsPage } from './official-reports'
 import { REPORT_COLLECTIONS, reportRoot, type ReportIndex } from '../public/official-reports-model.js'
 import type { ReportType } from './report-records'
 import { matchedGiftGuide } from '../public/donor-annual.js'
-import { divisionSittingPath, federalSpeechSource, speechComparison } from '../public/next-steps.js'
+import { divisionSittingPath, federalSpeechSource, victorianSpeechSource, speechComparison } from '../public/next-steps.js'
+import { reviewedVicProof } from './vic-hansard-sources'
 import { reviewedProof } from './hansard-proof'
 import { readReport, reportPreview, renderReport, reportApiBody, reportTranscriptPage } from './report-records'
 import { vicGiftsPage, vicGiftsReader, vicGiftsPersonBlock, vicGiftsResponse } from './vic-gifts'
@@ -630,10 +631,10 @@ async function apiSearch(request: Request, url: URL, env: Env, ctx: ExecutionCon
   // inside one result set costs no upstream call and no rate-limit quota.
   const keyParams = (drop: string[]) => cacheKeyParams(url.searchParams, drop)
   // Retire older snippets, windows without retrieval-mode metadata, and rows without recorded source URLs or word_count.
-  const pageKey = cacheRequest('search', await sha256Hex(`${env.CACHE_EPOCH}\n${options.suggest ? 'suggest-noop-v1' : 'predict'}\nyears-topics-v3-split-speakers-passage-v5-no-label-mixed-speakers-v1-bounded-v1-source-url-v2-word-count-v1-press-v2\n${keyParams(['nocache'])}`))
+  const pageKey = cacheRequest('search', await sha256Hex(`${env.CACHE_EPOCH}\n${options.suggest ? 'suggest-noop-v1' : 'predict'}\nyears-topics-v3-split-speakers-passage-v5-no-label-mixed-speakers-v1-bounded-v1-source-url-v2-word-count-v1-press-v3\n${keyParams(['nocache'])}`))
   const windowKey = cacheRequest(
     'search-window',
-    await sha256Hex(`${env.CACHE_EPOCH}\n${options.suggest ? 'suggest-noop-v1' : 'predict'}\ntopics-v2-split-speakers-passage-v5-no-label-mixed-speakers-v1-bounded-v1-source-url-v2-word-count-v1-press-v2\n${topK}\n${keyParams(['nocache', 'page', 'per', 'sort', 'top_k', 'fill'])}`),
+    await sha256Hex(`${env.CACHE_EPOCH}\n${options.suggest ? 'suggest-noop-v1' : 'predict'}\ntopics-v2-split-speakers-passage-v5-no-label-mixed-speakers-v1-bounded-v1-source-url-v2-word-count-v1-press-v3\n${topK}\n${keyParams(['nocache', 'page', 'per', 'sort', 'top_k', 'fill'])}`),
   )
   const bypass = cacheBypass(request, url)
   if (!bypass) {
@@ -2991,7 +2992,7 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
       }
     }
   }
-  const cacheKey = cacheRequest(slug.startsWith('press-') ? 'resource-press-v2' : 'resource-body-v3-witness-passage-v3-mixed-speakers-v1-short-turn-v1', `${encodeURIComponent(env.CACHE_EPOCH)}/${slug}`)
+  const cacheKey = cacheRequest(slug.startsWith('press-') ? 'resource-press-v3' : 'resource-body-v4-witness-passage-v3-mixed-speakers-v1-short-turn-v1', `${encodeURIComponent(env.CACHE_EPOCH)}/${slug}`)
   const bypass = cacheBypass(request, url)
   if (!bypass) {
     const hit = await caches.default.match(cacheKey)
@@ -3052,10 +3053,13 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
       if (c.labelset === 'topic' && !topics.includes(c.label)) topics.push(c.label)
     }
   }
+  const vic = labels.source === 'vic_hansard' && !witness && !outside && !r.origin?.url
+    ? await reviewedVicProof(slug, speaker, labels, metadata, press.text) : null
+  if (vic) Object.assign(metadata, vic.metadata)
   // Machine summary written by the enrichment pass (ask-task, destination
   // "summary"): lands as the text field "da-summary-t-body". Optional, and
   // withheld from a short speech turn, whose own text is shown instead.
-  const brief = labels.kind === 'speech' && shortTurn(metadata.word_count, press.text) ? null : texts['da-summary-t-body']?.value?.body?.trim() || null
+  const brief = labels.kind === 'speech' && (metadata.chamber_decision || shortTurn(metadata.word_count, press.text)) ? null : texts['da-summary-t-body']?.value?.body?.trim() || null
   const [presentation] = await joinMixedSpeakers([{resource: r.id || '', speaker_type: labels.speaker_type,
     ...speechPresentation(labels.speaker_type, metadata, r.title || slug)}], env.ASSETS)
   if (labels.speaker_type === 'multi_speaker') { delete labels.party; metadata.person_id = null; metadata.electorate = null }
@@ -3066,13 +3070,13 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
     title: pressTitle(slug, r.title) ?? slug,
     speaker, // voters are not a speaker
     speaker_attribution: witness || outside ? 'unattributed' : null,
-    url: r.origin?.url ?? null,
+    url: (labels.source === 'vic_hansard' ? victorianSpeechSource({ labels, metadata })?.href : null) ?? r.origin?.url ?? null,
     labels, // kind / source / party / state / chamber — for chips + provenance caveats
     topics, // machine topic labels (multi-label; empty until the pass reaches this doc)
     metadata,
     ...presentation,
     summary: brief,
-    text: labels.kind === 'bill_text' || slug.startsWith('bill-text-') ? press.text : normalizePassage(press.text),
+    text: labels.kind === 'bill_text' || slug.startsWith('bill-text-') ? press.text : normalizePassage(vic?.text ?? press.text),
   })
   cacheStore(ctx, cacheKey, out, RESOURCE_CACHE_TTL)
   return withCacheStatus(out, bypass ? 'BYPASS' : 'MISS')
@@ -3273,7 +3277,7 @@ async function apiNews(): Promise<Response> {
  */
 async function apiRecent(env: Env): Promise<Response> {
   const cache = caches.default
-  const cacheKey = cacheRequest('recent', 'press-v2')
+  const cacheKey = cacheRequest('recent', 'press-v3')
   const cached = await cache.match(cacheKey)
   if (cached) return withCacheStatus(await Promise.resolve(cached), 'HIT')
   const res = await kbFetch(
@@ -6269,7 +6273,7 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
   const member = r.speaker && !witness && !committee && !mixed && !isUnattributed(r)
     ? personPath(await loadPeople(env).catch(() => null), r.speaker) : null
   const federalSpeech = r.labels.kind === 'speech' && r.labels.state === 'federal'
-  const source = federalSpeechSource(slug, r)
+  const source = federalSpeechSource(slug, r) ?? victorianSpeechSource(r)
   const official = federalSpeech ? source?.href : safeHref(saRestricted ? saOfficialUrl(r) || "" : typeof r.metadata.source_url === 'string' ? r.metadata.source_url : r.url || '')
   const context = [
     r.debate ? `<p>${escHtml(r.debate)}</p>` : '',

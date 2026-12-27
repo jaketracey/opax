@@ -142,9 +142,46 @@ def test_vic_new_premier_from_swearing_in_and_no_inferred_coalition_party():
 
 def test_vic_titles_that_name_no_author_stay_unattributed():
     for title in ["Statement On The North Richmond Housing Estate", "Statement On Bob Hawke",
-                  "Taking More Trucks Off Busy Local Roads", "Premier Opens New School"]:
+                  "Taking More Trucks Off Busy Local Roads", "Premier Opens New School",
+                  "Statement on the Hon. Matthew Guy", "Statement from the Hon. A Person and others"]:
         row = vic(title, "2026-09-18")
         assert (row["speaker"], row["role"], row["party"]) == (None, None, None), title
+
+
+def test_vic_named_statement_title_credits_only_the_printed_issuer():
+    title = "Statement from the Hon. Matthew Guy"
+    row = vic(title, "2026-12-08")
+    assert (row["speaker_raw"], row["speaker"], row["role"], row["party"]) == (
+        "Matthew Guy", "Matthew Guy", None, None)
+    resource = words.map_press_release(row)
+    assert resource["origin"]["collaborators"] == ["Matthew Guy"]
+    assert resource["title"] == "Matthew Guy — Statement from the Hon. Matthew Guy — 2026-12-08"
+    assert resource["extra"]["metadata"]["speaker_from"] == "title"
+    assert resource["extra"]["metadata"]["headline"] == title
+    assert vic(title, "2026-09-18")["party"] is None
+
+
+def test_vic_direct_quotes_do_not_assign_the_release_to_a_speaker():
+    body = ('<p>Premier, Jess Wilson, said: “A statement.”</p>'
+            '<p>Deputy Premier, Danny O’Brien, said “Another.”</p>'
+            '<p>Premier, Jess Wilson, said: "More."</p>'
+            '<p>Minister for Planning, Richard Riordan, said: “One more.”</p>'
+            '<p>A resident said Premier, Jess Wilson, said: “Reported.”</p>'
+            '<p>Attorney-General, James Newbury, said the project continued.</p>')
+    row = vic("An announcement", "2026-12-22", body)
+    assert (row["speaker"], row["speaker_raw"], row["party"], row["role"]) == (None,) * 4
+    resource = words.map_press_release(row)
+    assert resource["origin"]["collaborators"] == []
+    meta = resource["extra"]["metadata"]
+    assert meta["speaker_from"] is None and meta["speakers"] == []
+    assert meta["quoted_speakers"] == [
+        {"role": "Premier", "name": "Jess Wilson"},
+        {"role": "Deputy Premier", "name": "Danny O’Brien"},
+        {"role": "Minister for Planning", "name": "Richard Riordan"},
+    ]
+    named = vic("Statement from the Hon. Matthew Guy", "2026-12-08", body)
+    assert named["speaker"] == "Matthew Guy"
+    assert json.loads(named["extra_json"])["quoted_speakers"] == meta["quoted_speakers"]
 
 
 def test_vic_attributable_line_still_wins_and_old_premiers_get_the_office_only():
