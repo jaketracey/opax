@@ -8,6 +8,7 @@ import { PARTY_RENAMES } from '../portal/public/labels.js';
 import { recordPathIndex } from '../portal/public/record-paths.js';
 import { personSlug, personIndex, fullNameMatches } from '../portal/src/person-slug.ts';
 import {donorDisclosure,donorLookup,receiptFigures,receiptScopeLabel,hasPartyReceipts,notListedLine} from '../portal/public/donor-disclosure.js';
+import {isOrganisationRecipient} from '../portal/public/recipient-privacy.js';
 import {foldDonorName} from '../portal/public/donor-entity.js';
 import { moneyFlowType } from '../portal/public/money-records.js';
 import { auditComplete } from '../portal/public/audit.js';
@@ -147,6 +148,29 @@ export function donorSearchRecord(jur, node) {
   extra:{aliases:[...(node.aliases||[]),...(node.lookup_names||[]),node.abn||''].join(' '),from:f.firstYear,to:f.lastYear,state:jur,source:jur==='federal'?'AEC disclosure records':`${jur.toUpperCase()} disclosure records`,dateLabel:period(f.firstYear,f.lastYear),url:disclosure.returns[0]?.url || null,...(node.source_note?{source_note:node.source_note}:{})}};
 }
 
+// The annual tables link past the money map's cut-off. Search those same
+// public company pages using the receipt totals shown on the destination.
+// Do not add name variants, personal returns or new cross-register links.
+export function annualCompanyRecords(years, nodes, existingPages = []) {
+ const shown = new Set(existingPages);
+ const links = new Map();
+ for (const year of years) for (const {name,href} of year.donors) {
+  if (href === '/subject/donor/' + encodeURIComponent(name)) links.set(name,href);
+ }
+ const records = [];
+ for (const node of nodes) {
+  if (node.kind !== 'donor' || !links.has(node.label) || !(node.by_type?.donation_received > 0)) continue;
+  if (!isOrganisationRecipient(node) || !/\b(?:ltd|limited)\.?$/i.test(node.label)
+      || /\b(?:c\/o|care of|estate|atf|as trustee|on behalf of)\b/i.test(node.label)) continue;
+  const row = donorSearchRecord('federal',node);
+  if (row.href !== links.get(row.title) || row.title !== node.label || shown.has(row.href)) continue;
+  shown.add(row.href);
+  row.extra.aliases = '';
+  records.push(row);
+ }
+ return records;
+}
+
 /** The donor page for an access-register organisation. donorLookup keys by foldDonorName, which keeps
  *  punctuation ("mckinsey & company"), so that key is tried first; the punctuation-stripped key stays as
  *  the fallback so a name that resolved before still does. A name neither key holds has no donor page,
@@ -168,6 +192,12 @@ async function main() {
  const identity=personIndex(roster.people); peopleIndex=identity; canonicalPeople=identity.slugOf; canonicalAliases=new Map([...identity.addresses].map(([name,p])=>[name,identity.slugOf.get(p.name)]));
  for(const p of roster.people) add('person:'+p.name,'person',p.full||p.name,personHref(p.name),`${p.party_now||p.party||''}. ${(p.states||[]).join(', ')}. ${personSpeechCount(p)}${p.representation?.length?' Recorded representation: '+p.representation.map(r=>`${r.electorate}${r.state?', '+r.state:''}, ${r.jurisdiction}, ${r.chamber}`).join('; ')+'. Roster affiliations may include past seats and do not establish current tenure.':''}`,{aliases:[...new Set([p.name,...(p.aliases||[]),...(Object.hasOwn(PERSON_SEARCH_ALIASES,p.name)?PERSON_SEARCH_ALIASES[p.name]:[])])].join(' '),from:p.first,to:p.last,state:p.states,parties:[p.party_now||p.party||''],speakers:[p.name],source:'Parliamentarian directory',dateLabel:p.speech_scope?'':(p.roster_only?'Recorded service: ':p.speech_count_basis?'Transcript years: ':'')+period(p.first,p.last)});
  const donorRecords=[];
+ const federalPages = new Set();
+ const addDonor = (jur, node) => {
+  const r = donorSearchRecord(jur, node);
+  if (jur === 'federal') federalPages.add(r.href);
+  add(r.key,r.kind,r.title,r.href,r.snippet,r.extra);
+ };
  // One search entry per party page: a party in several money files (federal, QLD, VIC) is one result, its
  // snippet giving each register's figure separately, never summed (money.qld.json meta.not_summed).
  const moneyFiles=[['federal','money.json'],['qld','money.qld.json'],['vic','money.vic.json'],['tas','money.tas.json']];
@@ -193,7 +223,7 @@ async function main() {
   const graph=graphs.get(jur), byId=new Map(graph.nodes.map(n=>[n.id,n]));
   donorRecords.push(...graph.nodes.filter(n=>n.kind==='donor').map(n=>({...n,jurisdiction:jur})));
   for(const n of graph.nodes.filter(n=>n.kind==='donor'||n.kind==='party')) {
-   if(n.kind==='donor'){const r=donorSearchRecord(jur,n);add(r.key,r.kind,r.title,r.href,r.snippet,r.extra);continue;}
+   if(n.kind==='donor'){addDonor(jur,n);continue;}
    addPartyPage(partyPages.get('/subject/party/'+personSlug(n.label)));  // once: add() keeps the first key
   }
   for(const [i,e] of graph.edges.entries()) {
@@ -212,7 +242,11 @@ async function main() {
  // A renamed party (labels.js PARTY_RENAMES) is one search entry under its current name, found by every
  // former name, at its one page. A party the money map holds already has its entry above.
  for(const r of renamedPartyRecords(PARTY_RENAMES)) if(!ids.has(r.key) && !partyPages.has(r.href)) add(r.key,'party',r.title,r.href,r.snippet,r.extra);
- for(const node of (await read('graph/donor-index.json')).donors || []){const r=donorSearchRecord(node.jurisdiction || 'federal',node);add(r.key,r.kind,r.title,r.href,r.snippet,r.extra);}
+ for(const node of (await read('graph/donor-index.json')).donors || []) addDonor(node.jurisdiction || 'federal', node);
+ // References may have different IDs but still point at an existing AEC page.
+ const annualCompanies = annualCompanyRecords((await read('graph/political-donations.json')).years,
+   (await read('graph/money-receipts.json')).nodes, federalPages);
+ for (const r of annualCompanies) add(r.key,r.kind,r.title,r.href,r.snippet,r.extra);
  const suppliers=await read('suppliers.json');
  // a supplier with no counted contract (every notice cancelled at source or held for review) keeps its page, not a search entry
  for(const s of suppliers.suppliers) if (s.count > 0) add('supplier:'+s.id,'supplier',s.name,supplierHref(s.id),`${cash(s.total)} in recorded contract awards across ${s.count} contracts and ${s.agency_count} agencies. ABN ${s.abn||'not recorded'}.`,{aliases:(s.aliases||[]).join(' ')+' '+(s.abn||''),from:s.first_year,to:s.last_year,state:'federal',source:'AusTender supplier profile',dateLabel:period(s.first_year,s.last_year)});

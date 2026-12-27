@@ -124,6 +124,37 @@ test('invalid selectors, dates and aggregate scope are rejected before reading d
   assert.equal(f.reads.length, 0);
 });
 
+test('division_votes links each parliament to the requested chamber and date on shared sitting days', async () => {
+  const date = '2026-11-19';
+  const f = fixture([
+    division({ date }), division({ key: 'federal-senate-101', date }),
+    ...[1, 2].map(n => division({ key: `nsw-lc-${date}-${n}`, date, house: 'nsw_lc', jurisdiction: 'nsw', bills: [] })),
+    division({ key: `nsw-la-${date}-1`, date, house: 'nsw_la', jurisdiction: 'nsw', bills: [] }),
+  ]);
+  f.assets['/hubs/index.json'] = { weeks: [{ start: '2026-11-16', end: '2026-11-20', houses: ['senate'] }] };
+  const query = args => api.callTool(f.env, 'division_votes', args);
+  const council = await query({ date, chamber: 'nsw_lc' });
+  assert.deepEqual(council.items.map(d => d.chamber), ['nsw_lc', 'nsw_lc']);
+  const link = new URL(council.url);
+  assert.equal(link.pathname, '/search');
+  assert.deepEqual(Object.fromEntries(link.searchParams), { kind: 'division', q: 'division', mode: 'keyword',
+    state: 'nsw', chamber: 'nsw_lc', since: date, until: date });
+  assert.equal((await query({ date, chamber: 'senate' })).url, 'https://opax.com.au/sitting/2026-11-16');
+  assert.equal(new URL((await query({ date })).url).pathname, '/search');
+  const state = await query({ jurisdiction: 'nsw', since: date, until: date, title: 'Harbour' });
+  assert.equal(state.total, 3);
+  assert.deepEqual(Object.fromEntries(new URL(state.url).searchParams), {
+    kind: 'division', q: 'Harbour', state: 'nsw', since: date, until: date });
+  const single = await query({ date, chamber: 'nsw_la' });
+  assert.equal(single.url, single.items[0].url);
+  const outside = new URL((await query({ date, chamber: 'wa_lc' })).url);
+  assert.equal(outside.searchParams.get('state'), 'wa');
+  assert.equal(outside.searchParams.has('chamber'), false, 'catalogue-only states have no search chamber selector');
+  const conflicting = await query({ date, chamber: 'senate', jurisdiction: 'nsw' });
+  assert.equal(conflicting.total, 0);
+  assert.equal(new URL(conflicting.url).searchParams.get('state'), 'nsw');
+});
+
 test('one division returns outcome, tallies, member votes, party majorities and eligible rebels', async () => {
   const f = fixture();
   const data = await api.callTool(f.env, 'division', { division_id: 'federal-senate-100' });

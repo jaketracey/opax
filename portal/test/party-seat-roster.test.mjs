@@ -367,3 +367,26 @@ test('A22: the shipped index lists every printed member of the latest SA Council
   const liberal = partyMembers('Liberal', {roster, divisions, today: '2026-11-13'});
   assert.ok(liberal.former.some(m => m.name === 'R.I. Lucas') && !liberal.current.some(m => m.name === 'R.I. Lucas'));
 });
+
+test('a seat-only member’s first indexed division stays with the sitting member in both renderers', async () => {
+  // The seat record provides a PID and a canonical profile before there is a speech row.
+  const {personUrl} = await import('../public/canonical-urls.js');
+  const name = 'Adam Pulford', slug = 'adam-pulford';
+  assert.equal(personUrl(name), '/subject/person/' + slug);
+  const seat_rosters = {Fixture: [{name, pid:'fixture-123', reference:true, jurisdiction:'vic',
+    chamber:'vic_la', electorate:'Brunswick', as_of:'2026-12-24'}]};
+  const vote = {name, slug, last:'2026-12-21', divisions:3};
+  for (const people of [[], [{name, pid:'fixture-123', party:'Fixture', current:true}]]) {
+    const read = extra => partyMembers('Fixture', {roster:{people}, today:'2026-12-27',
+      divisions:{seat_rosters, parties:{Fixture:[{...vote,...extra}]}}});
+    const members = read({});
+    assert.deepEqual(members.current.map(m=>[m.name,m.divisions]), [[name,3]]);
+    assert.equal(members.former.length,0);
+    // A different parliament's namesake or a different profile is still separate.
+    for (const extra of [{namesake:true},{slug:'a-different-person'}]) {
+      const distinct = read(extra);
+      assert.equal(distinct.former.length,1);
+      assert.equal(distinct.current[0].divisions,0);
+    }
+  }
+});

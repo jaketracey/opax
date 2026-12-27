@@ -5,6 +5,7 @@
 import copy
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -384,15 +385,31 @@ class CorrectionTests(unittest.TestCase):
             with self.assertRaises(corrections.CorrectionMismatch):
                 corrections.load("t", d)
 
-    def test_the_link_corrections_move_six_r6348_divisions_to_r6482(self):
+    def test_export_moves_only_the_reviewed_divisions_to_their_numbered_bills(self):
+        cases = [
+            ("au-federal-r6348", "au-federal-r6482", "https://www.aph.gov.au/",
+             {f"federal-representatives-{i}" for i in range(6145, 6151)}),
+            ("au-federal-alrc-4144", "au-federal-alrc-5064", "https://www.alrc.gov.au/",
+             {f"federal-senate-{i}" for i in range(2412, 2415)}),
+        ]
         entries = corrections.load("bill_links")
-        self.assertEqual(len(entries), 6)
-        for e in entries:
-            self.assertEqual((e["field"], e["from"], e["to"]), ("bill_key", "au-federal-r6348", "au-federal-r6482"))
-            self.assertTrue(e["evidence_url"].startswith("https://www.aph.gov.au/"))
-        records = [{"id": e["id"], "bill_key": "au-federal-r6348"} for e in entries]
-        corrections.apply("bill_links", records)
-        self.assertEqual({r["bill_key"] for r in records}, {"au-federal-r6482"})
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.row_factory = sqlite3.Row
+        db.execute("CREATE TABLE bill_links (bill_key, kind, target_key, audited)")
+        db.executemany("INSERT INTO bill_links VALUES (?, ?, ?, '')",
+                       [entry["id"].split("|") for entry in entries])
+        db.execute("INSERT INTO bill_links VALUES ('au-federal-alrc-4144', 'speech', '270821', '')")
+        links = eb.load_links(db)
+        for old, new, source, expected in cases:
+            moved = [e for e in entries if e["from"] == old]
+            self.assertEqual({e["id"] for e in moved}, {f"{old}|division|{key}" for key in expected})
+            for entry in moved:
+                self.assertEqual((entry["field"], entry["to"]), ("bill_key", new))
+                self.assertTrue(entry["evidence_url"].startswith(source))
+            self.assertFalse(links[old]["division"])
+            self.assertEqual(set(links[new]["division"]), expected)
+        self.assertEqual(links["au-federal-alrc-4144"]["speech"], ["270821"])
 
     def test_reviewed_divisions_are_published_on_the_right_bill_in_both_directions(self):
         public = HERE.parent / "portal/public"

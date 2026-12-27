@@ -75,15 +75,22 @@ export const divisionVotes: ToolDefinition = {
  */
 async function divisionsPage(env: Parameters<ToolDefinition['handler']>[0], args: Record<string, unknown>, bill: unknown): Promise<string> {
   if (typeof bill === 'string' && bill) return siteUrl(env, '/bill/' + bill)
-  const date = typeof args.date === 'string' ? args.date : null, federal = !args.jurisdiction || args.jurisdiction === 'federal'
-  const house = args.chamber === 'senate' || args.chamber === 'representatives' ? String(args.chamber) : null
-  if (date && federal) {
+  const date = typeof args.date === 'string' ? args.date : null
+  const house = typeof args.chamber === 'string' ? args.chamber : null
+  const federalHouse = house === 'senate' || house === 'representatives'
+  const state = typeof args.jurisdiction === 'string' ? args.jurisdiction : federalHouse ? 'federal' : house?.split('_')[0]
+  // A date alone can span several parliaments. Sitting weeks list only federal divisions.
+  if (date && state === 'federal' && (!house || federalHouse)) {
     const calendar = object(await readToolAsset(env, '/hubs/index.json').catch(() => null))
     const week = records(calendar.weeks).find(w => String(w.start) <= date && date <= String(w.end) && (!house || (Array.isArray(w.houses) && w.houses.includes(house))))
     if (week) return siteUrl(env, '/sitting/' + String(week.start))
   }
   const params = new URLSearchParams({ kind: 'division', q: String(args.title ?? args.bill ?? 'division') })
-  if (house) params.set('chamber', house)
+  // For state and cross-parliament listings use the catalogue label without extra semantic matches.
+  if (!federalHouse && !args.title && !args.bill) params.set('mode', 'keyword')
+  if (state && (!federalHouse || args.jurisdiction)) params.set('state', state)
+  // Search supports these three jurisdictions as catalogue filters only.
+  if (house && !/^(wa|tas|nt)_/.test(house)) params.set('chamber', house)
   const since = date ?? args.since, until = date ?? args.until
   if (typeof since === 'string') params.set('since', since)
   if (typeof until === 'string') params.set('until', until)

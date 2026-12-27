@@ -25,3 +25,19 @@ test('state filters label jurisdictions across the whole record, including the t
  }
  assert.equal(chips({state:'qld'})[0].k,'Parliament');
 });
+
+test('division citations show the chamber and exact day, including open date ranges',()=>{
+ const labels=source.match(/const DIR_CHAMBERS = \{[^}]+\};/)[0];
+ const dates=source.slice(source.indexOf('const MONTHS ='),source.indexOf('// --- resource titles'));
+ const chips=runInNewContext(labels+dates+source.slice(source.indexOf('function filterChipSpecs'),source.indexOf('function renderFilterChipsInto'))+';filterChipSpecs');
+ const since='2026-11-19';
+ const [house,day]=chips({chamber:'nsw_lc',since,until:since});
+ assert.equal(house.v,'NSW Legislative Council');
+ assert.equal(day.id,'years'); // the existing clear action resets both citation and slider
+ assert.equal(day.k,'Date');
+ assert.equal(day.v,'19 Nov 2026');
+ assert.equal(chips({since})[0].k,'From');
+ assert.equal(chips({until:since})[0].k,'Until');
+ assert.equal(chips({since,until:'2026-11-20'})[0].v,'19 Nov 2026 to 20 Nov 2026');
+ assert.equal(chips({from:'2011',to:'2018'})[0].v,'2011 to 2018');
+});
