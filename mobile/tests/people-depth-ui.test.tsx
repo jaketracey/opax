@@ -29,7 +29,12 @@ import {
   Topics,
   openRecord,
 } from '../src/features/people/Sections';
-import { recordListRoute } from '../src/navigation/routes';
+import { openSource } from '../src/navigation/external';
+import { peoplePaths } from '../src/navigation/external/people';
+import {
+  expenseGlossaryRoute,
+  recordListRoute,
+} from '../src/navigation/routes';
 import { sheetPayload } from '../src/navigation/sheets';
 import { pinned } from './pinned';
 const mockParams: Record<string, string | undefined> = {};
@@ -421,6 +426,82 @@ test('opened from a profile, Expense categories names the member’s own amount 
   ).toBeGreaterThan(0);
   await act(async () => r.unmount());
 });
+
+test.each([
+  ['Other (1 categories)', '1 category'],
+  ['Other (1 category)', '1 category'],
+  ['Other (12 categories)', '12 categories'],
+])(
+  'profile row %s highlights the grouped definition with its amount',
+  async (category, count) => {
+    const data = decodeExpenseCategories(pinned('/expense-categories.json'));
+    jest.mocked(catalogs.expenseCategories).mockResolvedValue(result(data));
+    Object.assign(
+      mockParams,
+      expenseGlossaryRoute({
+        category,
+        person: 'Sample Member',
+        amount: 125,
+        years: '2024 to 2025',
+      }).params,
+    );
+    const r = await render(<ExpenseGlossary />);
+    const other = r.root.find(
+      (n) =>
+        typeof n.type === 'string' &&
+        n.props.testID === 'expense-category-other',
+    );
+    expect(
+      other.findAll((n) => n.props?.testID === 'expense-glossary-own').length,
+    ).toBeGreaterThan(0);
+    expect(words(r)).toContain(
+      `Sample Member · $125 across ${count}, 2024 to 2025`,
+    );
+    expect(ids(r)).not.toContain('expense-glossary-original');
+    await act(async () => r.unmount());
+  },
+);
+
+test('expense web links keep just the definition and open its published original', async () => {
+  const data = decodeExpenseCategories(pinned('/expense-categories.json'));
+  jest.mocked(catalogs.expenseCategories).mockResolvedValue(result(data));
+  const category = data.categories.find((c) => c.name === 'Other Car Costs')!;
+  const route = peoplePaths[0]!(
+    '/expenses?category=Other%20Car%20Costs&person=Untrusted&amount=2345',
+  );
+  expect(route).toEqual(expenseGlossaryRoute({ category: category.name }));
+  Object.assign(mockParams, route!.params);
+  const r = await render(<ExpenseGlossary />);
+  expect(ids(r)).not.toContain('expense-glossary-own');
+  const action = r.root.find(
+    (n) =>
+      n.props?.testID === 'expense-glossary-original' &&
+      typeof n.props.onPress === 'function',
+  );
+  await act(async () => action.props.onPress());
+  expect(openSource).toHaveBeenCalledWith(category.url, category.source);
+  await act(async () => r.unmount());
+});
+
+test.each(['Other (3 categories) extra', 'Unlisted category', 'comcar'])(
+  'an unknown label or blank amount cannot display a made-up claim for %s',
+  async (category) => {
+    const data = decodeExpenseCategories(pinned('/expense-categories.json'));
+    jest.mocked(catalogs.expenseCategories).mockResolvedValue(result(data));
+    Object.assign(mockParams, {
+      category,
+      person: 'Sample Member',
+      amount: '  ',
+    });
+    const r = await render(<ExpenseGlossary />);
+    expect(ids(r)).not.toContain('expense-glossary-own');
+    if (category === 'comcar')
+      expect(ids(r)).toContain('expense-glossary-original');
+    else expect(words(r)).toContain('No definition matches this category');
+    expect(ids(r)).toContain('expense-category-comcar');
+    await act(async () => r.unmount());
+  },
+);
 
 test('a populated access match shows its disclosure wording without linking meeting attendees or firms', async () => {
   jest.mocked(peopleDepth.access).mockResolvedValue(
