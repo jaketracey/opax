@@ -478,9 +478,20 @@ function annual(r: ReportDetail, parts: Part[]): Stat[] {
   for (const [key, label] of [['consultancy', 'Consultancy contracts'], ['non_consultancy', 'Non-consultancy contracts']] as const) {
     const v = object(h[key])
     if (!Object.keys(v).length) continue
-    if (finite(v.expenditure_thousands)) stats.push({ label: `${label}`, value: esc(thousands(v.expenditure_thousands)), note: finite(v.contracts) ? esc(plural(v.contracts, 'contract')) : '' })
+    // A scale flag leaves the entered cell intact. The contract count is
+    // still known even when we cannot safely convert expenditure to dollars.
+    let expenditure = ''
+    if (finite(v.expenditure_thousands)) {
+      if (v.scale_check) {
+        if (finite(v.contracts)) stats.push({ label, value: figure(v.contracts), note: 'Expenditure unit unclear' })
+        expenditure = `${figure(v.expenditure_thousands)} as published<span class="rr-cell-note">The table is labelled in thousands of dollars, but this figure may be in dollars. Check the source table before comparing amounts.</span>`
+      } else {
+        stats.push({ label, value: esc(thousands(v.expenditure_thousands)), note: finite(v.contracts) ? esc(plural(v.contracts, 'contract')) : '' })
+        expenditure = `${esc(thousands(v.expenditure_thousands))} <span class="rr-as-published">(${figure(v.expenditure_thousands)} in $'000)</span>`
+      }
+    }
     blocks.push(`<div class="rr-figure-group"><h3 class="ui-subsection-title">${label}</h3>${kv([
-      ['Expenditure', finite(v.expenditure_thousands) ? `${esc(thousands(v.expenditure_thousands))} <span class="rr-as-published">(${figure(v.expenditure_thousands)} in $'000)</span>` : ''],
+      ['Expenditure', expenditure],
       ['Contracts', finite(v.contracts) ? figure(v.contracts) : ''], ['New contracts', finite(v.new_contracts) ? figure(v.new_contracts) : ''], ['Ongoing contracts', finite(v.ongoing_contracts) ? figure(v.ongoing_contracts) : '']])}${tableLink(v, label)}</div>`)
   }
   if (blocks.length) parts.push({ id: 'figures', title: 'Published headline figures', html: blocks.join('') })
@@ -496,6 +507,7 @@ function annual(r: ReportDetail, parts: Part[]): Stat[] {
         : link(t.source_url, 'Source table on the Transparency Portal', 'rr-cite').replace('</a>', `<span class="visually-hidden">: ${esc(t.title)}</span></a>`)}` +
       `${t.licence ? `<span class="rr-licence"> · Licence ${esc(LICENCE[String(t.licence)] || t.licence)}</span>` : ''}</p>` +
       kv([['Entity as published', t.entity_as_published && t.entity_as_published !== r.body ? esc(t.entity_as_published) : ''], ['Data file page', t.source_page ? link(t.source_page, host(String(t.source_page))) : '']]) +
+      (rows.some(x => finite(x.expenditure_thousands)) ? '<p class="rr-figure-note">Check the unit before comparing amounts. The table is labelled in thousands of dollars, but some figures may be in dollars. Figures are shown as published.</p>' : '') +
       note + annualTable(t) + `</div></details>`
   }).join('') : text('No disclosure tables are loaded for this body and year.') })
   return stats

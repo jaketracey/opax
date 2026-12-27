@@ -1,5 +1,6 @@
 import { FRL_ID, catalogueComplete, unpack, instrumentTableRows, type CatalogueRow } from '../public/instruments.js'
 import { catalogueReader } from './catalogue-reader.mjs'
+import { melbourneDay, validDate } from './app-http.ts'
 import {applyQuery, dataTableHTML, guardTableURL, serializeQuery, type Page, type Query} from '../public/datatable.js'
 import {instrumentTableConfig,registerTableQuery} from '../public/register-tables.js'
 import { sourceLineHTML } from '../public/party-page.js'
@@ -21,7 +22,7 @@ interface Instrument {
   administeringDepartments?: { name: string; portfolio: string | null }[]
   versions?: Version[]; seriesType: string | null; optionalSeriesNumber: string | null
   year: number | null; number: number | null; publishComments: string | null
-  statusHistory: unknown[]; statusPossibleFuture: unknown[]; nameHistory: unknown[]
+  statusHistory: unknown[]; statusPossibleFuture?: { status: string; start: string | null }[]; nameHistory: unknown[]
   namePossibleFuture: unknown[]; hasCommencedUnincorporatedAmendments: boolean
 }
 type Read = <T>(path: string) => Promise<T>
@@ -47,6 +48,26 @@ function sourceLine(m: Manifest, originals: { href: string; label: string }[], n
 }
 /** Key-value rows; a value the Register does not supply is left out, not drawn as "Not supplied". */
 const facts = (rows: [string, string][]) => `<dl class="ui-kv instrument-facts" data-stack="phone">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`
+
+// These are title-level flags from the snapshot, never findings about the linked latest text.
+function snapshotNotes(r: Instrument, snapshot: string) {
+  const asOf = shortDate(snapshot)
+  const notes = new Set<string>()
+  if (Array.isArray(r.statusPossibleFuture) && r.statusPossibleFuture.length) {
+    const today = melbourneDay(Date.now())
+    for (const change of r.statusPossibleFuture) {
+      const kind = change?.status === 'Repealed' ? 'repeal' : change?.status === 'Ceased' ? 'cessation' : ''
+      if (!kind || typeof change.start !== 'string' || !Number.isFinite(Date.parse(change.start))) continue
+      const day = change.start.slice(0, 10)
+      if (!validDate(day) || day <= snapshot.slice(0, 10) || day > today) continue
+      notes.add(`The ${asOf} snapshot lists ${shortDate(day)} as a possible ${kind} date. It does not confirm a change in status.`)
+    }
+  }
+  if (r.hasCommencedUnincorporatedAmendments === true) {
+    notes.add(`The ${asOf} snapshot flagged amendments that had taken effect but had yet to be incorporated into the text.`)
+  }
+  return [...notes].map(note => `<p>${esc(note)}</p>`).join('')
+}
 
 export async function instrumentPage(id: string | null, url: URL, read: Read, block: Block, readPage?: (query:Query)=>Promise<Page>) {
   const missing = () => {
@@ -127,6 +148,6 @@ export async function instrumentPage(id: string | null, url: URL, read: Read, bl
       'Registered is the as-made registration date. A version’s start date is not necessarily when the whole instrument commenced. In force can include an instrument made but not yet commenced.',
       'No repeal, supersession or disallowance relationships are inferred.']
     return { title: `${r.name} · OPAX`, description, status: 200,
-      prerender: block(r.name, meta, '', trail('/instruments', r.name)) + `<section class="wrap instrument-content">${dates}<p class="instrument-out"><a href="${esc(authoritative)}" rel="noopener">Authoritative text on the Federal Register of Legislation ↗</a></p>${r.hasCommencedUnincorporatedAmendments ? '<p>The Register records commenced amendments that are not yet incorporated in this text.</p>' : ''}${r.publishComments ? `<section class="ui-section instrument-section"><h2 class="ui-section-title">Publisher comments</h2><p>${esc(r.publishComments)}</p></section>` : ''}<div class="instrument-disclosures">${versions}<details class="ui-disclosure instrument-disclosure"><summary>Source metadata</summary><div class="ui-disclosure-body"><pre>${esc(JSON.stringify(r, null, 2))}</pre></div></details></div>${more}${sourceLine(manifest, [], notes)}</section>` }
+      prerender: block(r.name, meta, '', trail('/instruments', r.name)) + `<section class="wrap instrument-content">${dates}${snapshotNotes(r, manifest.generated_at)}<p class="instrument-out"><a href="${esc(authoritative)}" rel="noopener">Authoritative text on the Federal Register of Legislation ↗</a></p>${r.publishComments ? `<section class="ui-section instrument-section"><h2 class="ui-section-title">Publisher comments</h2><p>${esc(r.publishComments)}</p></section>` : ''}<div class="instrument-disclosures">${versions}<details class="ui-disclosure instrument-disclosure"><summary>Source metadata</summary><div class="ui-disclosure-body"><pre>${esc(JSON.stringify(r, null, 2))}</pre></div></details></div>${more}${sourceLine(manifest, [], notes)}</section>` }
   } catch { return unavailable() }
 }

@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { shortDate } from '../public/format.js';
 import { JSDOM } from 'jsdom';
 import { projectReports, projectReportIndexes, buildReportCatalog } from '../../scripts/build_report_catalog.mjs';
+import { renderReport } from '../src/report-records.ts';
 import { officialReportsPage } from '../src/official-reports.ts';
 import { REPORT_COLLECTIONS, queryReports, reportOptions, reportState, reportRoot, reportResultsHTML, reportCount, reportFilterCount, PAGE_SIZE } from '../public/official-reports-model.js';
 const publicRoot = new URL('../public/', import.meta.url);
@@ -492,4 +493,79 @@ test('leaving the search box to follow a result preserves the pressed link', asy
   await tick(20);
   assert.ok(link.isConnected);
   dom.window.close();
+});
+
+test('agency report availability separates figures from catalogue entries and keeps the reader’s search', async () => {
+  const index = indexes.agency_report;
+  const rows = projected.map(p => p.detail).filter(d => d.report_type === 'agency_report');
+  const label = 'Figures on OPAX';
+  const catalogue = 'Catalogue entry only';
+  const available = rows.filter(d => d.facts.length && d.record.status !== 'catalogue_only');
+  assert.ok(available.length);
+  assert.equal(queryReports(index, { status:label }).total, available.length);
+  assert.equal(queryReports(index, { status:catalogue }).total, rows.filter(d => d.record.status === 'catalogue_only').length);
+  const params = new URLSearchParams({status:label, jurisdiction:'SA'});
+  const page = await officialReportsPage('agency_report', new URL('https://opax.com.au/official-reports/agency-reports?' + params), assets);
+  const doc = new JSDOM(page.prerender).window.document;
+  assert.equal(doc.querySelector('select[name=status]').value,label);
+  assert.equal(doc.querySelectorAll('.or-row').length,Math.min(PAGE_SIZE, available.filter(d => d.jurisdiction === 'SA').length));
+  assert.doesNotMatch(doc.querySelector('[data-or-results]').textContent,/Catalogue entry only/);
+  const q = 'Screenwest';
+  const filters = { q, status:catalogue, jurisdiction:'WA' };
+  const result = queryReports(index, filters);
+  assert.equal(result.total,0);
+  const empty = new JSDOM(reportResultsHTML(result,'agency_report',filters)).window.document;
+  assert.equal(empty.querySelector('[data-or-page]').getAttribute('href'),'/official-reports/agency-reports?q=Screenwest&jurisdiction=WA');
+});
+
+const disclosure = {
+  ...projected.find(p => p.detail.report_type === 'annual_report').detail,
+  headline: {
+    consultancy: { contracts: 7, expenditure_thousands: 280519, scale_check: 'Check unit', codename: 'consultancy' },
+    non_consultancy: { contracts: 14, expenditure_thousands: 2705766, scale_check: 'Check unit', codename: 'non_consultancy' },
+  },
+  tables: ['consultancy', 'non_consultancy'].map((kind, i) => ({
+    title: kind, unit: "$'000 GST inclusive", source_url: 'https://www.transparency.gov.au/',
+    rows: [{ kind, organisation: 'Supplier ' + i, expenditure_thousands: i ? 643199 : 117930 }],
+  })),
+};
+const renderDisclosure = headline => new JSDOM(renderReport({ ...disclosure, headline })).window.document;
+
+test('a contract unit check keeps the source cell and counts without asserting a dollar amount', () => {
+  const doc = renderDisclosure(disclosure.headline);
+  assert.doesNotMatch(doc.body.textContent, /\$280\.5 million|\$2\.71 billion/);
+  for (const [key, label, count, value] of [
+    ['consultancy','Consultancy contracts',7,'280,519'],
+    ['non_consultancy','Non-consultancy contracts',14,'2,705,766'],
+  ]) {
+    const card = Array.from(doc.querySelectorAll('.rr-glance > div')).find(n => n.querySelector('dt').textContent===label);
+    assert.equal(card.querySelector('.ui-stat-value').textContent,String(count));
+    assert.match(card.textContent,/Expenditure unit unclear/);
+    const detail = Array.from(doc.querySelectorAll('.rr-figure-group')).find(n=>n.querySelector('h3').textContent===label);
+    assert.ok(detail.textContent.includes(value));
+    assert.match(detail.textContent,/may be in dollars/);
+    assert.equal(new URL(detail.querySelector('a').href).searchParams.get('system.codename'), disclosure.headline[key].codename);
+  }
+});
+
+test('unflagged figures still show the unit conversion and an unknown contract count stays unknown', () => {
+  const doc = renderDisclosure({consultancy:{expenditure_thousands:87,contracts:2},
+    non_consultancy:{expenditure_thousands:54000,scale_check:'Check unit'}});
+  assert.match(doc.body.textContent,/\$87,000/);
+  assert.match(doc.body.textContent,/87 in \$'000/);
+  assert.doesNotMatch(doc.body.textContent,/\$54 million/);
+  assert.equal(doc.querySelectorAll('.rr-glance > div').length,1);
+  assert.match(doc.body.textContent,/54,000/);
+});
+
+test('supplier tables keep the printed value and explain why the unit needs checking', () => {
+  const doc = renderDisclosure(disclosure.headline);
+  const tables = Array.from(doc.querySelectorAll('.rr-table-block'));
+  const suppliers = tables.filter(el => el.textContent.includes('Supplier '));
+  assert.equal(suppliers.length, 2);
+  for (const [i, el] of suppliers.entries()) {
+    assert.ok(el.textContent.includes(i ? '643,199' : '117,930'));
+    assert.match(el.textContent, /Check the unit before comparing/);
+    assert.ok(el.querySelector('a.rr-cite[href^="https://"]'));
+  }
 });

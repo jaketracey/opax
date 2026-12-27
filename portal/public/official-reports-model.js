@@ -11,7 +11,7 @@ export const REPORT_COLLECTIONS = {
   royal_commission: { path: 'royal-commissions', title: 'Royal commissions', description: 'Reports, recommendations and hearing transcripts from royal commissions and other public inquiries.', source: 'Commission publishers and parliamentary report records', filters: [['jurisdiction', 'Jurisdiction'], ['status', 'Report status']] },
   integrity_report: { path: 'integrity', title: 'Integrity reports', description: 'Published reports from Australian integrity bodies, with case and operation names and hearing transcripts where held.', source: 'Integrity body publishers and parliamentary report records', filters: [['jurisdiction', 'Jurisdiction'], ['body', 'Integrity body']] },
   annual_report: { path: 'annual-reports', title: 'Annual reports', description: 'Commonwealth annual reports, arranged by body with each reporting year linked to its record.', source: 'Commonwealth Transparency Portal', filters: [['portfolio', 'Portfolio'], ['body_type', 'Body type'], ['year', 'Reporting year']] },
-  agency_report: { path: 'agency-reports', title: 'Agency reports', description: 'Search public agencies and funded organisations by name, or find a funder or recipient mentioned in a report.', source: 'Agency publishers and parliamentary report records', filters: [['jurisdiction', 'Jurisdiction'], ['year', 'Reporting year'], ['funding', 'Funding figures']] },
+  agency_report: { path: 'agency-reports', title: 'Agency reports', description: 'Search public agencies and funded organisations by name, or find a funder or recipient mentioned in a report.', source: 'Agency publishers and parliamentary report records', filters: [['jurisdiction', 'Jurisdiction'], ['year', 'Reporting year'], ['status', 'Availability'], ['funding', 'Funding figures']] },
 };
 export const reportRoot = type => '/official-reports/' + REPORT_COLLECTIONS[type].path;
 export const REPORT_QUERY_LIMIT = 240;
@@ -168,8 +168,10 @@ export function reportRowsHTML(rows, type) {
 }
 export function reportResultsHTML(result, type, state) {
   if (!result.total) {
+    const relax = type === 'agency_report' && state.status
+      ? `<a href="${esc(reportPageHref(type, { ...state, status: '' }, 1))}" data-or-page>Search without the availability filter</a>` : '';
     const searchAll = state.q?.trim() ? `<a href="${esc(reportSearchHref(null, state.q))}">Search all official reports</a>` : '';
-    return `<div class="or-empty"><h3>No ${type === 'royal_commission' ? 'inquiries' : 'reports'} match ${state.q?.trim() ? `&quot;${esc(state.q.trim())}&quot;` : 'these filters'}</h3><p>Try a shorter name, another year or fewer filters.</p>${searchAll}<a href="${reportRoot(type)}" data-or-clear>Clear search and filters</a></div>`;
+    return `<div class="or-empty"><h3>No ${type === 'royal_commission' ? 'inquiries' : 'reports'} match ${state.q?.trim() ? `&quot;${esc(state.q.trim())}&quot;` : 'these filters'}</h3><p>Try a shorter name, another year or fewer filters.</p>${relax}${searchAll}<a href="${reportRoot(type)}" data-or-clear>Clear search and filters</a></div>`;
   }
   const pageLink = (label, page) => `<a href="${esc(reportPageHref(type, state, page))}" data-or-page>${label}</a>`;
   const pager = result.pages > 1 ? `<nav class="or-pagination" aria-label="Report results pages">${result.page > 1 ? pageLink('First', 1) + pageLink('Previous', result.page - 1) : ''}<span>Page ${result.page} of ${result.pages}</span>${result.page < result.pages ? pageLink('Next', result.page + 1) + pageLink('Last', result.pages) : ''}</nav>` : '';

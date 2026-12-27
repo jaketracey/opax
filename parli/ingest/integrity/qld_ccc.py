@@ -457,6 +457,21 @@ def hearing_index(client):
     return out
 
 
+def repair_flaxton_response(record):
+    """Keep the CCC citation and the listed permalink alongside its archived statement."""
+    if record.get("page_url") != SITE + "/publications/taskforce-flaxton":
+        return
+    for response in record["responses"]:
+        if (response.get("url") == "http://statements.qld.gov.au/Statement/2019/7/5/taskforce-flaxton-response"
+                and (response.get("cite") or {}).get("url") == HEARINGS + "/taskforce-flaxton"
+                and response.get("kind") == "agency_response"
+                and response.get("date") in (None, "2019-07-05")):
+            # Both the hearing page and the ministerial archive date this response 5 July 2019.
+            response["url_as_listed"] = response["url"]
+            response["url"] = "https://statements.qld.gov.au/statements/87834"
+            response["date"] = "2019-07-05"
+
+
 def build_record(row, page, client, hearings):
     url = urljoin(SITE, row["href"])
     title = row["title"]

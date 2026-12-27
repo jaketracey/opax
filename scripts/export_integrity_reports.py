@@ -31,7 +31,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from parli.ingest.integrity import common, sa_icac  # noqa: E402
+from parli.ingest.integrity import common, qld_ccc, sa_icac  # noqa: E402
 from parli.ingest.integrity.run import ADAPTERS  # noqa: E402
 from parli.ingest.integrity import transcripts as tx  # noqa: E402
 
@@ -246,6 +246,10 @@ def main(argv=None):
                 sa_icac.qualify_statement(r)
                 sa_icac.repair_survey_link(r)
             records.sort(key=lambda r: (r["date"] or "", r["id"]), reverse=True)
+        if code == "qld_ccc":
+            # Link repairs apply equally to fresh and carried snapshots.
+            for r in records:
+                qld_ccc.repair_flaxton_response(r)
         loaded[code] = (snap, records)
     transcripts = export_transcripts(out, {c: {"name": s["name"], "short": s["short"], "jurisdiction": s["jurisdiction"]} for c, (s, _) in loaded.items()},
                                      {c: recs for c, (_, recs) in loaded.items()}, files)

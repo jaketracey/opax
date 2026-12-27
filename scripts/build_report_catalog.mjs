@@ -246,7 +246,8 @@ export function projectReportIndexes(reports) {
           item.transcripts = c.transcripts?.count || 0;
         }
         if (type === 'agency_report') {
-          if (c.status === 'catalogue_only') item.status = 'Catalogue entry only';
+          item.status = c.status === 'catalogue_only' ? 'Catalogue entry only'
+            : d.facts.length ? 'Figures on OPAX' : 'No figures extracted';
           const funding = FUNDING_SECTIONS.flatMap(([, label, metrics]) => {
             const figures = d.facts.filter(f => metrics.includes(f.metric));
             const names = [...new Set(figures.map(f => f.counterparty).filter(Boolean))];

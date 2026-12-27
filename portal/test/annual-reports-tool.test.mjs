@@ -212,3 +212,15 @@ test('Ask and MCP return the same rows and citations for the same arguments', as
   const bad = await runTool({ ...env, kb: async () => { throw Error('No KB'); } }, 'annual_reports', { view: 'compare' });
   assert.equal(bad.ok, false);
 });
+
+test('the profile and supplier citations keep the published numbers without asserting a suspect dollar conversion', async () => {
+  const body = 'Office of Parliamentary Counsel', year = '2025-26';
+  const profile = await call({view:'profile', body, year}); cited(profile);
+  assert.match(profile.citations.map(c => c.text).join(' '), /280519.*unit unclear/);
+  const suppliers = await call({view:'suppliers', body, year, organisation:'SolsticeIT'}); cited(suppliers);
+  assert.equal(suppliers.rows[0].expenditure_thousands, 117930);
+  const proof = suppliers.citations.map(c => c.text).join(' ');
+  assert.match(proof, /117,930.*labelled in thousands/);
+  assert.doesNotMatch(proof, /117,930,000/);
+  assert.match(suppliers.notes.join(' '), /before comparing/);
+});

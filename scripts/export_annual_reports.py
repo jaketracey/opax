@@ -132,6 +132,12 @@ def cell(cells, key):
     return (cells.get(key) or [None, None])[1]
 
 
+def staff_total(fields):
+    # The corporate entity non-ongoing template uses a double underscore
+    # for the same "Total | Total" cell. Preserve a stated blank or zero.
+    return cell(fields, "total_total" if "total_total" in fields else "total__total")
+
+
 def money_cols(cells, columns):
     """Numbers parsed from complete monetary cells; published text is kept in `as_published`
     whenever it is not exactly that number's plain digits (or is not a number at all)."""
@@ -344,7 +350,7 @@ def main(argv=None):
                           "new_contracts": number(field_by_label(f, "New contracts | Number")),
                           "ongoing_contracts": number(field_by_label(f, "Ongoing contracts | Number")), **src}
             elif fam in ("ongoing", "non_ongoing"):
-                total = (f.get("total_total") or [None, None])[1]
+                total = staff_total(f)
                 h[fam + "_staff"] = {"headcount": number(total), **({"as_published": total} if total is not None and str(number(total)) != total else {}), **src}
             elif fam == "income":
                 unit, basis = unit_for(t)
