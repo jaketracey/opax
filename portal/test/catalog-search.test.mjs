@@ -4,8 +4,20 @@ import {readFile} from 'node:fs/promises';
 import {searchCatalog,matchesCatalogFilters} from '../src/catalog-search.ts';
 import {tokens,normalize,bucket} from '../src/catalog-query.mjs';
 import {compactAbns} from '../src/abn-query.ts';
-import {programRecord,programKey,compactCatalogMeta,grantSearchLinks} from '../../scripts/build_search_catalog.mjs';
+import {programRecord,programKey,compactCatalogMeta,grantSearchLinks,ministerHref} from '../../scripts/build_search_catalog.mjs';
 import {reportsPublished} from '../../scripts/reports_flag.mjs';
+import {personIndex} from '../src/person-slug.ts';
+
+test('minister search checks the parliament and links the actual meeting PDF when no profile matches', () => {
+ const minister = {name:'Alex Example',jurisdiction:'qld',latest_pdf:'https://cabinet.qld.gov.au/september.pdf'};
+ const row = {source_url:'https://cabinet.qld.gov.au/august.pdf#page=2'};
+ const profile = {name:minister.name, speeches:1};
+ assert.equal(ministerHref(personIndex([]), minister, row), row.source_url);
+ assert.equal(ministerHref(personIndex([{...profile,states:['federal']}]), minister, row), row.source_url);
+ assert.equal(ministerHref(personIndex([{...profile,states:['qld']}]), minister, row), '/subject/person/alex-example');
+ assert.equal(ministerHref(personIndex([]), minister, {source_url:'https://cabinet.qld.gov.au.example.org/wrong'}), 'https://cabinet.qld.gov.au/ministers-portfolios.aspx');
+});
+
 const assets={fetch:async request=>{
  const path=new URL(request.url).pathname;
  assert.match(path,/^\/search-catalog\/(manifest\.json|[a-f0-9]{16}\/(meta|meta-core|report-names|terms-\d+|records-\d+)\.json)$/);

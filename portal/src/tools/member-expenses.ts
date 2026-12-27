@@ -46,7 +46,7 @@ function reportingPeriods(meta: Expenses['meta']): Set<string> {
 }
 
 // ---- partial years ----------------------------------------------------------------------------------------------
-// A figure for a year IPEA has not finished publishing says what it covers, e.g. "January to June 2026 (two quarters
+// A figure for a year OPAX holds in part says what it covers, e.g. "January to June 2026 (two quarters
 // published)", worked out from the quarters held (public/expense-coverage.js), never from today's date. A finished
 // year says nothing extra. Ask states it now. The public MCP output keeps its earlier wording while its directory
 // reviews are pending: to switch MCP on, make this return true (the citation text and the row's `covers` then
@@ -54,9 +54,9 @@ function reportingPeriods(meta: Expenses['meta']): Set<string> {
 const statesCoverage = (env: ToolEnv) => env.ask === true
 
 // ---- itemised lines -------------------------------------------------------------------------------------------
-// Every IPEA line per person and reporting year, exported by scripts/export_expenses_itemised.py to the media
-// bucket. The export writes who travelled as a role only; nothing here reads or returns a traveller's name.
-interface Itemised { meta?: { name?: string; quarters?: { id: string; label?: string; source_url?: string }[] }; columns?: string[]; lines?: unknown[][] }
+// Optional media files group IPEA lines by member and calendar year.
+// Only traveller roles are displayed. A missing file cannot establish a category subtotal.
+interface Itemised { meta?: { person_id?: string; year?: number; lines?: number; total?: number; name?: string; quarters?: { id: string; label?: string; source_url?: string }[] }; columns?: string[]; lines?: unknown[][] }
 interface Line { quarter: string; from_date: string | null; to_date: string | null; category_high: string | null; category_major: string | null; category_minor: string | null
   description: string | null; from_location: string | null; to_location: string | null; nights: number | null; nightly_rate: number | null; amount: number
   reason: string | null; notes: string | null; traveller: string | null }
@@ -91,6 +91,7 @@ function readLines(file: Itemised | null): Line[] {
     description: at('description'), from: at('from_location'), to: at('to_location'), nights: at('nights'), rate: at('nightly_rate'), amount: at('amount'), reason: at('reason'), notes: at('notes'), traveller: at('traveller') }
   if (col.quarter < 0 || col.amount < 0) return []
   return file.lines.flatMap(raw => {
+    if (!Array.isArray(raw)) return []
     const amount = num(raw[col.amount]), quarter = text(raw[col.quarter])
     return amount === null || !quarter ? [] : [{ quarter, from_date: text(raw[col.from_date]), to_date: text(raw[col.to_date]), category_high: text(raw[col.high]), category_major: text(raw[col.major]),
       category_minor: text(raw[col.minor]), description: text(raw[col.description]), from_location: text(raw[col.from]), to_location: text(raw[col.to]), nights: num(raw[col.nights]),
@@ -116,36 +117,55 @@ function lineText(line: Line, quarterLabel: string): string {
   if (role) parts.push(role)
   return `${quarterLabel}, ${kind || 'expense'}: ${parts.filter(Boolean).join('; ')}: ${cents(line.amount)}`
 }
-async function itemised(env: ToolEnv, args: ToolArgs, requested: Period, person: { name: string }, pid: string, href: string, yearTotal: number | undefined, published: { quarters: string[]; complete: boolean; text: string }, outside: string, attribution?: string) {
+const sum = (rows: Line[]) => Math.round(rows.reduce((n, r) => n + r.amount, 0) * 100) / 100
+
+/** The media store and expenses.json can update independently. Check the full
+ * calendar file before selecting a financial half or a travel category. */
+function checkedFile(file: Itemised | null, pid: string, year: number, annual: number | undefined) {
+  const meta = file?.meta
+  if (meta?.person_id !== pid || meta.year !== year || !Array.isArray(meta.quarters) || !Array.isArray(file?.lines)) return null
+  const rows = readLines(file)
+  if (!rows.length || rows.length !== file.lines.length || rows.length !== meta.lines) return null
+  const periods = new Set(meta.quarters.map(q => q?.id))
+  const actual = new Set(rows.map(row => row.quarter))
+  if (periods.size !== meta.quarters.length || periods.size !== actual.size) return null
+  for (const id of actual) if (!periods.has(id) || !quarterBounds(id) || !id.startsWith(String(year))) return null
+  const total = sum(rows)
+  if (total !== meta.total || annual === undefined || Math.abs(total - annual) > 0.5) return null
+  return { rows, quarters: meta.quarters }
+}
+
+async function itemised(env: ToolEnv, args: ToolArgs, requested: Period, person: Expenses['people'][string], pid: string, href: string, yearTotal: number | undefined, published: { quarters: string[]; complete: boolean; text: string }, outside: string, attribution?: string) {
   const category = String(args.category ?? 'travel'), offset = Number(args.offset ?? 0)
-  const years = [...new Set(requested.quarters.map(id => id.slice(0, 4)))]
-  const files = await Promise.all(years.map(year => readToolMedia(env, `expenses/v1/${pid}/${year}.json`) as Promise<Itemised | null>))
-  const wanted = new Set(requested.quarters)
-  const quarters = new Map<string, { label: string; url: string }>()
-  for (const file of files) for (const q of file?.meta?.quarters ?? []) if (wanted.has(q.id)) quarters.set(q.id, { label: q.label ?? q.id, url: q.source_url ?? 'https://data.gov.au/data/organization/ipea' })
-  const held = [...quarters.keys()].sort()
-  const all = files.flatMap(readLines).filter(line => quarters.has(line.quarter))
-  const lines = all.filter(line => inCategory(expenseGroup(line.category_high, line.category_major), category)).sort((a, b) => a.quarter < b.quarter ? -1 : a.quarter > b.quarter ? 1 : 0)
-  // Coverage is what IPEA has published for the year (the handler's reading of expenses.json), not the quarters in
-  // which this member happens to have lines: a member with lines in one quarter of a finished year has a full year.
+  // The export sets the time boundary. A person's lines may cover fewer quarters.
   const known = published.quarters.length > 0, partial = known && !published.complete
   const first = known ? quarterBounds(published.quarters[0]) : null, last = known ? quarterBounds(published.quarters.at(-1)!) : null
-  const coverage = { since: first?.since ?? null, until: last?.until ?? null, requested_since: requested.since, requested_until: requested.until, matched: published.complete }
+  const coverage = { since: first?.since ?? null, until: last?.until ?? null, requested_since: requested.since, requested_until: requested.until, matched: false }
   const notes = ['Each line is as IPEA published it, grouped by IPEA\'s reporting quarter, which can differ from the date of travel. Negative lines are IPEA adjustments and repayments. Who travelled is given as a role: member, family member or staff.']
   if (attribution) notes.push(attribution)
-  // In words: the whole year when all four quarters are published, else the months published and how many quarters.
+  // Name the months included in a partial year.
   const span = published.complete ? requested.label : known ? published.text : '', label = CATEGORY_LABEL(category)
   const only = (text: string, value?: number) => ({ rows: [], coverage, citations: [{ kind: 'record' as const, url: href, text, ...(value === undefined ? {} : { value }) }], notes })
-  if (!files.some(Boolean)) {
-    // No file for the year: either IPEA reported nothing for this person then (no total either), or the total is held and its lines are yet to be loaded.
-    return yearTotal === undefined
-      ? only(`OPAX has no reported IPEA expense lines for ${person.name} for ${requested.label}. This does not mean expenditure was zero.${outside}`)
-      : only(`${person.name}'s IPEA-reported expenses for ${partial ? published.text : requested.label} total ${aud(yearTotal)}${partial ? `, a partial subtotal of ${requested.label}` : ''}; the itemised lines for that year are not loaded yet.`, yearTotal)
+  if (!known || yearTotal === undefined) return only(`OPAX has no reported IPEA expense lines for ${person.name} for ${requested.label}. This does not mean expenditure was zero.${outside}`)
+  const unavailable = () => only(`${person.name}'s IPEA-reported expenses across all categories for ${span} total ${aud(yearTotal)}${partial ? `, a partial subtotal of ${requested.label}` : ''}. OPAX cannot verify the itemised lines for that period.`, yearTotal)
+  const calendar = new Map(person.by_year)
+  const years = [...new Set(published.quarters.map(id => Number(id.slice(0, 4))))].filter(year => calendar.has(year))
+  const files = await Promise.all(years.map(async year => {
+    const file = await readToolMedia(env, `expenses/v1/${pid}/${year}.json`).catch(() => { env.signal?.throwIfAborted(); return null }) as Itemised | null
+    return checkedFile(file, pid, year, calendar.get(year))
+  }))
+  const quarters = new Map<string, { label: string; url: string }>()
+  const all: Line[] = []
+  for (const file of files) {
+    if (!file) return unavailable()
+    for (const q of file.quarters) if (published.quarters.includes(q.id)) quarters.set(q.id, { label: q.label ?? q.id, url: q.source_url ?? 'https://data.gov.au/data/organization/ipea' })
+    for (const row of file.rows) if (published.quarters.includes(row.quarter)) all.push(row)
   }
-  if (!lines.length) return only(all.length
-    ? `${person.name}'s IPEA-published lines${span ? ', ' + span : ''}: ${all.length} in other categories and none under ${label}.`
-    : `IPEA published no expense lines for ${person.name}${span ? ', ' + span : ` in ${requested.label}`}.`)
-  const sum = (rows: Line[]) => Math.round(rows.reduce((n, r) => n + r.amount, 0) * 100) / 100
+  if (!all.length || Math.abs(sum(all) - yearTotal) > 0.5) return unavailable()
+  const held = [...quarters.keys()].sort()
+  const lines = all.filter(line => inCategory(expenseGroup(line.category_high, line.category_major), category)).sort((a, b) => a.quarter < b.quarter ? -1 : a.quarter > b.quarter ? 1 : 0)
+  coverage.matched = published.complete
+  if (!lines.length) return only(`${person.name}'s IPEA-published lines, ${span}: ${all.length} in other categories and none under ${label}.`)
   const total = sum(lines)
   const groups = GROUPS.map(group => ({ group, rows: lines.filter(line => expenseGroup(line.category_high, line.category_major) === group) })).filter(g => g.rows.length)
     .map(g => ({ group: g.group, label: GROUP_LABEL[g.group], lines: g.rows.length, amount_aud: sum(g.rows), nights: g.rows.reduce((n, r) => n + (r.nights ?? 0), 0) }))
@@ -161,7 +181,7 @@ async function itemised(env: ToolEnv, args: ToolArgs, requested: Period, person:
   }
   const next = offset + shown < lines.length ? offset + shown : null
   if (next !== null) notes.push(`Lines ${offset + 1} to ${offset + shown} of ${lines.length} are listed. Call again with offset ${next} for the next lines, or with a narrower category.`)
-  if (partial) notes.push(`Reporting quarters not yet published for ${requested.label}: ${requested.quarters.filter(id => !published.quarters.includes(id)).join(', ')}.`)
+  if (partial) notes.push(`Reporting quarters missing from OPAX for ${requested.label}: ${requested.quarters.filter(id => !published.quarters.includes(id)).join(', ')}.`)
   return { rows: [{ name: person.name, person_id: pid, year: requested.key, period: requested.label, ...(partial ? { covers: published.text } : {}), detail: 'itemised', category, reporting_quarters: held, lines: lines.length, amount_aud: total, groups, offset, lines_listed: shown, next_offset: next }],
     coverage, citations, notes }
 }
@@ -208,11 +228,10 @@ export const tool: ToolDefinition = {
     if (!person) return unavailable(candidates.length > 1 ? `The name "${clip(args.person, 60)}" matches several IPEA expense records. Please give the full name.` : `OPAX has no IPEA expense record for "${clip(args.person, 60)}".`)
     const amounts = requested.financial ? person.by_financial_year : person.by_year
     const covers = yearCoverage(held, requested.key, { financial: requested.financial }), stated = statesCoverage(env)
-    // A year with none of its quarters in the data: later than the last published quarter, IPEA has not published it
-    // yet; earlier than the first, it is before OPAX's IPEA data begins. A year inside the range says nothing extra.
+    // This inventory establishes OPAX coverage only. The publisher may already hold later quarters.
     const periods = [...held].sort(), earliest = periods[0], latest = periods.at(-1)
     const outside = !stated || !periods.length || selected.length ? ''
-      : requested.quarters[0] > latest! ? ` IPEA has published no quarters of ${requested.label} yet.`
+      : requested.quarters[0] > latest! ? ` OPAX’s IPEA data ends on ${readableDate(quarterBounds(latest!)?.until)}.`
       : requested.quarters.at(-1)! < earliest! ? ` OPAX's IPEA data starts on ${readableDate(quarterBounds(earliest!)?.since)}.`
       : ''
     if (args.detail === 'itemised') {

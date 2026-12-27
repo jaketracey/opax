@@ -37,7 +37,12 @@ const fixture = {
   people:{P1:{name:'Jane Example',by_year:[[2025,431039],[2026,318774]],by_financial_year:[['2024-25',18626],['2025-26',731187]]}},
 };
 const env = (media = {}) => ({origin:'https://opax.test',asset:async()=>structuredClone(fixture),media:async key=>media[key]?structuredClone(media[key]):null});
-const ask = (args, media) => api.callTool(env(media),'member_expenses',{person:'Jane Example',...args},true);
+const ask = (args, media) => {
+  const data=structuredClone(fixture);
+  // Synthetic itemised files have one $100 line per quarter. Give them matching annual totals.
+  if(media) data.people.P1.by_year=Object.values(media).map(file=>[file.meta.year,file.meta.total]);
+  return api.callTool({...env(media),asset:async()=>data},'member_expenses',{person:'Jane Example',...args},true);
+};
 const mcp = args => api.callTool(env(),'member_expenses',{person:'Jane Example',...args});
 
 test('Ask: a two-quarter year total names its months and quarters; a full year says nothing extra', async () => {
@@ -54,20 +59,25 @@ test('Ask: a two-quarter year total names its months and quarters; a full year s
   assert.match(halfFy.citations[0].text, /for January to June 2025 \(two quarters published\), a partial reported subtotal of financial year 2024-25\.$/);
 });
 
-test('Ask: a year with no quarters published gives no figure and says so', async () => {
+test('Ask: a year beyond OPAX coverage gives no figure or claim about publication', async () => {
   const none = await ask({year:2027});
   assert.equal(none.rows.length, 0);
-  assert.equal(none.citations[0].text, 'OPAX has no reported IPEA expense total for Jane Example for calendar year 2027. This does not mean expenditure was zero. IPEA has published no quarters of calendar year 2027 yet.');
+  assert.equal(none.citations[0].text, 'OPAX has no reported IPEA expense total for Jane Example for calendar year 2027. This does not mean expenditure was zero. OPAX’s IPEA data ends on 30 June 2026.');
   assert.equal(none.citations[0].value, undefined);
+});
+
+const file = quarters => ({
+  meta:{person_id:'P1',year:Number(quarters[0].slice(0,4)),lines:quarters.length,total:quarters.length*100,
+    quarters:quarters.map(id=>({id,label:id,source_url:'https://data.gov.au/x'}))},
+  columns:['quarter','category_high','category_major','description','amount','traveller'],
+  lines:quarters.map(q=>[q,'Scheduled Commercial Transport','Fares','Canberra to Sydney',100,'Member']),
 });
 
 test('Ask itemised: the held total and the listed lines both state a partial year, and a full year does not', async () => {
   const pending = await ask({year:2026,detail:'itemised'});
-  assert.equal(pending.citations[0].text, "Jane Example's IPEA-reported expenses for January to June 2026 (two quarters published) total $318,774, a partial subtotal of calendar year 2026; the itemised lines for that year are not loaded yet.");
+  assert.equal(pending.citations[0].text, "Jane Example's IPEA-reported expenses across all categories for January to June 2026 (two quarters published) total $318,774, a partial subtotal of calendar year 2026. OPAX cannot verify the itemised lines for that period.");
   const wholeYear = await ask({year:2025,detail:'itemised'});
-  assert.equal(wholeYear.citations[0].text, "Jane Example's IPEA-reported expenses for calendar year 2025 total $431,039; the itemised lines for that year are not loaded yet.");
-  const COLUMNS=['quarter','category_high','category_major','description','amount','traveller'];
-  const file = quarters => ({meta:{quarters:quarters.map(id=>({id,label:id,source_url:'https://data.gov.au/x'}))},columns:COLUMNS,lines:quarters.map(q=>[q,'Scheduled Commercial Transport','Fares','Canberra to Sydney',100,'Member'])});
+  assert.equal(wholeYear.citations[0].text, "Jane Example's IPEA-reported expenses across all categories for calendar year 2025 total $431,039. OPAX cannot verify the itemised lines for that period.");
   const two = await ask({year:2026,detail:'itemised'},{'expenses/v1/P1/2026.json':file(['2026Q01','2026Q02'])});
   assert.equal(two.citations[0].text, "Jane Example's IPEA-reported travel lines, January to June 2026 (two quarters published): 2 lines totalling $200.00, a partial subtotal of calendar year 2026.");
   assert.equal(two.rows[0].covers, 'January to June 2026 (two quarters published)');
@@ -77,8 +87,6 @@ test('Ask itemised: the held total and the listed lines both state a partial yea
 });
 
 test('Ask itemised: coverage is what IPEA has published for the year, not the quarters the member has lines in', async () => {
-  const COLUMNS=['quarter','category_high','category_major','description','amount','traveller'];
-  const file = quarters => ({meta:{quarters:quarters.map(id=>({id,label:id,source_url:'https://data.gov.au/x'}))},columns:COLUMNS,lines:quarters.map(q=>[q,'Scheduled Commercial Transport','Fares','Canberra to Sydney',100,'Member'])});
   // lines in January to March only, in a year whose four quarters are all published: a whole year, never "one quarter published"
   const oneQuarter = await ask({year:2025,detail:'itemised'},{'expenses/v1/P1/2025.json':file(['2025Q01'])});
   assert.equal(oneQuarter.citations[0].text, "Jane Example's IPEA-reported travel lines, calendar year 2025: 1 lines totalling $100.00.");
@@ -91,11 +99,11 @@ test('Ask itemised: coverage is what IPEA has published for the year, not the qu
   const early = await ask({year:2026,detail:'itemised'},{'expenses/v1/P1/2026.json':file(['2026Q01'])});
   assert.equal(early.citations[0].text, "Jane Example's IPEA-reported travel lines, January to June 2026 (two quarters published): 1 lines totalling $100.00, a partial subtotal of calendar year 2026.");
   assert.equal(early.rows[0].covers, 'January to June 2026 (two quarters published)');
-  assert.match(early.notes.join(' '), /Reporting quarters not yet published for calendar year 2026: 2026Q03, 2026Q04\./);
+  assert.match(early.notes.join(' '), /Reporting quarters missing from OPAX for calendar year 2026: 2026Q03, 2026Q04\./);
 });
 
-test('Ask: a year outside the data says which side it is on: not yet published, or before the data starts', async () => {
-  const later = 'OPAX has no reported IPEA expense total for Jane Example for calendar year 2027. This does not mean expenditure was zero. IPEA has published no quarters of calendar year 2027 yet.';
+test('Ask: a year outside the data says which side it is on: after the last held quarter, or before the data starts', async () => {
+  const later = 'OPAX has no reported IPEA expense total for Jane Example for calendar year 2027. This does not mean expenditure was zero. OPAX’s IPEA data ends on 30 June 2026.';
   assert.equal((await ask({year:2027})).citations[0].text, later);
   for (const year of [2010, 2016, 2024]) {
     const past = await ask({year});
@@ -105,7 +113,7 @@ test('Ask: a year outside the data says which side it is on: not yet published, 
     const lines = await ask({year, detail:'itemised'});
     assert.equal(lines.citations[0].text, `OPAX has no reported IPEA expense lines for Jane Example for calendar year ${year}. This does not mean expenditure was zero. OPAX's IPEA data starts on 1 January 2025.`);
   }
-  assert.match((await ask({year:2027,detail:'itemised'})).citations[0].text, /IPEA has published no quarters of calendar year 2027 yet\.$/);
+  assert.match((await ask({year:2027,detail:'itemised'})).citations[0].text, /OPAX’s IPEA data ends on 30 June 2026\.$/);
   // a financial year straddling the start of the data holds some quarters, so neither line applies
   assert.doesNotMatch((await ask({year:'2024-25'})).citations[0].text, /starts on|published no quarters/);
   // MCP says neither for now

@@ -208,3 +208,67 @@ test('an MP salary inside an office range is said to fall within it, and a fixed
  const overlap=await fresh({question:'Is the Finance secretary paid more than the Chief Kite Inspector?'},localAssets);
  assert.match(lead(overlap),/^\*\*The Chief Kite Inspector is paid more: \$960,000 a year in total remuneration, against between \$900,000 and \$950,000 a year/,'a fixed amount above the range is not an overlap');
 });
+
+test('the pay tool requires a unique Handbook ID for current and dated names', async () => {
+ const data = {
+  ...pay,
+  people: {
+   A: {name:'Pat Example',spells:[['2020-01-01',null,'Senator',0,pay.base.at(-1).amount]]},
+   B: {name:'Alex Example',spells:[['2020-01-01',null,'Senator',0,pay.base.at(-1).amount]]},
+  },
+  names: {'pat example':'A', 'pat jean example':'A', 'patricia jean example':'A', 'alex example':'B'},
+  current: [
+   {id:'B',name:'Alex Example',post:'Senator',pct:0,salary:pay.base.at(-1).amount},
+   {id:'A',name:'Pat Example',post:'Senator',pct:0,salary:pay.base.at(-1).amount},
+  ],
+ };
+ const env = {asset:async () => data,origin:'https://opax.com.au'};
+ for (const extra of [{},{as_of:data.meta.as_of}]) {
+  const ambiguous = await payTool.handler(env,{person:'Example',...extra});
+  assert.equal(ambiguous.rows.length,0);
+  assert.equal(ambiguous.coverage.matched,false);
+  assert.match(ambiguous.citations[0].text,/full name/);
+  assert.ok(ambiguous.citations.every(c=>c.value===undefined));
+  for (const person of ['Patricia Jean Example','Jean Example','Pat Example']) {
+   const result=await payTool.handler(env,{person,...extra});
+   assert.deepEqual(result.rows.map(r=>r.name),['Pat Example']);
+  }
+ }
+ const same=await payTool.handler(env,{people:['Patricia Jean Example','Pat Example']});
+ assert.deepEqual(same.rows,[]);
+ assert.match(same.citations[0].text,/same pay record/);
+ // A stale display label on a different row must never transfer that row's entitlement.
+ data.current[0]={...data.current[0],name:'Pat Example',salary:987654};
+ assert.equal((await payTool.handler(env,{person:'Pat Example'})).rows[0].salary,data.current[1].salary);
+});
+
+test('ministerial posts and the search summary use the exporter’s rounding and loading source',async()=>{
+ const {payGeneralRecords}=await import('../src/pay-records.mjs');
+ const data={...pay,base:[{amount:239270}],offices:{
+  loh:{label:'Leader of the House',kind:'ministerial',pct:75},
+  other:{label:'Leader of the third largest party in the House',kind:'office',pct:45},
+  senate:{label:'Manager of Government Business in the Senate',kind:'ministerial',pct:35},
+  speaker:{label:'Speaker',kind:'office',pct:75},
+ },current:[{name:'Alex Example',post:'Leader of the House, Minister for Fixtures',pct:75,salary:418722}]};
+ const env={asset:async()=>data,origin:'https://opax.com.au'};
+ const posts=payGeneralRecords(data).find(r=>r.key==='pay:posts').snippet;
+ for(const [key,expected] of [['loh',418722],['senate',323014],['speaker',418730]]) {
+  const o=data.offices[key], answer=await payTool.handler(env,{office:o.label});
+  assert.deepEqual(answer.rows.filter(r=>r.office).map(r=>r.salary),[expected]);
+  assert.equal(answer.citations[0].url,data.meta.sources.find(s=>s.id===(o.kind==='ministerial'?'ministerial-report':'mp-determination')).url);
+  assert.ok(posts.includes(`${o.label} ${o.pct}% ($${expected.toLocaleString('en-AU')} a year)`));
+  if(key==='loh')assert.deepEqual(answer.rows.map(r=>r.salary),[expected,expected]);
+ }
+});
+
+test('exact posts distinguish deputies and shadows and keep portfolio and joint office holders',async()=>{
+ const env={asset:async()=>pay,origin:'https://opax.com.au'};
+ const holders = async office => (await payTool.handler(env,{office,limit:15})).rows.filter(r=>r.name);
+ assert.deepEqual((await holders('Prime Minister')).map(r=>r.post),['Prime Minister']);
+ assert.deepEqual((await holders('Treasurer')).map(r=>r.post),['Treasurer']);
+ for(const office of ['Cabinet Minister','Shadow Cabinet Minister','Chief Government Whip in the Senate']){
+  const people=await holders(office);
+  assert.ok(people.length,office);
+  if(office==='Cabinet Minister')assert.ok(people.every(r=>!r.post.includes('Shadow')));
+ }
+});

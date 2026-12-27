@@ -2540,7 +2540,7 @@ async function route({ searchPagerFocus = null } = {}) {
     showPanel("expenses");
     document.title = TITLES.expenses;
     setCrumbs(crumbsFor("/expenses"));
-    renderExpenseGlossary();
+    renderExpenseGlossary(params.get("category"));
   } else if (view === "privacy") {
     showPanel("privacy");
     document.title = TITLES.privacy;
@@ -5585,13 +5585,17 @@ function loadExpenseDefs() {
   expenseDefsPromise ??= fetch("/expense-categories.json")
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {
-      if (!d?.categories) return null;
+      if (!Array.isArray(d?.categories) || !d.categories.length || !Array.isArray(d.groups)) return null;
       d.byName = Object.fromEntries(d.categories.map((c) => [c.name, c]));
       expenseDefs = d;
       initTermTips();
       return d;
     })
-    .catch(() => null);
+    .catch(() => null)
+    .then((d) => {
+      if (!d) expenseDefsPromise = null;
+      return d;
+    });
   return expenseDefsPromise;
 }
 
@@ -5614,14 +5618,12 @@ let termTipsWired = false;
 // A `data-term` category name opens its definition card.
 const TERM_TIP_TRIGGER = "[data-term]";
 
-const EXPENSE_TIP_ACTION = { href: "/expenses", text: "What the categories mean" };
-
 /** The card's content for a trigger, as { name, text, note, action }, or null
  *  when nothing describes it (a category whose definitions have not landed yet). */
 function termTipDef(trigger) {
   if (trigger.dataset.term) {
     const def = expenseDefs?.byName?.[trigger.dataset.term];
-    return def ? { ...def, action: EXPENSE_TIP_ACTION } : null;
+    return def ? { ...def, action: { href: `/expenses?category=${encodeURIComponent(def.name)}`, text: "View definition and sources" } } : null;
   }
   return null;
 }
@@ -5636,6 +5638,11 @@ function termTip() {
   tip.innerHTML = '<b class="term-tip-name"></b><p class="term-tip-text"></p>' +
     '<p class="term-tip-note"></p>' +
     '<a class="term-tip-action"></a>';
+  // WebKit can blur the trigger to the page on mousedown. Keep the link
+  // in place until click, including when the trigger was keyboard-focused.
+  tip.querySelector(".term-tip-action").addEventListener("mousedown", (event) => {
+    if (event.button === 0) event.preventDefault();
+  });
   tip.addEventListener("pointerenter", cancelTermTipHide);
   tip.addEventListener("pointerleave", scheduleTermTipHide);
   document.body.append(tip);
@@ -5761,32 +5768,60 @@ function initTermTips() {
   window.addEventListener("hashchange", () => hideTermTip(false));
 }
 
-/** /expenses: every category IPEA publishes, grouped, each with its source. */
-let expenseGlossaryDone = false;
-async function renderExpenseGlossary() {
+/** A profile link selects exactly one category, even when "Other" also
+ *  appears in the names or explanatory notes of several other entries. */
+async function renderExpenseGlossary(category) {
   const body = $("expenses-defs");
-  if (!body || expenseGlossaryDone) return;
+  if (!body) return;
   const d = await loadExpenseDefs();
   if (!d) {
-    body.innerHTML = '<p class="ui-empty" data-variant="error">The category definitions could not be loaded. <a href="/expenses">Try again</a></p>';
+    body.innerHTML = '<p class="ui-empty" data-variant="error">The category definitions could not be loaded. <button type="button" class="ui-button" id="expense-retry">Try again</button></p>';
+    $("expense-retry").onclick = () => renderExpenseGlossary(category);
     return;
   }
-  expenseGlossaryDone = true;
+  const input = $("expense-filter");
+  const clear = $("expense-clear");
+  const selected = d.categories.find((c) => c.name === category);
+  $("expense-controls").hidden = false;
+  input.value = selected?.name || "";
+  input.oninput = () => {
+    const url = new URL(location.href);
+    if (url.searchParams.has("category")) {
+      url.searchParams.delete("category");
+      history.replaceState(history.state, "", url);
+    }
+    renderExpenseRows(d, input.value);
+  };
+  clear.onclick = () => {
+    input.value = "";
+    input.oninput();
+    input.focus();
+  };
+  renderExpenseRows(d, input.value, selected);
+}
+
+function renderExpenseRows(d, query, selected) {
+  const body = $("expenses-defs");
   const meta = d.meta || {};
-  // Each group is a section; each category a row: its name, what it covers,
-  // and the IPEA page it comes from.
-  const groups = (d.groups || []).map((g) => [g, d.categories.filter((c) => c.group === g.id)]).filter(([, rows]) => rows.length);
-  const count = groups.reduce((n, [, rows]) => n + rows.length, 0);
-  const line = $("expenses-meta");
-  if (line && count) line.textContent = `Parliamentary expenses · ${count} categories in ${groups.length} groups`;
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = d.categories.filter((c) => {
+    if (selected) return c === selected;
+    const text = [c.name, c.text, c.note].join(" ").toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
+  const groups = d.groups.map((g) => [g, matches.filter((c) => c.group === g.id)]).filter(([, rows]) => rows.length);
+  const count = matches.length;
+  $("expense-clear").hidden = !query;
+  $("expense-results").textContent = !count ? "No categories match. Try another word or show all categories."
+    : `${count} of ${d.categories.length} categories`;
   body.innerHTML = groups.map(([g, rows]) => `<section class="ui-section">
       <h2 class="ui-section-title">${esc(g.title)}</h2>
-      ${g.blurb ? `<p class="ui-section-note">${esc(g.blurb)}</p>` : ""}
+      ${g.blurb && !selected ? `<p class="ui-section-note">${esc(g.blurb)}</p>` : ""}
       <ul class="ui-list defs">${rows.map((c) => {
         const url = safeUrl(c.url);
         return `<li><h3 class="ui-row-name">${esc(c.name)}</h3>
           <p class="ui-row-text">${esc(c.text)}${c.note ? ` ${esc(c.note)}` : ""}</p>
-          <p class="ui-row-meta">${esc(c.source || "")}${url ? ` <a href="${esc(url)}" rel="noopener" target="_blank">source ↗︎</a>` : ""}</p>
+          <p class="ui-row-meta">${esc(c.source || "")}${url ? ` <a href="${esc(url)}" rel="noopener" target="_blank">Source<span class="visually-hidden"> for ${esc(c.name)}</span> ↗︎</a>` : ""}</p>
         </li>`;
       }).join("")}</ul></section>`).join("") +
     (meta.licence_note

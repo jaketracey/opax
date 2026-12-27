@@ -48,6 +48,8 @@ non-zero), so total = sum(by_category) + net_adjustments within rounding;
 meta.notes says so. A person whose total is zero or less has only adjustments
 and repayments in the series (they left before April 2017). by_year is keyed on the reporting quarter's calendar year
 (from_date is empty on 93% of rows), so 2017 and 2026 are partial years.
+Only years with at least one reported amount have a row. A reported zero or
+charges and repayments that cancel out still produce a row.
 by_financial_year groups the same unrounded lines by the reporting quarter's
 July to June year. meta.reporting_periods records the quarters actually held,
 so readers can distinguish a complete year from partial or missing coverage.
@@ -239,7 +241,7 @@ def main():
             "to": y1,
             "by_category": [[k, round(v)] for k, v in cats],
             **({"net_adjustments": round(net_adjustments)} if round(net_adjustments) else {}),
-            "by_year": [[y, round(p["years"].get(y, 0.0))] for y in range(y0, y1 + 1)],
+            "by_year": [[y, round(value)] for y, value in sorted(p["years"].items())],
             "by_financial_year": [[fy, round(value)] for fy, value in sorted(p["financial_years"].items())],
             "top": [{"date": d, "category": c, "description": s, "amount": round(a)}
                     for a, d, c, s in p["top"]],

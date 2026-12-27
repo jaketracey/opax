@@ -129,11 +129,11 @@ const COLUMNS=['quarter','from_date','to_date','category','category_high','categ
 const Q=(id,label)=>({id,label,source_url:'https://data.gov.au/data/dataset/ipea-'+id.toLowerCase()});
 const line=(quarter,high,major,description,amount,extra={})=>COLUMNS.map(c=>({quarter,category_high:high,category_major:major,description,amount,traveller:'Member',...extra})[c]??null);
 const files={
-  'expenses/v1/P1/2025.json':{meta:{name:'Jane Example',quarters:[Q('2025Q03','Jul-Sep 2025'),Q('2025Q04','Oct-Dec 2025')]},columns:COLUMNS,lines:[
+  'expenses/v1/P1/2025.json':{meta:{name:'Jane Example',person_id:'P1',year:2025,lines:2,total:1512.4,quarters:[Q('2025Q03','Jul-Sep 2025'),Q('2025Q04','Oct-Dec 2025')]},columns:COLUMNS,lines:[
     line('2025Q03','Scheduled Commercial Transport','Fares','Canberra to Perth 4 Aug 25',612.4,{from_location:'Canberra',to_location:'Perth'}),
     line('2025Q04','Office Administration','Printing and Communications','Printing 3 Oct 25',900),
   ]},
-  'expenses/v1/P1/2026.json':{meta:{name:'Jane Example',quarters:[Q('2026Q01','Jan-Mar 2026'),Q('2026Q02','Apr-Jun 2026')]},columns:COLUMNS,lines:[
+  'expenses/v1/P1/2026.json':{meta:{name:'Jane Example',person_id:'P1',year:2026,lines:8,total:6597.75,quarters:[Q('2026Q01','Jan-Mar 2026'),Q('2026Q02','Apr-Jun 2026')]},columns:COLUMNS,lines:[
     line('2026Q01','Scheduled Commercial Transport','Fares','Canberra to Sydney 13 Feb 26',246.81,{from_location:'Canberra',to_location:'Sydney'}),
     line('2026Q01','Travel Allowance','Travel Allowance','Parliamentary Duties',644,{from_date:'2026-02-01',to_date:'2026-02-03',to_location:'Canberra',nights:2,nightly_rate:322}),
     line('2026Q01','Other Car Costs','COMCAR','Car transport',88.5),
@@ -145,9 +145,9 @@ const files={
   ]},
 };
 const itemFixture={...fixture,meta:{...fixture.meta,to:'2026Q02',quarters:10,reporting_periods:[...fixture.meta.reporting_periods,'2026Q01','2026Q02'],attribution:'Source: IPEA, CC BY 3.0 AU.'},
-  people:{...fixture.people,P1:{...fixture.people.P1,by_year:[[2024,401],[2025,681],[2026,6598]]}}};
-const itemEnv=(store=files,reads=[])=>({origin:'https://opax.test',asset:async()=>structuredClone(itemFixture),media:async key=>{reads.push(key);return store[key]?structuredClone(store[key]):null;}});
-const ask=(args,store,reads)=>api.callTool(itemEnv(store,reads),'member_expenses',{person:'Jane Example',...args},true);
+  people:{...fixture.people,P1:{...fixture.people.P1,by_year:[[2024,401],[2025,1512],[2026,6598]],by_financial_year:[['2024-25',581],['2025-26',8110]]}}};
+const itemEnv=(store=files,reads=[],data=itemFixture)=>({origin:'https://opax.test',asset:async()=>structuredClone(data),media:async key=>{reads.push(key);return store[key]?structuredClone(store[key]):null;}});
+const ask=(args,store,reads,data)=>api.callTool(itemEnv(store,reads,data),'member_expenses',{person:'Jane Example',...args},true);
 
 test('itemised travel leads with what is held, then subtotals, then each published line cited to its IPEA quarter',async()=>{
   const reads=[];
@@ -173,7 +173,7 @@ test('itemised travel leads with what is held, then subtotals, then each publish
   assert.match(lines[6].text,/Refunded\.: -\$246\.81$/);
   assert.equal(row.next_offset,null);
   assert.equal(result.coverage.matched,false);     // two of the year's four quarters are held
-  assert.match(result.notes.join(' '),/Reporting quarters not yet published for calendar year 2026: 2026Q03, 2026Q04/);
+  assert.match(result.notes.join(' '),/Reporting quarters missing from OPAX for calendar year 2026: 2026Q03, 2026Q04/);
   assert.match(result.notes.join(' '),/CC BY 3\.0 AU/);
 });
 
@@ -195,13 +195,16 @@ test('itemised categories narrow the lines, and a financial year reads both cale
 
 test('a long itemised list is paged within the Ask result size, with the offset for the next lines',async()=>{
   const many={'expenses/v1/P1/2026.json':{...files['expenses/v1/P1/2026.json'],lines:Array.from({length:260},(_,i)=>line('2026Q01','Other Car Costs','COMCAR','Car transport '+i,10+i))}};
-  const first=await ask({year:2026,detail:'itemised',category:'car'},many);
+  const data=structuredClone(itemFixture);
+  data.people.P1.by_year=[[2026,36270]];
+  many['expenses/v1/P1/2026.json'].meta={...files['expenses/v1/P1/2026.json'].meta,quarters:[Q('2026Q01','Jan-Mar 2026')],lines:260,total:36270};
+  const first=await ask({year:2026,detail:'itemised',category:'car'},many,[],data);
   assert.equal(first.rows[0].lines,260);
   assert.equal(first.rows[0].lines_listed,100);
   assert.equal(first.rows[0].next_offset,100);
   assert.match(first.notes.join(' '),/Lines 1 to 100 of 260 are listed\. Call again with offset 100/);
   assert.ok(new TextEncoder().encode(JSON.stringify(first.citations.map(c=>c.text))).length<12_000);
-  const last=await ask({year:2026,detail:'itemised',category:'car',offset:200},many);
+  const last=await ask({year:2026,detail:'itemised',category:'car',offset:200},many,[],data);
   assert.equal(last.rows[0].lines_listed,60);
   assert.equal(last.rows[0].next_offset,null);
   assert.equal(last.rows[0].amount_aud,first.rows[0].amount_aud);   // totals cover every line, not the page
@@ -211,9 +214,9 @@ test('itemised answers say what is held when the lines or the category are absen
   // a total is held for 2026 but its lines are not loaded: the answer leads with the total
   const pending=await ask({year:2026,detail:'itemised'},{});
   assert.equal(pending.rows.length,0);
-  assert.equal(pending.citations[0].text,"Jane Example's IPEA-reported expenses for January to June 2026 (two quarters published) total $6,598, a partial subtotal of calendar year 2026; the itemised lines for that year are not loaded yet.");
+  assert.equal(pending.citations[0].text,"Jane Example's IPEA-reported expenses across all categories for January to June 2026 (two quarters published) total $6,598, a partial subtotal of calendar year 2026. OPAX cannot verify the itemised lines for that period.");
   assert.equal(pending.citations[0].value,6598);
-  // no total and no file: IPEA reported nothing for that year (before the member's time, or before IPEA's coverage)
+  // Neither a file nor a total is available for this year in OPAX.
   for(const year of [2019,'2018-19']){
     const none=await ask({year,detail:'itemised'});
     assert.equal(none.rows.length,0);
@@ -228,8 +231,10 @@ test('itemised answers say what is held when the lines or the category are absen
   const blank=structuredClone(files);
   blank['expenses/v1/P1/2025.json'].lines=[];
   const nothing=await ask({year:2025,detail:'itemised'},blank);
-  assert.equal(nothing.citations[0].text,'IPEA published no expense lines for Jane Example, calendar year 2025.');
-  assert.ok([...empty.citations,...nothing.citations].every(c=>c.value===undefined));
+  assert.match(nothing.citations[0].text,/OPAX cannot verify the itemised lines/);
+  assert.equal(nothing.citations[0].value,1512);
+  assert.equal(nothing.coverage.matched,false);
+  assert.ok(empty.citations.every(c=>c.value===undefined));
 });
 
 test('who travelled is only ever one of the roles: any other value in the file reads as another traveller',async()=>{
@@ -266,4 +271,55 @@ test('expense groups follow IPEA\'s category tree across its renamings',()=>{
     g('Unscheduled Commercial Transport','Electorate Duties'),g('Charter','Electorate'),g('Overseas Travel','Ministerial Visits'),g('International Travel','Official Visits'),g('Family Travel Costs','COMCAR'),
     g('Family or Nominee Travel','Scheduled Commercial Transport'),g('Employee Costs','Domestic Travel'),g('Employee Travel','International Travel'),g('Office Facilities',null),g('Telecommunications','Telecommunications - Usage'),g(null,null)],
     ['fares','fares','allowance','car','car','unscheduled','unscheduled','overseas','overseas','family','family','staff','staff','office','office','other']);
+});
+
+test('a missing financial-year half or inconsistent media cannot be cited as a full travel subtotal',async()=>{
+ for(const change of [
+  (store)=>{delete store['expenses/v1/P1/2025.json']},
+  (_,file)=>{file.meta.person_id='P2'},
+  (_,file)=>{file.meta.year=2025},
+  (_,file)=>{file.meta.lines=7},
+  (_,file)=>{file.meta.total=12000},
+  (_,file)=>{file.lines[0][COLUMNS.indexOf('amount')]=null},
+  (_,file)=>{file.lines[0][COLUMNS.indexOf('quarter')]='2025Q04'},
+  (_,file)=>{file.lines[0][COLUMNS.indexOf('amount')]+=10;file.meta.total+=10},
+ ]){
+  const store=structuredClone(files);
+  change(store,store['expenses/v1/P1/2026.json']);
+  const result=await ask({year:'2025-26',detail:'itemised'},store);
+  assert.deepEqual(result.rows,[]);
+  assert.equal(result.coverage.matched,false);
+  assert.deepEqual(result.citations.map(c=>c.value),[8110]);
+  assert.match(result.citations[0].text,/expenses.*financial year 2025-26.*OPAX cannot verify the itemised lines/);
+  assert.doesNotMatch(result.citations[0].text,/travel lines|IPEA published no/);
+ }
+});
+
+test('calendar expense years in the projection have at least one overlapping financial year',async()=>{
+ for(const [id,p] of Object.entries(published.people)){
+  const fy=new Set(p.by_financial_year.map(([key])=>Number(key.slice(0,4))));
+  for(const [year] of p.by_year)assert.ok(fy.has(year-1)||fy.has(year),id+' '+year);
+ }
+});
+
+test('a failed media read leaves only the all-category figure, and a missing aggregate never triggers a read',async()=>{
+ const env={...itemEnv(),media:async()=>{throw new Error('media unavailable')}};
+ const result=await api.callTool(env,'member_expenses',{person:'Jane Example',year:2025,detail:'itemised',category:'fares'},true);
+ assert.deepEqual(result.rows,[]);
+ assert.equal(result.coverage.matched,false);
+ assert.match(result.citations[0].text,/across all categories/);
+ assert.equal(result.citations[0].value,1512);
+ const reads=[];
+ const missing=await ask({year:2030,detail:'itemised'},files,reads);
+ assert.deepEqual(reads,[]);
+ assert.equal(missing.citations[0].value,undefined);
+});
+
+test('itemisation checks the requested July to June aggregate independently of the calendar files',async()=>{
+ const data=structuredClone(itemFixture);
+ data.people.P1.by_financial_year=[['2025-26',8000]];
+ const result=await ask({year:'2025-26',detail:'itemised'},files,[],data);
+ assert.deepEqual(result.rows,[]);
+ assert.equal(result.coverage.matched,false);
+ assert.deepEqual(result.citations.map(c=>c.value),[8000]);
 });

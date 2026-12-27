@@ -59,6 +59,28 @@ test('minister counts distinguish all-time totals, dated samples and exact organ
   const alias = await api.callTool(env, 'access_registers', { register: 'meetings', minister: 'Minns', jurisdiction: 'nsw' }); cited(alias);
   assert.equal(alias.published_totals.minister, 'Chris Minns');
 });
+test('separate rows with identical diary text survive search, pagination and detail without doubling across profiles', async () => {
+  const data = { meta: { generated: '2026-11-11T03:10:50Z' }, ministers: {}, donors: {} };
+  const minister = 'Sample Member', org = 'Sample Organisation', jurisdiction = 'qld';
+  const entry = { date: '2026-08-13', purpose: 'Meeting' };
+  const fixture = { ...env, asset: async () => data };
+  const lookup = args => api.callTool(fixture, 'access_registers', { register: 'meetings', ...args });
+  const filter = { minister, since: entry.date, until: entry.date };
+  for (const [recent, meetings] of [[3, 1], [1, 3], [3, 3], [3, 0]]) {
+    data.ministers.sample = { name: minister, jurisdiction, recent: Array(recent).fill({ ...entry, org }) };
+    data.donors[org] = { meetings: Array(meetings).fill({ ...entry, minister, jurisdiction }) };
+    const rows = await lookup(filter); cited(rows);
+    assert.equal(rows.counts.retained_matches, 3);
+    assert.equal(rows.counts.exact_count, null);
+    assert.equal(new Set(rows.rows.map(r => r.record_id)).size, 3);
+    assert.match(rows.notes.join(' '), /distinct meetings/);
+    const page = await lookup({ ...filter, limit: 1, offset: 2 });
+    assert.equal(page.rows[0].record_id, rows.rows[2].record_id);
+    const detail = await lookup(page.rows[0].follow_up); cited(detail);
+    assert.equal(detail.total, 1);
+    assert.equal(detail.rows[0].record_id, page.rows[0].record_id);
+  }
+});
 test('complete retained organisation profile supports a dated count, and detail keeps its identity', async () => {
   const out = await api.callTool(env, 'access_registers', { register: 'meetings', organisation: 'Westpac Banking Corporation', since: '2023-01-01', until: '2023-12-31', jurisdiction: 'nsw', limit: 1 }); cited(out);
   const raw = (await asset('/access.json')).donors['Westpac Banking Corporation'];

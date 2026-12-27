@@ -28,9 +28,28 @@ from parli.ingest import diary_dates as D  # noqa: E402
 from parli.ingest import money_diaries  # noqa: E402
 
 TODAY = date(2026, 11, 10)
+DEPUTY_Q1_2024 = (
+    "https://www.nsw.gov.au/sites/default/files/noindex/2024-04/Deputy%20Premier%2C%20Minister%20for%20"
+    "Education%20and%20Early%20Learning%20and%20Minister%20for%20Western%20Sydney%20-%20Diary%20"
+    "Disclosure%20-%202024%20Q1.pdf"
+)
 
 
 class DiaryDates(unittest.TestCase):
+    def test_deputy_diary_keeps_the_raw_cell_and_only_withholds_the_verified_typo(self):
+        header = {"period_start": "2024-01-01", "period_end": "2024-03-31", "period_corroborated": True}
+        item = {"meeting_date": "2023-01-31", "meeting_date_raw": "31/1/2023", "org_lines": ["School"],
+                "purpose_lines": ["Visit"], "pdf_page": 1, "row_order": 10}
+
+        def dates(url, hdr=header, meeting=item):
+            row = money_diaries._meeting_row("nsw", "nsw_diary", hdr, "current", meeting, url)
+            return [row[money_diaries.COLUMNS.index(k)] for k in ("meeting_date", "meeting_date_raw")]
+
+        self.assertEqual(dates(DEPUTY_Q1_2024), [None, "31/1/2023"])
+        self.assertEqual(dates("another.pdf")[0], "2023-01-31")
+        self.assertEqual(dates(DEPUTY_Q1_2024, {**header, "period_corroborated": False})[0], "2023-01-31")
+        self.assertEqual(dates(DEPUTY_Q1_2024, meeting={**item, "meeting_date": "2024-01-31"})[0], "2024-01-31")
+
     def test_typo_year_after_a_corroborated_period_is_set_aside(self):
         # QLD Nicholls November 2025 diary prints "26 November 2026"; NSW AG Q4 2025 prints "9/12/2026"
         self.assertEqual(D.date_problem("2026-11-26", "2025-11-01", "2025-11-30", True, TODAY), "future date")
@@ -81,13 +100,15 @@ COLS = ["jurisdiction", "source", "minister_name", "minister_title", "period_sta
         "meeting_date", "meeting_date_raw", "organisation", "purpose", "source_url"]
 
 
-def run_export(meetings, speaker="Tim Nicholls"):
+def run_export(meetings, speaker="Tim Nicholls", *, source_page=None):
     with tempfile.TemporaryDirectory() as d:
         db = Path(d) / "parli.db"
         con = sqlite3.connect(db)
         con.executescript(money_diaries.DDL)
         con.executemany(f"INSERT INTO ext_ministerial_meetings ({','.join(COLS)}) VALUES ({','.join('?' * len(COLS))})",
                         meetings)
+        if source_page:
+            con.execute("UPDATE ext_ministerial_meetings SET pdf_page=? WHERE source_url=?", source_page)
         con.execute("CREATE TABLE ext_lobbyists (jurisdiction TEXT, register_id TEXT, trading_name TEXT)")
         con.execute("CREATE TABLE ext_lobbyist_clients (jurisdiction TEXT, lobbyist_name TEXT, client_name TEXT, "
                     "active INTEGER, date_added TEXT, date_ceased TEXT, lobbyist_register_id TEXT)")
@@ -104,6 +125,23 @@ def run_export(meetings, speaker="Tim Nicholls"):
 
 class ExportAccess(unittest.TestCase):
     SAFFIN_Q3 = "https://www.nsw.gov.au/sites/default/files/noindex/2026-10/minister-saffin-dairy-disclosure-2026-q3.pdf"
+
+    def test_historical_deputy_typo_cannot_move_a_disclosure_to_the_previous_officeholder(self):
+        def meeting(day, raw, url=DEPUTY_Q1_2024, start="2024-01-01", end="2024-03-31"):
+            return ("nsw", "nsw_diary", None, "Deputy Premier", start, end, None, day, raw,
+                    "Unions NSW", "Meeting", url)
+
+        data = run_export([meeting("2022-12-13", "13/12/2022", "2022.pdf", "2022-10-01", "2022-12-31"),
+                           meeting("2024-01-30", "30/1/2024"), meeting("2023-01-31", "31/1/2023"),
+                           meeting("2024-02-01", "1/2/2024")], speaker="Prue Car")
+        self.assertEqual(data["meta"]["meeting_dates_set_aside"], {"before the diary's own period": 1})
+        previous = data["ministers"]["paul toole"]
+        self.assertEqual((previous["meetings_total"], previous["latest_pdf"]), (1, "2022.pdf"))
+        current = data["ministers"]["prue car"]
+        self.assertEqual((current["meetings_total"], current["external_total"]), (3, 3))
+        self.assertEqual([r["date"] for r in current["recent"]], ["2024-02-01", "2024-01-30", "2024-01-01"])
+        self.assertEqual([r["minister"] for r in data["donors"]["Unions NSW"]["meetings"]],
+                         ["Prue Car", "Prue Car", "Prue Car", "Paul Toole"])
 
     def test_diary_typo_is_corrected_only_for_the_verified_source(self):
         header = money_diaries.nsw_header("", {"url": self.SAFFIN_Q3})
@@ -147,12 +185,13 @@ class ExportAccess(unittest.TestCase):
                 q("2025-11-20", "20 November 2025", "AMA Queensland", nov, "2025-11-01", "2025-11-30"),
                 q("2026-11-26", "26 November 2026", "Cairns & Hinterland HHS", nov, "2025-11-01", "2025-11-30"),
                 q("2026-08-27", "27 August 2026", "Queensland Nurses Union", aug, "2026-08-01", "2026-08-31")]
-        out = run_export(rows)
+        out = run_export(rows, source_page=(2, nov))
         m = out["ministers"]["tim nicholls"]
         self.assertEqual(m["meetings_total"], 4)
         self.assertEqual(m["recent"][0]["date"], "2026-08-27")
         self.assertTrue(all(r["date"] <= date.today().isoformat() for r in m["recent"]))
         self.assertEqual(m["latest_pdf"], aug)
+        self.assertEqual([entry["source_url"] for entry in m["recent"]], [aug, *([nov + "#page=2"] * 3)])
         # "future date" until 26 Nov 2026, "after the diary's own period" from then on
         self.assertEqual(sum(out["meta"]["meeting_dates_set_aside"].values()), 1)
 
