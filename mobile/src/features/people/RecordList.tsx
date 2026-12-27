@@ -9,6 +9,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { memberSuggestionRoster } from '../../api/catalog-search';
 import type { RecordResult } from '../../api/client';
 import { isPersonId, nameKey } from '../../api/ids';
 import { partyLabels } from '../../api/party-page';
@@ -293,13 +294,37 @@ function MemberSpeeches({ id }: { id: string }) {
   );
 }
 
+// Results uses the directory-backed roster even when the speech export
+// predates a member's election. Build it once per shared directory snapshot.
+const searchRosters = new WeakMap<
+  Directory,
+  ReturnType<typeof memberSuggestionRoster>
+>();
+function searchRoster(d: Directory) {
+  let roster = searchRosters.get(d);
+  if (!roster) {
+    roster = memberSuggestionRoster(d.roster.data, {
+      roster: d.roster.data,
+      slugs: d.slugs.data,
+      people: d.people.data,
+      manifest: d.manifest.data,
+    });
+    searchRosters.set(d, roster);
+  }
+  return roster;
+}
+
+// Keep hyphens, spaces and accents significant even when Search folds them.
+const memberSpelling = (name: string) =>
+  name.replace(/[’‘ʼ]/g, "'").toLowerCase();
+
 // Search filters by a name, not an ID. Require one full member name that
 // resolves back to this slug. An alias can flag a collision, never a match.
 function canSearchSpeaker(slug: string, name: string, d: Directory | null) {
   if (
     !d ||
     !name.trim().includes(' ') ||
-    [d.people, d.roster, d.slugs].some(
+    [d.people, d.roster, d.slugs, d.manifest].some(
       (file) => file.partial || isPartialCatalog(file.data),
     )
   )
@@ -309,14 +334,23 @@ function canSearchSpeaker(slug: string, name: string, d: Directory | null) {
     (p) => nameKey(p.name) === key || p.aliases.some((a) => nameKey(a) === key),
   );
   const member = matches[0];
-  if (!member || matches.length !== 1 || member.name !== name) return false;
+  if (
+    !member ||
+    matches.length !== 1 ||
+    memberSpelling(member.name) !== memberSpelling(name)
+  )
+    return false;
   const rows = d.roster.data.people.filter((p) => nameKey(p.name) === key);
-  if (rows.length !== 1) return false;
+  if (rows.length > 1) return false;
   const pid = rows[0]?.pid;
   if (pid && member.legacy_person_id && pid !== member.legacy_person_id)
     return false;
   const profile = representativeProfile(member.person_id, d);
-  return profile?.slug === slug && profile.name === name;
+  if (profile?.slug !== slug || profile.name !== name) return false;
+  const speakers = searchRoster(d).people.filter(
+    (p) => nameKey(p.name) === key,
+  );
+  return speakers.length === 1 && speakers[0]?.name === name;
 }
 
 function SpeechSearch({ slug, name }: { slug: string; name: string }) {

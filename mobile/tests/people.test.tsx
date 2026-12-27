@@ -2766,6 +2766,57 @@ describe('record list', () => {
         });
         await act(async () => r.unmount());
       });
+      test('the published directory can verify a member missing from the speech roster', async () => {
+        jest.mocked(seats.savedSeatDirectory).mockReturnValue({
+          ...directory,
+          roster: result({
+            ...roster,
+            people: roster.people.filter((p) => p.name !== district.name),
+          }),
+        });
+        jest.mocked(peopleDepth.list).mockResolvedValueOnce(page(0, 0));
+        const r = await open({ slug: district.slug, name: 'Wrong member' });
+        const field = r.root.findByType(Native.TextInput);
+        await act(async () => field.props.onChangeText('public transport'));
+        await act(async () => field.props.onSubmitEditing());
+        expect(router.push).toHaveBeenCalledWith({
+          pathname: '/results/[kind]',
+          params: {
+            kind: 'speeches',
+            speaker: district.name,
+            q: 'public transport',
+          },
+        });
+        await act(async () => r.unmount());
+      });
+      test('the filter keeps the published case and apostrophe for the same member ID', async () => {
+        const slug = 'clare-oneil';
+        const speaker = 'Clare O’NEIL';
+        const id = c.joinPerson(
+          slug,
+          slugs,
+          roster,
+          people,
+          manifest,
+        ).canonicalPersonId!;
+        jest.mocked(seats.savedSeatDirectory).mockReturnValue({
+          ...directory,
+          slugs: result({
+            ...slugs,
+            slugs: { ...slugs.slugs, [slug]: speaker },
+          }),
+        });
+        jest.mocked(peopleDepth.list).mockResolvedValueOnce(page(0, 0));
+        const r = await open({ slug: id, name: 'Wrong member' });
+        const field = r.root.findByType(Native.TextInput);
+        await act(async () => field.props.onChangeText('child care'));
+        await act(async () => field.props.onSubmitEditing());
+        expect(router.push).toHaveBeenCalledWith({
+          pathname: '/results/[kind]',
+          params: { kind: 'speeches', speaker, q: 'child care' },
+        });
+        await act(async () => r.unmount());
+      });
       test('person mentions explain what matched without a speaker filter', async () => {
         jest.mocked(peopleDepth.list).mockResolvedValueOnce(page(0, 1));
         const r = await list('mentions');
@@ -2785,6 +2836,39 @@ describe('record list', () => {
       ['surname', 'wong', directory],
       ['shared member name', 'chris-crewther', directory],
       ['no directory', 'penny-wong', null],
+      [
+        'hyphenated spelling',
+        'penny-wong',
+        {
+          ...directory,
+          slugs: result({
+            ...slugs,
+            slugs: { ...slugs.slugs, 'penny-wong': 'Penny-Wong' },
+          }),
+        },
+      ],
+      [
+        'partial directory',
+        'penny-wong',
+        {
+          ...directory,
+          people: { ...directory.people, partial: true },
+        },
+      ],
+      [
+        'duplicate roster row',
+        'penny-wong',
+        {
+          ...directory,
+          roster: result({
+            ...roster,
+            people: [
+              ...roster.people,
+              roster.people.find((p) => p.name === 'Penny Wong')!,
+            ],
+          }),
+        },
+      ],
       [
         'conflicting roster ID',
         'penny-wong',
