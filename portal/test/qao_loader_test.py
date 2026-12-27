@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from parli.ingest.qao_reports import Client, Held, INDEX, SITE, COPYRIGHT, acquire, guard_count, parse_index, parse_report
 from parli.ingest.qao_reports import reparse_cache
-from scripts.export_audit import plan_export
+from scripts.export_audit import plan_export, public_recommendations
 from unittest.mock import patch
 
 
@@ -142,6 +142,41 @@ class Tests(unittest.TestCase):
                 self.assertEqual([r['number'] for r in recs],list(range(1,count+1)))
                 self.assertTrue(all(r['text'] and r['addressed_to'] for r in recs))
         self.assertEqual(sum(expected.values()),35)
+
+    def test_advice_before_a_later_should_is_not_an_addressee(self):
+        base = ROOT / 'portal/test/fixtures/qao'
+        row = next(r for r in json.loads((base / 'index.json').read_text()) if r['id'] == 'qao-2021-22-2')
+        report = parse_report((base / 'qao-2021-22-2.html').read_text(), row)
+        original = report['recommendations']
+        # Reproduce a cached snapshot in which "This should" in item 1
+        # corrupted the label on all five items, even after a parser fix.
+        copied = original[0]['text'].split(' should', 1)[0]
+        self.assertTrue(copied.endswith('. This'))
+        for rec in original:
+            rec['addressed_to'] = copied
+        snap = dict(complete=True, count=1, listed=1, reports=[report], generated_at='2026-12-24',
+                    policy={'copyright_notice': 'QAO'})
+        payloads, _ = plan_export(snap)
+        public = json.loads(payloads['reports-1.json'])['records'][0]['recommendations']
+        self.assertTrue(all(r['addressed_to'] == copied for r in original))
+        self.assertEqual(public, [{**r, 'addressed_to': None} for r in original])
+
+    def test_recipient_filter_requires_advice_from_the_same_html_source(self):
+        rows = [
+            ('that, when', 'We recommend that, when planning, all departments assess risks.'),
+            ('We recommend councils', 'We recommend councils should report annually.'),
+            ('they review costs. We also recommend agencies', 'We recommend they review costs. We also recommend agencies report.'),
+            ('improve reporting on delays in the program. Agencies', 'improve reporting on delays in the program. Agencies should publish.'),
+            ('Queensland Health', 'Queensland Health should monitor progress.'),
+            ('St. George', 'St. George should monitor progress.'),
+            ('that, when', 'Separate PDF text.'),
+            ('We recommend elsewhere', 'Unrelated words.'),
+        ]
+        advice = [dict(addressed_to=name, text=text) for name, text in rows]
+        advice[6]['provenance'] = 'pdf p.4'
+        exported = public_recommendations(advice)
+        self.assertEqual([r['addressed_to'] for r in exported[:4]], [None] * 4)
+        self.assertEqual(exported[4:], advice[4:])
 
     def test_legacy_rec_cells_and_stated_counts_reconcile(self):
         root=ROOT/'portal/test/fixtures/qao';rows=json.loads((root/'index.json').read_text())

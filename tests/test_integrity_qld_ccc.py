@@ -102,3 +102,22 @@ def test_offline_client_never_requests(tmp_path):
     assert client.html("https://www.ccc.qld.gov.au/publications") is None
     with pytest.raises(SystemExit):
         qld_ccc.listing_rows(client)
+
+
+def test_flaxton_archive_keeps_the_listed_link_and_hearing_citation():
+    listed = "http://statements.qld.gov.au/Statement/2019/7/5/taskforce-flaxton-response"
+    hearing = qld_ccc.HEARINGS + "/taskforce-flaxton"
+    response = common.response("agency_response", "Government Response", listed,
+                               citation=common.cite(hearing, "CCC public hearing page"))
+    record = {"page_url": qld_ccc.SITE + "/publications/taskforce-flaxton", "responses": [response]}
+    qld_ccc.repair_flaxton_response(record)
+    qld_ccc.repair_flaxton_response(record)
+    assert response["url"] == "https://statements.qld.gov.au/statements/87834"
+    assert response["date"] == "2019-07-05"
+    assert response["url_as_listed"] == listed and response["cite"]["url"] == hearing
+    for different in ({"url": "https://statements.qld.gov.au/statements/1"},
+                      {"date": "2019-07-06"}, {"cite": {"url": hearing + "-other"}}):
+        original = {**response, "url": listed, **different}
+        candidate = {**record, "responses": [original.copy()]}
+        qld_ccc.repair_flaxton_response(candidate)
+        assert candidate["responses"] == [original]

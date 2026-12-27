@@ -394,12 +394,12 @@ def build(args):
 
     # report codename -> body; tables are linked from a report's performance_data, which
     # also gives the year for the 2022-23 tables that carry no reporting period.
-    report_of_table, body_of_report = {}, {}
+    reports_of_table, body_of_report = {}, {}
     for code, body in bodies.items():
         for r in body["reports"]:
             body_of_report[r["codename"]] = code
             for t in reports[r["codename"]]["tables"]:
-                report_of_table[t] = r["codename"]
+                reports_of_table.setdefault(t, set()).add(r["codename"])
 
 
     tables, rows, unlinked = [], [], 0
@@ -409,10 +409,16 @@ def build(args):
             if not published(t):
                 continue
             tcode = t["system"]["codename"]
-            rcode = report_of_table.get(tcode)
-            if not rcode:
+            linked = reports_of_table.get(tcode, set())
+            if len(linked) > 1:
+                # A later report may also link the previous year's staff table
+                # (Hearing Australia and AUSTRAC). Never let load order pick its year.
+                table_year = period(t)
+                linked = {c for c in linked if reports[c]["year"] == table_year}
+            if len(linked) != 1:
                 unlinked += 1
                 continue
+            rcode, = linked
             report = reports[rcode]
             body = bodies[body_of_report[rcode]]
             year = period(t) or report["year"]

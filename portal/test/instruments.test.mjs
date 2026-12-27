@@ -12,7 +12,8 @@ import { shortDate } from '../public/format.js';
 const root = new URL('../public/', import.meta.url);
 // Every FRL response is an offline fixture, independently of local acquisition state.
 const fixture = {schema:1,generated_at:'2026-10-09T00:00:00Z',downloaded_at:'2026-10-09T11:00:00Z',metadata_coverage:{expanded_titles:1,missing_expansion_ids:[]},scope:"collection eq 'LegislativeInstrument' and isInForce eq true",count:1,odata_count:1,metadata_only:true,titles:[{id:'F2026L00001',name:'Exemption for Jane Citizen',collection:'LegislativeInstrument',isInForce:true,status:'InForce',subCollection:'Rules',isPrincipal:true,makingDate:'2026-01-02T00:00:00',asMadeRegisteredAt:'2026-01-03T00:00:00',administeringDepartments:[{name:'Example department',portfolio:'Finance'}],sourceObjectShapes:[{s:2},{o:1,v:[3]},{source:{opax:"source value"}}],versions:[{registerId:'F2026L00001',isCurrent:true,isLatest:true,start:'2026-01-10T00:00:00',registeredAt:'2026-01-03T00:00:00',compilationNumber:'0'}],statusHistory:[],statusPossibleFuture:[]}]};
-const fixtureFiles = JSON.parse(execFileSync('python3',['-c',"import json,sys; from scripts.export_instruments import plan_export; p,m=plan_export(json.load(sys.stdin)); print(json.dumps({k:v.decode() for k,v in p.items()}))"],{cwd:new URL('../../',import.meta.url).pathname,input:JSON.stringify(fixture),encoding:'utf8'}));
+const exportFixture = snapshot => JSON.parse(execFileSync('python3',['-c',"import json,sys; from scripts.export_instruments import plan_export; p,m=plan_export(json.load(sys.stdin)); print(json.dumps({k:v.decode() for k,v in p.items()}))"],{cwd:new URL('../../',import.meta.url).pathname,input:JSON.stringify(snapshot),encoding:'utf8'}));
+const fixtureFiles = exportFixture(fixture);
 const json = p => JSON.parse(fixtureFiles[p.replace(/^\/?instruments\//,'')]);
 const manifest = json('instruments/manifest.json');
 const index = json('instruments/index.json');
@@ -114,6 +115,36 @@ test('detail has SSR facts, exact date labels, licence and authoritative version
   assert.doesNotMatch(result.prerender,/\/subject\/person\//);
   if(!r.commencementDate) assert.match(result.prerender,/<dt>Commenced<\/dt><dd>Date unavailable in this metadata<\/dd>/);
   assert.equal((result.prerender.match(/class="ui-pop ui-source"/g)||[]).length,1);
+});
+
+test('instrument notes date possible changes and amendment flags without changing the listed status', async t => {
+  // Melbourne has just reached 1 December. The later possibility must stay out of the visible warning.
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-11-30T13:05:00Z') });
+  const source = {...fixture.titles[0], hasCommencedUnincorporatedAmendments:true, statusPossibleFuture:[
+    {status:'Ceased',start:'2026-11-09T00:00:00'}, {status:'Repealed',start:'2026-12-01T00:00:00'},
+    {status:'Repealed',start:'2026-12-01T00:00:00'}, {status:'Repealed',start:'2026-12-02T00:00:00'},
+    {status:'Ceased',start:'2026-10-09T00:00:00'}, {status:'Ceased',start:'2026-11-31T00:00:00'},
+    {status:'Other',start:'2026-11-13T00:00:00'}, {status:'Ceased',start:null},
+  ]};
+  const files = exportFixture({...fixture,titles:[source]});
+  const readSnapshot = async path => JSON.parse(files[path.slice('/instruments/'.length)]);
+  const url = new URL('https://opax.com.au/instrument/'+source.id);
+  const page = await instrumentPage(source.id,url,readSnapshot,block);
+  assert.equal(page.status,200);
+  assert.match(page.description,/listed as in force on 9 Oct 2026/);
+  const root = JSDOM.fragment(page.prerender);
+  assert.match(root.querySelector('h1 + p').textContent,/^Listed as in force on 9 Oct 2026/);
+  assert.deepEqual([...root.querySelectorAll('.instrument-content > p:not(.instrument-out)')].map(p=>p.textContent),[
+    'The 9 Oct 2026 snapshot lists 9 Nov 2026 as a possible cessation date. It does not confirm a change in status.',
+    'The 9 Oct 2026 snapshot lists 1 Dec 2026 as a possible repeal date. It does not confirm a change in status.',
+    'The 9 Oct 2026 snapshot flagged amendments that had taken effect but had yet to be incorporated into the text.',
+  ]);
+  assert.equal(root.querySelector('.instrument-out a').href,'https://www.legislation.gov.au/'+source.id+'/latest');
+  assert.deepEqual(JSON.parse(root.querySelector('pre').textContent).statusPossibleFuture,source.statusPossibleFuture);
+
+  const plain = await instrumentPage(source.id,url,read,block);
+  assert.equal(plain.status,200);
+  assert.doesNotMatch(plain.prerender,/possible (cessation|repeal) date|flagged amendments/);
 });
 
 test('instruments sitemap contains ids only and its type count/lastmod equal the export', () => {

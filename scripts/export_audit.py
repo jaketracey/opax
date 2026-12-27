@@ -70,6 +70,29 @@ def validate_record(row, *, public=False):
             raise Held('Response recommendation join is not explicit')
 
 
+def public_recommendations(rows):
+    """Withhold advice misread as a recipient, including a previous item's inherited text."""
+    advice = [r["text"] for r in rows if r.get("provenance", "html") == "html"]
+
+    def copied_advice(label):
+        # The HTML parser can capture everything before a later "should",
+        # or span two "we recommend" clauses. Require the source words in
+        # this report before dropping the derived field on a cached export.
+        if label == "that, when":
+            return any(t.startswith("We recommend that, when ") for t in advice)
+        if ". We also recommend " in label:
+            return any(label in t for t in advice)
+        # Avoid treating an abbreviated name such as St. George as two sentences.
+        crosses_sentence = len(label.split()) >= 8 and re.search(r"\. [A-Z(]", label)
+        if label.startswith("We recommend ") or label.endswith(" This") or crosses_sentence:
+            return any(t.startswith(label + " should") for t in advice)
+        return False
+
+    return [{**r, "addressed_to": None}
+            if r.get("provenance", "html") == "html" and copied_advice(r.get("addressed_to") or "")
+            else r for r in rows]
+
+
 def plan_export(snapshot, agencies=()):
     rows = snapshot["reports"]
     guard_count(len(rows), snapshot["listed"])
@@ -87,6 +110,7 @@ def plan_export(snapshot, agencies=()):
     records = [{**row, "entity_links": {name: "/subject/agency/" + str(names[name][0])
                 for name in row["entities"] if len(names[name]) == 1}} for row in sorted(rows, key=lambda r: r["id"])]
     for row in records:
+        row["recommendations"] = public_recommendations(row["recommendations"])
         responses = row.pop('responses', [])
         row.pop('body_units', None)
         if snapshot.get('phase') == 2:
