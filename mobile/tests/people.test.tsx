@@ -2687,6 +2687,154 @@ describe('record list', () => {
       });
       return r;
     }
+    describe.each(['ios', 'android'] as const)('topic search on %s', (os) => {
+      beforeEach(() => {
+        jest.replaceProperty(Platform, 'OS', os);
+        jest.mocked(seats.savedSeatDirectory).mockReturnValue(directory);
+        jest.spyOn(Native, 'useWindowDimensions').mockReturnValue({
+          width: 320,
+          height: 568,
+          scale: 2,
+          fontScale: os === 'ios' ? 3.571 : 2,
+        });
+      });
+      test.each([0, 1])(
+        'pushes a scoped query from %i rows on tap',
+        async (rows) => {
+          jest.mocked(peopleDepth.list).mockResolvedValueOnce(page(0, rows));
+          const r = rows
+            ? await open({ slug: 'penny-wong', name: 'Anthony Albanese' })
+            : await list('speeches');
+          expect(has(r, 'record-list-empty')).toBe(!rows);
+          expect(has(r, 'record-list-source')).toBe(!!rows);
+          const input = r.root.findByType(Native.TextInput);
+          expect(input.props).toMatchObject({
+            accessibilityLabel: 'Search speeches by Penny Wong',
+            value: '',
+            returnKeyType: 'search',
+            allowFontScaling: true,
+            maxFontSizeMultiplier: 0,
+          });
+          expect(
+            r.root.findByType(FlatList).props.keyboardShouldPersistTaps,
+          ).toBe('handled');
+          await act(async () => input.props.onChangeText('   '));
+          await act(async () => input.props.onSubmitEditing());
+          expect(has(r, 'record-list-search-submit')).toBe(false);
+          await act(async () => input.props.onChangeText('  rent   relief  '));
+          expect(router.push).not.toHaveBeenCalled();
+          const button = r.root.find(
+            (n) =>
+              n.props.testID === 'record-list-search-submit' &&
+              n.props.accessibilityRole === 'button' &&
+              !!n.props.onPress,
+          );
+          expect(button.props.accessibilityLabel).toBe(
+            'Search speeches by Penny Wong',
+          );
+          await act(async () => button.props.onPress());
+          expect(router.push).toHaveBeenCalledTimes(1);
+          expect(router.push).toHaveBeenCalledWith({
+            pathname: '/results/[kind]',
+            params: {
+              kind: 'speeches',
+              speaker: 'Penny Wong',
+              q: 'rent relief',
+            },
+          });
+          expect(router.navigate).not.toHaveBeenCalled();
+          expect(peopleDepth.list).toHaveBeenCalledTimes(1);
+          await act(async () => r.unmount());
+        },
+      );
+      test('the keyboard searches for the speaker verified by member ID', async () => {
+        const slug = c.joinPerson(
+          'penny-wong',
+          slugs,
+          roster,
+          people,
+          manifest,
+        ).canonicalPersonId!;
+        jest.mocked(peopleDepth.list).mockResolvedValueOnce(page(0, 1));
+        const r = await open({ slug, name: 'Anthony Albanese' });
+        const input = r.root.findByType(Native.TextInput);
+        await act(async () => input.props.onChangeText('climate'));
+        await act(async () => input.props.onSubmitEditing());
+        expect(router.push).toHaveBeenCalledWith({
+          pathname: '/results/[kind]',
+          params: { kind: 'speeches', speaker: 'Penny Wong', q: 'climate' },
+        });
+        await act(async () => r.unmount());
+      });
+      test('person mentions explain what matched without a speaker filter', async () => {
+        jest.mocked(peopleDepth.list).mockResolvedValueOnce(page(0, 1));
+        const r = await list('mentions');
+        expect(text(r)).toContain(
+          'A mention of “Penny Wong” can come from any speaker.',
+        );
+        expect(has(r, 'record-list-search')).toBe(false);
+        expect(peopleDepth.list).toHaveBeenCalledWith(
+          'Penny Wong',
+          'mentions',
+          1,
+        );
+        await act(async () => r.unmount());
+      });
+    });
+    test.each([
+      ['surname', 'wong', directory],
+      ['shared member name', 'chris-crewther', directory],
+      ['no directory', 'penny-wong', null],
+      [
+        'conflicting roster ID',
+        'penny-wong',
+        {
+          ...directory,
+          roster: result({
+            ...roster,
+            people: roster.people.map((p) =>
+              p.name === 'Penny Wong' ? { ...p, pid: c.rosterId('10007') } : p,
+            ),
+          }),
+        },
+      ],
+      [
+        'a name shared with another member’s alias',
+        'penny-wong',
+        {
+          ...directory,
+          people: result({
+            ...people,
+            people: people.people.map((p) =>
+              p.name === 'Anthony Albanese'
+                ? { ...p, aliases: ['Penny Wong'] }
+                : p,
+            ),
+          }),
+        },
+      ],
+      [
+        'duplicate slug for a name',
+        'penny-wong',
+        {
+          ...directory,
+          slugs: result({
+            ...slugs,
+            slugs: { ...slugs.slugs, 'another-member': 'Penny Wong' },
+          }),
+        },
+      ],
+    ] as const)(
+      'keeps the list without offering an uncertain search for %s',
+      async (_, slug, saved) => {
+        jest.mocked(seats.savedSeatDirectory).mockReturnValue(saved);
+        jest.mocked(peopleDepth.list).mockResolvedValueOnce(page(0, 1));
+        const r = await open({ slug, name: 'Penny Wong' });
+        expect(has(r, 'record-list-row-0')).toBe(true);
+        expect(has(r, 'record-list-search')).toBe(false);
+        await act(async () => r.unmount());
+      },
+    );
     test.each([
       [{ slug: 'anthony-albanese' }, 'Anthony Albanese'],
       [{ slug: 'anthony-albanese', name: 'Penny Wong' }, 'Anthony Albanese'],
@@ -2737,6 +2885,10 @@ describe('record list', () => {
           r = TestRenderer.create(<RecordList />);
         });
         expect(peopleDepth.list).toHaveBeenCalledWith('Labor', 'mentions', 1);
+        expect(text(r)).toContain(
+          'A mention of “Labor” can come from any speaker.',
+        );
+        expect(has(r, 'record-list-search')).toBe(false);
       } finally {
         delete mockParams.party;
         await act(async () => r.unmount());
@@ -2860,6 +3012,7 @@ describe('record list', () => {
       briefs: { [rid(2)]: 'A fixture machine brief.' },
     });
     const r = await list('speeches');
+    expect(text(r)).toContain('Machine-written');
     const excerpt = (i: number) =>
       r.root.find(
         (n) =>
