@@ -12,6 +12,7 @@ import {
 import { AndroidReadingHeader } from '../../navigation/AndroidReadingHeader';
 import { catalogs } from '../../api/runtime';
 import { Screen } from '../../design/layout';
+import { LinkRow } from '../../design/rows';
 import { InlineError, Skeleton } from '../../design/states';
 import { Heading, Text } from '../../design/text';
 import { formatMoney } from '../../design/format';
@@ -44,9 +45,16 @@ export default function ExpenseGlossary() {
     amount?: string;
     years?: string;
   }>();
-  const target = one(params.category);
+  const requested = one(params.category)?.trim();
+  // The expense export combines categories below the top twelve. The
+  // glossary has one definition for that group, distinct from Other Car Costs.
+  const count = requested?.match(
+    /^Other \(([1-9]\d*) categor(?:y|ies)\)$/,
+  )?.[1];
+  const target = count ? 'Other' : requested;
   const person = one(params.person);
-  const amount = Number(one(params.amount));
+  const rawAmount = one(params.amount)?.trim();
+  const amount = rawAmount ? Number(rawAmount) : NaN;
   const years = one(params.years);
   const { read, retry } = useRead(
     (signal?: AbortSignal) => catalogs.expenseCategories(signal),
@@ -75,8 +83,15 @@ export default function ExpenseGlossary() {
     if (node) AccessibilityInfo.setAccessibilityFocus(node);
   };
   const record = read.status === 'ready' ? read.value : null;
-  const match = (name: string) =>
-    !!target && (name === target || categoryKey(name) === categoryKey(target));
+  const selected = target
+    ? (record?.data.categories.find((c) => c.name === target) ??
+      record?.data.categories.find(
+        (c) => categoryKey(c.name) === categoryKey(target),
+      ))
+    : undefined;
+  const ownAmount = count
+    ? `${person} · ${formatMoney(amount)} across ${count} ${count === '1' ? 'category' : 'categories'}`
+    : `${person} claimed ${formatMoney(amount)}`;
   return (
     <>
       <RouteOptions
@@ -109,13 +124,18 @@ export default function ExpenseGlossary() {
               place();
             }}
           >
+            {target && !selected ? (
+              <Text variant="body" wordSafe>
+                No definition matches this category. Browse the full list below.
+              </Text>
+            ) : null}
             {record.data.groups.map((g, gi) => (
               <View
                 key={g.id}
                 style={gi ? styles.group : null}
                 onLayout={
                   record.data.categories.some(
-                    (c) => c.group === g.id && match(c.name),
+                    (c) => c.group === g.id && c === selected,
                   )
                     ? (e) => {
                         groupY.current = e.nativeEvent.layout.y;
@@ -138,7 +158,7 @@ export default function ExpenseGlossary() {
                 {record.data.categories
                   .filter((c) => c.group === g.id)
                   .map((c, ci) => {
-                    const here = match(c.name);
+                    const here = c === selected;
                     return (
                       <View
                         key={c.name}
@@ -171,7 +191,7 @@ export default function ExpenseGlossary() {
                             variant="strong"
                             testID="expense-glossary-own"
                           >
-                            {`${person} claimed ${formatMoney(amount)}${years ? `, ${years}` : ''}`}
+                            {`${ownAmount}${years ? `, ${years}` : ''}`}
                           </Text>
                         ) : null}
                         <Text wordSafe variant="body">
@@ -181,6 +201,14 @@ export default function ExpenseGlossary() {
                           <Text wordSafe variant="footnote" tone="inkSoft">
                             {c.note}
                           </Text>
+                        ) : null}
+                        {here && c.url ? (
+                          <LinkRow
+                            title="Open original source"
+                            accessibilityLabel={`Open original source for ${c.name}`}
+                            external={{ url: c.url, label: c.source }}
+                            testID="expense-glossary-original"
+                          />
                         ) : null}
                       </View>
                     );

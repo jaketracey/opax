@@ -60,7 +60,11 @@ export const peoplePaths = [
         return null;
       }
     }
-    if (/^\/expenses\/?$/.test(u.pathname)) return expenseGlossaryRoute();
+    // A web link can select a definition. Only the profile supplies member amounts.
+    if (/^\/expenses\/?$/.test(u.pathname))
+      return expenseGlossaryRoute({
+        category: u.searchParams.get('category') || undefined,
+      });
     if (/^\/declared\/?$/.test(u.pathname))
       return {
         ...declarationsRoute,

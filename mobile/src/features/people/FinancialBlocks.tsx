@@ -258,7 +258,11 @@ export function ExpensesBlock({
                 e.person.by_category.map(([name, amount], i) => (
                   <ValueRow
                     key={name}
-                    label={name}
+                    label={
+                      name === 'Other (1 categories)'
+                        ? 'Other (1 category)'
+                        : name
+                    }
                     value={formatMoney(amount)}
                     href={expenseGlossaryRoute({
                       category: name,
