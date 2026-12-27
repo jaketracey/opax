@@ -7,7 +7,8 @@ PYTHONPATH=. python3 scripts/audit_contract_periods.py --output portal/public \
 Only exact notice ID/publication day/value matches can change. A date changes
 only from the raw UTC day to the Canberra midnight day, never by guessing a
 day offset for an already truncated historical row. Emits field-level source
-provenance. No fetching or shared database mutation.
+provenance and flags unexplained dates for review. No fetching or shared
+database mutation.
 """
 import argparse
 from collections import Counter, defaultdict
@@ -16,6 +17,12 @@ import json
 from pathlib import Path
 
 from parli.ingest.austender_full import period_date
+from scripts.export_suppliers import source_date
+
+
+def mirror(contract, agency, supplier_id, bucket):
+    return (agency, supplier_id, bucket, contract.get('amount'), contract.get('start_date'),
+            contract.get('end_date'), contract.get('published'), contract.get('url'))
 
 
 def audit(output, evidence=(), apply=False):
@@ -32,6 +39,7 @@ def audit(output, evidence=(), apply=False):
                            Decimal(str(contract['value']['amount'])))
                     sources[key].append((contract, page['url'], release['id']))
     fixes, totals, seen, abns = [], [], Counter(), Counter()
+    reviews = []
     supplier_contracts = {}
     changed_shards = set()
     for row in index['suppliers']:
@@ -47,24 +55,34 @@ def audit(output, evidence=(), apply=False):
         for bucket in ('contracts', 'withheld'):
             for c in profile.get(bucket, []):
                 seen[c.get('base_id', c['id'])] += 1
-                supplier_contracts[c['id']] = {k: c.get(k) for k in ('amount', 'start_date', 'end_date', 'published')}
+                supplier_contracts[c['id']] = mirror(c, c.get('agency') or 'Unspecified agency', profile['id'], bucket)
                 candidates = sources.get((c['id'], c.get('published'), Decimal(str(c['amount']))), [])
+                if not candidates:
+                    continue
                 for field, source_field in (('start_date', 'startDate'), ('end_date', 'endDate')):
-                    # Disagreement among matching source releases is an open item,
-                    # never a reason to choose one release arbitrarily.
-                    values = {source[0]['period'].get(source_field) for source in candidates}
-                    if len(values) != 1:
+                    # Retain provenance for every exact release. Never select a
+                    # winner among competing timestamps or infer a missing date.
+                    evidence_rows = []
+                    for contract, url, release_id in candidates:
+                        raw = (contract.get('period') or {}).get(source_field)
+                        evidence_rows.append({
+                            'raw': raw, 'date': source_date(period_date(raw)), 'source_url': url,
+                            'source_cell': f'releases[id={release_id}].contracts[id={c["id"]}].period.{source_field}',
+                        })
+                    if all(item['date'] == c.get(field) for item in evidence_rows):
                         continue
-                    raw = next(iter(values))
-                    corrected = period_date(raw)
-                    if raw and c.get(field) == raw[:10] and corrected != c.get(field):
-                        _, url, release_id = candidates[0]
-                        fixes.append({'contract': c['id'], 'supplier_id': profile['id'], 'bucket': bucket,
-                            'field': field, 'before': c[field], 'after': corrected,
-                            'source_url': url, 'source_cell': f'releases[id={release_id}].contracts[id={c["id"]}].period.{source_field}',
-                            'raw': raw})
-                        c[field] = corrected
+                    first = evidence_rows[0]
+                    raw = first['raw']
+                    detail = {'contract': c['id'], 'supplier_id': profile['id'], 'bucket': bucket, 'field': field}
+                    if (raw and first['date'] and c.get(field) == raw[:10]
+                            and all(item['raw'] == raw for item in evidence_rows)):
+                        fixes.append({**detail, 'before': c[field], 'after': first['date'],
+                                      'source_url': first['source_url'], 'source_cell': first['source_cell'],
+                                      'raw': raw})
+                        c[field] = first['date']
                         changed = True
+                    else:
+                        reviews.append({**detail, 'published': c.get(field), 'sources': evidence_rows})
         if changed:
             years = {}
             for c in profile['contracts']:
@@ -89,15 +107,18 @@ def audit(output, evidence=(), apply=False):
                 agency_mismatches.append({'agency': agency['id'], 'issue': 'index_profile_disagreement'})
             for bucket in ('contracts', 'withheld'):
                 for contract in profile.get(bucket, []):
-                    expected = supplier_contracts.get(contract['id'])
-                    actual = {k: contract.get(k) for k in ('amount', 'start_date', 'end_date', 'published')}
+                    expected = supplier_contracts.pop(contract['id'], None)
+                    actual = mirror(contract, profile['name'], contract.get('supplier_id'), bucket)
                     if actual != expected:
                         agency_mismatches.append({'agency': agency['id'], 'contract': contract['id'],
                                                   'issue': 'supplier_agency_disagreement'})
+        for cid in supplier_contracts:
+            agency_mismatches.append({'contract': cid, 'issue': 'missing_agency_contract'})
     result = {'supplier_count': len(index['suppliers']), 'contract_count_including_withheld': sum(seen.values()),
               'agency_count': agency_count, 'agency_mismatches': agency_mismatches,
               'duplicate_abns': {k: v for k, v in abns.items() if v > 1},
               'duplicate_contracts': {k: v for k, v in seen.items() if v > 1},
+              'period_date_reviews': reviews,
               'total_mismatches': totals, 'period_date_field_fixes': len(fixes),
               'period_date_contract_fixes': len({f['contract'] for f in fixes}), 'fixes': fixes}
     if apply and fixes:

@@ -261,6 +261,14 @@ test('actions fit above the last row, close on Escape and dismiss on outside cli
     assert.equal(detail.open,false);toggle();
     assert.equal(win.document.activeElement,summary);
     detail.open=true;toggle();
+    // A WebKit tap can move focus to the containing main before the
+    // anchor gets its click. An unrelated control still dismisses the menu.
+    menu.querySelector('a').dispatchEvent(new win.Event('pointerdown',{bubbles:true}));
+    root.dispatchEvent(new win.FocusEvent('focusin',{bubbles:true}));
+    assert.equal(detail.open,true);
+    root.querySelector('[data-search]').focus();
+    assert.equal(detail.open,false);
+    detail.open=true;toggle();
     root.dispatchEvent(new win.Event('pointerdown',{bubbles:true}));
     assert.equal(detail.open,false);
   } finally { mounted.destroy();win.close(); }

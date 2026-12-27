@@ -658,8 +658,11 @@ const CSS = `
 @media (max-width: 640px) {
   .gr-deck { margin-bottom: var(--space-row); }
   .gr-root .ui-stats > .ui-stat { flex: 1 1 40%; max-width: none; }
-  .gr-results-tools > .gr-views { flex: 1 1 100%; }
-  .gr-root .gr-views > .ui-button { flex: 1 1 0; padding-inline: var(--space-tight); }
+  .gr-root .gr-years { flex-basis: 100%; flex-wrap: wrap; }
+  .gr-years-label { flex-basis: 100%; }
+  .gr-root .gr-year { flex: 1 1 0; min-width: 0; }
+  .gr-results-tools > .gr-views { flex: 1 1 100%; flex-wrap: wrap; row-gap: var(--sp-8); border-radius: calc(var(--ui-height) / 2); }
+  .gr-root .gr-views > .ui-button { flex: 1 1 auto; min-height: var(--size-target); padding-inline: var(--space-tight); }
   .gr-chart svg { max-height: 120px; }
   .gr-val, .gr-axis-odd { display: none; }
   .gr-table { min-width: 720px; }
@@ -1406,6 +1409,12 @@ export function mountGrants (container, opts = {}) {
         what.appendChild(a)
       } else what.appendChild(el('span', null, g.n || g.pr || g.id))
       if (g.desc) what.appendChild(el('small', null, g.desc))
+      if (state.jur === 'federal' && g.pid && data.programs.some(p => p.key && p.id === g.pid)) {
+        const compare = el('button', 'gr-open', 'Compare awards in this program')
+        compare.type = 'button'
+        compare.dataset.program = g.pid
+        what.appendChild(el('small')).appendChild(compare)
+      }
       const sub = []
       if (g.pr && g.pr !== g.n) sub.push(g.pr)
       if (g.ag) sub.push(g.ag)
@@ -1422,8 +1431,8 @@ export function mountGrants (container, opts = {}) {
     }
     table.appendChild(tb)
     left.appendChild(table)
-    // Each program with a file of its own opens in the Programs view.
-    const byName = programByName(data.programs)
+    // A federal label can span multiple rounds. Link individual awards above.
+    const byName = programByName(state.jur === 'qld' ? data.programs : [])
     if (d.programs && (d.programs.length > 1 || (d.programs.length === 1 && byName.has(d.programs[0][0])))) {
       left.appendChild(el('p', 'gr-kicker', 'By program'))
       const ul = el('ul', 'gr-partylist')

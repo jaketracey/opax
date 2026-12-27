@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { JSDOM } from 'jsdom';
 import { shortDate } from '../public/format.js';
-import { mountStateContracts, STATE_CONTRACTS_PATH } from '../public/state-contracts-table.js';
+import { contractResultsHref, mountStateContracts, STATE_CONTRACTS_PATH } from '../public/state-contracts-table.js';
 import { stateContractSnapshot } from '../../scripts/state_contract_snapshot.mjs';
 import { tableDatabase } from './table-d1-harness.mjs';
 import { tableApi } from '../src/table-api.ts';
@@ -281,6 +281,7 @@ test('jurisdiction links retain search, other filters and sorting but start on t
     assert.match(doc.querySelector('.dt-phone-meta').textContent, /Estimated total excluding the extension option/);
     const title = doc.querySelector('tbody [data-primary] .dt-value a');
     assert.equal(title.getAttribute('href'), '/money/state-contracts?record=tas%3A14917');
+    assert.ok(title.closest('#contract-results'));
     const actions = doc.querySelectorAll('tbody .dt-actions a');
     assert.equal(actions[0].href, title.href);
     assert.equal(actions[1].href, expected.url);
@@ -336,6 +337,25 @@ test('a mounted search keeps the selected jurisdiction on zero hits and offers m
   } finally { await local.close(); }
 });
 
+test('contract results restore the local table state without sharing searches on record links', () => {
+  const origin = 'https://opax.com.au';
+  const list = origin + STATE_CONTRACTS_PATH;
+  const query = {
+    't.q':'Launceston General Hospital', 't.f.jurisdiction':'["TAS"]', 't.sort':'amount:desc',
+    't.f.amount':'{"min":1000}', 't.page':'2', 't.pageSize':'25',
+  };
+  const referrer = list + '?' + new URLSearchParams({...query, utm_source:'discard', 't.f.unknown':'["discard"]'}) + '#other';
+  const target = new URL(contractResultsHref(referrer, origin), origin);
+  assert.equal(target.origin + target.pathname, list);
+  assert.deepEqual(Object.fromEntries(target.searchParams), query);
+  assert.equal(target.hash, '#contract-results');
+  for (const value of ['', 'invalid', 'https://elsewhere.example/money/state-contracts?t.q=x',
+    origin+'/money/contracts?t.q=x', list+'?record=tas:14893&t.q=x', list+'?t.q=x&t.q=y',
+    list+'?t.q='+'x'.repeat(9000), list+'?return=https://elsewhere.example', list+'?t.f.unknown=["x"]']) {
+    assert.equal(contractResultsHref(value, origin), null, value.slice(0,80));
+  }
+});
+
 test('a search or table link opens exactly its cited contract, never a similarly numbered notice', async t => {
   const { workerFetch } = await import('./helpers/worker-fetch.mjs');
   const { stateContractHref } = await import('../public/state-contracts-table.js');
@@ -355,6 +375,8 @@ test('a search or table link opens exactly its cited contract, never a similarly
   assert.match(record.textContent,/\$251,368\.00 Estimated total excluding the extension option/);
   assert.match(record.textContent,/Diginostic/);
   assert.equal(record.querySelector('a.ui-button').href,tas.url);
+  assert.ok(record.querySelector('a[data-contract-results][hidden]:not([href])'));
+  assert.ok(doc.querySelector('script[src^="/state-contracts-table.js"]'));
   assert.equal(new URL(record.querySelector('.record-core-pages a:last-child').href).searchParams.get('t.f.jurisdiction'),'["TAS"]');
   assert.ok(record.textContent.includes(receipt.sources.TAS.coverage));
   assert.equal(doc.querySelector('[data-state-contracts-table]'),null);
@@ -368,7 +390,9 @@ test('a search or table link opens exactly its cited contract, never a similarly
     assert.ok(html.includes(row.value_basis));
   }
   for (const bad of [path+'&record=tas:duplicate',stateContractHref('tas:404'),stateContractHref(''),stateContractHref('unknown')]) {
-    assert.equal((await get(bad)).status,404,bad);
+    const missing = await get(bad);
+    assert.equal(missing.status,404,bad);
+    assert.match(await missing.text(), /data-contract-results/);
   }
   assert.equal((await workerFetch(path,{TABLE_DB:{prepare:()=>({bind:()=>({first:async()=>{throw Error('unavailable')}})})}})).status,503);
 });

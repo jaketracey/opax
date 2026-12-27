@@ -1312,7 +1312,7 @@ for rid, rec, gs, t in listed:
         "grants": [{k: v for k, v in {
             "id": g["id"], "v": award_value(g["v"]), "n": g["n"], "ag": agency_label(g["ag"]),
             "pr": (g["pr"] if g["pr"] != g["n"] else None), "cat": g["cat"],
-            "fy": g["fy"], "s": g["s"], "adhoc": g["adhoc"], "sel": g["sel"], "el": g["el"],
+            "fy": g["fy"], "s": iso_day(g.get("s")), "adhoc": g["adhoc"], "sel": g["sel"], "el": g["el"],
             "guid": g.get("guid"), "desc": g.get("desc"),
         }.items() if k == "v" or v not in (None, "", 0)} for g in gs_sorted[:GRANTS_PER_DETAIL]],
         "more": max(0, len(gs) - GRANTS_PER_DETAIL),
@@ -1493,6 +1493,36 @@ json.dump(out, sys.stdout, ensure_ascii=False, separators=(",", ":"))
 INDEX_SIZE_LIMIT = 1_600_000   # bytes; over it the listed programs fall back to 300
 
 
+def link_federal_awards(details, programs):
+    """Attach the OPAX program containing this exact listed award.
+
+    The catalogue groups grants into rounds. The same source label can cover
+    multiple groups, including rounds outside the published selection. Use the
+    award rows on the destination pages, never a name or an inferred recipient.
+    """
+    by_award = {}
+    for program in programs.values():
+        for row in program["grants"]:
+            if row["id"] in by_award:
+                raise ValueError(f"Ambiguous federal program for {row['id']}")
+            by_award[row["id"]] = (program["id"], row)
+
+    for shard in details.values():
+        for recipient in shard.values():
+            for award in recipient.get("grants", []):
+                award.pop("pid", None)
+                if award["id"] not in by_award:
+                    continue
+                pid, row = by_award[award["id"]]
+                # Program amounts are in whole dollars. A recipient amount
+                # smaller than 50 cents can retain its cents.
+                if (not recipient["id"] or row["rid"] != recipient["id"]
+                        or round(award["v"]) != row["v"]
+                        or any(award.get(k) != row.get(k) for k in ("guid", "s", "fy", "n"))):
+                    raise ValueError(f"Inconsistent federal award {award['id']}")
+                award["pid"] = pid
+
+
 def write_outputs(data: dict, out: Path, jur: str) -> dict:
     """Split the remote JSON into the index, recipient shards, programs and seat pages.
 
@@ -1500,7 +1530,8 @@ def write_outputs(data: dict, out: Path, jur: str) -> dict:
     each directory is exactly the listed set. Returns what was written.
     """
 
-    data = data
+    if jur == "federal":
+        link_federal_awards(data["details"], data.get("programs", {}))
     graph = out / "graph"
     graph.mkdir(parents=True, exist_ok=True)
     index_path = graph / f"grants.{jur}.json"

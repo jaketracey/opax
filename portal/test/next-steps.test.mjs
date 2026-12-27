@@ -160,19 +160,24 @@ test('a supplier leads to its agencies and to suppliers under the same ABN only;
   assert.deepEqual(supplierNextSteps({ id: 'x', name: 'No ABN', agencies: [], contracts: [] }, { suppliers }).map((r) => r.kind), ['All suppliers'], 'no ABN joins nobody');
 });
 
-test('a grant recipient leads to a program only where one catalogue program answers to the label', () => {
-  const data = { programs: [['Shared Label', 500], ['Medical Research Future Fund', 400], ['Unlisted', 300]], agencies: [['Department of Health', 900]], other: { jur: 'qld', t: 1200, c: 3 } };
+test('a grant recipient links to the award’s listed program, never a similarly named round', () => {
+  const data = { grants: [{id:'GA1',pr:'Shared Label',pid:'go3',v:200},{id:'GA2',pid:'go3',v:100},{id:'GA3',pr:'Medical Research Future Fund',v:100}], programs: [['Shared Label', 500], ['Medical Research Future Fund', 400], ['Unlisted', 300]], agencies: [['Department of Health', 900]], other: { jur: 'qld', t: 1200, c: 3 } };
   const programs = [{ key: 'a', id: 'go1', n: 'Shared Label' }, { key: 'b', id: 'go2', n: 'Shared Label' }, { key: 'c', id: 'go3', n: 'Medical Research Future Fund' }];
   const rows = recipientNextSteps(data, { jurisdiction: 'federal', programs, money: (n) => `$${n}`, otherHref: (j) => `/money/grants/${j}/recipient/abn%3A1`, jurisdictionName: () => 'Queensland' });
   assert.deepEqual(rows.map((r) => [r.kind, r.text]), [['Program', 'Medical Research Future Fund'], ['Agency', 'Department of Health'], ['Other jurisdiction', 'Queensland records for this recipient'], ['All grants', 'Government grants']]);
   assert.equal(rows[0].href, '/money/grants?jur=federal&program=go3');
+  assert.equal(rows[0].meta, 'Award GA1 · $200');
+  assert.equal(recipientNextSteps({...data, grants: [data.grants[2]]}, {programs}).some(r=>r.kind==='Program'), false);
+  const qld = recipientNextSteps(data, {jurisdiction:'qld',programs:[{id:'Alias', n:'Shared Label', key:'shared'}]});
+  assert.equal(qld[0].meta, '$500 to this recipient');
+  assert.equal(qld[0].href, '/money/grants?jur=qld&program=Alias');
   assert.equal(rows[2].meta, '$1200 in 3 records');
 });
 
 test('a recipient page carries the block in the server record core, above its awards list, and not on a program page', async () => {
   const { grantCoreBody } = await import('../src/seo-record-content.ts');
   const detail = { id: 'abn:12345678901', n: 'Example Institute', k: 'company', t: 900, c: 2, programs: [['Medical Research Future Fund', 400]], agencies: [['Department of Health', 900]],
-    grants: [{ id: 'GA1', v: 500, n: 'First', pr: 'Medical Research Future Fund' }, { id: 'GA2', v: 400, n: 'Second' }] };
+    grants: [{ id: 'GA1', v: 500, n: 'First', pr: 'Medical Research Future Fund', pid: 'go3' }, { id: 'GA2', v: 400, n: 'Second' }] };
   const html = grantCoreBody(detail, 'federal', 'https://opax.com.au/money/grants/federal/recipient/abn%3A12345678901', false, undefined, undefined, [{ key: 'c', id: 'go3', n: 'Medical Research Future Fund' }]);
   const nav = dom(html).getElementById('recipient-next');
   assert.deepEqual([...nav.querySelectorAll('.next-steps-kind')].map((k) => k.textContent), ['Program', 'Agency', 'All grants']);
