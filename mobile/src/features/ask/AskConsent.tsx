@@ -1,8 +1,9 @@
 import { askGround } from './ground';
-import { useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import { NavigationContext } from 'expo-router/react-navigation';
 import { useScreenMargin } from '../../design/adaptive';
 import { Button } from '../../design/controls';
 import { MachinePill } from '../../design/labels';
@@ -48,18 +49,27 @@ export default function AskConsent() {
   const margin = useScreenMargin();
   const insets = useSafeAreaInsets();
   const maxHeight = useFittedSheetHeight();
+  const navigation = useContext(NavigationContext);
   const decided = useRef(false);
+  // An older sheet must never act on a newer question, even during dismissal.
+  const [held] = useState(() => askSession.snapshot().pending);
   // A swipe down is Not now.
   useEffect(
     () => () => {
-      if (!decided.current) askSession.release();
+      if (!decided.current && held === askSession.snapshot().pending)
+        askSession.release();
     },
-    [],
+    [held],
   );
   const leave = (agree: boolean) => {
+    // A covered sheet cannot pop a newer route. A visible but superseded
+    // sheet can still close without authorising or releasing its replacement.
+    if (decided.current || (navigation && !navigation.isFocused())) return;
     decided.current = true;
-    if (agree) void continueHeld();
-    else askSession.release();
+    if (held && held === askSession.snapshot().pending) {
+      if (agree) void continueHeld();
+      else askSession.release();
+    }
     if (router.canGoBack()) router.back();
   };
   return (
