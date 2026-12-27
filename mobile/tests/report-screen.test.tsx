@@ -552,3 +552,91 @@ test('annual headline groups follow the web order rather than JSON key order', a
     'Non-ongoing staff',
   ]);
 });
+
+test.each(['ios', 'android'])(
+  '%s shows uncertain contract units beside the original cell without multiplying it',
+  async (os) => {
+    const previous = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: os });
+    const size = jest.spyOn(Native, 'useWindowDimensions').mockReturnValue({
+      width: 320,
+      height: 568,
+      scale: 2,
+      fontScale: 3.5,
+    });
+    try {
+      const report = {
+        ...annual,
+        tables: [
+          {
+            ...annual.tables[0],
+            title: 'Consultancy recipients',
+            unit: "$'000 GST inclusive",
+            rows: [
+              {
+                record_id: 'supplier-0',
+                table_id: 'suppliers',
+                kind: 'consultancy',
+                organisation: 'Example organisation',
+                expenditure_thousands: 117930,
+              },
+              {
+                record_id: 'supplier-1',
+                table_id: 'suppliers',
+                kind: 'consultancy',
+                organisation: 'Second organisation',
+                expenditure_thousands: 102.56,
+                expenditure_as_published: '102.560',
+              },
+            ],
+          },
+        ],
+        headline: {
+          ...annual.headline,
+          consultancy: {
+            contracts: 7,
+            expenditure_thousands: 280519,
+            codename: 'consultancy',
+            scale_check: 'Possible unit mismatch',
+          },
+          non_consultancy: {
+            contracts: 14,
+            expenditure_thousands: 2705766,
+            codename: 'non_consultancy',
+            scale_check: 'Possible unit mismatch',
+          },
+        },
+      };
+      const stats = figures(decodeReport(report)).filter((x) =>
+        x.label.endsWith('contracts'),
+      );
+      expect(stats.map((x) => x.value)).toEqual(['7', '14']);
+      expect(
+        stats.every((x) => x.spoken.includes('Expenditure unit unclear')),
+      ).toBe(true);
+      const tree = await show(report);
+      const output = texts(tree).join(' ');
+      expect(output).toContain('117,930');
+      expect(output).toContain('102.560');
+      expect(output).toContain('Check the unit');
+      expect(output).not.toContain('$117.9 million');
+      expect(output).toContain('280,519');
+      expect(output).toContain('2,705,766');
+      expect(output).toContain('may be in dollars');
+      expect(output).not.toMatch(
+        /\$280\.5 million|\$2\.71 billion|Scale check/,
+      );
+      expect(output).toContain('$9.8 million');
+      const links = tree.root.findAllByType(Link).map((n) => n.props.url);
+      expect(
+        links.some((url) => url?.includes('system.codename=non_consultancy')),
+      ).toBe(true);
+    } finally {
+      size.mockRestore();
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        value: previous,
+      });
+    }
+  },
+);

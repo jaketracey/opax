@@ -137,6 +137,8 @@ export function recommendationIndex(r: OfficialReport) {
 }
 export function source(r: OfficialReport) {
   const c = r.record;
+  const catalogueOnly =
+    r.report_type === 'agency_report' && c.status === 'catalogue_only';
   const final =
     c.reports?.find((d) => d.kind === 'final_report') || c.reports?.[0];
   const file =
@@ -157,11 +159,16 @@ export function source(r: OfficialReport) {
         ? doc?.bytes
         : c.bytes;
   const url =
-    r.report_type === 'agency_report'
-      ? c.source_url || r.citation.url
-      : r.citation.url;
-  const label =
-    r.report_type === 'annual_report' && host(url).startsWith('previewapi.')
+    catalogueOnly && c.catalogue_url
+      ? c.catalogue_url
+      : r.report_type === 'agency_report'
+        ? c.source_url || r.citation.url
+        : r.citation.url;
+  const label = catalogueOnly
+    ? r.jurisdiction === 'SA'
+      ? 'Open the SA Parliament tabled papers catalogue'
+      : 'Open the official catalogue'
+    : r.report_type === 'annual_report' && host(url).startsWith('previewapi.')
       ? 'Transparency Portal data for this report (JSON)'
       : r.citation.document;
   const meta = [
@@ -196,10 +203,17 @@ export function source(r: OfficialReport) {
     add(d.page_url, d.title || 'Publisher’s report page');
   add(c.pdf_url, 'Report PDF');
   add(c.site, 'Inquiry website');
-  add(c.catalogue_url, 'Tabled document record');
+  if (!catalogueOnly) add(c.catalogue_url, 'Tabled document record');
   add(c.corrigendum_url, 'Corrigendum');
   add(c.reuse_terms_url, 'Reuse terms');
-  return { url: pageTarget({ ...r.citation, url }), label, meta, more, pages };
+  return {
+    url: pageTarget({ ...r.citation, url }),
+    label,
+    meta,
+    more,
+    pages,
+    catalogueOnly,
+  };
 }
 export function factPrinted(f: Fact) {
   const v = f.value_as_published;
@@ -289,7 +303,17 @@ export function figures(r: OfficialReport): Figure[] {
       ['non_consultancy', 'Non-consultancy contracts'],
     ] as const) {
       const v = asObject(h[key]);
-      if (finite(v.expenditure_thousands)) {
+      if (v.scale_check) {
+        if (finite(v.contracts)) {
+          const note = 'Expenditure unit unclear';
+          out.push({
+            label,
+            value: formatCount(v.contracts),
+            spoken: `${formatCount(v.contracts)} ${label.toLowerCase()}. ${note}.`,
+            note,
+          });
+        }
+      } else if (finite(v.expenditure_thousands)) {
         const value = dollars(v.expenditure_thousands * 1000);
         out.push({
           label,

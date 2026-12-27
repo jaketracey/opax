@@ -410,12 +410,19 @@ export function PublishedFields({
   headline?: boolean;
 }) {
   const printed = asObject(data.as_published);
+  const unsure =
+    headline &&
+    !!data.scale_check &&
+    typeof data.expenditure_thousands === 'number';
   return (
     <Group gap={rhythm.block}>
       {Object.entries(data).flatMap(([key, value]) => {
         if (
           value == null ||
           technical.has(key) ||
+          (unsure && key === 'scale_check') ||
+          (key === 'expenditure_as_published' &&
+            typeof data.expenditure_thousands === 'number') ||
           key === 'as_published' ||
           key === 'unit' ||
           key === 'duplicate_tables'
@@ -427,6 +434,37 @@ export function PublishedFields({
             <Group key={key} gap={rhythm.tight}>
               <Text variant="secondary">{words(key)}</Text>
               <PublishedFields data={value} unit={unit} />
+            </Group>,
+          ];
+        // Some recipients have dollar-sized entries in a thousands column,
+        // even when the report total is sound. Keep those cells as printed.
+        if (
+          !headline &&
+          key === 'expenditure_thousands' &&
+          typeof value === 'number'
+        ) {
+          const raw = data.expenditure_as_published ?? cell;
+          return [
+            <Group key={key} gap={rhythm.line}>
+              <Text variant="secondary">Expenditure as published</Text>
+              <Text selectable>
+                {typeof raw === 'number' ? formatCount(raw) : String(raw)}
+              </Text>
+            </Group>,
+          ];
+        }
+        if (unsure && key === 'expenditure_thousands')
+          return [
+            <Group key={key} gap={rhythm.line}>
+              <Text variant="secondary">Expenditure as published</Text>
+              <Text selectable>
+                {typeof cell === 'number' ? formatCount(cell) : String(cell)}
+              </Text>
+              <Text>
+                The table is labelled in thousands of dollars, but this figure
+                may be in dollars. Check the source table before comparing
+                amounts.
+              </Text>
             </Group>,
           ];
         const money =
@@ -448,14 +486,10 @@ export function PublishedFields({
                 'other_long_term',
                 'termination',
                 'total',
-                'expenditure_thousands',
                 'expenditure_dollars',
               ].includes(key));
         const readable = money
-          ? dollars(
-              (value as number) *
-                (headline || key === 'expenditure_thousands' ? 1000 : 1),
-            )
+          ? dollars((value as number) * (headline ? 1000 : 1))
           : typeof cell === 'number'
             ? formatCount(cell)
             : Array.isArray(cell)
@@ -510,7 +544,7 @@ export function AnnualFigures({ report }: { report: OfficialReport }) {
           <RuleGroup key={key}>
             <Heading level={3}>{label}</Heading>
             <PublishedFields data={data} unit={unit} headline />
-            {unit ? (
+            {unit && !data.scale_check ? (
               <Text variant="secondary">{`Unit: ${typeof data.unit_basis === 'string' ? data.unit_basis : unit}`}</Text>
             ) : null}
             {typeof data.codename === 'string' ? (
@@ -545,6 +579,15 @@ export function AnnualTables({ report }: { report: OfficialReport }) {
               }
               url={table.source_url}
             />
+            {table.rows.some(
+              (row) => typeof row.expenditure_thousands === 'number',
+            ) ? (
+              <Text>
+                Check the unit before comparing amounts. The table is labelled
+                in thousands of dollars, but some figures may be in dollars.
+                Figures are shown as published.
+              </Text>
+            ) : null}
             {table.licence ? (
               <Text variant="secondary">{`Licence ${{ 'cc-by-4.0': 'CC BY 4.0', 'cc-by-3.0-au': 'CC BY 3.0 AU' }[table.licence] || table.licence}`}</Text>
             ) : null}

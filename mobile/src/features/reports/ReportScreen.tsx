@@ -7,7 +7,7 @@ import { isReportSlug } from '../../api/official-report-policy';
 import type { OfficialReport } from '../../api/report-decoders';
 import { useRead } from '../../api/useRead';
 import { Group, Screen, Skeleton } from '../../design/primitives';
-import { formatCount } from '../../design/format';
+import { formatCount, formatDate } from '../../design/format';
 import { rhythm } from '../../design/tokens';
 import { useHeaderBottom } from '../../design/useHeaderBottom';
 import { MissingRecord, RecordLoadError } from '../records/RecordLoadError';
@@ -148,6 +148,45 @@ function SectionBody({
     );
   return null;
 }
+
+function CatalogueGuide({ report }: { report: OfficialReport }) {
+  const tabled = report.record.tabled;
+  const day =
+    tabled?.date ?? (report.date_basis === 'tabled' ? report.date : null);
+  const files = tabled?.attachments;
+  return (
+    <Group gap={rhythm.tight}>
+      <Text variant="secondary">Search the catalogue by title</Text>
+      <Text selectable>{tabled?.title || report.body}</Text>
+      {tabled?.subtitle ? (
+        <>
+          <Text variant="secondary">Match the subtitle</Text>
+          <Text selectable>{tabled.subtitle}</Text>
+        </>
+      ) : null}
+      {day ? <Text>{`Tabled ${formatDate(day)}`}</Text> : null}
+      {files?.length ? (
+        <>
+          <Text variant="secondary">
+            {files.length === 1 ? 'Listed filename' : 'Listed filenames'}
+          </Text>
+          {files.map((file, index) => (
+            <Text selectable key={index}>
+              {file}
+            </Text>
+          ))}
+        </>
+      ) : (
+        <Text>
+          {files
+            ? 'No attachment is listed in this record. Check the catalogue for updates.'
+            : 'Check the catalogue for attachments.'}
+        </Text>
+      )}
+    </Group>
+  );
+}
+
 export function ReportContent({
   report,
   scrollRef,
@@ -292,6 +331,7 @@ export function ReportContent({
           ]}
         >
           <Heading level={2}>Official source</Heading>
+          {original.catalogueOnly ? <CatalogueGuide report={report} /> : null}
           <Link
             title={original.label}
             detail={original.meta}
