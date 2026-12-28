@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from parli.ingest.qao_reports import Client, Held, INDEX, SITE, COPYRIGHT, acquire, guard_count, parse_index, parse_report
 from parli.ingest.qao_reports import reparse_cache
-from scripts.export_audit import plan_export, public_recommendations
+from scripts.export_audit import plan_export, public_html_fields, public_recommendations
 from unittest.mock import patch
 
 
@@ -177,6 +177,95 @@ class Tests(unittest.TestCase):
         exported = public_recommendations(advice)
         self.assertEqual([r['addressed_to'] for r in exported[:4]], [None] * 4)
         self.assertEqual(exported[4:], advice[4:])
+
+    def test_audit_scope_and_two_department_headings_stay_separate(self):
+        first = 'Department of Families, Seniors, Disability Services and Child Safety'
+        second = 'Department of Youth Justice and Victim Support'
+        shared = f'the {first} and the {second}'
+        body = f'''<h1>Example audit</h1><main><h3>What did we audit?</h3>
+        <p>We audited:</p><ul><li>the {first} as the owner of the system and the IT service provider</li>
+        <li>the {second} as the owner of some products and a partner in the program design.</li></ul>
+        <h2>Recommendations</h2><table>
+        <tr><td><p>We recommend that the {first}:</p>
+        <ol><li>continues to monitor risks. This should include controls.</li></ol></td><td>Agree</td></tr>
+        <tr><td><ol start="2"><li>undertakes a review. The results of this should inform plans.</li></ol></td></tr>
+        <tr><td><ol start="3"><li>implements reviews.</li><li>enhances documentation.</li></ol></td></tr>
+        <tr><td><p>We recommend that {shared}:</p>
+        <ol start="5"><li>develop a vision. This should include outcomes.</li></ol></td></tr>
+        </table></main>'''
+        record = parse_report(body, parse_index(listing(), INDEX)[0][0])
+        self.assertEqual(record['entities'], [first, second])
+        recs = record['recommendations']
+        self.assertEqual([r['addressed_to'] for r in recs], ['the ' + first] * 4 + [shared])
+        self.assertEqual(recs[0]['text'], 'continues to monitor risks. This should include controls.')
+        self.assertEqual(public_recommendations(recs), recs)
+
+    def test_unify_legacy_heading_requires_reviewed_page_and_matching_advice(self):
+        first = 'Department of Families, Seniors, Disability Services and Child Safety'
+        second = 'Department of Youth Justice and Victim Support'
+        old = [first + ' as the owner of the system', second + ' as the owner of some products']
+        record = dict(id='qao-2026-27-7', canonical_url=INDEX + '/implementing-unify-system',
+                      page_sha256='db0665e969aef2ea6f515896274e7643fba4146fad215018c29c8d810daa4cfd',
+                      entities=old, licence={'body_skipped': False},
+                      recommendations=[dict(number=n, text='New advice.', addressed_to=None) for n in range(1, 6)])
+        updated = public_html_fields(record)
+        self.assertEqual(updated['entities'], [first, second])
+        self.assertEqual(updated['recommendations'], record['recommendations'])
+        self.assertEqual(public_html_fields(dict(record, page_sha256='0' * 64))['entities'], old)
+        self.assertEqual(public_html_fields(dict(record, entities=['Queensland Health']))['entities'], ['Queensland Health'])
+
+    def test_explicit_recipients_do_not_create_auditees(self):
+        transport = 'Department of Transport and Main Roads'
+        police = 'Queensland Police Service'
+        shared = f'the {transport} and {police}'
+        scope = f'<p>This report examines how effectively the {transport} (TMR) and {police} (QPS) use data.</p>'
+        body = f'''<h1>Example audit</h1><main><h2>Recommendations</h2><ol>
+        <li>We recommend that, when establishing future initiatives, all departments: set goals.</li>
+        <li>We recommend that, when establishing future initiatives, all departments establish a budget. This should last.</li>
+        <li>We recommend that {police} strengthens planning. Staff should be consulted.</li>
+        <li>We recommend that {shared}, through program governance arrangements, strengthen evaluation.</li>
+        </ol></main>'''
+        row = parse_index(listing(), INDEX)[0][0]
+        report = parse_report(body, row)
+        self.assertEqual(report['entities'], [])
+        original = report['recommendations']
+        self.assertEqual([r['addressed_to'] for r in original], ['all departments'] * 2 + [police, shared])
+        cached = [dict(r, addressed_to=None) for r in original]
+        cached[0]['addressed_to'] = 'that, when'
+        cached[2]['addressed_to'] = cached[2]['text'].split(' should')[0]
+        cached[3]['addressed_to'] = shared + ', through program governance arrangements'
+        self.assertEqual(public_recommendations(cached), original)
+        separate = [dict(cached[1], provenance='pdf p.3'), dict(cached[2], addressed_to='another body')]
+        self.assertEqual(public_recommendations(separate), separate)
+        named = parse_report(body.replace('<main>', '<main>' + scope), row)
+        self.assertEqual(named['entities'], [transport, police])
+
+    def test_cached_auditees_require_reviewed_page_and_respect_licence_and_jurisdiction(self):
+        row = parse_index(listing(), INDEX)[0][0]
+        record = dict(parse_report(detail(), row), id='qao-2026-27-8', number=8, year='2026-27',
+                      canonical_url=INDEX + '/using-data-improve-road-safety', entities=[], recommendations=[],
+                      page_sha256='5aa5a4bbbaa31df690f3428f4521e8da794cee11343c79225b331e69280825ff')
+        transport = 'Department of Transport and Main Roads'
+        police = 'Queensland Police Service'
+        agencies = [dict(id='qps', name=police, jurisdiction='qld'), dict(id='other', name=transport, jurisdiction='federal')]
+
+        def projected(**changes):
+            snap = dict(complete=True, count=1, listed=1, reports=[dict(record, **changes)],
+                        generated_at='2026-12-24', policy={'copyright_notice': 'QAO'})
+            files, manifest = plan_export(snap, agencies)
+            result = json.loads(files['reports-1.json'])['records'][0]
+            self.assertEqual(result['entities'], json.loads(files['index.json'])['records'][0]['entities'])
+            self.assertEqual(result['entities'], manifest['facets']['entity'])
+            return result
+
+        self.assertEqual(projected()['entities'], [transport, police])
+        self.assertEqual(projected()['entity_links'], {police: '/subject/agency/qps'})
+        self.assertEqual(record['entities'], [])
+        self.assertEqual(projected(page_sha256='0' * 64)['entities'], [])
+        self.assertEqual(projected(canonical_url=INDEX + '/another-report')['entities'], [])
+        self.assertEqual(projected(entities=['Queensland Health'])['entities'], ['Queensland Health'])
+        held = dict(record['licence'], body_skipped=True, status='exception')
+        self.assertEqual(projected(licence=held)['entities'], [])
 
     def test_legacy_rec_cells_and_stated_counts_reconcile(self):
         root=ROOT/'portal/test/fixtures/qao';rows=json.loads((root/'index.json').read_text())

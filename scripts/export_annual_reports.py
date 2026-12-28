@@ -167,6 +167,74 @@ def unit_for(table):
     return "$'000", "stated in the table"
 
 
+# Historical CSV labels whose current name or aliases are ambiguous or have changed.
+# Reviewed against the Portal government_body.annual_reports relationships. Pin both
+# codenames and the exact year and title, including the former name. No fuzzy joins.
+REVIEWED_LEGACY_REPORTS = {
+    "Australian Skills Quality Authority": ("australian_skills_quality_authority__national_voca_cea5e1c", {
+        "2018-19": "australian_skills_quality_authority_annual_report_",
+        "2019-20": "australian_skills_quality_authority_annual_report__c77592d",
+        "2020-21": "australian_skills_quality_authority_annual_report__1515c30",
+        "2021-22": "australian_skills_quality_authority_annual_report__e129583",
+    }),
+    "Creative Partnerships Australia": ("creative_partnerships_australia_ltd", {
+        "2021-22": "creative_partnerships_australia_annual_report_2021",
+    }),
+    "Department of Education": ("department_of_education", {
+        "2018-19": "department_of_education_annual_report_2018_19",
+    }),
+    "Fair Work Ombudsman and Registered Organisations Commission Entity": ("fair_work_ombudsman_and_registered_organisations_c", {
+        "2018-19": "fair_work_ombudsman_and_registered_organisations_c_1a3aa33",
+        "2019-20": "fair_work_ombudsman_and_registered_organisations_c_3cecc4c",
+        "2020-21": "fair_work_ombudsman_and_registered_organisations_c_222ee89",
+        "2021-22": "fair_work_ombudsman_and_registered_organisations_c_52c42a0",
+    }),
+    "National Disability Insurance Scheme Launch Transition Agency": ("national_disability_insurance_scheme_launch_transi", {
+        "2018-19": "national_disability_insurance_scheme_launch_transi_de383d4",
+        "2019-20": "national_disability_insurance_scheme_launch_transi_b3a85e3",
+        "2020-21": "national_disability_insurance_scheme_launch_transi_2e29e59",
+    }),
+    "National Intermodal Corporation": ("national_intermodal_corporation_limited", {
+        "2021-22": "national_intermodal_corporation_annual_report_2021",
+    }),
+    "National Recovery and Resilience Agency": ("national_recovery_and_resilience_agency", {
+        "2020-21": "national_recovery_and_resilience_agency_annual_rep",
+        "2021-22": "national_recovery_and_resilience_agency_annual_rep_9c73674",
+    }),
+    "Professional Services Review Scheme": ("professional_services_review", {
+        "2018-19": "professional_services_review_scheme_annual_report_",
+        "2019-20": "professional_services_review_scheme_annual_report__4fceffa",
+        "2020-21": "professional_services_review_scheme_annual_report__f4873af",
+        "2021-22": "professional_services_review_scheme_annual_report__97419c2",
+    }),
+}
+
+
+def legacy_report_links(bodies):
+    """Resolve the reviewed CSV labels only while the original report links remain unique."""
+    titles = defaultdict(list)
+    owners = Counter()
+    years = Counter()
+    for body_id, body in bodies.items():
+        for report in body["reports"]:
+            title = (report.get("title") or "").replace("–", "-")
+            code = report.get("codename")
+            titles[report["year"], title].append((body_id, code))
+            owners[code] += 1
+            years[body_id, report["year"]] += 1
+    links = {}
+    for entity, (body_id, reports) in REVIEWED_LEGACY_REPORTS.items():
+        for year, code in reports.items():
+            candidates = titles.get((year, f"{entity} Annual Report {year}"))
+            if candidates == [(body_id, code)] and owners[code] == years[body_id, year] == 1:
+                links[entity, year] = body_id
+    return links
+
+
+def legacy_id(key):
+    return "legacy_" + re.sub(r"[^a-z0-9]+", "_", key).strip("_")[:150]
+
+
 def refreshed_legacy_row(previous, raw, supplier=False):
     """Project a freshly rebuilt CSV row using the normal export's field order."""
     base = {"table_id": previous["table_id"]}
@@ -383,13 +451,19 @@ def main(argv=None):
                     keys[norm_name(n).replace(" limited", " ltd")].add(b["id"])
         by_key = {k: next(iter(v)) for k, v in keys.items() if len(v) == 1}
 
-        def legacy_body(entity):
+        reviewed = legacy_report_links(snap["bodies"])
+        reviewed_keys = {(entity, year) for entity, (_, years) in REVIEWED_LEGACY_REPORTS.items() for year in years}
+
+        def legacy_body(entity, year):
             k = norm_name(entity)
             hit = by_key.get(k) or by_key.get(k.replace(" limited", " ltd"))
+            if (entity, year) in reviewed_keys:
+                # A stale or disputed link must not fall through to another body's alias.
+                hit = reviewed.get((entity, year))
             if hit:
                 return bodies[hit]
             if k not in legacy_bodies:
-                legacy_bodies[k] = {"id": "legacy_" + re.sub(r"[^a-z0-9]+", "_", k).strip("_")[:150], "name": entity, "type": None,
+                legacy_bodies[k] = {"id": legacy_id(k), "name": entity, "type": None,
                                     "type_as_published": None, "acronyms": None, "status": "Name as published in the Portal's older data files; not matched to a current Portal body",
                                     "portfolio": None, "austender_agency_id": agency_by_name.get(k), "reports": {}}
             return legacy_bodies[k]
@@ -401,8 +475,15 @@ def main(argv=None):
                   "non_consultancy": "Organisations receiving a share of reportable non-consultancy contract expenditure"}
 
         def legacy_table(r, kind):
-            body = legacy_body(r["entity"])
-            tid = "lg-" + hashlib.md5("|".join([r["year"], body["id"], kind, r["source_file"]]).encode()).hexdigest()[:16]
+            entity, year = r["entity"], r["year"]
+            body = legacy_body(entity, year)
+            # Preserve the original CSV table IDs across parent corrections. Creative
+            # Partnerships previously matched the former body's alias, the rest were unmatched.
+            seed = body["id"]
+            if (entity, year) in reviewed_keys:
+                seed = ("australia_business_arts_foundation_ltd" if entity == "Creative Partnerships Australia"
+                        else legacy_id(norm_name(entity)))
+            tid = "lg-" + hashlib.md5("|".join([year, seed, kind, r["source_file"]]).encode()).hexdigest()[:16]
             tables_by_year[r["year"]].setdefault(tid, {
                 "body_id": body["id"], "body": body["name"], "body_type": body["type"], "title": titles[kind],
                 "entity_as_published": r["entity"], "source_url": r["source_url"], "source_file": r["source_file"],

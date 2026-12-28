@@ -2,6 +2,7 @@
 """Bounded QAO catalogue from a reconciled worktree snapshot; no source requests."""
 from collections import defaultdict
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -10,7 +11,8 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from parli.ingest.qao_reports import Held, ID, INDEX, LICENCE, COPYRIGHT, SAFE_MARKUP, guard_count, local_path, public_body, source_url
+from parli.ingest.qao_reports import (Held, ID, INDEX, LICENCE, COPYRIGHT, SAFE_MARKUP,
+                                      direct_html_recipient, guard_count, local_path, public_body, source_url)
 from parli.ingest.qao_bodies import explicit_recommendations, response_body_name
 from scripts.report_agencies import report_agencies
 
@@ -88,9 +90,49 @@ def public_recommendations(rows):
             return any(t.startswith(label + " should") for t in advice)
         return False
 
-    return [{**r, "addressed_to": None}
-            if r.get("provenance", "html") == "html" and copied_advice(r.get("addressed_to") or "")
-            else r for r in rows]
+    def project(rec):
+        if rec.get("provenance", "html") != "html": return rec
+        label = rec.get("addressed_to")
+        if copied_advice(label or ""): label = None
+        direct = direct_html_recipient(rec["text"])
+        if direct and (not label or (label.startswith(direct + ", through ") and label in rec["text"])):
+            label = direct
+        return {**rec, "addressed_to": label} if label != rec.get("addressed_to") else rec
+
+    return [project(rec) for rec in rows]
+
+
+def public_html_fields(row):
+    """Recover scope and introductions missing from the old HTML snapshot.
+
+    These phrases occur outside the numbered advice. Use only the reviewed
+    report page, and never substitute recommendation recipients for auditees.
+    """
+    if row["licence"]["body_skipped"]: return row
+    recs = public_recommendations(row["recommendations"])
+    entities = row["entities"]
+    source = (row["id"], row["canonical_url"], row.get("page_sha256"))
+    if source == ("qao-2026-27-8", INDEX + "/using-data-improve-road-safety",
+                  "5aa5a4bbbaa31df690f3428f4521e8da794cee11343c79225b331e69280825ff") and not entities:
+        # The opening scope sentence expands TMR and QPS, named together
+        # under "What did we audit?".
+        entities = ["Department of Transport and Main Roads", "Queensland Police Service"]
+    if source == ("qao-2026-27-7", INDEX + "/implementing-unify-system",
+                  "db0665e969aef2ea6f515896274e7643fba4146fad215018c29c8d810daa4cfd"):
+        # "We audited" lists both departments. The table has two separate
+        # "We recommend that" headings, one above item 1 and one above 5.
+        first = "Department of Families, Seniors, Disability Services and Child Safety"
+        second = "Department of Youth Justice and Victim Support"
+        if [name.partition(" as the owner of ")[0] for name in entities] == [first, second]:
+            entities = [first, second]
+        advice = "\n".join(rec["text"] for rec in recs).encode()
+        if ([rec["number"] for rec in recs] == [1, 2, 3, 4, 5]
+                and all(rec.get("provenance", "html") == "html" for rec in recs)
+                and hashlib.sha256(advice).hexdigest() == "e603db9bbcb1e42ae0eb4bc36a38bdd674827c39950b6695ec98c3bc4361e1c9"):
+            labels = ["the " + first] * 4 + ["the " + first + " and the " + second]
+            recs = [rec if rec.get("addressed_to") else {**rec, "addressed_to": label}
+                    for rec, label in zip(recs, labels)]
+    return {**row, "entities": entities, "recommendations": recs}
 
 
 def plan_export(snapshot, agencies=()):
@@ -99,6 +141,7 @@ def plan_export(snapshot, agencies=()):
     if snapshot.get("complete") is not True or snapshot["count"] != len(rows) or len({r["id"] for r in rows}) != len(rows):
         raise Held("Unreconciled audit snapshot")
     for row in rows: validate_record(row)
+    rows = [public_html_fields(row) for row in rows]
     names = defaultdict(list)
     for agency in agencies:
         # Commonwealth and Queensland departments can have identical names.
@@ -110,7 +153,6 @@ def plan_export(snapshot, agencies=()):
     records = [{**row, "entity_links": {name: "/subject/agency/" + str(names[name][0])
                 for name in row["entities"] if len(names[name]) == 1}} for row in sorted(rows, key=lambda r: r["id"])]
     for row in records:
-        row["recommendations"] = public_recommendations(row["recommendations"])
         responses = row.pop('responses', [])
         row.pop('body_units', None)
         if snapshot.get('phase') == 2:

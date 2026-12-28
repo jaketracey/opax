@@ -23,7 +23,8 @@ or the tabling date where the report page says the report was tabled on that sam
 For reviewed statements where both the page heading and the PDF give another date,
 use the date printed on the statement (``dated``) and retain the listing date in a note.
 A listing date earlier than the Commission's commencement (1 September 2013) is a source
-error and is not used.
+error and is not used. The 2024 Local Government Insights survey uses the reviewed
+publication date on its own page, retaining the original listing discrepancy.
 
 Findings: since the October 2021 amendments the Commission does not make findings of
 corrupt conduct ("ICAC does not make findings of corrupt conduct or impose any sanctions
@@ -600,7 +601,7 @@ def build_report(client, item):
         if is_own_pdf(l) and (not pdf or l["url"] != pdf["url"]) and l["section"] and "related" in l["section"].lower():
             docs.append(common.document("related", l["label"], l["url"], status="linked"))
     responses = response_links(facts, pdf_url)
-    return common.report_record(
+    record = common.report_record(
         BODY, title=title, page_url=item["url"], report_type=rtype, type_as_published=label,
         date=date, date_basis=basis, pdf_url=pdf_url, documents=docs,
         subjects=subjects_from(title, facts["text"], item["url"]),
@@ -608,6 +609,34 @@ def build_report(client, item):
         recommendations=recs, recommendations_status=rec_status,
         responses=responses, responses_status="published" if responses else "none_found",
         notes=notes, summary=item.get("summary"))
+    qualify_survey_date(record)
+    return record
+
+
+def qualify_survey_date(record):
+    """The report page and its publication metadata both give 4 June 2025.
+
+    Checked 29 December 2026. PDF page 2 confirms the month. Keep the
+    original public ID, including when the listing itself is corrected.
+    """
+    page = SITE + "/indexable-assets/reports/survey-reports/icac-public-integrity-survey-2024-local-government-integrity-insights"
+    pdf = SITE + "/__data/assets/pdf_file/0008/1165184/ICAC-Public-Integrity-Survey-Local-Government-20.6.25.pdf"
+    if (record["page_url"] != page or record["pdf_url"] != pdf or record.get("period")
+            or not any(doc["role"] == "report" and doc["url"] == pdf
+                       and doc.get("sha256") == "e95a4c129a8e655d8b608f34dd310a7b72d80d25212819b28127ba51d39200ea"
+                       for doc in record["documents"])):
+        return
+    original = "sa-icac-undated-icac-public-integrity-survey-2024-local-government-insights"
+    if (record["date"] == "2025-06-04" and record["date_basis"] == "published"
+            and record["id"] == original.replace("undated", "2025-06-04")):
+        record["id"] = original
+        return
+    if (record["id"] != original or record["date"] is not None or record["date_basis"] is not None
+            or not any("4 June 2005, before the Commission began" in note for note in record["notes"])):
+        return
+    record["date"], record["date_basis"] = "2025-06-04", "published"
+    record["notes"].append("The Commission’s report page gives 4 June 2025 as the publication date. "
+                           "Page 2 of the PDF gives June 2025.")
 
 
 def repair_survey_link(record):
