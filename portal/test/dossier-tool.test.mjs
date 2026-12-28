@@ -204,7 +204,7 @@ test('an organisation brief takes a supplier identity only from an exact name, a
   let out = await run('Example Widgets', 'organisation');
   assert.deepEqual(out.identity, { name: 'Example Widgets Pty Ltd', abn: '12345678901', supplier_id: 's-00000000000000000001' });
   assert.equal(out.opax_url, O + '/subject/supplier/s-00000000000000000001');
-  assert.deepEqual(out.rows.map(r => r.source), ['Commonwealth contracts received (AusTender)', 'Receipts disclosed by parties from this name', 'Party receipts linked to the supplier identity', 'Lobbyists registered for it as a client', 'Audited connections (speeches, releases and grants)']);
+  assert.deepEqual(out.rows.map(r => r.source), ['Commonwealth contracts received (AusTender)', 'Receipts disclosed by parties from this name', 'Party receipts linked to the supplier identity', 'Lobbying records naming this client', 'Audited connections (speeches, releases and grants)']);
   assert.deepEqual(source(out, 'Audited connections').records.map(r => r.opax_url), [O + '/connections?entity=2'], 'the namesake association is left out');
   assert.ok(calls.some(c => c.name === 'entity-profile' && c.args.kind === 'tax_charity' && c.args.record_id === '12345678901'));
   // Searching every member's declarations reads each member's file, so the brief points to that tool instead of calling it.

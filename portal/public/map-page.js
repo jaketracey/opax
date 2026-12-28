@@ -48,7 +48,7 @@ try {
   }
   // The graph and the renderer are independent downloads. Start both together.
   const [{ mountMoneyMap }, data] = await Promise.all([
-    import('/money-map.js?v=735f062a61'),
+    import('/money-map.js?v=522ac1e9d7'),
     fetch(state ? state[0] : '/graph/money.json', {cache: 'no-cache'}).then(response => {
       if (!response.ok) throw new Error('Map data unavailable')
       return response.json()

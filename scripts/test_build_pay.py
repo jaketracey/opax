@@ -95,6 +95,40 @@ class PayRules(unittest.TestCase):
         cls.out = build()
         cls.now = {p["name"]: p["now"] for p in cls.out["people"].values() if p["now"]}
 
+    def test_backbench_posts_use_the_chamber_on_the_day(self):
+        # Reverse order, a gap in service, then a move without a gap. A
+        # future return must not relabel the member at the snapshot date.
+        raw = {**RAW, "individuals": [person("MOVE", "Alex", "Mover")],
+               "service": [service("MOVE", "2026-10-01", chamber="Senator"),
+                           service("MOVE", "2026-03-01", "2026-09-30"),
+                           service("MOVE", "2025-07-01", "2026-02-28", "Senator"),
+                           service("MOVE", "2022-05-21", "2025-03-28")]}
+        out = bp.build(Namespace(refresh=False, as_of=AS_OF), raw=raw, oa={}, roster=[])
+        member = out["people"]["MOVE"]
+        self.assertEqual([spell[:3] for spell in member["spells"]], [
+            ["2022-05-21", "2025-03-29", "Member of Parliament"],
+            ["2025-07-01", "2026-03-01", "Senator"],
+            ["2026-03-01", None, "Member of Parliament"],
+        ])
+        self.assertEqual(member["chamber"], "representatives")
+        self.assertEqual(out["current"][0]["chamber"], "representatives")
+        self.assertEqual(member["now"]["since"], "2026-03-01")
+        self.assertEqual(member["peak"]["post"], "Member of Parliament")
+        self.assertEqual(dict(member["by_year"])[2025], BASE)
+
+    def test_house_to_senate_changeover_is_counted_once(self):
+        raw = {**RAW, "individuals": [person("MOVE", "Alex", "Mover")],
+               "service": [service("MOVE", "2025-07-01", "2026-02-28"),
+                           service("MOVE", "2026-02-28", chamber="Senator")]}
+        member = bp.build(Namespace(refresh=False, as_of=AS_OF), raw=raw, oa={}, roster=[])["people"]["MOVE"]
+        self.assertEqual([spell[:3] for spell in member["spells"]], [
+            ["2025-07-01", "2026-02-28", "Member of Parliament"],
+            ["2026-02-28", None, "Senator"],
+        ])
+        self.assertEqual(member["chamber"], "senate")
+        self.assertEqual(member["now"]["post"], "Senator")
+        self.assertEqual(dict(member["by_year"])[2025], BASE)
+
     def test_registry_base_salary(self):
         self.assertEqual(self.out["base"][-1], {"from": "2025-07-01", "amount": BASE, "source": self.out["base"][-1]["source"], "url": self.out["base"][-1]["url"]})
         self.assertEqual([step["amount"] for step in self.out["base"] if step["from"].startswith("2011")], [BASE_2011])

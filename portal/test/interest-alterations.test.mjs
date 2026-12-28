@@ -105,3 +105,51 @@ test('the JSON register endpoint, SSR and hydrated table preserve the same holde
   for(const entry of entries)assert.ok([...table.querySelectorAll('a')].some(a=>a.href===fixture.source_url+'#page='+entry.page));
  }finally{dom.window.document.body.replaceChildren();await new Promise(setImmediate);globalThis.MutationObserver=oldObserver;dom.window.close();}
 });
+
+test('reviewed provisional and roster keys reach the same held register and table', async () => {
+ const {workerFetch}=await import('./helpers/worker-fetch.mjs');
+ const keys=['aph_25813','11065'];
+ const index=JSON.parse(await readFile(new URL('../public/interests/index.json',import.meta.url),'utf8'));
+ const held=keys.filter(id=>Object.hasOwn(index.people,id));
+ assert.equal(held.length,1);
+ const original=await readFile(new URL('../public/interests/'+held[0]+'.json',import.meta.url),'utf8');
+ const register=JSON.parse(original);
+ assert.equal(register.source_url.split('/').pop(),'25813');
+ const expected=interestTableData(register);
+ for(const key of keys){
+  const file=await workerFetch('/interests/'+key+'.json');
+  assert.equal(file.status,200);
+  assert.equal(await file.text(),original);
+  const response=await workerFetch('/api/register/interests?pid='+key);
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),expected);
+ }
+});
+
+test('only a missing reviewed key falls back, including after a register rekey', async () => {
+ const {workerFetch}=await import('./helpers/worker-fetch.mjs');
+ const paths=[];
+ const assets={async fetch(request){
+  const path=new URL(request.url).pathname;
+  paths.push(path);
+  if(path==='/interests/11065.json')return new Response(request.method==='HEAD'?null:JSON.stringify(fixture),{headers:{etag:'"held"', 'cache-control':'public, max-age=60'}});
+  return new Response(null,{status:404});
+ }};
+ const direct=await workerFetch('/interests/aph_25813.json',{ASSETS:assets},{method:'HEAD'});
+ assert.equal(direct.status,200);
+ assert.equal(direct.body,null);
+ assert.equal(direct.headers.get('etag'),'"held"');
+ assert.equal(direct.headers.get('cache-control'),'public, max-age=60');
+ assert.deepEqual(paths.splice(0),['/interests/aph_25813.json','/interests/11065.json']);
+ const table=await workerFetch('/api/register/interests?pid=aph_25813',{ASSETS:assets});
+ assert.equal(table.status,200);
+ assert.deepEqual(await table.json(),interestTableData(fixture));
+ assert.deepEqual(paths.splice(0),['/interests/aph_25813.json','/interests/11065.json']);
+ for(const path of ['/interests/25813.json','/api/register/interests?pid=25813']){
+  assert.equal((await workerFetch(path,{ASSETS:assets})).status,404);
+  assert.deepEqual(paths.splice(0),['/interests/25813.json']);
+ }
+ const down={fetch:async request=>{paths.push(new URL(request.url).pathname);return new Response(null,{status:503})}};
+ assert.equal((await workerFetch('/api/register/interests?pid=11065',{ASSETS:down})).status,503);
+ assert.deepEqual(paths,['/interests/11065.json']);
+});

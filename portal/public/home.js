@@ -132,7 +132,7 @@ async function mount() {
     $("hp-map-source").innerHTML = mapSourceHTML(graph.meta, await refreshInfo());
     // The lede's span is the Worker's (seo-content.ts homeMapSpan): the receipt headline's years, not the file's coverage.
     const { mountMoneyMap } = await import(
-      "/money-map.js?v=735f062a61"
+      "/money-map.js?v=522ac1e9d7"
     );
     if (disposed) return;
     root.replaceChildren();

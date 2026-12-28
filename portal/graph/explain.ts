@@ -442,8 +442,8 @@ function describeAccess(flow: ResolvedFlow, helpers: ExplainHelpers): string {
     ? `${donorsWithMeetings.toLocaleString()} shown donor${donorsWithMeetings === 1 ? '' : 's'} match ministerial diaries`
     : `${meetings.toLocaleString()} disclosed ministerial meeting${meetings === 1 ? '' : 's'}`)
   if (lobbyists) parts.push(many
-    ? `${donorsWithLobbyists.toLocaleString()} shown donor${donorsWithLobbyists === 1 ? '' : 's'} match lobbying registers`
-    : `${lobbyists.toLocaleString()} registered lobbying firm${lobbyists === 1 ? '' : 's'}`)
+    ? `${donorsWithLobbyists.toLocaleString()} shown donor${donorsWithLobbyists === 1 ? '' : 's'} match lobbying records`
+    : `${lobbyists.toLocaleString()} lobbying record${lobbyists === 1 ? '' : 's'}`)
   if (fits) parts.push(many
     ? `${donorsWithFits.toLocaleString()} shown donor${donorsWithFits === 1 ? '' : 's'} match the Foreign Influence Transparency Scheme register`
     : `${fits.toLocaleString()} Foreign Influence Transparency Scheme registration${fits === 1 ? '' : 's'}`)

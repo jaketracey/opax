@@ -19,6 +19,12 @@ const ROOM = 1720;
 const personHref = name => personUrl(name) + '#person-pay';
 const sourceUrl = (pay, id) => pay.meta.sources.find(src => src.id === id)?.url || '';
 
+// Only spell ends are exclusive. The person's own departure date is already inclusive.
+export function payPeriod(from, to, format = value => value, separator = ' to ') {
+  const last = to ? new Date(Date.parse(to + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10) : null;
+  return last === from ? format(from) : format(from) + separator + (last ? format(last) : 'now');
+}
+
 /** The pay record for one person, or null when the file has no spells for them. */
 export function payPersonRecord(pay, id) {
   const p = pay.people[id];
@@ -33,7 +39,7 @@ export function payPersonRecord(pay, id) {
   // Newest posts first, as many as fit.
   let posts = 'Posts held, newest first (rate at the end of each spell):';
   for (const [from, to, post, pct, salary] of [...p.spells].reverse()) {
-    const row = ` ${from} to ${to || 'now'}: ${post}, ${pct ? `base plus ${pct}%` : 'base salary'}, ${whole(salary)} a year;`;
+    const row = ` ${payPeriod(from, to)}: ${post}, ${pct ? `base plus ${pct}%` : 'base salary'}, ${whole(salary)} a year;`;
     if ((lead + peak + total + years + posts + row + LIMITS).length > ROOM) break;
     posts += row;
   }

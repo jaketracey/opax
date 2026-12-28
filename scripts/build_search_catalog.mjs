@@ -11,6 +11,7 @@ import {donorDisclosure,donorLookup,receiptFigures,receiptScopeLabel,hasPartyRec
 import {isOrganisationRecipient} from '../portal/public/recipient-privacy.js';
 import {foldDonorName} from '../portal/public/donor-entity.js';
 import { moneyFlowType } from '../portal/public/money-records.js';
+import { lobbyingEntry, lobbyingText } from '../portal/public/lobbying.js';
 import { auditComplete } from '../portal/public/audit.js';
 import { payPersonRecord, payPersonOrder, payGeneralRecords, payOfficeRecord, payOfficeGeneralRecords } from '../portal/src/pay-records.mjs';
 import { reportsPublished } from './reports_flag.mjs';
@@ -319,7 +320,12 @@ async function main() {
  for(const [name,d] of Object.entries(access.donors)) {
   // A meeting is shown in the minister's diary on their profile; a lobbying registration only on the donor page.
   for(const [i,m] of (d.meetings||[]).entries()) add(`meeting:${name}:${i}`,'access',`${name} — meeting with ${m.minister}`,accessDonorHref(donorNames,name,personHref(m.minister)),m.purpose||'Recorded ministerial meeting',{date:m.date,state:m.jurisdiction,speakers:[m.minister],source:'Ministerial diary'});
-  for(const [i,l] of (d.lobbyists||[]).entries()) add(`lobbyist:${name}:${i}`,'access',`${name} — ${l.firm}`,accessDonorHref(donorNames,name),`Registered lobbying client. ${l.ceased?'Ceased':'Listed'} registration.`,{state:normalize(l.jurisdiction)==='federal'?'federal':normalize(l.jurisdiction),date:l.registered,source:'Lobbyist register'});
+  for(const [i,l] of (d.lobbyists||[]).entries()) {
+   const entry=lobbyingEntry(l);
+   add(`lobbyist:${name}:${i}`,'access',`${name} — ${entry.firm || 'Queensland client list'}`,accessDonorHref(donorNames,name),
+    lobbyingText(entry, day=>day),{state:normalize(l.jurisdiction),date:entry.listed || entry.firstContact,
+     source:entry.type==='client_list'?'Queensland client list':entry.type==='contact_log'?'Queensland contact log':entry.type==='mixed'?'Lobbyist registers and Queensland contact log':'Lobbyist register'});
+  }
  }
  // Every access.json donor is a money-map donor (scripts/export_access.py), so an unlinked row is a lookup fault.
  const unlinked=docs.filter(d=>d.record.kind==='access' && !d.record.href && /^(meeting|lobbyist):/.test(d.key)).length;

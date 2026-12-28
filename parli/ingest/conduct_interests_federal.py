@@ -954,16 +954,19 @@ def match_person_id(conn: sqlite3.Connection, doc: InterestDocument) -> str | No
     cur = conn.execute("SELECT person_id, full_name, first_name, electorate, left_house FROM members "
                        "WHERE last_name = ? COLLATE NOCASE AND chamber = ?", (last, chamber)).fetchall()
     if not cur:
+        # A compound surname may only match the full-name field. Keep the
+        # chamber constraint here too, including for state registers.
         cur = conn.execute("SELECT person_id, full_name, first_name, electorate, left_house FROM members "
-                           "WHERE full_name = ? COLLATE NOCASE", (doc.member_name,)).fetchall()
+                           "WHERE full_name = ? COLLATE NOCASE AND chamber = ?", (doc.member_name, chamber)).fetchall()
     if not cur:
         return None
     if doc.electorate:
         e = [r for r in cur if (r[3] or "").lower() == doc.electorate.lower()]
         if len(e) == 1:
             return e[0][0]
-        if e:
-            cur = e
+        # Use the row for the documented seat, even if the member has
+        # since moved. A different seat cannot establish the same identity.
+        cur = e or [r for r in cur if not r[3]]
     # Several people share the surname: a first-name agreement beats the tenure flag, because
     # `members.left_house` is dirty for sitting senators (Marielle Smith and Matt O'Sullivan carry
     # 2023 exit dates) and the "current" rule then hands their register to Dean Smith / Barry
@@ -978,7 +981,9 @@ def match_person_id(conn: sqlite3.Connection, doc: InterestDocument) -> str | No
             agree_current = [r for r in agree if not r[4]]
             if len(agree_current) == 1:
                 return agree_current[0][0]
-    current = [r for r in cur if not r[4]]
+    # A lone current surname is no evidence that a differently named
+    # senator (or a member with no matching seat) made the declaration.
+    current = [r for r in cur if not r[4] and (r[2] or "").lower() == first]
     if len(current) == 1:
         return current[0][0]
     exact = [r for r in cur if (r[1] or "").lower() == doc.member_name.lower()]
