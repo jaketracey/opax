@@ -23,6 +23,7 @@ import {
   billTitleIndex,
   expenseBenchmarks,
   payNameKey,
+  payPeriod,
   payPersonRecord,
 } from '../src/api/transforms';
 import { count, shape } from '../src/api/validation';
@@ -430,4 +431,12 @@ test('catalog-version indexes and benchmarks reuse only identical decoded catalo
   const next = { ...expenses, people: { ...expenses.people } };
   expect(expenseBenchmarks(next)).not.toBe(firstBenchmark);
   expect(expenseBenchmarks(next)).toEqual(firstBenchmark);
+});
+
+test('salary periods include the final paid day exactly once', () => {
+  expect(payPeriod('2024-02-29', '2024-03-01')).toBe('2024-02-29');
+  expect(payPeriod('2022-05-18', '2022-07-01')).toBe(
+    '2022-05-18 to 2022-06-30',
+  );
+  expect(payPeriod('2024-07-01', null)).toBe('2024-07-01 to now');
 });

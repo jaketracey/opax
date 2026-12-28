@@ -125,6 +125,19 @@ export const PAY_SOURCE =
   'Remuneration Tribunal determinations and the Parliamentary Handbook, joined by Opax';
 const LIMITS =
   'A salary entitlement set by instrument, not a payslip: electorate allowance, expenses, superannuation and outside income are not included, and committee chair loadings (3% to 16%) are not counted.';
+// A pay spell stops at the start of its end date. Person departure dates
+// already include the last day and must never pass through this formatter.
+export function payPeriod(
+  from: string,
+  to: string | null,
+  format: (day: string) => string = (day) => day,
+) {
+  if (!to) return format(from) + ' to now';
+  const last = new Date(Date.parse(to + 'T00:00:00Z') - 86400000)
+    .toISOString()
+    .slice(0, 10);
+  return last === from ? format(from) : format(from) + ' to ' + format(last);
+}
 export function payPersonRecord(pay: Pay, id: string) {
   const p = pay.people[id];
   if (!p?.spells.length) return null;
@@ -139,7 +152,7 @@ export function payPersonRecord(pay: Pay, id: string) {
   const years = `By financial year: ${p.by_year.map(([y, v]) => `${fy(y)} ${whole(v)}`).join('; ')}.`;
   let posts = 'Posts held, newest first (rate at the end of each spell):';
   for (const [from, to, post, pct, salary] of [...p.spells].reverse()) {
-    const row = ` ${from} to ${to || 'now'}: ${post}, ${pct ? `base plus ${pct}%` : 'base salary'}, ${whole(salary)} a year;`;
+    const row = ` ${payPeriod(from, to)}: ${post}, ${pct ? `base plus ${pct}%` : 'base salary'}, ${whole(salary)} a year;`;
     if ((lead + peak + total + years + posts + row + LIMITS).length > 1720)
       break;
     posts += row;
