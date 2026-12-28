@@ -245,6 +245,7 @@ def main(argv=None):
             for r in records:
                 sa_icac.qualify_statement(r)
                 sa_icac.repair_survey_link(r)
+                sa_icac.qualify_survey_date(r)
             records.sort(key=lambda r: (r["date"] or "", r["id"]), reverse=True)
         if code == "qld_ccc":
             # Link repairs apply equally to fresh and carried snapshots.

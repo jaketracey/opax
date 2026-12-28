@@ -970,9 +970,11 @@ def check_instruments(directory=None, compare_head=True) -> list[str]:
     directory = Path(directory) if directory is not None else ROOT / PUBLIC / "instruments"
     try:
         manifest = json.loads((directory / "manifest.json").read_text())
-        rows = json.loads((directory / "index.json").read_text())["records"]
+        index = json.loads((directory / "index.json").read_text())
+        rows = index["records"]
         count = manifest["count"]
         from parli.ingest.frl_instruments import guard_drift_evidence, guard_reconciliation
+        from scripts.export_instruments import instrument_type
         exported = manifest.get("exported", count)
         gap, pages = manifest.get("unresolved_gap", 0), manifest.get("gap_pages", [])
         guard_reconciliation(exported, count, gap, pages, count_start=manifest.get('count_start'))
@@ -980,6 +982,12 @@ def check_instruments(directory=None, compare_head=True) -> list[str]:
                              manifest.get('drift'), manifest.get('tail_sweep'))
         if count != manifest["odata_count"] or exported != len(rows):
             return ["instruments counts do not reconcile"]
+        fields = ["id", "title", "portfolios", "type", "commenced", "status", "chunk"]
+        if (manifest.get("index_url") != "/instruments/index.json" or index.get("fields") != fields
+                or not isinstance(rows, list)
+                or any(not isinstance(r, list) or len(r) != len(fields) or type(r[-1]) is not int for r in rows)):
+            return ["invalid instruments index layout"]
+        by_id = {r[0]: r for r in rows}
         if not manifest["metadata_only"] or len(manifest["lookup"]) != exported:
             return ["instruments metadata scope or lookup mismatch"]
         coverage = manifest.get("metadata_coverage", {})
@@ -1024,8 +1032,17 @@ def check_instruments(directory=None, compare_head=True) -> list[str]:
                     return ["instrument expanded fields incomplete"]
                 if not isinstance(row.get("name"), str) or not row["name"]:
                     return ["instrument title missing"]
+                # Search and the directory read the compact index. Check the
+                # reader-facing values too, including unknown commencement.
+                if not all(isinstance(d, dict) for d in row["administeringDepartments"]):
+                    return [f"invalid instrument department for {key}"]
+                portfolios = sorted({d["portfolio"] for d in row["administeringDepartments"] if d.get("portfolio")})
+                expected = [key, row["name"], portfolios, instrument_type(row), row.get("commencementDate"),
+                            row.get("status") or "Not supplied", i]
+                if by_id.get(key) != expected:
+                    return [f"instrument index differs from source for {key}"]
                 ids.add(key)
-        if len(ids) != exported or {r[0] for r in rows} != ids: return ["instrument ids do not reconcile"]
+        if len(ids) != exported or by_id.keys() != ids: return ["instrument ids do not reconcile"]
         if manifest["attribution"]["licence_url"] != "https://creativecommons.org/licenses/by/4.0/":
             return ["FRL licence missing"]
         return []

@@ -5,6 +5,19 @@ Transparency Portal (Department of Finance), as the PGPA Rule requires. OPAX loa
 those tables and publishes them as static JSON. Ask and the MCP read them through
 the `annual_reports` tool.
 
+## Corrections to the 24 December 2026 snapshot
+
+The register now has 1,428 reports, including eight for the Australian Skills
+Quality Authority. The loader checks the regulator’s publisher ID so that the
+word “Training” in its registered name does not exclude it as a test body.
+The report directory links to original sources for 1,425 reports. The remaining
+three have titles only. The snapshot date is unchanged.
+
+The exporter linked 344 existing disclosure rows to 20 verified body-years
+and added 78 rows from the regulator’s published tables. All existing row
+identifiers are unchanged. The 30,191 rows include table totals and other
+disclosures, so they cannot be counted as separate payments or people.
+
 ## Refresh on 18 December 2026
 
 The new snapshot adds 12 reports for 2025–26 and retains every previously published
@@ -42,8 +55,11 @@ report URL or a source for the published disclosures. Six older records have onl
   data file not yet in `~/.cache/autoresearch/transparency/legacy/` (8 files, once),
   then writes `legacy-snapshot.json`. Placeholder lines, notes and sub-headings
   inside a table are skipped, as is the list of entities that published no table.
-  Older entity names are matched to a Portal body only on an exact name, the name
-  without a trailing bracket, or a listed alternative name; 7 names stay as published.
+  For reviewed historical names, `REVIEWED_LEGACY_REPORTS` pins the Portal
+  body and report identifiers to the CSV label and year. The exporter checks
+  the report title and unique parent relationship. If a check fails it keeps
+  the original CSV identity separate. Other legacy rows retain the existing
+  exact name, bracket or alias matching rules.
 * `scripts/export_annual_reports.py` writes `portal/public/annual-reports/`:
   * `index.json`: bodies (type, portfolio by year, AusTender agency ID where the
     name matches exactly), reports by year, headline figures for each body and

@@ -38,7 +38,7 @@ UA = source_http.USER_AGENT
 MAX_REQUESTS = 800
 ID = re.compile(r"^qao-\d{4}(?:-\d{2})?-\d+$")
 VERSION = re.compile(r"Report\s*:?\s+(\d+)\s*[:–−-]\s*(\d{4})(?:\s*[–−-]\s*(\d{2,4}))?", re.I)
-PARSER_SCHEMA = 3
+PARSER_SCHEMA = 4
 
 
 class Held(ValueError):
@@ -401,14 +401,37 @@ def public_body(name):
         and not re.search(r"\b(?:Mr|Mrs|Ms|Dr|Professor|Minister|private|non-government|recommendations?|report|whether|should|this|was|were|plans?|invests?|designs?|builds?|lead|manage|has|have|provides?|that|which|focused|focusing|assessed|effectively|process(?:es)?)\b", name, re.I))
 
 
+# A formal name (or paired names) following a QAO table introduction.
+# Extra verbs, qualifications and lower-case clauses need separate review.
+DEPARTMENT = r"the Department of [A-Z][\w’-]*,?(?: (?:[A-Z][\w’-]*,?|and|of|the))*"
+DEPARTMENT_INTRO = re.compile(rf"We recommend that ({DEPARTMENT}):")
+
+
+def direct_html_recipient(value):
+    """Explicit subjects before a condition, action or later 'should' clause."""
+    match = re.match(r"^We recommend that, when [^,:.]+, (all departments)(?::| establish\b)", value)
+    if not match:
+        match = re.match(rf"^We recommend that ((?:{DEPARTMENT} and )?Queensland Police Service)"
+                         r"(?:, through [^,:.]+,)? (?:strengthens?|improves?)\b", value)
+    return match.group(1) if match else None
+
+
 def recommendations(main):
     rows, seen = [], set()
     for field in [part for block in recommendation_blocks(main) for part in recommendation_parts(block)]:
         expected_numbers, stated_count = recommendation_evidence(field)
         pending, addressee, active, stopped = [], None, None, False
+        department_intro = None
 
         def recipient(value):
+            direct = direct_html_recipient(value)
+            if direct: return direct
+            # In a list introduced with a department heading, a second
+            # sentence about what an action should include is still advice.
             named = re.match(r'^(.+?)\s+should\b', value, re.I)
+            if (named and department_intro and addressee == department_intro
+                    and re.match(r"^[a-z].*\. [A-Z]", named.group(1))):
+                return None
             if named and named.group(1).strip().lower() not in ('this', 'these', 'it'): return named.group(1).strip()
             named = re.match(r'^(?:the\s+)?((?:Department|Queensland|Public Service)[^:]{2,180}?)\s+(?:updates?|reports?|leads?|develops?|implements?|provides?)\b', value, re.I)
             if named: return named.group(1).strip()
@@ -422,7 +445,7 @@ def recommendations(main):
             pending.append(active)
 
         def walk(node):
-            nonlocal addressee, active, stopped
+            nonlocal addressee, active, stopped, department_intro
             if not isinstance(node, Tag) or stopped: return
             value = text(node)
             if node.name in ('h2', 'h3', 'h4', 'h5') and re.match(r'Reference to comments', value, re.I):
@@ -471,6 +494,8 @@ def recommendations(main):
                 intro = re.search(r"We(?: also)? recommend(?:\s+(?:that|to))?\s+(.+?):", value, re.I)
                 numbered = re.match(r'^(\d+)[.)]\s*', value)
                 if intro and not numbered:
+                    heading = DEPARTMENT_INTRO.fullmatch(value)
+                    department_intro = heading.group(1) if heading else None
                     addressee, active = re.sub(r'\s+(?:mandate|should)\s*$', '', intro.group(1).strip(), flags=re.I), None
                     return
                 if numbered:
@@ -529,7 +554,7 @@ def audited_entities(main):
     def names(value):
         value = re.sub(r'^(?:the\s+)', '', value).rstrip('.,')
         value = re.sub(r'\s*\((?:which|the department|[A-Z]{2,})[^)]*\)', '', value)
-        value = re.split(r'\s+(?:as the entity|focusing on|that has|invests? in|designs?|lead(?:s)? and|builds?|plans?|manages?|has|have|is|are)\b', value)[0]
+        value = re.split(r'\s+(?:as the entity|as the owner of|focusing on|that has|invests? in|designs?|lead(?:s)? and|builds?|plans?|manages?|has|have|is|are)\b', value)[0]
         value = re.sub(r'\s+and local governments\b.*$', '', value)
         return [n for n in (re.sub(r'^the\s+', '', n.strip()).rstrip('.,') for n in re.split(r'\s+and\s+(?=(?:the\s+)?(?:Department|Queensland|Non-State Schools))', value)) if public_body(n)]
     # Take explicitly labelled audited-entity fields/scope tables. Never turn
@@ -553,6 +578,10 @@ def audited_entities(main):
     # alone is not audit-scope evidence.
     for paragraph in main.find_all("p"):
         value = text(paragraph)
+        joint = re.match(r"This report examines how effectively the (Department of [^(.:]+?) \([A-Z]+\) "
+                         r"and (Queensland [^(.:]+?) \([A-Z]+\) use data\b", value)
+        if joint:
+            for name in joint.groups(): entities.extend(names(name))
         objective = re.search(r'(?:objective of (?:our|this|the) audit was to assess|This audit assess(?:ed|es))\s+how (?:well|effectively)\s+([A-Z][^.;:]{2,150}?)(?:\s+\([A-Z0-9]+\))?\s+(?:has|have|is|are|plans?|manages?|delivers?)\b', value)
         if objective: entities.extend(names(objective.group(1).strip()))
         scope = re.search(r'(?:assess(?:ed)?|determin(?:e|ed)|examin(?:e|ed)|evaluat(?:e|ed))\s+(?:whether|how (?:well|effectively|efficiently))\s+(?:the\s+)?([A-Z][^.;:]{2,150}?)(?:\s+\([A-Z0-9]+\))?\s+(?:has|have|is|are|plans?|manages?|delivers?|effectively|efficiently)\b', value)

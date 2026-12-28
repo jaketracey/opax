@@ -128,6 +128,32 @@ def test_statewide_survey_prefers_its_explicit_link_and_never_uses_the_related_p
     assert record["documents"][1] == common.document("related", related["label"], related["url"], status="linked")
 
 
+def test_reviewed_local_survey_publication_requires_original_copy_and_keeps_public_id():
+    page = sa_icac.SITE + "/indexable-assets/reports/survey-reports/icac-public-integrity-survey-2024-local-government-integrity-insights"
+    pdf = sa_icac.SITE + "/__data/assets/pdf_file/0008/1165184/ICAC-Public-Integrity-Survey-Local-Government-20.6.25.pdf"
+    digest = "e95a4c129a8e655d8b608f34dd310a7b72d80d25212819b28127ba51d39200ea"
+    _, _, notes = sa_icac.report_date({"date_text": "4 June 2005"}, {"text": ""})
+    record = common.report_record(sa_icac.BODY, title="ICAC Public Integrity Survey 2024: Local Government Insights",
+                                  page_url=page, report_type="prevention_research_report", pdf_url=pdf, notes=notes,
+                                  documents=[dict(role="report", url=pdf, sha256=digest)])
+    original = record["id"]
+    assert "undated" in original
+    for changes in (dict(page_url=page + "-another"), dict(pdf_url=pdf + "?replacement"),
+                    dict(documents=[dict(role="related", url=pdf, sha256=digest)]),
+                    dict(documents=[dict(role="report", url=pdf, sha256="a" * 64)]),
+                    dict(date="2025-06-20", date_basis="published"), dict(notes=[])):
+        other = {**record, "notes": list(notes), **changes}
+        sa_icac.qualify_survey_date(other)
+        assert other == {**record, **changes}
+    sa_icac.qualify_survey_date(record)
+    sa_icac.qualify_survey_date(record)
+    assert record["id"] == original and record["date"] == "2025-06-04" and record["date_basis"] == "published"
+    assert len(record["notes"]) == 2 and "4 June 2005" in record["notes"][0] and "4 June 2025" in record["notes"][1]
+    relisted = dict(record, id=original.replace("undated", "2025-06-04"), notes=[])
+    sa_icac.qualify_survey_date(relisted)
+    assert relisted == dict(record, notes=[])
+
+
 def test_page_title_never_takes_the_site_banner():
     url = "https://icac.sa.gov.au/indexable-assets/reports/investigation-reports/integrity-state-2025-26"
     html = (FIX / "banner-h1-page.html").read_text()

@@ -27,6 +27,7 @@
 .rr-glance dd { margin: 0; }
 .rr-glance .ui-stat-label { margin-top: var(--space-line); }
 .rr-stat-note { margin-top: var(--space-line); font: var(--type-fine); color: var(--ink-soft); order: -1; }
+.rr-stat-note .rr-cite { display: inline-block; max-width: 100%; }
 
 /* A court's ruling on the report travels with it, ahead of everything else. */
 .rr-court { margin: 0 0 var(--space-block); padding: var(--sp-16); border: var(--border-hairline) solid var(--divider-default); border-left: var(--sp-4) solid var(--ink-soft); border-radius: var(--radius-md); background: var(--paper-raised); }

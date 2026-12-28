@@ -552,14 +552,30 @@ class GapProbes:
             atomic_json(self.path, self.data)
 
 
-def recover_plain_page(session, checkpoint, offset, params, base, expected, probes, individuals):
-    size = min(PAGE_SIZE, expected - offset)
+def plain_params(offset):
+    params = {'$filter': SCOPE, '$orderby': 'id', '$top': PAGE_SIZE,
+              '$skip': offset, '$count': 'true'}
+    if FIELDS != '*': params['$select'] = FIELDS
+    return params
+
+
+def validate_plain_page(base, offset, expected):
     values = base.get("value")
-    if not isinstance(values, list) or len(values) > size:
+    if not isinstance(values, list) or len(values) > min(PAGE_SIZE, expected - offset):
         raise Held("Malformed plain title page; snapshot held")
-    for row in values: validate_title(row)
+    for index, row in enumerate(values):
+        try:
+            validate_title(row)
+        except Held as error:
+            raise Held(f"Plain page offset {offset}, index {index}: {error}") from error
     keys = [r["id"] for r in values]
     if keys != sorted(set(keys)): raise Held("Duplicate or unordered plain title page")
+    return values, keys
+
+
+def recover_plain_page(session, checkpoint, offset, params, base, expected, probes, individuals):
+    size = min(PAGE_SIZE, expected - offset)
+    values, keys = validate_plain_page(base, offset, expected)
     if "_opax_plain_gap" in base: return base  # same fingerprint/window only
     if len(values) == size: return base
     if offset + size == expected:
@@ -769,6 +785,7 @@ def acquire(session, out: Path, checkpoint: Path, policy=None, now=None) -> dict
     guard_count(initial, initial, previous)
     config, fresh_membership = prepare_checkpoint(checkpoint, checkpoint_config(initial, window))
     counts = Counts(checkpoint, config['count_start'], now)
+    last = counts.records[-1] if counts.records and isinstance(counts.records[-1], dict) else {}
     counts.observe(initial, 'start')
     budget = request_budget(initial)
     requested = getattr(session, 'requested_cap', None)
@@ -796,6 +813,18 @@ def acquire(session, out: Path, checkpoint: Path, policy=None, now=None) -> dict
         probe_path = checkpoint / 'plain-gap-probes.json'
         if probe_path.exists(): probe_path.replace(checkpoint / 'previous-gap-probes.json')
         print('[frl-instruments] later quiet window: rechecking membership; expanded metadata cached by id', flush=True)
+        # FRL repeatedly returned a repealed title on a late in-force page.
+        # Check the last interrupted plain read before requesting hundreds of
+        # earlier pages again. Never count or cache these rows as membership.
+        offset = last.get('offset')
+        if (last.get('kind') in ('plain', 'plain_recheck') and type(offset) is int
+                and 0 < offset < initial and offset % PAGE_SIZE == 0):
+            print(f'[frl-instruments] rechecking interrupted plain page at {offset}', flush=True)
+            check = session.json(plain_params(offset))
+            if not isinstance(check, dict):
+                raise Held("Malformed plain title recheck; snapshot held")
+            observed = counts.observe(check.get('@odata.count'), 'plain_recheck', offset)
+            validate_plain_page(check, offset, observed)
     elif (checkpoint / 'metadata-cache.json').exists():
         cached = json.loads((checkpoint / 'metadata-cache.json').read_text())
     probes = GapProbes(session, checkpoint, counts)
@@ -809,9 +838,7 @@ def acquire(session, out: Path, checkpoint: Path, policy=None, now=None) -> dict
         if quiet_window(now()) != window or now() + timedelta(seconds=WINDOW_MARGIN) >= datetime.fromisoformat(window['end']):
             raise Held('Quiet window ending; checkpoint kept for the next quiet window')
         base_path = checkpoint / f'titles-{offset:06d}.json'
-        params = {'$filter': SCOPE, '$orderby': 'id', '$top': PAGE_SIZE,
-                  '$skip': offset, '$count': 'true'}
-        if FIELDS != '*': params['$select'] = FIELDS
+        params = plain_params(offset)
         base = json.loads(base_path.read_text()) if base_path.exists() else None
         reuse_plain = base is not None and base.get('_opax_read_window') == window
         if not reuse_plain:

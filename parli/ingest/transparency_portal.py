@@ -374,7 +374,11 @@ def build(args):
     for b in bodies_raw:
         name = clean(el(b, "body_name")) or b["system"]["name"]
         code = b["system"]["codename"]
-        if TEST_BODY.search(name) or TEST_BODY.search(code):
+        # ASQA's official name includes "National Vocational Education and Training
+        # Regulator". Exempt only the published regulator, never a matching test name.
+        asqa = (b["system"].get("id") == "cea5e1ce-242d-42a3-bdc5-a3349e0afbd0"
+                and code == "australian_skills_quality_authority__national_voca_cea5e1c" and published(b))
+        if not asqa and (TEST_BODY.search(name) or TEST_BODY.search(code)):
             excluded.append(name)
             continue
         types = [t.get("name") for t in (el(b, "body_type") or [])]

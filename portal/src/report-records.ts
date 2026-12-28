@@ -130,6 +130,13 @@ interface Stat { label: string; value: string; note?: string }
 const glance = (stats: Stat[]) => stats.length ? `<dl class="ui-stats rr-glance">${stats.map(s => `<div class="ui-stat" data-size="compact"><dt class="ui-stat-label">${esc(s.label)}</dt><dd class="ui-stat-value">${s.value}</dd>${s.note ? `<dd class="rr-stat-note">${s.note}</dd>` : ''}</div>`).join('')}</dl>` : ''
 
 // ---- the official document: one card, the link first
+function annualSourceLabel(href: string) {
+  if (!href.startsWith('https://previewapi.transparency.gov.au/delivery/')) return 'Source data for this report'
+  const path = href.split(/[?#]/, 1)[0]
+  const format = /\.(zip|csv)$/i.exec(path)?.[1].toUpperCase()
+  if (format) return `Download Transparency Portal data (${format})`
+  return path.endsWith('/items') ? 'Transparency Portal data for this report (JSON)' : 'Source data for this report'
+}
 interface SourceDoc { href: string; label: string; pages?: unknown; size?: unknown; hostedBy?: unknown }
 function sourceCard(main: SourceDoc | null, more: { href: unknown; label: string }[]): string {
   const seen = new Set(main ? [main.href] : [])
@@ -530,7 +537,7 @@ const FAMILIES: [string, string, string[]][] = [
 const UNIT: Record<string, (v: string) => string> = {
   millions_of_dollars: v => /(?:\d\s*m|\bmillion)\)?$/i.test(v) ? v : `${v.includes('$') ? v : '$' + v} million`,
   thousands_of_dollars: v => /(?:\d\s*k|\bthousand)\)?$/i.test(v) ? v : `${v.includes('$') ? v : '$' + v} thousand`,
-  dollars: v => /^\$/.test(v) || /\$/.test(v) ? v : '$' + v, percent: v => /%$/.test(v) ? v : v + '%', fte: v => `${v} FTE`, people: v => `${v} people`, days: v => `${v} days`, count: v => v,
+  dollars: v => /\$/.test(v) || /^nil$/i.test(v) ? v : '$' + v, percent: v => /%$/.test(v) ? v : v + '%', fte: v => `${v} FTE`, people: v => `${v} people`, days: v => `${v} days`, count: v => v,
 }
 const factValue = (f: RecordRow) => { const v = String(f.value_as_published ?? (finite(f.value) ? figure(f.value) : '')); return (UNIT[String(f.unit)] || (x => `${x} ${human(f.unit).toLowerCase()}`))(v) }
 // The API and catalogue keep the verbatim quotation. A bare table cell
@@ -559,6 +566,9 @@ function factRow(f: RecordRow, doc: string): string {
     (f.note ? text(f.note, 'rr-fact-meta') : '') +
     `<p class="rr-fact-quote"><span class="rr-quote-label">Printed as</span> <q>${esc(f.quote)}</q></p>${citeLine({ url: f.source_url, document: doc, page: f.page }, doc)}</li>`
 }
+function hasStaffBreakdown(facts: RecordRow[]) {
+  return ['staff_headcount', 'staff_fte'].some(metric => facts.filter(f => f.metric === metric).length > 1)
+}
 function agency(r: ReportDetail, parts: Part[], mainDocument: string): Stat[] {
   if (r.record.status === 'catalogue_only') {
     const paper = object(r.record.tabled)
@@ -573,12 +583,19 @@ function agency(r: ReportDetail, parts: Part[], mainDocument: string): Stat[] {
     return []
   }
   const facts = r.facts, used = new Set<RecordRow>(), stats: Stat[] = []
+  // One staffing row can cover only one workforce or pay period. If the
+  // report breaks either measure down, keep the full comparison together.
+  const splitStaff = hasStaffBreakdown(facts)
   for (const metric of ['total_expenses', 'total_income', 'staff_headcount', 'staff_fte']) {
-    const f = facts.find(x => x.metric === metric)
-    if (!f) continue
-    const scale = f.unit === 'millions_of_dollars' ? 1e6 : f.unit === 'thousands_of_dollars' ? 1e3 : 0
-    const readable = scale && finite(f.value) ? dollars(f.value * scale) : factValue(f)
-    stats.push({ label: String(f.label), value: esc(readable), note: (readable !== factValue(f) ? `Printed as ${esc(factValue(f))} · ` : '') + citeLink({ url: f.source_url, document: mainDocument, page: f.page }, mainDocument) })
+    if (metric.startsWith('staff_') && splitStaff) continue
+    for (const f of facts.filter(f => f.metric === metric)) {
+      const scale = f.unit === 'millions_of_dollars' ? 1e6 : f.unit === 'thousands_of_dollars' ? 1e3 : 0
+      const readable = scale && finite(f.value) ? dollars(f.value * scale) : factValue(f)
+      const note = [readable !== factValue(f) ? `Printed as ${esc(factValue(f))}` : '',
+        metric.startsWith('staff_') && f.period ? esc(f.period) : '', f.note ? esc(f.note) : '',
+        citeLink({ url: f.source_url, document: mainDocument, page: f.page }, mainDocument)].filter(Boolean).join(' · ')
+      stats.push({ label: String(f.label), value: esc(readable), note })
+    }
   }
   for (const [id, title, metrics] of FAMILIES) {
     const rows = facts.filter(f => metrics.includes(String(f.metric)))
@@ -703,7 +720,7 @@ export function renderReport(r: ReportDetail, index: ReportIndex | null = null) 
   } else if (type === 'annual_report') {
     if (citeHref) main = { href: citeHref, label: citeHref === url(c.url)
       ? mainDocument || 'Annual report'
-      : citeHref.startsWith('https://previewapi.transparency.gov.au/') ? 'Transparency Portal data for this report (JSON)' : 'Source data for this report' }
+      : annualSourceLabel(citeHref) }
     more.push({ href: c.url, label: 'Annual report' })
     stats = annual(r, parts)
   } else {
@@ -723,6 +740,9 @@ export function renderReport(r: ReportDetail, index: ReportIndex | null = null) 
     (Array.isArray(r.publisher.gaps) && r.publisher.gaps.length ? `<h3 class="ui-subsection-title">This publisher</h3>${notes(r.publisher.gaps)}` : '') +
     (refs.length ? `<h3 class="ui-subsection-title">Official reference pages</h3><ul class="rr-notes" role="list">${refs.map(x => `<li>${link(x.url, x.title)}</li>`).join('')}</ul>` : '') })
 
+  const staff = type === 'agency_report' && parts.find(p => p.id === 'staff')
+  const compareStaff = staff && staff.count && hasStaffBreakdown(r.facts)
+    ? `<p><a href="#staff">Compare all ${staff.count} staff figures</a> by group or reporting period.</p>` : ''
   const related = relatedReports(r, index)
   if (related) parts.push(related)
   const fundingGuide = ['agency-report-wa-screenwest-australia-limited-2025-26-annual-report', 'agency-report-wa-lotteries-commission-lotterywest-2025-26-annual-report'].includes(r.slug)
@@ -731,5 +751,5 @@ export function renderReport(r: ReportDetail, index: ReportIndex | null = null) 
   const toc = parts.length > 1 ? `<nav class="rr-toc" aria-labelledby="rr-toc-title"><p class="ui-toc-head" id="rr-toc-title">On this page</p><ul class="ui-toc-list" role="list">${parts.map(p => `<li><a href="#${p.id}"><span>${esc(p.title)}</span>${p.count != null ? `<span class="rr-toc-count">${figure(p.count)}</span>` : ''}</a></li>`).join('')}</ul></nav>` : ''
   const footer = `<p class="rr-footer">Record snapshot: ${time(r.snapshot_at)} · <a href="/api/report/${esc(r.slug)}">This record as JSON</a></p>`
   const courtNote = court.length ? `<section class="rr-court" aria-labelledby="rr-court-title"><h2 id="rr-court-title" class="rr-court-title">A court has ruled on parts of this report</h2>${court.map(x => `${text(x.text)}${citeLine(x.cite)}`).join('')}</section>` : ''
-  return head + `<div class="wrap rr-record"><div class="rr-layout"><div class="rr-summary">${glance(stats)}${courtNote}${sourceCard(main, more)}</div>${toc}<div class="rr-body">${parts.map(sectionHTML).join('')}${footer}</div></div></div>`
+  return head + `<div class="wrap rr-record"><div class="rr-layout"><div class="rr-summary">${glance(stats)}${compareStaff}${courtNote}${sourceCard(main, more)}</div>${toc}<div class="rr-body">${parts.map(sectionHTML).join('')}${footer}</div></div></div>`
 }

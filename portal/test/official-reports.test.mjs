@@ -569,3 +569,50 @@ test('supplier tables keep the printed value and explain why the unit needs chec
     assert.ok(el.querySelector('a.rr-cite[href^="https://"]'));
   }
 });
+
+function agencyExample(facts) {
+  const base = projected.find(p => p.detail.report_type === 'agency_report' && p.detail.facts.length).detail;
+  const rows = facts.map((f, i) => ({ ...base.facts[0], note: null, ...f, source_url: 'https://example.org/report.pdf#page=' + (i + 1), page: i + 1 }));
+  return new JSDOM(renderReport({ ...base, facts: rows })).window.document;
+}
+
+test('agency headlines never promote the first workforce group to an overall total', () => {
+  const staff = { metric: 'staff_headcount', label: 'Total employees', unit: 'people', period: 'June 2026' };
+  const rows = [
+    { ...staff, value: 5231, value_as_published: '5,231', note: 'Public service employees' },
+    { ...staff, value: 97323, value_as_published: '97,323', note: 'Teaching service staff' },
+  ];
+  for (const facts of [rows, rows.slice().reverse()]) {
+    const doc = agencyExample(facts);
+    const jump = doc.querySelector('.rr-summary a[href="#staff"]');
+    assert.ok(jump);
+    assert.doesNotMatch(doc.querySelector('.rr-summary').textContent, /5,231|97,323/);
+    assert.equal(doc.querySelectorAll('#staff li.rr-fact').length, 2);
+    for (const row of rows) assert.ok(doc.querySelector('#staff').textContent.includes(row.note));
+  }
+  const summary = agencyExample([rows[0]]).querySelector('.rr-glance');
+  assert.match(summary.textContent, /June 2026/);
+  assert.match(summary.textContent, /Public service employees/);
+});
+
+test('show separate published income lines and preserve non-numeric disclosures', () => {
+  const income = { metric: 'total_income', label: 'Total income', unit: 'thousands_of_dollars' };
+  const doc = agencyExample([
+    { ...income, value: 108, value_as_published: '108' },
+    { ...income, label: 'Total income from State Government', value: 34930, value_as_published: '34,930' },
+    { metric: 'consultancy_total', unit: 'dollars', label: 'Expenditure', value: null, value_as_published: 'Nil' },
+  ]);
+  assert.deepEqual([...doc.querySelectorAll('.rr-glance dt')].map(el => el.textContent), [income.label, 'Total income from State Government']);
+  assert.deepEqual([...doc.querySelectorAll('.rr-glance a')].map(el => el.hash), ['#page=1', '#page=2']);
+  assert.equal(doc.querySelector('#consultancies .rr-fact-value').textContent, 'Nil');
+});
+
+test('a source-only annual report identifies the actual Portal download', () => {
+  for (const [path, type] of [['assets/pay.zip?download=1','ZIP'], ['assets/data.CSV#rows','CSV'], ['items?system.codename=staff','JSON']]) {
+    const url = 'https://previewapi.transparency.gov.au/delivery/' + path;
+    const doc = new JSDOM(renderReport({ ...disclosure, record: { ...disclosure.record, url: null }, citation: { ...disclosure.citation, url } })).window.document;
+    const link = doc.querySelector('.rr-source-title a');
+    assert.equal(link.href, url);
+    assert.ok(link.textContent.includes('(' + type + ')'), link.textContent);
+  }
+});
