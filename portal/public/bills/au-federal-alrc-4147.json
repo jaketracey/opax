@@ -12,9 +12,9 @@
  "sponsor_person_id": null,
  "portfolio": "Broadband, Communications and the Digital Economy",
  "status": "lapsed",
- "status_as_of": "2013-03-14",
- "ended": "lapsed",
- "ended_label": "Lapsed",
+ "status_as_of": "2013-03-21",
+ "ended": "discharged",
+ "ended_label": "Discharged from the Notice Paper",
  "key_dates": [
   {
    "stage": "introduced",
@@ -27,6 +27,13 @@
    "date": "2013-03-14",
    "house": "representatives",
    "url": null
+  },
+  {
+   "date": "2013-03-21",
+   "stage": "other",
+   "house": "representatives",
+   "event_raw": "Discharged from Notice Paper",
+   "url": "https://www.alrc.gov.au/wp-content/uploads/2022/12/Progress-of-Commonwealth-Bills-through-Parliament.xlsx"
   }
  ],
  "sources": [

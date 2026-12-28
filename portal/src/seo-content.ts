@@ -598,7 +598,12 @@ function divisionVotes(d: Division, people: Person[], slugs: Map<string,string>,
     const list=members.filter(m=>m.vote===side)
     const tally=(side==='aye' ? d.ayes : side==='no' ? d.noes : list.length) ?? list.length
     const count=list.length===tally ? list.length.toLocaleString('en-AU') : `${list.length.toLocaleString('en-AU')} named (tally ${tally.toLocaleString('en-AU')})`
-    html+=`<h3>${side==='aye' ? 'Ayes' : side==='no' ? 'Noes' : human(side)} ${count}</h3><ul>${list.map(m=>`<li>${link(personUrl(m.name),m.name)}${m.party ? ` (${escapeHtml(m.party)})` : ''} · ${escapeHtml(side)}</li>`).join('')}</ul>`
+    const rows=list.map(m=>{
+      const href=personUrl(m.name)
+      const name=href==='/subject/person' ? escapeHtml(m.name) : link(href,m.name)
+      return `<li>${name}${m.party ? ` (${escapeHtml(m.party)})` : ''} · ${escapeHtml(side)}</li>`
+    })
+    html+=`<h3>${side==='aye' ? 'Ayes' : side==='no' ? 'Noes' : human(side)} ${count}</h3><ul>${rows.join('')}</ul>`
   }
   return html
 }

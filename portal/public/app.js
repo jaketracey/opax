@@ -9390,7 +9390,7 @@ async function openBillText(bill) {
   const generation = billTextGeneration;
   const slot = $('bill-text-slot');
   try {
-    const module = await import('/bill-text.js?v=20261222');
+    const module = await import('/bill-text.js?v=20261228');
     if (generation !== billTextGeneration || billView !== `bill:${bill.key}` || !slot?.isConnected) return;
     const handle = billTextHandle = module.mountBillText(slot, { bill,
       // The error notice under the model's overview of a version, in the shared wording (labels.js).
@@ -14769,7 +14769,9 @@ function divisionMembersHTML(names, { ayes, noes } = {}) {
   if (names.text) return `${open}<div class="division-markdown">${billNoteHTML(names.text)}</div></section>`;
   const who = (list) => list.map((m) => {
     const code = uiLabels.PARTY_MAP[String(m.party || "").toLowerCase()]?.[1];
-    const name = m.slug ? `<a href="${personUrl(m.name)}">${esc(m.name)}</a>` : esc(m.name);
+    // An export slug alone does not mean the roster identifies this person.
+    const href = m.slug && personUrl(m.name);
+    const name = href && href !== "/subject/person" ? `<a href="${esc(href)}">${esc(m.name)}</a>` : esc(m.name);
     return `<li${code ? ` data-party-code="${esc(code)}"` : ""}>${name}${m.party ? ` ${partyChipHTML(m.party)}` : ""}</li>`;
   }).join("");
   const sides = [["Ayes", names.aye, ayes], ["Noes", names.no, noes], ...(names.paired?.length ? [["Paired, not counted", names.paired, names.paired.length]] : [])];
@@ -14792,13 +14794,16 @@ function wireDivisionFinder(section) {
     })),
   }));
   const total = groups.reduce((sum, side) => sum + side.rows.length, 0);
-  const label = sides.querySelector(".ui-party") ? "Find a member or party" : "Find a member";
+  const labelled = sides.querySelectorAll("li .ui-party").length;
+  const label = labelled ? "Find a member or party" : "Find a member";
+  const partial = labelled > 0 && labelled < total;
   sides.id = "division-lists";
   sides.insertAdjacentHTML("beforebegin", `<div class="division-finder">
     <label class="ui-field">${label}
-      <input class="ui-input" type="text" role="searchbox" inputmode="search" autocomplete="off" spellcheck="false" aria-controls="division-lists">
+      <input class="ui-input" type="text" role="searchbox" inputmode="search" autocomplete="off" spellcheck="false" aria-controls="division-lists"${partial ? ' aria-describedby="division-party-coverage"' : ""}>
     </label>
     <button type="button" class="ui-button" hidden>Clear</button>
+    ${partial ? `<div class="ui-hint" id="division-party-coverage">Party labels cover ${labelled} of ${total} names. Search by name to check the full list.</div>` : ""}
     <div class="ui-hint" role="status" aria-atomic="true"></div>
   </div>`);
   const finder = sides.previousElementSibling;
@@ -14933,7 +14938,10 @@ function renderDivisionDoc({ d, entry, bills }, slug, manageFocus) {
       originals: [safeUrl(d.source_url) && { label: countSource, href: d.source_url }, ...bills.map((b) => ({ label: b.title, href: `/bill/${encodeURIComponent(b.key)}` }))].filter(Boolean),
       notes: [
         members.length ? `${members.length} members named; ${absent} absent.` : "The names come from the division's own record; the tally lists only the counts.",
-        "Party is each member's recorded affiliation on the day where it was observed. A division on an amendment is not a vote on the bill itself.",
+        federal && (d.house === "representatives" || (d.house === "senate" && !meta.party_dated))
+          ? "Where dated records are unavailable, a party label from the division source may reflect a later affiliation."
+          : "Party is each member's recorded affiliation on the day where it was observed.",
+        "A division on an amendment is not a vote on the bill itself.",
       ],
     })}
   </div>`;

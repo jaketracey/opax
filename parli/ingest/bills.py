@@ -61,6 +61,9 @@ STAGE_MAP = {
     "finally passed both houses": "passed",
     "text of bill as passed both houses": "passed",
     "assent": "royal_assent",
+    # Keep the source wording in event_raw for the register's ending label.
+    "discharged from notice paper": "other",
+    "lapsed at dissolution": "other",
 }
 
 # Map raw ALRC status to our normalised status values

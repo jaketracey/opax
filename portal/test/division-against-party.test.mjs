@@ -184,3 +184,13 @@ test('Burke 2622 is a held chair vote on page and browser, with raw vote retaine
   assert.ok(!serverSection(d).includes('Anna Burke'));
   assert.ok(!text(browser(d)).includes('Anna Burke'));
 });
+
+test('a split vote preserves an unidentified name without a misleading directory link', () => {
+  const html = against.votedAgainstPartyHTML({help:'', members:[
+    {name:'Fixture <unresolved>', party:'Example', text:'Voted aye'},
+    {name:'David Pocock', party:'Example', text:'Voted no'},
+  ]}, personUrl);
+  assert.match(html, /Fixture &lt;unresolved&gt;/);
+  assert.doesNotMatch(html, /href="\/subject\/person"/);
+  assert.match(html, /href="\/subject\/person\/david-pocock"/);
+});

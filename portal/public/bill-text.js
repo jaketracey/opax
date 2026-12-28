@@ -149,7 +149,7 @@ export function mountBillText(container, { bill, requestedVersion = null, open =
       const tools = element('div', null, 'bill-text-tools');
       if (sections.length > 1) {
         const label = element('label', 'Jump to section or page'); label.htmlFor = 'bill-text-section';
-        const jump = element('select'); jump.id = 'bill-text-section';
+        const jump = element('select', null, 'ui-input'); jump.id = 'bill-text-section';
         sections.forEach((section, index) => { const option = element('option', section.title || `Section ${index + 1}`); option.value = String(index); jump.append(option); });
         jump.addEventListener('change', () => {
           const heading = content.querySelector(`#bill-text-part-${jump.value}`);

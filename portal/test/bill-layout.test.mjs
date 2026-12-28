@@ -99,3 +99,17 @@ test('rows that draw a rule on the party and instrument pages span their column 
     assert.equal(window.getComputedStyle(window.document.querySelector(selector)).maxWidth, 'none', `${selector} has no max-width`);
   }
 });
+
+test('long section and version titles use the same shrinkable select on narrow bill pages', () => {
+  // A bare native select sizes its grid track to the longest option, even when
+  // its parent is narrow. The shared input resets that intrinsic minimum.
+  const reader = readFileSync(new URL('../public/bill-text.js', import.meta.url), 'utf8');
+  const controls = readFileSync(new URL('../public/ui-controls.css', import.meta.url), 'utf8');
+  assert.equal(reader.match(/element\('select', null, 'ui-input'\)/g)?.length, 2);
+  const { window } = new JSDOM(`<style>${controls}\n${flatSheet()}</style><section class="bill-text-reader"><select class="ui-input"></select></section>`);
+  const select = window.getComputedStyle(window.document.querySelector('select'));
+  assert.match(select.minWidth, /^0(px)?$/);
+  assert.equal(select.width, '100%');
+  assert.equal(select.overflow, 'hidden');
+  assert.equal(select.textOverflow, 'ellipsis');
+});

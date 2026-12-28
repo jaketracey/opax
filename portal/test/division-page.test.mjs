@@ -262,3 +262,30 @@ test('when the record cannot be read the block is one plain line, and the counts
   assert.ok(render.indexOf('billSplitParts(entry)') < render.indexOf('loadDivisionNames(slug, d)'));
   assert.match(render, /ayes, \$\{noes\.toLocaleString\(\)\} noes/);
 });
+
+test('unresolved roll names remain searchable without sending readers to the general directory', async () => {
+  const ctx = page({});
+  const d = { house: 'vic_lc', jurisdiction: 'vic', ayes: 1, noes: 1, members: [
+    { name: 'Fixture <unresolved>', person_slug: 'fixture-unresolved', vote: 'no' },
+    { name: 'Aiv Puglielli', person_slug: 'aiv-puglielli', party: 'Greens', vote: 'aye' },
+  ] };
+  const names = await ctx.loadDivisionNames(slug, d);
+  for (const html of [ctx.divisionMembersHTML(names, d), renderDivisionAnswer(d, [], new Map()).html]) {
+    assert.doesNotMatch(html, /href="\/subject\/person"/);
+    assert.match(html, /Fixture &lt;unresolved&gt;/);
+    assert.match(html, /href="\/subject\/person\/aiv-puglielli"/);
+  }
+  const f = finder(ctx, names, d);
+  const hint = f.document.getElementById(f.input.getAttribute('aria-describedby'));
+  assert.match(hint.textContent, /1 of 2 names/);
+  f.search('unresolved');
+  assert.equal(f.rows().length, 1);
+  assert.equal(f.rows()[0].querySelector('a'), null);
+  assert.equal(f.rows()[0].textContent, 'Fixture <unresolved>');
+  assert.equal(f.status.textContent, 'Showing 1 of 2 names. Vote totals are unchanged.');
+  f.search('Greens');
+  assert.equal(f.rows().length, 1);
+  assert.match(f.rows()[0].textContent, /Aiv Puglielli/);
+  assert.match(hint.textContent, /1 of 2 names/);
+  assert.equal(finder(ctx, {aye: names.aye, no: []}, {ayes:1, noes:0}).input.hasAttribute('aria-describedby'), false);
+});
