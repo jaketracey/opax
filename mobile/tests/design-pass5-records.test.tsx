@@ -56,7 +56,12 @@ import { records } from '../src/features/records/runtime';
 import { setShelfReaderForTests } from '../src/features/records/SavedShelf';
 import { recordSource } from '../src/features/records/source';
 import { barTitleWidth } from '../src/navigation/useTitleOnScroll';
-import { billTextContentsRoute, personRoute } from '../src/navigation/routes';
+import { canonicalUrl } from '../src/navigation/external';
+import {
+  billTextContentsRoute,
+  fromWebPath,
+  personRoute,
+} from '../src/navigation/routes';
 import { bills, index, manifest, people, roster, slugs } from './pinned';
 
 const responses: Record<string, unknown> = fixtures.responses;
@@ -86,6 +91,7 @@ jest.mock('../src/api/runtime', () => ({
   },
 }));
 jest.mock('../src/design/menu', () => ({ showMenu: jest.fn() }));
+let mockVersion: string | undefined;
 let mockOptions: Record<string, unknown> = {};
 jest.mock('expo-router', () => {
   const { createElement } = jest.requireActual<typeof React>('react');
@@ -114,6 +120,7 @@ jest.mock('expo-router', () => {
     useLocalSearchParams: () => ({
       slug: 'speech-1205524',
       key: 'au-federal-r7534',
+      version: mockVersion,
     }),
   };
 });
@@ -148,6 +155,7 @@ const barLabels = () => {
 beforeEach(() => {
   jest.clearAllMocks();
   jest.mocked(records.recent).mockReset();
+  mockVersion = undefined;
   mockOptions = {};
   jest.mocked(catalogs.directory).mockResolvedValue({
     roster: record(roster),
@@ -673,6 +681,57 @@ describe.each(['ios', 'android'] as const)('%s connection failures', (os) => {
     },
   );
 
+  test('a missing linked version requires a choice before showing a different text', async () => {
+    mockBillText();
+    mockVersion = 'r7534-withdrawn';
+    const view = await mount(<BillTextReader />);
+    expect(records.billVersion).not.toHaveBeenCalled();
+    expect(barLabels()).toEqual([]);
+    const notice = view.root.findByType(ContentUnavailable);
+    expect(notice.props.title).toMatch(/version.*unavailable/i);
+    expect(notice.props.body).toContain('As passed');
+    await act(async () => notice.props.action.onPress());
+    expect(records.billVersion).toHaveBeenCalledWith(
+      'au-federal-r7534',
+      'r7534-aspassed',
+      expect.any(AbortSignal),
+    );
+    expect(textOfId(view, 'bill-text-stage')).toContain('As passed');
+    await act(async () => view.unmount());
+  });
+
+  test('a missing bill text links back to the bill without a version fetch', async () => {
+    mockBillText();
+    jest
+      .mocked(records.billManifest)
+      .mockRejectedValueOnce(new ApiError('not-found', 'No text'));
+    const view = await mount(<BillTextReader />);
+    const notice = view.root.findByType(ContentUnavailable);
+    expect(notice.props.action.label).toBe('Open bill page');
+    await act(async () => notice.props.action.onPress());
+    expect(router.push).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pathname: '/bill/[key]',
+        params: expect.objectContaining({ key: 'au-federal-r7534' }),
+      }),
+    );
+    expect(records.billVersion).not.toHaveBeenCalled();
+    await act(async () => view.unmount());
+  });
+
+  test('a source opened inside Talk uses its requested bill version', async () => {
+    mockBillText();
+    const view = await mount(
+      <BillTextReader
+        embedded
+        recordKey="au-federal-r7534"
+        recordVersion="r7534-first-reps"
+      />,
+    );
+    expect(textOfId(view, 'bill-text-stage')).toContain('First reading');
+    await act(async () => view.unmount());
+  });
+
   test('a failed version keeps the source and retries only the version', async () => {
     mockBillText();
     jest
@@ -1074,6 +1133,15 @@ test('the embedded iPad reader retains its pane Version and Contents controls', 
     version: { label: 'As passed' },
     contents: expect.any(Function),
   });
+  const sharedText = () => {
+    const url = new URL(canonicalUrl(pane!.sharePath, 'bill-full-text'));
+    return fromWebPath(url.pathname + url.search + url.hash);
+  };
+  expect(sharedText()).toMatchObject({ params: { version: 'r7534-aspassed' } });
+  await act(async () => pane!.choose('r7534-first-reps'));
+  expect(sharedText()).toMatchObject({
+    params: { version: 'r7534-first-reps' },
+  });
   expect(pane!.menu.map((item) => item.title)).not.toContain('Contents');
   expect(pane!.menu.map((item) => item.title)).not.toContain('Version');
   expect(mockOptions.unstable_headerRightItems).toBeUndefined();
@@ -1290,4 +1358,20 @@ test('the bar holds Share and ⋯: Cite inline, Copy link, Open on opax.com.au',
     label: 'More',
     accessibilityLabel: 'More for this record',
   });
+});
+
+test('only validated text-version links retain the bill version in shares', () => {
+  const path = '/bill/au-federal-r7534?text-version=r7534-first-reps';
+  expect(canonicalUrl(path, 'bill-full-text')).toContain(
+    path + '#bill-full-text',
+  );
+  for (const input of [
+    path + '&token=secret',
+    path + '&text-version=r7534-aspassed',
+    path.replace('r7534-first', 'r1234-first'),
+    path.replace('/bill/', '/doc/'),
+  ]) {
+    expect(new URL(canonicalUrl(input, 'bill-full-text')).search).toBe('');
+  }
+  expect(new URL(canonicalUrl(path, 'another-section')).search).toBe('');
 });
