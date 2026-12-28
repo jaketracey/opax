@@ -640,3 +640,84 @@ test.each(['ios', 'android'])(
     }
   },
 );
+
+test('staff headlines retain scope and link to the full breakdown for separate groups', async () => {
+  const staff = {
+    ...agency.facts[0]!,
+    metric: 'staff_headcount',
+    label: 'Total employees',
+    unit: 'people',
+    value: 5231,
+    value_as_published: '5,231',
+    period: 'June 2026',
+    note: 'Public service employees',
+  };
+  const single = figures(decodeReport({ ...agency, facts: [staff] }))[0]!;
+  expect(single.note).toContain('Public service employees');
+  expect(single.note).toContain('June 2026');
+  const facts = [
+    staff,
+    {
+      ...staff,
+      id: 'teaching',
+      value: 97323,
+      value_as_published: '97,323',
+      note: 'Teaching service staff',
+    },
+  ];
+  const report = { ...agency, facts };
+  expect(figures(decodeReport(report))).toEqual([]);
+  const tree = await show(report);
+  expect(
+    tree.root.findByProps({ testID: 'report-compare-staff' }),
+  ).toBeDefined();
+  expect(texts(tree)).toContain('Teaching service staff');
+  expect(texts(tree)).toContain('Public service employees');
+});
+
+test('separate agency income lines remain distinct, with printed units only once', () => {
+  const income = {
+    ...agency.facts[0]!,
+    metric: 'total_income',
+    label: 'Total income',
+    unit: 'thousands_of_dollars',
+    value: 108,
+    value_as_published: '108',
+  };
+  const other = {
+    ...income,
+    id: 'state',
+    label: 'Total income from State Government',
+    value: 34930,
+    value_as_published: '34,930',
+  };
+  expect(
+    figures(decodeReport({ ...agency, facts: [income, other] })).map(
+      (x) => x.label,
+    ),
+  ).toEqual([income.label, other.label]);
+  for (const [unit, value_as_published] of [
+    ['millions_of_dollars', '$3.8 million'],
+    ['millions_of_dollars', '($2.017m)'],
+    ['millions_of_dollars', '$0.81 million and $0.82 million'],
+    ['thousands_of_dollars', '$44K'],
+    ['dollars', 'Nil'],
+  ] as const) {
+    expect(factPrinted({ ...income, unit, value_as_published })).toBe(
+      value_as_published,
+    );
+  }
+});
+
+test.each([
+  ['assets/pay.zip?download=1', 'ZIP'],
+  ['assets/data.CSV#rows', 'CSV'],
+  ['items?system.codename=staff', 'JSON'],
+])('Portal source %s names its real format', (path, kind) => {
+  const url = 'https://previewapi.transparency.gov.au/delivery/' + path;
+  const report = decodeReport(annual);
+  const result = source({ ...report, citation: { ...report.citation, url } });
+  expect(result.url).toBe(url);
+  expect(result.label).toContain('(' + kind + ')');
+  expect(result.meta).toContain(kind);
+});

@@ -164,19 +164,24 @@ export function source(r: OfficialReport) {
       : r.report_type === 'agency_report'
         ? c.source_url || r.citation.url
         : r.citation.url;
+  const portalPath =
+    r.report_type === 'annual_report' &&
+    url.startsWith('https://previewapi.transparency.gov.au/delivery/')
+      ? new URL(url).pathname
+      : '';
+  const download = /\.(zip|csv)$/i.exec(portalPath)?.[1]?.toUpperCase();
+  const json = portalPath.endsWith('/items');
   const label = catalogueOnly
     ? r.jurisdiction === 'SA'
       ? 'Open the SA Parliament tabled papers catalogue'
       : 'Open the official catalogue'
-    : r.report_type === 'annual_report' && host(url).startsWith('previewapi.')
-      ? 'Transparency Portal data for this report (JSON)'
-      : r.citation.document;
+    : download
+      ? `Download Transparency Portal data (${download})`
+      : json
+        ? 'Transparency Portal data for this report (JSON)'
+        : r.citation.document;
   const meta = [
-    isPdf(url)
-      ? 'PDF'
-      : host(url).startsWith('previewapi.')
-        ? 'JSON'
-        : 'Web page',
+    download || (json ? 'JSON' : isPdf(url) ? 'PDF' : 'Web page'),
     pages != null ? `${formatCount(pages)} pages` : '',
     bytes
       ? bytes >= 1048576
@@ -217,6 +222,11 @@ export function source(r: OfficialReport) {
 }
 export function factPrinted(f: Fact) {
   const v = f.value_as_published;
+  if (f.unit === 'dollars' && /^nil$/i.test(v)) return v;
+  if (f.unit === 'millions_of_dollars' && /(?:\d\s*m|\bmillion)\)?$/i.test(v))
+    return v;
+  if (f.unit === 'thousands_of_dollars' && /(?:\d\s*k|\bthousand)\)?$/i.test(v))
+    return v;
   const money = v.includes('$') ? v : `$${v}`;
   return (
     {
@@ -238,6 +248,14 @@ export function factReadable(f: Fact) {
     dollars: 1,
   }[f.unit];
   return scale && f.value != null ? dollars(f.value * scale) : factPrinted(f);
+}
+export function hasStaffBreakdown(r: OfficialReport) {
+  return (
+    r.report_type === 'agency_report' &&
+    ['staff_headcount', 'staff_fte'].some(
+      (metric) => r.facts.filter((f) => f.metric === metric).length > 1,
+    )
+  );
 }
 export function figures(r: OfficialReport): Figure[] {
   const out: Figure[] = [];
@@ -333,22 +351,29 @@ export function figures(r: OfficialReport): Figure[] {
       'staff_headcount',
       'staff_fte',
     ]) {
-      const f = r.facts.find((item) => item.metric === metric);
-      if (f)
+      // Never present one group or pay period as the whole workforce.
+      if (metric.startsWith('staff_') && hasStaffBreakdown(r)) continue;
+      for (const f of r.facts.filter((item) => item.metric === metric)) {
+        const value = factReadable(f);
+        const note = [
+          value !== factPrinted(f) ? `Printed as ${factPrinted(f)}` : '',
+          metric.startsWith('staff_') ? f.period : '',
+          f.note,
+        ]
+          .filter(Boolean)
+          .join(' · ');
         out.push({
           label: f.label,
-          value: factReadable(f),
-          spoken: `${factReadable(f)}, ${f.label}`,
-          note:
-            factReadable(f) !== factPrinted(f)
-              ? `Printed as ${factPrinted(f)}`
-              : undefined,
+          value,
+          spoken: `${value}, ${f.label}`,
+          note: note || undefined,
           cite: {
             url: f.source_url,
             document: r.citation.document,
             page: f.page,
           },
         });
+      }
     }
   return out;
 }
