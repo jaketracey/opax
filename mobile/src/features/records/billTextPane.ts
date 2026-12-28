@@ -15,7 +15,7 @@ export interface BillTextPaneItems {
   /** The ⋯ menu: Bill page, Copy link, Share as text file, the original. */
   menu: RowMenuLeaf[];
   title: string;
-  /** The bill page path, with the shown version when it isn't the default. */
+  /** The bill page path pinned to the shown version, including today’s default. */
   sharePath: string;
 }
 const panes = new Map<string, BillTextPaneItems>();

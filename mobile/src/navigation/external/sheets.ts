@@ -207,7 +207,7 @@ function contentRoute(route: string, raw: boolean): boolean {
 }
 
 /**
- * Canonical OPAX URL for a path on the public site: no query, no UTM, no app
+ * Canonical OPAX URL for a path on the public site: no tracking or private app
  * state. The path is checked raw, then parsed, and the parsed result must keep
  * the configured origin and the exact path. Throws for anything else: foreign
  * hosts, protocol-relative or backslash paths, dot segments, encoded slashes,
@@ -250,6 +250,16 @@ export function canonicalUrl(path: string, anchor?: string): string {
     if (!/^[A-Za-z0-9_-]+$/.test(anchor))
       throw new Error('Section anchors are plain identifiers');
     url.hash = anchor;
+  }
+  // A bill can have several texts. Pin the cited version, including a
+  // default which can change, without carrying through arbitrary query data.
+  if (anchor === 'bill-full-text') {
+    const version =
+      /^\/bill\/au-federal-([rs]\d+)\?text-version=([rs]\d+)-([a-z0-9-]+)$/.exec(
+        path,
+      );
+    if (version && version[1] === version[2])
+      url.searchParams.set('text-version', `${version[2]}-${version[3]}`);
   }
   // A dated representation is a different record. Retain only its validated
   // date; other directory/filter/share state keeps the existing query-free policy.

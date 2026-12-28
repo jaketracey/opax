@@ -21,6 +21,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { NavigationContext } from 'expo-router/react-navigation';
 import {
   Button,
+  ContentUnavailable,
   Disclosure,
   Heading,
   InlineError,
@@ -37,6 +38,7 @@ import { makeStyles, useColors } from '../../design/use-colors';
 import { formatCount, formatDate } from '../../design/format';
 import { haptic } from '../../design/haptics';
 import { symbols } from '../../design/symbols';
+import { ApiError } from '../../api/errors';
 import { catalogs } from '../../api/runtime';
 import { billTextContentsRoute } from '../../navigation/routes';
 import { canonicalUrl, openSource } from '../../navigation/external';
@@ -80,13 +82,14 @@ const versionLabel = (version: BillTextVersion) =>
  */
 export default function BillTextReader({
   recordKey,
+  recordVersion,
   embedded = false,
-}: { recordKey?: string; embedded?: boolean } = {}) {
+}: { recordKey?: string; recordVersion?: string; embedded?: boolean } = {}) {
   const styles = useStyles();
 
   const params = useLocalSearchParams<{ key: string; version?: string }>();
   const key = recordKey ?? params.key ?? '';
-  const asked = recordKey ? undefined : params.version;
+  const asked = recordKey ? recordVersion : params.version;
   const bills = useBillNavigation();
   const openAsk = useOpenAsk();
   const navigation = useContext(NavigationContext);
@@ -96,16 +99,25 @@ export default function BillTextReader({
   );
   const manifestState = useRead(loadManifest);
   const manifest = manifestState.value?.data;
-  const [chosen, setChosen] = useState<{ key: string; id: string } | null>(
-    null,
-  );
+  // A citation names a particular version. Never silently substitute another
+  // one, even if that other version is the current default.
+  const [chosen, setChosen] = useState<{
+    key: string;
+    asked?: string;
+    id: string;
+  } | null>(null);
+  const selected =
+    chosen?.key === key && chosen.asked === asked ? chosen.id : asked;
+  const unavailable =
+    !!manifest &&
+    !!selected &&
+    !manifest.versions.some((row) => row.id === selected);
   const id =
-    (chosen?.key === key ? chosen.id : null) ??
-    (manifest?.versions.some((row) => row.id === asked)
-      ? asked
-      : manifest?.default_version_id) ??
-    null;
+    manifest && !unavailable ? selected || manifest.default_version_id : null;
   const shown = manifest?.versions.find((row) => row.id === id) ?? null;
+  const fallback = unavailable
+    ? manifest.versions.find((row) => row.id === manifest.default_version_id)
+    : null;
   const loadVersion = useCallback(
     (signal?: AbortSignal) =>
       id ? records.billVersion(key, id, signal) : Promise.resolve(null),
@@ -140,6 +152,7 @@ export default function BillTextReader({
   } | null>(null);
   const ready =
     !!manifest &&
+    !unavailable &&
     (painted?.key === key || (textArrived && (summarySettled || late === key)));
   if (ready && painted?.key !== key)
     setPainted({ key, summary: !!summaryState.value && late !== key });
@@ -154,7 +167,10 @@ export default function BillTextReader({
   const [jumpTo, setJump] = useState<{ index: number; attempt: number } | null>(
     null,
   );
-  const switched = chosen?.key === key && chosen.id === current?.version.id;
+  const switched =
+    chosen?.key === key &&
+    chosen.asked === asked &&
+    chosen.id === current?.version.id;
   useEffect(() => {
     if (switched && current)
       AccessibilityInfo.announceForAccessibility(
@@ -215,19 +231,15 @@ export default function BillTextReader({
     (next: string) => {
       if (next === id) return;
       haptic('selection');
-      setChosen({ key, id: next });
+      setChosen({ key, asked, id: next });
       setJump(null);
     },
-    [id, key],
+    [id, key, asked],
   );
   const openContents = useCallback(() => {
     if (id) router.push(billTextContentsRoute(key, id));
   }, [key, id]);
-  const sharePath = `/bill/${key}${
-    id && manifest && id !== manifest.default_version_id
-      ? `?text-version=${id}`
-      : ''
-  }`;
+  const sharePath = `/bill/${key}${id ? `?text-version=${id}` : ''}`;
   const share = () =>
     void shareRecord({
       path: sharePath,
@@ -401,7 +413,19 @@ export default function BillTextReader({
         jumpTo={jumpTo}
         onScroll={embedded ? undefined : title.onScroll}
         header={
-          manifestState.error ? (
+          manifestState.error instanceof ApiError &&
+          manifestState.error.code === 'not-found' ? (
+            <ContentUnavailable
+              symbol="doc.text.magnifyingglass"
+              title="This bill’s text isn’t available"
+              action={{
+                label: 'Open bill page',
+                onPress: () => bills.openBill(key, shortTitle),
+                testID: 'bill-text-open-bill',
+              }}
+              testID="bill-text-error"
+            />
+          ) : manifestState.error ? (
             <RecordLoadError
               error={manifestState.error}
               slug=""
@@ -409,6 +433,23 @@ export default function BillTextReader({
               offlineTitle="Go online to read the full bill text"
               onRetry={manifestState.retry}
               testID="bill-text-error"
+            />
+          ) : fallback ? (
+            <ContentUnavailable
+              symbol="doc.text.magnifyingglass"
+              title="This version is unavailable"
+              body={`OPAX doesn’t have the version in this link. You can read “${versionLabel(fallback)}” instead.`}
+              action={{
+                label: 'Read available version',
+                onPress: () => choose(fallback.id),
+                testID: 'bill-text-open-available',
+              }}
+              secondary={{
+                label: 'Open bill page',
+                onPress: () => bills.openBill(key, shortTitle),
+                testID: 'bill-text-open-bill',
+              }}
+              testID="bill-text-missing-version"
             />
           ) : !ready || !manifest ? (
             <BillTextSkeleton />

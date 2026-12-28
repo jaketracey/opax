@@ -2,6 +2,7 @@ import { act } from 'react';
 import { router } from 'expo-router';
 import {
   AccessibilityInfo,
+  Platform,
   Text as NativeText,
   ScrollView,
   StyleSheet,
@@ -19,6 +20,9 @@ import {
   SourceLine,
 } from '../src/design/primitives';
 import { sheetPayload } from '../src/navigation/sheets';
+import { fromWebPath } from '../src/navigation/routes';
+import * as share from '../src/navigation/share';
+import * as actions from '../src/features/records/actions';
 import BillDetail from '../src/features/bills/BillDetail';
 import { pinned, slugs } from './pinned';
 import { layoutRow } from './row-layout';
@@ -690,3 +694,47 @@ test('?section=divisions opens the whole bill, its votes dated and sourced', asy
   expect(line.props.licence).toBe('ODbL');
   act(() => r.unmount());
 });
+
+test.each(['ios', 'android'] as const)(
+  '%s copies and shares the exact vote, not the bill landing page',
+  async (os) => {
+    const original = Platform.OS;
+    Platform.OS = os;
+    const copy = jest.spyOn(actions, 'copyText').mockResolvedValue(true);
+    const send = jest.spyOn(share, 'shareRecord').mockResolvedValue();
+    jest
+      .mocked(useWindowDimensions)
+      .mockReturnValue({ width: 320, height: 568, scale: 2, fontScale: 3.571 });
+    delete mockParams.section;
+    mockParams.division = 'federal-representatives-10620';
+    let view: TestRenderer.ReactTestRenderer | undefined;
+    try {
+      view = await render();
+      const vote = view.root.find(
+        (node) =>
+          typeof node.type === 'string' &&
+          /^bill-division-\d+-more$/.test(node.props.testID ?? '') &&
+          node.props.accessibilityState.expanded,
+      );
+      const press = (actionName: string) =>
+        act(async () =>
+          vote.props.onAccessibilityAction({ nativeEvent: { actionName } }),
+        );
+      await press('Copy link');
+      await press('Share');
+      const slug = 'division-federal-representatives-10620';
+      const path = '/doc/' + slug;
+      expect(new URL(copy.mock.calls[0]![0]).pathname).toBe(path);
+      expect(send).toHaveBeenCalledWith(expect.objectContaining({ path }));
+      expect(fromWebPath(path)).toEqual({
+        pathname: '/doc/[slug]',
+        params: { slug },
+      });
+    } finally {
+      if (view) act(() => view!.unmount());
+      send.mockRestore();
+      copy.mockRestore();
+      Platform.OS = original;
+    }
+  },
+);

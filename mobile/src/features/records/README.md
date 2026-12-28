@@ -56,8 +56,11 @@ from the session copy. Share as text file contains the displayed version's
 exact full source text. Pull to refresh on Just added is the one read that
 bypasses the session copy; a failed refresh keeps the list.
 
-Canonical paths are `/doc/<slug>` and `/bill/<key>#bill-full-text`. The resolver also accepts legacy `#/doc/<slug>` links and
-`text-version` bill links. Citation strings receive the configured canonical web
+Bill text links use `/bill/<key>?text-version=<id>#bill-full-text` so even a
+default version keeps its own link if a later text arrives. Unversioned links
+open the default. An unavailable version offers the reader a choice before
+opening another text. Document links use `/doc/<slug>` and the resolver also
+accepts legacy `#/doc/<slug>` links. Citation strings receive the configured canonical web
 origin; e2e's reserved origin never escapes to production.
 
 The citation tests execute the web's formatting functions from

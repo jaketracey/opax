@@ -111,7 +111,11 @@ export function TalkRecordScreen() {
       ) : destination.pathname === '/report/[slug]' ? (
         <ReportScreen recordSlug={destination.params.slug} embedded />
       ) : destination.pathname === '/bill-text/[key]' ? (
-        <BillTextReader recordKey={destination.params.key} embedded />
+        <BillTextReader
+          recordKey={destination.params.key}
+          recordVersion={destination.params.version}
+          embedded
+        />
       ) : destination.pathname === '/electorate/[id]' ? (
         <ElectorateScreen id={destination.params.id} embedded />
       ) : null}

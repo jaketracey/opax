@@ -90,6 +90,7 @@ import { makeStyles, useColors } from '../../design/use-colors';
 import { sourceLineParts, type SourceDetails } from '../../design/source';
 import { useHeaderBottom } from '../../design/useHeaderBottom';
 import { headerItems, pageMenu, shareItem } from '../../navigation/chrome';
+import { isRecordSlug } from '../../api/record-policy';
 import { canonicalUrl, openSource } from '../../navigation/external';
 import {
   billListRoute,
@@ -2001,9 +2002,12 @@ function BillVoteRow({
     title: bill.title,
     short_title: bill.shortTitle,
   });
-  const link = canonicalUrl(
-    `/bill/${bill.key}?division=${encodeURIComponent(division.key)}`,
-  );
+  // Link to the vote's own record on both web and mobile. A bill can
+  // contain several votes on the same day, even at the same stage.
+  const slug = division.key.startsWith('division-')
+    ? division.key
+    : `division-${division.key}`;
+  const path = isRecordSlug(slug) ? `/doc/${slug}` : `/bill/${bill.key}`;
   const name = billName({ title: bill.title, short_title: bill.shortTitle });
   const follow = useRowFollow('bill', bill.key, name);
   const actions = [
@@ -2018,10 +2022,10 @@ function BillVoteRow({
     {
       title: 'Copy link',
       onPress: () => {
-        void copyText(link).then((copied) => {
+        void copyText(canonicalUrl(path)).then((copied) => {
           if (!copied) return;
           haptic('success');
-          trackShare('copy_link', '/bill');
+          trackShare('copy_link', path);
         });
       },
     },
@@ -2031,7 +2035,7 @@ function BillVoteRow({
             title: 'Share',
             onPress: () =>
               void shareRecord({
-                path: `/bill/${bill.key}?division=${encodeURIComponent(division.key)}`,
+                path,
                 title: `${title}, ${name}`,
               }),
           },
