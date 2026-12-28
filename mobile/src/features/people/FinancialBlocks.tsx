@@ -1,3 +1,4 @@
+import { payPeriod } from '../../api/transforms';
 import { StyleSheet, View } from 'react-native';
 import { Disclosure } from '../../design/disclosure';
 import {
@@ -150,7 +151,9 @@ export function PayBlock({
                       title={post}
                       detail={
                         to
-                          ? `${formatDate(from, 'short')} to ${formatDate(to, 'short')}`
+                          ? payPeriod(from, to, (day) =>
+                              formatDate(day, 'short'),
+                            )
                           : `Since ${formatDate(from, 'short')}`
                       }
                       value={formatMoney(salary)}

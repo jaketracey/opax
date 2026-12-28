@@ -101,7 +101,78 @@ const lobbyist = shape({
   jurisdiction: nonempty,
   registered: optional(date),
   ceased: optional(boolean),
+  evidence: optional(
+    array(
+      shape({
+        jurisdiction: nonempty,
+        basis: nonempty,
+        first_contact: optional(date),
+        registered: optional(date),
+        status: optional(text),
+      }),
+    ),
+  ),
 });
+
+// In the legacy snapshot Queensland contributed standalone client listings and
+// contact logs. A combined date can belong to either side of a merged record.
+export function lobbyingLabel(entry: ReturnType<typeof lobbyist>) {
+  if (
+    entry.firm === '(unlinked: QLD client list)' ||
+    entry.evidence?.some((e) => e.basis === 'client_list')
+  ) {
+    return {
+      title: 'Queensland client list',
+      detail: 'The list names this client without naming a firm.',
+    };
+  }
+  const places = entry.jurisdiction.split(',').map((s) => s.trim());
+  const hasQLD = places.includes('QLD');
+  const registers = places.filter((place) => place !== 'QLD');
+  const contact = entry.evidence?.find((e) => e.basis === 'contact_log');
+  const first =
+    contact?.first_contact ??
+    (hasQLD && places.length === 1 ? entry.registered : undefined);
+  const contactLine = hasQLD
+    ? [
+        'Queensland contact log',
+        first ? 'First logged contact ' + formatDate(first, 'short') : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : '';
+  const terms = entry.evidence?.filter((e) => e.basis === 'register');
+  const registrationLines = terms?.length
+    ? terms.map((e) =>
+        [
+          e.jurisdiction + ' client register',
+          e.registered ? 'Listed ' + formatDate(e.registered, 'short') : null,
+          e.status === 'ceased' ? 'ceased' : null,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      )
+    : registers.length
+      ? [
+          [
+            registers.join(', ') +
+              (registers.length === 1
+                ? ' client register'
+                : ' client registers'),
+            !hasQLD && entry.registered
+              ? 'Listed ' + formatDate(entry.registered, 'short')
+              : null,
+            !hasQLD && entry.ceased ? 'ceased' : null,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        ]
+      : [];
+  return {
+    title: entry.firm,
+    detail: [...registrationLines, contactLine].filter(Boolean).join('\n'),
+  };
+}
 const pair = (v: unknown): [string, number] => {
   if (!Array.isArray(v) || v.length < 2) invalid();
   return [nonempty(v[0]), count(v[1])];

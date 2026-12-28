@@ -3,7 +3,8 @@ import { act } from 'react';
 import * as RN from 'react-native';
 import TestRenderer from 'react-test-renderer';
 import type { RecordResult } from '../src/api/client';
-import { apiClient } from '../src/api/runtime';
+import { decodeAccess } from '../src/features/people/model';
+import { apiClient, peopleDepth } from '../src/api/runtime';
 import {
   ContentUnavailable,
   FigureBlock,
@@ -42,6 +43,7 @@ jest.mock('../src/api/runtime', () => {
   const get = jest.fn();
   return {
     apiClient: { get },
+    peopleDepth: { access: jest.fn() },
     client: { get },
     catalogs: { discovery: jest.fn(() => Promise.reject(new Error('none'))) },
   };
@@ -170,6 +172,12 @@ async function renderDonor(
 beforeEach(() => {
   jest.clearAllMocks();
   forgetMoneyGraphs();
+  jest.mocked(peopleDepth.access).mockResolvedValue({
+    data: decodeAccess({ ...(pinned('/access.json') as object), donors: {} }),
+    stale: false,
+    asOf: '2026-11-10',
+    savedAt: 1,
+  });
   jest.mocked(apiClient.get).mockImplementation(async (path, decode) => ({
     data: decode(pinned(path)),
     stale: false,
@@ -891,5 +899,41 @@ test('sweep 2: a contract record not in the registers keeps Search public money'
   expect(missing.props.action.label).toBe('Search public money');
   await act(async () => missing.props.action.onPress());
   expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/public-money' });
+  await act(async () => r.unmount());
+});
+
+test('organisation donor shows its exact access record above the sources', async () => {
+  const name = 'Quenby Example Pty Ltd';
+  jest.mocked(peopleDepth.access).mockResolvedValue({
+    data: decodeAccess({
+      ...(pinned('/access.json') as object),
+      donors: {
+        [name]: {
+          lobbyists: [
+            {
+              firm: 'Sample Firm',
+              jurisdiction: 'QLD',
+              registered: '2024-09-01',
+            },
+          ],
+        },
+        'Quenby Example': {
+          lobbyists: [{ firm: 'Unrelated Firm', jurisdiction: 'QLD' }],
+        },
+      },
+    }),
+    stale: false,
+    asOf: '2026-11-10',
+    savedAt: 1,
+  });
+  const r = await renderDonor(name, [], donorLinkParams(name));
+  expect(named(r, 'Sample Firm')).toBe(true);
+  expect(named(r, 'Unrelated Firm')).toBe(false);
+  const [section, originals] = order(r, [
+    'party-access',
+    'money-record-originals',
+  ]);
+  expect(section).toBeGreaterThan(0);
+  expect(originals).toBeGreaterThan(section);
   await act(async () => r.unmount());
 });

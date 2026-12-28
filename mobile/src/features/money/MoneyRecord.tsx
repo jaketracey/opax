@@ -66,6 +66,7 @@ import {
   publicMoneyRoute,
 } from '../../navigation/routes/public-money';
 import { useTitleOnScroll } from '../../navigation/useTitleOnScroll';
+import { PartyAccess } from '../people/PartyDepth';
 import { isOrganisationDonor } from '../../privacy/donorEntity';
 import { leadsAbout } from '../leads/model';
 import type {
@@ -1073,6 +1074,9 @@ function NodeBody({
       ) : null}
       {grants ? publicSection('grants', grants, full.grants) : null}
       {contracts ? publicSection('contracts', contracts, full.contracts) : null}
+      {node.kind === 'donor' && isOrganisationDonor(node) ? (
+        <PartyAccess name={node.label} />
+      ) : null}
       <Originals rows={originals} />
       <More
         leads={node.label}

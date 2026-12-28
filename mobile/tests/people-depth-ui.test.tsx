@@ -564,3 +564,74 @@ test('speech and mention rows open the existing native document reader', () => {
     params: { slug: 'speech-1199549' },
   });
 });
+
+test('a Queensland client listing, contact and merged entry each keep their evidence', async () => {
+  jest.mocked(peopleDepth.access).mockResolvedValue(
+    result(
+      decodeAccess({
+        ...access,
+        donors: {
+          'Fixture Party': {
+            lobbyists: [
+              {
+                firm: '(unlinked: QLD client list)',
+                jurisdiction: 'QLD',
+                ceased: false,
+              },
+              {
+                firm: 'Contact Firm',
+                jurisdiction: 'QLD',
+                registered: '2018-10-15',
+                ceased: false,
+              },
+              {
+                firm: 'Several Registers',
+                jurisdiction: 'Federal, QLD',
+                registered: '2024-11-28',
+                ceased: false,
+              },
+              {
+                firm: 'Second Contact',
+                jurisdiction: 'NSW, QLD',
+                registered: '2017-10-15',
+                ceased: false,
+                evidence: [
+                  {
+                    jurisdiction: 'QLD',
+                    basis: 'contact_log',
+                    status: 'unknown',
+                    first_contact: '2025-10-15',
+                  },
+                  {
+                    jurisdiction: 'NSW',
+                    basis: 'register',
+                    status: 'unknown',
+                    registered: '2017-10-15',
+                  },
+                ],
+              },
+            ],
+            lobbyists_total: 9,
+          },
+        },
+      }),
+    ),
+  );
+  const tree = await render(<PartyAccess name="Fixture Party" />);
+  const text = words(tree);
+  expect(text).not.toMatch(/unlinked:|Registered lobbying client of|2024/);
+  for (const label of [
+    'Queensland client list',
+    'Contact Firm',
+    'First logged contact',
+    '2018',
+    'Several Registers',
+    'Federal',
+    'Second Contact',
+    '2025',
+    '2017',
+    '4 of 9',
+  ])
+    expect(text).toContain(label);
+  await act(async () => tree.unmount());
+});

@@ -22,7 +22,7 @@ import { hairline, rhythm } from '../../design/tokens';
 import { makeStyles } from '../../design/use-colors';
 import { Amount } from './FinancialBlocks';
 import { ReadDate, useRead } from './Sections';
-import { receiptsSeries } from './model';
+import { lobbyingLabel, receiptsSeries } from './model';
 
 export type Funding = Awaited<ReturnType<typeof peopleDepth.funding>>;
 const fy = (year: string) => formatFinancialYear(Number(year.slice(0, 4)));
@@ -260,8 +260,8 @@ export function FundingLoading() {
 }
 
 /**
- * Meetings and lobbying (people.md 2.2): who they met and whose registered
- * lobbying client they are. Each half collapses when empty, and the section
+ * Meetings and lobbying (people.md 2.2): diary entries, client lists and
+ * logged contacts. Each half collapses when empty, and the section
  * with them.
  */
 export function PartyAccess({
@@ -303,7 +303,7 @@ export function PartyAccess({
         headingTestID="party-access-heading"
       >
         <InlineError
-          subject="Meetings"
+          subject="Meetings and lobbying"
           onRetry={retry}
           testID="party-access-error"
         />
@@ -312,7 +312,7 @@ export function PartyAccess({
   const record = read.value;
   const d = record.data.donors[name];
   const meetings = d?.meetings ?? [];
-  const lobbyists = d?.lobbyists ?? [];
+  const lobbyists = (d?.lobbyists ?? []).map(lobbyingLabel);
   if (!meetings.length && !lobbyists.length) return null;
   return (
     <Section
@@ -321,6 +321,10 @@ export function PartyAccess({
       headingTestID="party-access-heading"
     >
       <Group>
+        <Text wordSafe variant="footnote">
+          These records cover all available periods. A contact or client listing
+          alone doesn’t establish an ongoing relationship.
+        </Text>
         {meetings.length ? (
           <View style={styles.block}>
             <Heading level={3}>Who they met</Heading>
@@ -355,7 +359,7 @@ export function PartyAccess({
         ) : null}
         {lobbyists.length ? (
           <View style={styles.block}>
-            <Heading level={3}>Registered lobbying client of</Heading>
+            <Heading level={3}>Lobbying records</Heading>
             <View>
               {lobbyists.map((l, i) => (
                 <View
@@ -364,18 +368,10 @@ export function PartyAccess({
                   style={[styles.row, i ? styles.inset : null]}
                 >
                   <Text wordSafe variant="body">
-                    {l.firm}
+                    {l.title}
                   </Text>
                   <Text wordSafe variant="secondary">
-                    {[
-                      jurisdictionName(l.jurisdiction.toLowerCase()),
-                      l.registered
-                        ? `from ${formatDate(l.registered, 'short')}`
-                        : null,
-                      l.ceased ? 'ceased' : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
+                    {l.detail}
                   </Text>
                 </View>
               ))}
