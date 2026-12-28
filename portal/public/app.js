@@ -9390,7 +9390,7 @@ async function openBillText(bill) {
   const generation = billTextGeneration;
   const slot = $('bill-text-slot');
   try {
-    const module = await import('/bill-text.js?v=20261222');
+    const module = await import('/bill-text.js?v=20261228');
     if (generation !== billTextGeneration || billView !== `bill:${bill.key}` || !slot?.isConnected) return;
     const handle = billTextHandle = module.mountBillText(slot, { bill,
       // The error notice under the model's overview of a version, in the shared wording (labels.js).

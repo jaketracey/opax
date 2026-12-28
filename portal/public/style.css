@@ -5355,6 +5355,8 @@ h3 {
 .bill-text-version-field, .bill-text-section-field { display: grid; gap: var(--sp-8); flex: 1 1 20rem; min-width: 0; max-width: 44rem; }
 .bill-text-reader label { color: var(--ink-soft); font: var(--type-label); }
 .bill-text-reader button { min-height: 44px; }
+/* WebKit can include the untruncated option label in the page's scroll width. */
+.bill-text-reader select { overflow: hidden; text-overflow: ellipsis; }
 .bill-text-notice { margin: var(--sp-12) 0 0; max-width: 78ch; }
 .bill-text-content { margin-top: var(--sp-24); }
 .bill-text-content[hidden] { display: none; }
