@@ -3,6 +3,8 @@ import json
 import sqlite3
 from types import SimpleNamespace
 
+import pytest
+
 from parli.ingest import words_press_releases as words
 
 PMT_XML = b"""<?xml version="1.0" encoding="UTF-8"?>
@@ -191,3 +193,88 @@ def test_vic_attributable_line_still_wins_and_old_premiers_get_the_office_only()
     # Brumby is not in the checked full-name table, so only the office is set.
     row = vic("Statement From The Premier", "2009-05-01")
     assert (row["speaker"], row["role"], row["party"]) == (None, "Premier", None)
+
+
+def _qld_card(sid, stamp="2026-09-21T22:00:00Z"):
+    data = {"@type": "NewsArticle", "datePublished": stamp, "mainEntityOfPage": f"/statements/{sid}"}
+    return f'<script type="application/ld+json">{json.dumps(data)}</script>'
+
+
+def test_qld_refresh_finds_delayed_ids_and_validates_the_actual_statement(monkeypatch, tmp_path):
+    # 106041 was published after 106095. Starting at max-50 misses it.
+    calls = []
+    page = (_qld_card("106041") * 2 + _qld_card("106095") + _qld_card("106045")
+            + _qld_card("106039") + _qld_card("106038", "2026-09-21T13:59:59Z")
+            + _qld_card("106037", "invalid") + _qld_card("123/other"))
+
+    def get(url, **kwargs):
+        assert kwargs["allow_redirects"] is False
+        calls.append(url)
+        if url == "https://statements.qld.gov.au/":
+            return SimpleNamespace(status_code=200, text=page)
+        stamp = "2026-09-21" if url.endswith(("/106039", "/106095")) else "2026-09-22"
+        data = {"@type": "NewsArticle", "headline": url, "datePublished": stamp, "articleBody": "Announcement"}
+        detail = f'<script type="application/ld+json">{json.dumps(data)}</script>'
+        return SimpleNamespace(status_code=200, text=detail)
+
+    session = SimpleNamespace(get=get, requests_made=0)
+    monkeypatch.setattr(words, "PoliteSession", lambda **kw: session)
+    args = SimpleNamespace(db=tmp_path / "test.db", ids="106095", workers=1, rps=1,
+                           since=None, include_listing=False)
+    words.run_qld(args)  # Manual --ids does not scan the listing.
+    assert calls == [words.QLD_URL.format(id=106095)]
+    args.include_listing = True
+    args.since = "2026-09-22"
+    args.ids = "106045"
+    words.run_qld(args)
+    assert sorted(calls) == sorted(["https://statements.qld.gov.au/"] + [
+        words.QLD_URL.format(id=sid) for sid in (106095, 106045, 106041, 106039)])
+    with sqlite3.connect(args.db) as db:
+        assert sorted(r[0] for r in db.execute("SELECT source_id FROM ext_press_releases")) == [
+            "106041", "106045", "106095"]
+    calls.clear()
+    page = _qld_card("106041") + _qld_card("106095", "2026-09-21T01:30:00Z")
+    words.run_qld(args)
+    assert calls == ["https://statements.qld.gov.au/"]  # No duplicate detail requests on a rerun.
+
+
+def test_qld_listing_stops_at_page_limit_and_repeated_page():
+    calls = []
+
+    def get(url, **kwargs):
+        calls.append(url)
+        return SimpleNamespace(status_code=200, text=_qld_card(len(calls)))
+
+    session = SimpleNamespace(get=get)
+    assert words.qld_recent_ids(session, "2026-09-22") == set(range(1, 17))
+    assert len(calls) == 16
+    assert calls[1] == "https://statements.qld.gov.au/?pageIndex=2"
+    calls.clear()
+
+    def repeated(url, **kwargs):
+        calls.append(url)
+        return SimpleNamespace(status_code=200, text=_qld_card(9))
+
+    session.get = repeated
+    assert words.qld_recent_ids(session, "2026-09-22") == {9}
+    assert len(calls) == 2
+
+    session.get = lambda url, **kw: SimpleNamespace(
+        status_code=200, text="".join(_qld_card(i) for i in range(1, 194)))
+    with pytest.raises(RuntimeError, match="192-statement"):
+        words.qld_recent_ids(session, "2026-09-22")
+
+
+def test_qld_listing_propagates_pause_and_timeout(monkeypatch, tmp_path):
+    from parli.ingest.http import SourceRefused
+
+    monkeypatch.setenv("OPAX_SOURCE_STATUS_FILE", str(tmp_path / "pause.json"))
+    monkeypatch.setenv("OPAX_SOURCE_NAME", "test_qld_listing")
+    for error in (TimeoutError(), SourceRefused("https://statements.qld.gov.au/", "test refusal")):
+        def get(url, **kwargs):
+            assert kwargs == {"allow_redirects": False, "timeout": 12}
+            raise error
+
+        with pytest.raises(type(error)) as raised:
+            words.qld_recent_ids(SimpleNamespace(get=get), "2026-09-22")
+        assert raised.value is error

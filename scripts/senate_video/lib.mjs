@@ -27,6 +27,10 @@ const fold = s => String(s ?? '').normalize('NFKD').replace(/[̀-ͯ]/g, '').repl
  */
 export function parseDay(text, { monthFirst = false } = {}) {
   const s = String(text ?? '').trim()
+  // Day-first titles can name a span ("28 March to 8 April 2022"). Neither
+  // endpoint is a sitting date for the whole video. Keep the original title.
+  const span = /\b(\d{1,2})(?:st|nd|rd|th)?(?:\s+([a-z]{3,9})\.?)?(?:,?\s+\d{4})?\s*(?:to|and|&|[-–—])\s*\d{1,2}(?:st|nd|rd|th)?\s+([a-z]{3,9})\b/i.exec(s)
+  if (span && Number(span[1]) <= 31 && (!span[2] || month(span[2])) && month(span[3])) return null
   let m = /(?:^|[\s,])(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})\b/.exec(s)
   let d, mo, y
   if (m) {

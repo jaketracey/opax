@@ -77,7 +77,7 @@ export async function* pageSearchRecords(read, readConfig, {reports = reportsPub
   `${estimates.name}. ${(c.portfolios || []).map(p=>p.name).join('; ')}. Portfolio agencies and recorded awards; portfolio lists do not establish confirmed appearances.`,{date:estimates.start,state:'federal',source:'Senate estimates',aliases:'committee hearing '+c.name,url:estimates.source_url});
  const video = await optional(read,'video/senate.json');
  for(const v of video?.videos || []) yield record('video:'+v.id,'video',v.title,'/video/senate?'+new URLSearchParams({kind:v.kind === 'first_speech' ? 'first-speech' : v.kind === 'question_time' ? 'question-time' : 'other'})+'#'+(v.kind==='other'?'other-video':'m'+String(v.date || v.published).slice(0,7)),
-  'Official Senate video. Find the dated video in the archive or open the original recording.',{aliases:v.person?.name || '',date:v.date,state:'federal',source:'AuSenate YouTube channel',url:v.url,record_id:v.id});
+  'Official Senate video. Find the video in the archive or open the original recording.',{aliases:v.person?.name || '',date:v.date,state:'federal',source:'AuSenate YouTube channel',url:v.url,record_id:v.id});
  // GFS observations and SA grant awards remain confined to their own tables.
  // Only their collection pages enter global discovery, preserving their
  // existing publication and private-person containment contracts.

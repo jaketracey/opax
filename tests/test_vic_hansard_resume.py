@@ -322,3 +322,47 @@ def test_proof_flag_is_page_specific_and_survives_sync_only_for_victoria(db, pag
     legacy = dict(second)
     del legacy["vic_proof"]
     assert "proof" not in map_speech(legacy)["extra"]["metadata"]
+
+
+@pytest.mark.parametrize("style,emphasis,notice", [
+    ("HpsNormal", "HpsBold", "Council divided on amendment:"),
+    ("HpsNormal", "HpsBold", "Council divided on motion:"),
+    ("HpsContinued", "HpsBold", "Sitting suspended 12:59\u00a0pm until 2:01 pm."),
+    ("HpsContinued", "HpsBold", "Business interrupted pursuant to standing orders."),
+    ("HpsNormal", "HpsTerm", "Members applauded."),
+    ("HpsNormal", "HpsBold", "Motion agreed to and debate adjourned."),
+    ("HpsNormal", "HpsBold", "Ordered that debate be adjourned until later this day."),
+    ("HpsNormal", "HpsBold", "The Clerk declared the member for Example duly elected as Speaker."),
+    ("HpsNormal", "HpsBold", "Alex Smith conducted to the chair by proposer and seconder."),
+])
+def test_separately_typeset_procedure_does_not_extend_the_speech(style, emphasis, notice):
+    fragment = f'<span class="{emphasis}">{notice}</span>'
+    p = f'<p><span class="{style}">{fragment}</span></p>'
+    turn = wrapper("1796", ANSWER, "Jo JONES")
+    row, = parse(turn.replace("</div>", p + "</div>"))
+    assert row["text"] == ANSWER
+    assert row["_previous_text"] == ANSWER + " " + notice
+    assert row["word_count"] == len(ANSWER.split())
+    assert not parse(turn.replace(ANSWER, "Short remark.").replace("</div>", p + "</div>"))
+    # Plain words, quoted notices and unrelated emphasis remain in the speech.
+    for text in (notice, "The record says " + fragment, fragment + " Here is why.", fragment.replace(notice, FOLLOW_UP)):
+        row, = parse(turn.replace("</div>", p.replace(fragment, text) + "</div>"))
+        assert row["text"].startswith(ANSWER + " ")
+        assert (notice if FOLLOW_UP not in text else FOLLOW_UP) in row["text"]
+
+
+@pytest.mark.parametrize("legacy_tail", [
+    " Members applauded.",
+    " Members applauded. Sitting suspended 5:46 pm until 5:58 pm.",
+])
+def test_mixed_notice_retry_preserves_either_preceding_representation(db, legacy_tail):
+    notices = ('<p><span class="HpsNormal"><span class="HpsTerm">Members applauded.</span></span></p>'
+               '<p><span class="NormalBold">Sitting suspended 5:46 pm until 5:58 pm.</span></p>')
+    turn = wrapper("1893", ANSWER, "Jo JONES").replace("</div>", notices + "</div>")
+    first, = parse(turn)
+    assert first["text"] == ANSWER
+    db.execute("""INSERT INTO speeches (speech_id, speaker_name, topic, text, chamber, date, source)
+                  VALUES (81, 'Jo Jones', '', ?, 'vic_la', ?, 'vic_hansard')""", (ANSWER + legacy_tail, DAY["date"]))
+    db.commit()
+    assert vic._store_sitting(db, DAY, "vic_la", [first]) == 0
+    assert db.execute("SELECT speech_id, text FROM speeches").fetchall() == [(81, ANSWER + legacy_tail)]

@@ -34,6 +34,7 @@ import sys
 import time
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Literal
 
 import requests
 from bs4 import BeautifulSoup, Tag
@@ -263,11 +264,24 @@ _DECISION = re.compile(
 )
 
 
+# The proof also prints some editorial notices inside ordinary paragraphs.
+# Only remove an entire separately styled notice, never inline emphasis.
+_CHAMBER_NOTICE = re.compile(
+    r"(?:Council divided on (?:amendment|motion):"
+    r"|Sitting suspended \d{1,2}:\d{2} [ap]m until \d{1,2}:\d{2} [ap]m\."
+    r"|Business interrupted pursuant to standing orders\."
+    r"|(?:Amended )?[Mm]otion agreed to and debate adjourned(?: until later this day)?\."
+    r"|Ordered that debate be adjourned until later this day\."
+    r"|The Clerk declared the member for [^.!?]+ duly elected as Speaker\."
+    r"|[^.!?]+ conducted to the chair by proposer and seconder\.)"
+)
+
+
 def _progressive_notice(span: Tag) -> bool:
     return bool(_PROGRESSIVE.match(" ".join(span.get_text(" ", strip=True).split())))
 
 
-def _procedural_paragraph(p: Tag) -> bool:
+def _procedural_paragraph(p: Tag, *, nested: bool = True) -> bool:
     """Keep lists, genuine continuations and inline emphasis in a member's text."""
     span = p.find("span", recursive=False)
     if not span or p.get_text(strip=True) != span.get_text(strip=True):
@@ -275,6 +289,14 @@ def _procedural_paragraph(p: Tag) -> bool:
     classes = span.get("class", [])
     if "HpsPps" in classes or "NormalBold" in classes:
         return True
+    if nested and ("HpsNormal" in classes or "HpsContinued" in classes):
+        emphasis = span.find("span", recursive=False)
+        if emphasis and emphasis.get_text(strip=True) == span.get_text(strip=True):
+            text = " ".join(emphasis.get_text().split())
+            if "HpsBold" in emphasis.get("class", []) and _CHAMBER_NOTICE.fullmatch(text):
+                return True
+            if "HpsTerm" in emphasis.get("class", []) and text == "Members applauded.":
+                return True
     return "HpsContinued" in classes and (
         _progressive_notice(span) or bool(_DECISION.fullmatch(" ".join(span.get_text().split())))
     )
@@ -435,9 +457,12 @@ def _extract_speeches_from_page(
     return speeches
 
 
-def _turn_text(turn: _Turn, *, include_notices: bool = False) -> str | None:
+_NoticeMode = Literal["clean", "legacy", "all"]
+
+
+def _turn_text(turn: _Turn, *, notices: _NoticeMode = "clean") -> str | None:
     text_parts = [part for wrapper in turn.wrappers
-                  for part in _collect_speech_text(wrapper, include_notices=include_notices)]
+                  for part in _collect_speech_text(wrapper, notices=notices)]
     full_text = " ".join(text_parts)
 
     # Clean the speaker name prefix from text
@@ -463,12 +488,17 @@ def _extract_single_speech(turn: _Turn, chamber: str, sitting_date: str) -> dict
     word_count = len(cleaned.split())
 
     # Exact retry key only. Never insert old procedural material as speech.
-    previous = None
-    if any(w.select_one(".HpsPps, .HpsContinued, .NormalBold") for w in turn.wrappers):
-        previous = _turn_text(turn, include_notices=True)
+    previous = legacy = None
+    if any(w.select_one(".HpsPps, .HpsContinued, .NormalBold, .HpsBold, .HpsTerm") for w in turn.wrappers):
+        previous = _turn_text(turn, notices="all")
+        if previous != cleaned:
+            # Some proofs put styled applause immediately before a suspension.
+            # The intervening importer dropped only the latter.
+            legacy = _turn_text(turn, notices="legacy")
 
     return {
         **({"_previous_text": previous} if previous and previous != cleaned else {}),
+        **({"_legacy_text": legacy} if legacy and legacy not in (cleaned, previous) else {}),
         "speaker_name": normalized_name,
         "electorate": turn.electorate,
         "chamber": chamber,
@@ -479,12 +509,16 @@ def _extract_single_speech(turn: _Turn, chamber: str, sitting_date: str) -> dict
     }
 
 
-def _collect_speech_text(wrapper, *, include_notices: bool = False) -> list[str]:
+def _collect_speech_text(wrapper, *, notices: _NoticeMode = "clean") -> list[str]:
     """Collect readable text from all <p> elements in a speech wrapper."""
     parts = []
     for p in wrapper.find_all("p"):
-        # Get all HpsNormal spans (main speech text)
+        # Only the newest parser recognises notices inside normal paragraphs.
         normals = p.find_all("span", class_="HpsNormal")
+        if notices == "clean" and _procedural_paragraph(p):
+            continue
+        if notices == "legacy" and not normals and _procedural_paragraph(p, nested=False):
+            continue
         if normals:
             for span in normals:
                 # Remove the speaker image/menu elements
@@ -494,8 +528,6 @@ def _collect_speech_text(wrapper, *, include_notices: bool = False) -> list[str]
                 if text:
                     parts.append(text)
         else:
-            if not include_notices and _procedural_paragraph(p):
-                continue
             # Fallback: get direct text from <p>
             text = p.get_text(separator=" ").strip()
             if text and not text.startswith("Members interjecting"):
@@ -545,8 +577,9 @@ def _store_sitting(db: sqlite3.Connection, day: dict, chamber: str, speeches: li
         added = 0
         for speech in speeches:
             key = speech["speaker_name"], speech["topic"], speech["text"]
-            if not stored[key] and speech.get("_previous_text"):
-                key = speech["speaker_name"], speech["topic"], speech["_previous_text"]
+            for alias in ("_previous_text", "_legacy_text"):
+                if not stored[key] and speech.get(alias):
+                    key = speech["speaker_name"], speech["topic"], speech[alias]
             if stored[key]:
                 stored[key] -= 1
                 continue

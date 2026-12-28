@@ -19,7 +19,7 @@
  * their own hearing records, which these pages link to.
  */
 import { sourceLineHTML, statusLabelHTML } from '../public/party-page.js'
-import { ESTIMATES_VIDEO, videoIndex, type Hearing } from './estimates-video'
+import { ESTIMATES_VIDEO, recordingLinks, videoIndex, watchLinks, type VideoIndex } from './estimates-video'
 import { shortDate } from '../public/format.js'
 import { escapeHtml as esc, safeHref, type ReadAsset } from './seo-content'
 import { trail } from './nav-model.mjs'
@@ -151,12 +151,16 @@ export function renderEstimatesIndex(data: EstimatesRounds, records: Map<string,
 // --- a round -------------------------------------------------------------------
 
 export function renderEstimatesRound(data: EstimatesRounds, round: EstimatesRound, record: EstimatesRecord | null, today: string,
-  money: Estimates | null = null, footer: HubFooterConfig = {}, hearings: Hearing[] = []) {
+  money: Estimates | null = null, footer: HubFooterConfig = {}, videos: VideoIndex | null = null) {
   const path = `/estimates/${round.id}`
   const title = `Senate ${round.name}: ${roundDates(round)}`
   const transcripts = record?.transcripts ?? []
   const byCommittee = data.committees.map(c => ({ c, rows: transcripts.filter(t => t.committee === c.id) })).filter(x => x.rows.length)
     .sort((a, b) => a.rows[0].day.localeCompare(b.rows[0].day) || a.c.name.localeCompare(b.c.name, 'en'))
+  // A round can span several months. Match recordings by scheduled day and committee,
+  // and let a newly indexed transcript supersede a recording-only listing.
+  const recordings = (videos?.recordings ?? []).filter(r => round.days.includes(r.date) && data.committees.some(c => c.name === r.committee))
+  const videoOnly = recordings.filter(r => !byCommittee.some(({ c, rows }) => c.name === r.committee && rows.some(t => t.day === r.date)))
   const description = transcripts.length
     ? `${plural(transcripts.length, 'hearing transcript')} from ${plural(byCommittee.length, 'committee')}, by committee and day.`
     : 'The round\'s hearing dates and committees.'
@@ -182,8 +186,10 @@ export function renderEstimatesRound(data: EstimatesRounds, round: EstimatesRoun
     body += `<section class="ui-section hub-section" id="transcripts"><h2 class="ui-section-title">Transcripts <span class="hub-count">${transcripts.length}</span></h2>`
     body += '<ul class="ui-list hub-records" role="list">' + byCommittee.map(({ c, rows }) => {
       const days = rows.map(t => {
-        const hearing = hearings.find(h => h.committee === c.name && h.date === t.day)
-        const video = hearing ? ' · ' + link(ESTIMATES_VIDEO + '/' + hearing.ref, 'Watch and ask') : ''
+        const hearing = videos?.hearings?.find(h => h.committee === c.name && h.date === t.day)
+        const recording = recordings.find(r => r.committee === c.name && r.date === t.day)
+        const video = hearing ? ' · ' + link(ESTIMATES_VIDEO + '/' + hearing.ref, 'Watch and ask')
+          : recording ? ' · ' + watchLinks(recording) : ''
         const original = t.source_url ? ` · ${external(t.source_url, `${t.revision ? t.revision + ' transcript' : 'Transcript'} on ParlInfo`)}` : ''
         return `<li>${link(committeeSearchHref(c, t.day, t.day), `${weekday(t.day)} ${shortDate(t.day)}`)}${original}${video}</li>`
       }).join('')
@@ -191,6 +197,11 @@ export function renderEstimatesRound(data: EstimatesRounds, round: EstimatesRoun
       return `<li id="committee-${esc(c.id)}"><h3 class="ui-row-title">${esc(c.name)}</h3><ul class="hub-hearing-days" role="list">${days}</ul>`
         + `<p class="ui-row-meta">${link(committeeSearchHref(c, first, last), `Search this committee's records, ${range(first, last)}`)}</p></li>`
     }).join('') + '</ul></section>'
+  }
+  if (videoOnly.length) {
+    sections.push({ id: 'recordings', label: 'Video only' })
+    body += `<section class="ui-section hub-section" id="recordings"><h2 class="ui-section-title">Video only <span class="hub-count">${videoOnly.length}</span></h2>
+      ${recordingLinks(videoOnly)}</section>`
   }
   if (money && money.id === round.id) {
     const block = renderEstimatesMoney(money)
@@ -229,5 +240,5 @@ export async function estimatesPage(id: string | null, read: ReadAsset, today: s
     record(round, data.committees).catch(() => null),
     read<Estimates>(`/hubs/estimates-${id}.json`).catch(() => null),
   ])
-  return { ...renderEstimatesRound(data, round, held, today, money, footer, videos?.hearings), status: 200 }
+  return { ...renderEstimatesRound(data, round, held, today, money, footer, videos), status: 200 }
 }

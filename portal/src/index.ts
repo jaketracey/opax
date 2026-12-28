@@ -69,6 +69,7 @@ import { hubPage } from './hubs'
 import { estimatesPage, readEstimatesRecord, type EstimatesCommittee, type EstimatesRecord, type EstimatesRound, type EstimatesRounds } from './estimates'
 import { sydneyDay } from '../public/hubs-data.js'
 import { askHearing } from './hearing-ask'
+import { hearingCitation } from './hearing-citation'
 import { estimatesVideoPage, readHearing } from './estimates-video'
 import { senateVideoPage } from './video-archive'
 import { VIC_DECLARATIONS, declarationFor, declarationText, declarationBody, electorateTitle, vicExpiredPhrase, vicMembersAtExpiry, vicSeatEnded, vicSeatVacantAtExpiry, vicVacantSentence } from '../public/vic-term.js'
@@ -3016,7 +3017,7 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
       }
     }
   }
-  const cacheKey = cacheRequest(slug.startsWith('press-') ? 'resource-press-v3' : 'resource-body-v4-witness-passage-v3-mixed-speakers-v1-short-turn-v1', `${encodeURIComponent(env.CACHE_EPOCH)}/${slug}`)
+  const cacheKey = cacheRequest(slug.startsWith('press-') ? 'resource-press-v3' : 'resource-body-v5-hearing-citations', `${encodeURIComponent(env.CACHE_EPOCH)}/${slug}`)
   const bypass = cacheBypass(request, url)
   if (!bypass) {
     const hit = await caches.default.match(cacheKey)
@@ -3054,6 +3055,8 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
   const labels: Record<string, string> = {}
   for (const c of r.usermetadata?.classifications ?? []) labels[c.labelset] = c.label
   const metadata = { ...r.extra?.metadata }
+  // Internal job limits and run IDs are not source metadata.
+  delete metadata.enrichment_budget
   // PM Transcripts titles stored entity-encoded (speeches-press-005): decoded at read time.
   const press = pressHeadlineAndText(slug, metadata.headline, bodyText)
   if (press.headline !== metadata.headline) metadata.headline = press.headline
@@ -3080,6 +3083,9 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
   const vic = labels.source === 'vic_hansard' && !witness && !outside && !r.origin?.url
     ? await reviewedVicProof(slug, speaker, labels, metadata, press.text) : null
   if (vic) Object.assign(metadata, vic.metadata)
+  const hearing = labels.kind === 'speech' && labels.chamber === 'senate_committee' &&
+    labels.source === 'committee_senate' && labels.state === 'federal' && metadata.citation_anchor
+    ? await hearingCitation(<T>(path: string) => assetJson<T>(env, path), metadata, bodyText).catch(() => null) : null
   // Machine summary written by the enrichment pass (ask-task, destination
   // "summary"): lands as the text field "da-summary-t-body". Optional, and
   // withheld from a short speech turn, whose own text is shown instead.
@@ -3094,7 +3100,9 @@ async function apiResource(request: Request, url: URL, slug: string, env: Env, c
     title: pressTitle(slug, r.title) ?? slug,
     speaker, // voters are not a speaker
     speaker_attribution: witness || outside ? 'unattributed' : null,
-    url: (labels.source === 'vic_hansard' ? victorianSpeechSource({ labels, metadata })?.href : null) ?? r.origin?.url ?? null,
+    url: hearing?.url ??
+      (labels.source === 'vic_hansard' ? victorianSpeechSource({ labels, metadata })?.href : null) ?? r.origin?.url ?? null,
+    ...(hearing ? { hearing_citation: hearing.citation } : {}),
     labels, // kind / source / party / state / chamber — for chips + provenance caveats
     topics, // machine topic labels (multi-label; empty until the pass reaches this doc)
     metadata,
@@ -3114,7 +3122,6 @@ function briefPrerender(heading: string, description: string, summary: unknown, 
   return notice || links ? { prerender: answerBlock(heading, description, notice + links) } : {}
 }
 
-/** KB counters for the front-page meter, cached 5 minutes. */
 /**
  * The live index in numbers: the box's own counters (documents, passages)
  * plus two facet counts read off the catalog, documents by kind and speeches
@@ -3122,8 +3129,7 @@ function briefPrerender(heading: string, description: string, summary: unknown, 
  * than what the manifest said at the last sync. Speeches by parliament are
  * every record's parliament less the parliaments of the records that are not
  * speeches: a filter on all speeches (948,752 on 14 Oct) no longer answers,
- * and kind is one label per record, so the difference is exact. Cached five
- * minutes.
+ * and kind is one label per record, so the difference is exact. Fresh for one hour.
  */
 async function apiStats(env: Env, ctx: ExecutionContext, refresh = false): Promise<Response> {
   const wait = refresh ? AGGREGATE_WARM_TIMEOUT_MS : AGGREGATE_UPSTREAM_TIMEOUT_MS
@@ -3619,7 +3625,11 @@ async function cachedJson(
       }))
     }
     const out = withCacheStatus(cached, stale ? 'STALE' : 'HIT')
-    out.headers.set('cache-control', `public, max-age=${maxAge}`)
+    // Stats may be returned while the edge fetches a new breakdown. Do not
+    // give yesterday's totals a new hour in the reader's browser.
+    const ttl = cachePath === '/api/stats'
+      ? Math.min(maxAge, Math.floor((builtAt + maxAge * 1000 - Date.now()) / 1000)) : maxAge
+    out.headers.set('cache-control', ttl > 0 ? `public, max-age=${ttl}` : 'no-store')
     return out
   }
   return withCacheStatus((await rebuild()).clone(), 'MISS')
@@ -6284,6 +6294,7 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
   }
   const mixed = r.labels.speaker_type === 'multi_speaker'
   const speaker = mixed ? 'Several speakers' : r.speaker ?? 'Unknown speaker'
+  const recordTitle = mixed ? [r.debate || 'Parliamentary debate', speaker, date].filter(Boolean).join(' — ') : r.title
   // A committee transcript's speaker may be a witness, named as the transcript
   // names them (often surname only); their words are evidence, not a speech.
   const committee = r.labels.speaker_type === 'witness' || /committee/.test(String(r.labels.chamber ?? ''))
@@ -6321,7 +6332,7 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'Article',
-      headline: r.title,
+      headline: recordTitle,
       description,
       url: canonical,
       ...(date ? { datePublished: date } : {}),
@@ -6339,7 +6350,7 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
       portraitId,
       credit: await creditLine(env, portraitId),
     },
-    trail: docTrail(r.speaker, r.title),
+    trail: docTrail(r.speaker, recordTitle),
   }
 }
 

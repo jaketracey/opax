@@ -13,7 +13,7 @@ Sources (machine-readable, licence-clean, fetched with the honest OPAX UA):
                  Attribution is by PORTFOLIO only (no minister names).
   qld            Queensland ministerial media statements, statements.qld.gov.au
                  (whole-of-government CC BY 4.0, qld.gov.au/legal/copyright).
-                 Sequential ids /statements/<id>, ~106K statements, 1997-08 on.
+                 /statements/<id>, ~106K statements, 1997-08 on. Publication order can differ from ID order.
                  Minister + portfolio on every statement.
   vic            Premier of Victoria media centre, premier.vic.gov.au, CC BY 4.0.
                  sitemap.xml?page=1..N -> /api/tide/page?path=<slug> (JSON).
@@ -437,6 +437,48 @@ def fetch_qld_statement(session: PoliteSession, sid: int) -> Optional[dict]:
     )
 
 
+def qld_recent_ids(session: PoliteSession, since: str) -> set[int]:
+    """Find late publications on the newest-first listing. Never follow card URLs."""
+    # 12 cards/page. 16 pages cover the busiest observed 30-day lookback
+    # (176 cards, Aug-Dec 2026). Bound detail requests even if the layout changes.
+    recent: set[int] = set()
+    for page in range(1, 17):
+        url = "https://statements.qld.gov.au/" + (f"?pageIndex={page}" if page > 1 else "")
+        response = session.get(url, allow_redirects=False, timeout=12)
+        if response.status_code != 200:
+            raise RuntimeError(f"Queensland statement listing page {page}: HTTP {response.status_code}")
+        cards: dict[int, str] = {}
+        for blob in _LD_RE.findall(response.text):
+            try:
+                item = json.loads(blob)
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(item, dict) or item.get("@type") != "NewsArticle":
+                continue
+            match = re.fullmatch(r"/statements/([1-9][0-9]{0,8})", str(item.get("mainEntityOfPage")))
+            stamp = item.get("datePublished")
+            if not match or not isinstance(stamp, str):
+                continue
+            try:
+                datetime.fromisoformat(stamp)
+            except ValueError:
+                continue
+            day = _qld_publication_date(stamp)
+            if day:
+                cards[int(match[1])] = day
+        if not cards:
+            raise RuntimeError(f"Queensland statement listing page {page}: no dated statements")
+        listed = {sid for sid, day in cards.items() if day >= since}
+        if not listed - recent:
+            break
+        recent.update(listed)
+        if len(recent) > 192:
+            raise RuntimeError("Queensland listing exceeds the 192-statement check limit")
+        if len(listed) < len(cards):
+            break
+    return recent
+
+
 def run_qld(args) -> None:
     db = connect_db(args.db)
     ensure_table(db, TABLE, DDL, INDEXES)
@@ -448,6 +490,18 @@ def run_qld(args) -> None:
     todo = [i for i in ids if str(i) not in done]
     log(f"[qld] {len(todo):,} ids to probe ({len(done):,} already stored)")
     session = PoliteSession(min_interval=1.0 / args.rps)
+    _fetch_qld_ids(db, session, todo, args)
+    if args.include_listing and args.since:
+        # Do this after normal probes so that a listing outage cannot prevent
+        # acquisition. Skip stored and already attempted ids, including 404s.
+        listed = qld_recent_ids(session, args.since)
+        extra = sorted(i for i in listed if i not in ids and str(i) not in done)
+        log(f"[qld] {len(listed)} recently listed, {len(extra)} additional ids to check")
+        if extra:
+            _fetch_qld_ids(db, session, extra, args)
+
+
+def _fetch_qld_ids(db, session: PoliteSession, todo: list[int], args) -> None:
     found = kept = 0
     batch: list[dict] = []
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
@@ -833,6 +887,8 @@ def main() -> None:
     s.add_argument("--ids")
     s.add_argument("--stride", type=int, default=1)
     s.add_argument("--max-id", type=int, default=106_000)
+    s.add_argument("--include-listing", action="store_true",
+                   help="also check up to 16 pages of dated Queensland releases when --since is set")
     s.add_argument("--since", default=None)
     s.add_argument("--rps", type=float, default=1.0)
     s.add_argument("--workers", type=int, default=2)

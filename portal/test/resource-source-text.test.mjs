@@ -160,3 +160,26 @@ test('Victorian proof decisions with non-breaking spaces stay outside the member
   assert.equal(beforeChamberDecision(spoken + ' ' + published.replace('13', '14'), decision), null);
   assert.equal(beforeChamberDecision(spoken + ' ' + published + ' More.', decision), null);
 });
+
+test('Victorian proof notices stay separate even when the last sentence uses the same words', () => {
+  const speech = 'Here is how the previous item was reported. Members applauded.';
+  for (const notice of [
+    'Council divided on amendment:',
+    'Sitting suspended 12:59 pm until 2:01 pm.',
+    'Members applauded.',
+    'Business interrupted pursuant to resolution of Council of 21 December.',
+  ]) {
+    const published = notice.replaceAll(' ', '\u00a0');
+    assert.equal(beforeChamberDecision(speech + '\n\n' + published, notice), speech);
+    assert.equal(beforeChamberDecision(speech + ' ' + published + ' More text.', notice), null);
+  }
+});
+
+test('internal enrichment budget data stays out of published record metadata', async () => {
+  const doc = await readSource({body:field('Source text')}, 'speech-123', {
+    extra:{metadata:{date:'2026-12-20', enrichment_budget:{internal:true}}},
+    usermetadata:{classifications:[{labelset:'kind',label:'speech'}]},
+  });
+  assert.equal(doc.metadata.date,'2026-12-20');
+  assert.equal('enrichment_budget' in doc.metadata,false);
+});

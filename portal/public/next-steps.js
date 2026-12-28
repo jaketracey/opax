@@ -130,6 +130,18 @@ export function victorianSpeechSource(doc) {
   return { href, label: doc.metadata.proof === true ? 'Victorian Parliament · Proof Hansard' : 'Victorian Parliament · Hansard' };
 }
 
+// The API verified the turn against the published transcript. Reject mismatched cached fields.
+function estimatesCitation(doc) {
+  const hearing = doc?.hearing_citation;
+  if (doc?.labels?.source !== 'committee_senate' || doc.labels.chamber !== 'senate_committee' ||
+      doc.labels.state !== 'federal' || !/^\d{5}$/.test(hearing?.ref) ||
+      /^committees\/estimate\/(\d{5})\/lpdf\/\d{4,5}$/.exec(doc.metadata?.citation_anchor)?.[1] !== hearing.ref ||
+      typeof doc.metadata?.source_url !== 'string' || doc.metadata.source_url.replace(/^http:/, 'https:') !== doc.url ||
+      !doc.url.startsWith('https://parlinfo.aph.gov.au/') ||
+      !['Proof', 'Official'].includes(hearing.revision) || !/^(?:p\. \d+|pp\. \d+–\d+)$/.test(hearing.location)) return null;
+  return hearing;
+}
+
 /** The same source before and after hydration, and in the citation panel. */
 export function federalSpeechSource(slug, doc) {
   if (doc?.labels?.kind !== 'speech' || doc.labels.state !== 'federal') return null;
@@ -142,6 +154,10 @@ export function federalSpeechSource(slug, doc) {
     if (url.username || url.password) continue;
     if (url.hostname === 'parlinfo.aph.gov.au') {
       url.protocol = 'https:';
+      const hearing = estimatesCitation(doc);
+      if (hearing && url.href === doc.url) {
+        return { href: url.href, label: `${hearing.revision} Committee Hansard, ${hearing.location}` };
+      }
       if (/;query=Dataset(?:%3A|:)hansard[rs]/i.test(url.pathname)) {
         const chamber = doc.labels.chamber;
         if (url.href !== sittingUrl(chamber, doc.metadata?.date)) continue;
@@ -173,6 +189,9 @@ export function docNextSteps(doc, { personHref = () => '', searchHref = () => ''
   const billKey = String(doc?.metadata?.bill_key || '');
   if (/^[a-z0-9][a-z0-9-]{1,160}$/.test(billKey)) rows.push({ kind: 'Bill', href: `/bill/${encodeURIComponent(billKey)}`, text: text(doc.title) || 'The bill this text belongs to', meta: 'Status, stages and divisions' });
   if (kind !== 'speech') return rows;
+  const hearing = estimatesCitation(doc);
+  if (hearing) rows.push({ kind: 'Senate estimates', href: `/video/estimates/${hearing.ref}`,
+    text: 'Watch the hearing or ask about the evidence', meta: `Full recording · ${day(date)} · No matching timestamps` });
   // The caller's own attribution rule where it has one; else only a speech the record ties to one member.
   const named = Boolean(doc?.speaker) && (attributed ?? (doc.speaker_attribution !== 'unattributed'
     && !['witness', 'multi_speaker'].includes(doc?.labels?.speaker_type) && doc?.metadata?.person_id != null));

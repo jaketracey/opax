@@ -64,11 +64,11 @@ function harness({upstream, timeout = AbortSignal.timeout.bind(AbortSignal)} = {
     advance: ms => {now += ms;}, drain: async () => {await Promise.all(waits.splice(0));}};
 }
 
-test('fresh hit returns identical data and browser TTL without rebuilding or exposing storage TTL', async () => {
+test('fresh stats hit gives the browser only the remaining time before refresh', async () => {
   const h = harness(); h.seed('/api/stats', {resources: 10}, 3599);
   const out = await h.api.apiStats(h.env, h.ctx);
   assert.equal(out.headers.get('x-opax-cache'), 'HIT');
-  assert.equal(out.headers.get('cache-control'), 'public, max-age=3600');
+  assert.equal(out.headers.get('cache-control'), 'public, max-age=1');
   assert.deepEqual(await out.json(), {resources: 10});
   assert.equal(h.calls.length, 0); assert.equal(h.waits.length, 0); assert.equal(h.writes.length, 0);
 });
@@ -197,7 +197,8 @@ test('stats keeps its partial cold response but never overwrites complete stale 
   h.seed('/api/stats', {resources: 120, kinds: {speech: 100}}, 3601);
   const previous = h.rows.get('https://opax.com.au/api/stats');
   const stale = await h.api.apiStats(h.env, h.ctx);
-  assert.equal(stale.headers.get('x-opax-cache'), 'STALE'); await h.drain();
+  assert.equal(stale.headers.get('x-opax-cache'), 'STALE');
+  assert.equal(stale.headers.get('cache-control'), 'no-store'); await h.drain();
   assert.equal(h.rows.get('https://opax.com.au/api/stats'), previous);
 });
 

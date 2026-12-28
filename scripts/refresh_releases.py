@@ -10,9 +10,9 @@ Treasury ministers (`treasury`). NSW has its own step in daily_refresh.sh.
 
 Why this is a script and not four shell lines:
 
-  * PM transcripts and QLD statements have no listing. They are id probes (ids past the end
-    404), so the window has to come from the highest id already stored: PM `max-50 .. max+400`,
-    QLD `max-50 .. max+300` (the overlap re-probes ids the last run could not see yet).
+  * PM and QLD probe ids around the highest stored id: PM `max-50 .. max+400`, QLD
+    `max-50 .. max+300`. Queensland also lists statements by publication date. Check the
+    recent listing for delayed releases that fall outside the numeric window.
   * VIC reads the sitemap (oldest first, `lastmod`), Treasury follows the JSON:API `links.next`;
     both take `--limit` newest-first style windows.
   * The fetchers upsert on the natural key and never delete, and `words_sync` is idempotent (a
@@ -83,7 +83,10 @@ def fetch_argv(py: str, db_path: str | Path, source: str, since: str) -> list[st
     if source in ID_PROBES:
         default, before, after = ID_PROBES[source]
         top = max_source_id(db_path, source, default)
-        return base + ["--ids", f"{max(1, top - before)}-{top + after}", "--since", since]
+        window = ["--ids", f"{max(1, top - before)}-{top + after}", "--since", since]
+        if source == "qld":
+            window.append("--include-listing")
+        return base + window
     if source == "vic":
         return base + ["--limit", str(VIC_LIMIT), "--sitemap-pages", str(VIC_SITEMAP_PAGES), "--since", since]
     if source == "treasury":

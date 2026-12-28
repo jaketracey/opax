@@ -187,3 +187,31 @@ test('Victorian contributions keep the official fragment and proof status in the
     assert.equal(panel(wrong,true).querySelector('a'),null);
   }
 });
+
+test('estimates citations identify the hearing, original and verified proof page instead of a chamber debate', () => {
+  const href = 'https://parlinfo.aph.gov.au/parlInfo/search/display/display.w3p;query=Id%3A%22committees%2Festimate%2F30043%2F0000%22';
+  const doc = {slug:'speech-1631275', url:href, title:'Defence estimates', speaker:'Natasha Fox',
+    labels:{kind:'speech', state:'federal', chamber:'senate_committee', source:'committee_senate', speaker_type:'witness'},
+    metadata:{date:'2026-10-29', source_url:href, citation_anchor:'committees/estimate/30043/lpdf/1403'},
+    hearing_citation:{ref:'30043', revision:'Proof', location:'p. 79'}};
+  const fragment = JSDOM.fragment(render(doc));
+  assert.doesNotMatch(fragment.textContent,/Parliamentary Debates/);
+  for (const node of fragment.querySelectorAll('pre')) assert.match(node.textContent,/Proof.*p\. 79/);
+  assert.equal(fragment.querySelector('a').href, href);
+  const steps = nextSteps.docNextSteps(doc);
+  assert.ok(steps.some(row => row.href==='/video/estimates/30043'));
+  for (const ref of ['99999', '../30043']) {
+    const other = {...doc, hearing_citation:{...doc.hearing_citation,ref}};
+    assert.doesNotMatch(render(other), /p\. 79/);
+    assert.deepEqual(nextSteps.docNextSteps(other), []);
+  }
+});
+
+test('a debate involving several speakers never cites its legacy first speaker as the author', () => {
+  const doc = {slug:'speech-1205900', title:'Example MP — Bills — 2026-08-20', speaker:null,
+    labels:{kind:'speech',state:'federal',chamber:'senate',speaker_type:'multi_speaker'},
+    metadata:{date:'2026-08-20'}, debate:'Bills'};
+  const fragment = JSDOM.fragment(render(doc));
+  assert.doesNotMatch(fragment.textContent,/Example MP|author = |AU  - /);
+  for (const node of fragment.querySelectorAll('pre')) assert.match(node.textContent,/Several speakers/);
+});

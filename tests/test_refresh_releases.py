@@ -57,6 +57,8 @@ class WindowTests(unittest.TestCase):
         self.assertLess(pm.index("--db"), pm.index("pmtranscripts"))                  # --db is a top-level flag
         qld = rr.fetch_argv("py", self.db, "qld", "2026-09-15")
         self.assertEqual(qld[qld.index("--ids") + 1], "106045-106395")               # max-50 .. max+300
+        self.assertIn("--include-listing", qld)
+        self.assertNotIn("--include-listing", pm)
         vic = rr.fetch_argv("py", self.db, "vic", "2026-09-15")
         self.assertIn("--sitemap-pages", vic)
         self.assertEqual(vic[vic.index("--limit") + 1], "400")
