@@ -667,6 +667,7 @@ async function api(path, options) {
   const res = await fetch(path, init);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (path.split("?")[0] === "/api/stats" && res.headers?.get("x-opax-cache") === "STALE") return { ...data, stale: true };
   return data;
 }
 
@@ -14588,6 +14589,10 @@ async function exportSearch(format, btn) {
 
 function citePanelHTML(doc, details = sourceCitation(doc), speechSource = documentSpeechSource(doc)) {
   const kind = doc.labels?.kind || doc.kind;
+  // Older titles still name the first participant even where the full debate
+  // has since been identified as a contribution by several speakers.
+  const mixed = kind === "speech" && (doc.labels?.speaker_type === "multi_speaker" || doc.speaker_attribution === "multi_speaker");
+  if (mixed) doc = { ...doc, speaker: null, title: [doc.debate || "Parliamentary debate", "Several speakers", doc.metadata?.date].filter(Boolean).join(" — ") };
   if (kind === 'bill_text') {
     const citation = [doc.title, doc.metadata?.stage, doc.metadata?.date, safeUrl(doc.url) || opaxUrl(doc.slug)].filter(Boolean).join('. ');
     return `<h3>Source citation</h3><pre>${esc(citation)}</pre><p class="fineprint">Use the original bill document for authoritative wording and page or clause references.</p><button type="button" class="ui-button" data-doc-close="doc-cite">Close citations</button>`;
@@ -14610,8 +14615,9 @@ function citePanelHTML(doc, details = sourceCitation(doc), speechSource = docume
     const house = chamber === 'senate' ? ', Senate' : chamber === 'representatives' ? ', House of Representatives' : '';
     const chamberBit = state && state !== "federal"
       ? `Parliament of ${STATE_NAMES[state] || state}` : "Commonwealth, Parliamentary Debates" + house;
-    const aglc = `${chamberBit}, ${fmtDate(src.date)}${doc.speaker ? ` (${doc.speaker})` : ""} <${url}>.`;
-    const apa = `${family}${given ? `, ${given[0]}.` : ""} (${year || "n.d."}). ${doc.title}. Parliamentary record, Australia. OPAX. ${url}`;
+    const aglc = `${chamberBit}, ${fmtDate(src.date)}${mixed ? " (Several speakers)" : doc.speaker ? ` (${doc.speaker})` : ""} <${url}>.`;
+    const apa = mixed ? `${doc.title}. Parliamentary record, Australia. OPAX. ${url}`
+      : `${family}${given ? `, ${given[0]}.` : ""} (${year || "n.d."}). ${doc.title}. Parliamentary record, Australia. OPAX. ${url}`;
     citation = `
       <h3>AGLC-style</h3><pre>${esc(aglc)}</pre>
       <p class="fineprint">Check the official record for exact wording and page numbers.${speechSource
@@ -14644,6 +14650,14 @@ function sourceCitation(doc) {
   const meta = doc.metadata || {};
   const labels = doc.labels || {};
   const kind = labels.kind || doc.kind || doc.slug?.split("-")[0];
+  if (kind === "speech" && labels.state === "federal" && /^(senate|house|joint)_committee$/.test(labels.chamber)) {
+    const original = documentSpeechSource(doc);
+    const type = { senate_committee: "Senate", house_committee: "House", joint_committee: "Joint" }[labels.chamber];
+    const date = fmtDate(meta.date);
+    const description = [type + " committee evidence", date, original?.label].filter(Boolean).join(" · ");
+    return { description, date, linkLabel: original?.label || "Open Hansard", sourceUrl: original?.href,
+      qualification: "Check the published transcript for corrections.", exportFields: { citationType: type + " committee evidence" } };
+  }
   if (kind === "speech" || kind === "division" || kind === "bill_text") return null;
   const sourceUrl = safeUrl(doc.url) || safeUrl(meta.source_url);
   const award = kind === "grant_award";
@@ -15155,7 +15169,7 @@ async function openDocPage(slug, manageFocus) {
     $("doc-cite-panel").innerHTML = citePanelHTML(doc, citation, speechSource);
     if (isSpeech && doc.labels?.source === "vic_hansard" && doc.metadata?.chamber_decision) {
       $("doc-caveat").hidden = false;
-      $("doc-caveat").textContent = "Chamber decision recorded after this speech — " + doc.metadata.chamber_decision;
+      $("doc-caveat").textContent = "Chamber record after this speech — " + doc.metadata.chamber_decision;
     }
     if (isSpeech && doc.labels?.source === "openaustralia") {
       $("doc-caveat").hidden = false;
@@ -16996,7 +17010,10 @@ let liveStatsUnavailable = false;
 function renderSearchInventory() {
   const live = liveStats || {};
   if (Number.isSafeInteger(live.resources) && Number.isSafeInteger(live.paragraphs)) {
-    $("stats-intro").textContent = `Live search covers ${live.resources.toLocaleString("en-AU")} documents and ${live.paragraphs.toLocaleString("en-AU")} passages.`;
+    const intro = live.stale ? "The cached search index shows" : "Search covers";
+    $("stats-intro").textContent = `${intro} ${live.resources.toLocaleString("en-AU")} documents and ${live.paragraphs.toLocaleString("en-AU")} passages.`;
+  } else {
+    $("stats-intro").textContent = "Explore Australia’s public records by collection, publisher and year.";
   }
   const snapshot = corpusManifest?.refresh?.resource_counts;
   const date = fmtDate(corpusManifest?.version);
@@ -17024,7 +17041,8 @@ function renderSearchInventory() {
     ? "Documents by type" : `Documents by type · ${date} snapshot`;
   $("stats-live").textContent = liveStatsUnavailable
     ? "Some live counts are unavailable. You can still browse the published snapshots."
-    : liveStats ? "Live counts are refreshed every five minutes." : "Checking live totals…";
+    : live.stale ? "Showing cached totals while the search counts are updating."
+    : liveStats ? "Search totals can differ from the dated collection snapshots above." : "Checking search totals…";
   $("stats-live-index").hidden = !kinds && !live.speeches_by_state;
 }
 
@@ -17069,7 +17087,7 @@ function loadLiveStats(attempt = 0) {
       liveStatsUnavailable = false;
       renderCorpusMeter();
       renderSearchInventory();
-      if ((!s.kinds || !s.speeches_by_state) && attempt < 6) setTimeout(() => loadLiveStats(attempt + 1), 60000);
+      if ((s.stale || !s.kinds || !s.speeches_by_state) && attempt < 6) setTimeout(() => loadLiveStats(attempt + 1), 60000);
     })
     .catch(() => {
       liveStatsUnavailable = true;

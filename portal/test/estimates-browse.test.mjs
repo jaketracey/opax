@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { build } from 'esbuild';
+import { JSDOM } from 'jsdom';
 import { workerFetch } from './helpers/worker-fetch.mjs';
 
 // src/*.ts imports without extensions, so the module is bundled as the Worker is.
@@ -157,6 +158,42 @@ test('/estimates/2026-10 lists its transcripts by committee and day from the rec
   } finally { restore(); }
 });
 
+test('the round links each video-only hearing without inventing a transcript, Ask page or extra hearing day', async () => {
+  const restore = stubKb();
+  try {
+    const { html } = await page('/estimates/2026-10');
+    const doc = JSDOM.fragment(main(html));
+    const section = doc.querySelector('#recordings');
+    assert.ok(section && doc.querySelector('a[href="#recordings"]'));
+    assert.equal(doc.querySelectorAll('#transcripts .hub-hearing-days li').length, 14);
+    assert.equal(section.querySelectorAll('li').length, 2);
+    assert.match(section.textContent, /doesn’t yet have Hansard/);
+    const { recordings } = read('hubs/estimates-video.json');
+    for (const h of recordings.filter(r => r.date === '2026-10-29')) {
+      assert.ok(!doc.querySelector('a[href="/video/estimates/' + h.ref + '"]'));
+      for (const v of h.videos) {
+        const a = section.querySelector('a[href="https://www.youtube.com/watch?v=' + v.id + '"]');
+        assert.ok(a.getAttribute('aria-label').includes(h.committee + ' · 29 Oct 2026'));
+      }
+    }
+    assert.equal(section.querySelectorAll('a').length, 3);
+    assert.doesNotMatch(main((await page('/estimates/2026-05')).html), /id="recordings"|href="#recordings"/);
+  } finally { restore(); }
+});
+
+test('a newly indexed transcript keeps the original recording without a stale video-only label', async () => {
+  const restore = stubKb();
+  try {
+    const dated = { ref: '30123', committee: 'Economics', date: '2026-06-04', videos: [{ id: 'sampleVid01' }] };
+    const recordings = [dated, { ...dated, date: '2026-05-01' }, { ...dated, committee: 'Other' }];
+    const res = await workerFetch('/estimates/2026-05', KB, {}, { assets: { '/hubs/estimates-video.json': { hearings: [], recordings } } });
+    const doc = JSDOM.fragment(main(await res.text()));
+    assert.equal(doc.querySelectorAll('a[href="https://www.youtube.com/watch?v=sampleVid01"]').length, 1);
+    assert.ok(doc.querySelector('#committee-economics a[aria-label*="Economics · 4 Jun 2026"]'));
+    assert.ok(!doc.querySelector('#recordings'));
+  } finally { restore(); }
+});
+
 test('an older round reads the same way; an unknown round is not found; a knowledge box outage says so', async () => {
   const restore = stubKb();
   try {
@@ -175,6 +212,7 @@ test('an older round reads the same way; an unknown round is not found; a knowle
     const out = await page('/estimates/2026-10');
     assert.equal(out.status, 200);
     assert.match(main(out.html), /Transcripts could not be loaded\./);
+    assert.match(main(out.html), /id="recordings"/);
     assert.match(main(out.html), /not payments/);
   } finally { down(); }
   // No knowledge box at all (a local Worker): the calendar still renders.

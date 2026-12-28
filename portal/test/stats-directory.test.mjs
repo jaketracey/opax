@@ -60,3 +60,18 @@ test('live figures include bill text and future record kinds, snapshot fallback 
   assert.match(caption.textContent, /snapshot/);
   assert.match($('stats-parliaments').textContent, /unavailable/);
 });
+
+test('the index distinguishes cached counts from current ones and clears superseded totals', () => {
+  const {ctx, $} = setup();
+  ctx.liveStats = {resources:12345, paragraphs:34567, stale:true, kinds:{speech:20}};
+  ctx.renderSearchInventory();
+  assert.match($('stats-intro').textContent, /cached/i);
+  assert.match($('stats-live').textContent, /updating/i);
+  ctx.liveStats = {resources:23456, paragraphs:35678, kinds:{speech:30}, speeches_by_state:{vic:30}};
+  ctx.renderSearchInventory();
+  assert.match($('stats-intro').textContent, /23,456 documents/);
+  assert.doesNotMatch($('stats-live').textContent, /five minutes|updating/i);
+  ctx.liveStats = {resources:23456};
+  ctx.renderSearchInventory();
+  assert.doesNotMatch($('stats-intro').textContent, /35,678/);
+});

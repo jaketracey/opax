@@ -60,14 +60,14 @@ function card(h: Hearing) {
   </a>`
 }
 
-function watchLinks(h: Recording) {
+export function watchLinks(h: Recording) {
   return h.videos.map((v,i) => {
     const label = h.videos.length === 1 ? 'Watch' : 'Part ' + (i+1)
     return `<a aria-label="${label} · ${esc(fullTitle(h))} on YouTube" href="${watchUrl(v.id)}">${label}</a>`
   }).join(' · ')
 }
 
-function recordingLinks(recordings: Recording[]) {
+export function recordingLinks(recordings: Recording[]) {
   return `<p>OPAX doesn’t yet have Hansard for ${recordings.length === 1 ? 'this hearing' : 'these hearings'}. Watch on Parliament’s YouTube channel.</p>
     <ul class="ui-list" role="list">${recordings.map(h => `<li>${esc(fullTitle(h))} · ${watchLinks(h)}</li>`).join('')}</ul>`
 }

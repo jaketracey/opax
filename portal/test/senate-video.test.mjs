@@ -117,6 +117,17 @@ test('titles the channel prints with a comma before the year, or month first, st
   assert.equal(matchSenator('Other Price', '2022-07-27', price), null);
 });
 
+test('a day-first range describes the whole recording, never one sitting', () => {
+  const item = {id: 'lXfHPvyOVgI', title: 'Senate Discovery: 28 March to 8 April 2022', published: '2022-04-14T06:16:45Z'};
+  const [row] = mergeRows([{...item, date: '2022-04-08'}], [], roster);
+  assert.equal(row.date, null);
+  assert.equal(row.title, item.title);
+  assert.equal(row.published, item.published);
+  assert.equal(parseDay('Senate Discovery: 4 – 8 April, 2022'), null);
+  assert.equal(parseDay('28 March 2022 and 8 April 2022'), null);
+  assert.equal(parseDay('Senate Discovery: 8 April 2022'), '2022-04-08');
+});
+
 test('reviewed date corrections: applied by id, re-matched, and loud when stale (speeches-press-008, -010)', async () => {
   const {load} = await import('../../scripts/corrections/apply.mjs');
   const entries = load('senate_video');

@@ -2765,8 +2765,8 @@ article.mx-page .mx-section { margin-top: var(--space-section); }
   border-bottom: var(--border-hairline) solid var(--divider-subtle); font-weight: inherit; vertical-align: top;
 }
 .coverage-table thead th { background: var(--paper-sunken); font: var(--type-strong); }
-.coverage-table tr > :first-child { width: 49%; }
-.coverage-table tr > :last-child { width: 18%; text-align: right; }
+.coverage-table tr > :where(:first-child) { width: 49%; }
+.coverage-table tr > :where(:last-child) { width: 18%; text-align: right; }
 .coverage-table tbody td { color: var(--ink-soft); }
 .coverage-table th > a { font: var(--type-subheading); color: var(--bronze-ink); text-decoration: none; }
 .coverage-table td b { display: block; color: var(--ink); font: var(--type-subheading); font-variant-numeric: tabular-nums; }
