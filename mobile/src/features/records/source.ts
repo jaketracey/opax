@@ -3,6 +3,7 @@
 // one, and the notes on the text, in plain words.
 import type { SourceCitation, SourceOriginal } from '../../design/primitives';
 import { formatDate } from '../../design/format';
+import { committeeReference } from './committee';
 import { recordDate, recordKind, type DocumentRecord } from './model';
 
 const host = (url: string | null) => {
@@ -51,7 +52,14 @@ export function recordSource(doc: DocumentRecord): RecordSource {
   const kind = doc.labels.kind ?? '';
   const federal = (doc.labels.state ?? 'federal') === 'federal';
   const where = host(doc.url);
+  const committee = committeeReference(doc);
   const notes = [
+    doc.hearingCitation?.revision === 'Proof'
+      ? 'Proof Hansard may be corrected before the official transcript is published.'
+      : null,
+    doc.labels.speaker_type === 'multi_speaker'
+      ? 'This record includes several speakers. Check who said each passage before quoting it.'
+      : null,
     doc.labels.source === 'openaustralia' ? OPENAUSTRALIA_NOTE : null,
     kind === 'bill_text'
       ? doc.metadata.complete === false
@@ -73,17 +81,18 @@ export function recordSource(doc: DocumentRecord): RecordSource {
   if (kind === 'speech' || kind === 'division')
     return {
       citation: {
-        label: 'Hansard',
+        label: committee ?? 'Hansard',
         title:
-          doc.labels.source === 'openaustralia'
+          committee ??
+          (doc.labels.source === 'openaustralia'
             ? 'Hansard, via OpenAustralia'
             : doc.labels.source === 'zenodo'
               ? 'Hansard, via the Zenodo federal speech archive'
-              : 'Hansard',
+              : 'Hansard'),
       },
       // Only federal Hansard's terms are verified (Sources and licences).
       ...(federal ? { licence: 'CC BY-NC-ND', licenceDataset: 'hansard' } : {}),
-      original: 'Hansard',
+      original: committee ? 'Committee Hansard' : 'Hansard',
       notes,
     };
   if (kind === 'bill_text')
@@ -125,7 +134,11 @@ export function recordOriginal(doc: DocumentRecord): SourceOriginal | null {
   if (!doc.url) return null;
   const source = recordSource(doc);
   const day = recordDate(doc);
-  const what = kindWords[recordKind(doc)] ?? 'record';
+  const what = committeeReference(doc)
+    ? 'committee evidence'
+    : doc.labels.speaker_type === 'multi_speaker'
+      ? 'debate'
+      : (kindWords[recordKind(doc)] ?? 'record');
   return {
     label: source.original,
     url: doc.url,

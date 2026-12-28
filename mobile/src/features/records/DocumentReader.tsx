@@ -67,6 +67,7 @@ import { CachedPortrait } from '../CachedPortrait';
 import { isOrganisation } from '../money-public/privacy';
 import { useIsMyMember } from '../your-mp/useIsMyMember';
 import { titleSubject } from './citations';
+import { committeeSpeech } from './committee';
 import type { Records } from './data';
 import {
   isVerbatimText,
@@ -180,7 +181,10 @@ function useSpeaker(doc: DocumentRecord | null) {
       controller.abort();
     };
   }, []);
-  const wanted = !!doc?.speaker && doc.labels.speaker_type !== 'witness';
+  const wanted =
+    !!doc?.speaker &&
+    doc.labels.speaker_type !== 'witness' &&
+    (!committeeSpeech(doc.labels) || doc.labels.speaker_type === 'member');
   const slug = doc?.slug ?? null;
   useEffect(() => {
     if (!slug || !wanted || directory) return;
@@ -718,8 +722,9 @@ function ReaderHeader({
       ) : null}
       {!hasText ? (
         <Text variant="body" tone="inkSoft" style={styles.block}>
-          The text of this record isn&apos;t held in OPAX. The original is
-          linked from its source line.
+          {doc.url
+            ? 'OPAX doesn’t have the text. Open the original from the source line below.'
+            : 'OPAX doesn’t have the text or a link to the original.'}
         </Text>
       ) : null}
       <View style={styles.beforeText} />

@@ -13,12 +13,18 @@ import {
 import { formatDate } from '../../design/format';
 import { chamberName, jurisdictionName } from '../../design/parliament';
 import { titleSubject } from './citations';
+import {
+  committeeSpeech,
+  estimateSource,
+  type HearingCitation,
+} from './committee';
 
 export interface DocumentRecord {
   slug: string;
   title: string;
   speaker: string | null;
   url: string | null;
+  hearingCitation?: HearingCitation;
   labels: Record<string, string>;
   topics: string[];
   metadata: Record<string, unknown>;
@@ -97,23 +103,53 @@ function sourceLink(value: unknown): string | null {
   }
 }
 export function decodeDocument(value: unknown): DocumentRecord {
-  const raw = object(value),
-    labels = object(raw.labels);
+  const raw = object(value);
+  const labels = Object.fromEntries(
+    Object.entries(object(raw.labels)).map(([key, value]) => [
+      key,
+      text(value),
+    ]),
+  );
+  const metadata = object(raw.metadata ?? {});
   const slug = recordSlug(raw.slug);
   const kind = text(labels.kind ?? slug.split('-')[0]);
+  let title = nonempty(raw.title);
+  // An older title can still start with the first speaker's name after the
+  // record has been reclassified as a whole debate.
+  const mixed =
+    kind === 'speech' &&
+    [
+      raw.speaker_type,
+      labels.speaker_type,
+      raw.speaker_attribution,
+      metadata.speaker_attribution,
+    ].includes('multi_speaker');
+  if (mixed) {
+    labels.speaker_type = 'multi_speaker';
+    const { body, date } = storedParts(title);
+    const subject =
+      optionalText(raw.debate) ??
+      (body.slice(1).join(' — ') || 'Parliamentary debate');
+    title = ['Several speakers', subject, date].filter(Boolean).join(' — ');
+  } else if (kind === 'speech' && raw.speaker_type === 'witness') {
+    labels.speaker_type = 'witness';
+  }
   return {
     slug,
-    title: nonempty(raw.title),
+    title,
     speaker:
-      kind === 'division' || kind === 'bill_text'
+      kind === 'division' || kind === 'bill_text' || mixed
         ? null
         : (optional(text)(raw.speaker) ?? null),
-    url: sourceLink(raw.url),
-    labels: Object.fromEntries(
-      Object.entries(labels).map(([key, value]) => [key, text(value)]),
+    ...estimateSource(
+      labels,
+      metadata,
+      sourceLink(raw.url),
+      raw.hearing_citation,
     ),
+    labels,
     topics: array(text)(raw.topics ?? []),
-    metadata: object(raw.metadata ?? {}),
+    metadata,
     summary: optional(text)(raw.summary) ?? null,
     text: text(raw.text),
     ...againstParty(kind, raw.voted_against_party),
@@ -523,8 +559,15 @@ export function metaLine(
   const place = jurisdictionName(rec.labels?.state);
   const stage =
     kind === 'bill_text' ? plainTitle(field(rec, 'stage_label')) : '';
+  const role = rec.labels?.speaker_type;
+  const kindLabel =
+    role === 'multi_speaker'
+      ? 'Several speakers'
+      : role === 'witness' && rec.labels && committeeSpeech(rec.labels)
+        ? 'Witness evidence'
+        : kindNames[kind];
   return [
-    bare || kindTitle ? null : (kindNames[kind] ?? null),
+    bare || kindTitle ? null : (kindLabel ?? null),
     stage || null,
     bare
       ? null

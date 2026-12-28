@@ -1,5 +1,6 @@
 import { decodeEntities } from '../../api/passage-text';
 import type { DocumentRecord } from './model';
+import { committeeReference } from './committee';
 // Ports of portal/public/app.js splitName, fmtDate, titleSubject, bibtexFor,
 // risFor and citePanelHTML. Tests execute those web functions for parity.
 const MONTHS = [
@@ -125,15 +126,19 @@ export function citationsFor(doc: DocumentRecord, context: CitationContext) {
   const d = typeof doc.metadata.date === 'string' ? doc.metadata.date : '',
     year = d.slice(0, 4),
     { family, given } = splitName(doc.speaker);
+  const committee = committeeReference(doc);
+  const several = doc.labels.speaker_type === 'multi_speaker';
   const state = doc.labels.state,
     chamber =
       state && state !== 'federal'
         ? `Parliament of ${STATE_NAMES[state] || state}`
-        : 'Commonwealth, Parliamentary Debates';
+        : committee
+          ? `Commonwealth, ${committee}`
+          : 'Commonwealth, Parliamentary Debates';
   const url = `${context.origin}/doc/${doc.slug}`;
   const src = {
     slug: doc.slug,
-    title: doc.title,
+    title: committee ? `${doc.title}. ${committee}` : doc.title,
     speaker: doc.speaker,
     date: d,
     sourceUrl: doc.url,
@@ -160,14 +165,18 @@ export function citationsFor(doc: DocumentRecord, context: CitationContext) {
       id: 'aglc',
       label: 'AGLC-style',
       extension: 'txt',
-      text: `${chamber}, ${citeDate(d)}${doc.speaker ? ` (${doc.speaker})` : ''} <${url}>.`,
-      note: 'For AGLC-compliant page references, use the official record via the source link. OPAX never invents Hansard page numbers.',
+      text: `${chamber}, ${citeDate(d)}${several ? ' (Several speakers)' : doc.speaker ? ` (${doc.speaker})` : ''} <${url}>.`,
+      note: doc.hearingCitation
+        ? 'Page references use the printed Committee Hansard. Check the original before quoting.'
+        : 'For AGLC-compliant page references, use the official record via the source link. OPAX never invents Hansard page numbers.',
     },
     {
       id: 'apa',
       label: 'APA 7',
       extension: 'txt',
-      text: `${family}${given ? `, ${given[0]}.` : ''} (${year || 'n.d.'}). ${decodeEntities(doc.title)}. Parliamentary record, Australia. OPAX. ${url}`,
+      text: several
+        ? `${decodeEntities(src.title)}. (${year || 'n.d.'}). Parliamentary record, Australia. OPAX. ${url}`
+        : `${family}${given ? `, ${given[0]}.` : ''} (${year || 'n.d.'}). ${decodeEntities(src.title)}. Parliamentary record, Australia. OPAX. ${url}`,
     },
     {
       id: 'bibtex',

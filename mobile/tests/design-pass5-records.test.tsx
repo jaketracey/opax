@@ -218,6 +218,27 @@ test('one meta line says the kind and the chamber; the date is in the source lin
   await act(async () => view.unmount());
 });
 
+test.each([true, false])(
+  'missing text offers the original only when linked (%s)',
+  async (linked) => {
+    jest.mocked(records.document).mockResolvedValue(
+      record({
+        ...speech,
+        text: '',
+        summary: null,
+        url: linked ? 'https://example.org/original' : null,
+      }),
+    );
+    const view = await mount(<DocumentReader />);
+    expect(text(view)).toContain(
+      linked
+        ? 'Open the original from the source line'
+        : 'or a link to the original',
+    );
+    await act(async () => view.unmount());
+  },
+);
+
 test('the speaker is a person row with their party, opening their profile', async () => {
   const view = await mount(<DocumentReader />);
   const row = view.root.findByType(PersonRow);
