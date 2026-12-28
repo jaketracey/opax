@@ -16,6 +16,7 @@ import { HearingTranscripts, transcriptTitle } from './report-transcripts';
 import { officialReports } from './official';
 import {
   figures,
+  hasStaffBreakdown,
   metaLine,
   sections,
   source,
@@ -236,6 +237,8 @@ export function ReportContent({
     [report, transcriptsMissing],
   );
   const stats = useMemo(() => figures(report), [report]);
+  const staff =
+    hasStaffBreakdown(report) && parts.find((part) => part.id === 'staff');
   const original = source(report);
   return (
     <DisclosureProvider>
@@ -319,6 +322,14 @@ export function ReportContent({
               </View>
             ))}
           </View>
+        ) : null}
+        {staff && staff.count ? (
+          <Link
+            title={`Compare all ${formatCount(staff.count)} staff figures`}
+            detail="By group or reporting period"
+            onPress={() => jump('staff')}
+            testID="report-compare-staff"
+          />
         ) : null}
         <View
           style={[
