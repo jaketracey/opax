@@ -2,6 +2,7 @@ import {
   candidateRows,
   censusHeadline,
   censusOtherRows,
+  electionOutcome,
   electionSummary,
   electionTitle,
   electionsNewestFirst,
@@ -169,4 +170,53 @@ test('Census headline needs its year; the rest keep the label order', () => {
   expect(censusOtherRows({ indicators }).map((r) => r.label)).toEqual([
     'Born overseas',
   ]);
+});
+
+test('only show the winning difference for a complete final two-candidate count', () => {
+  const a = candidate(
+    'A',
+    'Unknown',
+    [vote('primary', 39, 100), vote('tcp', 52, 100)],
+    true,
+  );
+  const b = candidate('B', null, [
+    vote('primary', 43, 100),
+    vote('tcp', 48, 100),
+  ]);
+  const c = candidate('C', 'IND', [vote('primary', 18, 100)]);
+  const base = { ...election([a, b, c]), vacancies: 1 };
+  expect(electionOutcome(base)).toBe(
+    'A won by 4 votes after preferences. B led on first preferences.',
+  );
+  expect(candidateRows(base)[1]).toMatchObject({
+    afterCount: '52',
+    party: null,
+  });
+  expect(electionSummary(base, 'federal').winner?.party).toBeNull();
+  for (const patch of [
+    { status: 'provisional' },
+    { vacancies: 2 },
+    { vacancies: undefined },
+    { candidates: [a, c] },
+    { candidates: [a, { ...b, elected: true }] },
+    { candidates: [a, { ...b, votes: [vote('tpp', 48, 100)] }] },
+    { candidates: [a, { ...b, votes: [vote('tcp', 48, 101)] }] },
+    { candidates: [a, { ...b, votes: [vote('tcp', 49, 100)] }] },
+    { candidates: [a, { ...b, votes: [vote('tcp', 48, null)] }] },
+    {
+      candidates: [
+        { ...a, votes: [vote('tcp', 50, 100)] },
+        { ...b, votes: [vote('tcp', 50, 100)] },
+      ],
+    },
+  ])
+    expect(electionOutcome({ ...base, ...patch })).toBeNull();
+  for (const last of [
+    { ...c, votes: [] },
+    { ...c, votes: [vote('primary', 43)] },
+  ]) {
+    expect(electionOutcome({ ...base, candidates: [a, b, last] })).toBe(
+      'A won by 4 votes after preferences.',
+    );
+  }
 });

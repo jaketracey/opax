@@ -27,6 +27,10 @@ export function electionTitle(
     : `${when} state election`;
 }
 
+function candidateParty(code: string | null) {
+  return code?.trim().toLowerCase() === 'unknown' ? null : partyFromCode(code);
+}
+
 export interface ElectionWinner {
   name: string;
   /** The party's name; null when the result file records none. */
@@ -56,7 +60,7 @@ export function electionSummary(
       ? {
           name: one.name,
           // Result files carry codes ("ALP"): the party's name, never a code.
-          party: partyFromCode(one.party),
+          party: candidateParty(one.party),
           personId: one.person_id,
         }
       : null,
@@ -102,6 +106,55 @@ function formalFor(candidates: readonly Candidate[], kind: RegExp) {
   return candidates.reduce((sum, c) => sum + (count(c, kind)?.votes ?? 0), 0);
 }
 
+// TCP uses the finalists in this seat. A two-party count may involve
+// different candidates, so never substitute it to infer a winning margin.
+export function electionOutcome(record: ElectionRecord): string | null {
+  if (
+    record.status !== 'final' ||
+    record.vacancies !== 1 ||
+    record.candidates.filter((c) => c.elected).length !== 1
+  )
+    return null;
+  const counts = (kind: RegExp) =>
+    record.candidates.flatMap((candidate) =>
+      candidate.votes
+        .filter((v) => kind.test(v.kind))
+        .map((v) => ({ candidate, ...v })),
+    );
+  const valid = (v: { votes: number }) =>
+    Number.isSafeInteger(v.votes) && v.votes >= 0;
+  const final = counts(AFTER).sort((a, b) => b.votes - a.votes);
+  const [winner, other] = final;
+  if (
+    final.length !== 2 ||
+    !winner ||
+    !other ||
+    !final.every(valid) ||
+    !winner.candidate.elected ||
+    other.candidate.elected ||
+    winner.votes <= other.votes ||
+    winner.denominator !== other.denominator ||
+    winner.denominator !== winner.votes + other.votes
+  )
+    return null;
+  const lead = winner.votes - other.votes;
+  const result = `${winner.candidate.name} won by ${formatCount(lead)} ${lead === 1 ? 'vote' : 'votes'} after preferences.`;
+  const first = counts(FIRST).sort((a, b) => b.votes - a.votes);
+  const [leader, runnerUp] = first;
+  if (
+    leader &&
+    runnerUp &&
+    first.length === record.candidates.length &&
+    new Set(first.map((v) => v.candidate)).size === first.length &&
+    first.every(valid) &&
+    !leader.candidate.elected &&
+    leader.votes > runnerUp.votes
+  ) {
+    return `${result} ${leader.candidate.name} led on first preferences.`;
+  }
+  return result;
+}
+
 export interface CandidateRow {
   name: string;
   party: string | null;
@@ -112,6 +165,7 @@ export interface CandidateRow {
   firstVotes: number;
   /** "67.8%", for the two finalists only. */
   after: string | null;
+  afterCount: string | null;
 }
 
 /**
@@ -136,7 +190,7 @@ export function candidateRows(record: ElectionRecord): CandidateRow[] {
       return {
         row: {
           name: c.name,
-          party: c.party,
+          party: candidateParty(c.party),
           personId: c.person_id,
           elected: c.elected,
           first: first
@@ -145,6 +199,8 @@ export function candidateRows(record: ElectionRecord): CandidateRow[] {
               : `${formatCount(first.votes)} (${firstShare.toFixed(1)}%)`
             : null,
           firstVotes: first?.votes ?? -1,
+          afterCount:
+            after && finalists.length === 2 ? formatCount(after.votes) : null,
           after: afterShare === null ? null : `${afterShare.toFixed(1)}%`,
         },
         ballot: c.ballot_position ?? Number.MAX_SAFE_INTEGER,
