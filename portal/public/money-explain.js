@@ -796,7 +796,7 @@ function registersHTML(flow, matches) {
   if (!matches) return '';
   const parts = [
     matches.meetings ? plural(matches.meetings, 'ministerial diary meeting') : '',
-    matches.lobbyists ? plural(matches.lobbyists, 'registered lobbying firm') : '',
+    matches.lobbyists ? plural(matches.lobbyists, 'lobbying record') : '',
     matches.registrations ? plural(matches.registrations, 'Foreign Influence Transparency Scheme registration') : '',
   ].filter(Boolean);
   const links = [

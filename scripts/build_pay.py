@@ -383,17 +383,14 @@ def build(args, raw=None, oa=None, roster=None):
 
     # Spells per person: service (end inclusive: a senator's term runs to 30
     # June and the next starts 1 July) and offices (end is the changeover day).
-    service = defaultdict(list)
-    chamber = {}
+    service = defaultdict(lambda: defaultdict(list))
     for row in raw["service"]:
         start = parse(row["DateStart1"])
         if not start:
             continue
         end = parse(row["DateEnd1"])
-        service[row["PHID"].upper()].append((start, end + timedelta(days=1) if end else OPEN))
-        key = row["PHID"].upper()
-        if key not in chamber or start >= chamber[key][0]:
-            chamber[key] = (start, "senate" if row.get("MpOrSenator") == "Senator" else "representatives")
+        house = "senate" if row.get("MpOrSenator") == "Senator" else "representatives"
+        service[row["PHID"].upper()][house].append((start, end + timedelta(days=1) if end else OPEN))
 
     held = defaultdict(list)  # phid -> [(start, end, office_id, title)]
     skipped = defaultdict(int)
@@ -530,24 +527,31 @@ def build(args, raw=None, oa=None, roster=None):
     people, names, current = {}, defaultdict(set), []
     for person in raw["individuals"]:
         phid = person["PHID"].upper()
-        spans = [[max(a, start_day), min(b, as_of + timedelta(days=1))] for a, b in merged(service.get(phid, []))]
+        # Merge consecutive terms within each chamber only. A member can
+        # change houses without a break in their entitlement.
+        spans = sorted((max(a, start_day), min(b, as_of + timedelta(days=1)), house)
+                       for house, terms in service.get(phid, {}).items()
+                       for a, b in merged(terms))
         spans = [span for span in spans if span[1] > span[0]]
         if not spans:
             continue
         mine = held.get(phid, [])
         edges = set()
-        for a, b in spans:
+        for a, b, _ in spans:
             edges |= {a, b}
         for a, b, _, _ in mine:
             edges |= {a, b}
         edges |= set(step_days) | period_days
-        first, last = spans[0][0], spans[-1][1]
+        first, last = spans[0][0], max(end for _, end, _ in spans)
         edges |= {date(year, 7, 1) for year in range(first.year, last.year + 2)}
         edges = sorted(edge for edge in edges if first <= edge <= last)
 
         spells, by_year = [], defaultdict(float)
         for a, b in zip(edges, edges[1:]):
-            if not any(s <= a < e for s, e in spans):
+            # On a shared changeover day the newer appointment takes over.
+            # One sweep across both houses keeps that day in the total once.
+            chamber = next((house for s, e, house in reversed(spans) if s <= a < e), None)
+            if chamber is None:
                 continue
             office_ids = {oid for s, e, oid, _ in mine if s <= a < e}
             pct, salary, setters, assumed = rate(a, office_ids)
@@ -568,7 +572,7 @@ def build(args, raw=None, oa=None, roster=None):
                     shadow_job = next((t for s, e, o, t in mine if o == "shadow_minister" and s <= a < e), "")
                     title = f"{shadow_job} (Shadow Cabinet)" if shadow_job else "Shadow Cabinet Minister"
                 titles.append(title)
-            post = " + ".join(titles) if titles else ("Senator" if chamber.get(phid, (None, ""))[1] == "senate" else "Member of Parliament")
+            post = " + ".join(titles) if titles else ("Senator" if chamber == "senate" else "Member of Parliament")
             year_days = (date(fy_start(a) + 1, 7, 1) - date(fy_start(a), 7, 1)).days
             by_year[fy_start(a)] += salary * (b - a).days / year_days
             if spells and spells[-1]["post"] == post and spells[-1]["pct"] == pct and spells[-1]["to"] == a:
@@ -577,7 +581,8 @@ def build(args, raw=None, oa=None, roster=None):
             else:
                 spells.append({"from": a, "to": b, "post": post, "pct": pct, "salary": salary, "assumed": assumed})
 
-        sitting = spans[-1][1] > as_of
+        sitting = last > as_of
+        last_chamber = next(house for _, end, house in reversed(spans) if end == last)
         spellings = by_pid.get(oa.get(phid, ("", []))[0], [])
         opax = page_row(spellings, display_names(person))
         oa_names = oa.get(phid, ("", []))[1]
@@ -599,8 +604,8 @@ def build(args, raw=None, oa=None, roster=None):
         last_spell = spells[-1]
         entry = {
             "name": name, "pid": str(opax["pid"]) if opax and opax.get("pid") else None, "party": party,
-            "chamber": chamber.get(phid, (None, None))[1], "from": first.isoformat(),
-            "to": None if sitting else (spans[-1][1] - timedelta(days=1)).isoformat(), "sitting": sitting,
+            "chamber": last_chamber, "from": first.isoformat(),
+            "to": None if sitting else (last - timedelta(days=1)).isoformat(), "sitting": sitting,
             "now": {"post": last_spell["post"], "pct": last_spell["pct"], "salary": last_spell["salary"],
                     "since": max(last_spell["from"], base_changes[-1]).isoformat(), **({"assumed": True} if last_spell["assumed"] else {})} if sitting else None,
             "peak": {"post": peak["post"], "pct": peak["pct"], "salary": peak["salary"], "year": fy_start(peak["to"] - timedelta(days=1))},

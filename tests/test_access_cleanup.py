@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from parli.ingest import diary_dates as D  # noqa: E402
-from parli.ingest import money_diaries  # noqa: E402
+from parli.ingest import money_diaries, money_lobbyists  # noqa: E402
 
 TODAY = date(2026, 11, 10)
 DEPUTY_Q1_2024 = (
@@ -100,7 +100,7 @@ COLS = ["jurisdiction", "source", "minister_name", "minister_title", "period_sta
         "meeting_date", "meeting_date_raw", "organisation", "purpose", "source_url"]
 
 
-def run_export(meetings, speaker="Tim Nicholls", *, source_page=None):
+def run_export(meetings, speaker="Tim Nicholls", *, source_page=None, clients=()):
     with tempfile.TemporaryDirectory() as d:
         db = Path(d) / "parli.db"
         con = sqlite3.connect(db)
@@ -109,9 +109,10 @@ def run_export(meetings, speaker="Tim Nicholls", *, source_page=None):
                         meetings)
         if source_page:
             con.execute("UPDATE ext_ministerial_meetings SET pdf_page=? WHERE source_url=?", source_page)
-        con.execute("CREATE TABLE ext_lobbyists (jurisdiction TEXT, register_id TEXT, trading_name TEXT)")
-        con.execute("CREATE TABLE ext_lobbyist_clients (jurisdiction TEXT, lobbyist_name TEXT, client_name TEXT, "
-                    "active INTEGER, date_added TEXT, date_ceased TEXT, lobbyist_register_id TEXT)")
+        con.executescript(money_lobbyists.DDL)
+        con.executemany("INSERT INTO ext_lobbyist_clients (jurisdiction, lobbyist_name, derived_from, "
+                        "active, date_added, date_ceased, source, client_name) "
+                        "VALUES (?, ?, ?, ?, ?, ?, 'fixture', 'Unions NSW')", clients)
         con.commit()
         con.close()
         money = Path(d) / "money.json"
@@ -121,6 +122,63 @@ def run_export(meetings, speaker="Tim Nicholls", *, source_page=None):
         out = subprocess.run([sys.executable, str(ROOT / "scripts/export_access.py"), str(money), str(speakers)],
                              env={**os.environ, "OPAX_DB": str(db)}, capture_output=True, text=True, check=True)
         return json.loads(out.stdout)
+
+
+class LobbyingEvidence(unittest.TestCase):
+    def export(self, clients):
+        return run_export([], clients=clients)["donors"]["Unions NSW"]
+
+    def test_source_dates_and_status_survive_the_legacy_firm_join(self):
+        clients = [
+            ("qld", "Example", "contact_log", None, "2018-10-15", None),
+            ("sa", "Example", "register", 0, "2022-04-06", "2023-01-01"),
+            ("nsw", "Example", "register", 1, None, None),
+        ]
+        item = self.export(clients)["lobbyists"][0]
+        # The old row's earliest date is a contact. It cannot date either register.
+        self.assertEqual(item["registered"], "2018-10-15")
+        self.assertEqual(item["jurisdiction"], "NSW, QLD, SA")
+        self.assertFalse(item["ceased"])
+        self.assertEqual(item["evidence"], [
+            {"jurisdiction": "NSW", "basis": "register", "status": "current",
+             "registered": None, "first_contact": None, "ceased_on": None},
+            {"jurisdiction": "QLD", "basis": "contact_log", "status": "unknown",
+             "registered": None, "first_contact": "2018-10-15", "ceased_on": None},
+            {"jurisdiction": "SA", "basis": "register", "status": "ceased",
+             "registered": "2022-04-06", "first_contact": None, "ceased_on": "2023-01-01"},
+        ])
+
+    def test_client_list_and_unconfirmed_flags_never_establish_a_current_relationship(self):
+        clients = [
+            ("qld", "(unlinked: QLD client list)", "client_list", 1, None, None),
+            ("qld", "Undated", "contact_log", None, None, None),
+            ("qld", "Unknown", None, 1, "2023-01-01", None),
+            ("nsw", "Missing", "register", None, None, None),
+            *[(j, j, "register", 1, None, None) for j in ("federal", "wa", "vic", "sa")],
+        ]
+        rows = self.export(clients)["lobbyists"]
+        proofs = {r["firm"]: r["evidence"][0] for r in rows}
+        self.assertEqual(len(proofs), 8)
+        self.assertEqual(proofs["(unlinked: QLD client list)"]["basis"], "client_list")
+        self.assertEqual(proofs["Unknown"]["basis"], "unknown")
+        for evidence in proofs.values():
+            self.assertEqual(evidence["status"], "unknown")
+            self.assertIsNone(evidence["registered"])
+            self.assertIsNone(evidence["first_contact"])
+
+    def test_terms_are_distinct_and_deterministic_without_changing_the_cap_or_count(self):
+        clients = [
+            ("sa", "Example", "register", 1, "2020-01-01", None),
+            ("sa", "Example", "register", 0, "2018-10-15", "2019-05-01"),
+            ("sa", "Example", "register", 1, "2020-01-01", None),
+            *[("nsw", f"Firm {i}", "register", 0, None, None) for i in range(10)],
+        ]
+        donor = self.export(clients)
+        self.assertEqual(donor, self.export(clients[::-1]))
+        self.assertEqual(donor["lobbyists_total"], 11)
+        self.assertEqual(len(donor["lobbyists"]), 8)
+        self.assertEqual([e["registered"] for e in donor["lobbyists"][0]["evidence"]],
+                         ["2018-10-15", "2020-01-01"])
 
 
 class ExportAccess(unittest.TestCase):

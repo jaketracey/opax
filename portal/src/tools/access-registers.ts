@@ -1,4 +1,5 @@
 /** Published access projections retain small samples; missing rows and URLs stay missing. */
+import { lobbyingEntry, lobbyingText } from '../../public/lobbying.js'
 import { clip, fold, readableDate, readableRange, siteUrl } from './record-common'
 import { boundedValue, inWindow, object, publishedResult, records, sourceUrl, validWindow, wordsMatch, type RecordRow } from './published-records'
 import { readToolAsset, type ToolCitation, type ToolDefinition } from './types'
@@ -20,7 +21,7 @@ const fitsDates = (r: RecordRow) => retrospective(r)
 
 export const tool: ToolDefinition = {
   name: 'access_registers',
-  description: 'Query published ministerial diaries, registered lobbying clients/firms and the Foreign Influence Transparency Scheme (FITS). Filter minister, organisation, lobbyist, client, jurisdiction and dates; use offset for rows or record_id for detail. Meetings: who met a minister or which ministers met an organisation. Lobbyists: lobbyist is firm, client/organisation is its published client. FITS: organisation/lobbyist filters registrant, client filters foreign principal, minister filters a named registrant. Dates are the meeting date (some are reporting-period starts), the earliest published lobbyist registration, or overlap with the FITS registration interval. Lobbyist status current means active in at least one listed jurisdiction. Rows are a retained sample of each profile: retained_matches is a sample count, and published_totals are all-time, so dated questions use explicitly dated rows. Registration or a meeting does not establish influence or wrongdoing.',
+  description: 'Query published ministerial diaries, lobbying records and the Foreign Influence Transparency Scheme (FITS). Filter minister, organisation, lobbyist, client, jurisdiction and dates; use offset for rows or record_id for detail. Meetings: who met a minister or which ministers met an organisation. Lobbyists: lobbyist filters named firms. Queensland has client lists without firm names and logged contacts. FITS: organisation/lobbyist filters registrant, client filters foreign principal, minister filters a named registrant. Dates are the meeting date (some are reporting-period starts), the first client listing or first logged contact, as labelled, or overlap with the FITS registration interval. Unknown status is excluded from current and ceased filters. Rows are a retained sample of each profile: retained_matches is a sample count, and published_totals are all-time, so dated questions use explicitly dated rows. Registration or a meeting does not establish influence or wrongdoing.',
   inputSchema: { type: 'object', additionalProperties: false, properties: {
     register: { type: 'string', enum: ['meetings', 'lobbyists', 'fits'] },
     minister: { type: 'string', minLength: 2, maxLength: 120 }, organisation: { type: 'string', minLength: 2, maxLength: 200 },
@@ -48,7 +49,9 @@ export const tool: ToolDefinition = {
       typeof aliases[normal(args.minister)] === 'string' && (r.key === aliases[normal(args.minister)] || same(r.minister, object(object(data.ministers)[String(aliases[normal(args.minister)])]).name))
     const selectedMinisters = ministers.filter(m => ministerMatches(m) && (!args.jurisdiction || m.jurisdiction === args.jurisdiction))
     const donors: RecordRow[] = Object.entries(object(data.donors)).map(([name, value]) => ({ name, ...object(value) }))
-    let rows: RecordRow[] = [], complete = fits, unknownDates = 0
+    // The published snapshot ID stays stable across display changes and filters.
+    const lobbyingKeys = new Map<RecordRow, unknown[]>()
+    let rows: RecordRow[] = [], complete = fits, unknownDates = 0, unknownStatus = 0
     let published_totals: RecordRow | null = null
     if (fits) {
       const unique = new Map<string, RecordRow>()
@@ -62,13 +65,36 @@ export const tool: ToolDefinition = {
       }
       rows = [...unique.values()]
     } else if (args.register === 'lobbyists') {
-      for (const donor of donors) for (const r of records(donor.lobbyists)) rows.push({ client: donor.name, organisation: donor.name, lobbyist: r.firm,
-        jurisdiction: r.jurisdiction, date: r.registered ?? null, status: r.ceased ? 'ceased' : 'current', status_scope: 'merged firm/client profile; current means active in at least one listed jurisdiction', source_url: sourceUrl(r.source_url ?? r.url), date_basis: 'earliest registration across the listed jurisdictions' })
-      const selected = donors.filter(d => (!args.client || wordsMatch(args.client, [d.name])) && (!args.organisation || wordsMatch(args.organisation, [d.name])))
+      // A full client name must not silently include a longer name containing it.
+      const selected = [args.client, args.organisation].reduce<RecordRow[]>((choices, term) => {
+        if (!term) return choices
+        const exact = choices.filter(d => same(term, d.name))
+        return exact.length ? exact : choices.filter(d => wordsMatch(term, [d.name]))
+      }, donors)
+      for (const donor of selected) for (const r of records(donor.lobbyists)) {
+        if (args.jurisdiction && !jurisdictionOf(r.jurisdiction).includes(String(args.jurisdiction))) continue
+        const entry = lobbyingEntry(r, args.jurisdiction ? String(args.jurisdiction) : undefined)
+        const row = {
+          client: donor.name, organisation: donor.name, lobbyist: entry.firm,
+          jurisdiction: args.jurisdiction || r.jurisdiction, evidence_type: entry.type,
+          date: entry.type === 'contact_log' ? entry.firstContact : entry.listed,
+          date_basis: entry.type === 'contact_log' ? 'first logged contact' : entry.type === 'client_list' ? 'undated client list'
+            : entry.listed ? 'earliest client listing' : 'listing date unavailable for this scope',
+          first_contact: entry.firstContact, status: entry.status,
+          status_scope: entry.status === 'unknown' ? 'registration status unconfirmed' : 'client listing in the selected registers',
+          evidence: lobbyingText(entry, readableDate), source_url: sourceUrl(r.source_url ?? r.url),
+        }
+        lobbyingKeys.set(row, [donor.name, r.firm, r.jurisdiction, r.registered ?? null, r.ceased ? 'ceased' : 'current'])
+        rows.push(row)
+      }
       if (selected.length === 1 && (args.client || args.organisation)) {
         const d = selected[0]
         complete = Number.isSafeInteger(d.lobbyists_total) && records(d.lobbyists).length === d.lobbyists_total
-        if (!args.since && !args.until && !args.jurisdiction && !args.lobbyist && (!args.status || args.status === 'all') && Number.isSafeInteger(d.lobbyists_total)) published_totals = { client: d.name, firms: d.lobbyists_total, basis: 'all published client-profile firms across jurisdictions; not dated' }
+        if (!args.since && !args.until && !args.jurisdiction && !args.lobbyist && (!args.status || args.status === 'all') && Number.isSafeInteger(d.lobbyists_total)) {
+          const registered = records(d.lobbyists).filter(r => lobbyingEntry(r).registers.length).length
+          published_totals = { client: d.name, entries: d.lobbyists_total, ...(complete ? { firms: registered } : {}),
+            basis: 'Entries can include contact logs and client lists. Firms count only named register matches, across all dates.' }
+        }
       }
     } else {
       const unique = new Map<string, RecordRow>()
@@ -114,18 +140,21 @@ export const tool: ToolDefinition = {
       }
     }
     rows = await Promise.all(rows.map(async r => {
-      const identity = fits ? [r.registrant, r.principal, r.from, r.to, r.status, r.url, r.activities] : args.register === 'meetings' ? meetingKey(r) : [r.client, r.lobbyist, r.jurisdiction, r.date, r.status]
+      const identity = fits ? [r.registrant, r.principal, r.from, r.to, r.status, r.url, r.activities] : args.register === 'meetings' ? meetingKey(r) : lobbyingKeys.get(r)
       const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(identity))))].map(n => n.toString(16).padStart(2, '0')).join('').slice(0, 16)
       return { ...r, record_id: `a${stamp}-${fits ? 'f' : args.register === 'meetings' ? 'm' : 'l'}${hash}` }
     }))
     const matches = rows.filter(r => {
       if (args.record_id && args.record_id !== r.record_id || args.jurisdiction && !jurisdictionOf(r.jurisdiction).includes(String(args.jurisdiction))) return false
       if (!fits && args.minister && !ministerMatches({ ...r, key: r.minister_key })) return false
-      if (args.organisation && !wordsMatch(args.organisation, [fits ? r.registrant : r.organisation])) return false
-      if (args.client && !wordsMatch(args.client, [fits ? r.principal : r.client ?? r.organisation])) return false
+      if (args.register !== 'lobbyists' && args.organisation && !wordsMatch(args.organisation, [fits ? r.registrant : r.organisation])) return false
+      if (args.register !== 'lobbyists' && args.client && !wordsMatch(args.client, [fits ? r.principal : r.client ?? r.organisation])) return false
       if (args.lobbyist && !wordsMatch(args.lobbyist, [fits ? r.registrant : r.lobbyist])) return false
       if (fits && args.minister && !(Array.isArray(r.lookup_names) ? r.lookup_names : []).some(name => same(name, args.minister)) && !same(r.registrant, args.minister)) return false
-      if (args.status && args.status !== 'all' && args.status !== r.status) return false
+      if (args.status && args.status !== 'all' && args.status !== r.status) {
+        if (r.status === 'unknown') unknownStatus++
+        return false
+      }
       if (args.since || args.until) {
         if (fits) {
           const inverted = retrospective(r)
@@ -138,6 +167,7 @@ export const tool: ToolDefinition = {
       }
       return true
     })
+    if (unknownStatus) complete = false
     const offset = Number(args.offset) || 0, limit = args.record_id ? 1 : Number(args.limit) || 5
     const picked: RecordRow[] = matches.slice(offset, offset + limit).map(r => ({ ...boundedValue(r, args.record_id ? 1200 : 500) as RecordRow,
       source_status: r.source_url ? 'original register entry' : 'original entry URL omitted by export; OPAX projection only',
@@ -145,13 +175,14 @@ export const tool: ToolDefinition = {
     const notes = [fits ? 'Counts cover distinct registration terms in the published FITS projection for matched entities and people, not all registrations in the original register.' : 'The access export retains at most eight recent entries per profile and may omit original entry URLs. Sample counts are not complete register counts.',
       'Meetings and registrations do not establish influence or wrongdoing. A latest diary PDF may cover a different period and is not used as an older meeting citation.',
       ...(args.register === 'meetings' ? ['Minister recent lists contain external meetings only. All-time minister totals also include internal government meetings. Repeated descriptions within a profile remain separate rows. Matching descriptions across profiles are paired in order. Without source IDs we cannot count distinct meetings.', 'Date filters use exported dates. The exporter can substitute reporting-period start for a missing meeting date and does not retain date precision.'] : []),
-      ...(args.register === 'lobbyists' ? ['Status and earliest registration dates are merged across jurisdictions. Current means at least one listed registration is active; a jurisdiction filter cannot establish current status in that particular state.'] : []),
+      ...(args.register === 'lobbyists' ? ['Queensland contact dates show the first logged contact. A client list without a firm cannot identify who represented the client. Merged dates are withheld where the source cannot be distinguished.'] : []),
+      ...(unknownStatus ? ['Some records have no confirmed registration status and are excluded from this filter.'] : []),
       ...(unknownDates ? ['Some potentially matching records lack usable dates for this period. The count may be incomplete.'] : []),
       ...(matches.length ? [] : ['No retained record matches. This does not establish that no such meeting, client or registration exists.'])]
     const citations: ToolCitation[] = picked.map(r => ({ kind: 'record', url: sourceUrl(r.source_url) ?? siteUrl(env, path),
-      text: clip(fits ? `${r.registrant} registered for ${r.principal} (${[r.country, r.status, fitsDates(r), r.activity_from ? `registered activities ${readableRange(r.activity_from, r.activity_to)}` : ''].filter(Boolean).join(', ')}): ${(Array.isArray(r.activities) ? r.activities : []).join('; ')}.${r.date_note ? ` ${r.date_note}` : ''}` : args.register === 'meetings' ? `${r.minister} has an exported meeting entry with ${r.organisation}, dated ${r.date ?? 'date not published'} (${r.jurisdiction}; date may be reporting-period start). ${r.purpose ?? ''}${r.source_url ? '' : ' Original entry URL is omitted from the export.'}` : `${r.client} is listed as a client of ${r.lobbyist} (${r.jurisdiction}, merged profile status ${r.status}, earliest registration across those jurisdictions ${r.date ?? 'not recorded'}). Current means at least one listed registration is active, not every jurisdiction. Original entry URL ${r.source_url ? 'is supplied' : 'is omitted from the export'}.`, 1300) }))
+      text: clip(fits ? `${r.registrant} registered for ${r.principal} (${[r.country, r.status, fitsDates(r), r.activity_from ? `registered activities ${readableRange(r.activity_from, r.activity_to)}` : ''].filter(Boolean).join(', ')}): ${(Array.isArray(r.activities) ? r.activities : []).join('; ')}.${r.date_note ? ` ${r.date_note}` : ''}` : args.register === 'meetings' ? `${r.minister} has an exported meeting entry with ${r.organisation}, dated ${r.date ?? 'date not published'} (${r.jurisdiction}; date may be reporting-period start). ${r.purpose ?? ''}${r.source_url ? '' : ' Original entry URL is omitted from the export.'}` : `${r.client}${r.lobbyist ? ' — ' + r.lobbyist : ''}. ${r.evidence}. Registration status ${r.status}.${r.source_url ? '' : ' Original entry URL omitted from the export.'}`, 1300) }))
     const scope = ['minister', 'organisation', 'lobbyist', 'client', 'jurisdiction', 'since', 'until', 'status'].filter(k => args[k] !== undefined).map(k => `${k} ${args[k]}`).join(', ') || 'all published retained profiles'
-    const count: ToolCitation = { kind: 'count', url: siteUrl(env, path), text: `${matches.length} retained ${args.register} descriptions match ${scope} in this published projection. ${complete && !unknownDates ? 'This is a complete count within that projection.' : 'This is a sample count, not a complete count for the requested register or period.'}${published_totals ? ' Separately, undated profile totals: ' + JSON.stringify(published_totals) : ''}` }
+    const count: ToolCitation = { kind: 'count', url: siteUrl(env, path), text: `${matches.length} retained ${args.register === 'lobbyists' ? 'lobbying' : args.register} descriptions match ${scope} in this published projection. ${complete && !unknownDates ? 'This is a complete count within that projection.' : 'This is a sample count, not a complete count for the requested register or period.'}${published_totals ? ' Separately, undated profile totals: ' + JSON.stringify(published_totals) : ''}` }
     return publishedResult(picked, [count, ...citations], { register: args.register, total: matches.length, counts: { retained_matches: matches.length,
       exact_count: complete && !unknownDates ? matches.length : null, complete_for_projection: complete && !unknownDates, date_unavailable: unknownDates },
       published_totals, offset, next_offset: offset + picked.length < matches.length ? offset + picked.length : null, truncated: offset + picked.length < matches.length,

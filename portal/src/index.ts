@@ -5,7 +5,7 @@ import { setAppStoreProvider, withAppBanner } from './app-banner'
 import {CONTRACTS_COVERAGE,contractsHubHTML} from '../public/contracts-table.js'
 import {suppliersTableHTML} from '../public/suppliers-table.js'
 import {partyMoneyResponse} from './party-money-table'
-import {interestRegisterResponse} from './interest-register'
+import {interestAssetResponse,interestRegisterResponse} from './interest-register'
 import {loadDonorIndex,loadDonorRecordsIndex,donorRecordsForName} from './donor-index'
 import {campaignerReturnsHTML,donorRecordsHTML,type CampaignerYear} from './subject-figures'
 import {offMapDonorNote,donorDisclosure,donorLabelHTML,receiptTypeLine,hasPartyReceipts,publicFundingOnly,PUBLIC_FUNDING_ONLY,type DonorDisclosureRecord} from '../public/donor-disclosure.js'
@@ -7684,6 +7684,7 @@ async function route(
         }
         if (seoRoute) return await serveSeoPage(seoRoute, url, request, env, ctx)
       }
+      if (url.pathname.startsWith('/interests/') && url.pathname.endsWith('.json')) return interestAssetResponse(request, env.ASSETS)
       const asset = await env.ASSETS.fetch(pageAssetRequest(request))
       // A page address nothing answers gets the site's own not-found page (noindex,
       // with a way on), not an empty 404; a missing file (a script, an image) stays plain.

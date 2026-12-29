@@ -24,12 +24,21 @@ current directory when read from stdin.)
 Output shape:
 
   donors:    { money.json label: { meetings: [{minister, page, jurisdiction, date, purpose}] (newest 8),
-                                   meetings_total, lobbyists: [{firm, jurisdiction, registered, ceased}] (8),
+                                   meetings_total, lobbyists: [{firm, jurisdiction, registered, ceased, evidence}] (8),
                                    lobbyists_total } }        -- only donors with at least one match
   ministers: { person-page key: { name, page, surname_key, jurisdiction, meetings_total, external_total,
                                   by_org: [[org, n]] (top 8), recent: [{date, org, purpose, source_url}] (8), latest_pdf } }
   aliases:   { other normalised spellings of a minister: person-page key }
   meta:      generation notes and the match counts printed to stderr
+
+Lobbying evidence: each item keeps separate {jurisdiction, basis, registered,
+first_contact, status, ceased_on} observations. A register date dates the client
+entry. A Queensland contact_log supplies the first observed contact. A client_list
+entry has no linked firm. Neither establishes a registration. Repeated observations
+can describe several terms in one jurisdiction. They do not count distinct meetings.
+For old consumers the top-level fields retain the earliest date across all bases
+and a combined ceased flag that treats an unknown status as open. The old totals
+count grouped labels, including client-list placeholders. Use evidence for claims.
 
 Method, so the numbers can be defended:
 
@@ -220,6 +229,26 @@ def surname_of(name):
     return toks[-1] if toks else ""
 
 
+def client_evidence(row):
+    """Keep the meaning of a client row before combining jurisdictions and dates."""
+    jurisdiction = row["jurisdiction"]
+    basis = row["derived_from"]
+    if basis not in ("register", "client_list", "contact_log"):
+        basis = "unknown"
+    status = "unknown"
+    if basis == "register":
+        if row["active"] == 0 or row["date_ceased"]:
+            status = "ceased"
+        elif jurisdiction == "nsw" and row["active"] == 1:
+            # NSW parses an explicit yes. Federal and WA set 1 for all clients,
+            # SA infers it from no end date and VIC from no former-client heading.
+            status = "current"
+    return {"jurisdiction": JURIS[jurisdiction], "basis": basis, "status": status,
+            "registered": row["date_added"] if basis == "register" else None,
+            "first_contact": row["date_added"] if basis == "contact_log" else None,
+            "ceased_on": row["date_ceased"] if basis == "register" else None}
+
+
 def main():
     if len(sys.argv) < 3:
         sys.exit("usage: export_access.py money.json speakers.json  (see module docstring)")
@@ -403,7 +432,7 @@ def main():
     # ---- lobbyist registers --------------------------------------------------------------
     crow = db.execute(
         "SELECT cl.jurisdiction, cl.lobbyist_name, cl.client_name, cl.active, cl.date_added, cl.date_ceased, "
-        "l.trading_name FROM ext_lobbyist_clients cl LEFT JOIN ext_lobbyists l "
+        "cl.derived_from, l.trading_name FROM ext_lobbyist_clients cl LEFT JOIN ext_lobbyists l "
         "ON l.jurisdiction = cl.jurisdiction AND l.register_id = cl.lobbyist_register_id").fetchall()
     by_client = defaultdict(list)
     for c in crow:
@@ -412,7 +441,8 @@ def main():
             firm = c["trading_name"].strip()
         ceased = (c["active"] == 0) or bool(c["date_ceased"])
         by_client[norm(c["client_name"])].append(
-            {"firm": firm, "jurisdiction": c["jurisdiction"], "registered": c["date_added"], "ceased": ceased})
+            {"firm": firm, "jurisdiction": c["jurisdiction"], "registered": c["date_added"],
+             "ceased": ceased, "evidence": client_evidence(c)})
 
     # ---- donors ----------------------------------------------------------------------------
     donors_out = {}
@@ -443,16 +473,27 @@ def main():
             n_lob += 1
             firms = {}
             for l in ls:
-                f = firms.setdefault(norm(l["firm"]), {"firm": l["firm"], "jurs": set(), "registered": None, "ceased": True})
-                f["jurs"].add(l["jurisdiction"])
+                f = firms.setdefault(norm(l["firm"]), {"firm": l["firm"], "jurs": defaultdict(list),
+                                                       "registered": None, "ceased": True})
+                terms = f["jurs"][l["jurisdiction"]]
+                if l["evidence"] not in terms:
+                    terms.append(l["evidence"])
                 f["ceased"] = f["ceased"] and l["ceased"]
                 if l["registered"] and (f["registered"] is None or l["registered"] < f["registered"]):
                     f["registered"] = l["registered"]
             ordered = sorted(firms.values(), key=lambda f: (f["ceased"], -len(f["jurs"]), f["firm"].lower()))
-            entry["lobbyists"] = [{"firm": f["firm"],
-                                   "jurisdiction": ", ".join(JURIS[j] for j in sorted(f["jurs"], key=JUR_ORDER.get)),
-                                   "registered": f["registered"], "ceased": f["ceased"]}
-                                  for f in ordered[:MAX_ITEMS]]
+            entry["lobbyists"] = []
+            for f in ordered[:MAX_ITEMS]:
+                jurisdictions = sorted(f["jurs"], key=JUR_ORDER.get)
+                evidence = []
+                for j in jurisdictions:
+                    evidence.extend(sorted(f["jurs"][j], key=lambda e: (
+                        e["basis"], e["registered"] or "", e["first_contact"] or "",
+                        e["ceased_on"] or "", e["status"])))
+                entry["lobbyists"].append({"firm": f["firm"],
+                                           "jurisdiction": ", ".join(JURIS[j] for j in jurisdictions),
+                                           "registered": f["registered"], "ceased": f["ceased"],
+                                           "evidence": evidence})
             entry["lobbyists_total"] = len(firms)
         donors_out[label] = entry
 

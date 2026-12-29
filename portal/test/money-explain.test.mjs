@@ -202,7 +202,7 @@ test('a named flow draws every section, the parliament context with its no-causa
   assert.ok(m.root.querySelector('a[href="https://www.aec.gov.au/Parties_and_Representatives/public_funding/threshold.htm"]'));
   assert.ok(m.root.querySelector('a[href="https://aec.gov.au/FADReform/faqs.htm"]'));
   assert.match(m.root.textContent, /Nothing here is written by a model\./);
-  assert.match(m.root.textContent, /Quarry Example Pty Ltd matches 3 ministerial diary meetings, 1 registered lobbying firm, 1 Foreign Influence Transparency Scheme registration\. These are register matches, not evidence that a receipt bought access\./);
+  assert.match(m.root.textContent, /Quarry Example Pty Ltd matches 3 ministerial diary meetings, 1 lobbying record, 1 Foreign Influence Transparency Scheme registration\. These are register matches, not evidence that a receipt bought access\./);
   assert.ok(!m.root.querySelector('.ui-machine, .ui-machine-inline, .ui-machine-pill'), 'no machine-written prose to label');
   assert.deepEqual(m.fetched, []);
 });

@@ -95,8 +95,18 @@ test('complete retained organisation profile supports a dated count, and detail 
 test('lobbyist, client, jurisdiction and registration-date filters preserve date uncertainty', async () => {
   const out = await api.callTool(env, 'access_registers', { register: 'lobbyists', client: 'Westpac', lobbyist: 'SEC Newgate', jurisdiction: 'federal' }); cited(out);
   assert.equal(out.rows[0].lobbyist, 'SEC Newgate Pty Limited'); assert.equal(out.counts.exact_count, 1);
-  assert.match(out.rows[0].status_scope, /at least one/); assert.match(out.citations[1].text, /not every jurisdiction/);
-  const dated = await api.callTool(env, 'access_registers', { register: 'lobbyists', client: 'Westpac', since: '2024-01-01', until: '2024-12-31' }); cited(dated);
+  assert.equal(out.rows[0].status, 'unknown'); assert.equal(out.rows[0].date, null);
+  assert.match(out.citations[1].text, /Federal client register/);
+  const detail = await api.callTool(env, 'access_registers', out.rows[0].follow_up);
+  assert.equal(detail.rows[0].record_id, out.rows[0].record_id);
+  assert.equal(detail.rows[0].evidence_type, 'mixed');
+  assert.doesNotMatch(detail.citations[1].text, /2024|current/);
+  const qld = await api.callTool(env, 'access_registers', { register: 'lobbyists', client: 'Westpac', lobbyist: 'SEC Newgate', jurisdiction: 'qld' });
+  assert.equal(qld.rows[0].date, null);
+  assert.equal(qld.rows[0].evidence_type, 'contact_log');
+  assert.doesNotMatch(qld.citations[1].text, /Federal|2024/);
+  const dated = await api.callTool(env, 'access_registers', { register: 'lobbyists', client: 'Westpac', since: '2024-01-01', until: '2024-12-31' }); cited(dated, false);
+  assert.equal(dated.total, 0);
   assert.equal(dated.counts.exact_count, null); assert.ok(dated.counts.date_unavailable > 0); assert.equal(dated.published_totals, null);
 });
 test('FITS interval overlap and deduplication count registration terms rather than names', async () => {
@@ -337,4 +347,52 @@ test('published retrospective registrations keep their explanation beside the re
   for (const row of Object.values({ ...data.by_entity, ...data.people }).flat()) {
     if (row.from && row.to && row.from > row.to) assert.match(row.date_note, /commencement date later/);
   }
+});
+
+test('a Queensland client list does not supply the name or status of a firm', async () => {
+  const query = { register: 'lobbyists', client: 'Lion Pty Ltd', limit: 8 };
+  const out = await api.callTool(env, 'access_registers', query); cited(out);
+  assert.equal(out.counts.exact_count, null);
+  assert.equal(out.published_totals.entries, 9);
+  assert.ok(out.rows.every(r => r.client === query.client));
+  assert.equal(out.published_totals.firms, undefined);
+  const item = out.rows.find(r => r.evidence_type === 'client_list');
+  assert.equal(item.lobbyist, null); assert.equal(item.status, 'unknown'); assert.equal(item.date, null);
+  const follow = await api.callTool(env, 'access_registers', item.follow_up);
+  assert.equal(follow.rows[0].record_id, item.record_id);
+  assert.match(follow.citations[1].text, /client list.*no firm/i);
+  assert.doesNotMatch(JSON.stringify(out), /unlinked:|registered firms/i);
+  const filtered = await api.callTool(env, 'access_registers', { ...query, lobbyist: 'client list' });
+  assert.equal(filtered.total, 0);
+});
+
+test('Queensland contacts are distinct from dated client registrations', async () => {
+  const query = { register: 'lobbyists', jurisdiction: 'qld', client: 'Pratt Holdings', lobbyist: 'Next Level' };
+  const out = await api.callTool(env, 'access_registers', query); cited(out);
+  assert.equal(out.rows[0].date, '2018-10-15');
+  assert.equal(out.rows[0].status, 'unknown');
+  assert.equal(out.rows[0].evidence_type, 'contact_log');
+  assert.match(out.rows[0].date_basis, /first logged contact/i);
+  assert.match(out.citations[1].text, /first logged contact/i);
+  assert.equal((await api.callTool(env, 'access_registers', { ...query, since: '2019-01-01' })).total, 0);
+  const active = await api.callTool(env, 'access_registers', { ...query, status: 'current' });
+  assert.equal(active.total, 0); assert.equal(active.counts.exact_count, null);
+});
+
+test('separate evidence never transfers a contact date or active flag between states', async () => {
+  const data = structuredClone(await asset('/access.json'));
+  data.donors = { Example: { lobbyists_total: 1, lobbyists: [{
+    firm: 'Sample', jurisdiction: 'NSW, QLD', registered: '2020-08-01', ceased: false,
+    evidence: [
+      { jurisdiction: 'NSW', basis: 'register', registered: '2023-02-01', status: 'current' },
+      { jurisdiction: 'QLD', basis: 'contact_log', first_contact: '2020-08-01', status: 'unknown' },
+    ],
+  }] } };
+  const fixture = { ...env, asset: async path => path === '/access.json' ? data : asset(path) };
+  const run = jurisdiction => api.callTool(fixture, 'access_registers', { register: 'lobbyists', client: 'Example', jurisdiction });
+  const nsw = await run('nsw'), qld = await run('qld');
+  assert.equal(nsw.rows[0].date, '2023-02-01'); assert.equal(nsw.rows[0].status, 'current');
+  assert.equal(qld.rows[0].date, '2020-08-01'); assert.equal(qld.rows[0].status, 'unknown');
+  assert.equal(nsw.rows[0].record_id, qld.rows[0].record_id);
+  assert.doesNotMatch(nsw.citations[1].text, /Queensland|2020/);
 });

@@ -1595,7 +1595,7 @@ async function mountDiscoveryMap(signal) {
     if (!current()) return;
     const donor = data?.nodes?.find((node) => node.kind === "donor" && node.label.trim().toLocaleLowerCase() === signal.entity.trim().toLocaleLowerCase());
     if (!donor) { root.innerHTML = '<p class="status">This organisation isn’t in the money map’s selected donor set. You can still search its name in the record.</p>'; return; }
-    const { mountMoneyMap } = await import("/money-map.js?v=735f062a61");
+    const { mountMoneyMap } = await import("/money-map.js?v=522ac1e9d7");
     if (!current()) return;
     root.textContent = "";
     const handle = await mountMoneyMap(root, "/graph/money.json", { focus: donor.id, chrome: "mini", reveal: true, openCard: false,
@@ -1854,7 +1854,7 @@ async function openMoneyExplain(params, manageFocus) {
   $('money-records-head').hidden = true;
   const body = $('money-records-body');
   try {
-    const mod = await import('/money-explain.js?v=d5e804f8ec');
+    const mod = await import('/money-explain.js?v=135c74991e');
     if (generation !== moneyRecordsGeneration) return;
     const current = () => generation === moneyRecordsGeneration && location.pathname === '/money/explain';
     moneyRecordsHandle = mod.mountMoneyExplain(body, {
@@ -1983,7 +1983,7 @@ async function mountMoney(jurParam, industry, params = new URLSearchParams()) {
   root.classList.remove("show-key");
   root.innerHTML = MAP_DRAWING_HTML;
   try {
-    const [{ mountMoneyMap }, data, journeysModule, researchModule, recordsModule] = await Promise.all([import("/money-map.js?v=735f062a61"), loadMoneyFile(jur), import("/money-journeys.js?v=machine-notice-20261116"), import("/map-research.js?v=05ca853f4b"), import("/money-records.js?v=ia-ux-20260908-2")]);
+    const [{ mountMoneyMap }, data, journeysModule, researchModule, recordsModule] = await Promise.all([import("/money-map.js?v=522ac1e9d7"), loadMoneyFile(jur), import("/money-journeys.js?v=machine-notice-20261116"), import("/map-research.js?v=05ca853f4b"), import("/money-records.js?v=ia-ux-20260908-2")]);
     if (moneyMapLoading !== jur || generation !== moneyMapGeneration) return; // switched again while loading
     const fine = $("money-fineprint");
     if (fine) fine.innerHTML = moneyFineprintHTML(jur, data?.meta);
@@ -2130,7 +2130,7 @@ async function openSupplierPage(name, params, manageFocus) {
   body.classList.remove("subject-person", "subject-party");
   body.innerHTML = '<p role="status">Loading suppliers…</p>';
   try {
-    const module = await import("/suppliers.js?v=9a679f7abf");
+    const module = await import("/suppliers.js?v=e0c33ce465");
     if (generation !== supplierPageGeneration) return;
     const helpers = {
       params,
@@ -5060,7 +5060,7 @@ async function mountSubjectMap(nodeId, label = "") {
   el.hidden = false;
   $("subject-map-hint").hidden = false;
   try {
-    const { mountMoneyMap } = await import("/money-map.js?v=735f062a61");
+    const { mountMoneyMap } = await import("/money-map.js?v=522ac1e9d7");
     if (currentSubjectKey !== key) return; // navigated away while loading
     destroySubjectMap();
     const handle = await mountMoneyMap(el, "/graph/money.json", {
@@ -5496,9 +5496,14 @@ async function renderPersonPay(name, sections) {
   const fromStart = person.from <= data.meta.from;
   const sources = Object.fromEntries((data.meta.sources || []).map((src) => [src.id, src]));
   const original = (id, label) => sources[id] && safeUrl(sources[id].url) ? { label, href: sources[id].url } : null;
+  // As in pay-records.mjs, a spell's end is the first day outside the post.
+  const period = (from, to) => {
+    const end = to ? new Date(Date.parse(to + "T00:00:00Z") - 86400000).toISOString().slice(0, 10) : null;
+    return end === from ? fmtDate(from) : fmtDate(from) + " to " + (end ? fmtDate(end) : "now");
+  };
   const rows = [...person.spells].reverse().map(([from, to, post, pct, salary, assumed]) => `
     <li class="pay-row">
-      <span class="pay-when">${esc(fmtDate(from))} to ${to ? esc(fmtDate(to)) : "now"}</span>
+      <span class="pay-when">${esc(period(from, to))}</span>
       <span class="pay-post">${esc(post)}${assumed ? ` <small>if named in the notice</small>` : ""}</span>
       <span class="pay-rate"><b>${esc(payMoney(salary))}</b> a year<small>${pct ? `base plus ${esc(String(pct))}%` : "base salary"}</small></span>
     </li>`).join("");
@@ -5854,14 +5859,15 @@ let accessData = null;
 let accessPromise = null;
 const ACCESS_JUR = { federal: "Federal", nsw: "NSW", qld: "QLD", vic: "VIC", sa: "SA", wa: "WA" };
 
-/** Donor page "Access": the ministers who met them and the lobbyists registered
- *  to act for them. A placeholder keeps the section's place while access.json
+/** Donor page "Access": meetings, lobbying clients and logged contacts. A placeholder keeps the section's place while access.json
  *  loads; a donor that matches nothing gets no section at all. */
 async function renderDonorAccess(label, container) {
   const key = currentSubjectKey;
   container.insertAdjacentHTML("beforeend", `<section id="subject-access"></section>`);
   accessPromise ??= fetch("/access.json",{cache:"no-cache"}).then((r) => (r.ok ? r.json() : null)).then((d) => (accessData = d)).catch(() => null);
-  const [acc, roster] = await Promise.all([accessPromise, loadParliamentarians(), loadPhotoMap()]);
+  const [acc, roster, { lobbyingEntry, lobbyingText }] = await Promise.all([
+    accessPromise, loadParliamentarians(), import("/lobbying.js?v=36624c111b"), loadPhotoMap(),
+  ]);
   if (currentSubjectKey !== key) return;
   const partyByName = new Map((roster?.people || []).map((p) => [String(p.name || "").toLowerCase(), p.party_now || p.party]));
   const slot = $("subject-access");
@@ -5871,14 +5877,14 @@ async function renderDonorAccess(label, container) {
   const jur = (j) => ACCESS_JUR[j] || String(j || "").toUpperCase();
   const meta = (safeText) => `<span style="color:var(--ink-faint);font-size:0.8125rem"> · ${safeText}</span>`;
   const meetings = d.meetings || [];
-  const firms = d.lobbyists || [];
+  const lobbying = (d.lobbyists || []).map(row => lobbyingEntry(row));
   const total = d.meetings_total || 0;
   // A donor can appear in access.json with neither list populated. The heading
   // and the sourcing note are not content, so the section goes rather than
   // standing over an empty space.
-  if (!meetings.length && !firms.length) { slot.remove(); return; }
-  const kicker = meetings.length && firms.length ? "Who they met and who lobbies for them"
-    : meetings.length ? "Who they met" : "Who lobbies for them";
+  if (!meetings.length && !lobbying.length) { slot.remove(); return; }
+  const kicker = meetings.length && lobbying.length ? "Meetings and lobbying"
+    : meetings.length ? "Who they met" : "Lobbying records";
   let html = `<h2 class="subject-section-title">${esc(kicker)}</h2>`;
   if (meetings.length) {
     // The same row as the register list: portrait (a blank circle when the
@@ -5903,11 +5909,12 @@ async function renderDonorAccess(label, container) {
     }).join("")}</ul>
       <p class="entry-more"><b>${total.toLocaleString()}</b> disclosed meeting${total === 1 ? "" : "s"}${total > meetings.length ? `, newest ${meetings.length} shown` : ""}.</p>`;
   }
-  if (firms.length) {
-    html += `${meetings.length ? `<h3 class="entry-subhead">Registered lobbying client of</h3>` : ""}
-      <ul class="subject-list" role="list">${firms.map((f) => `
-      <li><span class="source-title">${esc(f.firm)}</span>${meta(esc(f.jurisdiction) + (f.registered ? ` · from ${esc(fmtDate(f.registered))}` : "") + (f.ceased ? " · ceased" : ""))}</li>`).join("")}</ul>
-      ${(d.lobbyists_total || 0) > firms.length ? `<p class="entry-more">${d.lobbyists_total} registered firms, ${firms.length} shown.</p>` : ""}`;
+  if (lobbying.length) {
+    html += `${meetings.length ? `<h3 class="entry-subhead">Lobbying records</h3>` : ""}
+      <p class="entry-more">A client listing or a logged contact alone doesn’t establish an ongoing relationship.</p>
+      <ul class="subject-list" role="list">${lobbying.map(entry => `
+      <li><span class="source-title">${esc(entry.firm || "Queensland client list")}</span>${meta(esc(entry.firm ? lobbyingText(entry, fmtDate) : "No firm named"))}</li>`).join("")}</ul>
+      ${d.lobbyists_total > lobbying.length ? `<p class="entry-more">${lobbying.length} of ${esc(d.lobbyists_total)} lobbying records shown.</p>` : ""}`;
   }
   html += sourceLineHTML({ source: "Ministerial diaries and lobbyist registers",
     notes: ["From NSW and QLD ministerial diary disclosures and the six lobbyist registers; names must match exactly, so a company using several trading names may be under-counted."] });
@@ -8961,7 +8968,7 @@ async function buildDonorsDirectory() {
       ? `<span class="dir-parties"><span>to</span>${shownParties.map((p) => `<a class="dir-party-link" ${entityHrefAttr(subjectHash("party", p))}>${anyPartyDotHTML(p, colours)}${esc(p)}</a>`).join("")}${more > 0 ? `<span>and ${more} more</span>` : ""}</span>`
       : "";
     const marks = [
-      d._lobbyists ? `<span class="dir-mark" title="${esc(`${d._lobbyists} registered lobbying firm${d._lobbyists === 1 ? "" : "s"}`)}">Lobbyists</span>` : "",
+      d._lobbyists ? `<span class="dir-mark" title="${esc(`${d._lobbyists} lobbying record${d._lobbyists === 1 ? "" : "s"}`)}">Lobbying</span>` : "",
       d._meetings ? `<span class="dir-mark" title="${esc(`${d._meetings} disclosed ministerial meeting${d._meetings === 1 ? "" : "s"}`)}">Meetings</span>` : "",
       d._fits ? `<span class="dir-mark" title="${esc(`On the Foreign Influence Transparency Scheme register for ${[...new Set(d._fits.map((r) => r.principal).filter(Boolean))].slice(0, 3).join(", ") || "a foreign principal"}`)}">FITS</span>` : "",
     ].filter(Boolean).join(" ");
@@ -9005,7 +9012,7 @@ async function buildDonorsDirectory() {
       { key: "party", label: "Recipient party",
         options: [...partyCounts.entries()].sort((a, b) => b[1] - a[1]).map(([p, n]) => [p, `${p} (${n.toLocaleString()})`]),
         test: (d, v) => d._partyList.includes(v) },
-      { key: "access", label: "Lobbyists or meetings", check: true, test: (d) => d._lobbyists > 0 || d._meetings > 0 },
+      { key: "access", label: "Lobbying or meetings", check: true, test: (d) => d._lobbyists > 0 || d._meetings > 0 },
       { key: "fits", label: "Foreign influence register", check: true, test: (d) => Boolean(d._fits) },
     ],
     sorts: [
@@ -10705,7 +10712,7 @@ async function openExplain(detail) {
   if (!detail || !["industry", "donor", "party"].includes(detail.kind)) return;
   const jur = MONEY_JURISDICTIONS[detail.jurisdiction] ? detail.jurisdiction : "federal";
   try {
-    const [mod, graph] = await Promise.all([import("/money-explain.js?v=d5e804f8ec"), loadMoneyFile(jur)]);
+    const [mod, graph] = await Promise.all([import("/money-explain.js?v=135c74991e"), loadMoneyFile(jur)]);
     const { loadDonorViewIndex } = await import("/donor-views.js?v=890db601f8");
     goRoute(mod.explainHrefFor({ ...detail, jurisdiction: jur }, graph, await loadDonorViewIndex()) || "/money/explain");
   } catch { goRoute("/money/explain"); }
@@ -16520,7 +16527,7 @@ async function mountReportWords(el, cfg, slug) {
 
 async function mountReportMap(el, cfg, slug) {
   try {
-    const { mountMoneyMap } = await import("/money-map.js?v=735f062a61");
+    const { mountMoneyMap } = await import("/money-map.js?v=522ac1e9d7");
     if (currentReportSlug !== slug || !el.isConnected) return; // moved on while loading
     const handle = await mountMoneyMap(el, "/graph/money.json", {
       chrome: "mini",

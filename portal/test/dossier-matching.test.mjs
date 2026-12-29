@@ -64,7 +64,7 @@ test('organisation ANZ: no Allianz, FAMANZ or ANZAC record is listed under it', 
   assert.doesNotMatch(text, /Allianz|FAMANZ|ANZAC|Paula Gelo/i);
   assert.ok(out.citations.length > 0 && out.citations.every(c => /\bANZ\b/.test(c.text)), text);
   assert.ok(sources.includes('Receipts disclosed by parties from this name'));
-  for (const gone of ['Lobbyists registered for it as a client', 'Ministerial diary meetings', 'Paid by agencies, per their annual reports']) assert.ok(out.no_records.includes(gone) && !sources.includes(gone), gone);
+  for (const gone of ['Lobbying records naming this client', 'Ministerial diary meetings', 'Paid by agencies, per their annual reports']) assert.ok(out.no_records.includes(gone) && !sources.includes(gone), gone);
   // Members' declarations are not searched by the brief at all; it names the tool that does.
   assert.ok(!sources.some(s => /declared interests/i.test(s)));
   assert.deepEqual(out.also, [{ source: 'Members\' declared interests naming it', tool: 'declared_interests', arguments: { query: 'ANZ' } }]);

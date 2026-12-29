@@ -2,7 +2,7 @@ import { datedPay } from './pay-history'
 import { inferPeriod } from './ask-period'
 import type { RecordQuestion } from './ask-records'
 import type { CatalogRecord } from './catalog-search'
-import { parliamentaryRate, payPersonRecord, payGeneralRecords } from './pay-records.mjs'
+import { parliamentaryRate, payPeriod, payPersonRecord, payGeneralRecords } from './pay-records.mjs'
 import { personUrl } from '../public/party-page.js'
 import { loadOffices, officePayAnswer, officeEvidence, generalOfficeQuestion, PARLIAMENTARY_SECRETARY, type ParliamentSide, type ReportedHeads } from './ask-pay-offices'
 
@@ -251,7 +251,7 @@ function personAnswer(person: PayPerson, data: PayData) {
   b.add('\n\n| Period | Post | Loading | Salary a year |\n| --- | --- | ---: | ---: |')
   const recent = person.spells.slice(-8)
   for (const [from, to, post, pct, salary, assumed] of recent) {
-    b.add(`\n| ${dayShort(from)} – ${to ? dayShort(to) : 'now'} | ${plain(post)}${assumed ? ' †' : ''} | ${loading(pct)} | ${aud(salary)} |`)
+    b.add(`\n| ${payPeriod(from, to, dayShort, ' – ')} | ${plain(post)}${assumed ? ' †' : ''} | ${loading(pct)} | ${aud(salary)} |`)
   }
   const notes = [
     person.spells.length > recent.length ? `The ${recent.length} most recent of ${person.spells.length} spells.` : '',

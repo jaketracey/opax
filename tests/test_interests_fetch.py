@@ -124,6 +124,40 @@ class Layouts(unittest.TestCase):
             self.assertFalse((p/'out/n-old-name.json').exists())
             self.assertTrue((p/'out/notes.json').exists())
 
+    def test_register_identity_never_crosses_chamber_or_a_conflicting_seat(self):
+        conn = sqlite3.connect(':memory:')
+        self.addCleanup(conn.close)
+        conn.execute('CREATE TABLE members(person_id,full_name,first_name,last_name,electorate,left_house,chamber)')
+        conn.executemany('INSERT INTO members VALUES (?,?,?,?,?,?,?)', [
+            ('house', 'Taylor Example', 'Taylor', 'Example', 'North', None, 'representatives'),
+            ('other', 'Robin Citizen', 'Robin', 'Citizen', None, None, 'senate')])
+        for chamber, name, electorate in [
+            ('qld_la', 'Taylor Example', 'North'),
+            ('senate', 'Taylor Example', None),
+            ('house', 'Jordan Example', 'South'),
+            ('senate', 'Lee Citizen', None),
+        ]:
+            with self.subTest(chamber=chamber, name=name):
+                doc = argparse.Namespace(chamber=chamber, member_name=name, electorate=electorate)
+                self.assertIsNone(f.match_person_id(conn, doc))
+
+    def test_register_identity_preserves_prior_seat_and_compound_surname(self):
+        conn = sqlite3.connect(':memory:')
+        self.addCleanup(conn.close)
+        conn.execute('CREATE TABLE members(person_id,full_name,first_name,last_name,electorate,left_house,chamber)')
+        conn.executemany('INSERT INTO members VALUES (?,?,?,?,?,?,?)', [
+            ('moved', 'Tom Citizen', 'Tom', 'Citizen', 'North', '2025-04-01', 'representatives'),
+            ('moved', 'Tom Citizen', 'Tom', 'Citizen', 'South', None, 'representatives'),
+            ('cross', 'Ana de Silva', 'Ana', 'de Silva', None, None, 'senate'),
+            ('compound', 'Ana de Silva', 'Ana', 'de Silva', 'West', None, 'representatives')])
+        for name, seat, expected in [
+            ('Thomas Citizen', 'North', 'moved'), ('Tom Citizen', 'South', 'moved'),
+            ('Ana de Silva', 'West', 'compound'),
+        ]:
+            with self.subTest(name=name, seat=seat):
+                doc = argparse.Namespace(chamber='house', member_name=name, electorate=seat)
+                self.assertEqual(f.match_person_id(conn, doc), expected)
+
     def test_first_name_beats_dirty_tenure_for_same_surname(self):
         conn = sqlite3.connect(':memory:')
         conn.execute('CREATE TABLE members(person_id,full_name,first_name,last_name,electorate,left_house,chamber)')
