@@ -147,17 +147,17 @@ export function serializeQuery(query = {}, urlKey) {
 }
 
 const engines = new WeakMap();
-const facetFunctions = new WeakMap();
-let nextFacetFunction = 0;
-const facetFunctionId = fn => {
+const queryFunctions = new WeakMap();
+let nextQueryFunction = 0;
+const queryFunctionId = fn => {
   if (!fn) return 0;
-  if (!facetFunctions.has(fn)) facetFunctions.set(fn,++nextFacetFunction);
-  return facetFunctions.get(fn);
+  if (!queryFunctions.has(fn)) queryFunctions.set(fn,++nextQueryFunction);
+  return queryFunctions.get(fn);
 };
 function engine(rows, config) {
   let byColumns = engines.get(rows);
   if (!byColumns) engines.set(rows,byColumns = new Map());
-  const key = JSON.stringify(config.columns.map(c=>[c.key,c.type,c.facet,c.facetOptions,c.hideWhenConstant,c.sortable,c.primary,facetFunctionId(c.facetValues)]));
+  const key = queryFunctionId(config.searchPredicate) + ":" + JSON.stringify(config.columns.map(c=>[c.key,c.type,c.facet,c.facetOptions,c.hideWhenConstant,c.sortable,c.primary,queryFunctionId(c.facetValues)]));
   if (byColumns.has(key)) return byColumns.get(key);
   const candidates = candidateRows(rows,config);
   const result = {candidates, search:candidates.map(row=>config.columns.map(c=>text(row[c.key])).join('\n').normalize('NFKC').toLowerCase()), results:new Map()};
@@ -170,12 +170,13 @@ function resultFor(rows, config, query) {
   const key = serializeQuery({...query,sort:query.sort || config.defaultSort,page:1,pageSize:undefined}) + rejected;
   if (data.results.has(key)) return data.results.get(key);
   const search = text(query.q).normalize('NFKC').toLowerCase();
+  const match = search && config.searchPredicate?.(search);
   const filters = Object.entries(query.filters || {}).map(([key,filter])=>[key,Array.isArray(filter) ? new Set(filter) : filter]);
   const selected = [], facets = {}, counts = new Map();
   const facetColumns = config.columns.filter(c=>c.facet || (c.hideWhenConstant ?? c.type === 'category'));
   for (const c of facetColumns) counts.set(c.key,c.facet === 'range' ? {min:Infinity,max:-Infinity} : new Map());
   if (!rejected) for (let i=0;i<data.candidates.length;i++) {
-    if (search && !data.search[i].includes(search)) continue;
+    if (search && !(match ? match(data.candidates[i]) : data.search[i].includes(search))) continue;
     const row = data.candidates[i], failed = [];
     for (const [key,filter] of filters) {
       const n = number(row[key]);

@@ -19,8 +19,10 @@
 .gov-advertising-content :focus-visible{outline:var(--border-focus) solid var(--bronze-ink);outline-offset:var(--space-line)}
 .gov-advertising-content details{overflow-wrap:anywhere}
 .gov-advertising-content details:not(.ui-disclosure) summary{cursor:pointer;min-height:var(--size-target);display:flex;align-items:center;text-decoration:underline}
-.ad-history{margin-top:var(--space-row)}
-.ad-history summary{color:var(--money-ink)}
+.ad-history,.ad-variants{margin-top:var(--space-row)}
+.ad-history summary,.ad-variants summary{color:var(--money-ink)}
+.ad-variants ul{list-style:none;padding:0}
+.ad-variants li{border-top:var(--border-hairline) solid var(--divider-default);padding-block:var(--space-tight)}
 .ad-tools,.ad-breakdown,.gov-advertising-content>section:not(.ad-overview){border-top:var(--border-hairline) solid var(--divider-default);margin-top:var(--space-group);padding-top:var(--space-group)}
 .ad-tools{display:flex;flex-wrap:wrap;gap:var(--space-tight) var(--space-section);align-items:end;justify-content:space-between}
 .ad-tools .money-lookup{flex:1 1 24rem;max-width:38rem;min-width:0}

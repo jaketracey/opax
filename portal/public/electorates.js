@@ -180,15 +180,37 @@ const originalsOf = (list) => list.map((s) => ({ label: s.label, href: sourceURL
 /** The newest retrieval among a block's sources: the date its line carries. */
 const retrieved = (list) => list.map((s) => String(s.fetched_at || '').slice(0, 10)).filter(Boolean).sort().pop() || '';
 const licences = (list) => [...new Set(list.map((s) => s.licence).filter(Boolean))].map(esc).join('; ');
+// A two-party count can have different finalists. Only use the actual
+// two-candidate count, with matching totals and a recorded winner.
+function electionOutcome(c) {
+  if (c.status !== 'final' || c.vacancies !== 1 || c.candidates.filter(p => p.elected).length !== 1) return null;
+  const counts = kind => c.candidates.flatMap(p => p.votes.filter(v => v.kind === kind).map(v => ({p, ...v})));
+  const valid = v => Number.isSafeInteger(v.votes) && v.votes >= 0;
+  const final = counts('tcp');
+  if (final.length !== 2 || !final.every(valid)) return null;
+  const [winner, other] = final.sort((a, b) => b.votes - a.votes);
+  const lead = winner.votes - other.votes;
+  if (!winner.p.elected || other.p.elected || lead <= 0 || winner.denominator !== other.denominator ||
+      winner.denominator !== winner.votes + other.votes) return null;
+  const result = `${winner.p.name} won by ${number(lead)} ${lead === 1 ? 'vote' : 'votes'} after preferences.`;
+  const first = counts('primary').sort((a, b) => b.votes - a.votes);
+  if (first.length === c.candidates.length && new Set(first.map(v => v.p)).size === first.length &&
+      first.every(valid) && !first[0].p.elected && first[0].votes > first[1].votes) {
+    return `${result} ${first[0].p.name} led on first preferences.`;
+  }
+  return result;
+}
+const candidateParty = p => !p.party || p.party === 'Unknown' ? 'No party listed' : p.party;
 function electionHTML(c, people) {
-  const winner = c.candidates.filter((p) => p.elected).map((p) => `${p.name} (${p.party})`).join(', ');
+  const outcome = electionOutcome(c);
+  const winner = c.candidates.filter((p) => p.elected).map((p) => `${p.name} (${candidateParty(p)})`).join(', ');
   const kinds = ['primary', 'tcp', 'tpp'].filter((kind) => c.candidates.some((p) => p.votes.some((v) => v.kind === kind)));
   const label = { primary: 'First preferences', tcp: 'Two-candidate preferred', tpp: 'Two-party preferred' };
   const value = (p, kind) => {
     const v = p.votes.find((v) => v.kind === kind);
     return v ? `${number(v.votes)}${v.denominator ? `<small>${(100 * v.votes / v.denominator).toFixed(2)}%</small>` : ''}` : '—';
   };
-  return `<li><details class="ui-disclosure el-election"><summary><span class="el-election-head"><span class="ui-row-name">${c.election.kind === 'by_election' ? 'By-election' : 'General election'}</span><span class="ui-row-meta"><span><time datetime="${esc(c.election.poll_date)}">${esc(date(c.election.poll_date))}</time> · ${esc(winner || 'No elected candidate recorded')}</span></span></span></summary><div class="ui-disclosure-body el-election-body"><p class="el-election-meta">${esc(c.status)} result · ${esc(c.voting_system)} · ${c.vacancies} ${c.vacancies === 1 ? 'vacancy' : 'vacancies'}${c.boundary_version_id ? '' : ' · Boundary not recorded'}</p><div class="el-table-scroll" tabindex="0" role="region" aria-label="Candidate results for ${esc(date(c.election.poll_date))}"><table><caption>${esc(c.election.name)}: ${c.candidates.length} candidates</caption><thead><tr><th scope="col">Candidate and party</th>${kinds.map((k) => `<th scope="col">${label[k]}</th>`).join('')}</tr></thead><tbody>${c.candidates.map((p) => `<tr><th scope="row">${p.person_id && people[p.person_id] ? `<a href="${esc(personURL(people[p.person_id]))}">${esc(p.name)}</a>` : esc(p.name)}${p.elected ? ` ${statusLabelHTML('Elected', 'done')}` : ''}<small>${esc(p.party)}</small></th>${kinds.map((k) => `<td>${value(p, k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></details></li>`;
+  return `<li><details class="ui-disclosure el-election"><summary><span class="el-election-head"><span class="ui-row-name">${c.election.kind === 'by_election' ? 'By-election' : 'General election'}</span><span class="ui-row-meta"><span><time datetime="${esc(c.election.poll_date)}">${esc(date(c.election.poll_date))}</time> · ${esc(winner || 'No elected candidate recorded')}</span></span></span></summary><div class="ui-disclosure-body el-election-body">${outcome ? `<p><strong>${esc(outcome)}</strong></p>` : ''}<p class="el-election-meta">${esc(c.status)} result · ${esc(c.voting_system)} · ${c.vacancies} ${c.vacancies === 1 ? 'vacancy' : 'vacancies'}${c.boundary_version_id ? '' : ' · Boundary not recorded'}</p><div class="el-table-scroll" tabindex="0" role="region" aria-label="Candidate results for ${esc(date(c.election.poll_date))}"><table><caption>${esc(c.election.name)}: ${c.candidates.length} candidates</caption><thead><tr><th scope="col">Candidate and party</th>${kinds.map((k) => `<th scope="col">${label[k]}</th>`).join('')}</tr></thead><tbody>${c.candidates.map((p) => `<tr><th scope="row">${p.person_id && people[p.person_id] ? `<a href="${esc(personURL(people[p.person_id]))}">${esc(p.name)}</a>` : esc(p.name)}${p.elected ? ` ${statusLabelHTML('Elected', 'done')}` : ''}<small>${esc(candidateParty(p))}</small></th>${kinds.map((k) => `<td>${value(p, k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></details></li>`;
 }
 const INDICATORS = {
   population: ['Population', 'people'],

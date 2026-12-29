@@ -43,19 +43,30 @@ def matrices(body):
             continue
         item = {'number': number, 'heading': heading.get_text(' ', strip=True) if heading else '', 'rows': rows,'source_table_sha256':source_table_sha256}
         if rows and rows[0] == ['Campaign advertising expenditure', '$ (excluding GST)']:
-            campaign = table.find_previous(lambda t: t.name in ('h2','h3') and re.search(r'\s*–\s*',t.get_text(strip=True)))
-            if campaign:
-                text = campaign.get_text(' ',strip=True)
-                parts=re.split(r'\s*–\s*',text,maxsplit=1)
-                entity, title = parts if len(parts)==2 else (text,'')
-                sep=title
-                item.update(entity=entity, campaign=title if sep else '', campaign_heading_sha256=sha(text.encode()))
-            duration = table.find_previous(lambda t: t.name in ('h3','h4') and t.get_text(strip=True) == 'Duration')
+            # Scope metadata to this campaign. Missing fields must never inherit
+            # another table's title, duration or reporting-period footnote.
+            duration = None
+            for heading in table.previous_elements:
+                if heading.name not in ('p', 'h2', 'h3', 'h4', 'table'):
+                    continue
+                if heading.name == 'table' or heading.find_parent('table'):
+                    break
+                text = heading.get_text(' ', strip=True)
+                if heading.name in ('h2', 'h3') and '–' in text:
+                    entity, title = re.split(r'\s*–\s*', text, maxsplit=1)
+                    item.update(entity=entity, campaign=title, campaign_heading_sha256=sha(text.encode()))
+                    break
+                if duration is None and heading.name in ('p', 'h3', 'h4') and text == 'Duration':
+                    duration = heading
+            boundaries = ['p', 'h2', 'h3', 'h4', 'table']
             if duration:
-                value=duration.find_next('p')
-                item['campaign_period']=value.get_text(' ',strip=True) if value else ''
-            note=table.find_next('p')
-            item['period_note']=note.get_text(' ',strip=True) if note and note.get_text(strip=True).startswith('*') else ''
+                value = duration.find_next(boundaries)
+                item['campaign_period'] = value.get_text(' ', strip=True) if value and value.name == 'p' else ''
+            # Some cost cells contain paragraphs. The footnote follows the
+            # table and can be a paragraph or a starred heading.
+            note = table.find_next(lambda tag: tag.name in boundaries and not tag.find_parent('table'))
+            note_text = note.get_text(' ', strip=True) if note and note.name != 'table' else ''
+            item['period_note'] = note_text if note_text.startswith('*') else ''
         output.append(review_table(item))
     return output
 

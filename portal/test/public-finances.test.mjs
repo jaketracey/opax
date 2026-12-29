@@ -129,3 +129,60 @@ test('SA historical budget matches the printed column while keeping the workbook
   assert.match(out.citations[0].text, /2015-16 Budget/);
   assert.ok(out.citations[0].text.includes(out.rows[0].sheet + '!' + out.rows[0].cell));
 });
+
+const treasury = JSON.parse(await readFile(new URL('../public/tax-expenditures/data.json', import.meta.url), 'utf8'));
+const tax = (args, ask = false) => callTool({ asset: async path => { assert.equal(path, '/tax-expenditures/data.json'); return treasury; } },
+  'public_finances', { dataset: 'tax_expenditures', ...args }, ask);
+
+test('Treasury ranks only the requested concession and keeps combined estimates separate', async () => {
+  const ranked = await tax({ query: 'a1', financial_year: '2025-26', rank: 'largest' }, true);
+  assert.equal(ranked.total, 1);
+  assert.equal(ranked.rows[0].item_id, 'A1');
+  assert.equal(ranked.rows[0].value, 4);
+  assert.match(ranked.citations[0].text, /\bA1\b.*4 AUD million.*Revenue forgone estimates!G2/);
+  for (const query of ['C2', 'C2+C3', 'C1', 'C1+C4', 'A10']) {
+    const result = await tax({ query: query + ' FY 2026–27', release: '2025-26' });
+    assert.equal(result.total, 1, query);
+    const row = treasury.rows.find(r => r.item_id === query && r.measure_year === '2026-27');
+    const detail = await tax(result.rows[0].follow_up);
+    assert.equal(detail.rows[0].item_id, row.item_id);
+    assert.equal(detail.rows[0].value, row.value);
+    assert.equal(detail.rows[0].cell, row.cell);
+    assert.equal(detail.citations[0].url, row.source_url);
+    assert.match(detail.citations[0].text, /2026-27.*statement 2025-26/i);
+  }
+  const slashed = await tax({ query: '2025/26 A1' });
+  assert.equal(slashed.total, 1);
+  assert.equal(slashed.rows[0].record_id, ranked.rows[0].record_id);
+  const pair = await tax({ query: 'C2 + C3 2025-26' });
+  assert.equal(pair.total, 1);
+  assert.equal(pair.rows[0].item_id, 'C2+C3');
+  const withheld = await tax({ query: 'G8 2025-26' });
+  assert.equal(withheld.total, 0);
+  assert.match(withheld.notes.join(' '), /does not establish a zero/);
+});
+
+test('Treasury searches keep source markers and show the statement year separately from later estimates', async () => {
+  for (const [query, marker] of [['unquantifiable', '*'], ['non-zero rounded to zero', '..'], ['included in B72', '-']]) {
+    const matches = await tax({ query });
+    assert.equal(matches.total, treasury.rows.filter(r => r.estimate_status.includes(query)).length);
+    assert.ok(matches.total > 0 && matches.rows.every(r => r.value === null && r.source_value === marker));
+  }
+  assert.equal((await tax({ query: 'included in B7' })).total, 0);
+  assert.equal((await tax({ query: 'A1 A10' })).total, 0);
+  for (const marker of ['*', '..', '-']) {
+    const result = await tax({ query: marker + ' 2025-26' });
+    const expected = treasury.rows.filter(r => r.measure_year === '2025-26' && r.source_value === marker);
+    assert.equal(result.total, expected.length);
+    assert.ok(result.total > 0 && result.rows.every(r => r.value === null && r.source_value === marker));
+  }
+  const ranked = await tax({ rank: 'largest' }, true);
+  assert.equal(ranked.rows[0].measure_year, treasury.statement);
+  assert.match(ranked.notes.join(' '), /the statement year/);
+  assert.doesNotMatch(ranked.notes.join(' '), /latest year held/);
+  for (const query of ['A17', 'A20']) {
+    const result = await tax({ query, financial_year: treasury.statement });
+    assert.doesNotMatch(result.rows[0].title, /_x00/);
+    assert.doesNotMatch(result.citations[0].text, /x00/);
+  }
+});

@@ -1,3 +1,4 @@
+import {correctedCampaign} from './gov-advertising-periods.ts'
 import {moneyLabel, registerSearch} from './money-guide.ts'
 import {applyQuery,guardTableURL,formatCell,type Row} from '../public/datatable.js'
 import {shortDate} from '../public/format.js'
@@ -13,7 +14,7 @@ const money=(cents:number)=>new Intl.NumberFormat('en-AU',{style:'currency',curr
 type Receipt={status:number;sha256:string;snapshot:string;robots_allowed:boolean;challenge:boolean}
 type Licence={status:string;name:string;url:string;policy_url:string;reviewed:boolean;scope_sha256:string;terms:string;exceptions_reviewed:boolean;attribution?:string;receipt:{status:number;sha256:string;snapshot:string}}
 type Document={id:string;jurisdiction?:string;financial_year:string;url:string;sha256:string;basis:string;measure:string;licence:Licence;receipt:Receipt}
-type Campaign={id:string;financial_year:string;entity:string;campaign:string;total_cents:number|null;categories_cents:Record<string,number|null>;basis:string;measure:string;source_url:string;source_locator:string;snapshot:string;sha256:string;table_sha256:string;licence:Licence;document_id?:string;table_id?:string;jurisdiction?:string;record_kind?:string;category?:string|null;media_type?:string|null;unit?:string;source_value?:string;campaign_period?:string;period_note?:string;table_heading?:string;report_year?:string|null;supplier?:string;supplier_kind?:string}
+type Campaign={id:string;financial_year:string;entity:string;campaign:string;total_cents:number|null;categories_cents:Record<string,number|null>;basis:string;measure:string;source_url:string;source_locator:string;snapshot:string;sha256:string;table_sha256:string;licence:Licence;document_id?:string;table_id?:string;jurisdiction?:string;record_kind?:string;category?:string|null;media_type?:string|null;unit?:string;source_value?:string;campaign_period?:string;period_note?:string;period_source_snapshot?:string;period_source_sha256?:string;table_heading?:string;report_year?:string|null;supplier?:string;supplier_kind?:string}
 type Reconciliation={status:string;financial_year:string;rows:number;sum_cents:number;report_total_cents:number;difference_cents:number;tolerance_cents:number;source_locator:string;rounding_note?:string}
 export type AdvertisingHub={schema:number;generated_at:string;documents:Document[];rows:Campaign[];reconciliation:Reconciliation[];privacy?:{version:number;policy_sha256:string;held_fields:Record<string,number>}}
 type VictorianCheck={check:string;status:string;table_id?:string;row_id?:string;comparison?:string;financial_year?:string;source_locator:string;source_value?:string;sum_cents?:number;report_total_cents:number;difference_cents?:number;tolerance_cents?:number;note?:string}
@@ -111,7 +112,7 @@ function clearedVictorianAdvertising(hub:AdvertisingHub):Campaign[]{
       || result[0].status!==(Math.abs(sum-total.total_cents!)<=tolerance?'pass':'source discrepancy'))return []
   }
   // Any rejected row invalidates that snapshot, including its totals.
-  return rows.length===hub.rows.length?rows.map(r=>({...r,licence:docs.get(r.document_id!)!.licence})):[]
+  return rows.length===hub.rows.length?rows.map(r=>({...correctedCampaign(r),licence:docs.get(r.document_id!)!.licence})):[]
 }
 
 export const publicAdvertisingSupplier=(value:unknown,kind?:string)=>typeof value==='string' && value
@@ -129,10 +130,12 @@ export function advertisingTableRows(rows:Campaign[],agencies:Agency[]):Row[]{
     const r=original.jurisdiction==='VIC'?{...original,
       entity:reviewedOrganisation(original.entity)?original.entity:'Organisation withheld pending review',
       media_type:reviewedFacet(original.media_type)?original.media_type:null} as Campaign:original
-    const matches=agencies.filter(a=>a.name===r.entity && /^a-[a-f0-9]{20}$/.test(a.id))
+    // The linked agency directory is Commonwealth-only.
+    const matches=r.jurisdiction==='VIC'?[]:agencies.filter(a=>a.name===r.entity && /^a-[a-f0-9]{20}$/.test(a.id))
     return {campaign:r.campaign,financial_year:r.financial_year,entity:r.entity,total:r.total_cents==null?null:r.total_cents/100,
       jurisdiction:r.jurisdiction||'Federal',record_kind:r.record_kind||'campaign',media_type:r.media_type||null,
       report_year:r.report_year||null,table_heading:r.table_heading||null,source_display:r.source_value?r.source_value+' · '+r.unit:null,category:r.category||null,campaign_period:r.campaign_period||null,period_note:r.period_note||null,
+      period_source_snapshot:r.period_source_snapshot||null,period_source_sha256:r.period_source_sha256||null,
       unit:r.unit||'AUD',source_value:r.source_value||null,supplier:publicAdvertisingSupplier(r.supplier,r.supplier_kind),
       ...Object.fromEntries(['media','campaign_development','gst','other'].map(k=>[k,r.categories_cents[k]==null?null:r.categories_cents[k]!/100])),
       basis:r.basis,measure:r.measure,source_locator:r.source_locator,source_url:r.source_url,snapshot:r.snapshot,sha256:r.sha256,
@@ -161,6 +164,27 @@ function advertisingBars(rows:Campaign[],label:(r:Campaign)=>string){
   </li>`).join('')}</ul>`
 }
 
+// Compare annual amounts at the same published precision. Channel totals
+// are extra source context, never a tie-breaker or an additional expense.
+function annualDifferences(rows:Campaign[],series:Campaign[]){
+  const reports=rows.filter(r=>r.record_kind==='published total' && r.report_year && r.category==='Millions' && r.unit==='AUD million' && r.total_cents!==null)
+    .sort((a,b)=>b.report_year!.localeCompare(a.report_year!))
+  const link=(r:Campaign,label:string)=>`<a href="${esc(r.source_url)}">${esc(label)}</a>`
+  const differences=series.flatMap(r=>{
+    const report=reports.find(other=>other.financial_year===r.financial_year)
+    if(!report || r.total_cents===null || report.total_cents===r.total_cents)return []
+    const channel=rows.find(other=>other.record_kind==='published total' && other.financial_year===r.financial_year && other.table_heading==='Advertising expenditure by media channel')
+    return [`<li><strong>${esc(advertisingYear(r.financial_year))}</strong>
+      <br>${link(r,'Historical series')} · ${esc(publishedAmount(r))}
+      <br>${link(report,advertisingYear(report.report_year!)+' report')} · ${esc(publishedAmount(report))}
+      ${channel?`<br>${link(channel,'Media channels')} · ${esc(channel.source_value)}`:''}</li>`]
+  })
+  if(!differences.length)return ''
+  return `<details class="ui-disclosure ad-variants"><summary>Where the published totals differ</summary>
+    <div class="ui-disclosure-body"><p>The historical series excludes GST. The annual report table doesn’t specify its GST treatment. The sources don’t explain the differences.</p>
+    <ul>${differences.join('')}</ul></div></details>`
+}
+
 function advertisingOverview(rows:Campaign[],current:Campaign[],latest:string){
   // The annual series and the breakdown by medium cover the same spending,
   // at different precision. Never derive a total by combining tables.
@@ -179,10 +203,11 @@ function advertisingOverview(rows:Campaign[],current:Campaign[],latest:string){
     <div>
       <h2 id="advertising-totals">Advertising in <span>${advertisingYear(latest)}</span></h2>
       <p class="money-amount">${esc(publishedAmount(annual))}</p>
-      ${prior?`<p>In ${advertisingYear(prior.financial_year)}, Victoria spent ${esc(publishedAmount(prior))}.</p>`:''}
+      ${prior?`<p>Victoria’s historical series reports ${esc(publishedAmount(prior))} for ${advertisingYear(prior.financial_year)}.</p>`:''}
       <p class="money-context">${/excluding GST/i.test(annual.basis)?'Excludes GST. ':''}<a href="${esc(annual.source_url)}">Victorian Government figures</a></p>
       ${series.length>1?`<details class="ui-disclosure ad-history"><summary>Compare ${series.length} years of spending</summary>
         <div class="ui-disclosure-body">${advertisingBars(series,r=>advertisingYear(r.financial_year))}<p>Amounts are in the dollars of each year, without adjusting for inflation.</p></div></details>`:''}
+      ${annualDifferences(rows,series)}
     </div>
     ${purposes.length?`<div><h2>What were the ads for?</h2>
       ${advertisingBars(purposes,r=>purposeLabels.get(r.category||'')||r.campaign)}
@@ -219,6 +244,8 @@ function victorianAdvertisingPage(url:URL,hub:AdvertisingHub,campaigns:Campaign[
   const year=advertisingYear(latest)
   const totalsDetail=totals.map(r=>`<article class="gov-advertising-card"><h3>${esc(r.table_heading)} · ${esc(r.campaign)}</h3>${originalFigure(r)}</article>`).join('')
   const checks=hub.reconciliation as unknown as VictorianCheck[]
+  const years=[...new Set(campaigns.filter(r=>r.record_kind==='campaign cost').map(r=>r.financial_year))].sort().map(advertisingYear)
+  const costs=new URLSearchParams({'advertising.f.record_kind':JSON.stringify(['campaign cost'])})
   const totalsChecks=checks.filter(c=>c.check==='Published table total')
   const discrepancies=totalsChecks.filter(c=>c.status!=='pass')
   return {status:200,title:title+' · OPAX',description,noindex:Boolean(url.search),prerender:block(title,description,'',[{label:title}])+`<div class="wrap gov-advertising-content">
@@ -244,6 +271,7 @@ function victorianAdvertisingPage(url:URL,hub:AdvertisingHub,campaigns:Campaign[
     </div>
     <section aria-labelledby="advertising-records"><h2 id="advertising-records">All advertising records</h2>
       <p>Search ${campaigns.length.toLocaleString('en-AU')} records across ${new Set(campaigns.map(r=>r.financial_year)).size} financial years. Filter by year or type to compare similar figures. The tables overlap, so adding their totals would count some spending twice.</p>
+      ${years.length?`<p>Individual campaign costs are available here only for <a data-campaign-costs href="/register/gov-advertising?${esc(costs.toString())}#advertising-records">${esc(new Intl.ListFormat('en-AU').format(years))}</a>. Check the campaign dates and reporting notes before comparing costs.</p>`:''}
       ${registerTableHTML(config,guarded.query,url)}
     </section>
     <section id="advertising-sources"><h2>Sources and coverage</h2>

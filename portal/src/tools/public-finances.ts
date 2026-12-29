@@ -3,7 +3,7 @@ import { budgetDollars, clearedAggregates } from '../budget'
 import { clearedSABudget } from '../sa-budget'
 import { saGrantsRows } from '../sa-grants'
 import { clearedGiftRegisters } from '../vic-gifts'
-import { clearedTaxExpenditures } from '../tax-expenditures'
+import { cleanTitle, clearedTaxExpenditures } from '../tax-expenditures'
 import { clearedGovernmentFinance } from '../government-finance'
 import { clearedGovernmentFunctions } from '../government-finance-functions'
 import { clearedAdvertising } from '../gov-advertising'
@@ -37,13 +37,27 @@ function budgetBasis(r: RecordRow) {
   }
 }
 
+// Match codes against whole Treasury identifiers. A1 differs from A10, and
+// C2+C3 is its own published row. An "included in B72" reference points to
+// another item and must not select B72 itself.
+function treasuryFilter(terms: string) {
+  const reference = /\bincluded in ([a-h]\d+)\b/.exec(terms)
+  const includedIn = reference?.[1].toUpperCase()
+  const codes = (reference ? terms.replace(reference[0], '') : terms).match(/\b[a-h]\d+\b/g)
+  const itemId = codes && [...new Set(codes)].sort().join('+').toUpperCase()
+  const marker = ['*', '..', '-'].includes(terms) ? terms : undefined
+  return (r: RecordRow) => (!itemId || r.item_id === itemId) && (!includedIn || r.included_in === includedIn)
+    && (!marker || r.source_value === marker)
+}
+
 function cleared(dataset: Dataset, raw: unknown): RecordRow[] {
   switch (dataset) {
     case 'federal_budget': return clearedAggregates(raw as Parameters<typeof clearedAggregates>[0]) as unknown as RecordRow[]
     case 'sa_budget': return clearedSABudget(raw as Parameters<typeof clearedSABudget>[0])
     case 'sa_grants': return saGrantsRows(raw as Parameters<typeof saGrantsRows>[0])
     case 'vic_gifts': return clearedGiftRegisters(raw as Parameters<typeof clearedGiftRegisters>[0]).flatMap(register => register.rows as unknown as RecordRow[])
-    case 'tax_expenditures': return clearedTaxExpenditures(raw as Parameters<typeof clearedTaxExpenditures>[0]) as unknown as RecordRow[]
+    case 'tax_expenditures': return clearedTaxExpenditures(raw as Parameters<typeof clearedTaxExpenditures>[0])
+      .map(r => ({ ...r, title: cleanTitle(r.title) }))
     case 'government_finance': return [...clearedGovernmentFinance(raw as Parameters<typeof clearedGovernmentFinance>[0]), ...clearedGovernmentFunctions(raw as Parameters<typeof clearedGovernmentFunctions>[0])] as unknown as RecordRow[]
     case 'advertising': return clearedAdvertising(raw as Parameters<typeof clearedAdvertising>[0]) as unknown as RecordRow[]
   }
@@ -56,13 +70,14 @@ function advertisingLabel(r: RecordRow) {
 }
 
 function summary(r: RecordRow, dataset: Dataset): string {
-  const label = dataset === 'advertising' ? advertisingLabel(r) : r.title ?? r.project_title ?? r.campaign ?? r.description ?? r.measure ?? r.metric ?? r.category ?? r.record_kind ?? 'Published record'
+  const label = dataset === 'advertising' ? advertisingLabel(r) : dataset === 'tax_expenditures' ? `${r.item_id} · ${r.title}`
+    : r.title ?? r.project_title ?? r.campaign ?? r.description ?? r.measure ?? r.metric ?? r.category ?? r.record_kind ?? 'Published record'
   const amount = r.value ?? r.amount ?? r.estimated_value
   const money = typeof r.total_cents === 'number' ? `${r.total_cents / 100} AUD` : typeof amount === 'number' ? `${amount} ${r.unit ?? r.units ?? 'AUD'}` : `no numeric value published${r.source_value != null || r.source_marker != null ? ' (' + (r.source_value ?? r.source_marker) + ')' : ''}`
   // ABS rows retain a numeric HTTP status for provenance.
   const basis = typeof r.status === 'string' ? r.status : r.estimate_or_actual ?? r.estimate_status
   const report = dataset === 'advertising' && r.report_year ? `report ${r.report_year}` : null
-  const release = dataset === 'government_finance' ? `release ${r.release}` : r.release
+  const release = dataset === 'government_finance' ? `release ${r.release}` : dataset === 'tax_expenditures' ? `statement ${r.statement}` : r.release
   const stockDate = dataset === 'government_finance' && r.as_of ? `as at ${r.as_of}` : null
   const column = dataset === 'sa_budget' && r.status_as_published && fold(r.status_as_published) !== basis ? `${basis} (${r.status_as_published})` : basis
   const dimensions = [r.office_holder, r.giver, r.recipient, r.entity, r.level_of_government, r.jurisdiction, r.sector, r.function_as_published, yearOf(r), stockDate, r.period, r.vintage, release, report, column, r.basis].filter(v => v != null && v !== '')
@@ -119,9 +134,10 @@ export const tool: ToolDefinition = {
     const version = 'v' + String(data.generated_at ?? '').replace(/\D/g, '').slice(0, 14)
     if (!/^v\d{8,14}$/.test(version)) throw new Error('Register snapshot unavailable')
     const budgetRows = !documents && (dataset === 'federal_budget' || dataset === 'sa_budget')
-    // A bare budget year refers to the measured period. A release identifier
+    const taxRows = dataset === 'tax_expenditures'
+    // A bare budget or Treasury year refers to the measured period. A release identifier
     // such as 2025-26-fbo remains searchable across its entire history.
-    const period = budgetRows && typeof args.query === 'string' ? /\b(?:FY\s*)?(\d{4})[-–](\d{2})\b(?!-\w)/i.exec(args.query) : null
+    const period = (budgetRows || taxRows) && typeof args.query === 'string' ? /\b(?:FY\s*)?(\d{4})[-–/](\d{2})\b(?!-\w)/i.exec(args.query) : null
     const queryYear = period ? `${period[1]}-${period[2]}` : undefined
     const financialYear = args.financial_year ?? queryYear
     const query = period && financialYear === queryYear ? String(args.query).replace(period[0], '').trim() : args.query
@@ -130,10 +146,13 @@ export const tool: ToolDefinition = {
     const terms = fold(query).replace(/_/g, ' ')
     const namedMetrics = budgetRows && dataset === 'federal_budget' && terms
       ? [...new Set(all.map(r => r.metric))].filter(metric => terms.includes(fold(metric).replace(/_/g, ' '))) : []
+    const matchesTreasury = taxRows ? treasuryFilter(terms) : null
     const matchesQuery = (r: RecordRow) => {
       if (namedMetrics.length === 1 && r.metric !== namedMetrics[0]) return false
+      if (matchesTreasury && !matchesTreasury(r)) return false
       const values = fields.map(k => r[k])
       if (budgetRows) values.push(budgetBasis(r), r.status_as_published)
+      if (taxRows) values.push(r.estimate_status, r.estimate_basis, r.tax_expenditure_type)
       return wordsMatch(query, values)
     }
     let matched = all.map((r, index) => ({ r, record_id: `${version}-${index}` })).filter(({ r, record_id }) =>
@@ -184,7 +203,9 @@ export const tool: ToolDefinition = {
         matched = rows.sort((x, y) => (args.rank === 'smallest' ? 1 : -1) * (amount(x.r)! - amount(y.r)!))
         const actualYear = !financialYear && year && rows.some(m => [m.r.status, m.r.estimate_or_actual].includes('actual'))
         const bases = budgetRows ? [...new Set(rows.map(m => m.r.status ?? m.r.estimate_or_actual))].sort() : []
-        rankNote = `Ranked ${args.rank} first by published value, in one unit, for ${String(chosen).replace(/_/g, ' ')}${year ? ` in ${year}${actualYear ? ' (the latest year with actual figures)' : financialYear ? '' : ' (the latest year held)'}` : ''}: ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}. Total rows and rows without a number are left out.`
+        const yearNote = financialYear ? '' : actualYear ? ' (the latest year with actual figures)'
+          : taxRows && year === data.statement ? ' (the statement year)' : ' (the latest year held)'
+        rankNote = `Ranked ${args.rank} first by published value, in one unit, for ${String(chosen).replace(/_/g, ' ')}${year ? ` in ${year}${yearNote}` : ''}: ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}. Total rows and rows without a number are left out.`
           + (bases.length > 1 ? ` The ranking includes multiple types of figures (${bases.join(', ')}). Check the status and release before comparing them.` : '')
           + (groups.size > 1 ? ` ${groups.size - 1} other ${groups.size === 2 ? 'measure' : 'measures'} matched (${[...groups.keys()].filter(k => k !== chosen).slice(0, 4).map(k => k.replace(/_/g, ' ')).join('; ')}): pass query words to rank one of those.` : '')
       }
