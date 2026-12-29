@@ -1515,3 +1515,54 @@ describe('a seat with no member recorded', () => {
     await act(async () => r.unmount());
   });
 });
+
+test('the final winner is clear even when another candidate led on first preferences', async () => {
+  load('Bradfield');
+  const detail = c.decodeElectorate(pinned(seat('Bradfield').detail_url));
+  const poll = detail.elections.find(
+    (e) => e.election.poll_date === '2025-05-03',
+  )!;
+  mockParams.seat = seat('Bradfield').electorate_id;
+  mockParams.key = poll.election_id;
+  const r = await render(<Election />);
+  try {
+    const words = text(r);
+    expect(has(r, 'election-outcome')).toBe(true);
+    expect(words).toContain(
+      'Nicolette Boele won by 26 votes after preferences. Gisele Kapterian led on first preferences.',
+    );
+    expect(words.indexOf('won by')).toBeLessThan(
+      words.indexOf('First preferences'),
+    );
+    expect(has(r, 'election-candidate-1-elected')).toBe(true);
+    expect(has(r, 'election-source')).toBe(true);
+  } finally {
+    await act(async () => r.unmount());
+  }
+});
+
+test('an unrecorded affiliation cannot open a party profile or imply independence', async () => {
+  load('Moore');
+  const detail = c.decodeElectorate(pinned(seat('Moore').detail_url));
+  const poll = detail.elections.find(
+    (e) => e.election.poll_date === '2025-05-03',
+  )!;
+  mockParams.seat = seat('Moore').electorate_id;
+  mockParams.key = poll.election_id;
+  const r = await render(<Election />);
+  try {
+    const row = r.root
+      .findAllByType(PersonRow)
+      .find((item) => item.props.name === 'Ian Goodenough')!;
+    expect(row.props.party).toBeNull();
+    expect(row.findAllByType(PartyLabel)[0]!.props.party).toBeNull();
+    expect(text(r)).toContain('Party not recorded');
+    expect(
+      row.findAll((n) =>
+        n.props.accessibilityActions?.some((a) => a.name === 'party'),
+      ),
+    ).toHaveLength(0);
+  } finally {
+    await act(async () => r.unmount());
+  }
+});

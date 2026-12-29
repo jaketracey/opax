@@ -20,7 +20,11 @@ import { personRoute } from '../../navigation/routes';
 import { CachedPortrait } from '../CachedPortrait';
 import { loadElectorate, type LoadedElectorate } from '../Electorate';
 import { BlockSource } from './Evidence';
-import { candidateRows, electionTitle } from './election-summary';
+import {
+  candidateRows,
+  electionOutcome,
+  electionTitle,
+} from './election-summary';
 import { representativeProfile } from './model';
 
 /**
@@ -68,6 +72,7 @@ export function ElectionScreen({
     (b) => b.data?.election_id === electionKey,
   );
   const record = block?.data ?? null;
+  const outcome = record && electionOutcome(record);
   const title =
     record && identity
       ? electionTitle(record.election, identity.jurisdiction)
@@ -113,6 +118,11 @@ export function ElectionScreen({
             <Text wordSafe variant="secondary">
               {`${identity.name}, ${formatDate(record.election.poll_date, 'short')}`}
             </Text>
+            {outcome ? (
+              <Text wordSafe testID="election-outcome">
+                {outcome}
+              </Text>
+            ) : null}
           </Group>
           <InsetGroup>
             {candidateRows(record).map((c, i) => {
@@ -134,7 +144,7 @@ export function ElectionScreen({
                         <CachedPortrait name={c.name} slug={profile.slug} />
                       ) : undefined
                     }
-                    party={c.party ?? 'Independent'}
+                    party={c.party}
                     partyStatus="unknown"
                     href={profile ? personRoute(profile.slug) : undefined}
                     menu={profile ? 'person' : []}
@@ -151,8 +161,13 @@ export function ElectionScreen({
                   {c.first ? (
                     <ValueRow label="First preferences" value={c.first} />
                   ) : null}
-                  {c.after ? (
-                    <ValueRow label="After preferences" value={c.after} />
+                  {c.afterCount ? (
+                    <ValueRow
+                      label="After preferences"
+                      value={
+                        c.after ? `${c.afterCount} (${c.after})` : c.afterCount
+                      }
+                    />
                   ) : null}
                 </View>
               );

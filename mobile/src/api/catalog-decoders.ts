@@ -269,6 +269,7 @@ const candidate = shape({
 });
 const election = shape({
   election: shape({ poll_date: date, kind: nonempty, name: nonempty }),
+  vacancies: optional(count),
   candidates: array(candidate),
   sources: strings,
   election_id: nonempty,
