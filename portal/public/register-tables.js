@@ -1,4 +1,4 @@
-import {applyQuery, dataTableHTML, guardTableURL, mountDataTable, parseQuery} from './datatable.js?v=71782e97b2';
+import {applyQuery, dataTableHTML, guardTableURL, mountDataTable, parseQuery} from './datatable.js?v=2a219666cf';
 import {donorDisclosure, financialYear, receiptFigures, receiptScopeLabel} from './donor-disclosure.js?v=2fc9bfa365';
 import {interestHolder} from './interest-holder.js';
 
@@ -30,12 +30,12 @@ export function instrumentTableConfig() {
 /** Only licence-cleared campaign facts reach this shared register adapter. */
 export function govAdvertisingTableConfig(rows) {
   if(rows.some(row=>row.jurisdiction==='VIC'))return {id:'gov-advertising-table',caption:'Published advertising expenditure cells (overlapping table scopes)',pageType:'gov-advertising',urlKey:'advertising',pageSize:25,rows,defaultSort:{key:'financial_year',dir:'desc'},export:{filename:'government-advertising.csv'},
-    columnsVisible:['campaign','category','financial_year','entity','total','source_display','record_kind','basis','source_locator','licence'],phone:false,
+    columnsVisible:['campaign','category','financial_year','entity','total','source_display','record_kind','campaign_period','period_note','basis','source_locator','licence'],phone:false,
     columns:[{key:'campaign',label:'Campaign examples / category',type:'text',primary:true},{key:'financial_year',label:'Financial year',type:'category',sortable:true,facet:'multi',hideWhenConstant:false},
       {key:'entity',label:'Department / agency',type:'category',facet:'multi',href:row=>/^\/subject\/agency\/a-[a-f0-9]{20}$/.test(row.agency_href||'')?row.agency_href:null},
       {key:'total',label:'Reported expenditure (AUD)',type:'money'},
       ...['record_kind','media_type','jurisdiction','report_year'].map(key=>({key,label:{record_kind:'Type',media_type:'Media channel',jurisdiction:'Jurisdiction',report_year:'Source report year'}[key],type:'category',facet:'multi'})),
-      ...['category','basis','measure','source_display','source_value','unit','table_heading','campaign_period','period_note','source_locator','snapshot','licence','attribution','sha256','table_sha256','source_url','licence_url'].map(key=>({key,label:{table_heading:'Source table heading',source_display:'Published amount / unit',category:'Cost category',campaign_period:'Campaign period as published',period_note:'Reporting period note',basis:'GST basis',measure:'Published scope',source_value:'Published amount',unit:'Source unit',source_locator:'Original source / table',snapshot:'Source snapshot',licence:'Licence',attribution:'Attribution',sha256:'Document SHA-256',table_sha256:'Table SHA-256',source_url:'Source URL',licence_url:'Licence URL'}[key],type:key==='snapshot'?'date':'text',...(['source_locator','licence'].includes(key)?{href:row=>href(row[key==='licence'?'licence_url':'source_url'])}:{})})),
+      ...['category','basis','measure','source_display','source_value','unit','table_heading','campaign_period','period_note','period_source_snapshot','period_source_sha256','source_locator','snapshot','licence','attribution','sha256','table_sha256','source_url','licence_url'].map(key=>({key,label:{table_heading:'Source table heading',source_display:'Published amount / unit',category:'Cost category',campaign_period:'Campaign period as published',period_note:'Reporting period note',period_source_snapshot:'Period correction snapshot',period_source_sha256:'Period correction SHA-256',basis:'GST basis',measure:'Published scope',source_value:'Published amount',unit:'Source unit',source_locator:'Original source / table',snapshot:'Source snapshot',licence:'Licence',attribution:'Attribution',sha256:'Document SHA-256',table_sha256:'Table SHA-256',source_url:'Source URL',licence_url:'Licence URL'}[key],type:key==='snapshot'?'date':'text',...(['source_locator','licence'].includes(key)?{href:row=>href(row[key==='licence'?'licence_url':'source_url'])}:{})})),
       ...(rows.some(r=>r.supplier)?[{key:'supplier',label:'Supplier',type:'text'}]:[])],primaryLink:()=>null};
   const categoryColumns = ['media','campaign_development','gst','other'].filter(key=>rows.some(row=>row[key]!=null));
   return {id:'gov-advertising-table',caption:'Reported campaign expenditure',pageType:'gov-advertising',urlKey:'advertising',pageSize:25,rows,phone:false,
@@ -184,9 +184,19 @@ export function stateBillsTableQuery(params, config) {
   return query;
 }
 
-/** Source cells only: no calculated jurisdiction, level or sector totals. */
+// A complete Treasury ID names just that item. A1 is also a substring of A10
+// and many source coordinates. Leave ordinary text searches to the table.
+function taxItemSearch(search) {
+  const input = search.trim().replace(/\s*\+\s*/g,'+').replace(/[–—/]/g,'-')
+    .replace(/^(\d{4}-\d{2})\s+(\S+)$/, '$2 $1');
+  const match = /^([a-h]\d+(?:\+[a-h]\d+)?)(?:\s+(\d{4}-\d{2}))?$/.exec(input);
+  if (!match) return null;
+  const code = match[1].toUpperCase(), year = match[2];
+  return row => row.item_id === code && (!year || row.measure_year === year);
+}
+
 export function taxExpendituresTableConfig(rows) {
-  return {id:'tax-expenditures-table',caption:'Treasury published revenue forgone estimates',pageType:'tax-expenditures',urlKey:'tax',pageSize:25,rows,phone:false,
+  return {id:'tax-expenditures-table',caption:'Treasury published revenue forgone estimates',pageType:'tax-expenditures',urlKey:'tax',searchPredicate:taxItemSearch,pageSize:25,rows,phone:false,
     defaultSort:{key:'measure_year',dir:'desc'},export:{filename:'tax-expenditures.csv'},
     columnsVisible:['title','item_id','measure_year','estimate_display','estimate_status','source_locator'],
     columns:[{key:'title',label:'Tax expenditure',type:'text',primary:true},

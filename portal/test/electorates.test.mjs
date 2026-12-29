@@ -174,3 +174,19 @@ test('empty census and election sections are left out, heading and all', () => {
   assert.doesNotMatch(empty, /imported|indexed|in this release|dated release/i);
   assert.match(empty, /id="el-history"/);
 });
+
+test('show the winning vote difference only for a complete final two-candidate count', () => {
+  const seat = name => JSON.parse(readFileSync(publicFile(index.electorates.find(r=>r.name===name && r.election_count).detail_url)));
+  const bradfield = seat('Bradfield');
+  const record = bradfield.elections.find(e=>e.election.poll_date==='2025-05-03');
+  const render = contest => profileHTML({...bradfield,elections:[contest]});
+  assert.match(render(record), /Nicolette Boele won by 26 votes after preferences/);
+  assert.match(render(record), /Gisele Kapterian led on first preferences/);
+  assert.doesNotMatch(render({...record,status:'provisional'}), /won by/);
+  const partial=structuredClone(record);
+  partial.candidates.find(c=>c.elected).votes.find(v=>v.kind==='tcp').denominator++;
+  assert.doesNotMatch(render(partial), /won by/);
+  const moore=profileHTML(seat('Moore'));
+  assert.match(moore, /No party listed/);
+  assert.doesNotMatch(moore, /<small>Unknown<\/small>/);
+});

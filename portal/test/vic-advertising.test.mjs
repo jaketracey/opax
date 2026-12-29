@@ -145,7 +145,7 @@ test('the advertising guide compares like-for-like annual totals and separates o
  const result=await render();
  const doc=new JSDOM(result.prerender,{url:'https://opax.test/register/gov-advertising'}).window.document;
  assert.equal(doc.querySelector('.money-amount').textContent,'$97 million');
- assert.match(doc.querySelector('.ad-overview').textContent,/2023–24, Victoria spent \$103\.3 million/);
+ assert.match(doc.querySelector('.ad-overview').textContent,/Victoria’s historical series reports \$103\.3 million for 2023–24/);
  assert.match(doc.querySelector('.ad-overview').textContent,/Excludes GST/);
  const history=doc.querySelector('.ad-history');
  assert.equal(history.open,false);
@@ -166,4 +166,43 @@ test('the advertising guide compares like-for-like annual totals and separates o
  assert.ok(selected.total>0 && selected.total<hub.rows.length);
  assert.ok(selected.rows.some(row=>row.entity==='Visit Victoria'));
  assert.equal(filtered.querySelector('.money-amount').textContent,'$97 million');
+});
+
+test('Victorian advertisers cannot link to a namesake in the Commonwealth agency list',()=>{
+ const rows=advertisingTableRows(clearedAdvertising(hub),[{id:'a-d4372395cb3a18c0bf9b',name:'Department of Education'}]).filter(r=>r.entity==='Department of Education');
+ assert.equal(rows.length,2);
+ assert.ok(rows.every(r=>r.agency_href===null));
+});
+
+test('campaign costs state their coverage and link to the exact filtered table',async()=>{
+ const doc=new JSDOM((await render()).prerender,{url:'https://opax.test/register/gov-advertising'}).window.document;
+ const link=doc.querySelector('a[data-campaign-costs]');
+ assert.match(link.textContent,/2017–18 and 2018–19/);
+ const url=new URL(link.href);
+ assert.equal(url.hash,'#advertising-records');
+ const dest=new JSDOM((await render(hub,url.search)).prerender).window.document;
+ const page=JSON.parse(dest.querySelector('[data-dt-page]').textContent);
+ assert.equal(page.total,1035);
+ assert.ok(page.rows.every(r=>r.record_kind==='campaign cost'));
+ const notes=doc.querySelector('.ad-variants');
+ assert.match(notes.textContent,/2015–16.*74\.9 million.*74\.6 million/s);
+ assert.match(notes.textContent,/2017–18.*105\.8 million.*105\.7 million/s);
+ assert.match(notes.textContent,/2023–24.*103\.3 million.*103\.2 million.*103,239,222/s);
+ assert.ok([...notes.querySelectorAll('a')].every(a=>a.hostname==='www.vic.gov.au'));
+});
+
+test('the table and download carry the corrected periods and preserve the original amounts',()=>{
+ const rows=advertisingTableRows(clearedAdvertising(hub),[]);
+ const reviewed=rows.filter(r=>r.period_source_sha256);
+ assert.equal(reviewed.length,60);
+ assert.equal(reviewed.filter(r=>r.period_note).length,50);
+ assert.ok(reviewed.every(r=>r.period_source_snapshot && /^[a-f0-9]{64}$/.test(r.period_source_sha256)));
+ assert.deepEqual(rows.map(r=>r.source_value),hub.rows.map(r=>r.source_value||null));
+ const config=govAdvertisingTableConfig(rows);
+ const csv=toCSV(reviewed,config);
+ for(const field of ['campaign_period','period_note']){
+  assert.ok(config.columnsVisible.includes(field));
+  for(const row of reviewed)if(row[field])assert.ok(csv.includes(row[field]));
+ }
+ assert.ok(csv.includes(reviewed[0].period_source_sha256));
 });

@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 import {clearedTaxExpenditures,taxExpendituresRows,taxExpendituresPage,taxExpendituresReady,cleanTitle,taxHeadline,taxLargest,taxSeries,taxCategories} from '../src/tax-expenditures.ts';
 import {taxExpendituresTableConfig,hydrateRegisterTables} from '../public/register-tables.js';
-import {toCSV} from '../public/datatable.js';
+import {applyQuery,toCSV} from '../public/datatable.js';
 const staged=JSON.parse(readFileSync(new URL('../../data/staged/tax-expenditures/hub.json',import.meta.url)));
 const fixture=()=>structuredClone(staged);
 const block=(title,text)=>`<h1>${title}</h1><p>${text}</p>`;
@@ -149,4 +149,27 @@ test('the opening example uses one statement-year item and the shortcuts filter 
  const form=guide.querySelector('.money-lookup');
  assert.equal(new URL(form.action).hash,'#tax-table-heading');
  assert.equal(form.querySelector('input').name,'tax.q');
+});
+
+test('an item ID searches the code, independently of combined items, source cells and longer codes', async () => {
+ const rows=taxExpendituresRows(staged),config=taxExpendituresTableConfig(rows);
+ for(const code of new Set(rows.map(r=>r.item_id))){
+  const found=applyQuery(rows,config,{q:code.toLowerCase()});
+  assert.equal(found.total,rows.filter(r=>r.item_id===code).length,code);
+  assert.ok(found.rows.every(r=>r.item_id===code));
+ }
+ for(const q of ['A1 2025-26','a1 2025–26','2025/26 A1']){
+  const html=(await page(staged,'?'+new URLSearchParams({'tax.q':q}))).prerender;
+  const doc=new JSDOM(html).window.document;
+  const selected=JSON.parse(doc.querySelector('[data-dt-page]').textContent);
+  assert.equal(selected.total,1);
+  assert.deepEqual([selected.rows[0].item_id,selected.rows[0].measure_year,selected.rows[0].value],['A1','2025-26',4]);
+ }
+ assert.equal(applyQuery(rows,config,{q:'C2 + C3 2025-26'}).total,1);
+ assert.equal(applyQuery(rows,config,{q:'C2',filters:{measure_year:['2025-26']}}).total,1);
+ assert.equal(applyQuery(rows,config,{q:'A1 2030-31'}).total,0);
+ assert.ok(applyQuery(rows,config,{q:'superannuation'}).total>1);
+ // The optional code matcher must not affect a different config sharing this input array.
+ const generic={...config,searchPredicate:undefined};
+ assert.ok(applyQuery(rows,generic,{q:'a1'}).total>8);
 });

@@ -56,6 +56,34 @@ class VictorianAdvertisingTests(unittest.TestCase):
         self.assertIsNone(rows[1]['total_cents']);self.assertEqual(rows[1]['source_value'],'N/A')
         self.assertEqual(checks,[])
 
+    def test_missing_campaign_fields_never_come_from_the_next_or_previous_campaign(self):
+        cost = ('<table><tr><td>Campaign advertising expenditure</td><td>$ (excluding GST)</td></tr>'
+                '<tr><td>Media advertising buy</td><td>1,234</td></tr></table>')
+        html = (f'<main><h2>Example Services Agency – First</h2><h3>Duration</h3><p>March 2018</p>{cost}'
+                f'<h2>Example Services Agency – Second</h2><p>* Second campaign only</p>{cost}'
+                f'<h2>Example Services Agency – Third</h2><h3>Duration</h3>{cost}<p>* Third campaign only</p>'
+                f'<h2>Heading without an advertiser</h2>{cost}</main>')
+        first, second, third, unknown = matrices(html.encode())
+        self.assertEqual(first['campaign_period'], 'March 2018')
+        self.assertFalse(first.get('period_note'))
+        self.assertEqual(second['campaign'], 'Second')
+        self.assertFalse(second.get('campaign_period'))
+        self.assertFalse(third.get('campaign_period'))
+        self.assertEqual(third['period_note'], '* Third campaign only')
+        self.assertFalse(unknown.get('campaign'))
+        self.assertFalse(unknown.get('entity'))
+
+    def test_campaign_duration_paragraph_and_note_outside_nested_cell_paragraphs(self):
+        html = ('<main><h3>Example Services Agency – Example awareness</h3>'
+                '<h4>Summary</h4><p>Public awareness.</p><p><strong>Duration</strong></p>'
+                '<p>17 June – 29 July 2018*</p><div><table>'
+                '<tr><th>Campaign advertising expenditure</th><th>$ (excluding GST)</th></tr>'
+                '<tr><td><p>Media advertising buy</p></td><td><p>1,234</p></td></tr>'
+                '</table></div><h3>* Spans two reporting years.</h3></main>')
+        rows, _ = observations(table(html), document())
+        self.assertEqual(rows[0]['campaign_period'], '17 June – 29 July 2018*')
+        self.assertEqual(rows[0]['period_note'], '* Spans two reporting years.')
+
     def test_official_historical_layout_totals_units_coordinates_and_gst(self):
         rows,checks=observations(table(HISTORICAL),document())
         self.assertEqual(len(rows),4)

@@ -1,4 +1,4 @@
-import { guardTableURL, mountDataTable, serializeQuery } from './datatable.js?v=71782e97b2';
+import { guardTableURL, mountDataTable, serializeQuery } from './datatable.js?v=2a219666cf';
 
 export const STATE_CONTRACTS_PATH = '/money/state-contracts';
 export const STATE_CONTRACTS_ENDPOINT = '/api/table/state-contracts';
