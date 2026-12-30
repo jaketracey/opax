@@ -16,13 +16,17 @@ interface Manifest {
   facets: { portfolio: string[]; type: string[]; status: string[]; commencement_year: string[] }
 }
 interface Version { registerId: string | null; isLatest: boolean; isCurrent: boolean; start: string; registeredAt: string | null; compilationNumber: string | null; hasUnincorporatedAmendments: boolean }
+interface StatusReason {
+  affect: string; dateChanged?: unknown; amendedByTitle?: unknown
+  affectedByTitle?: { titleId: string; name: string; provisions: string | null } | null
+}
 interface Instrument {
   id: string; name: string; makingDate: string | null; asMadeRegisteredAt: string | null
   commencementDate: string | null; status: string; subCollection: string | null; isPrincipal: boolean
   administeringDepartments?: { name: string; portfolio: string | null }[]
   versions?: Version[]; seriesType: string | null; optionalSeriesNumber: string | null
   year: number | null; number: number | null; publishComments: string | null
-  statusHistory: unknown[]; statusPossibleFuture?: { status: string; start: string | null }[]; nameHistory: unknown[]
+  statusHistory: unknown[]; statusPossibleFuture?: { status: string; start: string | null; reasons?: StatusReason[] }[]; nameHistory: unknown[]
   namePossibleFuture: unknown[]; hasCommencedUnincorporatedAmendments: boolean
 }
 type Read = <T>(path: string) => Promise<T>
@@ -49,10 +53,24 @@ function sourceLine(m: Manifest, originals: { href: string; label: string }[], n
 /** Key-value rows; a value the Register does not supply is left out, not drawn as "Not supplied". */
 const facts = (rows: [string, string][]) => `<dl class="ui-kv instrument-facts" data-stack="phone">${rows.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`
 
+// Only quote direct Register references. Its free-text markdown can contain links,
+// and a change to a date or an intervening amendment needs more context.
+function statusReference(id: string, status: string, reason: StatusReason) {
+  if (reason?.affect !== (status === 'Repealed' ? 'Repeal' : 'Cease') || reason.dateChanged || reason.amendedByTitle) return ''
+  const title = reason.affectedByTitle
+  if (!title || typeof title.titleId !== 'string' || !FRL_ID.test(title.titleId)) return ''
+  const provision = typeof title.provisions === 'string' ? clean(title.provisions) : ''
+  const self = title.titleId === id
+  if (self ? !provision : typeof title.name !== 'string' || !clean(title.name)) return ''
+  const target = self ? 'this instrument' : `<a href="https://www.legislation.gov.au/${title.titleId}/latest" rel="noopener">${esc(title.name)}</a>`
+  if (provision === 'partial') return `The Register cited ${target} and marked the reference “partial”.`
+  return `The Register cited ${provision ? esc(provision) + ' of ' : ''}${target}.`
+}
+
 // These are title-level flags from the snapshot, never findings about the linked latest text.
 function snapshotNotes(r: Instrument, snapshot: string) {
   const asOf = shortDate(snapshot)
-  const notes = new Set<string>()
+  const notes = new Map<string, Set<string>>()
   if (Array.isArray(r.statusPossibleFuture) && r.statusPossibleFuture.length) {
     const today = melbourneDay(Date.now())
     for (const change of r.statusPossibleFuture) {
@@ -60,13 +78,19 @@ function snapshotNotes(r: Instrument, snapshot: string) {
       if (!kind || typeof change.start !== 'string' || !Number.isFinite(Date.parse(change.start))) continue
       const day = change.start.slice(0, 10)
       if (!validDate(day) || day <= snapshot.slice(0, 10) || day > today) continue
-      notes.add(`The ${asOf} snapshot lists ${shortDate(day)} as a possible ${kind} date. It does not confirm a change in status.`)
+      const note = `The ${asOf} snapshot lists ${shortDate(day)} as a possible ${kind} date. It does not confirm a change in status.`
+      const references = notes.get(note) ?? new Set<string>()
+      if (Array.isArray(change.reasons)) for (const reason of change.reasons) {
+        const reference = statusReference(r.id, change.status, reason)
+        if (reference) references.add(reference)
+      }
+      notes.set(note, references)
     }
   }
   if (r.hasCommencedUnincorporatedAmendments === true) {
-    notes.add(`The ${asOf} snapshot flagged amendments that had taken effect but had yet to be incorporated into the text.`)
+    notes.set(`The ${asOf} snapshot flagged amendments that had taken effect but had yet to be incorporated into the text.`, new Set())
   }
-  return [...notes].map(note => `<p>${esc(note)}</p>`).join('')
+  return [...notes].map(([note, references]) => `<p>${[esc(note), ...references].join(' ')}</p>`).join('')
 }
 
 export async function instrumentPage(id: string | null, url: URL, read: Read, block: Block, readPage?: (query:Query)=>Promise<Page>) {

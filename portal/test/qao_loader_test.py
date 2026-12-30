@@ -178,6 +178,77 @@ class Tests(unittest.TestCase):
         self.assertEqual([r['addressed_to'] for r in exported[:4]], [None] * 4)
         self.assertEqual(exported[4:], advice[4:])
 
+    def test_council_headings_survive_second_sentences_and_repeated_advice(self):
+        brisbane = 'the Brisbane City Council'
+        gold_coast = 'the Council of the City of Gold Coast'
+        body = f'''<h1>Example audit</h1><main><h2>Recommendations</h2>
+        <p>We recommend that {brisbane}:</p>
+        <p>8. reviews the risks associated with its licensing inspection processes. It should consider additional inspections.</p>
+        <p>9. ensures consistent adherence to its operating procedures.</p>
+        <p>We recommend that {gold_coast}:</p>
+        <p>10. improves its systems.</p>
+        <p>11. ensures consistent adherence to its operating procedures.</p></main>'''
+        row = parse_index(listing(), INDEX)[0][0]
+        parsed = parse_report(body, row)
+        self.assertEqual(parsed['entities'], [])
+        items = parsed['recommendations']
+        self.assertEqual([x['number'] for x in items], [8, 9, 10, 11])
+        self.assertEqual(items[1]['text'], items[3]['text'])
+        self.assertEqual([x['addressed_to'] for x in items], [brisbane, brisbane, gold_coast, gold_coast])
+        cached = dict(parsed, id='qao-2018-19-17', canonical_url=INDEX + '/managing-consumer-food-safety-queensland',
+                      page_sha256='59f92ebcc90b65470356b70e9a15b173418603adff1a925a3d3f64701f427643',
+                      recommendations=[dict(x, addressed_to=None) for x in items])
+        self.assertEqual(public_html_fields(cached), cached)
+
+    def test_status_report_separates_new_advice_from_prior_audits(self):
+        row = dict(parse_index(listing(), INDEX)[0][0], id='qao-2026-27-2', number=2, year='2026-27',
+                   canonical_url=INDEX + '/2026-status-auditor-generals-recommendations')
+        old = 'Department of Justice and Attorney-General, now Department of Justice'
+        summary = '<li>We made one recommendation to QPS to reopen these recommendations.</li>'
+        advice = ('We recommend that Queensland Police Service reopens the recommendations from '
+                  '<em>Regulating firearms</em> (Report 8: 2020–21) that remain incomplete.')
+        cell = f'<table><tr><td><p><strong>Recommendation 1</strong></p><p style="color:black;">{advice}</p></td></tr></table>'
+        body = f'''<h1>Example audit</h1><main><ul>{summary}</ul>
+        <h3>Implementation status for Regulating firearms</h3>
+        <p>Recommendation 1 – historical assessment</p><p>We recommended that QPS review controls.</p>
+        {cell}<h3>Implementation status for Minimising gambling harm</h3>
+        <p>Minimising gambling harm (Report 9: 2023–24) examined whether the {old} (the department), effectively minimised harm.</p>
+        </main>'''
+        parsed = parse_report(body, row)
+        self.assertEqual(parsed['entities'], [])
+        item, = parsed['recommendations']
+        self.assertEqual(item['number'], 1)
+        self.assertEqual(item['addressed_to'], 'Queensland Police Service')
+        self.assertEqual(item['html'], '<p>' + advice + '</p>')
+        self.assertEqual(item['text'], advice.replace('<em>', '').replace('</em>', ''))
+        self.assertEqual(parse_report(body.replace(summary, ''), row)['recommendations'], [])
+        self.assertEqual(parse_report(body, dict(row, id='qao-2026-27-3'))['recommendations'], [])
+        skipped = parse_report(body.replace('<main>', '<main><p>© Private Company. All rights reserved.</p>'), row)
+        self.assertTrue(skipped['licence']['body_skipped'])
+        self.assertEqual(skipped['recommendations'], [])
+        for replacement in ('', cell + cell, cell.replace('</td>', '</td><td>Response</td>'),
+                            cell.replace('</td>', '<ul><li>More advice.</li></ul></td>')):
+            with self.assertRaisesRegex(Held, 'one QPS recommendation'):
+                parse_report(body.replace(cell, replacement), row)
+
+    def test_status_legacy_advice_requires_reviewed_html_and_preserves_existing_text(self):
+        record = dict(id='qao-2026-27-2', canonical_url=INDEX + '/2026-status-auditor-generals-recommendations',
+                      page_sha256='9b4e5ff677c689cf6a17de6d4c32c8a492163edd56b706a91f665aa9392629e1',
+                      entities=['Department of Justice and Attorney-General, now Department of Justice'],
+                      licence={'body_skipped': False}, recommendations=[])
+        updated = public_html_fields(record)
+        self.assertEqual(updated['entities'], [])
+        item, = updated['recommendations']
+        self.assertEqual((item['number'], item['provenance'], item['addressed_to']), (1, 'html', 'Queensland Police Service'))
+        self.assertIn('Regulating firearms (Report 8: 2020–21)', item['text'])
+        self.assertEqual(public_html_fields(updated), updated)
+        self.assertEqual(record['recommendations'], [])
+        for changes in [dict(page_sha256='0' * 64), dict(canonical_url=INDEX + '/changed'),
+                        dict(id='qao-2026-27-1'), dict(licence={'body_skipped': True}),
+                        dict(entities=['Queensland Health'], recommendations=[dict(item, text='Revised advice.')])]:
+            other = dict(record, **changes)
+            self.assertEqual(public_html_fields(other), other)
+
     def test_audit_scope_and_two_department_headings_stay_separate(self):
         first = 'Department of Families, Seniors, Disability Services and Child Safety'
         second = 'Department of Youth Justice and Victim Support'

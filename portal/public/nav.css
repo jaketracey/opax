@@ -199,7 +199,12 @@
 
 @media (max-width: 960px) {
   .site-header .masthead { gap: var(--space-tight); }
-  .site-header .masthead-id { margin-right: auto; }
+  /* Give the controls their full touch targets first. At large text sizes
+     the home link can use just its mark, keeping its OPAX home label. */
+  .site-header .masthead-id {
+    container: home-link / inline-size;
+    flex: 1 1 var(--size-target); min-width: var(--size-target);
+  }
   .site-header .masthead-nav { display: none; }
   .nav-actions { margin-left: 0; gap: var(--space-line); }
   .site-header .nav-toggle {
@@ -212,18 +217,25 @@
   .site-header .nav-toggle svg { width: var(--size-icon-md); height: var(--size-icon-md); }
 }
 @media (max-width: 640px) {
+  .site-header .masthead { padding-inline: min(var(--space-screen), 20px); }
+  .site-header :is(.header-search-toggle, .nav-toggle) { padding-inline: 0; justify-content: center; }
+  .site-header .nav-toggle { margin-right: -8px; }
   .nav-toggle-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 720px) {
   .site-header { --nav-wordmark: 800 1.32rem/1 "Manrope", var(--sans); }
 }
 @media (max-width: 430px) {
-  .site-header .masthead { gap: .25rem; }
-  .site-header .chat-launcher:not([hidden]) { padding-inline: .68rem; }
+  .site-header .masthead { gap: .25rem; padding-inline: min(5vw, 20px); }
+  .site-header .chat-launcher:not([hidden]) { padding-inline: min(.68rem, 10px); }
   .site-header .logo::after { margin-left: .16rem; }
 }
 
-@media (max-width: 365px) {
+/* The mark plus the space needed by the wordmark at the reader’s type size. */
+@container home-link (width < calc(35px + 4.4rem)) {
+  .site-header .logo::after { content: none; }
+}
+@media (max-width: 380px) {
   .site-header .chat-launcher svg { display: none; }
   .site-header .nav-actions { gap: 0; }
 }
@@ -428,7 +440,7 @@ footer #stats:empty { display: none; }
 /* ---- footer: the site index ------------------------------------------------ */
 .footer-index {
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-group);
-  padding-top: var(--space-section); padding-bottom: var(--space-group);
+  padding-top: var(--space-section); padding-bottom: var(--space-group); overflow-wrap: anywhere;
 }
 .footer-col-h { margin: 0 0 var(--space-tight); font: var(--type-label); color: var(--on-navy); }
 .footer-col ul { display: grid; gap: 0.4rem; list-style: none; margin: 0; padding: 0; }
@@ -436,7 +448,12 @@ footer .footer-link { color: var(--on-navy-soft); text-decoration: none; font: v
 footer .footer-link:hover { color: var(--on-navy); text-decoration: underline; text-underline-offset: 3px; }
 footer .footer-index + .footer-lines { border-top: var(--border-hairline) solid rgb(255 255 255 / 0.12); padding-top: var(--space-block); }
 @media (max-width: 960px) { .footer-index { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .footer-index { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-group) var(--space-block); } }
+@media (max-width: 640px) {
+  .footer-index {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 50% - var(--space-block))), 1fr));
+    gap: var(--space-group) var(--space-block);
+  }
+}
 
 @media print {
   .site-header { position: static; }

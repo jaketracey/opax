@@ -147,6 +147,60 @@ test('instrument notes date possible changes and amendment flags without changin
   assert.doesNotMatch(plain.prerender,/possible (cessation|repeal) date|flagged amendments/);
 });
 
+test('possible changes cite the Register’s provisions while leaving legal status unconfirmed', async t => {
+  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-30T13:05:00Z')});
+  const title = {titleId:'F2026L00002',name:'Example Rules <em>2026</em>',provisions:'sch 2'};
+  const ref = {affect:'Repeal',affectedByTitle:title,markdown:'[unsafe](https://example.org/)'};
+  const source = {...fixture.titles[0],statusPossibleFuture:[
+    {status:'Repealed',start:'2026-11-01T00:00:00',reasons:[ref,ref]},
+    {status:'Ceased',start:'2026-11-02T00:00:00',reasons:[
+      {affect:'Cease',affectedByTitle:{titleId:fixture.titles[0].id,provisions:'s 3'}},
+    ]},
+    {status:'Repealed',start:'2026-12-31T00:00:00',reasons:[
+      {...ref,affectedByTitle:{titleId:'C2026A00001',name:'Example Act 2026',provisions:'partial'}},
+    ]},
+    {status:'Repealed',start:'2027-01-01T00:00:00',reasons:[ref]},
+  ]};
+  const files = exportFixture({...fixture,titles:[source]});
+  const url = new URL('https://opax.com.au/instrument/'+source.id);
+  const page = await instrumentPage(source.id,url,async path=>JSON.parse(files[path.slice('/instruments/'.length)]),block);
+  const root = JSDOM.fragment(page.prerender);
+  const notes = [...root.querySelectorAll('.instrument-content > p:not(.instrument-out)')];
+  assert.equal(notes.length,3);
+  assert.equal(notes[0].querySelectorAll('a').length,1);
+  assert.equal(notes[0].querySelector('a').href,'https://www.legislation.gov.au/F2026L00002/latest');
+  assert.equal(notes[0].querySelector('a').textContent,title.name);
+  assert.match(notes[0].textContent,/sch 2/);
+  assert.doesNotMatch(notes[0].innerHTML,/<em>|unsafe/);
+  assert.match(notes[1].textContent,/s 3 of this instrument/);
+  assert.equal(notes[1].querySelector('a'),null);
+  assert.equal(notes[2].querySelector('a').href,'https://www.legislation.gov.au/C2026A00001/latest');
+  assert.match(notes[2].textContent,/31 Dec 2026.*“partial”/);
+  for(const note of notes) assert.match(note.textContent,/9 Oct 2026 snapshot.*does not confirm a change in status/);
+  assert.match(root.querySelector('h1 + p').textContent,/^Listed as in force on 9 Oct 2026/);
+  assert.equal(root.querySelector('.instrument-out a').href,'https://www.legislation.gov.au/'+source.id+'/latest');
+  assert.deepEqual(JSON.parse(root.querySelector('pre').textContent).statusPossibleFuture,source.statusPossibleFuture);
+});
+
+test('unrelated or malformed reasons cannot add a citation or suppress a possible change', async t => {
+  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-10-10T00:00:00Z')});
+  const title = {titleId:'C2004A01224',name:'Example Act',provisions:'s 1'};
+  const source = {...fixture.titles[0],statusPossibleFuture:[
+    {status:'Repealed',start:'2026-10-10T00:00:00',reasons:[
+      {affect:'ChangeDate',affectedByTitle:title}, {affect:'Cease',affectedByTitle:title},
+      {affect:'Repeal',affectedByTitle:{...title,titleId:'F2026L00001/extra'}},
+      {affect:'Repeal',affectedByTitle:title,amendedByTitle:title},
+      {affect:'Repeal',affectedByTitle:null,markdown:'[unsafe](javascript:alert(1))'},
+    ]},
+  ]};
+  const files = exportFixture({...fixture,titles:[source]});
+  const url = new URL('https://opax.com.au/instrument/'+source.id);
+  const page = await instrumentPage(source.id,url,async path=>JSON.parse(files[path.slice('/instruments/'.length)]),block);
+  const note = JSDOM.fragment(page.prerender).querySelector('.instrument-content > p:not(.instrument-out)');
+  assert.equal(note.textContent,'The 9 Oct 2026 snapshot lists 10 Oct 2026 as a possible repeal date. It does not confirm a change in status.');
+  assert.equal(note.querySelector('a'),null);
+});
+
 test('instruments sitemap contains ids only and its type count/lastmod equal the export', () => {
   const rows=instrumentCrawlEntries(manifest);
   const result=sitemapFiles({instruments:rows});

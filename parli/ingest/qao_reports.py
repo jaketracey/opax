@@ -38,7 +38,9 @@ UA = source_http.USER_AGENT
 MAX_REQUESTS = 800
 ID = re.compile(r"^qao-\d{4}(?:-\d{2})?-\d+$")
 VERSION = re.compile(r"Report\s*:?\s+(\d+)\s*[:–−-]\s*(\d{4})(?:\s*[–−-]\s*(\d{2,4}))?", re.I)
-PARSER_SCHEMA = 4
+PARSER_SCHEMA = 5
+STATUS_2026 = ("qao-2026-27-2", INDEX + "/2026-status-auditor-generals-recommendations")
+HISTORICAL_JUSTICE_LABEL = "Department of Justice and Attorney-General, now Department of Justice"
 
 
 class Held(ValueError):
@@ -404,7 +406,7 @@ def public_body(name):
 # A formal name (or paired names) following a QAO table introduction.
 # Extra verbs, qualifications and lower-case clauses need separate review.
 DEPARTMENT = r"the Department of [A-Z][\w’-]*,?(?: (?:[A-Z][\w’-]*,?|and|of|the))*"
-DEPARTMENT_INTRO = re.compile(rf"We recommend that ({DEPARTMENT}):")
+BODY_INTRO = re.compile(rf"We recommend that ({DEPARTMENT}|the Brisbane City Council):")
 
 
 def direct_html_recipient(value):
@@ -421,15 +423,15 @@ def recommendations(main):
     for field in [part for block in recommendation_blocks(main) for part in recommendation_parts(block)]:
         expected_numbers, stated_count = recommendation_evidence(field)
         pending, addressee, active, stopped = [], None, None, False
-        department_intro = None
+        body_intro = None
 
         def recipient(value):
             direct = direct_html_recipient(value)
             if direct: return direct
-            # In a list introduced with a department heading, a second
+            # In a list introduced with a public body heading, a second
             # sentence about what an action should include is still advice.
             named = re.match(r'^(.+?)\s+should\b', value, re.I)
-            if (named and department_intro and addressee == department_intro
+            if (named and body_intro and addressee == body_intro
                     and re.match(r"^[a-z].*\. [A-Z]", named.group(1))):
                 return None
             if named and named.group(1).strip().lower() not in ('this', 'these', 'it'): return named.group(1).strip()
@@ -445,7 +447,7 @@ def recommendations(main):
             pending.append(active)
 
         def walk(node):
-            nonlocal addressee, active, stopped, department_intro
+            nonlocal addressee, active, stopped, body_intro
             if not isinstance(node, Tag) or stopped: return
             value = text(node)
             if node.name in ('h2', 'h3', 'h4', 'h5') and re.match(r'Reference to comments', value, re.I):
@@ -494,8 +496,8 @@ def recommendations(main):
                 intro = re.search(r"We(?: also)? recommend(?:\s+(?:that|to))?\s+(.+?):", value, re.I)
                 numbered = re.match(r'^(\d+)[.)]\s*', value)
                 if intro and not numbered:
-                    heading = DEPARTMENT_INTRO.fullmatch(value)
-                    department_intro = heading.group(1) if heading else None
+                    heading = BODY_INTRO.fullmatch(value)
+                    body_intro = heading.group(1) if heading else None
                     addressee, active = re.sub(r'\s+(?:mandate|should)\s*$', '', intro.group(1).strip(), flags=re.I), None
                     return
                 if numbered:
@@ -592,6 +594,29 @@ def audited_entities(main):
     return sorted(set(entities))
 
 
+def status_2026_recommendations(main):
+    """Chapter 3 embeds new advice alongside assessments of older recommendations."""
+    if not any(text(li).startswith("We made one recommendation to QPS to reopen ")
+               for li in main.find_all("li")):
+        return []
+    advice = []
+    for cell in main.select("tr > td:only-child"):
+        paragraphs = cell.find_all(recursive=False)
+        if [p.name for p in paragraphs] != ["p", "p"] or text(paragraphs[0]) != "Recommendation 1":
+            continue
+        if text(cell.find_previous("h3")) != "Implementation status for Regulating firearms":
+            continue
+        paragraph = paragraphs[1]
+        value = text(paragraph)
+        if value.startswith("We recommend that Queensland Police Service reopens the recommendations from "
+                            "Regulating firearms (Report 8: 2020–21) "):
+            advice.append({"number": 1, "html": clean_markup(paragraph),
+                           "addressed_to": "Queensland Police Service", "source_text": "QAO's text", "text": value})
+    if len(advice) != 1:
+        raise Held("Status report summary declares one QPS recommendation but its text is missing or ambiguous")
+    return advice
+
+
 def parse_report(html, row):
     soup = BeautifulSoup(html, "html.parser")
     main = soup.find("main")
@@ -603,9 +628,18 @@ def parse_report(html, row):
     if not pdf:
         pdf = next((a for a in main.select('.field--name-field-report-products a[href$=".pdf"]')
                     if not re.search(r'on[-_ ]a[-_ ]page|summary|snapshot', a['href'] + ' ' + text(a), re.I)), None)
+    entities = [] if licence["body_skipped"] else audited_entities(main)
+    advice = [] if licence["body_skipped"] else recommendations(main)
+    if not licence["body_skipped"] and (row["id"], row["canonical_url"]) == STATUS_2026:
+        # This sentence describes Report 9 of 2023–24. This year's limited
+        # assurance over reported progress does not establish an audit of either body.
+        if any(text(p).startswith("Minimising gambling harm (Report 9: 2023–24) examined whether the "
+                                  + HISTORICAL_JUSTICE_LABEL) for p in main.find_all("p")):
+            entities = [e for e in entities if e != HISTORICAL_JUSTICE_LABEL]
+        if not advice:
+            advice = status_2026_recommendations(main)
     return {**row, "pdf_url": source_url(pdf["href"]) if pdf else None,
-            "entities": [] if licence["body_skipped"] else audited_entities(main),
-            "recommendations": [] if licence["body_skipped"] else recommendations(main),
+            "entities": entities, "recommendations": advice,
             "licence": licence, "page_sha256": hashlib.sha256(html.encode()).hexdigest()}
 
 

@@ -406,7 +406,7 @@
    sentence under the title is the page's one meta line; each page closes in
    one SourceLine with the attribution in its sheet. */
 #prerender:has(+ .audit-content) > h1 + p, #prerender:has(+ .instrument-content) > h1 + p { font: var(--type-metadata); color: var(--ink-soft); }
-.audit-content, .instrument-content { padding-bottom: var(--space-section); }
+.audit-content, .instrument-content { padding-bottom: var(--space-section); overflow-wrap: anywhere; }
 .audit-content > .ui-filter-bar:first-child, .instrument-content > .ui-filter-bar:first-child { margin-top: 0; }
 .audit-list, .instrument-list { list-style: none; padding: 0; margin: var(--space-tight) 0 0; }
 .audit-list > li, .instrument-list > li { border-top: var(--border-hairline) solid var(--divider-subtle); padding: var(--space-block) 0; }
