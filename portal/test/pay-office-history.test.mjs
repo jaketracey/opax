@@ -86,6 +86,8 @@ test('Ask keeps a named portfolio distinct from other ministers of the same rank
   assert.match(shadow.answer, /Andrew Hastie: .*Shadow Minister for Defence \(Shadow Cabinet\)/);
   assert.match(shadow.answer, /Angus Taylor: .*Shadow Minister for Defence \(Shadow Cabinet\)/);
   assert.doesNotMatch(shadow.answer, /Defence Industry/);
+  const pasted = await ask('How much did the Shadow\tMinister for   Defence\u00a0 earn in 2025?');
+  assert.equal(pasted.answer, shadow.answer);
   const absent = await ask('How much did the Assistant Minister for Unrecorded Affairs earn in 2025?');
   assert.equal(absent.coverage.matched, false);
   const active = await ask('How much does the Shadow Treasurer earn?');

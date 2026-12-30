@@ -65,7 +65,8 @@ const PARTIES: { label: string; pattern: RegExp; members: string[] }[] = [
 const TREASURY_PORTFOLIO = /\b(?:shadow\s+(?:assistant\s+)?|assistant\s+)treasurer\b/i
 // Keep the whole requested portfolio for comparison with the dated post.
 // Unrecognised titles must not fall back to another minister of the same rank.
-const MINISTRY_PORTFOLIO = /\b(?:shadow\s+)?(?:assistant\s+)?minister\s+(?:for|of|to)\s+[^?]+?(?=['’]s\b|\s+(?:in|on|from|during|between|since|until|earn\w*|make\w*|get\w*|paid|pay|salar(?:y|ies)|remuneration)\b|[?.!]|$)/i
+// Match normalised spaces so the end of a title never rescans a run of whitespace.
+const MINISTRY_PORTFOLIO = /\b(?:shadow )?(?:assistant )?minister (?:for|of|to) [^?]+?(?=['’]s\b| (?:in|on|from|during|between|since|until|earn\w*|make\w*|get\w*|paid|pay|salar(?:y|ies)|remuneration)\b|[?.!]|$)/i
 const POSTS: { pattern: RegExp; office: string | null; label: string }[] = [
   { pattern: /\bdeputy\s+prime\s+minister\b|\bdeputy\s+PM\b/i, office: 'dpm', label: 'Deputy Prime Minister' },
   // "PM" stays case-sensitive: "pm" is a time of day.
@@ -558,7 +559,7 @@ export async function paidAnswer(input: RecordQuestion, assets: Fetcher, reporte
   if (dated || treasury && /shadow/i.test(treasury)) {
     const people = peopleNamed(question, data)
     const post = POSTS.find(p => p.office && p.pattern.test(question))
-    const portfolio = MINISTRY_PORTFOLIO.exec(question)?.[0]
+    const portfolio = MINISTRY_PORTFOLIO.exec(question.replace(/\s+/g, ' '))?.[0]
     // A chamber inside an office title does not request a chamber-wide ranking.
     const rest = post ? question.replace(post.pattern, '') : question
     const chamber = input.chamber || (/\bsenat(?:e|ors?)\b/i.test(rest) ? 'senate' : /house of representatives/i.test(rest) ? 'representatives' : undefined)
