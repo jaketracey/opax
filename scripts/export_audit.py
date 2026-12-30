@@ -12,7 +12,8 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from parli.ingest.qao_reports import (Held, ID, INDEX, LICENCE, COPYRIGHT, SAFE_MARKUP,
-                                      direct_html_recipient, guard_count, local_path, public_body, source_url)
+                                      HISTORICAL_JUSTICE_LABEL, STATUS_2026, direct_html_recipient,
+                                      guard_count, local_path, public_body, source_url)
 from parli.ingest.qao_bodies import explicit_recommendations, response_body_name
 from scripts.report_agencies import report_agencies
 
@@ -112,6 +113,27 @@ def public_html_fields(row):
     recs = public_recommendations(row["recommendations"])
     entities = row["entities"]
     source = (row["id"], row["canonical_url"], row.get("page_sha256"))
+    if source == ("qao-2018-19-17", INDEX + "/managing-consumer-food-safety-queensland",
+                  "59f92ebcc90b65470356b70e9a15b173418603adff1a925a3d3f64701f427643"):
+        # The Brisbane heading covers 8 and 9. Item 11 repeats 9 verbatim
+        # under a different council, so require the ordered source list.
+        advice = "\n".join(rec["text"] for rec in recs).encode()
+        if ([rec["number"] for rec in recs] == list(range(1, 15))
+                and all(rec.get("provenance", "html") == "html" for rec in recs)
+                and hashlib.sha256(advice).hexdigest() == "dca68aeecc7e54c7acd8d96aa2e319f7139070edb649356ebdce67c28c76b7c4"):
+            recs = [{**rec, "addressed_to": "the Brisbane City Council"}
+                    if rec["number"] in (8, 9) and not rec.get("addressed_to") else rec for rec in recs]
+    if source == (*STATUS_2026, "9b4e5ff677c689cf6a17de6d4c32c8a492163edd56b706a91f665aa9392629e1"):
+        # The old parser used the historical gambling audit's scope. The
+        # only new advice is Chapter 3, Recommendation 1 (QAO HTML, CC BY 4.0).
+        entities = [e for e in entities if e != HISTORICAL_JUSTICE_LABEL]
+        if not recs:
+            value = ("We recommend that Queensland Police Service reopens the recommendations from "
+                     "Regulating firearms (Report 8: 2020–21) that we assessed as partially implemented "
+                     "and continues implementation until it has addressed the remaining elements.")
+            markup = "<p>" + value.replace("Regulating firearms", "<em>Regulating firearms</em>") + "</p>"
+            recs = [{"number": 1, "html": markup, "addressed_to": "Queensland Police Service",
+                     "source_text": "QAO's text", "text": value, "provenance": "html"}]
     if source == ("qao-2026-27-8", INDEX + "/using-data-improve-road-safety",
                   "5aa5a4bbbaa31df690f3428f4521e8da794cee11343c79225b331e69280825ff") and not entities:
         # The opening scope sentence expands TMR and QPS, named together

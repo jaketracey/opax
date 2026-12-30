@@ -224,3 +224,46 @@ test('the profile and supplier citations keep the published numbers without asse
   assert.doesNotMatch(proof, /117,930,000/);
   assert.match(suppliers.notes.join(' '), /before comparing/);
 });
+
+test('contract counts include published totals even where the expenditure unit is unclear', async () => {
+  for (const year of years) {
+    const published = index.headline.filter(h => h.year === year && Number.isFinite(h.consultancy?.contracts));
+    if (!published.length) continue;
+    const out = await call({ view: 'compare', metric: 'consultancy_contracts', year, limit: 2 });
+    cited(out);
+    assert.equal(out.total, published.length, year);
+    assert.doesNotMatch(out.notes.join(' '), /Left out of this ranking/);
+    const expected = published.map(h => h.consultancy.contracts).sort((a, b) => b - a);
+    assert.deepEqual(out.rows.map(r => r.value), expected.slice(0, out.rows.length));
+    assert.match(out.citations[0].text, /published total/);
+  }
+});
+
+test('a disputed count keeps its value, both components and a qualification in the ranking and source', async () => {
+  const args = { year: '2025-26', body: 'Australian Centre for Disease Control' };
+  const result = await call({ ...args, view: 'compare', metric: 'consultancy_contracts' });
+  cited(result);
+  const [row] = result.rows;
+  assert.equal(row.value, 18);
+  assert.equal(row.consultancy.new_contracts, 6);
+  assert.equal(row.consultancy.ongoing_contracts, 10);
+  assert.match(row.consultancy.count_note, /reports 18 contracts.*add up to 16/);
+  assert.match(row.non_consultancy.count_note, /reports 125 contracts.*add up to 128/);
+  assert.match(result.citations[1].text, /reports 18 contracts.*add up to 16/);
+  assert.match(result.notes.join(' '), /new and ongoing/);
+});
+
+test('profile preserves missing and zero totals as separate cases', async () => {
+  const profile = await call({ view: 'profile', body: 'National Health Funding Body', year: '2025-26' });
+  cited(profile);
+  const missing = await call({ view: 'profile', body: 'National Health Funding Body', year: '2022-23' });
+  cited(missing);
+  const blank = missing.rows[0].non_consultancy;
+  assert.equal(blank.contracts, null);
+  assert.equal(blank.count_note, 'Total count not stated');
+  const zero = profile.rows.find(r => r.year === '2025-26');
+  assert.equal(zero.non_consultancy.contracts, 0);
+  assert.match(zero.non_consultancy.count_note, /reports 0 contracts.*add up to 11/);
+  assert.equal(zero.consultancy.count_note, undefined);
+  assert.ok(profile.citations.some(c => /Non-consultancy.*add up to 11/.test(c.text)));
+});

@@ -7,7 +7,7 @@
 .rr-head { padding-top: var(--space-group); padding-bottom: 0; }
 .rr-head .ui-page-head { margin-bottom: var(--space-block); max-width: 56rem; }
 .rr-head h1 { text-wrap: balance; }
-.rr-record { padding-bottom: var(--space-section); }
+.rr-record { padding-bottom: var(--space-section); overflow-wrap: anywhere; }
 .rr-record a { overflow-wrap: anywhere; }
 
 /* Layout: one column on a phone (summary, contents, sections); from 64rem the

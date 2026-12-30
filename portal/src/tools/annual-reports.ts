@@ -1,4 +1,5 @@
 /** Commonwealth annual report disclosures from the Transparency Portal (public/annual-reports). */
+import { contractCountIssue } from '../annual-contract-count.ts'
 import { clip, fold, siteUrl } from './record-common'
 import { fiscalYearValid, object, publishedResult, records, sourceUrl, wordsMatch, type RecordRow } from './published-records'
 import { readToolAsset, type ToolCitation, type ToolDefinition, type ToolEnv, type ToolInputSchema } from './types'
@@ -315,9 +316,14 @@ export const tool: ToolDefinition = {
       const headlineOut = (h: RecordRow): RecordRow => {
         const body = ix.byId.get(String(h.body_id)) ?? {}
         const pick = (part: unknown) => { const o = object(part); return Object.keys(o).length ? Object.fromEntries(Object.entries(o).filter(([k]) => !['source_item_id', 'codename', 'source_last_modified'].includes(k))) : null }
+        const contracts = (part: unknown) => {
+          const value = pick(part)
+          const issue = value && contractCountIssue(value)
+          return issue ? { ...value, count_note: issue.detail || issue.warning } : value
+        }
         const sources = ['income_statement', 'consultancy', 'non_consultancy', 'ongoing_staff', 'non_ongoing_staff'].map(k => apiUrl(object(h[k]).codename)).filter(Boolean)
         return { record_id: h.record_id, body: body.name, body_type: body.type, portfolio: object(object(body.reports)[String(h.year)]).portfolio ?? body.portfolio ?? null, year: h.year,
-          income_statement: pick(h.income_statement), consultancy: pick(h.consultancy), non_consultancy: pick(h.non_consultancy),
+          income_statement: pick(h.income_statement), consultancy: contracts(h.consultancy), non_consultancy: contracts(h.non_consultancy),
           ongoing_staff: object(h.ongoing_staff).headcount ?? null, non_ongoing_staff: object(h.non_ongoing_staff).headcount ?? null,
           austender_agency_id: body.austender_agency_id ?? null, report_url: reportUrl(body, h.year), source_urls: sources,
           full_record_url: reportUrl(body, h.year) ?? sources[0] ?? indexUrl, follow_up: { view: 'profile', record_id: h.record_id } }
@@ -332,7 +338,8 @@ export const tool: ToolDefinition = {
         countText = `${rows.length} body-year headline records for ${bodies.length === 1 ? bodies[0].name : bodies.length + ' matching bodies'}${args.year ? ' in ' + args.year : ''}.`
       } else {
         const metric = METRIC[args.metric as Metric], year = String(args.year ?? settled)
-        const part = (h: RecordRow) => object(args.metric === 'consultancy_spend' || args.metric === 'consultancy_contracts' ? h.consultancy : args.metric === 'non_consultancy_spend' ? h.non_consultancy : {})
+        // A warning about the scale of a dollar amount does not invalidate the count.
+        const part = (h: RecordRow) => object(args.metric === 'consultancy_spend' ? h.consultancy : args.metric === 'non_consultancy_spend' ? h.non_consultancy : {})
         const candidates = ix.headline.filter(h => h.year === year && (!args.body || bodyIds.has(String(h.body_id))) && num(metric.get(h)) != null)
         const flagged = candidates.filter(h => part(h).scale_check)
         const ranked = candidates.filter(h => !part(h).scale_check).sort((a, b) => Number(metric.get(b)) - Number(metric.get(a)))
@@ -340,11 +347,28 @@ export const tool: ToolDefinition = {
         total = ranked.length
         picked = ranked.slice(offset, offset + limit).map((h, i) => ({ rank: offset + i + 1, metric: args.metric, value: metric.get(h), unit: metric.unit, ...headlineOut(h) }))
         countText = `${ranked.length} bodies published ${metric.label} for ${year}; ranked highest first.`
+        if (args.metric === 'consultancy_contracts') {
+          countText = `${ranked.length} bodies reported a consultancy contract count for ${year}. Ranked by the published total.`
+          if (ranked.some(h => contractCountIssue(object(h.consultancy)))) {
+            notes.push('Some published totals differ from the sum of new and ongoing contracts. Check the breakdown and count_note for each affected body.')
+          }
+        }
         if (!args.year) notes.push(`Defaulted to ${year}, the latest reporting year whose reports have largely been tabled; ${latest} reports are still being tabled.`)
         if (args.metric === 'total_expenses' || args.metric === 'employee_benefits' || args.metric === 'suppliers_expense') notes.push('Departmental statement of comprehensive income only; administered expenses (grants, benefits and other payments an entity administers for the government) are excluded.')
       }
-      const citations: ToolCitation[] = [{ kind: 'count', url: indexUrl, text: countText }, ...picked.map(r => ({ kind: 'record' as const, url: String(r.full_record_url),
-        text: clip(r.metric ? `${r.body}, ${r.year}: ${METRIC[r.metric as Metric].label} ${r.value} (${r.unit}), as published in its annual report.` : `${r.body}, ${r.year} annual report: departmental total expenses ${object(r.income_statement).total_expenses ?? 'not published'} ($'000); ongoing staff ${r.ongoing_staff ?? 'not published'}, non-ongoing ${r.non_ongoing_staff ?? 'not published'} (headcount); consultancy spend ${object(r.consultancy).expenditure_thousands ?? 'not published'} (${object(r.consultancy).scale_check ? 'as published, unit unclear' : "$'000 GST inc"}).`, 600) }))]
+      const citations: ToolCitation[] = [{ kind: 'count', url: indexUrl, text: countText }, ...picked.map(r => {
+        const consultancy = object(r.consultancy)
+        const other = object(r.non_consultancy)
+        const summary = r.metric
+          ? `${r.body}, ${r.year}: ${METRIC[r.metric as Metric].label} ${r.value} (${r.unit}), as published in its annual report.`
+          : `${r.body}, ${r.year} annual report: departmental total expenses ${object(r.income_statement).total_expenses ?? 'not published'} ($'000); ongoing staff ${r.ongoing_staff ?? 'not published'}, non-ongoing ${r.non_ongoing_staff ?? 'not published'} (headcount); consultancy spend ${consultancy.expenditure_thousands ?? 'not published'} (${consultancy.scale_check ? 'as published, unit unclear' : "$'000 GST inc"}).`
+        const text = [
+          summary,
+          (!r.metric || r.metric === 'consultancy_contracts') && consultancy.count_note && `Consultancy contracts. ${consultancy.count_note}`,
+          !r.metric && other.count_note && `Non-consultancy contracts. ${other.count_note}`,
+        ].filter(Boolean).join(' ')
+        return { kind: 'record' as const, url: String(r.full_record_url), text: clip(text, 600) }
+      })]
       if (args.year && !ix.coverage.headline.includes(String(args.year))) notes.push(`Headline figures (expenses, staff numbers, contract spend) are loaded for ${fromTo(ix.coverage.headline)} only; earlier years were published as wide data files that are not yet loaded.`)
       if (!picked.length) notes.push(`No matching record. This does not establish that the entity published no such figure: headline coverage is ${fromTo(ix.coverage.headline)} and some reports are still being tabled.`)
       return publishedResult(picked, citations, { view: args.view, total, offset, next_offset: offset + picked.length < total ? offset + picked.length : null, snapshot, notes: [...bodyNote, ...notes] })

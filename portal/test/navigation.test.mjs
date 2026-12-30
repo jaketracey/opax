@@ -468,3 +468,14 @@ test('Ask includes spending examples and the full conversation has a way back to
   assert.match(section, /<h1[^>]*>Keep asking<\/h1>/);
   assert.match(section, /href="\/ask\?view=search">Search records<\/a>/);
 });
+
+test('compact headers keep a named home link when large text leaves room for the mark alone', () => {
+  for (const page of ['index', 'home', 'community', 'mcp', 'press']) {
+    const dom = new JSDOM(read(page + '.html'));
+    const home = dom.window.document.querySelector('.site-header .masthead-id a.logo');
+    assert.equal(home?.getAttribute('href'), '/', page);
+    assert.equal(home.getAttribute('aria-label'), 'OPAX home', page);
+    assert.ok(home.querySelector('.logo-mark'), page);
+    dom.window.close();
+  }
+});

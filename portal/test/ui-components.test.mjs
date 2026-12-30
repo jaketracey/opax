@@ -371,7 +371,8 @@ const navCss = read('nav.css');
 test('the compact band keeps the mark left and its icons together on the right', () => {
   const band = navCss.slice(navCss.indexOf('@media (max-width: 960px) {\n  .site-header .masthead { gap: var(--space-tight); }'));
   assert.match(band, /^@media \(max-width: 960px\) \{\n  \.site-header \.masthead \{ gap: var\(--space-tight\); \}/);
-  assert.match(band.slice(0, band.indexOf('\n}\n')), /\.site-header \.masthead-id \{ margin-right: auto; \}/);
+  assert.match(band.slice(0, band.indexOf('\n}\n')), /\.site-header \.masthead-id \{[^}]*container: home-link \/ inline-size;[^}]*flex: 1 1 var\(--size-target\); min-width: var\(--size-target\);/);
+  assert.match(navCss, /@container home-link [^{]+\{\s*\.site-header \.logo::after \{ content: none; \}/);
   assert.match(navCss, /\.site-header \.masthead \{\n[^}]*justify-content: flex-start;/);
   assert.doesNotMatch(style, /(^|\n)(header|\.masthead|\.site-header[^{]*) \{/, 'style.css keeps no band rules');
 });
