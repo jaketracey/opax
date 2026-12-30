@@ -689,9 +689,11 @@ test.each([
       );
       expect(link.props.accessibilityHint).toBe('Opens in the in-app browser');
       await act(async () =>
-        row.findByType(Link).props.onPress!({
-          preventDefault: jest.fn(),
-        } as never),
+        Platform.OS === 'ios'
+          ? row.findByType(Link).props.onPress!({
+              preventDefault: jest.fn(),
+            } as never)
+          : pressable(r, 'person-vote-0').props.onPress(),
       );
       expect(open).toHaveBeenCalledWith(destination, 'Two bills & a motion');
     } finally {

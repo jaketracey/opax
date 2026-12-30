@@ -1,4 +1,8 @@
 import { act } from 'react';
+import { SegmentedPicker } from '../src/design/controls';
+import { RouteOptions } from '../src/navigation/preview';
+import { MemberVoteRow } from '../src/features/people/MemberVoteRow';
+import { billRoute, resultsRoute } from '../src/navigation/routes';
 import TestRenderer from 'react-test-renderer';
 import { FixedPage } from '../src/design/layout';
 import { ContentUnavailable } from '../src/design/states';
@@ -10,6 +14,13 @@ import {
 
 jest.mock('../src/features/Person', () => ({ loadProfile: jest.fn() }));
 jest.mock('expo-router', () => ({
+  useIsPreview: () => false,
+  Link: Object.assign(({ children }: { children?: unknown }) => children, {
+    Trigger: ({ children }: { children?: unknown }) => children,
+    Preview: () => null,
+    Menu: () => null,
+    MenuAction: () => null,
+  }),
   useSegments: () => [],
   useLocalSearchParams: () => ({ slug: 'fixture-member' }),
 }));
@@ -85,3 +96,102 @@ test.each(pages)(
     await act(async () => view.unmount());
   },
 );
+
+async function recentVotes(empty = false) {
+  const member = loaded('ready');
+  const vote = {
+    name: 'Housing Bill 2026',
+    stage: 'Second reading',
+    date: '2026-06-04',
+    jur: 'federal',
+  };
+  Object.assign(member.profile.blocks.votes, {
+    sources: [
+      {
+        label: 'They Vote For You',
+        url: 'https://theyvoteforyou.org.au/',
+        licence: 'ODbL',
+      },
+    ],
+    data: {
+      total: 200,
+      jurisdictions: ['federal', 'vic'],
+      latestDivisionDateByJurisdiction: {},
+      for: empty
+        ? []
+        : [
+            {
+              ...vote,
+              billKey: 'au-federal-r7534',
+              division_key: 'federal-representatives-300',
+            },
+            { ...vote, name: 'Education Bill 2026', jur: 'vic', billKey: null },
+          ],
+      against: empty
+        ? []
+        : [{ ...vote, name: 'Rural Bill 2026', billKey: null }],
+      method: 'Only recorded divisions.',
+    },
+  });
+  jest.mocked(loadProfile).mockReset().mockResolvedValue(member);
+  let view!: TestRenderer.ReactTestRenderer;
+  await act(async () => {
+    view = TestRenderer.create(<PersonVotes />);
+  });
+  return view;
+}
+test('recent votes distinguish the sample from all divisions and keep the bill, state and federal destinations', async () => {
+  const view = await recentVotes();
+  const rows = view.root.findAllByType(MemberVoteRow);
+  expect(rows).toHaveLength(3);
+  expect(rows[0]!.props.href).toEqual(
+    billRoute('au-federal-r7534', undefined, {
+      section: 'divisions',
+      division: 'federal-representatives-300',
+    }),
+  );
+  expect(rows[1]!.props.href).toEqual(
+    resultsRoute('all', { q: 'Education Bill 2026' }),
+  );
+  expect(rows[1]!.props.url).toBeUndefined();
+  expect(rows[2]!.props.url).toBe(
+    'https://theyvoteforyou.org.au/search?query=Rural%20Bill%202026',
+  );
+  expect(
+    view.root.findAllByProps({ testID: 'person-votes-scope' })[0]!.props
+      .children,
+  ).toContain('3 recent votes on bills out of 200 recorded divisions');
+  await act(async () => view.unmount());
+});
+test('recent votes recover from a search and side filter together, including the native field', async () => {
+  const view = await recentVotes();
+  const picker = () => view.root.findByType(SegmentedPicker);
+  const search =
+    view.root.findByType(RouteOptions).props.options.headerSearchBarOptions;
+  const clearText = jest.fn();
+  search.ref.current = { clearText };
+  await act(async () => {
+    picker().props.onChange('against');
+    search.onChangeText({ nativeEvent: { text: 'Housing' } });
+  });
+  const empty = view.root.findByType(ContentUnavailable);
+  expect(empty.props.title).toBe('No matching recent votes');
+  expect(empty.props.action.label).toBe('Clear filters');
+  await act(async () => empty.props.action.onPress());
+  expect(clearText).toHaveBeenCalledTimes(1);
+  expect(picker().props.value).toBe('all');
+  expect(view.root.findAllByType(MemberVoteRow)).toHaveLength(3);
+  await act(async () => view.unmount());
+});
+test('recent votes with no bill examples keep the division count without suggesting a filter failed', async () => {
+  const view = await recentVotes(true);
+  expect(
+    view.root.findByType(RouteOptions).props.options.headerSearchBarOptions,
+  ).toBeUndefined();
+  expect(view.root.findAllByType(SegmentedPicker)).toHaveLength(0);
+  expect(view.root.findByType(ContentUnavailable).props.title).toBe(
+    'No recent bill votes listed',
+  );
+  expect(view.root.findByType(ContentUnavailable).props.action).toBeUndefined();
+  await act(async () => view.unmount());
+});

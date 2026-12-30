@@ -21,6 +21,7 @@ import {
 } from '../src/api/party-transforms';
 import {
   billTitleIndex,
+  voteBillKey,
   expenseBenchmarks,
   payNameKey,
   payPeriod,
@@ -277,7 +278,7 @@ test('current money graph regeneration preserves receipts parity when only its d
     /Repin.*sourceCommit.*README/,
   );
 });
-test('bill title/alias joins match the web map for the complete pinned index', async () => {
+test('bill title and alias candidates preserve every pinned web lookup', async () => {
   const titleLine = web
     .split('\n')
     .find((l) => l.startsWith('const titleKey ='))!;
@@ -285,7 +286,60 @@ test('bill title/alias joins match the web map for the complete pinned index', a
     `${titleLine}\n${fn('billTitleIndex')}\nbillTitleIndex()`,
     { billsTitleIndex: null, loadBillsIndex: async () => bills },
   )) as Map<string, unknown>;
-  expect([...billTitleIndex(bills)]).toEqual([...original]);
+  const titles = billTitleIndex(bills);
+  expect([...titles].map(([key, hits]) => [key, hits.at(-1)])).toEqual([
+    ...original,
+  ]);
+});
+
+test('votes follow the bill in that parliament, independent of title index order', () => {
+  const title = 'Two Parliaments Bill 2019';
+  const old = {
+    ...bills.bills[0]!,
+    title,
+    aliases: [],
+    jurisdiction: 'federal',
+    introduced: '2019-02-21',
+    status: 'lapsed',
+    status_as_of: '2019-04-11',
+    key: bills.bills[0]!.key,
+  };
+  const next = {
+    ...old,
+    title: 'Reintroduced Bill 2019',
+    aliases: [title, title.toUpperCase()],
+    introduced: '2019-07-04',
+    status: 'before_parliament',
+    status_as_of: '2019-07-05',
+    key: bills.bills[1]!.key,
+  };
+  const vote = { name: title, jur: 'federal', date: '2019-07-23' };
+  for (const order of [
+    [old, next],
+    [next, old],
+  ]) {
+    const index = billTitleIndex({
+      ...bills,
+      bills: [
+        ...order,
+        { ...next, jurisdiction: 'vic', key: bills.bills[2]!.key },
+      ],
+    });
+    expect(voteBillKey(index, vote)).toBe(next.key);
+    expect(voteBillKey(index, { ...vote, date: '2019-04-11' })).toBe(old.key);
+    expect(voteBillKey(index, { ...vote, date: '2019-05-01' })).toBeNull();
+    expect(voteBillKey(index, { ...vote, jur: 'act' })).toBeNull();
+    expect(voteBillKey(index, { ...vote, billKey: old.key })).toBeNull();
+  }
+  const ambiguous = billTitleIndex({
+    ...bills,
+    bills: [old, { ...old, key: bills.bills[3]!.key }],
+  });
+  expect(voteBillKey(ambiguous, { ...vote, date: '2019-03-01' })).toBeNull();
+  expect(
+    voteBillKey(ambiguous, { ...vote, date: '2019-03-01', billKey: old.key }),
+  ).toBe(old.key);
+  expect(voteBillKey(undefined, vote)).toBeNull();
 });
 
 test.each(['au-federal-r7534', 'au-federal-r7549', 'au-federal-alrc-4437'])(
