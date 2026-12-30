@@ -72,6 +72,14 @@ function videoMatcher(query: string) {
   }
 }
 
+// In a committee-and-date search, neither "Part 1" nor the month in "29/10/2026"
+// should supply a missing day. Keep parts together and spell out numeric months.
+function hearingTerms(text: string) {
+  return text.replace(/\bpart\s+(\d+)\b/gi, 'part$1')
+    .replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, (date, d, m, y) =>
+      MONTHS[Number(m) - 1] ? `${Number(d)} ${MONTHS[Number(m) - 1]} ${y}` : date)
+}
+
 function searchForm(kind: string, query: string) {
   return `<form role="search" aria-label="Senate video" class="video-search" method="get" action="${VIDEO_PATH}">
     ${kind ? `<input type="hidden" name="kind" value="${esc(kind)}">` : ''}
@@ -114,10 +122,15 @@ export function renderSenateVideo(
     const person = v.kind === 'first_speech' && v.person_slug && bySlug.get(v.person_slug)
     return matches(dayOf(v), `${v.title} ${person ? person.full || person.name : ''}`)
   }) : all
+  // Parliament's recording titles carry the full committee name, part and numeric date.
+  // Match each part separately, keeping the hearing as the unit of the result.
+  const matchesPart = videoMatcher(hearingTerms(query))
+  const matchesHearing = (h: VideoIndex['recordings'][number], topics = '') =>
+    h.videos.some(v => matchesPart(h.date, `Senate estimates ${h.committee} ${topics} ${hearingTerms(v.title || '')}`))
   const hearings = estimates && query ? {
     ...estimates,
-    hearings: estimates.hearings.filter(h => matches(h.date, `Senate estimates ${h.committee} ${h.highlights.map(t => t.title).join(' ')}`)),
-    recordings: estimates.recordings.filter(h => matches(h.date, `Senate estimates ${h.committee}`)),
+    hearings: estimates.hearings.filter(h => matchesHearing(h, h.highlights.map(t => t.title).join(' '))),
+    recordings: estimates.recordings.filter(h => matchesHearing(h)),
   } : estimates
   const hearingCount = hearings ? hearings.hearings.length + hearings.recordings.length : 0
   const of = (k: Kind) => videos.filter(v => v.kind === k.kind)
@@ -131,9 +144,16 @@ export function renderSenateVideo(
 
   const title = 'Senate video'
   const description = estimates ? 'Question Time, senators’ first speeches and estimates hearings from the Australian Parliament.' : NOTE
-  const source = sourceLineHTML({ updated: data?.meta?.updated || '', source: 'AuSenate YouTube channel',
-    originals: [{ href: CHANNEL, label: 'AuSenate: The Senate Public Information Office' }, { href: YOUTUBE_TERMS, label: 'YouTube Terms of Service' }],
-    notes: ['OPAX links and embeds the Senate’s own uploads, whole and as the Senate titled them. It never downloads, clips or re-hosts them. Playback is YouTube’s player, under YouTube’s terms; for the words spoken, the Hansard record is the source.'] })
+  const channels = []
+  if (!onlyEstimates && data) channels.push({ href: CHANNEL, label: 'AuSenate – Senate Public Information Office',
+    name: 'AuSenate YouTube channel', series: 'AuSenate', updated: data.meta?.updated })
+  if (!chosen && estimates) channels.push({ href: estimates.channel, label: 'Australian Parliament House Streaming Portal (estimates)',
+    name: 'Estimates on YouTube', series: 'Estimates', updated: estimates.updated })
+  const singleChannel = channels.length === 1 ? channels[0] : null
+  const source = sourceLineHTML({ updated: singleChannel?.updated, source: singleChannel?.name || 'Parliament on YouTube',
+    originals: [...channels, { href: YOUTUBE_TERMS, label: 'YouTube Terms of Service' }],
+    facts: singleChannel ? [] : channels.filter(c => c.updated).map(c => [c.series, 'Updated ' + esc(shortDate(c.updated))]),
+    notes: ['OPAX links to or embeds complete recordings. It never downloads, clips or re-hosts them. YouTube provides playback under its terms. For the words spoken, check Hansard.'] })
   let body = `<div class="ui-page-head"><h1>${esc(title)}</h1>${query ? '' : `<p class="ui-lede">${esc(description)}</p>`}${source}
     ${all.length || estimates || query ? searchForm(kind, query) : ''}</div>`
 

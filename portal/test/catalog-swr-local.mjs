@@ -53,7 +53,7 @@ export default {
       }));
       return Response.json({seeded: path});
     }
-    if (!['/api/stats', '/api/topics', '/api/topic/housing', '/api/topic/health'].includes(url.pathname)) {
+    if (!['/api/stats', '/api/topics', '/api/topic/housing', '/api/topic/health', '/api/tide'].includes(url.pathname)) {
       return new Response('Fixture route unavailable', {status: 404});
     }
     return worker.fetch(request, {...env, ARAG_ZONE: 'fixture', ARAG_KB_ID: 'fixture-kb',
@@ -88,12 +88,34 @@ export default {
     return result;
   };
   const awaitIdle = async () => {
-    for (let i = 0; i < 100; i++) {
-      if ((await (await get('/__fixture/state')).json()).active === 0) {await pause(50); return;}
+    for (let i = 0; i < 200; i++) {
       await pause(50);
+      if ((await (await get('/__fixture/state')).json()).active === 0) {
+        // A cache read between batches can briefly leave zero open requests.
+        await pause(100);
+        if ((await (await get('/__fixture/state')).json()).active === 0) return;
+      }
     }
     throw Error('Fixture refresh did not finish');
   };
+  // workerd, unlike Node's Response, rejects reading a stream owned by a different request.
+  const tide = '/api/tide?scope=all';
+  const controller = new AbortController();
+  const first = fetch(origin + tide, {signal: controller.signal});
+  for (let i = 0; i < 50 && !(await (await get('/__fixture/state')).json()).active; i++) await pause(20);
+  assert.equal((await (await get('/__fixture/state')).json()).active, 4);
+  controller.abort();
+  await assert.rejects(first, {name: 'AbortError'});
+  const joined = await Promise.all([measure(tide), measure(tide)]);
+  for (const result of joined) {
+    assert.equal(result.status, 200);
+    assert.equal(result.body.scope, 'all');
+    assert.equal(result.cache, 'MISS');
+  }
+  const saved = await measure(tide);
+  assert.equal(saved.cache, 'HIT');
+  assert.deepEqual(saved.body, joined[0].body);
+  assert.equal((await (await get('/__fixture/state')).json()).calls, 8);
   for (const path of ['/api/topic/housing', '/api/stats', '/api/topics']) {
     await (await get('/__fixture/seed?path=' + encodeURIComponent(path))).json();
     const stale = await measure(path);
@@ -102,10 +124,11 @@ export default {
     if (path.endsWith('/housing')) {
       const burst = await Promise.all(Array.from({length: 8}, () => get(path).then(r => r.json())));
       assert.ok(burst.every(r => r.count === 10));
-      assert.equal((await (await get('/__fixture/state')).json()).calls, 4);
-      console.log('burst: 9 stale requests shared 4 upstream calls');
+      // The first two calls plan the census. Its one cell and the two topic facets follow.
+      assert.equal((await (await get('/__fixture/state')).json()).calls, 8 + 2);
     }
     await awaitIdle();
+    if (path.endsWith('/housing')) assert.equal((await (await get('/__fixture/state')).json()).calls, 8 + 5);
     const hit = await measure(path);
     assert.equal(hit.cache, 'HIT');
     if (path.endsWith('/housing')) assert.equal(hit.body.count, 100);
@@ -122,7 +145,7 @@ export default {
   await (await get('/__fixture/mode?value=hang')).json();
   const cold = await measure('/api/topic/health');
   assert.equal(cold.status, 502); assert.deepEqual(cold.body, {error: 'catalog failed'});
-  assert.ok(cold.milliseconds >= 24000 && cold.milliseconds < 27000);
+  assert.ok(cold.milliseconds >= 59000 && cold.milliseconds < 65000);
   console.log('local fixture proof passed; no production calls');
 } finally {
   if (child && child.exitCode === null) {child.kill('SIGTERM'); await stopped;}

@@ -182,6 +182,7 @@ import { MONEY_GRAPH_PATHS, MONEY_PARTIES_PATH } from '../public/money-parties.j
 import {renderMoneyConnectionsTable} from './money-connections-table'
 import { pressHeadlineAndText, pressTitle } from './press-title'
 import { correctPressResource, correctedPressTitle, pressCreatedFilter } from './press-corrections'
+import { pressSourceHTML } from './press-source'
 import { photoFor, validStory, STORY_VERSION as STORY_SLIDES_VERSION, type PhotoCatalogue, type StoryFormat } from './story'
 import { withTranscriptNote, transcriptNoteResponse } from './transcript-answer'
 import { withMachineNotice, machineNoticeResponse, mapAnswerPayload, withSummaryNotice, withStoryNotice, storedNoticeResponse, MACHINE_SUMMARY_WORDS, MACHINE_SUMMARY_PREFIX } from './machine-notice'
@@ -3426,8 +3427,9 @@ interface CatalogPage {
 const AGGREGATE_UPSTREAM_TIMEOUT_MS = 60_000
 const AGGREGATE_WARM_TIMEOUT_MS = 180_000
 const CACHED_JSON_HARD_TTL = 7 * 24 * 60 * 60
-// Only in-flight aggregate rebuilds are shared within this isolate.
-const cachedJsonRefreshes = new Map<string, Promise<Response>>()
+// Workers response streams belong to the request that created them. Only share plain JSON data.
+interface AggregateSnapshot { body: string; status: number; statusText: string; headers: [string, string][] }
+const cachedJsonRefreshes = new Map<string, { task: Promise<AggregateSnapshot>; expires: number }>()
 let catalogWarmup: Promise<void> | undefined
 
 /** Bound aggregate reads without changing kbFetch or any Ask caller. */
@@ -3592,26 +3594,32 @@ async function cachedJson(
   const cache = caches.default
   const cacheKey = new Request(`https://opax.com.au${cachePath}`)
   const cached = await cache.match(cacheKey)
-  const rebuild = (): Promise<Response> => {
+  const rebuild = (): Promise<AggregateSnapshot> => {
     const pending = cachedJsonRefreshes.get(cacheKey.url)
-    if (pending) return pending
-    const task = (async () => {
+    if (pending && pending.expires > Date.now()) return pending.task
+    // A disconnected request may be dropped before finally runs. A late owner must
+    // neither store its result over a newer build nor remove that build's entry.
+    const current = () => cachedJsonRefreshes.get(cacheKey.url)?.task === task
+    const task: Promise<AggregateSnapshot> = (async () => {
       let out: Response
       try {
         out = await build()
       } catch {
-        return json({ error: 'catalog failed' }, 502)
+        out = json({ error: 'catalog failed' }, 502)
       }
-      if (out.ok && out.headers.get('cache-control') !== 'no-store') {
+      const body = await out.text()
+      if (current() && out.ok && out.headers.get('cache-control') !== 'no-store') {
         out.headers.set('x-opax-cached-at', new Date().toISOString())
-        const stored = out.clone()
+        const stored = new Response(body, out)
         stored.headers.set('cache-control', `public, max-age=${CACHED_JSON_HARD_TTL}`)
         await cache.put(cacheKey, stored)
         out.headers.set('cache-control', `public, max-age=${maxAge}`)
       }
-      return out
-    })().finally(() => cachedJsonRefreshes.delete(cacheKey.url))
-    cachedJsonRefreshes.set(cacheKey.url, task)
+      return { body, status: out.status, statusText: out.statusText, headers: [...out.headers] }
+    })().finally(() => { if (current()) cachedJsonRefreshes.delete(cacheKey.url) })
+    const expires = Date.now() + (refresh ? AGGREGATE_WARM_TIMEOUT_MS : AGGREGATE_UPSTREAM_TIMEOUT_MS)
+    cachedJsonRefreshes.set(cacheKey.url, { task, expires })
+    if (!cached && !refresh) ctx.waitUntil(task)
     return task
   }
   const builtAt = Date.parse(cached?.headers.get('x-opax-cached-at') ?? '')
@@ -3632,7 +3640,8 @@ async function cachedJson(
     out.headers.set('cache-control', ttl > 0 ? `public, max-age=${ttl}` : 'no-store')
     return out
   }
-  return withCacheStatus((await rebuild()).clone(), 'MISS')
+  const result = await rebuild()
+  return withCacheStatus(new Response(result.body, result), 'MISS')
 }
 
 /** Cache API entries are per-colo. One route at a time keeps upstream reads at four. */
@@ -6259,7 +6268,7 @@ async function docMeta(slug: string, url: URL, request: Request, env: Env, ctx: 
       ...generic,
       title: `${headline} · OPAX`,
       description,
-      ...briefPrerender(headline, description, r.summary),
+      ...briefPrerender(headline, description, r.summary, pressSourceHTML(slug, r.labels.source, r.url)),
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'Article',

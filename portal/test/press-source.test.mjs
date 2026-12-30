@@ -1,0 +1,58 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { JSDOM } from 'jsdom'
+import { workerFetch } from './helpers/worker-fetch.mjs'
+
+const qld = 'https://statements.qld.gov.au/statements/106695'
+
+test('government records link to their originals in the HTML served before scripts run', async t => {
+  const previous = { fetch: globalThis.fetch, caches: globalThis.caches }
+  t.after(() => Object.assign(globalThis, previous))
+  globalThis.caches = { default: { async match() {}, async put() {} } }
+  const env = { ARAG_ZONE: 'fixture', ARAG_KB_ID: 'test', ARAG_KB_TOKEN: 'fixture', CACHE_EPOCH: 'fixture' }
+  async function render(slug, source, url, summary) {
+    globalThis.fetch = async req => {
+      const upstream = new URL(req)
+      assert.equal(upstream.hostname, 'fixture.rag.progress.cloud')
+      assert.ok(upstream.pathname.endsWith('/slug/' + slug))
+      return Response.json({
+        slug, title: 'Announcement', origin: { url },
+        usermetadata: { classifications: [{ labelset: 'kind', label: 'press_release' }, { labelset: 'source', label: source }] },
+        extra: { metadata: { headline: 'Announcement', date: '2026-12-29' } },
+        data: { texts: { 'da-summary-t-body': { value: { body: summary } } } },
+      })
+    }
+    const response = await workerFetch('/doc/' + slug, env)
+    assert.equal(response.status, 200)
+    const section = JSDOM.fragment(await response.text()).querySelector('#prerender')
+    assert.equal(section.querySelector('h1').textContent, 'Announcement')
+    return section
+  }
+
+  for (const [slug, source, url, publisher] of [
+    ['press-qld-106695', 'qld', qld, 'Queensland Government'],
+    ['press-pmt-47818', 'pmtranscripts', 'https://pmtranscripts.pmc.gov.au/release/transcript-47818', 'PM Transcripts'],
+    ['press-vic-statement-premier-1', 'vic', 'https://www.premier.vic.gov.au/statement-premier-1', 'Premier of Victoria'],
+    ['press-nsw-134989', 'nsw', 'https://www.nsw.gov.au/ministerial-releases/example?one=1&two=2', 'NSW Government'],
+    ['press-tre-79191', 'treasury', 'https://ministers.treasury.gov.au/ministers/example/media-releases/example', 'Treasury'],
+  ]) {
+    const section = await render(slug, source, url, 'A short summary.')
+    const link = section.querySelector('.answer-notice + p a')
+    assert.equal(link?.getAttribute('href'), url, slug)
+    assert.ok(link.textContent.includes(publisher))
+    assert.equal(section.querySelectorAll('a').length, 1)
+  }
+  const plain = await render('press-qld-106695', 'qld', qld)
+  assert.equal(plain.querySelector('a').getAttribute('href'), qld)
+  assert.equal(plain.querySelector('.answer-notice'), null)
+
+  for (const invalid of [
+    null, '/doc/something', 'javascript:alert(1)', 'http://statements.qld.gov.au/statements/106695',
+    'https://statements.qld.gov.au.example.org/statements/106695', 'https://example.org@statements.qld.gov.au/statements/106695',
+    'https://statements.qld.gov.au/statements/106694', 'https://www.premier.vic.gov.au/statement-premier-1',
+  ]) {
+    const section = await render('press-qld-106695', 'qld', invalid, 'A short summary.')
+    assert.ok(section.querySelector('.answer-notice'))
+    assert.equal(section.querySelector('a'), null)
+  }
+})

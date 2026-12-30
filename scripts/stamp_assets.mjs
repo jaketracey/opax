@@ -217,7 +217,7 @@ export const MODULE_STAMPS = [
   ['app.js', 'money-explain.js'], ['money-explain.js', 'donor-views.js'],
   ['money-explain.js', 'labels.js'], ['money-explain.js', 'canonical-urls.js'],
   // The Explore tools and the loaders, restyled on tokens in pass 4G.
-  ['app.js', 'grants.js'], ['app.js', 'ledger.js'], ['app.js', 'matrix.js'], ['app.js', 'wordsdollars.js'],
+  ['app.js', 'grants.js'], ['app.js', 'ledger.js'], ['app.js', 'matrix.js'], ['app.js', 'tide.js'], ['app.js', 'wordsdollars.js'],
   ['app.js', 'thenvsnow.js'], ['app.js', 'stages.js'], ['app.js', 'wombat.js'], ['app.js', 'ask-steps.js'],
   ['home.js', 'home-data.js'], ['home.js', 'money-map.js'],
   ['edition-map.js', 'money-map.js'],
@@ -329,7 +329,7 @@ const HEADER_RULE_LIMIT = 100
 // Stamped so a changed file is a new URL, but left on the default module cache:
 // _headers is at the 100 rules Workers Assets allows, and an immutable rule each
 // would pass it. A small module that is cheap to revalidate belongs here.
-const STAMPED_DEFAULT_CACHE = new Set(['abn.js', 'lobbying.js', 'bill-questions.js', 'donor-annual.js', 'receipt-directory.js', 'profile-jurisdictions.js', 'vic-term.js', 'transcript-note.js', 'machine-notice.js'])
+const STAMPED_DEFAULT_CACHE = new Set(['abn.js', 'lobbying.js', 'bill-questions.js', 'donor-annual.js', 'receipt-directory.js', 'profile-jurisdictions.js', 'vic-term.js', 'transcript-note.js', 'machine-notice.js', 'tide.js'])
 const DEV_ONLY = /(?:^|\/)(?:[a-z]+-test\.html|ui-workbench\.[a-z]+|datatable-workbench[\w.-]*)$/
 
 const walkFiles = (dir) => readdirSync(dir, { withFileTypes: true })

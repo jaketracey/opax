@@ -149,6 +149,24 @@ test('Victorian speech carries the official wrapper and never borrows a proof by
   assert.equal(sourced.metadata.proof,false);
 });
 
+test('a Victorian proof link identifies the exact contribution and rejects a conflicting byline', async () => {
+  const labels = {kind:'speech', state:'vic', source:'vic_hansard', chamber:'vic_la'};
+  const meta = {speech_id:1640004, date:'2026-12-22', speaker_raw:'Ellen SANDELL'};
+  // Opening turn only. Several further contributions in the same debate have the same byline.
+  const text = 'I rise to make a contribution on the State Taxation Acts Amendment Bill 2026 on behalf of the Victorian opposition. ' +
+    'This is an omnibus taxation bill that the new government had drafted just a few days ago. ' +
+    'They provided a copy to the opposition late on Friday, after business hours.';
+  const read = (metadata, body = text) => reviewedVicProof('speech-1640004', 'Ellen Sandell', labels, metadata, body);
+  const result = await read(meta);
+  assert.equal(result?.metadata.source_url, 'https://www.parliament.vic.gov.au/parliamentary-activity/hansard/hansard-details/HANSARD-2145855009-37772#100');
+  assert.equal(result.metadata.proof, true);
+  assert.equal(result.text, text);
+  assert.equal(await read({...meta, speaker_raw:'Another member'}), null);
+  assert.equal(await read({...meta, date:'2026-12-23'}), null);
+  assert.equal(await read({...meta, proof:false}), null);
+  assert.equal(await read(meta, text + ' Another turn.'), null);
+});
+
 test('Victorian proof decisions with non-breaking spaces stay outside the member’s words', () => {
   const spoken = 'First paragraph.\n\nSecond\u00a0paragraph.';
   const decision = 'Amendment negatived; clause agreed to; clauses 3 to 13 agreed to.';
