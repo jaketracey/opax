@@ -325,6 +325,49 @@ describe('Topic page', () => {
     expect(text).not.toContain('so far');
   });
 
+  it.each([{}, { state: 'vic', from: '2010', to: '2019' }])(
+    'a federal decade opens its speeches from %j and keeps the scope in full results',
+    async (initial) => {
+      mockParams = { slug: 'gambling', party: 'Labor', ...initial };
+      const page = await render(<TopicPage />);
+      const bar = () => host(page.root, 'topic-tide-bar-1')[0]!.props;
+      expect(bar().accessibilityState.selected).toBe(false);
+      await press(page.root, 'topic-tide-bar-1');
+      const filters = {
+        state: 'federal',
+        from: '2010',
+        to: '2019',
+        party: 'Labor',
+      };
+      expect(bar().accessibilityState.selected).toBe(true);
+      expect(lastParams()).toMatchObject(filters);
+      expect(reports.speeches).toHaveBeenLastCalledWith(
+        'gambling',
+        expect.objectContaining(filters),
+        false,
+        expect.any(AbortSignal),
+      );
+      await press(page.root, 'topic-speeches-more');
+      expect(router.push).toHaveBeenCalledWith({
+        pathname: '/results/[kind]',
+        params: {
+          kind: 'speeches',
+          topic: 'gambling',
+          q: 'Gambling',
+          ...filters,
+        },
+      });
+      await press(page.root, 'topic-tide-bar-1');
+      expect(lastParams()).toMatchObject({
+        state: 'federal',
+        party: 'Labor',
+        from: undefined,
+        to: undefined,
+      });
+      expect(bar().accessibilityState.selected).toBe(false);
+    },
+  );
+
   it('filters Speeches in place and never pushes a route', async () => {
     const page = await render(<TopicPage />);
     await press(page.root, 'topic-state-row-federal');

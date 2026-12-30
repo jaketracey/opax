@@ -51,8 +51,8 @@ export function TopicTide({
               accessibilityLabel={`${bar.decade.label}, ${share} of labelled federal speeches, ${counted(bar.count, 'speech', 'speeches')}`}
               accessibilityHint={
                 selected
-                  ? 'Shows speeches from every year'
-                  : 'Shows this decade’s speeches'
+                  ? 'Removes the year filter and keeps federal speeches'
+                  : 'Shows federal speeches from this decade'
               }
               accessibilityState={{ selected }}
               onPress={() => onChoose(selected ? null : bar.decade)}

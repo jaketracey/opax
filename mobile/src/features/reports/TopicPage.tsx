@@ -386,9 +386,12 @@ function TopicContent({ slug, params }: { slug: string; params: Params }) {
             tide={tide.record.data}
             meta={metaOf(tide.record)}
             slug={slug}
-            chosen={chosenDecade(filters, decades)}
+            chosen={state === 'federal' ? chosenDecade(filters, decades) : null}
             onChoose={(decade) =>
               filterAndShow({
+                // This series always counts federal speeches, even on arrival
+                // from a state or all-parliaments search. Toggle the years only.
+                state: 'federal',
                 from: decade ? String(decade.from) : undefined,
                 to: decade ? String(decade.to) : undefined,
               })
