@@ -1,9 +1,9 @@
 {
-  "version": "2026-12-30",
-  "expected_resources": 1011352,
+  "version": "2026-12-31",
+  "expected_resources": 1011354,
   "expected_resources_breakdown": {
-    "live_index_before_refresh": 1011347,
-    "new_press_release_resources": 5
+    "live_index_before_refresh": 1011352,
+    "new_press_release_resources": 2
   },
   "collected_speeches": 971531,
   "sources": [
@@ -104,13 +104,13 @@
     },
     {
       "name": "Queensland Government ministerial statements",
-      "docs": 488,
-      "coverage": "31 Aug 2026 – 29 Dec 2026"
+      "docs": 489,
+      "coverage": "31 Aug 2026 – 30 Dec 2026"
     },
     {
       "name": "Victorian Premier releases",
-      "docs": 284,
-      "coverage": "31 Aug 2026 – 28 Dec 2026"
+      "docs": 285,
+      "coverage": "31 Aug 2026 – 30 Dec 2026"
     },
     {
       "name": "Australian Treasury ministerial releases",
@@ -152,7 +152,7 @@
     "SA Hansard stops at November 2024: hansardsearch.parliament.sa.gov.au now sits behind a WAF that challenges every non-browser request, so the source cannot be fetched."
   ],
   "refresh": {
-    "checked_at": "2026-12-29T16:56:18+00:00",
+    "checked_at": "2026-12-30T16:56:18+00:00",
     "news_resources": 0,
     "bills_registry": 3024,
     "current_parliament_bills": 334,
@@ -197,7 +197,7 @@
       "grant_award": 8354,
       "grant_invitation": 227,
       "parliamentary_profile": 995,
-      "press_release": 7703,
+      "press_release": 7705,
       "research_report": 35,
       "speech": 971531
     },
@@ -207,7 +207,7 @@
       "vic_speeches": 0,
       "act_speeches": 0,
       "nsw_releases": 0,
-      "austender_contracts": 3
+      "austender_contracts": 1
     },
     "structured_sources": {
       "grantconnect_awards": 369742,
@@ -247,13 +247,13 @@
       "bills": {
         "status": "paused",
         "host": "parlinfo.aph.gov.au",
-        "checked_at": "2026-12-29T16:46:02.511863+00:00",
+        "checked_at": "2026-12-30T16:46:07.244185+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "committees": {
         "status": "paused",
         "host": "parlinfo.aph.gov.au",
-        "checked_at": "2026-12-29T16:18:56.455733+00:00",
+        "checked_at": "2026-12-30T16:18:57.461248+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "fits_fetch": {
@@ -265,7 +265,7 @@
       "grants_fetch": {
         "status": "paused",
         "host": "www.grants.gov.au",
-        "checked_at": "2026-12-29T16:32:01.122849+00:00",
+        "checked_at": "2026-12-30T16:32:09.459593+00:00",
         "reason": "HTTP 403"
       },
       "integrity_nacc": {
@@ -295,13 +295,13 @@
       "interests_federal": {
         "status": "paused",
         "host": "www.aph.gov.au",
-        "checked_at": "2026-12-29T16:44:44.238601+00:00",
+        "checked_at": "2026-12-30T16:44:47.863910+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "ipea": {
         "status": "paused",
         "host": "data.gov.au",
-        "checked_at": "2026-12-29T16:18:50.148335+00:00",
+        "checked_at": "2026-12-30T16:18:51.114144+00:00",
         "reason": "HTTP 503; throttled, retry next run"
       },
       "lobbyists_fetch": {
@@ -313,7 +313,7 @@
       "qld": {
         "status": "paused",
         "host": "data.parliament.qld.gov.au",
-        "checked_at": "2026-12-29T16:18:53.054797+00:00",
+        "checked_at": "2026-12-30T16:18:54.047284+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       },
       "qld_contracts": {
@@ -325,7 +325,7 @@
       "sa": {
         "status": "paused",
         "host": "hansardsearch.parliament.sa.gov.au",
-        "checked_at": "2026-12-29T16:18:59.866572+00:00",
+        "checked_at": "2026-12-30T16:19:03.860786+00:00",
         "reason": "HTTP 403 verified 2026-10-10; permission requested"
       }
     },
@@ -497,7 +497,7 @@
         2017,
         2018
       ],
-      "checked_at": "2026-12-29T16:44:46.103580+00:00"
+      "checked_at": "2026-12-30T16:44:49.676558+00:00"
     }
   },
   "enrichment": {
