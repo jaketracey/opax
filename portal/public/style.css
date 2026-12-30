@@ -2896,6 +2896,10 @@ article.mx-page .mx-section { margin-top: var(--space-section); }
   .person-topics-head { align-items: stretch; }
   .person-topic-bars .barrow { grid-template-columns: minmax(100px, 34%) minmax(60px, 1fr) 4rem; gap: var(--sp-8); }
   .coverage-band { font-size: var(--text-13); }
+  /* Four decade labels plus percentages do not fit across a phone dialog. */
+  .tide-view .coverage-bands { flex-wrap: wrap; gap: var(--sp-8); }
+  .tide-view .coverage-band { flex: 1 1 7rem; }
+  .tide-topic { overflow-wrap: anywhere; }
   .tide-controls, .tide-control, .tide-control .ui-segmented { width: 100%; }
   .tide-control .ui-segmented > .ui-button { flex: 1 1 auto; }
   .tide-column-head, .tide-row { grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-8); }

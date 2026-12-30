@@ -7712,7 +7712,7 @@ function topicTideHTML(data, slug, phrase) {
     const pct = `${(share * 100).toFixed(1)}%`;
     const height = Math.max(2, (share / max) * 100);
     return `<a class="topic-tide-decade" href="${esc(searchHash(phrase, {
-      topic: slug, from: String(decade.from), to: String(decade.to),
+      kind: "speech", state: "federal", topic: slug, from: String(decade.from), to: String(decade.to),
     }))}" aria-label="${esc(`${decade.label}: ${pct} of labelled speeches, ${Number(point.count || 0).toLocaleString()} speeches`)}">
       <span class="topic-tide-label">${esc(decade.label)}</span>
       <span class="topic-tide-track" aria-hidden="true"><i style="height:${height.toFixed(2)}%"></i></span>
@@ -7723,7 +7723,7 @@ function topicTideHTML(data, slug, phrase) {
     <h2 class="ui-section-title">The share over time</h2>
     <figure aria-label="The share over time"><div class="topic-tide-bars">${bars}</div></figure>
     ${coverageRuleHTML(data.decades, "Topic labels cover this share of each decade’s speeches:")}
-    <p class="fineprint">Each bar is this topic's share of federal speeches carrying any topic label in that decade; the small figure is the count. Federal is the longest comparable run. Labels are applied so far, and each decade opens the speeches behind it.</p>
+    <p class="fineprint">Each bar is this topic's share of federal speeches carrying any topic label in that decade; the small figure is the count. Federal is the longest comparable run. Select a decade to search the labelled federal speeches from those years.</p>
   </section>`;
 }
 
@@ -8077,7 +8077,7 @@ async function openTopicPage(slug, manageFocus) {
     asideBlocks.push(`<section class="topic-aside-block ui-section">${barList(data.parties.slice(0, 8), {
       heading: "Who speaks on it, by party",
       fmt: (v) => Number(v).toLocaleString(),
-      linkTo: (nm) => searchHash(phrase, { topic: slug, party: nm }),
+      linkTo: (nm) => searchHash(phrase, { kind: "speech", topic: slug, party: nm }),
       partyDots: true,
     })}<p class="fineprint">Labelled so far. A party name opens its speeches on this topic.
        Some speeches carry no party label, so the bars can sum below the total.</p></section>`);
@@ -8094,7 +8094,7 @@ async function openTopicPage(slug, manageFocus) {
       heading: "Which parliament argues it",
       fmt: (value) => `${(Number(value) * 100).toFixed(2)}%`,
       detail: (_name, _value, row) => Number(row[2]).toLocaleString(),
-      linkTo: (_name, _value, row) => searchHash(phrase, { topic: slug, state: row[3] }),
+      linkTo: (_name, _value, row) => searchHash(phrase, { kind: "speech", topic: slug, state: row[3] }),
       maxValue: Math.max(...rows.map(([, value]) => value), Number.EPSILON),
       className: "topic-parliaments",
     })}<p class="fineprint">Share of that parliament's labelled record, then the count.${years
@@ -10729,7 +10729,7 @@ document.addEventListener("opax:explain", (e) => openExplain(e.detail));
 
 const GAMES = {
   tm: { name: "Time machine", dialog: "dialog-tm", body: "explore-tm", module: "/timemachine.js?v=bf3678b42e", mount: "mountTimeMachine" },
-  tide: { name: "The tide", dialog: "dialog-tide", body: "explore-tide", module: "/tide.js", mount: "mountTide" },
+  tide: { name: "The tide", dialog: "dialog-tide", body: "explore-tide", module: "/tide.js?v=35f66db5b2", mount: "mountTide" },
   quiz: { name: "The record quiz", dialog: "dialog-quiz", body: "explore-quiz", module: "/quiz.js?v=360271a5be", mount: "mountQuiz" },
   ledger: { name: "The ledger", dialog: "dialog-ledger", body: "explore-ledger", module: "/ledger.js?v=9af614a2e0", mount: "mountLedger" },
   grants: { name: "Who gets the grants", dialog: "dialog-grants", body: "explore-grants", module: "/grants.js?v=4b1f088079", mount: "mountGrants" },
@@ -16332,7 +16332,7 @@ function reportPositions(positions, win) {
  * caption says what the share is a share of, because a topic label is applied
  * by a labeller that has not reached the whole record.
  */
-function reportTideHTML(tide, topic) {
+function reportTideHTML(tide, topic, slug) {
   const rows = (tide || [])
     .map((p) => ({ ...p, span: reportTideSpan(p.decade) }))
     .filter((p) => p.span);
@@ -16347,7 +16347,7 @@ function reportTideHTML(tide, topic) {
     const reading = `${p.span.label}: ${pct} of the labelled speeches, ` +
       `${count.toLocaleString()} of ${labelled.toLocaleString()} labelled so far`;
     return `<a class="topic-tide-decade" href="${esc(searchHash(topic, {
-      from: String(p.span.from), to: String(p.span.to),
+      kind: "speech", state: "federal", topic: REPORT_TOPIC[slug], from: String(p.span.from), to: String(p.span.to),
     }))}" title="${esc(reading)}" aria-label="${esc(reading)}">
       <span class="topic-tide-label">${esc(p.span.label)}</span>
       <span class="topic-tide-track" aria-hidden="true"><i style="height:${height.toFixed(2)}%"></i></span>
@@ -16358,7 +16358,7 @@ function reportTideHTML(tide, topic) {
     <figure><figcaption>The share of the labelled record, decade by decade</figcaption>
       <div class="topic-tide-bars">${bars}</div></figure>
     ${sourceLineHTML({ source: "The labelled record", state: "labelled so far",
-      notes: ["Each bar is this subject's share of the federal speeches carrying any topic label in that decade; the small figure is the count. Each decade opens the speeches behind it.",
+      notes: ["Each bar is this subject's share of the federal speeches carrying any topic label in that decade; the small figure is the count. Select a decade to search the labelled federal speeches from those years.",
         "Labelled so far, not the whole record: not every speech has a topic label yet, so a bar is a floor."] })}
   </section>`;
 }
@@ -16725,7 +16725,7 @@ function renderReportV2(report, slug) {
       }
       over.appendChild(line);
     }
-    const tide = reportTideHTML(report.over_time.tide, topic);
+    const tide = reportTideHTML(report.over_time.tide, topic, slug);
     if (tide) over.insertAdjacentHTML("beforeend", tide);
     if (report.over_time.key_moments?.length) {
       over.append(reportSubTitle("Start reading: the speeches that moved it"),

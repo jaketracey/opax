@@ -128,6 +128,54 @@ test('cold aggregate timeout is set to 60 seconds and an abort becomes 502', asy
   assert.equal(h.writes.length, 0);
 });
 
+test('cold requests keep one build alive and receive independent bodies, headers and status', async () => {
+  const h = harness(), gate = deferred(), started = deferred();
+  let builds = 0;
+  const request = () => h.api.cachedJson('/api/tide?scope=all', async () => {
+    builds++; started.resolve(); await gate.promise;
+    return Response.json({scope: 'all'}, {headers: {'x-result': 'shared', 'cache-control': 'no-store'}});
+  }, h.ctx);
+  const first = request(), second = request();
+  await started.promise;
+  assert.equal(h.waits.length, 1, 'the owner protects the build if the first client disconnects');
+  gate.resolve();
+  const a = await first, b = await second;
+  assert.equal(builds, 1);
+  a.headers.set('x-result', 'first');
+  assert.equal(b.headers.get('x-result'), 'shared');
+  for (const out of [a, b]) {
+    assert.equal(out.status, 200);
+    assert.equal(out.headers.get('x-opax-cache'), 'MISS');
+    assert.deepEqual(await out.json(), {scope: 'all'});
+  }
+  assert.equal(h.writes.length, 0);
+  await h.drain();
+});
+
+test('a stranded cold build expires and cannot overwrite or evict its replacement', async () => {
+  const h = harness(), old = deferred(), next = deferred();
+  const path = '/api/tide?scope=all';
+  let builds = 0;
+  const request = () => h.api.cachedJson(path, async () => {
+    const attempt = ++builds;
+    await (attempt === 1 ? old : next).promise;
+    return Response.json({attempt});
+  }, h.ctx);
+  const first = request(); await new Promise(resolve => setImmediate(resolve));
+  h.advance(61000);
+  const second = request(); await new Promise(resolve => setImmediate(resolve));
+  assert.equal(builds, 2);
+  old.resolve(); await first;
+  assert.equal(h.writes.length, 0);
+  const third = request(); await new Promise(resolve => setImmediate(resolve));
+  assert.equal(builds, 2);
+  next.resolve();
+  for (const out of await Promise.all([second, third])) assert.deepEqual(await out.json(), {attempt: 2});
+  assert.equal(h.writes.length, 1);
+  assert.equal((await request()).headers.get('x-opax-cache'), 'HIT');
+  await h.drain();
+});
+
 test('concurrent stale requests share one topic rebuild per key, and topic pages share one census rebuild', async () => {
   const gate = deferred(); let active = 0;
   const h = harness({upstream: async (path, init) => {
@@ -137,7 +185,7 @@ test('concurrent stale requests share one topic rebuild per key, and topic pages
   h.seed('/api/topic/housing'); h.seed('/api/topic/health');
   const responses = await Promise.all(Array.from({length: 8}, () => h.api.apiTopic('housing', h.env, h.ctx)));
   // One rebuild for the key, which opens the census plan's two faceted reads.
-  assert.equal(h.calls.length, 2); assert.equal(active, 2); assert.equal(h.waits.length, 8);
+  assert.equal(h.calls.length, 2); assert.equal(active, 2); assert.equal(h.waits.length, 9, 'eight stale readers and the cold census');
   for (const out of responses) {assert.equal(out.headers.get('x-opax-cache'), 'STALE'); assert.deepEqual(await out.json(), {count: 10});}
   await h.api.apiTopic('health', h.env, h.ctx);
   assert.equal(h.calls.length, 2, 'the second topic waits on the census already being counted');

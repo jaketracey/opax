@@ -15,7 +15,7 @@ const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) =>
 export function mountTide (container, options = {}) {
   const topics = options.topics || {}
   const topicPhrase = options.topicPhrase || ((slug) => String(topics[slug] || slug).toLowerCase())
-  const searchHash = options.searchHash || ((query) => `/ask?view=search&q=${encodeURIComponent(query)}`)
+  const searchHash = options.searchHash || ((q, filters) => `/ask?${new URLSearchParams({ view: 'search', q, ...filters })}`)
   const subjectHash = options.subjectHash || ((_kind, slug) => `/subject/topic/${encodeURIComponent(slug)}`)
   const coverageRuleHTML = options.coverageRuleHTML || (() => '')
   const cache = new Map()
@@ -86,9 +86,10 @@ export function mountTide (container, options = {}) {
         const share = Number(point.share) || 0
         const pct = `${(share * 100).toFixed(1)}%`
         return `<a class="tide-decade" href="${esc(searchHash(topicPhrase(row.slug), {
+          kind: 'speech', ...(scope === 'federal' ? { state: 'federal' } : {}),
           topic: row.slug, from: String(decade.from), to: String(decade.to),
         }))}" title="${esc(`${row.name}, ${decade.label}: ${pct}, ${NUM.format(point.count || 0)} labelled speeches`)}"
-          aria-label="${esc(`${row.name}, ${decade.label}: ${pct}. Open ${NUM.format(point.count || 0)} labelled speeches`)}">
+          aria-label="${esc(`${row.name}, ${decade.label}: ${pct}. Search ${NUM.format(point.count || 0)} labelled speeches`)}">
           <i aria-hidden="true" style="height:${Math.max(1.5, (share / max) * 100).toFixed(2)}%"></i>
         </a>`
       }).join('')
@@ -102,7 +103,7 @@ export function mountTide (container, options = {}) {
       <div class="tide-column-head" aria-hidden="true"><span></span><span>${decadeHead}</span><span>${order === 'now' ? 'Now' : 'Change'}</span></div>
       <ol class="tide-list">${body}</ol>
       ${coverageRuleHTML(data.decades)}
-      <p class="fineprint">Each bar is a topic's share of speeches carrying any topic label in that decade for ${scopeWords}. Each bar opens the speeches behind it. Not every speech is labelled yet; the coverage rule shows how much of each decade's speech record carries a label. Federal is the default because it has the longest comparable run. <a href="/methods">How the record is built</a></p>`
+      <p class="fineprint">Each bar is a topic's share of speeches carrying any topic label in that decade for ${scopeWords}. Select a bar to search those speeches. Not every speech is labelled yet; the coverage rule shows how much of each decade's speech record carries a label. Federal is the default because it has the longest comparable run. <a href="/methods">How the record is built</a></p>`
   }
 
   const load = async () => {

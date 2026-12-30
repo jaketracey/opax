@@ -190,6 +190,49 @@ test('estimates matches include hearings beyond the preview and count multi-part
   assert.doesNotMatch(recording, /hearing-card|ask a question|No matching videos/);
 });
 
+const estimates = {
+  updated: '2026-12-18', channel: 'https://www.youtube.com/@AUSParliamentLive',
+  hearings: [{ref: '20005', committee: 'Health', date: '2026-10-28', highlights: [{title: 'Spending'}],
+    videos: [{id: 'heFix000001', title: 'Senate Health Legislation Committee | 28/10/2026'}]}],
+  recordings: [{ref: '20006', committee: 'Health', date: '2026-10-29', videos: [
+    {id: 'heFix000002', title: 'Senate Health Legislation Committee [Part 1] | 29/10/2026'},
+    {id: 'heFix000003', title: 'Senate Health Legislation Committee [Part 2] | 29/10/2026'},
+  ]}],
+};
+
+test('a full committee name or the title of either part finds the right hearing once', () => {
+  const list = new JSDOM(search('Health Legislation Committee', null, estimates)).window.document;
+  assert.equal(list.querySelector('.video-kinds [aria-current]').textContent, 'All 2');
+  assert.ok(list.querySelector('a.hearing-card[href="/video/estimates/20005"]'));
+  assert.equal(list.querySelectorAll('a[href*="watch?v=heFix"]').length, 2);
+  const hearing = search(estimates.hearings[0].videos[0].title, 'estimates', estimates);
+  assert.match(hearing, /href="\/video\/estimates\/20005"/);
+  assert.doesNotMatch(hearing, /watch\?v=heFix/);
+  for (const part of estimates.recordings[0].videos) {
+    const page = new JSDOM(search(part.title, 'estimates', estimates)).window.document;
+    assert.equal(page.querySelector('.video-kinds [aria-current]').textContent, 'Estimates 1');
+    assert.equal(page.querySelectorAll('a[href*="watch?v=heFix"]').length, 2);
+    assert.equal(page.querySelector('.hearing-card'), null);
+  }
+  for (const day of ['27/10/2026', '1 October 2026', '10 October 2026']) {
+    assert.match(search('Health Legislation Committee ' + day, null, estimates), /No matching videos/, day);
+  }
+});
+
+test('the archive distinguishes the two channels and their separate update dates', () => {
+  const source = kind => new JSDOM(search('', kind, estimates)).window.document.querySelector('.ui-source');
+  const all = source(null);
+  assert.ok(all.querySelector('a[href="https://www.youtube.com/@AuSenate"]'));
+  assert.ok(all.querySelector('a[href="https://www.youtube.com/@AUSParliamentLive"]'));
+  assert.match(all.textContent, /16 Oct 2026/);
+  assert.match(all.textContent, /18 Dec 2026/);
+  const hearings = source('estimates');
+  assert.match(hearings.textContent, /18 Dec 2026/);
+  assert.match(hearings.textContent, /Australian Parliament House Streaming Portal/);
+  assert.doesNotMatch(hearings.textContent, /AuSenate|16 Oct 2026/);
+  assert.doesNotMatch(source('question-time').textContent, /18 Dec 2026|Streaming Portal/);
+});
+
 test('the server treats a query as bounded text, including punctuation and pasted markup', () => {
   const q = '"><b id="pasted">hello</b> & ' + 'a'.repeat(150);
   const doc = new JSDOM(search(q, 'unknown')).window.document;
