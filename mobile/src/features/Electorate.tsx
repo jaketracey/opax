@@ -61,7 +61,7 @@ import {
 import { symbols } from '../design/symbols';
 import { minimumTarget, rhythm } from '../design/tokens';
 import { glassBar, headerItems, pageItems } from '../navigation/chrome';
-import { openOnWeb } from '../navigation/external';
+import { openOnWeb, openSource } from '../navigation/external';
 import { webFallback } from '../navigation/web-fallback';
 import {
   directoryRoute,
@@ -719,6 +719,48 @@ function ElectoratePage({
         />
       </View>,
     );
+  // The state results live in the NSW election guide, outside the federal
+  // contest files. Never match by name alone (e.g. Sydney has both seats).
+  const nswDistrict =
+    !asof &&
+    identity.status === 'current' &&
+    identity.jurisdiction === 'nsw' &&
+    identity.chamber === 'nsw_la' &&
+    seat.slug.match(/^nsw-nsw-la-nsw-([a-z]+(?:-[a-z]+)*)$/)?.[1];
+  if (nswDistrict) {
+    const title = `2023 results for ${identity.name} and 2027 voting dates`;
+    page.push(
+      <View key="nsw-election" style={{ gap: rhythm.heading }}>
+        <SectionHeader title="NSW state election" />
+        <InsetGroup>
+          <LinkRow
+            title={title}
+            detail="OPAX district guide"
+            external
+            onPress={() =>
+              void openOnWeb(`/nsw-election-2027/${nswDistrict}`, title, {
+                preferNative: false,
+              })
+            }
+            testID="electorate-nsw-guide"
+          />
+          <LinkRow
+            title="Check your district by address"
+            detail="NSW Electoral Commission"
+            external
+            onPress={() =>
+              void openSource(
+                'https://elections.nsw.gov.au/elections/find-my-electorate',
+                'NSW Electoral Commission',
+              )
+            }
+            testID="electorate-nsw-finder"
+          />
+        </InsetGroup>
+      </View>,
+    );
+  }
+
   // 7. Census.
   const census = newestCensus(view);
   const headline = censusHeadline(census);
