@@ -65,6 +65,7 @@ import {
   payNameKey,
   payPersonRecord,
   titleKey,
+  voteBillKey,
   voteTotals,
 } from './transforms';
 
@@ -512,11 +513,11 @@ function profileBlocks<Id extends PersonId | null>(
     ...totals,
     for: totals.for.map((v) => ({
       ...v,
-      billKey: titleMap?.get(titleKey(v.name))?.key ?? null,
+      billKey: voteBillKey(titleMap, v),
     })),
     against: totals.against.map((v) => ({
       ...v,
-      billKey: titleMap?.get(titleKey(v.name))?.key ?? null,
+      billKey: voteBillKey(titleMap, v),
     })),
     method:
       'Only formal divisions are counted; most questions are decided on the voices and leave no per-member record.',

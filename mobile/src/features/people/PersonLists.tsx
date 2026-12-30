@@ -14,12 +14,11 @@ import {
 import { Text } from '../../design/text';
 import { hairline, rhythm } from '../../design/tokens';
 import { makeStyles } from '../../design/use-colors';
-import { billRoute } from '../../navigation/routes';
 import { loadProfile, type Loaded } from '../Person';
 import { BlockSource, votesSource } from '../your-mp/Evidence';
 import { registerCategoryLabel, registerEntry } from '../your-mp/model';
 import type { EvidenceBlock } from '../your-mp/model';
-import { MemberVoteRow } from './MemberVoteRow';
+import { MemberVoteRow, memberVoteTarget } from './MemberVoteRow';
 import { useFloatingBarFoot } from '../../navigation/floating-bar';
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -137,9 +136,9 @@ function BlockUnavailable({
 }
 
 /**
- * A member's whole voting record (`person/[slug]/votes`), pushed in the
- * readable column: every bill vote, newest first, searchable by bill and
- * narrowed to For or Against. Each row opens the division on its bill.
+ * A member's recent bill votes (`person/[slug]/votes`), pushed in the
+ * readable column: examples from recorded divisions, newest first, searchable by bill and
+ * narrowed to For or Against. Rows link to a bill, original or search.
  */
 export function PersonVotes() {
   const styles = useStyles();
@@ -150,7 +149,7 @@ export function PersonVotes() {
   const [side, setSide] = useState<Side>('all');
   const [query, setQuery] = useState('');
   const search = useListSearchBar({
-    placeholder: 'Bills',
+    placeholder: 'Search recent bill votes',
     onChangeText: setQuery,
     onSearchButtonPress: setQuery,
     onCancelButtonPress: () => setQuery(''),
@@ -159,6 +158,14 @@ export function PersonVotes() {
   const foot = useFloatingBarFoot();
   const votes = load.status === 'ready' ? load.profile.blocks.votes : null;
   const v = votes?.data;
+  const examples = v ? v.for.length + v.against.length : 0;
+  const filtered = side !== 'all' || !!query.trim();
+  const clearFilters = () => {
+    setSide('all');
+    setQuery('');
+    if (search.ref && typeof search.ref === 'object')
+      search.ref.current?.clearText();
+  };
   const rows = v
     ? [
         ...v.for.map((r) => ({ ...r, position: 'for' as const })),
@@ -177,7 +184,10 @@ export function PersonVotes() {
   return (
     <>
       <RouteOptions
-        options={{ title: 'Voting record', headerSearchBarOptions: search }}
+        options={{
+          title: 'Voting record',
+          headerSearchBarOptions: examples ? search : undefined,
+        }}
       />
       {load.status !== 'ready' ||
       !v ||
@@ -215,17 +225,35 @@ export function PersonVotes() {
               keyExtractor={(r, i) => `${r.position}-${r.name}-${r.stage}-${i}`}
               ListHeaderComponent={
                 <View style={styles.picker}>
-                  <SegmentedPicker<Side>
-                    options={[
-                      { value: 'all', label: 'All' },
-                      { value: 'for', label: 'For' },
-                      { value: 'against', label: 'Against' },
-                    ]}
-                    value={side}
-                    onChange={setSide}
-                    accessibilityLabel="Votes shown"
-                    testID="person-votes-side"
-                  />
+                  <Text
+                    wordSafe
+                    variant="secondary"
+                    testID="person-votes-scope"
+                  >
+                    {examples
+                      ? `${counted(examples, 'recent vote')} on bills out of ${counted(v.total, 'recorded division')}. A vote can be on an amendment or procedure.`
+                      : counted(v.total, 'recorded division')}
+                  </Text>
+                  {examples ? (
+                    <SegmentedPicker<Side>
+                      options={[
+                        { value: 'all', label: 'All' },
+                        { value: 'for', label: 'For' },
+                        { value: 'against', label: 'Against' },
+                      ]}
+                      value={side}
+                      onChange={setSide}
+                      accessibilityLabel="Votes shown"
+                      testID="person-votes-side"
+                    />
+                  ) : null}
+                  {filtered && examples ? (
+                    <Text
+                      wordSafe
+                      variant="footnote"
+                      testID="person-votes-matching"
+                    >{`Showing ${formatCount(rows.length)} of ${formatCount(examples)}`}</Text>
+                  ) : null}
                 </View>
               }
               renderItem={({ item: r, index }) => (
@@ -234,13 +262,7 @@ export function PersonVotes() {
                   name={r.name}
                   stage={r.stage}
                   date={r.date}
-                  href={
-                    r.billKey
-                      ? billRoute(r.billKey, undefined, {
-                          section: 'divisions',
-                        })
-                      : undefined
-                  }
+                  {...memberVoteTarget(r)}
                   testID={`person-votes-row-${index}`}
                 />
               )}
@@ -248,8 +270,21 @@ export function PersonVotes() {
               ListEmptyComponent={
                 <ContentUnavailable
                   symbol="magnifyingglass"
-                  title="No results"
-                  body={query ? `No bill matches “${query}”.` : undefined}
+                  title={
+                    examples
+                      ? 'No matching recent votes'
+                      : 'No recent bill votes listed'
+                  }
+                  body={
+                    examples
+                      ? 'Try another bill title or show both sides of the vote.'
+                      : 'The division count can include motions and amendments.'
+                  }
+                  action={
+                    examples
+                      ? { label: 'Clear filters', onPress: clearFilters }
+                      : undefined
+                  }
                   testID="person-votes-no-results"
                 />
               }
@@ -257,8 +292,9 @@ export function PersonVotes() {
                 <View style={styles.foot}>
                   <BlockSource
                     block={votes}
-                    citation="They Vote For You"
-                    licenceDataset="tvfy"
+                    licenceDataset={
+                      v.jurisdictions?.includes('federal') ? 'tvfy' : undefined
+                    }
                     notes={[
                       'A division is a recorded vote: each member’s choice is counted and published.',
                       v.method,
@@ -266,9 +302,6 @@ export function PersonVotes() {
                     line={votesSource(votes)}
                     testID="person-votes-list-source"
                   />
-                  <Text wordSafe variant="footnote">
-                    {`${counted(rows.length, 'vote', 'votes')} on bills`}
-                  </Text>
                 </View>
               }
             />
@@ -405,7 +438,7 @@ const useStyles = makeStyles((colors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: colors.paper },
     content: { paddingBottom: rhythm.section },
-    picker: { paddingVertical: rhythm.tight },
+    picker: { paddingVertical: rhythm.tight, gap: rhythm.tight },
     header: { backgroundColor: colors.paper, paddingVertical: rhythm.tight },
     entry: { paddingVertical: rhythm.tight, gap: rhythm.line },
     rule: { borderTopWidth: hairline, borderTopColor: colors.dividerSubtle },

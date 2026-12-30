@@ -1,6 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 import { PlainPressable as Pressable } from '../../design/pressable';
 import type { Href } from 'expo-router';
+import { billRoute, resultsRoute } from '../../navigation/routes';
+import { capQuery } from '../search/scopes';
 import { StatusCapsule } from '../../design/labels';
 import { Icon } from '../../design/icon';
 import { symbols } from '../../design/symbols';
@@ -43,11 +45,39 @@ export function combinedBills(name: string): string[] {
 /** A bill's short name: its title without the closing "Bill 2026". */
 const shortBillName = (title: string) => title.replace(/\s+Bills? \d{4}$/, '');
 
+/** The profile and its searchable list must agree on where the vote leads.
+ * They Vote For You covers federal divisions. For a state vote without an
+ * original URL, offer a title search of the OPAX record instead. */
+export function memberVoteTarget(row: {
+  name: string;
+  jur?: string;
+  billKey?: string | null;
+  division_key?: string;
+  url?: string;
+}) {
+  if (row.billKey)
+    return {
+      href: billRoute(row.billKey, undefined, {
+        section: 'divisions',
+        ...(row.division_key ? { division: row.division_key } : {}),
+      }),
+    };
+  if (row.url) return { url: row.url };
+  if (row.jur && row.jur !== 'federal')
+    return {
+      href: resultsRoute('all', { q: capQuery(row.name) }),
+      search: true,
+    };
+  return {
+    url: `https://theyvoteforyou.org.au/search?query=${encodeURIComponent(row.name)}`,
+  };
+}
+
 /**
  * One member's position on one named bill at one stage (people.md 2.1):
  * "Voted for" or "Voted against" as a neutral capsule, the bill's title in
  * the record face, "{Stage} · {d MMM yyyy}", and a chevron to the division
- * on the bill's page. Unmatched votes open their original in the in-app browser.
+ * on the bill's page. Unmatched votes offer the original or a search.
  */
 export function MemberVoteRow({
   position,
@@ -55,6 +85,7 @@ export function MemberVoteRow({
   stage,
   date,
   href,
+  search,
   url,
   isNew = false,
   testID,
@@ -64,6 +95,7 @@ export function MemberVoteRow({
   stage: string;
   date: string | null;
   href?: Href;
+  search?: boolean;
   url?: string;
   isNew?: boolean;
   testID?: string;
@@ -123,7 +155,11 @@ export function MemberVoteRow({
         accessibilityRole="button"
         accessibilityLabel={spoken}
         accessibilityHint={
-          href ? 'Opens the bill' : 'Opens in the in-app browser'
+          search
+            ? 'Searches OPAX for this title'
+            : href
+              ? 'Opens the bill'
+              : 'Opens in the in-app browser'
         }
         testID={testID}
         style={({ pressed }) =>

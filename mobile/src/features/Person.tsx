@@ -56,7 +56,7 @@ import { rhythm } from '../design/tokens';
 import { useHeaderBottom } from '../design/useHeaderBottom';
 import { headerItems, pageItems } from '../navigation/chrome';
 import { openOnWeb } from '../navigation/external';
-import { billRoute, electorateRoute, partyRoute } from '../navigation/routes';
+import { electorateRoute, partyRoute } from '../navigation/routes';
 import { shareRecord } from '../navigation/share';
 import { CachedPortrait } from './CachedPortrait';
 import { AddedSinceGroup } from './follows/AddedSinceGroup';
@@ -71,7 +71,7 @@ import {
   PartyReceiptsBlock,
   PayBlock,
 } from './people/FinancialBlocks';
-import { MemberVoteRow } from './people/MemberVoteRow';
+import { MemberVoteRow, memberVoteTarget } from './people/MemberVoteRow';
 import { PersonNotFound } from './people/NotFound';
 import { webFallback } from '../navigation/web-fallback';
 import { officialPageItem, usePageActions } from './people/PageActions';
@@ -1127,18 +1127,7 @@ function ProfileContent({
         name={row.name}
         stage={row.stage}
         date={row.date}
-        url={
-          raw.url ??
-          `https://theyvoteforyou.org.au/search?query=${encodeURIComponent(row.name)}`
-        }
-        href={
-          row.billKey
-            ? billRoute(row.billKey, undefined, {
-                section: 'divisions',
-                ...(raw.division_key ? { division: raw.division_key } : {}),
-              })
-            : undefined
-        }
+        {...memberVoteTarget(raw)}
         isNew={fresh.has(raw.key ?? raw.division_key ?? voteRowKey(row))}
         testID={`person-vote-${i}`}
       />
@@ -1161,7 +1150,9 @@ function ProfileContent({
             </Text>
           ) : undefined
         }
-        licenceDataset="tvfy"
+        licenceDataset={
+          b.votes.data?.jurisdictions?.includes('federal') ? 'tvfy' : undefined
+        }
         line={() => votesSource(b.votes)}
         about={(v) =>
           v
@@ -1192,10 +1183,18 @@ function ProfileContent({
               </Text>
               {rows.length ? (
                 <View testID="person-bill-votes">
+                  <Text
+                    wordSafe
+                    variant="secondary"
+                    testID="person-bill-vote-scope"
+                  >
+                    Recent votes on bills. The vote can be on an amendment or
+                    procedure.
+                  </Text>
                   {rows.slice(0, 5).map(voteRow)}
                   {rows.length > 5 ? (
                     <Disclosure
-                      label={`Show all ${formatCount(rows.length)}`}
+                      label={`Show all ${formatCount(rows.length)} recent votes`}
                       testID="person-votes-all"
                     >
                       {() => rows.slice(5).map((row, i) => voteRow(row, i + 5))}

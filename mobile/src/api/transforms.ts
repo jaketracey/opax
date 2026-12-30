@@ -12,21 +12,44 @@ export const payNameKey = (name: string) =>
     .trim();
 export const titleKey = (s: string) =>
   s.replace(/\s+/g, ' ').trim().toLowerCase();
-const billTitles = new WeakMap<
-  BillIndex,
-  Map<string, BillIndex['bills'][number]>
->();
+type TitleIndex = Map<string, BillIndex['bills']>;
+const billTitles = new WeakMap<BillIndex, TitleIndex>();
 export function billTitleIndex(index: BillIndex) {
   const previous = billTitles.get(index);
   if (previous) return previous;
-  const map = new Map<string, BillIndex['bills'][number]>();
+  const map: TitleIndex = new Map();
   for (const bill of index.bills) {
-    map.set(titleKey(bill.title), bill);
-    for (const alias of bill.aliases ?? []) map.set(titleKey(alias), bill);
+    for (const key of new Set(
+      [bill.title, ...(bill.aliases ?? [])].map(titleKey),
+    )) {
+      const candidates = map.get(key);
+      if (candidates) candidates.push(bill);
+      else map.set(key, [bill]);
+    }
   }
   billTitles.set(index, map);
   return map;
 }
+
+// A lapsed bill can be reintroduced under exactly the same title. Only a
+// terminal status can rule out a later vote. A snapshot date alone cannot.
+export function voteBillKey(
+  titles: TitleIndex | undefined,
+  vote: { name: string; date: string; jur: string; billKey?: string },
+): string | null {
+  const candidates = titles?.get(titleKey(vote.name)) ?? [];
+  const matches = candidates.filter(
+    (bill) =>
+      bill.jurisdiction === vote.jur &&
+      (!vote.billKey || bill.key === vote.billKey) &&
+      (!bill.introduced || vote.date >= bill.introduced) &&
+      (!bill.status_as_of ||
+        vote.date <= bill.status_as_of ||
+        !['passed', 'lapsed', 'negatived'].includes(bill.status)),
+  );
+  return matches.length === 1 ? matches[0]!.key : null;
+}
+
 export function voteTotals(records: VoteRecord[]) {
   const sum = (field: 'divisions_total' | 'ayes' | 'noes') =>
     records.reduce((a, r) => a + r[field], 0);
