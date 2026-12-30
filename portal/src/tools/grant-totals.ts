@@ -22,6 +22,35 @@ const inYears = (year: string, args: ToolArgs) => (!args.from_year || Number(yea
 const yearly = (entry: Entry, index: GrantIndex): YearTotals | undefined => entry.by && index.meta?.years ? Object.fromEntries(index.meta.years.flatMap((year, i) => Array.isArray(entry.by![i]) ? [[year, entry.by![i]]] : [])) as YearTotals : undefined
 const unavailable = (note: string): StructuredToolResult => ({ rows: [], citations: [], notes: [note], error: 'Complete totals for this selection are unavailable.' })
 
+// The program file has independent top-recipient and largest-award limits.
+// A published recipient tuple covers all their awards, even when neither list is complete.
+async function programRecipient(env: ToolEnv, jurisdiction: string, program: Entry, recipient: string): Promise<Summary | null> {
+  if (!program.key || !/^[a-z0-9-]+$/.test(program.key)) return null
+  const data = await readToolAsset(env, `/grants/${jurisdiction}/programs/${program.key}.json`) as {
+    id: string; jur: string; c: number; grants_total: number
+    recipients: [string, string, string, number, number, boolean][]
+    grants: (Award & { rid: string; id: string })[]
+  } | null
+  if (data?.id !== program.id || data.jur !== jurisdiction || data.c !== program.c || data.grants_total !== data.c ||
+      !Array.isArray(data.recipients) || !Array.isArray(data.grants)) return null
+  const matches = data.recipients.filter(row => row[0] === recipient)
+  const awards = data.grants.filter(g => g.rid === recipient)
+  if (matches.length > 1 || (!matches.length && (data.grants.length !== data.c || !awards.length))) return null
+  if (!matches.length && awards.some(g => !Number.isFinite(g.v))) return null
+  if (new Set(awards.map(g => g.id)).size !== awards.length) return null
+  const c = matches[0]?.[4] ?? awards.length
+  const t = matches[0]?.[3] ?? awards.reduce((sum, g) => sum + g.v, 0)
+  if (!Number.isFinite(t) || !Number.isInteger(c) || c < awards.length || c > data.c) return null
+  if (awards.length !== c) return { t, c }
+  const by: YearTotals = {}
+  for (const g of awards) {
+    if (!g.fy || !/^\d{4}-\d{2}$/.test(g.fy) || !Number.isFinite(g.v)) return { t, c }
+    const pair = by[g.fy] ??= [0, 0]
+    pair[0] += g.v; pair[1]++
+  }
+  return { t, c, by }
+}
+
 /** Use complete published aggregates. The table and detail award lists can omit smaller awards. */
 export async function grantTotals(env: ToolEnv, args: ToolArgs): Promise<StructuredToolResult> {
   if (args.state || args.electorate) return unavailable('The published aggregates do not support complete totals filtered by electorate or state.')
@@ -66,18 +95,36 @@ export async function grantTotals(env: ToolEnv, args: ToolArgs): Promise<Structu
     if (candidates.length > 1) return { rows: candidates.slice(0, 10).map(e => ({ recipient: e.n, recipient_id: e.id })), citations: [], notes: ['Several recipients match; use the full recipient name or recipient ID.'] }
     const entry = candidates[0]
     if (!entry) return { rows: [], citations: [], notes: ['No published recipient matches. The recipient directory covers a selection of recipients, not every grant recipient.'] }
-    if (!Number.isInteger(entry.sh) || entry.sh! < 0 || entry.sh! > 99) throw new Error('Invalid recipient shard')
-    const shard = await readToolAsset(env, `/grants/${jurisdiction}/shard-${String(entry.sh).padStart(2, '0')}.json`) as Record<string, Summary> | null
-    const summary = shard?.[entry.id.replace(/[^a-z0-9]+/gi, '-').replace(/-+$/, '').toLowerCase()]
-    if (!summary) throw new Error('Recipient summary unavailable')
-    const url = siteUrl(env, `/money/grants/${jurisdiction}/recipient/${encodeURIComponent(entry.id)}`)
-    const dimension = { recipient: entry.n, recipient_id: entry.id }
-    if (args.program || group === 'program') {
+    const requested = String(args.program ?? '').trim()
+    const exact = index.programs.find(p => p.id === requested)
+    const ids = exact ? [exact] : requested ? index.programs.filter(p => fold(p.id) === fold(requested)) : []
+    const catalog = !requested || ids.length ? ids : index.programs.filter(p => tokens(p.n) === tokens(requested))
+    if (catalog.length > 1) return unavailable('Several programs match this label. Select the published program ID to specify a round.')
+    const program = catalog[0]
+    let summary: Summary
+    if (program) {
+      const aggregate = await programRecipient(env, jurisdiction, program, entry.id)
+      if (!aggregate) return unavailable('The published program lists do not establish a complete total for this recipient.')
+      summary = aggregate
+      notes.push('Program recipient totals use the published aggregate when available. Breakdowns and totals calculated from individual awards use rounded dollars and can differ from independently rounded aggregates.')
+    } else {
+      if (/^(?:GO\d+$|activity:)/i.test(requested)) return unavailable('This program ID is outside the published catalogue.')
+      if (!Number.isInteger(entry.sh) || entry.sh! < 0 || entry.sh! > 99) throw new Error('Invalid recipient shard')
+      const shard = await readToolAsset(env, `/grants/${jurisdiction}/shard-${String(entry.sh).padStart(2, '0')}.json`) as Record<string, Summary> | null
+      const record = shard?.[entry.id.replace(/[^a-z0-9]+/gi, '-').replace(/-+$/, '').toLowerCase()]
+      if (!record) throw new Error('Recipient summary unavailable')
+      summary = record
+    }
+    const url = program ? siteUrl(env, `/money/grants?${new URLSearchParams({ jur: jurisdiction, program: program.id })}`) : siteUrl(env, `/money/grants/${jurisdiction}/recipient/${encodeURIComponent(entry.id)}`)
+    const dimension = { recipient: entry.n, recipient_id: entry.id, ...(program ? { program: program.n, program_id: program.id } : {}) }
+    const label = program ? `${entry.n}, ${program.n} (${program.id})` : entry.n
+    if (!program && (args.program || group === 'program')) {
       if (summary.more || !summary.grants || summary.grants.length !== summary.c) return unavailable('The recipient award list is shortened. Its program summaries are partial, so they cannot establish a complete recipient total by program.')
+      notes.push('Grouped by source label or award title where no label is given. A label may span multiple rounds.')
       const programs = new Map<string, Summary>()
       const want = args.program ? tokens(String(args.program)) : null
       for (const award of summary.grants) {
-        const program = award.pr || 'Program not recorded'
+        const program = award.pr || award.n || 'Program not recorded'
         if (want && tokens(program) !== want) continue
         const s = programs.get(program) ?? { t: 0, c: 0, by: {} }
         s.t += award.v; s.c++
@@ -91,10 +138,10 @@ export async function grantTotals(env: ToolEnv, args: ToolArgs): Promise<Structu
       }
     } else if (group === 'year') {
       if (!summary.by) return unavailable('No complete financial-year breakdown is published for this recipient.')
-      for (const [year, pair] of selectedYears(summary.by)) add(`${entry.n}, ${year}`, { ...dimension, financial_year: year }, { t: pair[0], c: pair[1], by: { [year]: pair } }, url)
+      for (const [year, pair] of selectedYears(summary.by)) add(`${label}, ${year}`, { ...dimension, financial_year: year }, { t: pair[0], c: pair[1], by: { [year]: pair } }, url)
     } else {
       if (bounded && !summary.by) return unavailable('No complete financial-year breakdown is published for this recipient.')
-      add(entry.n, dimension, summary, url)
+      add(label, dimension, summary, url)
     }
   } else if (group === 'program' || args.program) {
     const candidates = matching(index.programs, typeof args.program === 'string' ? args.program : typeof args.query === 'string' ? args.query : undefined)

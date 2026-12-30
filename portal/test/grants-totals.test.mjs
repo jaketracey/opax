@@ -166,3 +166,64 @@ test('recipient, program and jurisdiction-year breakdowns preserve exact FY date
     assert.deepEqual(partial.rows, []); assert.ok(partial.citations.every(cite => cite.value === undefined));
   }
 });
+
+function programSelection() {
+  const f = data();
+  const entry = { id: 'GO4714', key: 'go4714', n: 'Example Program', t: 3000, c: 9 };
+  f.assets['/graph/grants.federal.json'].programs = [entry];
+  f.program = f.assets['/grants/federal/programs/go4714.json'] = {
+    ...entry, jur: 'federal', recipients: [[recipient.id, recipient.n, 'company', 801, 2, false]],
+    grants_total: 9, grants_listed: 3, grants: [
+      { id: 'GA1', rid: recipient.id, v: 500, fy: '2017-18' },
+      { id: 'GA2', rid: 'abn:99999999999', rn: recipient.n, v: 450, fy: '2017-18' },
+      { id: 'GA3', rid: recipient.id, v: 300, fy: '2018-19' },
+    ],
+  };
+  return f;
+}
+
+test('combined recipient and catalogue totals use recipient ID and the independently rounded program aggregate', async () => {
+  for (const program of ['GO4714', 'Example Program']) {
+    const f = programSelection(), args = { recipient: recipient.id, program, operation: 'totals' };
+    const result = await f.run(args);
+    assert.equal(result.rows.length, 1);
+    assert.equal(result.rows[0].total_aud, 801);
+    assert.equal(result.rows[0].record_count, 2);
+    assert.equal(result.rows[0].program_id, 'GO4714');
+    assert.match(result.citations[0].url, /jur=federal&program=GO4714/);
+    const filtered = await f.run({ ...args, financial_year: '2017-18' });
+    assert.equal(filtered.rows[0].total_aud, 500);
+    const yearly = await f.run({ ...args, group_by: 'year', limit: 1 });
+    assert.equal(yearly.total, 2); assert.equal(yearly.truncated, true);
+    assert.equal(yearly.rows[0].financial_year, '2017-18');
+    assert.equal(yearly.rows[0].total_aud, 500);
+  }
+});
+
+test('shortened program data never turns a missing recipient or incomplete years into zero totals', async () => {
+  const f = programSelection(), args = { recipient: recipient.id, program: 'GO4714', operation: 'totals' };
+  f.program.grants.pop();
+  f.program.grants_listed--;
+  assert.equal((await f.run(args)).rows[0].total_aud, 801);
+  for (const slice of [{ group_by: 'year' }, { financial_year: '2017-18' }]) {
+    const result = await f.run({ ...args, ...slice });
+    assert.ok(result.error); assert.deepEqual(result.rows, []);
+  }
+  f.program.recipients = [];
+  assert.ok((await f.run(args)).error);
+  f.program.id = 'GO5280';
+  assert.ok((await f.run(args)).error);
+});
+
+test('same-labelled programs require an ID and a complete award list can cover a missing top-recipient entry', async () => {
+  const f = programSelection(), args = { recipient: recipient.id, operation: 'totals' };
+  const index = f.assets['/graph/grants.federal.json'];
+  index.programs.push({ ...index.programs[0], id: 'GO5280', key: 'go5280' });
+  assert.ok((await f.run({ ...args, program: 'Example Program' })).error);
+  f.program.recipients = [];
+  index.programs[0].c = f.program.c = f.program.grants_total = 3;
+  const out = await f.run({ ...args, program: 'GO4714' });
+  assert.equal(out.rows[0].total_aud, 800); assert.equal(out.rows[0].record_count, 2);
+  f.program.grants[0].fy = null;
+  assert.ok((await f.run({ ...args, program: 'GO4714', group_by: 'year' })).error);
+});

@@ -71,3 +71,36 @@ test('a candidate’s individual classification overrides a company-like alias o
   assert.equal(result.candidate_count, 2);
   assert.deepEqual(Object.keys(result.candidates[0]).sort(), ['opax_url', 'supplier_id']);
 });
+
+test('buyer and topic filters retain supplier identity, even when another title mentions the supplier', async t => {
+  const agency = 'Example Agency';
+  const local = await tableDatabase({memorySQL:true, datasets:{
+    suppliers:suppliers.map(row => ({row})),
+    contracts:suppliers.map((s, i) => ({row:{
+      id:'CN' + i, supplier_id:s.id, supplier:s.name, agency, amount:s.total,
+      title:i ? 'Support for Example Systems Pty Ltd' : 'Support services',
+    }})),
+  }});
+  t.after(() => local.close());
+  const env = {TABLE_DB:local.db, asset:async path => path === '/agencies.json'
+    ? {agencies:[{name:agency, count:2, total:250}]} : asset(path)};
+  for (const filter of [{agency}, {query:'Support'}, {agency, query:'Support'}]) {
+    const shared = await tool.handler(env, {...filter, supplier:'Example Systems'});
+    assert.equal(shared.match, 'ambiguous');
+    assert.deepEqual(shared.candidates.map(c => c.supplier_id), suppliers.map(s => s.id));
+    assert.deepEqual(shared.rows, []);
+    assert.deepEqual(shared.citations, []);
+    for (const supplier of [suppliers[0].name, 'First Example', suppliers[0].id]) {
+      const result = await tool.handler(env, {...filter, supplier});
+      assert.equal(result.total, 1);
+      assert.deepEqual(result.rows.map(r => r.reference), ['CN0']);
+      assert.deepEqual(result.citations.map(c => c.value), [50]);
+    }
+  }
+  const absent = await tool.handler(env, {supplier:'First Example', query:'CN1'});
+  assert.equal(absent.total, 0);
+  assert.deepEqual(absent.citations, []);
+  const unknown = await tool.handler(env, {supplier:'Support', agency});
+  assert.deepEqual(unknown.rows, []);
+  assert.match(unknown.notes[0], /No supplier/);
+});

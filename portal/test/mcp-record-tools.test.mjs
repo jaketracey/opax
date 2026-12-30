@@ -509,13 +509,13 @@ test('money_receipts calls receipts receipts: no all-receipts figure is worded a
   assert.match(total.measure_label, /Not all of this is donations/);
   const top = await run('money_receipts', { party: 'Labor', view: 'top_donors', financial_year: '2023-24' });
   assert.ok(top.items.length === 10 && top.total > 10 && top.next_cursor);
-  assert.equal(top.url, 'https://opax.com.au/money?jur=federal&type=receipts&party=party%3ALabor&from=2023&to=2023', 'the selection page carries the party and year');
+  assert.equal(top.url, 'https://opax.com.au/money/receipts?jur=federal&type=receipts&party=party%3ALabor&from=2023&to=2023', 'the selection page carries the party and year');
   for (const row of top.items) {
     assert.equal(row.party, 'Labor'); assert.equal(row.period, '2023-24');
     assert.match(row.statement, /in federal disclosed receipts to Labor across [\d,]+ receipts? in financial years 2023-24 \(1 July 2023 to 30 June 2024\)/);
     assert.doesNotMatch(row.statement, /donat(?:ed|ion)/i, 'an all-receipts figure is never called a donation');
     assert.ok(row.statement.includes(row.donor) && row.statement.includes('$' + Math.round(row.amount_aud).toLocaleString('en-AU')));
-    assert.match(row.url, /^https:\/\/opax\.com\.au\/money\?jur=federal&type=receipts&from=2023&to=2023&party=/);
+    assert.match(row.url, /^https:\/\/opax\.com\.au\/money\/receipts\?jur=federal&type=receipts&from=2023&to=2023&party=/);
   }
   assert.deepEqual(top.items.map(r => r.amount_aud), top.items.map(r => r.amount_aud).sort((a, b) => b - a));
   assert.ok(top.notes.some(n => /uncapped published donor selection from recipient returns/.test(n)), 'ranking scope label');
@@ -532,7 +532,8 @@ test('money_receipts donations_only counts Donation Received and lists other rec
   assert.match(gifts.measure_label, /Donation Received/);
   assert.ok(gifts.items.every(r => /in federal disclosed donations to Labor across [\d,]+ donations?/.test(r.statement)));
   assert.ok(gifts.items[0].amount_aud <= all.items[0].amount_aud);
-  assert.ok(gifts.other_lines.length && gifts.other_lines.every(l => /other receipts|subscriptions|no receipt type/.test(l.statement) && /^https:\/\/opax\.com\.au\/money\?/.test(l.url)));
+  assert.ok(gifts.other_lines.length && gifts.other_lines.every(l => /other receipts|subscriptions|no receipt type/.test(l.statement) && /^https:\/\/opax\.com\.au\/money\/receipts\?/.test(l.url)));
+  assert.ok(gifts.other_lines.every(l => !new URL(l.url).searchParams.has('receipt')), 'non-donation lines remain visible in the all-types view');
   assert.ok(gifts.notes.some(n => /none is called a loan/.test(n)));
   // A party's typed receipts split too: asked for donations, it is Donation Received only, labelled as donations.
   const party = await run('money_receipts', { party: 'Greens', measure: 'donations_only' });
@@ -544,6 +545,26 @@ test('money_receipts donations_only counts Donation Received and lists other rec
   assert.doesNotMatch(api.getTool('money_receipts').inputSchema.properties.measure.description, /Party totals always cover all receipt types/, 'the listed schema does not say party totals cannot be donations');
   const everything = await run('money_receipts', { party: 'Greens' });
   assert.ok(everything.items[0].amount_aud > party.items[0].amount_aud && /disclosed receipts across/.test(everything.items[0].statement));
+});
+test('money_receipts opens the same measure, party and year in the uncapped ledger as in the cited amounts', async () => {
+  const args = { party: 'Labor', financial_year: '2023-24' };
+  const all = await run('money_receipts', args);
+  const gifts = await run('money_receipts', { ...args, measure: 'donations_only' });
+  assert.ok(gifts.items[0].amount_aud < all.items[0].amount_aud);
+  for (const url of [all.url, all.items[0].url]) assert.equal(new URL(url).searchParams.get('receipt'), null);
+  const industries = await run('money_receipts', { ...args, view: 'by_industry', measure: 'donations_only' });
+  assert.ok(industries.items.length);
+  for (const result of [gifts, industries]) {
+    for (const url of [result.url, ...result.items.map(item => item.url)]) {
+      assert.equal(new URL(url).pathname, '/money/receipts');
+      const params = new URL(url).searchParams;
+      assert.equal(params.get('receipt'), 'donations');
+      assert.equal(params.get('party'), 'party:Labor');
+      assert.equal(params.get('from'), '2023');
+      assert.equal(params.get('to'), '2023');
+    }
+  }
+  for (const item of industries.items) assert.equal(new URL(item.url).searchParams.get('industry'), item.industry);
 });
 test('money_receipts keeps disclosed names whole, including a "- Loan" qualifier', async () => {
   const graph = structuredClone(await asset('/graph/money-receipts.json'));

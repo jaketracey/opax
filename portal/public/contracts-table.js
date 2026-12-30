@@ -13,7 +13,7 @@ const contractGuide = `<nav class="money-shortcuts" aria-label="Browse contracts
 </nav>
 <details class="ui-disclosure"><summary>About these contracts</summary>
   <div class="ui-disclosure-body">
-    <p>Most notices are from July 2025 onwards. Each contract shows the latest amended value in OPAX’s records. A contract can run for several years. Select its title to check <a href="https://www.tenders.gov.au/">AusTender</a> for later amendments using the contract notice number (CN).</p>
+    <p>Most notices are from July 2025 onwards. Each contract shows the latest amended value in OPAX’s records. A contract can run for several years. Select a supplier to see that contract in its records. Select the contract title to check <a href="https://www.tenders.gov.au/">AusTender</a> for later amendments using the contract notice number (CN).</p>
     <p>For payments in the ACT, see <a href="/register/act-invoices">ACT paid invoices</a>.</p>
   </div></details>`;
 // Pass 5 lane B: references read by what was bought, then by the counterpart.
@@ -39,12 +39,19 @@ export function ausTenderURL(row) {
   return `https://www.tenders.gov.au/Search/KeywordSearch?keyword=${encodeURIComponent(row.id)}`;
 }
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
-const noticeDate = date => /^\d{4}-\d{2}-\d{2}/.test(date) && Number(date.slice(0, 4)) > 1900 ? shortDate(date) : '';
+const noticeNumber = /^CN\d+(?:-[A-Z0-9]+)?$/;
+function supplierLink(row) {
+  if (!/^s-[a-f0-9]{20}$/.test(row.supplier_id)) return null;
+  const path = `/subject/supplier/${row.supplier_id}`;
+  return noticeNumber.test(row.id) ? `${path}?t.q=${row.id}` : path;
+}
+const contractDate = date => /^\d{4}-\d{2}-\d{2}/.test(date) && Number(date.slice(0, 4)) > 1900 ? date.slice(0, 10) : null;
+const noticeDate = date => contractDate(date) ? shortDate(date) : '';
 // The table also finds partial matches. Only an exact notice on this supplier's
 // profile can replace the largest award in the page introduction.
 export function supplierNoticeHTML(contracts, search) {
   const id = search?.trim().toUpperCase();
-  if (!/^CN\d+(?:-[A-Z0-9]+)?$/.test(id)) return '';
+  if (!noticeNumber.test(id)) return '';
   const award = contracts.find(c => c.id === id && !placeholderContract(c));
   if (!award) return '<p class="ui-lede">No exact match for this contract number in OPAX’s records for this supplier.</p>';
   const url = ausTenderURL(award);
@@ -65,7 +72,7 @@ export function supplierNoticeHTML(contracts, search) {
 export function contractRows(contracts) {
   return contracts.filter(contract => !placeholderContract(contract)).map(contract => {
     const row = {id: String(contract.id || ''), title: contractTitle(contract), agency: String(contract.agency || 'Not recorded'),
-      amount: Number(contract.amount) || 0, start_date: Number(String(contract.start_date).slice(0, 4)) > 1900 ? String(contract.start_date).slice(0, 10) : null,
+      amount: Number(contract.amount) || 0, start_date: contractDate(contract.start_date), end_date: contractDate(contract.end_date),
       supplier_id: contract.supplier_id || null, url: contract.url || null, link_scope: contract.link_scope || null};
     row.url = ausTenderURL(row);
     return row;
@@ -83,21 +90,22 @@ export function contractsTableConfig({supplierId, rows, count = rows?.length || 
     }}),
     columns: [
       {key: 'title', label: 'Title', type: 'text', primary: true},
-      ...(supplierId ? [] : [{key:'supplier', label:'Supplier', type:'text',
-        href: row => /^s-[a-f0-9]{20}$/.test(row.supplier_id) ? `/subject/supplier/${row.supplier_id}` : null}]),
+      ...(supplierId ? [] : [{key:'supplier', label:'Supplier', type:'text', href:supplierLink}]),
       {key: 'agency', label: 'Agency', type: 'category', facet: 'multi'},
       {key: 'amount', label: 'Value', type: 'money', bar: true, facet: 'range'},
       {key: 'start_date', label: 'Start date', type: 'date'},
+      {key: 'end_date', label: 'End date', type: 'date'},
       {key: 'id', label: 'CN id', type: 'text'},
     ],
     ...(client ? {rows} : {source: {endpoint: '/api/table/contracts', ...(supplierId ? {params: {supplier: supplierId}} : {})}}),
-    columnsVisible: ['title', ...(supplierId ? [] : ['supplier']), 'agency', 'amount', 'start_date'], pageSize: 50,
+    columnsVisible: ['title', ...(supplierId ? [] : ['supplier']), 'agency', 'amount', 'start_date', 'end_date'], pageSize: 50,
     defaultSort: {key: supplierId ? 'start_date' : 'amount', dir: 'desc'}, urlKey: 't',
     primaryLink: ausTenderURL,
     primaryLinkCaption: (row, link) => new URL(link).pathname.toLowerCase().startsWith('/search/')
       ? `Search AusTender for ${row.id}`
       : `AusTender notice ${row.id}`,
-    phone: {figure: ['amount'], meta: [...(supplierId ? [] : ['supplier']), 'agency', 'start_date']},
+    phone: {figure: ['amount'], meta: [...(supplierId ? [] : ['supplier']), 'agency',
+      {key:'start_date', label:'Start'}, {key:'end_date', label:'End'}]},
     export: {filename: supplierId ? 'supplier-contracts.csv' : 'contracts.csv'},
   };
 }
