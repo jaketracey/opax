@@ -37,3 +37,31 @@ test('id matching is exact; unresolved duplicate names fail closed', async () =>
   people.push({ name: 'Unrelated Name', legacy_person_id: '10', electorates: [seat] });
   assert.deepEqual(await personService(local, [{ name: 'Example Member', pid: '10' }]), [[]]);
 });
+
+test('Senate service retains the interruption for both a returning and a former senator', async () => {
+  const roster = await read('/parliamentarians.json');
+  for (const [pid, expected] of [
+    ['10830', [['2014-07-01', '2017-11-14', false], ['2019-07-01', null, true]]],
+    ['10904', [['2017-12-22', '2019-06-30', false], ['2019-11-14', '2023-01-16', false]]],
+  ]) {
+    const [periods] = await personService(deps, [roster.people.find(p => p.pid === pid)]);
+    assert.deepEqual(periods.map(p => [p.start, p.end, p.ongoing]), expected, pid);
+    assert.ok(periods.every(p => p.chamber === 'senate' && p.url === 'https://handbook.aph.gov.au/'));
+  }
+});
+
+test('an office change keeps service continuous and an exclusive end becomes the last covered day', async () => {
+  const person = { pid: '42', name: 'Example Senator', chambers: ['senate'] };
+  const member = { ...person, chamber: 'senate', from: '2018-07-01', to: null, sitting: true, spells: [
+    ['2021-07-01', null, 'Senator'],
+    ['2018-07-01', '2019-05-01', 'Senator'],
+    ['2019-05-01', '2020-03-01', 'Minister'],
+  ] };
+  const local = { asset: async path => path === '/pay.json' ? { people: { x: member } } : null };
+  const [periods] = await personService(local, [person]);
+  assert.deepEqual(periods.map(p => [p.start, p.end, p.ongoing]), [
+    ['2018-07-01', '2020-02-29', false], ['2021-07-01', null, true],
+  ]);
+  assert.deepEqual(await personService(local, [{ ...person, pid: '420' }]), [[]]);
+  assert.deepEqual(await personService(local, [{ ...person, chambers: ['representatives', 'senate'] }]), [[]]);
+});

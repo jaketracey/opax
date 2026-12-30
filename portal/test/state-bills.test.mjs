@@ -103,3 +103,80 @@ test('shared table search, filters, sort, hydration and CSV retain attribution a
  }finally{doc.body.replaceChildren();await new Promise(setImmediate);globalThis.MutationObserver=previous;dom.window.close();}
  assert.equal((await render('?stateBills.q=a&stateBills.q=b')).status,400);
 });
+
+const legislationBundle=await build({entryPoints:[new URL('../src/tools/legislation.ts',import.meta.url).pathname],bundle:true,platform:'node',format:'esm',write:false});
+const {tool:legislation}=await import('data:text/javascript;base64,'+Buffer.from(legislationBundle.outputFiles[0].text).toString('base64'));
+const lookup=(args,data=hubs)=>legislation.handler({origin:'https://opax.test',asset:async path=>data[path.split('/')[1].slice(6)]},{kind:'state_bill',...args});
+
+test('ACT bills without version links retain a verified route to the Assembly or register',async()=>{
+ for(const [key,id] of [['au-act-10-fd0ac0b9d8ab4bc6','db_68404'],['au-act-10-2756a1c8930d5db5','db_68300']]){
+  const doc=new JSDOM((await render('?bill='+key)).prerender).window.document;
+  const summary='https://www.parliament.act.gov.au/parliamentary-business/in-the-chamber/previous-assemblies/tenth-assembly/summary_of_bills';
+  assert.equal(doc.querySelector('#bill-versions ~ p a')?.href,summary);
+  assert.ok(!doc.querySelector('a[href^="http:"]'));
+  const result=await lookup({record_id:key});
+  assert.equal(result.rows[0].summary_url,summary);
+  assert.equal(result.rows[0].bill_url,null);
+  assert.equal(result.rows[0].version_index_missing,true);
+  assert.equal(result.rows[0].source_id,id);
+  assert.deepEqual(result.rows[0].documents,[]);
+ }
+ const act=await lookup({record_id:'au-act-11-deb25a8160dbb541'});
+ assert.equal(act.rows[0].bill_url,'https://www.legislation.act.gov.au/b/db_75346');
+ const changed=structuredClone(hubs);
+ const b=changed.act.bills.find(b=>b.source_id==='db_75346');
+ b.bill_url='https://www.legislation.act.gov.au/b/db_75347';
+ b.metadata_receipts[0].source_url='https://example.org/summary_of_bills';
+ const wrong=(await lookup({record_id:b.key},changed)).rows[0];
+ assert.equal(wrong.bill_url,null);
+ assert.equal(wrong.summary_url,null);
+ assert.doesNotMatch((await render('?bill='+b.key,async j=>changed[j])).prerender,/example\.org|db_75347/);
+});
+
+test('ACT status evidence distinguishes the list heading from the later date of lapse',async()=>{
+ const key='au-act-10-34c0773982fe17a3';
+ const statusList='https://www.parliament.act.gov.au/__data/assets/word_doc/0013/2406100/Report-Bills-List-34.docx';
+ for(const args of [{record_id:key},{query:'COAG Legislation Amendment Bill 2021',status:'lapsed'}]){
+  const result=await lookup(args);
+  assert.equal(result.rows[0].record_id,key);
+  assert.equal(result.citations[0].url,statusList);
+  assert.doesNotMatch(result.citations[0].text,/Mr Barr/);
+  assert.match(result.citations.find(c=>c.text.includes('Mr Barr')).url,/tenth-assembly\/summary_of_bills$/);
+  assert.match(result.citations[0].text,/status list dated 2024-10-18/i);
+  const lapse=result.citations.filter(c=>/Lapsed on expiry of Assembly.*2024-10-19/.test(c.text));
+  assert.equal(lapse.length,1);
+  assert.match(lapse[0].url,/tenth-assembly\/bills_volume$/);
+  assert.doesNotMatch(result.citations[0].text,/lapsed as at 2024-10-18/i);
+ }
+ const doc=new JSDOM((await render('?bill='+key)).prerender).window.document;
+ assert.equal(doc.querySelector('.state-bills-status a')?.href,statusList);
+});
+
+test('large state bill details retain all stages and bounded link metadata without document bodies',async()=>{
+ const changed=structuredClone(hubs);
+ for(const key of ['au-act-10-ba638d78f551eba4','au-tas-2026-30']){
+  const b=changed[key.split('-')[1]].bills.find(b=>b.key===key);
+  b.sources[0].text='HELD DOCUMENT BODY';
+  b.events[0].body='HELD STAGE BODY';
+  const result=await lookup({record_id:key},changed);
+  assert.equal(result.rows.length,1,key);
+  const row=result.rows[0];
+  assert.equal(row.events_total,b.events.length);
+  assert.equal(row.source_receipts[0].sha256,b.sha256);
+  assert.deepEqual(row.events.map(e=>e.date),b.events.map(e=>e.date));
+  assert.equal(row.documents_total,b.sources.length);
+  assert.equal(row.documents_truncated,b.sources.length>20);
+  assert.deepEqual(row.documents.map(d=>d.url),b.sources.slice(0,20).map(d=>d.url));
+  assert.ok(Buffer.byteLength(JSON.stringify(result))<=13700);
+  assert.doesNotMatch(JSON.stringify(result),/HELD .* BODY/);
+ }
+});
+
+test('a size-limited state search includes citations only for the rows on this page',async()=>{
+ const changed=structuredClone(hubs);
+ for(const b of changed.act.bills)b.title=b.key+' '+'Long title '.repeat(40);
+ const result=await lookup({jurisdiction:'act',limit:8},changed);
+ assert.ok(result.rows.length>0 && result.rows.length<8);
+ assert.equal(result.next_offset,result.rows.length);
+ for(const citation of result.citations)assert.ok(result.rows.some(row=>citation.text.startsWith(row.record_id)));
+});

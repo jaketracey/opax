@@ -211,6 +211,67 @@ test('person and party selectors expose the selected vote without removing divis
   assert.match(prompt.contract, /Bill passage uses its separately documented lifecycle result/i);
 });
 
+test('federal member history and individual divisions keep votes recorded under a shorter name with the same ID', async () => {
+  const division_id = 'federal-representatives-422';
+  const d = JSON.parse(await readFile(new URL(`../public/divisions/division-${division_id}.json`, import.meta.url), 'utf8'));
+  const f = fixture([d]);
+  f.assets['/parliamentarians.json'] = JSON.parse(await readFile(new URL('../public/parliamentarians.json', import.meta.url), 'utf8'));
+  for (const [person, name, pid] of [['Christopher Pearce', 'Chris Pearce', '10511'], ['Patrick Farmer', 'Pat Farmer', '10212'], ['Kenneth Ticehurst', 'Ken Ticehurst', '10633']]) {
+    assert.equal(f.assets['/parliamentarians.json'].people.find(p => p.name === person).pid, pid);
+    assert.equal(d.members.find(m => m.name === name).person_id, 'tvfy_' + pid);
+    const history = await api.callTool(f.env, 'member_voting_record', { person, since: d.date, until: d.date });
+    assert.deepEqual(history.items.map(r => [r.division_id, r.vote]), [[division_id, 'aye']]);
+    assert.equal(history.tally.member_unrecorded, 0);
+    const detail = await api.callTool(f.env, 'division_votes', { division_id, member: person });
+    assert.deepEqual(detail.items[0].member_votes, [{ name, party: 'Liberal', vote: 'aye' }]);
+    const printed = await api.callTool(f.env, 'division_votes', { division_id, member: name });
+    assert.deepEqual(printed.items[0].member_votes, detail.items[0].member_votes);
+  }
+});
+
+test('a jurisdiction filter cannot assign federal votes to a similar ACT surname', async () => {
+  const f = fixture([division({ key: 'federal-representatives-1130', house: 'representatives',
+    members: [{ ...member('Stephen Smith', 'Labor', 'aye'), person_id: 'tvfy_10594' }] })]);
+  f.assets['/parliamentarians.json'] = { people: [
+    { name: 'Stephen-Smith', full: 'Rachel Stephen-Smith', states: ['act'], chambers: ['act_la'] },
+    { name: 'Stephen Smith', pid: '10594', states: ['federal'], chambers: ['representatives'] },
+  ] };
+  const args = { person: 'Stephen-Smith', jurisdiction: 'federal' };
+  const history = await api.callTool(f.env, 'member_voting_record', args);
+  assert.equal(history.member, args.person);
+  assert.equal(history.tally.aye, 0);
+  assert.deepEqual(history.items, []);
+  assert.equal(history.scanned.of, 0);
+  // Even when the roster has no jurisdiction metadata, preserve the hyphen.
+  delete f.assets['/parliamentarians.json'].people[0].states;
+  const unrestricted = await api.callTool(f.env, 'member_voting_record', args);
+  assert.equal(unrestricted.scanned.of, 1);
+  assert.equal(unrestricted.tally.member_unrecorded, 1);
+});
+
+test('a conflicting federal ID rules out a name match and an ambiguous roster cannot expand names by ID', async () => {
+  const division_id = 'federal-senate-100';
+  const f = fixture([division({ members: [{ ...member('Chris Pearce', 'Liberal', 'no'), person_id: 'tvfy_10511' }] })]);
+  const people = [{ name: 'Chris Pearce', pid: '99999' }, { name: 'Christopher Pearce', pid: '10511' }, { name: 'Other Member', pid: '10511' }];
+  f.assets['/parliamentarians.json'] = { people };
+  for (const p of people) {
+    const detail = await api.callTool(f.env, 'division_votes', { division_id, member: p.name });
+    assert.deepEqual(detail.items[0].member_votes, []);
+    const history = await api.callTool(f.env, 'member_voting_record', { person: p.name });
+    assert.deepEqual(history.items, []);
+  }
+});
+
+test('the printed member name stays usable when the optional federal roster read fails', async () => {
+  const f = fixture();
+  const env = { ...f.env, asset: async path => {
+    if (path === '/parliamentarians.json') throw Error('Roster temporarily unavailable');
+    return f.asset(path);
+  } };
+  const data = await api.callTool(env, 'division_votes', { division_id: 'federal-senate-100', member: 'Labor Rebel' });
+  assert.deepEqual(data.items[0].member_votes, [{ name: 'Labor Rebel', party: 'Labor', vote: 'no' }]);
+});
+
 test('the common Labor Party alias selects published Labor votes and dissenters', async () => {
   const f = fixture();
   const data = await api.callTool(f.env, 'division', { division_id: 'federal-senate-100', party: 'Labor Party' });

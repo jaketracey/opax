@@ -1,6 +1,7 @@
 import { findPeople, type ToolDeps } from './agentic-tools'
 import { identityRequest, historicalIdentityQuestion } from './ask-identity-intent'
 import type { RecordQuestion } from './ask-records'
+import { payPeriods } from './person-service'
 
 import { vicTermEnd, vicLeft, vicExpiredPhrase, vicMemberRole, vicTermEndDay, type VicTermRow } from '../public/vic-term.js'
 interface Representation { electorate: string; jurisdiction: string; chamber: string; state?: string | null; end?: string | null }
@@ -22,18 +23,6 @@ export interface IdentityAnswer {
 }
 const fold = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[‘’]/g, "'").trim()
 const date = (s: string) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-const previousDay = (s: string) => new Date(Date.parse(s + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10)
-/** Pay spells use exclusive end dates and may change with an office or salary.
- * Join adjacent spells, preserving any interruption in parliamentary service. */
-function payPeriods(person: PayPerson): { start: string; end: string | null }[] {
-  const periods: { start: string; end: string | null }[] = []
-  for (const [start, end] of [...(person.spells ?? [])].sort(([a], [b]) => a.localeCompare(b))) {
-    const last = periods.at(-1)
-    if (last && (last.end === null || start <= last.end)) last.end = last.end === null || end === null ? null : last.end > end ? last.end : end
-    else periods.push({ start, end })
-  }
-  return periods.length ? periods.map(p => ({ start: p.start, end: p.end ? previousDay(p.end) : null })) : [{ start: person.from, end: person.to }]
-}
 const chamberName = (s: string) => ({ representatives: 'House of Representatives', senate: 'Senate', nsw_la: 'NSW Legislative Assembly', nsw_lc: 'NSW Legislative Council', vic_la: 'Victorian Legislative Assembly', vic_lc: 'Victorian Legislative Council', qld_la: 'Queensland Legislative Assembly', sa_ha: 'SA House of Assembly', sa_lc: 'SA Legislative Council', wa_la: 'WA Legislative Assembly', wa_lc: 'WA Legislative Council', tas_ha: 'Tasmanian House of Assembly', tas_lc: 'Tasmanian Legislative Council', act_la: 'ACT Legislative Assembly', nt_la: 'NT Legislative Assembly' } as Record<string, string>)[s] ?? s
 
 /** Roster facts do not need a speech establishing a policy position. Resolve

@@ -5,9 +5,11 @@ import { aggregateDivisions, resolveDivisionParty, type DivisionSummary } from '
 import { againstPartyMembers, partyMajorities } from '../../public/division-against-party.js'
 import { comparisonMembers } from '../../public/division-chairs.js'
 import { readToolAsset, type ToolArgs, type ToolDefinition, type ToolEnv, type ToolCitation } from './types'
+import { federalVoteMatcher } from './division-member'
+import { object, records } from './published-records'
 import { policyVotes } from './division-policy'
 
-interface Member { name: string; party?: string | null; vote: string }
+interface Member { name: string; person_id?: string | null; party?: string | null; vote: string }
 interface BillLink { key: string; title?: string }
 interface DivisionFile {
   key: string; slug?: string; name?: string; date: string; house?: string; jurisdiction?: string;
@@ -40,9 +42,11 @@ export const DIVISION_NOTES = [
   'Dated House Speakers and source-identified occupants of the chair are excluded from party comparisons; their source vote may be a casting vote.',
 ]
 
-function detailRow(env: ToolEnv, division: DivisionFile, args: ToolArgs) {
-  const members = (division.members ?? []).map(m => ({ name: m.name, party: m.party || null, vote: m.vote }))
-  const comparable = comparisonMembers(division).map(m => ({ name: m.name, party: m.party || null, vote: m.vote }))
+function detailRow(env: ToolEnv, division: DivisionFile, args: ToolArgs, matchesFederal?: ReturnType<typeof federalVoteMatcher>) {
+  const vote = (m: Member) => ({ name: m.name, party: m.party || null, vote: m.vote })
+  const roll = division.members ?? []
+  const members = roll.map(vote)
+  const comparable = comparisonMembers(division).map(vote)
   const party_majorities = partyMajorities(comparable)
   const crossed_floor = againstPartyMembers(comparable, party_majorities)
   const ayes = count(division.ayes), noes = count(division.noes)
@@ -53,7 +57,10 @@ function detailRow(env: ToolEnv, division: DivisionFile, args: ToolArgs) {
   return {
     id: division.key, chamber: chamberOf(division), date: division.date.slice(0, 10), title: division.name ?? '', outcome, ayes, noes,
     members, party_majorities, crossed_floor, coverage,
-    ...(args.person ? { person_votes: members.filter(m => fold(m.name) === fold(args.person)) } : {}),
+    ...(args.person ? { person_votes: roll.filter(m => {
+      const sameName = fold(m.name) === fold(args.person)
+      return matchesFederal && division.key.startsWith('federal-') ? matchesFederal(m.person_id, sameName) : sameName
+    }).map(vote) } : {}),
     ...(args.party ? { party_votes: party_majorities.filter(p => partyKey(p.party) === partyKey(String(args.party))) } : {}),
     url: siteUrl(env, '/doc/division-' + division.key), source_url: originalUrl(division.source_url),
   }
@@ -169,10 +176,23 @@ export const tool: ToolDefinition = {
     const total = candidates.length, rows: Row[] = [], citations: ToolCitation[] = []
     // offset and max_bytes are for other tools that page this lookup; neither is in the public schema.
     const offset = Number(args.offset) || 0, budget = Number(args.max_bytes) || 13_000
-    for (const candidate of candidates.slice(offset, offset + (Number(args.limit) || 1))) {
+    const page = candidates.slice(offset, offset + (Number(args.limit) || 1))
+    let matchesFederal: ReturnType<typeof federalVoteMatcher> | undefined
+    if (args.person && page.some(d => d.key.startsWith('federal-'))) {
+      // Direct lookups also accept the name as printed on the roll. Only an
+      // exact, unique roster name can extend that lookup to another spelling.
+      const roster = await readToolAsset(env, '/parliamentarians.json').catch(() => {
+        env.signal?.throwIfAborted()
+        return null
+      })
+      const people = records(object(roster).people)
+      const exact = people.filter(p => fold(p.name) === fold(args.person))
+      if (exact.length === 1) matchesFederal = federalVoteMatcher(people, exact[0].pid)
+    }
+    for (const candidate of page) {
       const detail = loaded.find(d => d.key === candidate.key) ?? await readToolAsset(env, `/divisions/division-${candidate.key}.json`) as DivisionFile | null
       if (!detail?.key || detail.key !== candidate.key || !inScope(detail, args)) throw new Error('Division detail unavailable or inconsistent')
-      const row = detailRow(env, detail, args), cite = citation(row, args)
+      const row = detailRow(env, detail, args, matchesFederal), cite = citation(row, args)
       if (rows.length && new TextEncoder().encode(JSON.stringify({ rows: [...rows, row], citations: [...citations, cite] })).length > budget) break
       rows.push(row); citations.push(cite)
     }
