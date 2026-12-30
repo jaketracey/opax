@@ -5246,6 +5246,14 @@ html[data-panel="chat"] footer { display: none; }
 .el-asof label { font: var(--type-label); color: var(--ink); }
 .el-asof .ui-input { width: auto; min-height: var(--size-control-compact); }
 .el-asof .ui-button { min-height: var(--size-control-compact); }
+.el-asof, .el-asof .ui-input { min-width: 0; max-width: 100%; }
+#el-history h2, .el-election-head, .el-demographics dt, .el-head .ui-page-meta { overflow-wrap: anywhere; }
+.el-demographics > div { flex-wrap: wrap; }
+@media (max-width: 40rem) {
+  .el-asof .ui-input { padding-inline: min(var(--space-tight), 2vw); --ui-font: min(var(--text-17), 8vw); }
+  #el-held .ui-sheet-facts { grid-template-columns: minmax(0, 1fr); }
+  #el-context .ui-stat-value { font: var(--type-tile-figure); }
+}
 /* An election opens in place: its kind, then the date and who won. */
 .el-election-head { display: grid; min-width: 0; }
 .el-election-meta { margin: 0 0 var(--space-tight); font: var(--type-fine); color: var(--ink-soft); }

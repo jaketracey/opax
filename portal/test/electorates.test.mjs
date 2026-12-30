@@ -156,10 +156,12 @@ test('Census citations distinguish personal and household income and show labour
   assert.match(html, /Median household income<\/dt><dd>\$2,114\/week/);
   assert.match(html, /Labour force participation<\/dt><dd>73\.2%/);
   assert.match(html, /2021 Census geography/);
+  assert.match(html, /aged 15 and over/);
+  assert.match(html, /stated a birthplace/);
 
   const partial = { ...profile, indicators: { median_income: null, labour_force_participation: 0 } };
   const sparse = profileHTML({ ...data, demographics: [partial] });
-  assert.doesNotMatch(sparse, /Median personal income|Median household income/);
+  assert.doesNotMatch(sparse, /Median personal income|Median household income|stated a birthplace|aged 15 and over/);
   assert.match(sparse, /Labour force participation<\/dt><dd>0%/);
 });
 test('empty census and election sections are left out, heading and all', () => {
@@ -189,4 +191,66 @@ test('show the winning vote difference only for a complete final two-candidate c
   const moore=profileHTML(seat('Moore'));
   assert.match(moore, /No party listed/);
   assert.doesNotMatch(moore, /<small>Unknown<\/small>/);
+});
+
+const houseSeat = name => JSON.parse(readFileSync(publicFile(index.electorates.find(
+  e => e.chamber === 'representatives' && e.name === name
+).detail_url)));
+
+test('historical profiles show the last recorded service with dates, never a current member or a guess', () => {
+  const seat = houseSeat('Higgins');
+  const held = (detail, on) => profileHTML(detail, on).split('id="el-held"')[1].split('</section>')[0];
+  const summary = held(seat);
+  assert.match(summary, /Last recorded member/);
+  assert.match(summary, /href="\/subject\/person\/michelle-ananda-rajah"/);
+  assert.match(summary, /21 May 2022<\/time> to <time>3 May 2025/);
+  assert.doesNotMatch(summary, /Current member|No confirmed representative/);
+  assert.match(held(seat, '2025-05-03'), /No confirmed representative/);
+  assert.doesNotMatch(held(seat, '2021-01-01'), /Michelle Ananda-Rajah/);
+  const last = seat.terms.find(t => t.end === '2025-05-03');
+  for (const terms of [[], [last, { ...last, person_id: 'other' }], [{ ...last, end: null }],
+    [{ ...last, start_precision: 'year' }], [{ ...last, person_id: 'missing' }], [{ ...last, sources: [] }]]) {
+    assert.doesNotMatch(held({ ...seat, terms }), /ui-byline-name/);
+  }
+  assert.doesNotMatch(held({ ...seat, status: 'current' }), /ui-byline-name/);
+  assert.doesNotMatch(held({ ...seat, capacity: 2 }), /ui-byline-name/);
+  const sourceOnly = held({ ...seat, people: { [last.person_id]: { name: 'Unknown Profile Fixture' } } });
+  assert.match(sourceOnly, /<span class="ui-byline-name">Unknown Profile Fixture<\/span>/);
+  assert.doesNotMatch(sourceOnly, /href="\/subject\/person"/);
+  assert.match(sourceOnly, /OpenAustralia parliamentary service records/);
+  assert.doesNotMatch(profileHTML(houseSeat('Bradfield'), '2025-05-03'), /Also represents you/);
+});
+
+test('historical electorate metadata does not ask readers to wait for a current roster', async () => {
+  const { workerFetch } = await import('./helpers/worker-fetch.mjs');
+  const response = await workerFetch(houseSeat('Higgins').url);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.ok(html.includes('Historical electorate'));
+  assert.ok(!html.includes('No verified representative for this electorate yet'));
+});
+
+test('each result explains the vote base and links the published count sources for that contest only', () => {
+  const seat = houseSeat('Bradfield');
+  const contest = seat.elections.find(c => c.election.poll_date === '2025-05-03');
+  const result = (detail, c) => profileHTML({ ...detail, elections: [c] }).split('class="ui-disclosure-body el-election-body"')[1].split('</details>')[0];
+  const html = result(seat, contest);
+  assert.match(html, /112,202 formal votes/);
+  assert.match(html, /HouseFirstPrefsByCandidateByVoteTypeDownload-31496\.csv/);
+  assert.match(html, /HouseTcpByCandidateByVoteTypeDownload-31496\.csv/);
+  assert.doesNotMatch(html, /27966\.csv/);
+  const by = houseSeat('Farrer');
+  const byHtml = result(by, by.elections.find(c => c.election.poll_date === '2026-05-09'));
+  assert.match(byHtml, /101,286 formal votes/);
+  assert.equal(byHtml.match(/HouseDivisionPage-31633-118\.htm/g)?.length, 1);
+  const conflict = structuredClone(contest);
+  conflict.candidates[0].votes[0].denominator++;
+  assert.doesNotMatch(result(seat, conflict), /formal votes/);
+  assert.doesNotMatch(result(seat, { ...contest, status: 'provisional' }), /formal votes/);
+  const gap = structuredClone(contest);
+  gap.candidates[0].votes = [];
+  assert.doesNotMatch(result(seat, gap), /formal votes/);
+  const missing = structuredClone(seat);
+  for (const s of Object.values(missing.sources)) s.url = 'javascript:bad()';
+  assert.doesNotMatch(result(missing, contest), /javascript:|AEC first preferences/);
 });

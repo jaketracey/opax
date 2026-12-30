@@ -52,3 +52,45 @@ test('district and member searches stay out of the index and keep the hub canoni
   assert.doesNotMatch(seat,/Verified 2026-/);
   assert.equal((await workerFetch(path+'/unknown-seat')).status,404);
 });
+
+test('district finder accepts a past candidate in spoken order and labels the ballot year', async () => {
+  for (const [query,slug,match] of [
+    ['Stuart Ayres','penrith','2023 candidate · AYRES Stuart'],
+    ['AYRES, Stuart','penrith','2023 candidate · AYRES Stuart'],
+    ['O’Neill','coogee',"Marjorie O'Neill"],
+    ['oneill','coogee',"Marjorie O'Neill"],
+    ['   Winston   Hills ','winston-hills','Winston Hills'],
+  ]) {
+    const doc = new JSDOM(await (await workerFetch(path+'?q='+encodeURIComponent(query))).text()).window.document;
+    const district = doc.querySelector(`.nsw-seats a[href="${path}/${slug}"]`);
+    assert.ok(district?.textContent.includes(match),query);
+    if (slug !== 'penrith') assert.match(district.textContent,/3 Dec 2026/);
+    doc.defaultView.close();
+  }
+  const empty = new JSDOM(await (await workerFetch(path+'?q=!!!')).text()).window.document;
+  assert.equal(empty.querySelectorAll('.nsw-seats a').length,0);
+  assert.ok(empty.querySelector('main a[href$="/find-my-electorate"]'));
+  empty.defaultView.close();
+});
+
+test('declared winner and first count are distinct on all five NSW preference reversals', async () => {
+  const reversed = Object.entries(data).filter(([,s])=>s.winner !== s.candidates[0].name);
+  assert.equal(reversed.length,5);
+  for (const [slug,s] of [...reversed,['albury',data.albury]]) {
+    const doc = new JSDOM(await (await workerFetch(path+'/'+slug)).text()).window.document;
+    const outcome = doc.querySelector('.nsw-outcome').textContent;
+    assert.ok(outcome.includes(s.winner));
+    const first = s.candidates[0];
+    if (first.name !== s.winner) {
+      const winner = s.candidates.find(c=>c.name===s.winner);
+      assert.ok(outcome.includes(first.name));
+      assert.ok(outcome.includes((first.votes-winner.votes).toLocaleString('en-AU')+' more first preferences'));
+      assert.match(outcome,/after preferences/);
+    } else {
+      assert.doesNotMatch(outcome,/after preferences|more first preferences/);
+    }
+    assert.ok(doc.querySelector('a[href$="/dop/dop"]'));
+    assert.equal(doc.querySelectorAll('tbody tr').length,s.candidates.length);
+    doc.defaultView.close();
+  }
+});

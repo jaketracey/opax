@@ -1,4 +1,4 @@
-import {dataTableHTML, mountDataTable, pendingPage, serializeQuery} from './datatable.js?v=2a219666cf';
+import {dataTableHTML, mountDataTable, pendingPage, serializeQuery} from './datatable.js?v=a72805bf43';
 
 export const GRANTS_COVERAGE = 'This table covers selected recipients. Some funding histories are incomplete. Federal awards show commitments. Queensland reports yearly spending, including service agreements.';
 const registers = [
@@ -7,7 +7,7 @@ const registers = [
 ];
 export const GRANTS_SEARCH_KEYS = ['recipient', 'program', 'agency'];
 
-/** @returns {import('./datatable.js?v=2a219666cf').DataTableConfig} */
+/** @returns {import('./datatable.js?v=a72805bf43').DataTableConfig} */
 export function grantsTableConfig(params = new URLSearchParams()) {
   const jur = ['federal', 'qld'].includes(params.get('jur')) ? params.get('jur') : '';
   return {

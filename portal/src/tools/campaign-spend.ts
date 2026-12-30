@@ -7,7 +7,7 @@ interface CampaignRow {
   id: string; campaign: string; entity: string; jurisdiction: string; financial_year: string
   record_kind: string; category: string; total_cents: number | null; unit: string; basis: string
   table_id?: string; table_sha256?: string; snapshot?: string; sha256?: string
-  campaign_period?: string; period_note?: string; period_source_snapshot?: string; period_source_sha256?: string
+  campaign_period?: string; period_note?: string; period_warning?: string; period_source_snapshot?: string; period_source_sha256?: string
   source_value?: string; source_url: string; source_locator: string
 }
 const plain = (value: string) => value.replace(/[—–]/g, '-').replace(/\s+/g, ' ').trim()
@@ -16,16 +16,17 @@ const money = (cents: number) => '$' + (cents / 100).toLocaleString('en-AU', { m
 
 function campaignFields(r: CampaignRow) {
   const { id, campaign, entity, jurisdiction, financial_year, record_kind, category, total_cents, unit, basis,
-    campaign_period, period_note, period_source_snapshot, period_source_sha256, source_value, source_url, source_locator } = r
+    campaign_period, period_note, period_warning, period_source_snapshot, period_source_sha256, source_value, source_url, source_locator } = r
   return { id, campaign, entity, jurisdiction, financial_year, record_kind, category, total_cents, unit, basis,
-    campaign_period, period_note, period_source_snapshot, period_source_sha256, source_value, source_url, source_locator }
+    campaign_period, period_note, period_warning, period_source_snapshot, period_source_sha256, source_value, source_url, source_locator }
 }
 
 function qualifications(r: CampaignRow) {
   const period = r.campaign_period ? ', campaign period ' + plain(r.campaign_period) : ''
   const included = r.source_value?.endsWith('(print costs included)') ? ', print costs included' : ''
   const note = r.period_note ? `, report note “${r.period_note}”` : ''
-  return `(${plain(r.basis)}${period}${included}${note})`
+  const warning = r.period_warning ? `, OPAX date check — ${r.period_warning.replace(/\.$/, '')}` : ''
+  return `(${plain(r.basis)}${period}${included}${note}${warning})`
 }
 
 function campaignCoverage(rows: CampaignRow[]) {

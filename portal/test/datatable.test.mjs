@@ -156,6 +156,37 @@ test('unprefixed hydration and popstate preserve unrelated and unrecognised pref
   assert.match(harness.html(),/Showing 0–0 of 0/); mounted.destroy();
 });
 
+test('a second table changing its own URL filters does not swallow the first table’s export or edits',()=>{
+ const dom=new JSDOM('<div id="a"></div><div id="b"></div>',{url:'https://opax.test/table?b.q=Two&a.q=One'});
+ const win=dom.window,doc=win.document,a=doc.getElementById('a'),b=doc.getElementById('b');
+ const table={pageType:'money',caption:'Fixture',columns:[{key:'name',label:'Name',type:'text'}],rows:[{name:'One'},{name:'Two'}]};
+ const downloads=[];
+ win.URL.createObjectURL=blob=>{downloads.push(blob);return 'blob:test';};
+ win.URL.revokeObjectURL=()=>{};
+ doc.addEventListener('click',event=>{if(event.target.matches('a[download]'))event.preventDefault();});
+ const first=mountDataTable(a,{...table,id:'first',urlKey:'a'});
+ const second=mountDataTable(b,{...table,id:'second',urlKey:'b'});
+ try{
+  // Both initial queries are retained even when hydration reorders the keys.
+  a.querySelector('[data-export]').click();
+  assert.equal(downloads.length,1);
+  assert.equal(downloads[0].size,'Name\r\nOne'.length);
+  b.querySelector('[data-clear]').click();
+  a.querySelector('[data-clear]').click();
+  assert.equal(a.querySelectorAll('tbody tr').length,2);
+  assert.equal(b.querySelectorAll('tbody tr').length,2);
+  assert.equal(win.location.search,'');
+  // A history write outside the table still requires a fresh URL check.
+  win.history.replaceState(null,'','?unrelated=changed');
+  a.querySelector('[data-export]').click();
+  assert.equal(downloads.length,1);
+  win.history.replaceState(null,'','?a.q=One&a.q=Two');
+  a.querySelector('[data-export]').click();
+  assert.equal(downloads.length,1);
+  assert.ok(a.querySelector('[data-export]').disabled);
+ }finally{first.destroy();second.destroy();win.close();}
+});
+
 test('server SSR discards unknown payload fields and malformed range facet text',()=>{
   const server={...config,rows:undefined,source:{endpoint:'/__fixtures/table/receipts'}};
   const page={rows:[rows[0]],total:1,page:1,pageSize:5,echo:'untrusted metadata',facets:{amount:{min:'untrusted range',max:1}}};

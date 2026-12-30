@@ -486,11 +486,19 @@ function setRobots(doc, root, active) {
   }
 }
 
+// A page can host several independently filtered tables. Only a known
+// namespace's own writes can advance another table's last checked address.
+const tableAddresses = new WeakMap();
 export function mountDataTable(el, config, {onSearch} = {}) {
   const root = el.matches?.('[data-datatable]') ? el : el.matches?.('table') ? el.closest('[data-datatable]') : el;
   if (!root) throw new Error('Mount the SSR table or its container');
   const doc = root.ownerDocument, win = doc.defaultView;
-  let query = {}, rawURL, rawPage, lastURL, rawRejected = Boolean(config.initialRejected), initialRejected = rawRejected, firstQuery = config.initialQuery;
+  const address = {key:config.urlKey}, peers = tableAddresses.get(doc) || new Set();
+  if (address.key && !address.key.includes('.')) {
+    peers.add(address);
+    tableAddresses.set(doc,peers);
+  }
+  let query = {}, rawURL, rawPage, rawRejected = Boolean(config.initialRejected), initialRejected = rawRejected, firstQuery = config.initialQuery;
   const view = {density:config.density || 'comfortable', columnsVisible:config.columnsVisible || config.columns.map(c=>c.key), constantsVisible:[]};
   let page;
   try { page = JSON.parse(root.querySelector('[data-dt-page]')?.textContent || 'null'); } catch { /* Client rows below. */ }
@@ -513,7 +521,7 @@ export function mountDataTable(el, config, {onSearch} = {}) {
     }
   }
   function replaceURL(url) {
-    win.history.replaceState(win.history.state,'',url); lastURL=String(url);
+    win.history.replaceState(win.history.state,'',url); address.href=String(url);
   }
   function scrubHead() {
     if (canonical) {
@@ -592,7 +600,7 @@ export function mountDataTable(el, config, {onSearch} = {}) {
   function paint(error = '', paging = null) {
     if (destroyed) return;
     closeActions();
-    if (win.location.href !== lastURL) { captureURL(); void refresh(); return; }
+    if (win.location.href !== address.href) { captureURL(); void refresh(); return; }
     const active = doc.activeElement, inside = root.contains(active);
     // A tap need not focus its button in WebKit. Compare with focus at activation
     // and check the old pager before replacing it, in case the reader moved on.
@@ -650,13 +658,19 @@ export function mountDataTable(el, config, {onSearch} = {}) {
     }
   }
   function urlState() {
-    const url = guardTableURL(config,new URL(win.location.href)).url, state = cleanQuery(query,config,page);
+    const previous=win.location.href, guarded=guardTableURL(config,new URL(previous));
+    const url = guarded.url, state = cleanQuery(query,config,page);
     if (state.sort?.key === config.defaultSort?.key && state.sort?.dir === config.defaultSort?.dir) delete state.sort;
     if (state.pageSize === (config.pageSize || 50)) delete state.pageSize;
     for (const key of [...url.searchParams.keys()]) if (recognised(key,config)) url.searchParams.delete(key);
     const encoded = serializeQuery(state,config.urlKey);
     for (const [key,value] of new URLSearchParams(encoded)) url.searchParams.set(key,value);
     replaceURL(url);
+    // Hydration can reorder keys even without a filter change. Never accept
+    // an external history change, an invalid URL or a shared namespace here.
+    if (peers.size>1 && peers.has(address) && previous!==address.href && !guarded.rejected && !guardTableURL(config,url).rejected) {
+      for (const peer of peers) if (peer.key!==address.key && peer.href===previous) peer.href=address.href;
+    }
     onSearch?.(state.q || '');
     const tableState=[...url.searchParams.keys()].some(key=>/^(?:.+\.)?(?:q|sort|page|pageSize|f\..+)$/.test(key));
     setRobots(doc,root,view.rejected || Boolean(encoded) || tableState);
@@ -676,7 +690,7 @@ export function mountDataTable(el, config, {onSearch} = {}) {
   async function refresh(pager = null) {
     clearTimeout(timer);
     const paging = pager ? {control:pager,active:doc.activeElement} : null;
-    if (win.location.href !== lastURL) captureURL();
+    if (win.location.href !== address.href) captureURL();
     const version = ++revision;
     controller?.abort(); exportController?.abort();
     if (rawURL) {
@@ -750,7 +764,7 @@ export function mountDataTable(el, config, {onSearch} = {}) {
   async function download() {
     // A caller can change history without popstate. Audit raw input again before
     // any export request, even when the mounted parsed state has not changed.
-    if (win.location.href !== lastURL) { captureURL(); void refresh(); return; }
+    if (win.location.href !== address.href) { captureURL(); void refresh(); return; }
     if (root.getAttribute('aria-busy') === 'true') return;
     if (view.rejected || page.total === 0) return;
     const requested=structuredClone(query), exportRevision=revision;
@@ -841,6 +855,7 @@ export function mountDataTable(el, config, {onSearch} = {}) {
   captureURL();
   void refresh();
   return {destroy() {
+    peers.delete(address);
     destroyed = true; revision++; clearTimeout(timer); controller?.abort(); exportController?.abort();
     root.removeAttribute('aria-busy'); root.removeAttribute('data-dt-stale');
     for (const [event,listener] of [['click',click],['change',change],['input',input],['submit',submit],['keydown',keydown]]) root.removeEventListener(event,listener);

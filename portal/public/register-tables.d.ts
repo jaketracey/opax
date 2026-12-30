@@ -30,4 +30,5 @@ export function hydrateRegisterTables(root?:ParentNode): void;
 export function categoryMembers(values:string[]): string[];
 export function registerTableQuery(params:URLSearchParams,config:DataTableConfig):Query;
 
+export function advertisingTitle(rows:Row[],query:unknown): string | null;
 export function govAdvertisingTableConfig(rows:Row[]): DataTableConfig;

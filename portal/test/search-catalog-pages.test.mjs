@@ -6,6 +6,11 @@ import { CATALOG_KINDS } from '../src/catalog-search.ts';
 import { advertisingTableRows, clearedAdvertising } from '../src/gov-advertising.ts';
 import { govAdvertisingTableConfig } from '../public/register-tables.js';
 import { applyQuery, guardTableURL } from '../public/datatable.js';
+import { budgetPage } from '../src/budget.ts';
+import { saBudgetRows } from '../src/sa-budget.ts';
+import { aggregateConfig } from '../public/budget-table.js';
+import { saBudgetConfig } from '../public/sa-budget-table.js';
+import { JSDOM } from 'jsdom';
 const read = async p => JSON.parse(await readFile(new URL('../public/'+p,import.meta.url),'utf8'));
 const config = async p => JSON.parse(await readFile(new URL('../../scripts/hubs/'+p,import.meta.url),'utf8'));
 const collect = async (reader=read,options) => { const rows=[];for await(const row of pageSearchRecords(reader,config,options))rows.push(row);return rows; };
@@ -53,7 +58,57 @@ test('tax and advertising matches preserve accepted table filter parameter names
  assert.ok(url.searchParams.has('tax.f.measure_year'));
  const advertising=rows.find(r=>r.key.startsWith('advertising:'));
  assert.ok(new URL(advertising.href,'https://opax.com.au').searchParams.has('advertising.q'));
- assert.ok(rows.filter(r=>r.key.startsWith('sa-budget:')).every(r=>r.href==='/budget#sa-budget'));
+});
+test('each federal Budget hit opens the cited paper, release and metric for its measured year',async()=>{
+ const hub=await read('budget/data.json');
+ const records=rows.filter(r=>r.key.startsWith('budget:'));
+ assert.equal(records.length,hub.aggregates.length);
+ const tables=new Map();
+ for(const record of records){
+  const src=hub.aggregates[Number(record.key.split(':')[1])],url=new URL(record.href,'https://opax.com.au');
+  // The catalogue gives title tokens a higher weight than snippet tokens.
+  assert.ok(record.title.includes(src.fiscal_year));
+  if(src.release_year!==src.fiscal_year)assert.ok(!record.title.includes(src.release_year),record.title);
+  assert.ok(record.snippet.includes(src.release));
+  assert.equal(url.hash,'#budget-vintages');
+  assert.equal(url.searchParams.get('year'),src.fiscal_year);
+  assert.equal(url.searchParams.get('metric'),src.metric);
+  if(!tables.has(src.fiscal_year)){
+   const page=await budgetPage(url,async path=>path==='/budget/data.json'?hub:null,()=>'');
+   const dom=new JSDOM(page.prerender),doc=dom.window.document;
+   assert.ok(doc.querySelector(url.hash));
+   assert.equal(doc.querySelector('#budget-table tbody a').href,src.source_url+'#page='+src.pdf_page);
+   tables.set(src.fiscal_year,{...aggregateConfig,rows:JSON.parse(doc.querySelector('[data-budget-rows]').textContent)});
+   dom.window.close();
+  }
+  const table=tables.get(src.fiscal_year),{query,rejected}=guardTableURL(table,url);
+  assert.equal(rejected,false);
+  const {rows:shown,total}=applyQuery(table.rows,table,query);
+  assert.equal(total,1,record.href);
+  assert.equal(shown[0].source_url,src.source_url+'#page='+src.pdf_page);
+  assert.equal(shown[0].metric.toLowerCase(),src.metric.replaceAll('_',' '));
+  assert.equal(shown[0].status,src.status);
+  assert.equal(shown[0].amount,Number(src.value+(src.unit==='AUD million'?'e6':'e9')));
+ }
+});
+
+test('each SA budget hit opens its own original cell even when a coordinate prefixes another',async()=>{
+ const sa=await read('sa-budget/data.json'),cells=saBudgetRows(sa);
+ const tables=new Map();
+ for(const record of rows.filter(r=>r.key.startsWith('sa-budget:'))){
+  const src=sa.rows[Number(record.key.split(':')[1])],n=src.table_number;
+  if(!tables.has(n))tables.set(n,saBudgetConfig(cells.filter(r=>r.table_number===n),n));
+  const table=tables.get(n),{query,rejected,url}=guardTableURL(table,record.href);
+  assert.equal(rejected,false);
+  assert.equal(url.hash,'#sa-table-'+n.replace('.','-'));
+  const {rows:shown,total}=applyQuery(table.rows,table,query);
+  assert.equal(total,1,record.href);
+  assert.equal(shown[0].locator,src.sheet+'!'+src.cell);
+  assert.equal(shown[0].source_url,src.source_url);
+  assert.equal(shown[0].value,src.value);
+  assert.ok(record.snippet.includes(src.vintage));
+  assert.ok(record.snippet.includes(src.status_as_published));
+ }
 });
 test('advertising search preserves source amounts in dollars, reporting year and GST basis', async () => {
  const hub=await read('gov-advertising/data.json');

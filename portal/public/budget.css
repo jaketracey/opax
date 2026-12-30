@@ -45,6 +45,7 @@
   #sa-budget .dt :is([data-sa-column="measure"],[data-label="Measure"]){width:48%;min-width:0;position:static;box-shadow:none}
   #sa-budget .dt :is([data-sa-column="fiscal_year"],[data-label="Fiscal year"]){width:25%;white-space:nowrap}
   #sa-budget .dt :is([data-sa-column="display_value"],[data-label="Value"]){width:27%;white-space:nowrap;font-variant-numeric:tabular-nums}
+  #sa-budget .dt th[data-sa-column="fiscal_year"]{white-space:normal;overflow-wrap:anywhere}
   #sa-budget .sa-budget-status{display:block}
 }
 .budget-content:has(> .money-paths){padding-top:0}
