@@ -721,3 +721,71 @@ test.each([
   expect(result.label).toContain('(' + kind + ')');
   expect(result.meta).toContain(kind);
 });
+
+test('a published zero that conflicts with the breakdown is not treated as no contracts', async () => {
+  const report = {
+    ...annual,
+    headline: {
+      non_consultancy: {
+        codename: 'non_consultancy',
+        contracts: 0,
+        new_contracts: 3,
+        ongoing_contracts: 8,
+        expenditure_thousands: 674,
+      },
+    },
+  };
+  const [stat] = figures(decodeReport(report));
+  expect(stat?.value).toBe('$674,000');
+  expect(stat?.note).toBe('Reported count differs from breakdown');
+  expect(stat?.spoken).toContain('Reported count differs from breakdown');
+  const tree = await show(report);
+  const output = texts(tree).join(' ');
+  expect(output).toContain(
+    'The table reports 0 contracts. The new and ongoing counts add up to 11.',
+  );
+  expect(output).toMatch(/New contracts 3 Ongoing contracts 8/);
+});
+
+test('missing totals stay blank and only complete breakdowns trigger a warning', async () => {
+  const report = {
+    ...annual,
+    headline: {
+      consultancy: {
+        codename: 'consultancy',
+        contracts: 1,
+        new_contracts: 1,
+        ongoing_contracts: 0,
+        expenditure_thousands: 2,
+      },
+      non_consultancy: {
+        codename: 'non_consultancy',
+        contracts: null,
+        new_contracts: 15,
+        ongoing_contracts: 10,
+        expenditure_thousands: 1773,
+      },
+    },
+  };
+  const [first, second] = figures(decodeReport(report));
+  expect(first?.note).toBe('1 contract');
+  expect(second?.note).toBe('Total count not stated');
+  const output = texts(await show(report)).join(' ');
+  expect(output).toContain('Total count not stated');
+  expect(output).not.toMatch(/25 contracts|0 contracts|add up to/);
+  expect(
+    figures(
+      decodeReport({
+        ...annual,
+        headline: {
+          consultancy: {
+            codename: 'consultancy',
+            contracts: 0,
+            new_contracts: 15,
+            expenditure_thousands: 0,
+          },
+        },
+      }),
+    )[0]?.note,
+  ).toBe('0 contracts');
+});

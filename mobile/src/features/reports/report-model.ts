@@ -257,6 +257,26 @@ export function hasStaffBreakdown(r: OfficialReport) {
     )
   );
 }
+const countLabel = (total: number) =>
+  `${formatCount(total)} ${total === 1 ? 'contract' : 'contracts'}`;
+
+/** The reported total is independent of its components. Never fill a blank by addition. */
+export function contractCountIssue(row: Record<string, PublishedValue>) {
+  const { contracts, new_contracts: added, ongoing_contracts: ongoing } = row;
+  if (!finite(added) || !finite(ongoing)) return null;
+  if (contracts == null)
+    return {
+      warning: 'Total count not stated',
+      detail: 'The table lists new and ongoing contracts without a total.',
+    };
+  const sum = added + ongoing;
+  if (!finite(contracts) || contracts === sum) return null;
+  return {
+    warning: 'Reported count differs from breakdown',
+    detail: `The table reports ${countLabel(contracts)}. The new and ongoing counts add up to ${formatCount(sum)}.`,
+  };
+}
+
 export function figures(r: OfficialReport): Figure[] {
   const out: Figure[] = [];
   const addCount = (
@@ -321,9 +341,12 @@ export function figures(r: OfficialReport): Figure[] {
       ['non_consultancy', 'Non-consultancy contracts'],
     ] as const) {
       const v = asObject(h[key]);
+      const issue = contractCountIssue(v);
       if (v.scale_check) {
         if (finite(v.contracts)) {
-          const note = 'Expenditure unit unclear';
+          const note = ['Expenditure unit unclear', issue?.warning]
+            .filter(Boolean)
+            .join(' · ');
           out.push({
             label,
             value: formatCount(v.contracts),
@@ -336,10 +359,12 @@ export function figures(r: OfficialReport): Figure[] {
         out.push({
           label,
           value,
-          spoken: `${value}, ${label.toLowerCase()}`,
-          note: finite(v.contracts)
-            ? `${formatCount(v.contracts)} contracts`
-            : undefined,
+          spoken: [`${value}, ${label.toLowerCase()}`, issue?.warning]
+            .filter(Boolean)
+            .join('. '),
+          note:
+            issue?.warning ??
+            (finite(v.contracts) ? countLabel(v.contracts) : undefined),
         });
       }
     }

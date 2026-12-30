@@ -19,6 +19,7 @@ import {
   asObject,
   citationLabel,
   dollars,
+  contractCountIssue,
   factPrinted,
   factReadable,
   recommendationIndex,
@@ -534,16 +535,20 @@ export function AnnualFigures({ report }: { report: OfficialReport }) {
             consultancy: 'Consultancy contracts',
             non_consultancy: 'Non-consultancy contracts',
           }[key] || words(key);
+        const isContractTable =
+          key === 'consultancy' || key === 'non_consultancy';
+        const issue = isContractTable ? contractCountIssue(data) : null;
         const unit =
           typeof data.unit === 'string'
             ? data.unit
-            : ['consultancy', 'non_consultancy'].includes(key)
+            : isContractTable
               ? "$'000"
               : undefined;
         return [
           <RuleGroup key={key}>
             <Heading level={3}>{label}</Heading>
             <PublishedFields data={data} unit={unit} headline />
+            {issue ? <Text>{issue.detail}</Text> : null}
             {unit && !data.scale_check ? (
               <Text variant="secondary">{`Unit: ${typeof data.unit_basis === 'string' ? data.unit_basis : unit}`}</Text>
             ) : null}
