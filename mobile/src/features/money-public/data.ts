@@ -341,6 +341,12 @@ export function decodeAgencies(v: unknown) {
     })(d.agencies),
   };
 }
+// Older AusTender exports use a 1900 sentinel for an unknown date.
+function contractDate(value: unknown) {
+  const day = opt(value);
+  return Number(day.slice(0, 4)) > 1900 ? day : '';
+}
+
 export function decodeAgency(v: unknown) {
   const d = object(v);
   const suppliers = array((v) => {
@@ -352,6 +358,18 @@ export function decodeAgency(v: unknown) {
       id,
       name: organisation ? name : unnamedSupplier,
       organisation,
+      registerId:
+        organisation && typeof s.abn === 'string' && /^\d{11}$/.test(s.abn)
+          ? `abn:${s.abn}`
+          : null,
+      receiptLinks:
+        organisation && Array.isArray(s.donor_links)
+          ? s.donor_links.flatMap((link) =>
+              typeof link?.id === 'string' && link.id.startsWith('donor:')
+                ? [link.id as string]
+                : [],
+            )
+          : [],
       total: number(s.total),
       count: count(s.count),
     };
@@ -388,8 +406,8 @@ export function decodeAgency(v: unknown) {
         title: organisation ? nonempty(c.title) : '',
         supplier: organisation ? name : unnamedSupplier,
         value: number(c.amount),
-        start: opt(c.start_date),
-        end: opt(c.end_date),
+        start: contractDate(c.start_date),
+        end: contractDate(c.end_date),
         published: opt(c.published),
         method: opt(c.procurement_method),
         url: url(c.url),

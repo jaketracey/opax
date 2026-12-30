@@ -1,3 +1,7 @@
+import {
+  contractRow,
+  contractSource,
+} from '../src/features/money-public/contracts';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { decodeDiscovery } from '../src/api/catalog-decoders';
@@ -158,6 +162,8 @@ describe('public-money privacy before presentation', () => {
     input.contracts[0].supplier = 'Ada Example';
     input.contracts[0].title = 'Ada Example service';
     const profile = d.decodeAgency(input);
+    expect(profile.suppliers[0]!.registerId).toBeNull();
+    expect(profile.suppliers[0]!.receiptLinks).toEqual([]);
     expect(JSON.stringify(profile)).not.toContain('Ada Example');
   });
   test('a contract honours its linked supplier’s individual entity type before its trading name', () => {
@@ -557,4 +563,49 @@ describe('money item routes', () => {
       params: { category: 'donor_contract_overlap', item: 'x' },
     });
   });
+});
+
+test('a contract row keeps dates and its exact notice without presenting a reference as its purpose', () => {
+  const input = raw(raw('/agencies.json').agencies[0].profile_path);
+  const record = {
+    ...input.contracts[0],
+    start_date: '1900-01-01',
+    end_date: '2027-09-30',
+    id: 'CN123-A1',
+  };
+  input.contracts = [record];
+  const decoded = d.decodeAgency(input).contracts[0]!;
+  expect(contractRow({ ...decoded, title: '4600033' })).toEqual({
+    name: 'CN123-A1',
+    detail: 'Ends 30 Sep 2027',
+  });
+  expect(
+    contractRow({
+      ...decoded,
+      title: 'Maintenance',
+      start: '2026-07-01',
+      end: '',
+    }),
+  ).toEqual({ name: 'Maintenance', detail: 'CN123-A1 · Starts 1 Jul 2026' });
+  expect(
+    contractRow({ ...decoded, title: 'Maintenance', start: '2026-07-01' })
+      .detail,
+  ).toBe('CN123-A1 · 1 Jul 2026 to 30 Sep 2027');
+  const url = 'https://www.tenders.gov.au/Cn/Show/example';
+  expect(contractSource({ ...decoded, sourceKind: 'record', url })).toEqual({
+    label: 'AusTender notice CN123-A1',
+    url,
+  });
+  expect(contractSource({ ...decoded, sourceKind: 'register', url })).toEqual({
+    label: 'Search AusTender for CN123-A1',
+    url: 'https://www.tenders.gov.au/Search/KeywordSearch?keyword=CN123-A1',
+  });
+  expect(
+    contractSource({
+      ...decoded,
+      id: 'CN123&x=1',
+      url: 'https://invalid.example',
+      sourceKind: 'record',
+    }).url,
+  ).toBe('https://www.tenders.gov.au/');
 });

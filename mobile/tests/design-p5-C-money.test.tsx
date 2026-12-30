@@ -202,11 +202,21 @@ describe('P2-5: short publisher names', () => {
   });
   test('a contract’s page names its register short, with its record ID', async () => {
     const agency = 'a-7431f054588d4251c0b4';
-    const id = raw(`/agencies/${agency}.json`).contracts[0].id as string;
+    const { id, title } = raw(`/agencies/${agency}.json`).contracts.find(
+      (c: { supplier: string; title: string }) =>
+        /Pty Ltd$/i.test(c.supplier) && /^\d+$/.test(c.title),
+    ) as { id: string; title: string };
     const item = (await loadMoneyItem({ kind: 'contract', agency, id }, false))
       .data;
     expect(item.register).toBe('AusTender');
-    expect(item.originals[0]!.label).toBe(`AusTender register · ${id}`);
+    expect(item.originals[0]).toMatchObject({
+      label: `Search AusTender for ${id}`,
+      url: `https://www.tenders.gov.au/Search/KeywordSearch?keyword=${id}`,
+    });
+    expect(item.facts.some((f) => f.label === 'Purpose')).toBe(false);
+    expect(item.facts.find((f) => f.label === 'Agency reference')!.value).toBe(
+      title,
+    );
     expect(item.facts.find((f) => f.label === 'Register ID')!.value).toBe(id);
   });
 });

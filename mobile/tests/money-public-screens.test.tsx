@@ -424,7 +424,7 @@ test('a supplier without a record opens only its agency contracts, with a way to
     rows()
       .map((c: { id: string }) => c.id)
       .sort(),
-  ).toEqual([own[0]!.id, own[1]!.id].sort());
+  ).toEqual([own[0]!.id]); // Same spelling without a supplier ID cannot establish the award.
   const clear = agency.root
     .findAllByType(LinkRow)
     .find((row) => row.props.testID === 'agency-clear-supplier')!;
