@@ -77,10 +77,14 @@ export function interestTableData(register) {
   for (const [category,bucket] of Object.entries(register.buckets || {})) for (const item of bucket.items || []) {
     if (typeof item.description !== 'string') continue;
     const source = href(item.url) || href(register.source_url);
+    const entryDate = date(item.date), snapshot = date(register.as_at);
+    const dateBasis = entryDate
+      ? (item.kind === 'addition' || item.kind === 'deletion' ? 'Notification' : 'Entry date')
+      : snapshot ? 'Register snapshot' : null;
     rows.push({category:categoryLabels[category] || category.replaceAll('_',' '),item:item.description,
       holder:interestHolder(item.holder),kind:typeof item.kind === 'string' ? item.kind : null,
       holder_label:interestHolder(item.holder) ? label(item.holder,holders) : 'Not stated',entry_type:label(item.kind,kinds),
-      date:date(item.date) || date(register.as_at),source:source && item.page ? `${source.split('#')[0]}#page=${Number(item.page) || 1}` : source});
+      date:entryDate || snapshot,date_basis:dateBasis,source:source && item.page ? `${source.split('#')[0]}#page=${Number(item.page) || 1}` : source});
   }
   return {rows,omitted:0};
 }
@@ -114,7 +118,8 @@ export function interestTableConfig(rows) {
     columns:[{key:'category',label:'Category',type:'category',facet:'multi'},{key:'item',label:'Item',type:'text',primary:true},
       {key:'holder_label',label:'Holder',type:'category',facet:'multi',hideWhenConstant:false},
       {key:'entry_type',label:'Entry type',type:'category',facet:'multi',hideWhenConstant:false},
-      {key:'date',label:'Date',type:'date'}],primaryLink:row=>href(row.source)};
+      {key:'date',label:'Date',type:'date'},{key:'date_basis',label:'Date type',type:'category',hideWhenConstant:false}],
+    primaryLink:row=>href(row.source)};
 }
 
 /** This source keeps givers record-only. Its endpoint searches official fields. */

@@ -2479,6 +2479,15 @@ article.mx-page .mx-section { margin-top: var(--space-section); }
 .expense-comparison-title { margin: 0; font: var(--type-subheading); color: var(--ink); }
 .expense-key { margin: var(--space-line) 0 var(--space-heading); font: var(--type-fine); color: var(--ink-soft); }
 /* One grid for every row (subgrid), so the tracks line up whatever the figures' widths. */
+.expense-lines { margin-block: var(--space-block); }
+.expense-lines ol { list-style: none; padding: 0; margin: var(--space-tight) 0 0; }
+.expense-lines li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline;
+  column-gap: var(--space-tight); padding-block: var(--space-tight);
+  border-top: var(--border-hairline) solid var(--divider-subtle); overflow-wrap: anywhere;
+}
+.expense-lines small { grid-column: 1 / -1; color: var(--ink-soft); font: var(--type-fine); }
+.expense-lines b { font-variant-numeric: tabular-nums; color: var(--ink); }
 .expense-rows { display: grid; grid-template-columns: minmax(8rem, 30%) minmax(0, 1fr) auto; column-gap: var(--space-heading); }
 .expense-row {
   position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: var(--space-line); align-items: center;
@@ -3219,7 +3228,12 @@ a.ask-research-source-title:hover { color: var(--bronze-ink); text-decoration: u
 #panel-chat .chat-turn-answer:has(+ #chat-next) { border-bottom: 0; padding-bottom: var(--sp-4); }
 #panel-chat .chat-composer { padding-bottom: max(var(--sp-16), env(safe-area-inset-bottom)); }
 @media (max-width: 600px) {
-  #ask-result .action-row { display: grid; grid-template-columns: 1fr 1fr; }
+  #ask-result .action-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+  #ask-export-picker, #ask-result .action-row > button { min-width: 0; }
+  #ask-result .action-row .ui-button, #ask-export-menu button { white-space: normal; overflow-wrap: anywhere; }
+  #ask-result .action-row .ui-button { padding-inline: min(var(--ui-pad), 3vw); gap: min(var(--sp-8), 2vw); }
+  #ask-export .btn-icon { display: none; }
+  #ask-export-menu { max-width: calc(100vw - 2 * var(--space-screen)); }
     #panel-chat { padding-bottom: 100px; }
   #panel-chat .chat-composer { position: fixed; bottom: 0; left: 0; right: 0; max-width: none; margin: 0; padding: var(--sp-12) var(--sp-20) max(var(--sp-16), env(safe-area-inset-bottom)); }
 }

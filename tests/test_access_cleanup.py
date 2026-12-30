@@ -166,7 +166,7 @@ class LobbyingEvidence(unittest.TestCase):
             self.assertIsNone(evidence["registered"])
             self.assertIsNone(evidence["first_contact"])
 
-    def test_terms_are_distinct_and_deterministic_without_changing_the_cap_or_count(self):
+    def test_terms_are_distinct_and_deterministic_across_all_grouped_labels(self):
         clients = [
             ("sa", "Example", "register", 1, "2020-01-01", None),
             ("sa", "Example", "register", 0, "2018-10-15", "2019-05-01"),
@@ -176,9 +176,26 @@ class LobbyingEvidence(unittest.TestCase):
         donor = self.export(clients)
         self.assertEqual(donor, self.export(clients[::-1]))
         self.assertEqual(donor["lobbyists_total"], 11)
-        self.assertEqual(len(donor["lobbyists"]), 8)
+        self.assertEqual([row["firm"] for row in donor["lobbyists"]],
+                         ["Example", *[f"Firm {i}" for i in range(10)]])
         self.assertEqual([e["registered"] for e in donor["lobbyists"][0]["evidence"]],
                          ["2018-10-15", "2020-01-01"])
+
+    def test_lobbying_records_beyond_eight_do_not_expand_the_diary_preview(self):
+        meetings = [("nsw", "nsw_diary", None, "Premier", "2023-04-01", "2023-06-30", "Q2 2023",
+                     f"2023-05-{i:02}", f"{i}/05/2023", "Unions NSW", "Meeting", "q2.pdf")
+                    for i in range(1, 13)]
+        clients = [("nsw", f"Firm {i}", "register", 1, None, None) for i in range(8)]
+        clients.append(("qld", "Zulu", "contact_log", None, "2022-03-04", None))
+        data = run_export(meetings, clients=clients)
+        donor = data["donors"]["Unions NSW"]
+        self.assertEqual(donor["lobbyists_total"], 9)
+        self.assertEqual(len(donor["lobbyists"]), 9)
+        contact = donor["lobbyists"][-1]["evidence"][0]
+        self.assertEqual((contact["basis"], contact["first_contact"], contact["status"]),
+                         ("contact_log", "2022-03-04", "unknown"))
+        self.assertEqual((donor["meetings_total"], len(donor["meetings"])), (12, 8))
+        self.assertEqual(len(data["ministers"]["chris minns"]["recent"]), 8)
 
 
 class ExportAccess(unittest.TestCase):

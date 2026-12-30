@@ -24,7 +24,7 @@ current directory when read from stdin.)
 Output shape:
 
   donors:    { money.json label: { meetings: [{minister, page, jurisdiction, date, purpose}] (newest 8),
-                                   meetings_total, lobbyists: [{firm, jurisdiction, registered, ceased, evidence}] (8),
+                                   meetings_total, lobbyists: [{firm, jurisdiction, registered, ceased, evidence}] (all groups),
                                    lobbyists_total } }        -- only donors with at least one match
   ministers: { person-page key: { name, page, surname_key, jurisdiction, meetings_total, external_total,
                                   by_org: [[org, n]] (top 8), recent: [{date, org, purpose, source_url}] (8), latest_pdf } }
@@ -483,7 +483,9 @@ def main():
                     f["registered"] = l["registered"]
             ordered = sorted(firms.values(), key=lambda f: (f["ceased"], -len(f["jurs"]), f["firm"].lower()))
             entry["lobbyists"] = []
-            for f in ordered[:MAX_ITEMS]:
+            # The diary preview is bounded. Lobbying groups are the only detail
+            # behind lobbyists_total, including in search and paged tool results.
+            for f in ordered:
                 jurisdictions = sorted(f["jurs"], key=JUR_ORDER.get)
                 evidence = []
                 for j in jurisdictions:

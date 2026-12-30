@@ -35,3 +35,25 @@ export function lobbyingText(entry, date) {
   }
   return parts.join('. ');
 }
+
+// The publisher pages used by parli/ingest/money_lobbyists.py are search
+// starting points. A directory URL cannot stand in for an original entry URL.
+const directories = [
+  ['Federal', 'Federal lobbyist register', 'https://lobbyists.ag.gov.au/register'],
+  ['NSW', 'NSW lobbyist register', 'https://lobbyists.elections.nsw.gov.au/'],
+  ['client_list', 'Queensland client list', 'https://lobbyists.integrity.qld.gov.au/Lobbying-Register/Search-clients/'],
+  ['contact_log', 'Queensland contact log', 'https://lobbyists.integrity.qld.gov.au/Lobbying-Register/Search-lobbying-activity/'],
+  ['VIC', 'Victorian lobbyist register', 'https://www.lobbyists.vic.gov.au/'],
+  ['SA', 'South Australian lobbyist register', 'https://www.lobbyists.sa.gov.au/'],
+  ['WA', 'Western Australian lobbyist register', 'https://www.lobbyists.wa.gov.au/'],
+];
+
+export function lobbyingSources(entries) {
+  const keys = new Set();
+  for (const entry of entries) {
+    for (const name of entry.registers) keys.add(name);
+    if (entry.type === 'client_list') keys.add('client_list');
+    if (entry.type === 'mixed' || entry.type === 'contact_log') keys.add('contact_log');
+  }
+  return directories.filter(([key]) => keys.has(key)).map(([, label, href]) => ({ label, href }));
+}

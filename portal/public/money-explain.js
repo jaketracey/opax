@@ -3,7 +3,7 @@ import {donorDisclosure,donorLookup,donorDisplayText,donorLabelHTML,hasPartyRece
 // receiptGraph is shared with every money page (donor-disclosure.js); re-exported for the tests that read it here.
 export {receiptGraph};
 import {loadDonorViewIndex} from './donor-views.js?v=890db601f8';
-import {partyReturnFigures, industryName} from './register-tables.js?v=b94373c3d2';
+import {partyReturnFigures, industryName} from './register-tables.js?v=dbcd3d3020';
 // /money/explain: one disclosed-money flow, explained from the data alone.
 //
 // Every figure here is summed from the year cells of the money graph

@@ -1,5 +1,5 @@
 /** Published access projections retain small samples; missing rows and URLs stay missing. */
-import { lobbyingEntry, lobbyingText } from '../../public/lobbying.js'
+import { lobbyingEntry, lobbyingText, lobbyingSources } from '../../public/lobbying.js'
 import { clip, fold, readableDate, readableRange, siteUrl } from './record-common'
 import { boundedValue, inWindow, object, publishedResult, records, sourceUrl, validWindow, wordsMatch, type RecordRow } from './published-records'
 import { readToolAsset, type ToolCitation, type ToolDefinition } from './types'
@@ -53,6 +53,7 @@ export const tool: ToolDefinition = {
     const lobbyingKeys = new Map<RecordRow, unknown[]>()
     let rows: RecordRow[] = [], complete = fits, unknownDates = 0, unknownStatus = 0
     let published_totals: RecordRow | null = null
+    let lobbyingGap = ''
     if (fits) {
       const unique = new Map<string, RecordRow>()
       for (const bucket of ['by_entity', 'people']) for (const [lookup, values] of Object.entries(object(data[bucket]))) for (const r of records(values)) {
@@ -83,16 +84,22 @@ export const tool: ToolDefinition = {
           first_contact: entry.firstContact, status: entry.status,
           status_scope: entry.status === 'unknown' ? 'registration status unconfirmed' : 'client listing in the selected registers',
           evidence: lobbyingText(entry, readableDate), source_url: sourceUrl(r.source_url ?? r.url),
+          ...(args.record_id ? { register_directories: lobbyingSources([entry]) } : {}),
         }
         lobbyingKeys.set(row, [donor.name, r.firm, r.jurisdiction, r.registered ?? null, r.ceased ? 'ceased' : 'current'])
         rows.push(row)
       }
       if (selected.length === 1 && (args.client || args.organisation)) {
         const d = selected[0]
-        complete = Number.isSafeInteger(d.lobbyists_total) && records(d.lobbyists).length === d.lobbyists_total
-        if (!args.since && !args.until && !args.jurisdiction && !args.lobbyist && (!args.status || args.status === 'all') && Number.isSafeInteger(d.lobbyists_total)) {
-          const registered = records(d.lobbyists).filter(r => lobbyingEntry(r).registers.length).length
-          published_totals = { client: d.name, entries: d.lobbyists_total, ...(complete ? { firms: registered } : {}),
+        const retained = records(d.lobbyists)
+        const total = typeof d.lobbyists_total === 'number' && Number.isSafeInteger(d.lobbyists_total) ? d.lobbyists_total : null
+        complete = retained.length === total
+        if (total !== null && retained.length < total) {
+          lobbyingGap = `Before filters, this snapshot has details for ${retained.length} of ${total} lobbying records for this client. Missing entries cannot be searched.`
+        }
+        if (!args.since && !args.until && !args.jurisdiction && !args.lobbyist && (!args.status || args.status === 'all') && total !== null) {
+          const registered = retained.filter(r => lobbyingEntry(r).registers.length).length
+          published_totals = { client: d.name, entries: total, ...(complete ? { firms: registered } : {}),
             basis: 'Entries can include contact logs and client lists. Firms count only named register matches, across all dates.' }
         }
       }
@@ -172,7 +179,10 @@ export const tool: ToolDefinition = {
     const picked: RecordRow[] = matches.slice(offset, offset + limit).map(r => ({ ...boundedValue(r, args.record_id ? 1200 : 500) as RecordRow,
       source_status: r.source_url ? 'original register entry' : 'original entry URL omitted by export; OPAX projection only',
       full_record_url: sourceUrl(r.source_url) ?? siteUrl(env, path), follow_up: { register: args.register, record_id: r.record_id } }))
-    const notes = [fits ? 'Counts cover distinct registration terms in the published FITS projection for matched entities and people, not all registrations in the original register.' : 'The access export retains at most eight recent entries per profile and may omit original entry URLs. Sample counts are not complete register counts.',
+    const notes = [fits ? 'Counts cover distinct registration terms in the published FITS projection for matched entities and people, not all registrations in the original register.'
+      : args.register === 'lobbyists' ? 'Counts cover grouped lobbying records for matched clients. Older snapshots can omit entries. Register directories on record detail are search pages, not individual citations.'
+      : 'The access export retains at most eight recent meetings per profile and may omit original entry URLs. Sample counts are not complete register counts.',
+      ...(lobbyingGap ? [lobbyingGap] : []),
       'Meetings and registrations do not establish influence or wrongdoing. A latest diary PDF may cover a different period and is not used as an older meeting citation.',
       ...(args.register === 'meetings' ? ['Minister recent lists contain external meetings only. All-time minister totals also include internal government meetings. Repeated descriptions within a profile remain separate rows. Matching descriptions across profiles are paired in order. Without source IDs we cannot count distinct meetings.', 'Date filters use exported dates. The exporter can substitute reporting-period start for a missing meeting date and does not retain date precision.'] : []),
       ...(args.register === 'lobbyists' ? ['Queensland contact dates show the first logged contact. A client list without a firm cannot identify who represented the client. Merged dates are withheld where the source cannot be distinguished.'] : []),

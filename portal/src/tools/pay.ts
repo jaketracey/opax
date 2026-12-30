@@ -1,7 +1,7 @@
 /** Federal parliamentarians' salary entitlements from public/pay.json (Remuneration Tribunal rates joined to
  * Handbook posts), and the Tribunal's rates for departmental secretaries and statutory offices from
  * public/pay-offices.json. Reported remuneration is a separate annual report disclosure. */
-import { datedPay, payPersonIds } from '../pay-history'
+import { datedPay, holdsPayOffice, payOfficeKey, payPersonIds } from '../pay-history'
 import type { PayData as HistoricalPayData } from '../ask-pay'
 import { personUrl } from '../../public/party-page.js'
 import { officesNamed, type OfficeData, type OfficeRow } from '../ask-pay-offices'
@@ -79,7 +79,12 @@ export const tool: ToolDefinition = {
     if (!pay?.current || !pay.base?.length) return { rows: [], citations: [], notes: [], error: 'Parliamentary pay records are unavailable.' }
     // A public office's current rate is not a dated MP spell: an order or limit must not send it there.
     const asked = typeof args.office === 'string' ? args.office : typeof args.person === 'string' && !pay.names[fold(args.person)] ? args.person : ''
-    if (asked && PUBLIC_SERVICE.test(asked) && !/\bparliamentary secretar/i.test(asked) && !args.people && !args.as_of && !args.since && !args.until && (!args.jurisdiction || args.jurisdiction === 'federal')) {
+    const query = payOfficeKey(asked)
+    // A recorded portfolio, e.g. Minister for the Public Service, takes
+    // precedence over a public-service keyword in the portfolio name.
+    if (asked && PUBLIC_SERVICE.test(asked) && !/\bparliamentary secretar/i.test(asked)
+      && !pay.current.some(c => holdsPayOffice(query, c.post, c.roles))
+      && !args.people && !args.as_of && !args.since && !args.until && (!args.jurisdiction || args.jurisdiction === 'federal')) {
       const rates = await officeRates(env, asked, Number(args.limit) || 5)
       return rates ?? officeFallback(env, asked, rates === undefined)
     }
@@ -105,26 +110,20 @@ export const tool: ToolDefinition = {
       rows.push({ name: p.name, party: p.party ?? null, sitting: !!now, post: now?.post ?? null, salary: now?.salary ?? null, peak: p.peak ?? null })
     } else if (office) {
       const words = fold(office).split(' ').filter(w => !['the', 'of', 'a', 'an', 'for', 'and', 'in'].includes(w))
-      const query = fold(office)
-      const exact = Object.values(pay.offices).find(o => fold(o.label) === query)
-      const offices = exact ? [exact] : Object.values(pay.offices).filter(o => words.length && words.every(w => fold(o.label).includes(w)))
+      const exact = Object.values(pay.offices).find(o => payOfficeKey(o.label) === query)
+      const holders = pay.current.filter(c => holdsPayOffice(query, c.post, c.roles))
+      // Keep broad searches such as "whip", but never widen a specific
+      // portfolio to its assistant, shadow or a similarly named portfolio.
+      const broad = !exact && !holders.length && !/\b(?:minister (?:for|of|to)|treasurer|speaker|president)\b/.test(query)
+      const offices = exact ? [exact] : broad ? Object.values(pay.offices).filter(o => words.length && words.every(w => fold(o.label).includes(w))) : []
       for (const o of offices.slice(0, 4)) {
         const salary = parliamentaryRate(base, o.kind, o.pct)
         const url = o.kind === 'ministerial' ? pay.meta.sources?.find(s => s.id === 'ministerial-report')?.url ?? determination : determination
         citations.push({ kind: 'record', url, value: salary, text: `${o.label}: ${aud(salary)} a year (${pctText(o.pct)}; base salary ${aud(base)}), as at ${asAt}` })
         rows.push({ office: o.label, pct: o.pct, salary })
       }
-      // Exact individual posts exclude deputy, assistant and shadow offices.
-      // A member can also have multiple roles or a portfolio title with a Cabinet label.
-      const holders = pay.current.filter(c => {
-        const post = fold(c.post)
-        if (!exact) return words.length && words.every(w => post.includes(w))
-        if (post.split(/, | \+ /).includes(query) || c.roles?.some(role => fold(role) === query)) return true
-        if (query === 'cabinet minister') return post.endsWith('(cabinet)')
-        if (query === 'shadow cabinet minister') return post.endsWith('(shadow cabinet)')
-        return false
-      }).slice(0, limit)
-      for (const c of holders) { citations.push(row(c)); rows.push({ name: c.name, post: c.post, salary: c.salary }) }
+      const matches = broad ? pay.current.filter(c => words.length && words.every(w => fold(c.post).includes(w))) : holders
+      for (const c of matches.slice(0, limit)) { citations.push(row(c)); rows.push({ name: c.name, post: c.post, salary: c.salary }) }
       if (!citations.length) {
         const rates = await officeRates(env, office, limit)
         if (rates) return rates
