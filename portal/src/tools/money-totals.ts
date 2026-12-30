@@ -196,8 +196,9 @@ export const tool: ToolDefinition = {
       const citations = rows.map((row, i) => {
         const label = row.industry.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())
         const params = new URLSearchParams({ jur: 'federal', type: 'receipts', industry: row.industry, from: String(from), to: String(to) })
+        if (measure === 'donations') params.set('receipt', 'donations')
         if (party) params.set('party', party.id)
-        return { kind: 'export' as const, value: row.total_aud, url: siteUrl(env, '/money?' + params),
+        return { kind: 'export' as const, value: row.total_aud, url: siteUrl(env, '/money/receipts?' + params),
           text: `${label} ${i === 0 ? 'led the classified industry ranking' : 'recorded the next ranked industry total'}, with ${aud(row.total_aud)} in ${word}${party ? ' to ' + (RECIPIENT_NAMES[party.label] ?? party.label) : ''} in financial year${from === to ? '' : 's'} ${period} (1 July ${from} to 30 June ${to + 1}), across ${row.receipts.toLocaleString('en-AU')} receipt${row.receipts === 1 ? '' : 's'} in the published donor selection.` }
       })
       return { rows, citations, notes, coverage, period, group_by: group, matched: ranked.length, truncated: rows.length < ranked.length,
@@ -268,7 +269,7 @@ export const tool: ToolDefinition = {
       const text = otherReceiptsLine(name, recipient, split, { also: listed, period: `financial year${years.includes(' to ') ? 's' : ''} ${years}` })
       return { row: { donor: name, party: recipient, other_receipts_aud: split.other[0], subscriptions_aud: split.subscriptions[0], untyped_aud: split.untyped[0],
         ...(split.returned ? {returned_receipts_aud:split.returned[0]} : {}),
-        receipts: split.other[1] + split.subscriptions[1] + split.untyped[1] + (split.returned?.[1] || 0), period }, citation: { kind: 'export' as const, text, value: split.all[0] - split.donations[0], url: siteUrl(env, '/money?' + params) } }
+        receipts: split.other[1] + split.subscriptions[1] + split.untyped[1] + (split.returned?.[1] || 0), period }, citation: { kind: 'export' as const, text, value: split.all[0] - split.donations[0], url: siteUrl(env, '/money/receipts?' + params) } }
     })
     if (!picked.length && others.length) {
       const who = donor ? donorDisclosure(donor).name : 'any source in the published selection'
@@ -282,6 +283,7 @@ export const tool: ToolDefinition = {
     if (undated) notes.push('Lifetime totals include undated receipts; annual totals exclude them.')
     const citations = picked.map(row => {
       const params = new URLSearchParams({ jur: 'federal', type: 'receipts' })
+      if (measure === 'donations') params.set('receipt', 'donations')
       if (requested.dated || row.year !== undefined) { params.set('from', String(row.year ?? from)); params.set('to', String(row.year ?? to)) }
       const p = graph.nodes.find(node => node.kind === 'party' && node.label === row.party)
       if (p) params.set('party', p.id)
@@ -295,7 +297,7 @@ export const tool: ToolDefinition = {
       const basis = raw.meta?.uncapped || edgeScope || donor || group === 'donor' ? 'Donor aggregates and flows exclude internal party transfers and public funding.'
         : 'Party aggregates include internal party transfers and exclude identified public electoral funding.'
       const text = `${who} across ${row.receipts.toLocaleString('en-AU')} ${measure === 'donations' ? 'donation' : 'receipt'}${row.receipts === 1 ? '' : 's'} in financial years ${row.period} ${dates}${undated && row.year === undefined ? ', including undated receipts' : ''}. ${basis}`
-      return { kind: 'export' as const, text, value: row.total_aud, url: siteUrl(env, '/money?' + params) }
+      return { kind: 'export' as const, text, value: row.total_aud, url: siteUrl(env, '/money/receipts?' + params) }
     })
     // A lending question: no receipt is a loan; the party's declared debts follow as their own lines.
     const lending = args.lending === true && party ? (await lendingLines(path => readToolAsset(env, path), party.label, env.origin ?? 'https://opax.com.au')).map(l => ({ kind: 'record' as const, text: l.label, ...(l.value ? { value: l.value } : {}), url: l.url })) : []

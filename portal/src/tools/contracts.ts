@@ -31,6 +31,18 @@ const contractCite = (env: ToolEnv, r: Record<string, unknown>): ToolCitation =>
   url: typeof r.url === 'string' && /^https:\/\//.test(r.url) ? r.url : siteUrl(env, `/subject/supplier/${r.supplier_id}`),
   text: `${r.supplier}: ${aud(r.amount)} contract "${clip(r.title, 90)}" with ${r.agency} (${[readableRange(r.start_date, r.end_date), `${r.procurement_method ?? 'method not recorded'} tender`, r.id].filter(Boolean).join(', ')})` })
 
+async function federalAwards(env: ToolEnv, query: string, agency: Agency | null, limit: number, supplier?: string) {
+  const page = await tableRows(env, 'contracts', {
+    supplier, q: query || undefined, 'f.agency': agency ? JSON.stringify([agency.name]) : undefined,
+    sort: 'amount:desc', pageSize: String(limit),
+  })
+  const rows = page.rows.map(r => ({
+    reference: r.id, supplier: r.supplier, amount_aud: r.amount, title: clip(r.title, 90), agency: r.agency,
+    start: r.start_date, end: r.end_date, opax_url: siteUrl(env, '/money/contracts?t.q=' + encodeURIComponent(String(r.id))),
+  }))
+  return { rows, total: page.total, citations: page.rows.map(r => contractCite(env, r)), notes: rows.length ? [NOTE] : ['No published contract matches.', NOTE] }
+}
+
 const ACT_PAGE = '/register/act-invoices'
 const ACT_NOTE = 'ACT Government Notifiable Invoices Register: invoices of $25,000 or more that ACT directorates and agencies paid, as published (CC BY 4.0, ACT Government). These are payments on invoices, not contract values and not all ACT spending; there is no invoice id, so the same payment can be listed more than once.'
 /** ACT notifiable invoices: the largest (or latest) paid invoices for a reporting entity, words in the description and a financial year. */
@@ -163,7 +175,7 @@ export const tool: ToolDefinition = {
       if (held) notes.push(held)
       return { rows, citations, notes }
     }
-    if (supplier && !query && !agency) {
+    if (supplier) {
       const directory = await readToolAsset(env, '/suppliers.json') as { suppliers?: (SupplierProfile & { abn?: string; aliases?: string[]; agency_count?: number })[] } | null
       // Multiple source spellings within one profile still represent one ID.
       // A shared name or a broad search cannot identify a supplier by value.
@@ -185,7 +197,11 @@ export const tool: ToolDefinition = {
       const top = found.rows[0]
       if (!top) return { rows: [], citations: [], notes: [`No supplier in the contract record matches "${clip(supplier, 60)}".`, NOTE] }
       const id = String(top.id)
-      const profile = SUPPLIER_ID_RE.test(id) ? (await readToolAsset(env, `/suppliers/${id.slice(2, 4)}.json`) as { profiles?: Record<string, SupplierProfile> } | null)?.profiles?.[id] : undefined
+      if (!SUPPLIER_ID_RE.test(id)) return { rows: [], citations: [], notes: [], error: 'The supplier contract profile is unavailable.' }
+      // Even with a buyer or topic, bind the supplier by ID. A name in an
+      // award title may refer to someone other than the successful supplier.
+      if (query || agency) return federalAwards(env, query, agency, limit, id)
+      const profile = (await readToolAsset(env, `/suppliers/${id.slice(2, 4)}.json`) as { profiles?: Record<string, SupplierProfile> } | null)?.profiles?.[id]
       if (profile?.id === id && profile.agencies?.length) {
         const ranked = [...profile.agencies].sort((a, b) => args.rank_by === 'count' ? b.count - a.count || b.total - a.total : b.total - a.total || b.count - a.count)
         const leaders = ranked.filter(a => args.rank_by === 'count' ? a.count === ranked[0].count : a.total === ranked[0].total)
@@ -203,13 +219,9 @@ export const tool: ToolDefinition = {
         if (held) notes.push(held)
       }
       citations.push({ kind: 'record', value: Number(top.total), url: siteUrl(env, `/subject/supplier/${top.id}`), text: `${top.name}: ${aud(top.total)} across ${Number(top.count).toLocaleString('en-AU')} Commonwealth contracts with ${top.agency_count} agencies${span(top.first_year as number | null, top.last_year as number | null, '–')}` })
-      const contracts = await tableRows(env, 'contracts', { 'f.supplier_id': JSON.stringify([top.id]), sort: 'amount:desc', pageSize: String(limit) })
-      for (const r of contracts.rows) { citations.push(contractCite(env, r)); rows.push({ reference: r.id, supplier: r.supplier, amount_aud: r.amount, title: clip(r.title, 90), agency: r.agency, start: r.start_date, end: r.end_date, opax_url: siteUrl(env, '/money/contracts?t.q=' + encodeURIComponent(String(r.id))) }) }
-      return { rows, citations, notes }
+      const awards = await federalAwards(env, query, agency, limit, id)
+      return { rows: awards.rows, citations: [...citations, ...awards.citations], notes }
     }
-    const page = await tableRows(env, 'contracts', { q: [query, supplier].filter(Boolean).join(' ') || undefined, ...(agency ? { 'f.agency': JSON.stringify([agency.name]) } : {}), sort: 'amount:desc', pageSize: String(limit) })
-    for (const r of page.rows) { citations.push(contractCite(env, r)); rows.push({ reference: r.id, supplier: r.supplier, amount_aud: r.amount, title: clip(r.title, 90), agency: r.agency, start: r.start_date, end: r.end_date, opax_url: siteUrl(env, '/money/contracts?t.q=' + encodeURIComponent(String(r.id))) }) }
-    if (!rows.length) notes.unshift('No published contract matches.')
-    return { rows, total: page.total, citations, notes }
+    return federalAwards(env, query, agency, limit)
   },
 }

@@ -23,7 +23,9 @@ export function grantReaders(env: Pick<Env, 'COMMUNITY_ORIGIN' | 'ASSETS'>) {
    const qld=jurisdiction==='qld'
    const dataset_source_url=qld?'https://www.data.qld.gov.au/dataset/b102c881-2c7f-484a-a8b6-b056fe318964':'https://www.grants.gov.au/'
    const grants=all.map((g:Record<string,unknown>)=>typeof g.guid==='string'&&g.guid?{...g,source_url:'https://www.grants.gov.au/Ga/Show/'+encodeURIComponent(g.guid),source_kind:'original_record',original_source_status:'available'}:qld?{...g,source_url:dataset_source_url,source_kind:'dataset',original_source_status:'individual_record_url_unavailable'}:{...g,original_source_status:'individual_record_url_unavailable'})
-   const coverage={value_basis:qld?'Annual expenditure lines per funding agreement, including grants, service agreements and other assistance. A multi-year agreement appears once per financial year paid. Counts are expenditure rows, not distinct awards.':'Published award values; varied awards use their current value and aggregate awards may bundle recipients. Values are not evidence of payments received.',summaries:'Recipient agencies, programs and electorates and program top recipients may be partial summaries. Do not use their sums as complete totals.',program_lookup:'Only exported catalog programs can be opened. An empty candidate list means no matching catalog label, not that no program exists.',source_links:'Dataset links support dataset provenance, not an individual grant record. Source links are supplied when known; availability at the external site is not guaranteed.'}
+   const coverage={value_basis:qld?'Annual expenditure lines per funding agreement, including grants, service agreements and other assistance. A multi-year agreement appears once per financial year paid. Counts are expenditure rows, not distinct awards.':'Published award values; varied awards use their current value and aggregate awards may bundle recipients. Values are not evidence of payments received.',summaries:'Recipient agencies, programs and electorates and program top recipients may be partial summaries. Do not use their sums as complete totals.',program_lookup:qld
+     ? 'Only exported catalog programs can be opened. An empty candidate list means no matching catalog label, not that no program exists.'
+     : 'Use the award pid with read_grant_program. It identifies an OPAX group, which may be an activity rather than an official round. Candidates link published award IDs. The recipient_value covers the whole label and may span several groups. An empty list means no confirmed link.',source_links:'Dataset links support dataset provenance, not an individual grant record. Source links are supplied when known; availability at the external site is not guaranteed.'}
 
    const size=(text:string)=>new TextEncoder().encode(text).length
    // The files list grants largest first. A short list by default; detail=full sends as many as one response holds.
@@ -52,7 +54,24 @@ export function grantReaders(env: Pick<Env, 'COMMUNITY_ORIGIN' | 'ASSETS'>) {
    const record=shard?.[fileKey(id)]
    if(!record||record.id!==id||typeof record.n!=='string'||!Array.isArray(record.grants))return notFound
    const catalog=Array.isArray(index.programs)?index.programs:[]
-   const program_lookup=(Array.isArray(record.programs)?record.programs:[]).filter(Array.isArray).map((row:unknown[])=>({label:row[0],recipient_value:row[1],match:'catalog label only; verify membership against the program grants',candidates:catalog.filter(p=>p.n===row[0]||p.id===row[0]).map(p=>programReference(jurisdiction,p))}))
+   const awards=record.grants
+   const program_lookup=(Array.isArray(record.programs)?record.programs:[]).filter(Array.isArray).map(([label,recipient_value])=>{
+    if(jurisdiction==='qld')return {label,recipient_value,match:'catalog label only; verify membership against the program grants',candidates:catalog.filter(p=>p.n===label||p.id===label).map(p=>programReference(jurisdiction,p))}
+    // export_grants.py groups by pr or title, omitting pr when it equals the
+    // title. Only its verified pid links an individual award to a published group.
+    const idsByProgram=new Map<string,string[]>()
+    for(const award of awards){
+     if((award?.pr||award?.n)!==label||!award?.pid||!award.id)continue
+     const ids=idsByProgram.get(award.pid)??[]
+     ids.push(award.id)
+     idsByProgram.set(award.pid,ids)
+    }
+    const candidates=catalog.flatMap(p=>{
+     const award_ids=idsByProgram.get(p.id)
+     return award_ids?[{...programReference(jurisdiction,p),award_ids}]:[]
+    })
+    return {label,recipient_value,match:'published award IDs',candidates}
+   })
    return grantResult({...record,program_lookup},opax_url,jurisdiction,detail==='full')
   }
   async function readProgram({jurisdiction,id,detail}: GrantRequest): Promise<GrantReply> {

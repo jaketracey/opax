@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {readFileSync} from 'node:fs';
 import {contractsFixture} from './contracts-table-fixture.mjs';
-import {mountDataTable} from '../public/datatable.js';
+import {mountDataTable, toCSV} from '../public/datatable.js';
 import {contractTitle, contractRows, placeholderContract, ausTenderURL, contractsTableConfig, contractsHubHTML, supplierContractsHTML, publicContractQuery, supplierNoticeHTML} from '../public/contracts-table.js';
 import {offline, loadWorker} from './worker-harness.mjs';
 
@@ -177,4 +177,31 @@ test('legacy contract queries filter the shared table before hydration', () => {
   const seed = JSON.parse(html.match(/data-contracts-seed>(.*?)<\/script>/s)[1]);
   assert.equal(seed.page.total, 1);
   assert.deepEqual(seed.page.rows.map(row => row.id), ['CN1']);
+});
+
+test('a supplier link keeps the exact public notice and both dates through to the profile and CSV', async () => {
+  const supplier_id = 's-0123456789abcdef0123';
+  const row = {supplier_id, supplier:'Example supplier', agency:'Agency', title:'Support',
+    id:'CN123-A1', start_date:'2026-09-28', end_date:'2027-09-27', amount:1000};
+  const html = await contractsHubHTML(async () => ({rows:[row],total:1,page:1,pageSize:50}), new URLSearchParams({'t.q':'private search'}));
+  const hub = new JSDOM(html).window.document;
+  const links = [...hub.querySelectorAll('tbody a[href^="/subject/supplier/"]')];
+  assert.equal(links.length,2); // desktop cell and phone metadata
+  for (const link of links) assert.equal(link.getAttribute('href'), '/subject/supplier/' + supplier_id + '?t.q=CN123-A1');
+  const href = contractsTableConfig().columns.find(c => c.key === 'supplier').href;
+  assert.equal(href({...row,id:'CN12&x=other'}), '/subject/supplier/' + supplier_id);
+  assert.equal(href({...row,supplier_id:'unknown'}), null);
+
+  const rows = contractRows([row, {...row,id:'CN456',end_date:'1900-01-01'}, {...row,id:'CN789',end_date:''}]);
+  assert.deepEqual(rows.map(r => r.end_date), ['2027-09-27',null,null]);
+  const detail = new JSDOM(supplierContractsHTML(rows, supplier_id, new URL(links[0].href,'https://opax.test').searchParams)).window.document;
+  for (const page of [hub, detail]) {
+    assert.equal(page.querySelectorAll('tbody tr').length,1);
+    assert.match(page.querySelector('tbody .dt-phone-meta').textContent,/28 Sep 2026.*27 Sep 2027/);
+    assert.match(page.querySelector('thead').textContent,/End date/);
+  }
+  const csv = toCSV(rows, contractsTableConfig({supplierId:supplier_id,rows}));
+  assert.match(csv,/Start date,End date/);
+  assert.match(csv,/2026-09-28,2027-09-27/);
+  assert.doesNotMatch(csv,/1900-01-01/);
 });

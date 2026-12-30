@@ -50,7 +50,42 @@ test('shareable receipts params resolve exact IDs and retain dated donor scope',
  const rows=filterFlows(buildFlows(data),parsed.filters); assert.deepEqual(rows.map(r=>[r.donor,r.party,r.total]),[['Tabcorp Holdings Limited','Labor',12100]]);
  assert.match(buildCSV('flows',rows,['donor = Tabcorp']),/donor = Tabcorp/);
 });
+test('donation links retain the federal measure, year and party through sharing and export',()=>{
+ const data=JSON.parse(readFileSync(new URL('../public/graph/money-receipts.json',import.meta.url)));
+ const parsed=parseLedgerParams('jur=federal&type=receipts&receipt=donations&party=party:Labor&from=2023&to=2023',data);
+ assert.equal(parsed.ok,true);
+ assert.equal(parsed.donationsOnly,true);
+ const state={...parsed,...parsed.filters,jur:parsed.jurisdiction,sort:{flows:parsed.sort}};
+ const params=serializeLedgerParams(state,data);
+ assert.equal(params.get('receipt'),'donations');
+ assert.deepEqual(parseLedgerParams(params,data),parsed);
+ assert.equal(serializeLedgerParams({...state,donationsOnly:false},data).has('receipt'),false);
+ const rows=filterFlows(buildFlows(data,state),state);
+ const published=data.nodes.find(n=>n.id==='party:Labor').by_type_year['2023-24'];
+ assert.deepEqual(rows.reduce(([sum,count],r)=>[sum+r.total,count+r.count],[0,0]),published.donation_received);
+ assert.ok(rows.length>25);
+ assert.equal(aggregateDonors(rows).reduce((sum,r)=>sum+r.total,0),published.donation_received[0]);
+ assert.ok(filterFlows(buildFlows(data),state).reduce((sum,r)=>sum+r.total,0)>published.donation_received[0]);
+});
+test('only donations from recipient returns count, excluding returned gifts and keeping undated amounts apart',()=>{
+ const edge={source:'donor:x',target:'party:X',total:800,count:6,
+   by_type:{donation_received:300,other_receipt:400,public_funding:100},
+   by_type_year:{'2021-22':{donation_received:[50,1]},'2022-23':{donation_received:[220,2],other_receipt:[400,1]},'unknown':{donation_received:[30,1]},'2023-24':{public_funding:[100,1]}},
+   donation_exclusions:{by_type:{donation_received:50},by_type_year:{'2021-22':{donation_received:[50,1]}}}};
+ const data={nodes:[{id:'donor:x',kind:'donor',label:'X'},{id:'party:X',kind:'party',label:'Party X'}],edges:[edge]};
+ const flows=buildFlows(data,{donationsOnly:true});
+ assert.equal(flows.length,1);
+ const [gift]=flows;
+ assert.deepEqual([gift.total,gift.count,gift.firstYear,gift.lastYear],[250,3,2022,2022]);
+ assert.deepEqual(gift.undated,[30,1]);
+ assert.equal(windowFlow(gift,2021,2021),null);
+ assert.equal(windowFlow(gift,2022,2022).total,220);
+ assert.equal(windowFlow(gift,2023,2023),null);
+ assert.match(buildCSV('flows',flows,[]),/Party X,250,3,2022,2022/);
+ assert.equal(buildFlows(data)[0].total,700);
+});
 test('unknown or unsupported receipts params fail closed rather than widening',()=>{
+ for(const query of ['jur=vic&receipt=donations','receipt=other','receipt=donations&receipt=donations','receipt=']) assert.equal(parseLedgerParams(query).ok,false,query);
  const data=JSON.parse(readFileSync(new URL('../public/graph/money.qld.json',import.meta.url)));
  for(const query of ['jur=qld&type=grants','jur=qld&focus=donor:nope','jur=qld&party=party:nope','jur=qld&industry=nope','jur=qld&from=2027','jur=qld&from=2022&to=2020','jur=qld&view=compact','jur=constructor','jur=qld&party=party:Labor&party=party:LNP','jur=qld&from=2020&from=2021']) {
   const parsed=parseLedgerParams(new URLSearchParams(query),data); assert.equal(parsed.ok,false,query); assert.match(parsed.error,/unsupported|unknown|between|earlier|minimum|more than one/i,query);

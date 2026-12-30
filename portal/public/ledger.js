@@ -1,5 +1,5 @@
 import {industryName} from './money-scope.js';
-import {donorDisclosure,donorLookup,donorDisplayText,receiptGraph,receiptGraphScope} from './donor-disclosure.js?v=2fc9bfa365';
+import {donorDisclosure,donorLookup,donorDisplayText,receiptGraph,receiptGraphScope,receiptSplit} from './donor-disclosure.js?v=2fc9bfa365';
 import {subjectUrl} from './canonical-urls.js?v=3248d0175f';
 import { filterMoneyEdges } from "./money-records.js?v=ia-ux-20260908-2";
 import { sourceLineHTML } from './labels.js?v=3d4c26573f';
@@ -129,14 +129,38 @@ function retainedReturns (graph, byId) {
 // Group the two disclosure records separately without creating new public IDs.
 const sourceKey = flow => flow.distinctReturn ? flow.donorRecord : flow.donorId
 
+// Use the same AEC classifications and returned-gift exclusions as Ask. Rebuild
+// the year cells too, so changing the period never adds other receipts back in.
+function donationFigures (edge) {
+  const split = receiptSplit(edge)
+  if (!split || !split.donations[1]) return null
+  const [total, count] = split.donations
+  const byYear = {}, undated = [total, count]
+  let firstYear = null, lastYear = null
+  for (const key of Object.keys(edge.typeCells)) {
+    const year = Number(key)
+    if (!Number.isInteger(year)) continue
+    const cell = receiptSplit(edge, year, year).donations
+    if (!cell[1]) continue
+    byYear[key] = cell
+    undated[0] -= cell[0]
+    undated[1] -= cell[1]
+    firstYear = firstYear == null ? year : Math.min(firstYear, year)
+    lastYear = lastYear == null ? year : Math.max(lastYear, year)
+  }
+  return { total, count, byYear, undated, firstYear, lastYear }
+}
+
 /** Join edges to their donor/party nodes → flat flow rows. */
-export function buildFlows (raw) {
+export function buildFlows (raw, { donationsOnly = false } = {}) {
   // Each flow read through its typed cells (receiptGraph): each receipt once, from the
   // party's own return, as on the donor and party pages. State files keep their figures.
   const data = receiptGraph(raw)
   const byId = new Map(data.nodes.map((n) => [n.id, n]))
   const returns = retainedReturns(data, byId)
   return filterMoneyEdges(data, { type: "receipts" }).map((e) => {
+    const figures = donationsOnly ? donationFigures(e) : e
+    if (!figures) return null
     const donor = returns?.get(e) || byId.get(e.source) || {}
     const party = byId.get(e.target) || {}
     const partyName = party.label || e.target.replace(/^party:/, '')
@@ -151,14 +175,14 @@ export function buildFlows (raw) {
       colour: donor.colour || groupColour(donor.group),
       party: partyName,
       partyColour: partyColour(partyName),
-      total: e.total,
-      count: e.count,
-      firstYear: e.firstYear,
-      lastYear: e.lastYear,
-      byYear: e.byYear,
-      undated: e.undated,
+      total: figures.total,
+      count: figures.count,
+      firstYear: figures.firstYear,
+      lastYear: figures.lastYear,
+      byYear: figures.byYear,
+      undated: figures.undated,
     }
-  })
+  }).filter(Boolean)
 }
 
 /** One row per donor, aggregated over the given (already filtered) flows. */
@@ -248,7 +272,7 @@ export function filterFlows (flows, f) {
 /** Parse a shareable receipts URL against the loaded graph using exact IDs. */
 export function parseLedgerParams (params, data) {
   const p = params instanceof URLSearchParams ? params : new URLSearchParams(params || '')
-  const supported = new Set(['jur', 'type', 'focus', 'party', 'industry', 'from', 'to', 'q', 'min', 'view', 'sort', 'dir', 'page'])
+  const supported = new Set(['jur', 'type', 'receipt', 'focus', 'party', 'industry', 'from', 'to', 'q', 'min', 'view', 'sort', 'dir', 'page'])
   for (const key of p.keys()) {
     if (!supported.has(key)) return { ok: false, error: 'This link uses an unsupported filter. Clear filters to choose a new selection.' }
     if (p.getAll(key).length > 1) return { ok: false, error: 'This link contains more than one selection for the same filter. Clear filters to choose a new selection.' }
@@ -257,13 +281,14 @@ export function parseLedgerParams (params, data) {
   if (!Object.hasOwn(JURISDICTIONS, jur)) return { ok: false, error: 'Unknown jurisdiction. Clear filters, then choose Federal, Queensland, Victoria or Tasmania.' }
   const type = p.get('type')
   if (type && type !== 'receipts') return { ok: false, error: 'This link asks for an unsupported kind of record. This list shows political receipts. Clear filters to start again.' }
+  if (p.has('receipt') && (jur !== 'federal' || p.get('receipt') !== 'donations')) return { ok: false, error: 'Unsupported receipt filter. Donations only is available for federal returns. Clear filters to start again.' }
   const view = p.get('view') || 'flows'
   if (!Object.hasOwn(COLUMNS, view)) return { ok: false, error: 'This link uses an unsupported view. Clear filters to start again.' }
   const sort = p.get('sort') || 'total', dir = p.get('dir') || 'desc'
   if (!COLUMNS[view].some((c) => c.key === sort) || !['asc', 'desc'].includes(dir)) return { ok: false, error: 'This link uses unsupported sorting. Clear filters to start again.' }
   const page = p.get('page') ?? '1'
   if (!/^[1-9]\d*$/.test(page) || !Number.isSafeInteger(Number(page))) return { ok: false, error: 'Invalid page. Clear filters to start again.' }
-  const presentation = { page: Number(page), view, sort: { key: sort, dir } }
+  const presentation = { page: Number(page), view, sort: { key: sort, dir }, donationsOnly: p.get('receipt') === 'donations' }
   const readYear = (key) => {
     const raw = p.get(key)
     if (raw == null || raw === '') return null
@@ -298,6 +323,7 @@ export function parseLedgerParams (params, data) {
 /** Encode the same selection shown in the list, preserving exact graph IDs. */
 export function serializeLedgerParams (state, data) {
   const p = new URLSearchParams({ jur: state.jur, type: 'receipts' })
+  if (state.donationsOnly) p.set('receipt', 'donations')
   if (state.page > 1) p.set('page', String(state.page))
   if (state.focusDonorId) p.set('focus', state.focusDonorId)
   if (state.party) {
@@ -561,6 +587,7 @@ export function mountLedger (container, opts = {}) {
     jur: Object.hasOwn(JURISDICTIONS, routeJur) ? routeJur : (Object.hasOwn(JURISDICTIONS, opts.jurisdiction) ? opts.jurisdiction : 'federal'),
     page: 1,
     view: 'flows',                 // 'flows' | 'donors'
+    donationsOnly: false,
     q: '',
     industry: '',
     party: '',
@@ -609,6 +636,11 @@ export function mountLedger (container, opts = {}) {
       <label class="ui-filter-field"><span class="lg-visually-hidden">Jurisdiction</span>
         <select class="ui-input" id="lg-jur">${Object.entries(JURISDICTIONS).map(([k, j]) =>
           `<option value="${k}"${k === state.jur ? ' selected' : ''}>${j.label}</option>`).join('')}</select></label>
+      <label class="ui-filter-field" hidden><span class="lg-visually-hidden">Receipt type</span>
+        <select class="ui-input" id="lg-receipt">
+          <option value="all">All receipt types</option>
+          <option value="donations">Donations only</option>
+        </select></label>
       <label class="ui-filter-field"><span class="lg-visually-hidden">Industry</span>
         <select class="ui-input" id="lg-industry"><option value="">All industries</option></select></label>
       <label class="ui-filter-field"><span class="lg-visually-hidden">Party</span>
@@ -670,6 +702,7 @@ export function mountLedger (container, opts = {}) {
   const $ = (sel) => root.querySelector(sel)
   const selectionEl = $('.lg-selection')
   const jurEl = $('#lg-jur')
+  const receiptEl = $('#lg-receipt')
   const copyBtn = $('#lg-copy')
   const copyStatus = $('.lg-copy-status')
   const copyFallback = $('.lg-copy-fallback')
@@ -698,7 +731,7 @@ export function mountLedger (container, opts = {}) {
   // ---- filters → rows -----------------------------------------------------
 
   const hasFilters = () =>
-    state.q.trim() !== '' || state.industry !== '' || state.party !== '' ||
+    state.donationsOnly || state.q.trim() !== '' || state.industry !== '' || state.party !== '' ||
     state.focusDonorId !== '' || state.yearFrom != null || state.yearTo != null || state.min > 0
 
   function computeRows () {
@@ -858,7 +891,7 @@ export function mountLedger (container, opts = {}) {
     hidePagers()
     copyStatus.hidden = copyFallback.hidden = true
     copyBtn.textContent = 'Copy link'
-    selectionEl.textContent = [JURISDICTIONS[state.jur].label, state.party ? `To ${state.party}` : 'All parties', state.industry ? industryLabel(state.industry) : '', state.q ? `Matching “${state.q}”` : '', state.min ? `${AUD.format(state.min)} or more` : ''].filter(Boolean).join(' · ')
+    selectionEl.textContent = [JURISDICTIONS[state.jur].label, state.donationsOnly ? 'Donations only' : '', state.party ? `To ${state.party}` : 'All parties', state.industry ? industryLabel(state.industry) : '', state.q ? `Matching “${state.q}”` : '', state.min ? `${AUD.format(state.min)} or more` : ''].filter(Boolean).join(' · ')
     if (loading || loadError || paramError) {
       copyBtn.disabled = exportBtn.disabled = true
       compactSortEl.disabled = directionBtn.disabled = true
@@ -978,7 +1011,7 @@ export function mountLedger (container, opts = {}) {
       meta.not_summed || NOT_SUMMED,
       'Year columns use the first year of each financial year; election returns may use the polling year. Year filters sum only dated yearly amounts and exclude undated records.',
     ]
-    const measured = receiptGraphScope(loadedData)
+    const measured = measureLabel(loadedData)
     if (measured) comments.push(`Measure: ${measured}`)
     if (meta.licence) comments.push(`Licence: ${meta.licence}`)
     const csv = buildCSV(state.view, currentRows, comments)
@@ -1011,6 +1044,11 @@ export function mountLedger (container, opts = {}) {
   searchEl.addEventListener('input', () => { state.q = searchEl.value; changed(searchEl) })
   industryEl.addEventListener('change', () => { state.industry = industryEl.value; changed() })
   partyEl.addEventListener('change', () => { state.party = partyEl.value; changed() })
+  receiptEl.addEventListener('change', () => {
+    state.donationsOnly = receiptEl.value === 'donations'
+    applyMeasure()
+    changed()
+  })
   minEl.addEventListener('change', () => { state.min = Number(minEl.value) || 0; changed() })
 
   const readYear = (input) => {
@@ -1022,6 +1060,10 @@ export function mountLedger (container, opts = {}) {
   yearToEl.addEventListener('input', () => { state.yearTo = readYear(yearToEl); changed(yearToEl) })
 
   clearBtn.addEventListener('click', () => {
+    if (state.donationsOnly) {
+      state.donationsOnly = false
+      applyMeasure()
+    }
     state.q = ''; searchEl.value = ''
     state.industry = ''; industryEl.value = ''
     state.party = ''; partyEl.value = ''
@@ -1101,6 +1143,20 @@ export function mountLedger (container, opts = {}) {
 
   // ---- data ---------------------------------------------------------------
 
+  function measureLabel (data) {
+    const measured = receiptGraphScope(data)
+    return state.donationsOnly && measured
+      ? 'Donations only. Counts AEC Donation Received entries, excluding returned or refunded gifts.'
+      : measured
+  }
+
+  function applyMeasure () {
+    receiptEl.parentElement.hidden = state.jur !== 'federal'
+    receiptEl.value = state.donationsOnly ? 'donations' : 'all'
+    flows = buildFlows(loadedData, state)
+    renderFineprint(loadedData)
+  }
+
   function populateSelects (data) {
     industryEl.length = 1 // keep "All industries"; the rest belong to the previous file
     partyEl.length = 1
@@ -1136,7 +1192,7 @@ export function mountLedger (container, opts = {}) {
   function renderFineprint (data) {
     const m = data.meta || {}
     const donors = new Set(flows.map(sourceKey)).size
-    const measured = receiptGraphScope(data)
+    const measured = measureLabel(data)
     const register = state.jur !== 'federal'
       ? { label: m.commission, href: /^https?:\/\//i.test(m.source_url || '') ? m.source_url : '/methods' }
       : { label: 'AEC Transparency Register', href: 'https://transparency.aec.gov.au/' }
@@ -1181,6 +1237,7 @@ export function mountLedger (container, opts = {}) {
     // A deliberate jurisdiction switch must never leave an exact donor from the old file.
     hidePagers()
     if (switchedJurisdiction) {
+      state.donationsOnly = false
       state.page = 1
       state.focusDonorId = ''; state.focusDonor = ''; paramError = ''
       // A newer explicit selection wins even if the first file is pending.
@@ -1188,6 +1245,7 @@ export function mountLedger (container, opts = {}) {
     }
     scopeEl.hidden = true
     copyStatus.hidden = copyFallback.hidden = true
+    receiptEl.parentElement.hidden = true
     selectionEl.textContent = JURISDICTIONS[state.jur].label
     copyBtn.disabled = exportBtn.disabled = true
     compactSortEl.disabled = directionBtn.disabled = true
@@ -1205,9 +1263,8 @@ export function mountLedger (container, opts = {}) {
       if (token !== loadSeq) return
       donors=donorLookup(data.nodes.filter(n=>n.kind==='donor'))
       loading = false
-      loadedData = data
+      loadedData = receiptGraph(data)
       meta = data.meta || {}
-      flows = buildFlows(data)
       if (!initialParamsApplied && routeParams.toString()) {
         const parsed = parseLedgerParams(routeParams, data)
         initialParamsApplied = true
@@ -1217,6 +1274,7 @@ export function mountLedger (container, opts = {}) {
           paramError = ''
           state.page = parsed.page
           state.view = parsed.view
+          state.donationsOnly = parsed.donationsOnly
           state.sort[state.view] = parsed.sort
           for (const btn of root.querySelectorAll('.lg-view')) btn.setAttribute('aria-pressed', String(btn.dataset.view === state.view))
           state.q = parsed.filters.q
@@ -1235,7 +1293,7 @@ export function mountLedger (container, opts = {}) {
       }
       const focus=data.nodes.find(n=>n.id===state.focusDonorId);
       populateSelects(data)
-      renderFineprint(data)
+      applyMeasure()
       statusEl.hidden = true
       tableEl.hidden = false
       renderHead()
