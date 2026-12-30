@@ -32,10 +32,12 @@ test('a status is read with its source date, and its absence is said', () => {
   const row = {id:'a', title:'Fixture Bill 2026', jurisdiction:'Victoria', status:'Passed', status_as_of:'2026-03-03', introduced_date:'2026-02-01'};
   const other = {id:'b', title:'Second Fixture Bill 2026', jurisdiction:'Tasmania', status:'Introduced', status_as_of:'2026-01-01', introduced_date:'2026-01-01'};
   const meta = line(config, [row, other]);
-  assert.match(seen(meta), /Passed as at 3 Mar 2026/);
-  assert.match(meta.textContent, /Status, Source status date: Passed as at 3 Mar 2026/);
+  assert.match(seen(meta), /Passed · source date 3 Mar 2026/);
+  assert.match(meta.textContent, /Status, Source status date: Passed · source date 3 Mar 2026/);
+  const lapsed = {...row, status:'Lapsed', jurisdiction:'ACT', status_as_of:'2024-10-18', last_action:'2024-10-19 · Lapsed on expiry of Assembly'};
+  assert.match(seen(line(config, [lapsed, other])), /Lapsed · source date 18 Oct 2024/);
   const undated = {...row, status_as_of:''};
-  assert.match(seen(line(config, [undated, other])), /Passed as at source status date not recorded/);
+  assert.match(seen(line(config, [undated, other])), /source status date not recorded/);
 });
 
 test('a vote line names the party position only where the record has one', () => {

@@ -1,5 +1,5 @@
 /** State bill metadata and Federal Register instrument metadata, never held source bodies. */
-import { clearedStateBills, type StateBillsHub } from '../state-bills'
+import { clearedStateBills, stateBillLinks, type StateBillsHub } from '../state-bills'
 import { catalogueComplete, unpack } from '../../public/instruments.js'
 import { clip, siteUrl } from './record-common'
 import { boundedValue, inWindow, object, publishedResult, records, sourceUrl, validWindow, wordsMatch, type RecordRow } from './published-records'
@@ -19,26 +19,45 @@ async function stateBills(env: ToolEnv, args: RecordRow) {
   const offset = Number(args.offset) || 0
   const rows = all.slice(offset, offset + (Number(args.limit) || 5)).map(b => {
     const source_url = sourceUrl(b.source_url)!
+    const links = stateBillLinks(b)
     return { record_id: b.key, kind: 'state_bill', title: b.title, jurisdiction: b.jurisdiction, sponsor: b.sponsor_name,
       introduced_date: b.introduced_date, status: b.status, status_as_of: b.status_as_of, stage: b.stage,
-      source_url, full_record_url: siteUrl(env, '/register/state-bills?' + new URLSearchParams({ bill: b.key })),
+      source_url, status_source_url: links.status_source_url ?? source_url, last_action_date: b.last_action?.date ?? null,
+      summary_url: links.summary_url, last_action_source_url: b.last_action?.source_url ?? null,
+      full_record_url: siteUrl(env, '/register/state-bills?' + new URLSearchParams({ bill: b.key })),
       follow_up: { kind: 'state_bill', record_id: b.key, jurisdiction: b.jurisdiction },
       ...(args.record_id ? { parliament: b.parliament, source_id: b.source_id, introduction_basis: b.introduction_basis,
-        events: boundedValue(b.events), events_total: b.events.length, events_truncated: b.events.length > 20,
-        documents: boundedValue(b.sources), documents_total: b.sources.length, documents_truncated: b.sources.length > 20,
+        ...(b.version_index_missing ? { version_index_missing: true, bill_url: links.bill_url } : {}),
+        // Keep the publisher links, without repeating full receipts on each event
+        // or passing unchecked fields from held documents into the tool response.
+        source_receipts: boundedValue([b, ...(b.metadata_receipts ?? [])].map(({ source_url, snapshot, sha256 }) => ({ source_url, snapshot, sha256 }))),
+        events: boundedValue(b.events.map(({ date, stage, house, source_url }) => ({ date, stage, house, source_url }))),
+        events_total: b.events.length, events_truncated: b.events.length > 20,
+        documents: boundedValue(b.sources.map(({ kind, label, url, document_date, body_status }) => ({ kind, label, url, document_date, body_status }))),
+        documents_total: b.sources.length, documents_truncated: b.sources.length > 20,
         source_notes: boundedValue(b.source_notes ?? []), licence: { name: b.licence.name, text_allowed: false, hold_reason: b.licence.hold_reason } } : {}) }
   })
-  const citations = rows.flatMap(row => [{ kind: 'record' as const, url: row.source_url,
-    text: `${row.title} (${row.jurisdiction}): introduced ${row.introduced_date ?? 'date not published'}; sponsor ${row.sponsor ?? 'not published'}; status ${row.status} as at ${row.status_as_of}.` },
+  const citationsByBill = rows.map(row => [{ kind: 'record' as const, url: row.status_source_url,
+    text: `${row.title} (${row.jurisdiction === 'act' ? 'ACT' : 'Tasmania'}). Introduced ${row.introduced_date ?? 'date not published'}. ` +
+      (row.jurisdiction === 'act' ? `The status list dated ${row.status_as_of} records the bill as ${row.status.replaceAll('_', ' ')}.` : `Status ${row.status.replaceAll('_', ' ')} as at ${row.status_as_of}.`) },
+    // The date of lapse comes from the Assembly volume, not the list heading.
+    // A detail result already cites every dated stage below.
+    ...(!args.record_id && row.stage && row.last_action_date && row.last_action_date > row.status_as_of && row.last_action_source_url
+      ? [{ kind: 'record' as const, url: row.last_action_source_url, text: `${row.title}. ${row.stage} on ${row.last_action_date}.` }] : []),
+    ...(row.sponsor ? [{ kind: 'record' as const, url: row.summary_url ?? row.source_url, text: `${row.title} was sponsored by ${row.sponsor}.` }] : []),
     ...(args.record_id ? records(row.events).map(event => ({ kind: 'record' as const, url: sourceUrl(event.source_url) ?? row.source_url,
       text: clip(`${row.title}: ${event.stage}, ${event.date ?? 'undated'}, ${event.house ?? 'house not published'}.`, 500) })) : [])])
-  return publishedResult(rows, citations, {
+  const result = publishedResult(rows, citationsByBill.flat(), {
     notes: ['ACT Assemblies 10 and 11; Tasmania Parliaments 51 and 52 (2024-2026 indexes). Metadata only: bill text and explanatory bodies are held and not reproduced.',
       'Passed, royal assent and commencement are distinct. Status as-of dates are not event dates; undated flags establish no date.',
       ...(all.length ? [] : ['No published state bill matches these filters.'])],
     total: all.length, offset, next_offset: offset + rows.length < all.length ? offset + rows.length : null,
     truncated: offset + rows.length < all.length, snapshots: hubs.map(h => ({ jurisdiction: h.jurisdiction, snapshot: h.generated_at })),
   })
+  // The shared size limiter drops one citation per excluded row. A bill can
+  // carry several, so retain only the groups for the bills on this page.
+  result.citations = citationsByBill.slice(0, result.rows.length).flat()
+  return result
 }
 
 async function instruments(env: ToolEnv, args: RecordRow) {

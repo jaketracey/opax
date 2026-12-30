@@ -1,4 +1,5 @@
 /** Member voting history from source division files, not the recent-vote sample. */
+import { federalVoteMatcher } from './division-member'
 import { isDivisionParty } from './division-aggregates'
 import { comparisonMembers, isHousePresidingMember } from '../../public/division-chairs.js'
 import { memberResolutionNotes, resolveMember } from './member-records'
@@ -9,8 +10,6 @@ import { readToolAsset, ToolInputError, type ToolCitation, type ToolDefinition }
 const CHAMBERS = ['senate', 'representatives', 'nsw_la', 'nsw_lc', 'vic_la', 'vic_lc', 'qld_la', 'sa_ha', 'sa_lc', 'act_la', 'nt_la', 'wa_la', 'wa_lc', 'tas_ha', 'tas_lc']
 const KEY = /^(?:federal-(?:senate|representatives)|(?:nsw|vic|sa|qld|act|nt|wa|tas)-(?:la|lc|ha))-[a-z0-9-]+$/
 const chamberOf = (d: RecordRow) => typeof d.house === 'string' ? d.house : String(d.key).startsWith('federal-') ? String(d.key).split('-')[1] : String(d.key).split('-').slice(0, 2).join('_')
-const pidOf = (value: unknown) => String(value ?? '').replace(/^tvfy_/, '')
-const keyName = (value: unknown) => fold(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 const digest = async (value: unknown) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(value))))].map(n => n.toString(16).padStart(2, '0')).join('').slice(0, 24)
 const direction = (aye: number, no: number) => aye === no ? null : aye > no ? 'aye' : 'no'
 
@@ -36,12 +35,15 @@ export const tool: ToolDefinition = {
     if (!person) return { rows: [], citations: [], notes: memberResolutionNotes, candidates: resolution.candidates.slice(0, 5).map(c => c.person.name) }
     const index = object(await readToolAsset(env, '/divisions/index.json'))
     if (!Array.isArray(index.divisions)) throw new Error('Division index unavailable')
-    const names = new Set([person.name, person.full, ...(Array.isArray(person.prints) ? person.prints : [])].filter(Boolean).map(keyName))
-    if (person.pid) for (const p of people.filter(p => p.pid === person.pid)) names.add(keyName(p.name))
+    // Keep punctuation in printed names. The ACT surname Stephen-Smith and the
+    // federal full name Stephen Smith are different roster entries.
+    const names = new Set([person.name, person.full, ...(Array.isArray(person.prints) ? person.prints : [])].filter(Boolean).map(fold))
+    const matchesFederal = federalVoteMatcher(people, person.pid)
     const states = Array.isArray(person.states) ? person.states : []
     // A division TheyVoteForYou marks as a repeat of another (duplicate_of) records the same votes again: count it once.
     let candidates = records(index.divisions).filter(d => typeof d.key === 'string' && KEY.test(d.key) && !d.duplicate_of && inWindow(d.date, args) &&
-      (!args.chamber || chamberOf(d) === args.chamber) && (!args.jurisdiction || args.jurisdiction === 'all' ? !states.length || states.includes(String(d.key).split('-')[0]) : String(d.key).startsWith(args.jurisdiction + '-')))
+      (!args.chamber || chamberOf(d) === args.chamber) && (!states.length || states.includes(d.key.split('-')[0])) &&
+      (!args.jurisdiction || args.jurisdiction === 'all' || d.key.startsWith(args.jurisdiction + '-')))
       .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(a.key).localeCompare(String(b.key)))
     let linked: Set<string> | undefined, billTitle = ''
     if (args.bill && /^au-federal-[a-z0-9-]+$/.test(String(args.bill))) {
@@ -76,16 +78,10 @@ export const tool: ToolDefinition = {
         if (args.topic && !wordsMatch(args.topic, text) || args.bill && !linked && !wordsMatch(args.bill, text)) continue
         counts.matching_divisions++
         const members = records(d.members)
+        const federal = String(d.key).startsWith('federal-')
         const found = members.filter(m => {
-          const sameName = names.has(keyName(m.name)), pid = pidOf(m.person_id)
-          // The roster pid is a federal TVFY ID. A member who also served in a
-          // state parliament has that state's source ID there (e.g. Saffin's
-          // nsw_2085), which cannot be compared with her federal 10555.
-          // State rows therefore match by name within the scoped jurisdiction,
-          // not by a verified state-ID alias. Multiple matches stay ambiguous;
-          // a future same-name identity needs its own source-ID review.
-          const federal = String(d.key).startsWith('federal-')
-          return sameName && (!federal || !person.pid || !pid || pid === person.pid)
+          const sameName = names.has(fold(m.name))
+          return federal ? matchesFederal(m.person_id, sameName) : sameName
         })
         if (!found.length) { counts.member_unrecorded++; continue }
         if (found.length > 1) { counts.ambiguous_member++; continue }

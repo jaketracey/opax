@@ -16,9 +16,25 @@ interface Seat {
   periods?: { start?: string; end?: string | null }[]
 }
 interface ServicePerson { name: string; person_id?: string; legacy_person_id?: string; electorates?: Seat[] }
-interface PayPerson { name: string; pid?: string; chamber?: string; from?: string; to?: string | null; sitting?: boolean }
+interface PayPerson {
+  pid?: string; chamber?: string; from: string; to: string | null; sitting?: boolean
+  spells?: [string, string | null, ...unknown[]][]
+}
 const fold = (name: string) => name.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim()
 const date = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+
+const previousDay = (s: string) => new Date(Date.parse(s + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10)
+/** Pay spells use exclusive end dates and may change with an office or salary.
+ * Join adjacent spells, preserving any interruption in parliamentary service. */
+export function payPeriods(person: PayPerson): { start: string; end: string | null }[] {
+  const periods: { start: string; end: string | null }[] = []
+  for (const [start, end] of [...(person.spells ?? [])].sort(([a], [b]) => a.localeCompare(b))) {
+    const last = periods.at(-1)
+    if (last && (last.end === null || start <= last.end)) last.end = last.end === null || end === null ? null : last.end > end ? last.end : end
+    else periods.push({ start, end })
+  }
+  return periods.length ? periods.map(p => ({ start: p.start, end: p.end ? previousDay(p.end) : null })) : [{ start: person.from, end: person.to }]
+}
 
 /** Enrich resolved names only. Speech years and roster observation dates are never service dates. */
 export async function personService(deps: ToolDeps, people: { name: string; pid?: string; person_id?: string; chambers?: string[]; roster_only?: boolean; states?: string[] }[]): Promise<ServicePeriod[][]> {
@@ -47,21 +63,21 @@ export async function personService(deps: ToolDeps, people: { name: string; pid?
       as_of: seat.as_of ?? null, source: 'Published electorate service history',
       url: seat.url && /^\/subject\/electorate\/[a-z0-9-]+$/.test(seat.url) ? new URL(seat.url, deps.origin ?? 'https://opax.com.au').href : 'https://handbook.aph.gov.au/',
     })))
-    // Senate history is not in the electorate export. The pay export carries dated Handbook service,
-    // separately from salary spells and their later start dates.
-    const senators = Object.values(payData?.people ?? {}).filter(p => p.chamber === 'senate' && (person.pid && p.pid === person.pid ||
-      // A state member known only from a seat roster is not the senator of the same name (Steve Martin, 2018 to 2019).
-      !(person.roster_only && person.states && !person.states.includes('federal')) && fold(p.name) === fold(person.name)))
+    // The pay export's Handbook service can span multiple Senate terms. Require the
+    // verified federal id so a namesake cannot inherit a senator's history.
+    const senators = person.pid ? Object.values(payData?.people ?? {}).filter(p => p.chamber === 'senate' && p.pid === person.pid) : []
     if (!periods.some(p => p.jurisdiction === 'federal' && p.chamber === 'senate') && senators.length === 1) {
       const senator = senators[0], senateSeats = seats.filter(s => s.jurisdiction === 'federal' && s.chamber === 'senate')
       // The export clips older careers at its coverage start and merges service across chambers.
       // Neither a clipped start nor a House career start establishes entry to the Senate.
       const houseService = person.chambers?.includes('representatives') || periods.some(p => p.jurisdiction === 'federal' && p.chamber === 'representatives')
-      if (!houseService && senator.from !== payData?.meta?.from && date(senator.from) && (senator.to == null || date(senator.to))) periods.push({
-        jurisdiction: 'federal', chamber: 'senate', electorate: senateSeats.length === 1 ? senateSeats[0].name : null,
-        start: senator.from, end: senator.to ?? null, ongoing: senator.to ? false : senator.sitting ?? null,
-        as_of: payData?.meta?.as_of ?? null, source: 'Parliamentary Handbook service dates in the pay export', url: 'https://handbook.aph.gov.au/',
-      })
+      if (!houseService && senator.from !== payData?.meta?.from && date(senator.from) && (senator.to == null || date(senator.to))) {
+        for (const { start, end } of payPeriods(senator)) periods.push({
+          jurisdiction: 'federal', chamber: 'senate', electorate: senateSeats.length === 1 ? senateSeats[0].name : null,
+          start, end, ongoing: end ? false : senator.sitting ?? null,
+          as_of: payData?.meta?.as_of ?? null, source: 'Parliamentary Handbook service dates in the pay export', url: 'https://handbook.aph.gov.au/',
+        })
+      }
     }
     return periods.sort((a, b) => a.start.localeCompare(b.start) || a.chamber.localeCompare(b.chamber))
   })
